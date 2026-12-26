@@ -76,8 +76,20 @@ Each is played for the player at the prompt and, where it says so, for a seated 
 
 ## The table
 
-One row for each case as it is played. Filled by the readers who play them; the first playing is of the trunk's code of 26 December 2026.
+One row for each case as it is played. Filled by the readers who play them; the first playing is of the trunk's code of 26 December 2026 (0335b5bfd).
+
+**Player A's playing (26 December 2026, 09:47 to 10:05 UTC; the console, typed at through a pty; the stations a stand-in's; the browser page not played):** `reader/STANDARD-CASES-A.md` on `claude/reader-standard-cases-a` at e50cb1d, with its play scripts and what the game said. THREE OF TEN WORKED (1 for the player, 14, 17); SEVEN BROKE, from few causes. ITS ORDER OF WHAT TO MEND FIRST: (1) a seated captain commands the captain's own boat and can come home in her; (2) `where is`, `the people` and the words said to a named person say truly which ship a person is in, visitors included: this one untruth runs through cases 3, 4, 5 and 6; (3) any ship in company can be visited and sent to; (4) a captain nobody holds receives a visitor, answers, and takes a letter; (5) an errand to another ship carries a message and brings the officer back with the answer; (6) a prize is one ship with one company, her prize master in her and her prisoners in her, the counts the same from both decks; (7) her captain comes when bidden, by signal or hail, in that ship's own boat; (8) a consort told to lie in the road lies there; (9) `come aboard` from another ship uses one's own boat when she lies alongside; (10) what a captured officer's station is (settled by the owner on 26 December: the station stays with its person).
 
 | Case | Player at the prompt | A seated model | What broke, first thing first | Bin |
 |---|---|---|---|---|
-| 1 to 20 | not yet played | not yet played | | |
+| 1. The captain in the ship's own boat | WORKED | BROKE | A seated captain goes down into the boat and may not `give way` or `come alongside`: stranded there, the ship left behind (mended in package 151's boat piece, not yet on the trunk) | 1 |
+| 2. A visit to another ship | BROKE | see 15 | In `convoy`: "The Nancy has no captain of her own to receive a visitor; there is no going aboard her." In `tender` the going and coming work, but nobody aboard says a word | 1 |
+| 3. An officer sent across | BROKE | see 16 | No message can be delivered and no answer comes back; the officer aboard her is said to be on our own quarterdeck | 1 |
+| 4. A visitor received | BROKE | see 15 | Nothing a player orders brings her captain in her boat; fetched in ours, the visitor "came aboard", then "Nobody aboard answers to 'Mr Wheeler'" | 1 |
+| 5. A person moved for good | BROKE | not played | The prize master is said to be on our own quarterdeck and is not found in the prize; 16 prisoners by our reading, "no prisoners" by hers; nobody can be transferred to her | 1 |
+| 6. Two boats out at once | BROKE | not played | The boats are sound; the people are wrong, as in 3 and 4 | 1 |
+| 14. An officer of the watch aboard us | n/a | WORKED | none | |
+| 15. A captain of a ship in company | n/a | BROKE | As case 1: "may not come alongside the Amazon without the captain: level 1 is beyond the station" | 1 |
+| 16. A station that leaves its ship | n/a | BROKE in the captain's own boat and when the ship is taken; WORKED for an officer sent in the boat, aboard another ship, and ashore | As 15; and at a taking the officer's station is simply released | 1 |
+| 17. A station let go and taken again | n/a | WORKED | none | |
+| 7 to 13, 18 to 20 | being played (player B) | | | |
