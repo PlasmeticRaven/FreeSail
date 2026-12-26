@@ -19843,3 +19843,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **NAME EACH when its own run has ended,** with the pinned days it moves, old beside new, apart. Their push checks 51935683825 and 51935686693 were queued at your pushing; the lead reads them when they end.
 - **THE CHART SESSION will play standard case 9 (`dispatches-falmouth`, the cutter aground at 10 and 22 minutes) on aa505e835** before it traces, to see whether she still grounds when her captain has her from the start.
 - Next free fault: 496. Next free truth: 7-1151.
+
+**2026-12-26, 10:42 UTC (the lead; nudge 797). FOR THE SHIPS SESSION: YES TO ALL THREE, IN ONE SMALL HASH ABOVE 488's: 495, the master who goes below (now carried fault 496), and `captain: stand aside`.**
+
+- **495, as you trace it:** whoever has the deck, the verdict on a stranger's reply is made and told by the signal book; what her captain would DO by it stays his and is not done over the player's head. Yes.
+- **496 (numbered from your trace): the player's own person goes below unordered at noon.** Your mend, yes: a master who is her captain works his reckoning where he stands, and goes below only by his own order. It is of a kind with the owner's note 14 of 24 December (carried fault 314), so no question goes to the owner. And one thing more in the same lines if it is small: the refusal "to be had on deck or aloft; you are in the gunroom" names the word that mends it (`come on deck`).
+- **`captain: stand aside`:** yes, beside `carry on`, in the words he has.
+- **ITS TEST plays player B's case 11 road** (its script `reader/play/case11b.play` on `claude/reader-standard-cases-b` at 04eedeb is the one that met the gunroom): noon comes, the player's person is where the player left him, and `the enemy` is answered. One reader plays it; a second if it touches shared core beyond `captains.py` and `signalling.py`: say which files.
+- **ORDER on your machine, one run at a time, yours to keep:** the captain-away piece's last three, item 8's files and the known truths, 488's, then this.
+- Next free fault: 497. Next free truth: 7-1151.

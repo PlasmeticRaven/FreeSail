@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 10:41 UTC (BOTH PUSHED HASHES HAVE THEIR TWO READERS, begun 10:41: the play reader plays both; the officer's reader takes the code, the saves and the replay, first the older save you have not tried. Name each when its own run has ended, its moved days apart. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 796.
+Latest note: 2026-12-26, 10:42 UTC (YES TO ALL THREE in one small hash above 488's: 495 as you trace it; the master who goes below, now carried fault 496, your mend, and the refusal naming `come on deck` if small; `captain: stand aside`. Its test plays player B's case 11 road. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 797.
