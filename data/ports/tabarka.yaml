@@ -16,6 +16,12 @@
 # The datum: UNVERIFIED; the modern port of Tabarka in the grid.
 #
 # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade. Decision 67: the nation dated from the Bey's taking of the island (1738), the Lomellini's before.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost, the distance. The Derrotero anchors half a mile east of the island in 9 or 10 brazas, and
+# Bérard in 7 to 9 brasses: at half a mile the chart has a fathom at the most, and the mark is
+# nine tenths of a mile off, in 7.2 (4.0 before). The Admiralty's survey of 1913 (p. 418) has 5 to
+# 7 half a mile off the beach, so the old depths may be long, or the bay has shoaled.
 
 id: tabarka
 name: Tabarka
@@ -27,19 +33,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: tabarka-road
   name: off Tabarka
-  lat_deg: 36.9593
-  lon_deg: 8.7713
+  lat_deg: 36.96100
+  lon_deg: 8.77470
   depth_fathoms: 8
 anchorage:
   feature: tabarka-road
   name: the road of Tabarka
-  lat_deg: 36.9593
-  lon_deg: 8.7713
+  lat_deg: 36.96100
+  lon_deg: 8.77470
 mooring:
   feature: tabarka-road
-  name: east of the island, half a mile off
-  lat_deg: 36.9593
-  lon_deg: 8.7713
+  name: east of the island, nine tenths of a mile off
+  lat_deg: 36.96100
+  lon_deg: 8.77470
   depth_fathoms: 8
   bottom: fine sand with weed
 shore:
@@ -66,7 +72,7 @@ pilot:
   words:
     channel: "Never try the channel inside the island: its bottom is a bar of rocks, and a ledge from the main always shows breakers in a northerly."
     marks: "The barren island crowned with the Genoese castle and its four or five towers, near joined to the main by its bank of sand; the corn magazines on the main."
-    anchorage: "Anchor east of the island half a mile off, the main seen past the sentry box of its south point, in eight fathoms of fine sand and weed: very good holding, good in a westerly, open to the north. Fire a gun and a pilot comes off."
+    anchorage: "Anchor east of the island, near a mile off, the main seen past the sentry box of its south point, in eight fathoms of fine sand and weed: very good holding, good in a westerly, open to the north. Fire a gun and a pilot comes off."
     tide: "No tide to speak of; two miles off the set is slow to the north-north-west."
 
 tide:

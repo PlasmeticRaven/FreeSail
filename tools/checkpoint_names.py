@@ -654,6 +654,8 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.claude_cli.Watch",
         "freesail.agents.consent.Conversation",
         "freesail.agents.consent.Record",
+        "freesail.agents.holds.Cuts",
+        "freesail.agents.holds.Hold",
         "freesail.agents.mcp_server.Bridge",
         "freesail.agents.mcp_server._Server",
         "freesail.agents.remote.Desk",
@@ -678,11 +680,14 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.ui.server.Driver",
     ),
     "a picture on its way to a station: the save keeps a note of it and not the thing": (
-        "freesail.agents.pictures.NotInSight",
         "freesail.agents.pictures.Painter",
         "freesail.agents.pictures.Picture",
         "freesail.agents.pictures.Seat",
         "freesail.agents.pictures.SeatPainter",
+    ),
+    "a name asked of a picture, marked in the call's own copy of what was asked and let go with "
+    "the call: the transcript has the words as asked, and the refusal is in plain words": (
+        "freesail.agents.pictures.NotInSight",
     ),
     "the library's and the tools' tables, built from the code": (
         "freesail.agents.tools.Page",
@@ -704,6 +709,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.api.viewer_guns.GunFigure",
         "freesail.api.viewer_guns.Placing",
         "freesail.api.viewer_guns.Port",
+        "freesail.api.viewer_sea.Lent",
         "freesail.api.viewer_sea.SeaCarry",
         "freesail.api.viewer_ships._Copies",
     ),

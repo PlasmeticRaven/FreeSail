@@ -78,6 +78,10 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl_cloth.py": frozenset({"gl_game"}),
     # package 135, step 6: the encounter served, its sails in sight drawn by the page
     "test_ship_gl_ships.py": frozenset({"gl_game"}),
+    # package 135, fault 256: the same page, slowed, held to the present
+    "test_page_present.py": frozenset({"gl_game"}),
+    # package 135, fault 253: the same page for her boat veered astern
+    "test_ship_gl_boat.py": frozenset({"gl_game"}),
     # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
     # (6 s to build), its tab's two tests on it
     "test_page_credits.py": frozenset({"charted"}),
@@ -397,6 +401,18 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "under another]",
             )
         ),
+        # carried fault 425: a day at sea beside a ship an older build left uncommanded (5 minutes),
+        # and saves of a captain's four ways of leaving her (11 s)
+        *(
+            f"test_nobody_commanding.py::test_truth_7_1128_{t}"
+            for t in (
+                "a_ship_an_older_build_left_uncommanded_is_commanded_again",
+                "she_goes_on_her_way_and_is_not_on_the_shore_in_a_day",
+                "this_build_leaves_no_ship_so",
+            )
+        ),
+        "test_ship_lost_in_the_replay.py::test_truth_7_1127_a_log_that_was_never_marked_is_not_said_"
+        "to_have_been_the_plays",
         "test_ship_lost_in_the_replay.py::test_truth_7_998_her_captains_leaving_for_good_after_she_"
         "was_lost_is_held_to[acts]",
         *(
@@ -495,6 +511,32 @@ SLOW_TESTS: frozenset[str] = frozenset(
             for w in ("225.0", "135.0", "0.0")
         ),
         "test_captains.py::test_fault_135_the_fly_does_not_strike_the_lugo_coming_to_her_anchor",
+        # truth 7-1105 (carried fault 221): `prize-home` as shipped, ten hours of two whole
+        # ships at six seeds
+        *(
+            "test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_"
+            f"anchored_and_after[{seed}]"
+            for seed in (7, 11, 42, 101, 31, 9001)
+        ),
+        # ...and the prize let go while the Amazon stands out to sea (carried fault 221), two
+        # hours of the two of them, the first of it at full detail
+        *(
+            "test_prize_home.py::test_fault_221_let_go_while_her_captor_stands_out_to_sea_she_"
+            f"goes_in[{case}]"
+            for case in ("200.0-4", "200.0-22", "250.0-4", "250.0-22")
+        ),
+        *(
+            "test_prize_home.py::test_fault_221_put_to_far_detail_and_back_twice_she_goes_in_"
+            f"and_rides_there[{case}]"
+            for case in ("4-200.0", "22-250.0")
+        ),
+        # ...and a merchant let go of a set, asleep: three voyages sailed and sold, by the
+        # minute (48 s and 69 s)
+        *(
+            "test_prize_home.py::test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_"
+            f"home_by_the_tracks[{case}]"
+            for case in ("Plymouth-100", "Brest-300")
+        ),
         # carried fault 142's guard, its slow half: each census world the extra stores'
         # register names played, checkpointed, read back and sailed on (3 s to 86 s a world)
         "test_extra_stores.py::test_each_census_world_holds_its_stores_and_its_checkpoint_reads_back",
@@ -813,6 +855,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_crews.py::test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_it",
         "test_crews.py::test_truth_87_the_brig_promoted_sails_near_the_track_her_polar_gave_her",
         "test_crews.py::test_a_checkpoint_carries_a_crewed_ship_and_ticks_on_alike",
+        # carried fault 282: a ship slept an hour and woken, twice (its fast half beside it)
+        "test_crews.py::test_fault_282_a_ship_woken_again_believes_herself_where_she_is",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[tack]",
         "test_hands.py::test_compatibility_one_evolution_with_the_watch_on_deck[wear]",
         "test_hands.py::test_tack_ship_belays_the_topgallant_being_set_and_it_resumes_after",

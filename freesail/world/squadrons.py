@@ -83,6 +83,30 @@ DROP_BACK_KN = 1.5
 STRAGGLER_NM = 1.0
 STRAGGLER_MINUTES = 10
 LOST_NM = 6.0
+# A prize is let go to make her own way in at this distance from the outer road of the port
+# she is sent to (`Squadron._own_way_in`; judgement: two leagues, the distance at which the
+# captains' books count the land to leeward near, and more than an hour's sail).
+OWN_WAY_IN_NM = 6.0
+# Her captain's station held, she is told of it once, and told again when she has stood off to so
+# many times the distance that told him, and comes back (judgement: half as far again, so that a
+# fix that moves her account a mile or two does not tell him twice; a needless wake is the less
+# harm of the two).
+WELL_OFF_TIMES = 1.5
+# What is said of her captor: under way in a port's reach and yet outside its road he may be only
+# passing (`_within_the_road`; the road itself is so wide, by judgement: a prize lies within the
+# same half mile of it), and else he is gone in.
+IN_THE_ROAD_NM = 0.5
+CLOSE_OFF = "is close off"
+GONE_IN = "being gone in"
+# The things she is told, each once (`Squadron._tell_whoever_holds_her`).
+TOLD_HER = ("land", "off", "gone")
+# What is said to whoever holds her: a model at her captain's station; or the player, at whose
+# order her captain stood aside and his book was struck, the station with it.
+ORDER_IS_HIS = "What we do now is our captain's to order."
+ORDER_IS_THE_PLAYERS = (
+    "Our captain stands aside: we keep no station on {leader}, and stand on as we were last "
+    "ordered till he carries on."
+)
 SEPARATED_NM = 10.0
 
 # The states of a member's machine that mean she is at her station (the plan states map
@@ -291,6 +315,7 @@ class Squadron:
                 del self.divisions[d.name]
         self.stragglers.pop(vid, None)
         self.prizes.discard(vid)
+        self._forget_told(vid)
         self.off_station_m.pop(vid, None)
         self.off_since.pop(vid, None)
         self._stations.pop(vid, None)
@@ -304,6 +329,12 @@ class Squadron:
             crew = getattr(body, "crew", None)
             if crew is not None:
                 crew.under_orders_of = ""
+                captain = getattr(crew, "captain", None)
+                if captain is not None:
+                    captain.leave_company(why)
+            record = getattr(body, "prize", None)
+            if isinstance(record, dict) and record.get("company") == self.id:
+                record["company"] = ""  # parted, in the prize's reading
         if vid == self.commander and self.members:
             self.commander = self.members[0]
         self._rewrite_orders(world)
@@ -617,6 +648,29 @@ class Squadron:
             if getattr(body, "done", False):
                 self.leave(world, m, "gone")
                 continue
+            if _held(body):
+                self._tell_whoever_holds_her(world, m, body)
+            else:
+                self._forget_told(m)
+            why = self._own_way_in(world, m, body)
+            if why:
+                self.leave(world, m, why)
+                self.made[f"sent in {m}"] = tick  # spoken of till she is in (`_sent_in`)
+                self.made[f"parted {m}: {why}"] = tick  # and told when she is seen to go
+                brain = getattr(body, "brain", None)
+                if brain is not None:
+                    brain.planned, brain.state = False, None
+                    if not getattr(getattr(body, "crew", None), "awake", True):
+                        # her body moves before her brain judges again, and a far ship with
+                        # no plan is done with the sea: her own is laid now
+                        brain._plan()
+                continue
+            if _aground(body):
+                lines += self._aground_lines(world, m)
+                if m in self.prizes:
+                    continue  # neither out of her station nor in it; any other as she was
+            else:
+                self.made.pop(f"aground {m}", None)
             _, off = bearing_and_distance(body.position, at)
             self.off_station_m[m] = off
             on_detour = not _in_station_leg(body)
@@ -634,6 +688,8 @@ class Squadron:
                 if m in self.stragglers:
                     del self.stragglers[m]
                     lines.append(self._regained_line(world, m))
+        lines.extend(self._seen_to_go(world))
+        lines.extend(self._sent_in(world))
         self._cap_the_pace(world)
         lines.extend(self._released(world))
         self._read_commanders_signals(world)
@@ -652,14 +708,7 @@ class Squadron:
                 continue
             if str(getattr(body, "under_orders_of", "") or "") != self.leader_of(m):
                 self.leave(world, m, "released by signal")
-                lines.append(
-                    (
-                        Severity.ROUTINE,
-                        "squadron.parted",
-                        f"{self._name_of(world, m)} has parted company with {self.name}.",
-                        {"id": m, "squadron": self.id},
-                    )
-                )
+                lines.append(self._parted_line(world, m, f"has parted company with {self.name}"))
         return lines
 
     def _read_commanders_signals(self, world: Any) -> None:
@@ -1137,6 +1186,159 @@ class Squadron:
             {"id": vid, "squadron": self.id, "off_m": round(off_m)},
         )
 
+    def _parted_line(self, world: Any, vid: str, words: str) -> tuple[Any, ...]:
+        from freesail.core.events import Severity
+
+        return (
+            Severity.ROUTINE,
+            "squadron.parted",
+            f"{self._name_of(world, vid)} {words}.",
+            {"id": vid, "squadron": self.id},
+        )
+
+    def _aground_lines(self, world: Any, vid: str, prize: bool = False) -> list[tuple[Any, ...]]:
+        """That a ship of the set has taken the ground, said once for each time she does; and
+        when she cannot be made out as she strikes, said when she is seen to lie there."""
+        from freesail.core.events import Severity
+
+        if f"aground {vid}" in self.made:
+            return []
+        whose = "The prize " if prize or vid in self.prizes else ""
+        line = (
+            Severity.URGENT,
+            "squadron.aground",
+            f"{whose}{self._name_of(world, vid)} has taken the ground.",
+            {"id": vid, "squadron": self.id},
+        )
+        if not self._made_out(world, vid):
+            return []
+        self.made[f"aground {vid}"] = int(world.clock.tick)
+        return [line]
+
+    def _made_out(self, world: Any, vid: str) -> bool:
+        """Whether a ship is made out from the player's deck, whoever's set she is of."""
+        from freesail.world import ships
+
+        return ships._seen_from_her_deck(world, (None, "squadron.aground", "", {"id": vid}))
+
+    def _seen_to_go(self, world: Any) -> list[tuple[Any, ...]]:
+        """That a prize has been let go to make her own way in, said in the minute she goes, or
+        when she is next made out (carried fault 221): by night, two miles off and not to be
+        seen, he was told of it as she put her helm over. Nothing is said of one who is of the
+        set again, or gone from the sea. A set the player is not of keeps nothing back."""
+        lines: list[tuple[Any, ...]] = []
+        now, his = int(world.clock.tick), PLAYER_ID in self.members
+        for key in [k for k in self.made if k.startswith("parted ")]:
+            vid, why = key.removeprefix("parted ").split(": ", 1)
+            body = _body(world, vid)
+            if body is None or getattr(body, "done", False) or vid in self.members:
+                del self.made[key]
+            elif not his or self._made_out(world, vid):
+                parts = "parts" if self.made.pop(key) == now else "has parted"
+                lines.append(self._parted_line(world, vid, f"{parts} company, {why}"))
+        return lines
+
+    def _sent_in(self, world: Any) -> list[tuple[Any, ...]]:
+        """The prizes let go to make their own way in, watched till they are at an anchor or
+        gone from the sea: one that takes the ground on her way is spoken of as one in company
+        is (carried fault 221)."""
+        lines: list[tuple[Any, ...]] = []
+        for key in [k for k in self.made if k.startswith("sent in ")]:
+            vid = key.removeprefix("sent in ")
+            body = _body(world, vid)
+            crew = getattr(body, "crew", None)
+            if body is None or getattr(body, "done", False) or vid in self.members:
+                del self.made[key]
+            elif _aground(body):
+                lines += self._aground_lines(world, vid, prize=True)
+            else:
+                self.made.pop(f"aground {vid}", None)
+                if getattr(crew, "at_anchor", False) or body.state in ("in port", "at anchor"):
+                    del self.made[key]
+        return lines
+
+    def _own_way_in(self, world: Any, vid: str, body: Any) -> str:
+        """Why a prize at full detail is let go to find her own way in, or "" (carried fault
+        221). A ship in company steers by her leader's bearing and distance and by nothing
+        else, and under the land she followed the leader ashore, in every play of `prize-home`.
+        So within `OWN_WAY_IN_NM` of the outer road of the port she is sent to, by her
+        account, she goes in by her own plan, as a ship alone does; and so when the land is
+        within the offing her captain's book gives it (`offing_nm`), her leader standing into
+        another port or lost to sight; and when he has come to an anchor or is within a port,
+        wherever she is bound. A prize whose captain's station is held is never let go: her
+        holder is told of it (`_tell_whoever_holds_her`), and judges."""
+        captain = getattr(getattr(body, "crew", None), "captain", None)
+        if vid not in self.prizes or getattr(captain, "state", None) != IN_COMPANY or _held(body):
+            return ""
+        port = _bound_for(world, captain)
+        if port is not None and _the_land(world, body, port)[0]:
+            return f"to make her own way into {port.name}"
+        if where := self._leader_gone_in(world, vid):
+            bound = f": she makes for {port.name} alone" if port is not None else ""
+            being = where.replace("is ", "being ", 1) if where.startswith(CLOSE_OFF) else GONE_IN
+            return f"{self._name_of(world, self.leader_of(vid))} {being}{bound}"
+        return ""
+
+    def _leader_gone_in(self, world: Any, vid: str, times: float = 1.0) -> str:
+        """That the ship a member follows is at an anchor, or is in a port that is not hostile
+        to her (or within so many times its reach), in words; else "". Under way outside the
+        road she may be only passing, and is said to be close off the port and not gone in."""
+        leader = _body(world, self.leader_of(vid))
+        if leader is None:
+            return ""
+        if getattr(getattr(leader, "crew", None), "at_anchor", False):
+            return "has come to an anchor"
+        port = _in_a_port(world, leader, times)
+        if port is None:
+            return ""
+        inside = _within_the_road(port, leader.position)
+        return f"is gone in to {port.name}" if inside else f"{CLOSE_OFF} {port.name}"
+
+    def _tell_whoever_holds_her(self, world: Any, vid: str, body: Any) -> None:
+        """What would have let her go, told aboard a prize whose captain's station a model or
+        the player holds (carried fault 221; the lead's ruling of 25 December): that she is
+        off her port or the land is close, once, and that her captor is close off a port, once,
+        and has gone in, once; and of each again when she has stood well off it and comes to it
+        afresh. What it means is her captain's to judge: a model's prize keeps her book and her
+        station, and follows her captor as she did; with the player's hand on her she keeps
+        neither, and stands on as she was last ordered. Urgent, and of a kind that wakes a
+        sleeper: a station standing by, and told nothing till she struck, was led ashore."""
+        from freesail.core.events import Severity
+
+        crew = body.crew
+        if vid not in self.prizes or getattr(crew, "at_anchor", False) or _aground(body):
+            return
+        port, name = _bound_for(world, crew.captain), self._name_of(world, self.leader_of(vid))
+        keep, order = f" If we keep our station we go where {name} goes.", ORDER_IS_HIS
+        if getattr(crew.captain, "aside", False):
+            keep, order = "", ORDER_IS_THE_PLAYERS.format(leader=name)
+        told, say = {what: f"told {what} {vid}" for what in TOLD_HER}, []
+        if told["land"] in self.made:
+            if port is None or not _the_land(world, body, port, WELL_OFF_TIMES)[0]:
+                del self.made[told["land"]]
+        elif port is not None:
+            close, land = _the_land(world, body, port)
+            if close:
+                self.made[told["land"]] = int(world.clock.tick)
+                say.append(("prize.land_close", f"{land}{keep}"))
+        if not self._leader_gone_in(world, vid, WELL_OFF_TIMES):
+            self.made.pop(told["gone"], None)
+            self.made.pop(told["off"], None)
+        elif gone := self._leader_gone_in(world, vid):
+            what = "off" if gone.startswith(CLOSE_OFF) else "gone"
+            if told["gone"] not in self.made and told[what] not in self.made:
+                self.made[told[what]] = int(world.clock.tick)
+                bound = f", and we are bound for {port.name}" if port is not None else ""
+                say.append(("prize.captor_in", f"{name} {gone}{bound}."))
+        for kind, words in say:
+            crew.record(Severity.URGENT, kind, f"{words} {order}")
+
+    def _forget_told(self, vid: str) -> None:
+        """What was told aboard a prize while her station was held (`_tell_whoever_holds_her`)
+        forgotten: held no longer, or of the set no more, she is told afresh when next held."""
+        for what in TOLD_HER:
+            self.made.pop(f"told {what} {vid}", None)
+
     def _regained_line(self, world: Any, vid: str) -> tuple[Any, ...]:
         from freesail.core.events import Severity
 
@@ -1344,6 +1546,9 @@ class Squadrons:
         lines: list[tuple[Any, ...]] = []
         for s in list(self.sets):
             if not s.others():
+                # his one prize let go, he is a set of one
+                lines.extend(s._seen_to_go(world))
+                lines.extend(s._sent_in(world))
                 continue
             lines.extend(s.minute(world))
         lines.extend(far_captures(world))
@@ -1406,6 +1611,91 @@ def _body(world: Any, vid: str) -> Any:
     step 7: `Vessels.own`, under `PLAYER_ID`)."""
     sea = getattr(world, "vessels", None)
     return sea.get(vid) if sea is not None else None
+
+
+def _aground(body: Any) -> bool:
+    """Whether a ship at full detail is on the ground (a far one never takes it)."""
+    ship = getattr(getattr(body, "crew", None), "ship", None)
+    return bool((getattr(ship, "extra", None) or {}).get("aground"))
+
+
+def _sea_room_nm(world: Any, at: Position) -> float:
+    """The miles from a place to the nearest shore on the chart; none, off its field."""
+    try:
+        found = world.chart.coast_distance(at)
+    except Exception:  # noqa: BLE001 - beyond the chart's field, or no chart
+        return math.inf
+    return math.inf if found is None else float(found[0]) / units.NAUTICAL_MILE
+
+
+def _held(body: Any) -> bool:
+    """Whether a model or the player's own hand holds a member's captain's station."""
+    captain = getattr(getattr(body, "crew", None), "captain", None)
+    return bool(getattr(captain, "held", False))
+
+
+def _bound_for(world: Any, captain: Any) -> Any:
+    """The port a member's captain is bound for, or None."""
+    ports = getattr(getattr(world, "dealings", None), "ports", None) or {}
+    return ports.get(getattr(getattr(captain, "intent", None), "destination", ""))
+
+
+def _the_land(world: Any, body: Any, port: Any, times: float = 1.0) -> tuple[bool, str]:
+    """Whether a member is so near the port she is bound for, or so near any land, that she
+    should find her own way (`Squadron._own_way_in`), by her account, or by the land as her
+    lookout sees it; and it in words. With `times`, whether she is within so many times those
+    distances."""
+    crew = body.crew
+    here = crew.navigation.account_now()
+    book = getattr(crew.captain, "doctrine", None)
+    offing_nm = book.threshold("offing_nm", 3.0) if book is not None else 3.0
+    off = bearing_and_distance(here, port.outer_road.position)[1]
+    if off <= OWN_WAY_IN_NM * units.NAUTICAL_MILE * times:
+        return True, (
+            f"We are off {port.name}, where we are bound: by our reckoning its outer road is "
+            f"{distance_words(off)} off."
+        )
+    room = _sea_room_nm(world, here)
+    if room < float(offing_nm) * times:
+        return True, (
+            f"The land is close: by our reckoning {distance_words(room * units.NAUTICAL_MILE)} "
+            f"off, and we are bound for {port.name}."
+        )
+    seen = crew.readings.value("nearest_land") if hasattr(crew, "readings") else None
+    if seen and seen["metres"] < float(offing_nm) * times * units.NAUTICAL_MILE:
+        return True, (
+            f"The land is close: we see it {distance_words(seen['metres'])} off, and we are "
+            f"bound for {port.name}."
+        )
+    return False, ""
+
+
+def _within_the_road(port: Any, pos: Position) -> bool:
+    """Whether a ship under way by a port has gone in to it, and is not only passing: as near its
+    anchorage as its outer road is, or within `IN_THE_ROAD_NM` of a road or the mooring. OLD
+    (96c23cc1): two miles to seaward of the road was "gone in", and the Amazon, standing past
+    Falmouth and on out to sea, was said to be gone in there."""
+    if port.nearest_spot(pos)[1] <= IN_THE_ROAD_NM:
+        return True
+    berth = port.anchorage.position
+    road_off = bearing_and_distance(port.outer_road.position, berth)[1]
+    return bearing_and_distance(pos, berth)[1] <= road_off
+
+
+def _in_a_port(world: Any, body: Any, times: float = 1.0) -> Any:
+    """The nearest port that a ship is in, by the game's own word for it: within the port's
+    reach of its roads or its mooring (`Ports.in_port_at`; two miles where the file gives no
+    other), or within so many times that reach. A port hostile to her is none: a British
+    captor off Brest is gone in nowhere. OLD: as far from the anchorage as the outer road is,
+    8.1 miles at Brest and 10.7 at Setubal."""
+    harbours = getattr(world, "ports", None)
+    found = [
+        (off, port.id, port)
+        for port in (getattr(harbours, "ports", None) or {}).values()
+        if (off := port.nearest_spot(body.position)[1]) <= port.reach_nm * times
+        and harbours.stance(port, str(body.nation)) != "hostile"
+    ]
+    return min(found)[2] if found else None
 
 
 def _followed_hull(body: Any) -> Any:

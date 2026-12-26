@@ -4577,7 +4577,12 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 3157 (the chart's 3155, step 9's 3153): the chart's day line for line, with the colours hauled
 # down at sunset (54259) and hoisted at sunrise (82722)
-GATE_5C_MERCHANT_LINES = 3157
+# package 134 (carried fault 313, an order to anchor goes before the casts): 3143, fourteen lines
+# fewer, all of the swinging across the mark at her anchor told of at 2b-ii. The order there waited
+# a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
+# refused at once now, and a refusal just said is not said again. Every other line, every tick and
+# her end the same to the bit (TuningNotes, "The casts let be for the anchor")
+GATE_5C_MERCHANT_LINES = 3143
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4650,7 +4655,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # package 134 (carried fault 313), GATE_5C_MERCHANT_LINES's fourteen lines fewer; the other
+    # 3,141 lines, every tick and her end the same: was df9e0d2e3f011897
+    "71b4e45674df76f9"
 )
 
 
@@ -5539,7 +5546,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # package 134 (carried fault 313), the merchant passage's fourteen lines fewer, as
+    # GATE_5C_MERCHANT_DIGEST's; every other line the same: was 9ab5c2beb3aca2a3
+    "992d9707ce333a87"
 )
 
 
@@ -14048,7 +14057,7 @@ def test_truth_7_278_the_masters_tide_in_the_block_is_norie_1805s():
     for (lat, lon), name in (
         (SPITHEAD, "Spithead"),
         ((51.2200, 1.4400), "the Downs"),
-        ((51.0619, 2.3691), "Dunkirk"),
+        ((51.0636, 2.3574), "Dunkirk"),
     ):
         w = _east_at(lat, lon, datetime(1805, 6, 12, 12, 0))
         words = w.navigation.tide_by_almanac()["words"]
@@ -14925,7 +14934,9 @@ LIGURIAN_PORTS = [
     "san-fiorenzo",
     "maddalena",
 ]
-AGINCOURT_SOUND = (41.1870, 9.3790)  # features/ligurian-sea.yaml's `agincourt-sound`
+# the middle of Agincourt Sound: features/ligurian-sea.yaml's `agincourt-sound` till package 147's
+# depth sweep, whose mark for one ship's anchorage lies 480 m to the west-north-west
+AGINCOURT_SOUND = (41.1870, 9.3790)
 
 
 def test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester():
@@ -15035,7 +15046,7 @@ def test_truth_7_299_genoa_is_neutral_before_the_annexation_of_june_1805_and_hos
 
 # The Tyrrhenian's five (7-300 to 7-304), the region `tyrrhenian`
 TYRRHENIAN_PORTS = ["cagliari", "alghero", "civita-vecchia", "gaeta", "naples"]
-NAPLES_ROAD = (40.8289, 14.2638)  # features/tyrrhenian.yaml's `naples-road`
+NAPLES_ROAD = (40.8279, 14.2633)  # features/tyrrhenian.yaml's `naples-road`
 
 
 def test_truth_7_300_the_bay_of_naples_marks_are_seen_from_its_road_and_the_lantern_by_night():
@@ -18509,7 +18520,8 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
     anchorage of the coast in a northerly; the brief's phrase is not pinned.)"""
     from freesail.world.geo import bearing_and_distance
 
-    road = (42.2566, 3.1783)  # features/gulf-of-lion.yaml's `rosas-road`
+    # features/gulf-of-lion.yaml's `rosas-road` (old: 42.2566, 3.1783, before carried fault 352)
+    road = (42.25368, 3.17506)
     w = _cat_at(
         *road,
         datetime(1805, 6, 17, 12, 0),
@@ -18517,7 +18529,7 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
         wind_speed_kn=20.0,
         ship_heading_deg=0.0,
     )
-    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 7.7 m at the berth
+    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 13.0 m at the berth (7.7 before)
     w.submit("let go the best bower")
     w.run(600)
     assert any(e.kind == "ship.brought_up" for e in w.log)
@@ -18820,7 +18832,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
 
     chart = load_chart("atlantic-east")
     passages = {
-        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.138, 8.3198)],
+        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.1317, 8.3317)],
         "tunis": [
             (36.774, 3.12),
             (36.95, 3.30),
@@ -18830,7 +18842,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
             (37.42, 9.95),
             (37.40, 10.45),
             (36.95, 10.40),
-            (36.826, 10.34),
+            (36.8138, 10.3407),
         ],
     }
     for name, legs in passages.items():
@@ -18858,7 +18870,8 @@ def test_truth_7_513_bougies_road_lies_under_the_cape_sheltered_west_and_open_to
     from freesail.world.geo import bearing_and_distance
     from freesail.world.ports import load_port, port_files
 
-    road = (36.7560, 5.1021)  # features/sardinian-sea.yaml's `bougie-road`
+    # features/sardinian-sea.yaml's `bougie-road` (old: 36.7560, 5.1021, before carried fault 352)
+    road = (36.75089, 5.10743)
     w = _barb_at(*road, datetime(1805, 6, 20, 12, 0))
     assert 5.0 < w.chart.depth_at(w.position) < 25.0
     _, to_cape = bearing_and_distance(w.position, w.chart.feature("cape-carbon").position)
@@ -18885,7 +18898,7 @@ def test_truth_7_514_the_road_of_tunis_is_soft_mud_open_to_the_north_east():
     twenty knots for six hours."""
     from freesail.world.geo import bearing_and_distance
 
-    road = (36.826, 10.34)  # features/tunis-coast.yaml's `tunis-road`
+    road = (36.8138, 10.3407)  # features/tunis-coast.yaml's `tunis-road`
     w = _barb_at(
         *road,
         datetime(1805, 6, 20, 12, 0),

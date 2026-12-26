@@ -594,14 +594,14 @@ features:
     kind: anchorage
     name: Tarifa road
     modern: the anchorage east of the Isla de las Palomas
-    lat_deg: 36.0060
-    lon_deg: -5.5980
+    lat_deg: 36.00230
+    lon_deg: -5.59520
     height_m: 0
     depth_fathoms: 16
     bottom: "sand"
     source: "Tofiño 1787, 'Punta del Camorro', pp. 8 to 9: the great ships may anchor in good weather in 16 to 20 brazas E of the isle, before the sea gate; small craft between the isle and the town, sheltered from SW by NW to NE; Purdy 1826, p. 3: 15 to 18 fathoms; p. 353: the anchorage near Tarifa is not secure"
     says: "Tarifa road, east of the isle before the sea gate, in sixteen to twenty brazas: good in fair weather and no more."
-    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms"
+    fix: "Tofiño's place E of the isle; 18 brazas (30 m) as English fathoms; moved 480 m south-south-east, into 16.4 fathoms, his 16 to 20 brazas (9.8 before) (package 147, the depth sweep)"
 
   - id: camorro-point
     kind: headland
@@ -714,11 +714,11 @@ features:
     lat_deg: 36.0950
     lon_deg: -5.4300
     height_m: 0
-    depth_fathoms: 14
+    depth_fathoms: 11
     bottom: "fine gravel and sand"
     source: "Tofiño 1787, 'Ensenada de Getares', p. 12: Punta San García and Carnero form a great bay with depth enough and of good quality, dangerous with winds from NE to SE for the sea that comes in; a quarter of a mile E of Carnero 20 to 30 brazas, fine gravel and sand; Purdy 1826, p. 4: 16 to 27 fathoms, fine gravel and sand"
-    says: "Getares Bay, between San García and Cape Carnero: good ground in twenty brazas, open to the easterly swell."
-    fix: "the bay's middle; the depth JUDGEMENT within Tofiño's 20 to 30 brazas"
+    says: "Getares Bay, between San García and Cape Carnero: good ground, eleven fathoms in its middle and twenty to thirty brazas a quarter of a mile east of the cape; open to the easterly swell."
+    fix: "the bay's middle; the depth there the grid's, 20 m (Tofiño's 20 to 30 brazas are a quarter of a mile east of the cape)"
 
   - id: san-garcia-tower
     kind: tower
@@ -1038,14 +1038,14 @@ features:
     kind: anchorage
     name: Tangier road
     modern: the bay of Tangier
-    lat_deg: 35.7879
-    lon_deg: -5.7941
+    lat_deg: 35.78530
+    lon_deg: -5.79040
     height_m: 0
     depth_fathoms: 9
     bottom: "sand, with the hard roots of great weeds and broken coral"
     source: "Tofiño 1787, 'Punta de Malabata', pp. 22 to 23: the bay of Tangier with commodious anchorage for any vessel in 10 to 13 brazas, sand, before the city, keeping Malabata on Europa Point to clear the shoal in its bottom; moor NW and SE with the longest cable NW, and buoy the cables, for the hard roots of great weeds in the ground; Purdy 1826, p. 5: 9 to 12 fathoms, broken coral all over the bay, the best spot 9 1/2 fathoms; easterly winds send a heavy swell in"
     says: "Tangier road before the town in nine or ten fathoms, sand: buoy your cables, for the bottom's weed-roots and coral chafe them, and the Levanter sends a heavy swell in."
-    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth"
+    fix: "Tofiño's 10 to 13 brazas; 9 1/2 fathoms Purdy's best spot; moved 80 m to water holding half the pilot's depth; then 440 m south-east, into 9.1 fathoms, Purdy's best spot and his 10 to 13 brazas (4.5 before), and onto the line of Malabata on Europa Point (package 147, the depth sweep)"
 
   - id: tangier-bay-mouth
     kind: road
@@ -1208,14 +1208,14 @@ features:
     kind: anchorage
     name: Ceuta road
     modern: the north bay of Ceuta
-    lat_deg: 35.8953
-    lon_deg: -5.3145
+    lat_deg: 35.89784
+    lon_deg: -5.31239
     height_m: 0
     depth_fathoms: 10
     bottom: "sand with a few loose stones"
     source: "Tofiño 1787, 'Punta de Santa Catalina', p. 26: between the islets of El Campo and those of Santa Catalina the anchorage of Ceuta in 8 to 14 brazas, sand with some loose stones, with the Calle del Obispo open; elsewhere gravel; moor NE and SW with the longest cable NE; Purdy 1826, p. 7: 13 to 8 fathoms; p. 8: Captain Knight's survey of 1799, spots of foul ground in 10 to 17 fathoms"
     says: "Ceuta road in the lesser bay, eight to fourteen brazas of sand with a few loose stones, the Bishop's Street open: moor north-east and south-west."
-    fix: "Tofiño's ground between El Campo and Santa Catalina; 11 brazas (18 m) as English fathoms; moved 60 m to water holding half the pilot's depth"
+    fix: 'Tofiño''s ground between El Campo and Santa Catalina; 11 brazas (18 m) as English fathoms; moved 60 m to water holding half the pilot''s depth; then 340 m north-east into the pilot''s own, ten brazas (package 147, carried fault 352: a ship swung there into the shoal)'
 
   - id: santa-catalina-ceuta
     kind: headland

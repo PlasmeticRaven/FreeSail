@@ -672,13 +672,14 @@ features:
     kind: anchorage
     name: Braye Road
     modern: Braye Harbour (before the breakwater)
-    lat_deg: 49.7285
-    lon_deg: -2.1945
+    lat_deg: 49.72910
+    lon_deg: -2.19190
     height_m: 0
     depth_fathoms: 6
     bottom: "fine clean sand"
     source: "White 1835, 'Alderney', p. 120: the Road of Braye lies before the lower town, a fine sandy bottom with 5 to 10 fathoms, seldom used but as preparatory to entering the pier, not safe in winter for the ground-swell; p. 121: tail clear with 80 fathoms of cable; the pier 408 feet long, both harbours dry at low water neaps"
     says: "Braye Road before the little town of Alderney, five to ten fathoms on clean sand: a place to wait for the tide into the pier, not to lie in, for the ground-swell comes in without warning."
+    fix: 'moved 200 m east-north-east, into 7.2 fathoms, White''s five to ten (3.6 before) (package 147, the depth sweep)'
 
   - id: braye
     kind: town
@@ -781,13 +782,14 @@ features:
     kind: anchorage
     name: the Great Road of Guernsey
     modern: the roads off St Peter Port
-    lat_deg: 49.4570
-    lon_deg: -2.5215
+    lat_deg: 49.45790
+    lon_deg: -2.51610
     height_m: 0
     depth_fathoms: 12
     bottom: "very fine sand"
     source: "Faden 1793, 'The Great and Little Roads', p. 34: from St Martin's Point to a mile S S W of Brehon, 25 to 10 1/2 fathoms, very good bottom, half a mile from Cornet Castle; White 1835, 'Guernsey', pp. 94 to 95: in front of the town and north-east of Castle Cornet, the anchorage of His Majesty's ships, 9 to 16 fathoms on very fine sand, good shelter except from S S W to S by E"
     says: "The Great Road of Guernsey off St Peter Port and north-east of Castle Cornet, nine to sixteen fathoms on very fine sand: the King's ships' anchorage, open only to the southerly winds."
+    fix: 'moved 400 m east-north-east, into 13.9 fathoms, White''s 9 to 16 (7.6 before), north-east of Castle Cornet and five eighths of a mile from it (package 147, the depth sweep)'
 
   - id: guernsey-little-road
     kind: anchorage
@@ -986,7 +988,7 @@ features:
     bottom: "sand"
     fix: "placed where the grid holds water at the datum south of the drying sands, between Noirmont and Castle Elizabeth; the depth judgement from the grid, no pilot's figure read for the inner road"
     source: "Faden 1793, 'Isle of Jersey', p. 35: the best road in the whole island, but dangerous on account of the numerous rocks round the entrance; with northerly winds anchor about a league without the bay in 15 and 20 fathoms"
-    says: "The road of St Aubin, off the sands between Noirmont and Castle Elizabeth; with a northerly wind a ship lies a league without in fifteen or twenty fathoms."
+    says: "The road of St Aubin in five fathoms, off the sands between Noirmont and Castle Elizabeth; with a northerly wind a ship lies a league without in fifteen or twenty fathoms."
 
   - id: st-aubins-bay-offing
     kind: road

@@ -78,25 +78,23 @@ ANSWER_WAIT_S = 60.0  # how long the server is given to answer it
 SHOWN_WAIT_S = 2.0  # how long the log pane is watched for the answer's row
 QUIET_S = 0.3  # the frames after the answer are kept until the socket is this quiet
 
-# The page's own record of the frames it is sent, put in before its scripts run.
+# The page's own record of the frames it is sent, put in before its scripts run: read as its
+# worker hands them over (`client/line.js`; carried fault 256), where the page itself takes them.
 _WIRE_SCRIPT = """
 (() => {
   window.__wire = [];
-  const Real = window.WebSocket;
-  function Probed(url, protos) {
-    const ws = protos ? new Real(url, protos) : new Real(url);
-    ws.addEventListener("message", (m) => {
-      try {
-        const d = JSON.parse(m.data);
+  const Real = window.Worker;
+  window.Worker = function (url, options) {
+    const worker = new Real(url, options);
+    worker.addEventListener("message", (m) => {
+      for (const text of (m.data && m.data.come) || []) {
+        const d = JSON.parse(text);
         if (d.type === "snapshot") window.__lastSnap = d.snapshot;
         else window.__wire.push(d);
-      } catch (e) {}
+      }
     });
-    return ws;
-  }
-  Probed.prototype = Real.prototype;
-  Object.assign(Probed, { OPEN: 1, CLOSED: 3, CONNECTING: 0, CLOSING: 2 });
-  window.WebSocket = Probed;
+    return worker;
+  };
 })();
 """
 
@@ -380,7 +378,7 @@ class Page:
 
     def caught_up(self, tick: int, seconds: float = 120.0) -> bool:
         """Wait until the page has taken the snapshot of `tick` (an hour ticked at 1x is
-        3600 snapshots on the socket, and the page reads them one by one)."""
+        3600 snapshots on the socket)."""
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             got = self.page.evaluate("(window.__lastSnap || {}).tick")

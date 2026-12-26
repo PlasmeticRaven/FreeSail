@@ -32,7 +32,7 @@ def _answers(world):
 
 
 def test_the_kept_saves_are_all_here():
-    assert len(KEPT) == 9 and BEFORE_GUNS < set(KEPT)
+    assert len(KEPT) == 10 and BEFORE_GUNS < set(KEPT)
 
 
 @pytest.mark.parametrize("name", KEPT)

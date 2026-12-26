@@ -17,6 +17,12 @@
 # The stance. The King of Sardinia's, at peace with Britain and France: neutral to a King's
 # ship and to an American, open to his own; the British fleet's watering and refreshment in
 # 1803 to 1805. No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). The pilots' words are kept: the
+# Derrotero's 10 and 12 fathoms south-south-east of Punta Sardegna and west-south-west of Fort San
+# Giorgio, and the Admiralty's of 1913, the point 331 degrees true, a quarter of a mile off the
+# shore. The mark was east of both bearings, in 6.4 fathoms; it is 480 m west-north-west, in 9.9,
+# and its figure is ten, for twelve.
 
 id: maddalena
 name: the Maddalena
@@ -39,9 +45,9 @@ outer_road:
 anchorage:
   feature: agincourt-sound
   name: Agincourt Sound
-  lat_deg: 41.1870
-  lon_deg: 9.3790
-  depth_fathoms: 12
+  lat_deg: 41.18830
+  lon_deg: 9.37350
+  depth_fathoms: 10
 mooring:
   name: off the Cala Gavetta
   lat_deg: 41.2100     # the grid's 5 m before the village (judgement)
@@ -72,7 +78,7 @@ pilot:
   words:
     channel: "From the west, come in between the Barelino isles and Spargi and the Sardinian shore, leaving Spargiotto and the Paganetto rocks on the hand they lie, and haul round Point Liche in fifteen or sixteen fathoms into the sound. From the east, beware the Monks and the reef the Excellent struck in 1804, and come in by Biche island's channel only with a fair wind."
     marks: "The Magdalena's high rocky island and its village on the Cala Gavetta; St Estevan and its fort; Caprera to the east; the Bear rock on Capo d'Orso over the Sardinian shore; Monte Limbara far inland."
-    anchorage: "In Agincourt Sound the ship lies land-locked in twelve fathoms, the anchoring-ground extremely good; the berth to be preferred is at the Mezzo Schifo, south-west of the town, handy for watering at the Pararau and wood cut close by. The north-wester comes down off the hills with great violence: veer cable."
+    anchorage: "In Agincourt Sound the ship lies land-locked in ten fathoms, the anchoring-ground extremely good; the berth to be preferred is at the Mezzo Schifo, south-west of the town, handy for watering at the Pararau and wood cut close by. The north-wester comes down off the hills with great violence: veer cable."
     tide: "The water rises and falls about three feet, more with the wind than with the moon; the current round Point Liche runs nearly two miles and a half an hour."
 
 tide:

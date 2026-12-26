@@ -257,12 +257,12 @@ features:
     kind: anchorage
     name: the road of St. Pietro
     modern: 'Canale di San Pietro, off Carloforte'
-    lat_deg: 39.138
-    lon_deg: 8.3198
+    lat_deg: 39.13170
+    lon_deg: 8.33170
     height_m: 0
     depth_fathoms: 6
     bottom: weed
-    fix: moved 15 m to water of 6 m (the first placing read 5.4 m)
+    fix: 'moved 15 m to water of 6 m (the first placing read 5.4 m); then 1,240 m south-east, into 6.2 fathoms, Smyth''s six or seven between Sant''Antioco and Carloforte (3.0 before, close under the town) (package 147, the depth sweep)'
     source: 'Smyth 1828, p. 306: San Pietro with the coast of Sant''Antioco forms a spacious harbour, secure in every wind; a stranger may easily enter by the southern channel and anchor in six or seven fathoms between Sant''Antioco and Carloforte, where I rode out two very severe gales from the N.W. in perfectly smooth water; coming from the northward borrow on Piana to avoid the Secca de'' Marmi in mid-channel; Derrotero 1849, OCR l. 9870 to 9889: the anchorage before the town in 6 or 7 brazas, weed; Lamberti 1844, p. 332: anchor in five and six braccia, weedy bottom (fondo erboso), keeping the Toro open of Sant''Antioco going in; Purdy 1826, p. 84: depths in the road from 4 to 5 and 6 fathoms'
     says: 'The road of St. Pietro off Carloforte, six fathoms, weedy ground, smooth water in any wind; come in by the southern channel, keeping the Toro open of Sant''Antioco.'
 
@@ -800,14 +800,14 @@ features:
     kind: anchorage
     name: the road of Gaeta
     modern: Baia di Gaeta
-    lat_deg: 41.2206
-    lon_deg: 13.5879
+    lat_deg: 41.21940
+    lon_deg: 13.59140
     height_m: 0
     depth_fathoms: 11
     bottom: weed and ooze over mud
-    fix: moved 506 m to water of 10 m (the first placing read 3.1 m)
+    fix: 'moved 506 m to water of 10 m (the first placing read 3.1 m); then 320 m east-south-east, into 10.2 fathoms, Purdy''s 10 to 12, north-east of the town; north of it, where he and the Derrotero have the road, the chart has no such depth, nor had the survey of 1916, 6 1/2 fathoms half a mile north (package 147, the depth sweep)'
     source: 'Purdy 1826, p. 103: the anchorage to the northward and N.W. of the town, with from 10 to 12 fathoms, is spacious; in the middle of the bay the water is deep and the situation open; the most troublesome winds from N.E. to East; Michelot 1709, p. 113: ships may anchor before Gaeta but not in the middle of the bay for the great depth and no shelter from the sea winds; anchored as said, you cannot see the sea from without; Norie 1831, p. 101: the same, the most troublesome winds from N.E. to E.; Derrotero 1849, p. 81: anchor only N of the town, not beyond half the length of its walls; the best place 2 cables from the land in 12 to 14 brazas; Admiralty 1916, pp. 356-357: good anchorage with winds from south through west to north-east; the best in about 6 1/2 fathoms, black mud and clay, half a mile to the northward'
-    says: 'Gaeta road, north of the town in ten to twelve fathoms, oozy ground, spacious and sheltered from the west and south; the winds from N.E. to E. alone trouble it.'
+    says: 'Gaeta road, north-east of the town in ten to twelve fathoms, oozy ground, spacious and sheltered from the west and south; the winds from N.E. to E. alone trouble it.'
 
   - id: garigliano-tower
     kind: tower
@@ -1152,13 +1152,14 @@ features:
     kind: anchorage
     name: the road of Naples
     modern: 'Rada di Napoli, off the Molo San Vincenzo'
-    lat_deg: 40.8289
-    lon_deg: 14.2638
+    lat_deg: 40.82790
+    lon_deg: 14.26330
     height_m: 0
     depth_fathoms: 16
     bottom: 'mud and clay, fine sand'
     source: 'Michelot 1715, p. 78: men of war and large ships anchor farther out, to the S.S.E. of the lanthorn about a mile off, in 30 and 35 fathom; Purdy 1826, p. 110: ships of war generally lie about a mile to the southward of the light-house in 30 or 35 fathoms; p. 110, Mr Smith 1818: the best anchoring-marks are Fort St. Elmo on, or a little open to the westward of, the light-house on the mole-head, and Posilipo point a sail''s breadth or two open to the southward of Castle dell'' Ovo, in from 18 to 14 fathoms, mud and clay; p. 111, a British officer 1817: Posilipo nearly in one with Castle Ovo and the light-house N.W. or N.W. by N., in 10 or 11 fathoms, half a mile from the mole-head, good holding ground; Derrotero 1849, p. 85: the true anchorage is S.S.E. of the light less than a mile off; L''Abeille anchored in 16 fathoms, fine sand; Smyth 1854, p. 178: the tide-hour at Naples given as 11h 20m, though the rise is but a foot or two; the depth taken between Smith''s and the Derrotero''s'
-    says: 'The road of Naples, St. Elmo on with the lantern and Posilipo open south of the Castle dell'' Ovo, in 14 to 18 fathoms, mud and clay; open to the south-west, which sends in a great swell.'
+    says: 'The road of Naples, south-south-east of the lantern and less than a mile off, in sixteen fathoms, mud and clay with fine sand; open to the south-west, which sends in a great swell.'
+    fix: 'moved 120 m south-south-west, into 16 fathoms, the Derrotero''s (11.2 before), south-south-east of the light and two thirds of a mile off; Smith''s marks, St Elmo on with the light and Posilipo open south of the Castle dell''Ovo, now cross among the modern port''s moles, where a frigate has no room (package 147, the depth sweep)'
 
   - id: portici
     kind: town

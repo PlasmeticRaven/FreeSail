@@ -348,16 +348,6 @@ known:
 # holds it now: check (j)'s Penfeld, whose best way in from the sea passes the mooring, and truth
 # 7-1011c, the river at the mooring's depth for a cable either way. No check asks the like of every
 # port's spots (that the water at a spot is no pool, and is joined to the sea): proposed to the lead.
-- key: f-depth:gaeta:anchorage
-  place: 41°13.2′N 13°35.3′E
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 79d
-  most: 1
-- key: f-depth:gaeta:outer_road
-  place: 41°13.2′N 13°35.3′E
-  reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
-  owner: package 79d
-  most: 1
 - key: f-depth:paimboeuf:anchorage
   place: 47°18.1′N 2°03.6′W
   reason: the spot's depth is the pilot's and is not rewritten to the grid; the grid has no such depth within two cables of it (package 111's step 2a), both figures in the finding
@@ -418,11 +408,6 @@ known:
   reason: 'the grid''s modern mole closes the harbour: no way out to sea over the grid''s water between the road and the anchorage (package 111''s step 2b), so the business draws no ship out; that the harbour of the 1790s lay open there is JUDGEMENT, not read. The lead''s ruling of 2026-11-13: it stays shut, no anchorage moved and no patch cut; new chart work, for the cold review'
   owner: package 79c
   most: 1
-- key: f-shallow:bougie
-  place: 36°45.3′N 5°06.2′E
-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least ground drying 0.4 m on the leg to the road of Bougie: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): the spot inside modern works the grid encloses: the deepest way from the road to open water dries 0.4 m (named to the lead, not moved)'
-  owner: package 104
-  most: 2
 - key: f-shallow:calais
   place: 50°58.8′N 1°49.5′E
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.7 m on the leg to Calais road: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): a shoal the pilots give too: the port dry at low water, three fathoms at almost high tide (Faden)'
@@ -442,11 +427,6 @@ known:
   place: 44°24.1′N 8°55.1′E
   reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least ground drying 3.3 m on the leg to the port of Genoa: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): the spot inside modern works the grid encloses: the deepest way from the anchorage to open water dries 0.1 m (named to the lead, not moved)'
   owner: package 79d
-  most: 2
-- key: f-shallow:la-goletta
-  place: 36°51.9′N 10°21.5′E
-  reason: 'its tracks cross water the grid charts under 3 m at its datum on 2 legs, the least 1.9 m on the leg to the road of Tunis: the game''s guard judges land, not depth; listed and not mended (the lead''s ruling of 2026-11-13: only package 111''s own tracks were redrawn) (JUDGEMENT: 3 m, a laden trader''s ten feet at the datum); the cause (the chart session''s tracks step): none of the three: the grid has a way of 6.2 m from the road to 36 57 N 10 24 E that the track does not take (named to the lead, not redrawn)'
-  owner: package 104
   most: 2
 - key: f-shallow:morlaix
   place: 48°40.5′N 3°53.3′W
