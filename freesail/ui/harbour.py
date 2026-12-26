@@ -1205,6 +1205,11 @@ class Harbour:
 
         return seat_refusal(self._program_set(self.settings_or_defaults()[0]["doors"]["codex"]))
 
+    def claude_seat_refusal(self) -> str | None:
+        """Why a director's seat through the second command-line door is not given here, in
+        words for the director; None where it is. Not started by this build yet."""
+        return "the director's seats through that door are not started by this build yet"
+
     # -- what there is -------------------------------------------------------------
 
     def catalogue(self) -> dict[str, Any]:

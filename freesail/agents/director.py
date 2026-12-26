@@ -1568,9 +1568,13 @@ def uncallable_seat(world: Any, text: str) -> str | None:
     doors = _SEAT_DOORS.get(world_of(world))
     order = " ".join(str(text).split())
     seat_order = _SEAT.fullmatch(order)
-    if seat_order is not None and seat_order.group("codex"):
+    if seat_order is not None and seat_order.group("door"):
         if doors is None:
             return "a seat through a command-line agent needs a running harbour"
+        if seat_order.group("door").lower() == "claude":
+            # the second command-line door (carried fault 261)
+            asked = getattr(doors, "claude_seat_refusal", None)
+            return asked() if asked is not None else "this harbour starts no seat at that door"
         return doors.codex_seat_refusal()
     m = _SEAT_MODEL.match(order)
     if doors is None or m is None:
