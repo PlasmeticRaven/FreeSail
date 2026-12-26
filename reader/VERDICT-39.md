@@ -55,3 +55,33 @@ Edges, one line each:
 
 - Where the old captain's model never answers, she comes to be marked "stands in" in play; saved after that and opened in the same build, her marks are put right, and the load blames "an older build" for them. She is commanded all the while.
 - Where he is no longer confined, and is still aboard her, she is marked as his again at the opening. I had it only by setting the mark by hand; I found no road of play to it.
+
+## Added: the same at its root, 94a21b1d (26 December)
+
+**PASS for 94a21b1d, on what it claims,** above 7424365b. One finding beside it, for the lead to rule on: it is worse than the trunk, on a road that I take to be no standard case.
+
+**What it claims is so** (TRIED, `ways.py`). A ship we take, a rules' officer of ours in command, her old captain confined aboard her and his model answering, silent, paused, paused and resumed, let go, or seated again:
+
+| | 7424365b | 94a21b1d |
+|---|---|---|
+| in play, an hour on | silent, paused, resumed: marked as his | nobody's in all six |
+| saved and opened | marks moved, and "an older build" blamed, in those three | as in play in all six, and nothing said |
+
+With a model's officer as her prize master she is that officer's in all of the six, in play and as opened, and nothing is said.
+
+**The finding: the ship is RETAKEN, and her own captain has her again** (TRIED, `back.py`, `prizes.retake`). The game binds his station to him, and nobody tells her rules' captain. His model still has the seat, and she is marked as held by nobody:
+
+| His model, while he was a prisoner | The trunk | 90a3c854 | 94a21b1d |
+|---|---|---|---|
+| answers | his | **nobody's, for the five hours I ran** | **the same** |
+| silent | his | nobody's for less than an hour, then his | the same |
+| paused | his, and paused | his, and paused | **nobody's** |
+| paused and resumed | his | his | **nobody's** |
+
+An order of his own is taken and does not put it right (`after.py`). Saved then and opened, she is marked as his, and an older build is blamed for it. In the one hour I looked at, her rules' captain gave no order over his head; that he is free to is READ, from the marks.
+
+So 90a3c854 has the first row already, and this commit adds the last two.
+
+**Least mend, tried in a copy:** in `prizes._free_people`, after `stations.bind("captain", captain, quiet=True)`, find the seat that has him (`harness_of(world, captain)`) and, where it is not released, call its `_sync_captain()`. He is no longer confined there, so the new question lets it through. With it all four rows are as on the trunk, at once and five hours on.
+
+Tests on 94a21b1d, slow ones in, `test_captain_away_at_load`, `test_captive`, `test_prizes` and `test_captain_not_told`: none had failed, and they had not all ended, when I wrote this.
