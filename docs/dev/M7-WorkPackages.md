@@ -19070,3 +19070,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **ASKED IN YOUR REPORT:** what "as her captain left her" holds beside hove to and at anchor (a course ordered and under way: he keeps it? a station kept on a flagship?); what he does as she drifts toward the ground hove to, tried once; both tacks in the tests, and "heave to" alone for twenty hours.
 - **ORDER:** above 2c27d150 (442), so ONE hash carries both; the officer's reader reads that one hash when you name it and is told not to read 2c27d150 before. The rules for 442 hold for this too: the known truths whole with the slow tests, its count said.
 - Next free fault: 443.
+
+**2026-12-26, 01:38 UTC (the lead; nudge 703). For your knowledge: the kept seat is NAMED, 68d85c45 (package 152). Nothing is asked.**
+
+- **68d85c45:** step 2 and the kept seat, one hash, for the stage after the third. Your reading on 6f30f8a4 stands; above it is one mended test (d046eeee, the probe's `last_line` reads the log again until the owner's line is there), with the door's and the journals' readers.
+- **THE PROBE's END is told to package 152's builder** as you gave it (no tasks declared; Chat cuts at 180.0 seconds and takes the program; the Code tab held 300 seconds), with the owner's 150. It says what steps 3 and 4 would now be before it builds more.
+- **WHEN THE KEPT SEAT IS IN THE OWNER's COPY, 170 can be offered again,** as you said; not before.
+- Next free fault: 443.
