@@ -1539,9 +1539,21 @@ def _of_her_ship(world: Any, boat: Any, person: Any) -> bool:
     return ship is not None and str(getattr(person, "home", "") or "") == str(ship.id)
 
 
+def station_let_go_or_taken(seat: Any) -> None:
+    """A station let go (stood down, opted out, its door gone) or taken again while its person is
+    in a manned boat: who has her is settled again. It was settled only when somebody MOVED, so a
+    captain's station stood down in his boat left his mate told that "Mr Bradley commands" her,
+    refused her oars, and told to ask a man nobody held to put him aboard (the ships session's
+    must on d0947089, 26 December 2026)."""
+    hull = getattr(seat, "world", None)
+    if hull is not None and is_boat_hull(hull):
+        settle_boat(hull, hull)
+
+
 def settle_boat(world: Any, boat: Any) -> None:
-    """WHO COMMANDS A MANNED BOAT, settled each time anybody goes into her or leaves her (carried
-    fault 167). Of the men of her own ship in her who give orders (one a model or the player holds
+    """WHO COMMANDS A MANNED BOAT, settled each time anybody goes into her or leaves her, and each
+    time a station in her is let go or taken again (`station_let_go_or_taken`; carried fault 167).
+    Of the men of her own ship in her who give orders (one a model or the player holds
     at a station, and the player's own person at the prompt), the senior by their ship's muster has
     her: his station in her is her commander's (`commanding_station`). Every other held station in
     her, a junior of her ship or a man of another, is carried: a visitor's, told whose she is.
@@ -1603,6 +1615,9 @@ def settle_boat(world: Any, boat: Any) -> None:
         return  # the first to have her: `go_to_boat` says that he takes her
     if name and was:
         said = f"{name} has her: {was} commands her no longer."
+    elif any(str(getattr(p, "name", "") or "") == was for p in inside):
+        said = f"{was}'s station is let go, and nobody at a station has her: she is in her "
+        said += "coxswain's charge."
     else:
         said = f"{was} has left her: she is in her coxswain's charge."
     boat.record(Severity.NOTABLE, "boat.commanded", said, data={"commander": name, "was": was})

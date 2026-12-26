@@ -57,6 +57,7 @@ topsails`, `heave to`, `I have the deck`, `hire a waterman`, `the places ashore`
 | `go aloft` | "Mr Lawson went aloft into the tops." | the same refusal |
 | `come aboard`, `return aboard` | "... You are aboard already, on the quarterdeck." | "The Amazon's launch hoisted in; her people aboard." (at her side), else "Pulling for the Amazon ..." |
 | `eat` | "A biscuit and a piece of cheese are brought up from the stores; you eat on the quarterdeck, ..." (her coxswain ate) | "... nothing is served out in a boat, and nobody turns in in her. 'come aboard' takes you back to the Amazon." |
+| `drink` | "A pannikin of water is brought up ..." (her coxswain drank; not tried on the trunk by the builder, said by the ships session's reader) | the same refusal as `eat` |
 | `sleep` | "... You are rested: ..." | the same refusal as `eat` |
 
 **The logs.** The ship's log: "Captain Bowen went down into the Amazon's launch." where it said
@@ -203,6 +204,44 @@ was stopped; the push check is that run. `tests/test_known_truths.py` whole with
 section 6. The list of the guards run by name is in the lead's notes and not in a page this
 builder has: the nine files above are those found that read the whole tree, and the lead's list
 is asked for.
+
+### 8b. The ships session's must on d0947089, mended in one commit above it (26 December)
+
+**The must.** Who has a boat was settled only when somebody MOVED (`put_aboard`). So with the
+Nancy's captain and her mate both in her jolly boat, the captain having her, and the captain's
+station stood down there: the mate was still told "the Nancy's jolly boat, which Mr Bradley
+commands ...; the boat Mr Bradley's", `out oars` was refused, and `come aboard` answered "She is
+Mr Bradley's to command: ask him to put you aboard your ship", there being nobody to ask.
+
+**The mend.** `movement.station_let_go_or_taken`, called where a station is released and where
+it is taken again, settles her again:
+
+- `Harness._release`, the one road of every release of a model's station: READ, its two callers
+  are `stand_down` (a stand-down by its own word, by the captain's order, by the ship's unbinding,
+  by a door) and `leave` (an opt-out, the token, a door gone, a session ended).
+- `Harness._reseat_now`, where a released station is taken again.
+- `PlayerSeat.request_stand_down` and `PlayerSeat.stand_down_quietly`, the player's seat let go.
+- NOT covered, because it is not on the trunk: a kept seat let go (package 152). When that piece
+  is on the trunk its letting-go is to be read for whether it passes through `_release`.
+
+TRIED, each a scene of `tests/test_boat_command.py` (truth 7-1135, three tests added):
+
+| the release | tried | what is served |
+|---|---|---|
+| the captain's model stands down by its own word, the mate in her | yes | the boat's log: "Mr Cannon has her: Mr Bradley commands her no longer."; the mate's line "in the Nancy's jolly boat, in command of her, ...; the boat yours"; `out oars` and `give way` carried out; `come aboard` brings the boat home, her captain with her |
+| a stand-down by another's hand (`Harness.stand_down`), then the station taken again in her (`Harness.reseat`, as the desk takes one: a door's act, no order) | yes | at the release the mate has her; at the seating "Mr Bradley has her: Mr Cannon commands her no longer.", the mate told "which Mr Bradley commands" and refused her oars, the captain's `out oars` carried out |
+| the only held station in her let go | yes | "Mr Bradley's station is let go, and nobody at a station has her: she is in her coxswain's charge." (new words) |
+| an opt-out, the token, a door gone, a session ended | by reading only | the same road (`_release`) |
+| the player's seat let go in a boat | by reading only | the same function |
+
+With the mend taken out (`station_let_go_or_taken` made to do nothing) the three new tests fail
+and no other. The file has fourteen tests now. Measured on the commit: `tests/test_boat_command.py`,
+`tests/test_boat_hull.py` and `tests/test_hails.py` with their slow tests, 169 passed; lint and
+format clean.
+
+`drink` in the launch is added to the table of section 1. A boat left with nobody at a station in
+her and a man of her ship aboard whom nobody holds has no word that brings her home but another
+ship's: that is step 2's sixth point (a station let go with nobody at it).
 
 ### 9. Not built in this hash, and left for the steps
 

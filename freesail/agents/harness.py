@@ -4595,6 +4595,10 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        # in a manned boat, who has her now that this station is held again (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
         self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
@@ -5487,6 +5491,10 @@ class Harness:
                     by=by,
                 )
             )
+        # in a manned boat, who has her now that this station is nobody's (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
 
     def _in_the_game(self) -> bool:
         return any(h is self for _hull, h in harnesses_of(game_of(self.world)))

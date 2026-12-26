@@ -53,9 +53,14 @@ class Bid:
         self.w, self.bid = w, []
 
         def act(_last, _turns):
+            if self.leaves:
+                self.leaves = False
+                return reply("", call("stand_down", note="I leave the station."))
             if self.bid:
                 return reply("", call("submit_order", text=self.bid.pop(0)))
             return Reply()
+
+        self.leaves, self.act = False, act
 
         policy = SamplingPolicy.in_lockstep(EVERY, "notable", "urgent")
         self.h = Harness(
@@ -236,6 +241,81 @@ def test_truth_7_1135_the_senior_of_two_held_stations_in_her_has_her(ships):
     if junior.hull == boat.id:  # whoever is in her but her crew goes aboard with him
         assert state.commander == junior.name
         assert "in command of her" in off.told()
+
+
+def test_truth_7_1135_the_captains_station_let_go_in_her_the_mate_has_her_and_comes_home(ships):
+    """The ships session's must on d0947089. The Nancy's captain and her mate, both models, are in
+    her jolly boat and the captain has her; the captain's model stands down by its own word. Who
+    has her was settled only when somebody moved, so the mate was still told "which Mr Bradley
+    commands", was refused her oars, and was told to ask a man nobody held to put him aboard. Now
+    the mate is told that she is his, pulls her, and comes home by `come aboard`."""
+    w, v = H.scene(ships)
+    cap, off = _two_in_her(w, captain, officer)
+    hull = v.crew
+    senior = hull.people.captain
+    boat = boat_of(w, v)
+    junior = next(p for p in w.registry.aboard(boat.id) if p is not senior and p.home == hull.id)
+    assert hull.dealings.boat.commander == senior.name
+    cap.leaves = True
+    until(w, lambda: cap.h.agent.released, "the captain's station was not let go")
+    assert senior.hull == boat.id, "he is in her still"
+    assert hull.dealings.boat.commander == junior.name
+    assert f"{junior.name} has her: {senior.name} commands her no longer." in [
+        e.text for e in boat.log if e.kind == "boat.commanded"
+    ]
+    told = off.told()
+    assert "in the Nancy's jolly boat, in command of her" in told and "the boat yours" in told
+    assert senior.name not in told
+    assert "Out oars" in off.order("out oars") and oars_of(boat.ship).out
+    assert "Give way together" in off.order("give way")
+    w.run(60)
+    answer = off.order("come aboard")
+    assert "Nancy" in answer and "may not" not in answer and "to command" not in answer, answer
+    until(w, lambda: junior.hull == hull.id, "the mate never came home")
+    assert senior.hull == hull.id, "and her captain with him, whom nobody holds"
+    assert not off.h.visiting and off.h.station.name == "officer of the watch"
+
+
+def test_truth_7_1135_the_captains_station_taken_again_in_her_has_her_back(ships):
+    """...and the captain's station, let go in the boat and taken again there as the desk takes a
+    station (`Harness.reseat`, a door's act and no order), has her back: the mate is carried
+    again, told whose she is, and refused her oars."""
+    w, v = H.scene(ships)
+    cap, off = _two_in_her(w, captain, officer)
+    hull = v.crew
+    senior = hull.people.captain
+    boat = boat_of(w, v)
+    junior = next(p for p in w.registry.aboard(boat.id) if p is not senior and p.home == hull.id)
+    cap.h.stand_down("his model's day is done", by="the test")
+    assert cap.h.agent.released and hull.dealings.boat.commander == junior.name
+    assert "in command of her" in off.told()
+    cap.h.reseat(Fake([cap.act], loop=True), identity="another fake", door="runner")
+    w.run(2)
+    assert not cap.h.agent.released and hull.dealings.boat.commander == senior.name
+    assert (
+        f"{senior.name} has her: {junior.name} commands her no longer."
+        in [e.text for e in boat.log if e.kind == "boat.commanded"][-1:]
+    )
+    assert f"which {senior.name} commands" in off.told()
+    assert "may not out oars" in off.order("out oars")
+    assert "Out oars" in cap.order("out oars")
+    assert "in command of her" in cap.told()
+
+
+def test_truth_7_1135_the_only_station_in_her_let_go_she_is_in_her_coxswains_charge(ships):
+    """The one held station in her let go: nobody at a station has her, and her log says so."""
+    w, v = H.scene(ships)
+    cap = Bid(w, nancy(w), captain)
+    cap.order("go to the boat")
+    boat = boat_of(w, v)
+    senior = v.crew.people.captain
+    cap.leaves = True
+    until(w, lambda: cap.h.agent.released, "the captain's station was not let go")
+    assert v.crew.dealings.boat.commander == "" and senior.hull == boat.id
+    assert [e.text for e in boat.log if e.kind == "boat.commanded"][-1] == (
+        f"{senior.name}'s station is let go, and nobody at a station has her: she is in her "
+        "coxswain's charge."
+    )
 
 
 def test_truth_7_1135_a_junior_who_follows_his_captain_into_her_commands_nothing(ships):
