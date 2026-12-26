@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const{b,p}=await L.open();await p.goto('http://localhost:8011/?view=plain');await p.waitForTimeout(3000);const t=await p.innerText('body');console.log(t.split('INSTRUMENTS')[0].slice(-1800));console.log(t.match(/Clock\n.*/)[0]);await L.shot(p,'plain');
+await p.locator('#ship-view').click();await p.keyboard.press('g');await p.waitForTimeout(1500);await L.shot(p,'plain-g');console.log('gl shown',await p.evaluate(()=>getComputedStyle(document.querySelector('#ship-gl')).display));await b.close()})()

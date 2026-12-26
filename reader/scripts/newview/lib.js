@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const S=process.env.S;
+exports.open=async(o={})=>{const b=await chromium.launch({args:o.args||[]});const c=await b.newContext({viewport:{width:1366,height:768}});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log('con',m.text().slice(0,200)));return {b,p}};
+exports.shot=(p,n)=>p.screenshot({path:S+'/vw/'+n+'.png',timeout:90000});
+exports.start=async(p,port,scn,time)=>{await p.goto(`http://localhost:${port}/harbour`);await p.waitForTimeout(1500);await p.getByText('game',{exact:true}).first().click();await p.waitForTimeout(500);await p.selectOption('#s-scenario',{label:scn});if(time)await p.fill('#s-time',String(time));await p.click('#btn-start');await p.waitForTimeout(6000);console.log('after start',p.url())};

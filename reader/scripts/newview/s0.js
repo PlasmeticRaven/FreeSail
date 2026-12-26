@@ -1,0 +1,2 @@
+const L=require('./lib.js');(async()=>{const{b,p}=await L.open();await p.goto('http://localhost:8011/harbour');await p.waitForTimeout(1500);await p.getByText('settings',{exact:true}).first().click();await p.waitForTimeout(800);
+console.log(await p.evaluate(()=>{return [...document.querySelectorAll('input[type=checkbox]')].map(e=>e.id+'|'+e.name+'|'+e.checked+'|'+(e.closest('label,div')||e).innerText.slice(0,40)).join('\n')+[...document.querySelectorAll('button')].filter(e=>e.getClientRects().length).map(e=>e.id+':'+e.innerText).join('|')}));await b.close()})()

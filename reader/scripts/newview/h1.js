@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const S=process.env.S;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:768}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log('con',m.text()));
+await p.goto('http://localhost:8011/harbour');await p.waitForTimeout(2000);await p.screenshot({path:S+'/vw/h1.png',fullPage:true});console.log((await p.innerText('body')).slice(0,7000));await b.close()})()
