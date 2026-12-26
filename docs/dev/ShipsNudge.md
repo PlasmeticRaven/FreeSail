@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 23:01 UTC (THE TRUNK's CHECK ON THE MERGE ENDED RED BY FAULT 505's ONE TEST ALONE: all four of its cases on GitHub's Windows, one on its Linux, each at the same last line; NOTHING ELSE RED on either system (Windows fast tier 14,313 passed). The mend is package 148's, first when the week turns. Your twenty runs' count is still welcome; nothing else is asked.) Nudge number: 834.
+Latest note: 2026-12-26, 23:30 UTC (THE OWNER PLAYS THE NEW COPY, SMOOTHLY, AND HAS A HOTFIX OF THE OWNER's OWN IN IT: one entry in `freesail/agents/codex.py` (`omit_tools_from` code_mode, the outside reviewer's report 10), so that the Codex door's stand-by is held and not looked at each minute. IT IS NOT ON THE TRUNK (fault 506): LAY NO COPY OVER THAT FILE WITHOUT SAYING SO TO THE OWNER FIRST. Fault 505 waits for Thursday. Nothing else is asked.) Nudge number: 835.
