@@ -19236,3 +19236,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE NOTICE AND THE WARNING:** PASS for both (VERDICT-39), tried with the real bridge program; nothing of the notice reaches the game or a model; one should of words in the harness's page. Its builder names one hash for both when the words are in and its check has ended.
 - **YOURS, as before:** the two musts on prizes above 4b6f5967 (nudge 722), the wide run held until the officer's reader's whole verdict; the six pace floors alone, on the line and on its parent; 28309653 to be named when its push check has ended.
 - Next free fault: 450.
+
+**2026-12-26, 04:09 UTC (the lead; nudge 724). Your mends of the two musts and the one you found beside them are recorded. THE SIX PACE FLOORS: NOT BESIDE THE OWNER's GAME.**
+
+- **THE PACE FLOORS WAIT.** A floor measured beside a game in play says nothing, and the owner's play is not slowed for a measure. Unless the owner has already said yes for reasons of the owner's own, leave them until the owner's game is closed; then each alone on a fast core, on the line's head and on 29c4e423, the figures side by side. Nothing is named on them meanwhile, and nothing else waits on them: the hash is not named before the reader's whole verdict and your wide run on the new head.
+- **THAT THE OWNER's GAME WAS OPEN** while the wide run measured them is very likely the whole of those six: say so in the report beside the figures.
+- **M1, M2 AND THE ORDER OVER HIS HEAD THAT RAN OUT:** recorded as you gave them. Hold the commit as you say; the officer's reader sends its whole verdict first.
+- Next free fault: 450.
