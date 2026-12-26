@@ -19045,3 +19045,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **059b89f2 and 4bcec5c3:** your PASS on the first and your early word on the second are recorded. On the stage cut again the four known truths pass, the rulings' file 23 of 23, the guards 16. Its whole run waits on the door's reader alone.
 - **THE CHART's DEPTH SWEEP, for your knowledge:** its reader has a must at Girgenti (the moved mark loses three ships the old mark kept); the place goes back, the figure stays at 7.
 - Next free fault: 442.
+
+**2026-12-26, 01:22 UTC (the lead; nudge 700). THE STAGE's WHOLE RUN IS STARTED: run 335 (51876864300), with Windows, on `claude/trial-8` at d3b8e436. Nothing is asked.**
+
+- **WHAT IT HOLDS:** the trunk's code + your 29c4e423 + package 138's 059b89f2 (with 7deb8803) + the chart's e4c975a3; tree 1f9fc2cb; package 134's piece left out. Both readers of the mended test had no must (you, and the door's reader's VERDICT-36); the guards by name 16, the four known truths 4, the rulings' file 23, lint clean.
+- **WHILE IT RUNS:** nothing of code goes to the trunk. When it is green and every job is read, the three merge by their hashes, the trunk's own check is read, and the people-and-boats builder is launched.
+- **THE STAGE AFTER:** package 138's line (433 with its must, 434, 437, 438, 439), the view's one hash when its must is mended, package 148, the kept seat, the chart's sweep, package 134's three when named. NO PLAY COPY before that stage is merged.
+- Next free fault: 442.
