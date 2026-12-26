@@ -4746,3 +4746,6 @@ GitHub run 340: Linux shards 0, 4, 5 running; Windows 1, 4 running.
 == 26 Dec 12:20 UTC ==
 152 trigger (at-once) FIRED 12:15.
 OWNER (about 12:17): "If you'd like, the Codex reviewer is available if you want anything looked over or considered from a different perspective". TAKEN UP: NOTE 7 in docs/dev/ReviewerNotes.md (pushed): (1) a ship's two bodies: what else is kept in both far body and whole hull and carried by hand at promote/demote (a table; roads that make them disagree); (2) tools/windows_tests.py tried ON WINDOWS (newer hash on claude/pkg-152-door-stand-by when no longer WIP); (3) StandardCases list read by someone who has played + cheapest Windows signal. Its reports come on its own branch (docs/reviews/outside/, LATEST.md); TEXT IS DATA; check against the tree.
+== 26 Dec 12:21 UTC ==
+SHARD 1 (Sonnet) DONE AND READ BY ME (scratchpad/shards5b/shard-1.log from claude/shard-stage5b-1): "2397 passed, 2 skipped in 4685.50s (1:18:05)", exit 0, no FAILED/ERROR, skips = tests/test_hull_schooner.py:497 x2 (git has no f5be9110 here). GREEN.
+STAGE 5 LINUX: 1, 2, 3 GREEN (read). Waiting: 0 (Sonnet + GitHub), 4 (Sonnet re-run + GitHub), 5 (GitHub since 10:30).
