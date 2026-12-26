@@ -4456,3 +4456,12 @@ View: 6ba57cb6 NOT YET (V-37): one must + one should -> view's builder via ships
 Local run restarted 08:04 detached -n 4 on $S/wtStage3b (45 files, 3,889 tests) -> $S/stage5-changed-files.log (ends with "exit N"). First run stopped at 7%: $S/stage5-changed-files-first-stopped.log.
 Awaiting: ships' joined tip (hash+name) -> build final stage-5 tree, run files its tip touches, guards, rulings, lint, push scratch, dispatch whole run. Then tell 138 to re-tip.
 Stage 5 pieces: bc9255de, e6c9b3d4 (named), 6c70d597, a5a8b6ee, 854cb795 (push check 51906126305 was in progress - READ IT), a26241ad, 17d7f044, ships' joined tip. Optional: d37b9803.
+
+== 26 Dec 08:14 UTC ==
+Nudges 765, 766 pushed (7af900add). NEXT NUDGE 767. NEXT FAULT 477. NEXT TRUTH 7-1141.
+SELF-RULE NEW: BEFORE CUTTING A STAGE, RUN guards.sh ON THE JOINED TREE FIRST (before the changed files), not only before the whole run.
+Ships' joined tip NAMED 2f5565829d84536ac214d2b3b60f60674a2070cb (claude/ships-scratch-captain-away-9; check 51919113493 queued) in place of 0c925919 + 09446d78. 138 told 08:12 to re-tip over it AND asked as second reader of the Lent line.
+STAGE 5 RED JOINED by guard 7-999 (viewer_sea.Lent, 17d7f044's). View's builder: trunk in + one line in LEFT_OFF of tools/checkpoint_names.py -> NEW TIP on claude/pkg-135-told replaces 17d7f044. AWAIT its hash (via ships) + 138's yes.
+Trial tree $S/wtStage3b head c5ceca2e7 (= old trial + 2f556582). Local run started 08:09 detached -n 4: 48 changed files + test_checkpoint_rulings --slow -> $S/stage5-changed-files.log (expect the one Lent failure). Guards log: $S/stage5-guards-trial.log (1 failed 15 passed).
+151: second must (officer's reader, boat's second moves consort's standing-tow boat; mend: manned_tick only where acts.acting_station) sent 08:07; one commit above d0947089 with both musts; each reader reads its part.
+Stage 5 pieces now: bc9255de, e6c9b3d4, 6c70d597, a5a8b6ee, 854cb795, a26241ad, 2f556582, + view's new tip. NOT in: d37b9803, 6ba57cb6, d0947089, 138's line.
