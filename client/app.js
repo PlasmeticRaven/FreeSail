@@ -627,6 +627,15 @@
     viewControls();
   }
 
+  /** No ship to draw (a boat under oars, a hull asleep): both views put away, with the new one's
+   *  caption, buttons and hint, so that the last ship drawn does not stand under another's name. */
+  function drawNone() {
+    if (!svg) return;
+    hideGL();
+    noticeGL();
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+  }
+
   function drawShipGL(snap, facing, outs, info) {
     var canvas = glView.canvas;
     if (!root.ShipGL || !canvas) return false;
@@ -763,7 +772,7 @@
     if (box.textContent !== words) box.textContent = words;
     box.hidden = !words;
     if (!how) return;
-    var drawn = glView.on && !glView.none && !glView.lost;
+    var drawn = glView.on && !glView.none && !glView.lost && !!state.ship;
     var orbitWords = !drawn ? "" : glView.deck ? (glView.deckTold ? "" : DECK_WORDS) : glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
     if (how.textContent !== orbitWords) how.textContent = orbitWords;
     how.hidden = !orbitWords;
@@ -774,7 +783,7 @@
   function viewControls() {
     var eye = $("btn-view-eye"), lock = $("btn-view-lock");
     if (!eye || !lock) return;
-    var drawn = glView.on && !glView.none && !glView.lost;
+    var drawn = glView.on && !glView.none && !glView.lost && !!state.ship;
     eye.hidden = !drawn || !!glView.deck;
     lock.hidden = !drawn || !glView.orbit || !!glView.deck;
     var dk = $("btn-view-deck");
@@ -1012,7 +1021,7 @@
         state.shipUndrawn = !!(graph && graph.undrawn);
         if (graph && graph.undrawn) {
           state.ship = null;
-          if (svg) while (svg.firstChild) svg.removeChild(svg.firstChild);
+          drawNone();
           $("ship-name").textContent = graph.name + ": " + graph.undrawn;
           document.title = "FreeSail · " + graph.name;
           return;
@@ -1191,6 +1200,7 @@
       state.ship = data.ship && !data.ship.undrawn ? data.ship : null;
       state.shipFor = followedId(data.snapshot) || "";
       state.shipUndrawn = !!(data.ship && data.ship.undrawn);
+      if (!state.ship) drawNone();
       var observer = data.snapshot && data.snapshot.observer; // no ship followed (package 82)
       document.title = "FreeSail · " + (data.ship ? data.ship.name : observer ? "no ship followed" : "point ship");
       $("ship-name").textContent = data.ship
