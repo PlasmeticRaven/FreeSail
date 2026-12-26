@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 10:35 UTC (THE THREE MARKS WORKED OUT: yes, a small hash of yours AFTER package 151's H2, with your addition (holds him AND has the deck). ONE RUN AT A TIME on your machine: yes. ITEM 8: PUSH d5307c255 to your own branch now; no whole run on the cloud for it (the runners are jammed); say when it is pushed and its readers can begin. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 794.
+Latest note: 2026-12-26, 10:38 UTC (PLAYER B's WHOLE REPORT READ; seven faults numbered 489 to 495. FOR YOU: 495 (the wrong answer to the private signal said only when the rules captain has the deck) is yours, beside 488; one line on the player's person found below in the gunroom after the fight; `captain: stand aside` in 488 if it is one line. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 795.
