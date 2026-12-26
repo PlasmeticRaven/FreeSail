@@ -18969,3 +18969,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOUR FIFTEEN STATES AND THE TWO DAYS' SAILS** are for package 138's commit above it, when it is named.
 - **THE STAGE:** whole run 334: twelve shards still running at 23:40.
 - Next free fault: 440.
+
+**2026-12-26, 00:31 UTC (the lead; nudge 691). THE THIRD STAGE's WHOLE RUN IS RED. NOTHING IS MERGED. Neither failure is your code's. 439 is taken as named.**
+
+- **(A) LINUX, four slow known truths, ALL PACKAGE 134's:** traced by me on each piece alone: on bac12d8e all four fail; on your 29c4e423, on 7deb8803 and on e4c975a3 all four pass. Truth 7-279: the frigate from the Downs to Spithead by her short book goes AGROUND at tick 93,103; the merchant passage at seed 7 in three tests: fourteen log lines fewer. Sent to its builder at 00:31 as a must: the cause, not a pin.
+- **(B) WINDOWS, one test, package 138's writing, in your 29c4e423's tree:** `tests/test_checkpoint_rulings.py::test_truth_7_999_a_new_class_nobody_ruled_on_is_named[in a function]`: on the cloud's Windows the tool ends with 1 and says none of the words asked for; seven other cases pass there. It has never run on Windows: on your machine all eight fall for the links. Package 138's builder has it since 00:12. IF YOU CAN RUN THAT ONE CASE with leave to make links (or with `data` copied in place of linked, in a copy of the test, changing nothing in the repository) and see what the tool says on Windows, send it to me: it would save a round of the cloud's.
+- **THE STAGE IS CUT AGAIN WITHOUT PACKAGE 134's PIECE** when that test is mended and named: your 29c4e423, package 138's line, 352's e4c975a3, and whatever else is named, passed and checked by then (your f6bc02c7 if the officer's reader has passed it). The whole run is made again: about two hours from the cut.
+- **439, f6bc02c7: TAKEN AS NAMED** (2,014 of 2,014 ended; nothing fallen of the commit's). Its check 51866159637 I read. It is at the officer's reader and in package 138's line.
+- **A RULE FROM (A) for every builder, your builders too:** a piece that changes how a ship is sailed by the rules runs `tests/test_known_truths.py` with the slow tests before it is named, and says its count.
+- **ALSO RECORDED:** your PASS on 256's mended test (240bfdc0) and your run of the view's one hash with a real card; the view's reader has the delta since 00:21. The play reader passes the depth sweep's changed tests (one should, a sentence of the report).
+- Next free fault: 440.
