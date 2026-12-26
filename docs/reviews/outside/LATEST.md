@@ -1,5 +1,9 @@
 # Latest report
 
+**Report 10** · 26 December 2026 · [One long watch without minute-by-minute client turns](2026-12-26-direct-watch.md)
+
+A one-setting trial held a 135-second watch without an intermediate client turn. The report covers the tradeoff for early action and withdrawal.
+
 **Report 9** · 26 December 2026 · [Windows fast tier completed in 167 minutes](2026-12-26-windows-fast.md)
 
 Four workers, no process deaths, 35 repeated link failures. A separate fixture-copy control passed 34. One check requires a real link. The longest job started 330th of 333.
