@@ -659,7 +659,7 @@ def possess(
         promote(world, captor)
         captor.dealing_tick = tick
         captor_hull = _hull(captor)
-    if captor_hull is not None and prize_hull is None and getattr(prize, "brain", None) is not None:
+    if captor_hull is not None and prize_hull is None:
         # ONE ROAD FOR A PRIZE's COMPANY (package 151; the standard cases' first playing, case
         # 5): a prize with no hull was manned "on the record", her prize master's name written
         # and the man left standing on his own quarterdeck, her prisoners a count and no people.
