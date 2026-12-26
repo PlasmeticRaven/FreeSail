@@ -2984,6 +2984,9 @@
       heel,
       view.light.sun
     );
+    // what follows is laid as upright for being heeled already, and not for floating of itself as her
+    // boat does
+    gl.uniform4f(gl.getUniformLocation(sp, "uAfloat"), 0, 0, 0, 0);
     if (rq.length) {
       // the spars: each a quad of its true width about its axis, turned to the sun
       gl.bindBuffer(gl.ARRAY_BUFFER, c.rodShadow.buf);

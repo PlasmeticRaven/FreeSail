@@ -926,7 +926,7 @@ def test_a_ship_behind_another_is_said_to_be_behind_her(looker):
     w = _sees("frigate-36.yaml", [("seventy-four", 40.0, 180), ("cutter", 45.0, 1200)])
     framed, about = _from_her_deck(looker, w, "40")
     assert (framed["shown"], framed["behind"], framed["hidden"]) == (1, 1, 0), framed
-    assert "1 lies that way and cannot be seen: another ship is in the way" in about, about
+    assert "1 lies that way and is covered, in whole or in part, by another ship" in about, about
 
 
 def _drawn_with(looker, w, facing: str, moved: Any) -> tuple[dict[str, Any], str]:
@@ -951,7 +951,7 @@ def test_a_sliver_of_a_ship_between_anothers_masts_is_no_ship(looker):
     framed, about = _drawn_with(looker, w, "43", moved)
     assert 2500 < framed["strong"][1] < 20_000, framed
     assert (framed["shown"], framed["behind"]) == (1, 1), framed
-    assert "1 lies that way and cannot be seen: another ship is in the way" in about, about
+    assert "1 lies that way and is covered, in whole or in part, by another ship" in about, about
 
 
 def test_a_ship_beyond_the_land_is_said_to_be_hidden_by_it(looker):
@@ -1090,8 +1090,24 @@ def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie
     cut = {"of": 12, "shown": 7, "behind": 1, "untold": 4, "elsewhere": [27]}
     assert _about(cut, True, 14) == (
         "Of the 14 other ships in sight, the 12 nearest are drawn, and at least 7 are in the "
-        "picture; 1 lies that way and cannot be seen: another ship is in the way; there was not "
-        "the time to look for the other 4. Another lies 27 degrees from the bow to starboard."
+        "picture; 1 lies that way and is covered, in whole or in part, by another ship; there was "
+        "not the time to look for the other 4. Another lies 27 degrees from the bow to starboard."
+    )
+    # one who shows in part, or touches another, is not said to be out of all sight: a sharp eye may
+    # tell her (the view's reader, nudge 694); of one, and of more than one
+    way = "that way and"
+    alone, two = {"of": 1, "shown": 0}, {"of": 5, "shown": 1, "behind": 2, "against": 2}
+    assert _about(alone | {"against": 1}, True, 1).startswith(
+        f"The one other ship in sight is not in the picture; she lies {way} is not easily told "
+        "from what she touches in it, a ship or this one's gear."
+    )
+    assert _about(alone | {"behind": 1}, True, 1).endswith(
+        f"; she lies {way} is covered, in whole or in part, by another ship."
+    )
+    assert _about(two, True, 5) == (
+        "Of the 5 other ships in sight, 1 is in the picture; "
+        f"2 lie {way} are covered, in whole or in part, by another ship; "
+        f"2 lie {way} are not easily told from what they touch in it, a ship or this one's gear."
     )
     assert _about({"of": 4, "shown": 0, "far": 3, "untold": 1}, False, 4).startswith(
         "Of the 4 other ships in sight, none that there was the time to look for is in the "
@@ -1102,6 +1118,43 @@ def test_the_words_of_a_picture_say_how_many_are_in_sight_and_how_the_others_lie
     none = {"of": 3, "shown": 0, "untold": 3, "elsewhere": [27, 30, 40]}
     assert "has. The nearest lie 27 degrees" in _about(none, True, 9)
     assert "has. They lie 27 degrees" in _about(none, True, 3)
+
+
+@pytest.mark.parametrize(
+    "why, of_one, of_two",
+    [
+        ("hidden", "cannot be seen: this ship's own side or gear is in the way", None),
+        (
+            "behind",
+            "is covered, in whole or in part, by another ship",
+            "are covered, in whole or in part, by another ship",
+        ),
+        (
+            "against",
+            "is not easily told from what she touches in it, a ship or this one's gear",
+            "are not easily told from what they touch in it, a ship or this one's gear",
+        ),
+        ("land", "cannot be seen: the land is in the way", None),
+        ("far", "cannot be made out in it, so small or so faint", None),
+    ],
+)
+def test_why_a_ship_is_not_in_the_picture_is_said_of_one_and_of_more(why, of_one, of_two):
+    """Every sentence, whole (the view's reader on 77f9816b, nudge 698): of two beyond the land it
+    was "the land are in the way"."""
+    from freesail.ui.painter import WHY_NOT
+
+    assert why in {k for k, _ in WHY_NOT} and len(WHY_NOT) == 5
+    in_it = "Of the 4 other ships in sight, 1 is in the picture; "
+    for n, words in (
+        (1, f"1 lies that way and {of_one}"),
+        (2, f"2 lie that way and {of_two or of_one}"),
+    ):
+        assert _about({"of": 4, "shown": 1, why: n}, True, 4) == f"{in_it}{words}."
+    alone = _about({"of": 1, "shown": 0, why: 1}, True, 1)
+    assert (
+        alone
+        == f"The one other ship in sight is not in the picture; she lies that way and {of_one}."
+    )
 
 
 def test_a_shelved_picture_is_opened_again_by_the_call_that_made_it():

@@ -6,6 +6,7 @@
 - **She floats on the sea the orbit draws:** on the water's own line where she lies, not at the
   ship's heave, which had her over the troughs and under the crests.
 - **She has an inside,** seen from above alone: the sea does not show through her.
+- **She floats alone:** the ship's own shadows are where they are with no boat in tow.
 
 Skipped cleanly where Playwright, its browser or WebGL2 is missing.
 """
@@ -246,6 +247,81 @@ def test_her_boat_floats_on_the_sea_that_is_drawn_and_the_sea_does_not_show_thro
             assert abs(m["heaved"] - m["meant"]) > 3, (way, m)  # the two are told apart
             assert m["seen"] > 0.95, (way, m)
             assert m["filled"] > 0.97, (way, m)
+        assert not pg.errors
+    finally:
+        take_aboard(world.ship)
+        pg.close()
+
+
+# The ship herself under the sun, with her boat in tow and with none, in the served sea at the
+# moment within two minutes when the line her boat floats on would put the ship's middle farthest
+# from her heave (`off`, metres). Of the pixels that are hers in both pictures (`hers`, none of the
+# boat's or the painter's): how many are lit otherwise in the one than in the other, and how many
+# the sun's shadows change at all (`shaded`)
+SHADED = """(p) => {
+  const S = window.FreeSailApp.state, G = window.ShipGL, snap = S.snapshot;
+  const sw = G.seawayOf(snap.seaway, snap.ship.heading, 0);
+  const sk = window.Projection.buildSkeleton(S.ship, snap);
+  let best = null;
+  for (let t = snap.tick; t < snap.tick + 120; t += 0.5) {
+    const sea = G.seawayAt(sw, t), line = G.afloatOf(sk, sea.waves);
+    const off = Math.abs(line[1] - line[0] * line[2] - sea.heave);  // where her own middle is put
+    if (!best || off > best.off) best = {off: off, heave: sea.heave, waves: sea.waves};
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000;
+  canvas.height = 700;
+  canvas.style.cssText = 'position:absolute;left:0;top:0;width:1000px;height:700px';
+  document.body.appendChild(canvas);
+  const draw = (skel, shadow) => {
+    G.render(canvas, skel, p.facing, 0, {
+      orbit: {tilt: p.tilt, zoom: 1}, pxRatio: 1, light: p.sun, shadow: shadow, hull: 'flat',
+      heave: best.heave, waves: best.waves,
+    });
+    const gl = canvas.getContext('webgl2'), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    const px = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const ids = G.passes(canvas).ids, hers = new Uint8Array(w * h);
+    for (let i = 0; i < ids.length; i += 4) {
+      const n = ids[i] + 256 * ids[i + 1] + 65536 * ids[i + 2];
+      const f = n > 0 ? skel.figures[n - 1] : null;
+      if (f && f.kind !== 'boat' && f.cls !== 'painter') hers[i / 4] = 1;
+    }
+    return {px: px, hers: hers};
+  };
+  // with no boat there is no line for one to float on: `afloatOf` keeps her place on the skeleton
+  const none = Object.assign({}, sk, {
+    figures: sk.figures.filter((f) => f.kind !== 'boat'), __boatAt: undefined,
+  });
+  const towing = draw(sk, true), alone = draw(none, true), sunny = draw(none, false);
+  const out = {off: best.off, hers: 0, otherwise: 0, shaded: 0};
+  const unlike = (a, b, k) =>
+    [0, 1, 2].reduce((s, c) => s + Math.abs(a.px[4 * k + c] - b.px[4 * k + c]), 0) > 24;
+  for (let k = 0; k < towing.hers.length; k++) {
+    if (!towing.hers[k] || !alone.hers[k]) continue;
+    out.hers++;
+    if (unlike(towing, alone, k)) out.otherwise++;
+    if (unlike(alone, sunny, k)) out.shaded++;
+  }
+  canvas.remove();
+  return out;
+}"""
+
+
+def test_the_ships_own_shadows_are_the_same_with_her_boat_in_tow_and_with_none(gl_browser, gl_game):
+    """The view's reader on 6e810da1 (nudge 686): in a seaway the shadow of every spar was lifted
+    and tilted by the line her boat floats on, forty metres off. Old: 300 of the ship's pixels lit
+    by shadows not in their places; now none."""
+    world, driver = gl_game.world, gl_game.driver
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        put_in_tow(world.ship)
+        with driver.lock:
+            driver.emit_snapshot()
+        pg.wait_for_function("() => window.FreeSailApp.state.snapshot.boats[0].place === 'in_tow'")
+        got = pg.evaluate(SHADED, {"facing": 1.2, "tilt": 0.9, "sun": [0.36, -0.48, 0.8]})
+        assert got["off"] > 1.0 and got["hers"] > 20_000 and got["shaded"] > 1000, got
+        assert got["otherwise"] <= 20, got
         assert not pg.errors
     finally:
         take_aboard(world.ship)
