@@ -1207,6 +1207,33 @@ def test_the_desktop_entries_are_shown_first_and_written_on_the_word(port, clien
     assert shown["place_by"] == written["place_by"] == state["desktop"]["place_by"] == "settings"
 
 
+@pytest.mark.parametrize("wait", [None, 50, 150, 170, 171, 14330])
+def test_a_wait_the_clients_chat_would_cut_is_remarked_on_and_kept(port, client, wait):
+    """Package 152: said where the number is kept and where an entry is shown and written, for
+    any over 170 seconds; and it is a word, so the number goes into the entry as it was set."""
+    s = client.get("/api/harbour/settings").json()["settings"]
+    s["doors"]["desktop"]["wait"] = wait
+    r = client.post("/api/harbour/settings", json={"settings": s}).json()
+    assert r["settings"]["doors"]["desktop"]["wait"] == wait
+    words = (
+        f"The desktop client's wait is {wait} seconds. The app's chat cuts a call at 180 seconds "
+        "and closes the bridge with it; 150 is under that."
+        if wait and wait > 170
+        else ""
+    )
+    assert r["said"] == ([words] if words else [])
+    for write in (False, True):
+        body = {"stations": ["captain"], "write": write}
+        out = client.post("/api/harbour/desktop", json=body).json()
+        args = out["entries"]["freesail-captain"]["args"]
+        assert args[args.index("--wait") + 1] == str(wait or 50)
+        assert out["long_wait"] == words and out["written"] is write
+    script = (ROOT / "client" / "harbour.js").read_text(encoding="utf-8")
+    for mark in ('"Written to "', "would read as below"):
+        (line,) = [x for x in script.splitlines() if mark in x]
+        assert '(r.long_wait ? "\\n" + r.long_wait : "")' in line
+
+
 def test_the_page_does_not_say_to_restart_the_client_for_a_file_the_client_never_reads():
     """The door's reader, on bca3207b and then on c3af4e1e. With the entries written to
     a file that the variable names, the page said "Quit the desktop client fully and
