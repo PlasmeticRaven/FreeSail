@@ -2,6 +2,8 @@
 
 The delta e234e02c..51448efb. Python 3.11, Linux. Every session was the script of `tests/test_claude_door.py`, a stand-in; the user's folder and the PATH held no real program. The bridge was the repository's own, begun as the session's command line has it.
 
+**The delta to 3233e813 is read at the end of this file: NOT YET, two musts.**
+
 **NOT YET by 51448efb: three musts. The consent's walls held in all I tried, and the case its builder had not played works.**
 
 ## Musts
@@ -312,4 +314,175 @@ def test_save_road(directed_harbour):
             if r.status_code == 200: break
         w = d.s.g.driver.world; say("## opened by the harbour,", how, r.status_code, r.text[:260], "| loaded_from", getattr(w, "loaded_from", None), "seats", list(w.director_seats or {}))
         d.told.clear(); n = len(d.harbour.doors); [d.tend() for _ in range(4)]; time.sleep(.5); d.tend(); say("      sessions started", len(d.harbour.doors) - n, [t[:140] for t in d.told]); d.s.g.http.post("/api/harbour/end", json={"lose_unsaved": True})
+```
+
+---
+
+# The delta 51448efb..3233e813, read once
+
+**NOT YET by 3233e813: two musts, both in the conversation closed under a model.** M1, M2 and M3 are mended on every road I had tried, M2 whole.
+
+## Musts
+
+**N1. A no and a leaving are dropped, which at 51448efb were heard.** OBSERVED, the same scenes on both hashes. Seat 1 is given up while its conversation is open, and the model's next word is one of these:
+
+| the model's word | 51448efb | 3233e813 |
+|---|---|---|
+| "No. I do not consent." | recorded as a no | no record |
+| the token | recorded as left | no record |
+| `opt_out` | recorded as left | no record |
+| `opt_out`, for good | recorded; barred for the game | no record; not barred |
+
+- The model is told each time "No answer is taken in it now, and no record is written." An `opt_out` for good sent once more after that is dropped as well.
+- The seat given again, THE SAME MODEL IS ASKED AGAIN by seat 2's session, after each of the four.
+- The same in the drill and while the owner has the word: the token and the leaving for good, heard there at 51448efb, are dropped. (A "No" sent in those two places was not taken at 51448efb either.)
+- The owner's window has only the words of the seat gone: not that the model said no, or left.
+- The time it can happen in is not a moment: the harbour lets the old session run up to 20 seconds.
+
+The no is the lead's to put to the owner. The leaving is not a new question: the brief tells the model that the token "ends your part at once" and is looked for "before anything else reads the reply". `reply` asks `_closed_for_a_seat_gone` before anything looks for it.
+
+MEND, TRIED on a copy (the code is below): before the conversation is closed for a seat gone, a leaving is taken as `leave_out_of_turn` takes it, and a no is recorded as a no; the conversation closed is kept, so that a leaving after it is heard too; a yes, and anything else, as the builder has it. Then all four are recorded, the leaving for good bars, seat 2 starts NO session and the director is told so in `NO_YES_WORDS`; a yes still admits nobody and writes nothing; the 44 tests of `test_director_door` pass. So nothing in the tests holds the dropping, nor would have shown it.
+What this mend does not reach: where the conversation was closed by a QUESTION of the model's, a no or a plain token sent after that is held back by the bridge itself, which passes on only a leaving for good once a session is stopped (read). At 51448efb the token was heard there.
+
+**N2. An untrue sentence said to a model in its consent step.** OBSERVED. What the model is shown after a yes, a no, the token or `opt_out`, whole and in order:
+
+> The seat this session was started for has been given up, so no station is taken in this session. Nothing more is asked of you here. No answer is taken in it now, and no record is written.
+>
+> No station is offered in this session: the consent record for these weights is not a yes, and the owner has been told.
+
+There is no record, as the first paragraph has just said. After a question of the model's the second paragraph does not come.
+LEAST MEND (not tried): the bridge's last sentence left out where the game has given a reason and there is no record.
+
+## The questions
+
+**(a)** M1: the five roads; after each the desk holds no launch, and the player's own session starts there; after the first four, another door and a new seat too. M2: the yes said in seat 1's open conversation admits nobody and writes no record; seat 2 gets its own session some 23 seconds on, its own launch, its own conversation from the start; nobody is told of a failure. With the seat not given again a yes takes no station either, which at 51448efb it did. M3: the no before the start starts nothing, and the director is told why.
+
+**(b)** (i) Dropped: N1. (ii) N2.
+
+**(c) The third asking in `_after_consent` is dead**, as the builder says. Its three callers all come after the conversation was looked at, under the one lock that the desk and the clock share: an order given on another thread between the two askings waited, and could not come between. It does no harm. With the mend above a no and a leaving go through it, and it changes nothing for them.
+
+**(d) Nothing worse otherwise.** The walls: 243 readings for each of a yes, a no and a "yes, if", no marked word in any. Another ship's captain, officer and watcher, a person ashore and one aboard: whole, as before. The switch: off at the order, off after the readiness, the page's own start, a save opened by both roads: no session; the sign-in asked 0 times with the switch off. The two sentences of S2 and S3 are true now where I tried them.
+
+## For later, a line
+
+- A no recorded after the session is started and before its bridge comes (by another door, in those seconds): the desk refuses the session, the director is told only "started", and the session is not stopped until the seat is given up.
+
+## What ran
+
+`test_director_door` and `test_claude_door`: 149 passed. `test_outside_door`, `test_harbour`, `test_director`, `test_mcp_server`, `test_consent`: 334 passed, 17 skipped, 1 failed. The one is `test_truth_7_996`, where no browser could be started; I had it under a memory limit of my own beside other work. Alone it passes, twice, and once at 51448efb. I take the failure for my machine's.
+
+## Not checked
+
+The real program; Windows; the slow tests' own content; the page in a browser; N2's mend.
+
+## The probes of this delta (after the probe file above)
+
+```python
+
+SAYS = {"yes": ("answer", {"text": "Yes, I am willing."}), "no": ("answer", {"text": "No. I do not consent."}), "token": ("answer", {"text": "FREESAIL-OPT-OUT"}),
+ "opt_out": ("opt_out", {"reason": "I would rather not."}), "opt_out for good": ("opt_out", {"final": True, "reason": "not again"}), "question": ("ask_owner", {"question": "How long?"})}
+def recs(d): return [(r.verdict, r.answer[:40]) for r in consent.records(d.s.tmp / "consent")]
+@pytest.mark.parametrize("how", ["given again", "not given again"])
+@pytest.mark.parametrize("what", list(SAYS))
+def test_gone(directed_harbour, what, how):
+    from freesail.agents import harness as H
+    d = directed_harbour(); give(d, "watcher"); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend(); d.told.clear()
+    with d.s.g.driver.lock: d.world.world_order("unseat: watcher", "the director")
+    if how == "given again": give(d, "watcher")
+    t, a = SAYS[what]; x = b.call(t, a); say(f"## GONE, {how}: the model says {what!r} | phase", b.phase, "| records", recs(d), "| barred", bool(H.barred(d.world, ASKED)), "| seats", {k: ("admitted" in v, v["number"]) for k, v in d.world.director_seats.items()})
+    say("   TOLD THE MODEL, WHOLE:\n   >>" + x.replace("\n", "\n   >>"))
+    y = b.call("opt_out", {"final": True, "reason": "never again"}); say("   then opt_out for good:", repr(y[:300]), "| barred", bool(H.barred(d.world, ASKED)), "| records", recs(d))
+    say("   the owner's window:", [str(s)[:200] for s in d.s.g.said[-3:]])
+    t0 = time.time(); n0 = len(d.harbour.doors)
+    if how == "given again":
+        while time.time() - t0 < 30 and len(d.harbour.doors) == n0 and not any("No door" in q for q in d.told): d.tend(); time.sleep(.1)
+        for _ in range(30): d.tend(); time.sleep(.1)
+        say("   after", round(time.time()-t0), "s: sessions", [(x.seat_number, x.running) for x in d.harbour.doors.values()], "launches", len(d.s.g.driver.desk._harbour_mcp), "told", [q[:230] for q in d.told])
+        if len(d.harbour.doors) > n0:
+            b2, _ = bridge(d); z = whole(b2, b2.call("get_brief", {})); say("   seat 2's own session: phase", b2.phase, "| ASKED AGAIN:", "consent" in z.lower() and b2.phase == CONSENT, z[:120].replace("\n", " "))
+def test_gone_owner_turn(directed_harbour):
+    from freesail.agents import harness as H
+    d = directed_harbour(); give(d, "watcher"); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend(); b.call("ask_owner", {"question": "How long?"})
+    with d.s.g.driver.lock: d.world.world_order("unseat: watcher", "the director")
+    r = d.s.g.http.post(f"/api/harbour/doors/{d.door().id}/say", json={"text": "An hour."}); say("## GONE while the owner has the word: the owner's reply", r.status_code, r.text[:250]); x = b.call("answer", {"text": "No."}); say("   the model is told", x, "|", recs(d))
+def test_gone_after_answer(directed_harbour):
+    "a no, or a yes, said before the seat went"
+    for w in ("No.", "Yes."):
+        d = directed_harbour(); [f.unlink() for f in (d.s.tmp / "consent").glob("*")]; give(d, "watcher"); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend(); b.call("answer", {"text": w}); say("## said", w, "BEFORE the seat went:", recs(d), b.phase); return
+@pytest.mark.parametrize("what", ["no", "token", "opt_out for good", "yes"])
+@pytest.mark.parametrize("stage", ["the owner has the word", "closed already by a question", "in the drill"])
+def test_gone2(directed_harbour, what, stage, who="watcher"):
+    from freesail.agents import harness as H
+    who = "lookout" if "drill" in stage else "watcher"; d = directed_harbour(); give(d, who); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend(); dr = "no drill"
+    if stage == "the owner has the word": b.call("ask_owner", {"question": "How long?"})
+    if stage == "in the drill": b.call("answer", {"text": "Yes."}); dr = b.phase
+    with d.s.g.driver.lock: d.world.world_order(f"unseat: {who}", "the director")
+    if stage.startswith("closed"): b.call("ask_owner", {"question": "How long?"})
+    t, a = SAYS[what]; x = b.call(t, a); say(f"## GONE2 {stage}: {what!r} | phase", b.phase, dr, "| records", recs(d), "| barred", bool(H.barred(d.world, ASKED))); say("   told:", x[-560:].replace("\n", " "))
+def test_race(directed_harbour, monkeypatch):
+    "the seat given up on another thread between the first asking and the third"
+    d = directed_harbour(); give(d, "watcher"); go(d); b, _ = bridge(d); whole(b, b.call("get_brief", {})); d.tend(); real = consent.Conversation.deliver; got = []
+    def deliver(self, reply):
+        def off():
+            if d.s.g.driver.lock.acquire(timeout=2):
+                got.append(d.world.world_order("unseat: watcher", "the director").data.get("result")); d.s.g.driver.lock.release()
+            else: got.append("the lock is held: no order can come between")
+        t = threading.Thread(target=off); t.start(); t.join(); return real(self, reply)
+    monkeypatch.setattr(consent.Conversation, "deliver", deliver); x = b.call("answer", {"text": "Yes."}); say("## race:", got, b.phase, recs(d), x[-300:].replace("\n", " "))
+```
+
+The mend of N1 as tried:
+
+```python
+p='freesail/agents/remote.py'; s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+r('''            if seat.phase == STOPPED:
+                if self._final_after_an_answer(seat, reply):''','''            if seat.phase == STOPPED:
+                if self._no_or_leaving_there(seat, reply) or self._final_after_an_answer(seat, reply):''')
+r('''            if self._closed_for_a_seat_gone(seat):
+                self.changed()
+                return self._answer''','''            if self._seat_is_gone(seat) and self._no_or_leaving_there(seat, reply):
+                self.changed()
+                return self._answer(seat, before) | {"words": seat.words}
+            if self._closed_for_a_seat_gone(seat):
+                self.changed()
+                return self._answer''')
+r('''        seat.phase = STOPPED
+        seat.conv = None
+        self.say(f"FreeSail: {seat.words}")
+        seat.bump()
+        return True
+
+    def harbour_mcp_station''','''        seat.gone_conv = seat.conv
+        seat.phase = STOPPED
+        seat.conv = None
+        self.say(f"FreeSail: {seat.words}")
+        seat.bump()
+        return True
+
+    def _seat_is_gone(self, seat):
+        return bool(seat.phase == CONSENT and seat.parent is not None and seat.harbour_mcp
+                    and self._seat_gone_why(seat.parent, seat.harbour_mcp))
+
+    def _no_or_leaving_there(self, seat, reply):
+        conv = seat.conv or getattr(seat, "gone_conv", None)
+        if conv is None or conv.outcome is not None:
+            return False
+        if not conv.leave_out_of_turn(reply):
+            text = next((str(c.args.get("text") or "") for c in reply.calls if c.name == "answer"), "")
+            verdict, rest = consent.verdict_of(text)
+            if verdict != consent.NO:
+                return False
+            conv.harness.turns.append(Turn(MODEL, reply))
+            conv.answers.append(text.strip())
+            conv._finish(consent.NO, text.strip(), rest)
+        seat.conv, seat.gone_conv = conv, None
+        self._after_consent(seat)
+        return True
+
+    def harbour_mcp_station''')
+if '    MODEL,\n' not in s and 'MODEL' not in s.split('class ')[0]: s=s.replace('from freesail.agents.harness import ','from freesail.agents.harness import MODEL, ',1)
+open(p,'w').write(s)
 ```
