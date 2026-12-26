@@ -4840,3 +4840,10 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - MERGE ORDER on trunk: d7944c93, a8cd8e72f, b99d9011, d37b9803, d932eee0, 94064437, 6a4789cfd, 7aea1599, 1cf6a67e6; verify non-docs tree = e2f50d2f4. Push cancels queued trunk check 51951997605 (say so).
 - Last nudge 826 (0f43780cc). Next fault 505. Next truth 7-1151. Check-in armed ~16:10.
 - OWNER NOT YET TOLD (as of 15:38): 149 out + why; 149 was mislabelled "first outside-door piece" (it is casualties by lot); B3; expected merge ~17:15-17:30.
+
+## 26 Dec 17:25 UTC: THE PLAY COPY IS MERGED (trunk be78f8265; docs tip d4b533f24, nudge 827)
+- B3 six shards READ: 16,405 passed, 2 failed (the two expected 7-1129), 10 xfailed, 0 skipped = all 16,417 non-pace tests. Both readers passed a8cd8e72f (VERDICT-43 view's, VERDICT-48 door's). Final tree checks: lint, 16 guards, 23 passed.
+- Merged 17:23 by hashes d7944c93, a8cd8e72f, b99d9011, d37b9803, d932eee0, 94064437, 6a4789cfd, 7aea1599, 1cf6a67e6. Non-docs tree == e2f50d2f4. Old trunk check 51951997605 CANCELLED (read). New check 51982031093 on be78f8265: READ WHEN ENDED.
+- NEXT: owner told (17:25 message, with the note) -> push trial-5 by `bash $S/lanepush.sh /home/user/FreeSail claude/trial-5 "<label>"` (trial-5 tip was f9af62e74, held PROVISIONAL.md; trial-* starts no checks) -> nudge 828 to ships (make the owner's copy; note at $S/copy-note.md).
+- OWED next week: FaultIndex states for the merged mends (404, 433, 434, 437, 438, 450, 493...); tell 149/138 order; archive Sonnet sessions.
+- Last nudge 827. Next fault 505. Next truth 7-1151.
