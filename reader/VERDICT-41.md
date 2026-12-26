@@ -34,7 +34,7 @@ The first of each takes one to two seconds more, for the browser to start. The o
 
 ## 2. The seven test files
 
-READ, each change. Where a test opened the page for the plain drawing it now says `?view=plain`; where it said `?view=svg`, a word the page never knew, the same. The two of the old default hold the new one, and the plain one by the address and by the key as well. The settings' box has a test of its own. Nothing is let through that was held. TRIED: the six files of the page whole, slow ones in: passed. `test_picture_gl.py` I have not run again on this commit.
+READ, each change. Where a test opened the page for the plain drawing it now says `?view=plain`; where it said `?view=svg`, a word the page never knew, the same. The two of the old default hold the new one, and the plain one by the address and by the key as well. The settings' box has a test of its own. Nothing is let through that was held. TRIED: the six files of the page whole, slow ones in: passed. `test_picture_gl.py` and `test_settings.py`, whole, slow ones in: passed.
 
 ## 5. The slowed clock
 
