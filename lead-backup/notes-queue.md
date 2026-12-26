@@ -4380,3 +4380,8 @@ CLOSE-OUT DRAFTER outline (04:45): finds differing from proposal 2(b): (1) "save
 - 06:05: SHIPS NAMED 6dadf3c8 (443/259/444 joined) for STAGE 5; its Windows machine 1,535 of 1,535 passed; awaits the view's reader's verdict (fired 05:49). Record in nudge 740.
 - 06:08: OFFICER's READER early MUST on 31e59458: chart_marks (the player's pencil) not compared by _all_in -> still lost; passed to 138 (fired 06:08) with the tenet: go through every top-level save key; default unknown key = not this game's; guard test. Commit held until both whole verdicts. RECORD IN NUDGE 740 (also 6dadf3c8 named).
 - 06:10: nudge 740 pushed; TRUNK CHECK 51897625240 GREEN, six read, owner told. NEXT NUDGE 741.
+- 06:11: nudge 741: 6dadf3c8 PASSED by view's reader (V-35) -> STAGE 5; fault 467 numbered. NEXT NUDGE 742; NEXT FREE FAULT 468.
+- 06:17: nudge 742 pushed. NEXT NUDGE 743; NEXT FREE FAULT 468; NEXT FREE TRUTH 7-1141.
+- 134 NAMED 854cb795 (anchor piece; data + pins): needs ships to PASS THE PINS (asked nudge 742) + its push check 51906126305 read -> STAGE 5. Fortitude ruled same loss (370). Pace cause part (450): af6f88e8 reports.tick per tick -> ships, small hash later.
+- 6c70d597 (467 + should) above 6dadf3c8: delta with view's reader (fired 06:16); named by ships when files end -> stage 5 tip instead of 6dadf3c8.
+- STAGE 5 candidates now: 6dadf3c8/6c70d597, 854cb795, chart's sweep, 17d7f044, 18609f25, 09446d78 (+138's line after re-tip), 9743912b, 31e59458+1.
