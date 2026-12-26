@@ -15,6 +15,14 @@
 # The datum: UNVERIFIED; the modern port in the grid.
 #
 # The stance. The regency of Algiers' (the nations table, `algiers`), neutral to a King's ship as to every flag the table has. Its corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade. Decision 67: what is true of the port only for some years is said with its years; the French conquest of the 1830s, after the range, is said and not written as a row.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilot's is
+# lost. Bérard anchors in 14 and 15 brasses with the mosque NNW, and the Derrotero in 15 to 18
+# brazas with the town NW: the mark has the depth, twelve fathoms, and the town north-west by
+# west. The mosque NNW cannot be kept: on that bearing the chart has seven fathoms at the most.
+# The Admiralty's survey of 1913 (p. 391) has 10 and 11 fathoms two cables from the town, where
+# the chart has land or under one: the ground is wrong there, and is not mended here (carried
+# fault 415).
 
 id: collo
 name: Collo
@@ -25,20 +33,20 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: collo-road
   name: the bay of Collo
-  lat_deg: 36.9964
-  lon_deg: 6.5848
-  depth_fathoms: 13
+  lat_deg: 36.99293
+  lon_deg: 6.58718
+  depth_fathoms: 12
 anchorage:
   feature: collo-road
   name: the bay of Collo
-  lat_deg: 36.9964
-  lon_deg: 6.5848
+  lat_deg: 36.99293
+  lon_deg: 6.58718
 mooring:
   feature: collo-road
-  name: in the bay, the mosque bearing NNW
-  lat_deg: 36.9964
-  lon_deg: 6.5848
-  depth_fathoms: 13
+  name: in the bay, the mosque bearing NW by W
+  lat_deg: 36.99293
+  lon_deg: 6.58718
+  depth_fathoms: 12
   bottom: mud
 shore:
   feature: collo
@@ -64,7 +72,7 @@ pilot:
   words:
     channel: "From Cape Bougaroun steer south-west into the bay; the passage inside the island of Collo is clean."
     marks: "The great mountain behind the bay; the town of stone houses with tiled roofs, its mosque."
-    anchorage: "Anchor in thirteen fathoms of mud with the mosque bearing north-north-west; the holding is very good and the westerlies cannot reach you, but a north-easter sends in a great swell."
+    anchorage: "Anchor in twelve fathoms of mud with the mosque bearing north-west by west; the holding is very good and the westerlies cannot reach you, but a north-easter sends in a great swell."
     tide: "No tide to speak of; the current outside runs east along the coast to Cape Bougaroun and fails there."
 
 tide:

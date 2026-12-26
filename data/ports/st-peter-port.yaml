@@ -28,6 +28,10 @@
 # hostile to a French one, neutral to the rest. Guernsey's merchants kept the entrepôt of
 # the smugglers' trade (spirits, tea and tobacco bought in bond and run to England), which
 # the market's prices say; FROM MEMORY and JUDGEMENT throughout, sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). White's words are kept, before
+# the town and north-east of Castle Cornet in 9 to 16 fathoms: from 7.6 fathoms, 400 m
+# east-north-east into 13.9, five eighths of a mile from the castle, where Faden has half a mile.
 
 id: st-peter-port
 name: St Peter Port
@@ -47,8 +51,8 @@ outer_road:
 anchorage:
   feature: guernsey-great-road
   name: the Great Road of Guernsey
-  lat_deg: 49.4570
-  lon_deg: -2.5215
+  lat_deg: 49.45790
+  lon_deg: -2.51610
   depth_fathoms: 12
 mooring:
   feature: guernsey-little-road
