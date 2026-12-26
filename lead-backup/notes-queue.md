@@ -4181,3 +4181,8 @@ TO RECORD in nudge 701: the above into 313's and 352's entries.
 Nudge 701 pushed. NEXT NUDGE 702. NEXT FREE FAULT 443. 442 = GRAVE: a stand-in obeys old signals (ships; built 2c27d150 one commit above f6bc02c7 on claude/ships-scratch-captain-away-2; check 51877423878; NOT NAMED: wide run + known truths --slow first). Asked: (a) late readers by right (asleep/far/prize); (b) signals with no flying state; (c) known truths count. Reader: officer's reader with 439 (brief when named). 138 merges it into its line when named (TELL 138). NO PLAY COPY until 433+must, 434, 437, 438, 439, 442 merged.
 Ships PASS on 4bcec5c3 (purse 6,000 kept; owner's 127: 112 open as played; 5 ships of 4 saves uncommanded now commanded). Officer's reader still to report on f6bc02c7, d2e75909, 4bcec5c3.
 134 told 01:27: the order holds only short of the mark (chart's condition).
+
+== 26 Dec 01:35 UTC ==
+Nudge 702 pushed. NEXT NUDGE 703. NEXT FREE FAULT 443.
+OFFICER's READER early word 01:30: MUST on f6bc02c7 (439): a ship left hove to (starboard tack) is sailed off by the stand-in (course across the wind goes by carry_out's tack/wear; wear from hove-to is BY DESIGN: "fill away first, or wear"). RULED: the stand-in is told (keeps her as left: hove to / at anchor; no course; until captain back or danger); carry_out NOT changed. With ships (nudge 702): one commit above 2c27d150 (442); ONE hash for both -> officer's reader (told 01:34 not to read 2c27d150 before). 138's line then merges that hash (TELL 138 when named).
+Run 335 in flight (check jobs at the 02:04 check-in).
