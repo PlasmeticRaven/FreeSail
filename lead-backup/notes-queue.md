@@ -4725,3 +4725,7 @@ SHARD SESSIONS: all five alive (shard 4 checked: RUNNING, connected, sonnet-5-6)
 152 trigger (NOT YET) FIRED 11:52.
 SHARD 4 SONNET SESSION REPORTED (11:50): container RESTARTED under the run at 11:49:33 (54% after 50 min; no exit line; no F/E in the progress lines; partial log pushed to claude/shard-stage5b-4 @ 84a5ea33). Told to run again WAITING IN THE FOREGROUND (trig_01HmhPRsR7kycDgUhGxZBDT5 stamped 11:56). The other four wait in the background and have not reported; may meet the same. A cloud shard takes ~90 min by shard 4's pace. LESSON: a test-runner session must wait in the FOREGROUND (repeated `timeout 540` loops), never end its turn.
 CHECK-IN ARMED 12:32 (send_later, 38 min from 11:54).
+== 26 Dec 11:58 UTC ==
+Shard 4 re-run trigger FIRED 11:56.
+SHIPS NEWEST TIPS (11:55): item 8 = d932eee0a; 488 = a6f1499d3; third = 431f7d581 (chart builds above this). Since be31428e/5422291d: TWO LINES of tests/test_crews.py (test_a_ship_the_player_or_a_man_of_his_is_in_is_not_put_out_with_him: setting gives her plan with her place); no code. MENDED TEST -> officer's reader judges (trig_01PP1vW5G4hYXKhAREF5BqhV stamped 11:59); chart told (trig_01GUYcUbENayXRHU2oAy3ayd stamped 11:59). Play reader NOT re-told (code identical to a0467928-era tips).
+OWNER TO SHIPS on the PC trial of the Windows command, as relayed by the ships session: "Yes, after I play" (it begins when both the owner's games are closed; waits for 152's newer hash).
