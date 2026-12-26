@@ -42,3 +42,16 @@ Saves made by the trunk (61a9b619), an older build, by its own play (`make.py`);
 - Every test of `test_captain_away_at_load.py`, all ten, is on the slow list, so no push check runs truth 7-1129.
 
 The probes are in `reader/probes/p40`.
+
+## Added: the mend of the finding, 7424365b (26 December)
+
+**PASS for 7424365b,** above 90a3c854.
+
+- **My case** (TRIED). The ship taken, saved a minute after and opened in the same build: her marks are as in play, the load says nothing, and she is the one never saved, place for place and line for line, for five hours, making sail in company at the fourth (`same2.py`).
+- **The trunk's saves** (TRIED). Of the same case: her rules' captain has her, and the load says so truly, once. Every other row of the table above is as it was: the captain visiting, in his boat, ashore, at home, none, and a model's officer as prize master.
+- **The new test** (TRIED). Without the mend the case with a rules' officer of ours fails; the one with a model's officer passes without it, and is there to hold what was right. The file, slow ones in: ten and more passed, none failed, and the last was still running when I wrote this.
+
+Edges, one line each:
+
+- Where the old captain's model never answers, she comes to be marked "stands in" in play; saved after that and opened in the same build, her marks are put right, and the load blames "an older build" for them. She is commanded all the while.
+- Where he is no longer confined, and is still aboard her, she is marked as his again at the opening. I had it only by setting the mark by hand; I found no road of play to it.
