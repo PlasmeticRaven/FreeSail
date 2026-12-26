@@ -1015,9 +1015,9 @@ def heard_at_load(world: Any) -> list[str]:
         lapsed, taken_again, guests = _heard_again(ship, a, name)
         if guests:
             said = (
-                f"Leave given the {name} of the {ship.name} by a visitor aboard her has lapsed: "
-                f"{'; '.join(guests)}. An older build took it for her captain's. A visitor gives "
-                "no leave to work a ship: it is to be asked of her captain."
+                f"Leave given the {name} of the {ship.name} by one who was not her captain has "
+                f"lapsed: {'; '.join(guests)}. An older build took it for her captain's. It is to "
+                "be asked of her captain."
             )
             out.append(said)
             a.notices.append(said)
@@ -1071,11 +1071,13 @@ def _officers_held(world: Any) -> Iterator[tuple[Any, Any]]:
             yield from ((ship, h) for h in held if _gives_orders(h.agent) and not h.agent.released)
 
 
-def _her_captains_voice(root: Any, hull: Any, tick: int) -> bool:
+def _her_captains_voice(root: Any, hull: Any, word: Any) -> bool:
     """Whether the player's word at this ship's prompt was her captain's as it was given: in his own
     ship, or following her from another. To one aboard her as a visitor, in a boat or ashore the
     prompt is his own, and it gives no leave (`movement.person_of_actor`): an older build took it
-    for her captain's. By the logs' lines of where he went, for its save has nothing else of it."""
+    for her captain's. By the logs' lines of where he went, for its save has nothing else of it; and
+    by his name in them, for an id is a post, and each ship's captain has the same (the play's
+    reader on 83f6895b)."""
     from freesail.world import knowledge
 
     me = knowledge.players_person(root)
@@ -1083,20 +1085,55 @@ def _her_captains_voice(root: Any, hull: Any, tick: int) -> bool:
     here = str(getattr(hull, "id", "") or "")
     if me is None or not home or here == home:
         return True
+    in_her = re.compile(rf" with (?:(?!, for ).)*\b{re.escape(me.name)}\b")
     where, since = home, -1
     for h in (getattr(root, "hulls", None) or {}).values():
         for e in h.log:
-            if not since <= e.tick <= tick:
+            if not since <= e.tick <= word.tick:
                 continue
             data = e.data or {}
-            named = data.get("person") == me.name
-            if named and e.kind == "person.aboard":
-                where, since = str(data.get("ship") or h.id), e.tick
-            elif named and e.kind == "person.ashore":
-                where, since = "", e.tick
-            elif e.kind == "boat.away" and me.id in (data.get("people") or ()):
-                where, since = "", e.tick
+            if data.get("person") == me.name and e.kind in ("person.aboard", "person.ashore"):
+                then = str(data.get("ship") or h.id) if e.kind == "person.aboard" else ""
+            elif e.kind == "boat.away" and in_her.search(e.text.split(";")[0]):
+                then = ""
+            elif e.kind == "boat.stood_down" and me.name in (data.get("people") or ()):
+                then = str(h.id)
+            else:
+                continue
+            if e.tick < word.tick or _came_first(root, h, e, hull, word):
+                where, since = then, e.tick
     return where not in ("", here)
+
+
+def _came_first(root: Any, h: Any, e: Any, hull: Any, word: Any) -> bool:
+    """Whether a line of one ship's log came before a word at another's prompt in the same second:
+    the clock stopped, any number of orders fall in one. What the second itself brought came before
+    every order in it; what an order brought, by the order of the save's inputs, which alone has
+    both ships'. Where they do not show it, it came after."""
+
+    def given(ship: Any, line: Any) -> int | None:
+        """The place among the inputs of the order that a line of her log came of."""
+        now = [x for x in ship.log if x.tick == line.tick]
+        now = now[: next(i for i, x in enumerate(now) if x is line) + 1]
+        orders = [_plain((x.data or {}).get("order") or "") for x in now]
+        orders = [order for order in orders if order]
+        if not orders:
+            return None
+        nth = orders.count(orders[-1]) - 1
+        at = [
+            i
+            for i, x in enumerate(getattr(root, "inputs", None) or ())
+            if x.get("tick") == line.tick
+            and _plain(x.get("order") or "") == orders[-1]
+            and x.get("ship") in (None, str(ship.id))
+        ]
+        return at[min(nth, len(at) - 1)] if at else None
+
+    of_the_line = given(h, e)
+    if of_the_line is None:
+        return e.kind != "boat.away"  # a boat goes by an order, though her log shows none
+    of_the_word = given(hull, word)
+    return of_the_word is not None and of_the_line < of_the_word
 
 
 def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool, list[str]]:
@@ -1156,7 +1193,7 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
             words = _plain(str(data.get("words") or ""))
             at = next((i for i in reversed(range(len(left))) if _plain(left[i]) == words), -1)
             if at >= 0:
-                hers = e.actor != "captain" or _her_captains_voice(root, hull, e.tick)
+                hers = e.actor != "captain" or _her_captains_voice(root, hull, e)
                 turns += [("told", None, w, hers) for w in reversed(left[at:])]
                 left = left[:at]
         elif e.kind in ("order.accepted", "order.rejected") and _speaks_for_him(e.actor):
@@ -1174,7 +1211,7 @@ def _heard_again(ship: Any, agent: Any, mine: str = "") -> tuple[list[str], bool
             # it is as he said it
             kept = grant if grant in named else Grant(grant.verb)
             if kept in named or kind == "may not":
-                hers = e.actor != "captain" or _her_captains_voice(root, hull, e.tick)
+                hers = e.actor != "captain" or _her_captains_voice(root, hull, e)
                 turns.append((kind, grant, words, hers))
                 dated.add(kept)
     turns.reverse()

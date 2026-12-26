@@ -1138,6 +1138,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
                 "what_he_gave_as_her_visitor_lapses_at_the_load_and_is_said",
                 "what_he_took_back_as_her_visitor_stays_taken_back",
                 "his_word_from_his_own_deck_is_her_captains_and_stands",
+                "her_captains_going_by_boat_is_not_taken_for_his",
+                "his_word_and_his_boat_in_one_second_go_by_the_order_they_were_given_in",
             )
         ),
         # package 82b: the door that follows its harness, a brig brought within a boat's pull
