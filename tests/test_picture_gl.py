@@ -1179,7 +1179,11 @@ def test_a_picture_from_the_top_says_so_and_that_her_own_sail_fills_it(looker):
 def test_the_words_for_a_view_her_own_sails_fill():
     from freesail.ui.painter import _own_canvas
 
-    assert _own_canvas({"own": 0.97}) == "Her own canvas hides the whole of the horizon that way."
+    # never "the whole": from her masthead a brig was in the picture, in the gap at its edge, under
+    # those words (the view's reader on 6ba57cb6)
+    for own in (0.97, 1.0):
+        said = "Her own canvas hides nearly the whole of the horizon that way."
+        assert _own_canvas({"own": own}) == said
     assert _own_canvas({"own": 0.7}) == "Her own canvas hides most of the horizon that way."
     assert _own_canvas({"own": 0.5}) == _own_canvas({"of": 1}) == _own_canvas(None) == ""
 

@@ -256,7 +256,8 @@ def _looking(facing: str, tack: str = "") -> tuple[float, str]:
 
 # From aloft the sail before him may fill the view, with no ship behind it to be told of (the lead's
 # nudge 516): from these shares of the horizon hidden by her own canvas the words say so.
-_OWN_CANVAS = ((0.95, "the whole"), (0.6, "most"))
+# From 95 in the hundred it is nearly the whole: a ship may be seen in what is left (nudge 762).
+_OWN_CANVAS = ((0.95, "nearly the whole"), (0.6, "most"))
 
 
 def _own_canvas(framed: Any) -> str:
