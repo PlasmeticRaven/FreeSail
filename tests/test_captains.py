@@ -656,6 +656,8 @@ def test_nothing_in_captains_reads_the_worlds_truth_by_any_road():
         "world.wind.",
         "chart.depth_at(",
         "elevation_at(",
+        # the depth truly under her, by the forecastle's road (carried fault 374)
+        "water_depth",
     ):
         assert road not in source, road
     a, b = world_at(49.0, -6.5), world_at(49.05, -6.42)

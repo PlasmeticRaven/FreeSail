@@ -609,6 +609,9 @@ ANCHORING_RUN_S = 600
 # ...and over the deep itself he stands on no nearer the shore than she runs in this time: hove
 # to, she carries her way three minutes and more
 LOSING_WAY_S = 300
+# He goes by a cast of the lead till she has run this far from it by account, a cable; beyond it
+# by the chart at his account (`_no_ground`)
+CAST_HOLDS_NM = 0.1
 
 # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
 # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
@@ -1606,8 +1609,10 @@ class Planner:
         from freesail.physics.anchor import SHORT_SCOPE_PER_DEPTH
 
         chart = getattr(self.world, "chart", None)
-        depth = chart.depth_at(mark) if chart is not None and figures is not None else None
-        return depth is None or depth <= figures.cable_m / SHORT_SCOPE_PER_DEPTH
+        if chart is None or figures is None:
+            return True
+        pricked = chart.least_depth_along(mark, mark)  # the sounding on his chart at the mark
+        return pricked is None or pricked[0] <= figures.cable_m / SHORT_SCOPE_PER_DEPTH
 
     def sea_route(self, start: Position, end: Position) -> list[tuple[str, Position]]:
         """The marks between two points at sea: none when the straight line keeps clear;
@@ -4491,6 +4496,12 @@ class Captain(Judgement):
         if self.leg_i >= len(self.legs):
             return
         leg = self.legs[self.leg_i]
+        for e in events:
+            if (e.data or {}).get("moved_nm", 0.0) > CAST_HOLDS_NM:
+                # his account put right by an observation: the chart is to be believed again
+                self._believes_the_chart()
+            elif e.kind == "lookout.land_ahead" and self._no_such_land(e.data):
+                self._business["account_out"] = True  # `_no_ground`
         if self._lies_to(leg, p):
             return
         if self._waiting_at_road:
@@ -4499,7 +4510,7 @@ class Captain(Judgement):
             if p.anchor_down or p.anchoring:
                 return
             self._waiting_at_road = False  # it came to nothing: he looks again
-        if leg.kind in ("road", "anchorage") and self._no_ground() is not None:
+        if leg.kind in ("road", "anchorage") and self._no_ground(p) is not None:
             self._business["off_the_deep"] = leg.port  # `_lies_to_first`
         for e in events:
             if e.kind == "order.accepted":
@@ -4831,11 +4842,96 @@ class Captain(Judgement):
         where = port.name if port is not None else leg.words
         return f"the wind does not serve to enter {where}"
 
-    def _no_ground(self) -> str | None:
-        """Why he could not anchor where she is, by the forecastle's own answer, or None."""
-        from freesail.evolutions.scripts import no_anchoring_here
+    def _no_ground(self, p: Perception) -> str | None:
+        """Why he holds that she could not anchor where she is, or None: by the water as he
+        knows it, and never by the world's. That is the last cast of the lead, till she has run
+        a cable from it (`_cast_tells`), and else the chart at his account with the master's
+        tide. Where neither tells him he gives the order, and has his answer from the forecastle;
+        and where the lookout hails land that his chart has not (`_no_such_land`), for the deep
+        it gives him there is not to be believed. Refused for the ground (`_to_anchor`), he was
+        told the depth: he lays his chart right by it from there, till an observation puts his
+        account right."""
+        from freesail.evolutions.scripts import NO_BOTTOM, no_anchoring_in
+        from freesail.world.reckoning import HAND_LEAD_FATHOMS
 
-        return no_anchoring_here(self.world.ship)
+        nav = getattr(self.world, "navigation", None)
+        if nav is None:
+            return None
+        ship, cast = self.world.ship, nav.last_cast
+        told = self._business.get("refused_for_the_ground")
+        least = 0.0
+        if cast is not None and self._cast_tells(cast):
+            if cast.depth_m is not None:
+                return no_anchoring_in(ship, cast.depth_m, "here by the lead")
+            if cast.words.startswith("No bottom"):  # and not a lead that her way kept from it
+                if cast.deep:
+                    return NO_BOTTOM
+                least = units.fathoms_to_m(HAND_LEAD_FATHOMS)
+        depth = self._charted_m(p)
+        if told:
+            out = self._business.get("chart_out_m")
+            if depth is None or out is None:
+                return str(told)
+            depth += out
+        elif depth is None or self._business.get("account_out"):
+            return None
+        return no_anchoring_in(ship, max(depth, least), "here by the chart")
+
+    def _charted_m(self, p: Perception) -> float | None:
+        """The water the chart gives at his account, with the tide on it by the master's own."""
+        if p.chart_fathoms is None:
+            return None
+        tide = self.world.navigation.tide_height_by_master_m()
+        return units.fathoms_to_m(p.chart_fathoms) + tide
+
+    def _cast_tells(self, cast: Any) -> bool:
+        """Whether a cast of the lead tells him the water where she is: it is come up since he
+        looked last, or she has not run a cable from it by account; and the forecastle has not
+        refused him the ground since."""
+        if cast.tick <= self._business.get("refused_at", -1):
+            return False
+        if self.world.clock.tick - cast.tick <= JUDGE_EVERY_S:
+            return True
+        at = Position(cast.lat_deg, cast.lon_deg)
+        here = self.world.navigation.account_now()
+        return bearing_and_distance(at, here)[1] <= CAST_HOLDS_NM * units.NAUTICAL_MILE
+
+    def _to_anchor(self, why: str, p: Perception) -> bool:
+        """The order to anchor given; False where the forecastle refused it for the ground, which
+        he had held to be there. What it said, and how far his chart is out by it, he keeps
+        (`_no_ground`)."""
+        from freesail.evolutions.scripts import refused_for_the_ground
+
+        e = self.give("come to an anchor", why=why)
+        told = refused_for_the_ground(e.text) if e.kind == "order.rejected" else None
+        self._believes_the_chart()
+        if told is None:
+            return True
+        words, depth = told
+        charted = self._charted_m(p)
+        self._business["refused_for_the_ground"] = words
+        self._business["refused_at"] = e.tick
+        if depth is not None and charted is not None:
+            self._business["chart_out_m"] = depth - charted
+        return False
+
+    def _believes_the_chart(self) -> None:
+        """What the forecastle refused him, or the lookout hailed, is behind him
+        (`_no_ground`)."""
+        for key in ("refused_for_the_ground", "refused_at", "chart_out_m", "account_out"):
+            self._business.pop(key, None)
+
+    def _sounds_for_ground(self, p: Perception) -> None:
+        """Lying to with the chart proved wrong (`_no_ground`), he heaves the deep-sea lead, and
+        again as soon as she has run a cable from the last cast."""
+        if not self._business.get("refused_for_the_ground"):
+            return
+        if any("lead" in w for w in p.work_in_hand):
+            return
+        cast = self.world.navigation.last_cast
+        if cast is not None and cast.deep and self._cast_tells(cast):
+            return
+        self.give("heave the deep-sea lead", why="to find ground for the anchor")
 
     def _stands_on(self, leg: Leg, dist_nm: float, p: Perception) -> bool:
         """A road counts as reached a mile and a half off, and the anchorage half a mile. Where
@@ -4844,7 +4940,7 @@ class Captain(Judgement):
         over ground that serves or is come up with the place itself (carried fault 374)."""
         if leg.kind not in ("road", "anchorage") or dist_nm <= AT_THE_ROAD_NM:
             return False
-        if self._no_ground() is None:
+        if self._no_ground(p) is None:
             return False
         if leg.kind == "road" and not self._stops_at(leg, p):
             rest = self.legs[self.leg_i + 1 :]
@@ -4858,18 +4954,19 @@ class Captain(Judgement):
         (`_lies_to_first`)."""
         if self._lies_to_first(why, p):
             return False
+        if not self._to_anchor(why, p):
+            return not self._lies_to_first(why, p)
         # his state is "at anchor" when it holds her (`_passage`), and not before: till then
         # she is under way, and a ship put to sleep is so asleep too
         self._waiting_at_road = True
-        self.give("come to an anchor", why=why)
         return True
 
     def _lies_to_first(self, why: str, p: Perception) -> bool:
-        """Whether he lies to where he would anchor (`_lies_to`; carried fault 374): the
-        forecastle would refuse the anchor (no bottom, or too deep for her cable), and he is
+        """Whether he lies to where he would anchor (`_lies_to`; carried fault 374): there is no
+        ground for her anchor (no bottom, or too deep for her cable: `_no_ground`), and he is
         never "at anchor" while she sails; or she is come on ground at last from the deep with
         the shore close ahead of her, and her way comes off first."""
-        no = self._no_ground()
+        no = self._no_ground(p)
         lying = p.manoeuvre in ("hove to", "heaving to")
         if no is None:
             deep = self._business.pop("off_the_deep", None)
@@ -4884,15 +4981,26 @@ class Captain(Judgement):
     def _room_ahead(self, p: Perception, seconds: float) -> bool:
         """Whether, by the chart at his account, she keeps water enough for her ahead of her for
         so long, with the way she has."""
+        run = units.knots_to_ms(p.speed_kn) * seconds
+        return p.heading_deg is None or self._water_toward(p.heading_deg, run)
+
+    def _no_such_land(self, hail: dict[str, Any]) -> bool:
+        """Whether the lookout hails land where the chart, at his account, has water for twice as
+        far: his account is out."""
+        if hail.get("what") != "land":
+            return False
+        bearing = units.parse_compass_point(str(hail.get("bearing")))
+        off = float(hail.get("estimate_m") or 0.0)
+        return bearing is not None and self._water_toward(units.rad_to_deg(bearing), 2.0 * off)
+
+    def _water_toward(self, bearing_deg: float, run_m: float) -> bool:
+        """Whether, by the chart at his account, there is water enough for her so far that way."""
         chart, nav = getattr(self.world, "chart", None), getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
         figures = self._berth_figures()
-        if chart is None or here is None or p.heading_deg is None or figures is None:
+        if chart is None or here is None or figures is None or run_m <= 0.0:
             return True
-        run = units.knots_to_ms(p.speed_kn) * seconds
-        if run <= 0.0:
-            return True
-        least = chart.least_depth_along(here, destination(here, p.heading_deg, run))
+        least = chart.least_depth_along(here, destination(here, bearing_deg, run_m))
         return least is None or least[0] >= figures.draught_m + units.FATHOM
 
     def _lies_to(self, leg: Leg, p: Perception) -> bool:
@@ -4908,7 +5016,7 @@ class Captain(Judgement):
         if p.manoeuvre != "hove to":
             self._business.pop("lies_to_till", None)
             return False
-        ground = self._no_ground() is None
+        ground = self._no_ground(p) is None
         if leg.kind == "road":
             stopped, place = bool(self._stops_at(leg, p)), leg
         elif leg.kind == "anchorage" and (ground or self._leg_serves(leg, p)):
@@ -4926,6 +5034,7 @@ class Captain(Judgement):
                 self._lie_short(self._wind_foul(leg), p)
                 return True
         elif p.tick < till:
+            self._sounds_for_ground(p)
             return True
         elif stopped and not (
             place.kind in ("road", "anchorage") and dist is not None and dist > AT_THE_ROAD_NM
@@ -4951,7 +5060,9 @@ class Captain(Judgement):
             if self._lies_to_first(f"at {leg.words}", p):
                 return
             self._entry_stop = None
-            self.give("come to an anchor", why=f"at {leg.words}")
+            why = f"at {leg.words}"
+            if not self._to_anchor(why, p) and self._lies_to_first(why, p):
+                return
             self._advance()
             ends = self.intent is not None and self.intent.kind in ("passage", "home", "letter")
             if ends and not self.stand_in:

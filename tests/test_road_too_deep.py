@@ -4,10 +4,11 @@ At three places he stops before he is in: at the outer road for the tide, as far
 wind serves, and where the wind has failed him in pilot water. OLD: he ordered the anchor at
 each without asking whether there was ground within his cable, was refused, and ordered it
 again the next minute, his state "at anchor" all the while she sailed. At the anchorage itself
-he ordered it once, was refused, and gave no order more. NEW: he asks first what the forecastle
-would say of the water where he is, at any port and at all four. Refused, he stands on for the
-place itself, and anchors over the first ground that serves; come up with it and still without
-ground, he lies to and looks again every glass. With the shore close ahead of her, over the
+he ordered it once, was refused, and gave no order more. NEW: he asks first whether there is
+ground for her where he is, at any port and at all four, by the water as he knows it: the chart
+at his account and the lead, and never the world's truth. Where there is none he stands on for
+the place itself, and anchors over the first ground that serves; come up with it and still
+without ground, he lies to and looks again every glass. With the shore close ahead of her, over the
 deep or come on ground from it, he lies to first, to take her way off. His state is "at
 anchor" when the anchor holds her.
 """
@@ -24,6 +25,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
+from freesail.ship.parts import ground_tackle
 from freesail.world import crews
 from freesail.world.captains import (
     AT_THE_ROAD_NM,
@@ -33,11 +35,21 @@ from freesail.world.captains import (
     Planner,
 )
 from freesail.world.geo import Position, bearing_and_distance, destination
+from freesail.world.reckoning import Sounding
 from freesail.world.regimes import BerthFigures
 from tests.test_brains import put
 
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
+# the weather settled, that no glass falling sends him to sea
+A_HIGH = [
+    {
+        "name": "the high",
+        "kind": "high",
+        "radius_km": 1500,
+        "track": [{"at": "1805-06-12T00:00:00", "x_km": 600, "y_km": -600, "hpa": 1026}],
+    }
+]
 
 
 def _in_the_strait(port: str, ship: str, lat: float, lon: float, **kw):
@@ -64,14 +76,23 @@ def _bound_in(port: str, lat: float, lon: float, head: float, **kw):
     return w
 
 
-def _minutes(w, count: int, till=None):
+def _no_anchoring(w) -> str | None:
+    """What the forecastle would say of the water where she truly is, were the order given."""
+    tackle = ground_tackle(w.ship)
+    return scripts.cannot_anchor(w.ship, tackle.by_words(None), scripts._water_depth(w.ship))
+
+
+def _minutes(w, count: int, till=None, found: bool = False):
     """What he said of himself at each minute, what she was about, whether an anchor held her,
-    and why she could not have anchored there."""
+    and why she could not have anchored there. `found`: her place found for him each minute, for
+    the stream of the Strait sets his account a mile out in the hour."""
     out = []
     for _ in range(count):
+        if found:
+            w.navigation.reckoning.set_position(w.position, w.clock.tick, sigma_nm=0.1)
         w.run(60)
         doing = str(w.readings.value("manoeuvre_in_hand"))
-        no = None if w.at_anchor else scripts.no_anchoring_here(w.ship)
+        no = None if w.at_anchor else _no_anchoring(w)
         out.append((w.clock.tick, w.captain.state, doing, bool(w.at_anchor), no))
         if till is not None and till(w):
             break
@@ -94,14 +115,16 @@ def _never_falsely_at_anchor(minutes) -> bool:
 def test_fault_374_he_stands_on_over_deep_water_to_the_road_and_anchors_there():
     """Tarifa, whose road has sixty-seven fathoms, within the best bower's cable, and a hundred
     and more a mile and a half off, where he counts the road as reached. OLD: he ordered his
-    anchor there every other minute, and was refused."""
+    anchor there every other minute, and was refused. NEW: he stands on over the deep. At the
+    edge of it his chart is a fathom or two out: he may be refused there once, and lays the chart
+    right by what he is told."""
     w = _bound_in("tarifa", 35.985, -5.68, 90.0, start_time=datetime(1805, 6, 12, 21, 30))
-    minutes = _minutes(w, 150, lambda w: w.at_anchor)
+    minutes = _minutes(w, 150, lambda w: w.at_anchor, found=True)
     assert w.at_anchor and not w.ship.extra.get("aground")
-    assert not _orders(w.log, "come to an anchor", "order.rejected")
-    assert len(_orders(w.log, "come to an anchor")) == 1
-    assert not _orders(w.log, "heave to"), "no need to lie to: he comes to ground first"
-    assert _off_the_road(w, "tarifa") < 0.5
+    refused = _orders(w.log, "come to an anchor", "order.rejected")
+    assert len(refused) <= 1 and len(_orders(w.log, "come to an anchor")) == 1
+    assert len(_orders(w.log, "heave to")) <= len(refused), "no need to lie to but for that"
+    assert _off_the_road(w, "tarifa") < 1.5
     assert _never_falsely_at_anchor(minutes)
 
 
@@ -110,31 +133,38 @@ def test_fault_374_come_up_with_a_road_that_has_no_ground_he_lies_to_and_looks_a
     water he lies to there, is told once why, and keeps the road under his lee till ground
     serves."""
     w = _bound_in("gibraltar", 36.090, -5.395, 45.0, wind_from_deg=250.0)
-    first = _minutes(w, 60, lambda w: str(w.readings.value("manoeuvre_in_hand")) == "hove to")
+    lies = "hove to"
+    first = _minutes(w, 60, lambda w: w.readings.value("manoeuvre_in_hand") == lies, found=True)
     hove = _orders(w.log, "heave to")
     assert len(hove) == 1 and "no anchoring ground here" in hove[0].text, "told once, and why"
-    assert first[-1][4] and _off_the_road(w, "gibraltar") <= AT_THE_ROAD_NM
+    assert first[-1][4] and _off_the_road(w, "gibraltar") <= AT_THE_ROAD_NM + 0.05
     b = w.captain._business
     assert 0 < b["lies_to_till"] - w.clock.tick <= LIES_TO_GLASS_S
-    # the glass out, and she is at the road yet: he lies to for another
+    # the glass out, and by his account she is at the road yet: he lies to for another
     b["lies_to_till"] = w.clock.tick
+    road = w.dealings.ports["gibraltar"].outer_road.position
+    w.navigation.reckoning.set_position(road, w.clock.tick, sigma_nm=0.1)
     w.run(60)
     glass = b["lies_to_till"]
     assert glass > w.clock.tick and not _orders(w.log, "fill away")
-    glasses = []
-    then = _minutes(
-        w,
-        120,
-        lambda w: glasses.append(w.captain._business.get("lies_to_till")) or w.at_anchor,
-    )
+    looks = []
+
+    def looked(w):
+        """The end of his glass, and why he holds that there is no ground."""
+        no = w.captain._no_ground(Perception.read(w))
+        looks.append((w.clock.tick, w.captain._business.get("lies_to_till"), no))
+        return w.at_anchor
+
+    then = _minutes(w, 120, looked, found=True)
     assert w.at_anchor and not w.ship.extra.get("aground")
-    assert not _orders(w.log, "come to an anchor", "order.rejected")
+    refused = _orders(w.log, "come to an anchor", "order.rejected")
+    assert len(refused) <= 1, "at the edge of the deep, by a fathom or two, and once"
     assert not _orders(w.log, "heave to", "order.rejected")
     assert len(_orders(w.log, "heave to")) == 1 and not _orders(w.log, "fill away")
     let = _orders(w.log, "come to an anchor")
     assert len(let) == 1, "from where she lies"
-    lay = [(m, till) for m, till in zip(then, glasses, strict=True) if m[0] < let[0].tick]
-    assert all(m[4] for m, _ in lay), "as soon as ground serves, not a minute of it let go by"
+    lay = [look for look in looks if look[0] < let[0].tick]
+    assert all(no for _, _, no in lay), "as soon as ground serves, not a minute of it let go by"
     assert let[0].tick < lay[-1][1], "and not at the end of the glass"
     assert _never_falsely_at_anchor(first + then)
 
@@ -151,10 +181,12 @@ def test_fault_374_the_wind_foul_beyond_the_road_he_stands_off_and_on_at_it():
         wind_from_deg=335.0,
         start_time=datetime(1805, 6, 12, 8, 0),
     )
-    minutes = _minutes(w, 240, lambda w: w.at_anchor)
+    minutes = _minutes(w, 240, lambda w: w.at_anchor, found=True)
     assert w.at_anchor and not w.ship.extra.get("aground")
     hove = _orders(w.log, "heave to")
-    assert len(hove) >= 2 and all("the wind does not serve" in e.text for e in hove)
+    assert hove and all("the wind does not serve" in e.text for e in hove)
+    back = _orders(w.log, "fill away")
+    assert back and all("to look again" in e.text for e in back)
     assert not _orders(w.log, "come to an anchor", "order.rejected")
     assert _off_the_road(w, "gibraltar") < 1.0
     assert _never_falsely_at_anchor(minutes)
@@ -209,7 +241,7 @@ def test_fault_374_put_to_sleep_as_she_stands_on_she_is_not_laid_at_an_anchor_th
         if hull is None or hull.shape != "full":
             continue
         # by her account the road is reached, and she is over the deep of it
-        if _off_the_road(hull, "tarifa") < 1.4 and scripts.no_anchoring_here(hull.ship):
+        if _off_the_road(hull, "tarifa") < 1.4 and _no_anchoring(hull):
             over_the_deep += 1
             # (OLD: "at anchor" by his state at every other minute of it)
             if hull.captain.state == "at anchor" or over_the_deep == 6:
@@ -230,16 +262,7 @@ def test_fault_374_anchored_short_and_out_of_the_ports_reach_he_waits_for_the_fl
         Scenario(
             start_time=datetime(1805, 6, 12, 5, 0),
             weather=[{"at": "1805-06-12T05:00:00", "from_deg": 270.0, "knots": 12.0}],
-            systems=[
-                {
-                    "name": "the high",
-                    "kind": "high",
-                    "radius_km": 1500,
-                    "track": [
-                        {"at": "1805-06-12T00:00:00", "x_km": 600, "y_km": -600, "hpa": 1026}
-                    ],
-                }
-            ],
+            systems=A_HIGH,
             gustiness=0.0,
             variability=0.0,
             position={"lat_deg": 48.31, "lon_deg": -4.75},
@@ -266,16 +289,19 @@ def test_fault_374_anchored_short_and_out_of_the_ports_reach_he_waits_for_the_fl
     assert captain.state == "on passage" and not w.at_anchor
 
 
+def _from_la_palma(bearing: float, miles: float) -> tuple[float, float]:
+    road = Position(28.6820, -17.7610)
+    at = destination(road, bearing, miles * units.NAUTICAL_MILE)
+    return at.lat_deg, at.lon_deg
+
+
 def _off_la_palma(hour: int, minute: int, wind: float, bearing: float, miles: float):
     """Bound for Santa Cruz de la Palma: a road ninety metres from the shore, with a hundred
     fathoms and more half a mile off it."""
-    road = Position(28.6820, -17.7610)
-    at = destination(road, bearing, miles * units.NAUTICAL_MILE)
     w = _in_the_strait(
         "santa-cruz-de-la-palma",
         SCHOONER,
-        at.lat_deg,
-        at.lon_deg,
+        *_from_la_palma(bearing, miles),
         region="canaries",
         start_time=datetime(1805, 6, 12, hour, minute),
         wind_from_deg=wind,
@@ -329,7 +355,7 @@ def _over_the_deep_off_the_anchorage():
     w = _off_la_palma(9, 40, 0.0, 90.0, 0.45)
     w.run(300)
     captain, given = w.captain, []
-    assert captain.state == "on passage" and scripts.no_anchoring_here(w.ship)
+    assert captain.state == "on passage" and _no_anchoring(w)
     captain.leg_i = [leg.kind for leg in captain.legs].index("anchorage")
     captain.give = lambda order, why="": given.append((order, why))
     return captain, given, replace(Perception.read(w), pilot_conn=False)
@@ -368,3 +394,126 @@ def test_fault_374_hove_to_for_the_pilot_he_fills_away_to_stand_on():
     assert not given
     captain._passage(lying, [ordered("take the pilot")], {"order.accepted"})
     assert [order for order, _ in given] == ["fill away"] and "the pilot aboard" in given[0][1]
+
+
+def _cast(w, fathoms: float | None, words: str = "", deep: bool = False, cables: float = 0.0):
+    """A cast of the lead come up so many cables from where he has her now."""
+    at = destination(w.navigation.account_now(), 180.0, cables * units.CABLE)
+    depth = None if fathoms is None else units.fathoms_to_m(fathoms)
+    tick = w.clock.tick - 120
+    w.navigation.last_cast = Sounding(tick, depth, "", words, at.lat_deg, at.lon_deg, deep)
+
+
+def test_fault_374_he_knows_the_water_by_the_chart_and_the_lead_and_not_by_the_worlds_truth():
+    """OLD: he was told the true depth under her every minute, with no cast hove."""
+    captain, _, p = _over_the_deep_off_the_anchorage()
+    w = captain.world
+    w.navigation.last_cast = None
+    said = captain._no_ground(p)
+    assert said and "here by the chart" in said
+    for truth in (5.0, None):  # the sea itself changed under her, and nobody has sounded it
+        w.ship.extra["water_depth_m"] = truth
+        assert captain._no_ground(p) == said
+    # a cast tells him, while she is within a cable of it by account
+    _cast(w, 30.0)
+    assert captain._no_ground(p) is None
+    _cast(w, 30.0, cables=2.0)
+    assert captain._no_ground(p) == said
+    _cast(w, 90.0, deep=True)
+    assert "here by the lead" in captain._no_ground(p)
+    _cast(w, None, "No bottom at a hundred and twenty fathoms.", deep=True)
+    assert captain._no_ground(p) == scripts.NO_BOTTOM
+    # her way kept the lead from the bottom: it tells him nothing
+    _cast(w, None, "The deep-sea lead would not get bottom with the way she has on.", deep=True)
+    assert captain._no_ground(p) == said
+    # the hand lead finds none at twenty fathoms: there is that at least, whatever the chart has
+    shoal = replace(p, chart_fathoms=5.0)
+    _cast(w, None, "No bottom at twenty fathoms.")
+    assert captain._no_ground(shoal) is None and captain._no_ground(p) == said
+    # neither chart nor lead to tell him: he gives the order, and is answered
+    w.navigation.last_cast = None
+    assert captain._no_ground(replace(p, chart_fathoms=None)) is None
+
+
+def test_fault_374_land_hailed_where_his_chart_has_none_and_the_deep_is_not_believed():
+    """The frigate set a mile to the eastward by the tide of the Strait: her account kept her in
+    a hundred and sixty fathoms while the lookout hailed the land three cables off."""
+    captain, _, p = _over_the_deep_off_the_anchorage()
+    captain.world.navigation.last_cast = None
+
+    def hailed(bearing: str, cables: float, what: str = "land"):
+        data = {"what": what, "bearing": bearing, "estimate_m": cables * units.CABLE}
+        event = SimpleNamespace(
+            kind="lookout.land_ahead", data=data, tick=p.tick, actor="", text="", severity=None
+        )
+        captain._passage(p, [event], set())
+
+    lying = captain._lies_to = lambda leg, p: True  # and nothing else judged
+    assert lying and captain._no_ground(p)
+    hailed("W", 5.0)  # the island, which his chart has there
+    hailed("E", 5.0, what="danger")
+    assert captain._no_ground(p)
+    hailed("E", 5.0)
+    assert captain._no_ground(p) is None, "he gives the order, and has his answer"
+    captain._passage(p, [SimpleNamespace(kind="bearing.taken", data={"moved_nm": 1.0})], set())
+    assert captain._no_ground(p), "his account put right"
+
+
+def test_fault_374_refused_where_his_chart_gives_ground_he_goes_by_the_lead():
+    """In fog, his account four cables nearer the shore than she is. OLD: his anchor ordered
+    twenty-nine times and refused twenty-five, his state "at anchor" for forty-four minutes as
+    she sailed. NEW: refused once, he lies to and sounds, and the lead finds him ground."""
+    w = _in_the_strait(
+        "santa-cruz-de-la-palma",
+        SCHOONER,
+        *_from_la_palma(120.0, 4.0),
+        region="canaries",
+        start_time=datetime(1805, 6, 12, 20, 0),
+        wind_from_deg=45.0,
+        ship_heading_deg=300.0,
+        sky={"visibility": "a cable", "weather": "fog"},
+        weather=[{"at": "1805-06-12T00:00:00", "from_deg": 45.0, "knots": 12.0}],
+        systems=A_HIGH,
+    )
+    w.submit("set plain sail")
+    w.run(60)
+    nav = w.navigation
+    wrong = destination(nav.account_now(), 300.0, 4 * units.CABLE)
+    nav.reckoning.set_position(wrong, w.clock.tick, sigma_nm=0.15)
+    nav._moved()
+    w.captain.set_intent("bound for Santa Cruz de la Palma")
+    minutes = _minutes(w, 180, lambda w: w.at_anchor or w.ship.extra.get("aground"))
+    assert w.at_anchor and not w.ship.extra.get("aground")
+    refused = _orders(w.log, "come to an anchor", "order.rejected")
+    given = _orders(w.log, "come to an anchor")
+    assert len(refused) == 1 and "no anchoring ground here" in refused[0].text
+    assert len(given) == 1
+    casts = [e for e in w.log if e.kind == "sounding" and refused[0].tick < e.tick < given[0].tick]
+    assert casts and casts[-1].data["fathoms"] is not None, "the lead found it"
+    assert all(e.data["fathoms"] is None for e in casts[:-1])
+    assert _never_falsely_at_anchor(minutes)
+
+
+def test_fault_374_what_the_forecastle_tells_him_he_lays_his_chart_right_by():
+    """Refused, he was told the depth: from there he has the chart so much deeper, or shoaler,
+    till an observation puts his account right."""
+    captain, _, p = _over_the_deep_off_the_anchorage()
+    captain.world.navigation.last_cast = None
+    del captain.give  # the order really given
+    charted = replace(p, chart_fathoms=60.0)
+    assert captain._no_ground(charted) is None
+    assert not captain._to_anchor("at the anchorage", charted)
+    told = captain._business["refused_for_the_ground"]
+    true = units.m_to_fathoms(scripts._water_depth(captain.world.ship))
+    assert told == _no_anchoring(captain.world) and true > 80.0
+    out = true - 60.0
+    assert captain._no_ground(charted) and captain._no_ground(replace(p, chart_fathoms=82.0 - out))
+    assert captain._no_ground(replace(p, chart_fathoms=77.0 - out)) is None
+    captain._believes_the_chart()
+    assert captain._no_ground(charted) is None
+    # refused for another thing than the ground, he was told nothing of the water
+    assert scripts.refused_for_the_ground("the best bower is down") is None
+    assert scripts.refused_for_the_ground(f"she cannot: {scripts.NO_BOTTOM}.") == (
+        scripts.NO_BOTTOM,
+        None,
+    )

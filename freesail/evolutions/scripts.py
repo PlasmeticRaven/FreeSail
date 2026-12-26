@@ -48,6 +48,7 @@ shows.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
@@ -12712,6 +12713,11 @@ def _anchoring_warnings(
 # directions, by three; judgement.
 DEEP_ROAD_FATHOMS = 20.0
 
+# The forecastle's words for want of ground (`cannot_anchor`), by which a captain refused knows
+# that it was the ground (`refused_for_the_ground`)
+NO_BOTTOM = "no bottom here to anchor in"
+NO_GROUND = "no anchoring ground"
+
 
 def cannot_anchor(
     ship: Ship, anchor: Any, depth_m: float | None, where: str = "here"
@@ -12731,18 +12737,33 @@ def cannot_anchor(
     if not can_let_go(anchor):
         return f"{anchor.name} is {anchor.state.value}"
     if depth_m is None:
-        return "no bottom here to anchor in"
+        return NO_BOTTOM
     return _too_deep(ground_tackle(ship), anchor, depth_m, where)
 
 
-def no_anchoring_here(ship: Ship) -> str | None:
-    """Why the anchor she would let go cannot be let go where she is, or None
-    (`cannot_anchor`): what a captain asks before he orders it (carried fault 374)."""
+def no_anchoring_in(ship: Ship, depth_m: float | None, where: str) -> str | None:
+    """Why the anchor she would let go cannot be let go in this depth, or None
+    (`cannot_anchor`): what a captain asks of the water as he knows it, before he orders it
+    (carried fault 374). The depth is his to bring: nothing here reads the sea."""
     from freesail.ship.parts import ground_tackle
 
     tackle = ground_tackle(ship)
     anchor = tackle.by_words(None) if tackle is not None else None
-    return cannot_anchor(ship, anchor, _water_depth(ship))
+    return cannot_anchor(ship, anchor, depth_m, where)
+
+
+def refused_for_the_ground(text: str) -> tuple[str, float | None] | None:
+    """The forecastle's own words where an order to anchor was refused for the ground
+    (`cannot_anchor`), out of the line that says so, and the depth they give, in metres (None for
+    no bottom); None where it was refused for another reason."""
+    at = [i for words in (NO_BOTTOM, NO_GROUND) if (i := text.find(words)) >= 0]
+    if not at:
+        return None
+    words = text[min(at) :].rstrip(".")
+    said = re.match(rf"{NO_GROUND} [^:]*: (\d+) fathoms( and a half)?", words)
+    if said is None:
+        return words, None
+    return words, units.fathoms_to_m(int(said[1]) + (0.5 if said[2] else 0.0))
 
 
 def _too_deep(tackle: Any, anchor: Any, depth_m: float, where: str) -> str | None:
@@ -12762,7 +12783,7 @@ def _too_deep(tackle: Any, anchor: Any, depth_m: float, where: str) -> str | Non
     times = number_words(int(round(SHORT_SCOPE_PER_DEPTH)))
     cable = _fathoms_words(anchor.cable_fathoms)
     why = (
-        f"no anchoring ground {where}: {_depth_words(depth_m)}, and {anchor.name}'s {cable} "
+        f"{NO_GROUND} {where}: {_depth_words(depth_m)}, and {anchor.name}'s {cable} "
         f"of cable give less than {times} times the depth, the least she will ride by"
     )
     other = next(
