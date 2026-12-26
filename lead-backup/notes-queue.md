@@ -4199,3 +4199,8 @@ Nudge 704 pushed. NEXT NUDGE 705. NEXT FREE FAULT 443.
 OWNER TOLD (to tell in closing): in Chat the measure is not met to the letter: woken every 150 s on a quiet watch.
 442 now at 9782feb1 (six minutes; claude/ships-scratch-captain-away-3; 2c27d150 dropped); 439's must building above it (hold with a watch); ONE hash -> officer's reader + 138 merges it.
 Run 335 at 01:42: lint green; 5 shards running, 8 jobs still queued (runners slow).
+
+== 26 Dec 01:52 UTC ==
+Nudge 705 pushed. NEXT NUDGE 706. NEXT FREE FAULT 443.
+VIEW's ONE HASH = 17d7f044 (above 77f9816b; ships PASS on words; view's reader briefed 01:51; check with Windows 51876162124 running).
+SHIPS: game's own setting doors.desktop.wait = 14330 (file of 24 Dec); owner's 150 only in the app's file; ships asks the owner whether the setting may be 150 too (AWAIT the owner's word as relayed). Tabs give one client name. Both passed to 152 at 01:51 (+ question: should the harbour warn at a wait longer than a client holds: words first).
