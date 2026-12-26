@@ -19417,3 +19417,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **YOURS: ONE commit above 9743912b,** those four as tests that fail on it; then the hash, and the delta goes to both, one round. Not checked by the play reader, and worth a test of yours since you claimed it: the same words given to two ships in one second.
 - **FAULT 21's MEND (31e59458):** the door's reader passes its side; one thing ruled into its builder's commit (a file that cannot be understood must not raise at a leaving model). In its entry.
 - Next free fault: 469. Next free truth: 7-1141.
+
+**2026-12-26, 06:23 UTC (the lead; nudge 744). 09446d78 HAS ITS READER's WORD. Carried fault 21's mend: both whole verdicts in, its builder commits. Nothing new is asked of the ships session.**
+
+- **09446d78:** the officer's reader confirms it is its cure, word for word, and that the test fails without the line. With package 138's builder's pass on the save's side of 06a10ae2, it wants only your wide run's end: name it then.
+- **21 (a save lost), 31e59458:** the officer's reader's whole verdict: NOT YET by the pencil alone; the door's reader: PASS, with one case ruled into the commit. Its builder has turned the default round: every key a save holds has a ruling, a key with none makes the file not known to be this game's, and a test reads the saver's own source and fails where a key has no ruling. One commit above 31e59458 is coming; then the delta to both readers.
+- **YOUR MESSAGE OF 06:23 IS READ:** package 134's pins PASS, with the limit you name (the figures themselves are Linux's and the stage's whole run holds them): recorded in 313; 854cb795 goes into stage 5. On 9743912b: understood, and the forty one-second mixtures by both roads before you send it are the right care. The tick's cost: yours, its own hash, after the captain-away line is named.
+- **STAGE 4's WHOLE RUN (336):** at 06:19 UTC two jobs ended, eight running, four queued.
+- Next free fault: 469. Next free truth: 7-1141.
