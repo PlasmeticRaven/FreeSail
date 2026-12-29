@@ -207,3 +207,23 @@ def test_the_lugger_is_towed_clear_of_the_lavandiere_at_half_a_knot():
 
 def test_the_frigates_head_is_brought_round_by_her_launch_and_her_way_is_under_a_knot():
     the_frigates_head_brought_round_by_her_launch()
+
+
+def test_a_boat_brought_in_and_sent_out_again_within_the_minute_is_not_lost():
+    """The owner's cruise, 28 December 2026: a consort's launch brought alongside and sent ahead
+    again with fresh oarsmen three seconds later. The body she came in with was cleared from the
+    sea at the next look, and by its id the new launch was taken off the hulls with it: she
+    towed on, and "No boat of hers is away as a vessel to bring alongside"."""
+    w = at_rest(49.6, -5.2, ship=CUTTER)
+    assert w.submit("tow her with the boat to the NE").kind == "boat.towing"
+    w.run(300)
+    assert w.submit("the boat alongside").kind == "boat.alongside"
+    w.run(3)
+    assert w.submit("tow her with the boat to the NE").kind == "boat.towing"
+    w.run(180)
+    boat = w.dealings.boat.hull
+    assert boat in w.hulls
+    # and one so lost before this was mended (a save's) is found again by her vessel
+    w.hulls.pop(boat)
+    assert w.submit("the boat alongside").kind == "boat.alongside"
+    assert not w.dealings.boat.away
