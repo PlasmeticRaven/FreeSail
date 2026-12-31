@@ -597,3 +597,56 @@ index 0cd369fb..5dfca991 100644
              existing = home_harness(world, name)
              if existing is not None and not existing.agent.released:
 ```
+
+## The officer's half of 388: a session the harbour started, and the game opened again (31 December 2026)
+
+**What happened.** In the owner's two long games the officer of the watch lost the deck, the general authority and every leave six times, and had the same model again within seconds. The lead read the saves: at 102370, 182521 and 265925 of the cruise the game ran on and the session had ended by itself; at 220652 and 220920, and at 176849 of the Rochefort game, the owner had closed the game and opened it again.
+
+**Why the kept seat did not serve.** It was built for a chat client that starts its bridge again under one conversation, and I left the harbour's sessions out of it on purpose, since their conversation ends with them. I did not weigh that the owner seats the same model there again at once. And the kept seat is in the running game's memory, so it could never have served a game opened again.
+
+### A. A session that ends by itself while the game runs
+
+- Its station is kept thirty minutes, as a chat client's: held, with the deck, the general authority, the leaves, the stand-by and an open question. Nothing is written in the ship's log.
+- The next session of the same model has it so. It is a new conversation, and has the brief whole; the brief says that it has the deck and what it is allowed. No word of the seating is made or asked.
+- **Its consent is looked at first**, by the function that was there (`_consent_is_clear`): one that has left, whose no is on record or whose record is gone is not given it. The station is let go and the ordinary road is taken.
+- The same model at a chat client's door may take it up too, by the same rule.
+- **Let go at once, as before:** the owner's Stop (also after the session has ended), a session the harbour refuses, a director's seat, the director's own station, and another game begun. A refusal read out of a session's last lines after its end lets the kept station go as well.
+- Another model is refused before any program is started, and told how the station is let go.
+
+### B. The game closed, and opened again
+
+- As the game closes, a session's station is let go with an act that says so (`stand_down` with the note `game closed`), and what it held is kept with it.
+- **The same model, the next to sit there, has it again.** The act of its seating carries `as it held`.
+- **It ends** where another model or the player sits there first, where the station is let go in any other way after, and where another officer of the ship has the deck when the deck was held.
+- **"The same model" is the name the seating records already** (`Harness.model_name`, the name its consent record has), whole and exact. The save holds it once more beside what was held. No new name is written in a log line, and none in a file of the repository.
+
+**What a save keeps, and where** (for fault 526's note too): `held_over` on the state of the station that was let go (`AgentState`): `identity`, and `held` with `deck`, `deck_tick`, `deck_stamp`, `general`, `general_words`, `allowances`, `bidden`, `leaves`, `ordered` and `heard_upto`. Nothing of a budget, a stand-by, a question or a director's seat is in it.
+
+**What each replay does.** By the checkpoint, it is there as it was. By the transcript, the act of the closing is made again and keeps the same things anew, and the act of the seating gives them back. By the acts, both are in the station's journaled state. A test saves such a game after the seating, opens it by all three roads, and finds one log and the same things held.
+
+**An older save** has neither note on its acts, and its lines and its seatings are given again as they were played. Beside it one small thing is mended: what lapsed with a leaving was not in the journaled state, so in a game replayed by its acts and gone on with from there, the next seating's line did not name it. It is now.
+
+### The words, as the lead ruled them
+
+| When | The log |
+|---|---|
+| Nobody came back in time (a chat client's station too) | *The officer of the watch's line was lost, and nobody came back to it within thirty minutes; the station is open. The game is saved.* |
+| Its model's consent is not clear when it comes back | *The officer of the watch's line was lost; the station is open. The game is saved.* |
+| The owner's Stop | *The owner stopped the officer of the watch's session; the station is open. The game is saved.* |
+| The game closed | *The game was closed with the officer of the watch at the station.* |
+| Seated again, what it held gone | *... the second seating; its line was lost, and nobody came back to it within thirty minutes. The deck went back to the captain when the line was lost, and what the captain's word allowed lapsed with it: the general authority; tack ship.* |
+| Seated again, what it held its own again | *... the second seating; the game was closed. It has again what it held: the deck; the general authority; tack ship.* |
+
+The last row's words, and "then" for "when the line was lost" after any other leaving, are mine and not yet ruled.
+
+### Tests
+
+`tests/test_session_kept.py`, new. `test_kept_seat.py`'s own test that a harbour session is not kept is changed: what it held was the exclusion this mends; a director's seat is still held to it. Two of its tests, and one of `test_outside_door.py` (that the line written at a Stop names no program), read the old words and read the new.
+
+### Under a director's seat (faults 526 and 547, package 148's)
+
+**A keeps no station under a director's seat:** when such a session ends, its station is released and the seat ends with it, as before. **B's road goes through the desk's admission,** `held = admit(...)` near the end of `Desk._take_station`: that is the one line where 148's function is to be called, so that a station taken again under the seat it had is not admitted a second time. A attaches to a held station, does not pass there and admits nobody.
+
+### Not touched
+
+The API's door and the local runner: stopped from the harbour or with the game, their stations are let go in the old words and hold nothing over. A chat client's station at the closing is held in the save today, and comes back by that; with the ships session's last word (07fe70af) it is stood down at the owner's exit, and wants the same act there.

@@ -536,7 +536,8 @@ def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_p
     assert g.harness.door == "mcp" and not g.harness.agent.released
     assert g.http.post(path + "/stop", json={}).status_code == 200
     assert not door.running and g.harness.agent.released
-    released = [e.text for e in g.world.log if "session ended" in e.text]
+    released = [e.text for e in g.world.log if e.kind == "agent.stopped"]
+    assert [t for t in released if t.startswith("The owner stopped the watcher's session")]
     assert released and not [t for t in released if "codex" in t.lower()], released
 
 

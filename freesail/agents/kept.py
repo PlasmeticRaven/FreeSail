@@ -80,6 +80,12 @@ def is_kept(harness: Any) -> bool:
     return _KEPT.get(harness) == a.seatings and not a.released
 
 
+def minutes_words() -> str:
+    """How long a station is kept, in words."""
+    minutes = round(KEPT_S / 60)
+    return f"{'thirty' if minutes == 30 else minutes} minutes"
+
+
 def by_the_clock(seconds_from_now: float) -> str:
     """The hour and minute by the owner's own clock."""
     return time.strftime("%H:%M", time.localtime(time.time() + seconds_from_now))

@@ -2783,6 +2783,9 @@ class Harbour:
             # a session that reports itself: the game is closed to it first, as at a
             # refusal, and not when its process has gone
             door._stop_asked = True
+        if door.harbour_mcp and self.driver.desk is not None:
+            self.driver.desk.harbour_mcp_stops(door.harbour_mcp)
+        if door.watch is not None:
             self._release(door)
         door.stop()
         self._release(door)
@@ -2848,7 +2851,9 @@ class Harbour:
         with self.driver.lock:
             if door.harbour_mcp:
                 self._player_codex.discard(door.id)
-                desk.close_harbour_mcp(door.harbour_mcp)
+                desk.close_harbour_mcp(
+                    door.harbour_mcp, by_itself=not (door._stop_asked or door._refused)
+                )
                 return
             seat = desk.seat_of_door(door.station, door.ship, door.seat)
             if seat is None or seat.released:
@@ -2875,6 +2880,10 @@ class Harbour:
         so is the wait for it here); then the stations a player's sessions held released,
         in the doors' order."""
         doors = list(self.doors.values())
+        if self.driver.desk is not None:
+            for door in doors:
+                if launch := getattr(door, "harbour_mcp", ""):
+                    self.driver.desk.harbour_mcp_stops(launch, closing=True)
 
         def stop(door: Door) -> None:
             with contextlib.suppress(Exception):

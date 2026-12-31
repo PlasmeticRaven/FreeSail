@@ -107,7 +107,10 @@ from freesail.agents.agent import (
     A_GLASS_S,
     CADENCES,
     CAPTAIN,
+    GAME_CLOSED,
+    LINE_LOST,
     SESSION_PLAY,
+    SESSION_STOPPED,
     STATION_FACTORIES,
     SamplingPolicy,
     cadence_policy,
@@ -589,6 +592,9 @@ class Desk:
         # NUMBER: a seat given up and given again at the same station has the same key, and
         # the session started for the first is not the second's
         self._harbour_mcp_seats: dict[str, tuple[str, int]] = {}
+        # the launches whose session is being stopped, and by what: the owner's hand, or the
+        # game's closing (`harbour_mcp_stops`)
+        self._harbour_mcp_stopping: dict[str, str] = {}
         # the regatta's rule (package 44; spec M6 §21): a model whose consent is not on
         # record (no record that proceeds, a re-ask or a drill due) is refused in words,
         # and no consent conversation is begun; the question is put in a game, not a race
@@ -667,12 +673,17 @@ class Desk:
                 raise DeskError(409, decided.why)
             if self._launched_at(parent, station, vessel_id):
                 raise DeskError(409, "A session is already starting or in play here.")
-            if any(
-                seat.world is world and seat.station == station and not seat.released
-                for seat in self.seats.values()
-                if not seat.gone
-            ):
-                raise DeskError(409, "A model is already taking or holding this station.")
+            for seat in self.seats.values():
+                if seat.gone or seat.released:
+                    continue
+                if seat.world is not world or seat.station != station:
+                    continue
+                if not self._is_kept(seat):
+                    raise DeskError(409, "A model is already taking or holding this station.")
+                # kept after a session of the harbour's: a new one of the same model takes it up
+                # as it is (`station`); any other is told how it is let go
+                if not seat.harbour_mcp or seat.model_name != model or director_seat:
+                    raise DeskError(409, self._kept_for_another(seat, station, ship))
             key = _new_key()
             self._harbour_mcp[key] = parent, station, vessel_id, model
             if director_seat:
@@ -797,14 +808,34 @@ class Desk:
         """Find the seat this specific child obtained, even after a new voyage starts."""
         return next((seat for seat in self.seats.values() if seat.harbour_mcp == launch), None)
 
-    def close_harbour_mcp(self, launch: str) -> None:
+    def harbour_mcp_stops(self, launch: str, closing: bool = False) -> None:
+        """The session of this launch is about to be stopped, by the owner or with the game's
+        `closing`: its bridge's going is then no lost line, and its station is let go."""
         with self.lock:
+            how = GAME_CLOSED if closing else SESSION_STOPPED
+            self._harbour_mcp_stopping.setdefault(launch, how)
+
+    def close_harbour_mcp(self, launch: str, by_itself: bool = False) -> None:
+        """The session of this launch is over, and its launch with it. `by_itself` where nobody
+        stopped or refused it: its station is kept, as one whose client has gone is, for the
+        next session of the same model (carried fault 388: an officer lost the deck and every
+        leave at each session that ended, and had it seated again within seconds)."""
+        with self.lock:
+            if not by_itself:
+                # ("": refused, its director's seat given up, or another game begun)
+                self._harbour_mcp_stopping.setdefault(launch, "")
+            seat = self.harbour_mcp_seat(launch)
+            if seat is not None and not seat.released and not self._is_kept(seat):
+                self.release(seat.station, "its session ended", seat.key, seat.ship)
+            elif seat is not None and not seat.released and not by_itself:
+                self._unkeep(seat)
+                self._session_let_go(seat, "its session ended")
+                seat.bump()
+                self.changed()
             self._harbour_mcp.pop(launch, None)
             self._harbour_mcp_waiting.discard(launch)
             self._harbour_mcp_seats.pop(launch, None)
-            seat = self.harbour_mcp_seat(launch)
-            if seat is not None and not seat.released:
-                self.release(seat.station, "its session ended", seat.key, seat.ship)
+            self._harbour_mcp_stopping.pop(launch, None)
 
     def _default_save(self, world: Any, reason: str) -> str:
         return _save_in(self.saves_dir, self.say, world, reason)
@@ -933,6 +964,20 @@ class Desk:
                         seat.world = world
             if seat is not None and seat.parent is not None and seat.parent is not parent:
                 seat = None  # the game was replaced (the console's replay): a new seat
+            if (
+                seat is not None
+                and seat.harbour_mcp
+                and seat.model_name == model_name
+                and reserved is None
+                and self._is_kept(seat)
+            ):
+                # kept after a session of the harbour's that ended: its model has come in another
+                # program, a new conversation that has read nothing. It has the station as it was,
+                # and the brief whole; or, its consent not clear, goes by the ordinary road
+                if self._consent_is_clear(seat, body):
+                    seat.harbour_mcp = launch
+                    return self._attach(seat, door, body)
+                self._keep_no_longer(seat)
             holder: Seat | None = None
             if (
                 seat is not None
@@ -963,11 +1008,7 @@ class Desk:
             if seat is not None and not seat.released:
                 if reserved is not None or launch or seat.harbour_mcp:
                     if seat.kept_until is not None:
-                        raise DeskError(
-                            409,
-                            f"The station of the {name} is kept for {seat.who}, whose door has "
-                            f"closed. {_how_let_go(name, ship)}, and then it may be taken.",
-                        )
+                        raise DeskError(409, self._kept_for_another(seat, name, ship))
                     raise DeskError(409, "An MCP client is already connected to this seat.")
                 if seat.model_name != model_name:
                     raise DeskError(
@@ -1284,11 +1325,35 @@ class Desk:
 
     # -- a station kept while its door is gone (package 152; `freesail/agents/kept.py`) ---
 
+    @staticmethod
+    def _kept_for_another(seat: Seat, name: str, ship: str) -> str:
+        return (
+            f"The station of the {name} is kept for {seat.who}, whose door has closed. "
+            f"{_how_let_go(name, ship)}, and then it may be taken."
+        )
+
+    def _keeps_session(self, seat: Seat) -> bool:
+        """Whether the station of a session the harbour started is kept when that session goes: a
+        player's, at any station but the director's, that nobody is stopping. No word is made for
+        it: whoever comes back is a new conversation, and is sent the brief whole."""
+        return (
+            bool(seat.harbour_mcp)
+            and seat.harbour_mcp not in self._harbour_mcp_stopping
+            and seat.door == "mcp"
+            and seat.phase == STATION
+            and seat.harness is not None
+            and not seat.released
+            and not seat.director_seat
+            and seat.station != "director"
+            and self._of_this_game(seat)
+            and not self.stopped_words()
+        )
+
     def _keeps(self, seat: Seat) -> bool:
         """Whether this seat is one the desk keeps when its door goes: a station held through
         the MCP door by a client the owner's own program started, whose bridge can be asked for
         the word of its brief (`takes_up`). Not one the harbour started
-        a session for (its end is the session's), nor a director's or one under a director's
+        a session for (`_keeps_session`), nor a director's or one under a director's
         seat, nor any in a game whose clock a fault has stopped, or that has been put away."""
         return (
             seat.door == "mcp"
@@ -1426,7 +1491,9 @@ class Desk:
         left = max(0.0, (seat.kept_until or 0.0) - time.monotonic())
         line = Desk._line_to_let_go(seat.harness)
         return (
-            f"The {Desk._post_of(seat.harness)[1]}'s door has closed. The station is kept until "
+            f"The {Desk._post_of(seat.harness)[1]}'s "
+            f"{'session has ended' if seat.harbour_mcp else 'door has closed'}. "
+            "The station is kept until "
             f"{kept.by_the_clock(left)} by your clock; '{line}' lets it go now."
         )
 
@@ -1550,13 +1617,12 @@ class Desk:
             seat.asking = None
             if not self._of_this_game(seat):
                 return  # another game has been started in this one's place
-            minutes = f"{kept.KEPT_S / 60:g} minutes"
             self.say(
-                f"FreeSail: nobody came back to the {self._post_of(seat.harness)[1]}'s station in "
-                f"{minutes}, and "
-                "it is let go."
+                f"FreeSail: nobody came back to the {self._post_of(seat.harness)[1]}'s station "
+                f"within {kept.minutes_words()}, and it is let go."
             )
-            self._let_go(seat, f"the client disconnected, and was not back in {minutes}")
+            reason = f"nobody came back to it within {kept.minutes_words()}"
+            self._let_go(seat, reason, how=LINE_LOST)
             seat.bump()
             self.changed()
 
@@ -1566,9 +1632,11 @@ class Desk:
         owner's asking again, as each is asked for a station that is released. A word shows that
         its giver was sent the brief, and not that the model still agrees. True where there is
         nothing to ask it of: a consent conversation, which is rejoined at its beginning; a
-        released station, whose own road asks it; a session of the harbour's, whose station is
-        given to no other program."""
-        if seat.phase != STATION or seat.harness is None or seat.released or seat.harbour_mcp:
+        released station, whose own road asks it; a session of the harbour's that is in play,
+        whose station is given to no other program."""
+        if seat.phase != STATION or seat.harness is None or seat.released:
+            return True
+        if seat.harbour_mcp and not self._is_kept(seat):
             return True
         decided = harness_mod.seating(seat.world, seat.station, seat.model_name)
         if not decided.ok or decided.ask_again:
@@ -1592,17 +1660,22 @@ class Desk:
             "is let go: "
             f"{seat.model_name} may not take it up again as it was."
         )
-        self._let_go(seat, "the client disconnected")
+        self._let_go(seat, "", how=LINE_LOST)
         seat.bump()
         self.changed()
 
-    def _let_go(self, seat: Seat, reason: str, by: str = "") -> None:
+    def _session_let_go(self, seat: Seat, reason: str) -> None:
+        """A station let go as its door closes: in the words of what closed it, where that was
+        the owner's stopping of the session or the closing of the game."""
+        self._let_go(seat, reason, how=self._harbour_mcp_stopping.get(seat.harbour_mcp, ""))
+
+    def _let_go(self, seat: Seat, reason: str, by: str = "", how: str = "") -> None:
         h, by = seat.harness, by or DOORS[seat.door][1]
         assert h is not None
         if self.stopped_words() and not h.agent.released:
             self._leave_stopped(h, "stand_down", reason, by)
         else:
-            h.door_act("stand_down", reason, by)
+            h.door_act("stand_down", reason, by, note=how)
 
     def _ask_for_the_word(self, seat: Seat, body: dict[str, Any]) -> dict[str, Any]:
         """Another program of the same model asks for a station that is held: it is given the
@@ -2347,14 +2420,14 @@ class Desk:
                     "written."
                 )
                 self.say(f"FreeSail: {seat.words}")
-            elif self._keeps(seat):
+            elif self._keeps(seat) or self._keeps_session(seat):
                 self._keep(seat, reason)
                 seat.bump()
                 self.changed()
                 return self._answer(seat, len(seat.stream())) | {"words": self.kept_words(seat)}
             elif seat.phase == STATION and seat.harness is not None:
                 self._unkeep(seat)  # (left by its own word or the captain's meanwhile)
-                self._let_go(seat, reason)
+                self._session_let_go(seat, reason)
             seat.bump()
             self.changed()
             return self._answer(seat, len(seat.stream()))

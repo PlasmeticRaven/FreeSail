@@ -214,7 +214,7 @@ def test_no_word_seats_a_model_past_its_own_consent(tmp_path, bar, gives):
     assert s.h.agent.released and s.h.agent.seatings == 1 and not kept.is_kept(s.h)
     assert "is kept until" not in " ".join(s.desk.lines())
     assert any("station is kept no longer, and is let go" in w for w in s.g.said)
-    assert "stood down by the MCP bridge: the client disconnected" in s.h.agent.released_reason
+    assert s.h.agent.released_reason == "its line was lost"
 
     # and the program after that one, the question not answered, meets the same: what was let
     # go since does not hide the leaving
@@ -730,7 +730,9 @@ def test_after_its_time_the_station_is_let_go_and_the_owner_told(s):
     assert not s.h.agent.released
     s.time_runs_out()
     assert s.h.agent.released and "is kept until" not in s.desk.lines()[0]
-    assert "the client disconnected, and was not back in 30 minutes" in s.h.agent.released_reason
+    assert s.h.agent.released_reason == (
+        "its line was lost, and nobody came back to it within thirty minutes"
+    )
     assert any("nobody came back to the officer of the watch's station" in w for w in s.g.said)
     # whoever comes after it is seated as at any seating, with the brief whole
     b, first = s.program()
@@ -976,10 +978,14 @@ def test_a_door_that_cannot_be_asked_is_as_it_was(tmp_path):
     assert M.TAKE_UP in M.offered_names(launched=False, harbour=False)
 
 
-@pytest.mark.parametrize("mark", ["harbour_mcp", "director_seat"])
-def test_a_session_of_the_harbours_and_a_directors_seat_are_not_kept(s, mark):
-    setattr(s.seat, mark, "theirs")
-    assert not s.desk._keeps(s.seat)
+def test_a_directors_seat_is_not_kept_and_a_session_of_the_harbours_by_its_own_rule(s):
+    """A harbour's session is asked for no word (`test_session_kept.py` has its keeping)."""
+    s.seat.harbour_mcp = "theirs"
+    assert not s.desk._keeps(s.seat) and s.desk._keeps_session(s.seat)
+    s.seat.director_seat = "a seat"
+    assert not s.desk._keeps(s.seat) and not s.desk._keeps_session(s.seat)
+    s.seat.harbour_mcp = ""
+    assert not s.desk._keeps(s.seat) and not s.desk._keeps_session(s.seat)
 
 
 def test_a_consent_conversation_is_not_kept_and_its_words_hold_no_word(tmp_path):

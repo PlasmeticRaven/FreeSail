@@ -40,6 +40,7 @@ from the harness and not part of the game.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 from dataclasses import dataclass, field
 from enum import Enum
@@ -2745,6 +2746,17 @@ class Leaving:
     by: str = ""  # who stood it down, or which way it withdrew: 'the token', 'the opt_out tool'
 
 
+# How a station was let go where no model chose it: what a door's act says (`Harness.door_act`),
+# and with it the words of the log. An act without one is any other standing down, or one of a
+# game from before (package 152, 31 December 2026)
+LINE_LOST, SESSION_STOPPED, GAME_CLOSED = "line lost", "session stopped", "game closed"
+# What a station holds by the captain's word (`AgentState.held_now`)
+HELD_BY_HIS_WORD = (
+    *("deck", "deck_tick", "deck_stamp", "general", "general_words"),
+    *("allowances", "bidden", "leaves", "ordered", "heard_upto"),
+)
+
+
 @dataclass
 class AgentState:
     """The counters the harness keeps for one agent. Everything here is a function of
@@ -2838,6 +2850,14 @@ class AgentState:
     # and the further hails of a talk, heard since and not yet before it: put ahead of the one
     # that wakes it next, in the order they were made
     hails_heard: list[str] = field(default_factory=list)
+    # package 152, carried fault 388: how the station was let go where no model chose it
+    # (`LINE_LOST`, `SESSION_STOPPED`, `GAME_CLOSED`), "" for every other way; whether it had the
+    # deck then, and what lapsed with it; and what it held as the game was closed, with whose it
+    # was: that model's again if it is the next to sit here (`held_now`, `hold_again`)
+    let_go: str = ""
+    had_deck: bool = False
+    lapsed: tuple[str, ...] = ()  # what the captain's word had allowed then, in its words
+    held_over: dict[str, Any] | None = None
 
     @property
     def released(self) -> bool:
@@ -2879,6 +2899,20 @@ class AgentState:
     def leaves_said(self) -> list[str]:
         """The orders that stand by the captain's word, in their own words."""
         return [x[1] for x in self.leaves or ()]
+
+    def held_now(self, identity: str) -> dict[str, Any]:
+        """What the station holds by the captain's word, to be given back whole."""
+        out = {name: copy.deepcopy(getattr(self, name)) for name in HELD_BY_HIS_WORD}
+        if "grants" in self.__dict__:  # a checkpoint's from before package 37g
+            out["grants"] = self.__dict__["grants"]
+        return {"identity": identity, "held": out}
+
+    def hold_again(self, held: dict[str, Any]) -> None:
+        for name, value in held["held"].items():
+            if name == "grants":
+                self.__dict__[name] = value
+            else:
+                setattr(self, name, copy.deepcopy(value))
 
     def end_leave(self) -> None:
         """What the captain allowed or told this holder ends with his holding of the station, by
