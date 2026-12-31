@@ -434,7 +434,8 @@ def tow_to(world: Any, hull: Any, bearing: float) -> str:
     bearing = units.wrap_2pi(float(bearing))
     oars = oars_of(boat.ship)
     oars.pulling_for = {**(oars.pulling_for or {}), "bearing_rad": bearing}
-    hull.ship.extra["tow"] = {**hull.ship.extra["tow"], "bearing_rad": bearing}
+    # the tow's own record, `world.boats`'s, told the bearing: no new store in her `extra`
+    hull.ship.extra["tow"]["bearing_rad"] = bearing
     said = f"to the {units.format_heading(bearing)}"
     hull.dealings.boat.phase = f"towing ahead {said}"
     dyn = hull.ship.dyn
