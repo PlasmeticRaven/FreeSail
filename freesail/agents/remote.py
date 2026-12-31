@@ -211,6 +211,11 @@ READ_ONLY_TOOLS: tuple[str, ...] = (
 ASIDE_TOOLS: tuple[str, ...] = (*READ_ONLY_TOOLS, "shelve", "journal")
 
 # The doors the API serves, in the words a consent record's runtime and a stand-down use.
+# What a door is answered whose seat was in a game that another has been begun in place of.
+GAME_REPLACED_WORDS = (
+    "Another game has been begun in place of the one this door's station was in. The {name}'s "
+    "station of that game is over with it, and this game holds none for this door."
+)
 DOORS: dict[str, tuple[str, str]] = {
     "mcp": ("the MCP bridge (freesail.agents.mcp_server)", "the MCP bridge"),
     "runner": ("the local runner (freesail.agents.local)", "the local runner"),
@@ -1823,7 +1828,9 @@ class Desk:
         deadline = time.monotonic() + wait
         while True:
             with self.lock:
-                seat = self._seat(name, key, ship)
+                # (looked for again at each look of a held call, which ends so when another
+                # game is begun: carried fault 551)
+                seat = self._seat_in_play(name, key, ship)
                 if wait > 0:
                     seat.held_at = time.monotonic()  # a call held open (package 68)
                 else:  # a call of the model's has the bridge look for a turn it has not read
@@ -1874,7 +1881,7 @@ class Desk:
                 reply = dataclasses.replace(reply, raw=f"{reply.raw or ''}\n{whole}".strip())
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
-            seat = self._seat(name, body.get("key"), body.get("ship"))
+            seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply=True)
             since = body.get("since")
             before = len(seat.stream()) if since is None else int(since)
             if "client_cut" in body:
@@ -2603,6 +2610,19 @@ class Desk:
         if seat.key and key != seat.key:
             raise DeskError(409, self.held_words(seat, key))
         return seat
+
+    def _seat_in_play(
+        self, name: str, key: str | None, ship: str | None, reply: bool = False
+    ) -> Seat:
+        """`_seat`, for a call of the model's; and where the seat is of a game that another has
+        been begun in place of, no seat: the door is told that the game holds none for it, and
+        asks again. It was answered out of the old game, call after call, and a held call was
+        held to its end (carried fault 551). What is sent into a consent conversation, or after
+        one that has closed, is heard all the same: a no stands wherever it is said."""
+        seat = self._seat(name, key, ship)
+        if self._of_this_game(seat) or (reply and seat.phase != STATION):
+            return seat
+        raise DeskError(404, GAME_REPLACED_WORDS.format(name=seat.station))
 
     def seat_at(self, name: str, ship: str = "") -> Seat | None:
         """The seat a door's address names (package 82b): of those asked at it, the one

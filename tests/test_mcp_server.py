@@ -2434,7 +2434,7 @@ def test_a_withdrawal_beside_a_held_call_is_not_lost_when_the_game_was_started_a
         ended = held.let_go()
     leaving.join(BARRIER_S)
     assert not leaving.is_alive(), "the withdrawal never returned"
-    assert ended.startswith("Your call to stand_by was not run: the game holds no station")
+    assert ended.startswith("Your call to stand_by waits no more: the game holds no station")
     assert got["r"].startswith("The station is released: left the game, giving no reason.")
     assert g.harness.agent.released and stops(g.harness)[-1] == "leave"
 

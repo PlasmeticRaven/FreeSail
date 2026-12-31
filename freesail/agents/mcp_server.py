@@ -895,6 +895,7 @@ class Bridge:
         self.launched = mcp_seat is not None or bool(harbour_mcp)
         self.wait = max(0.0, min(float(wait), WAIT_CEILING_MAX_S))
         self.slice_s = float(slice_s)
+        self._in_wait = False  # whether the call in hand is held, waiting for a turn
         self.progress_every = float(progress_every)
         self.session_kind = session_kind
         self.ask_again = ask_again
@@ -1863,6 +1864,7 @@ class Bridge:
         call_id: int | None,
         progress: Progress | None,
     ) -> tuple[str, bool]:
+        self._in_wait = False
         # raw is the call as the client sent it, a null argument's name included (package
         # 117); the arguments the game is given leave the nulls out, as before
         raw = _raw_of(name, args)
@@ -2024,6 +2026,8 @@ class Bridge:
         self.phase = None  # first: no way out goes beside this with the key forgotten
         self._gave_again = True  # (the brief is given again below, or the session's end)
         self.game.reset()
+        held, self._in_wait = self._in_wait, False
+        what = f"Your call to {name} " + ("waits no more" if held else "was not run")
         self.briefed = False
         self.seen = []
         self._shown = 0
@@ -2041,17 +2045,14 @@ class Bridge:
             return self.stopped_words
         words = self.contact(self.client)
         if words:
-            return (
-                f"Your call to {name} was not run: {gone}, and the bridge asked for the "
-                f"station again. {words}"
-            )
+            return f"{what}: {gone}, and the bridge asked for the station again. {words}"
         if self._asking:  # (another program has been seated there meanwhile)
             asked = self._for_the_word(name, {})
-            return f"Your call to {name} was not run: {gone}. {asked}"
+            return f"{what}: {gone}. {asked}"
         self.briefed = True
         self._shown = len(self.seen)
         return (
-            f"Your call to {name} was not run: {gone}. The bridge has asked for the station "
+            f"{what}: {gone}. The bridge has asked for the station "
             "again, and the harness's brief comes first. Read it, then call again.\n\n"
             f"{self.brief_text()}"
         )
@@ -2287,7 +2288,9 @@ class Bridge:
             return self._turn_open(opened, did), True
         if a.get("released"):
             return f"{wait_over(did)}\n\n{a.get('words') or ''}".strip(), True
+        self._in_wait = True  # (left so where the game is found to hold no station: `_call`)
         got, a, waited = self._wait(call_id, progress)
+        self._in_wait = False
         with self._out:  # a way out on its way to the game is let arrive
             left = self._outs != outs
         if left and not a.get("released"):

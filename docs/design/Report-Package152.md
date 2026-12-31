@@ -661,3 +661,21 @@ Asked by the lead: a station stood down there, seated again, has not the deck. I
 ### Not touched
 
 The API's door and the local runner: stopped from the harbour or with the game, their stations are let go in the old words and hold nothing over. A chat client's station at the closing is held in the save today, and comes back by that; with the ships session's last word (07fe70af) it is stood down at the owner's exit, and wants the same act there.
+
+## Another game begun under a held call (carried fault 551)
+
+**Tried first on the code as it stood,** with the bridge and a stand-in: the officer standing by, another game taken up in its place (`Driver.replace_world`), as the harbour's new game does.
+
+- The held call was held to its end, as the ships session saw, and then said "Still waiting".
+- **And more than was written down:** every call after it was answered too, out of the old game. The readings were the old ship's, a note went into the old journal, an order was judged by the old captain's leave, and the next stand-by waited on the old clock, which no longer runs. Nothing ever told the model. The new game had no officer.
+
+**The cause:** the desk finds a door's seat by its key, and keeps the seats of a game that is over.
+
+**The mend:** a seat of another game than the one in play is no seat for a door's asking or its reply (`Desk._seat_in_play`). A held call looks four times a second, so it ends at once. The bridge then does what it has done since package 37g when the game is restarted: it says that the game holds no station for it any more, asks for its station again by the ordinary gate, consent included, and gives the brief first. For a call that was being held the words are *Your call to stand_by waits no more: ...* in place of *was not run*, since it was run.
+
+- **What is sent into a consent conversation is still heard,** and what is sent after one has closed: a no stands wherever it is said (a test).
+- **A session the harbour started** is told that the game no longer holds its seat, as at a restart. The harbour stops it.
+- **The API's door and the runner** are told *Another game has been begun in place of the one this door's station was in. The officer of the watch's station of that game is over with it, and this game holds none for this door.* and end by it.
+- **A door's going, the owner's word to a seat and the library** are answered as before: an old game's station is still let go.
+
+The two sentences of the last kind and "waits no more" are mine and not yet ruled. Tests: `tests/test_game_replaced.py`, new; one line of `tests/test_mcp_server.py` read "was not run" for a held call and reads the new words.
