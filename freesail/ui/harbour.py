@@ -1838,6 +1838,7 @@ class Harbour:
         from freesail.ui.server import last_words
 
         before: dict[int, int] = {}
+        games = self.games  # the game this asking is of
         if self.started and (lose_unsaved or not self.driver.unsaved()):
             # the stations' last word before their doors are closed (the owner, 30 December
             # 2026), with no lock held: a model writing in its journal asks the game for it
@@ -1855,6 +1856,12 @@ class Harbour:
         with self._lock:
             if not self.started:
                 raise HarbourError("No game is in play to end.", 409)
+            if self.games != games:
+                # another was begun while the stations were waited for, and is not touched: it
+                # was ended in its place, with its play not saved (VERDICT-52)
+                raise HarbourError(
+                    "That game is ended already; the game now in play is another.", 409
+                )
             lost = self.driver.unsaved()
             seated = [d for d in self.doors.values() if d.running]
             if lost and not lose_unsaved:

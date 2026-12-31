@@ -969,9 +969,10 @@ class Driver(FaultKeeper):
     def unsaved(self) -> str | None:
         """None when nothing of the game in play would be lost by letting it go (nothing
         played or ordered since its last save, or since it was taken up); else the words
-        that say what would be. A station's taking up of its turn and its standing by again are
-        lines in the log and no play (`NOT_PLAYED`): one that ended its turn a moment after the
-        save had the ending refused for "what has passed since", in the same minute."""
+        that say what would be. The game's clock moved is play, whoever stands by; and with it
+        where the save left it, any line in the log but a station's taking up of its turn and
+        its standing by again (`NOT_PLAYED`), however long after the save by the wall's clock:
+        one that ended its turn then had the ending refused for "what has passed since"."""
         with self.lock:
             world, tick, length, stamp, how = self.kept
             w = self.world
@@ -1935,12 +1936,15 @@ async def _until_gone(
 def say_to_terminal(text: str) -> None:
     """The game's lines about a model's station, on the server's terminal. A model's
     words may hold characters a Windows code page cannot write; they are replaced
-    rather than fail the request that carried them."""
-    try:
-        print(text, flush=True)
-    except UnicodeEncodeError:
-        enc = getattr(sys.stdout, "encoding", None) or "ascii"
-        print(text.encode(enc, "replace").decode(enc), flush=True)
+    rather than fail the request that carried them. A terminal that is gone (closed while
+    the stations had their last word, where the error came before the game's save) stops
+    nothing for want of somewhere to say it."""
+    with contextlib.suppress(OSError, ValueError):
+        try:
+            print(text, flush=True)
+        except UnicodeEncodeError:
+            enc = getattr(sys.stdout, "encoding", None) or "ascii"
+            print(text.encode(enc, "replace").decode(enc), flush=True)
 
 
 def build_world(args: argparse.Namespace) -> World:

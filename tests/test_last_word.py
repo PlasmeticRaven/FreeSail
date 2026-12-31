@@ -265,7 +265,97 @@ def test_what_is_ordered_or_played_after_the_save_is_play_not_saved(tmp_path, si
     assert not seat.released and not seat.last_word
 
 
+def test_the_game_begun_while_the_stations_were_waited_for_is_not_ended_for_it(
+    tmp_path, monkeypatch
+):
+    """The officer's reader (VERDICT-52): End pressed once, a station silent, and another game
+    begun and played meanwhile: when the wait was out the first press ended that one, its play not
+    saved and nothing asked."""
+    monkeypatch.setattr(S, "LAST_WORDS_WAIT_S", 4.0)
+    port, http, _b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    (seat,) = port.driver.desk.seats.values()
+    ended: list[Any] = []
+    press = threading.Thread(
+        target=lambda: ended.append(http.post("/api/harbour/end", json={})), daemon=True
+    )
+    press.start()
+    until = time.monotonic() + 10
+    while not seat.last_word and time.monotonic() < until:
+        time.sleep(0.02)
+    assert seat.last_word and not ended
+    another = DoorClient(port.app)
+    begun = another.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    port.driver.tick(300)
+    world = port.driver.world
+    press.join(30)
+    assert ended[0].status_code == 409
+    assert "the game now in play is another" in ended[0].json()["detail"]
+    assert port.harbour.started and port.driver.world is world and world.clock.tick == 300
+    assert "has not been saved" in port.driver.unsaved()
+
+
 # -- ended by Ctrl-C ---------------------------------------------------------------------------
+
+
+def test_a_terminal_that_is_gone_does_not_keep_the_stations_from_being_saved(s, monkeypatch):
+    """Closed while they were waited for: the farewell's error came before the standing down."""
+
+    class Gone:
+        encoding = "utf-8"
+
+        def write(self, _text: str) -> int:
+            raise OSError(5, "Input/output error")
+
+        def flush(self) -> None:
+            raise OSError(5, "Input/output error")
+
+    monkeypatch.setattr("sys.stdout", Gone())
+    hurry = threading.Event()
+    hurry.set()
+    assert S.last_words(s.g.driver, hurry)
+    assert s.h.agent.released and s.seat.saves
+
+
+def _two_ctrl_cs(s: Any, monkeypatch: Any, takes: float) -> list[Any]:
+    """The server ended by a second Ctrl-C, the game's save taking so many seconds: what a
+    further Ctrl-C would meet as each save is done."""
+    import uvicorn
+
+    monkeypatch.setattr(
+        uvicorn.Server, "handle_exit", lambda server, _sig, _f: setattr(server, "should_exit", True)
+    )
+    saved: list[Any] = []
+
+    def slow(_world: Any, _reason: str) -> str:
+        time.sleep(takes)
+        saved.append(signal.getsignal(signal.SIGINT))
+        return ""
+
+    s.h.save_fn = slow
+    server = SimpleNamespace(should_exit=False)
+    with S._last_words_first(SimpleNamespace(state=SimpleNamespace(driver=s.g.driver))):
+        for _ in range(2):
+            uvicorn.Server.handle_exit(server, signal.SIGINT, None)
+            time.sleep(0.4)
+        assert server.should_exit
+    return saved
+
+
+def test_no_further_signal_breaks_the_save_off(s, monkeypatch):
+    before = signal.getsignal(signal.SIGINT)
+    assert _two_ctrl_cs(s, monkeypatch, 1.5) == [signal.SIG_IGN]
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_a_save_that_never_ends_does_not_keep_the_exit_for_ever(s, monkeypatch, capsys):
+    monkeypatch.setattr(S, "LAST_SAVE_WAIT_S", 0.5)
+    t0 = time.monotonic()
+    assert _two_ctrl_cs(s, monkeypatch, 6.0) == []
+    assert time.monotonic() - t0 < 5
+    assert "is not done, and is left" in capsys.readouterr().out
 
 
 def test_a_second_ctrl_c_does_not_lose_a_save_that_is_slow(s, monkeypatch, capsys):
