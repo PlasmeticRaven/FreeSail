@@ -468,3 +468,44 @@ def test_a_sail_named_reaches_the_next_sample_of_a_station_standing_by():
     ]
     assert again and "Two Brothers" not in again[-1], again
     assert again[-1].startswith("a brig") or again[-1].startswith("a merchant brig"), again
+
+
+def test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer():
+    """The owner, 28 December 2026: "it is difficult to put the glass in the orders box exactly on
+    the sail you intend, even when typing the seemingly distinct callout for it precisely". A brig
+    three miles off, a point and a half on the bow, and a ship beyond her right ahead."""
+    world = sails_about((), hour=8, settle_s=60)
+    world.run(59 - world.clock.tick % 60)
+    head = math.degrees(world.ship.heading)
+    for vid, description, off, nm in (
+        ("sail-1", "brig-sloop", -20.0, 3.0),
+        ("sail-2", "frigate", -3.0, 3.4),
+    ):
+        world.vessels.serial += 1
+        v = vessel_from_spec(
+            world,
+            {
+                "id": vid,
+                "description": description,
+                "name": vid,
+                "nation": "britain",
+                "position": destination(world.position, head + off, nm * 1852.0).to_dict(),
+                "goal": "bound for 49 48 N 4 30 W",
+            },
+            world.vessels.serial,
+        )
+        v.plan = [("lie_to", math.inf)]
+        world.vessels.add(v)
+    world.run(1)
+    assert _relative(world, "sail-1") == "on the larboard bow"
+    assert _relative(world, "sail-2") == "right ahead"
+    point = _point(world, "sail-2")
+    for words, hers in (
+        ("a sail right ahead", "sail-2"),
+        ("a ship right ahead", "sail-2"),
+        (f"a sail right ahead, bearing {point}, distant three miles", "sail-2"),
+        (f"a sail bearing {point}", "sail-2"),
+        ("a sail on the larboard bow", "sail-1"),
+        ("a brig right ahead", "sail-1"),  # the slack stands where none is said exactly
+    ):
+        assert _id_of(world, world.submit(f"the glass on {words}")) == hers, words

@@ -1840,6 +1840,37 @@ class Lookout:
             ]
         if said.ward is not None and world is not None:
             pool = [s for s in pool if _on_ward(world, s.bearing_deg, said.ward)]
+        return self._said_exactly(pool, said, heading)
+
+    def _said_exactly(
+        self, pool: list[Sighting], said: SailWords, heading: float | None
+    ) -> list[Sighting]:
+        """Of the sails that answer within the slack, those the lookout would say in these very
+        words, where there are any: the quarter he gives her, the point she bears on, "a sail"
+        one of whom he has made out no more, and "a ship" one he has called a ship. The slack is
+        for a sail that has moved since he said it; before this the nearer took the words of one
+        said exactly (the owner, 28 December: a sail right ahead, and the glass went to the brig
+        on the bow)."""
+        exact = []
+        if said.quarter is not None and heading is not None:
+            part, side = said.quarter
+
+            def in_his_words(s: Sighting) -> bool:
+                words = relative_words(math.radians(s.bearing_deg - heading))
+                return ("abeam" if part == "beam" else part) in words and (
+                    side is None or side in words or part in _MIDDLE_LINE
+                )
+
+            exact.append(in_his_words)
+        if said.bearing_deg is not None:
+            point = units.nearest_point_index(math.radians(said.bearing_deg))
+            exact.append(lambda s: units.nearest_point_index(math.radians(s.bearing_deg)) == point)
+        if said.placed and said.any_sail == "sail":
+            exact.append(lambda s: not self._sail_said.get(s.feature.id, 0))
+        elif said.placed and said.any_sail == "ship":
+            exact.append(lambda s: "ship" in _key(self._sail_known.get(s.feature.id, "")).split())
+        for answers in exact:
+            pool = [s for s in pool if answers(s)] or pool
         return pool
 
     def _names_of(self, s: Sighting, world: Any = None) -> set[str]:
@@ -2003,6 +2034,7 @@ SAIL_BY_NAME = True
 BEARING_SLACK_DEG = 1.5 * units.rad_to_deg(units.POINT)
 DISTANCE_SLACK = 2.0
 QUARTER_SLACK_POINTS = 1.0
+_MIDDLE_LINE = ("ahead", "astern")  # the quarters that have no side
 
 # The words that name no particular sail: with no clause, the nearest; with one, the sail
 # the clause gives.
@@ -2043,6 +2075,7 @@ class SailWords:
     bearing_deg: float | None = None
     distance_m: float | None = None
     ward: str | None = None  # 'leeward' or 'windward' of us
+    any_sail: str = ""  # the word that is any sail's, as said: 'sail', 'ship', 'stranger'
 
     @property
     def placed(self) -> bool:
@@ -2097,6 +2130,7 @@ def read_sail_words(words: str) -> SailWords | None:
         bearing_deg=bearing_deg,
         distance_m=distance_m,
         ward=ward,
+        any_sail=left if left in _ANY_SAIL else "",
     )
 
 

@@ -181,6 +181,21 @@ def _two_like(near_nm: float = 0.4, far_nm: float = 1.2, *first: str) -> tuple[A
     return w, a, b
 
 
+def _on_one_point(near_nm: float, far_nm: float) -> tuple[Any, Any, Any]:
+    """The two laid within one point, and seen there: the lookout's words for them alike but for
+    the distance (a bearing said is hers who bears on it, so a point between them is enough to
+    tell them apart)."""
+    for off in (0.0, 6.0, -6.0, 12.0, -12.0, 18.0, -18.0):  # the nearer draws aft or forward
+        w = world_at(49.5, -5.5)
+        w.run(60)
+        a, b = _brig(w, "Quorra", 168.75 + off, near_nm), _brig(w, "Zuleka", 168.75, far_nm)
+        w.run(120)
+        seen = {i["id"]: (i["relative"], i["bearing"]) for i in w.readings["strangers"]["items"]}
+        if seen[a.id] == seen[b.id]:
+            return w, a, b
+    raise AssertionError("the two never bore on one point")
+
+
 def _given(w: Any, form: str, v: Any) -> tuple[str, str | None]:
     return sail_keys.door_order(w, form.format(sail_keys.key_of(w, v.id)))
 
@@ -271,7 +286,7 @@ def test_the_private_signal_is_made_to_the_keys_own_sail(monkeypatch):
 def test_the_order_carried_out_is_carried_out_on_her(form, kind, whose):
     """The farther brig, whom the words without her distance would not find: the game's own record
     of the order names her."""
-    w, _a, b = _two_like()
+    w, _a, b = _on_one_point(0.7, 2.6)
     assert "distant" in _given(w, form, b)[0]
     e = _at_the_page(w, form.format(sail_keys.key_of(w, b.id)))
     assert e.kind == kind, e.text
@@ -338,7 +353,7 @@ def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
     """Two brigs on one bearing at like distances: the lookout's fullest words for the farther
     find the nearer. The order is not given to her; it is refused, the log and the journal
     unmoved, and no name or id is in the words."""
-    w, a, b = _two_like(1.0, 1.5)
+    w, a, b = _on_one_point(1.0, 1.5)
     log, journal = len(w.log), len(w.journal)
     for verb, form in KEYED.items():
         line, guess = _given(w, form, a)
