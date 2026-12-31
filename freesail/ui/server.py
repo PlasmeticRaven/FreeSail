@@ -115,7 +115,8 @@ import math
 import signal
 import sys
 import threading
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -2107,6 +2108,101 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
 TERMINATED_STATUS = 128 + 15
 
 
+# How long the stations are waited for at the owner's exit, in real seconds (judgement: a model's
+# reply takes some seconds to a minute; a second Ctrl-C ends the wait at once)
+LAST_WORDS_WAIT_S = 120.0
+
+# How long the exit waits for the game to be saved as the stations are stood down, in real seconds
+# (a long cruise's save is tens of megabytes and takes some; a bound, that no exit hangs)
+LAST_SAVE_WAIT_S = 60.0
+
+
+def last_words(driver: Any, hurry: threading.Event | None = None) -> bool:
+    """The owner ends the game: the clock held, and each station a model holds through the bridge
+    told so and given the time to write in its journal (`Desk.ask_last_word`), before the doors
+    are closed. Until all have come back or left, `LAST_WORDS_WAIT_S` has gone, or `hurry`.
+    Whether any station was asked."""
+    desk = getattr(driver, "desk", None)
+    if desk is None or not hasattr(desk, "ask_last_word"):
+        return False
+    asked = desk.ask_last_word()
+    if not asked:
+        return False
+    driver.hold()
+    hurry = hurry or threading.Event()
+    say_to_terminal(
+        f"FreeSail: closing. {asked} station{'s are' if asked > 1 else ' is'} told, and may write "
+        f"in the journal first (up to {LAST_WORDS_WAIT_S / 60:g} minutes; Ctrl-C again closes now)."
+    )
+    until = time.monotonic() + LAST_WORDS_WAIT_S
+    before: list[str] = []
+    while (left := desk.last_words_awaited()) and time.monotonic() < until:
+        if before and left != before:
+            say_to_terminal(f"FreeSail: still to come back: {', '.join(left)}.")
+        before = left
+        if hurry.wait(0.25):
+            break
+    say_to_terminal(
+        f"FreeSail: closing without a last word from {', '.join(left)}."
+        if left
+        else "FreeSail: every station has had its last word."
+    )
+    desk.stand_down_asked()
+    return True
+
+
+@contextlib.contextmanager
+def _last_words_first(app: FastAPI) -> Iterator[None]:
+    """While the server runs: the first Ctrl-C gives the stations their last word (`last_words`)
+    and then ends the server as it always did; a second ends it at once, the game's save as the
+    stations are stood down excepted, which is waited for (VERDICT-50 of the door's reader: a save
+    of some seconds was lost to a second Ctrl-C). The runner's own handling is put back after."""
+    import uvicorn
+
+    handle = getattr(uvicorn.Server, "handle_exit", None)
+    driver = getattr(app.state, "driver", None)
+    if handle is None or driver is None:
+        yield
+        return
+    begun, hurry = threading.Event(), threading.Event()
+    telling: list[threading.Thread] = []
+
+    def handle_exit(server: Any, sig: int, frame: Any) -> None:
+        if sig != signal.SIGINT or begun.is_set():
+            hurry.set()
+            handle(server, sig, frame)
+            return
+        begun.set()
+
+        def then_end() -> None:
+            # beside the event loop, which goes on answering the stations meanwhile
+            try:
+                last_words(driver, hurry)
+            except Exception as e:  # noqa: BLE001  (the exit hangs on nothing of the stations')
+                say_to_terminal(f"FreeSail: the stations could not be told of the exit ({e}).")
+            finally:
+                if not server.should_exit:
+                    handle(server, sig, frame)
+
+        telling.append(threading.Thread(target=then_end, daemon=True))
+        telling[0].start()
+
+    uvicorn.Server.handle_exit = handle_exit  # type: ignore[method-assign]
+    try:
+        yield
+    finally:
+        with _unbroken():
+            uvicorn.Server.handle_exit = handle  # type: ignore[method-assign]
+            hurry.set()
+            for thread in telling:
+                thread.join(0.5)
+                if thread.is_alive():
+                    say_to_terminal("FreeSail: saving the game; a moment.")
+                    thread.join(LAST_SAVE_WAIT_S)
+                if thread.is_alive():
+                    say_to_terminal("FreeSail: the game's save is not done, and is left.")
+
+
 def run_server(app: FastAPI, host: str, port: int) -> None:
     """The server run until it is asked to end, and the harbour's doors stopped on the way
     out whatever ended it (package 148). The orderly shutdown stops them (the lifespan
@@ -2137,20 +2233,20 @@ def run_server(app: FastAPI, host: str, port: int) -> None:
             # not where the hang-up is ignored already (a server started under nohup)
             signal.signal(hang_up, lambda *_: signal.raise_signal(signal.SIGTERM))
     try:
-        uvicorn.run(app, host=host, port=port, log_level="warning")
+        with _last_words_first(app):
+            uvicorn.run(app, host=host, port=port, log_level="warning")
     finally:
         harbour = getattr(app.state, "harbour", None)
         if harbour is not None:
             _close_unbroken(harbour)
 
 
-def _close_unbroken(harbour: Any) -> None:
-    """The harbour closed, and the closing not cut short: the runner has put the
-    platform's own handlers back by now, so a further Ctrl-C, a terminate or a hang-up
-    would end the process in the middle of it and leave a session running. Until the
-    closing is done (it is bounded: `harbour.CLOSE_WAIT_S`) the three are ignored, in the
-    main thread, where alone they can be set; a line says so where a door is still open,
-    since the console would otherwise seem to hang."""
+@contextlib.contextmanager
+def _unbroken() -> Iterator[None]:
+    """What the exit has still to do, not cut short: the runner has put the platform's own
+    handlers back by now, so a further Ctrl-C, a terminate or a hang-up would end the process in
+    the middle of it. The three are ignored meanwhile, in the main thread, where alone they can
+    be set."""
     names = ("SIGINT", "SIGTERM", "SIGHUP")
     numbers = [getattr(signal, name) for name in names if hasattr(signal, name)]
     held: dict[int, Any] = {}
@@ -2163,15 +2259,23 @@ def _close_unbroken(harbour: Any) -> None:
             except KeyboardInterrupt:  # one that came before it was ignored: go on
                 continue
     try:
+        yield
+    finally:
+        for number, before in held.items():
+            signal.signal(number, before)
+
+
+def _close_unbroken(harbour: Any) -> None:
+    """The harbour closed, and the closing not cut short (`_unbroken`), which would leave a
+    session running. It is bounded (`harbour.CLOSE_WAIT_S`); a line says so where a door is
+    still open, since the console would otherwise seem to hang."""
+    with _unbroken():
         if any(door.running for door in getattr(harbour, "doors", {}).values()):
             # a console that is gone (a dead pipe, a terminal closed) must not stop the
             # closing for want of somewhere to say so
             with contextlib.suppress(OSError, ValueError):
                 print("FreeSail: stopping the doors still open; a moment.", flush=True)
         harbour.close()
-    finally:
-        for number, before in held.items():
-            signal.signal(number, before)
 
 
 def main(argv: list[str] | None = None) -> int:
