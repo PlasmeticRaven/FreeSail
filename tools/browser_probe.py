@@ -73,9 +73,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PLANS = ROOT / "tests" / "browser_plans"
-SENT_WAIT_S = 1.5  # how long a typed line is given to leave the page
+SENT_WAIT_S = float(__import__("os").environ.get("PROBE_SENT_WAIT", "1.5"))
 ANSWER_WAIT_S = 60.0  # how long the server is given to answer it
-SHOWN_WAIT_S = 2.0  # how long the log pane is watched for the answer's row
+SHOWN_WAIT_S = max(2.0, float(__import__("os").environ.get("PROBE_SENT_WAIT", "0")))
 QUIET_S = 0.3  # the frames after the answer are kept until the socket is this quiet
 
 # The page's own record of the frames it is sent, put in before its scripts run: read as its
@@ -318,6 +318,7 @@ class Page:
             request = got.value
         except Exception:  # noqa: BLE001  (no request left the page: it took the line itself)
             request = None
+        left = time.monotonic() - t0
         sent = "none"
         if request is not None:
             sent = "order" if request.url.endswith("/api/order") else "driver"
@@ -347,6 +348,13 @@ class Page:
             if time.monotonic() > deadline:
                 break
             self.page.wait_for_timeout(100)
+        print(
+            f"TIMED {text[:40]!r}: sent to {sent} after {left:.2f} s, "
+            f"shown {'yes' if head and any(head in r for r in new) else 'no'} "
+            f"at {time.monotonic() - t0:.2f} s",
+            file=sys.__stderr__,
+            flush=True,
+        )
         # and the socket until it is quiet
         n = self.wire_len()
         while True:

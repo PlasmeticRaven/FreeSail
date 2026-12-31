@@ -1,0 +1,34 @@
+name: probe wait (a scratch trial, nudge 837)
+on:
+  push:
+    branches: ["claude/ships-scratch-probe-wait"]
+jobs:
+  plans:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: "as they are, alone", wait: "1.5", many: ""}
+          - {name: "ten seconds, alone", wait: "10", many: ""}
+          - {name: "as they are, four at once", wait: "1.5", many: "-n 4 --dist loadgroup"}
+          - {name: "ten seconds, four at once", wait: "10", many: "-n 4 --dist loadgroup"}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      PROBE_SENT_WAIT: ${{ matrix.wait }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -q -e ".[dev,server]"
+      - run: python -m playwright install --with-deps chromium
+      - name: The plans
+        run: >-
+          python -m pytest --slow -s -rfEs --timeout 1500 --timeout-method thread -p no:cacheprovider ${{ matrix.many }}
+          tests/test_browser_probe.py "tests/test_known_truths.py::test_truth_7_448_every_line_typed_ashore_and_below_is_answered_in_the_page"
