@@ -1168,6 +1168,16 @@ class Desk:
         held = director_seats(seat.parent).get(seat.director_seat) if seat.parent else None
         if not held:
             return ""
+        if held.get("admitted") is not None:
+            # taken again under the seat it had: "counted from now" would not be so
+            from freesail.world.seats import used_words
+
+            used = used_words(seat.parent, seat.director_seat, held)
+            return (
+                f" The director seats you here under the owner's grant, for {held['budget']:g} "
+                f"{held['unit']} counted from the seat's first admission ({used} used so far), run "
+                "on the owner's key; when they are spent the game stands you down with the reason."
+            )
         return (
             f" The director seats you here under the owner's grant, for {held['budget']:g} "
             f"{held['unit']} counted from now, run on the owner's key; when they are spent the "
@@ -1265,16 +1275,20 @@ class Desk:
         if seat.director_seat and seat.parent is not None:
             # admitted under the seat (package 67): its budget counted from here, an input
             # after the seating so that a replay counts from the same point
-            from freesail.world.orders import director_seats
-            from freesail.world.seats import AGENT_DOORS, admit
+            from freesail.world import seats as seats_mod
 
-            held = director_seats(seat.parent).get(seat.director_seat)
-            if held is not None and (held.get("door") not in AGENT_DOORS or "admitted" not in held):
-                held = admit(seat.parent, seat.director_seat, samples_at)
+            # the one rule (`seats.taken`): a first taking admits; a station taken again under
+            # the seat it had is counted on from where it stood (carried fault 547)
+            held, again = seats_mod.taken(seat.parent, seat.director_seat, samples_at)
             if held is not None:
+                said = (
+                    "Taken again under the director's seat: "
+                    f"{seats_mod.used_words(seat.parent, seat.director_seat, held)} used"
+                    if again
+                    else f"Admitted under the director's seat: {held['budget']:g} {held['unit']}"
+                )
                 seat.words = (
-                    f"{seat.words} Admitted under the director's seat: "
-                    f"{held['budget']:g} {held['unit']} on the owner's key"
+                    f"{seat.words} {said} on the owner's key"
                     + (f", the handover fold at {budget:,} tokens" if budget else "")
                     + "."
                 ).strip()
