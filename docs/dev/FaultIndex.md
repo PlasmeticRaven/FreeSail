@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 61 | 77 | 51 | 36 | 134 |  | 359 |
-| IN HAND | 38 | 5 |  | 1 | 1 | 2 | 47 |
+| OPEN | 62 | 78 | 51 | 36 | 134 |  | 361 |
+| IN HAND | 39 | 5 |  | 1 | 1 | 2 | 48 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 125 | 84 | 51 | 39 | 136 | 115 | 550 |
+| **All** | 127 | 85 | 51 | 39 | 136 | 115 | 553 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -583,10 +583,13 @@
 | 544 | `two reefs` to a ship with one reef in gives three | OPEN | nobody: the owner leaves it as it is for now (31 December) | later |  | entry says (numbered by the lead, 31 December; the reader of the player's road of the Rochefort game) |
 | 545 | a declined pilot's cutter comes on again, "not in sight", and is of Guernsey | OPEN | package 153 (the faults of the owner's two long games), its group G (the world's ships and what they say) | later |  | entry says (numbered by the lead, 31 December; the reader of the player's road, the frigate cruise) |
 | 546 | `the lugger` no longer names her once she is made out a chasse-marée | OPEN | package 153 (the faults of the owner's two long games), its group F (the ship's own orders), after the ships session's 262dff5c1 is merged | later |  | entry says (numbered by the lead, 31 December; the reader of the player's road of the Rochefort game) |
-| 547 | a director's seat taken again within the minute is admitted anew: its budget begins whole again | OPEN | package 148 (with 526; one function shared with package 152) | 8b |  | entry says (numbered by the lead, 31 December; package 148's builder, tried) |
+| 547 | a director's seat taken again within the minute is admitted anew: its budget begins whole again | IN HAND: package 148 building (BIN 1: standard cases 17 and 18) | package 148 (with 526; one function shared with package 152) | 8b |  | entry says (numbered by the lead, 31 December; package 148's builder, tried) |
 | 548 | a seat's session ended of itself and the seat given again between two tendings: the launch never given up (an edge) | OPEN | package 148 (with its next hash in `tend_seats`) | 8b |  | entry says (numbered by the lead, 31 December; the door's reader, VERDICT-49) |
 | 549 | on GitHub's Windows the rules captain grounds at 180 h on the long passage (Falmouth to Lisbon); Linux arrives | OPEN | package 134 | 8b |  | entry says (numbered by the lead, 31 December; the daily Windows run, read by the lead) |
 | 550 | the browser probe's 1.5 s wait for a typed line is too short on GitHub's Windows: three browser tests red daily | OPEN | the ships session (the probe: `claude/ships-probe-waits`) | 8b |  | entry says (numbered by the lead, 31 December; the daily Windows run; the ships session's trial) |
+| 551 | another game begun under a held stand-by does not end the call of a door the harbour did not start | OPEN | package 152 (the bridge's wait) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, observed) |
+| 552 | at the owner's exit a paused station is not told nor stood down, and its note since the last save is lost | OPEN | the ships session (the last word) | 8b |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-50) |
+| 553 | at a Ctrl-C the local runner's station is left "standing by" in the save, its program gone | OPEN | the ships session, with the last word for the other doors | 8c |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-50) |
 
 ## List 1: open, with nobody
 
