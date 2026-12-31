@@ -137,3 +137,20 @@ def test_truth_7_1130_a_games_own_is_read_as_it_was(path, monkeypatch):
     monkeypatch.setattr(replay._Unpickler, "_keep", None)
     header, world = replay.read_checkpoint(path)
     assert type(world) is World and world.log.digest() == header["digest"]
+
+
+def test_a_copy_to_try_an_order_on_is_let_go():
+    """The owner's game of 28 December 2026: 71 GB in two days, a whole World left behind by each
+    world order. The reader's memo names all it made, and Python 3.12.0 never collects the
+    reader; the memo is let go as the copy is read."""
+    import gc
+    import weakref
+
+    from freesail.core.replay import trial_copy
+    from freesail.world.hulls import world_of
+    from tests.test_reckoning import at_rest
+
+    w = at_rest(49.6, -5.2)
+    copies = [weakref.ref(world_of(trial_copy(w, raising=True))) for _ in range(3)]
+    gc.collect()
+    assert [c() for c in copies] == [None, None, None]
