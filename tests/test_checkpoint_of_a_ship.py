@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import pickle
 from pathlib import Path
 from typing import Any
 
@@ -154,3 +155,23 @@ def test_a_copy_to_try_an_order_on_is_let_go():
     copies = [weakref.ref(world_of(trial_copy(w, raising=True))) for _ in range(3)]
     gc.collect()
     assert [c() for c in copies] == [None, None, None]
+
+
+@pytest.mark.parametrize("whole", [True, False], ids=("read", "broken off"))
+def test_the_reader_of_a_copy_keeps_nothing_of_what_it_read(whole):
+    """The mend itself, on every Python: the test before this is red without it under 3.12.0 alone,
+    where the reader is never collected. The memo names every thing the reader has made, and is
+    let go as `load` returns, or fails part-way."""
+    import io
+
+    from freesail.core import replay as R
+    from tests.test_reckoning import at_rest
+
+    data = R.checkpoint_bytes(at_rest(49.6, -5.2))
+    reader = R._Unpickler(io.BytesIO(data if whole else data[: len(data) // 2]))
+    if whole:
+        assert reader.load() is not None
+    else:
+        with pytest.raises((EOFError, pickle.UnpicklingError)):
+            reader.load()
+    assert len(reader.memo.copy()) == 0
