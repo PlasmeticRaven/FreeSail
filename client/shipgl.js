@@ -3558,8 +3558,10 @@
     var rollS = served.roll_period_s || 8;
     var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
     var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
-    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
+    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS };
     sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
+    // her significant roll as she is drawn, by which a roll named for the guns is one (`nextRoll`)
+    sw.state.rollDrawn = sw.state.rollScale * sigOf({ vr: her.vf, vh: her.vh }, trains).roll;
     sw.state.heaveScale = sig.heave > 1e-9 ? served.heave_m / (MOTION_GAIN * sig.heave) : 0;
     return sw.state;
   }
@@ -3569,7 +3571,7 @@
    *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
    *  metre high; and each train's share of the roll's and the heave's variance at that height. */
   function responseOf(waves, body) {
-    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {}, vf = {};
     waves.forEach(function (wv) {
       var dx = wv.dh[0], dy = wv.dh[1];
       var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
@@ -3582,9 +3584,10 @@
       var felt = over > 1e-6 ? (over < Math.PI ? Math.sin(over) / over : 0) : 1;
       vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
       vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
+      vf[wv.train] = (vf[wv.train] || 0) + (roll * felt * roll * felt) / 2; // of the roll as drawn
       out.push({ roll: roll * felt, lag: lag, heave: heave });
     });
-    return { waves: out, vr: vr, vh: vh };
+    return { waves: out, vr: vr, vh: vh, vf: vf };
   }
 
   /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
@@ -3674,7 +3677,7 @@
    *  or null. */
   function nextRoll(sw, t0, side, which) {
     var sign = which === "up" ? -1 : 1, step = 0.05, st0 = stateAt(sw, t0), rollS = st0.rollS, end = t0 + 1.5 * rollS;
-    var least = (ROLL_NAMED_SHARE * st0.rollRad) / MOTION_GAIN, at = null, most = 0;
+    var least = ROLL_NAMED_SHARE * st0.rollDrawn, at = null, most = 0;
     var prev = side * herAt(sw, t0).roll;
     for (var t = t0 + step; t <= end + rollS / 2; t += step) {
       var r = side * herAt(sw, t).roll;
