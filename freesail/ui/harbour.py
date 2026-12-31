@@ -1839,7 +1839,7 @@ class Harbour:
 
         before: dict[int, int] = {}
         games = self.games  # the game this asking is of
-        if self.started and (lose_unsaved or not self.driver.unsaved()):
+        if self.started and (lose_unsaved or not self.driver.unsaved(stations_saved=True)):
             # the stations' last word before their doors are closed (the owner, 30 December
             # 2026), with no lock held: a model writing in its journal asks the game for it
             for seat in list(getattr(self.driver.desk, "seats", {}).values()):
