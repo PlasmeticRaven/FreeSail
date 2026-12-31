@@ -305,10 +305,17 @@ _SWITCHED_OFF_WORDS = (
     "The owner has turned off your seats through {door}: a seat asked 'via {via}' is refused "
     "until they are on again. Seats already held are as they were."
 )
+# The order that has a held seat's session started again, as the director is told of it
+# wherever a seat is held with no session (carried fault 526; the owner's leave).
+_AGAIN_WORDS = (
+    "'{order}' has a fresh session started for this same seat: no seat of the voyage is "
+    "counted, and its budget is counted on from where it stood ({used})."
+)
+_UNSEAT_WORDS = " 'unseat:' gives the seat up."
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
-    "it was, and it is unseated until it is given again ('unseat:', then 'seat:')."
+    "it was, and it is unseated until it is given again. {again}" + _UNSEAT_WORDS
 )
 
 
@@ -2559,7 +2566,8 @@ class Harbour:
                             world,
                             f"The session started for MCP seat {door.seat_number} ended"
                             f"{_exit_code_words(door.proc.returncode)}. "
-                            "Its status and output are in the harbour.",
+                            "Its status and output are in the harbour. "
+                            + self._again_words(world, key),
                         )
                     continue
                 self.seat_doors.pop(key)
@@ -2606,7 +2614,10 @@ class Harbour:
                         # save had it, unseated, until it is given again
                         # marked once the director has been told: a director whose
                         # door has not come back yet is told at a later tending
-                        if self._tell_director(world, _AS_SAVED_WORDS.format(where=where)):
+                        words = _AS_SAVED_WORDS.format(
+                            where=where, again=self._again_words(world, key)
+                        )
+                        if self._tell_director(world, words):
                             self.seat_doors[key] = None, number
                         continue
                     # The desk addresses other ships by their canonical id for these seats.
@@ -2641,7 +2652,7 @@ class Harbour:
                         e = HarbourError(f"The door could not be started ({e}).")
                     self.seat_doors[key] = None, number
                     recovery = (
-                        "The seat is still held. Unseat it before trying again."
+                        "The seat is still held. " + self._again_words(world, key) + _UNSEAT_WORDS
                         if kind in AGENT_KINDS
                         else "The seat is held as a record; a door started by hand for it is "
                         "admitted under its budget."
@@ -2782,8 +2793,31 @@ class Harbour:
         for key in self.seats_as_saved(world):
             station, ship = self._seat_station(world, key, seats[key])
             where = f"{seats[key].get('model')} at {station}{' of ' + ship if ship else ''}"
-            out.append(_AS_SAVED_WORDS.format(where=where))
+            again = self._again_words(world, key)
+            out.append(_AS_SAVED_WORDS.format(where=where, again=again))
         return out
+
+    @staticmethod
+    def _again_words(world: Any, key: str) -> str:
+        """`_AGAIN_WORDS` for a seat held: its own order and what it has used."""
+        from freesail.world import seats as seats_mod
+        from freesail.world.orders import director_seats
+
+        seat = director_seats(world).get(key)
+        if seat is None:
+            return ""
+        return _AGAIN_WORDS.format(
+            order=seats_mod.again_order(world, key, seat),
+            used=seats_mod.used_words(world, key, seat),
+        )
+
+    def seat_session_running(self, key: str) -> bool:
+        """Whether a session started for this seat runs now, or is being started (its
+        readiness asked): `seat again:` starts no second beside it (`director.
+        uncallable_seat`)."""
+        ident, _number = self.seat_doors.get(key, (None, None))
+        door = self.doors.get(ident or "")
+        return bool(door is not None and door.running) or key in self._seat_checks
 
     def _stop_seat_door(self, door: Door) -> None:
         """A seat's door whose seat is gone: one whose station the game has released ends

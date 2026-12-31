@@ -1153,6 +1153,7 @@ INPUT_KINDS = frozenset(
         "director_order",
         "director_brief",
         "seat_admitted",
+        "seat_again",
         "seat_door",
         "player_word",
         "binding",
@@ -1262,6 +1263,12 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         # fault 261): the order given again holds the seat with its door and number, and this
         # entry is kept in its place among the inputs. Nothing is started by it: a replay
         # starts no session. Its kind is what a build from before refuses the save by
+        world.inputs.append(dict(entry))
+        return
+    if "seat_again" in entry:
+        # a seat's session started again by the director's `seat again:` (carried fault 526): the
+        # order given again does it, and this entry is kept in its place among the inputs.
+        # Nothing is started by it. Its kind is what a build from before refuses the save by
         world.inputs.append(dict(entry))
         return
     if "player_word" in entry:

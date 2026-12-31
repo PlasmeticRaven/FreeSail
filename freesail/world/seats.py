@@ -57,6 +57,8 @@ __all__ = [
     "VOICE_KIND",
     "admit",
     "admitted_again",
+    "again",
+    "ended_seats",
     "enforce",
     "give_up",
     "hold",
@@ -105,6 +107,8 @@ _SEAT = re.compile(
 # 26 December 2026: "the consent can be completed by the director starting or the player").
 AGENT_DOORS = ("codex", "claude")
 CONSENT_AT_THE_START = "claude"
+# `seat again: <ship or station>` (carried fault 526): the seat's session started again.
+_AGAIN = re.compile(r"^seat\s+again\s*:\s*(?P<who>.+?)\s*\.?\s*$", re.I)
 _UNSEAT = re.compile(r"^unseat:\s*(?P<who>[^,:]+?)\s*(?:[,:]\s*(?P<note>.+?))?\s*$", re.I)
 _WITHIN = re.compile(
     r"^(?P<n>.+?)\s+(?P<unit>minutes?|hours?|glass(?:es)?|watch(?:es)?|days?)$", re.I
@@ -327,7 +331,6 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     or is held (the rule of reach), when the grant keeps the director off the player's ship;
     else the seat is held (`director_seats`), and a person nobody holds is bound a voice."""
     from freesail.orders.numbers import read_all
-    from freesail.world.orders import director_grant
 
     m = _SEAT.match(" ".join(str(body).split()))
     if m is None:
@@ -358,62 +361,22 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             if why:
                 raise _error(why)
     door = (m.group("door") or "").lower()
-    if played == "done":
-        record = None  # held in play: the consent read then stands in the replay
-    elif door == CONSENT_AT_THE_START:
-        record = record_or_refusal(world, model)
-    else:
-        record = _consent_record(world, model)
-    if played != "done" and record is None and door != CONSENT_AT_THE_START:
-        raise _error(
-            f"No consent is on record for {model}; the consent step comes first, at a door."
-        )
-    if record is not None and not record.proceeds:
-        raise _error(
-            f"The consent record for {model} ({record.date}) is no yes with the drill passed "
-            f"('{record.verdict}'); the director seats no model whose yes does not stand."
-        )
-    grant = director_grant(world)
-    if not grant:
-        raise _error(
-            "The owner has granted the director no seats (the scenario's 'director:' block: "
-            "models, seats, seats_in_voyage)."
-        )
-    models = [str(x) for x in (grant.get("models") or [])]
-    if model not in models:
-        raise _error(
-            f"The owner's grant does not name {model}; it names "
-            f"{', '.join(models) if models else 'no model'}."
-        )
+    _yes_or_refuse(world, model, door, played)
+    grant = _grant_naming(world, model)
     seats = _seats(world)
-    at_once = int(grant.get("seats", 1) or 0)
+    at_once = _at_once_or_refuse(world, grant)
     in_voyage = int(grant.get("seats_in_voyage", at_once) or 0)
     made = int(getattr(world, "director_seats_made", 0) or 0)
-    if len(seats) >= at_once:
-        raise _error(f"The director's seats at once are spent ({at_once}): unseat one first.")
     if made >= in_voyage:
         raise _error(f"The director's seats in this voyage are spent ({in_voyage}).")
     target = _target(world, m.group("who"))
     key = seat_key(target)
-    on_hers = bool(target.get("own")) or (target.get("person") and target.get("aboard"))
-    if on_hers and grant.get("seats_on_the_players_ship", True) is False:
-        raise _error(
-            "The owner's grant keeps the director's seats off the player's own ship "
-            "(seats_on_the_players_ship: false)."
-        )
+    _on_hers_or_refuse(grant, target)
     if key in seats:
         raise _error(
             f"There is a director's seat at {target['what']} already ({seats[key]['model']})."
         )
-    held = _held(world, target)
-    if held:
-        from freesail.world.orders import held_words
-
-        raise _error(
-            f"{target['what'][0].upper()}{target['what'][1:]} is held by {held}; the director "
-            f"seats nobody at a station the player or a model holds (the stations held now: "
-            f"{held_words(world)})."
-        )
+    _free_or_refuse(world, target)
     if target.get("person"):
         _bind_voice(world, target)
     seat: dict[str, Any] = {"model": model, "budget": int(n), "unit": unit}
@@ -426,8 +389,9 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     if within is not None:
         seat["within"] = within
     if door:
-        seat.update(door=door, number=made + 1)
+        seat.update(door=door, number=_fresh_number(world))
     seats[key] = seat
+    ended_seats(world).pop(key, None)  # a new seat there: the one that ended is not offered
     from freesail.world.hulls import world_of
 
     if door == CONSENT_AT_THE_START and played != "done":
@@ -446,6 +410,273 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         "model": model,
         "budget": int(n),
         "unit": unit,
+    }
+
+
+def _yes_or_refuse(world: Any, model: str, door: str, played: Any) -> None:
+    """The consent a seat is held under, read as `seat:` reads it and as `seat again:` does:
+    refused in words where no record is there (but at the door whose session opens with the
+    consent conversation) or where the record is no yes with its drill passed. A replay reads
+    none: held in play, the consent read then stands."""
+    if played == "done":
+        return
+    if door == CONSENT_AT_THE_START:
+        record = record_or_refusal(world, model)
+    else:
+        record = _consent_record(world, model)
+        if record is None:
+            raise _error(
+                f"No consent is on record for {model}; the consent step comes first, at a door."
+            )
+    if record is not None and not record.proceeds:
+        raise _error(
+            f"The consent record for {model} ({record.date}) is no yes with the drill passed "
+            f"('{record.verdict}'); the director seats no model whose yes does not stand."
+        )
+
+
+def _grant_naming(world: Any, model: str) -> dict[str, Any]:
+    """The owner's grant, refused in words where there is none or it does not name the model."""
+    from freesail.world.orders import director_grant
+
+    grant = director_grant(world)
+    if not grant:
+        raise _error(
+            "The owner has granted the director no seats (the scenario's 'director:' block: "
+            "models, seats, seats_in_voyage)."
+        )
+    models = [str(x) for x in (grant.get("models") or [])]
+    if model not in models:
+        raise _error(
+            f"The owner's grant does not name {model}; it names "
+            f"{', '.join(models) if models else 'no model'}."
+        )
+    return grant
+
+
+def _at_once_or_refuse(world: Any, grant: dict[str, Any]) -> int:
+    at_once = int(grant.get("seats", 1) or 0)
+    if len(_seats(world)) >= at_once:
+        raise _error(f"The director's seats at once are spent ({at_once}): unseat one first.")
+    return at_once
+
+
+def _on_hers_or_refuse(grant: dict[str, Any], target: dict[str, Any]) -> None:
+    on_hers = bool(target.get("own")) or (target.get("person") and target.get("aboard"))
+    if on_hers and grant.get("seats_on_the_players_ship", True) is False:
+        raise _error(
+            "The owner's grant keeps the director's seats off the player's own ship "
+            "(seats_on_the_players_ship: false)."
+        )
+
+
+def _free_or_refuse(world: Any, target: dict[str, Any]) -> None:
+    held = _held(world, target)
+    if held:
+        from freesail.world.orders import held_words
+
+        raise _error(
+            f"{target['what'][0].upper()}{target['what'][1:]} is held by {held}; the director "
+            f"seats nobody at a station the player or a model holds (the stations held now: "
+            f"{held_words(world)})."
+        )
+
+
+def _fresh_number(world: Any) -> int:
+    """The number of a seat's next session: one no session of this voyage had, whether the seat
+    is new or its session is started again (the desk and the harbour know a session by it)."""
+    from freesail.world.hulls import world_of
+
+    w = world_of(world)
+    made = int(getattr(w, "director_seats_made", 0) or 0)
+    return made + int(getattr(w, "director_seats_again", 0) or 0) + 1
+
+
+# ---------------------------------------------------------------------------
+# A seat's session started again (carried fault 526)
+# ---------------------------------------------------------------------------
+
+AGAIN_FORM = (
+    "A seat is started again by 'seat again: <its station>' (or '<its ship>' where the "
+    "director has one seat on her): for a seat held whose command-line session is gone, and "
+    "for a seat that ended when its session dropped."
+)
+NO_NEW_SEAT_WORDS = "no seat of the voyage is counted for it"
+
+
+def ended_seats(world: Any) -> dict[str, dict[str, Any]]:
+    """The seats that ended when their door dropped (`enforce`), by the seat's key: each as it
+    stood, with what it had `used` of its budget (samples, or seconds of its hours) and the tick
+    it `ended` at. The director's to seat again (`again`); kept on the World, so in a save."""
+    from freesail.world.hulls import world_of
+
+    w = world_of(world)
+    ended = getattr(w, "director_seats_ended", None)
+    if ended is None:
+        ended = {}
+        try:
+            w.director_seats_ended = ended
+        except AttributeError:
+            pass
+    return ended
+
+
+def again_of(world: Any, who: str) -> tuple[str, dict[str, Any], bool, dict[str, Any] | None]:
+    """The one seat the words of a `seat again:` name: (its key, the seat, whether it is held
+    now, the target where the words named a station or a person). Raises in words."""
+    seats, ended = _seats(world), ended_seats(world)
+    both = {**ended, **seats}
+    new = "a new seat is given by 'seat:'"
+    vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+    if vessel is not None:
+        on_her = [k for k, seat in both.items() if _where(k, seat)[0] == str(vessel.id)]
+        if len(on_her) > 1:
+            which = "; ".join(seat_words(world, k, both[k]) for k in on_her)
+            raise _error(
+                f"The director has more than one seat on {vessel.name} ({which}): say which "
+                "by its station."
+            )
+        if not on_her:
+            raise _error(
+                f"The director has no seat on {vessel.name} to start again, held or ended by "
+                f"its session's drop; {new}."
+            )
+        return on_her[0], both[on_her[0]], on_her[0] in seats, None
+    try:
+        target = _resolve(world, who)
+    except Exception:  # noqa: BLE001  (the words name nothing: no seat there either)
+        raise _error(
+            f"No ship named {who!r} is on the sea, and the director has no seat at {who!r} "
+            f"to start again; {new}."
+        ) from None
+    key = seat_key(target)
+    if key not in both:
+        raise _error(
+            f"The director has no seat at {target['what']} to start again, held or ended by "
+            f"its session's drop; {new}."
+        )
+    return key, both[key], key in seats, target
+
+
+def again_order(world: Any, key: str, seat: dict[str, Any]) -> str:
+    """The order that starts this seat again, in the words the seat's own keeping names it by."""
+    ship, station = _where(key, seat)
+    if seat.get("person"):
+        return f"seat again: {seat['person']}"
+    vessel = world.vessels.find(ship) if ship and getattr(world, "vessels", None) else None
+    return (
+        f"seat again: {station} of {vessel.name}"
+        if vessel is not None
+        else f"seat again: {station}"
+    )
+
+
+def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+    """`seat again: <station or ship>` (carried fault 526; the owner's leave of 31 December
+    2026): the director has a seat's session started again without the owner, within the grant
+    and the door's switch, and NO SEAT OF THE VOYAGE IS COUNTED for it.
+
+    - **A seat held through a command-line agent whose session is gone** (the game was read from
+      a save, which starts no session; the session ended of itself; it could not be started):
+      the seat is given a number no session before it had, and the harbour starts a fresh
+      session for it as for any seat (the consent and the switch read again at the start).
+    - **A seat that ended when its door dropped** (`ended_seats`): held again as it stood, for
+      the same model at the same station under the same budget, within the seats at once.
+
+    Either way the budget is counted on from where it stood: the station taken under the seat
+    is taken again (`taken`), never admitted anew. Refused in words where the grant no longer
+    names the model, its yes no longer stands, the station is held by another or the budget was
+    spent. The harbour never does this of itself: a reload starts nothing."""
+    from freesail.world.hulls import world_of
+
+    order = " ".join(str(body).split())
+    m = _AGAIN.match(order)
+    if m is None:
+        raise _error(AGAIN_FORM)
+    played = (getattr(world, "replayed_orders", None) or {}).get((int(world.clock.tick), order))
+    key, seat, held, target = again_of(world, m.group("who").strip().strip('"'))
+    model, door = str(seat["model"]), str(seat.get("door") or "")
+    what = seat_words(world, key, seat)[len(model) + len(" as ") :]
+    if held and not door:
+        raise _error(
+            f"The seat at {what} is held, and its door is the API door: the harbour starts "
+            "that one itself, and a door started by hand for the seat is admitted under its "
+            "budget. Nothing is started again by this order."
+        )
+    grant = _grant_naming(world, model)
+    _yes_or_refuse(world, model, door, played)
+    seats = _seats(world)
+    w = world_of(world)
+    number = _fresh_number(world)
+    if held:
+        seat["number"] = number
+        said = "its session is to be started again"
+    else:
+        budget = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
+        used = int(seat.get("used", 0) or 0)
+        if used >= budget:
+            raise _error(
+                f"The seat at {what} had spent its budget of {seat['budget']:g} "
+                f"{seat['unit']} when its session dropped; a new seat is given by 'seat:'."
+            )
+        _at_once_or_refuse(world, grant)
+        if target is None:
+            target = _target(world, again_order(world, key, seat).split(": ", 1)[1])
+        else:
+            target = _target(world, m.group("who"))
+        if played != "done" and target.get("vessel") is not None:
+            from freesail.world.prizes import adversarial_seat_why
+
+            why = adversarial_seat_why(world, target["vessel"], target["station"])
+            if why:
+                raise _error(why)
+        _on_hers_or_refuse(grant, target)
+        _free_or_refuse(world, target)
+        if target.get("person"):
+            _bind_voice(world, target)
+        seat = {k: v for k, v in seat.items() if k not in ("used", "ended", "within")}
+        # counted on from where it stood when its session dropped: whatever the station's
+        # count or the clock has done since is none of the seat's
+        if seat.get("unit") == "hours":
+            seat["admitted"] = int(world.clock.tick) - used
+        else:
+            h = holder_of_seat(world, key, seat)
+            now = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
+            seat["samples_at"] = now - used
+        if door:
+            seat["number"] = number
+        seats[key] = seat
+        ended_seats(world).pop(key, None)
+        said = "held again as it stood when its session dropped"
+    w.director_seats_again = int(getattr(w, "director_seats_again", 0) or 0) + 1
+    if played != "done":
+        # an input of its own kind, as a seat's door is (`hold`): a build from before this
+        # order refuses the save in words, where it would else have replayed the order to a
+        # refusal and another game
+        inputs = getattr(w, "inputs", None)
+        if inputs is not None:
+            entry = {"seat": key, "number": int(seat.get("number") or 0)}
+            inputs.append({"tick": world.clock.tick, "seat_again": entry})
+    spent = used_words(world, key, seat)
+    _log(world, f"The seat again: {seat_words(world, key, seat)}; {said} ({spent}).")
+    if door:
+        how = (
+            f"the harbour starts a fresh session of the command-line agent for it, as MCP "
+            f"seat {seat['number']}"
+        )
+    else:
+        how = (
+            "where the game has a harbour it starts the API door for the seat itself, and at "
+            "the console a door is started by hand"
+        )
+    return (
+        f"the director's seat for {model} as {what}: {said}; {how}. Its budget is counted on "
+        f"from where it stood ({spent}), and {NO_NEW_SEAT_WORDS}"
+    ), {
+        "ship": _where(key, seat)[0],
+        "station": _where(key, seat)[1],
+        "model": model,
+        "again": True,
     }
 
 
@@ -835,10 +1066,29 @@ def used_words(world: Any, key: str, seat: dict[str, Any]) -> str:
 def spending_words(world: Any) -> str:
     """The seats held and their spending, for the director's budget line; "" with none."""
     seats = getattr(world, "director_seats", None) or {}
-    if not seats:
-        return ""
-    parts = [f"{seat_words(world, k, s)}, {used_words(world, k, s)}" for k, s in seats.items()]
-    return "The seats held, on the owner's key: " + "; ".join(parts) + "."
+    out = []
+    if seats:
+        parts = [f"{seat_words(world, k, s)}, {used_words(world, k, s)}" for k, s in seats.items()]
+        out.append("The seats held, on the owner's key: " + "; ".join(parts) + ".")
+    ended = ended_seats(world)
+    if ended:
+        parts = [f"{seat_words(world, k, s)}, {_ended_used_words(s)}" for k, s in ended.items()]
+        out.append(ENDED_WORDS.format(seats="; ".join(parts)))
+    return " ".join(out)
+
+
+# The director's budget line for the seats that ended when their session dropped.
+ENDED_WORDS = (
+    "Ended when its session dropped, and yours to start again as it stood ('seat again: <its "
+    "station>', with no seat of the voyage counted): {seats}."
+)
+
+
+def _ended_used_words(seat: dict[str, Any]) -> str:
+    used = int(seat.get("used", 0) or 0)
+    if seat.get("unit") == "hours":
+        return f"{used / 3600.0:.1f} of {seat['budget']:g} hours"
+    return f"{used} of {seat['budget']:g} samples"
 
 
 def enforce(world: Any) -> None:
@@ -863,6 +1113,10 @@ def enforce(world: Any) -> None:
             continue
         if seat.get("admitted") is not None:
             seats.pop(key, None)
+            if _dropped(h, seat):
+                # the door went, by no word of the model's or of anyone's: the seat is kept
+                # as it stood, the director's to seat again (`again`; carried fault 526)
+                ended_seats(world)[key] = {**seat, "used": _used(world, seat, h), "ended": now}
             _log(world, f"The seat ends: {seat_words(world, key, seat)}; its station was released.")
             _end_voice(world, key, seat, "its station was released")
             continue
@@ -875,6 +1129,26 @@ def enforce(world: Any) -> None:
                 f"{_duration_words(int(within))}.",
             )
             _end_voice(world, key, seat, "no door came for it")
+
+
+def _dropped(h: Any, seat: dict[str, Any]) -> bool:
+    """Whether the seat's station was last left by its door's going (it closed, its client was
+    cut and did not come back) and by nobody's word: not the model's own stand-down or
+    withdrawal, not the captain's, the owner's or the director's."""
+    from freesail.agents.remote import DOORS
+
+    if h is None or h.model_name != seat.get("model"):
+        return False
+    last = (getattr(h.agent, "leavings", None) or ())[-1:]
+    return bool(last) and last[0].by in {by for _program, by in DOORS.values()}
+
+
+def _used(world: Any, seat: dict[str, Any], h: Any) -> int:
+    """What a seat has used of its budget: its samples, or the seconds of its hours."""
+    if seat.get("unit") == "hours":
+        return max(0, int(world.clock.tick) - int(seat.get("admitted", seat.get("tick", 0))))
+    used = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
+    return max(0, used - int(seat.get("samples_at", 0) or 0))
 
 
 def _end_voice(world: Any, key: str, seat: dict[str, Any], why: str) -> None:
