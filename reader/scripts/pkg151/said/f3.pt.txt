@@ -1,0 +1,6 @@
+=== F3 two of one name; her captain aboard us asked for as "the captain"
+   (scene: refused on this tree: ('ship-1', 'take the letter') ; the letter put in her captain's keeping by hand)
+   World order (the harness): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with the surgeon); her captain hol
+   hers aboard us True
+   [director] ship "Lynx": order send the boat to the frigate for Mr Bailey -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate for mr bailey); her captain holds by it until 10:53 or the next order to her, then sails by his intent again.
+   for Mr Bailey : hers in the ship | ours in None

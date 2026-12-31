@@ -1,0 +1,14 @@
+=== D her boat away with two of hers when she founders
+   (scene: refused on this tree: ('ship-1', 'take the letter') ; the letter put in her captain's keeping by hand)
+   [director] ship "Lynx": order send the boat to the frigate with Mr Watkins -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr watkins); her captain holds by it until 10:32 or the next order to her, then sails by his intent again.
+   he is: hull None where boat boat True boats seen []
+   her hull gone from the world: True
+   log: A frigate has gone down; her people are in the water and her boats.
+   log: Set the fore topgallant.
+   left of hers: [] boats []
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, 
+   [Amazon] where is Mr Watkins -> Order not carried out ('where is Mr Watkins'): Nobody aboard answers to 'Mr Watkins', and the chart has no mark of that name; 'the people' lists the people.
+   [Amazon] send for Mr Watkins -> Order not carried out ('send for Mr Watkins'): Nobody aboard answers to 'mr watkins'; the people are Captain Bowen, Mr Pearce, Mr Pascoe, Mr Russell, Mr Harvey, Mr Kemp, Mr Porter, Mr Chambers, Mr Gardner, Mr Bailey, Mr Davies, Mr Oliver, Mr Ward, Mr Morris, Mr Jarvis, Mr Harper, Sergeant Stewart.
+   [director] say as Mr Watkins: Pick us up! -> World order (the director): not carried out: nobody answering to 'Mr Watkins' is among the people or the ship's company; a person ashore or a stranger aboard is made first ('person: make "<name>", <who he is>, <where>'); the people of another ship are not kept, and none is made aboard her.
+   letters []
+=== own boat up and down six times: registry persons 17 -> 17 dead homes [] None

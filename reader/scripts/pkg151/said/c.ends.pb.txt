@@ -1,0 +1,20 @@
+=== C ours aboard her ends
+   ours to go: Mr Harvey master
+   [Amazon] give the letter to Mr Harvey -> By the captain, on the quarterdeck: gave the letter to Mr Harvey; the letter from the admiral to the captain is in Mr Harvey's keeping.
+   [Amazon] send the boat to the Lynx with Mr Harvey -> Order: send the boat to the Lynx with Mr Harvey.
+   there True
+   letters [('captain', 'ship-1'), ('master', 'the ship')]
+   [Lynx] the people -> The people: Captain Pope: on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Newton, first lieutenant: on the quarterdeck. Mr Hart, second lieutenant: on the quarterdeck. Mr Lloyd, third lieutenant: on the quarterdeck. Mr Pope, master: on the quarterdeck. Mr Walker, boatswain: on the deck. Mr Freeman, gunner: on the deck. Mr Fisher, carpenter: on the deck. Mr Hunt, purser: in the g
+   [Amazon] where is Mr Harvey -> Where is Mr Harvey: Mr Harvey, aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping.
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck.
+   put_out -> False
+   her hull gone from the world: False
+   [Amazon] where is Mr Harvey -> Where is Mr Harvey: Mr Harvey, aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping.
+   [Amazon] where is the master -> Where is the master: Mr Harvey, aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping.
+   [Amazon] send for Mr Harvey -> Order not carried out ('send for Mr Harvey'): Mr Harvey is aboard the frigate, on the quarterdeck; he cannot be sent for from here. 'send the boat to the frigate for Mr Harvey' fetches him.
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck.
+   [Amazon] read the letter -> By the captain, on the quarterdeck: read the letter, as said; nothing of the ship's changed (the letter from the admiral to the captain is in Mr Harvey's keeping).
+   he is: hull ship-1 where quarterdeck dead False aboard True | letters [('captain', 'ship-1'), ('master', 'the ship')]
+   [Amazon] where is Mr Harvey -> Where is Mr Harvey: Mr Harvey, aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping.
+   [Amazon] send the boat to the Lynx for Mr Harvey -> Order not carried out ('send the boat to the Lynx for Mr Harvey'): The Lynx is two miles off, beyond a boat's pull (1 mile); close her first.
+   holder of his post: Mr Harvey

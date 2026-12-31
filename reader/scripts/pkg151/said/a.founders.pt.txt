@@ -1,0 +1,35 @@
+=== A/B founders
+   (scene: refused on this tree: ('ship-1', 'take the letter') ; the letter put in her captain's keeping by hand)
+   ours Mr Bailey hers Mr Watkins | captains Captain Bowen Captain Pope
+   her first lieutenant Mr Newton
+   [director] aboard: a letter from the port admiral to the first lieutenant, in the gunroom, sealed: "Aye." -> World order (the director): a letter from the port admiral to the first lieutenant made, in the gunroom.
+   [director] ship "Lynx": order send the boat to the frigate with Mr Watkins -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr watkins); her captain holds by it until 10:32 or the next order to her, then sails by his intent again.
+   she came True
+   [director] ship "Lynx": order send the boat to the frigate with Mr Newton -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr newton); her captain holds by it until 10:53 or the next order to her, then sails by his intent again.
+   he came True
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck, a sealed letter from the admiral to the captain and a sealed letter from the admiral to the captain in his keeping. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr C
+   [Amazon] where is Mr Watkins -> Where is Mr Watkins: Mr Watkins, surgeon of the frigate, a visitor aboard, on the quarterdeck.
+   [Amazon] give the letter from the admiral to Mr Newton -> Order not carried out ('give the letter from the admiral to Mr Newton'): 'the letter from the admiral' names two letters: the first, a sealed letter from the admiral to the captain, in Captain Bowen's keeping, on the quarterdeck; the second, a sealed letter from the admiral to the captain, in Captain Pope's keeping, on the quarterdeck. Say which: by its writer or what it is ('the letter from ...'), or 'the first', 't
+   letters [('', ''), ('captain', 'ship-1'), ('captain', 'the ship')]
+   [Lynx] the people -> The people: Captain Pope: in command, on the quarterdeck, a sealed letter from the admiral to the captain and a sealed letter from the admiral to the captain in his keeping. Mr Newton, first lieutenant: aboard the frigate, on the quarterdeck. Mr Hart, second lieutenant: on the quarterdeck. Mr Lloyd, third lieutenant: on the quarterdeck. Mr Pope, master: on the quarterdeck. Mr Walker, boatswain: on the deck. Mr Freema
+   [Lynx] read the letter -> Order not carried out ('read the letter'): 'the letter' names two letters: the first, a sealed letter from the admiral to the captain, in Captain Bowen's keeping, on the quarterdeck; the second, a sealed letter from the admiral to the captain, in Captain Pope's keeping, in command, on the quarterdeck. Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the other'.
+   [director] ship "Lynx": order send the boat to the frigate for the surgeon -> World order (the director): not carried out: Lynx's captain could not give it as said: The frigate is two miles off, beyond a boat's pull (1 mile); close her first.
+   after her boat for the surgeon: hers in the ship ours in the ship
+  -- she founders
+   her hull gone from the world: True
+   log: A frigate has gone down; her people are in the water and her boats.
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, 
+   [Amazon] where is Mr Newton -> Order not carried out ('where is Mr Newton'): Nobody aboard answers to 'Mr Newton', and the chart has no mark of that name; 'the people' lists the people.
+   [Amazon] send for Mr Newton -> Order not carried out ('send for Mr Newton'): Nobody aboard answers to 'mr newton'; the people are Captain Bowen, Mr Pearce, Mr Pascoe, Mr Russell, Mr Harvey, Mr Kemp, Mr Porter, Mr Chambers, Mr Gardner, Mr Bailey, Mr Davies, Mr Oliver, Mr Ward, Mr Morris, Mr Jarvis, Mr Harper, Sergeant Stewart.
+   [Amazon] where is the first lieutenant -> Where is the first lieutenant: Mr Pearce, on the quarterdeck.
+   [Amazon] read the letter -> By the captain, on the quarterdeck: read the letter, as said; nothing of the ship's changed (the letter from the port admiral to the first lieutenant is in the gunroom).
+   [Amazon] where is the surgeon -> Where is the surgeon: Mr Bailey, in the gunroom.
+   [Amazon] where is Mr Watkins -> Order not carried out ('where is Mr Watkins'): Nobody aboard answers to 'Mr Watkins', and the chart has no mark of that name; 'the people' lists the people.
+   letters [('', '')]
+   registry by_home {} None
+   [director] say as Mr Newton: Where is my ship? -> World order (the director): not carried out: nobody answering to 'Mr Newton' is among the people or the ship's company; a person ashore or a stranger aboard is made first ('person: make "<name>", <who he is>, <where>'); the people of another ship are not kept, and none is made aboard her.
+   [director] say as x: I am drowned. -> World order (the director): not carried out: nobody answering to 'x' is among the people or the ship's company; a person ashore or a stranger aboard is made first ('person: make "<name>", <who he is>, <where>'); the people of another ship are not kept, and none is made aboard her.
+   [Amazon] muster -> Order not carried out ('muster'): 'muster' is a console command, not an order to the ship; the ship takes orders such as 'set the topsails' or 'steer south-west'.
+   [Amazon] the captain's list -> Order not carried out ("the captain's list"): 'the captain's list' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   [Amazon] say to Mr Newton: your ship is gone -> Order not carried out ('say to Mr Newton: your ship is gone'): Nobody aboard is known by the words 'mr newton your ship is gone', to have a word said to him: 'say to the master ...', 'say to the lookout ...'. 'say <words>' alone is heard by all who are near you.
+   [Amazon] where is Mr Newton -> Order not carried out ('where is Mr Newton'): Nobody aboard answers to 'Mr Newton', and the chart has no mark of that name; 'the people' lists the people.

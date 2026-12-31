@@ -1,0 +1,6 @@
+=== S2 a save with the rescued aboard
+   [director] ship "Lynx": order send the boat to the frigate with Mr Newton -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr newton); her captain holds by it until 10:32 or the next order to her, then sails by his intent again.
+   put_out -> True
+   her hull gone from the world: True
+   checkpoint | Where is Mr Newton: Mr Newton, first lieutenant of the Lynx, a visitor aboard, on the quarterdeck. | [('captain', 'the ship')]
+   the same after ten minutes log parts (I asked one question more)

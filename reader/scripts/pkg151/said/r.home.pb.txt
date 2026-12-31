@@ -1,0 +1,15 @@
+=== R rescue, she founders with our boat home
+   [Amazon] send the boat to the Lynx for Mr Newton and Mr Watkins -> Order: send the boat to the Lynx for Mr Newton and Mr Watkins.
+   boat {'away': True, 'boat_id': 'launch', 'boat_name': 'the launch', 'errand': 'to_ship', 'phase': 'pulling back to the ship', 'since_tick': 130, 'people': ['first_lieutenant', 'surgeon'], 'landing': (), 'fetching': (), 'to_hull': 'ship-1', 'to_name': 'Lynx', 'lost_tick': -1, 'hands': (), 'joining': (), 'people_of': ('ship-1', 'ship-1'), 'landing_of': (), 'fetching_of': (), 'loads': ()}
+   he: hull None where boat
+   her hull gone from the world: True
+   home True
+   log: A frigate has gone down; her people are in the water and her boats.
+   log: The launch alongside from the Lynx and hoisted in.
+   Mr Newton hull the ship where deck in the world True
+   Mr Watkins hull the ship where deck in the world True
+   [Amazon] where is Mr Newton -> Where is Mr Newton: Mr Newton, first lieutenant of the Lynx, a visitor aboard, on the deck.
+   [Amazon] where is Mr Watkins -> Where is Mr Watkins: Mr Watkins, surgeon of the Lynx, a visitor aboard, on the deck.
+   [Amazon] send for Mr Newton -> Passed the word for Mr Newton by Mr Jarvis; he is on the deck.
+   boat now False
+   [Amazon] send the boat to the Lynx -> Order not carried out ('send the boat to the Lynx'): She is not in port; there is no shore within a boat's pull.

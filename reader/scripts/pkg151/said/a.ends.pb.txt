@@ -1,0 +1,34 @@
+=== A/B ends
+   ours Mr Bailey hers Mr Watkins | captains Captain Bowen Captain Pope
+   her first lieutenant Mr Newton
+   [director] aboard: a letter from the port admiral to the first lieutenant, in the gunroom, sealed: "Aye." -> World order (the director): a letter from the port admiral to the first lieutenant made, in the gunroom.
+   [director] ship "Lynx": order send the boat to the frigate with Mr Watkins -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr watkins); her captain holds by it until 10:32 or the next order to her, then sails by his intent again.
+   she came True
+   [director] ship "Lynx": order send the boat to the frigate with Mr Newton -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr newton); her captain holds by it until 10:53 or the next order to her, then sails by his intent again.
+   he came True
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser:
+   [Amazon] where is Mr Watkins -> Where is Mr Watkins: Mr Watkins, surgeon of the frigate, a visitor aboard, on the quarterdeck.
+   [Amazon] give the letter from the admiral to Mr Newton -> By the captain, on the quarterdeck: gave the letter from the admiral to Mr Newton; the letter from the admiral to the captain is in Mr Newton's keeping.
+   letters [('', ''), ('captain', 'ship-1'), ('first_lieutenant', 'ship-1')]
+   [Lynx] the people -> The people: Captain Pope: in command, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Newton, first lieutenant: aboard the frigate, on the quarterdeck, a sealed letter from the admiral to the captain in his keeping. Mr Hart, second lieutenant: on the quarterdeck. Mr Lloyd, third lieutenant: on the quarterdeck. Mr Pope, master: on the quarterdeck. Mr Walker, boatswain: on the dec
+   [Lynx] read the letter -> By the captain, on the quarterdeck: read the letter, as said; nothing of the ship's changed (the letter from the admiral to the captain is sealed; it is read only by breaking its seal ('open the letter'), which shows).
+   [director] ship "Lynx": order send the boat to the frigate for the surgeon -> World order (the director): not carried out: Lynx's captain could not give it as said: The frigate is two miles off, beyond a boat's pull (1 mile); close her first.
+   after her boat for the surgeon: hers in the ship ours in the ship
+  -- she ends
+   put_out -> True
+   her hull gone from the world: True
+   [Amazon] the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, 
+   [Amazon] where is Mr Newton -> Where is Mr Newton: Mr Newton, first lieutenant of the Lynx, a visitor aboard, on the quarterdeck.
+   [Amazon] send for Mr Newton -> Mr Newton is on the quarterdeck already.
+   [Amazon] where is the first lieutenant -> Where is the first lieutenant: Mr Pearce, on the quarterdeck.
+   [Amazon] read the letter -> By the captain, on the quarterdeck: read the letter, as said; nothing of the ship's changed (the letter from the port admiral to the first lieutenant is in the gunroom).
+   [Amazon] where is the surgeon -> Where is the surgeon: Mr Bailey, in the gunroom.
+   [Amazon] where is Mr Watkins -> Where is Mr Watkins: Mr Watkins, surgeon of the Lynx, a visitor aboard, on the quarterdeck.
+   letters [('', ''), ('first_lieutenant', 'ship-1')]
+   registry by_home {'ship-1': [('Mr Newton', 'the ship', 'quarterdeck'), ('Mr Watkins', 'the ship', 'quarterdeck')]} {'ship-1': {'name': 'Lynx', 'how': 'is gone from the sea'}}
+   [director] say as Mr Newton: Where is my ship? -> World order (the director): Mr Newton spoke on the quarterdeck, heard by the captain, Mr Pearce, Mr Pascoe, Mr Russell and 11 more, on the quarterdeck.
+   [director] say as Mr Newton: I am drowned. -> World order (the director): Mr Newton spoke on the quarterdeck, heard by the captain, Mr Pearce, Mr Pascoe, Mr Russell and 11 more, on the quarterdeck.
+   [Amazon] muster -> Order not carried out ('muster'): 'muster' is a console command, not an order to the ship; the ship takes orders such as 'set the topsails' or 'steer south-west'.
+   [Amazon] the captain's list -> Order not carried out ("the captain's list"): 'the captain's list' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   [Amazon] say to Mr Newton: your ship is gone -> Order not carried out ('say to Mr Newton: your ship is gone'): Mr Newton has no station here, and a word to one man goes to a station or to him who holds it: 'say to the master ...', 'say to the lookout ...'. 'say <words>' alone is heard by all who are near you.
+   [Amazon] where is Mr Newton -> Where is Mr Newton: Mr Newton, first lieutenant of the Lynx, a visitor aboard, on the quarterdeck.

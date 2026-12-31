@@ -1,0 +1,7 @@
+=== S2 a save with the rescued aboard
+   (scene: refused on this tree: ('ship-1', 'take the letter') ; the letter put in her captain's keeping by hand)
+   [director] ship "Lynx": order send the boat to the frigate with Mr Newton -> World order (the director): Lynx's captain gave it as his own, at full detail (By the captain: sending the boat to the frigate with mr newton); her captain holds by it until 10:32 or the next order to her, then sails by his intent again.
+   put_out -> True
+   her hull gone from the world: True
+   checkpoint | Order not carried out ('where is Mr Newton'): Nobody aboard answers to 'Mr Newton', and the chart has no mark of that name; 'the p | []
+   the same after ten minutes log parts (I asked one question more)

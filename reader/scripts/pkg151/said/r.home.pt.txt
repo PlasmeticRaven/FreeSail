@@ -1,0 +1,16 @@
+=== R rescue, she founders with our boat home
+   (scene: refused on this tree: ('ship-1', 'take the letter') ; the letter put in her captain's keeping by hand)
+   [Amazon] send the boat to the Lynx for Mr Newton and Mr Watkins -> Order: send the boat to the Lynx for Mr Newton and Mr Watkins.
+   boat {'away': True, 'boat_id': 'launch', 'boat_name': 'the launch', 'errand': 'to_ship', 'phase': 'pulling back to the ship', 'since_tick': 130, 'people': ['first_lieutenant', 'surgeon'], 'landing': (), 'fetching': (), 'to_hull': 'ship-1', 'to_name': 'Lynx', 'lost_tick': -1, 'hands': (), 'joining': (), 'people_of': ('ship-1', 'ship-1'), 'landing_of': (), 'fetching_of': (), 'loads': ()}
+   he: hull None where boat
+   her hull gone from the world: True
+   home True
+   log: A frigate has gone down; her people are in the water and her boats.
+   log: The launch alongside from the Lynx and hoisted in.
+   Mr Newton hull None where boat in the world False
+   Mr Watkins hull None where boat in the world False
+   [Amazon] where is Mr Newton -> Order not carried out ('where is Mr Newton'): Nobody aboard answers to 'Mr Newton', and the chart has no mark of that name; 'the people' lists the people.
+   [Amazon] where is Mr Watkins -> Order not carried out ('where is Mr Watkins'): Nobody aboard answers to 'Mr Watkins', and the chart has no mark of that name; 'the people' lists the people.
+   [Amazon] send for Mr Newton -> Order not carried out ('send for Mr Newton'): Nobody aboard answers to 'mr newton'; the people are Captain Bowen, Mr Pearce, Mr Pascoe, Mr Russell, Mr Harvey, Mr Kemp, Mr Porter, Mr Chambers, Mr Gardner, Mr Bailey, Mr Davies, Mr Oliver, Mr Ward, Mr Morris, Mr Jarvis, Mr Harper, Sergeant Stewart.
+   boat now False
+   [Amazon] send the boat to the Lynx -> Order not carried out ('send the boat to the Lynx'): She is not in port; there is no shore within a boat's pull.
