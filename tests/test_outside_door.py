@@ -315,7 +315,11 @@ OVERRIDES = {
     # what the launch sets
     "model_reasoning_effort": "medium",
 }
-SERVER = {"required": True, "default_tools_approval_mode": "approve"}
+SERVER = {
+    "required": True,
+    "default_tools_approval_mode": "approve",
+    "omit_tools_from": ["code_mode"],
+}
 WAIT_S, TOOL_TIMEOUT_S = 14400, 14430
 
 
