@@ -4895,3 +4895,16 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - readshard.sh is LOST: rewrite (fetch claude/shard-<tag>-<n>; show RESULT, non-progress log lines, FAILED lines, junit counts).
 - OWNER APPROVED LAST_WORD_HOW / LAST_WORD_DONE as written (nudge 837). Ships: seven hashes on seven branches awaiting green (7f32bd1da leak, 4a3bca4f7 boat, 98e3c772a night signals+gun, 0a56ce15a calm roll NEW FORM (owner saw the earlier), 262dff5c1 glass, 07fe70af1 last word, 3dab67e77 direct calls/506); browser plans pass on the owner's PC 3 ways; cheap trial on GitHub Windows agreed.
 - READERS: 3 of 5 verdicts in and read (rochefort director, cruise7 stations, rochefort stations); cruise7 player + rochefort player still out. Interim told to the owner 20:13.
+
+## 31 Dec ~20:30 UTC: THE OWNER's WORDS ON THE WEEK's PLAY (verbatim; TO BE RECORDED in the next nudge and weighed in the week's order)
+"Overall, the main thing I would stress from my recent playtests is just how incredible the game is currently. I'm not sure if the readers will give you that sense, but the Rochefort save is really nearly as good as any naval historical fiction novel or thriller, and it's just one story you can tell in the game."
+- My reading (mine, not the owner's): weigh this week's faults by what breaks the STORY in play (letters vanishing, other ships' talk in our log, seats and leaves lost at a restart, the captain "wounded") ahead of what is merely untidy; and keep a note of what holds.
+
+## 31 Dec 21:12 UTC: FAULTS 507-546 IN THE RECORD (nudge 838); PACKAGE 153 LAUNCHED
+- Records: trunk docs tip ce3d50fe6 (nudge 838 d252e5645 + the brief). FaultIndex 546 rows, 357 OPEN. Page: docs/playtests/2026-12-31-owner-two-long-games/README.md. Drafts: $S/owner-saves/faults-draft/DRAFT-1.md, DRAFT-2.md (drafter aafad76149867e2fd). Script: $S/rec/apply_saves_faults.py.
+- PACKAGE 153 = session_01XooV47u3trsYbUyXeN1hHp (Opus, claude-opus-5-6), branch claude/pkg-153-two-long-games, brief docs/dev/briefs/Brief-Package153-TheTwoLongGames.md; launched 21:10:54; groups A-I; first report due within the hour. Group I waits for the ships' seven hashes; 513 waits for the owner's word.
+- 152 asked (trigger trig_01EdqJrV7BQ83FduxRpVbFT7 stamped 21:13: FIRE AT 21:13): 388 officer's half (harbour-started seat not kept).
+- 151 (FABLE session session_01XooV48bTFxtuMxBzfjuwbP): TO BE ASKED after the owner is told (Fable: tell first): group 1 FIRST as one small hash: 507, 508 with 309, 269, 411, 164; then 514, 541, 521; 530 after; 516 sized in a note; then its waiting line (5d3a829c, kept-seat test, H3 mended d38a40ba, H2).
+- OWNER's WORD AWAITED on three: 513 (officer given the deck when captain goes below, or only said that nobody has her), 519 (words to a model stood down by the director), 544 (two reefs).
+- OWED: bring FaultIndex up to the merges of 26 Dec (376, 416 rows say "not merged"; 404, 433, 434, 437, 438, 450, 493...): a drafter. Package table rows for 150-153 in WP7. Readers for the ships' seven hashes when named. 134: long-passage grounding on Windows. 148: 505, 506 (ships cut 3dab67e77), 519, 526. 149+138: 504.
+- Next nudge 839. Next fault 547. Next truth 7-1151.
