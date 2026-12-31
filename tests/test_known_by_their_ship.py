@@ -87,10 +87,10 @@ def test_309_another_ships_captain_is_not_said_to_keep_ours_nor_offered_it():
     with w.as_hull(hull):
         hers = "\n".join(hull.people.describe())
         read = w.submit("read the letter")
-    assert hers.count("in his keeping") == 1, hers
+    assert hers.count("letter from the admiral") == 1, hers  # one letter: her own
     assert _letter_of(w, read) == str(hull.id)
     ours = "\n".join(w.people.describe())
-    assert ours.count("in his keeping") == 1, ours
+    assert ours.count("letter from the admiral") == 1, ours
     assert _letter_of(w, w.submit("read the letter")) == str(w.players.id)
     # a consort's captain is not offered what our captain keeps, nor told of it
     with w.as_hull(hull):
