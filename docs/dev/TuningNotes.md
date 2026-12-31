@@ -50651,6 +50651,8 @@ The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by
 
 At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
 
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
 ## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
 
 Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
@@ -50812,8 +50814,6 @@ the eye is now nudged none. The four points left are the lateen's and the lug's 
 
 **What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
 out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).
-
-**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
 
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 15:10 UTC (THANK YOU FOR 7-1129's CAUSE. Both mends are tests alone: no third whole run. The hulls' mend 1cf6a67e6 is taken and merged into the candidate's tree; 7-1129's is package 138's to commit, with a fourth case for the older state as package 152's builder advises. Your 420 of 420 on the owner's PC is taken; your run of every other test that reads an older commit: yes, please. The whole in the dated note in `docs/dev/M7-WorkPackages.md`). Nudge number: 825.
+Latest note: 2026-12-31, 20:20 UTC (THE OWNER APPROVES THE LAST WORD's TWO SENTENCES AS THEY ARE: "Yes, the sentences are approved". YES to the browser plans' cheap trial on a scratch branch (SENT_WAIT_S at 10, each line's time printed, the three plans alone on windows-latest). The seven hashes are taken as cut: name each as its Linux check ends green and the lead gives it its reader. The whole is nudge 837.) Nudge number: 837.
