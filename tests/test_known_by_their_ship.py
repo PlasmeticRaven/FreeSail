@@ -17,7 +17,10 @@ where no order of a player's ends another ship.
 
 from __future__ import annotations
 
+import pytest
+
 from freesail.agents import director as D
+from freesail.core import replay
 from freesail.world import crews as K
 from freesail.world import things as TH
 from freesail.world.water import WaterState
@@ -144,7 +147,8 @@ def test_508_the_same_when_her_voyage_merely_ends():
     )
 
 
-def test_411_her_boat_sent_for_the_surgeon_or_a_name_brings_hers_home_and_leaves_ours():
+@pytest.mark.parametrize("by_name", [False, True], ids=["by his post", "by his name"])
+def test_411_her_boat_sent_for_the_surgeon_or_a_name_brings_hers_home_and_leaves_ours(by_name):
     """The Lynx's surgeon aboard us, where we have a surgeon of our own. Her captain's `send the
     boat to the frigate for the surgeon` brings HER surgeon home, and ours stays; and so by his
     name. The words were asked of our company first, and ours was carried off in her boat."""
@@ -160,13 +164,14 @@ def test_411_her_boat_sent_for_the_surgeon_or_a_name_brings_hers_home_and_leaves
             break
         w.run(30)
     assert not hull.dealings.boat.away, "her boat never came home"
-    back = 'ship "Lynx": order send the boat to the frigate for the surgeon'
-    assert w.world_order(back).data.get("result") == "done"
+    asked = hers.name if by_name else "the surgeon"
+    back = f'ship "Lynx": order send the boat to the frigate for {asked}'
+    assert w.world_order(back).data.get("result") == "done", asked
     for _ in range(120):
         if hers.hull == hull.id:
             break
         w.run(30)
-    assert hers.hull == hull.id, "her surgeon never went home"
+    assert hers.hull == hull.id, f"asked for as {asked}, her surgeon never went home"
     assert ours.hull == w.players.id and ours.aboard, "ours was carried off"
     assert f"{ours.name}" in w.submit("the people").text
 
@@ -186,3 +191,43 @@ def test_164_the_director_speaks_as_another_ships_captain_whom_nobody_holds():
     assert out.data.get("result") == "done", out.text
     refused = w.world_order(f"say as {w.people.captain.name}: I am the player.", "the test")
     assert refused.data.get("result") != "done" and "held by the player" in refused.text
+
+
+def _read_back(w):
+    """The game as a save's checkpoint holds it and gives it back (the checkpoint's own
+    pickling, read and bound again)."""
+    return replay.trial_copy(w, raising=True)
+
+
+def test_a_save_of_before_the_mend_with_her_man_in_our_ship_keeps_him_when_she_ends():
+    """A game saved with the Nancy's mate standing in our ship, and with no list of ships gone
+    (a save of before the mend has none), read back: her voyage ends, and he is aboard us still
+    and answers to his name and his ship's."""
+    w, hull, mate = _mate_aboard_us()
+    w.registry.__dict__.pop("lost_ships", None)
+    c = _read_back(w)
+    him = next(p for p in c.registry.persons() if p.name == mate.name)
+    assert c.vessels.find("Nancy").put_out()
+    c.run(130)
+    assert str(hull.id) not in c.hulls
+    assert any(p is him for p in c.registry.persons()) and him.hull == c.players.id
+    where = c.submit(f"where is {mate.name}").text
+    assert f"{mate.name}, mate of the Nancy, a visitor aboard" in where, where
+
+
+def test_an_older_saves_letters_with_no_ship_written_on_them_stay_as_that_save_had_them():
+    """A save of before a thing knew its keeper's ship: both letters are "the captain's" and no
+    more. Read back, the Lynx's voyage ends: nothing is taken from our captain, and his list
+    says what that save said before, both letters. What was already lost or already doubtful in
+    an older save stays as it is; nothing more goes."""
+    w, vessel, hull = two_frigates()
+    for t in TH.things_of(w):
+        t.keeper_home = ""
+    c = _read_back(w)
+    before = "\n".join(c.people.describe()).count("letter from the admiral")
+    assert before == 2
+    assert c.vessels.find("Lynx").put_out()
+    c.run(130)
+    assert str(hull.id) not in c.hulls
+    assert len([t for t in TH.things_of(c) if t.is_letter and t.keeper == "captain"]) == 2
+    assert "\n".join(c.people.describe()).count("letter from the admiral") == before
