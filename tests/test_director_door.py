@@ -31,6 +31,11 @@ session opening with the consent conversation; a no on record stays a refusal.
    ends by any ordinary road leaves its station free again; and a session started for one
    seat is never admitted under another given at the same station.
 
+6. **The first door's switch on its card** (the owner's wish of 31 December 2026; its section
+   below): the tick on that door's card turns the director's seats through it on as the
+   server's variable does; the refusal says both ways and which wants a restart; and a seated
+   director is told when either door's switch is turned.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -1010,3 +1015,114 @@ def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
     assert len(d.harbour.doors) == doors
     assert any(seats.NO_YES_WORDS.format(model=ASKED) in t for t in d.told), d.told
     assert d.records() == [name]
+
+
+# ---------------------------------------------------------------------------
+# 6. The first door's switch on its card (the owner's wish of 31 December 2026)
+# ---------------------------------------------------------------------------
+
+from test_outside_door import MODEL as FIRST_MODEL  # noqa: E402
+from test_outside_door import seated  # noqa: E402, F401
+
+from freesail.agents import codex  # noqa: E402
+
+FIRST_ORDER = f"seat: {FIRST_MODEL} as watcher for 20 samples via codex"
+
+
+def _tick(s: Any, door: str, on: Any) -> None:
+    """The owner's tick on a door's card, kept in the harbour's settings file."""
+    config = settings_mod.load_settings(s.harbour.settings_path)
+    config["doors"][door]["director_seats"] = on
+    settings_mod.save_settings(config, s.harbour.settings_path)
+
+
+def test_the_first_doors_seats_are_turned_on_by_the_tick_on_its_card_as_by_the_variable(
+    seated,  # noqa: F811
+):
+    """Only the server's variable turned them on, and the refusal said neither that nor that the
+    variable wants the server started again. Off by default; on by the tick alone, read at once;
+    on by the variable alone, as before; off again when the tick is taken off."""
+    s = seated(enabled=False)
+    s.grant()
+    world = s.g.world
+    assert settings_mod.DEFAULTS["doors"]["codex"]["director_seats"] is False
+    said = D.uncallable_seat(world, FIRST_ORDER)
+    assert said == codex.SEATS_OFF_WORDS
+    assert (
+        "the tick box on that door's card in the harbour's settings, which is read at once" in said
+    )
+    assert "which is read only when the server is started" in said
+    assert "codex" not in said.lower()  # it names no maker (truth 7-982)
+    _tick(s, "codex", True)
+    assert D.uncallable_seat(world, FIRST_ORDER) is None
+    assert s.harbour.codex_seat_refusal() is None
+    done = D.direct(world, FIRST_ORDER)
+    assert done.startswith("Done") and "MCP seat 1 held" in done
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    assert door.kind == "codex" and door.by == "the director" and door.seat_number == 1
+    _tick(s, "codex", False)
+    assert s.harbour.codex_seat_refusal() == codex.SEATS_OFF_WORDS
+    s.enable()  # the variable alone, as before the tick was built
+    assert s.harbour.codex_seat_refusal() is None
+
+
+@pytest.mark.parametrize("written", ['"on"', "1", '"true"', "yes please", "null"])
+def test_a_tick_that_is_not_plainly_on_leaves_the_first_doors_seats_off(
+    seated,  # noqa: F811
+    written,
+):
+    s = seated(enabled=False)
+    _tick(s, "codex", True)
+    assert s.harbour.codex_seat_refusal() is None
+    path = s.harbour.settings_path
+    text = path.read_text(encoding="utf-8")
+    assert text.count("director_seats: true") == 1
+    path.write_text(text.replace("director_seats: true", f"director_seats: {written}"), "utf-8")
+    assert s.harbour.codex_seat_refusal() == codex.SEATS_OFF_WORDS
+
+
+def test_a_seated_director_is_told_when_the_owner_turns_a_doors_switch(
+    seated,  # noqa: F811
+    monkeypatch,
+):
+    """Kept from the page, as the owner turns it: the director's brief speaks of a door only from
+    its next saying, so one seated before the switch was turned is told by a notice, once for
+    each turning and for the door that turned; settings kept with no switch turned tell nothing."""
+    s = seated(enabled=False)
+    s.grant()
+    told: list[str] = []
+    monkeypatch.setattr(s.harbour, "_tell_director", lambda world, text: told.append(text) or True)
+
+    def keep(door: str, on: bool) -> None:
+        config = settings_mod.load_settings(s.harbour.settings_path)
+        config["doors"][door]["director_seats"] = on
+        r = s.g.http.post("/api/harbour/settings", json={"settings": config})
+        assert r.status_code == 200, r.text
+
+    keep("codex", False)
+    assert told == []
+    keep("codex", True)
+    assert told == [
+        harbour_mod._SWITCHED_ON_WORDS.format(door="its first command-line agent", via="codex")
+    ]
+    assert "add 'via codex' to a seat order" in told[0]
+    keep("codex", True)
+    assert len(told) == 1
+    keep("codex", False)
+    assert told[1] == harbour_mod._SWITCHED_OFF_WORDS.format(
+        door="its first command-line agent", via="codex"
+    )
+    # the second door's switch turns nothing on here: its program is not found, so no seat
+    # would be started, and the director is not told that it may ask
+    keep("claude", True)
+    assert len(told) == 2
+
+
+def test_the_first_doors_card_has_the_tick_and_its_words_say_no_restart_is_needed():
+    root = Path(__file__).resolve().parents[1]
+    card = (root / "client" / "harbour.html").read_text(encoding="utf-8")
+    assert 'data-set="doors.codex.director_seats" type="checkbox"' in card
+    words = (root / "client" / "harbour-words.js").read_text(encoding="utf-8")
+    (line,) = [x for x in words.splitlines() if "doors.codex.director_seats" in x]
+    assert "no restart is needed" in line and "is read only when the server starts" in line

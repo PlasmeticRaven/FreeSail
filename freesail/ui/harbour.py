@@ -294,6 +294,17 @@ _SEAT_STARTED_WORDS = (
 # After the driver's words on what would be lost (`Driver.unsaved`), where another game is
 # asked for while one is in play; the page shows its second button by the driver's words.
 BEGIN_ALL_THE_SAME_WORDS = "Begin the other all the same, or save this one first."
+# What a seated director is told when the owner turns its seats through a command-line door on
+# or off (the harbour's words to the director).
+_SWITCHED_ON_WORDS = (
+    "The owner has turned on your seats through {door}: add 'via {via}' to a seat order, after "
+    "the budget and before any 'within'. The same grant and the same budgets apply, and such a "
+    "seat costs the owner too."
+)
+_SWITCHED_OFF_WORDS = (
+    "The owner has turned off your seats through {door}: a seat asked 'via {via}' is refused "
+    "until they are on again. Seats already held are as they were."
+)
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
@@ -1231,7 +1242,11 @@ class Harbour:
     def codex_seat_refusal(self) -> str | None:
         from freesail.agents.codex import seat_refusal
 
-        return seat_refusal(self._program_set(self.settings_or_defaults()[0]["doors"]["codex"]))
+        # on by the owner's tick on the door's card or by the server's variable, either one
+        config = self.settings_or_defaults()[0]["doors"]["codex"]
+        return seat_refusal(
+            self._program_set(config), switched=config.get("director_seats") is True
+        )
 
     def claude_seat_refusal(self) -> str | None:
         """Why a director's seat through the second command-line door is not given here, in
@@ -2658,6 +2673,35 @@ class Harbour:
             if door is not None and door.running:
                 threading.Thread(target=self._stop_seat_door, args=(door,), daemon=True).start()
 
+    def seat_switches(self) -> dict[str, bool]:
+        """Whether a director's seat through each command-line door would be started now."""
+        out = {}
+        for kind, asked in (
+            ("codex", self.codex_seat_refusal),
+            ("claude", self.claude_seat_refusal),
+        ):
+            try:
+                out[kind] = asked() is None
+            except Exception:  # noqa: BLE001  (settings that cannot be read turn nothing on)
+                out[kind] = False
+        return out
+
+    def tell_switches(self, before: dict[str, bool]) -> None:
+        """The director told when the owner turns its seats through a command-line door on or
+        off while it is seated (`before`: how the doors stood before the settings were kept):
+        its brief speaks of such a door only from the brief's next saying, so a director seated
+        before the switch was turned did not know that it might now ask (the owner's wish of 31
+        December 2026). Told where the settings are kept from the page, which is where the
+        owner turns it; nothing is told of how a door stood when the game began."""
+        if not self.started:
+            return
+        words = {"codex": "its first command-line agent", "claude": "its second command-line agent"}
+        for kind, on in self.seat_switches().items():
+            if before.get(kind) == on:
+                continue
+            told = _SWITCHED_ON_WORDS if on else _SWITCHED_OFF_WORDS
+            self._tell_director(self.driver.world, told.format(door=words[kind], via=kind))
+
     def _tell_consent(self, world: Any, key: str, door: Door) -> None:
         """The director told where its seat's session stands, once each: in its consent
         conversation, then admitted, or ended without a yes (the session is then stopped: its
@@ -3372,12 +3416,14 @@ def harbour_routes(h: Harbour) -> APIRouter:
 
         def save() -> dict[str, Any]:
             said: list[str] = []
+            switches = h.seat_switches()
             try:
                 path = settings_mod.save_settings(
                     body.get("settings") or {}, h.path, bool(body.get("replace")), said
                 )
             except settings_mod.SettingsNotRead as e:
                 raise HarbourError(str(e), 409) from None
+            h.tell_switches(switches)  # a seated director told of a door turned on or off
             if h.view_to_driver() and h.started:
                 h.driver.emit_snapshot()  # the open pages drawn anew, the clock held or not
             kept = h.settings()
