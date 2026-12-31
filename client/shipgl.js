@@ -3483,6 +3483,10 @@
   var SEA_NODES = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
   var SEA_WEIGHTS = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
   var ROLL_DAMPING = 0.2, MOTION_GAIN = 1.27, PITCH_WAVE_LENGTHS = 2.0;
+  // a wave short beside her beam lifts both her sides at once and hardly rolls her: her roll to
+  // each wave is its slope averaged over her beam (this share of her length, judgement), after the
+  // scale is taken, so that a calm's ripples no longer shake her
+  var BEAM_OF_LENGTH = 0.27;
   // a roll named for the guns (V-g29) is a swing past level that goes on to this share of her
   // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
   // captain)
@@ -3554,8 +3558,10 @@
     var rollS = served.roll_period_s || 8;
     var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
     var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
-    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
+    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS };
     sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
+    // her significant roll as she is drawn, by which a roll named for the guns is one (`nextRoll`)
+    sw.state.rollDrawn = sw.state.rollScale * sigOf({ vr: her.vf, vh: her.vh }, trains).roll;
     sw.state.heaveScale = sig.heave > 1e-9 ? served.heave_m / (MOTION_GAIN * sig.heave) : 0;
     return sw.state;
   }
@@ -3565,7 +3571,7 @@
    *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
    *  metre high; and each train's share of the roll's and the heave's variance at that height. */
   function responseOf(waves, body) {
-    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {}, vf = {};
     waves.forEach(function (wv) {
       var dx = wv.dh[0], dy = wv.dh[1];
       var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
@@ -3574,11 +3580,14 @@
       var lag = (we < 0 ? -1 : 1) * Math.atan2(2 * ROLL_DAMPING * r, 1 - r * r);
       var share = Math.min(1, (2 * Math.PI) / wv.k / (PITCH_WAVE_LENGTHS * (body.lengthM || 40)));
       var roll = wv.a1 * wv.k * across * gain, heave = wv.a1 * share;
+      var over = (wv.k * BEAM_OF_LENGTH * (body.lengthM || 40)) / 2; // whichever way it runs
+      var felt = over > 1e-6 ? (over < Math.PI ? Math.sin(over) / over : 0) : 1;
       vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
       vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
-      out.push({ roll: roll, lag: lag, heave: heave });
+      vf[wv.train] = (vf[wv.train] || 0) + (roll * felt * roll * felt) / 2; // of the roll as drawn
+      out.push({ roll: roll * felt, lag: lag, heave: heave });
     });
-    return { waves: out, vr: vr, vh: vh };
+    return { waves: out, vr: vr, vh: vh, vf: vf };
   }
 
   /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
@@ -3668,7 +3677,7 @@
    *  or null. */
   function nextRoll(sw, t0, side, which) {
     var sign = which === "up" ? -1 : 1, step = 0.05, st0 = stateAt(sw, t0), rollS = st0.rollS, end = t0 + 1.5 * rollS;
-    var least = (ROLL_NAMED_SHARE * st0.rollRad) / MOTION_GAIN, at = null, most = 0;
+    var least = ROLL_NAMED_SHARE * st0.rollDrawn, at = null, most = 0;
     var prev = side * herAt(sw, t0).roll;
     for (var t = t0 + step; t <= end + rollS / 2; t += step) {
       var r = side * herAt(sw, t).roll;
