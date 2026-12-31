@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 66 | 78 | 51 | 36 | 134 |  | 365 |
+| OPEN | 68 | 78 | 51 | 36 | 134 |  | 367 |
 | IN HAND | 39 | 5 |  | 1 | 1 | 2 | 48 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 131 | 85 | 51 | 39 | 136 | 115 | 557 |
+| **All** | 133 | 85 | 51 | 39 | 136 | 115 | 559 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -594,6 +594,8 @@
 | 555 | a far ship's chase leg steers straight for her chase whatever land lies between (by reading) | OPEN | package 134 (with 198 and 210) | 8b |  | entry says (numbered by the lead, 31 December; package 154's builder, by reading) |
 | 556 | a second grounding sets the leak afresh: a soft touch after a rock strike cures the rock's leak | OPEN | package 153 (group D) | 8b |  | entry says (numbered by the lead, 31 December; package 153's builder, seen) |
 | 557 | a French man-of-war hailed "where bound?" answers "On the King's service" | OPEN | package 153 (group G) | 8b |  | entry says (numbered by the lead, 31 December; package 153's builder, seen) |
+| 558 | each ship's checkpoint carries the order parser's noun table (nine tenths of a copy); a world order costs a whole copy with the lock held | OPEN | the ships session (after its seven) | 8b |  | entry says (numbered by the lead, 31 December; the play reader, measured) |
+| 559 | by night a ship with no lantern is not read beyond a mile though her signal lights are up: a consort's answer does not reach us | OPEN | the ships session (after the night signals) | 8b |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-51, played) |
 
 ## List 1: open, with nobody
 
