@@ -1837,10 +1837,17 @@ class Harbour:
         from freesail.ui.console import DEFAULT_SEED
         from freesail.ui.server import last_words
 
+        before: dict[int, int] = {}
         if self.started and (lose_unsaved or not self.driver.unsaved()):
             # the stations' last word before their doors are closed (the owner, 30 December
             # 2026), with no lock held: a model writing in its journal asks the game for it
-            last_words(self.driver)
+            for seat in list(getattr(self.driver.desk, "seats", {}).values()):
+                before[id(seat)] = len(getattr(seat, "saves", []) or [])
+            if last_words(self.driver):
+                # the player's word to end is had, and nothing of the play was unsaved, or he said
+                # to lose it: what the stand-downs wrote in the log since is no play of his, and
+                # is in the saves they left (VERDICT-50: the end was refused, the stations gone)
+                lose_unsaved = True
         # the harbour's lock held throughout, so that no start or door begun from another
         # page comes between the asking and the end; the driver's only for the World's
         # replacing (the start's order: the harbour's first, then the driver's), so that a
@@ -1862,7 +1869,8 @@ class Harbour:
                 raise HarbourError(words, 409)
             desk = self.driver.desk
             seats = list(getattr(desk, "seats", {}).values()) if desk is not None else []
-            before = {id(seat): len(getattr(seat, "saves", []) or []) for seat in seats}
+            for seat in seats:
+                before.setdefault(id(seat), len(getattr(seat, "saves", []) or []))
             # the doors first, the driver's lock not held: a door stopping asks the game to
             # release its station, and the release saves the station's record as it always has
             for door in list(self.doors.values()):

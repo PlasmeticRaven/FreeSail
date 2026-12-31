@@ -114,7 +114,7 @@ from freesail.agents.agent import (
     session_kind_of,
     station_name,
 )
-from freesail.agents.harness import Harness, Playback, full_stop
+from freesail.agents.harness import OWNERS_EXIT, Harness, Playback, full_stop
 from freesail.agents.holds import Cuts, Hold, held_under, seconds_words
 from freesail.agents.model import (
     DATA,
@@ -219,7 +219,6 @@ LAST_WORD_HOW = (
     "The clock is held, and a note by `journal` changes nothing else of your station. When you "
     "have written it, or have nothing to write, call stand_by again with the same words."
 )
-LAST_WORD_REASON = "the owner ended the game"
 LAST_WORD_DONE = (
     "Your station is stood down as it is, for the owner's exit from the game; nothing more is "
     "asked of you."
@@ -2442,7 +2441,7 @@ class Desk:
                 if seat.released or seat.phase != STATION or seat.harness is None:
                     continue
                 if seat.harness.agent.paused:
-                    continue  # it waits for the owner, and holds no call
+                    continue  # passed over, as yet (carried fault 552)
                 if seat.door == "mcp" and seat.kept_until is None and not seat.last_word:
                     seat.last_word = "asked"
                     seat.bump()
@@ -2472,7 +2471,8 @@ class Desk:
             ]
             for seat in left:
                 # stood down, and not kept for its door as one cut off is (`_keep`)
-                self._let_go(seat, LAST_WORD_REASON)
+                by, reason = OWNERS_EXIT
+                self._let_go(seat, reason, by=by)
                 seat.bump()
             self.changed()
         return len(left)

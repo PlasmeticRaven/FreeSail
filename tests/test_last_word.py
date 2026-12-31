@@ -17,9 +17,13 @@ import pytest
 pytest.importorskip("mcp")
 pytest.importorskip("fastapi")
 
-from test_kept_seat import Seated  # noqa: E402
+from own_page import DoorClient  # noqa: E402
+from test_harbour import Port  # noqa: E402
+from test_kept_seat import WEIGHTS, Seated, read_whole  # noqa: E402
 
-from freesail.agents import remote  # noqa: E402
+from freesail.agents import consent, remote  # noqa: E402
+from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
 from freesail.ui import server as S  # noqa: E402
@@ -88,9 +92,11 @@ def test_the_wait_ends_as_the_last_comes_back_or_leaves_or_the_owner_will_not_wa
 
     t = threading.Thread(target=model)
     t.start()
+    driver.go()
+    assert driver.running
     S.last_words(driver)
     t.join(10)
-    assert time.monotonic() - t0 < 15 and not driver.running
+    assert time.monotonic() - t0 < 15 and not driver.running  # the clock held meanwhile
     said = capsys.readouterr().out
     assert "1 station is told" in said and "every station has had its last word" in said
     # stood down as it was, and the game saved with all it wrote
@@ -112,6 +118,117 @@ def test_a_station_whose_door_has_gone_or_that_was_released_is_not_waited_for(s)
     t0 = time.monotonic()
     S.last_words(s.g.driver)
     assert time.monotonic() - t0 < 1
+
+
+def test_a_paused_station_is_passed_over(s):
+    """As yet (carried fault 552)."""
+    s.h.pause("the owner is asked")
+    assert s.h.agent.paused
+    assert s.desk.ask_last_word() == 0 and not s.seat.last_word
+
+
+def test_seated_again_he_was_stood_down_by_the_owner_and_did_not_go_himself(s):
+    hurry = threading.Event()
+    hurry.set()
+    S.last_words(s.g.driver, hurry)
+    words = "stood down by the owner: the game was ended."
+    assert f"The officer of the watch was {words}" in [e.text for e in s.g.world.log][-1]
+    b, brief = s.program()
+    read_whole(b, brief)
+    assert not s.h.agent.released
+    seated = next(e for e in reversed(list(s.g.world.log)) if e.kind == "agent.stationed")
+    assert f"the second seating; it was {words}" in seated.text
+    assert f"; I was {words}" in s.h.journal.entries[-1].text
+
+
+# -- ended at the harbour ----------------------------------------------------------------------
+
+
+def _model(bridge: Any) -> threading.Thread:
+    """One who stands by, writes a note when told of the exit, and stands by again."""
+
+    def run() -> None:
+        for _ in range(6):
+            came = bridge.serve("stand_by", UNTIL)
+            if remote.LAST_WORD_WORDS in came:
+                bridge.serve("journal", {"note": NOTE})
+            elif not came.startswith("Your turn is open"):
+                return
+
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    return t
+
+
+@pytest.mark.parametrize("ends", ["saved", "not saved and to be lost"])
+def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save(
+    tmp_path, ends
+):
+    """The two readers' must (31 December 2026): the player saved, then ended the game at the
+    harbour; the stations were stood down, and the lines of it in the log were "what has passed
+    since": the ending was refused, with the game in play and its officer gone."""
+    port = Port(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        port.records
+    )
+    http = DoorClient(port.app)
+    begun = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    client = GameClient("http://localhost:8000", "officer", http=http)
+    b = M.Bridge(client, WEIGHTS, wait=30.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    model = _model(b)
+    port.driver.tick(60)
+    if ends == "saved":
+        port.driver.save("mine")
+        assert not port.driver.unsaved()
+    else:
+        assert port.driver.unsaved()
+        refused = http.post("/api/harbour/end", json={})
+        assert refused.status_code == 409  # asked first, and nobody told or stood down
+        (seat,) = port.driver.desk.seats.values()
+        assert not seat.released and not seat.last_word
+    ended = http.post("/api/harbour/end", json={"lose_unsaved": ends != "saved"})
+    assert ended.status_code == 200, ended.text
+    assert not port.harbour.started
+    model.join(10)
+    first, named = ended.json()["lines"]
+    assert first == "The game is ended." and "among your saves" in named
+    (kept,) = [p for p in (tmp_path / "saves").glob("*.json") if p.stem != "mine"]
+    assert kept.stem in named and NOTE in kept.read_text(encoding="utf-8")
+
+
+# -- ended by Ctrl-C ---------------------------------------------------------------------------
+
+
+def test_a_second_ctrl_c_does_not_lose_a_save_that_is_slow(s, monkeypatch, capsys):
+    """The door's reader: the stations' standing down is beside the server, which a second
+    Ctrl-C ended; a save of some seconds, as a long cruise's is, was not waited for."""
+    import uvicorn
+
+    def handle(server: Any, sig: int, frame: Any) -> None:
+        server.should_exit = True
+
+    monkeypatch.setattr(uvicorn.Server, "handle_exit", handle)
+    saved: list[str] = []
+
+    def slow(_world: Any, reason: str) -> str:
+        time.sleep(2.0)
+        saved.append(reason)
+        return ""
+
+    s.h.save_fn = slow
+    app = SimpleNamespace(state=SimpleNamespace(driver=s.g.driver))
+    server = SimpleNamespace(should_exit=False)
+    with S._last_words_first(app):
+        uvicorn.Server.handle_exit(server, signal.SIGINT, None)
+        time.sleep(0.4)
+        assert not server.should_exit
+        uvicorn.Server.handle_exit(server, signal.SIGINT, None)
+        assert server.should_exit and not saved  # the server's to end, and the save not begun
+    assert len(saved) == 1 and s.h.agent.released
+    assert "saving the game" in capsys.readouterr().out
 
 
 def test_the_first_ctrl_c_gives_the_last_word_and_the_second_ends_at_once(monkeypatch):
