@@ -61,7 +61,7 @@ from typing import Any
 from freesail import units
 from freesail.world.chart import Feature, Sighting
 from freesail.world.geo import Position, bearing_and_distance
-from freesail.world.sight import BEYOND, sees
+from freesail.world.sight import BEYOND, SHUT_IN, ground_of, sees
 
 # The followed hull's vessel's id (package 84, step 7): the player's ship as a vessel of
 # the sea, the far brains' word for her since package 43 and the squadrons', the action's
@@ -637,6 +637,27 @@ def eye_height_m(ship_file: str) -> float:
         return 15.0
 
 
+@functools.lru_cache(maxsize=32)
+def deck_height_m(ship_file: str) -> float:
+    """The height of a vessel's deck above the water from her ship file (package 154)."""
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+
+    try:
+        return min(
+            float(Ship(load_spec(ship_file)).hull.spec.deck_height_m), rig_height_m(ship_file)
+        )
+    except Exception:  # as `rig_height_m`: a small vessel's
+        return 1.5
+
+
+def _ground_and_tide(world: Any) -> tuple[Any, float]:
+    """What the land's part of `sight.sees` is asked with: the chart's ground and the tide's
+    height over its datum at the ship followed, or at the hull that looks."""
+    chart = getattr(world, "chart", None)
+    return ground_of(chart), float(getattr(world, "tide_height_m", 0.0) or 0.0)
+
+
 # ---------------------------------------------------------------------------
 # The polar, drawn once from the file
 # ---------------------------------------------------------------------------
@@ -924,6 +945,14 @@ class Vessel:
         if self.height_override_m is not None:
             return self.height_override_m
         return rig_height_m(self.ship_file)
+
+    @property
+    def deck_m(self) -> float:
+        """Her deck above the water, which land between hides before it hides her masthead
+        (package 154); a vessel whose height is given, a boat, is hidden all at once."""
+        if self.height_override_m is not None:
+            return self.height_override_m
+        return deck_height_m(self.ship_file)
 
     @property
     def eye_m(self) -> float:
@@ -2473,6 +2502,7 @@ class Vessels:
         vis_nm = float(conditions.visibility_nm) if conditions is not None else None
         daylight = str(world.daylight)
         pos, eye = vessel.position, vessel.eye_m
+        ground, tide_m = _ground_and_tide(world)
         heading = math.radians(vessel.heading_deg)
         items: list[dict[str, Any]] = []
         self.player_shadow(world)  # the followed hull's vessel brought up to her truth
@@ -2480,7 +2510,7 @@ class Vessels:
         for o in others:
             bearing, distance = bearing_and_distance(pos, o.position)
             nm = distance / units.NAUTICAL_MILE
-            if sees(eye, o.height_m, nm, vis_nm, daylight, o.seen_within_nm) == BEYOND:
+            if sees(eye, o, nm, vis_nm, daylight, pos, ground, tide_m) in (BEYOND, SHUT_IN):
                 continue
             level, _ = o.made_out(distance, glass=(o.id == glass_for))
             shown = o.nation_shown  # package 71: the colours SHOWN, false or true
@@ -2686,14 +2716,15 @@ class Vessels:
         from freesail.world.signals import LIGHT_SEEN_NM
 
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
+        ground, tide_m = _ground_and_tide(self.world)
         out: list[Sighting] = []
         for v in self.vessels:
             if v.done or v is viewer:
                 continue  # her own body is no sail of hers (package 84, step 7)
             bearing, distance = bearing_and_distance(pos, v.position)
             nm = distance / units.NAUTICAL_MILE
-            seen = sees(height_of_eye_m, v.height_m, nm, vis_nm, daylight, v.seen_within_nm)
-            if seen != BEYOND:
+            seen = sees(height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m)
+            if seen not in (BEYOND, SHUT_IN):
                 out.append(Sighting(v.seen_as_feature(distance), bearing, distance, "sail"))
             elif vis_nm < 1.0 and _sound_of(v, nm):
                 # package 71 (spec M7 §5): in fog her bell at anchor, her gun or her drum under

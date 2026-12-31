@@ -1125,6 +1125,11 @@ class HeightLayer:
                 self._cache.pop(self._order.pop(0), None)
             return a
 
+    def tile(self, ty: int, tx: int) -> np.ndarray | None:
+        """A whole tile by its row and column of tiles: the heights in decimetres, 0 where none is
+        held, or None where no tile is listed (package 154, `sight`). Shared: not to be written."""
+        return self._array(ty, tx)
+
     def value(self, row: int, col: int) -> float | None:
         """The height in metres held at a global row and column, None where none is."""
         n = HEIGHT_TILE_CELLS
