@@ -195,7 +195,16 @@ def test_the_same_model_at_a_chat_clients_door_takes_it_up_too(w):
     assert w.held() == was and not w.seat.harbour_mcp and w.desk._keeps(w.seat)
 
 
-@pytest.mark.parametrize("ends", ["by itself", "stopped by the owner", "with the game"])
+@pytest.mark.parametrize(
+    "ends",
+    [
+        "by itself",
+        "stopped by the owner",
+        "with the game",
+        "with the game, at the harbour",
+        "by itself, then with the game, at the harbour",
+    ],
+)
 def test_a_real_session_that_ends(tmp_path, monkeypatch, ends):
     """The harbour's own part, with a stand-in for the agent's program: which ending is which."""
     _yes(tmp_path)
@@ -209,7 +218,7 @@ def test_a_real_session_that_ends(tmp_path, monkeypatch, ends):
         s.g.world.submit("you have the deck")
         assert h.agent.has_deck
         door = s.door()
-        if ends == "by itself":
+        if ends.startswith("by itself"):
             s.go()
             door.proc.wait(timeout=20)
             until = time.monotonic() + 20
@@ -219,6 +228,10 @@ def test_a_real_session_that_ends(tmp_path, monkeypatch, ends):
         elif ends == "stopped by the owner":
             s.harbour.stop_door(door.id)
             assert h.agent.released and h.agent.let_go == SESSION_STOPPED
+        if ends.endswith("at the harbour"):
+            # the harbour's own ending of a game, which goes on itself
+            ended = s.g.http.post("/api/harbour/end", json={"lose_unsaved": True})
+            assert ended.status_code == 200 and "was saved as" in " ".join(ended.json()["lines"])
         s.harbour.close()
         if ends != "stopped by the owner":
             assert h.agent.released and h.agent.let_go == GAME_CLOSED

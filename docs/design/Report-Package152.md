@@ -615,6 +615,7 @@ index 0cd369fb..5dfca991 100644
 
 ### B. The game closed, and opened again
 
+- **Two endings are the game's closing:** the server ended (Ctrl-C), and the harbour's own *end the game* (`Harbour.end`), after which the harbour goes on. The second was missed at debcf011: it stops each session as the owner's Stop does, so the station was written down as stopped by the owner and held nothing over. Found on reading the last word's hash, tried, and mended above it. A station kept for a session that had ended before is let go in the same way, and is in the save.
 - As the game closes, a session's station is let go with an act that says so (`stand_down` with the note `game closed`), and what it held is kept with it.
 - **The same model, the next to sit there, has it again.** The act of its seating carries `as it held`.
 - **It ends** where another model or the player sits there first, where the station is let go in any other way after, and where another officer of the ship has the deck when the deck was held.
