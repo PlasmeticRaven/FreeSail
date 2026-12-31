@@ -1023,7 +1023,11 @@ def hoist_in(world: Any, hull: Any) -> str:
     vessel = getattr(hull, "vessel", None)
     if vessel is not None:
         vessel.done = True
-    release_done(world)
+    # of the World's sea whichever hull gave the order: a consort's own view of it has not her own
+    # boat, which was cleared at the next minute's look, and with it, by the id they share, the
+    # boat sent out again meanwhile and her people (the owner, 28 December 2026: a consort's
+    # launch towing her that no order could recall)
+    release_done(_root(world))
     dealings.boat = BoatState(boat_name=spec.name if spec is not None else dealings.boat.boat_name)
     return f"{_cap(name)} {_back_aboard(spec)}; her people aboard."
 
@@ -1498,7 +1502,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
         vessel = getattr(hull, "vessel", None)
         if vessel is not None:
             vessel.done = True
-        release_done(world)
+        release_done(_root(world))
     saved = ""
     if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
         # a load of a transfer in her or told off for her (package 60), or a person she
