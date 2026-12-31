@@ -348,6 +348,18 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
     if verb == "tow her with the boat":
         if boats.is_boat(hull):
             raise OrderError("You are in the boat; the tow is ordered from the ship.")
+        if boats.towing_hull(world, hull) is not None:
+            # towing already (carried fault 541): the order turns the boat, and is not refused
+            # as "manned and away already", which left nothing to turn her by
+            bearing = _tow_bearing_said(rest)
+            if bearing is None:
+                now = units.format_heading(float(hull.ship.extra["tow"]["bearing_rad"]))
+                raise OrderError(
+                    f"{_towing_name(hull)} is towing her already, to the {now}; say 'tow her "
+                    "with the boat to the NE' or give the helm a course to turn her, 'the boat "
+                    "alongside' to end the tow."
+                )
+            return "boat.towing", tow_to(world, hull, bearing), {"bearing": rest, "turned": True}
         text = boats.tow_with_boat(world, hull, rest)
         return "boat.towing", text, {"bearing": rest or "ahead"}
     if verb in BOAT_PLACE:
@@ -370,6 +382,75 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
         text = boats.come_alongside(world, manned)
         return "boat.alongside", f"The boat recalled: {text[:1].lower()}{text[1:]}", {}
     raise OrderError(f"'{verb}' is no order about the boat.")
+
+
+def _tow_bearing_said(rest: str) -> float | None:
+    """The bearing in the words after `tow her with the boat` (radians true), None for none or
+    for right ahead; refused in `world.boats.tow_with_boat`'s own words where it is no bearing."""
+    import math
+
+    low = " ".join(rest.lower().split()).removeprefix("to the ").removeprefix("to ").strip(" .")
+    if not low or low in ("ahead", "right ahead", "straight ahead"):
+        return None
+    point = units.parse_compass_point(low)
+    if point is None:
+        m = re.fullmatch(r"(\d{1,3})(?:\s*degrees)?(?:\s*true)?", low)
+        if m is None:
+            raise OrderError(
+                f"'{rest}' is not a bearing to tow her on; say 'tow her with the boat to "
+                "the NE', a bearing in degrees, or nothing for right ahead."
+            )
+        point = math.radians(float(m.group(1)) % 360.0)
+    return float(point)
+
+
+def _towing_name(hull: Any) -> str:
+    from freesail.world import boats
+
+    boat = boats.state_boat(hull)
+    name = str(getattr(boat, "name", "") or "the boat")
+    return f"{name[:1].upper()}{name[1:]}"
+
+
+def in_tow(ship: Any) -> Any:
+    """The ship's hull where her boat is towing her (`ship.extra["tow"]`, `world.boats`), else
+    None: asked by the helm, whose course is then the boat's bearing (carried fault 541)."""
+    from freesail.world import boats
+
+    if not (getattr(ship, "extra", None) or {}).get("tow"):
+        return None
+    world = world_of(ship)
+    hull = getattr(world, "own", None)
+    if hull is None or getattr(hull, "ship", None) is not ship:
+        return None
+    return hull if boats.towing_hull(world, hull) is not None else None
+
+
+def tow_to(world: Any, hull: Any, bearing: float) -> str:
+    """The towing boat told a new bearing, and the ship's helm after her (carried fault 541): by
+    `tow her with the boat to <bearing>` given again, or by a course given the helm while she is
+    in tow. The boat's mark, the integrator's and the helm's are the three `tow_with_boat` wrote
+    at the first; her station is kept by her own tick. The words, for the caller's line."""
+    from freesail.ship.parts import HelmMode
+    from freesail.world import boats
+
+    boat = boats.towing_hull(world, hull)
+    bearing = units.wrap_2pi(float(bearing))
+    oars = oars_of(boat.ship)
+    oars.pulling_for = {**(oars.pulling_for or {}), "bearing_rad": bearing}
+    # the tow's own record, `world.boats`'s, told the bearing: no new store in her `extra`
+    hull.ship.extra["tow"]["bearing_rad"] = bearing
+    said = f"to the {units.format_heading(bearing)}"
+    hull.dealings.boat.phase = f"towing ahead {said}"
+    dyn = hull.ship.dyn
+    dyn.target_heading = bearing
+    dyn.steady = False
+    if hasattr(dyn, "helm_mode"):
+        dyn.helm_mode = HelmMode.HEADING
+    return (
+        f"{_towing_name(hull)} is hailed on the tow-line: she pulls {said} now, and the "
+        "ship's head will follow her."
+    )
 
 
 def _boat_said(phrase: str) -> str:
