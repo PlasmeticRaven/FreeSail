@@ -1,0 +1,20 @@
+#! --scenario reader/play/light.yaml
+## the consort's boat simply away on the tow, saved; then her captain in her, saved
+SEAT Tom captain of Nancy
+tick 120
+Tom: submit_order text=heave to
+tick 600
+Tom: submit_order text=tow her with the boat to the NE
+tick 180
+save /tmp/fsb-hash-clean.json
+Tom: submit_order text=the boat alongside
+tick 90
+Tom: submit_order text=go to the boat | submit_order text=come alongside | submit_order text=go to the boat
+tick 180
+Tom: submit_order text=the people
+tick 60
+save /tmp/fsb-hash-boat.json
+Tom: submit_order text=come alongside
+tick 60
+Tom: submit_order text=the boat | submit_order text=the people | submit_order text=where am I
+tick 60

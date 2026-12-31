@@ -1,0 +1,16 @@
+#! --scenario reader/play/light.yaml
+## a consort's boat LOST, by the director's form and by order: with her people, and what is left
+SEAT Tom captain of Nancy
+tick 120
+Tom: submit_order text=heave to
+tick 600
+Tom: submit_order text=tow her with the boat to the NE
+tick 120
+LIST
+world: aboard the Nancy: the boat swamped
+world: aboard the Nancy: the boat swamped [reason: a trial of the loss]
+LIST
+Tom: submit_order text=the boat | submit_order text=the people | submit_order text=tow her with the boat to the NE | submit_order text=go to the boat
+tick 130
+LIST
+save /tmp/fsb-hash-lost.json

@@ -1,0 +1,147 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: at anchor.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## a consort nobody follows, her captain the stand-in: the tow, alongside, and ahead again in one breath
+
+>>> SEAT Tom captain of Raven
+   <Tom is told, reason> the start
+
+>>> tick 120
+  Morning watch (05:00)  Stand clear of the cable; stream the buoy! Let go the best bower in eight fathoms and a half; veering to forty-two fathoms, five times the depth.
+   <Tom is told, reason> a notable event: Brought to an anchor in Brixham road by the track's end (the far body rides head to wind).
+* Morning watch (05:00)  The best bower let go in eight fathoms and a half; forty-two fathoms of cable veered.
+   <Tom is told, reason> the interval
+* Morning watch (05:01)  A cutter is within hail, at anchor; British colours, the red ensign.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:02).
+
+>>> Tom: submit_order text=tow her with the boat to the NE
+
+>>> tick 180
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('tow her with the boat to the NE'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's list
+* Morning watch (05:03)  Brought up by the best bower in eight fathoms and a half, forty-two fathoms of cable; Riding by the best bower to the flood, the wind across the tide.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 180 ticks to Morning watch (05:05).
+
+>>> Tom: submit_order text=the boat alongside | submit_order text=the boat | submit_order text=tow her with the boat to the NE
+
+>>> tick 180
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('the boat alongside'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's listing are answe
+   <Tom's tool> The boat: the boat at the booms.
+   <Tom's tool> Order not carried out ('tow her with the boat to the NE'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's list
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 180 ticks to Morning watch (05:08).
+
+>>> Tom: submit_order text=the boat
+
+>>> tick 60
+  Morning watch (05:09)  Pitching a little.
+   <Tom is told, reason> the interval
+   <Tom's tool> The boat: the boat at the booms.
+Advanced 60 ticks to Morning watch (05:09).
+
+>>> what is in sight
+  Morning watch (05:09)  What is in sight: the Thatcher bearing N by W, distant three miles: a danger; Sail ho! The Raven, a cutter abeam to starboard, bearing NE by N, distant two cables; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant three miles; Dartmouth bearing SW, distant four miles; and 4 more in sight.
+
+>>> Tom: submit_order text=the boat alongside
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('the boat alongside'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's listing are answe
+Advanced 60 ticks to Morning watch (05:10).
+
+>>> Tom: submit_order text=the boat
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> The boat: the boat at the booms.
+Advanced 60 ticks to Morning watch (05:11).
+
+>>> what is in sight
+  Morning watch (05:11)  What is in sight: the Thatcher bearing N by W, distant three miles: a danger; Sail ho! The Raven, a cutter abeam to starboard, bearing NE by N, distant two cables; the land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables; the Berry Head bearing SSE, distant six cables; Brixham bearing SW, distant a mile; the Ore Stone bearing N by E, distant three miles; Hope's Nose bearing N, distant three miles; Dartmouth bearing SW, distant four miles; and 4 more in sight.
+
+>>> Tom: submit_order text=tow her with the boat to the NE
+
+>>> tick 120
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('tow her with the boat to the NE'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's list
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Morning watch (05:13).
+
+>>> Tom: submit_order text=the boat alongside
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> Order not carried out ('the boat alongside'): Her hull sleeps (she is at far detail): her body is the plan's, and the orders that work it are shape a course for <a place or a position>, steer <a course>, heave to, fill away, give chase, haul off, make sail, shorten sail, come to an anchor, weigh, keep the station; the acts that want no physics are hers as at full detail (go ashore, come aboard and hire a waterman; go to a place ashore, say, ask and tell, give and take; send the boat ashore for the prices or a purchase; buy and sell, demand of the yard, take in water and provisions, enter hands; the colours, a signal and a hail); the readings, the conversation and the book's listing are answe
+Advanced 60 ticks to Morning watch (05:14).
+
+>>> Tom: submit_order text=send the boat to the Amazon with the mate
+
+>>> tick 900
+   <Tom is told, reason> the interval
+   <Tom's tool> By the captain: sending the boat to the amazon with the mate.
+   <Tom is told, reason> a notable event: The boat away for the Amazon with Mr Wood; alongside her in some 8 minutes, back in some 21.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+* Morning watch (05:22)  Mr Wood came aboard from the Raven's boat.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 900 ticks to Morning watch (05:29).
+
+>>> Tom: submit_order text=the boat
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> The boat: the boat away to the Amazon, pulling back to the ship.
+  Morning watch, 3 bells (05:30)  3 bells.
+Advanced 60 ticks to Morning watch, 3 bells (05:30).
+
+>>> Tom: submit_order text=the people
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> The people: Mr Powell, master: in command, on the quarterdeck. Mr Wood, mate: aboard the Amazon, on the quarterdeck. Mr Williams, boatswain: on the deck. Owen King, boy: on the quarterdeck.
+Advanced 60 ticks to Morning watch (05:31).
+
+>>> the people
+  Morning watch (05:31)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck. Mr Wood, mate of the Raven, a visitor aboard: on the quarterdeck.

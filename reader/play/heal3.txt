@@ -1,0 +1,7 @@
+#! --load /tmp/fsb-hash-healed.json
+## opened again
+LIST
+TAKE Tom captain of Nancy
+Tom: submit_order text=the boat alongside
+tick 60
+LIST

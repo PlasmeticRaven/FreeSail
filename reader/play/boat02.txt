@@ -1,0 +1,33 @@
+#! --scenario data/scenarios/tender.yaml --seat captain --ship Raven
+## the consort's captain at the prompt: into her boat, alongside, and down again at once
+tick 60
+the people
+go to the boat
+tick 5
+the people
+come alongside
+where am I
+the boat
+go to the boat
+where am I
+tick 130
+where am I
+the people
+the boat
+give way
+tick 20
+come alongside
+tick 300
+where am I
+the boat
+the people
+go to the boat
+come alongside
+tick 3
+go to the boat
+tick 130
+the people
+come alongside
+tick 120
+the boat
+the people

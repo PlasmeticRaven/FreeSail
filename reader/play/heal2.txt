@@ -1,0 +1,7 @@
+#! --load /tmp/fsb-trunk-tow.json
+## healed on this tree, played on, saved again, opened again
+TAKE Tom captain of Nancy
+Tom: submit_order text=the boat alongside | submit_order text=tow her with the boat to the NE
+tick 200
+LIST
+save /tmp/fsb-hash-healed.json

@@ -1,0 +1,14 @@
+#! --scenario reader/play/light.yaml
+## a consort's boat cut adrift by her captain in the same minute as she came in
+SEAT Tom captain of Nancy
+tick 120
+Tom: submit_order text=heave to
+tick 600
+Tom: submit_order text=tow her with the boat to the NE
+tick 120
+Tom: submit_order text=the boat alongside | submit_order text=veer the boat astern | submit_order text=cut the boat adrift | submit_order text=the boat
+tick 130
+LIST
+Tom: submit_order text=the boat | submit_order text=go to the boat
+tick 130
+LIST

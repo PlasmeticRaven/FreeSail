@@ -1,0 +1,23 @@
+#! --scenario reader/play/light.yaml
+## the owner's fault: the consort nobody follows, crewed; the launch towing, alongside, and ahead again with fresh oarsmen
+SEAT Tom captain of Nancy
+tick 120
+Tom: submit_order text=heave to
+tick 600
+Tom: submit_order text=tow her with the boat to the NE
+tick 180
+Tom: submit_order text=the boat | submit_order text=the boat alongside | submit_order text=the boat | submit_order text=tow her with the boat to the NE
+tick 180
+Tom: submit_order text=the boat
+tick 60
+Tom: submit_order text=the boat alongside
+tick 60
+Tom: submit_order text=the boat | submit_order text=the people
+tick 60
+what is in sight
+Tom: submit_order text=tow her with the boat to the NE
+tick 120
+Tom: submit_order text=the boat alongside
+tick 60
+Tom: submit_order text=the boat
+tick 60

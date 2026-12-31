@@ -1,0 +1,20 @@
+#! --load /tmp/fsb-hash-boat.json
+## the save hash-boat opened, and the boat brought in
+LIST
+TAKE Tom captain of Nancy
+Tom: submit_order text=the boat | submit_order text=the people | submit_order text=where am I
+tick 120
+Tom: submit_order text=come alongside
+tick 60
+LIST
+Tom: submit_order text=the boat | submit_order text=the people | submit_order text=where am I
+tick 120
+LIST
+Tom: submit_order text=tow her with the boat to the NE
+tick 180
+Tom: submit_order text=come alongside
+tick 60
+Tom: submit_order text=the boat | submit_order text=the people | submit_order text=where am I
+tick 60
+LIST
+what is in sight

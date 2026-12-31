@@ -1,0 +1,52 @@
+Scenario: The tender, Torbay for Plymouth and home (data/scenarios/tender.yaml).
+She starts at 50° 25' N, 3° 30' W, on the chart of channel-west.
+The weather: From NW, 14 knots (a moderate breeze) at 05:00 on 12 June, the air neutral, easing;
+  From NW, 12 knots (a moderate breeze) at 18:00 on 12 June, easing;
+  to NW, 10 knots (a gentle breeze) at 06:00 on 13 June.
+The systems (the sky and the glass):
+  the old high over Biscay (high, radius 900 km): 1024 hPa at 12:00, 1022 hPa at 12:00, 2 waypoints.
+She carries a glass.
+The master takes the noon sight with a sextant.
+The sky pinned: sky clear, weather fine, visibility the horizon.
+The sea and the ship's motion are kept.
+She is of britain.
+The ports: torbay, plymouth, dartmouth.
+Other sail on the sea at the start: 1.
+  cutter Raven of britain at {'lat_deg': 50.412, 'lon_deg': -3.4915}, bound for Torbay. Free intent: the Amazon's tender: lie in Brixham road in her company and carry her orders (the rules-based captain will not follow it).
+World orders by time: 1.
+  06-12T05:00  ship "Raven": under the orders of the ship
+* Morning watch, 2 bells (05:00)  The tender, Torbay for Plymouth and home. Wind NW, 14 knots, a moderate breeze. Heading NW (320°).
+* Morning watch, 2 bells (05:00)  The Thatcher bearing N by W, distant three miles: a danger.
+* Morning watch, 2 bells (05:00)  Sail ho! A cutter abeam to starboard, bearing NE, distant two cables.
+* Morning watch, 2 bells (05:00)  The land about the Berry Head close aboard on the larboard quarter, bearing S by E, distant five cables.
+* Morning watch, 2 bells (05:00)  The Berry Head bearing SSE, distant six cables.
+* Morning watch, 2 bells (05:00)  Brixham bearing SW by S, distant a mile.
+* Morning watch, 2 bells (05:00)  The Ore Stone bearing N by E, distant three miles.
+  Morning watch, 2 bells (05:00)  The glass on the cutter abeam to starboard: at anchor.
+  Morning watch, 2 bells (05:00)  Order: let go the best bower.
+FreeSail console. Seed 7. Morning watch, 2 bells (05:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## replayed from its journal
+
+>>> replay /tmp/fsb-trunk-tow.json
+replay /tmp/fsb-trunk-tow.json
+Replaying /tmp/fsb-trunk-tow.json to tick 1100...
+Replayed. Log digest 7a83d8fa4988a13c. Clock held.
+Replayed from its journal: this door replays a save from its journal and reads no checkpoint. The save is this build's (m8a, rules 398ff1a01817f3b9).
+Forenoon watch (10:18)
+Wind NE, 3 knots, light airs
+Day. Sunrise 03:51, sunset 20:07; civil twilight from 03:08 and until 20:50.
+In sight: Sail ho! A boat abeam to starboard, bearing S, distant four cables; Sail ho! The Nancy, a merchant brig, deep laden abeam to starboard, bearing S, distant five cables; Sail ho! The Providence, a merchant brig, deep laden on the starboard bow, bearing S by E, distant five cables; Sail ho! The Two Brothers, a merchant brig, deep laden on the starboard quarter, bearing WSW, distant eight cables; Sail ho! The Friendship, a merchant brig, deep laden abeam to starboard, bearing SW by S, distant a mile; the Lizard bearing N, distant five leagues; the Beast bearing N, distant four leagues; Rill Point bearing N by W, distant five leagues; and 18 more in sight.
+49° 44' N, 5° 12' W by account; the tide allowed: the ebb, a knot and a half to the SW, by the directions for the open Channel and high water at the Lizard by the epitome. I would not trust the reckoning within a mile east or west, nor a mile north or south.
+Port: no port within the pilot's cruising ground by account; the nearest is Falmouth, N by E by account, eight leagues, the account good to a mile.
+Harpy: heading E by S (105°), speed 0.8 kn, leeway 3°, heel 0°
+Apparent wind 52° on the larboard bow, 1.8 kn; helm +1°
+Sail set: fore.course, fore.topsail, fore.topgallant, main.course, main.topsail, main.topgallant, main.spanker, fore.topmast_staysail, jib; unbent: fore.storm_staysail, main.storm_staysail, storm_trysail
+Watch on deck: starboard, 65 hands, 6 at work (6 at the spanker); idlers up.
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:18)  Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 24° to 27° off the centreline.
+Advanced 60 ticks to Forenoon watch (10:19).

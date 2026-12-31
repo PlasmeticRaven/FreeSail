@@ -71,6 +71,21 @@ def main():
             s.h = Harness(hull, getattr(A, st)(pol, world=hull), s.model(), save=save)
             s.h.model_name = "the stand-in " + name; s.h.door = "runner"
             s.h.start(); continue
+        m = re.match(r"TAKE (\w+) (\w+) of (.+)$", l)
+        if m:  # after a load: the stand-in sits again at the station the save has it holding
+            name, st, ship = m.groups(); s = seats[name] = Seat(name)
+            hull = next(h for h in world.hulls.values() if getattr(getattr(h, "ship", None), "name", "") == ship)
+            s.h = next(h for h in hull.agents.values() if h.station.name.startswith(st)) if hull.agents else None
+            if s.h is None:  # he is out of her: in her boat
+                s.h = next(h for x in world.hulls.values() for h in x.agents.values() if h.station.name.startswith(st))
+            s.h.take_over(s.model()); print("   taken up:", s.h.station.name); continue
+        if l.startswith("LIST"):  # reads and prints, nothing else: what is where
+            for v in world.vessels.vessels:
+                if getattr(v, "boat_of", None): print("   sea:", v.id, "done" if v.done else "", "hull" if v.crew is not None else "NO HULL", "| in hulls:", str(v.id) in world.hulls)
+            for h in world.hulls.values():
+                b = getattr(getattr(h, "dealings", None), "boat", None)
+                if b is not None and (b.away or b.hull): print("   boat of", h.ship.name, "away", b.away, "hull", b.hull, "in hulls", str(b.hull) in world.hulls)
+            print("   persons in boats:", [(p.name, p.role, p.hull, p.home) for p in world.registry.persons() if "boat" in str(p.hull) or p.where == "boat"]); continue
         if l.startswith("RESEAT "):
             s = seats[l.split()[1]]; print("  ", s.h.reseat(s.model(), identity="")); continue
         m = re.match(r"(\w+): (.*)$", l)

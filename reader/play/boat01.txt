@@ -1,0 +1,37 @@
+#! --scenario data/scenarios/tender.yaml
+## ours, at the prompt: the boat's whole ordinary work, then in and out again in the same second
+tick 300
+veer the boat astern
+tick 420
+the boat
+hoist in the boat
+tick 420
+the boat
+send the boat to the Raven with Mr Pearce
+tick 1500
+the boat
+send the boat to the Raven for Mr Pearce
+tick 2400
+the boat
+where is Mr Pearce
+go to the boat
+the people
+tick 5
+come alongside
+tick 1
+where am I
+the boat
+go to the boat
+tick 3
+where am I
+the people
+tick 130
+the people
+give way
+tick 20
+come alongside
+tick 200
+where am I
+the boat
+the people
+what is in sight

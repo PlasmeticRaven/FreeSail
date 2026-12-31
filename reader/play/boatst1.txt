@@ -1,0 +1,27 @@
+#! --scenario data/scenarios/tender.yaml
+## a consort nobody follows, her captain the stand-in: the tow, alongside, and ahead again in one breath
+SEAT Tom captain of Raven
+tick 120
+Tom: submit_order text=tow her with the boat to the NE
+tick 180
+Tom: submit_order text=the boat alongside | submit_order text=the boat | submit_order text=tow her with the boat to the NE
+tick 180
+Tom: submit_order text=the boat
+tick 60
+what is in sight
+Tom: submit_order text=the boat alongside
+tick 60
+Tom: submit_order text=the boat
+tick 60
+what is in sight
+Tom: submit_order text=tow her with the boat to the NE
+tick 120
+Tom: submit_order text=the boat alongside
+tick 60
+Tom: submit_order text=send the boat to the Amazon with the mate
+tick 900
+Tom: submit_order text=the boat
+tick 60
+Tom: submit_order text=the people
+tick 60
+the people

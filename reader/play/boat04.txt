@@ -1,0 +1,22 @@
+#! data/ships/frigate-36.yaml --seed 7 --wind 0,3 --heading 60
+## ours: the tow in a light air, the boat in and ahead again
+tick 60
+tow her with the boat to the NE
+tick 600
+the boat
+the speed
+the heading
+the boat alongside
+tow her with the boat to the NE
+tick 130
+the boat
+the boat alongside
+tick 3
+tow her with the boat to the NE
+tick 600
+the boat
+the speed
+the boat alongside
+tick 60
+the boat
+the people

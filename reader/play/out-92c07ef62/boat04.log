@@ -1,0 +1,87 @@
+* Morning watch, 8 bells (04:00)  Open water. Wind N, 3 knots, light airs. Heading NE by E (60°).
+FreeSail console. Seed 7. Morning watch, 8 bells (04:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## ours: the tow in a light air, the boat in and ahead again
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (04:01).
+
+>>> tow her with the boat to the NE
+tow her with the boat to the NE
+  Morning watch (04:01)  Order not carried out ('tow her with the boat to the NE'): The boat is hoisted out on the sphere alone; this world has no chart.
+
+>>> tick 600
+tick 600
+* Morning watch (04:10)  Light and variable airs.
+Advanced 600 ticks to Morning watch (04:11).
+
+>>> the boat
+the boat
+  Morning watch (04:11)  The boat: the launch at the booms.
+
+>>> the speed
+the speed
+  Morning watch (04:11)  The speed: 0 knots.
+
+>>> the heading
+the heading
+  Morning watch (04:11)  The heading: NE by N (34°).
+
+>>> the boat alongside
+the boat alongside
+  Morning watch (04:11)  Order not carried out ('the boat alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tow her with the boat to the NE
+tow her with the boat to the NE
+  Morning watch (04:11)  Order not carried out ('tow her with the boat to the NE'): The boat is hoisted out on the sphere alone; this world has no chart.
+
+>>> tick 130
+tick 130
+Advanced 130 ticks to Morning watch (04:13).
+
+>>> the boat
+the boat
+  Morning watch (04:13)  The boat: the launch at the booms.
+
+>>> the boat alongside
+the boat alongside
+  Morning watch (04:13)  Order not carried out ('the boat alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 3
+tick 3
+Advanced 3 ticks to Morning watch (04:13).
+
+>>> tow her with the boat to the NE
+tow her with the boat to the NE
+  Morning watch (04:13)  Order not carried out ('tow her with the boat to the NE'): The boat is hoisted out on the sphere alone; this world has no chart.
+
+>>> tick 600
+tick 600
+Advanced 600 ticks to Morning watch (04:23).
+
+>>> the boat
+the boat
+  Morning watch (04:23)  The boat: the launch at the booms.
+
+>>> the speed
+the speed
+  Morning watch (04:23)  The speed: 0 knots.
+
+>>> the boat alongside
+the boat alongside
+  Morning watch (04:23)  Order not carried out ('the boat alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Morning watch (04:24).
+
+>>> the boat
+the boat
+  Morning watch (04:24)  The boat: the launch at the booms.
+
+>>> the people
+the people
+  Morning watch (04:24)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.

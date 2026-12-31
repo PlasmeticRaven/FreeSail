@@ -1,0 +1,4 @@
+#! --scenario data/scenarios/tender.yaml
+## replayed from its journal
+replay /tmp/fsb-hash-tow.json
+tick 60

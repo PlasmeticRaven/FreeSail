@@ -1,0 +1,9 @@
+#! --scenario data/scenarios/tender.yaml
+## a save with the consort's boat simply away, and her captain in her
+SEAT Tom captain of Raven
+tick 120
+Tom: submit_order text=go to the boat
+tick 180
+save /tmp/fsb-hash-boat.json
+Tom: submit_order text=where am I
+tick 60

@@ -1,0 +1,30 @@
+#! --scenario data/scenarios/tender.yaml --seat captain --ship Raven
+## the consort's captain: the tow, the boat in, and ahead again with fresh oarsmen
+tick 60
+tow her with the boat to the NE
+tick 180
+the boat
+the people
+the boat alongside
+the boat
+tow her with the boat to the NE
+tick 130
+the boat
+the people
+the boat alongside
+the boat
+tick 60
+tow her with the boat to the NE
+tick 3
+the boat alongside
+tick 3
+tow her with the boat to the NE
+tick 200
+the boat
+the boat alongside
+tick 60
+the boat
+the people
+send the boat to the Amazon with the mate
+tick 900
+the boat

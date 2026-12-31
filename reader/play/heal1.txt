@@ -1,0 +1,21 @@
+#! --load /tmp/fsb-trunk-boat.json --follow
+## the trunk's save with her captain himself in the lost boat: what brings him back
+LIST
+tick 130
+world: ship "Nancy": order the boat alongside
+LIST
+follow "Nancy"
+the boat
+the people
+where is Mr Brooks
+LIST
+the boat alongside
+tick 60
+LIST
+the people
+the boat
+who has the deck
+tick 120
+the people
+follow "the ship"
+tick 60

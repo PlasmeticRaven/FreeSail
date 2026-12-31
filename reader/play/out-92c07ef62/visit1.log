@@ -1,0 +1,316 @@
+Scenario: The convoy (reader/play/light.yaml).
+She starts at 49° 45' N, 5° 12' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 4.
+  merchant brig Nancy of britain at 49 44.4 N 5 11.4 W, in company with the ship.
+  merchant brig Two Brothers of britain at 49 44.2 N 5 12.6 W, in company with the ship.
+  merchant brig Providence of britain at 49 43.8 N 5 11.0 W, in company with the ship.
+  merchant brig Friendship of britain at 49 43.6 N 5 12.2 W, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  The convoy. Wind NE, 3 knots, light airs. Heading ESE (115°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE by S, distant eight cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing SSW, distant eight cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SE by S, distant nine cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden abeam to starboard, bearing S, distant two miles.
+* Forenoon watch, 4 bells (10:00)  The Lizard bearing N, distant five leagues.
+* Forenoon watch, 4 bells (10:00)  The Beast bearing N, distant four leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+
+## both boats: the consort's captain pulls to us, our boat to her, hoisted in, and both out again within the minute
+
+>>> SEAT Tom captain of Nancy
+   <Tom is told, reason> the start
+
+>>> heave to
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+
+>>> make the signal to heave to
+  Forenoon watch, 4 bells (10:00)  Order: make the signal to heave to.
+  Forenoon watch, 4 bells (10:00)  'Make the signal' will follow 'heave to', which waits its turn (No. 13, the convoy to bring to, the British convoy book; a minute to run it up).
+
+>>> tick 120
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail, the mainsail and the fore topsail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the main topgallant; the watch is setting the foresail, the mainsail and the fore topsail.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:00)  Belayed setting the fore topgallant and the main topgallant: she is to heave to, and it is not wanted to lie to under.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+  Forenoon watch (10:00)  Standing order 'keep her full': order not carried out ('bear away one point'): She is hove to; fill away before giving her a course.
+   <Tom is told, reason> a notable event: Fore course taken aback.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+   <Tom is told, reason> the interval
+Advanced 120 ticks to Forenoon watch (10:02).
+
+>>> Tom: submit_order text=heave to
+
+>>> tick 780
+  Forenoon watch (10:02)  Cast off the gaskets and cleared away the brails of the spanker.
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topsail.
+* Forenoon watch (10:02)  Set the jib.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the mainsail.
+  Forenoon watch (10:02)  Hands aloft to loose the main topsail.
+   <Tom is told, reason> a notable event: Main topsail taken aback.
+   <Tom's tool> By the captain: heaving to. There are few hands to spare for it, and it will go slowly.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:03)  Set the foresail.
+  Forenoon watch (10:03)  Laid aloft and loosed the main topsail.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Forenoon watch (10:05)  The glass on the merchant brig on the starboard bow: heaving to.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' loaded: trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen: on passage (convoy the trade from Falmouth to the Start); his book 'on passage' loaded: trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:05)  Captain Bowen's plan for convoy the trade from Falmouth to the Start: 50 11.9 N 3 34.6 W; the Start.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'trim on a shift', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'tend the sheets', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  The book 'on passage' has a standing order 'shorten sail for weather', and one of that name is held already (the captain's), which stands; the book's is not loaded.
+  Forenoon watch (10:05)  Captain's rule 'on passage': order not carried out ('shape a course for 50 11.9 N 3 34.6 W'): She is hove to; fill away before giving her a course.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:06)  Set the spanker.
+* Forenoon watch (10:06)  Set the main topsail.
+  Forenoon watch (10:06)  Leeway 1° to starboard.
+* Forenoon watch (10:06)  Set the fore topsail.
+  Forenoon watch (10:06)  Hauled up the courses; eased off the spanker sheet.
+  Forenoon watch (10:06)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:06)  Hands to the after braces; heave to.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:07)  Leeway 5° to starboard.
+* Forenoon watch (10:07)  Hove to on the larboard tack, main topsail to the mast, helm a-lee.
+  Forenoon watch (10:07)  Bend on the signal: No. 13, the convoy to bring to.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:08)  Leeway 7° to starboard.
+* Forenoon watch (10:08)  The signal is up: No. 13, the convoy to bring to.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:09)  Leeway 6° to starboard.
+* Forenoon watch (10:10)  Light and variable airs.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:10)  Leeway 4° to starboard.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:11)  The glass on the merchant brig on the starboard quarter: heaving to.
+* Forenoon watch (10:11)  The merchant brig hoists the answering pendant.
+  Forenoon watch (10:11)  The glass on the merchant brig abeam to starboard: heaving to.
+* Forenoon watch (10:11)  The merchant brig hoists the answering pendant.
+  Forenoon watch (10:11)  The glass on the merchant brig abeam to starboard: heaving to.
+* Forenoon watch (10:11)  The merchant brig hoists the answering pendant.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> a notable event: Could not heave to: she would not lie to on the starboard tack, the wind on the larboard quarter, abaft the beam; the main topsail left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she stands on.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:13)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind abeam.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 780 ticks to Forenoon watch (10:15).
+
+>>> send the boat to the Nancy with the master
+* Forenoon watch (10:15)  The launch away for the Nancy with Mr Pascoe; alongside her in some 12 minutes, back in some 30.
+  Forenoon watch (10:15)  Order: send the boat to the Nancy with the master.
+  Forenoon watch (10:15)  The book 'on passage' unloaded: the leg, trim to the course, bearings, a sail on passage.
+* Forenoon watch (10:15)  Captain Bowen stands aside at your order ('send the boat to the Nancy with the master') and his book 'on passage' struck; the deck is yours; 'captain: carry on' gives her back to him.
+
+>>> Tom: submit_order text=go to the boat | submit_order text=come alongside the Harpy
+
+>>> tick 900
+   <Tom is told, reason> the interval
+   <Tom's tool> The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Brooks. Mr Brooks went down into the Nancy's jolly boat. The oars in. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy.
+   <Tom's tool> Pulling for the Harpy, five cables off; alongside, Mr Brooks goes aboard her.
+* Forenoon watch (10:16)  Sail ho! A boat abeam to starboard, bearing S, distant five cables.
+  Forenoon watch (10:16)  The glass on the merchant brig on the starboard bow: hove to on the starboard tack.
+  Forenoon watch (10:16)  The glass on the merchant brig on the starboard quarter: hove to on the starboard tack.
+  Forenoon watch (10:16)  The glass on the merchant brig abeam to starboard: hove to on the starboard tack.
+   <Tom is told, reason> a notable event: Mr Brooks came aboard from the Nancy.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:17)  The boat abeam to starboard stands towards us.
+* Forenoon watch (10:17)  The merchant brig hoists the answering pendant.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:18)  The glass on the merchant brig abeam to starboard: heaving to.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Forenoon watch (10:23)  The glass on the merchant brig abeam to starboard: hove to on the larboard tack.
+  Forenoon watch (10:23)  The glass on the merchant brig on the starboard bow: under way on the starboard tack, close-hauled.
+  Forenoon watch (10:23)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, close-hauled.
+  Forenoon watch (10:23)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:24)  Mr Brooks came aboard from the Nancy's jolly boat.
+   <Tom is told, reason> a notable event: Mr Brooks came aboard from the Nancy's jolly boat.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Forenoon watch (10:27)  The launch alongside the Nancy.
+  Forenoon watch (10:27)  Mr Pascoe went aboard the Nancy.
+  Forenoon watch (10:28)  The glass on the merchant brig abeam to starboard: under way on the starboard tack, with the wind abeam.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Forenoon watch, 5 bells (10:30)  The glass on the merchant brig abeam to starboard: under way on the larboard tack, close-hauled.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+  Forenoon watch, 5 bells (10:30)  Standing order 'tend the sheets' every glass: not carried out; the manoeuvre in hand is hove to.
+   <Tom is told, reason> the interval
+Advanced 900 ticks to Forenoon watch, 5 bells (10:30).
+
+>>> LIST
+   sea: nancy  hull | in hulls: True
+   sea: two-brothers  hull | in hulls: True
+   sea: providence  hull | in hulls: True
+   sea: friendship  hull | in hulls: True
+   sea: nancy:jolly_boat  hull | in hulls: True
+   sea: the ship  hull | in hulls: True
+   boat of Harpy away True hull  in hulls False
+   boat of Nancy away True hull nancy:jolly_boat in hulls True
+   persons in boats: [('Mr Day', 'coxswain', 'nancy:jolly_boat', 'nancy:jolly_boat')]
+
+>>> the people
+  Forenoon watch, 5 bells (10:30)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+
+>>> Tom: submit_order text=who is aboard
+
+>>> tick 60
+   <Tom is told, reason> the interval
+  Forenoon watch (10:31)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+   <Tom's tool> The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+Advanced 60 ticks to Forenoon watch (10:31).
+
+>>> Tom: submit_order text=go to the boat | submit_order text=come alongside
+
+>>> tick 900
+   <Tom is told, reason> the interval
+  Forenoon watch (10:32)  The captain, of the nancy, aboard the harpy's station is unbound: Mr Brooks went aboard the boat.
+  Forenoon watch (10:32)  Mr Brooks went aboard the boat.
+  Forenoon watch (10:32)  By the captain, of the nancy, aboard the harpy: going to the boat.
+  Forenoon watch (10:32)  Mr Brooks went down into the Nancy's jolly boat. 4 oars out, lying on their oars. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy.
+   <Tom's tool> Mr Brooks went down into the Nancy's jolly boat. 4 oars out, lying on their oars. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy.
+   <Tom's tool> Pulling for the Nancy, five cables off; alongside, she is hoisted in.
+   <Tom is told, reason> a notable event: Mr Brooks came aboard from the Harpy.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> a notable event: The Nancy's jolly boat alongside and hoisted in, Mr Brooks aboard again; her people aboard, 27 lines of her log entered.
+   <Tom is told, reason> the interval
+  Forenoon watch (10:41)  The boat abeam to starboard is out of sight.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+* Forenoon watch (10:45)  The launch alongside from the Nancy and hoisted in.
+   <Tom is told, reason> the interval
+Advanced 900 ticks to Forenoon watch (10:46).
+
+>>> send the boat to the Nancy for the master
+* Forenoon watch (10:46)  The launch away for the Nancy, for Mr Brooks; alongside her in some 13 minutes, back in some 30.
+  Forenoon watch (10:46)  Order: send the boat to the Nancy for the master.
+
+>>> LIST
+   sea: nancy  hull | in hulls: True
+   sea: two-brothers  hull | in hulls: True
+   sea: providence  hull | in hulls: True
+   sea: friendship  hull | in hulls: True
+   sea: the ship  hull | in hulls: True
+   boat of Harpy away True hull  in hulls False
+   persons in boats: []
+
+>>> Tom: submit_order text=go to the boat | submit_order text=come alongside | submit_order text=go to the boat | submit_order text=come alongside the Harpy
+
+>>> tick 1500
+   <Tom is told, reason> a notable event: The captain has the command again; Mr Crowninshield gives it back.
+   <Tom's tool> The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Brooks. Mr Brooks went down into the Nancy's jolly boat. The oars in. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy.
+   <Tom's tool> The Nancy's jolly boat hoisted in; her people aboard.
+   <Tom's tool> The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Brooks. Mr Brooks went down into the Nancy's jolly boat. The oars in. She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and 'steer ...' take her where you will, and 'come aboard' takes you back to the Nancy.
+   <Tom's tool> Pulling for the Harpy, five cables off; alongside, Mr Brooks goes aboard her.
+   <Tom is told, reason> a notable event: Mr Brooks came aboard from the Nancy.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:47)  The boat abeam to starboard stands towards us.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+* Forenoon watch (10:54)  Mr Brooks came aboard from the Nancy's jolly boat.
+   <Tom is told, reason> a notable event: Mr Brooks came aboard from the Nancy's jolly boat.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+  Forenoon watch (10:58)  The launch alongside the Nancy.
+   <Tom is told, reason> the interval
+  Forenoon watch, 6 bells (11:00)  6 bells.
+   <Tom is told, reason> the interval
+  Forenoon watch (11:00)  Hove the log: a quarter of a knot.
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Tom is told, reason> the interval
+Advanced 1500 ticks to Forenoon watch (11:11).
+
+>>> LIST
+   sea: nancy  hull | in hulls: True
+   sea: two-brothers  hull | in hulls: True
+   sea: providence  hull | in hulls: True
+   sea: friendship  hull | in hulls: True
+   sea: nancy:jolly_boat  hull | in hulls: True
+   sea: the ship  hull | in hulls: True
+   boat of Harpy away True hull  in hulls False
+   boat of Nancy away True hull nancy:jolly_boat in hulls True
+   persons in boats: [('Mr Day', 'coxswain', 'nancy:jolly_boat', 'nancy:jolly_boat')]
+
+>>> the boat
+  Forenoon watch (11:11)  The boat: the launch away to the Nancy, pulling back to the ship.
+
+>>> the people
+  Forenoon watch (11:11)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+
+>>> where is the master
+  Forenoon watch (11:11)  Where is the master: Mr Pascoe, aboard the Nancy, on the quarterdeck.
+
+>>> Tom: submit_order text=who is aboard
+
+>>> tick 60
+   <Tom is told, reason> the interval
+  Forenoon watch (11:12)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+   <Tom's tool> The people: Captain Bowen: on the quarterdeck. Mr Pearce, lieutenant: on the quarterdeck. Mr Pascoe, master: aboard the Nancy, on the quarterdeck. Mr Russell, boatswain: on the deck. Mr Harvey, gunner: on the deck. Mr Kemp, carpenter: on the deck. Mr Porter, purser: in the gunroom. Mr Chambers, surgeon: in the gunroom. Mr Gardner, master's mate: on the quarterdeck. Mr Anderson, midshipman: on the quarterdeck. Sergeant Parry, sergeant of marines: on the deck. Mr Brooks, master of the Nancy, a visitor aboard: on the quarterdeck.
+Advanced 60 ticks to Forenoon watch (11:12).

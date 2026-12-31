@@ -1,0 +1,21 @@
+#! --scenario reader/play/light.yaml
+## ours, the tow in a light air: in and ahead again (the convoy scenario, its wind lowered to three knots by me)
+tick 60
+tow her with the boat to the NE
+tick 600
+the boat
+the speed
+the boat alongside
+tow her with the boat to the NE
+tick 130
+the boat
+the boat alongside
+tick 3
+tow her with the boat to the NE
+tick 600
+the boat
+the speed
+the boat alongside
+tick 60
+the boat
+what is in sight

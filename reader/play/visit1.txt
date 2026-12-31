@@ -1,0 +1,27 @@
+#! --scenario reader/play/light.yaml
+## both boats: the consort's captain pulls to us, our boat to her, hoisted in, and both out again within the minute
+SEAT Tom captain of Nancy
+heave to
+make the signal to heave to
+tick 120
+Tom: submit_order text=heave to
+tick 780
+send the boat to the Nancy with the master
+Tom: submit_order text=go to the boat | submit_order text=come alongside the Harpy
+tick 900
+LIST
+the people
+Tom: submit_order text=who is aboard
+tick 60
+Tom: submit_order text=go to the boat | submit_order text=come alongside
+tick 900
+send the boat to the Nancy for the master
+LIST
+Tom: submit_order text=go to the boat | submit_order text=come alongside | submit_order text=go to the boat | submit_order text=come alongside the Harpy
+tick 1500
+LIST
+the boat
+the people
+where is the master
+Tom: submit_order text=who is aboard
+tick 60

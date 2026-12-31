@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/tender.yaml
+## the consort's captain down into the boat, alongside, and down again in one breath; then visits us
+SEAT Tom captain of Raven
+tick 120
+Tom: submit_order text=go to the boat | submit_order text=come alongside | submit_order text=go to the boat
+tick 180
+Tom: submit_order text=where am I | submit_order text=the people | submit_order text=the ship
+tick 60
+Tom: submit_order text=come alongside the Amazon
+tick 420
+the people
+Tom: submit_order text=where am I
+tick 60
+Tom: submit_order text=go to the boat
+tick 60
+Tom: submit_order text=come alongside
+tick 420
+Tom: submit_order text=where am I | submit_order text=the boat | submit_order text=the people
+tick 60
+what is in sight
