@@ -3080,14 +3080,19 @@ def test_leave_by_name_waits_for_his_word_and_is_forbidden_as_plainly():
 @pytest.mark.parametrize(
     "asks", ["whether to tack ship", "whether I may tack ship", "if I may tack ship"]
 )
-def test_a_bare_yes_is_said_to_be_no_leave_however_the_officer_asked(asks, monkeypatch):
+def test_a_yes_put_off_is_said_to_be_no_leave_however_the_officer_asked(asks, monkeypatch):
     """The door's reader's should of 24 December: the line had gone from "ask the captain whether",
-    the one form that the kept playtests hold."""
+    the one form that the kept playtests hold. A yes alone is leave, once, by each form alike (the
+    lead's ruling of 31 December)."""
     monkeypatch.setitem(globals(), "ASKED", f"ask the captain {asks}")
     w, h, s, _give = _asks_and_is_answered("a model", False)
-    result = str(tools.call(w, h.station.name, "answer", {"text": "Yes"}))
+    result = str(tools.call(w, h.station.name, "answer", {"text": "Yes, by and by."}))
     assert "That is no leave to tack ship: 'you may tack ship' or" in result, result
     assert not tools.told_order(w, s.station.name, "tack ship")
+    w, h, s, _give = _asks_and_is_answered("a model", False)
+    result = str(tools.call(w, h.station.name, "answer", {"text": "Yes"}))
+    assert f"leave to the {s.station.name} to tack ship, this once" in result, result
+    assert tools.told_order(w, s.station.name, "tack ship")
 
 
 def _of_an_older_build(w, agent, told=(), named=()):

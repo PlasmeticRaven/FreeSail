@@ -1149,6 +1149,7 @@ PLAIN_YES = re.compile(
 # Before the order in the officer's words, where it is asked for and is no talk of a thing: then
 # the words after it, which the grammar would take for any, are of it ("may I send the boat to ...")
 _HE_ASKS_TO = re.compile(r"\b(?:(?:may|shall|should|can|might) (?:i|we)|to)$")
+_IF_I_MAY = re.compile(r"\b(?:if|whether) (?:i|we) (?:may|might|can|could|shall|should)\b", re.I)
 _SEND_FOR_WHOM = ("him", "her", "them")
 
 
@@ -1162,6 +1163,7 @@ def is_plain_yes(words: str) -> bool:
 def the_one_named(ship: Any, vocab: Any, words: str) -> str:
     """The order named in a station's words to the captain, where they name exactly one and hold no
     "no" and no wait; "" otherwise."""
+    words = _IF_I_MAY.sub("may I", words)
     if barred(words):
         return ""
     read, found = _reader(ship, vocab), []
