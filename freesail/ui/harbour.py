@@ -1835,7 +1835,12 @@ class Harbour:
         since the last save would be lost, until the player says so (`lose_unsaved`)."""
         from freesail.core.world import Scenario, World
         from freesail.ui.console import DEFAULT_SEED
+        from freesail.ui.server import last_words
 
+        if self.started and (lose_unsaved or not self.driver.unsaved()):
+            # the stations' last word before their doors are closed (the owner, 30 December
+            # 2026), with no lock held: a model writing in its journal asks the game for it
+            last_words(self.driver)
         # the harbour's lock held throughout, so that no start or door begun from another
         # page comes between the asking and the end; the driver's only for the World's
         # replacing (the start's order: the harbour's first, then the driver's), so that a
