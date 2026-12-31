@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 69 | 78 | 51 | 36 | 134 |  | 368 |
-| IN HAND | 39 | 5 |  | 1 | 1 | 2 | 48 |
+| OPEN | 68 | 78 | 51 | 36 | 134 |  | 367 |
+| IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 134 | 85 | 51 | 39 | 136 | 115 | 560 |
+| **All** | 135 | 85 | 51 | 39 | 136 | 115 | 561 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -424,7 +424,7 @@
 | 385 | book sets sail at anchor | CLOSED: as no fault, by the ships session, the lead agreeing | ships session | none given |  | entry says |
 | 386 | furled sail's reef names nothing | MENDED: 8062bf03, merged | ships session | 8b |  | git log |
 | 387 | unseen spar's state told | OPEN | ships session | 8c | RULED, the lead's own: what the deck may know: the lead's word in 394 governs (the drafter: later: the player's first hours) | entry says |
-| 388 | orderly cut loses what was held | OPEN: the officer's half, for a seat the harbour starts (the captain's half merged at stage 5, 26 December: dbf4de1d, 18609f25, e6c9b3d4, 07c29f37) | package 152 | 8b |  | plan's row |
+| 388 | orderly cut loses what was held | IN HAND: debcf0115 named (the officer's half, A and B); two readers | package 152 | 8b |  | plan's row |
 | 389 | new caller told it is briefed | IN HAND: within dbf4de1d, named, passed by its readers | package 152 | 8b |  | plan's row |
 | 390 | lateens' named way out fails | OPEN | nobody (what a player is told) | later |  | entry says |
 | 391 | visiting captain leaves ship uncommanded | MENDED: 106491e7, merged | ships session | none given |  | git log |
@@ -587,7 +587,7 @@
 | 548 | a seat's session ended of itself and the seat given again between two tendings: the launch never given up (an edge) | OPEN | package 148 (with its next hash in `tend_seats`) | 8b |  | entry says (numbered by the lead, 31 December; the door's reader, VERDICT-49) |
 | 549 | on GitHub's Windows the rules captain grounds at 180 h on the long passage (Falmouth to Lisbon); Linux arrives | OPEN | package 134 | 8b |  | entry says (numbered by the lead, 31 December; the daily Windows run, read by the lead) |
 | 550 | the browser probe's 1.5 s wait for a typed line is too short on GitHub's Windows: three browser tests red daily | OPEN | the ships session (the probe: `claude/ships-probe-waits`) | 8b |  | entry says (numbered by the lead, 31 December; the daily Windows run; the ships session's trial) |
-| 551 | another game begun under a held stand-by does not end the call of a door the harbour did not start | OPEN | package 152 (the bridge's wait) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, observed) |
+| 551 | another game begun under a held stand-by does not end the call of a door the harbour did not start | IN HAND: package 152, built as d8da775d, not named | package 152 (the bridge's wait) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, observed) |
 | 552 | at the owner's exit a paused station is not told nor stood down, and its note since the last save is lost | OPEN | the ships session (the last word) | 8b |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-50) |
 | 553 | at a Ctrl-C the local runner's station is left "standing by" in the save, its program gone | OPEN | the ships session, with the last word for the other doors | 8c |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-50) |
 | 554 | two far ships fire on each other by range alone, land between or not | OPEN | package 154 (step 2b) | 8b |  | entry says (numbered by the lead, 31 December; package 154's builder, by reading) |
@@ -597,6 +597,7 @@
 | 558 | each ship's checkpoint carries the order parser's noun table (nine tenths of a copy); a world order costs a whole copy with the lock held | OPEN | the ships session (after its seven) | 8b |  | entry says (numbered by the lead, 31 December; the play reader, measured) |
 | 559 | by night a ship with no lantern is not read beyond a mile though her signal lights are up: a consort's answer does not reach us | OPEN | the ships session (after the night signals) | 8b |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-51, played) |
 | 560 | on Windows a console's window closed ends the program at once: nothing saved, no last word | OPEN | the ships session (after its seven) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, tried on the owner's system) |
+| 561 | one of ours aboard another ship when she founders: nothing said, "aboard another ship" for good, a boat said to fetch him | OPEN | package 151 (after group 1's successor; with S-D) | 8b |  | entry says (numbered by the lead, 31 December; the play reader, played) |
 
 ## List 1: open, with nobody
 
