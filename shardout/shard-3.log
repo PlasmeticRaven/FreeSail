@@ -1,0 +1,204 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+.................................F...................................... [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_truth_7_999_a_new_class_nobody_ruled_on_is_named[in a function] _____
+[gw0] linux -- Python 3.13.18 /tmp/venvpy/bin/python
+
+file = 'core/clock.py', line = 'def f():\n    class In:\n        pass'
+wanted = 'freesail.core.clock.f.<locals>.In'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw0/test_truth_7_999_a_new_class_n0')
+
+    @pytest.mark.parametrize(
+        "file, line, wanted",
+        [
+            ("world/weather.py", "class Barometer:\n    pass", "freesail.world.weather.Barometer"),
+            ("agents/agent.py", "class Mood:\n    pass", "freesail.agents.agent.Mood"),
+            (
+                "core/clock.py",
+                "def f():\n    class In:\n        pass",
+                "freesail.core.clock.f.<locals>.In",
+            ),
+            ("world/weather.py", "class NoGlass(ValueError):\n    pass", None),
+            (
+                "world/books.py",
+                "class Lost(Exception):\n    pass\n\n\nclass Quite(Lost):\n    pass",
+                None,
+            ),
+            ("ui/console.py", "class Lamp:\n    pass", "freesail.ui.console.Lamp"),
+            (
+                "world/books.py",
+                "class Lost(Exception):\n    def __init__(self, world):\n        self.world = world",
+                "freesail.world.books.Lost",
+            ),
+            (
+                "world/orders.py",
+                "class Quite(_JudgedOnly):\n    pass",
+                "freesail.world.orders.Quite",
+            ),
+        ],
+        ids=[
+            "the world's",
+            "a station's",
+            "in a function",
+            "an error",
+            "an error's kin",
+            "the interface's",
+            "an error that carries more",
+            "the kin of one",
+        ],
+    )
+    def test_truth_7_999_a_new_class_nobody_ruled_on_is_named(file, line, wanted, tmp_path):
+        """A class written into a copy of the game: a plain one is asked after by its name and the
+        line to write, whatever its folder, and an error asks for none."""
+        import shutil
+    
+        for part in ("freesail", "tools"):
+            shutil.copytree(ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
+        (tmp_path / "data").symlink_to(ROOT / "data")
+        with (tmp_path / "freesail" / file).open("a", encoding="utf-8") as f:
+            f.write(f"\n\n{line}\n")
+        said = subprocess.run(
+            [sys.executable, "tools/checkpoint_names.py", "--rulings"],
+            cwd=tmp_path,
+            env={"PATH": "", "PYTHONPATH": str(tmp_path)}
+            # (Windows has no sockets without it, and `asyncio` cannot be imported)
+            | {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ},
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        told = f"{said.stdout}\n{said.stderr}"
+        # a tool that fell over ends with 1 as well, which is no answer of its own
+        assert "Traceback" not in said.stderr and "names in the census" in said.stdout, told
+        asked = [t for t in said.stdout.splitlines() if "ruled on by nobody" in t]
+>       assert asked == ([] if wanted is None else [C.unruled_words(wanted)]), told
+E       AssertionError: 346 names in the census; 346 in the list.
+E         freesail.agents.api.KeyError_ is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.agents.claude_cli._Unknown is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.agents.director._NotCopied is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.agents.local.DoorError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.core.clock.f.<locals>.In is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.core.fault.ClockStopped is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.core.replay.PartWay is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.crew.hands.CrewRequestError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.evolutions.expr.ExpressionError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.evolutions.registry.EvolutionFileError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.evolutions.runner.PartyTooSmall is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.orders.errors.AmbiguousNounError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.orders.errors.NothingToDoError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.orders.errors.UnknownNounError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.orders.errors.UnknownVerbError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.settings.SettingsError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.settings.SettingsHoldAKey is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.settings.SettingsNotRead is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.ship.schema.ShipFileError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.ship.stub.NoReadingOfTheWind is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.ship.stub.OrderError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.ui.places.PlaceRefused is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.units.CourseError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.chart.ChartError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.command.CommandError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.court.CourtError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.crews.NotOnTheSea is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.orders.WorldOrderError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.ports.UnreadableMark is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.scenarios.ScenarioError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.signals.BookFileError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.things.ThingWordsError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.transfer.TransferError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.weather.WeatherError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         freesail.world.weather_script.ScriptError is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.
+E         
+E         
+E       assert ['freesail.ag...reason.', ...] == ['freesail.co... its reason.']
+E         
+E         At index 0 diff: 'freesail.agents.api.KeyError_ is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.' != 'freesail.core.clock.f.<locals>.In is ruled on by nobody. If a world can hold one, add it to HELD in tools/checkpoint_names.py and run: python tools/checkpoint_names.py --rulings --write. If none ever does, add it to LEFT_OFF there, under its reason.'
+E         Left contains 34 more items, first extra item: 'freesail....
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_checkpoint_rulings.py:114: AssertionError
+xdist groups: 29 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 294
+============================= slowest 40 durations =============================
+466.35s setup    tests/test_via.py::test_the_frigate_passes_ushant_and_finisterre_on_their_hands_on_the_whole_chart@test_via.py::frigate_via
+355.63s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[errand-fake]
+292.53s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[convoy-station-fake]
+271.68s call     tests/test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_shore
+255.12s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12]
+243.30s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-25]
+233.57s call     tests/test_known_truths.py::test_truth_7_559_the_brig_from_gibraltar_heaves_to_off_mogador_by_her_short_book
+230.29s call     tests/test_checkpoint.py::test_truth_7_797_every_shipped_scenario_saved_loads_by_its_checkpoint_and_holds_no_path
+228.87s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-20-38]
+222.68s call     tests/test_known_truths.py::test_truth_7_656_a_far_ship_sent_to_a_position_lies_to_there_until_her_next_order
+214.67s call     tests/test_observer.py::test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks
+191.63s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-20-38]
+182.33s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[7]
+169.67s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-12-heading]
+163.18s call     tests/test_known_truths.py::test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter
+156.26s call     tests/test_date_and_war.py::test_the_date_is_a_reading_in_words_and_closes_every_stations_line
+142.78s call     tests/test_stays_below.py::test_an_older_save_of_a_captain_left_below_brings_nobody_on_deck
+134.93s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[landfall-haze-fake]
+131.03s call     tests/test_wardroom_doors.py::test_the_rules_based_captain_gives_a_seated_officer_the_deck_and_takes_it_back_to_evade
+117.28s call     tests/test_known_truths.py::test_truth_7_436_every_gun_of_every_file_is_placed_by_the_one_rule_and_the_checker_is_clean
+110.80s setup    tests/test_captain_trials.py::test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns@test_captain_trials.py::station_gale
+95.73s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-consort-rules]
+91.71s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[transcript-a key the door refuses]
+85.50s call     tests/test_known_truths.py::test_truth_7_329_the_boat_lost_is_sent_nowhere_manned_by_nobody_and_replaced_at_the_yard
+81.20s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the page]
+75.73s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_sails_on_for_portsmouth
+70.70s call     tests/test_knowledge.py::test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_by_both_roads
+70.28s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat[stranger-false-colours]
+61.14s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_paused]
+54.78s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-leak-fake]
+52.66s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-cadiz-ordinary]
+46.92s call     tests/test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left_on_the_old_tack[polacre-15-kn]
+42.62s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[library]
+41.51s call     tests/test_prizes.py::test_a_rising_put_down_puts_the_prisoners_in_irons_for_a_day_and_the_odds_rule_holds
+41.31s call     tests/test_visitor_ashore.py::test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again[aboard us]
+40.85s call     tests/test_captain_trials.py::test_the_players_hand_replays_with_him_aside
+40.39s call     tests/test_known_truths.py::test_truth_7b_106_the_business_fisherman_on_the_same_ground_brings_home_the_same_catch@test_known_truths.py::gerrans_seine
+39.04s call     tests/test_visitor_ashore.py::test_of_every_order_there_is_a_man_out_of_hearing_has_only_what_he_does_himself[shore]
+36.75s call     tests/test_mends_126.py::test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the_gale
+34.85s call     tests/test_director_limits.py::test_what_the_door_performs_is_exactly_what_was_judged_or_nothing
+=========================== short test summary info ============================
+FAILED tests/test_checkpoint_rulings.py::test_truth_7_999_a_new_class_nobody_ruled_on_is_named[in a function]
+1 failed, 2525 passed in 2918.87s (0:48:38)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5010 of 16438 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
