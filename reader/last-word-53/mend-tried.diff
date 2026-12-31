@@ -1,0 +1,35 @@
+diff --git a/freesail/ui/harbour.py b/freesail/ui/harbour.py
+index 269041d05..e84da515a 100644
+--- a/freesail/ui/harbour.py
++++ b/freesail/ui/harbour.py
+@@ -1839,7 +1839,7 @@ class Harbour:
+ 
+         before: dict[int, int] = {}
+         games = self.games  # the game this asking is of
+-        if self.started and (lose_unsaved or not self.driver.unsaved()):
++        if self.started and (lose_unsaved or not self.driver.unsaved(asking=True)):
+             # the stations' last word before their doors are closed (the owner, 30 December
+             # 2026), with no lock held: a model writing in its journal asks the game for it
+             for seat in list(getattr(self.driver.desk, "seats", {}).values()):
+diff --git a/freesail/ui/server.py b/freesail/ui/server.py
+index d347c56cc..0d93786ff 100644
+--- a/freesail/ui/server.py
++++ b/freesail/ui/server.py
+@@ -966,7 +966,7 @@ class Driver(FaultKeeper):
+         with self.lock:
+             self._mark_kept("taken up")
+ 
+-    def unsaved(self) -> str | None:
++    def unsaved(self, asking: bool = False) -> str | None:
+         """None when nothing of the game in play would be lost by letting it go (nothing
+         played or ordered since its last save, or since it was taken up); else the words
+         that say what would be. The game's clock moved is play, whoever stands by; and with it
+@@ -978,7 +978,7 @@ class Driver(FaultKeeper):
+             w = self.world
+             if world is w and w.clock.tick == tick:
+                 since = (w.log[i] for i in range(length, len(w.log)))
+-                if all(e.kind in NOT_PLAYED for e in since):
++                if all(asking and e.kind in NOT_PLAYED for e in since):
+                     return None
+             if world is w and stamp and how == "taken up":
+                 return (
