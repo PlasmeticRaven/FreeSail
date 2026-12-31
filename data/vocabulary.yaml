@@ -955,7 +955,7 @@ verbs:
     level: 1
   come alongside:
     synonyms: [come alongside the ship, bring her alongside the ship, the boat alongside,
-               come alongside her, back to the ship]
+               come alongside her, back to the ship, recall the boat, call the boat back]
     object: boat
     level: 1
   # Each form takes the boat's own name as well (the owner's B-10 of 2026-12-05; B-9's names):

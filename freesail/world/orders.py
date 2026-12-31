@@ -3304,7 +3304,10 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
         who = "the player at his seat" if h is seat else "a model"
         out.append((name, holder.name if holder is not None else "", who))
         held.add(name)
-    if CAPTAIN not in held and (seat is None or seat.agent.released):
+    if CAPTAIN not in held and (seat is None or seat.agent.released) and _players_own(world):
+        # ...of the ONE ship the player is in (package 151, carried fault 164): asked of every
+        # hull, every captain nobody held was "held by the player at the prompt", and the
+        # director was refused his voice ("say as Captain Hudson", in the middle of a rescue)
         people = getattr(world, "people", None)
         try:
             cap = people.captain if people is not None else None
@@ -3312,6 +3315,26 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
             cap = None
         out.append((CAPTAIN, cap.name if cap is not None else "", "the player at the prompt"))
     return out
+
+
+def _players_own(world: Any) -> bool:
+    """Whether this hull is the one the player is in: the game's `players`. A World asked
+    with no hulls of its own to tell apart (a ship that sails alone) is the player's."""
+    from freesail.world.hulls import world_of
+
+    try:
+        root = world_of(world)
+    except Exception:  # noqa: BLE001  (a bare world in a test)
+        return True
+    players = getattr(root, "players", None)
+    if players is None:
+        return True
+    mine = getattr(world, "own", world)
+    return (
+        mine is players
+        or world is players
+        or str(getattr(mine, "id", "")) == str(getattr(players, "id", ""))
+    )
 
 
 def held_stations_everywhere(world: Any) -> list[tuple[str, str, str]]:
