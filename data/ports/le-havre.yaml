@@ -28,6 +28,11 @@
 # here, the batteries of the Heve and of the jetties covering the road (from memory; noted,
 # not modelled). The market is the colonial trade the blockade has strangled: sugar,
 # coffee and cotton dear, Norman produce cheap; FROM MEMORY and JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). De Gaulle's words are kept,
+# "halfway between La Heve and Havre ... in 3 or 4 fathoms at low water": from 1.9 fathoms, where
+# a frigate had not her circle, 360 m west-south-west into 3.4, a mile from the cape and a mile
+# and a fifth from the town.
 
 id: le-havre
 name: the Havre
@@ -44,8 +49,8 @@ outer_road:
 anchorage:
   feature: havre-little-road
   name: the Little Road of Havre
-  lat_deg: 49.4949
-  lon_deg: 0.0792
+  lat_deg: 49.49380
+  lon_deg: 0.07450
   depth_fathoms: 3.5
 mooring:
   name: the harbour within the jetties

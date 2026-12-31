@@ -1,15 +1,16 @@
 """Package 75, stage 0H: the hull's shape (docs/design/Build-Ships.md §3.5, §5.0 to §5.3, §14.1).
 
-The profile takes eight shape keys after `port_size_m`, every one optional and drawn only: the
-knee of the head, the main breadth by station, sourced section points, the channel wale, the
-floor and the rabbet (kept as data, not drawn), the `form` (the ends' fullness under water, the
-stern and the head) and each line's one-word `marks`. The schema refuses in words what §5.2
-refuses. `freesail/ship/form.py` draws the hull from them by §5.3's rule: the side passes through
-every given point within a millimetre and its ends close to the stem and the stern; a profile
-without `section_m` or shape keys is drawn as §6's three points a station, as the viewer drew it
-before; `/api/ship` serves the drawn stations where the file has a profile. A profile without
-them pickles as before them, and nothing but the schema, the form, the server and the tools
-reads them (the guard): the drawing never changes how a ship sails or fights (§5.0 principle 8).
+The profile takes ten shape keys after `port_size_m`, every one optional and drawn only: the knee
+of the head, its upper edge and a spar laid on it (package 135), the main breadth by station,
+sourced section points, the channel wale, the floor and the rabbet (kept as data, not drawn), the
+`form` (the ends' fullness under water, the stern and the head) and each line's one-word `marks`.
+The schema refuses in words what §5.2 refuses. `freesail/ship/form.py` draws the hull from them by
+§5.3's rule: the side passes through every given point within a millimetre and its ends close to
+the stem and the stern; a profile without `section_m` or shape keys is drawn as §6's three points
+a station, as the viewer drew it before; `/api/ship` serves the drawn stations where the file has
+a profile. A profile without them pickles as before them, and nothing but the schema, the form,
+the server and the tools reads them (the guard): the drawing never changes how a ship sails or
+fights (§5.0 principle 8).
 
 The rule is checked against measured lines, each typed from its note with the source beside it
 and built here in memory, never as a ship file: Steel's 36, the hull it was tuned on, and the 64
@@ -60,6 +61,8 @@ PROFILE = {
     "ports_m": {"upper": [[-8.0, 2.2, 4.5], [8.0, 2.3, 4.0]]},
     "port_size_m": {"upper": [0.8, 0.7]},
     "head_m": [[20.6, 0.5], [22.0, 3.0], [22.4, 4.6]],
+    "head_top_m": [[20.6, 4.0], [22.4, 4.6]],
+    "head_spar_m": [[21.0, 4.1], [26.0, 5.0]],
     "breadth_line_m": [[-12.0, 1.4, 4.4], [0.0, 1.0, 5.1], [12.0, 1.6, 4.1]],
     "sections_m": [
         [-9.0, -2.0, 3.0],
@@ -94,9 +97,11 @@ PROFILE = {
         "form.head": "judged",
     },
 }
-# The eight shape keys, after port_size_m (§3.5 item 1)
+# The ten shape keys, after port_size_m (§3.5 item 1)
 SHAPE = (
     "head_m",
+    "head_top_m",
+    "head_spar_m",
     "breadth_line_m",
     "sections_m",
     "channel_wales_m",
@@ -188,7 +193,7 @@ def _between(spec: HullSpec, x: float, z: float) -> float:
 # -- the keys and the form ----------------------------------------------------------------
 
 
-def test_the_eight_shape_keys_follow_port_size_m():
+def test_the_ten_shape_keys_follow_port_size_m():
     assert PROFILE_KEYS[: len(OLD_FIELDS)] == OLD_FIELDS
     assert PROFILE_KEYS[len(OLD_FIELDS) :] == SHAPE == SHAPE_KEYS
     assert [f.name for f in fields(HullProfile)] == list(PROFILE_KEYS)
@@ -198,6 +203,8 @@ def test_the_eight_shape_keys_follow_port_size_m():
 def test_the_shape_keys_load_into_the_profile_in_the_files_order():
     p = _hull(PROFILE).profile
     assert p.head_m == ((20.6, 0.5), (22.0, 3.0), (22.4, 4.6))
+    assert p.head_top_m == ((20.6, 4.0), (22.4, 4.6))
+    assert p.head_spar_m == ((21.0, 4.1), (26.0, 5.0))
     assert p.breadth_line_m[1] == (0.0, 1.0, 5.1)
     assert p.sections_m[2:] == ((9.0, -1.0, 3.2), (9.0, 0.0, 3.9), (9.0, 0.8, 4.2))
     assert p.channel_wales_m[0] == (-10.0, 2.6, 3.0)
@@ -247,14 +254,16 @@ def _with(path: str, value) -> dict:
 
 SQUARE = PROFILE["form"]["stern"]
 REFUSALS = [
-    # x not increasing in the breadth line, the channel wale, the floor and the rabbet; z not
-    # increasing in the head
+    # x not increasing in the breadth line, the channel wale, the floor, the rabbet, the head's
+    # upper edge and the spar on it; z not increasing in the head
     ("the breadth line aft", "breadth_line_m", [[0.0, 1.0, 5.0], [-1.0, 1.0, 5.0]], "each x"),
     ("the breadth line stepped", "breadth_line_m", [[0.0, 1.0, 5.0], [0.0, 1.2, 5.0]], "each x"),
     ("the channel wale aft", "channel_wales_m", [[1.0, 2.6, 3.0], [0.0, 2.6, 3.0]], "each x"),
     ("the floor aft", "floor_m", [[1.0, -3.0, 1.0], [0.0, -3.0, 1.0]], "each x greater"),
     ("the rabbet aft", "rabbet_m", [[1.0, -4.0, 0.2], [0.0, -4.0, 0.2]], "each x greater"),
     ("the head down", "head_m", [[22.0, 3.0], [21.0, 1.0]], "each z greater than the last"),
+    ("the head's top aft", "head_top_m", [[22.0, 3.0], [21.0, 3.2]], "each x greater"),
+    ("the head's spar aft", "head_spar_m", [[25.0, 4.0], [21.0, 5.0]], "each x greater"),
     # sections_m: x decreasing, z not rising within a station, a station of one point
     (
         "the sections aft",
@@ -277,6 +286,7 @@ REFUSALS = [
     # a point of the wrong shape
     ("a section point of two", "sections_m", [[0.0, 1.0]], r"not three numbers \[x, z, hb\]"),
     ("a head point of three", "head_m", [[21.0, 1.0, 2.0]], "not two numbers"),
+    ("a spar point of three", "head_spar_m", [[21.0, 1.0, 2.0]], "not two numbers"),
     ("a wale of a word", "channel_wales_m", [[0.0, 2.6, "high"]], "not three numbers"),
     # a half-breadth or half-siding not positive
     ("a main breadth of nothing", "breadth_line_m", [[0.0, 1.0, 0.0]], "a half-breadth of 0 m"),
@@ -412,6 +422,15 @@ def test_the_schema_refuses_the_shape_keys_in_words(words, path, value, match):
     with pytest.raises(ShipFileError, match=match) as e:
         spec_from_dict(_doc(p), "p.yaml")
     assert str(e.value).startswith("p.yaml: the profile's ")
+
+
+@pytest.mark.parametrize("key", ["head_top_m", "head_spar_m"])
+@pytest.mark.parametrize("tip_z", [3.0, 2.0], ids=["level", "drooping"])
+def test_a_heads_top_and_a_spar_on_it_may_run_level_or_droop(key, tip_z):
+    """Both run aft to forward and may lie as the ship has them, where the knee's points climb."""
+    p = _with(key, [[20.6, 3.0], [25.0, tip_z]])
+    line = getattr(spec_from_dict(_doc(p), "p.yaml").hull.profile, key)
+    assert line == ((20.6, 3.0), (25.0, tip_z))
 
 
 def test_a_mark_names_only_what_the_profile_gives():
@@ -808,7 +827,7 @@ def test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its_file_gi
     given = {key for key in SHAPE if p is not None and getattr(p, key)}
     if p is not None:
         assert set(p.__getstate__()) & set(SHAPE) == given
-    for key in SHAPE[:6]:
+    for key in POINT_KEYS:
         if key not in given:
             assert key.encode() not in data, key
     assert pickle.loads(data) == spec
@@ -822,7 +841,7 @@ READERS = {"freesail/ship/schema.py", "freesail/ship/form.py", "freesail/api/que
 # A module that serves the shape on, and the one table in it that names the keys it serves (what a
 # page is sent of another ship's drawing, package 135); the rest of the module may read none.
 SERVED_BY = {"freesail/api/viewer_ships.py": "DRAWN"}
-POINT_KEYS = SHAPE[:6]
+POINT_KEYS = SHAPE[:-2]  # every one but the form and the marks
 # The form's and the stern's own fields, and the schema's names for the shape: none is read in
 # the package outside the three readers (grep, at stage 0H), so each is a shape read anywhere.
 FORM_FIELDS = (
@@ -850,7 +869,7 @@ FORM_MODULE = "freesail.ship.form"
 
 def _shape_reads(source: str) -> list[tuple[int, str]]:
     """Where a module's code reads the shape, (line, what), in line order:
-    - an attribute or a string of one of the six point keys, anywhere (no other name in the
+    - an attribute or a string of one of the point keys, anywhere (no other name in the
       package is like them);
     - `form` or `marks` read off a profile (`profile.form`, `spec.hull.profile.marks`,
       `prof.marks`, `getattr(profile, "form")`, or off a name the module binds to a profile or
@@ -958,6 +977,13 @@ def _profile_names(tree: ast.AST) -> set[str]:
         elif isinstance(node, ast.arg) and annotated(node.annotation):
             names.add(node.arg)
     return names
+
+
+def test_the_guard_looks_for_every_shape_key():
+    """The schema's own list, so that a key added to it is looked for from that day."""
+    points = [k for k in SHAPE_KEYS if k not in ("form", "marks")]
+    assert [k for k in points if not _shape_reads(f"a = p.{k}")] == []
+    assert [k for k in points if not _shape_reads(f"a = raw['{k}']")] == []
 
 
 def test_the_guard_finds_a_shape_read():

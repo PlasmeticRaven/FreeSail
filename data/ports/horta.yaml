@@ -25,6 +25,10 @@
 #
 # The stance: Portuguese, neutral, open to every nation. Prices FROM MEMORY or
 # JUDGEMENT; sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Tofiño's words are kept, about
+# a mile and a quarter from the town in 35 or 40 brazas: from 21.7 fathoms a mile off, 600 m east
+# into 34.4, a mile and a third off.
 
 id: horta
 name: Fayal
@@ -35,13 +39,13 @@ datum: unverified
 outer_road:
   feature: horta-road
   name: Fayal Road
-  lat_deg: 38.5300
-  lon_deg: -28.6070
+  lat_deg: 38.53050
+  lon_deg: -28.60010
 anchorage:
   feature: horta-road
   name: Fayal Road
-  lat_deg: 38.5300
-  lon_deg: -28.6070
+  lat_deg: 38.53050
+  lon_deg: -28.60010
 mooring:
   name: the summer berth nearer the town
   lat_deg: 38.5320

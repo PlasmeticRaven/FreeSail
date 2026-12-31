@@ -34,14 +34,14 @@ datum: unverified   # no period sheet read; SHOM's RAM BMVE 1.15 m for a patch
 outer_road:
   feature: boulogne-road
   name: Boulogne road
-  lat_deg: 50.7316
-  lon_deg: 1.5640
+  lat_deg: 50.73367
+  lon_deg: 1.56228
   depth_fathoms: 6
 anchorage:
   feature: boulogne-road
   name: Boulogne road
-  lat_deg: 50.7316
-  lon_deg: 1.5640
+  lat_deg: 50.73367
+  lon_deg: 1.56228
   depth_fathoms: 6
 mooring:
   name: the harbour of the Liane

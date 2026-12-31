@@ -224,10 +224,16 @@
   // game with the scenario's own choices (and the seat its shelf entry names), the clock
   // held, and goes to the game's page.
 
+  // A game in play with something not saved is let go only on the player's word, as *end the
+  // game* has it: the refusal's words are shown with a second button, which asks again with
+  // lose_unsaved (carried fault 493).
+  var LOST_WORDS = "is lost if it is ended";
+  var beginAgain = null; // the begin panel's choice that was refused for what is not saved
   function beginStart(body, button) {
     var words = $("b-words");
     document.querySelectorAll(".begin button").forEach(function (b) { b.disabled = true; });
     words.classList.remove("refusal");
+    $("btn-b-sure").hidden = true;
     show(words, "Starting...");
     return api("POST", "/api/harbour/start", body).then(function () {
       window.location.href = "/";
@@ -235,8 +241,17 @@
       show(words, e.message);
       words.classList.add("refusal");
       document.querySelectorAll(".begin button").forEach(function (b) { b.disabled = false; });
+      beginAgain = e.message.indexOf(LOST_WORDS) < 0 ? null : body;
+      $("btn-b-sure").hidden = !beginAgain;
     });
   }
+  $("btn-b-sure").addEventListener("click", function () {
+    if (!beginAgain) return;
+    var body = {}, k;
+    for (k in beginAgain) body[k] = beginAgain[k];
+    body.lose_unsaved = true;
+    beginStart(body, $("btn-b-sure"));
+  });
 
   function fillBegin() {
     var first = cat.first_game;
@@ -502,6 +517,11 @@
     $("s-brief-file-label").hidden = $("s-brief").value !== "*";
   });
 
+  var startLosing = false; // the second button's press: this one start loses what is not saved
+  $("btn-start-sure").addEventListener("click", function () {
+    startLosing = true;
+    $("btn-start").click();
+  });
   $("start-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var from = $("s-from").value;
@@ -519,11 +539,15 @@
       pace: $("s-pace").value,
       crewed_cap: $("s-crewed-cap").value,
       crewed_range: $("s-crewed-range").value,
+      crewed_stationed: $("s-crewed-stationed").value,
       business: $("s-business").value,
       director_brief: brief,
       standing_orders: $("s-book").value,
       ease_on_station: $("s-ease").checked,
+      lose_unsaved: startLosing,
     };
+    startLosing = false;
+    $("btn-start-sure").hidden = true;
     $("btn-start").disabled = true;
     show($("end-words"), "");
     $("btn-end-sure").hidden = true;
@@ -536,6 +560,7 @@
     }).catch(function (e) {
       show($("start-words"), e.message);
       $("start-words").classList.add("refusal");
+      $("btn-start-sure").hidden = e.message.indexOf(LOST_WORDS) < 0;
     }).then(function () { $("btn-start").disabled = false; });
   });
 
@@ -556,14 +581,14 @@
 
   $("btn-desktop-show").addEventListener("click", function () {
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value }).then(function (r) {
-      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes."));
+      show($("d-desktop-text"), (r.clients_own ? "The file " + r.path + " would read as below. " + notTheClients(r, false) : "The client's file, " + r.path + ", would read:") + "\n\n" + r.text + (r.named ? "" : "\nThe model's name is not in the settings yet: the entries say where it goes.") + (r.long_wait ? "\n" + r.long_wait : ""));
       $("btn-desktop-write").disabled = false;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
   $("btn-desktop-write").addEventListener("click", function () {
     if (!window.confirm("Write these entries into the desktop client's file? The file as it is now is kept beside it (.bak).")) return;
     api("POST", "/api/harbour/desktop", { stations: ticked(), ship: $("d-ship").value, write: true }).then(function (r) {
-      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + "\n\n" + r.text);
+      show($("d-desktop-text"), "Written to " + r.path + (r.backup ? " (the old file kept as " + r.backup + ")" : "") + ". " + (r.clients_own ? notTheClients(r, true) : "Quit the desktop client fully and start it again.") + (r.long_wait ? "\n" + r.long_wait : "") + "\n\n" + r.text);
       $("btn-desktop-write").disabled = true;
     }).catch(function (e) { show($("d-desktop-text"), e.message); });
   });
@@ -1668,7 +1693,7 @@
         }
       }
       bits.push(f.business === undefined || f.business === false || f.business === "off" || f.business === 0 ? "no traffic of the sea's own" : "the sea's traffic " + (f.business === true || f.business === "on" ? "on" : "at " + f.business));
-      if (f.crewed) bits.push("crewed ships: " + (f.crewed.cap !== undefined ? f.crewed.cap : "three") + " at once within " + (f.crewed.range_nm !== undefined ? f.crewed.range_nm : "four") + " miles");
+      if (f.crewed) bits.push("crewed ships: " + (f.crewed.cap !== undefined ? f.crewed.cap : "three") + " at once within " + (f.crewed.range_nm !== undefined ? f.crewed.range_nm : "four") + " miles" + (f.crewed.stationed === "always" ? ", and one with someone seated aboard however far off" : ""));
       if ((f.world_orders || []).length) bits.push(plural(f.world_orders.length, "world order", "world orders") + " by the clock");
     } else if (part === "orders") {
       var books = (f.standing_orders || []).map(stem);
@@ -2086,6 +2111,7 @@
     if (g.crewed) {
       $("s-crewed-cap").value = g.crewed.cap === null || g.crewed.cap === undefined ? "" : g.crewed.cap;
       $("s-crewed-range").value = g.crewed.range_nm === null || g.crewed.range_nm === undefined ? "" : g.crewed.range_nm;
+      $("s-crewed-stationed").value = g.crewed.stationed || "";
     }
     briefMode("");
     setWeatherMode("");

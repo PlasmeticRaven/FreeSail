@@ -192,6 +192,74 @@ def test_a_whole_lateens_yard_swings_with_its_sheet(gl_harness, fname, hand):
     assert not gl_harness.errors
 
 
+def _hung_lugs(graph: dict) -> list[dict]:
+    """The graph's lugs, lug topsails and settee that are cut from their file: those the view
+    swings about a mast (a taille-vent, with no cut filed, is drawn from its yard's ends)."""
+    return [s for s in graph["sails"] if s.get("class") == "lug" and s.get("corners_m")]
+
+
+LUG_FILES = sorted(
+    p.name for p in SHIPS.glob("*.yaml") if _hung_lugs(queries.ship_graph(load_ship(p)))
+)
+WIND_ABAFT_DEG = 25.0  # the wind this far abaft each sheet's own angle: her sails full
+
+# which of the named sails the view holds off a mast (`ShipGL.pressedOf`), at each pose
+HELD_OFF = """(d) => {
+  const P = window.Projection, G = window.ShipGL, out = {};
+  d.poses.forEach((pose) => {
+    const sk = P.buildSkeleton(d.graph, pose.snap), held = G.pressedOf(sk);
+    out[pose.key] = sk.figures.filter((f, i) => held[i] && d.ids.indexOf(f.id) >= 0)
+      .map((f) => f.id);
+  });
+  return out;
+}"""
+
+
+@pytest.mark.parametrize("tack", ["starboard", "larboard"])
+@pytest.mark.parametrize("fname", LUG_FILES)
+def test_a_lug_swings_with_its_sheet_and_hangs_clear_of_its_mast(gl_harness, fname, tack):
+    """The owner's ruling of 5 December, as this view draws it: a lug or a settee to leeward of
+    its mast, its sails full, swings yard and cloth by the whole of its sheet's angle about its
+    mast's raked line, a lug topsail about its lower lug's. So its cloth lies beside its mast from
+    the yard to the deck, and the view has none of it to hold off the mast: swung about an upright
+    line, the lugger's main and mizen lugs were bent round their masts at every sheet from 20
+    degrees out."""
+    ship = load_ship(SHIPS / fname)
+    out, lee = (1.0, "larboard") if tack == "starboard" else (-1.0, "starboard")
+    graph = queries.ship_graph(ship)
+    lugs = {s["id"]: s for s in _hung_lugs(graph)}
+    for sid in lugs:
+        ship.sails[sid].state = SailState.SET
+    base = _state(ship, 70.0 * out, tack)
+    poses = []
+    for a in (0.0, *SHEETS_DEG):
+        wind = {**base["snap"]["wind"], "apparent_angle": out * math.radians(a + WIND_ABAFT_DEG)}
+        given = {"sheet_angle": math.radians(a), "backed": False}
+        sails = [
+            {**s, **given, **({"lug_side": lee} if lugs[s["id"]].get("dipping") else {})}
+            if s["id"] in lugs
+            else s
+            for s in base["snap"]["sails"]
+        ]
+        poses.append({"key": f"{a:g}", "snap": {**base["snap"], "wind": wind, "sails": sails}})
+    yards = {sid: s["roles"]["yard"] for sid, s in lugs.items()}
+    masts = {sid: lugs[s.get("sheeted_to") or sid]["roles"]["mast"] for sid, s in lugs.items()}
+    d = {"graph": base["graph"], "poses": poses, "ids": list(lugs)}
+    d["spars"] = [*yards.values(), *masts.values()]
+    got, held = gl_harness.evaluate(SPARS, d), gl_harness.evaluate(HELD_OFF, d)
+    rows = {}
+    for sid, yard in yards.items():
+        flat, axis = _way(got["0"][yard]), _way(got["0"][masts[sid]])
+        assert abs(flat[1]) < 1e-6, (fname, sid)  # hauled flat, in her fore-and-aft plane
+        for a in SHEETS_DEG:
+            rows[sid, a] = round(out * _turned_deg(flat, _way(got[f"{a:g}"][yard]), axis), 2)
+    print(f"\n{fname}, {tack} tack: each yard's swing: {rows}; held off a mast: {held}")
+    for (sid, a), swung in rows.items():
+        assert swung == pytest.approx(a, abs=SWING_GIVE_DEG), (fname, sid, a, swung)
+    assert not any(held.values()), (fname, held)
+    assert not gl_harness.errors
+
+
 CLEW_SHEETS_DEG = (0.0, 8.0, 20.0, 45.0, 60.0, 85.0)
 
 

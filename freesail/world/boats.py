@@ -126,7 +126,23 @@ def manned_hull(world: Any, ship_hull: Any) -> Any:
     errand of the script's, or lost."""
     dealings = getattr(ship_hull, "dealings", None)
     hid = str(getattr(getattr(dealings, "boat", None), "hull", "") or "")
-    return (getattr(world, "hulls", None) or {}).get(hid) if hid else None
+    return _boat_hull(world, hid) if hid else None
+
+
+def _boat_hull(world: Any, hid: str) -> Any:
+    """The boat's hull by her id, or None: from the World's hulls, else from her vessel on the
+    sea, which keeps it, and then put among the hulls again (the owner, 28 December 2026: a
+    consort's launch towing her, and "no boat of hers is away as a vessel")."""
+    hulls = getattr(world, "hulls", None)
+    held = (hulls or {}).get(hid)
+    if held is not None or not hid:
+        return held
+    sea = getattr(world, "vessels", None)
+    vessel = sea.get(hid) if sea is not None and hasattr(sea, "get") else None
+    crew = None if vessel is None or getattr(vessel, "done", False) else vessel.crew
+    if crew is not None and isinstance(hulls, dict):
+        hulls[hid] = crew
+    return crew
 
 
 def boat_named(ship_hull: Any, words: str = "") -> Any:
@@ -258,6 +274,17 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     hull = make_hull(world, vessel)
     hull.__dict__["boat_of"] = str(ship_hull.id)
     hull.__dict__["boat_id"] = str(spec.id)
+    # manned by a STATION's order at its sample, the second she was manned in is not hers
+    # (`Vessels.tick_crews`): a replay by the acts gives that order again between two ticks. A
+    # standing order's firing, a rule's or the player's hand mans her at the same place of the
+    # tick in play and in every replay, and she has that second as she always had: marked
+    # whoever manned her, a consort's boat manned for her own standing tow lost a second she had
+    # on the trunk, and a save of the trunk's replayed otherwise by the acts (the officer's
+    # reader's must on d0947089, 26 December 2026).
+    from freesail.core import acts
+
+    if acts.acting_station(_root(world)) or acts.acting_station(world):
+        hull.__dict__["manned_tick"] = int(world.clock.tick)
     hull.ship.name = name
     # hoisted out with her mast unstepped and laid along the thwarts: the oars first, the
     # lug when 'step the mast' and 'set the lug' are given (the period's practice)
@@ -344,7 +371,31 @@ def go_to_boat(world: Any, person: Any, words: str = "") -> tuple[str, str, dict
     oars = _oars(hull)
     tail = f" {oars.words()[:1].upper()}{oars.words()[1:]}." if oars is not None else ""
     text = f"{made + ' ' if made else ''}{person.name} went down into {hull_name_of(hull)}.{tail}"
-    hull.record(Severity.NOTABLE, "boat.commanded", f"{person.name} takes her.", data={})
+    from freesail.world.movement import boat_commander, harness_of, seat_of_person
+
+    if boat_commander(world, hull) == person.name and (
+        harness_of(world, person) or seat_of_person(world, person)
+    ):
+        # a held station is told at once that she is his and what takes him home (carried fault
+        # 167): his brief is not sent again when he changes hulls
+        text += (
+            " She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and "
+            f"'steer ...' take her where you will, and 'come aboard' takes you back to the "
+            # HER OWN ship, which is his: not the deck he came down from, where she lay
+            # alongside a ship he was visiting (the play of 7d2556ae, cases 2 and 15)
+            f"{hull_name_of(ship_of(world, hull) or here)}."
+        )
+    who = boat_commander(world, hull)
+    if who and who != person.name:
+        # one carried in her, whom another commands (carried fault 167): he takes nothing
+        hull.record(
+            Severity.NOTABLE,
+            "boat.commanded",
+            f"{person.name} is in her; {who} has her.",
+            data={"commander": who},
+        )
+    else:
+        hull.record(Severity.NOTABLE, "boat.commanded", f"{person.name} takes her.", data={})
     return "person.aboard", text, data | {"boat": str(hull.id)}
 
 
@@ -356,7 +407,7 @@ def follow_boat(world: Any, hull: Any, person: Any) -> None:
     if getattr(_root(world), "followed", None) == hull.id:
         return
     root = _root(world)
-    root.followed = str(hull.id)
+    root.follow_him(str(hull.id))
     # on the World itself, the boat current (package 97: a hull's façade given here, the
     # player's bound systems', makes herself current again in her own `record`)
     with root.as_hull(hull):
@@ -485,7 +536,7 @@ def towing_hull(world: Any, ship_hull: Any) -> Any:
     tow = (getattr(ship_hull.ship, "extra", None) or {}).get("tow")
     if not isinstance(tow, dict):
         return None
-    return (getattr(world, "hulls", None) or {}).get(str(tow.get("boat", "")))
+    return _boat_hull(world, str(tow.get("boat", "")))
 
 
 def end_tow(world: Any, ship_hull: Any, why: str = "the line cast off") -> str:
@@ -931,7 +982,7 @@ def hoist_in(world: Any, hull: Any) -> str:
     # the drivers back to the ship before anyone moves, so that the lines land where they did
     was_followed = getattr(_root(world), "followed", None) == hull.id
     if was_followed:
-        _root(world).followed = str(ship_hull.id)
+        _root(world).follow_him(str(ship_hull.id), body=False)
     for p in people:
         if str(getattr(p, "home", "") or "") == str(hull.id):
             continue  # her own crew go back into the ship's muster with her
@@ -972,7 +1023,11 @@ def hoist_in(world: Any, hull: Any) -> str:
     vessel = getattr(hull, "vessel", None)
     if vessel is not None:
         vessel.done = True
-    release_done(world)
+    # of the World's sea whichever hull gave the order: a consort's own view of it has not her own
+    # boat, which was cleared at the next minute's look, and with it, by the id they share, the
+    # boat sent out again meanwhile and her people (the owner, 28 December 2026: a consort's
+    # launch towing her that no order could recall)
+    release_done(_root(world))
     dealings.boat = BoatState(boat_name=spec.name if spec is not None else dealings.boat.boat_name)
     return f"{_cap(name)} {_back_aboard(spec)}; her people aboard."
 
@@ -1437,7 +1492,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
             p.where = "lost"
             lost.append(p.name)
         if getattr(_root(world), "followed", None) == hull.id:
-            _root(world).followed = str(ship_hull.id)
+            _root(world).follow_him(str(ship_hull.id), body=False)
         hull.record(
             Severity.URGENT,
             "boat.lost",
@@ -1447,7 +1502,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
         vessel = getattr(hull, "vessel", None)
         if vessel is not None:
             vessel.done = True
-        release_done(world)
+        release_done(_root(world))
     saved = ""
     if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
         # a load of a transfer in her or told off for her (package 60), or a person she

@@ -62,16 +62,18 @@ def _at(p):
 
 def _french_held_hope(cap: int, cruiser_nm: float = 0.6, cruiser_first: bool = False):
     """A British merchant brig, the Hope, taken by a French frigate whose ship then leaves the sea,
-    and a British frigate, the Amethyst, cruising `cruiser_nm` north of her, the player's frigate
+    and a British frigate, the Amethyst, cruising `cruiser_nm` south of her, the player's frigate
     hove to two miles north of the brig; the cap `cap`. `cruiser_first`: the Amethyst nearer the
-    player's ship (a mile south of her) and the brig 0.6 miles south of the Amethyst, so that at a
-    cap of one the cruiser is crewed and the prize far."""
+    player's ship (a mile north of her) and the brig 0.6 miles north of the Amethyst, so that at a
+    cap of one the cruiser is crewed and the prize far. The Amethyst lies in the Hope's way to
+    Brest: her captor gone from the sea, the Hope is let go of his company and sails for it
+    (carried fault 404). While she kept station on nobody he lay to the north of her."""
     w = world_at(49.5, -5.5)
     w.crewed_settings = {"cap": cap}
     w.submit("heave to")
     w.run(60)
     if cruiser_first:
-        r = destination(w.position, 180.0, 1.0 * units.NAUTICAL_MILE)
+        r = destination(w.position, 0.0, 1.0 * units.NAUTICAL_MILE)
         am = put(
             w,
             "frigate",
@@ -81,7 +83,7 @@ def _french_held_hope(cap: int, cruiser_nm: float = 0.6, cruiser_first: bool = F
             intent="cruise off the Lizard within 20 miles",
             name="Amethyst",
         )
-        here = destination(r, 180.0, 0.6 * units.NAUTICAL_MILE)
+        here = destination(r, 0.0, 0.6 * units.NAUTICAL_MILE)
     else:
         here = destination(w.position, 180.0, 2.0 * units.NAUTICAL_MILE)
     brig = put(
@@ -99,7 +101,7 @@ def _french_held_hope(cap: int, cruiser_nm: float = 0.6, cruiser_first: bool = F
     P.possess(w, fr, brig, by="a test", said=False)
     fr.done = True
     if not cruiser_first:
-        r = destination(here, 0.0, cruiser_nm * units.NAUTICAL_MILE)
+        r = destination(here, 180.0, cruiser_nm * units.NAUTICAL_MILE)
         am = put(
             w,
             "frigate",
@@ -156,7 +158,7 @@ def test_a_far_prize_retaken_by_a_cruiser_of_her_nation_never_fights_her_rescuer
     would not stand to the guns", four killed), and lay struck for good. Now neither is the other's
     mark: no round between them in twenty minutes, and the Hope takes her passage under her own
     colours. Old (80e703c7): the round at 240 and the Hope struck."""
-    w, brig, am = _french_held_hope(cap=0)
+    w, brig, am = _french_held_hope(cap=0, cruiser_first=True)
     paired: list[tuple[str, str]] = []
     orig = FA._pairs
 

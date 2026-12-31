@@ -82,7 +82,8 @@ def test_the_height_of_eye_is_the_topmast_head_and_falls_with_the_topmast():
     assert 30.0 < lower < eye  # the fore topmast head now
     assert L.height_of_eye(object()) == L.DEFAULT_HEIGHT_OF_EYE_M
     schooner = chart_world(Position(49.80, -5.20), ship=SCHOONER)
-    assert 25.0 < L.height_of_eye(schooner.ship) < 32.0
+    # her main crosstrees; old: 25 to 32 m, the tip of her bare main topmast (carried fault 356)
+    assert 19.0 < L.height_of_eye(schooner.ship) < 20.0
 
 
 def test_a_landfall_is_notable_the_reading_carries_it_and_the_land_lost_is_said_once():

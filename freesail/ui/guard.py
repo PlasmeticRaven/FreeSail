@@ -36,6 +36,10 @@ Host and the Origin rules hold for them too, so that no web page can seat a stat
 
 A refusal is in the game's words and is made before the game is touched: no listener added,
 no line written, nothing read.
+
+What those questions cannot tell is whose page the player sees: the game's own page, shown
+unseen in a frame of another site's, passes them all, and the player's presses there fall on
+the game. So every answer forbids it to the browser (`NO_FRAME`, carried fault 397).
 """
 
 from __future__ import annotations
@@ -285,8 +289,32 @@ class PageGuard:
         await send({"type": "websocket.close", "code": 1008, "reason": ""})
 
 
+# Sent with every answer: the browser shows it in no page's frame, whosever that page is.
+# Browsers take this phrase by a header alone, never from a page's own markup.
+NO_FRAME = (b"content-security-policy", b"frame-ancestors 'none'")
+
+
+class Unframed:
+    """The ASGI layer outside all the others: every http answer of the app carries `NO_FRAME`."""
+
+    def __init__(self, app: Any):
+        self.app = app
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        async def unframed(message: dict[str, Any]) -> None:
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", ()), NO_FRAME]}
+            await send(message)
+
+        await self.app(scope, receive, unframed)
+
+
 def guard_app(app: Any, guard: Guard) -> Guard:
-    """Put the guard around `app` and keep it on the app's state."""
+    """Put the guard around `app` and keep it on the app's state, and `Unframed` around the
+    whole: the framework answers an error of the app's own from outside every middleware added
+    to it, the guard too, so that `Unframed` is put around the stack it builds."""
     app.add_middleware(PageGuard, guard=guard)
+    stack = app.build_middleware_stack
+    app.build_middleware_stack = lambda: Unframed(stack())
     app.state.guard = guard
     return guard

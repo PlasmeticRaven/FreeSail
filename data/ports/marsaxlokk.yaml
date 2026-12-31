@@ -23,19 +23,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: marsaxlokk
   name: the bay of Marsa Scirocco
-  lat_deg: 35.8322
-  lon_deg: 14.5539
+  lat_deg: 35.82978
+  lon_deg: 14.55242
   depth_fathoms: 9
 anchorage:
   feature: marsaxlokk
   name: Marsa Scirocco, the north-east side
-  lat_deg: 35.8322
-  lon_deg: 14.5539
+  lat_deg: 35.82978
+  lon_deg: 14.55242
 mooring:
   feature: marsaxlokk
   name: Marsa Scirocco, the north-east side
-  lat_deg: 35.8322
-  lon_deg: 14.5539
+  lat_deg: 35.82978
+  lon_deg: 14.55242
   depth_fathoms: 9
   bottom: good holding ground
 shore:

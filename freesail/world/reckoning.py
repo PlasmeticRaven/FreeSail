@@ -1957,16 +1957,22 @@ class Master:
         self.occupied_until = until
         self.occupied_with = with_what
 
-    def tick(self, now: int) -> str | None:
-        """Free him when his work is done; the line to say, if any."""
-        if self.occupied_until is not None and now >= self.occupied_until:
-            self.occupied_until = None
-            was = self.occupied_with
-            self.occupied_with = ""
-            if self.place == "below":
-                self.place = "on deck"
-                return f"{self.name} came on deck, the {was} done."
-        return None
+    def tick(self, now: int, stays: bool = False) -> str | None:
+        """Free him when his work is done; the line to say, if any. He comes on deck from it, but
+        where he `stays`: a person somebody plays, who comes up by his own word (the owner,
+        carried fault 314)."""
+        if not self.done(now):
+            return None
+        self.occupied_until = None
+        was = self.occupied_with
+        self.occupied_with = ""
+        if self.place != "below" or stays:
+            return None
+        self.place = "on deck"
+        return f"{self.name} came on deck, the {was} done."
+
+    def done(self, now: int) -> bool:
+        return self.occupied_until is not None and now >= self.occupied_until
 
     @property
     def occupied(self) -> bool:
@@ -2197,9 +2203,8 @@ class Navigation:
         self._tick_working()
         if self._lunar_pending is not None and world.clock.tick >= self._lunar_pending[0]:
             self._lunar_cleared()
-        line = self.master.tick(world.clock.tick)
-        if line:
-            world.record(Severity.ROUTINE, "master.place", line, data=self.master.to_dict())
+        if self.master.done(world.clock.tick):
+            self._work_done(world)
         for kind, data in pending:
             if kind == LOG_HOVE_KIND:
                 # the hourly heaves and the ordered ones finish in the order they began,
@@ -3790,7 +3795,7 @@ class Navigation:
             return
         # the master on deck with his instrument for the last quarter of an hour
         if not self.master.occupied and world.clock.tick < _tick_of(world, self._transit):
-            self.master.occupy("on deck", _tick_of(world, self._transit), "sight")
+            self._to_the_sight(_tick_of(world, self._transit), "sight")
 
     def observe_sun(self) -> tuple[str, dict[str, Any]]:
         """`observe the sun` by order: the noon sight now if the sun is near the meridian
@@ -4150,6 +4155,58 @@ class Navigation:
             return f"{when:%H:%M}"
         return f"{when:%H:%M} on the {_ordinal(when.day)}"
 
+    def _to_the_sight(self, until: int, what: str) -> None:
+        """The master on deck with his instrument. The person a seated player is, human or model,
+        is not moved (the lead's ruling of 24 December on carried fault 314): the sight is taken,
+        and he is where he was."""
+        if self._players_own(self.world):
+            self.master.occupy(self.where_the_master_stands(), until, what)
+            return
+        self.master.occupy("on deck", until, what)
+        self._person_on_deck()
+
+    def _person(self) -> Any:
+        """The master's person, None where her people are not mustered yet."""
+        mustered = getattr(getattr(self.world, "people", None), "people", None) or ()
+        return next((p for p in mustered if p.mirror is self.master), None)
+
+    def where_the_master_stands(self) -> str:
+        """'on deck' or 'below', by the room he is in."""
+        from freesail.world.people import PLACES
+
+        person = self._person()
+        if person is None:
+            return self.master.place or "on deck"
+        return "below" if PLACES.get(person.place, PLACES["deck"]).below else "on deck"
+
+    def _person_on_deck(self) -> None:
+        """The master's person on the quarterdeck, where the reckoning's hours bring him."""
+        person = self._person()
+        if person is not None and person.aboard:
+            person.place = "quarterdeck"
+
+    def _work_done(self, world: Any) -> None:
+        """The master's sight, his working of it or his writing done. He comes on deck; a person
+        somebody plays stays where he is, and so does whoever went below to write, until he comes
+        up by his own word (the owner, carried fault 314)."""
+        from freesail.world.people import WRITING
+
+        wrote = self.master.occupied_with == WRITING
+        stays = wrote or self._players_own(world)
+        line = self.master.tick(world.clock.tick, stays=stays)
+        if wrote:
+            from freesail.world.places import place_words
+
+            person = self._person()
+            where = f", {place_words(person.where)}" if person is not None else ""
+            line = f"{self.master.name} is done with the {WRITING}{where}."
+            # his own record, with the room he is in: "below" is none, and he did not hear of it
+            his = (person or self.master).to_dict()
+            world.record(Severity.ROUTINE, "person.free", line, data=his)
+        elif line:
+            self._person_on_deck()
+            world.record(Severity.ROUTINE, "master.place", line, data=self.master.to_dict())
+
     def _below_to_work(self, until: int, what: str) -> bool:
         """The master below for a piece of the day's working (the day's work, a time
         sight's, a lunar's clearing): True when he goes. Where he is the player's own
@@ -4160,7 +4217,7 @@ class Navigation:
         and every master who does not command, goes below as he always did."""
         world = self.world
         if self._players_own(world):
-            self.master.occupy(self.master.place or "on deck", until, what)
+            self.master.occupy(self.where_the_master_stands(), until, what)
             world.record(
                 Severity.ROUTINE,
                 "master.works_here",
@@ -5248,7 +5305,7 @@ class Navigation:
             self._lunar_taken()
             return f"A set of distances of {of} and the moon taken."
         line = runner.start(world.ship, "take_lunar", LOG_SUBJECT, {"body": of})
-        self.master.occupy("on deck", tick + sights.LUNAR_ON_DECK_MINUTES * 60, "lunar")
+        self._to_the_sight(tick + sights.LUNAR_ON_DECK_MINUTES * 60, "lunar")
         return line
 
     def _lunar_taken(self) -> None:

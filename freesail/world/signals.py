@@ -852,8 +852,17 @@ class Locker:
             del self.made[:-40]
         return h
 
-    def haul_down(self, tick: int, book: str | None = None) -> list[Hoist]:
-        down = [h for h in self.flying if h.down is None and (book is None or h.book == book)]
+    def haul_down(self, tick: int, book: str | None = None, to: str = "") -> list[Hoist]:
+        """The hoists flying hauled down: those of the book, or the signals made to one ship (and
+        not the private signal shown her, nor an answer), where said."""
+        own = ("private", "reply", "answer")
+        down = [
+            h
+            for h in self.flying
+            if h.down is None
+            and (book is None or h.book == book)
+            and (not to or h.to == to and h.book not in own)
+        ]
         for h in down:
             h.down = tick
         self.flying = [h for h in self.flying if h.down is None]
@@ -1401,6 +1410,12 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
         if plan and plan[0][0] == "anchor":
             vessel.plan = list(vessel.saved_plan or [])
             vessel.saved_plan = None
+        brain = getattr(vessel, "brain", None)
+        if not vessel.plan and brain is not None:
+            brain.planned = (
+                False  # nothing put by: laid afresh, for a plan of none is a voyage over
+            )
+            brain._plan()
         return "weighed"
     if low.startswith("steer "):
         words = low.removeprefix("steer ").strip()
@@ -1993,9 +2008,13 @@ def _gun_moment(h: Hoist, k: int, times: tuple[int, ...], every: int) -> int | N
 def _fit_for_a_signal(gun: Any, shut: Any) -> bool:
     """Whether a signal's gun may be fired from `gun` (the lead's rule, nudge 288): it serves,
     its port is open, it is cast loose, its hands at it, and it is not loaded, so that it is
-    fired with its powder alone. A secured gun, or one loaded with shot, fires no signal: the
+    fired with its powder alone; or it is loaded with a blank cartridge, which is that. A
+    secured gun, or one loaded with shot, fires no signal: the
     view does not draw what could not happen (carried fault 120)."""
-    return bool(gun.serves and gun.id not in shut and gun.cast_loose and gun.loaded is None)
+    from freesail.combat.guns import Charge
+
+    empty = gun.loaded in (None, Charge.BLANK)
+    return bool(gun.serves and gun.id not in shut and gun.cast_loose and empty)
 
 
 def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:

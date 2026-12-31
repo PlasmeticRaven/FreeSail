@@ -77,8 +77,13 @@ spread on it as Steel's driver boomsail's is; a whole lateen naming one is refus
 That boom alone of its class may file `rigged_out` (Ext §17.11): it goes out with the sail and
 in with it, and a gaff sail's boom is never rigged in, so the key is refused on any other.
 
+Package 135 (the deck view's places) adds a lower mast's `top`, the platform on her trestle-trees
+where the topmen are and a man stands to look out: its height above the deck, its breadth athwart
+and its length fore and aft. The views draw it and the eye in it stands on it; no force reads it.
+
 Package 75's stage 0H (docs/design/Build-Ships.md §3.5, §5.1, §5.2) adds the hull's shape to the
-profile, drawn only: the knee of the head (`head_m`), the main breadth by station
+profile, drawn only: the knee of the head (`head_m`; package 135 adds its upper edge where it does
+not run level, `head_top_m`, and a spar laid on it, `head_spar_m`), the main breadth by station
 (`breadth_line_m`), sourced section points (`sections_m`), the channel wale, the floor and the
 rabbet (the last two kept as data, not drawn), the `form` beside them (the ends' fullness under
 water, the stern and the head: a `HullForm`) and each line's one-word `marks`. `freesail.ship.form`
@@ -381,6 +386,8 @@ PROFILE_KEYS = (
     # read by `freesail.ship.form`, the server and the generator's checks, never by the physics,
     # the guns or the lee ports (§5.0 principle 8).
     "head_m",  # [x, z]: the knee of the head's fore edge, from where it leaves the stem to its top
+    "head_top_m",  # [x, z]: the head's upper edge, stem to tip, where it does not run level
+    "head_spar_m",  # [x, z]: a spar laid on the head (a boomkin), its middle line, heel to end
     "breadth_line_m",  # [x, z, hb]: the main breadth by station (Steel's upper height of breadth)
     "sections_m",  # [x, z, hb]: sourced section points, station by station, each low to high
     "channel_wales_m",  # [x, z_lower, z_upper]: the channel wale
@@ -585,6 +592,8 @@ class HullProfile:
     # before them loads and reads the defaults; the marks are (line, word) pairs in the file's
     # order.
     head_m: tuple[tuple[float, float], ...] = ()
+    head_top_m: tuple[tuple[float, float], ...] = ()
+    head_spar_m: tuple[tuple[float, float], ...] = ()
     breadth_line_m: tuple[tuple[float, float, float], ...] = ()
     sections_m: tuple[tuple[float, float, float], ...] = ()
     channel_wales_m: tuple[tuple[float, float, float], ...] = ()
@@ -635,6 +644,16 @@ class HullSpec:
 
 
 @dataclass
+class TopSpec:
+    """A lower mast's top (package 135): the height of its platform above the deck, its breadth
+    athwart and its length fore and aft, in metres."""
+
+    height_m: float
+    breadth_m: float
+    length_m: float
+
+
+@dataclass
 class SparSpec:
     id: str
     cls: str
@@ -666,13 +685,20 @@ class SparSpec:
     # main topsail goes to the mast, D4(a)); None, the mast of the most square sail, as
     # before. A lower mast's key, and one mast's at most (`validate`).
     heave_to_aback: bool | None = None
+    # Package 135 (the deck view's places): a lower mast's top, where she has one.
+    top: TopSpec | None = None
+    # Package 135 (carried fault 356): the height above the deck of what the lookout stands on,
+    # on the one mast whose file names it; none, the topmast head (`lookout.masthead`).
+    lookout_m: float | None = None
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, `heave_to_aback` only where the file gives it
-        (package 75), so that a spar without it is pickled as before it."""
+        """Its state for the checkpoint, `heave_to_aback` (package 75), `top` and `lookout_m`
+        (package 135) only where the file gives them, so that a spar without them is pickled as
+        before."""
         state = dict(self.__dict__)
-        if state.get("heave_to_aback") is None:
-            state.pop("heave_to_aback", None)
+        for key in ("heave_to_aback", "top", "lookout_m"):
+            if state.get(key) is None:
+                state.pop(key, None)
         return state
 
     @property
@@ -1957,6 +1983,8 @@ _PROFILE_LINES: dict[str, tuple[int, str, int | None, tuple[int, ...]]] = {
     # the shape keys' points (stage 0H; Build-Ships.md §5.1, §5.2): `sections_m` runs station by
     # station, its x never decreasing and its z rising within a station (`_profile_sections`)
     "head_m": (2, "x, z", 1, ()),
+    "head_top_m": (2, "x, z", 0, ()),
+    "head_spar_m": (2, "x, z", 0, ()),
     "breadth_line_m": (3, "x, z, hb", 0, (2,)),
     "sections_m": (3, "x, z, hb", None, (2,)),
     "channel_wales_m": (3, "x, z_lower, z_upper", 0, ()),
@@ -2025,6 +2053,8 @@ def _parse_profile(raw: Any, source: str) -> HullProfile:
         ports_m=ports,
         port_size_m=sizes,
         head_m=lines.get("head_m", ()),
+        head_top_m=lines.get("head_top_m", ()),
+        head_spar_m=lines.get("head_spar_m", ()),
         breadth_line_m=lines.get("breadth_line_m", ()),
         sections_m=lines.get("sections_m", ()),
         channel_wales_m=lines.get("channel_wales_m", ()),
@@ -2423,6 +2453,8 @@ def _parse_spar(s: Any, i: int, source: str) -> SparSpec:
         housed_length_m=_housed_length(s, cls, where, source, running=bool(running)),
         horse_m=_num(s, "horse_m", where, source, required=False),
         heave_to_aback=_heave_to_aback(s, where, source),
+        top=_top(s, where, source),
+        lookout_m=_num(s, "lookout_m", where, source, required=False),
     )
 
 
@@ -2500,6 +2532,70 @@ def _heave_to_aback(s: dict, where: str, source: str) -> bool | None:
             "mast are laid aback to heave to) or leave it out."
         )
     return value
+
+
+def _check_top(s: SparSpec, spars: list[SparSpec], src: str) -> None:
+    """A top stands on a lower mast that carries a topmast, below its cap, and is broader than
+    it is long (package 135)."""
+    top = s.top
+    if s.cls != "mast" or not any(t.steps_on == s.id and t.cls == "topmast" for t in spars):
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a 'top'; only a lower mast with a topmast on it has one."
+        )
+    if not 0.0 < top.height_m < (s.height_m or 0.0):
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has its top at height_m = {top.height_m:g}; it stands above "
+            f"the deck and below the mast's own head ({s.height_m:g})."
+        )
+    if not 0.0 < top.length_m <= top.breadth_m:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a top {top.breadth_m:g} m broad and {top.length_m:g} long; "
+            "it is broader athwart than it is long, and neither is nothing."
+        )
+
+
+def _check_lookout(spec: ShipSpec, src: str) -> None:
+    """The lookout stands on one mast at most, above its foot and no higher than its head
+    (package 135)."""
+    named = [s for s in spec.spars if s.lookout_m is not None]
+    if len(named) > 1:
+        raise ShipFileError(
+            f"{src}: spar '{named[1].id}' has a 'lookout_m' as well as '{named[0].id}'; the "
+            "lookout has one place."
+        )
+    spars = {s.id: s for s in spec.spars}
+    for s in named:
+        if s.cls not in ("mast", "topmast", "topgallant_mast"):
+            raise ShipFileError(
+                f"{src}: spar '{s.id}' is a {s.cls.replace('_', ' ')}; only a mast takes "
+                "'lookout_m', the height above the deck of what the lookout stands on."
+            )
+        foot, below = 0.0, spars.get(s.steps_on or "")
+        while below is not None:
+            foot += below.height_m or 0.0
+            below = spars.get(below.steps_on or "")
+        head = foot + (s.height_m or 0.0)
+        if not foot < s.lookout_m <= head + 0.005:
+            raise ShipFileError(
+                f"{src}: spar '{s.id}' has lookout_m = {s.lookout_m:g}; what the lookout stands on "
+                f"is on that mast, between {foot:g} and {head:g} m above the deck."
+            )
+
+
+def _top(s: dict, where: str, source: str) -> TopSpec | None:
+    """A lower mast's top (package 135), if the file gives one: its three figures and no other;
+    `validate` holds it to the mast."""
+    value = s.get("top")
+    if value is None:
+        return None
+    keys = ("height_m", "breadth_m", "length_m")
+    if not isinstance(value, dict) or set(value) != set(keys):
+        raise ShipFileError(
+            f"{source}: {where} has top = {value!r}; give its height_m above the deck, its "
+            "breadth_m athwart and its length_m fore and aft, or leave it out."
+        )
+    height, breadth, length = (_num(value, k, f"{where}'s top", source) for k in keys)
+    return TopSpec(float(height), float(breadth), float(length))
 
 
 def _parse_sail(s: Any, i: int, source: str) -> SailSpec:
@@ -2760,6 +2856,8 @@ def validate(spec: ShipSpec) -> None:
                 f"{src}: spar '{s.id}' is a {s.cls.replace('_', ' ')}; only a lower mast takes "
                 "'heave_to_aback', its yards laid aback to heave to."
             )
+        if s.top is not None:
+            _check_top(s, spec.spars, src)
         if s.rating_kn is None:
             s.rating_kn = DEFAULT_SPAR_RATING_KN[s.cls]
             missing_ratings.setdefault(("spar", s.cls, s.rating_kn), []).append(s.id)
@@ -2772,6 +2870,7 @@ def validate(spec: ShipSpec) -> None:
                 raise ShipFileError(f"{src}: spar '{s.id}' stands on itself through {path}.")
             chain.append(cur.id)
             cur = spars.get(cur.parent) if cur.parent else None
+    _check_lookout(spec, src)  # after the chains, which it climbs down
     # the mast laid aback to heave to (package 75): one at most
     aback = [s.id for s in spec.spars if s.heave_to_aback]
     if len(aback) > 1:

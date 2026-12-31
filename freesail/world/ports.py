@@ -76,6 +76,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +84,7 @@ import yaml
 
 from freesail import units
 from freesail.world import ordnance
+from freesail.world.chart import _name_key
 from freesail.world.geo import Position, bearing_and_distance, parse_position
 from freesail.world.people import Message
 
@@ -682,6 +684,13 @@ def _off_the_leg(a: Position, b: Position, p: Position) -> tuple[float, float]:
     return abs(px * dy - py * dx) / math.sqrt(length2), share
 
 
+@lru_cache(maxsize=1024)
+def _port_keys(port_id: str, name: str) -> tuple[str, ...]:
+    """What a port is found by (`Ports.find`), as the chart matches a name: her id's words
+    and her name, remembered, since an intent's reader asks it of every port in turn."""
+    return tuple(k for k in (_name_key(port_id.replace("-", " ")), _name_key(name)) if k)
+
+
 def port_files(root: Path = PORTS_DIR) -> dict[str, Path]:
     return {p.stem: p for p in sorted(root.glob("*.yaml"))}
 
@@ -1098,9 +1107,18 @@ def _port_state(
 # ---------------------------------------------------------------------------
 
 
-# `BoatState`'s fields of package 60's transfer (the company moved by the boat), left out of a
-# checkpoint while empty.
-_TRANSFER_FIELDS = ("hands", "joining", "loads", "load_no", "load_of")
+# `BoatState`'s fields of package 60's transfer (the company moved by the boat) and the ships her
+# people are of, left out of a checkpoint while empty.
+_TRANSFER_FIELDS = (
+    "hands",
+    "joining",
+    "loads",
+    "load_no",
+    "load_of",
+    "people_of",
+    "landing_of",
+    "fetching_of",
+)
 
 
 @dataclass
@@ -1141,6 +1159,14 @@ class BoatState:
     # many; plain class defaults, so a checkpoint from before loads
     hands: tuple[Any, ...] = ()
     joining: tuple[str, ...] = ()
+    # on an errand to another ship, the ship each of `people`, `landing` and `fetching` is of, in
+    # their order. An id is a man's post's, the same in every ship ("captain"): held by it alone, a
+    # boat sent for a visiting captain brought away the captain of the ship she was sent to, and of
+    # two boats out at once each set down the other's man (carried fault 303). Beside the ids and
+    # not in them, so that a build from before reads the lists as it did, and loses nobody
+    people_of: tuple[str, ...] = ()
+    landing_of: tuple[str, ...] = ()
+    fetching_of: tuple[str, ...] = ()
     loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = ()
     load_no: int = 0
     load_of: int = 0
@@ -1154,6 +1180,12 @@ class BoatState:
             if not state.get(key):
                 state.pop(key, None)
         return state
+
+    def each(self, which: str) -> list[tuple[str, str | None]]:
+        """The persons of `people`, `landing` or `fetching`, each his id and the ship he is of;
+        None for the ship where the boat was not told it (a checkpoint from before)."""
+        ids, of = getattr(self, which), getattr(self, f"{which}_of")
+        return list(zip(ids, of if len(of) == len(ids) else (None,) * len(ids), strict=True))
 
     def words(self, towed: bool = False, too_fast: bool = False) -> str:
         """Her state in words; `towed`, a boat towed astern on her painter (package 90, A4),
@@ -1229,7 +1261,6 @@ DEALINGS_NAMES: frozenset[str] = frozenset(
         "_muster_recruits",
         "_note_lay_in",
         "_passengers",
-        "_people_back",
         "_pilot_boards",
         "_pilot_leaves",
         "_put_off_at_anchor",
@@ -1422,9 +1453,15 @@ class Ports:
         return port.blockaded_by
 
     def find(self, words: str) -> Port | None:
-        key = " ".join(str(words).lower().split()).removeprefix("the ")
+        """The port of that name or that id, read as the chart reads its own names
+        (`chart._name_key`): the case, the accents, the punctuation and a leading `the`
+        disregarded in the words and in the port's name alike (carried fault 341: struck off
+        the words alone, `the Goletta, the road of Tunis` was the name of no port)."""
+        key = _name_key(words)
+        if not key:
+            return None
         for port in self.ports.values():
-            if key in (port.id, port.name.lower()):
+            if key in _port_keys(port.id, port.name):
                 return port
         return None
 

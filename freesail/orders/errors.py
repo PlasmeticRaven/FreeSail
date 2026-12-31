@@ -12,8 +12,10 @@ that class), and is re-exported here for convenience.
 
 from __future__ import annotations
 
+import contextlib
 import difflib
-from collections.abc import Iterable
+import threading
+from collections.abc import Iterable, Iterator
 
 from freesail.ship.stub import OrderError
 
@@ -72,6 +74,20 @@ def join_names(names: Iterable[str], conjunction: str = "or", limit: int = MAX_L
     return ", ".join(names[:-1]) + f" {conjunction} " + names[-1]
 
 
+_HINTS = threading.local()
+
+
+@contextlib.contextmanager
+def without_hints() -> Iterator[None]:
+    """No nearest names looked for, for a reader that tries words that may be no order and shows
+    nobody the refusal (`world.leave`): they are half of what a refusal takes to make."""
+    was, _HINTS.off = getattr(_HINTS, "off", False), True
+    try:
+        yield
+    finally:
+        _HINTS.off = was
+
+
 def nearest(word: str, known: Iterable[str], n: int = 3, cutoff: float = 0.6) -> list[str]:
     """The `n` known names closest in spelling to `word`, best first.
 
@@ -79,6 +95,8 @@ def nearest(word: str, known: Iterable[str], n: int = 3, cutoff: float = 0.6) ->
     same suggestions in the same order. Names that *contain* the word are
     put first, since "topsail" is a better hint for "tops" than "tops'l" is.
     """
+    if getattr(_HINTS, "off", False):
+        return []
     known = list(dict.fromkeys(known))  # unique, order kept
     word = word.strip().lower()
     if not word:

@@ -29,13 +29,24 @@ served of it holds nothing the page could not sum for itself:
 Kept beside the World, never in it, for each hull a snapshot is made from; nothing of the world
 is changed, and nothing is counted from where or when the game began. A World loaded from a save
 begins its drawn sea anew.
+
+**Aboard any ship but the game's first** (carried fault 260). The World keeps a sea and a motion
+for its first hull alone, and every other's are None. For her the first hull's sea is served, with
+a motion of her own particulars as built (`_lent`), both kept here and set on no ship: the
+integrator, the strain, the hands, the guns, the water in her and the sights read a hull's own, and
+would feel them. Where the first hull is lost and her sea stands still, a copy of it is carried on
+under the followed ship's mean wind, from the minute it stopped. When the view goes from one ship
+to another, the waves about the new are those about the last, as they are where she lies
+(`SeaCarry.laid_from`): it is one water, and does not jump.
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import math
 import weakref
+from datetime import timedelta
 from typing import Any
 
 SEA_EASE_S = 20.0
@@ -58,6 +69,7 @@ SEA_WEIGHTS = (_GL_W[0], _GL_W[1], 0.5688888888888889, _GL_W[1], _GL_W[0])
 _CARRIES: weakref.WeakKeyDictionary[Any, weakref.WeakKeyDictionary[Any, SeaCarry]] = (
     weakref.WeakKeyDictionary()
 )
+_LENT: weakref.WeakKeyDictionary[Any, Lent] = weakref.WeakKeyDictionary()
 
 
 def _turn(a: float, b: float) -> float:
@@ -175,6 +187,11 @@ class SeaCarry:
             self.motion = {name: float(served[name]) for name in SEA_MOTION}
         else:
             dt = float(tick - self.tick)
+            if (
+                not self.motion
+            ):  # laid from another ship's: the water is hers, the motion this one's
+                self.motion = {name: float(served[name]) for name in SEA_MOTION}
+                self.motion |= {f"{name}_to": float(served[name]) for name in SEA_MOTION}
             for name, tr in self.trains.items():
                 self.trains[name] = carried(tr, dt, self.way)
             e = math.exp(-dt / SEA_EASE_S)
@@ -221,6 +238,101 @@ class SeaCarry:
         }
         return self.served
 
+    def laid_from(self, last: SeaCarry, tick: int, apart: tuple[float, float]) -> None:
+        """Her sea begun, or begun again, as the water about the ship `last` was carried for,
+        `apart` metres north and east of that ship: its trains carried on to `tick`, and each
+        wave's phase as it is there."""
+        if last.tick is None or last.tick > tick or last is self:
+            return
+        north, east = apart
+        self.trains, self.motion, self.served = {}, {}, None
+        for name, tr in last.trains.items():
+            tr = self.trains[name] = carried(tr, float(tick - last.tick), last.way)
+            square = (2 * math.pi / tr["period_s"]) ** 2
+            tr["p"] += square * (math.cos(tr["from"]) * north + math.sin(tr["from"]) * east)
+            tr["q"] += square * (math.cos(tr["from"]) * east - math.sin(tr["from"]) * north)
+        self.tick = tick
+
+
+class Lent:
+    """What is kept beside a World for the ships whose own hulls keep no sea: each one's motion
+    and the tick it was last carried to, the first hull's sea carried on where it has stopped, and
+    the ship last followed."""
+
+    def __init__(self) -> None:
+        self.motions: weakref.WeakKeyDictionary[Any, tuple[Any, int]] = weakref.WeakKeyDictionary()
+        self.sea: Any = None
+        self.followed: weakref.ref[Any] | None = None
+
+
+def _sea_of_the_first(world: Any, hull: Any, lent: Lent) -> Any:
+    """The first hull's sea as it is now: hers while it is ticked, and from when it stops (she is
+    lost) a copy carried on, minute by minute, under the ten-minute mean wind of `hull`."""
+    from freesail.world.sea import SEA_TICK_S
+
+    sea = getattr(world.__dict__.get("_own"), "sea", None)
+    now, minute = world.clock.ship_time, timedelta(seconds=SEA_TICK_S)
+    if sea is None or now - sea.now <= 2 * minute:
+        lent.sea = None
+        return sea
+    if lent.sea is None or lent.sea.now < sea.now or lent.sea.now > now:
+        lent.sea = copy.deepcopy(sea)
+    record, wind = hull.wind_record, hull.wind
+    mean, mean_from = record.mean_speed(), record.mean_from()
+    if mean is None or mean_from is None:
+        mean, mean_from = wind.base_speed, wind.base_direction
+    while now - lent.sea.now >= minute:
+        lent.sea.tick(lent.sea.now + minute, mean, mean_from)
+    return lent.sea
+
+
+def _lent(world: Any, hull: Any, ship: Any) -> tuple[Any, Any]:
+    """The first hull's sea and a motion in it for `ship`, whose hull `hull` keeps neither, by her
+    particulars as built; (None, None) where the first hull keeps no sea. Her motion is the sea's
+    whole when she is first asked for, and carried on by the game's time from then."""
+    from freesail.api.viewer_ships import _as_built
+    from freesail.physics.motion import Motion
+
+    lent = _LENT.setdefault(world, Lent())
+    sea = _sea_of_the_first(world, hull, lent)
+    if sea is None:
+        return None, None
+    tick = int(world.clock.tick)
+    motion, last = lent.motions.get(ship, (None, tick))
+    if motion is None or last > tick:
+        motion, last = Motion(_as_built(ship)), -math.inf
+    if last < tick:
+        motion.tick(tick - last, sea, float(ship.heading))
+    lent.motions[ship] = (motion, tick)
+    return sea, motion
+
+
+def _apart(world: Any, a: Any, b: Any) -> tuple[float, float] | None:
+    """How far the ship `b` lies north and east of the ship `a`, metres; None where a place of
+    either is not had."""
+    from freesail.world.geo import bearing_and_distance
+
+    at = [next((h.position for h in world.hulls.values() if h.ship is s), None) for s in (a, b)]
+    if at[0] is None or at[1] is None:
+        return None
+    bearing, dist = bearing_and_distance(*at)
+    return dist * math.cos(math.radians(bearing)), dist * math.sin(math.radians(bearing))
+
+
+def _follow(world: Any, ship: Any, carries: Any, carry: SeaCarry) -> None:
+    """Where the drivers follow `ship` and were following another when last asked, her sea laid
+    from that one's."""
+    hulls = getattr(world, "hulls", None) or {}
+    if getattr(hulls.get(getattr(world, "followed", None)), "ship", None) is not ship:
+        return
+    lent = _LENT.setdefault(world, Lent())
+    last = lent.followed() if lent.followed is not None else None
+    if last is not None and last is not ship and last in carries:
+        apart = _apart(world, last, ship)
+        if apart is not None:
+            carry.laid_from(carries[last], int(world.clock.tick), apart)
+    lent.followed = weakref.ref(ship)
+
 
 def water_way(ship: Any) -> tuple[float, float]:
     """Her way through the water, metres a second north and east: her headway and leeway, with
@@ -236,12 +348,18 @@ def water_way(ship: Any) -> tuple[float, float]:
 
 
 def seaway(world: Any, ship: Any | None = None) -> dict[str, Any] | None:
-    """The seaway about `ship` (the World's own by default) as served (above), or None where
-    the World keeps no sea."""
+    """The seaway about `ship` (the current hull's by default) as served (above), or None where
+    the World's first hull keeps no sea."""
+    from freesail.world.hulls import world_of
+
     sea, motion = getattr(world, "sea", None), getattr(world, "motion", None)
     ship = ship if ship is not None else getattr(world, "ship", None)
+    game = world_of(world)
+    if sea is None and ship is not None and getattr(ship, "dyn", None) is not None:
+        sea, motion = _lent(game, world, ship)
     if sea is None or motion is None or ship is None:
         return None
+    seed = int(getattr(game.__dict__.get("_own"), "seed", getattr(world, "seed", 0)) or 0)
     r, m = sea.reading(), motion.reading()
     served = {
         "sea_m": r.sea_m,
@@ -258,9 +376,11 @@ def seaway(world: Any, ship: Any | None = None) -> dict[str, Any] | None:
         carries = _CARRIES.setdefault(world, weakref.WeakKeyDictionary())
         carry = carries.get(ship)
         if carry is None:
-            carry = carries[ship] = SeaCarry(int(getattr(world, "seed", 0) or 0))
+            carry = carries[ship] = SeaCarry(seed)
+        if world is game:
+            _follow(world, ship, carries, carry)
     except TypeError:  # a hull that cannot be weakly kept: carried for this snapshot alone
-        carry = SeaCarry(int(getattr(world, "seed", 0) or 0))
+        carry = SeaCarry(seed)
     out = dict(carry.at(int(world.clock.tick), served, water_way(ship)))
     extra = getattr(ship, "extra", None)
     battery = extra.get("battery") if isinstance(extra, dict) else None

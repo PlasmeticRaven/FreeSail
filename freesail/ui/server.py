@@ -126,6 +126,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
+from freesail.agents.tools import glass_from_below
 from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
 from freesail.core import fault as fault_mod
 from freesail.core import replay as replay_mod
@@ -141,9 +142,11 @@ from freesail.core.events import (
 )
 from freesail.core.events import rollup as rolled
 from freesail.core.world import UNLOGGED_KINDS, World
+from freesail.settings import CREWED_STATIONED
 from freesail.ui.console import (
     ABOARD_HELP,
     ALARM_SPEED,
+    CREWED_STATIONED_HELP,
     FREE_RUNNING_HELP,
     LIVE_WORLD_ORDER_SOURCE,
     PACE_FREE,
@@ -167,6 +170,7 @@ from freesail.ui.console import (
     eased_words,
     give_director_brief,
     give_director_word,
+    lay_the_starts_crewed,
     live_world_order,
     loaded_words,
     player_seat_for,
@@ -255,6 +259,13 @@ def save_path(line: str) -> str | None:
 
 def _refuse_follow(_words: str) -> Event:
     raise ValueError(FOLLOW_REFUSED)
+
+
+# `help` at the page's order line: where the page keeps what the console's `help` lists.
+PAGE_HELP_WORDS = (
+    "On this page the help is the library: press the library button above, or type 'library' "
+    "at this line, for the orders and the reference. 'state' says how the game stands."
+)
 
 
 class Driver(FaultKeeper):
@@ -685,6 +696,22 @@ class Driver(FaultKeeper):
                 # step 4; decision 62): the owner's eye, the driver's as at the console, and
                 # never an order of the game; refused in words to the pages alone
                 return moved
+            let_go = self.desk.owner_lets_go(text) if self.desk is not None else None
+            if let_go is not None:
+                # a station kept for a model whose door has closed, let go by the owner on
+                # whatever ship (package 152): the driver's line, and no order of the game
+                told = Event(
+                    tick=self.world.clock.tick,
+                    ship_time=self.world.clock.ship_time,
+                    severity=Severity.ROUTINE,
+                    kind="query.station_let_go",
+                    text=let_go,
+                    actor="driver",
+                    data={},
+                )
+                self._emit({"type": "event", "event": event_dict(told)})
+                self.emit_snapshot()
+                return told
             live = live_world_order(text)
             if live is not None:
                 from freesail.agents import director as director_mod
@@ -715,20 +742,25 @@ class Driver(FaultKeeper):
             # order takes a sail's name (`door_order`)
             active = seat is not None and not seat.agent.released
             actor = seat.order_actor if active else "captain"
-            given, guess = sail_keys.door_order(self.world, text, actor)
-            if guess is not None:
-                # in the game's own words, actor and data, then the snapshot, as its refusal
+            given, guess = text, None
+            if not (active and glass_from_below(self.world, seat.station.name, text)):
+                given, guess = sail_keys.door_order(self.world, text, actor)
+            if guess is not None and sail_keys.by_a_key(text):
+                # the door's own word about a key, in the game's shape: to the asker alone
                 told = sail_keys.refused(self.world, text, guess, actor)
                 self._emit({"type": "event", "event": event_dict(told)})
                 if not self._ease_for_station():
                     self.emit_snapshot()
                 return told
-            if seat is not None and not seat.agent.released:
-                # the player's seat at a station (package 40): the line is the owner's
-                # where it is his, the seat's otherwise, judged by its authority
-                e = seat.route(given)
-            else:
-                e = self.world.submit(given)
+            # a guess at a sail by a name the deck has not had is the game's to answer, as it
+            # answers a name of no ship (carried fault 175: `as_of_no_ship`)
+            with sail_keys.as_of_no_ship(self.world, guess, actor):
+                if seat is not None and not seat.agent.released:
+                    # the player's seat at a station (package 40): the line is the owner's
+                    # where it is his, the seat's otherwise, judged by its authority
+                    e = seat.route(given)
+                else:
+                    e = self.world.submit(given)
             self._follow_log()  # `go to the boat` moves the followed hull with the order
             if e is not None and e.kind in UNLOGGED_KINDS:
                 # an answer for the player who asked and not a line of the log (package
@@ -820,6 +852,10 @@ class Driver(FaultKeeper):
             lines, kind = list(queries.sail_room_lines(world)), "query.sail_room"
         elif said in queries.BOOMS_QUERIES:
             lines, kind = list(queries.booms_lines(world)), "query.booms"
+        elif said == "help":
+            # the console has a `help`; at the page's order line the word was refused as no
+            # order of the ship's, and no refusal named the library (carried fault 494)
+            lines, kind = [PAGE_HELP_WORDS], "query.help"
         elif directors_log_asked(said):
             # the director's log revealed (spec M7b §6; package 50): the lines to the page
             # that asked, which opens its pane, shut during play
@@ -880,13 +916,15 @@ class Driver(FaultKeeper):
             )
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            p = replay_mod.save_to_file(self.world, target)
+            p, alone = replay_mod.save_and_say(self.world, target)
         except OSError as e:
+            why = str(e.strerror or e)
             return self.world.record_driver(
                 "routine",
                 "driver.refused",
-                f"Could not write {shown_place(target)}: {e.strerror or e}.",
-                data={"path": path},
+                f"Could not write {shown_place(target)}.",
+                # why, beside the line and not in it (below)
+                data={"path": path, "alone": f"{why[:1].upper()}{why[1:]}."},
             )
         # the digest of the log the save holds (this line comes after it), so a replay of
         # the file can be checked against it (spec M4 §21)
@@ -895,7 +933,10 @@ class Driver(FaultKeeper):
             "driver.saved",
             f"Saved to {shown_place(p)} at tick {self.world.clock.tick}; the log's digest is "
             f"{self.world.log.digest()[:16]}.{fault_mod.saved_words(self.world)}",
-            data={"path": str(p), "tick": self.world.clock.tick},
+            # what the page adds to the line for the player: the line itself is in the ship's
+            # log, and wakes the stations aboard
+            data={"path": str(p), "tick": self.world.clock.tick}
+            | ({"alone": alone} if alone else {}),
         )
         self._mark_kept("saved")
         return said
@@ -1535,14 +1576,20 @@ def mark_routes(driver: Driver) -> APIRouter:
     return router
 
 
-# The ship's view a model is shown (package 135, step 9): today's picture, or the WebGL view's at
-# the pilot's standard, drawn by the server's painter; today's until the owner's word on the
-# default view (nudge 206), as the page's WebGL view is a tester's key until then.
+# The ship's view a model is shown (package 135, step 9), drawn by the server's painter: the new
+# view's from where the station stands in her, the default since the owner's word of 26 December
+# 2026 (nudge 809), as the page's is; the new view's from off her alone; or the plain picture, which
+# is what a machine that cannot draw the new view gives with the default too.
 PICTURE_WEBGL = "webgl"
-PICTURES = ("plain", PICTURE_WEBGL)
+PICTURE_ORBIT = "orbit"  # the pilot: the same from the page's orbit (the owner, V-g61)
+PICTURES = ("plain", PICTURE_WEBGL, PICTURE_ORBIT)
+PICTURE_DEFAULT = PICTURE_ORBIT
 PICTURE_HELP = (
-    "the ship's view a model at a station is shown: plain (today's, the default) or webgl (the "
-    "new view's, with the light, the ships in sight, the coast and the sea; package 135, step 9)"
+    "the ship's view a model at a station is shown: orbit, the default (the new view's from where "
+    "the model stands in her, or focused on a thing in sight; and, where it asks for the orbit, "
+    "from off her, the height and distance fixed), or webgl (the new view's from off her alone, "
+    "with the light, the ships in sight, the coast and the sea; package 135, step 9) or plain (her "
+    "plain drawing)"
 )
 
 
@@ -1557,7 +1604,7 @@ def create_app(
     harbour: Any = None,
     hosts: tuple[str, ...] = (),
     canvas: Any = None,
-    picture: str = "plain",
+    picture: str = PICTURE_DEFAULT,
 ) -> FastAPI:
     """The game's app around a driver. `harbour` is the launcher's (`ui.harbour.Harbour`,
     package 59), made here with the game already started when none is given, so that the
@@ -1566,9 +1613,8 @@ def create_app(
     whose mark is `app.state.guard.token`, at its own address (`hosts`, the `--host` given,
     beside localhost and the machine's own names), and the agents' doors by their key.
     `canvas` is the painter's (`freesail.ui.painter`): its own headless browser when none
-    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown:
-    "plain", today's (the default, until the owner's word on the default view), or "webgl",
-    the WebGL view's at the pilot's standard (package 135, step 9)."""
+    is given, a test's stand-in otherwise. `picture` is the ship's view a model is shown, one
+    of `PICTURES` (package 135, step 9)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -1581,7 +1627,10 @@ def create_app(
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
-    app = FastAPI(title="FreeSail", lifespan=lifespan)
+    # none of FastAPI's own pages of the routes (carried fault 358): `/docs` and `/redoc` run a
+    # script from the web at the game's address, where it could read the page's mark and give
+    # orders. With no `openapi_url` it adds none of them
+    app = FastAPI(title="FreeSail", lifespan=lifespan, openapi_url=None)
     app.state.driver = driver
     guard = guard_app(app, Guard(hosts))
     options: dict[str, Any] = {"game": game, "lockstep": driver.lockstep, "say": say}
@@ -1602,9 +1651,10 @@ def create_app(
     # package 42: the chart and the ship's view for a tool, drawn by the server's own painter
     # from the asking station's own ship (package 135, step 2)
     from freesail.agents import pictures
-    from freesail.ui.painter import Painter
+    from freesail.ui.painter import ORBIT, Painter
 
-    painter = Painter(canvas, gl=picture == PICTURE_WEBGL)
+    gl = picture in (PICTURE_WEBGL, PICTURE_ORBIT)
+    painter = Painter(canvas, gl=gl, orbit=ORBIT if picture == PICTURE_ORBIT else None)
     pictures.set_painter(driver.world, painter)
     app.state.painter = painter
 
@@ -1986,8 +2036,13 @@ def server_parser(description: str = "FreeSail local server") -> argparse.Argume
             "beyond)"
         ),
     )
+    ap.add_argument(
+        "--crewed-stationed",
+        choices=CREWED_STATIONED,
+        help=CREWED_STATIONED_HELP,
+    )
     ap.add_argument("--free-running", action="store_true", help=FREE_RUNNING_HELP)
-    ap.add_argument("--picture", choices=PICTURES, default=PICTURES[0], help=PICTURE_HELP)
+    ap.add_argument("--picture", choices=PICTURES, default=PICTURE_DEFAULT, help=PICTURE_HELP)
     ap.add_argument(
         "--business",
         choices=("on", "off"),
@@ -2021,12 +2076,7 @@ def prepare_game(args: argparse.Namespace, say: Callable[[str], None] = print) -
         begin(world, scenario_file)
     if getattr(args, "standing_orders", None):
         read_standing_orders(world, args.standing_orders)
-    if args.crewed_cap is not None or args.crewed_range is not None:
-        from freesail.world.crews import crewed_settings_of
-
-        world.crewed_settings = crewed_settings_of(
-            {"cap": args.crewed_cap, "range_nm": args.crewed_range}, "the flags"
-        )
+    lay_the_starts_crewed(world, args)
     if getattr(args, "director_brief", None):
         for line in give_director_brief(world, args.director_brief, "the player"):
             say(line)

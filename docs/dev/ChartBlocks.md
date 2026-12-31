@@ -610,8 +610,10 @@ mouth patched at his soundings; his sheets of the islands (t. V nos. 39 and 40, 
 6903.526 and .527) are coastal charts at four common leagues to the scale, with no plan
 of a road, and no patch rests on them. Mackenzie's survey of the coast east of Plymouth
 was not found from this machine (the RMG's collection search answered the keywords
-with unrelated objects); Dartmouth's patch rests on Imray 1874's depths in the Dart,
-which EMODnet's grid smooths to two or three metres. The directions are Faden 1793 (in
+with unrelated objects); Dartmouth's patch rested on Imray 1874's depths in the Dart,
+which EMODnet's grid smooths to two or three metres (package 147 found Collins's sheet of
+1693, and laid the river in its own bed at his soundings: carried fault 266). The directions
+are Faden 1793 (in
 period exactly, with Captain Dobree's directions for the islands), White 1835 (his own
 survey of the islands from 1813) and Imray 1874; the lights' dates from Trinity House's
 pages and the French encyclopaedia's (the Casquets 30 October 1724, Portland 1716, the

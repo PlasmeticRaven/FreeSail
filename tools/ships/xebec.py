@@ -335,10 +335,27 @@ def stem_line() -> list[list[float]]:
     return [*forefoot(), [STEM_FACE_X, 1.60], [STEM_FACE_X, 3.56], list(STEM_HEAD)]
 
 
-def beak_line() -> list[list[float]]:
+def beak_top_line() -> list[list[float]]:
     """The beak's upper edge from the stem's face to its tip."""
     tip_z = BEAK_FROM[1] + (BEAK_TIP_X - BEAK_FROM[0]) * math.tan(math.radians(BEAK_RISE_DEG))
     return [list(BEAK_FROM), [cm(BEAK_TIP_X), cm(tip_z)]]
+
+
+def beak_line() -> list[list[float]]:
+    """The beak's underside, the head's fore edge as the schema means it: from the cutwater at C
+    to the tip (JUDGEMENT, the owner's V-g48: the slide shows no lower edge)."""
+    return [[CUTWATER_X, 0.0], beak_top_line()[-1]]
+
+
+def boomkin_line() -> list[list[float]]:
+    """The boomkin's middle line, laid on the beak's tip and steeved as the slide has it (the
+    owner's V-g48), from the stem head's x by the spar's length."""
+    tip_x, tip_z = beak_top_line()[-1]
+    steeve = math.radians(BOOMKIN_STEEVE_DEG)
+    heel_z = tip_z - (tip_x - STEM_HEAD[0]) * math.tan(steeve)
+    length = cm(BEAK_TIP_X + BOOMKIN_BEYOND - STEM_HEAD[0])
+    end = [STEM_HEAD[0] + length * math.cos(steeve), heel_z + length * math.sin(steeve)]
+    return [[STEM_HEAD[0], cm(heel_z)], [cm(end[0]), cm(end[1])]]
 
 
 def breadth_line() -> list[list[float]]:
@@ -499,7 +516,11 @@ PROFILE_NOTES = {
     "profile.port_size_m": "Minorca's measured 6-pounder ports, 0.61 by 0.59 m (Pg §5.4), "
     "JUDGEMENT for her 4- to 8-pounders; Liebre's drawn ports, about 0.4 m square, are too small "
     "for eight-pounders (Lie §5.3).",
-    "profile.head_m": "The beak's upper edge from the stem's fore face, rising 6 degrees "
+    "profile.head_m": "The beak's underside, from the cutwater at the water to the tip (JUDGEMENT: "
+    "the slide draws no lower edge; the owner's V-g48).",
+    "profile.head_spar_m": "The boomkin's middle line, laid on the beak's tip, steeved 5 degrees "
+    "(measured, Lie §5.1; the owner's V-g48), 9.55 m by the spar's length (JUDGEMENT).",
+    "profile.head_top_m": "The beak's upper edge from the stem's fore face, rising 6 degrees "
     "(measured) to its tip 5.65 m before the stem head (0.170 of her length; Lie §5.1), the tip's "
     "height by the slope (JUDGEMENT); the boomkin beyond it, the spar.",
     "profile.breadth_line_m": "Her main breadth: the deck plan's greatest half-breadths (Lie §6, "
@@ -536,7 +557,9 @@ MARKS = {
     "decks_m": "stand-in",
     "ports_m": "stand-in",
     "port_size_m": "judged",
-    "head_m": "stand-in",
+    "head_m": "judged",
+    "head_top_m": "stand-in",
+    "head_spar_m": "judged",
     "breadth_line_m": "judged",
     "sections_m": "stand-in",
     "form.fullness": "judged",
@@ -575,6 +598,8 @@ def hull_lines(armed: bool) -> dict:
         "ports": {"upper": PORTS},
         "port_size": {"upper": list(PORT_SIZE)},
         "head": beak_line(),
+        "head_top": beak_top_line(),
+        "head_spar": boomkin_line(),
     }
 
 
@@ -1190,7 +1215,7 @@ def spars(b, m: dict[str, Mast], cuts: dict) -> None:
             "the mizen, at the fore's). Not braced: its trim is its sheet's, its ourses' and its "
             "vangs'.",
         )
-    beak_z = beak_line()
+    beak_z = beak_top_line()
     heel_z = (beak_z[0][1] + beak_z[1][1]) / 2.0
     b.spar(
         "bowsprit",

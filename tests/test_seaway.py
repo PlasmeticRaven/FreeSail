@@ -145,13 +145,16 @@ CARRIED = """([a, b]) => {
 }"""
 
 
-@pytest.mark.parametrize("which", ["pose 1", "pose 1 in a stream", "a changing sea"])
+@pytest.mark.parametrize(
+    "which", ["pose 1", "pose 1 in a stream", "a changing sea", "aboard another"]
+)
 def test_no_wave_jumps_between_snapshots(gl_harness, served_run, which):
     """The pilot's sea check (V-g36): from each served seaway the view's own code carries every
     wave on to the next snapshot's tick, 1 s or 10 s on, and finds it where that snapshot serves
     it: its phase within a ten-thousandth of a turn, its height within a tenth of a millimetre
     (the served figures' own rounding). In pose 1 as sailed; in it with a stream of two knots,
-    where a sea carried by her way over the ground would jump; and in a changing sea, eased."""
+    where a sea carried by her way over the ground would jump; in a changing sea, eased; and aboard
+    another ship than the game's first (carried fault 260)."""
     if which == "pose 1":
         run = served_run
     elif which == "a changing sea":
@@ -159,7 +162,11 @@ def test_no_wave_jumps_between_snapshots(gl_harness, served_run, which):
         eased = [abs(s["trains"]["sea"]["m_to"] - s["trains"]["sea"]["m"]) for s in run]
         assert max(eased) > 0.5, "the sea eases within the run"
     else:
-        w, run = _pose((0.9, 0.5)), []
+        w, run = _pose((0.9, 0.5) if which == "pose 1 in a stream" else None), []
+        if which == "aboard another":
+            w.run(61)
+            w.follow("Two Brothers")
+            assert w.sea is None, "her own World keeps no sea"
         for i in range(30):
             w.run(10 if i % 2 else 1)
             run.append(queries.snapshot(w)["seaway"])

@@ -2166,7 +2166,7 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     that has routine lines has exactly one roll-up, closed at the hour, whose count is its
     routine lines; and nothing is dropped. Measured: 29 roll-ups for 29 hours, the day's
     routine lines summed in them (the counts in docs/dev/TuningNotes.md, M4c)."""
-    from freesail.core.events import KEPT_ACTORS, STATION_ACTORS, Event, Rollup, kept, rollup
+    from freesail.core.events import KEPT_ACTORS, Event, Rollup, kept, rollup
 
     world, _, _ = gate_day
     log = world.log.all()
@@ -2175,7 +2175,8 @@ def test_truth_50_at_three_hundred_times_the_log_shows_hourly_rollups_and_every_
     rolls = [x for x in shown if isinstance(x, Rollup)]
     assert lines == [e for e in log if kept(e)]
     assert all(
-        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS | STATION_ACTORS for e in lines
+        e.severity is not Severity.ROUTINE or e.actor in KEPT_ACTORS or world.is_station(e.actor)
+        for e in lines
     )
     hours = sorted({e.ship_time.replace(minute=0, second=0) for e in log if not kept(e)})
     assert [r.start for r in rolls] == hours
@@ -3219,7 +3220,10 @@ GATE_5B_SCHOONER_DIGEST = (
     # joined tree: step 9's day with the three waits (52201, 54001, 56720) and the veer (57323) in
     # the ships' words; every other line and figure the same. 9fe33b6f0b5c5f79 on the ships' side,
     # 2afa27d0cdd789c5 on step 9
-    "3180be129f92d576"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 3180be129f92d576
+    "7f98014aae32a359"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4576,7 +4580,12 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 3157 (the chart's 3155, step 9's 3153): the chart's day line for line, with the colours hauled
 # down at sunset (54259) and hoisted at sunrise (82722)
-GATE_5C_MERCHANT_LINES = 3157
+# package 134 (carried fault 313, an order to anchor goes before the casts): 3143, fourteen lines
+# fewer, all of the swinging across the mark at her anchor told of at 2b-ii. The order there waited
+# a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
+# refused at once now, and a refusal just said is not said again. Every other line, every tick and
+# her end the same to the bit (TuningNotes, "The casts let be for the anchor")
+GATE_5C_MERCHANT_LINES = 3143
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4649,7 +4658,12 @@ GATE_5C_MERCHANT_DIGEST = (
     # from where it stood in the sea): one line, the lookout's of her at 94440, the same words with
     # another bearing and distance under them; the other 3,156 lines, every tick and her end the
     # same: was 3238f4ed0f59a9d2
-    "df9e0d2e3f011897"
+    # package 134 (carried fault 313), GATE_5C_MERCHANT_LINES's fourteen lines fewer; the other
+    # 3,141 lines, every tick and her end the same: was df9e0d2e3f011897
+    # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
+    # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
+    # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
+    "3e3f59d4ea4004b0"
 )
 
 
@@ -5229,7 +5243,10 @@ GATE_6A_INTENT_DIGEST = (
     # as GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was bcfb79de47bfac94
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 106620, as
     # GATE_5C_MERCHANT_DIGEST's; the other 2,103 lines the same: was df452077bf7d1012
-    "22afe7363d153f4c"
+    # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
+    # 29.0: the height written beside each sighting, and no line, moment or word besides: was
+    # 22afe7363d153f4c
+    "a49527a213ef77e4"
 )
 
 
@@ -5538,7 +5555,12 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 0254322926022acf
     # package 147, the step after the gate: the lookout's line of the Bec de la Chèvre at 94440, as
     # GATE_5C_MERCHANT_DIGEST's; the other 3,168 lines the same: was 5ab38507d792a633
-    "9ab5c2beb3aca2a3"
+    # package 134 (carried fault 313), the merchant passage's fourteen lines fewer, as
+    # GATE_5C_MERCHANT_DIGEST's; every other line the same: was 9ab5c2beb3aca2a3
+    # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
+    # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
+    # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
+    "0a2ae20df1292f30"
 )
 
 
@@ -6587,7 +6609,12 @@ def test_truth_7b_104_a_player_without_food_or_sleep_reads_the_urgent_lines_and_
     )
     assert answers["drink"].text.startswith("You drink at the scuttle-butt")
     assert answers["sleep at night"].text.startswith("You turn in below, in the cabin.")
-    assert said[-1][1:] == ("notable", "You wake, rested, on the quarterdeck.")
+    # carried fault 314 (the owner, 24 December 2026): rested, he wakes where he slept. OLD: "You
+    # wake, rested, on the quarterdeck."
+    assert said[-1][1:] == (
+        "notable",
+        "You wake, rested, in the cabin. Say 'come on deck' when you will come up.",
+    )
     cap = world.people.captain
     assert world.needs.words(cap) == "" and not cap.needs.asleep
     # an unseated person's needs never show
@@ -10038,9 +10065,11 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     """Spec M7 §22 (the owner's requirement of 2026-10-17): the business's region is
     wherever the player's ship is; crossing the Channel's edge at 3° W her business
     becomes the mid-Channel's, that region is peopled once, and a convoy sailing beside
-    her is carried over whole. At seed 7 the schooner from six miles west of the edge
-    crosses within two hours before a westerly, and the business's regions entered read
-    the west then the mid-Channel."""
+    her is carried over whole. The schooner from six miles west of the edge crosses within
+    two hours before a westerly, and the business's regions entered read the west then the
+    mid-Channel, which is peopled with traders and with a convoy and her escort. Seed 1 and
+    not the file's 7 since package 147: ships bound to and from St Malo are drawn again, and
+    at 7 the draws end in traders alone."""
     from freesail.world.geo import Position, destination
 
     sc = Scenario(
@@ -10051,13 +10080,27 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         variability=0.0,
         position={"lat_deg": 49.6, "lon_deg": -3.2},
         region="channel-west",
-        ports=["falmouth", "plymouth", "brest", "dartmouth", "weymouth", "st-malo"],
+        # Poole and Portsmouth beside Weymouth and St Malo (package 147, carried fault 184): old,
+        # the last two alone, and St Malo shut by her own track, so that every ship drawn was
+        # Weymouth's. Open now, she takes the draw's tries; from her to Weymouth the planner finds
+        # no way among the islands (carried fault 170), and at three seeds of four none is drawn
+        # from the two alone. When that is mended, take Poole and Portsmouth out
+        ports=[
+            "falmouth",
+            "plymouth",
+            "brest",
+            "dartmouth",
+            "weymouth",
+            "poole",
+            "portsmouth",
+            "st-malo",
+        ],
         nation="britain",
         business="on",
         ship_heading_deg=110.0,
         ship_speed_kn=5.0,
     )
-    w = make_world(SEED, "data/ships/topsail-schooner.yaml", sc)
+    w = make_world(1, "data/ships/topsail-schooner.yaml", sc)
     b = w.business
     assert b.region == "channel-west" and b.regions_entered == ["channel-west"]
     before = len(b.drawn)
@@ -10072,6 +10115,7 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
         v.position = Position(v.position.lat_deg + shift[0], v.position.lon_deg + shift[1])
     crossed = None
     for _ in range(12):
+        there = len(b.drawn)
         w.run(600)
         if b.region == "channel-mid":
             crossed = w.clock.tick
@@ -10079,6 +10123,8 @@ def test_truth_7_157_the_business_follows_the_ship_across_the_regions_edge_and_c
     assert crossed is not None and crossed <= 7200, (b.region, w.position)
     assert b.regions_entered == ["channel-west", "channel-mid"]
     assert len(b.drawn) > before
+    # peopled, and not given the one ship of the hour's draw alone, which falls there too
+    assert {"trade", "convoy", "escort"} <= {d.kind for d in b.drawn[there:]}
     assert all(not w.vessels.get(m).done for m in convoy.members)
 
 
@@ -13321,7 +13367,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
     # and she is not fought. It is the staging that keeps the peace, and no captain's judgement: she
     # is given a goal and no captain, so she goes round her four marks and judges nothing (with a
     # captain she chases from seven miles, and the tender is taken: the play's reader). Neither ship
-    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on
+    # has a round or a hit on her, neither has struck nor is a prize, and the lugger beats on: her
+    # marks lie at a mile, and she runs past them, to 1.25 miles in this wind and 1.44 in a
+    # south-wester (the play's reader), so she is asked for within 1.5 (1.1 before)
     lugger = next(v for v in w.vessels.vessels if v.name == "Renard")
     assert lugger.brain is None
     for ship in (raven, lugger):
@@ -13329,7 +13377,9 @@ def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_an
         assert not ship.struck and not ship.prize, (ship.name, ship.prize)
     beat = Position(50 + 8.5 / 60, -(3 + 42 / 60))
     assert lugger.cycle and [leg[0] for leg in lugger.plan] == ["to"] * 4
-    assert bearing_and_distance(lugger.position, beat)[1] < 1.1 * units.NAUTICAL_MILE
+    mile = units.NAUTICAL_MILE
+    assert all(bearing_and_distance(leg[1], beat)[1] < 1.1 * mile for leg in lugger.plan)
+    assert bearing_and_distance(lugger.position, beat)[1] < 1.5 * mile
     own = " ".join(
         e.text for e in w.log if e.kind not in ("world.order", "person.spoke", "free.line")
     ).lower()
@@ -14019,7 +14069,7 @@ def test_truth_7_278_the_masters_tide_in_the_block_is_norie_1805s():
     for (lat, lon), name in (
         (SPITHEAD, "Spithead"),
         ((51.2200, 1.4400), "the Downs"),
-        ((51.0619, 2.3691), "Dunkirk"),
+        ((51.0636, 2.3574), "Dunkirk"),
     ):
         w = _east_at(lat, lon, datetime(1805, 6, 12, 12, 0))
         words = w.navigation.tide_by_almanac()["words"]
@@ -14896,7 +14946,9 @@ LIGURIAN_PORTS = [
     "san-fiorenzo",
     "maddalena",
 ]
-AGINCOURT_SOUND = (41.1870, 9.3790)  # features/ligurian-sea.yaml's `agincourt-sound`
+# the middle of Agincourt Sound: features/ligurian-sea.yaml's `agincourt-sound` till package 147's
+# depth sweep, whose mark for one ship's anchorage lies 480 m to the west-north-west
+AGINCOURT_SOUND = (41.1870, 9.3790)
 
 
 def test_truth_7_297_agincourt_sound_holds_a_fleet_in_a_north_wester():
@@ -15006,7 +15058,7 @@ def test_truth_7_299_genoa_is_neutral_before_the_annexation_of_june_1805_and_hos
 
 # The Tyrrhenian's five (7-300 to 7-304), the region `tyrrhenian`
 TYRRHENIAN_PORTS = ["cagliari", "alghero", "civita-vecchia", "gaeta", "naples"]
-NAPLES_ROAD = (40.8289, 14.2638)  # features/tyrrhenian.yaml's `naples-road`
+NAPLES_ROAD = (40.8279, 14.2633)  # features/tyrrhenian.yaml's `naples-road`
 
 
 def test_truth_7_300_the_bay_of_naples_marks_are_seen_from_its_road_and_the_lantern_by_night():
@@ -18480,7 +18532,8 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
     anchorage of the coast in a northerly; the brief's phrase is not pinned.)"""
     from freesail.world.geo import bearing_and_distance
 
-    road = (42.2566, 3.1783)  # features/gulf-of-lion.yaml's `rosas-road`
+    # features/gulf-of-lion.yaml's `rosas-road` (old: 42.2566, 3.1783, before carried fault 352)
+    road = (42.25368, 3.17506)
     w = _cat_at(
         *road,
         datetime(1805, 6, 17, 12, 0),
@@ -18488,7 +18541,7 @@ def test_truth_7_494_a_frigate_lies_at_anchor_in_rosas_bay_through_a_northerly()
         wind_speed_kn=20.0,
         ship_heading_deg=0.0,
     )
-    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 7.7 m at the berth
+    assert 6.0 < w.chart.depth_at(w.position) < 25.0  # the grid's 13.0 m at the berth (7.7 before)
     w.submit("let go the best bower")
     w.run(600)
     assert any(e.kind == "ship.brought_up" for e in w.log)
@@ -18791,7 +18844,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
 
     chart = load_chart("atlantic-east")
     passages = {
-        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.138, 8.3198)],
+        "carloforte": [(39.86, 4.317), (39.76, 4.42), (39.04, 8.30), (39.1317, 8.3317)],
         "tunis": [
             (36.774, 3.12),
             (36.95, 3.30),
@@ -18801,7 +18854,7 @@ def test_truth_7_512_a_ship_sails_from_port_mahon_to_carloforte_and_from_algiers
             (37.42, 9.95),
             (37.40, 10.45),
             (36.95, 10.40),
-            (36.826, 10.34),
+            (36.8138, 10.3407),
         ],
     }
     for name, legs in passages.items():
@@ -18829,7 +18882,8 @@ def test_truth_7_513_bougies_road_lies_under_the_cape_sheltered_west_and_open_to
     from freesail.world.geo import bearing_and_distance
     from freesail.world.ports import load_port, port_files
 
-    road = (36.7560, 5.1021)  # features/sardinian-sea.yaml's `bougie-road`
+    # features/sardinian-sea.yaml's `bougie-road` (old: 36.7560, 5.1021, before carried fault 352)
+    road = (36.75089, 5.10743)
     w = _barb_at(*road, datetime(1805, 6, 20, 12, 0))
     assert 5.0 < w.chart.depth_at(w.position) < 25.0
     _, to_cape = bearing_and_distance(w.position, w.chart.feature("cape-carbon").position)
@@ -18856,7 +18910,7 @@ def test_truth_7_514_the_road_of_tunis_is_soft_mud_open_to_the_north_east():
     twenty knots for six hours."""
     from freesail.world.geo import bearing_and_distance
 
-    road = (36.826, 10.34)  # features/tunis-coast.yaml's `tunis-road`
+    road = (36.8138, 10.3407)  # features/tunis-coast.yaml's `tunis-road`
     w = _barb_at(
         *road,
         datetime(1805, 6, 20, 12, 0),
@@ -19461,10 +19515,11 @@ def test_truth_7_562_the_tides_level_by_sea_and_the_four_blocks_that_read_the_el
 def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     """Package 111 (f), reachable: of the ninety ports, the business's way in from the sea
     (`ships.approach_plan`, the land guard `ships.land_crossing`) crosses the grid's land for
-    four and the way out by the track to sea for four: Genoa's, Cartagena's and Oran's, whose
-    harbours the grid's modern moles close, and St Malo's, whose only way over the grid's water
-    is the Décollées along the coast, Faden's passage for small vessels (the lead's rulings of
-    2026-11-13: they stay shut);
+    three and the way out by the track to sea for three: Genoa's, Cartagena's and Oran's, whose
+    harbours the grid's modern moles close (the lead's rulings of 2026-11-13: they stay shut).
+    Old: St Malo's too, held shut because her only way over the grid's water was said to be the
+    Décollées; the grid has the Grande Porte, and her track goes by it (package 147, carried
+    fault 184; 7-1085);
     every other port has a way in and out clear of the land, and every way in but Royan's
     begins with open water in reach. Package 111's step 2b gave 21 ports tracks over the grid's
     water. Old: twenty-four in and twenty-four out (St Malo's, Dartmouth's, Toulon's, Lisbon's
@@ -19476,7 +19531,8 @@ def test_truth_7_563_the_ways_in_the_land_guard_refuses():
     ins = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-in:")}
     outs = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-out:")}
     opens = {f.key.split(":")[1] for f in audit.findings if f.key.startswith("f-open:")}
-    assert ins == outs == {"genoa", "cartagena", "oran", "st-malo"}  # old: 24 and 24
+    # old: 24 and 24; then these and St Malo
+    assert ins == outs == {"genoa", "cartagena", "oran"}
     assert opens == {"royan"}  # old: {"paimboeuf", "royan"}
     for pid in ("falmouth", "plymouth", "brest", "cadiz", "gibraltar", "bona", "barcelona"):
         assert pid not in ins | outs, pid

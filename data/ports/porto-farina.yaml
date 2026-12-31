@@ -16,6 +16,11 @@
 # grid's, and the road's mooring stands at the nearest water of its depth.
 #
 # The stance. The regency of Tunis's, the Bey's (the nations table, `tunis`), neutral to a King's ship as to every flag the table has; the Bey's ships and corsairs noted and not modelled. Prices FROM MEMORY or JUDGEMENT, sterling at the exchange, each good's note naming its source where a text names the trade.
+#
+# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's depth is kept,
+# 5 or 6 brazas: from 2.5 fathoms, where a frigate had not her circle, 680 m south-south-east into
+# 5.4. His "long mile off the beach" cannot be measured on this chart, whose shore the river has
+# carried out since: the mark is 1,100 m from it.
 
 id: porto-farina
 name: Porto Farina
@@ -26,19 +31,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: porto-farina-road
   name: the road of Porto Farina
-  lat_deg: 37.1524
-  lon_deg: 10.2469
+  lat_deg: 37.14680
+  lon_deg: 10.25000
   depth_fathoms: 5
 anchorage:
   feature: porto-farina-road
   name: the road of Porto Farina
-  lat_deg: 37.1524
-  lon_deg: 10.2469
+  lat_deg: 37.14680
+  lon_deg: 10.25000
 mooring:
   feature: porto-farina-road
   name: east of the fort on the left-hand point, a long mile off
-  lat_deg: 37.1524
-  lon_deg: 10.2469
+  lat_deg: 37.14680
+  lon_deg: 10.25000
   depth_fathoms: 5
   bottom: fine sand
 shore:

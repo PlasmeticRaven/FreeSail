@@ -31,7 +31,7 @@ from freesail import units  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.agents.remote import DeskError  # noqa: E402
 from freesail.api import queries  # noqa: E402
-from freesail.ui.server import Driver, create_app  # noqa: E402
+from freesail.ui.server import PICTURE_DEFAULT, Driver, create_app  # noqa: E402
 from tests.test_between_hulls import _brig_alongside  # noqa: E402
 
 WEIGHTS = "made-up-model-Q4, for the painter's seats"
@@ -113,7 +113,8 @@ def _in_a_boat(going: bool) -> tuple[Any, Any, Any, Canvas]:
     canvas = Canvas(5, 4)
     P.set_painter(w, Painter(canvas))
     if going:
-        order = f"send the boat to the {w.ship.name} with the captain"
+        w.run(60)  # the brig's lookout raises the frigate: her name is not had on his deck
+        order = "send the boat to the frigate with the captain"
     else:
         M.put_aboard(w, captain, w.own)
         assert h.visiting
@@ -145,6 +146,30 @@ def test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure(
         (asked,) = canvas.asked
         assert asked["view"] == "ship" and asked.get("from_boat") is True
         assert asked["snapshot"]["ship"]["name"] == ("X" if going else w.ship.name)
+    finally:
+        P.set_painter(w, None)
+
+
+def test_a_man_in_a_boat_sees_her_from_the_boat_where_a_game_draws_the_deck():
+    """What is seen from the deck is a picture's default (the owner on carried fault 278), and he
+    is on none: with no word more, or the orbit by name, she is seen from his boat as before, and a
+    thing to look at is refused in words."""
+    from freesail.agents import pictures as P
+    from freesail.agents import tools as T
+    from freesail.ui.painter import ORBIT, Painter
+
+    w, h, _captain, canvas = _in_a_boat(True)
+    P.set_painter(w, Painter(canvas, gl=True, orbit=ORBIT))
+    try:
+        for args in ({}, {"orbit": "yes"}):
+            view = T.call(h.world, h.station.name, "ship_view", args)
+            assert "picture" in view and view["readings"] == {}, view
+            asked = canvas.asked[-1]
+            assert asked.get("from_boat") is True and "aim" not in asked and "orbit" not in asked
+        drawn = len(canvas.asked)
+        told = T.call(h.world, h.station.name, "ship_view", {"focused_on": w.ship.name})
+        assert told["words"].startswith("From the boat there is no deck to look from"), told
+        assert len(canvas.asked) == drawn
     finally:
         P.set_painter(w, None)
 
@@ -245,9 +270,8 @@ def _agents(console: Any) -> None:
     pictures.set_painter(console.world, console.painter)
 
 
-def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
-    tmp_path,
-):
+@pytest.mark.parametrize("picture", ["plain", PICTURE_DEFAULT])
+def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(tmp_path, picture):
     """A squadron's captains on three hulls (the frigate the player follows, and two brigs of
     their own) each ask the chart and the ship's view. Every request the painter hands its
     browser is the asking station's own hull's: her id, her ship's name and drawing, her own
@@ -261,7 +285,11 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
     driver.add_listener(lambda m: sent.append(json.loads(json.dumps(m))))
     canvas = Canvas(5, 4)
     app = create_app(
-        driver, consent_records=_consent(tmp_path), saves_dir=tmp_path / "s", canvas=canvas
+        driver,
+        consent_records=_consent(tmp_path),
+        saves_dir=tmp_path / "s",
+        canvas=canvas,
+        picture=picture,
     )
     with driver.lock:
         own = queries.reckoning_block(w)
@@ -292,7 +320,15 @@ def test_each_hulls_station_painted_from_her_own_hull_and_given_its_own(
             assert got["track"] == want["track"], ship
         drawing = next(a["ship"] for a in mine if a["view"] == "ship")
         assert drawing and drawing["name"] == name, ship
-        assert next(a for a in mine if a["view"] == "ship")["facing"] == 90.0
+        view = next(a for a in mine if a["view"] == "ship")
+        if picture == "plain":  # from off her starboard beam; else from her deck, looking that way
+            assert view["facing"] == 90.0 and "aim" not in view
+        else:
+            assert (
+                view["gl"]
+                and view["aim"]["deck"]
+                and view["aim"]["stand"]["place"] == "quarterdeck"
+            )
     # no station aboard another hull is served the player's: not her name, not her account
     frigate = reckonings[""]
     for ship in ("X", "Y"):
@@ -428,7 +464,7 @@ def test_a_man_in_a_boat_is_drawn_no_chart_going_or_coming_and_sees_the_boats_ow
     from tests.test_between_hulls import _run_until, _seat, _stages
 
     w, b, hull = _brig_alongside()
-    stage, act = _stages(w.ship.name)
+    stage, act = _stages()
     h = _seat(hull, act)
     captain = hull.people.captain
     canvas = Canvas(5, 4)

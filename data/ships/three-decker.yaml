@@ -179,13 +179,17 @@ hull:
       form.stern.lights_m: judged
       form.head: sourced
 spars:
-# fore lower mast 110 ft (the 74's (Dragon's: Lavery 1985 p. 19, Table 10) x 1.15 (Con-D §4.1, JUDGEMENT)), its head 15 ft 3 in by Steel's rule; stepped on the keel, its heel 6.79 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
+# fore lower mast 110 ft (the 74's (Dragon's: Lavery 1985 p. 19, Table 10) x 1.15 (Con-D §4.1, JUDGEMENT)), its head 15 ft 3 in by Steel's rule; stepped on the keel, its heel 6.79 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 15.3 ft below the cap: a third of the topmast's 66.4 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 23.37
   rake_deg: 0.0
   height_m: 22.7
   rating_kn: 902.8
+  top:
+    height_m: 18.04
+    breadth_m: 6.75
+    length_m: 5.06
 # fore topmast 66 ft 5 in, the 74's x 1.15 (JUDGEMENT), its hoist above the lower cap the length less the lower mast head, its head 7 ft 5 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -236,25 +240,30 @@ spars:
   height_m: 51.0
   brace_limit_deg: 68
   rating_kn: 7.0
-# main lower mast 124 ft 2 in (by Steel's rule, half the lower deck and the extreme breadth (Steel 1794 vol. I p. 39) on her sister's, the 74's 108 ft x 1.15 (Con-D §4.1)), its head 17 ft 3 in by Steel's rule; stepped on the keel, its heel 5.88 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
+# main lower mast 124 ft 2 in (by Steel's rule, half the lower deck and the extreme breadth (Steel 1794 vol. I p. 39) on her sister's, the 74's 108 ft x 1.15 (Con-D §4.1)), its head 17 ft 3 in by Steel's rule; stepped on the keel, its heel 5.88 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 17.2 ft below the cap: a third of the topmast's 74.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -3.47
   rake_deg: 0.0
   height_m: 26.5
   rating_kn: 1465.5
+  top:
+    height_m: 21.24
+    breadth_m: 7.58
+    length_m: 5.68
 # main topmast 74 ft 7 in, the 74's x 1.15 (JUDGEMENT), its hoist above the lower cap the length less the lower mast head, its head 8 ft 3 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn.
 - id: main.topmast
   class: topmast
   steps_on: main.mast
   height_m: 17.5
   rating_kn: 560.8
-# main topgallant mast 37 ft 11 in, the 74's x 1.15 (JUDGEMENT), with its royal pole, one stick: its height the length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16 and p. 42; the 74's). Provisional (truth 9), see gen_ships.py. Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
+# main topgallant mast 37 ft 11 in, the 74's x 1.15 (JUDGEMENT), with its royal pole, one stick: its height the length less its square head of 3 1/2 in to a yard, up to the stop, above the topmast cap; Steel's long pole-head, two-thirds of the length to the stop, set up from the stop above it (Steel 1794 vol. I p. 16 and p. 42; the 74's). Provisional (truth 9), see gen_ships.py. Her lookout stands at where the royal pole begins, on the eyes of the topgallant rigging (Hall, Fragments of Voyages and Travels, 1840 edition, p. 60: the Leander, 50, 24 February 1805); judgement for her class. Rating: main.topgallant, main.royal, main.topgallant_staysail in 25 kn.
 - id: main.topgallant_mast
   class: topgallant_mast
   steps_on: main.topmast
   height_m: 7.9
   rating_kn: 68.5
+  lookout_m: 51.9
 # main royal pole, the topgallant mast's own long pole-head (Steel 1794 vol. I p. 16 and p. 42), filed as a royal mast stepped on it as the 74's, so that the royal yard has its own spar. Provisional (truth 9), see gen_ships.py. Rating: main.royal in 20 kn.
 - id: main.royal_mast
   class: royal_mast
@@ -293,13 +302,17 @@ spars:
   height_m: 58.6
   brace_limit_deg: 70
   rating_kn: 9.5
-# mizzen lower mast 107 ft 6 in (the 74's (Dragon's: Lavery 1985 p. 19, Table 10) x 1.15 (Con-D §4.1, JUDGEMENT)), its head 11 ft 11 in by Steel's rule; stepped on the keel, its heel 9.03 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
+# mizzen lower mast 107 ft 6 in (the 74's (Dragon's: Lavery 1985 p. 19, Table 10) x 1.15 (Con-D §4.1, JUDGEMENT)), its head 11 ft 11 in by Steel's rule; stepped on the keel, its heel 9.03 ft above the keel's top, the 74's x 1.15 (JUDGEMENT), standing through three decks; its place PB-039's stump above the rail, upright within the reading (Pages §5.7, §11.5; ruling 5). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 11.9 ft below the cap: a third of the topmast's 54.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
 - id: mizzen.mast
   class: mast
   x_m: -18.94
   rake_deg: 0.0
   height_m: 22.3
   rating_kn: 557.0
+  top:
+    height_m: 18.66
+    breadth_m: 5.57
+    length_m: 4.18
 # mizzen topmast 54 ft 10 in, the 74's x 1.15 (JUDGEMENT), its hoist above the lower cap the length less the lower mast head, its head 5 ft 4 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail in 40 kn.
 - id: mizzen.topmast
   class: topmast

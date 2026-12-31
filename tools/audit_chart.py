@@ -32,7 +32,9 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     the depth the file gives against the chart's; each spot inside a region's bounds;
     its nations in the table and its dated rows whole; and **reachable**: a way
     in from open water to its anchorage and out again that crosses no land by the game's
-    own test (`ships.land_crossing` over `ships.approach_plan` and the track to sea).
+    own test (`ships.land_crossing` over `ships.approach_plan` and the track to sea); and
+    the way in read whole, as a ship is made by it (`Planner.legs_for`: the business's,
+    whose guard reads the legs past her anchor too), package 147.
 (g) **the marks**: a headland, town, light or other mark ashore standing in the water,
     a rock or shoal standing on the land, beyond the grid's reach of the shore
     (`MARK_REACH_CELLS`, a cable at the least), unless it stands on a rock or an island
@@ -54,6 +56,15 @@ but the arithmetic of what it reports. It changes nothing. The checks, by letter
     gives it from its sheet. A raise of the land can leave every road, mark and track as
     deep as it was and shut a river at its narrows, where no ship of the game's goes
     (step 4's known faults); no other check asks it.
+(k) **the berths joined** (package 147, carried fault 184): from every port's mooring to its
+    anchorage, and from its anchorage to its outer road, the ship that lies there can leave:
+    at the highest of the tide the best way out by water holds the draught of the deepest
+    ship that lies there afloat at the lowest (at a mooring, no more than its file lets in).
+    A berth in a pool the chart shuts passes every other check: its depth is right, and its
+    track is judged by the land alone. It stops at the outer road, and where two of a port's
+    three places are one spot nothing is asked of them. Its entry on the known list says the
+    least the way held when it was listed (`least_m`), and a way shoaler than that by
+    `SHOALER_M` is found again.
 
 **The ratchet** (`tools/audit_chart_known.yaml`): every finding of the first run listed by
 its key, with its place, its reason in a line and whose it is; `tests/test_chart_audit.py`
@@ -98,6 +109,10 @@ from freesail.world.chart import (  # noqa: E402
 from freesail.world.geo import Position, bearing_and_distance, destination  # noqa: E402
 from freesail.world.weather import load_climatology  # noqa: E402
 
+# A listed berth's way is found again when it holds less than its entry says by more than this
+# (JUDGEMENT: the grain of a sounding on a cell's slope; the least of the fifteen is short by 0.1).
+SHOALER_M = 0.1
+
 # beside the tool and not under data/ (package 111's ruling 4, the chart session's tracks step;
 # old: data/charts/audit-known.yaml): the build's fingerprint hashes every file under data/
 # but the chart's tiles and its heights' tiles (`core/world.fingerprint_of`), so an edit of a
@@ -108,7 +123,13 @@ KNOWN_PATH = ROOT / "tools" / "audit_chart_known.yaml"
 WATERS_PATH = ROOT / "tools" / "chart_waters.yaml"
 # the box a water's way is sought in, where the list gives none: so far past its two ends
 WATERS_PAD_DEG = 0.02
+# The box a berth's way out is sought in (check (k)): half as far again as the two spots lie
+# apart, within these bounds (JUDGEMENT: half a mile, and three), and the widest before a
+# berth is said to be shut (Santander's way out goes round outside the first).
+BERTH_PAD_LEAST_DEG = 0.01
+BERTH_PAD_MOST_DEG = 0.05
 PORTS_DIR = ROOT / "data" / "ports"
+SHIPS_DIR = ROOT / "data" / "ships"
 SCENARIOS_DIR = ROOT / "data" / "scenarios"
 NATIONS_PATH = ROOT / "data" / "nations.yaml"
 CHART_NAME = "atlantic-east"
@@ -241,7 +262,7 @@ TILE_SPAN_DEG = 1536.0 / 3600.0
 # The positions a finding names (the worst first).
 WORST = 3
 
-LETTERS = "abcdefghij"
+LETTERS = "abcdefghijk"
 
 
 @dataclass
@@ -256,6 +277,9 @@ class Finding:
     count: int
     words: str
     worst: list[str] = field(default_factory=list)
+    # the least water of the way, metres over the datum, where the finding is of one: None where
+    # no way by water is found, or where the check is of something else
+    least_m: float | None = None
 
     def line(self) -> str:
         where = f" (worst: {'; '.join(self.worst)})" if self.worst else ""
@@ -1222,8 +1246,30 @@ def check_ports(
                 )
             )
         from freesail.world.brains import _plan_of_legs
-        from freesail.world.captains import Planner
+        from freesail.world.captains import Intent, Planner
 
+        # the same way in read whole, with whatever the planner lays past her anchor: the guard at
+        # a ship's making reads it so (`ships.vessel_from_spec`), and refuses her for it
+        if not crossing:
+            bound = SimpleNamespace(chart=chart, dealings=SimpleNamespace(ports={pid: port}))
+            whole = _plan_of_legs(
+                Planner(bound).legs_for(
+                    Intent("passage", f"bound for {port.name}", destination=pid), first
+                )
+            )
+            crossing = land_crossing(world, first, whole)
+            if crossing:
+                audit.add(
+                    Finding(
+                        "f",
+                        f"f-made:{pid}",
+                        home,
+                        1,
+                        f"no ship can be made bound for {port.name}: her plan, read past her "
+                        f"anchor, {crossing}",
+                        [fmt(port.outer_road.position.lat_deg, port.outer_road.position.lon_deg)],
+                    )
+                )
         out = _plan_of_legs(Planner(world)._port_track(port, "to_sea")) or [
             ("to", port.outer_road.position, port.outer_road.name)
         ]
@@ -1512,12 +1558,18 @@ def best_way(
         return seen[at]
 
     start, end = cell_of(a), cell_of(b)
+
+    def off(at: tuple[int, int]) -> int:
+        """How far from the end, so that among ways as deep the search goes toward it and
+        does not flood the water behind."""
+        return (at[0] - end[0]) ** 2 + (at[1] - end[1]) ** 2
+
     # from the inner end: a river's own water is little, and the search ends as it comes out
     best = {start: ground(start)}
     came: dict[tuple[int, int], tuple[int, int]] = {}
-    queue = [(best[start], start)]
+    queue = [(best[start], off(start), start)]
     while queue:
-        top, at = heapq.heappop(queue)
+        top, _off, at = heapq.heappop(queue)
         if at == end:
             break
         if top > best[at]:
@@ -1530,7 +1582,7 @@ def best_way(
             if math.isfinite(higher) and higher < best.get(to, math.inf):
                 best[to] = higher
                 came[to] = at
-                heapq.heappush(queue, (higher, to))
+                heapq.heappush(queue, (higher, off(to), to))
     if end not in best or not math.isfinite(best[end]):
         return None
     way = [end]
@@ -1545,6 +1597,16 @@ def best_way(
     return float(least), place, line
 
 
+def box_about(a: Position, b: Position, pad: float) -> dict[str, float]:
+    """The box about two places, `pad` degrees beyond them each way."""
+    return {
+        "south": min(a.lat_deg, b.lat_deg) - pad,
+        "north": max(a.lat_deg, b.lat_deg) + pad,
+        "west": min(a.lon_deg, b.lon_deg) - pad,
+        "east": max(a.lon_deg, b.lon_deg) + pad,
+    }
+
+
 def load_waters(path: Path = WATERS_PATH) -> list[dict[str, Any]]:
     """The named waters of check (j), each with its ends, its box and its band."""
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -1554,14 +1616,7 @@ def load_waters(path: Path = WATERS_PATH) -> list[dict[str, Any]]:
 def water_way(chart: Chart, w: dict[str, Any]) -> tuple[float, Position, list[Position]] | None:
     """The best way of one named water, in its box or in the box about its two ends."""
     a, b = Position(*map(float, w["in"])), Position(*map(float, w["to"]))
-    pad = WATERS_PAD_DEG
-    box = w.get("within") or {
-        "south": min(a.lat_deg, b.lat_deg) - pad,
-        "north": max(a.lat_deg, b.lat_deg) + pad,
-        "west": min(a.lon_deg, b.lon_deg) - pad,
-        "east": max(a.lon_deg, b.lon_deg) + pad,
-    }
-    return best_way(chart, a, b, box)
+    return best_way(chart, a, b, w.get("within") or box_about(a, b, WATERS_PAD_DEG))
 
 
 def check_waters(audit: Audit, chart: Chart, waters: list[dict[str, Any]] | None = None) -> None:
@@ -1585,6 +1640,92 @@ def check_waters(audit: Audit, chart: Chart, waters: list[dict[str, Any]] | None
                     "j", f"j-water:{w['id']}", str(w["region"]), 1, f"{w['name']}: {words}", [where]
                 )
             )
+
+
+def ships_draughts(folder: Path = SHIPS_DIR) -> list[float]:
+    """The draughts of the game's ships, metres, the deepest first."""
+    docs = (yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in folder.glob("*.yaml"))
+    found = {float(d["hull"]["draught_m"]) for d in docs if "draught_m" in (d.get("hull") or {})}
+    return sorted(found, reverse=True)
+
+
+def check_berths(audit: Audit, chart: Chart, tide: T.Tide, ports_dir: Path = PORTS_DIR) -> None:
+    """(k) Each port's mooring joined to its anchorage, and its anchorage to its outer road,
+    for the ship that lies there: no room under her keel is asked, at the very top of the
+    tide, so that a finding is a berth no such ship can leave at all."""
+    from freesail.world.brains import _plan_of_legs
+    from freesail.world.captains import Planner
+    from freesail.world.ports import load_port
+    from freesail.world.regimes import tide_span
+
+    planner = Planner(SimpleNamespace(chart=chart, dealings=None))
+    ships = ships_draughts()
+    read = 0
+    for path in sorted(ports_dir.glob("*.yaml")):
+        try:
+            port = load_port(path, chart)
+        except Exception:  # noqa: BLE001, S112 - check (f) says it
+            continue
+        low, high = tide_span(tide, port.anchorage.position)
+        for inner, outer in (("mooring", "anchorage"), ("anchorage", "outer_road")):
+            a, b = getattr(port, inner), getattr(port, outer)
+            if a.position == b.position:
+                continue
+            here = chart.depth_at(a.position)
+            if here is None:
+                continue  # check (f) says it
+            draught = next((d for d in ships if d <= here + low), 0.0)
+            if a.deep_draught_ft is not None:
+                draught = a.deep_draught_ft * units.FOOT
+            if draught <= 0.0:
+                continue
+            read += 1
+            need = draught - high
+            # the straight line and the port's own track, before any search
+            if inner == "anchorage":
+                track = _plan_of_legs(planner._port_track(port, "to_sea"))
+            else:
+                into = planner._port_track(port, "in")
+                track = [("to", leg.position, leg.words) for leg in reversed(into)]
+            held: tuple[float, Position] | None = None
+            for plan in ([("to", b.position, b.name)], track):
+                legs = _least_depth(chart, a.position, plan)
+                if legs and all(d is not None for d, _, _ in legs):
+                    d, where, _ = min(legs, key=lambda leg: leg[0])
+                    if held is None or d > held[0]:
+                        held = d, where
+            apart = max(
+                abs(a.position.lat_deg - b.position.lat_deg),
+                abs(a.position.lon_deg - b.position.lon_deg),
+            )
+            near = min(max(BERTH_PAD_LEAST_DEG, apart / 2.0), BERTH_PAD_MOST_DEG)
+            for pad in dict.fromkeys((near, BERTH_PAD_MOST_DEG)):
+                if held is not None and held[0] >= need:
+                    break
+                box = box_about(a.position, b.position, pad)
+                way = best_way(chart, a.position, b.position, box)
+                if way is not None and (held is None or way[0] > held[0]):
+                    held = way[0], way[1]
+            if held is not None and held[0] >= need:
+                continue
+            what = inner.replace("_", " ")
+            to = outer.replace("_", " ")
+            words, where = f"no way by water to its {to}", a.position
+            if held is not None:
+                words, where = f"{_depth_words(held[0])} on the best way to its {to}", held[1]
+            audit.add(
+                Finding(
+                    "k",
+                    f"k-shut:{port.id}:{inner}",
+                    chart.region_at(port.anchorage.position) or "",
+                    1,
+                    f"{port.name}'s {what} is shut in: {words}, where a ship of {draught:.1f} m "
+                    f"lies and the tide's highest is {high:.1f} m",
+                    [fmt(where.lat_deg, where.lon_deg)],
+                    None if held is None else round(held[0], 2),
+                )
+            )
+    audit.info.append(f"(k) {read} berths tried for the ship that lies there")
 
 
 def check_scenarios(
@@ -1705,6 +1846,8 @@ def run(step: float = SAMPLED_STEP_DEG, letters: str = LETTERS) -> Audit:
         timed("i", check_tiles, audit, manifest)
     if "j" in letters:
         timed("j", check_waters, audit, chart)
+    if "k" in letters:
+        timed("k", check_berths, audit, chart, tide)
     return audit
 
 
@@ -1723,13 +1866,28 @@ def unlisted(audit: Audit, known: dict[str, dict[str, Any]]) -> list[Finding]:
 
 
 def over_ceiling(audit: Audit, known: dict[str, dict[str, Any]]) -> list[Finding]:
+    """The listed findings that are worse than they were listed: more of them than the entry's
+    `most`, or a way that holds less water than its `least_m`."""
     return [
         f
         for f in audit.findings
         if f.key in known
-        and known[f.key].get("most") is not None
-        and f.count > int(known[f.key]["most"])
+        and (
+            (known[f.key].get("most") is not None and f.count > int(known[f.key]["most"]))
+            or _shoaler(f, known[f.key])
+        )
     ]
+
+
+def _shoaler(f: Finding, entry: dict[str, Any]) -> bool:
+    """Whether a berth's way out (k) holds less than its entry on the known list says, or none is
+    left at all. An entry of (k) that says no figure answers for nothing."""
+    if f.check != "k":
+        return False
+    listed = entry.get("least_m")
+    if listed is None:
+        return True
+    return f.least_m is None or f.least_m < float(listed) - SHOALER_M
 
 
 def report(audit: Audit, known: dict[str, dict[str, Any]] | None = None) -> str:

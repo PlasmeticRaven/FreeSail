@@ -15,6 +15,13 @@
 # The stance. The capital of the Two Sicilies: the King of Naples', neutral by the treaty of 1801 with France until the French occupation of 1806: neutral to a King's ship, to an American and to a Frenchman, open to his own; the King's
 # arsenal a yard. The modern port's works are the grid's: the road is laid off the old
 # mole. No period sheet read: `datum: unverified`. Prices JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). The Derrotero's words are kept:
+# south-south-east of the light, less than a mile off, where L'Abeille lay in 16 fathoms of fine
+# sand. The mark was in 11.2; it is 120 m south-south-west, in 16.0, two thirds of a mile from the
+# lantern. Smith's marks of 1818, St Elmo on with the light-house and Posilipo open south of the
+# Castle dell'Ovo, now cross among the modern port's moles, where a frigate has no room, so the
+# pilot gives the other's.
 
 id: naples
 name: Naples
@@ -25,14 +32,14 @@ datum: unverified   # no period sheet read; no published level read for the Ital
 outer_road:
   feature: naples-road
   name: the road of Naples
-  lat_deg: 40.8289
-  lon_deg: 14.2638
+  lat_deg: 40.82790
+  lon_deg: 14.26330
   depth_fathoms: 16
 anchorage:
   feature: naples-road
   name: the road of Naples
-  lat_deg: 40.8289
-  lon_deg: 14.2638
+  lat_deg: 40.82790
+  lon_deg: 14.26330
   depth_fathoms: 16
 mooring:
   # package 111 (the lead's ruling): moved onto its sounding
@@ -65,7 +72,7 @@ pilot:
   words:
     channel: "Come in between Capri and Ischia, the bay clean and deep; bring the lantern north-north-west and steer for it with the lead going."
     marks: "Vesuvius smoking by day and burning by night to the east; St Elmo on its hill over the city; the lantern on its high tower at the elbow of the mole; the Castle dell'Ovo on its rock; Posilipo point to the west."
-    anchorage: "Anchor with St Elmo on with the lantern and Posilipo a sail's breadth open south of the Castle dell'Ovo, in fourteen to eighteen fathoms, mud and clay; men of war lie a mile south-south-east of the lantern. A south-wester sends in a great swell."
+    anchorage: "Anchor south-south-east of the lantern, less than a mile off, in sixteen fathoms, mud and clay with fine sand; men of war lie out to a mile. A south-wester sends in a great swell."
     tide: "It is high water about twenty minutes after eleven at full and change, and the water rises a foot or two at most."
 
 tide:

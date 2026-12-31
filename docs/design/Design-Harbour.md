@@ -40,7 +40,7 @@ The last column says where I found it. "maker" is the scenario maker's tab; "sta
 | 8 | How fast the clock runs (compression) | Page | start form; `--time` |
 | 9 | The pace: the pace rule, lockstep, or free-running | Page | start form "Pace"; `--lockstep`, `--free-running` |
 | 10 | The clock eased to 1x when a station is sampled or speaks | Page | start form tick box; `--ease-on-station` |
-| 11 | How many other ships are fully crewed at once, and within how many miles | Page | start form "Crewed cap", "Crewed range"; `--crewed-cap`, `--crewed-range` |
+| 11 | How many other ships are fully crewed at once, and within how many miles; whether one with someone seated aboard is however far off (carried fault 443) | Page | start form "Ships fully crewed at once", "Within (miles)", "A ship with someone seated aboard"; `--crewed-cap`, `--crewed-range`, `--crewed-stationed` |
 | 12 | The sea's business (trade, fishermen, cruisers) on or off over the scenario | Page | start form "Business"; `--business` |
 | 13 | A director's brief given at the start | Page | start form "Director's brief"; `--director-brief` |
 | 14 | A book of standing orders read at the start | Page | start form "Standing orders"; `--standing-orders` |
@@ -150,7 +150,7 @@ The last column says where I found it. "maker" is the scenario maker's tab; "sta
 | 86 | The business on or off | Page | maker "Business"; `business` |
 | 87 | The business thinner or thicker (a number) | File | `business: 0.5` |
 | 88 | The crewed budget written into the scenario | Page | maker; `crewed.cap`, `crewed.range_nm` |
-| 89 | Ships kept crewed while on their station | File | `crewed.stationed` (`world/crews.py`) |
+| 89 | A ship with someone seated aboard kept fully crewed however far off | Page | maker; `crewed.stationed` (`world/crews.py`; the page since carried fault 443) |
 | 90 | Which ports are in play | Page | maker "Ports", a list of ids typed; `ports` |
 | 91 | A port's state at the start: closed to a nation, blockaded and by whom, letters waiting, news | File | `ports` as a mapping (`closed_to`, `state`, `blockade`, `letters`, `news`). The maker greys the field out |
 | 92 | Orders to the world by the clock | Page | maker's world orders table, as a line of text; `world_orders` |

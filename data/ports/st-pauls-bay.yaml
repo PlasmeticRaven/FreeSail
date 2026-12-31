@@ -10,6 +10,12 @@
 # and 445); the holder outside the walls during the blockade JUDGEMENT. No yard: the
 # merchants' stores and Valletta's yard at hand. Prices FROM MEMORY or JUDGEMENT, in
 # sterling; Malta's trade (Purdy 1826, pp. 159 to 160) with the small place's own.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Purdy's words are kept,
+# "abreast the little harbour on the starboard hand going in", 10 to 6 fathoms. The mark was under
+# the other shore, in 4.8; it is 840 m north-west, in 9.1. By judgement: Purdy does not name the
+# harbour and the chart has none, and it is taken for Mistra's, at 35.9575 N 14.3915 E, half a
+# mile west-north-west of the mark.
 
 id: st-pauls-bay
 name: St Paul's Bay
@@ -23,19 +29,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: st-pauls-bay
   name: the mouth of St Paul's Bay
-  lat_deg: 35.9486
-  lon_deg: 14.4080
+  lat_deg: 35.95430
+  lon_deg: 14.40190
   depth_fathoms: 8
 anchorage:
   feature: st-pauls-bay
   name: St Paul's Bay
-  lat_deg: 35.9486
-  lon_deg: 14.4080
+  lat_deg: 35.95430
+  lon_deg: 14.40190
 mooring:
   feature: st-pauls-bay
   name: St Paul's Bay, abreast the little harbour
-  lat_deg: 35.9486
-  lon_deg: 14.4080
+  lat_deg: 35.95430
+  lon_deg: 14.40190
   depth_fathoms: 8
   bottom: soft mud and clay
 shore:

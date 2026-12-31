@@ -19,6 +19,11 @@
 #
 # The stance: French, hostile to a King's ship, open to a neutral (data/nations.yaml).
 # Prices FROM MEMORY or JUDGEMENT; sterling at the exchange.
+#
+# The mark, read against its pilot (package 147, the depth sweep). Faden's words are kept, under
+# the castle in 8, 10 or 15 fathoms by the distance from the shore: from 5.4 fathoms, 760 m
+# north-north-east into 9.4, a mile from the castle. The mark's ground, "sand and mud", had no
+# source and no pilot read gives one: it is not given.
 
 id: le-palais
 name: Palais
@@ -29,13 +34,13 @@ datum: unverified
 outer_road:
   feature: palais-road
   name: the road under the castle of Palais
-  lat_deg: 47.3570
-  lon_deg: -3.1420
+  lat_deg: 47.36290
+  lon_deg: -3.13690
 anchorage:
   feature: palais-road
   name: the road under the castle of Palais
-  lat_deg: 47.3570
-  lon_deg: -3.1420
+  lat_deg: 47.36290
+  lon_deg: -3.13690
 mooring:
   name: the harbour of Palais
   lat_deg: 47.34800

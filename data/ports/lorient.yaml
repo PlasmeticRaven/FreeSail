@@ -50,7 +50,8 @@ anchorage:
   lat_deg: 47.7130
   lon_deg: -3.3620
 mooring:
-  # package 111 (the lead's ruling): moved onto its sounding, off the mark pennemane-road
+  # package 111 (the lead's ruling): moved onto its sounding; the chart's mark followed it in package 147
+  feature: pennemane-road
   name: the road of Pennemané
   lat_deg: 47.73483
   lon_deg: -3.35093

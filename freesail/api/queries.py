@@ -17,6 +17,7 @@ milestone 0 point ship (no parts): the part lists are then empty.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from freesail import units
@@ -31,6 +32,7 @@ from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, Sail, SailState, Spar, booms, sail_room
 from freesail.ship.schema import PROFILE_KEYS, STERN_KEYS, HullForm, HullProfile
+from freesail.world import stands
 from freesail.world.boats import boat_place, boats_in_tow_now, served_boats
 
 
@@ -275,6 +277,9 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
         # what the player's person has where he stands (package 65, step 4; decision 59):
         # the rows not to be had there, each with where it is, for the instruments pane
         "knowledge": knowledge_block(world),
+        # package 135 (the deck view's places): where the player stands in the ship shown, for the
+        # view from her deck; None where the ship is not seen from it, or he is in another
+        "stand": stands.served(world, stands.players(world)),
     }
     # On the sphere the ship's plane metres from the start are the truth's track, and the
     # chart is drawn about the reckoning; they leave the snapshot with the position.
@@ -450,7 +455,8 @@ def agents_state(world: World) -> list[dict[str, Any]]:
     return [agent.snapshot() for agent in world.agents.values()]
 
 
-def _spar_entry(s: Spar) -> dict[str, Any]:
+def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
+    top = tops.get(s.id)  # a lower mast's, from her file (package 135): none where she has none
     return {
         "id": s.id,
         "class": s.cls,
@@ -464,6 +470,7 @@ def _spar_entry(s: Spar) -> dict[str, Any]:
         "rake": s.rake,
         "rating_kn": s.rating_kn,
         "rigged_out": s.rigged_out,  # studding sail booms, a driver's boom; true for the rest
+        **({"top": asdict(top)} if top is not None else {}),
     }
 
 
@@ -605,7 +612,8 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     """Everything a drawing needs to build the ship once: parts, dimensions, roles.
 
     Spars carry their class, `x_m` (root spars only; a child spar stands at its
-    parent's x), `height_m`, `length_m`, parent, side and brace angle. Sails
+    parent's x), `height_m`, `length_m`, parent, side and brace angle, and a lower mast her
+    `top` where she has one (package 135: its height, breadth and length). Sails
     carry class, roles, area, state, reefs, sheet angle and centre height.
     The hull carries its principal dimensions, and its profile where the file gives one
     (package 75: the side, the decks and the ports; absent otherwise), with the hull as drawn
@@ -631,11 +639,12 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     # SW-1)
     fit = getattr(ship, "fit_spec", None)
     action = viewer_guns.served(profile, ship.guns.values(), getattr(fit, "charges", None))
+    tops = {s.id: s.top for s in ship.spec.spars if s.top is not None}
     return {
         "name": ship.name,
         "rig": ship.spec.rig,
         "hull": hull,
-        "spars": [_spar_entry(s) for s in ship.spars.values()],
+        "spars": [_spar_entry(s, tops) for s in ship.spars.values()],
         "sails": [_sail_entry(s) for s in ship.sails.values()],
         "lines": [_line_entry(ln) for ln in ship.lines.values()],
         "groups": {g: list(m) for g, m in ship.groups.items()},

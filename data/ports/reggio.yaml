@@ -21,6 +21,12 @@
 # retire on Scylla (vol. 4, p. 294). The days of its
 # taking are not read: the rows keep France's from March 1806, said and not modelled.
 # Prices FROM MEMORY or JUDGEMENT, in sterling.
+#
+# The mark, read against its pilot (package 147, the depth sweep). One word of the pilots' is
+# lost, the distance. Norie anchors in 20 to 10 fathoms half a mile to three quarters off, and
+# Purdy close to the shore, the bank's edge steep: the chart has 48 fathoms at half a mile, so the
+# mark keeps the depth and is a third of a mile off, 120 m west of where it was, in 15.5 (8.3
+# before).
 
 id: reggio
 name: Reggio
@@ -34,19 +40,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: reggio-road
   name: the road of Reggio
-  lat_deg: 38.1084
-  lon_deg: 15.6406
+  lat_deg: 38.10860
+  lon_deg: 15.63930
   depth_fathoms: 15
 anchorage:
   feature: reggio-road
   name: the road of Reggio
-  lat_deg: 38.1084
-  lon_deg: 15.6406
+  lat_deg: 38.10860
+  lon_deg: 15.63930
 mooring:
   feature: reggio-road
   name: the road of Reggio
-  lat_deg: 38.1084
-  lon_deg: 15.6406
+  lat_deg: 38.10860
+  lon_deg: 15.63930
   depth_fathoms: 15
   bottom: sand
 shore:
@@ -73,7 +79,7 @@ pilot:
   words:
     channel: "The shore is clear and steep; the bank's edge falls away fast, so anchor close in."
     marks: "The town along its Marina with the cathedral; Cape Pellaro to the south; Messina across the strait."
-    anchorage: "Ten to twenty fathoms half a mile to three quarters off the shore; the bank is steep-to."
+    anchorage: "Ten to twenty fathoms a third of a mile off the shore; the bank is steep-to."
     tide: "The Faro's stream runs off the town, north and south by turns."
 
 tide:

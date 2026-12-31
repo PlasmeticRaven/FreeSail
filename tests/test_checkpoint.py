@@ -216,9 +216,14 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
     assert world.clock.tick == tick + A_GLASS
     # written before the stamp: one line says so, and the game is this build's from here
     assert report.build is None and report.checkpoint_build is None
-    assert len(report.words) == 1 and report.words[0].startswith(
+    # and one for each thing that was given the game because it lacked it (carried fault 226)
+    assert len(report.words) == 3 and report.words[0].startswith(
         "The checkpoint was written by another build (unstamped, before 37d) and is read by "
         f"this one ({world_mod.BUILD_NAME}, rules "
+    )
+    assert report.words[1].startswith("This game was begun before the nations' ways in action")
+    assert report.words[2] == (
+        f"This game was begun before ships carried guns: the {world.ship.name} carries none."
     )
     assert station in report.transcripts and station in world.agents
     here = replay_mod.build_stamp()
@@ -233,7 +238,7 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
         f"The save was written by this build ({world_mod.BUILD_NAME}, rules "
     ) and refused.value.report.words[1].endswith(
         "but the game in it was played in part under another (unstamped, before 37d) and "
-        "taken up from its checkpoint."
+        "taken up by this one."
     )
 
 
@@ -399,8 +404,9 @@ def test_an_older_save_with_a_station_held_plays_on_under_this_builds_rules(tmp_
     h = world.agents[name]
     a = h.agent
     assert not a.released and a.has_deck and a.standing_by
-    assert (a.grants, a.general, a.general_words, a.deck_lost, a.leavings, a.relieved) == (
-        (),
+    # the captain's word of the older build is heard again as the save is opened (nudge 499)
+    assert [g.said() for g in a.grants] == ["take a fix"] and a.allowances == {}
+    assert (a.general, a.general_words, a.deck_lost, a.leavings, a.relieved) == (
         False,
         "",
         "",
@@ -408,8 +414,7 @@ def test_an_older_save_with_a_station_held_plays_on_under_this_builds_rules(tmp_
         "",
     )
     assert a.stand_by.bound is None  # a wait taken under the older rule has no bound added
-    assert a.allowances == {"take a fix": ""}  # as the older build kept the captain's word
-    assert [g.said() for g in h.grants()] == ["take a fix"] and a.allowances == {}
+    assert [g.said() for g in h.grants()] == ["take a fix"]
     assert world.submit("the officer of the watch").text == (
         "The officer of the watch: Mr Pearce, first lieutenant, has the deck since Morning "
         "watch, 8 bells (04:00); may also take a fix."

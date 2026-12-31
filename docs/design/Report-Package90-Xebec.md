@@ -128,6 +128,11 @@ Her ends are *Minorca*'s, a British design, as the owner's X-4 has it. The +14% 
 16. Her transom's round-up, 0.13 m, the brig's share of her transom; its sides upright (§7.3).
 17. The codo band, 2 cm: the book's metres are rounded, and 58 codos are 33.332 m against its
     33.32.
+18. Her beak's underside, from her cutwater at the water to its tip (`head_m`; package 135, the
+    owner's V-g48, 2026-12-23). **It is no source's:** her slide draws the beak's upper edge and
+    no lower one. The upper edge is `head_top_m` now, a stand-in as it was; the boomkin's middle
+    line, `head_spar_m`, is judged by the slide's 5° and the spar's own length. All three are
+    drawn only: nothing she sails or fights by reads them.
 
 ## 3. Her polar beside the brig's, her helm, and her tack, wear and heave-to
 

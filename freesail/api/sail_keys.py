@@ -236,8 +236,17 @@ def _boats_ship(world: Any, observer: str) -> Any:
 
 
 def _norm(words: str) -> str:
-    """Words as a search by name might read them: lower case, letters and figures alone."""
-    return " ".join(re.sub(r"[\W_]+", " ", str(words or "").lower()).split())
+    """Words as the game's own search reads a name, by the game's own reading of one
+    (`world.geo.name_words`, which the lookout and every finder of a ship by her name go by):
+    lower case, accents folded, letters of another width or joined in one taken for the plain
+    ones, apostrophes dropped, every other mark a space. The door read a name by a rule of its
+    own, which kept an accent and made a space of an apostrophe: 'Flŷ' and "F'ly" were then no
+    guess to the door and the Fly to the lookout, and the order was carried out (carried fault
+    355). One reading for both, so that what the door refuses and what the lookout answers
+    cannot part."""
+    from freesail.world.geo import name_words
+
+    return " ".join(name_words(str(words or "")))
 
 
 def _stands_in(word: str, words: str) -> bool:
@@ -245,11 +254,12 @@ def _stands_in(word: str, words: str) -> bool:
     return bool(word) and f" {word} " in f" {words} "
 
 
-def _not_had(world: Any) -> dict[str, bool]:
+def _not_had(world: Any, actor: str | None = None) -> dict[str, bool]:
     """Every vessel's id but his own, and whether the deck has had her name: what a search by
-    name is to pass over for the asker (`world.ships.names_not_had`)."""
+    name is to pass over for the asker (`world.ships.names_not_had`). The asker's own ship is
+    his wherever he stands (`_askers_own`)."""
     vessels = getattr(_root(world), "vessels", None)
-    own = _own_ids(world)
+    own = _decks_own(world) | _askers_own(world, actor)
     return {
         str(v.id): name_known(world, v)
         for v in getattr(vessels, "vessels", ()) or ()
@@ -257,53 +267,35 @@ def _not_had(world: Any) -> dict[str, bool]:
     }
 
 
-def _called_in(world: Any, words: str, hidden: dict[str, bool]) -> bool:
-    """Whether the words, as a sail's name with the lookout's clauses or without, are those of a
-    ship the deck cannot know her by: her id where it is no word of a name had, alone or as the
-    lookout's sighting of her has it ('sail lark': `Lookout.find`), or a name not had; whole, as
-    every finder of the game matches a name ('the Hope', and 'the Hope bearing SE'; never
-    'Hope's Nose'). A name the deck has of one ship is no guess, whatever other is called so."""
-    from freesail.world.lookout import read_sail_words
+def _askers_own(world: Any, actor: str | None) -> set[str]:
+    """The id of the ship the asker is of, where he gives the order aboard another: a man names
+    his own ship wherever he stands (the lead's ruling of 25 December 2026, 19:57 UTC). It is
+    his own knowledge and not the deck's: a visiting captain, the player a visitor, an officer
+    of ours aboard a prize. The deck's own people get no leave by his being aboard, and an
+    order with no person behind it (a standing order's firing, a rule) has none. Until the
+    people are mustered nobody has moved from his place, so nobody is aboard another ship, and
+    the asking musters nobody (a replay, which knows no door, would muster them later)."""
+    if not actor:
+        return set()
+    from freesail.world.movement import _mustered, person_of_actor
 
-    said = read_sail_words(words)
-    called = {_norm(words).removeprefix("the ")}
-    if said is not None and said.name:
-        called.add(_norm(said.name))
-    called = {w for w in called if not _a_name_had(world, w, hidden)}
-    for vid, known in hidden.items():
-        name = _norm(getattr(_vessel(world, vid), "name", "") or "").removeprefix("the ")
-        if _norm(vid) in called and not (known and _norm(vid) == name):
-            return True
-        if _norm(f"sail {vid}") in called:
-            return True
-        if not known and name and name in called:
-            return True
-    return False
+    if not _mustered(world):
+        return set()
+
+    person = person_of_actor(world, actor)
+    home = str(getattr(person, "home", "") or "")
+    return {home} if home else set()
 
 
-def _a_name_had(world: Any, name: str, hidden: dict[str, bool]) -> bool:
-    """Whether the deck has that name (normalised) of some ship: had, or given by a sail in
-    sight, truly or falsely."""
-    lookout = getattr(world, "lookout", None)
-    return any(
-        known and _norm(getattr(_vessel(world, vid), "name", "") or "").removeprefix("the ") == name
-        for vid, known in hidden.items()
-    ) or any(
-        s.seen_as == "sail" and _norm(lookout.ident_name(s.feature.id)).removeprefix("the ") == name
-        for s in getattr(lookout, "sightings", None) or ()
-        if name
-    )
-
-
-def _a_mark(world: Any, words: str) -> bool:
-    """Whether the chart, or the lookout, has a mark of that name."""
-    said = _norm(words).removeprefix("the ")
-    chart = getattr(world, "chart", None)
-    marks = list((getattr(chart, "features", None) or {}).values())
-    seen = getattr(getattr(world, "lookout", None), "sightings", None) or ()
-    marks += [s.feature for s in seen if s.seen_as != "sail"]
-    names = (n for f in marks for n in (f.name, getattr(f, "modern", "")))
-    return any(_norm(n).removeprefix("the ") == said for n in names if n)
+def _decks_own(world: Any) -> set[str]:
+    """The ids a deck's own ship answers to at this door: the observing hull's, and for a boat's
+    people their ship's. NOT the player's ship's where the deck is another's (carried fault
+    175: `_own_ids` left her out of every deck's list, so from any other ship's deck the
+    player's ship was found by a name that deck had not had, typed or fired; a deck names only
+    a ship whose name it has had, and the player's ship is no exception)."""
+    observer = observer_of(world)
+    ship = _boats_ship(world, observer)
+    return {observer, str(getattr(ship, "id", "") or observer)}
 
 
 def _another_of_the_name(world: Any, vessel: Any) -> bool:
@@ -384,8 +376,15 @@ def _calls(world: Any, vessel: Any) -> list[str]:
 
 def _as_the_giver(world: Any, actor: str) -> Any:
     """The order's giver on the ship while the door reads it, as `World.submit` keeps him there
-    while the game does (`core.world.ORDER_ACTOR`): who may order it, and where he stands."""
-    from freesail.core.world import ORDER_ACTOR
+    while the game does (`core.world.ORDER_ACTOR`): who may order it, and where he stands. And
+    whether he gives it from his cot (`core.world.FROM_HIS_COT`): a sleeping player's order of
+    the deck is obeyed as he wakes, so the door reads it as the game will obey it and not as
+    refused for his place (a line refused for the place was taken for no guess, and the game
+    then woke him and found the ship by a name the deck had not had: carried fault 175). The
+    door asks the needs (`from_his_cot`) and wakes nobody: the game alone does, in
+    `World.submit`, so a line that is no order in the end leaves him asleep in play and in a
+    replay alike."""
+    from freesail.core.world import FROM_HIS_COT, ORDER_ACTOR
 
     @contextmanager
     def standing() -> Any:
@@ -394,7 +393,11 @@ def _as_the_giver(world: Any, actor: str) -> Any:
             yield
             return
         before = extra.get(ORDER_ACTOR)
+        cot_before = extra.get(FROM_HIS_COT)
+        needs = getattr(world, "needs", None)
         extra[ORDER_ACTOR] = actor
+        if needs is not None and hasattr(needs, "from_his_cot") and needs.from_his_cot(actor):
+            extra[FROM_HIS_COT] = True
         try:
             yield
         finally:
@@ -402,6 +405,10 @@ def _as_the_giver(world: Any, actor: str) -> Any:
                 extra.pop(ORDER_ACTOR, None)
             else:
                 extra[ORDER_ACTOR] = before
+            if cot_before is None:
+                extra.pop(FROM_HIS_COT, None)
+            else:
+                extra[FROM_HIS_COT] = cot_before
 
     return standing()
 
@@ -441,14 +448,16 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
       where none finds her alone the order is refused (`TWO_ANSWER`). A key that names no sail in
       sight stays, and the game finds nothing by it. The key of a ship surely ours is refused
       where her name is (`_ours_by_a_key`).
-    - **A standing order** is judged order by order after its 'then', by the words that stand
-      where each takes a sail's name: they are read when it fires, and not now. A guess there
-      is the whole of a ship's name (`_called_in`), as a finder matches one: 'the Hope', and
-      not Hope's Nose or Mr Hope; and a mark of the chart is a mark, whatever ship is called
-      the Lizard. A key there is taken where the deck has had her name and no other sail is
-      called so, and refused otherwise (`IN_THE_BOOK`, `NAMED_ALIKE`); one that names no sail in
-      sight is refused as any such name. A sheet of standing orders drafted in a book is judged
-      line by line as the orders it will enter (`books.rules_drafted`)."""
+    - **A standing order** is entered as typed where its orders name a ship by a name or an id
+      the deck has not had, as one naming no ship at all is: the words are read when it fires,
+      and its firing is asked this door's question then (`standing.runtime`), so that the two
+      are entered alike and refused alike (carried fault 175; before it such an order was
+      refused here and one naming no ship entered, which told the two apart, and one entered
+      before the ship came found her by her name when it fired). A key there is taken where the
+      deck has had her name and no other sail is called so, and refused otherwise
+      (`IN_THE_BOOK`, `NAMED_ALIKE`); one that names no sail in sight is refused as any such
+      name. A sheet of standing orders drafted in a book is read line by line as the orders it
+      will enter (`books.rules_drafted`)."""
     from freesail.standing import grammar as standing
     from freesail.world import books
 
@@ -457,7 +466,7 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
     if ship is None or getattr(world, "is_observer", False):
         return line, None
     keyed = KEY_RE.search(line) is not None
-    hidden = _not_had(world)
+    hidden = _not_had(world, actor)
     if not keyed and not _guessed_in(world, line, hidden):
         return line, None
     with _as_the_giver(world, actor):
@@ -465,7 +474,7 @@ def door_order(world: Any, text: str, actor: str = "captain") -> tuple[str, str 
         rules = books.rules_drafted(line) or [line]
         actions = [a for rule in rules for a in standing.actions_said(rule)]
         if actions:
-            return _book_order(world, ship, line, actions, hidden)
+            return _book_order(world, ship, line, actions)
         if keyed:
             line, refusal = _with_the_keys_sails(world, ship, line)
             if refusal is not None:
@@ -599,9 +608,7 @@ def _renamed(
     return None
 
 
-def _book_order(
-    world: Any, ship: Any, line: str, actions: list[str], hidden: dict[str, bool]
-) -> tuple[str, str | None]:
+def _book_order(world: Any, ship: Any, line: str, actions: list[str]) -> tuple[str, str | None]:
     """A standing order at the door (`door_order`)."""
     from freesail.orders import sails
 
@@ -624,20 +631,57 @@ def _book_order(
                 return given, IN_THE_BOOK.format(words=calls[0])
             if _another_of_the_name(world, vessel):
                 return given, NAMED_ALIKE.format(words=calls[0])
-        for words in sails.words_of(ship, said):
-            if _called_in(world, words, hidden) and not (
-                sails.takes_a_mark(ship, said) and _a_mark(world, words)
-            ):
-                return given, _unknown_sail(world, words)
+        # a name or an id the deck has not had, where the order takes a sail's name, is NOT
+        # judged here: the order is entered as typed, as one naming no ship at all is, and its
+        # firing is asked the door's question when it fires (`standing.runtime`), so that the
+        # two are entered alike and refused alike (carried fault 175)
         given = given.replace(action, said)
     return given, None
 
 
+def by_a_key(text: str) -> bool:
+    """Whether the order names a sail by a key the door served: its refusal is then the door's
+    own word about the key (`refused`), which no sea without her has."""
+    return KEY_RE.search(str(text)) is not None
+
+
+@contextmanager
+def as_of_no_ship(world: Any, guess: str | None, actor: str | None = None) -> Any:
+    """While this stands, the game is given an order that guesses at a sail (`door_order`) **as
+    it is given the same words on a sea where no ship is called so**: every name and id the
+    asker's deck has not had is passed over by the game's own finders
+    (`world.ships.names_not_had`), and the order goes to the game itself, as typed, by the
+    asking door's own road (carried fault 175). While `guess` is None nothing is passed over,
+    whatever stood before.
+    `actor` is the asker, whose own ship is never passed over for him (`_askers_own`).
+
+    So the game does, itself and once, whatever it does for a name nothing answers to: the
+    answer in that order's own words, the line in the log, the order kept among the inputs,
+    the player woken by his own order, a seat's or a station's own refusal of an order not
+    theirs to give. Nothing is tried aside and copied in, so nothing of it can be left out;
+    and the World keeps, with the order, what was passed over when it was given
+    (`World.submit`; a station's order in its act), so that a replay gives it so again and
+    asks nothing.
+
+    Before this the door answered every guess in one sentence of its own, the lookout's, and
+    wrote nothing, while the game answers in each order's own way and logs it: the answer
+    told a name not had from a name of no ship for the hail, the boat and `the bearing of`,
+    and the log told it for most orders."""
+    from freesail.world.ships import names_not_had
+
+    # set for this one order and cleared after it whatever happens inside (`names_not_had`
+    # restores what stood before, in a `finally`); and for an order that guesses at nothing it
+    # is set to NOTHING, so that an order given from inside another's (a station answering in
+    # the same second) is never given under the first one's switch
+    with names_not_had(_not_had(world, actor) if guess is not None else None):
+        yield
+
+
 def refused(world: Any, text: str, guess: str, actor: str = "captain") -> Any:
-    """The door's refusal of a guess as the game words its own refusal of a name nothing
-    answers to (`World.submit`): the same line, actor, data and stamp, said to the asker alone
-    and written nowhere, neither the log nor the journal (the lead's nudge 256: "a refused guess
-    stays the asker's own")."""
+    """The door's own refusal of an order that names a sail by a key (`by_a_key`: two sail
+    answer to her words; a key of no sail in a standing order; a sail the deck knows by no name
+    in the book): in the shape of the game's refusal, said to the asker alone and written
+    nowhere. A guess by a NAME is not refused here: it is given to the game (`as_of_no_ship`)."""
     from freesail.core.events import Event, Severity
 
     said = " ".join(str(text).split())

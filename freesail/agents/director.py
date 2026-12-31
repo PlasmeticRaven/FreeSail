@@ -113,6 +113,8 @@ __all__ = [
     "DirectorBrief",
     "answer_questions",
     "ask_unheld",
+    "hail_between",
+    "hail_passed",
     "brief_of",
     "budget_of",
     "direct",
@@ -633,7 +635,7 @@ def set_brief(
         kind="director.brief",
     )
     held = (getattr(director_hull(world), "agents", None) or {}).get(DIRECTOR)
-    if held is not None and not held.agent.released:
+    if held is not None and not held.awaited and not held.agent.released:
         held.agent.notices.append(
             f"The player's brief was given anew by {source}: {resolved.name}. Its limits: "
             f"{resolved.limits_words()}. The situation at your next brief says it whole."
@@ -1146,21 +1148,50 @@ def station_brief_text(world: Any) -> str:
     return "\n\n".join([*parts, PLAYERS_BRIEF_WHERE])
 
 
+# The same of the second command-line agent's door (carried fault 261; the owner, 26 December
+# 2026), said only where the owner has switched the director's seats through it on. What is
+# its own: a model with no consent on record may be asked for, and the director is told where
+# the seat stands and nothing of the conversation.
+SECOND_COMMAND_LINE_SEAT_BRIEF = (
+    "In this game the harbour can also start a seat's door through its second command-line "
+    "agent: add 'via claude' after the budget and before any 'within' ('seat: <the model's "
+    "exact name> as lookout for 20 samples via claude, within an hour'), and the harbour "
+    "starts a fresh session of that agent for the seat, and gives it the game's bridge as a "
+    "tool server. The same grant and the same budgets apply, and such a seat costs the owner "
+    "too. A model whose consent is not on record may be asked for at this door, and at no "
+    "other: its session opens with the consent conversation, which is the model's and the "
+    "owner's and is not yours to speak in or to read. You are told that the seat is in its "
+    "consent conversation, and then that it is admitted or that it is not; if the model asks "
+    "the owner something, the seat waits for the owner. A model whose record is a no is "
+    "refused. A session that cannot join is told to you, and the seat is then yours to unseat "
+    "before you try again. The owner's grant allows {at_once} model seats at a time and "
+    "{voyage} over this voyage, for these models, each by its exact name: {models}."
+)
+
+
 def command_line_seat_words(world: Any) -> str:
     """`COMMAND_LINE_SEAT_BRIEF` with the owner's grant, where the harbour beside this World
     would start such a seat now (the owner's switch set and the program found) and the
     grant names a model; "" everywhere else: no World, no harbour (the console, a replay),
-    the door not enabled, no grant."""
+    the door not enabled, no grant. The second door's words likewise, each door's by its own
+    switch, the first door's first."""
     if world is None:
         return ""
     doors = _SEAT_DOORS.get(world_of(world))
-    refusal = getattr(doors, "codex_seat_refusal", None)
-    if not callable(refusal):
-        return ""
-    try:
-        if refusal() is not None:
-            return ""
-    except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+    enabled = []
+    for asked, words in (
+        ("codex_seat_refusal", COMMAND_LINE_SEAT_BRIEF),
+        ("claude_seat_refusal", SECOND_COMMAND_LINE_SEAT_BRIEF),
+    ):
+        refusal = getattr(doors, asked, None)
+        if not callable(refusal):
+            continue
+        try:
+            if refusal() is None:
+                enabled.append(words)
+        except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+            continue
+    if not enabled:
         return ""
     grant = director_grant(world)
     models = [str(m) for m in (grant.get("models") or [])]
@@ -1168,7 +1199,9 @@ def command_line_seat_words(world: Any) -> str:
         return ""
     at_once = int(grant.get("seats", 1) or 0)
     voyage = int(grant.get("seats_in_voyage", at_once) or 0)
-    return COMMAND_LINE_SEAT_BRIEF.format(at_once=at_once, voyage=voyage, models=", ".join(models))
+    return "\n\n".join(
+        words.format(at_once=at_once, voyage=voyage, models=", ".join(models)) for words in enabled
+    )
 
 
 def players_brief_words(world: Any) -> str:
@@ -1370,7 +1403,7 @@ def noticed_reveal(world: Any, event: Any) -> None:
     director's notice (`World.record` calls it, so a replay says it the same)."""
     log_of(world).append(director_hull(world), str(event.text), kind=REVEALED_KIND)
     held_now = (getattr(director_hull(world), "agents", None) or {}).get(DIRECTOR)
-    if held_now is not None and not held_now.agent.released:
+    if held_now is not None and not held_now.awaited and not held_now.agent.released:
         held_now.agent.notices.append(
             f"{event.text} He has read every act and its reason to this moment."
         )
@@ -1566,9 +1599,13 @@ def uncallable_seat(world: Any, text: str) -> str | None:
     doors = _SEAT_DOORS.get(world_of(world))
     order = " ".join(str(text).split())
     seat_order = _SEAT.fullmatch(order)
-    if seat_order is not None and seat_order.group("codex"):
+    if seat_order is not None and seat_order.group("door"):
         if doors is None:
             return "a seat through a command-line agent needs a running harbour"
+        if seat_order.group("door").lower() == "claude":
+            # the second command-line door (carried fault 261)
+            asked = getattr(doors, "claude_seat_refusal", None)
+            return asked() if asked is not None else "this harbour starts no seat at that door"
         return doors.codex_seat_refusal()
     m = _SEAT_MODEL.match(order)
     if doors is None or m is None:
@@ -1688,9 +1725,14 @@ def _read(
     # `follow` is a driver's line that costs none (package 82, item 6)
     free = follow or (
         order.channel == "say"
-        and pending_for(world, getattr(world_orders.say_as_person(world, order.text), "name", ""))
+        and (
+            pending_for(world, getattr(world_orders.say_as_person(world, order.text), "name", ""))
+            # and so do the words that answer a hail for a captain nobody holds (fault 346)
+            or world_orders.answers_a_hail(world, order.text, QUESTION_BOUND_S)
+        )
     )
-    if order.channel == "seat":
+    uncallable = None
+    if order.channel == "seat" and not _replaying(world):
         uncallable = uncallable_seat(world, order.text)
         if uncallable:
             return _stopped(UNCALLABLE, uncallable, order, free=free)
@@ -1722,7 +1764,24 @@ def _read(
     if malformed:
         return _stopped(MALFORMED, malformed, order, judgement, free)
     doubted = world_orders.doubt(subject, order)
+    if order.channel == "seat" and not doubted and _never_reached(world, order.text):
+        return _stopped(UNCALLABLE, "it was refused so in play", order, free=free)
     return _stopped(DOUBT if doubted else GO, doubted or "", order, judgement, free)
+
+
+def _replaying(world: Any) -> bool:
+    return bool(world_of(world).__dict__.get("_replaying"))
+
+
+def _never_reached(world: Any, text: str) -> bool:
+    """Whether a replay's seat order, which nothing in the game stops, was never given to the
+    World in play: the harbour refused it there (`uncallable_seat`), and a replay has no harbour
+    to ask (carried fault 264: a seat held in play through a command-line agent was refused for
+    want of one, and a seat the settings had refused was held)."""
+    if not _replaying(world):
+        return False
+    given = getattr(world_of(world), "replayed_orders", None) or {}
+    return (int(world.clock.tick), " ".join(str(text).split())) not in given
 
 
 def _reached_words(judgement: Any) -> str:
@@ -2097,7 +2156,8 @@ def _copy(world: Any) -> Any:
         # that a form that writes a file writes none on the copy (74)
         return replay.trial_copy(world, raising=True)
     except Exception as e:  # noqa: BLE001  (a world that cannot be copied: said so)
-        return f"{NOT_TRIED}the world could not be copied to try it ({type(e).__name__})"
+        why = str(e) if isinstance(e, replay.CheckpointRefused) else type(e).__name__
+        return f"{NOT_TRIED}the world could not be copied to try it ({why})"
 
 
 def _would_do(copy: Any, text: str) -> str:
@@ -2128,6 +2188,13 @@ def _doubt_shown(world: Any, text: str) -> bool:
 # M7b §9: the asker's stand-by wakes at the answer or after a glass; the harness's
 # `PERSON_ANSWER_BOUND_S` is the same glass).
 QUESTION_BOUND_S = A_GLASS_S
+
+
+# A talk between two ships, by the trumpet: a further hail from one to the other within this long
+# of the one that woke the director wakes it no more (nudge 520; the builder's figure, judgement:
+# at five knots two ships on passing courses lie within the trumpet's four cables, eight cables of
+# her way, some ten minutes, so that one meeting is one talk).
+TALK_S = 600
 
 
 def seated(world: Any) -> Any:
@@ -2179,16 +2246,16 @@ def _who(person: Any) -> str:
     return f"{person.name}, the {role}"
 
 
-def _tell_director(world: Any, text: str) -> None:
-    """Words for the director's next sample (a word, which wakes a stand-by), or for the
-    player at its seat, with what he was told."""
+def _tell_director(world: Any, text: str, reason: str = "a word for the director") -> None:
+    """Words for the director's next sample (a word, which wakes a stand-by, for the `reason`),
+    or for the player at its seat, with what he was told."""
     held = seated(world)
     if held is None:
         return
     a = held.agent
     if hasattr(held, "_poll"):
         if hasattr(held, "add_word"):
-            held.add_word(text, "a word for the director")
+            held.add_word(text, reason)
         else:
             a.word = f"{a.word}\n{text}" if a.word else text
     else:
@@ -2272,6 +2339,157 @@ def ask_unheld(
     )
     data["words"] = words
     return "agent.told", f"{head}, {asker_at}, to {who} ({where}): {words}", data
+
+
+def _stands_by_for_hails(held: Any) -> bool:
+    """Whether the station stands by for a hail made or heard (`signal_readings.any_hail`), in
+    whatever words it asked for one."""
+    from freesail.agents.harness import _parts_of
+    from freesail.api.signal_readings import any_hail
+
+    a = held.agent
+    sb = getattr(a, "stand_by", None)
+    return bool(
+        getattr(a, "standing_by", False)
+        and sb is not None
+        and any(any_hail(getattr(p, "event", None)) for p in _parts_of(sb))
+    )
+
+
+def _ship_in_words(ship: Any) -> str:
+    """A ship (a vessel, or a hull by her vessel) as the director is told of her: by her true
+    name, with what she is."""
+    vessel = getattr(ship, "vessel", None) or ship
+    name = str(getattr(vessel, "name", "") or getattr(getattr(ship, "ship", None), "name", ""))
+    what = str(getattr(vessel, "what", "") or getattr(vessel, "kind", "") or "").strip()
+    return f"the {name.removeprefix('the ') or 'ship'}" + (f" ({what})" if what else "")
+
+
+def hail_passed(
+    hull: Any, vessel: Any, said: str, answer: str | None = None, who: str = ""
+) -> None:
+    """A hail by the trumpet from `hull` to another ship, put to the director where one is seated
+    (carried fault 346; the rule taken by the lead, nudges 516 and 520): **where nobody holds her
+    captain, her book answers for him, and the director is told and may speak for him.**
+
+    It is a word to the director, as a question put to a person nobody holds is (`ask_unheld`): it
+    wakes whatever the director stands by for, and joins a word that waits already. So that one
+    talkative captain does not spend the director's day, a further hail of his to the same ship
+    within `TALK_S` of the one that woke it wakes only a director that stands by for hails; else it
+    is heard, and is before the director at its next waking, in its order and with its time, ahead
+    of the one that wakes it (`_wake_with_a_hail`). By the
+    owner's standing word ("a false-alarm wake is better than a slept-through event") two such
+    hails wake it all the same: one from the player's own ship, and one that answers words the
+    director gave for her.
+
+    A hail to a ship somebody holds wakes only a director that stands by for hails
+    (`hail_between`), and its own log has the player's ship's already."""
+    held = seated(hull)
+    if held is None:
+        return
+    from freesail.world.hail import talk_with
+    from freesail.world.hulls import world_of
+
+    root = world_of(hull) or hull
+    if world_orders.captain_not_the_directors(root, vessel) is not None:
+        hail_between(root, hull, vessel, said, who)
+        return
+    who = who or _ship_in_words(hull)
+    where, at = _ship_in_words(vessel), root.clock.ship_time.strftime("%H:%M")
+    text = f"At {at} {who} hails {where}, whose captain nobody holds: '{said}'."
+    if answer:
+        text += f" Her book answered for him: '{answer}'."
+    text += _his_words(root, vessel)
+    log_of(root).append(
+        director_hull(root),
+        f"Hailed: {where}, whose captain nobody holds, by {who}: '{said}'",
+        kind="director.asked",
+    )
+    a = held.agent
+    hailer = world_orders._hull_id(hull)
+    if hasattr(held, "_poll"):
+        told = getattr(a, "hails_told", None)
+        if told is None:
+            told = a.hails_told = {}
+        key, now = f"{hailer} {vessel.id}", int(root.clock.tick)
+        talk = [what for what, _tick in talk_with(hull, vessel, TALK_S)]
+        earlier = talk[: len(talk) - 1 - talk[::-1].index("made")] if "made" in talk else []
+        if (
+            key in told
+            and now - told[key] < TALK_S
+            and hailer not in world_orders.players_hulls(root)
+            and not (earlier and earlier[-1] == "heard")  # an answer to the director's own words
+            and not _stands_by_for_hails(held)
+            and a.word is None
+        ):
+            held.hear(text)
+            a.hails_heard = [*(getattr(a, "hails_heard", None) or ()), text]
+            return
+        told[key] = now
+    _wake_with_a_hail(
+        root, held, text, f"a hail to {where.split(' (', 1)[0]}, whose captain nobody holds"
+    )
+
+
+# The mark on the one of several hails in a turn that ended the stand-by (the lead's word on the
+# play's reader's first should: "so that minutes alike do not confuse").
+WOKE_YOU = " (This hail woke you.)"
+
+
+def _his_words(world: Any, vessel: Any) -> str:
+    """How the director may speak for her captain, by where he is: by her trumpet while he is
+    aboard her, and otherwise where he stands, or not at all."""
+    who = f"say as the captain of the {vessel.name.removeprefix('the ')}: <his words>"
+    away = world_orders._away_from_her(vessel)
+    if away is None:
+        return (
+            f" He is yours to speak for if you will, while she is within hail, with world_order('"
+            f"{who}'); an answer costs none of the day's acts, and none is owed."
+        )
+    from freesail.world.movement import hull_name, hull_of, where_words
+
+    there = hull_of(world, away.hull)
+    aboard = f"aboard the {hull_name(there).removeprefix('the ')}, " if there is not None else ""
+    where = f" He is not aboard her: {away.name} is {aboard}{where_words(world, away)}"
+    if there is None:
+        return f"{where}, and nobody speaks for him by her trumpet till he is on her deck."
+    return (
+        f"{where}. You may speak for him there, with world_order('{who}'), heard where he stands "
+        "and not by her trumpet: one of the day's acts."
+    )
+
+
+def _wake_with_a_hail(world: Any, held: Any, text: str, reason: str) -> None:
+    """A hail that wakes the director, put to it after those of the talk it has only heard, so that
+    its turn has them in the order they were made; the one that ends a stand-by marked."""
+    a = held.agent
+    if hasattr(held, "_poll"):
+        waiting = getattr(a, "heard", None) or []
+        before = [x for x in (getattr(a, "hails_heard", None) or ()) if x in waiting]
+        a.heard = [x for x in waiting if x not in before]
+        a.hails_heard = []
+        if a.word is None and getattr(a, "standing_by", False):
+            text += WOKE_YOU
+        for line in before:
+            held.add_word(line, reason)
+    _tell_director(world, text, reason)
+
+
+def hail_between(world: Any, hailer: Any, hailed: Any, said: str, who: str = "") -> None:
+    """A hail between two other ships (each a hull or a vessel) that is not the director's to
+    answer, told to a director that stands by for hails and to no other: its own log, the
+    player's ship's, has every hail made from her or to her, and none of these."""
+    held = seated(world)
+    if held is None or not hasattr(held, "_poll") or not _stands_by_for_hails(held):
+        return
+    here = str(director_hull(world).id)
+    if here in (str(getattr(x, "id", "") or world_orders._hull_id(x)) for x in (hailer, hailed)):
+        return
+    at = world.clock.ship_time.strftime("%H:%M")
+    by = who or _ship_in_words(hailer)
+    _wake_with_a_hail(
+        world, held, f"At {at} {by} hails {_ship_in_words(hailed)}: '{said}'.", "a hail"
+    )
 
 
 def answer_questions(world: Any, person: Any, words: str, where: str) -> int:

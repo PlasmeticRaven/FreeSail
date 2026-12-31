@@ -21,19 +21,19 @@ datum: unverified   # no period sheet read with its datum; the modern shore is t
 outer_road:
   feature: milazzo-road
   name: the road of Milazzo
-  lat_deg: 38.2170
-  lon_deg: 15.2480
+  lat_deg: 38.22033
+  lon_deg: 15.25072
   depth_fathoms: 25
 anchorage:
   feature: milazzo-road
   name: the road of Milazzo
-  lat_deg: 38.2170
-  lon_deg: 15.2480
+  lat_deg: 38.22033
+  lon_deg: 15.25072
 mooring:
   feature: milazzo-road
   name: the road off the lower town
-  lat_deg: 38.2170
-  lon_deg: 15.2480
+  lat_deg: 38.22033
+  lon_deg: 15.25072
   depth_fathoms: 25
   bottom: stiff mud
 shore:

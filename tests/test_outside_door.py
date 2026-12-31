@@ -884,7 +884,8 @@ def test_truth_7_988_the_brief_tool_and_its_words_are_the_launched_bridges_alone
 
     base = [*tools.tool_names(pictures=True), "say"]
     plain = g.bridge()
-    assert listed(plain) == base
+    # (and `take_up`, which such a bridge alone lists: package 152)
+    assert listed(plain) == [*base, "take_up"]
     assert listed(g.bridge(mcp_seat=1, mcp_game="k")) == [*base, "get_brief"]
     assert listed(g.bridge(harbour_mcp="k")) == [*base, "get_brief", "ask_owner"]
     assert "result of the first tool call (any tool; that call is not run)" in M.INSTRUCTIONS

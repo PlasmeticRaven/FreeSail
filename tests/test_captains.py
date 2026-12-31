@@ -412,9 +412,11 @@ def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
 def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
     """The lead's list of 18 December, 22:46 UTC (MAY 1): "arrived" is a straight half mile,
     and a ship within it across a point of land is not arrived; the plan is as it was. At
-    Bougie, a third of a mile east of the anchorage's mark (bearing 100), in water fit for a
-    brig and in the half mile, the line to the mark crosses the cape: not arrived. Without
-    the land's test she was planned the anchorage alone, across the cape."""
+    Dartmouth, in the river's mouth, below the bend, in water fit for a brig and in the half
+    mile, the line to the mark crosses the land: not arrived. Without the land's test she is
+    planned the anchorage alone, across it. (Old: Bougie, a third of a mile east of the mark; the
+    land between was the modern port's mole, and the mark stands outside it since carried fault
+    352, package 147.)"""
     from freesail.world.regimes import BerthFigures
 
     sc = Scenario(
@@ -423,21 +425,21 @@ def test_fault_135_land_between_her_and_the_anchorage_is_not_arrived():
         wind_speed_kn=14.0,
         gustiness=0.0,
         variability=0.0,
-        position={"lat_deg": 36.75513, "lon_deg": 5.10825},
-        region="sardinian-sea",
-        ports=["bougie"],
+        position={"lat_deg": 50.34437, "lon_deg": -3.5666},
+        region="channel-mid",
+        ports=["dartmouth"],
     )
     w = make_world(7, SCHOONER, sc)
-    port = w.dealings.ports["bougie"]
-    at = Position(36.75513, 5.10825)
+    port = w.dealings.ports["dartmouth"]
+    at = Position(50.34437, -3.5666)
     brig = BerthFigures(draught_m=3.5, length_m=26.8, cable_m=219.456)
     planner = C.Planner(w)
     mark = planner._anchorage_leg(port).position
     assert _nm(at, mark) <= 0.5
     shore = w.chart.line_shore(at, mark, 0.0)
-    assert shore is not None and shore[2]  # the cape lies between
+    assert shore is not None and shore[2]  # the bend lies between
     assert not planner.arrived(port, at, brig)
-    legs = planner.legs_for(C.read_intent(w, "bound for Bougie"), at, "", brig)
+    legs = planner.legs_for(C.read_intent(w, "bound for Dartmouth"), at, "", brig)
     assert not planner.found_arrived and len(legs) > 1, [lg.words for lg in legs]
 
 
