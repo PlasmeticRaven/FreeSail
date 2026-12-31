@@ -1,0 +1,99 @@
+"""A course given to a ship in tow of her boat is the boat's bearing (package 151; carried fault
+541, the owner's frigate cruise of 26 to 31 December 2026; standard cases 1 and 6).
+
+In a flat calm, all sail coming in and the launch ahead on the tow-line, `steer 15` was answered
+three times "lies too near the wind to be laid; she is kept full and by", and then a point at a
+time, eleven helm orders in 41 seconds. The helm's judgement weighed the wind and her rig and
+never asked whether she was in tow; and `tow her with the boat to ...`, the order that would
+have served, was refused once she was towing ("manned and away already"), so that nothing
+turned the boat but ending the tow.
+
+The scene: the frigate at rest in an air of half a knot from the south-west, towed by her launch
+to the east. The orders are the captain's own, given at her prompt.
+"""
+
+from __future__ import annotations
+
+import math
+
+from freesail.world import boats as B
+from tests.test_reckoning import at_rest
+
+FRIGATE = "data/ships/frigate-36.yaml"
+
+
+def towed_east():
+    w = at_rest(49.6, -5.2, ship=FRIGATE)
+    e = w.submit("tow her with the launch to the E")
+    assert e.kind == "boat.towing", e.text
+    w.run(300)
+    assert round(math.degrees(w.wind.direction_from)) == 225  # the air she would be judged by
+    return w
+
+
+def _tow_deg(w) -> float:
+    return round(math.degrees(float(w.ship.extra["tow"]["bearing_rad"])) % 360.0, 1)
+
+
+def _head(w) -> float:
+    return math.degrees(float(w.ship.dyn.heading)) % 360.0
+
+
+def test_541_a_course_given_her_in_tow_is_the_boats_bearing_and_she_comes_round_to_it():
+    """`steer 240`, fifteen degrees from the air's eye, in tow: taken, the launch told to pull to
+    the SW by W, the helm after her, and the ship's head there within the half hour. It was
+    refused as too near the wind, and she was kept full and by with no way on her."""
+    w = towed_east()
+    e = w.submit("steer 240")
+    assert e.kind == "helm.order", e.text
+    assert "too near the wind" not in e.text and "full and by" not in e.text, e.text
+    assert "She is in tow: the launch is hailed on the tow-line: she pulls to the SW by W" in e.text
+    assert _tow_deg(w) == 240.0
+    assert round(math.degrees(w.ship.dyn.target_heading)) == 240
+    assert "towing ahead to the SW by W" in w.readings.words("boat")
+    w.run(1800)
+    assert _tow_deg(w) == 240.0, "the boat went back to her old bearing"
+    assert abs(_head(w) - 240.0) < 15.0, _head(w)
+    assert B.towing_hull(w, w.players) is not None, "the tow was ended by the course"
+
+
+def test_541_a_course_in_points_turns_the_boat_too():
+    w = towed_east()
+    e = w.submit("steer 30")
+    assert e.kind == "helm.order" and _tow_deg(w) == 30.0, e.text
+    e = w.submit("steer two points to starboard")
+    assert e.kind == "helm.order" and "She is in tow" in e.text, e.text
+    assert _tow_deg(w) == 52.5
+
+
+def test_541_the_tow_order_given_again_turns_the_boat_and_bare_it_says_what_serves():
+    """`tow her with the launch to the NNE` while she tows: the boat turned, the same tow. With
+    no bearing it is refused, and the refusal names her bearing now and the orders that turn her
+    or end the tow. It was refused whole: "The launch is manned and away already"."""
+    w = towed_east()
+    boat = B.towing_hull(w, w.players)
+    e = w.submit("tow her with the launch to the NNE")
+    assert e.kind == "boat.towing", e.text
+    assert "hailed on the tow-line: she pulls to the NNE" in e.text, e.text
+    assert _tow_deg(w) == 22.5 and B.towing_hull(w, w.players) is boat
+    bare = w.submit("tow her with the boat")
+    assert bare.kind == "order.rejected", bare.text
+    for words in ("towing her already, to the NNE", "give the helm a course", "the boat alongside"):
+        assert words in bare.text, bare.text
+    wrong = w.submit("tow her with the boat to the moon")
+    assert wrong.kind == "order.rejected" and "is not a bearing to tow her on" in wrong.text
+    assert _tow_deg(w) == 22.5
+
+
+def test_541_out_of_tow_a_course_is_weighed_against_the_wind_as_it_was():
+    """The tow ended and the launch hoisted in, the same course is the helm's to judge again:
+    too near the wind to be laid, kept full and by. And a ship never in tow is judged so."""
+    w = towed_east()
+    assert w.submit("the boat alongside").kind == "boat.alongside"
+    w.run(600)
+    assert not w.ship.extra.get("tow")
+    e = w.submit("steer 240")
+    assert e.kind == "helm.order" and "lies too near the wind to be laid" in e.text, e.text
+    fresh = at_rest(49.6, -5.2, ship=FRIGATE)
+    e = fresh.submit("steer 240")
+    assert "lies too near the wind to be laid" in e.text and "in tow" not in e.text, e.text

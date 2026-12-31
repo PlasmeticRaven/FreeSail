@@ -3153,8 +3153,28 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     # given and warned; and the line says which
     judged = None
     if judge:
+        from freesail.orders import boat as boat_orders
         from freesail.orders.navigation import judge_course
 
+        towed = boat_orders.in_tow(ship)
+        if towed is not None:
+            # in tow of her boat a course is the boat's bearing, as the tow's own order gives
+            # it, and is not weighed against the wind: the boat pulls where she is told
+            # (carried fault 541: `steer 15` three times "too near the wind to be laid", her
+            # sails coming in and the launch ahead, and nothing named the order that served)
+            from freesail.orders.prompt import world_of
+
+            turned = boat_orders.tow_to(world_of(ship), towed, target)
+            shown = units.format_heading(target)
+            text = f"Helm ordered: steer {shown}. She is in tow: {turned[:1].lower()}{turned[1:]}"
+            data = {
+                "helm_mode": dyn.helm_mode.value,
+                "target_heading": dyn.target_heading,
+                "verb": verb,
+                "points": mods.get("points"),
+                "tow": True,
+            }
+            return "helm.order", text, data
         judged = judge_course(ship, target, helm_order=True, points="heading" not in mods)
         if judged.branch == "helm":
             judged = None
