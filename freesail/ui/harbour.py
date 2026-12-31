@@ -2793,10 +2793,15 @@ class Harbour:
         with self.driver.lock:
             seat = desk.seat_at(door.station, door.ship) if desk is not None else None
             released = bool(seat is not None and seat.released)
-        if released and door.id not in self._no_grace:
+        # (asked of whatever stands for the harbour and the door: other packages' tests call
+        # this with stand-ins that know nothing of a seat waiting)
+        hurried = getattr(self, "_no_grace", None)
+        ident = getattr(door, "id", None)
+        if released and not (hurried and ident in hurried):
             with contextlib.suppress(subprocess.TimeoutExpired):
                 door.proc.wait(timeout=SEAT_DOOR_GRACE_S)
-        self._no_grace.discard(door.id)
+        if hurried:
+            hurried.discard(ident)
         door.stop()
         if getattr(door, "harbour_mcp", ""):
             # its launch given up at the desk, or the station is kept for a session that is
