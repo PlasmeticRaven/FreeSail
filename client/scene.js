@@ -126,7 +126,7 @@
     function ridden(sw, others, t, heaving) {
       return others.map(function (o) {
         var s = o.served || {};
-        var r = root.ShipGL.ridingAt(sw, { at: o.at, heading: o.heading, rollS: s.roll_period_s, lengthM: s.length_m, speed: 0 }, t);
+        var r = root.ShipGL.ridingAt(sw, { at: o.at, heading: o.heading, rollS: s.roll_period_s, lengthM: s.length_m, speed: 0, key: o.key }, t);
         return Object.assign({}, o, { heel: (o.heel || 0) + r.roll, at: [o.at[0], o.at[1], heaving ? r.heave : o.at[2] || 0] });
       });
     }
