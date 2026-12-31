@@ -1848,6 +1848,46 @@ class People:
         text = f"Passed the word for {p.name} by {who}; he is {was}."
         return text, {"person": p.to_dict(), "place": where, "due_tick": due}
 
+    def goes_to(self, p: Person, place: str) -> tuple[str, dict[str, Any]]:
+        """One of her people, or a visitor aboard her, goes to a place aboard by somebody's word
+        that is not the captain's `send for` (the director's `person: "<name>" goes to the
+        <place>`; package 151, carried fault 516, step S-A): on his way a minute, as one sent
+        for is (`send_for`'s own mover, the move in hand that `tick` finishes), and refused in
+        the same words where he cannot come. The captain goes by his own orders."""
+        from freesail.orders.errors import OrderError
+
+        if p is self.captain:
+            raise OrderError(
+                f"{p.name} commands her and goes by his own orders ('go below', 'come on deck')."
+            )
+        if not p.aboard or str(p.hull) != self.hull_id:
+            raise OrderError(f"{p.name} is {self._state_words(p)}; he is not moved about her.")
+        if getattr(p, "confined_to", None):
+            raise OrderError(
+                f"{p.name} is {self._state_words(p)}: a prisoner confined is moved by the "
+                "captain's word, and not otherwise."
+            )
+        if p.sick:
+            raise OrderError(f"{p.name} is sick in the sick berth; the surgeon has him.")
+        if p.occupied:
+            raise OrderError(
+                f"{p.name} is at the {p.task} and will be free at {self._when(p)}; "
+                "he is not to be called from it."
+            )
+        if p.pending is not None:
+            raise OrderError(f"{p.name} is on his way already.")
+        if p.where == place and not self._asleep(p):
+            raise OrderError(f"{p.name} is {place_words(place)} already.")
+        due = self.world.clock.tick + PASS_THE_WORD_S
+        was = self.state_words(p)
+        there = "on deck" if place == "quarterdeck" else _to_words(place)
+        p.pending = (place, due, f"{p.name} came {there}.")
+        p.up = True
+        return (
+            f"{p.name} goes {there}; he is {was.rstrip('.')}",
+            {"person": p.to_dict(), "place": place, "due_tick": due},
+        )
+
     def captain_moves(self, below: bool) -> tuple[str, dict[str, Any]]:
         """`go below` and `come on deck`: the captain between the cabin and the quarterdeck."""
         from freesail.orders.errors import OrderError

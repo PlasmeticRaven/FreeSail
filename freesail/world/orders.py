@@ -2222,6 +2222,7 @@ _MOVE = re.compile(
     r"(?:\s+(?P<ship>the\s+[\w' -]+?|\"[^\"]+\"))?"
     r"(?:\s+as\s+(?:the\s+|a\s+|an\s+)?(?P<station>.+?))?|goes\s+ashore"
     r"|goes\s+aboard\s+(?P<to>the\s+[\w' -]+?|\"[^\"]+\")(?:\s+by\s+the\s+boat)?"
+    r"|(?P<within>(?:goes|comes)\s+on\s+deck|(?:goes\s+|comes\s+)?to\s+the\s+[\w ]+?)"
     r"|leaves\s+the\s+ship\s+at\s+(?P<port>.+?))\s*$",
     re.I,
 )
@@ -2672,6 +2673,8 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     from freesail.world.places import place_words
 
     name = " ".join(str(m.group("name") or m.group("bare") or "").split()).strip('"')
+    if m.groupdict().get("within"):
+        return _goes_within(world, name, m.group("within"))
     if m.groupdict().get("to"):
         # by his own ship's boat: he is taken out of her, and her boat with him
         _touch(world, "person.move", hull=world, persons=[world.people.find(name)])
@@ -2796,6 +2799,55 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     return f"{person.name} {verb} {port.name}", data
 
 
+def _goes_within(world: Any, name: str, words: str) -> tuple[str, dict[str, Any]]:
+    """`person: "<name>" goes on deck`, `... goes to the <place>` (package 151, carried fault
+    516, step S-A: the director was refused `"Don Esteban Arteche" goes on deck` and a man to
+    the cabin, and no refusal named a road that works): one of this ship's company, or a visitor
+    aboard her, goes to a place aboard as one sent for goes, a minute on the way
+    (`People.goes_to`). The captain is moved by his own orders, and a held station's person by
+    his holder's."""
+    from freesail.orders.errors import OrderError
+    from freesail.world.places import PLACES
+
+    low = " ".join(words.lower().split())
+    if low.endswith("on deck"):
+        place = "quarterdeck"
+    else:
+        said = low.split("to the ", 1)[1].strip()
+        place = next(
+            (
+                p.id
+                for p in PLACES.values()
+                if said in (p.id.replace("_", " "), p.name.removeprefix("the ").lower())
+            ),
+            "",
+        )
+    aboard = [p for p in PLACES if p not in ("boat", "shore", "cutter")]
+    if place not in aboard:
+        raise WorldOrderError(
+            f"'{words}' names no place aboard; the places are "
+            f"{', '.join(PLACES[p].name for p in aboard)}. Ashore and into another ship he "
+            "goes by 'goes ashore' and 'goes aboard the <ship> by the boat'."
+        )
+    from freesail.world.movement import hull_of
+
+    person = world.people.find(name) or world.people.find_aboard(name)
+    person = person or _person_anywhere(world, name)
+    if person is None:
+        raise WorldOrderError(f"Nobody named {name} is among the people of any ship.")
+    # in whatever ship he stands, he goes about HER (a visitor aboard us about ours, one of
+    # another ship's people about his own)
+    target = hull_of(world, str(getattr(person, "hull", "") or "")) or world
+    if str(getattr(target, "id", "")) == str(getattr(getattr(world, "own", None), "id", "")):
+        target = world
+    _touch(world, "person.move", hull=target, persons=[person])
+    try:
+        words_done, data = target.people.goes_to(person, place)
+    except OrderError as e:
+        raise WorldOrderError(str(e)) from None
+    return _on_hull_words(world, target, words_done, data)
+
+
 def _person(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     from freesail.world.people import Person
     from freesail.world.places import PLACES
@@ -2815,7 +2867,9 @@ def _person(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             'A person order is \'person: make "<name>", <who he is, his age, where he is, his '
             "history>', 'person: \"<name>\" comes aboard [as <station>]', 'person: \"<name>\" "
             "goes ashore', 'person: \"<name>\" leaves the ship at <port>', 'person: <role> "
-            '"<name>" aboard in the <place>\' or \'person: <role> "<name>" ashore at <port>\'.'
+            '"<name>" aboard in the <place>\' or \'person: <role> "<name>" ashore at <port>\'. '
+            "One aboard goes about the ship by 'person: \"<name>\" goes on deck' or '... goes to "
+            "the <place>'; the captain's own word for it is 'send for <him>'."
         )
     role = m.group("role").strip().lower()
     name = m.group("name").strip()
@@ -6031,16 +6085,19 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "person.move",
         "person",
         'person: "<name>" <comes aboard[ the <ship>][ as <station>] | goes ashore | goes '
-        "aboard the <ship> by the boat | leaves the ship at <port>>",
+        "aboard the <ship> by the boat | leaves the ship at <port> | goes on deck | goes to "
+        "the <place>>",
         (
             'person: "Mr Fox" comes aboard as master',
             'person: "Mr Fox" goes ashore',
             'person: "Mr Fox" leaves the ship at Falmouth',
             'person: "Mr Veale" goes aboard the Medusa by the boat',
+            'person: "Mr Fox" goes to the cabin',
         ),
         "a person moved, or bound to a station; where no boat could carry him, doubted; a "
         "held station's person, refused; aboard another ship by his ship's boat, where she "
-        "lies within a boat's pull, his station following him as a visitor's",
+        "lies within a boat's pull, his station following him as a visitor's; about his own "
+        "ship, to a place aboard, a minute on the way as one sent for",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,
