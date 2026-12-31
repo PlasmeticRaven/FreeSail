@@ -5069,21 +5069,19 @@ _DOUBTS: dict[str, Any] = {
 
 def _horizon(world: Any) -> tuple[float | None, bool]:
     """(the lookout's reach in miles now, whether it is clear daylight): the horizon the
-    masthead gives a sail, cut to the visibility; None without a chart or a position."""
+    masthead gives a sail, cut to the visibility (`sight.reach_nm`); None without a chart or a
+    position."""
     lookout = getattr(world, "lookout", None)
     pos = getattr(world, "position", None)
     if lookout is None or pos is None:
         return None, False
-    from freesail.world.chart import NIGHT_LAND_NM
-    from freesail.world.geo import horizon_nm
+    from freesail.world.sight import reach_nm
 
-    day = str(getattr(world, "daylight", "")) == "day"
+    daylight = str(getattr(world, "daylight", ""))
     conditions = getattr(world, "conditions", None)
     vis = conditions.visibility_nm if conditions is not None else math.inf
-    reach = min(vis, horizon_nm(lookout.height_of_eye_m, SAIL_HEIGHT_M))
-    if not day:
-        reach = min(reach, NIGHT_LAND_NM)
-    return reach, day and vis >= CLEAR_NM
+    reach = reach_nm(lookout.height_of_eye_m, SAIL_HEIGHT_M, vis, daylight)
+    return reach, daylight == "day" and vis >= CLEAR_NM
 
 
 def _doubt_ship(world: Any, body: str) -> str | None:
