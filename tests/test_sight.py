@@ -1,4 +1,4 @@
-"""Truth 7-1155: one rule for whether a ship is seen (package 154, step 1), `freesail.world.sight`.
+"""Truth 7-1155: one rule for whether a ship is seen (package 154), `freesail.world.sight`.
 
 The far captain's look, the awake lookout's and the doubt of a ship put into the world by order
 give one answer at the reach's edge, by day, in thick weather, by night and for a boat; and the
@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import ast
 import math
+import random
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from freesail import units
@@ -20,6 +22,7 @@ from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.world import orders, sight
 from freesail.world import ships as S
+from freesail.world.chart import load_chart
 from freesail.world.geo import Position, bearing_and_distance, destination
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,9 +93,7 @@ def test_every_looker_has_one_answer_at_the_reachs_edge(light, visibility_nm, bo
             if s.seen_as == "sail"
         ]
         assert (other.id in far, other.id in near) == (seen, seen), (miles, edge)
-        rule = sight.sees(
-            looker.eye_m, other.height_m, nm, visibility_nm, w.daylight, other.seen_within_nm
-        )
+        rule = sight.sees(looker.eye_m, other, nm, visibility_nm, w.daylight)
         assert rule == (sight.WHOLE if seen else sight.BEYOND)
 
 
@@ -127,3 +128,142 @@ def test_the_horizon_of_two_heights_is_worked_out_in_one_place():
                 if name == "horizon_nm":
                     callers.add(path.relative_to(ROOT).as_posix())
     assert callers == {"freesail/world/chart.py", "freesail/world/sight.py"}
+
+
+# ---------------------------------------------------------------------------
+# Truths 7-1156 and 7-1157: the land between two ships (step 2)
+# ---------------------------------------------------------------------------
+
+CHART = load_chart("channel-west")
+GROUND = sight.ground_of(CHART)
+FRIGATE_EYE_M = 35.9
+
+
+def _body(at, head_m=36.0, deck_m=6.0, within_nm=None):
+    return SimpleNamespace(height_m=head_m, deck_m=deck_m, seen_within_nm=within_nm, position=at)
+
+
+def _seen(a, b, eye_m=FRIGATE_EYE_M, tide_m=0.0, daylight="day", ground=GROUND, **body):
+    """What an eye at `a` has of a ship at `b`, each a latitude and a longitude."""
+    here, there = Position(*a), Position(*b)
+    nm = bearing_and_distance(here, there)[1] / units.NAUTICAL_MILE
+    return sight.sees(eye_m, _body(there, **body), nm, 20.0, daylight, here, ground, tide_m)
+
+
+WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD = (49.99, -5.30), (49.99, -5.10)
+SOUTH_OF_IT_WEST, SOUTH_OF_IT_EAST = (49.90, -5.30), (49.90, -5.10)
+# two places with a low neck between them, some thirteen metres over the chart's datum
+INSIDE_THE_NECK, OUTSIDE_THE_NECK = (50.2158, -4.8570), (50.2206, -4.7716)
+
+
+def test_truth_7_1156_a_high_head_shuts_a_ship_in_from_either_side_and_open_water_does_not():
+    assert _seen(WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD) == sight.SHUT_IN
+    assert _seen(EAST_OF_THE_LIZARD, WEST_OF_THE_LIZARD) == sight.SHUT_IN
+    assert _seen(SOUTH_OF_IT_WEST, SOUTH_OF_IT_EAST) == sight.WHOLE
+    # with no ground asked she is seen, as before the land was asked of
+    assert _seen(WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD, ground=None) == sight.WHOLE
+
+
+def test_the_two_lookers_both_lose_her_behind_the_head():
+    w = _world()
+    w.conditions = SimpleNamespace(visibility_nm=20.0)
+    looker = _put(w, "Looker", Position(*WEST_OF_THE_LIZARD))
+    other = _put(w, "Other", Position(*EAST_OF_THE_LIZARD))
+    for places, seen in (
+        ((WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD), False),
+        ((SOUTH_OF_IT_WEST, SOUTH_OF_IT_EAST), True),
+    ):
+        looker.position, other.position = Position(*places[0]), Position(*places[1])
+        far = [s["id"] for s in w.vessels.strangers_of(w, looker, set())]
+        near = [
+            s.feature.modern
+            for s in w.vessels.in_sight(looker.position, looker.eye_m, 20.0, "day", viewer=looker)
+        ]
+        assert (other.id in far, other.id in near) == (seen, seen)
+
+
+def test_her_topsails_show_over_low_land_and_the_tide_decides():
+    line = (INSIDE_THE_NECK, OUTSIDE_THE_NECK, 18.0)
+    assert _seen(*line, tide_m=0.0, head_m=36.0, deck_m=7.0) == sight.TOPSAILS
+    assert _seen(*line, tide_m=5.0, head_m=36.0, deck_m=7.0) == sight.WHOLE
+    # a boat's mast, lower than the neck at low water, shows over it at high
+    assert _seen(*line, tide_m=0.0, head_m=10.0, deck_m=7.0) == sight.SHUT_IN
+    assert _seen(*line, tide_m=5.0, head_m=10.0, deck_m=7.0) == sight.WHOLE
+
+
+def test_the_reach_is_asked_before_the_land():
+    """By night a ship over a mile off is beyond sight, behind a head or not."""
+    assert _seen(WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD, daylight="night") == sight.BEYOND
+    assert _seen(WEST_OF_THE_LIZARD, EAST_OF_THE_LIZARD, within_nm=2.0) == sight.BEYOND
+
+
+def test_where_no_heights_are_built_the_land_hides_nothing():
+    whole = load_chart("atlantic-east")
+    north, south = (50.78, -1.30), (50.55, -1.30)  # the Isle of Wight between them
+    middle = Position(50.67, -1.30)
+    assert whole.elevation_at(middle) > 0.0 and not whole.heights_built_at(middle)
+    assert _seen(north, south, ground=sight.ground_of(whole)) == sight.WHOLE
+
+
+def test_the_cells_the_ships_float_in_are_not_between_them():
+    """The heights are of the surface, a quay's with it: a boat's eye two metres up, her place in
+    a cell the layer holds, sees a ship in the open water off it."""
+
+    class Quay:
+        step_sec, paths = 3.0, {"a": None}
+
+        def tile(self, ty, tx):
+            a = np.zeros((512, 512), np.uint16)
+            a[100, 100] = 80  # eight metres
+            return a if (ty, tx) == (328, 409) else None
+
+    def at(row, col):
+        return ((328 * 512 + row + 0.5) / 1200 - 90.0, (409 * 512 + col + 0.5) / 1200 - 180.0)
+
+    ground = sight.Ground(Quay())
+    line = {"eye_m": 2.0, "ground": ground, "head_m": 7.0, "deck_m": 1.0}
+    assert _seen(at(100, 100), at(100, 130), **line) == sight.WHOLE
+    assert _seen(at(100, 90), at(100, 130), **line) == sight.SHUT_IN  # the quay between
+
+
+def test_truth_7_1157_the_coarse_levels_answer_as_the_ground_walked_whole():
+    """Lines about the Lizard, Falmouth and Plymouth: the levels' answer is that of the
+    three-second ground read cell by cell from end to end."""
+    layer = next(x for x in CHART.heights if x.key == sight.LAYER)
+    draw, asked, shut = random.Random(1157), 0, 0
+    drop = 2.08**2
+    while asked < 250:
+        a = Position(draw.uniform(49.9, 50.4), draw.uniform(-5.7, -4.0))
+        b = Position(a.lat_deg + draw.uniform(-0.1, 0.1), a.lon_deg + draw.uniform(-0.16, 0.16))
+        if any((CHART.elevation_at(p) or 0.0) > -3.0 for p in (a, b)):
+            continue
+        asked += 1
+        eye, head, deck = draw.choice((2.0, 18.0, 36.0)), draw.choice((10.0, 22.0, 36.0)), 4.0
+        tide, miles = draw.choice((0.0, 5.0)), bearing_and_distance(a, b)[1] / 1852.0
+        (r0, c0), (r1, c1) = (
+            tuple(x + 0.5 for x in layer.global_index(p.lat_deg, p.lon_deg)) for p in (a, b)
+        )
+        # every crossing of a row or a column, and the cell from each to the next
+        cuts = {0.0, 1.0}
+        for x0, x1 in ((r0, r1), (c0, c1)):
+            for k in range(math.ceil(min(x0, x1)), math.floor(max(x0, x1)) + 1):
+                cuts.add((k - x0) / (x1 - x0))
+        ends = {(int(r0), int(c0)), (int(r1), int(c1))}
+        most, marks = 0.0, sorted(cuts)
+        for t, end in zip(marks, marks[1:], strict=False):
+            mid = (t + end) / 2.0
+            cell = (int(r0 + (r1 - r0) * mid), int(c0 + (c1 - c0) * mid))
+            ground = (layer.value(*cell) or 0.0) - tide
+            if end - t < 1e-9 or cell in ends or ground <= 0.0:
+                continue
+            for i in range(9):  # the place in the cell that hides the most, near enough
+                d = max(1e-6, (t + (end - t) * i / 8.0) * miles)
+                most = max(most, eye + miles**2 / drop + miles * ((ground - eye) / d - d / drop))
+        want = sight.SHUT_IN if most >= head else sight.TOPSAILS if most > deck else sight.WHOLE
+        body = _body(b, head, deck)
+        got = sight.sees(eye, body, miles, None, "day", a, GROUND, tide)
+        if got == sight.BEYOND:
+            continue
+        shut += got == sight.SHUT_IN
+        assert got == want, (a, b, eye, head, tide, most)
+    assert shut >= 3

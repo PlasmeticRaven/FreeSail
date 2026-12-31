@@ -34,6 +34,7 @@ DROP = HORIZON_NM_PER_ROOT_METRE**2
 LAYER = "2"
 COARSE, MIDDLE = 32, 4
 CLEAR_MOST = 12  # the most coarse cells of open sea counted about a place
+KEPT_MOST = 20_000  # the most cells whose insides are kept at hand (some 10 MB)
 
 
 def reach_nm(
@@ -92,24 +93,25 @@ class Ground:
 
     def __init__(self, layer: Any) -> None:
         self.layer = layer
-        self._levels: dict[tuple[int, int], tuple[memoryview, memoryview] | None] = {}
+        self._levels: dict[tuple[int, int], tuple[Any, Any] | None] = {}
         self._coarse: dict[tuple[int, int], float] = {}
         self._clear: dict[tuple[int, int], int] = {}
+        self._inside: dict[tuple[int, int, int], list[float]] = {}
 
-    def _tile(self, ty: int, tx: int) -> tuple[memoryview, memoryview] | None:
-        """A tile's greatest heights in decimetres, by `COARSE` and by `MIDDLE` cells, row by
-        row; None where the layer holds no tile."""
+    def _tile(self, ty: int, tx: int) -> tuple[Any, Any] | None:
+        """A tile's greatest heights in decimetres, by `COARSE` and by `MIDDLE` cells; None where
+        the layer holds no tile."""
         key = (ty, tx)
         if key not in self._levels:
             a = self.layer.tile(ty, tx)
-            self._levels[key] = a if a is None else (_greatest(a, COARSE), _greatest(a, MIDDLE))
+            self._levels[key] = None if a is None else (_greatest(a, COARSE), _greatest(a, MIDDLE))
         return self._levels[key]
 
     def _greatest_of(self, r: int, c: int) -> float:
         """The greatest height in a coarse cell, in metres; 0.0 where none is held."""
         n = HEIGHT_TILE_CELLS // COARSE
         tile = self._tile(r // n, c // n)
-        got = 0.0 if tile is None else tile[0][r % n * n + c % n] * HEIGHT_UNIT_M
+        got = 0.0 if tile is None else float(tile[0][r % n, c % n]) * HEIGHT_UNIT_M
         self._coarse[r, c] = got
         return got
 
@@ -127,6 +129,27 @@ class Ground:
         self._clear[r, c] = rings
         return rings
 
+    def _cells(self, k: int, r: int, c: int) -> list[float]:
+        """The heights in metres of the next level's cells inside the cell (r, c) of `k` a side,
+        row by row: 8 by 8 greatest heights in a coarse one, 4 by 4 of the ground in a middle
+        one (from the tile, which is read again if the chart has let it go)."""
+        side, held = (COARSE // MIDDLE, 1) if k == COARSE else (MIDDLE, 0)
+        n = HEIGHT_TILE_CELLS // k
+        ty, tx = r // n, c // n
+        if held:
+            tile = self._tile(ty, tx)
+            level = None if tile is None else tile[1]
+        else:
+            level = self.layer.tile(ty, tx)
+        if level is None:
+            return [0.0] * (side * side)
+        y, x = r % n * side, c % n * side
+        got = [v * HEIGHT_UNIT_M for v in level[y : y + side, x : x + side].ravel().tolist()]
+        if len(self._inside) >= KEPT_MOST:
+            self._inside.clear()
+        self._inside[k, r, c] = got
+        return got
+
     def hides(
         self,
         a: Any,
@@ -135,72 +158,62 @@ class Ground:
         eye_m: float,
         deck_m: float,
         head_m: float,
-        tide_m: float,
+        tide_m: float = 0.0,
     ) -> float:
         """How high above the water at `b` the land hides her from an eye at `a`: `deck_m` where
         it hides nothing over her deck, and no more than is wanted to pass `head_m`."""
-        per_deg = 3600.0 / self.layer.step_sec
+        per_deg = 3600.0 / self.layer.step_sec / COARSE
         r0, c0 = (a.lat_deg + 90.0) * per_deg, (a.lon_deg + 180.0) * per_deg
         r1, c1 = (b.lat_deg + 90.0) * per_deg, (b.lon_deg + 180.0) * per_deg
         dr, dc = r1 - r0, c1 - c0
-        if abs(dc) > 180.0 * per_deg:
+        if dc > 180.0 * per_deg or dc < -180.0 * per_deg:
             return deck_m  # across the date line, where nothing is built
-        # open sea all about the middle of the line, farther than its ends: nothing to ask
-        mid = (int((r0 + r1) / (2 * COARSE)), int((c0 + c1) / (2 * COARSE)))
-        rings = self._clear.get(mid)
-        if rings is None:
-            rings = self._open_sea(*mid)
-        if rings * 2 * COARSE >= max(abs(dr), abs(dc)):
-            return deck_m
-        ends = ((int(r0), int(c0)), (int(r1), int(c1)))
-        line = (r0, c0, dr, dc, miles, eye_m, head_m, tide_m, ends)
-        return self._walk(COARSE, line, 0.0, 1.0, deck_m)
-
-    def _walk(self, k: int, line: tuple[Any, ...], t: float, last: float, most: float) -> float:
-        """The line from `t` to `last` (0 at the eye, 1 at her) over the cells of `k` a side: the
-        greatest height at her place that the ground hides, `most` or over. A coarse cell that
-        might hide more is entered at the next level; the ground itself answers."""
-        r0, c0, dr, dc, miles, eye, head, tide, ends = line
-        a, b, da, db = r0 / k, c0 / k, dr / k, dc / k
-        r, c = int(a + da * (t + 1e-9)), int(b + db * (t + 1e-9))
-        down, across = (1 if da > 0.0 else -1), (1 if db > 0.0 else -1)
-        # the fraction of the line at which the next row and the next column begin
-        at_r = ((r + (da > 0.0)) - a) / da if da else 9.0
-        at_c = ((c + (db > 0.0)) - b) / db if db else 9.0
-        by_r, by_c = (abs(1.0 / da) if da else 9.0), (abs(1.0 / db) if db else 9.0)
-        coarse, value = self._coarse, self.layer.value
-        n = HEIGHT_TILE_CELLS // MIDDLE
-        within: list[tuple[float, float, float]] = []
-        while t < last:
-            if k == COARSE:
-                g = coarse.get((r, c))
-                if g is None:
-                    g = self._greatest_of(r, c)
-            elif k == MIDDLE:
-                tile = self._tile(r // n, c // n)
-                g = 0.0 if tile is None else tile[1][r % n * n + c % n] * HEIGHT_UNIT_M
+        # open sea all about the middle of the line, farther than its ends, or all about the
+        # middle of each half: nothing to ask
+        far = max(abs(dr), abs(dc))
+        clear, open_sea = self._clear, self._open_sea
+        for shares, reach in (((0.5,), 0.5 * far), ((0.25, 0.75), 0.25 * far)):
+            for share in shares:
+                r, c = int(r0 + share * dr), int(c0 + share * dc)
+                rings = clear.get((r, c))
+                if rings is None:
+                    rings = open_sea(r, c)
+                if rings < reach:
+                    break
             else:
-                # the two cells the ships float in are none of the land between
-                g = 0.0 if (r, c) in ends else value(r, c) or 0.0
+                return deck_m
+        # the coarse cells with land that might hide more than her deck, each entered in turn
+        most, line = deck_m, None
+        for t, end, r, c, g in self._coast(r0, c0, dr, dc):
+            if _hidden(g - tide_m, eye_m, miles, t, end) <= most:
+                continue
+            if line is None:
+                ends = {
+                    (int(r0 * COARSE), int(c0 * COARSE)),
+                    (int(r1 * COARSE), int(c1 * COARSE)),
+                }
+                line = (r0, c0, dr, dc, miles, eye_m, head_m, tide_m, ends)
+            most = self._walk(COARSE, r, c, line, t, end, most)
+            if most >= head_m:
+                break
+        return most
+
+    def _coast(self, r0: float, c0: float, dr: float, dc: float) -> list[tuple[Any, ...]]:
+        """The coarse cells under the line that hold land: where on it each begins and ends (0 at
+        the eye, 1 at her), its row and column, and its greatest height."""
+        r, c = int(r0), int(c0)
+        down, across = (1 if dr > 0.0 else -1), (1 if dc > 0.0 else -1)
+        at_r = ((r + (dr > 0.0)) - r0) / dr if dr else 9.0
+        at_c = ((c + (dc > 0.0)) - c0) / dc if dc else 9.0
+        by_r, by_c = (abs(1.0 / dr) if dr else 9.0), (abs(1.0 / dc) if dc else 9.0)
+        get, t, found = self._coarse.get, 0.0, []
+        while t < 1.0:
+            g = get((r, c))
+            if g is None:
+                g = self._greatest_of(r, c)
             end = at_r if at_r < at_c else at_c
-            if end > last:
-                end = last
-            if g > tide:
-                over = g - tide - eye
-                near, far = t * miles or 1e-6, end * miles
-                if over >= 0.0:
-                    d = near
-                else:  # the place in the cell where ground of this height hides the most
-                    d = math.sqrt(-DROP * over)
-                    d = near if d < near else far if d > far else d
-                hidden = eye + miles * miles / DROP + miles * (over / d - d / DROP)
-                if hidden > most:
-                    if k > 1:
-                        within.append((hidden, t, end))
-                    else:
-                        most = hidden
-                        if most >= head:
-                            return most
+            if g:
+                found.append((t, end if end < 1.0 else 1.0, r, c, g))
             t = end
             if at_r <= at_c:
                 r += down
@@ -208,21 +221,66 @@ class Ground:
             else:
                 c += across
                 at_c += by_c
-        # the cell that may hide the most first: a hidden ship is settled by one or two
-        within.sort(reverse=True)
-        for hidden, t, end in within:
-            if hidden <= most:
-                break
-            most = self._walk(MIDDLE if k == COARSE else 1, line, t, end, most)
-            if most >= head:
-                break
+        return found
+
+    def _walk(
+        self, k: int, row: int, col: int, line: tuple[Any, ...], t: float, last: float, most: float
+    ) -> float:
+        """The part of the line inside the cell (row, col) of `k` a side, from `t` to `last`, over
+        the next level's cells: the greatest height at her place that the ground there hides, or
+        `most`. A middle cell that might hide more is entered; the ground itself answers."""
+        r0, c0, dr, dc, miles, eye, head, tide, ends = line
+        cells = self._inside.get((k, row, col)) or self._cells(k, row, col)
+        finer, side = (MIDDLE, COARSE // MIDDLE) if k == COARSE else (1, MIDDLE)
+        scale = COARSE // finer
+        a, b, da, db = r0 * scale, c0 * scale, dr * scale, dc * scale
+        r, c = int(a + da * (t + 1e-9)), int(b + db * (t + 1e-9))
+        down, across = (1 if da > 0.0 else -1), (1 if db > 0.0 else -1)
+        at_r = ((r + (da > 0.0)) - a) / da if da else 9.0
+        at_c = ((c + (db > 0.0)) - b) / db if db else 9.0
+        by_r, by_c = (abs(1.0 / da) if da else 9.0), (abs(1.0 / db) if db else 9.0)
+        mask, stop = side - 1, last - 1e-9  # a sliver at the edge is the next cell's
+        while t < stop:
+            g = cells[(r & mask) * side + (c & mask)]
+            end = at_r if at_r < at_c else at_c
+            if end > last:
+                end = last
+            if g > tide:
+                hidden = _hidden(g - tide, eye, miles, t, end)
+                if hidden > most:
+                    if finer > 1:
+                        most = self._walk(MIDDLE, r, c, line, t, end, most)
+                    elif (r, c) not in ends:  # the cells the ships float in are not between
+                        most = hidden
+                    if most >= head:
+                        return most
+            t = end
+            if at_r <= at_c:
+                r += down
+                at_r += by_r
+            else:
+                c += across
+                at_c += by_c
         return most
 
 
-def _greatest(tile: Any, k: int) -> memoryview:
-    """A tile's greatest heights by cells of `k` a side, row by row."""
+def _hidden(ground_m: float, eye_m: float, miles: float, t: float, end: float) -> float:
+    """How high above the water, `miles` off, ground of one height from `t` to `end` of the line
+    hides from the eye: by its near edge where it stands over the eye, else by the place in it
+    where the line just touching it runs highest."""
+    over = ground_m - eye_m
+    d = t * miles or 1e-6
+    if over < 0.0:
+        best, far = math.sqrt(-DROP * over), end * miles
+        if best > d:
+            d = best if best < far else far
+    return eye_m + miles * miles / DROP + miles * (over / d - d / DROP)
+
+
+def _greatest(tile: Any, k: int) -> Any:
+    """A tile's greatest heights by cells of `k` a side."""
     n = HEIGHT_TILE_CELLS // k
-    return memoryview(tile.reshape(n, k, n, k).max(axis=(1, 3)).astype("H").tobytes()).cast("H")
+    return tile.reshape(n, k, n, k).max(axis=(1, 3))
 
 
 _GROUNDS: weakref.WeakKeyDictionary[Any, Ground | None] = weakref.WeakKeyDictionary()
