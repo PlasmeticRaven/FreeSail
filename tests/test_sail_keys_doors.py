@@ -46,7 +46,7 @@ from own_page import DoorClient, PageClient  # noqa: E402
 from freesail.agents import consent  # noqa: E402
 from freesail.api import sail_keys  # noqa: E402
 from freesail.ui.console import Console  # noqa: E402
-from freesail.ui.server import Driver, create_app  # noqa: E402
+from freesail.ui.server import PICTURE_DEFAULT, Driver, create_app  # noqa: E402
 from tests.test_sail_keys import SALT, _strings, _with_a_cutter, _word  # noqa: E402
 
 GAME_WORDS = "FreeSail's browser game (freesail.ui.server on port 8000)"
@@ -451,7 +451,7 @@ def _watched_canvas() -> Any:
     `DRAWN_SCRIPT` before any script of its own runs: every string it draws is read in the
     painter's own thread after each picture (Playwright's page is that thread's), and every
     request it is handed is kept as handed, the game's chart left out."""
-    from freesail.ui.painter import PAINT_JS, Chromium
+    from freesail.ui.painter import Chromium
 
     class Watched(Chromium):
         def __init__(self) -> None:
@@ -477,8 +477,8 @@ def _watched_canvas() -> Any:
 
             def watched(js: str, arg: Any = None) -> Any:
                 got = evaluate(js, arg)
-                if js == PAINT_JS:
-                    drawn = evaluate("() => window.__drawn")
+                drawn = evaluate("() => window.__drawn || null")
+                if drawn:
                     self.drawn["text"] += drawn["text"]
                     self.drawn["svg"] += drawn["svg"]
                     evaluate("() => { window.__drawn.text = []; window.__drawn.svg = []; }")
@@ -495,13 +495,17 @@ def _watched_canvas() -> Any:
     return Watched()
 
 
-def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_words(tmp_path):
+@pytest.mark.parametrize("picture", ["plain", PICTURE_DEFAULT])
+def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_words(
+    tmp_path, picture
+):
     """The game served on a port; a station asks the chart at the harbour span and the ship's
     view through the MCP bridge, and the server's own painter draws each in Chromium from the
     station's own hull (package 135, step 2: no page of the game is asked). Every string the
     painter's page drew (the chart's labels and annotations, the ship's view's caption and
     drawing), everything it was handed to draw from (her snapshot and her drawing), and the words
-    the tools returned are scanned; the cutter is drawn and labelled by the lookout's words."""
+    the tools returned are scanned; the cutter is drawn and labelled by the lookout's words. The
+    ship's view is the plain drawing of her, and what is seen from her deck, the default."""
     pytest.importorskip("uvicorn")
     pytest.importorskip("anyio")
     pytest.importorskip("mcp")
@@ -530,7 +534,13 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
     d = Driver(w)
     d.hold()
     records = tmp_path / "consent"
-    app = create_app(d, game=GAME_WORDS, consent_records=records, saves_dir=tmp_path / "saves")
+    app = create_app(
+        d,
+        game=GAME_WORDS,
+        consent_records=records,
+        saves_dir=tmp_path / "saves",
+        picture=picture,
+    )
     canvas = _watched_canvas()
     app.state.painter.canvas = canvas
     port = _free_port()
@@ -580,7 +590,9 @@ def test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_
     for name in ("chart", "ship_view"):
         assert [k for k, _ in out[name]].count("image") == 1, (out[name], canvas.last_error)
     assert [h["view"] for h in canvas.handed] == ["chart", "ship"]
-    assert canvas.drawn["svg"], "the ship's view was not drawn for the picture"
+    captions = [s for s in canvas.drawn["text"] if "from her deck" in s]
+    drawn = canvas.drawn["svg"] if picture == "plain" else captions
+    assert drawn, ("the ship's view was not drawn for the picture", canvas.drawn["text"][:20])
     labels = [s for s in canvas.drawn["text"] if s.startswith("a cutter")]
     assert labels, sorted(set(canvas.drawn["text"]))[:40]
     assert _leaks(w, {"drawn": canvas.drawn, "handed": canvas.handed, "words": out}) == []

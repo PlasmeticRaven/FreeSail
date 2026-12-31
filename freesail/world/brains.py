@@ -31,6 +31,7 @@ from freesail.world.captains import (
     PRIZE,
     SIZE_RANK,
     STATES,
+    TAKEN_UP,
     Captain,
     Doctrine,
     Intent,
@@ -43,6 +44,7 @@ from freesail.world.captains import (
     load_doctrine,
     read_intent,
     station_off,
+    till_he_is_back,
 )
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.hulls import players_id
@@ -482,8 +484,10 @@ class FarCaptain(Judgement):
             # an order given over his head by the director's hand (package 62): he holds by
             # it until the director's next order to her or a glass, then his plan again
             event = str(held.get("event") or "")
-            if tick < int(held["until"]) and not (
-                event and _hold_event_came(world, self.vessel, event)
+            if (
+                tick < int(held["until"])
+                and not (event and _hold_event_came(world, self.vessel, event))
+                and not self._left_lying_no_longer(int(held["until"]))
             ):
                 return
             self.take_up_again()
@@ -574,10 +578,12 @@ class FarCaptain(Judgement):
             return
         if self.intent.kind == FREE:
             # a free intent (2026-10-26): no legs to lay, and a plan with none is a voyage
-            # done; she lies to where she is until her captain's station sails her
-            self.vessel.plan = [("lie_to", math.inf)]
+            # done; she lies to where she is until her captain's station sails her, and at her
+            # anchor where she lies at one (the tender in Brixham road, standard cases 2 to 6)
+            if not (self.vessel.plan and self.vessel.plan[0][0] == "anchor"):
+                self.vessel.plan = [("lie_to", math.inf)]
+                self.vessel.saved_plan = None
             self.vessel.cycle = False
-            self.vessel.saved_plan = None
             self.vessel.tack = 0.0
             self.planned = True
             return
@@ -685,6 +691,9 @@ class FarCaptain(Judgement):
     # -- the hooks the stimuli ask -----------------------------------------------------
 
     def _is_enemy(self, s: dict[str, Any]) -> bool:
+        prize = self._enemy_of_a_prize(s)
+        if prize is not None:
+            return prize
         known = self._known_enemy(s)  # package 71: the shot, the private signal, the hail
         if known is not None:
             return known
@@ -814,7 +823,10 @@ class FarCaptain(Judgement):
             tries = int(self._business.get(WEIGH_TRIES, 0)) if weighed >= entered else 0
             wait = min(AT_ANCHOR_LEAST_S * 2**tries, AT_ANCHOR_MOST_S)
             clear = p.visibility not in ("a mile", "a cable")
-            if clear and p.daylight == "day" and p.tick - max(entered, weighed) >= wait:
+            # a free intent is none he sails by, and he has nowhere to weigh for: she lies there
+            # till she is told to weigh, by a signal, an order or her captain's station
+            bound = self.intent is None or self.intent.kind != FREE
+            if bound and clear and p.daylight == "day" and p.tick - max(entered, weighed) >= wait:
                 if self._weigh():
                     self._business[WEIGHED] = p.tick
                     self._business[WEIGH_TRIES] = tries + 1
@@ -1096,6 +1108,23 @@ class FarCaptain(Judgement):
             else:
                 held.pop("event", None)
 
+    def _left_lying_no_longer(self, until: int) -> bool:
+        """As the near captain (`Captain._left_lying_no_longer`): a ship asleep, left lying by her
+        captain who is aboard another, is taken up where she may not be left so."""
+        crew = getattr(self.vessel, "crew", None)
+        near = getattr(crew, "captain", None)
+        if near is None or not till_he_is_back(until):
+            return False
+        why = self.may_not_lie(perceive_vessel(self.world, self.vessel, self), near.left_at)
+        if not why:
+            return False
+        from freesail.world.crews import her_log
+
+        her_log(self.world, self.vessel, TAKEN_UP.format(near.name, why))
+        near._tell_him(why)
+        near.over_head_until, near.over_head_order = None, ""
+        return True
+
     def take_up_again(self) -> None:
         """The glass out (or `carry on`): his plan as it stood before the director's order
         laid on the far body again, his sail his own, and his judgement given from this
@@ -1105,6 +1134,10 @@ class FarCaptain(Judgement):
             return
         self.over_head = None
         v = self.vessel
+        near = getattr(getattr(v, "crew", None), "captain", None)
+        if near is not None and near.left and not till_he_is_back(int(held["until"])):
+            near._keep_her_lying()  # as the near captain (`Captain.take_up_again`)
+            return
         v.plan = list(held.get("plan") or [])
         saved = held.get("saved")
         v.saved_plan = None if saved is None else list(saved)
@@ -1280,7 +1313,11 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
         return True
     was = vessel.state
     business = brain._business
-    if state in _DETOUR_STATES and was not in _DETOUR_STATES and not business.get(PASSAGE_HELD):
+    # at her anchor already, by a signal or as she was put there, what she goes on with is put by
+    # as she came to it, and her anchor is not put by over it (she weighed to her anchor again)
+    lying = state in ("at anchor", "in port") and vessel.plan[:1] and vessel.plan[0][0] == "anchor"
+    kept = business.get(PASSAGE_HELD) or (lying and vessel.saved_plan)
+    if state in _DETOUR_STATES and was not in _DETOUR_STATES and not kept:
         vessel.saved_plan = list(vessel.plan)
     if state in _PLAN_STATES:
         # package 75 (the review's mends): the passage held when she went engaging from a plan

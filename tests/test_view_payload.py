@@ -85,6 +85,7 @@ SPHERE: dict[str, str] = {
     "snapshot.strangers.items[].estimate_m": "seen from her: the eye's estimate of her distance",
     "snapshot.strangers.items[].estimate": "seen from her: the eye's estimate in words",
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
+    "snapshot.stand.place": "which place of hers he looks from: the deck, the tops, by its id",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
@@ -97,6 +98,7 @@ PLANE: dict[str, str] = {
     "snapshot.ship.x": "her run east from the start on the plane: exempt, the plane is no globe",
     "snapshot.ship.y": "her run north from the start on the plane: exempt, the plane is no globe",
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
+    "snapshot.stand.place": "which place of hers he looks from: the deck, the tops, by its id",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
@@ -114,6 +116,7 @@ OBSERVER: dict[str, str] = {
     "snapshot.lookout.items[].estimate_m": "seen from the view: the eye's estimate",
     "snapshot.lookout.items[].estimate": "seen from the view: the eye's estimate in words",
     "snapshot.knowledge.place": "the observer's: everything, in words",
+    "snapshot.stand.place": "the observer's eye: the quarterdeck of a ship followed, by its id",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 

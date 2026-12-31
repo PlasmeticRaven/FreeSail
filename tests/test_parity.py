@@ -162,6 +162,10 @@ SNAPSHOT_BLOCKS = {
     # phases are what the picture alone shows (the lead's rule 6, declared)
     "seaway": "the readings `sea` and `motion` (each train's height, period and bearing; her "
     "roll, heave and roll period); the waves' drawn phases the picture's alone (rule 6)",
+    # package 135, the deck view's places: where the player stands in her, for the page's view from
+    # her deck. The station is told where it is, and its own picture is drawn from there
+    "stand": "the brief's line on where he is; the `ship_view` picture asked from_deck, drawn from "
+    "the station's own place and saying which in its words",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the

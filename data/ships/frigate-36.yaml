@@ -161,13 +161,17 @@ hull:
       form.stern.lights_m: judged
       form.head: judged
 spars:
-# fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
+# fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.1 ft below the cap: a third of the topmast's 47.3 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
 - id: fore.mast
   class: mast
   x_m: 14.0
   rake_deg: 1.5
   height_m: 19.8
   rating_kn: 456.8
+  top:
+    height_m: 15.79
+    breadth_m: 4.81
+    length_m: 3.61
 # fore topmast: 47 ft (Luce: 3/5 of the main mast), 34 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 40 kn -> 189.8 kN.
 - id: fore.topmast
   class: topmast
@@ -218,13 +222,17 @@ spars:
   height_m: 38.3
   brace_limit_deg: 68
   rating_kn: 3.2
-# main lower mast: 88 ft heel to head (Luce: (LWL + breadth)/2), 74 ft above the deck. Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 669.1 kN.
+# main lower mast: 88 ft heel to head (Luce: (LWL + breadth)/2), 74 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 14.6 ft below the cap: a third of the topmast's 52.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 669.1 kN.
 - id: main.mast
   class: mast
   x_m: -2.0
   rake_deg: 2.5
   height_m: 22.5
   rating_kn: 669.1
+  top:
+    height_m: 18.05
+    breadth_m: 5.34
+    length_m: 4.01
 # main topmast: 53 ft (Luce: 3/5 of the main mast), 38 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn -> 261.9 kN.
 - id: main.topmast
   class: topmast
@@ -275,13 +283,17 @@ spars:
   height_m: 43.1
   brace_limit_deg: 70
   rating_kn: 4.1
-# mizzen lower mast: 76 ft heel to head (Luce: 13/15 of the main), 64 ft above the deck. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn -> 362.2 kN.
+# mizzen lower mast: 76 ft heel to head (Luce: 13/15 of the main), 64 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 12.7 ft below the cap: a third of the topmast's 37.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn -> 362.2 kN.
 - id: mizzen.mast
   class: mast
   x_m: -16.0
   rake_deg: 4.5
   height_m: 19.5
   rating_kn: 362.2
+  top:
+    height_m: 15.64
+    breadth_m: 3.82
+    length_m: 2.86
 # mizzen topmast: 38 ft (Luce: 3/5 of the main mast), 25 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail, mizzen.topgallant_staysail in 40 kn -> 123.6 kN.
 - id: mizzen.topmast
   class: topmast

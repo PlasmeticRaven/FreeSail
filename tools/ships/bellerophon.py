@@ -3674,6 +3674,7 @@ def write(out_dir):
             f"the lower cap the length less the lower mast head, its head {fmt_ft(gm['t_head'])} "
             f"by Steel's rule.{prov}",
         )
+        b.top(lower, gm["t_len"] * g.FT, gm["head"] * g.FT)
         tg_source = (
             "Steel's 24 ft 6 in scaled 0.973, Table 10 having no mizen topgallant (Bel-D §4.1)"
             if name == "mizzen"
