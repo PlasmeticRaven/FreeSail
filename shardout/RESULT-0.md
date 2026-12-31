@@ -1,0 +1,8 @@
+- Commit: 7712fc7c9a7d4da711246c49331c324a4bfd81d7
+- Shard: 0 of 6
+- Exit code: 0
+- Summary line: 2646 passed, 3 xfailed in 3217.54s (0:53:37)
+- FAILED or ERROR lines: none
+- Lines beginning with SKIPPED: 0 (no skip reasons)
+- nproc: 4
+- Python: Python 3.12.3
