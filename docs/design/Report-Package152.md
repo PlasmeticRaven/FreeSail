@@ -637,7 +637,18 @@ index 0cd369fb..5dfca991 100644
 | Seated again, what it held gone | *... the second seating; its line was lost, and nobody came back to it within thirty minutes. The deck went back to the captain when the line was lost, and what the captain's word allowed lapsed with it: the general authority; tack ship.* |
 | Seated again, what it held its own again | *... the second seating; the game was closed. It has again what it held: the deck; the general authority; tack ship.* |
 
-The last row's words, and "then" for "when the line was lost" after any other leaving, are mine and not yet ruled.
+**Old beside new,** for the two lines ruled on 31 December at 22:08 UTC and the ending they follow:
+
+- *Old, the ending:* "The officer of the watch stood down by the MCP bridge: its session ended. The station is released and may be taken again. The game is saved." *New:* the rows above, by what happened.
+- *Old, seated again:* "...: the second seating; it had stood down by the MCP bridge: its session ended. What the captain's word allowed lapsed with it: tack ship; the general authority." The deck was not named. *New, the same model after the game was closed:* "...: the second seating; the game was closed. It has again what it held: the deck; the general authority; tack ship." *New, the deck gone after any other leaving:* "...; it had stood down by its own word: its own word. The deck went back to the captain then, and what the captain's word allowed lapsed with it: the general authority; tack ship."
+
+### The owner's exit with the last word (07fe70af, not on the trunk yet)
+
+Asked by the lead: a station stood down there, seated again, has not the deck. Is it one that comes back by B, or one that left?
+
+**It should come back by B:** no model chose to go, and the owner's own words at the exit are that the station is stood down as it is. **It does not yet:** its act there says "the owner ended the game" and not how, so to this code it is a leaving like any other. With the note `game closed` on that act, one argument in `stand_down_asked`, it comes back. Both were tried here with the act alone: with the note, the deck, the general authority and both leaves; without it, none of them. That is for the join.
+
+**The readings' list** has two parts. *Told* is what the captain has told the station, kept through any seating to be read; it is no leave, and was so before. *May, by the captain's word* is the leave. After B the two agree again. After any other leaving the first still lists "shorten sail" and the second is empty: the list is true as a record and can be read as a leave that has lapsed. I have not changed it.
 
 ### Tests
 
