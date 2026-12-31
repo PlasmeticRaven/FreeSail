@@ -1,0 +1,4 @@
+name: one line
+scenario: data/scenarios/tender.yaml
+steps:
+  - {say: the wind, expect: {sent: order, answered: true}}

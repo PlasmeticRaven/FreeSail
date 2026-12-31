@@ -1,0 +1,4 @@
+name: a line the page keeps to itself
+scenario: data/scenarios/tender.yaml
+steps:
+  - {say: library, expect: {sent: none}}
