@@ -335,6 +335,20 @@ def _keeps(thing: Thing, person: Any) -> bool:
     return not home or str(getattr(person, "home", "") or "") == home
 
 
+def of_this_ship(world: Any, thing: Thing) -> bool:
+    """Whether a thing is one this deck may be told of: kept by one of this ship's, or lying
+    in her or nowhere aboard (ashore, in a boat); not one kept by another ship's man nor lying
+    in another hull (package 151, carried fault 269: a refusal aboard a consort named the
+    letters in five ships' captains' hands)."""
+    own = str(getattr(getattr(world, "own", None), "id", "") or "")
+    if not own:
+        return True
+    if thing.keeper:
+        home = str(getattr(thing, "keeper_home", "") or "")
+        return not home or home == own
+    return str(thing.hull or own) == own
+
+
 def kept_by(world: Any, person: Any) -> list[Thing]:
     """The things in a person's keeping, in the order made."""
     return [t for t in things_of(world) if _keeps(t, person)]
@@ -582,7 +596,7 @@ def same_place(a: tuple[Any, ...], b: tuple[Any, ...]) -> bool:
 def reach_why(world: Any, person: Any, thing: Thing) -> str | None:
     """Why the person cannot lay hands on the thing, in words, or None when he can: it
     is his, or it lies where he is."""
-    if thing.keeper == person.id:
+    if _keeps(thing, person):  # his by his ship too: not his who has the post in another (309)
         return None
     other = keeper_of(world, thing)
     if other is not None:
