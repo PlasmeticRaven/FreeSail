@@ -9,15 +9,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: "as they are, alone", wait: "1.5", many: ""}
-          - {name: "ten seconds, alone", wait: "10", many: ""}
-          - {name: "as they are, four at once", wait: "1.5", many: "-n 4 --dist loadgroup"}
-          - {name: "ten seconds, four at once", wait: "10", many: "-n 4 --dist loadgroup"}
+          - {name: "the page waited on, alone", wait: "", many: ""}
+          - {name: "the page waited on, four at once", wait: "", many: "-n 4 --dist loadgroup"}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
       PYTHONUTF8: "1"
-      PROBE_SENT_WAIT: ${{ matrix.wait }}
     defaults:
       run:
         shell: bash
