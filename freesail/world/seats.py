@@ -1070,7 +1070,9 @@ def spending_words(world: Any) -> str:
     if seats:
         parts = [f"{seat_words(world, k, s)}, {used_words(world, k, s)}" for k, s in seats.items()]
         out.append("The seats held, on the owner's key: " + "; ".join(parts) + ".")
-    ended = ended_seats(world)
+    from freesail.world.hulls import world_of
+
+    ended = getattr(world_of(world), "director_seats_ended", None)  # (read, and made by none)
     if ended:
         parts = [f"{seat_words(world, k, s)}, {_ended_used_words(s)}" for k, s in ended.items()]
         out.append(ENDED_WORDS.format(seats="; ".join(parts)))

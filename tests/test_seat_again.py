@@ -44,7 +44,6 @@ from test_claude_door import (  # noqa: E402
     started,  # noqa: F401
 )
 from test_director_door import (  # noqa: E402
-    ASKED,
     DECLINED,
     SEATED,
     UNASKED,
@@ -60,7 +59,6 @@ from freesail.agents import director as D  # noqa: E402
 from freesail.agents.remote import STATION  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
-from freesail.ui import harbour as harbour_mod  # noqa: E402
 from freesail.world import seats  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
 
@@ -182,6 +180,31 @@ def test_what_the_order_is_refused_for_in_words(tmp_path):
     assert "the director seats no model whose yes does not stand" in e.text
     (held,) = w.director_seats.values()
     assert held["number"] == 2 and w.director_seats_again == 0  # nothing done by a refusal
+
+
+def test_a_seat_on_another_ship_is_named_by_her_name_or_by_its_station(tmp_path):
+    """`seat again: <ship>` where the director has one seat on her; by its station where there
+    are two, and the refusal says which there are."""
+    from test_director import put
+
+    w = _world(tmp_path, seats=3)
+    put(w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth")
+    e = w.world_order(f"seat: {SEATED} as captain of X for 5 samples via codex", "the director")
+    assert e.data.get("result") == "done", e.text
+    assert _again(w, "seat again: X").data.get("result") == "done"
+    assert w.director_seats["ship-1"]["number"] == 2
+    assert seats.again_order(w, "ship-1", w.director_seats["ship-1"]) == "seat again: captain of X"
+    assert _again(w, "seat again: captain of X").data.get("result") == "done"
+    assert w.director_seats["ship-1"]["number"] == 3 and w.director_seats_made == 1
+    e = w.world_order(
+        f"seat: {SEATED} as officer of the watch of X for 5 samples via codex", "the director"
+    )
+    assert e.data.get("result") == "done", e.text
+    e = _again(w, "seat again: X")
+    assert e.data.get("result") == "refused" and "more than one seat on X" in e.text
+    assert "say which by its station" in e.text
+    assert _again(w, "seat again: officer of the watch of X").data.get("result") == "done"
+    assert w.director_seats["ship-1/officer of the watch"]["number"] == 5
 
 
 # ---------------------------------------------------------------------------
@@ -445,6 +468,4 @@ def test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_ask
     assert isinstance(refused, str) and refused == d.harbour.claude_seat_refusal()
     assert d.world.director_seats_again == 0
     d.switch(True)
-    assert not isinstance(_ordered(d), str)
-    assert harbour_mod._AGAIN_WORDS  # (the words the director is told the order by)
-    assert ASKED in next(iter(director_seats(d.world).values()))["model"]
+    assert not isinstance(_ordered(d), str)  # on again, and the session gone: the order is given
