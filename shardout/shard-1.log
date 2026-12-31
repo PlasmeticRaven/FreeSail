@@ -1,0 +1,138 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+.....x.................................................................. [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+............F........................................................... [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+................................................................         [100%]
+=================================== FAILURES ===================================
+_ test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up[opt_out for good] _
+[gw2] linux -- Python 3.12.3 /tmp/venvpy/bin/python
+
+directed_harbour = <function directed_harbour.<locals>.make at 0x7fa31601a7a0>
+said = 'opt_out for good'
+
+    @pytest.mark.parametrize("said", list(HEARD))
+    def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
+        directed_harbour, said
+    ):
+        """The second reader's word on 3233e813: with the conversation closed before anything was
+        taken, a no and a leaving were dropped with the yes: no record, nothing barred, and with the
+        seat given again the same model asked again; and the brief's own promise, that the token
+        ends the model's part at once and is looked for before anything else reads its reply, was
+        untrue there. They are heard by the conversation's own rule, as in any conversation: the
+        record is written by its hand, nobody is seated, and the seat given again starts no session
+        for that model. The game's two sentences ("no answer is taken ... no record is written")
+        are not said here, where they would be untrue."""
+        from freesail.agents.remote import NO_ANSWER_TAKEN_WORDS
+    
+        d = directed_harbour()
+        assert d.order().data.get("result") == "done"
+        d.tend()
+        assert d.s.admitted.wait(LINE_WAIT_S)
+        b = d.bridge(harbour_mcp=d.s.launch())
+        b.call("get_brief", {})
+        d.tend()
+        with d.s.g.driver.lock:
+            assert d.world.world_order("unseat: watcher", "the director").data.get("result") == "done"
+        assert d.order().data.get("result") == "done"  # seat 2, the same model, no record yet
+        tool, args = HEARD[said]
+        shown = b.call(tool, args)
+        assert NO_ANSWER_TAKEN_WORDS not in shown and SEAT_GONE_WORDS not in shown, shown
+        (name,) = d.records()
+        record = consent.check(ASKED, d.s.tmp / "consent")
+        assert record is not None and not record.proceeds
+        assert record.verdict == (consent.NO if said == "a no" else consent.LEFT), record.verdict
+        assert "watcher" not in d.world.agents and b.phase != STATION and "admitted" not in d.seat()
+        # seat 2 does not ask that model again: no session is started for it
+        doors = len(d.harbour.doors)
+        d.tend()
+        first = list(d.harbour.doors.values())[0]
+        first.proc.wait(timeout=LINE_WAIT_S)
+        d.tend()
+        d.tend()
+        assert len(d.harbour.doors) == doors
+>       assert any(seats.NO_YES_WORDS.format(model=ASKED) in t for t in d.told), d.told
+E       AssertionError: ["The harbour has started a command-line agent's session for your seat (made-up-model-the-order-names-7 at watcher); i...It is the model's and the owner's: you are not asked and do not speak in it. The seat is admitted on the model's yes."]
+E       assert False
+E        +  where False = any(<generator object test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up.<locals>.<genexpr> at 0x7fa31e2e5d80>)
+
+tests/test_director_door.py:1007: AssertionError
+xdist groups: 22 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 274
+============================= slowest 40 durations =============================
+3122.02s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+2623.47s call     tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+1120.38s call     tests/test_known_truths.py::test_truth_7b_94_a_directed_voyage_saved_replays_to_the_same_log@test_known_truths.py::directed_day
+965.83s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-25]
+927.11s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12-heading]
+875.38s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-20-38]
+861.08s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-12-heading]
+801.72s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[31]
+789.99s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12]
+739.29s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-20-38]
+727.14s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-fake]
+596.53s setup    tests/test_known_truths.py::test_truth_7b_90_the_quiet_passage_raises_no_gale_above_the_briefs_force@test_known_truths.py::directed_day
+587.38s call     tests/test_captain_away.py::test_fault_439_for_twenty_hours_awake_and_asleep
+440.74s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo
+434.69s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door
+415.79s call     tests/test_known_truths.py::test_truth_7_177_the_surgeon_returns_the_lightly_hurt_in_hours_and_days_and_not_the_badly
+388.13s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-an anchorage]
+374.16s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-fake]
+339.09s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-ordinary]
+335.54s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-an anchorage]
+335.36s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-ferrol-ordinary]
+335.01s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-ordinary]
+331.34s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-lorient-ordinary]
+308.51s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-an anchorage]
+307.11s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-ordinary]
+289.22s call     tests/test_health.py::test_foul_water_puts_men_on_the_sick_list_at_the_morning_report
+274.52s call     tests/test_known_truths.py::test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the_land
+264.36s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-brest-ordinary]
+255.99s call     tests/test_known_truths.py::test_truth_7_498_the_business_carries_the_alfaques_salt_to_barcelona
+255.87s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[checkpoint-a key the door refuses]
+250.81s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-rules]
+245.48s call     tests/test_captive.py::test_the_parole_refused_asked_again_after_a_glass_and_given_by_rule_after_a_watch
+228.13s call     tests/test_crews.py::test_fault_282_a_ship_woken_again_believes_herself_where_she_is
+200.50s call     tests/test_known_truths.py::test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_promotion
+184.74s call     tests/test_known_truths.py::test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads_back_unchanged
+178.10s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-fake]
+170.61s call     tests/test_known_truths.py::test_truth_7_382_the_player_at_the_prompt_reads_by_his_place
+144.20s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[her-service]
+143.67s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[one of before]
+138.95s call     tests/test_known_truths.py::test_truth_7b_112_the_frigate_lies_to_under_her_main_staysail_by_the_heavy_weather_book
+=========================== short test summary info ============================
+FAILED tests/test_director_door.py::test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up[opt_out for good]
+1 failed, 2510 passed, 1 xfailed in 12574.06s (3:29:34)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5010 of 16438 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
