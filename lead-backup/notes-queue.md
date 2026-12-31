@@ -4872,3 +4872,11 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - 148: mend first when the week turns (tests only, wait on `Ended`; show the race on Linux by slowing the stop; look at the whole file; two readers; GitHub with Windows box). Trunk check is red at every code push until then.
 - OWNER AWAKE since 20:19 (usage 92%). Copy LAID on the owner's PC 20:20 (nudge 833). Ships' twenty runs' count not yet in.
 - No check-in armed after 23:00 unless re-armed. Next nudge 835. Next fault 506. Next truth 7-1151.
+
+## 31 Dec 19:48 UTC: NEW CONTAINER; THE WEEK HAS TURNED; OWNER BACK ("Hey, welcome back!" ~19:43)
+- NEW SCRATCHPAD: /tmp/claude-0/s/169115068804/scratchpad (the old one and ALL scratch worktrees are gone). Restored: notes-queue.txt, lanepush.sh (from claude/trial-6 lead-backup/), wtbackup worktree. LOST, rewrite when needed: guards.sh (list in lead-backup/guards-list.md), keepboth.sh, readshard.sh. Python here is 3.13: USE $S/venv311/bin/python (3.11, `.[dev,server]`); key check 26 dots with it.
+- Trunk = 423a4b94e (nudge 835), level with origin. No notifications queued. No check-in armed.
+- DAILY WINDOWS WHOLE SUITE on 423a4b94e RED every day 27-31 Dec (was ALL GREEN on 057978e57, 26 Dec 09:04, before stage 5 + the play copy). STEADY reds (27 and 31 read): (1) fault 505's test, all 4 cases; (2) tests/test_browser_probe.py [boat-and-visitor] step 34 'where am I': answer not shown; [deck-and-below] step 43 'go aloft': sent to none, expected order; tests/test_known_truths.py 7-448 step 11 'hold': sent to none, expected driver; (3) tests/test_trials_144.py 7-923 [long-passage-rules]: on Windows the rules captain is AGROUND at 180 h 09 m (Falmouth to Lisbon). 27 Dec only: test_page_present x2 (webgl). 31 Dec totals: 16,387 passed, 8 failed. Logs: $S/runs/ws-*.log. NOT YET NUMBERED AS FAULTS; owner told 19:5x.
+- downloads workflow ran by itself on the trial-5 push (51982692086): build + Windows + Intel Mac smoke ok; Apple-silicon smoke cancelled; publish skipped.
+- PROCESS FAULT OF MINE: each shard-result push to claude/shard-* started a "checks" run on GitHub (not a trial-* branch; .log/.xml are not ignored paths): ~18 wasted runs clogging the queue on 26 Dec. MEND: result commits carry [skip ci] (edit lead-backup/shard-runner.md) or branches named claude/trial-shard-*.
+- Next nudge 836. Next fault 507. Next truth 7-1151.
