@@ -760,7 +760,11 @@ def release_done(world: World) -> None:
             people.discharge()
         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
-        world.hulls.pop(str(v.id), None)
+        if world.hulls.get(str(v.id)) is crew:
+            # by the hull and not by its id alone: a boat brought in and sent out again within
+            # the minute goes by the id of the body cleared away here (the owner, 28 December
+            # 2026: a consort's launch towing her, that no order could recall)
+            world.hulls.pop(str(v.id))
     left_out.looked_over(world)
     world.sea_vessels.crewed_ids = _crew_ids(world)
 

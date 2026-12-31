@@ -126,7 +126,23 @@ def manned_hull(world: Any, ship_hull: Any) -> Any:
     errand of the script's, or lost."""
     dealings = getattr(ship_hull, "dealings", None)
     hid = str(getattr(getattr(dealings, "boat", None), "hull", "") or "")
-    return (getattr(world, "hulls", None) or {}).get(hid) if hid else None
+    return _boat_hull(world, hid) if hid else None
+
+
+def _boat_hull(world: Any, hid: str) -> Any:
+    """The boat's hull by her id, or None: from the World's hulls, else from her vessel on the
+    sea, which keeps it, and then put among the hulls again (the owner, 28 December 2026: a
+    consort's launch towing her, and "no boat of hers is away as a vessel")."""
+    hulls = getattr(world, "hulls", None)
+    held = (hulls or {}).get(hid)
+    if held is not None or not hid:
+        return held
+    sea = getattr(world, "vessels", None)
+    vessel = sea.get(hid) if sea is not None and hasattr(sea, "get") else None
+    crew = None if vessel is None or getattr(vessel, "done", False) else vessel.crew
+    if crew is not None and isinstance(hulls, dict):
+        hulls[hid] = crew
+    return crew
 
 
 def boat_named(ship_hull: Any, words: str = "") -> Any:
@@ -520,7 +536,7 @@ def towing_hull(world: Any, ship_hull: Any) -> Any:
     tow = (getattr(ship_hull.ship, "extra", None) or {}).get("tow")
     if not isinstance(tow, dict):
         return None
-    return (getattr(world, "hulls", None) or {}).get(str(tow.get("boat", "")))
+    return _boat_hull(world, str(tow.get("boat", "")))
 
 
 def end_tow(world: Any, ship_hull: Any, why: str = "the line cast off") -> str:
