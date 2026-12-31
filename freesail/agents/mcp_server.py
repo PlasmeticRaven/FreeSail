@@ -2209,8 +2209,12 @@ class Bridge:
             # fault in the moment of the question; the game's one rule refusing the seat)
             # is not told that its record "is not a yes": the game's own words, above,
             # have said why no station is taken
+            # and a conversation the game closed with no answer taken (its director's seat
+            # given up: carried fault 261) has no record at all, and the owner was told
+            # nothing: neither sentence is true of it, and the game's words above stand alone
             yes = bool((a.get("consent") or {}).get("proceeds"))
-            parts.append(NO_STATION_AFTER_YES_WORDS if yes else NO_STATION_NOT_YES_WORDS)
+            if not a.get("no_answer_taken"):
+                parts.append(NO_STATION_AFTER_YES_WORDS if yes else NO_STATION_NOT_YES_WORDS)
         return "\n\n".join(p for p in parts if p)
 
     # -- handing the floor back, and the wait -------------------------------------------
@@ -2301,6 +2305,10 @@ class Bridge:
             # the clock stopped by a fault in the game: the words alone, and no turn to wait for
             self._clock_told = str(a["stopped"])
             return self._clock_told, True
+        if a.get("exit"):
+            # the owner ends the game: the station's last word asked (`remote.LAST_WORD_WORDS`),
+            # the stand-by as it was; a turn that opened as it came is shown after it
+            return "\n\n".join(p for p in (str(a["exit"]), self._render(got)) if p), True
         opened = [t for t in got if _is_sample(t)]
         if opened:
             return self._turn_open(opened, did), True
@@ -2361,7 +2369,7 @@ class Bridge:
                 a = self.game.turns(wait=max(0.0, min(self.slice_s, deadline - now)))
                 new = self._take(a)
                 got += new
-                if a.get("released") or any(_is_sample(t) for t in new):
+                if a.get("released") or a.get("exit") or any(_is_sample(t) for t in new):
                     break
                 if a.get("stopped") and a["stopped"] != self._clock_told:
                     break

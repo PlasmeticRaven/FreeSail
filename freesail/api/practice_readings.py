@@ -140,9 +140,6 @@ def _falls(drill: dict[str, Any]) -> tuple[dict[str, dict[str, int]], list[str]]
             return math.inf
 
     falls = {k: falls[k] for k in sorted(falls, key=order)}
-    # a double-shotted round is two falls (package 149): said, or they pass the live rounds
-    doubled = any(getattr(d, "doubled", 0) for d in drill.values())
-    count = " shot, two to a double-shotted round" if doubled else ""
     words = []
     for cables, row in falls.items():
         fired = sum(row.values())
@@ -153,7 +150,7 @@ def _falls(drill: dict[str, Any]) -> tuple[dict[str, dict[str, int]], list[str]]
         if "notional" in at:
             said.append(f"{at['notional']} on the mark")
         unit = "cable" if cables == "1" else "cables"
-        words.append(f"at {cables} {unit} {' and '.join(said)} of {fired}{count}")
+        words.append(f"at {cables} {unit} {' and '.join(said)} of {fired}")
     return falls, words
 
 

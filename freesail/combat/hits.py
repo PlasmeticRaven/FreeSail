@@ -16,8 +16,7 @@ the bill; a named person hurt is a line of his own.
 Where a shot lands is the aim's doctrine (spec M7 §9): at the hull (the British habit: the
 hull, the guns, the men on the gun deck), at the rigging (the French: the sails, the spars
 and the lines), or between wind and water; chain works on the rigging, grape on the men,
-the double-shotted gun's two balls come here one at a time, each resolved as a shot of its own
-(package 149; `guns._discharge`, `shot.double_shotted`). The shares are judgements
+the double-shotted broadside at pistol shot on everything. The shares are judgements
 (`AIM_SHARES`); what a hit does within its part is weighed by the part's stoutness against
 the shot's weight (a 12-pound ball through a topgallant mast brings it down, through a
 lower mast wounds it), and the casualties by the calibre and the men at the part struck
@@ -31,12 +30,10 @@ Deterministic under the gunnery stream the action hands in.
 from __future__ import annotations
 
 import math
-import random
 from typing import Any
 
-from freesail.combat import marks, places
+from freesail.combat import marks
 from freesail.combat.guns import Aim, Battery, Target
-from freesail.combat.shot import DOUBLE_STRIKING_SHARE
 from freesail.crew.model import Sailor, Station
 from freesail.physics import strain as ST
 from freesail.ship.parts import Charge, Gun, Line, LineState, SailState, Spar
@@ -135,7 +132,7 @@ def resolve_shot(
         return []
     if not hasattr(body, "parts"):
         # a far vessel (rule 5's coarse fight, 74's; package 70 keeps the sum)
-        _far_hit(body, gun)
+        _far_hit(body, gun, charge)
         return []
     ship = body
     keeper = _damage(ship)
@@ -151,7 +148,7 @@ def resolve_shot(
         hull_s, deck_s, rig_s = hull_s * 0.2, deck_s * 0.5, rig_s + hull_s * 0.8 + deck_s * 0.5
     total = hull_s + deck_s + rig_s
     draw = rng.random() * total
-    spent = target.range_m > 2.0 * _point_blank(gun, charge)
+    spent = target.range_m > 2.0 * _point_blank(gun)
     scale = pounder / REFERENCE_POUNDER * (0.5 if spent else 1.0)
     grape = GRAPE_FACTOR if charge is Charge.GRAPE else 1.0
     seen: list[str] = []
@@ -197,7 +194,7 @@ def _hull_hit(ship, keeper, gun, target, x_m, side, scale, grape, between, rng, 
     keeper.minute.append(
         ("hole", f"a shot {'between wind and water' if below else 'through the side'} to {side}")
     )
-    _casualties(ship, keeper, MEN_HURT_HULL * scale * grape, x_m, "hull", rng, tick, below=below)
+    _casualties(ship, keeper, MEN_HURT_HULL * scale * grape, x_m, "hull", rng, tick)
     return ["A shot struck her between wind and water."] if below else []
 
 
@@ -258,7 +255,7 @@ def _deck_hit(ship, keeper, gun, charge, target, x_m, side, scale, grape, rng, t
     if guns and rng.random() < DECK_HIT_ON_A_GUN:
         g = min(guns, key=lambda g: abs(g.x_m - x_m))
         weight = max(g.weight_cwt, 0.5)
-        p = min(0.85, max(0.03, DISMOUNT_AT_WEIGHT * gun.pounder / weight)) * _striking(charge)
+        p = min(0.85, max(0.03, DISMOUNT_AT_WEIGHT * gun.pounder / weight))
         if rng.random() < p:
             g.dismounted = True
             g.loaded = None
@@ -274,7 +271,7 @@ def _deck_hit(ship, keeper, gun, charge, target, x_m, side, scale, grape, rng, t
             keeper.minute.append(("gun", f"{g.name} dismounted"))
             seen.append(f"A gun on her {side} side is struck.")
             mean = (MEN_HURT_DECK * scale + 1.0) * grape
-            _casualties(ship, keeper, mean, g.x_m, "gun", rng, tick, deck=g.deck)
+            _casualties(ship, keeper, mean, g.x_m, "gun", rng, tick)
         else:
             g.condition = max(0.0, g.condition - GUN_WOUND)
             # a gun named by deck (package 75, B7.d) says "the carriage of" it, so that the deck
@@ -284,8 +281,7 @@ def _deck_hit(ship, keeper, gun, charge, target, x_m, side, scale, grape, rng, t
                 f"the carriage of {g.name} struck" if g.of_deck else f"{g.name}'s carriage struck"
             )
             keeper.minute.append(("gun", struck))
-            mean = MEN_HURT_DECK * scale * grape
-            _casualties(ship, keeper, mean, g.x_m, "gun", rng, tick, deck=g.deck)
+            _casualties(ship, keeper, MEN_HURT_DECK * scale * grape, g.x_m, "gun", rng, tick)
         return seen
     _casualties(ship, keeper, MEN_HURT_DECK * scale * grape, x_m, "deck", rng, tick)
     keeper.minute.append(("deck", "a shot across the deck"))
@@ -333,7 +329,7 @@ def _rigging_hit(ship, keeper, gun, charge, pounder, scale, rng, tick) -> list[s
         spar = _weighted(spars, [_spar_weight(s) for s in spars], rng)
         stout = max(float(spar.rating_kn), 1.0) / 10.0  # kN tens against pounds, judgement
         soft = 0.5 if charge is Charge.GRAPE else 1.0
-        p = min(0.9, max(0.02, 0.9 * pounder / max(stout, 1.0) * soft)) * _striking(charge)
+        p = min(0.9, max(0.02, 0.9 * pounder / max(stout, 1.0) * soft))
         if rng.random() < p:
             ST._wreck_spar(ship, st, spar, 0.0, how="shot away")
             keeper.minute.append(("spar", f"the {ST._name(ship, spar.id, False)} shot away"))
@@ -349,87 +345,61 @@ def _rigging_hit(ship, keeper, gun, charge, pounder, scale, rng, tick) -> list[s
 
 
 # The quarterdeck is the most exposed place (spec M7 §16a; the owner's note 7): of the
-# men hurt by a hit on the after deck, this share fall on the quarterdeck's own people (the
-# captain, the first lieutenant, the master and the men at the helm: `places`) rather than on
-# the others there. JUDGEMENT, with no source: package 73 wrote that a frigate's quarterdeck in
-# close action lost its captain or a lieutenant in a good third of the recorded actions, by
-# James's returns, and package 149 found no such tally in his six volumes.
+# men hurt by a hit on the after deck, this share fall on the quarterdeck's people (the
+# posts, the helmsmen, a station holder's person) rather than the hands (judgement: a
+# frigate's quarterdeck in close action lost its captain or a lieutenant in a good third
+# of the recorded actions; James's returns).
 QUARTERDECK_SHARE = 0.2
 
-# Who of the people where the shot struck is the one hurt (package 149): drawn by lot, on a
-# stream of its own, so that neither the gunnery's draws nor the health's are moved by it.
-LOT_STREAM = "casualties"
-# The weight of the lot falls off along the hull from the strike as exp(-d / this), never under
-# the floor. JUDGEMENT: under two of a frigate's gun intervals, so that the gun struck and its
-# neighbours take the most of it; Douglas 1829 p. 125 has splinters thrown ten to thirty yards
-# behind a thin butt.
-LOT_REACH_M = 5.0
-LOT_FLOOR = 0.02
-# A shot aloft: the topmen's weight against anyone's on the deck under the falling gear.
-LOT_TOPMEN = 2.0  # JUDGEMENT
-# A shot into the hull of a ship with no covered gun deck: the weight of a person below against
-# one on her deck. Above the water the side it strikes shelters her guns' crews on her one deck,
-# and a head below is as one there (the lead's ruling of 21 December 2026); at or below it the
-# shot is in the hold, and those on deck are hurt by what it throws up.
-LOT_BELOW_FLUSH_ABOVE_WATER = 1.0  # JUDGEMENT
-LOT_BELOW_FLUSH_UNDER_WATER = 4.0  # JUDGEMENT
 
-
-def _casualties(
-    ship,
-    keeper,
-    mean: float,
-    x_m: float,
-    where: str,
-    rng,
-    tick,
-    *,
-    deck: str | None = None,
-    below: bool = False,
-) -> int:
+def _casualties(ship, keeper, mean: float, x_m: float, where: str, rng, tick) -> int:
     """So many men hurt, drawn about the mean (a Poisson draw by the inverse method on the
-    stream), each drawn by lot from the people who are where the shot struck (package 149;
-    `places.places_of`, `_lot_weights`): `where` "rigging", "deck", "gun" (with the `deck` it
-    stands on) or "hull" (`below`, at or under the water); on the after deck the quarterdeck's
-    people by their share (package 73); where nobody of the place is left fit, anyone fit. Each
-    is killed with `KILLED_SHARE`, else wounded (light or grave, the health keeper's:
-    `crew/health.py`), written to the muster and off the bill. Returns how many."""
+    stream), from the men at the part struck: the gun crews nearest along the hull first,
+    then the powder, the trimmers and the rest; on the after deck the quarterdeck's people
+    by their share (package 73); each killed with `KILLED_SHARE`, else wounded (light or
+    grave, the health keeper's: `crew/health.py`), written to the muster and off the bill.
+    Returns how many."""
     crew = ship.extra.get("crew")
     if crew is None or mean <= 0.0:
         return 0
     n = _poisson(mean, rng)
     if n <= 0:
         return 0
+    quarters = ship.extra.get("quarters")
+    candidates: list[Sailor] = []
+    if quarters is not None and getattr(quarters, "at_quarters", False):
+        crews = sorted(quarters.crews.values(), key=lambda gc: abs(gc.x_m - x_m))
+        for gc in crews:
+            candidates += [s for s in gc.hands if s.fit]
+        for name in ("powder", "trimmers", "helm", "marines"):
+            candidates += [s for s in quarters.divisions.get(name, []) if s.fit]
+    if not candidates:
+        candidates = [s for s in crew.on_deck(_clock_of(ship)) if s.fit]
+    if not candidates:
+        candidates = [s for s in crew.sailors if s.fit]
     length = float(getattr(getattr(ship, "hull", None), "length", 40.0) or 40.0)
     aft = where in ("deck", "gun") and x_m < -length / 4.0
-    covered = places.covered_decks(ship)
-    people = places.places_of(ship, covered)
-    # the quarterdeck's share is drawn on the health's stream, not the gunnery's, so that
-    # the shot's own sequence runs as 70 and 71 left it (package 73): one draw a man hurt aft
-    # while an officer of hers is fit, as it has been, and heeded where the shot came across the
-    # open deck (a gun struck on a covered one is under the quarterdeck, not on it)
-    from freesail.orders.prompt import world_of
-
-    world = world_of(ship)
-    officers = aft and any(s.fit for s in crew.by_station[Station.QUARTERDECK])
-    qd_rng = world.rng.stream("health") if officers and world is not None else None
-    row = [p for p in people if p.quarterdeck] if qd_rng is not None else []
-    if deck in covered:
-        row = []
-    lot = _lot(ship, world, keeper, tick)
-    weights = _lot_weights(people, where, x_m, length, covered, deck, below)
-    if row:
-        weights = [0.0 if p.quarterdeck else w for p, w in zip(people, weights, strict=True)]
+    quarterdeck = [s for s in crew.by_station[Station.QUARTERDECK] if s.fit] if aft else []
     hurt = 0
+    taken: set[str] = set()
+    # the quarterdeck's share is drawn on the health's stream, not the gunnery's, so that
+    # the shot's own sequence runs as 70 and 71 left it (package 73)
+    qd_rng = None
+    if quarterdeck:
+        from freesail.orders.prompt import world_of
+
+        world = world_of(ship)
+        qd_rng = world.rng.stream("health") if world is not None else None
     for _ in range(n):
-        on_the_row = qd_rng is not None and qd_rng.random() < QUARTERDECK_SHARE
-        s = None
-        if on_the_row:
-            s = _draw_a_man(row, [1.0] * len(row), lot)
-        s = s or _draw_a_man(people, weights, lot)
-        s = s or _draw_a_man(people, [1.0] * len(people), lot)
+        pool = candidates
+        if quarterdeck and qd_rng is not None and qd_rng.random() < QUARTERDECK_SHARE:
+            pool = quarterdeck
+        s = next((x for x in pool if x.id not in taken and x.fit), None)
+        if s is None:
+            s = next((x for x in candidates if x.id not in taken and x.fit), None)
         if s is None:
             break
+        taken.add(s.id)
         killed = rng.random() < KILLED_SHARE
         hit_man(ship, s, killed, rng, tick)
         hurt += 1
@@ -439,68 +409,6 @@ def _casualties(
             keeper.wounded += 1
         keeper.minute_men.append(s)
     return hurt
-
-
-def _lot(ship: Any, world: Any, keeper: Any, tick: int) -> Any:
-    """The lot's stream: the World's `LOT_STREAM`, or for a ship that sails in no World one of
-    its own from the tick and the hits; never the gunnery's."""
-    if world is not None:
-        return world.rng.stream(LOT_STREAM)
-    return random.Random(f"{tick}:{keeper.hits}:{keeper.killed}:{keeper.wounded}")
-
-
-def _lot_weights(
-    people: list[places.Place],
-    where: str,
-    x_m: float,
-    length: float,
-    covered: frozenset[str],
-    deck: str | None,
-    below: bool,
-) -> list[float]:
-    """Each person's weight in the lot for a hit there; nought, not where it struck."""
-    # with nobody at the guns (not at quarters) a covered gun deck has the watch below about it
-    manned = any(p.where == places.COVERED for p in people)
-
-    # a person with no place along the hull may be anywhere in it: the mean of the fall-off
-    anywhere = max(LOT_FLOOR, min(1.0, 2.0 * LOT_REACH_M / max(length, 1.0)))
-
-    def near(p: places.Place) -> float:
-        if p.x_m is None:
-            return anywhere
-        return max(LOT_FLOOR, math.exp(-abs(p.x_m - x_m) / LOT_REACH_M))
-
-    def weight(p: places.Place) -> float:
-        on_deck = p.where == places.DECK
-        if where == "rigging":
-            return (LOT_TOPMEN if p.topman else 1.0) if on_deck else 0.0
-        if where == "gun" and deck in covered and not manned:
-            return near(p) if p.where == places.PASSAGES else 0.0
-        if where == "gun" and deck in covered:
-            if p.where != places.COVERED or p.deck not in (None, deck):
-                return 0.0
-            # a lieutenant of her covered decks is on this one or on another
-            return near(p) / (len(covered) if p.deck is None else 1)
-        if where in ("deck", "gun"):
-            return near(p) if on_deck else 0.0
-        if covered:
-            if below:
-                return near(p) if p.where in (places.LOW, places.PASSAGES) else 0.0
-            return near(p) if p.where in (places.COVERED, places.PASSAGES) else 0.0
-        if on_deck:
-            return near(p)
-        return near(p) * (LOT_BELOW_FLUSH_UNDER_WATER if below else LOT_BELOW_FLUSH_ABOVE_WATER)
-
-    return [weight(p) for p in people]
-
-
-def _draw_a_man(people: list[places.Place], weights: list[float], lot: Any) -> Sailor | None:
-    """One fit person by lot, by the weights; None, and nothing drawn, where none has any."""
-    standing = [(p.sailor, w) for p, w in zip(people, weights, strict=True) if w > 0.0]
-    standing = [(s, w) for s, w in standing if s.fit]
-    if not standing:
-        return None
-    return _weighted([s for s, _ in standing], [w for _, w in standing], lot)
 
 
 def hit_man(ship: Any, s: Sailor, killed: bool, rng: Any, tick: int, how: str = "") -> None:
@@ -535,11 +443,10 @@ def _poisson(mean: float, rng) -> int:
 # -- the far body (rule 5's measure; 74 builds the fight) -----------------------------------
 
 
-def _far_hit(vessel: Any, gun: Gun) -> None:
+def _far_hit(vessel: Any, gun: Gun, charge: Charge) -> None:
     d = vessel.damage
     d["hits"] = d.get("hits", 0) + 1
-    # a double-shotted gun's two balls come here one at a time, each a hit of its own weight
-    d["weight_lb"] = d.get("weight_lb", 0.0) + gun.pounder
+    d["weight_lb"] = d.get("weight_lb", 0.0) + gun.pounder * (2 if charge is Charge.DOUBLE else 1)
 
 
 # -- helpers --------------------------------------------------------------------------
@@ -597,17 +504,10 @@ def _heel_toward_gun(target: Target, side: str) -> float:
     return max(0.0, heel)
 
 
-def _point_blank(gun: Gun, charge: Charge) -> float:
-    from freesail.combat.shot import ballistics_of, double_shotted
+def _point_blank(gun: Gun) -> float:
+    from freesail.combat.shot import ballistics_of
 
-    b = ballistics_of(gun.kind, gun.pounder)
-    return (double_shotted(b) if charge is Charge.DOUBLE else b).point_blank_m
-
-
-def _striking(charge: Charge) -> float:
-    """The share of a round shot's chance to dismount a gun or carry away a spar that a ball
-    of this charge has: a double-shotted gun's two leave it the slower (`shot`)."""
-    return DOUBLE_STRIKING_SHARE if charge is Charge.DOUBLE else 1.0
+    return ballistics_of(gun.kind, gun.pounder).point_blank_m
 
 
 def _line_weight(ln: Line) -> float:

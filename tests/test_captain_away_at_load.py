@@ -15,7 +15,7 @@ from freesail.agents import Harness, Reply
 from freesail.agents import tools as T
 from freesail.agents.agent import CAPTAIN
 from freesail.agents.fake import Fake
-from freesail.agents.harness import harnesses_of
+from freesail.agents.harness import HER_CAPTAIN_TOLD, harnesses_of
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
@@ -94,13 +94,15 @@ def _prizes_captain_away() -> Scene:
 
 
 def _home_and_again() -> Scene:
-    """Let go aboard us, by one who had the deck, and seated again at home."""
+    """Let go aboard us, by one who had the deck, and seated again at home: in a game played before
+    package 152, by its act's own word, whose captain had the ship from his first order and not
+    from his seating. (One seated so by this build has the deck: `test_captain_not_told`.)"""
     w, x, h = _away()
     h.door_act("stand_down", "to rest", "its own word")
     movement.put_aboard(w, x.people.captain, x)
     movement.station_with_its_person(h)
-    h.reseat(Fake([Reply()], loop=True), identity="another", door="runner")
-    h.save_fn = lambda *_: None
+    h.model = Fake([Reply()], loop=True)
+    h.door_act("reseat", "another", "runner", note=HER_CAPTAIN_TOLD)
     assert not h.visiting and h.world is x and not h.agent.deck
     return w, x, h
 

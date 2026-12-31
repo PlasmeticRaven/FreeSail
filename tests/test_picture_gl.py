@@ -2,9 +2,9 @@
 pilot's standard"): the ship's view a model is shown, drawn by the server's painter with the WebGL
 view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `glPicture`).
 
-- **Only where the server is told** (`--picture webgl`; `create_app(picture=...)`): today's
-  picture stays the default until the owner's word on the default view, and the fallback where
-  the painter's browser gives no WebGL2 (the lead's ruling 1).
+- **The default** since the owner's word of 26 December 2026 is what is seen from where the station
+  stands in her (`--picture orbit`; `create_app(picture=...)`). The plain picture is had by asking
+  for it, and is the fallback where the painter's browser gives no WebGL2 (the lead's ruling 1).
 - **The same state gives the same picture,** byte for byte, on a fresh painter (the pilot's
   measures of (f), as a test).
 - **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
@@ -137,21 +137,27 @@ class _Kept:
         pass
 
 
-def test_the_model_is_shown_the_new_picture_only_where_the_server_is_told():
-    """Today's picture is the default (`create_app`'s `picture`, the server's `--picture`), as the
-    page's new view is a tester's key until the owner's word (nudge 206); told "webgl", the
-    painter asks its page for the new picture and hands it what it draws besides her, read with
-    her snapshot under the game's lock: each ship in sight's drawing by her key and the coast as
-    `/api/coast` serves it."""
-    from freesail.ui.server import PICTURES, Driver, create_app
+def test_the_model_is_shown_the_view_from_the_deck_unless_the_server_is_told_another(capsys):
+    """The view from the deck is the default (`create_app`'s `picture`, the server's `--picture`),
+    as the page opens in the new view (the owner's word of 26 December 2026; old, the plain
+    picture). Told "plain", the painter is the plain one; told "webgl", it asks its page for the
+    new picture and hands it what it draws besides her, read with her snapshot under the game's
+    lock: each ship in sight's drawing by her key and the coast as `/api/coast` serves it."""
+    from freesail.ui import server
+    from freesail.ui.server import PICTURE_DEFAULT, PICTURES, Driver, create_app
 
-    assert PICTURES[0] == "plain"
+    assert PICTURE_DEFAULT == "orbit" and PICTURES[0] == "plain"
+    with pytest.raises(SystemExit):  # the same default at the server's own door, and said there
+        server.main(["--help"])
+    assert "is shown: orbit, the default" in " ".join(capsys.readouterr().out.split())
     w = _world(12)
     off = destination(w.position, 200.0, 4 * units.CABLE)
     put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
     w.run(60)
     plain, webgl = _Kept(), _Kept()
-    assert create_app(Driver(w), canvas=plain).state.painter.gl is False
+    by_default = create_app(Driver(w), canvas=_Kept()).state.painter
+    assert by_default.gl is True and by_default.orbit
+    assert create_app(Driver(w), canvas=plain, picture="plain").state.painter.gl is False
     painter = create_app(Driver(w), canvas=webgl, picture="webgl").state.painter
     assert painter.gl is True
     Painter(plain).paint_for(w, _seat(w), SHIP, "90", "now")

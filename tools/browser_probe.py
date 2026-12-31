@@ -269,7 +269,16 @@ class Page:
         caption of the drawing, the name of the hull it was drawn from."""
         try:
             name = _clean(self.page.eval_on_selector("#ship-name", "e => e.textContent"))
-            caption = _clean(self.page.eval_on_selector("#ship-view", "e => e.textContent"))
+            # in a band of its own above the new view, and in the plain drawing itself
+            caption = _clean(
+                self.page.evaluate(
+                    """() => {
+                      const band = document.getElementById("ship-caption");
+                      const view = document.getElementById("ship-view");
+                      return (band && !band.hidden ? band : view).textContent;
+                    }"""
+                )
+            )
         except Exception:  # noqa: BLE001
             return ""
         return f"{name} | {caption}"

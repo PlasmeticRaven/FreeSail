@@ -258,6 +258,17 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     hull = make_hull(world, vessel)
     hull.__dict__["boat_of"] = str(ship_hull.id)
     hull.__dict__["boat_id"] = str(spec.id)
+    # manned by a STATION's order at its sample, the second she was manned in is not hers
+    # (`Vessels.tick_crews`): a replay by the acts gives that order again between two ticks. A
+    # standing order's firing, a rule's or the player's hand mans her at the same place of the
+    # tick in play and in every replay, and she has that second as she always had: marked
+    # whoever manned her, a consort's boat manned for her own standing tow lost a second she had
+    # on the trunk, and a save of the trunk's replayed otherwise by the acts (the officer's
+    # reader's must on d0947089, 26 December 2026).
+    from freesail.core import acts
+
+    if acts.acting_station(_root(world)) or acts.acting_station(world):
+        hull.__dict__["manned_tick"] = int(world.clock.tick)
     hull.ship.name = name
     # hoisted out with her mast unstepped and laid along the thwarts: the oars first, the
     # lug when 'step the mast' and 'set the lug' are given (the period's practice)
@@ -344,7 +355,31 @@ def go_to_boat(world: Any, person: Any, words: str = "") -> tuple[str, str, dict
     oars = _oars(hull)
     tail = f" {oars.words()[:1].upper()}{oars.words()[1:]}." if oars is not None else ""
     text = f"{made + ' ' if made else ''}{person.name} went down into {hull_name_of(hull)}.{tail}"
-    hull.record(Severity.NOTABLE, "boat.commanded", f"{person.name} takes her.", data={})
+    from freesail.world.movement import boat_commander, harness_of, seat_of_person
+
+    if boat_commander(world, hull) == person.name and (
+        harness_of(world, person) or seat_of_person(world, person)
+    ):
+        # a held station is told at once that she is his and what takes him home (carried fault
+        # 167): his brief is not sent again when he changes hulls
+        text += (
+            " She is yours to command: 'out oars' and 'give way' pull her, 'pull for ...' and "
+            f"'steer ...' take her where you will, and 'come aboard' takes you back to the "
+            # HER OWN ship, which is his: not the deck he came down from, where she lay
+            # alongside a ship he was visiting (the play of 7d2556ae, cases 2 and 15)
+            f"{hull_name_of(ship_of(world, hull) or here)}."
+        )
+    who = boat_commander(world, hull)
+    if who and who != person.name:
+        # one carried in her, whom another commands (carried fault 167): he takes nothing
+        hull.record(
+            Severity.NOTABLE,
+            "boat.commanded",
+            f"{person.name} is in her; {who} has her.",
+            data={"commander": who},
+        )
+    else:
+        hull.record(Severity.NOTABLE, "boat.commanded", f"{person.name} takes her.", data={})
     return "person.aboard", text, data | {"boat": str(hull.id)}
 
 
