@@ -1,4 +1,4 @@
-# Verdict 53: the last word's third form, f620ffc8, read 31 December 2026 to 1 January 2027
+# Verdict 53: the last word's third form, f620ffc8, 31 December 2026
 
 **PASS**, one should to weigh and one small. The three commits above 5680cbda. The trunk beside it: 610bd3de. The harbour in one process, our bridge with a scripted caller; no model, no client.
 
