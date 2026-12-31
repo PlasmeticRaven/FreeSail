@@ -1,0 +1,132 @@
+bringing up nodes...
+bringing up nodes...
+
+......................x.....x.x.x....................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+.....F.................................................................. [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save[saved] _
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw0/test_the_harbour_ends_the_game0')
+ends = 'saved'
+
+    @pytest.mark.parametrize("ends", ["saved", "not saved and to be lost"])
+    def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save(
+        tmp_path, ends
+    ):
+        """The two readers' must (31 December 2026): the player saved, then ended the game at the
+        harbour; the stations were stood down, and the lines of it in the log were "what has passed
+        since": the ending was refused, with the game in play and its officer gone."""
+        port = Port(tmp_path)
+        consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+            port.records
+        )
+        http = DoorClient(port.app)
+        begun = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+        assert begun.status_code == 200, begun.text
+        port.driver.hold()
+        client = GameClient("http://localhost:8000", "officer", http=http)
+        b = M.Bridge(client, WEIGHTS, wait=30.0, slice_s=0.05, tell_owner=lambda text: None)
+        read_whole(b, b.serve("state", {}))
+        model = _model(b)
+        port.driver.tick(60)
+        if ends == "saved":
+            port.driver.save("mine")
+>           assert not port.driver.unsaved()
+E           AssertionError: assert not 'This game was last saved at Morning watch (05:01), 12 June 1805; what has passed since, to Morning watch (05:01), 12 June 1805, is lost if it is ended.'
+E            +  where 'This game was last saved at Morning watch (05:01), 12 June 1805; what has passed since, to Morning watch (05:01), 12 June 1805, is lost if it is ended.' = unsaved()
+E            +    where unsaved = <freesail.ui.server.Driver object at 0x7f9ccc0fbad0>.unsaved
+E            +      where <freesail.ui.server.Driver object at 0x7f9ccc0fbad0> = <test_harbour.Port object at 0x7f9cc60c0c50>.driver
+
+tests/test_last_word.py:185: AssertionError
+xdist groups: 29 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 167
+============================= slowest 40 durations =============================
+1826.23s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-fake]
+499.33s call     tests/test_known_truths.py::test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her_short_book
+451.44s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[convoy-station-rules]
+424.51s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[errand-rules]
+417.10s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-25]
+377.28s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[101]
+335.17s call     tests/test_longitude.py::test_the_master_winds_it_at_eight_and_a_forgotten_one_runs_down
+305.49s call     tests/test_known_truths.py::test_truth_7_178_a_hand_dead_of_thirst_is_a_death_the_log_explains_from_the_needs_lines
+288.37s call     tests/test_known_truths.py::test_the_day_under_systems_saved_in_the_gale_replays_to_the_same_digest@test_known_truths.py::gate_5a_day
+283.44s call     tests/test_known_truths.py::test_truth_49_the_day_saved_at_several_ticks_replays_to_the_same_digest@test_known_truths.py::gate_day
+275.38s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-20-38]
+274.73s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12]
+234.82s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-25]
+229.70s setup    tests/test_captain_trials.py::test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind@test_captain_trials.py::trade_stranger
+222.31s setup    tests/test_known_truths.py::test_truth_56_a_gale_of_a_day_raises_a_heavy_sea_the_reef_is_slower_in_and_that_outlasts_it@test_known_truths.py::gate_5a_day
+218.97s setup    tests/test_known_truths.py::test_truth_48_the_gates_day_under_the_standing_orders@test_known_truths.py::gate_day
+207.92s setup    tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants@test_known_truths.py::gate_6a_intent
+196.02s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-12-heading]
+193.20s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-12]
+165.02s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-an order his seat refuses]
+142.97s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-ordinary]
+142.29s setup    tests/test_known_truths.py::test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants@test_known_truths.py::gate_5b_passage
+139.60s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-cadiz-ordinary]
+136.86s call     tests/test_known_truths.py::test_truth_7_154_the_blockade_is_blown_off_brest_and_the_hortense_slips_out_after_the_gale
+135.78s call     tests/test_boat_hull.py::test_the_boat_cut_adrift_is_lost_until_the_yard_replaces_her
+124.45s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-lorient-an anchorage]
+121.77s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[corvette-lorient-ordinary]
+102.34s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[None]
+101.61s setup    tests/test_known_truths.py::test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours@test_known_truths.py::gate_5b_schooner
+99.12s call     tests/test_known_truths.py::test_truth_7_565_the_full_sweep_finds_the_known_list_and_nothing_else
+88.04s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-lorient-ordinary]
+83.85s setup    tests/test_captain_trials.py::test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits@test_captain_trials.py::trade_thick
+83.28s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-fake]
+74.83s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[40 miles off-the page]
+72.84s call     tests/test_known_truths.py::test_truth_7_170_a_checkpoint_with_the_hoy_alongside_resumes_to_one_digest_and_replays_to_it
+72.12s setup    tests/test_deck_places.py::test_the_eye_stands_where_a_person_would_on_every_ship@test_deck_places.py::sailing
+67.67s call     tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_replays_to_the_same_digest@test_known_truths.py::gate_6a_intent
+67.55s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[journal]
+64.29s call     tests/test_known_truths.py::test_truth_7b_129_the_gale_trials_frigate_lies_to_under_the_book_without_being_taken_aback
+55.65s call     tests/test_prizes.py::test_the_prisoners_rise_on_a_thin_tired_prize_crew_with_no_captor_near_and_retake_her
+=========================== short test summary info ============================
+FAILED tests/test_last_word.py::test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save[saved]
+1 failed, 3269 passed, 4 xfailed in 5880.13s (1:38:00)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5036 of 16464 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
