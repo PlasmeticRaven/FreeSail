@@ -37,23 +37,19 @@ Deterministic: the draws are the caller's stream (`World.rng.stream("gunnery")`)
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any
 
 from freesail import units
 
 __all__ = [
     "BAND_WORDS",
-    "DOUBLE_REACH_SHARE",
-    "DOUBLE_STRIKING_SHARE",
     "PISTOL_SHOT_M",
     "PORT_SHUT_M",
     "Ballistics",
     "ballistics_of",
-    "double_shotted",
     "effective_elevation",
     "hit_chance",
-    "kept_together",
     "lee_port_shut",
     "range_at",
     "range_words",
@@ -95,45 +91,6 @@ def ballistics_of(kind: str, pounder: float) -> Ballistics:
     pb = 250.0 + 50.0 * math.log2(max(pounder, 1.0) / 3.0)
     far = 1200.0 + 310.0 * math.log2(max(pounder, 1.0) / 3.0)  # the 18-pounder's 2,000
     return Ballistics(pb * YARD, far * YARD, 10.0, 4.0)
-
-
-# Double shot (package 149): two round shot on one cartridge. Each ball leaves at the velocity of
-# half the charge, as 1 to the square root of 2 (Douglas, *A Treatise on Naval Gunnery*, 2nd ed.
-# 1829, pp. 65 to 66).
-# The reach at half the charge against the whole: Douglas 1829 Table VIII p. 294, the 24-pounder
-# of 9 ft 6 in with 4 lb against 8 lb, from point blank to ten degrees 0.75 to 0.89, mean 0.82.
-DOUBLE_REACH_SHARE = 0.8
-# A ball's chance to dismount a gun or carry away a spar against a single shot's: the velocity's
-# share, 0.71 (pp. 65 to 66). The men it hurts are a round shot's: the slower ball tears off the
-# more and the larger splinters (pp. 55 to 57).
-DOUBLE_STRIKING_SHARE = 0.7
-# The two balls part as they go, by a hundred yards of range and to either side (pp. 66 to 68;
-# Table IX p. 295; Jeffers, *Naval Gunnery*, 1850, Table VII p. 244), so that each keeps to the
-# mark with the chance 1 / (1 + (R / D)^2). JUDGEMENT on the shape, and on D, the double's own
-# point blank times this share: set so that a long gun's double shot is the better of the two
-# within some 250 yards and no further, where the services drew their lines (300 yards from
-# 32-pounders of 46 cwt and upward and 200 from lighter: the United States' Ordnance
-# Instructions, 1860, art. 295; 200 for the 8-inch: Douglas 1855, art. 226).
-DOUBLE_TOGETHER_LONG = 1.0
-# A carronade "is not calculated to discharge two projectiles", yet "within a few yards of an
-# enemy" may "with great effect" (Douglas 1829 pp. 240 to 241; never, p. 177 and Jeffers p. 242).
-DOUBLE_TOGETHER_CARRONADE = 0.5  # JUDGEMENT
-
-
-def double_shotted(b: Ballistics) -> Ballistics:
-    """The gun's figures with two round shot in her: the same quoin, the shorter reach."""
-    return replace(
-        b,
-        point_blank_m=b.point_blank_m * DOUBLE_REACH_SHARE,
-        random_m=b.random_m * DOUBLE_REACH_SHARE,
-    )
-
-
-def kept_together(kind: str, doubled: Ballistics, range_m: float) -> float:
-    """The share of a double-shotted gun's balls that keep to the mark at the range, which her
-    hit chance is multiplied by; `doubled` is `double_shotted`'s figures."""
-    share = DOUBLE_TOGETHER_CARRONADE if kind == "carronade" else DOUBLE_TOGETHER_LONG
-    return 1.0 / (1.0 + (range_m / (doubled.point_blank_m * share)) ** 2)
 
 
 def range_at(b: Ballistics, elevation_deg: float) -> float:

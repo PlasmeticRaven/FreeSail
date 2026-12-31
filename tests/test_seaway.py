@@ -188,6 +188,43 @@ NAMED = """([sea, side, which, starts]) => {
 }"""
 
 
+# her roll as drawn over two minutes: its greatest, in degrees
+ROLLED = """([sea]) => {
+  const G = window.ShipGL, sw = G.seawayOf(sea, 0, 1);
+  let most = 0;
+  for (let i = 0; i < 2400; i++) {
+    most = Math.max(most, Math.abs(G.seawayAt(sw, sea.tick + i / 20).roll));
+  }
+  return (most * 180) / Math.PI;
+}"""
+
+
+@pytest.mark.parametrize(
+    "sea_m, sea_s, swell_m, swell_s, roll_deg, least, most",
+    [
+        # the near calm of the owner's game: ripples of half a foot's length and a swell of
+        # fifteen metres, which lift both sides of a frigate at once
+        (0.011, 0.41, 0.272, 3.13, 0.618, 0.0, 0.35),
+        # a moderate sea, long beside her beam: her roll is the engine's, as it was
+        (1.0, 5.0, 1.2, 8.0, 6.0, 5.0, 8.0),
+    ],
+    ids=("a calm's ripples", "a moderate sea"),
+)
+def test_a_wave_short_beside_her_beam_does_not_shake_her(
+    gl_harness, served_run, sea_m, sea_s, swell_m, swell_s, roll_deg, least, most
+):
+    """The owner, 27 December 2026: "my ships is wiggling back and forth from level rapidly". The
+    view rolled her to the slope of every wave, however short: three quarters of a degree each
+    two and a half seconds in a calm, where her own roll takes over eight."""
+    sea = json.loads(json.dumps(served_run[-1]))
+    trains = {"sea": (sea_m, sea_s), "swell": (swell_m, swell_s)}
+    for name, (m, period) in trains.items():
+        sea["trains"].setdefault(name, dict(next(iter(sea["trains"].values()))))
+        sea["trains"][name].update(m=m, m_to=m, period_s=period, period_to=period)
+    sea["motion"].update(roll_deg=roll_deg, roll_deg_to=roll_deg)
+    assert least <= gl_harness.evaluate(ROLLED, [sea]) <= most
+
+
 def test_a_round_on_the_named_roll_waits_no_longer_than_the_roll(gl_harness, served_run):
     """The named roll (V-g29) from each served moment, each side, down and up: found within one
     and a half of her roll periods and half a period more, never before the moment, and the

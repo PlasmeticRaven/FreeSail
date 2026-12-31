@@ -50651,6 +50651,8 @@ The cause is the book's and not 313's: at seed 5 the trunk's own frigate goes by
 
 At eight seeds the old book loses her at one on the trunk and at two with 313. The mended book brings her up at all eight. The table is in Report-CarriedFault313.md, section 8.
 
+**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
+
 ## Package 135: the xebecs' mizen yard over her rail (carried fault 246, item 1; 2026-12-23)
 
 Swung out on her sheet, a lateen yard's lower arm goes outboard. The xebecs' mizen stands far aft,
@@ -50813,8 +50815,6 @@ the eye is now nudged none. The four points left are the lateen's and the lug's 
 **What else moves:** nothing in the fixed view, to the pixel. In the orbit from 0.35 of the zoom
 out, 170 pixels of some 83 million, by rounding (four ships, six bearings, six zooms).
 
-**A captain aboard another ship, and his own (carried fault 439, 25 December).** His rules' captain stands in from the minute the visit begins and aside when he is home and has his deck (`Harness._tell_his_own_ship`); before, seated and nobody standing in, awake, paused, silent or seated again there. A merchant brig bound for Falmouth from 49 30 N 5 29 W, her captain aboard us: in a day 57 miles by her standing orders alone, no order of a captain's; paused at home over the same day, 22 orders and 42 miles made good. `docs/design/Report-CarriedFault439.md`.
-
 ## The kept saves are ten: one of gate m8a's (package 138, carried fault 425, 25 December 2026)
 
 `tests/test_older_checkpoints.py::test_the_kept_saves_are_all_here` counts the checkpoints under `tests/fixtures/saves/`, so that none is lost unseen. Old 9, new 10: `m8a-captain-let-go-on-a-visit` is added, a save of gate m8a's own making, for truth 7-1128. None is taken away and none is changed. Moved by package 138's builder, and to be passed by another reader.
@@ -50902,63 +50902,3 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
-
-
-## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
-
-**Who is hurt** (`freesail/combat/places.py`, `freesail/combat/hits.py`). The number hurt, the killed share and the quarterdeck's share are as they were. Which person it is, is drawn by lot on a stream of its own (`casualties`), among those who are where the shot struck; the quarterdeck's one draw a man stays on the health's stream. The musketry's draw for the quarterdeck's share, which is made only while one of its people stands, is on the lot's stream too, and no longer on the gunnery's: so the gunnery's stream does not run on by who of them has fallen (7-1077), and it parts from the trunk's at the first musket ball that strikes. New figures, each one constant:
-
-| Figure | Value | From |
-|---|---|---|
-| `places.COVERED_SHARE`, `COVERED_HEADROOM_M` | 0.5; 1.6 m | JUDGEMENT: the frigate's upper deck is seven tenths covered; no file of today turns on the headroom |
-| `hits.LOT_REACH_M`, `LOT_FLOOR` | 5 m; 0.02 | JUDGEMENT: under two of a frigate's gun intervals; Douglas 1829 p. 125 on splinters |
-| `hits.LOT_TOPMEN` | 2.0 | JUDGEMENT: the topmen, for a hit aloft |
-| `hits.LOT_BELOW_FLUSH_ABOVE_WATER` | 1.0 | JUDGEMENT, the lead's ruling of 21 December |
-| `hits.LOT_BELOW_FLUSH_UNDER_WATER` | 4.0 | JUDGEMENT |
-| The posts' places | `places._POSTS` and its head | Falconer 1780 QUARTERS; Luce 1884 pp. 801 to 802; Beatty 1807 pp. 36 to 37 (the purser and the chaplain in the cockpit of the *Victory*: one first rate on one day, JUDGEMENT for the smaller ships); JUDGEMENT for the second master, the sailmaker and the master-at-arms |
-
-`QUARTERDECK_SHARE`'s yardstick ("a good third of the recorded actions; James's returns") has no source: the six volumes of James in `docs/references` were searched by word and no tally found. It is marked JUDGEMENT.
-
-**Double shot** (`freesail/combat/shot.py`, `guns.py`). Two balls, each with its own chance and fall:
-
-| Figure | Value | From |
-|---|---|---|
-| `DOUBLE_REACH_SHARE` | 0.8 of point blank and random shot | Douglas 1829 Table VIII p. 294, half the charge against the whole: 0.75 to 0.89, mean 0.82 |
-| `DOUBLE_STRIKING_SHARE` | 0.7 of the chance to dismount a gun or carry away a spar | the velocity, 1 to the root of 2: Douglas 1829 pp. 65 to 66 |
-| `DOUBLE_TOGETHER_LONG`, `_CARRONADE` | 1.0; 0.5 of the double's point blank, in 1/(1 + (R/D)^2) | JUDGEMENT, set to the services' limits of 200 to 300 yards (US Ordnance Instructions 1860 art. 295; Douglas 1855 art. 226); the carronade's Douglas 1829 pp. 240 to 241 against p. 177 |
-| `DOUBLE_SHOT_PHASE` | 1.5 of the shot's phase | JUDGEMENT: no source found gives a time |
-
-Break-even with round shot, in yards (a mark of 44 m, beam-on, a steady platform): long 18-pounder 259, 32-pounder 288, 24-pounder 273, 12-pounder 240, 9-pounder 225, 6-pounder 206, 3-pounder 172; carronades 42-pounder 135, 32-pounder 124, 24-pounder 113, 18-pounder 102, 12-pounder 86.
-
-**The count, old beside new** (two frigates at two cables for thirty minutes, sixty seeds; a cutter and a privateer schooner at one cable, sixty; batteries ticked at a fixed range, nobody striking): the frigates' hurt a fight 202 to 233, their rounds 430 to 472; the cutter's and the schooner's 27 to 33, their rounds 163 to 217. Shot for shot the numbers are the trunk's. The rise is the guns': the hurt no longer all come out of the crews nearest the strike, so that a frigate ends the half hour with 5.7 crews under half their number and not 10.7; and a shot through her side no longer kills the quarterdeck's crews, so that her 32-pounder carronades fire 83 rounds and not 55, her 18-pounders 128 and not 145 (ten ships' means), and the heavier shot hurts the more. The captain was hurt in 81 of 120 ships' fights and is in 44, killed in 29 and in 14.
-
-**The pins that moved, old beside new.** Who falls decides which gun goes short, so a fight parts from the trunk's at the first gun served by other hands; each pin below moved by that and by nothing else.
-
-| Truth | Before | After |
-|---|---|---|
-| 7-133, 7-148, 7-161, 7-183, the first action | seed 7: the privateer strikes at tick 6180 | seed 7: nobody strikes by 17:00; the truths play seed 1: 6780 (7860 before) |
-| 7-148's bound on the strike | 6600 | 7200 |
-| 7-634, seed 6: the mend ordered after the tackles were rove | 3252 s (the test waited 3600) | 3732 s (it waits until the order, two hours at most) |
-| 7-905 f, the first action: asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
-| 7-908 g, rounds and losses, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
-
-Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within three hours at three of the six on either tree: 1, 2 and 7 before, 1, 2 and 5 after.
-
-**Found and left** (outside the package): a long gun within about an eighth of its point blank (46 m for an 18-pounder) is reckoned "high", because the quoin's most depression carries a fifth of point blank and `Battery._discharge` calls a reach over half as far again as the range high; so round shot aimed at the hull at pistol shot goes mostly into the rigging, before and after this package.
-
-**The pins measured again on the joined tree (26 December 2026).** The trunk of 26 December (7316786) beside this package joined to it. Every figure is 22 December's on both trees, so none is put back and none is moved further.
-
-| Truth | The trunk, 26 December | Joined |
-|---|---|---|
-| The first action, seed 7 | strikes at 6180 | nobody strikes by 17:00 |
-| The same, seed 1 (what 7-133, 7-148, 7-161 and 7-183 play now) | 7860, 138 rounds | 6780, 147 rounds |
-| Seeds 2, 3, 4 and 5 | 1560; none; none; none | 1560; none; none; 2580 |
-| 7-634, the mend ordered after the tackles were rove | 3252 s | 3732 s |
-| 7-905 f, asleep at | 600, 1320, 1380, 1500, 1560, 1680, 1800 | the same without 1800 |
-| 7-908 g, followed by nobody, the Medusa, the Sparrow | 5, 29, 42; 5, 32, 44; 7, 44, 53 | 4, 25, 33; 4, 29, 36; 6, 35, 41 |
-| 7-923, the trial `fight-equal` under the rules captain (seed 7): hits taken in six hours. Missed on 22 December, found by the cloud's whole run | 20 | 27 |
-| The count: two frigates, hurt and rounds a fight | 202.1; 429.9 | 233.2; 472.2 |
-| The count: the cutter and the schooner | 26.8; 163.4 | 33.0; 217.5 |
-| The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
-
-The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.

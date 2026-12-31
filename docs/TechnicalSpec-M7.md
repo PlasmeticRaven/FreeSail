@@ -551,8 +551,6 @@ their sources; no water flows from the hole until 73.
 
 **As built (package 73), the men struck.** A man the hit model strikes (`hits.hit_man`) is killed three in ten, else wounded light or grave half and half with the wound in words (`crew/health.py`, the tables of splinter and ball); the quarterdeck's people take `QUARTERDECK_SHARE` (0.2) of the hits on the after deck, 0.4 of the musketry's. The wound's draws are the health stream's, so the gunnery's stream runs as 71 left it.
 
-**As built (package 149), who is struck, and double shot.** The man hurt is drawn by lot, on a stream of its own (`casualties`), among the people who are where the shot struck (`combat/places.py`: on deck, on a covered gun deck, in the passages, or low), weighed by their distance along the hull; the quarterdeck's share is a lot among its own five, and the musketry reads the same places. A double-shotted gun's two balls are two shot, each with its own chance and fall, at eight tenths of the reach (`shot.double_shotted`, `shot.kept_together`). The figures and their sources are in the tuning notes.
-
 ### 10. The fighting instructions, the captain's engaging, and morale (`data/captains/*.yaml`; `freesail/world/captains.py`, `brains.py`; `data/standing_orders/fighting.orders`)
 
 The rules captain's **engaging state** (present since M6, empty until now) is filled by

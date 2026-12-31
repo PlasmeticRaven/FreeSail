@@ -15,6 +15,7 @@ from freesail.agents import Harness, Reply
 from freesail.agents import tools as T
 from freesail.agents.agent import CAPTAIN
 from freesail.agents.fake import Fake
+from freesail.agents.harness import HER_CAPTAIN_TOLD
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
@@ -48,8 +49,9 @@ def _opened(world: World, path: Path) -> tuple[World, Any]:
 
 def _in_port(again: str = "") -> tuple[World, Harness]:
     """The Speedwell at Falmouth, bound to trade, with £6,000: her captain, a model, stood down;
-    and seated again as an older build did it (its act has no word that he was told), or by a
-    door of this one."""
+    and seated again as an older build did it (its act has no word that he was told), as one did
+    from there to package 152 (he was told, and that captain had the ship from his first order), or
+    by a door of this one, from which he has her at once."""
     world = scenario_world(INTENT)
     h, _ = seated(world, captain_of_the_ship(then_silent=True), patience=10**6)
     h.save_fn = lambda *_: None
@@ -58,6 +60,9 @@ def _in_port(again: str = "") -> tuple[World, Harness]:
     if again == "of old":
         h.model = Fake([lambda last, turns: Reply()], loop=True)
         h.door_act("reseat", "another", "mcp")
+    elif again == "before package 152":
+        h.model = Fake([lambda last, turns: Reply()], loop=True)
+        h.door_act("reseat", "another", "mcp", note=HER_CAPTAIN_TOLD)
     elif again:
         h.reseat(Fake([lambda last, turns: Reply()], loop=True), identity="another", door="mcp")
         h.save_fn = lambda *_: None
@@ -100,23 +105,36 @@ def test_truth_7_1129_where_the_station_was_let_go_her_own_captain_has_her_still
     assert _purse(game) == 360
 
 
-@pytest.mark.parametrize("who", ["nobody ever seated", "her officer alone", "seated by this build"])
+SEATED = {
+    "seated by this build": ("by a door", (True, False, False)),  # she is his from his seating
+    "seated before package 152": ("before package 152", (True, True, True)),
+}
+
+
+@pytest.mark.parametrize("who", ["nobody ever seated", "her officer alone", *SEATED])
 def test_truth_7_1129_no_other_is_told_anything(who, tmp_path):
-    if who == "seated by this build":
-        world, _h = _in_port("by a door")
+    if who in SEATED:
+        world, _h = _in_port(SEATED[who][0])
     else:
         world = scenario_world(INTENT)
         if who == "her officer alone":
             _held_by(world, "officer of the watch", "our officer")
         world.run(30)
     was = _marks(world)
-    assert was == ((True, True, True) if who == "seated by this build" else (False, False, True))
+    assert was == (SEATED[who][1] if who in SEATED else (False, False, True))
     _header, raw = replay.read_checkpoint(
         replay.checkpoint_path(replay.save_to_file(world, tmp_path / "raw.json"))
     )
     assert not with_a_captain_at_load(raw) and not with_no_captain_at_load(raw)
     game, report = _opened(world, tmp_path / "game.json")
     assert not _told(report) and _marks(game) == was
+
+
+@pytest.mark.parametrize("when", SEATED)
+def test_truth_7_1129_nobody_trades_with_the_purse_of_one_seated_again(when):
+    world, _h = _in_port(SEATED[when][0])
+    world.run(MINUTES_25)
+    assert _purse(world) == 6000 and not [e for e in world.log if e.kind.startswith("market.")]
 
 
 @pytest.mark.parametrize("whose", ["a model's", "the player's"])
