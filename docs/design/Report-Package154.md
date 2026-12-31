@@ -167,13 +167,20 @@ Today she would be said to be "out of sight", and when she opened again within t
 
 **Which pinned days would move, tried** with a counter outside the game that asks the land of every sail the day's lookouts and far captains have in sight, and changes nothing. Twelve pinned days were set to run:
 
-**The count is still running: three days of the twelve are in, and the rest will be added here.** "Hidden" is minutes in which today's lookout has her in sight and the land would hide her.
+**Four of the twelve would move.** The counts are minutes in which today's lookout has a sail in sight and the land would hide her ("hidden") or leave her topsails alone showing. All twelve tests passed with the counter in place, their digests as they are pinned.
 
-| Day | Behind the land |
+| Day | Sails behind the land |
 |---|---|
-| the merchant and the privateer (`TRIAL_TRADE_STRANGER_DIGEST`) | nobody: does not move by this |
-| the schooner on an intent (`GATE_6A_INTENT_DIGEST`) | Falmouth's pilot cutters, 5 minutes from tick 19560 and 8 from 22260; Brest's, 56 from 106140 |
-| the merchant passage (`GATE_5C_MERCHANT_DIGEST`) | Falmouth's pilot cutters, 4 minutes from 18120 and 13 from 20640; Brest's, 63 from 103860 and 8 from 116340 |
+| the merchant passage (`GATE_5C_MERCHANT_DIGEST`) | Falmouth's pilot cutters: hidden 4 minutes between ticks 18120 and 19020, topsails 13; hidden 13 between 20640 and 21480, topsails 2. Brest's: hidden 63 between 103860 and 107580, topsails 2; hidden 8 between 116340 and 126900, topsails 1 |
+| the fake captain's merchant passage (`GATE_6A_FAKE_CAPTAIN_DIGEST`) | the same cutters at the same ticks |
+| the schooner on an intent (`GATE_6A_INTENT_DIGEST`) | Falmouth's: hidden 5 between 19560 and 20520, topsails 11; hidden 8 between 22260 and 23040, topsails 7. Brest's: hidden 56 between 106140 and 115740 |
+| the naval cruise (`GATE_5C_CRUISE_DIGEST`) | Plymouth's: hidden 11 between 8880 and 14340, topsails 1; hidden 2 at 10260. `ship-12`: hidden 2 at 14400 |
+
+The other eight have no sail behind the land and should not move: `TRIAL_STATION_STRANGER`, `TRIAL_STATION_GALE`, `TRIAL_TRADE_STRANGER`, `TRIAL_TRADE_THICK`, `GATE_5A_DAY`, `GATE_5B`, `GATE_5B_THICK` and `GATE_5B_SCHOONER`.
+
+- Nearly all of it is pilots' cutters under their own shore, and no chase and no enemy is among them. **So these twelve days do not try section 4 at all:** step 2 needs a scene of its own for a chase behind a head.
+- The count is of the days as they are sailed now. A day that parts early may meet others later.
+- Other tests hold days that these twelve do not, and are not counted yet.
 
 ## 7. What step 1 will be
 
