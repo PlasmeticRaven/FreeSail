@@ -2120,10 +2120,10 @@ def last_words(driver: Any, hurry: threading.Event | None = None) -> None:
     desk = getattr(driver, "desk", None)
     if desk is None or not hasattr(desk, "ask_last_word"):
         return
-    driver.hold()
     asked = desk.ask_last_word()
     if not asked:
         return
+    driver.hold()
     hurry = hurry or threading.Event()
     say_to_terminal(
         f"FreeSail: closing. {asked} station{'s are' if asked > 1 else ' is'} told, and may write "

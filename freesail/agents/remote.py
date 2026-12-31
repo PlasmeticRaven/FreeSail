@@ -2439,9 +2439,10 @@ class Desk:
         asked = 0
         with self.lock:
             for seat in self.seats.values():
-                h = seat.harness
-                if seat.phase != STATION or h is None or seat.released or h.agent.paused:
+                if seat.released or seat.phase != STATION or seat.harness is None:
                     continue
+                if seat.harness.agent.paused:
+                    continue  # it waits for the owner, and holds no call
                 if seat.door == "mcp" and seat.kept_until is None and not seat.last_word:
                     seat.last_word = "asked"
                     seat.bump()
@@ -2454,8 +2455,8 @@ class Desk:
             return [
                 f"the {seat.station}{f' of {seat.ship}' if seat.ship else ''}"
                 for seat in self.seats.values()
-                if seat.last_word in ("asked", "given")
-                and not seat.released
+                if not seat.released
+                and seat.last_word in ("asked", "given")
                 and seat.kept_until is None
             ]
 
@@ -2467,7 +2468,7 @@ class Desk:
             left = [
                 seat
                 for seat in self.seats.values()
-                if seat.last_word and not seat.released and not seat.harbour_mcp
+                if not seat.released and seat.last_word and not seat.harbour_mcp
             ]
             for seat in left:
                 # stood down, and not kept for its door as one cut off is (`_keep`)
