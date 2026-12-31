@@ -890,6 +890,39 @@ def _start_hoist(
     return text
 
 
+def _in_the_book(world: Any, words: str, book: str) -> Any:
+    """The book's entry and its qualifiers for the words of a signal; None for none."""
+    from freesail.world import signals as S
+
+    books = S.books_for(world)
+    if book == "numerary" and _convoy_commodore(world):
+        return books.find(words, "convoy") or books.find(words, "numerary")
+    found = books.find(words, book)
+    if found is None and book == "numerary":
+        found = books.find(words, "convoy")
+    return found
+
+
+def signal_meant(ship: Any, text: str) -> tuple[str, Any, dict[str, Any]] | None:
+    """The signal an order to make one is of, whether by its words or by its number: (the book, the
+    number or, where it has none, the meaning, its qualifiers); None where the words are no such
+    order or no signal of the book's."""
+    from freesail.world import signals as S
+
+    world = world_of(ship)
+    said = _norm(text)
+    if world is None or recognises(said, ship) != "make the signal":
+        return None
+    m = _form_of("make the signal").match(said)
+    words, book = (m.group("words"), (m.group("book") or "").lower()) if m else (said, "")
+    book = book or S.BOOKS_BY_LIGHT[S.light_now(world)]
+    found = _in_the_book(world, _AT_PLACE.sub("", words), book)
+    if found is None:
+        return None
+    entry, qualifiers = found
+    return entry.book, entry.number or entry.meaning, dict(qualifiers)
+
+
 def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Result:
     from freesail.world import movement
     from freesail.world import signals as S
@@ -907,12 +940,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
         place = place_of_words(m_at.group("place"))
         if place:
             words = words[: m_at.start()].rstrip(" ,;")
-    if book == "numerary" and _convoy_commodore(world):
-        found = books.find(words, "convoy") or books.find(words, "numerary")
-    else:
-        found = books.find(words, book)
-        if found is None and book == "numerary":
-            found = books.find(words, "convoy")
+    found = _in_the_book(world, words, book)
     if found is None:
         hint = {
             "numerary": "the book's meanings ('make the signal to chase', 'make the signal: "

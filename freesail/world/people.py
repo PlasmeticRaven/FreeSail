@@ -1800,11 +1800,12 @@ class People:
             # his writing is his own to leave (package 65, step 6), unlike a sight's working
             self.free(captain)
         captain.where = want
-        text = (
-            "The captain went below to his cabin; the deck is the officer of the watch's."
-            if below
-            else "The captain came on deck."
-        )
+        text = "The captain came on deck."
+        if below:
+            from freesail.world.reports import deck_as_the_captain_goes_below
+
+            deck = deck_as_the_captain_goes_below(self.world)
+            text = f"The captain went below to his cabin; {deck}."
         return text, {"person": captain.to_dict(), "place": want}
 
     # -- messages -----------------------------------------------------------------------

@@ -427,8 +427,8 @@ _BOOK = "the captain's book is his own; the officer belays, resumes and strikes 
 GENERAL_WITHIN_WORDS = (
     "the helm and the course along the passage, tacking, wearing, heaving to and filling "
     "away, sail, all hands and the watch below, the anchors and their cables, the lead, "
-    "the log, bearings, fixes and sights, and a course shaped for a position at sea, a "
-    "mark or the place she is bound"
+    "the log, bearings, fixes and sights, a course shaped for a position at sea, a "
+    "mark or the place she is bound, and the answering pendant to a signal"
 )
 GENERAL_KEPT_BACK_WORDS = (
     "the port's business, his standing orders, a new destination, a chase, the reckoning "
@@ -505,6 +505,9 @@ _GENERAL = (
             "wind the chronometer",
             "compare the watches",
             "shape a course for",
+            # the answering pendant says that a signal is seen, and no more (carried fault 528);
+            # a signal made, and the private signal's answer, are not within it
+            "answer the signal",
         }
     )
 )

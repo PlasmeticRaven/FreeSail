@@ -64,6 +64,7 @@ __all__ = [
     "bury_the_dead",
     "health_of",
     "hurt_words",
+    "lies_below",
     "sick_list",
 ]
 
@@ -181,6 +182,18 @@ def health_of(ship: Any) -> HealthState | None:
         st = HealthState()
         extra["health"] = st
     return st
+
+
+def lies_below(world: Any, person: Any, where: str = "") -> Sailor | None:
+    """The body of a person who lies in the cockpit or the sick berth (`where`, else where he is
+    now) wounded or sick; None for one who is there on his feet: a visit to a patient, or a light
+    wound dressed (carried fault 511: a captain who went to see a man in the sick berth was written
+    down as wounded, and his command passed)."""
+    if str(where or getattr(person, "where", "") or "") not in ("cockpit", "sick_berth"):
+        return None
+    crew = (getattr(getattr(world, "ship", None), "extra", None) or {}).get("crew")
+    body = crew.by_id.get(getattr(person, "sailor_id", None)) if crew is not None else None
+    return body if body is not None and body.hurt in ("wounded", "sick") else None
 
 
 def sick_list(crew: Crew) -> list[Sailor]:

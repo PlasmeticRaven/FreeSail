@@ -38,6 +38,7 @@ import dataclasses
 import functools
 import re
 import threading
+import unicodedata
 from collections.abc import Iterator
 from typing import Any, NamedTuple
 
@@ -77,6 +78,7 @@ class Change(NamedTuple):
     ended: tuple[str, ...]
     less: tuple[tuple[str, str], ...] = ()
     unread: bool = False  # it ran on past `_MOST_WORDS`, and the rest was not read for orders
+    note: str = ""  # what else is to be said to him of it there and then
 
     def words(self, station: str) -> str:
         """The line that tells it, "" where it changed nothing. True whoever has the deck: an
@@ -90,6 +92,8 @@ class Change(NamedTuple):
             out.append(f"The captain's word to {text} holds no longer for {part}.")
         if self.unread:
             out.append(f"What came after the first {_MOST_WORDS} words was not read for orders.")
+        if self.note:
+            out.append(self.note)
         return " ".join(out)
 
 
@@ -366,6 +370,52 @@ _SENTENCES = re.compile(r"((?:(?<!\bst)(?<!\bno)\.(?!\d)|[;:!?])+)")
 _APOSTROPHE = re.compile(r"'(?=(?:t|ll|ve|re|d|s|m|clock)\b)|(?<!\w)'|'(?!\w)")
 
 
+# The order put the other way about, at the head of its clause: "the flying jib can be taken in". Of
+# the plain doings of a sail and no more; "cannot be" is none of it, and what is about the clause
+# ("... when I give the word") bears on the order as it would on "take in the flying jib"
+_DONE = {
+    "taken in": "take in",
+    "set": "set",
+    "furled": "furl",
+    "clewed up": "clew up",
+    "hauled down": "haul down",
+    "struck": "strike",
+    "shaken out": "shake out",
+    "loosed": "loose",
+    "sheeted home": "sheet home",
+}
+_MAY_BE_DONE = re.compile(
+    r"(?P<head>(?:^|[,;:.!]|\b(?:and|then)\b)\s*(?:(?:aye|yes|very well|sir|now|mr \w+)[\s,]+)*)"
+    r"(?P<thing>(?:the|our|her) (?!sun\b|moon\b|land\b)[\w'-]+(?: [\w'-]+){0,3}?)"
+    r" (?:can|may|are to|is to|had better) (?:now )?be (?P<done>" + "|".join(_DONE) + r")\b",
+    re.I,
+)
+# ...and an order said by its name alone: "soundings with the lead, if you like"
+_SOUNDINGS = re.compile(
+    r"(?P<head>(?:^|[,;:.!])\s*(?:(?:aye|yes|very well|and|sir|mr \w+)[\s,]+)*)"
+    r"soundings(?: (?:with|by) the lead)?"
+    r"(?=\s*(?:$|[,;:.!]|(?:if you (?:please|like|will|can)|please|sir|at once|now)\b))",
+    re.I,
+)
+
+
+def _as_orders(words: str) -> str:
+    """His words with the orders put the other way about, or by a name, as the grammar has them."""
+    words = _MAY_BE_DONE.sub(
+        lambda m: f"{m['head']}{_DONE[m['done'].lower()]} {m['thing']}",
+        words.replace("\u2019", "'"),
+    )
+    return _SOUNDINGS.sub(lambda m: f"{m['head']}heave the lead", words)
+
+
+def _folded(text: str) -> str:
+    """Without its accents: "the Espi\u00e8gle" and "the Espiegle" are one ship."""
+    if text.isascii():
+        return text
+    parts = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in parts if not unicodedata.combining(c))
+
+
 def _norm(text: str) -> str:
     said = str(text or "").lower().replace("\u2019", "'")
     said = _APOSTROPHE.sub(" ", re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[;:!?\"]+", " ", said))
@@ -466,7 +516,10 @@ def _reader(ship: Any, vocab: Any) -> Any:
 
     def up_to(words: list[str], n: int) -> tuple[str, Any, int] | None:
         whole = " ".join(words[:n])
-        for text in dict.fromkeys((_AFTER.sub("", whole).strip(), whole)):
+        short = _AFTER.sub("", whole).strip()
+        if short.endswith((" for", " with", " to", " of")):
+            short = whole  # "send the boat to the Plover for Mr Lacey", and the man is of the order
+        for text in dict.fromkeys((short, whole)):
             order = parse(text) if text else None
             if order is not None:
                 return text, order, len(text.split())
@@ -566,7 +619,7 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
         return [whole]
     read = _reader(ship, vocab)
     out: list[Heard | None] = []
-    words = re.sub(r"[\"\u201c\u201d]", ", ", str(words or ""))
+    words = re.sub(r"[\"\u201c\u201d]", ", ", _as_orders(str(words or "")))
     words = _NOT_THIS.sub(r"\1 ", words)
     said = [*_SENTENCES.split(words.lower().replace("\u2019", "'")), ""]
     after = [*said[2::2], ""]
@@ -1004,7 +1057,7 @@ def _one_thing(ship: Any, a: Any, b: Any) -> bool:
     one that names none is of any ("let go the anchor", of the best bower)."""
     from freesail.orders.stations import thing_named
 
-    if (a.object or "") != (b.object or ""):
+    if _folded(a.object or "") != _folded(b.object or ""):
         return False
     keys = [thing_named(ship, o.verb, o.verb_phrase, o.object or "") for o in (a, b)]
     return None in keys or keys[0][0] == keys[1][0]
@@ -1084,6 +1137,52 @@ class Leave(NamedTuple):
     less: tuple[str, ...] = ()
     rest: str = ""
     grant: Any = None
+    once: bool = False  # by his plain yes to what was asked (`PLAIN_YES`): for one giving of it
+
+
+# A captain's plain yes, whole: these words and no other (the lead's ruling of 31 December 2026 on
+# carried fault 520, which narrows that of 23 December in 296). It is leave only for the one order
+# that the officer has just named to him, and once (`reports._his_yes`)
+PLAIN_YES = re.compile(
+    r"^(?:(?:aye|yes|make it so|very well|do so|carry on|if you please|please|sir|mr \w+) ?)+$"
+)
+# Before the order in the officer's words, where it is asked for and is no talk of a thing: then
+# the words after it, which the grammar would take for any, are of it ("may I send the boat to ...")
+_HE_ASKS_TO = re.compile(r"\b(?:(?:may|shall|should|can|might) (?:i|we)|to)$")
+_SEND_FOR_WHOM = ("him", "her", "them")
+
+
+def is_plain_yes(words: str) -> bool:
+    said = _norm(words)
+    named = re.sub(r"\b(?:if you please|please|sir|mr \w+)\b", "", said).strip()
+    return bool(named) and PLAIN_YES.match(said) is not None
+
+
+@_remembered
+def the_one_named(ship: Any, vocab: Any, words: str) -> str:
+    """The order named in a station's words to the captain, where they name exactly one and hold no
+    "no" and no wait; "" otherwise."""
+    if barred(words):
+        return ""
+    read, found = _reader(ship, vocab), []
+    for sentence in _SENTENCES.split(_as_orders(words).lower())[::2]:
+        run = _norm(sentence).split()
+        at = 0
+        while at < len(run):
+            one = read(run[at:], [len(run) - at])
+            asks = _HE_ASKS_TO.search(" ".join(run[:at])) is not None
+            whole = one is not None and (one[2] > 1 or at + 1 == len(run))
+            if whole and (asks or read.strict(one[0])):
+                found.append(one[0])
+                at += one[2]
+                continue
+            own = _by_its_words(ship, vocab, run[at:], [1, len(run) - at])
+            if own is not None and own[0] == 0:
+                found.append(own[1])
+                at += own[2]
+                continue
+            at += 1
+    return found[0] if len(set(found)) == 1 else ""
 
 
 @_remembered
@@ -1129,7 +1228,10 @@ def hear(
             i, text, less = x.n, x.text, x.less
             told = _read(ship, vocab, text)
             if told is None or later is None:  # one of them read by its words, and not the grammar
-                if heard.gives or not f"{_plain(text)} ".startswith(f"{_plain(heard.text)} "):
+                same = f"{_plain(text)} ".startswith(f"{_plain(heard.text)} ") or (
+                    told is None and later is None and _one_signal(ship, text, heard.text)
+                )
+                if heard.gives or not same:
                     kept.append(x)
                 continue
             gone: frozenset[str] = frozenset()
@@ -1186,6 +1288,8 @@ def names_no_other(ship: Any, vocab: Any, given: Leave, order: Any) -> bool:
     told = _read(ship, vocab, given.text)
     if told is None or told.verb != order.verb:
         return True
+    if told.verb == "send for" and told.object in _SEND_FOR_WHOM:
+        return False  # of an older save: "him", and nobody named, was leave for anybody
     asked, of, less = _gear(ship, order.text), _gear(ship, told.text), frozenset(given.less)
     return not asked & less and (not asked or not of or asked <= of)
 
@@ -1214,6 +1318,28 @@ def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
     )
 
 
+def _one_signal(ship: Any, text: str, told: str) -> bool:
+    """Whether two orders make one signal, by its words or by its number (carried fault 520: No. 314
+    was refused where "requirement of assistance" was told). What the one told says besides, a ship
+    or a bearing, the other says too."""
+    from freesail.orders import signals
+
+    a, b = (
+        _once(("signal", id(ship), t), lambda t=t: _signal(signals, ship, t)) for t in (text, told)
+    )
+    if a is None or b is None or a[:2] != b[:2]:
+        return False
+    # (`words` are what the book made nothing of: "for the Archer")
+    return all(a[2].get(k) == v for k, v in b[2].items() if k != "words")
+
+
+def _signal(signals: Any, ship: Any, text: str) -> Any:
+    try:
+        return signals.signal_meant(ship, text)
+    except Exception:  # noqa: BLE001  (a world with no books, a sail alone)
+        return None
+
+
 def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: str) -> bool:
     """Whether an order is how the one told begins, or is said on after it in his own words, where
     the grammar takes any words for the name of a place or a thing ("take a bearing of the light
@@ -1225,6 +1351,7 @@ def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: s
     said, asked = f"{told_text} {rest} ", f"{_norm(text)} "
     if order.object and told.object:  # "a course to", of "a course for"
         said, asked = f"{told.object} {rest} ", f"{order.object} "
+    said, asked = _folded(said), _folded(asked)
     if not said.startswith(asked):
         return False
     keys = [thing_named(ship, o.verb, o.verb_phrase, o.object or "") for o in (order, told)]
@@ -1238,14 +1365,16 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
     taken out of it since."""
     if order is None:
         # a signal, a standing order: his own words for it, and as he went on
-        said = f"{_plain(text)} "
+        said = f"{_folded(_plain(text))} "
         return any(
-            said.startswith(f"{_plain(x[1])} ") and f"{_plain(f'{x[1]} {x[3]}')} ".startswith(said)
+            said.startswith(f"{_folded(_plain(x[1]))} ")
+            and f"{_folded(_plain(f'{x[1]} {x[3]}'))} ".startswith(said)
+            or _one_signal(ship, text, x[1])
             for x in stands or ()
             if _read(ship, vocab, x[1]) is None
         )
     asked, told_of = _gear(ship, text), frozenset()
-    for _, told_text, less, rest, _ in stands or ():
+    for _, told_text, less, rest, *_ in stands or ():
         told = _read(ship, vocab, told_text)
         if told is None or not _same(_on_the_tack_told(order, told), told):
             continue
@@ -1253,6 +1382,8 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
             continue
         if _one_thing(ship, order, told) or _begins(ship, text, order, told_text, told, rest):
             return True
+        if told.verb == "fire" and not told.object and not rest:
+            return True  # "you may fire", and he sends a shot across her bows
         if order.object and told.object:
             told_of |= _gear(ship, told_text) - frozenset(less)
     return bool(asked) and asked <= told_of

@@ -764,11 +764,10 @@ class NeedsKeeper:
     def _with_the_surgeon(self, p: Any, where: str) -> bool:
         """Whether he lies below to be dressed or cured: in the cockpit or the sick berth, and his
         wound undressed yet, or sick. Dressed, he may come up."""
-        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
-        body = crew.by_id.get(getattr(p, "sailor_id", None)) if crew is not None else None
-        if body is None or where not in ("cockpit", "sick_berth"):
-            return False
-        return body.hurt == "sick" or (body.hurt == "wounded" and not body.dressed)
+        from freesail.crew.health import lies_below
+
+        body = lies_below(self.world, p, where)
+        return body is not None and (body.hurt == "sick" or not body.dressed)
 
     def _before_314(self) -> bool:
         """Whether this tick was played under a build from before carried fault 314's mend, by the

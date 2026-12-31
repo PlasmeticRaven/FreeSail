@@ -145,6 +145,15 @@ _TAKE_DECK = re.compile(r"^(?:i have the deck|i'll take the deck|the captain has
 _ALLOW = re.compile(
     r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>(?:not|never|no longer|no more) )?(?P<rest>.+)$"
 )
+# What a captain says before his word, and names nobody by: "Aye, you may tack ship" (carried
+# fault 542: "aye" was looked for among the stations, and the leave refused)
+_ASSENT = re.compile(
+    r"^(?:(?:aye(?: aye)?|yes|no|nay|very (?:well|good)|well|good|right|so be it|make it so|at once"
+    r"|by all means|certainly|of course|indeed|granted|agreed|thank you|sir)\b[\s,.;:!]*)+",
+    re.IGNORECASE,
+)
+# A word to somebody, whatever it holds: "say to the officer aye, you may tack ship" is `tell`'s
+_SAID = re.compile(r"^(?:say|tell|ask|hail)\s", re.IGNORECASE)
 _HAND_OVER = re.compile(r"^hand over the deck\s*$")
 # the deck's conversation (package 41): `say <words>` (not `say to the <station>`, which
 # is `tell`), and the lookout's `hail <words>` (`hail the deck <words>`)
@@ -295,6 +304,20 @@ def _alias_words(who: str, ship: Any = None) -> int:
     return person
 
 
+def _his_deck_words(text: str) -> tuple[str, str]:
+    """A sentence of the deck's without what the captain says before it that names nobody ("Aye,
+    ...", "Very well, ..."): as said, and as `_GIVE_DECK`, `_TAKE_DECK` and `_ALLOW` read it. A
+    word to somebody ("say to the officer aye, you may ...") is none, and is left whole."""
+    bare = " ".join(text.split())
+    after = "" if _SAID.match(bare) else _ASSENT.sub("", bare)
+    as_said = after or bare
+    return as_said, normalise(as_said).replace(" , ", ", ")
+
+
+def _allows(deck: str) -> re.Match[str] | None:
+    return None if _SAID.match(deck) else _ALLOW.match(deck)
+
+
 def _general(text: str) -> tuple[str, str] | None:
     """The general grant's sentence in the text, if it is one: (its verb, `GENERAL_GRANT`
     or `GENERAL_TAKEN`; the captain's words after it, kept as said: 'in to Brest').
@@ -325,17 +348,17 @@ def recognises(text: str, ship: Any = None) -> str | None:
     knows ("ask the watcher"), so an `ask` to nobody in particular is left to the
     imperative parser's refusal."""
     norm = normalise(text).replace(" , ", " ")
-    deck = normalise(text).replace(" , ", ", ")
+    as_said, deck = _his_deck_words(text)
     if _GIVE_DECK.match(deck):
         return "you have the deck"
     if _TAKE_DECK.match(deck):
         return "i have the deck"
     if _HAND_OVER.match(deck):
         return "i have the deck"  # the captain's word for it, refused in words (handle)
-    general = _general(text)
+    general = _general(as_said)
     if general is not None:
         return general[0]
-    m = _ALLOW.match(deck)
+    m = _allows(deck)
     if m is not None:
         return "you may not" if m.group("not") else "you may"
     if _HAIL.match(norm):
@@ -1322,7 +1345,7 @@ def _deck(
     the player's seat at the station (package 40)."""
     from freesail.world.movement import is_a_visitors
 
-    deck = normalise(text).replace(" , ", ", ")
+    text, deck = _his_deck_words(text)
     if _HAND_OVER.match(deck):
         raise OrderError(
             f"'hand over the deck' is the {OFFICER}'s own order, given with his note; the "
@@ -1394,11 +1417,16 @@ def _deck(
         )
     m = _ALLOW.match(deck)
     assert m is not None
-    rest = m.group("rest").strip(" .")
-    grant = read_grant(ship, None, rest, said=True, station=target)
     from freesail.world import reports
 
     held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
+    rest = reports.whom_he_means(ship, held, m.group("rest").strip(" ."))
+    if (who := re.fullmatch(r"(?:send|pass the word) for (him|her|them)", rest)) is not None:
+        raise OrderError(
+            f"Nobody has been named that '{who[1]}' could be: say whom the {target} may send for "
+            "('you may send for the carpenter')."
+        )
+    grant = read_grant(ship, None, rest, said=True, station=target)
     if verb == "you may not":
         data = {"station": target, "disallowed": grant.verb, "thing": grant.thing}
         if not any(g.verb == grant.verb for g in agent.grants()):
@@ -1551,7 +1579,7 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
 def allowed_in(ship: Any, text: str) -> tuple[str, str, str] | None:
     """(the station, "may" | "may not", his words) of a sentence that allows or forbids a station an
     order by name; None of any other."""
-    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    m = _allows(_his_deck_words(text)[1])
     if m is None:
         return None
     who = " ".join((m.group("who") or "").split())

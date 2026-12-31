@@ -2837,25 +2837,35 @@ def _asks_and_is_answered(who: str, deck: bool):  # type: ignore[no-untyped-def]
 @pytest.mark.parametrize("who", ["the player", "a model"])
 @pytest.mark.parametrize(
     ("answer", "leave"),
-    [("Yes, tack ship.", True), ("You may tack ship.", True), ("Yes", False), ("No", False)],
+    [
+        ("Yes, tack ship.", True),
+        ("You may tack ship.", True),
+        ("Yes", True),
+        ("Yes, by and by.", False),
+        ("No", False),
+    ],
 )
-def test_the_captains_answer_is_his_word_and_a_bare_yes_is_said_to_be_none(
+def test_the_captains_answer_is_his_word_and_a_yes_put_off_is_said_to_be_none(
     answer, leave, who, deck
 ):
     """The play reader, 23 December: the refusal sends an officer to ask, a model captain answers
     "Yes, tack ship", both believe leave was given, and the officer is refused. His answer is his
-    word like any other, and the log says what it gave; a yes alone names no order, and he and
-    the officer are told so, with the words that give it."""
+    word like any other, and the log says what it gave; a yes alone is leave for the one order he
+    was asked for, once (the lead's ruling of 31 December, carried fault 520); one with more words
+    than a yes and no order in them is none, and he and the officer are told so, with the words that
+    give it."""
     w, h, s, give = _asks_and_is_answered(who, deck)
     his = s.station.name
     result = str(tools.call(w, h.station.name, "answer", {"text": answer}))
     line = f"The {his} may tack ship, by the captain's word."
+    if answer == "Yes":
+        line = f"The captain's yes is taken for leave to the {his} to tack ship, this once."
     logged = [e.text for e in w.log if e.kind == "agent.deck"]
     heard = s.agent.told[-1] if who == "the player" else s.agent.word
     assert (not tools.judge(w, his, "tack ship")[1]) is leave
     assert tools.told_order(w, his, "tack ship") is leave
     assert (line in logged) is leave and (line in result) is leave and (line in heard) is leave
-    if answer == "Yes":
+    if answer == "Yes, by and by.":
         for said in (result, heard):
             assert "That is no leave to tack ship: 'you may tack ship' or" in said, said
     elif not leave:

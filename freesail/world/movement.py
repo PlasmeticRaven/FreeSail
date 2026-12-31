@@ -1060,10 +1060,25 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
         raise OrderError(why)
     if person.where == place_id or (place_id in DECK_PLACES and person.where == place_id):
         raise OrderError(f"You are {place_words(place_id)} already.")
+    from_the_deck = person.where in DECK_PLACES or person.where in ALOFT_PLACES
     person.where = place_id
     person.up = place_id in DECK_PLACES or person.up
     text = _moved_line(person, place_id)
+    if from_the_deck and PLACES[place_id].below and _is_her_captain(world, person):
+        # to the gunroom or the sick berth as to his cabin (`People.captain_moves`)
+        from freesail.world.reports import deck_as_the_captain_goes_below
+
+        text = f"{text.rstrip('.')}; {deck_as_the_captain_goes_below(world)}."
     return PERSON_MOVED, text, {"person": person.to_dict(), "place": place_id}
+
+
+def _is_her_captain(world: Any, person: Any) -> bool:
+    """Whether he is the captain of the ship he walks about in, and neither a visitor nor held."""
+    people = world.people
+    return person is people.captain and str(getattr(person, "hull", "") or "") in (
+        "",
+        str(people.hull_id),
+    )
 
 
 def _names_a_boat(world: Any, person: Any, low: str) -> bool:

@@ -2570,6 +2570,10 @@ class World:
             held = (self.agents or {}).get(name)
             if held is not None:
                 runner.hands_for(self.ship, given, (name, held.agent.seatings))
+        if not standing and actor != "captain":
+            from freesail.world.reports import leave_used
+
+            leave_used(self, actor, text)  # what the captain's plain yes was for, once
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay
