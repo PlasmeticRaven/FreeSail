@@ -2,6 +2,8 @@
 
 The commit 07fe70af1a50e3035bee7f77d138f792aeccfb61 above 610bd3de9. Python 3.11, Linux. The server was run as a process of its own and ended with real signals; the "model" was a script on the repository's own bridge. No real client, model or agent program.
 
+**PASS by 5680cbda, its successor: the end of this file.**
+
 **NOT YET by 07fe70af: one must, in the harbour's ending of a game, with a mend of one line that I tried. The Ctrl-C road is sound, and no model's leaving is slowed or lost.**
 
 ## The must
@@ -227,4 +229,67 @@ def run(name, how, sigs, wait="8", station="officer", scen="tender", play=0):
 I, TT = signal.SIGINT, signal.SIGTERM
 C = {"back": ("one Ctrl-C, the model writes and comes back", "back", [(I, 0)]), "slow": ("one Ctrl-C, writes and never comes back", "slow", [(I, 0)]), "silent": ("one Ctrl-C, told and never answers", "silent", [(I, 0)]), "two": ("a second Ctrl-C after 2 s, the note written", "slow", [(I, 2), (I, 0)]), "three": ("three at once", "slow", [(I, 1.5), (I, .05), (I, 0)]), "gone": ("the client killed before", "gone", [(I, 0)]), "term": ("a terminate", "back", [(TT, 0)]), "term2": ("Ctrl-C, then a terminate in the two minutes", "slow", [(I, 2), (TT, 0)]), "full": ("the whole two minutes, told and never answers", "silent", [(I, 0)], "120")}
 for n in sys.argv[1:]: run(*C[n])
+```
+
+---
+
+# The successor, 07fe70af..5680cbda
+
+**PASS by 5680cbda76d3b544b66841bb025850025b14c159.** Both of what I had against 07fe70af are mended. Three shoulds, the first worth taking soon.
+
+**1. My two cases, by my own road, and the third asked for.**
+- *Saved, then ended at the harbour:* ended at the first asking, and the save with the last words is named.
+- *Not saved since play:* refused twice running; the station exactly as it was, told nothing, not released, the game in play. With the player's word to lose it: ended, and the save named.
+- *The slow save, real signals:* slowed to 4 seconds, a second Ctrl-C after 2 and three at once: 6.2 and 5.7 seconds, the save whole, the note in it. After the second Ctrl-C, a terminate, a hang-up and another Ctrl-C a second apart: the same, 6.3 seconds. The table of the first reading, run again: all as before.
+
+**2. "A minute at most".** With the save slowed to 15 seconds and the bound set to 4:
+- *Slower than the bound, after a second Ctrl-C:* "the game's save is not done, and is left"; the server ends, 8.9 seconds. That save is lost, and no half file is left: a save is written beside and put in place whole (read), so an earlier one is not hurt.
+- *After ONE Ctrl-C* the bound does not apply: the server waits for the save however long (17.4 seconds), and it is kept. That is well.
+- *With a model's call still held open* the bound did not hold either: 15.5 seconds, the save kept.
+- *Can it leave a server that will not die?* While a save is only slow, no: it ends when the save does. If a save should NEVER end (a dead network drive), yes, in one case: the harbour's closing comes after the bounded wait, wants the game's lock where the harbour has started a session of its own, and waits for it without a bound, signals still ignored. Tried with the lock held for 25 seconds: 25.0. A kill still works. An edge.
+
+**3. My notes for 148 and 152: what this commit changed.** One thing: a caller of `last_words` learns from it whether anybody was asked, and `end` asks what is unsaved before it. All else stands: the harbour's own seats are told and awaited but not stood down here, and are released with "its session ended", so the new plain words ("was stood down by the owner") are NOT said of them; a kept seat is neither asked nor stood down; `last_word` is never cleared; no lock may be held. A paused station is passed over, now by a test and with a fault of its own (552).
+
+**4. Plants, twelve, against the eleven tests.** Caught: what is unsaved asked again; the first asking left out; the save not named; the harbour's ending telling nobody; the save not waited for; the clock not held; a paused station asked; the log's line; the seating's line. Not caught: the signals not ignored meanwhile; no bound on the wait; the harbour's own stood down here too.
+
+**5. Every leaving is still at once:** the six ways of the first reading again, 0.03 seconds at most, recorded as before; nobody stood down twice. The consent's words are untouched, by the diff.
+
+## Shoulds
+
+1. **The terminal closed during the wait loses the save and the notes.** OBSERVED: Ctrl-C, the model writes its note, the terminal goes: no save. The line "closing without a last word ..." cannot be printed, the error ends `last_words` BEFORE `stand_down_asked`, and nobody is stood down. The same with no signal at all, only the output gone. It was so at 07fe70af, and before that commit a Ctrl-C saved nothing, so it does not hold this one. Mend, tried: `say_to_terminal` lets an `OSError` go by; both cases then save whole. (On Windows the closing of the window is another thing; not tried.)
+2. A test each for the signals ignored and for the bound.
+3. The minute is for ALL the stand-downs together, and each station's writes the whole game again (read). With saves of 33 MB and several stations it may be near; the builder could time one of the owner's.
+
+RAN: `test_last_word`, `test_kept_seat`, `test_mcp_server`, `test_begin_over_a_game`, `test_agents`, `test_director_door`, slow tests with them: 434 passed, 1 failing as its mark expects. NOT CHECKED: Windows; a save of the owner's size; the page in a browser.
+
+The probes added (beside those above):
+
+```python
+exec(open("<the second probe file above>").read().split("@pytest.mark.skipif")[0])
+from test_claude_door import first_report, no_real_program, started  # noqa
+from test_director_door import directed_harbour  # noqa
+def test_not_saved(tmp_path):
+    s = Seated(tmp_path); d = s.g.driver; s.b.wait = 5; hb = hbr(s, tmp_path); s.g.world.run(60)
+    t = threading.Thread(target=lambda: s.b.serve("stand_by", {"until": "eight bells"}), daemon=True); t.start(); time.sleep(.4); k = s.as_it_is()
+    for i in range(2):
+        try: say("ENDED?", hb.end())
+        except Exception as x: say("## not saved, end:", str(x)[:150])
+    say("   as it was", s.as_it_is() == k, "released", s.h.agent.released, "last_word", repr(s.seat.last_word), "in play", hb.started); r = hb.end(lose_unsaved=True); say("   ended, losing it:", r["lines"], hb.started)
+def test_lock_at_close(directed_harbour):
+    d = directed_harbour(); d.switch(True); d.order(); d.tend(); assert d.s.admitted.wait(20); drv = d.s.g.driver; go = threading.Event()
+    def save():
+        with drv.lock: go.set(); time.sleep(25)
+    threading.Thread(target=save, daemon=True).start(); go.wait(); t0 = time.time()
+    SV._close_unbroken(d.harbour); say("## a save still holding the game (25 s) as the harbour closes, a session of its own started: closed after", round(time.time() - t0, 1), "s; signals ignored meanwhile")
+```
+
+```python
+import re
+src = open(__file__.replace("exit2", "exit1")).read().split("I, TT = ")[0]
+src = src.replace('stdout=log, stderr=subprocess.STDOUT); url', 'stdout=subprocess.PIPE, stderr=log); url').replace("time.sleep(2 + play); t0", "R = s.stdout; time.sleep(2 + play); t0")
+src = src.replace("    for sig, gap in sigs:\n", "    for sig, gap in sigs:\n        if sig == 'CLOSE': R.close(); time.sleep(gap); continue\n")
+exec(src)
+I, HU = signal.SIGINT, signal.SIGHUP
+run("Ctrl-C, then the terminal closed (its pipe gone, and the hang-up)", "slow", [(I, 2), ("CLOSE", .2), (HU, 0)])
+run("Ctrl-C, the terminal's pipe gone and no signal", "slow", [(I, 2), ("CLOSE", 0)])
 ```
