@@ -269,6 +269,10 @@ PAGE_HELP_WORDS = (
 )
 
 
+# What a station's own turn puts in the log: its taking up, and its standing by (`Driver.unsaved`)
+NOT_PLAYED = frozenset({"agent.resumed", "agent.stood_by"})
+
+
 class Driver(FaultKeeper):
     """Hold, go, compression and tick, around one world, with a lock.
 
@@ -965,12 +969,16 @@ class Driver(FaultKeeper):
     def unsaved(self) -> str | None:
         """None when nothing of the game in play would be lost by letting it go (nothing
         played or ordered since its last save, or since it was taken up); else the words
-        that say what would be."""
+        that say what would be. A station's taking up of its turn and its standing by again are
+        lines in the log and no play (`NOT_PLAYED`): one that ended its turn a moment after the
+        save had the ending refused for "what has passed since", in the same minute."""
         with self.lock:
             world, tick, length, stamp, how = self.kept
             w = self.world
-            if world is w and w.clock.tick == tick and len(w.log) <= length:
-                return None
+            if world is w and w.clock.tick == tick:
+                since = (w.log[i] for i in range(length, len(w.log)))
+                if all(e.kind in NOT_PLAYED for e in since):
+                    return None
             if world is w and stamp and how == "taken up":
                 return (
                     f"This game was taken up from its save at {stamp} and has not been saved "

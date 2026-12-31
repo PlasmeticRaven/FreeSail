@@ -211,6 +211,60 @@ def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_
     assert kept.stem in named and NOTE in kept.read_text(encoding="utf-8")
 
 
+def _officer_at(tmp_path: Any) -> tuple[Any, Any, Any]:
+    """A game begun at the harbour with its clock held, and an officer through the bridge."""
+    port = Port(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        port.records
+    )
+    http = DoorClient(port.app)
+    begun = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    client = GameClient("http://localhost:8000", "officer", http=http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    b.serve("stand_by", UNTIL)
+    port.driver.tick(60)
+    return port, http, b
+
+
+def test_a_station_that_ends_its_turn_after_the_save_is_no_play_not_saved(tmp_path, monkeypatch):
+    """The clock held, the game saved, and the officer then says a word and stands by again: a
+    line or two in the log of the same second, for which the ending was refused. His word is in
+    the save his standing down leaves."""
+    monkeypatch.setattr(S, "LAST_WORDS_WAIT_S", 1.0)
+    port, http, b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    n = len(port.driver.world.log)
+    b.serve("say", {"text": NOTE})
+    b.serve("stand_by", UNTIL)
+    came = {e.kind for e in list(port.driver.world.log)[n:]}
+    assert came and came <= S.NOT_PLAYED
+    ended = http.post("/api/harbour/end", json={})
+    assert ended.status_code == 200, ended.text
+    (kept,) = [p for p in (tmp_path / "saves").glob("*.json") if p.stem != "mine"]
+    assert NOTE in kept.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("since", ["an order of the player's", "an order of his", "a second"])
+def test_what_is_ordered_or_played_after_the_save_is_play_not_saved(tmp_path, since):
+    port, http, b = _officer_at(tmp_path)
+    assert port.driver.submit("you have the deck").kind == "agent.deck"
+    port.driver.save("mine")
+    if since == "an order of the player's":
+        port.driver.submit("set the jib")
+    elif since == "an order of his":
+        b.serve("submit_order", {"text": "set the jib"})
+        b.serve("stand_by", UNTIL)
+    else:
+        port.driver.tick(1)
+    refused = http.post("/api/harbour/end", json={})
+    assert refused.status_code == 409 and "what has passed since" in refused.json()["detail"]
+    (seat,) = port.driver.desk.seats.values()
+    assert not seat.released and not seat.last_word
+
+
 # -- ended by Ctrl-C ---------------------------------------------------------------------------
 
 
