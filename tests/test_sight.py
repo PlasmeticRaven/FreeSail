@@ -1,4 +1,4 @@
-"""One rule for whether a ship is seen (package 154, step 1): `freesail.world.sight`.
+"""Truth 7-1155: one rule for whether a ship is seen (package 154, step 1), `freesail.world.sight`.
 
 The far captain's look, the awake lookout's and the doubt of a ship put into the world by order
 give one answer at the reach's edge, by day, in thick weather, by night and for a boat; and the

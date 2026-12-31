@@ -185,3 +185,28 @@ The other eight have no sail behind the land and should not move: `TRIAL_STATION
 ## 7. What step 1 will be
 
 `freesail/world/sight.py` with `reach_nm` and `sees`; `Vessels.strangers_of`, `Vessels.in_sight` and `orders._horizon` asking it; and a test that a sail at the reach's edge gets the same answer from all three, by day, by night, in thick weather, and for a boat. No behaviour changes and no pinned day moves. It can begin at once, and is not held by the rulings on (c) and (d).
+
+## 8. The lead's rulings on step 0 (31 December 2026, 22:13 UTC)
+
+1. The design is adopted as in section 2: a light is seen unless she is shut in, and the two cells the ships float in are left out of the line (to be said in the primer).
+2. The words are adopted as in section 3, and the kinds with them. **The source of "shut in"** is the lead's memory, not checked and not a citation: the period's word for one mark hiding another, the opposite of "open", and by that memory so in Smyth's *Sailor's Word-Book* (1867). If a reader finds it otherwise, "is hidden by the land" stands instead.
+3. The captains' one rule is adopted as in section 4, with two scenes: a chase behind a head, and a consort ten minutes behind one who opens as herself.
+4. The places of section 1, B, become calls of the one function in a hash of their own after step 2 (step 2b): `_witnessed`, `target_of`, `_where_words` and `_watch_struck`, the last with its change by night and in fog.
+5. The chart's reader gets one public accessor, `HeightLayer.tile(ty, tx)`, in a small commit of this package; the levels are made and kept in `sight.py`.
+6. Truths: 7-1155 for step 1; 7-1156, 7-1157 and 7-1158 for step 2.
+7. The stop line is read by the counted instructions, not the clock.
+8. The two faults are numbered. **554** (two far ships fire on each other with land between) is this package's, in step 2b. **555** (a far ship's chase steers straight over the land) goes to package 134; the reckoned place must not make it worse.
+
+# Step 1: the rule in one place
+
+**What it is.** `freesail/world/sight.py`, new: `reach_nm`, today's sum, and `sees`, which answers `BEYOND` or `WHOLE`. No behaviour changes.
+
+| Function changed | Old | New |
+|---|---|---|
+| `ships.py`, `Vessels.strangers_of` | the sum written out | asks `sight.sees` |
+| `ships.py`, `Vessels.in_sight` | the sum written out | asks `sight.sees`; sounds and lights by night as they were |
+| `orders.py`, `_horizon` | the sum written out | asks `sight.reach_nm` |
+
+**The test** is `tests/test_sight.py`, truth 7-1155, eleven cases: the far look, the lookout and the rule give one answer just inside and just outside the reach, by day, in thick weather, by night and for a boat; the doubt of a ship put into the world reaches as far; and `geo.horizon_nm` is called in `sight.py` and `chart.py` alone.
+
+**What fails without the change.** With the three old copies put back beside the new file, the last test fails, and the others pass, as they should where no behaviour changes. Planted faults: the lookout deaf to the night fails the night's case; the far look without a boat's own limit fails the boat's.
