@@ -92,6 +92,9 @@ PEOPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "people"
 # letter from the gangway to the cabin door: a minute (judgement; a frigate is a hundred
 # and forty feet long and the man may be below).
 PASS_THE_WORD_S = 60
+# how often a ship asks whether she has drawn beyond a boat's pull of her own people standing in
+# another ship (carried fault 530)
+PARTED_EVERY_S = 60
 
 # Where the man in whose place the officer of the watch stands is, in the people's words
 # (package 37g, item 10): with the watch while the station has the deck, and off watch
@@ -1966,6 +1969,61 @@ class People:
                     )
                 )
             self.messages = left
+        if now % PARTED_EVERY_S == 0:
+            lines.extend(self._parted_from_her_own())
+        return lines
+
+    def _parted_from_her_own(self) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """A word to her deck, once, when she draws beyond a boat's pull of a ship in which
+        people of her company stand (package 151, carried fault 530: a frigate made sail for a
+        wreck with her boatswain and her gunner still aboard a consort, and nothing told her
+        captain). Said again only when she has been within a pull of that ship since. Not of
+        prisoners in an enemy's hands, nor of those sent into a prize of hers, who are meant to
+        go where she goes."""
+        from freesail.world import prizes
+        from freesail.world.geo import bearing_and_distance, distance_words
+        from freesail.world.movement import BOAT_BETWEEN_NM, hull_of
+
+        world = self.world
+        told: set[str] = self.__dict__.setdefault("_parted_told", set())
+        here = getattr(world, "position", None)
+        away: dict[str, list[Person]] = {}
+        for p in self.people:
+            other = str(p.hull or "")
+            if not other or other == self.hull_id or p.home != self.hull_id:
+                continue
+            if getattr(p, "dead", False) or getattr(p, "confined_to", None):
+                continue
+            away.setdefault(other, []).append(p)
+        lines: list[tuple[Severity, str, str, dict[str, Any]]] = []
+        for other in [h for h in told if h not in away]:
+            told.discard(other)
+        for other, theirs in away.items():
+            hull = hull_of(world, other)
+            there = getattr(hull, "position", None)
+            if hull is None or here is None or there is None:
+                continue
+            if prizes.is_prize(getattr(hull, "vessel", None)):
+                continue
+            metres = bearing_and_distance(here, there)[1]
+            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
+                told.discard(other)
+                continue
+            if other in told:
+                continue
+            told.add(other)
+            who = [f"{p.name}, {p.role}" if p.role else p.name for p in theirs]
+            names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
+            are = "is" if len(who) == 1 else "are"
+            lines.append(
+                (
+                    Severity.NOTABLE,
+                    "person.parted",
+                    f"{names}, {are} aboard {self._her_name(other)} still; she is "
+                    f"{distance_words(metres)} off now, beyond a boat's pull.",
+                    {"ship": other, "people": [p.id for p in theirs]},
+                )
+            )
         return lines
 
     def _hand(self, thing: Any, person: Person) -> None:
