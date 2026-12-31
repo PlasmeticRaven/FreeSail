@@ -86,6 +86,23 @@ def _pair(kind: str, near: float, far: float, boat: bool = False) -> tuple[Any, 
     return w, pair
 
 
+def _cutters_on_one_point() -> tuple[Any, list[Any]]:
+    """The pair of cutters seen on one point of the compass: the lookout's words for them alike but
+    for the distance, and theirs too near one another to tell them by (a point between them is
+    enough: a sail said in his very words is the one he says so)."""
+    near, far = KINDS["cutter"][2:]
+    for off in (0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0):  # the nearer draws aft or forward
+        w = world_at(49.5, -5.5)
+        w.run(60)
+        lie = ((168.75 + off, near), (168.75, far))
+        pair = [_ship(w, "cutter", OTHERS[i], b, c) for i, (b, c) in enumerate(lie)]
+        w.run(120)
+        seen = {i["id"]: (i["relative"], i["bearing"]) for i in w.readings["strangers"]["items"]}
+        if seen[pair[0].id] == seen[pair[1].id]:
+            return w, pair
+    raise AssertionError("the two never bore on one point")
+
+
 def _ship(w: Any, kind: str, name: str, bearing: float, cables: float) -> Any:
     off = destination(w.position, bearing, cables * units.CABLE)
     at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
@@ -187,7 +204,7 @@ def test_an_article_typed_before_a_key_goes_with_it():
 
 @pytest.mark.parametrize("verb", ["chase {}", "make out {}"])
 def test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer(verb, monkeypatch):
-    w, (a, b) = _pair("cutter", *KINDS["cutter"][2:])
+    w, (a, b) = _cutters_on_one_point()
     line = verb.format(sail_keys.key_of(w, b.id))
     d, out = Driver(w), StringIO()
     d.hold()
@@ -227,7 +244,7 @@ def test_a_key_in_the_book_is_judged_in_every_phrase(kind):
 
 def test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen(monkeypatch):
     """The table read short, as it was: the finding is right and the words are not."""
-    w, (a, b) = _pair("cutter", *KINDS["cutter"][2:])
+    w, (a, b) = _cutters_on_one_point()
     monkeypatch.setitem(sails._FINDERS, "give chase", (lambda ship, order: [], sails._chase))
     assert _by_her_key(w, "chase {}", b) is None
     assert _by_her_key(w, "chase {}", a) == a.id
