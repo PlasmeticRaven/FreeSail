@@ -160,6 +160,16 @@ def _model(bridge: Any) -> threading.Thread:
     return t
 
 
+def _standing_by(port: Any) -> None:
+    """Until the officer stands by: his closing of his turn is a line in the log, written by his
+    own call and not by the test's thread, and he has nothing to write after it."""
+    officer = port.driver.world.agents["officer of the watch"].agent
+    until = time.monotonic() + 20
+    while not officer.standing_by:
+        assert time.monotonic() < until, "the officer never stood by"
+        time.sleep(0.02)
+
+
 @pytest.mark.parametrize("ends", ["saved", "not saved and to be lost"])
 def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save(
     tmp_path, ends
@@ -179,7 +189,9 @@ def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_
     b = M.Bridge(client, WEIGHTS, wait=30.0, slice_s=0.05, tell_owner=lambda text: None)
     read_whole(b, b.serve("state", {}))
     model = _model(b)
+    _standing_by(port)
     port.driver.tick(60)
+    _standing_by(port)  # again, had anything of that minute opened its turn
     if ends == "saved":
         port.driver.save("mine")
         assert not port.driver.unsaved()
