@@ -1,6 +1,6 @@
 # debcf0115: what an officer held, kept (388, the officer's half)
 
-*Player-reader B, 31 December 2026 to 1 January 2027, from 23:41 UTC. Linux, Python 3.11.18. Beside it the trunk at 7404a1c86. Everything behind the tests' own stand-ins; no program and no model of any maker was started.*
+*Player-reader B, 31 December 2026, 23:41 to 23:54 UTC. Linux, Python 3.11.18. Beside it the trunk at 7404a1c86. Everything behind the tests' own stand-ins; no program and no model of any maker was started.*
 
 ## Verdict: ONE MUST, in B. A passes, and the consent's conduct is right on every road tried
 
