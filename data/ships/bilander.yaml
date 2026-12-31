@@ -142,12 +142,16 @@ hull:
       form.stern.lights_m: stand-in
       form.head: sourced
 spars:
-# fore lower mast: the fore 0.148 of the waterline abaft the stem at the rail (10.7 Swedish ft; Steel's 3/20), nearly plumb (Chapman 1768 Pl. LXII No. 5, measured: Research-Bilander-2026-10.md §2.4); its cap at Gwyn's height, laid from the waist rail on Chapman's rail length (her design's §4.1; Gwyn's masts stand on the drawn rail, so D6 (e)'s 'above the deck' is read from it), its top at Gwyn's top. Provisional (truth 9), see gen_ships.py. Rating: fore.course, fore.topsail, fore.topgallant, fore.topmast_staysail, jib in 55 kn.
+# fore lower mast: the fore 0.148 of the waterline abaft the stem at the rail (10.7 Swedish ft; Steel's 3/20), nearly plumb (Chapman 1768 Pl. LXII No. 5, measured: Research-Bilander-2026-10.md §2.4); its cap at Gwyn's height, laid from the waist rail on Chapman's rail length (her design's §4.1; Gwyn's masts stand on the drawn rail, so D6 (e)'s 'above the deck' is read from it), its top at Gwyn's top. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 5.1 ft below the cap: a third of the topmast's 25.7 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS), at Gwyn's height. Rating: fore.course, fore.topsail, fore.topgallant, fore.topmast_staysail, jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 7.57
   height_m: 9.85
   rating_kn: 99.8
+  top:
+    height_m: 8.31
+    breadth_m: 2.61
+    length_m: 1.96
 # fore topmast: from the lower cap to its own at Gwyn's height (her design's §4.1). Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.topmast_staysail, jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -184,7 +188,7 @@ spars:
   height_m: 18.01
   brace_limit_deg: 64
   rating_kn: 3.2
-# main lower mast: the main 0.41 of the waterline forward of the sternpost at the rail (29.7 Swedish ft), raking aft about 2.8 degrees; x_m its line at the datum (Chapman 1768 Pl. LXII No. 5, measured: Research-Bilander-2026-10.md §2.4); its cap at Gwyn's height, laid from the waist rail on Chapman's rail length (her design's §4.1; Gwyn's masts stand on the drawn rail, so D6 (e)'s 'above the deck' is read from it), its top at Gwyn's top. heave_to_aback: her main laid aback to heave to (D4 (a); Ext §5.7), the main topsail on its dry yard to the mast. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.settee, main.topmast_staysail in 55 kn.
+# main lower mast: the main 0.41 of the waterline forward of the sternpost at the rail (29.7 Swedish ft), raking aft about 2.8 degrees; x_m its line at the datum (Chapman 1768 Pl. LXII No. 5, measured: Research-Bilander-2026-10.md §2.4); its cap at Gwyn's height, laid from the waist rail on Chapman's rail length (her design's §4.1; Gwyn's masts stand on the drawn rail, so D6 (e)'s 'above the deck' is read from it), its top at Gwyn's top. heave_to_aback: her main laid aback to heave to (D4 (a); Ext §5.7), the main topsail on its dry yard to the mast. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 5.7 ft below the cap: a third of the topmast's 28.1 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS), at Gwyn's height. Rating: main.topsail, main.topgallant, main.settee, main.topmast_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -1.9
@@ -192,6 +196,10 @@ spars:
   height_m: 10.52
   heave_to_aback: true
   rating_kn: 130.0
+  top:
+    height_m: 8.79
+    breadth_m: 2.85
+    length_m: 2.14
 # main topmast: from the lower cap to its own at Gwyn's height (her design's §4.1). Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.topmast_staysail in 40 kn.
 - id: main.topmast
   class: topmast

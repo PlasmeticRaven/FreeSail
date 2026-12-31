@@ -271,6 +271,40 @@ def _exit_words() -> dict[int, str]:
 
 
 # What is said of a seat through a command-line agent that a save holds (package 148).
+# What a director is told of a seat whose session opens with the consent conversation (the
+# second command-line door; the owner, 26 December 2026): where it stands and never a word of
+# it. These are the harbour's words to the director, not the conversation's.
+_CONSENT_BEGUN_WORDS = (
+    "Your seat ({where}) is in its consent conversation. It is the model's and the owner's: "
+    "you are not asked and do not speak in it. The seat is admitted on the model's yes."
+)
+_CONSENT_ADMITTED_WORDS = "Your seat ({where}) is admitted: its budget is counted from now."
+_CONSENT_REFUSED_WORDS = (
+    "Your seat ({where}) was not admitted: its consent conversation ended, and the seat is not "
+    "admitted by it. Its session is stopped. The seat is still held. Unseat it."
+)
+_CONSENT_OVER_WORDS = (
+    "Your seat ({where}) is gone while its session was still in its consent conversation "
+    "(its time ran out, or it was given up); the session is stopped."
+)
+_SEAT_STARTED_WORDS = (
+    "FreeSail: the director's seat ({where}): a session of the second command-line agent is "
+    "started on your own sign-in. It is in the harbour's doors."
+)
+# After the driver's words on what would be lost (`Driver.unsaved`), where another game is
+# asked for while one is in play; the page shows its second button by the driver's words.
+BEGIN_ALL_THE_SAME_WORDS = "Begin the other all the same, or save this one first."
+# What a seated director is told when the owner turns its seats through a command-line door on
+# or off (the harbour's words to the director).
+_SWITCHED_ON_WORDS = (
+    "The owner has turned on your seats through {door}: add 'via {via}' to a seat order, after "
+    "the budget and before any 'within'. The same grant and the same budgets apply, and such a "
+    "seat costs the owner too."
+)
+_SWITCHED_OFF_WORDS = (
+    "The owner has turned off your seats through {door}: a seat asked 'via {via}' is refused "
+    "until they are on again. Seats already held are as they were."
+)
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
@@ -1106,6 +1140,14 @@ class Harbour:
         # the seats through a command-line agent that a World read from a save held when it
         # was taken up, by key and number: a replay starts no session for them
         self._seats_as_saved: dict[str, int | None] = {}
+        # what the director was last told of each seat whose session reports itself (the
+        # second command-line door): the phase and the seat in words
+        self._seat_phases: dict[str, tuple[str, str]] = {}
+        # the seats whose earlier session (of that door) is being stopped, by the door's id
+        self._seat_stopping: dict[str, str] = {}
+        # the sessions being stopped for whose station another seat is already waiting: they
+        # are given no time to end of themselves (`_stop_seat_door`)
+        self._no_grace: set[str] = set()
         from freesail.agents import director as director_mod
 
         director_mod.set_seat_doors(driver.world, self)
@@ -1203,7 +1245,28 @@ class Harbour:
     def codex_seat_refusal(self) -> str | None:
         from freesail.agents.codex import seat_refusal
 
-        return seat_refusal(self._program_set(self.settings_or_defaults()[0]["doors"]["codex"]))
+        # on by the owner's tick on the door's card or by the server's variable, either one
+        config = self.settings_or_defaults()[0]["doors"]["codex"]
+        return seat_refusal(
+            self._program_set(config), switched=config.get("director_seats") is True
+        )
+
+    def claude_seat_refusal(self) -> str | None:
+        """Why a director's seat through the second command-line door is not given here, in
+        words for the director; None where it is. The owner's switch is the door's own, in
+        the harbour's settings, off until the owner turns it on: a scenario that carries a
+        grant starts no session on the owner's account by that alone."""
+        from freesail.agents import claude_cli
+
+        config = self.settings_or_defaults()[0]["doors"][claude_cli.DOOR]
+        if config.get("director_seats") is not True:
+            return (
+                "the owner has not enabled the director's seats through that door here (the "
+                "harbour's settings)"
+            )
+        if claude_cli.executable(self._program_set(config)) is None:
+            return "that door's program was not found (its executable is in the harbour's settings)"
+        return None
 
     # -- what there is -------------------------------------------------------------
 
@@ -1724,6 +1787,17 @@ class Harbour:
         args.heading = number("heading", float)
         if args.heading is not None and not 0.0 <= args.heading <= 360.0:
             raise HarbourError("The heading is from 0 to 360 degrees.")
+        if self.started and not choices.get("lose_unsaved"):
+            # the same question as *end the game* asks (`end`), at the other place where a
+            # game in play is let go: what was played since its last save is lost only on
+            # the player's word (carried fault 493: another game begun threw the running
+            # one away, eighteen minutes past its save, without a word). Asked before
+            # anything is made or replaced, and after every refusal of the choices themselves
+            # (a name out of the game's folders, a number that is none): a start that is refused
+            # anyway asks nothing first
+            lost = self.driver.unsaved()
+            if lost:
+                raise HarbourError(f"{lost} {BEGIN_ALL_THE_SAME_WORDS}", 409)
         lines: list[str] = []
         try:
             world = server.prepare_game(args, say=lines.append)
@@ -1779,7 +1853,19 @@ class Harbour:
         since the last save would be lost, until the player says so (`lose_unsaved`)."""
         from freesail.core.world import Scenario, World
         from freesail.ui.console import DEFAULT_SEED
+        from freesail.ui.server import last_words
 
+        before: dict[int, int] = {}
+        if self.started and (lose_unsaved or not self.driver.unsaved()):
+            # the stations' last word before their doors are closed (the owner, 30 December
+            # 2026), with no lock held: a model writing in its journal asks the game for it
+            for seat in list(getattr(self.driver.desk, "seats", {}).values()):
+                before[id(seat)] = len(getattr(seat, "saves", []) or [])
+            if last_words(self.driver):
+                # the player's word to end is had, and nothing of the play was unsaved, or he said
+                # to lose it: what the stand-downs wrote in the log since is no play of his, and
+                # is in the saves they left (VERDICT-50: the end was refused, the stations gone)
+                lose_unsaved = True
         # the harbour's lock held throughout, so that no start or door begun from another
         # page comes between the asking and the end; the driver's only for the World's
         # replacing (the start's order: the harbour's first, then the driver's), so that a
@@ -1801,7 +1887,8 @@ class Harbour:
                 raise HarbourError(words, 409)
             desk = self.driver.desk
             seats = list(getattr(desk, "seats", {}).values()) if desk is not None else []
-            before = {id(seat): len(getattr(seat, "saves", []) or []) for seat in seats}
+            for seat in seats:
+                before.setdefault(id(seat), len(getattr(seat, "saves", []) or []))
             # the doors first, the driver's lock not held: a door stopping asks the game to
             # release its station, and the release saves the station's record as it always has
             for door in list(self.doors.values()):
@@ -2196,18 +2283,23 @@ class Harbour:
 
         return any(not _loopback(h) for h in self.served_hosts)
 
-    def claude_ready(self) -> dict[str, Any]:
+    def claude_ready(self, seat_model: str = "", seat: bool = False) -> dict[str, Any]:
         """What a session of the second command-line agent is started with, or the
         refusal in words (`agents/claude_cli.py`): the program (found without leaning on
         the PATH), the model by its exact name, and the environment its process is given,
         less every key and every variable that could put the session elsewhere than on
         the player's own sign-in. The sign-in is asked of the program itself and read for
         three fields; nothing else of its answer is kept. Up to ten seconds: never under
-        the driver's lock, never on the clock's thread."""
+        the driver's lock, never on the clock's thread. `seat` for a director's seat, which
+        needs the owner's switch and takes the model its order named (`seat_model`, one the
+        owner's grant names); else the player's own, by the settings."""
         from freesail.agents import api, claude_cli
 
-        config = self.settings()["doors"][claude_cli.DOOR]
-        model = config["model"]
+        settings = self.settings_or_defaults()[0] if seat else self.settings()
+        config = settings["doors"][claude_cli.DOOR]
+        if seat and (why := self.claude_seat_refusal()):
+            raise HarbourError(why)
+        model = seat_model if seat else config["model"]
         if not model:
             raise HarbourError(
                 "Enter the model's exact name, as the Claude Code program knows it, in the "
@@ -2281,9 +2373,9 @@ class Harbour:
 
             if desk is None:
                 raise HarbourError("A Claude Code session needs a running game.")
-            if seat_number is not None or seat or by:
-                # the director's road through this door is not built yet
-                raise HarbourError("This door seats the player's own station only, as yet.")
+            if (seat_number is None) != (not seat) or (by and not seat):
+                # a director's seat has its key and its number both, as the tending gives them
+                raise HarbourError("A director's seat at this door is started by its number.")
             station = " ".join(station.lower().split())
             ship = " ".join(ship.split())
             if not station:
@@ -2295,7 +2387,7 @@ class Harbour:
             _no_expansion("station's name", station)
             _no_expansion("ship's name", ship)
             if ready is None:
-                ready = self.claude_ready()
+                ready = self.claude_ready(seat_model, seat=seat_number is not None)
             cli, model, env = ready["cli"], ready["model"], dict(ready["env"])
             try:
                 # this session's own effort where one was chosen at its start, else the
@@ -2334,7 +2426,9 @@ class Harbour:
                     # reserved, and not admitted: the game gives this launch no station
                     # until the program's own first report has been read and is exactly
                     # what was asked (`Door._watched`)
-                    launch = desk.reserve_harbour_mcp(station, ship, model, admitted=False)
+                    launch = desk.reserve_harbour_mcp(
+                        station, ship, model, admitted=False, director_seat=seat
+                    )
                 except DeskError as e:
                     raise HarbourError(e.words, e.status) from None
                 # the station by the one name the desk bound the launch to, for the watch
@@ -2363,6 +2457,9 @@ class Harbour:
                     )
                 more: dict[str, Any] = {}
                 if kind == "claude":
+                    if seat_number is not None and (why := self.claude_seat_refusal()):
+                        # the switch or the program changed while the agent was asked
+                        raise HarbourError(why)
                     argv = claude_cli.seat_command(
                         cli,
                         ROOT,
@@ -2419,7 +2516,7 @@ class Harbour:
                     raise HarbourError(f"The door could not be started: {e}") from None
                 raise
             self.doors[ident] = door
-            if launch:
+            if launch and not seat:
                 self._player_codex.add(ident)
             return self.door_state(door)
 
@@ -2456,6 +2553,8 @@ class Harbour:
                 stale = [ident for ident, _ in self.seat_doors.values() if ident]
                 self.seat_doors, self._seat_world = {}, world
                 self._seat_checks = {}
+                self._seat_phases = {}
+                self._seat_stopping = {}
                 self._seats_as_saved = self.seats_as_saved(world)
             else:
                 stale = []
@@ -2463,9 +2562,12 @@ class Harbour:
             for key, (ident, number) in list(self.seat_doors.items()):
                 door = self.doors.get(ident or "")
                 if key in seats and number == seats[key].get("number"):
+                    if key in self._seat_phases and door is not None and door.running:
+                        self._tell_consent(world, key, door)
                     if number is not None and door is not None and not door.running:
                         self._release(door)
                         self.seat_doors[key] = None, number
+                        self._seat_phases.pop(key, None)
                         self._tell_director(
                             world,
                             f"The session started for MCP seat {door.seat_number} ended"
@@ -2474,8 +2576,20 @@ class Harbour:
                         )
                     continue
                 self.seat_doors.pop(key)
+                told = self._seat_phases.pop(key, None)
                 if ident:
                     stale.append(ident)
+                    if getattr(door, "harbour_mcp", ""):
+                        self._seat_stopping[key] = ident
+                    if key in seats:
+                        # another seat is given at that station and waits for this session's
+                        # end: the grace is for a program that may end of itself with nobody
+                        # waiting, and here it would only keep the new seat's start back
+                        self._no_grace.add(ident)
+                    if told is not None and told[0] == "consent" and key not in seats:
+                        # the seat went (its time ran out, or it was given up) while its
+                        # session was still in its consent conversation
+                        self._tell_director(world, _CONSENT_OVER_WORDS.format(where=told[1]))
             for key, (number, _box) in list(self._seat_checks.items()):
                 if key not in seats or seats[key].get("number") != number:
                     del self._seat_checks[key]  # the seat went while its answer was awaited
@@ -2489,7 +2603,17 @@ class Harbour:
                 where = f"{model} at {station}{' of ' + ship if ship else ''}"
                 options: dict[str, Any] = {}
                 refused: HarbourError | None = None
-                if kind == "codex":
+                if key in self._seat_stopping:
+                    # a seat given again at a station whose earlier session is still being
+                    # stopped: its start waits for that session's end and does not fail on it
+                    old = self.doors.get(self._seat_stopping[key])
+                    if old is not None and (
+                        old.running
+                        or (d.desk is not None and d.desk.harbour_mcp_held(old.harbour_mcp))
+                    ):
+                        continue
+                    del self._seat_stopping[key]
+                if kind in AGENT_KINDS:
                     if key in self._seats_as_saved and self._seats_as_saved[key] == number:
                         # a replay starts no session (package 148): the seat is as the
                         # save had it, unseated, until it is given again
@@ -2503,7 +2627,9 @@ class Harbour:
                     if key not in self._seat_checks:
                         self._seat_checks[key] = number, {}
                         self.off_the_clock(
-                            functools.partial(self._ask_agent, self._seat_checks[key][1], model)
+                            functools.partial(
+                                self._ask_agent, self._seat_checks[key][1], model, kind
+                            )
                         )
                     box = self._seat_checks[key][1]
                     if not box:
@@ -2529,7 +2655,7 @@ class Harbour:
                     self.seat_doors[key] = None, number
                     recovery = (
                         "The seat is still held. Unseat it before trying again."
-                        if kind == "codex"
+                        if kind in AGENT_KINDS
                         else "The seat is held as a record; a door started by hand for it is "
                         "admitted under its budget."
                     )
@@ -2538,22 +2664,108 @@ class Harbour:
                     )
                     continue
                 self.seat_doors[key] = started["id"], number
-                label = "a command-line agent's session" if kind == "codex" else "the API door"
+                label = "a command-line agent's session" if kind in AGENT_KINDS else "the API door"
                 self._tell_director(
                     world,
                     f"The harbour has started {label} for your seat ({where}); it is admitted "
                     "under the seat's budget when it comes.",
                 )
+                if kind == "claude":
+                    self._seat_phases[key] = "started", where
+                    if d.desk is not None:
+                        # one line where the game runs: a session on the owner's own account
+                        # was started by the director's order and not by the owner's hand
+                        d.desk.say(_SEAT_STARTED_WORDS.format(where=where))
         for ident in stale:
             door = self.doors.get(ident or "")
             if door is not None and door.running:
                 threading.Thread(target=self._stop_seat_door, args=(door,), daemon=True).start()
+            elif door is not None and getattr(door, "harbour_mcp", ""):
+                # ended of itself, and its seat gone before a tending saw it end: nobody else
+                # gives its launch up, and the station was kept for a session that was gone,
+                # from the player's own and from the seat given again, the director told
+                # nothing (carried fault 548; the door's reader's VERDICT-49, its branch)
+                self._release(door)
 
-    def _ask_agent(self, box: dict[str, Any], model: str) -> None:
+    def seat_switches(self) -> dict[str, bool]:
+        """Whether a director's seat through each command-line door would be started now."""
+        out = {}
+        for kind, asked in (
+            ("codex", self.codex_seat_refusal),
+            ("claude", self.claude_seat_refusal),
+        ):
+            try:
+                out[kind] = asked() is None
+            except Exception:  # noqa: BLE001  (settings that cannot be read turn nothing on)
+                out[kind] = False
+        return out
+
+    def tell_switches(self, before: dict[str, bool]) -> None:
+        """The director told when the owner turns its seats through a command-line door on or
+        off while it is seated (`before`: how the doors stood before the settings were kept):
+        its brief speaks of such a door only from the brief's next saying, so a director seated
+        before the switch was turned did not know that it might now ask (the owner's wish of 31
+        December 2026). Told where the settings are kept from the page, which is where the
+        owner turns it; nothing is told of how a door stood when the game began."""
+        if not self.started:
+            return
+        words = {"codex": "its first command-line agent", "claude": "its second command-line agent"}
+        for kind, on in self.seat_switches().items():
+            if before.get(kind) == on:
+                continue
+            told = _SWITCHED_ON_WORDS if on else _SWITCHED_OFF_WORDS
+            self._tell_director(self.driver.world, told.format(door=words[kind], via=kind))
+
+    def _tell_consent(self, world: Any, key: str, door: Door) -> None:
+        """The director told where its seat's session stands, once each: in its consent
+        conversation, then admitted, or ended without a yes (the session is then stopped: its
+        seat is the director's to unseat). Never a word of the conversation, which is the
+        model's and the owner's: a question the model asks waits for the owner in the
+        harbour, and the director is not asked."""
+        from freesail.agents.remote import CONSENT, STATION, STOPPED
+
+        desk = self.driver.desk
+        told = self._seat_phases.get(key)
+        seat = desk.harbour_mcp_seat(door.harbour_mcp) if desk is not None else None
+        if told is None or seat is None or seat.phase == told[0]:
+            return
+        where = told[1]
+        if seat.phase == CONSENT:
+            if seat.conv is None:
+                return  # asked for, and its question not yet begun
+            words = _CONSENT_BEGUN_WORDS
+        elif seat.phase == STATION:
+            words = _CONSENT_ADMITTED_WORDS
+        elif seat.phase == STOPPED and told[0] in ("started", CONSENT):
+            words = _CONSENT_REFUSED_WORDS
+            threading.Thread(target=self._stop_seat_door, args=(door,), daemon=True).start()
+        else:
+            return
+        self._seat_phases[key] = seat.phase, where
+        self._tell_director(world, words.format(where=where))
+
+    def _ask_agent(self, box: dict[str, Any], model: str, kind: str = "codex") -> None:
         """The agent's readiness for a director's seat, put in `box` (never raised: this
         runs on a thread of its own)."""
         try:
-            box["ready"] = self.agent_ready(model, seat=True)
+            if kind == "claude":
+                # a record that cannot be read is not "none": no session is started for a
+                # model that may have answered, and may have said no (asked here too, for a
+                # seat held by any road and for a file that went bad after the order)
+                from freesail.world import seats as seats_mod
+
+                # and a record that is there and is no yes with its drill passed starts no
+                # session either: a no written between the order and the start (the second
+                # reader's third must on 51448efb). Read again here, where the session starts
+                try:
+                    record = seats_mod.record_or_refusal(self.driver.world, model)
+                except Exception as e:  # noqa: BLE001  (the order's own refusal, in its words)
+                    raise HarbourError(str(e)) from None
+                if record is not None and not record.proceeds:
+                    raise HarbourError(seats_mod.NO_YES_WORDS.format(model=model))
+                box["ready"] = self.claude_ready(model, seat=True)
+            else:
+                box["ready"] = self.agent_ready(model, seat=True)
         except HarbourError as e:
             box["refused"] = e
         except Exception as e:  # noqa: BLE001  (whatever the asking met, the seat is told)
@@ -2571,7 +2783,7 @@ class Harbour:
         return {
             key: seat.get("number")
             for key, seat in director_seats(world).items()
-            if seat.get("door") == "codex"
+            if seat.get("door") in AGENT_KINDS
         }
 
     def seats_as_saved_lines(self, world: Any) -> list[str]:
@@ -2594,10 +2806,21 @@ class Harbour:
         with self.driver.lock:
             seat = desk.seat_at(door.station, door.ship) if desk is not None else None
             released = bool(seat is not None and seat.released)
-        if released:
+        # (asked of whatever stands for the harbour and the door: other packages' tests call
+        # this with stand-ins that know nothing of a seat waiting)
+        hurried = getattr(self, "_no_grace", None)
+        ident = getattr(door, "id", None)
+        if released and not (hurried and ident in hurried):
             with contextlib.suppress(subprocess.TimeoutExpired):
                 door.proc.wait(timeout=SEAT_DOOR_GRACE_S)
+        if hurried:
+            hurried.discard(ident)
         door.stop()
+        if getattr(door, "harbour_mcp", ""):
+            # its launch given up at the desk, or the station is kept for a session that is
+            # gone, from every door and from the player, for the rest of the game (the
+            # door's reader's first must on 51448efb)
+            self._release(door)
 
     @staticmethod
     def _seat_station(world: Any, key: str, seat: dict[str, Any]) -> tuple[str, str]:
@@ -3213,12 +3436,14 @@ def harbour_routes(h: Harbour) -> APIRouter:
 
         def save() -> dict[str, Any]:
             said: list[str] = []
+            switches = h.seat_switches()
             try:
                 path = settings_mod.save_settings(
                     body.get("settings") or {}, h.path, bool(body.get("replace")), said
                 )
             except settings_mod.SettingsNotRead as e:
                 raise HarbourError(str(e), 409) from None
+            h.tell_switches(switches)  # a seated director told of a door turned on or off
             if h.view_to_driver() and h.started:
                 h.driver.emit_snapshot()  # the open pages drawn anew, the clock held or not
             kept = h.settings()

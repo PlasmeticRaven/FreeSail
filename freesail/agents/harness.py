@@ -304,6 +304,9 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # What `answer` returns when no question was pending (package 30b, playtest 10's finding 3:
 # "Heard, though nothing was asked" was read as the answer refused and lost). The words
 # reached the log, and the result says so.
+# Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
+# stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
+OWNERS_EXIT = ("the owner", "the game was ended")
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
 # The calls that ran before a stand-by in the same reply are named in one line of the
@@ -1174,6 +1177,12 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
+        told = cap.her_captain_is_back()
+        if told:
+            deck = (
+                "The deck is yours again" if a.deck else "He commands still, till you give an order"
+            )
+            a.notices.append(f"{told} {deck}.")
         # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
         # station counts as having had its turn, and the table answers for her
         cap.station_paused = bool(a.paused)
@@ -1183,22 +1192,54 @@ class Harness:
         he let it go aboard another, and she was marked as held for good, away and at home, with
         nobody to command her (carried fault 391)."""
         from freesail.agents.agent import CAPTAIN
+        from freesail.world.hulls import world_of
         from freesail.world.movement import hull_of, own_post
 
         if not self.visiting:
             return
         ship, post = own_post(self)
-        cap = getattr(hull_of(self.world, ship), "captain", None)
+        hers = hull_of(self.world, ship)
+        cap = getattr(hers, "captain", None)
         if post.name != CAPTAIN or cap is None:
             return
+        others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
+        if any(h._is_captains and not h.agent.released for h in others):
+            return  # taken while he is away, and another has her: the marks are his who has her
+        # and that other may be aboard another ship himself: let go, one marks nothing while a model
+        # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
+        # rules' captain was free to trade and to end her voyage)
+        holder = hers.stations.holder(CAPTAIN)
+
+        def has_her(h: Any) -> bool:
+            # her captain's post is his, and he the man who holds it: not her old captain, a
+            # prisoner aboard her captor, whose post it was before a prize master had it
+            theirs, held = own_post(h)
+            mine = holder is None or holder.name == str(h.station.person or "")
+            return mine and theirs == ship and held.name == CAPTAIN
+
+        everyone = [h for _, h in harnesses_of(world_of(self.world)) if h is not self]
+        others = [h for h in everyone if h.visiting and not h.agent.released]
+        if not has_her(self) and not self.agent.released:
+            if not any(map(has_her, others)):
+                cap.seated = cap.stand_in = cap.station_paused = False  # she is her prize master's
+            return
+        if self.agent.released and any(map(has_her, others)):
+            return
         was, cap.seated = cap.seated, not self.agent.released
-        if not cap.seated:
-            cap.stand_in = cap.station_paused = False
+        # and while he is aboard another her rules' captain has her, by his intent, awake, paused
+        # or silent: her deck is not his to order from there, and she ran on with nobody to command
+        # her (carried fault 439). He stands in as for any station held: he neither trades, nor
+        # ends her voyage, nor sails her from port; and aside when her captain is home
+        cap.stand_in = cap.seated
+        cap.station_paused = bool(cap.seated and self.agent.paused)
+        if cap.seated:
+            cap.her_captain_goes()  # and hove to or at anchor she is kept as he left her
+        else:
+            cap.her_captain_is_back(let_go=True)
         if was and not cap.seated:
             # and her people with her: his officer, with her deck, first heard of it by a later
             # line (the officer's reader on 312261d2)
             aboard = getattr(getattr(self.world, "ship", None), "name", "") or "another ship"
-            hers = hull_of(self.world, ship)
             # of a captain with no intent it is not so: he gives her no order
             then = (
                 "the rules-based captain commands her"
@@ -1412,13 +1453,18 @@ class Harness:
             kind = stations.kind_of(st.name) if stations is not None else None
         except Exception:  # noqa: BLE001
             kind = None
-        from freesail.agents.agent import PASSENGER, PASSENGER_BRIEF, VISITOR_DOMAIN
+        from freesail.agents.agent import BOAT_DOMAIN, PASSENGER, PASSENGER_BRIEF, VISITOR_DOMAIN
 
         if st.domain is not None and st.domain == VISITOR_DOMAIN:
             # a visitor (package 82), the names in the situation (package 117)
             from freesail.world.movement import VISITOR_BRIEF
 
             brief = VISITOR_BRIEF.format(person=PERSON_WORDS)
+        elif st.domain is not None and st.domain == BOAT_DOMAIN:
+            # one who commands his own ship's boat (carried fault 167)
+            from freesail.world.movement import BOAT_BRIEF
+
+            brief = BOAT_BRIEF.format(person=PERSON_WORDS)
         elif (st.name == OFFICER or kind == OFFICER) and st.domain is not None:
             # the person by the code's words, the names in the situation (package 117)
             from freesail.agents.agent import officer_brief
@@ -4640,6 +4686,10 @@ class Harness:
         a.seatings += 1
         a.state = STATIONED
         a.released_reason = ""
+        # in a manned boat, who has her now that this station is held again (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
         self._comes_up_by_his_own_word()
         a.released_tick = None
         a.left_by = ""
@@ -4679,11 +4729,12 @@ class Harness:
             if lapsed
             else ""
         )
+        had = "was" if left == f"stood down by {': '.join(OWNERS_EXIT)}" else "had"
         world.record(
             Severity.NOTABLE,
             "agent.stationed",
             f"The {self.station.name} takes the station again{at}{relieving}: the "
-            f"{ordinal_words(a.seatings)} seating; it had {full_stop(left)}{gone}",
+            f"{ordinal_words(a.seatings)} seating; it {had} {full_stop(left)}{gone}",
             actor=self.actor,
             data={
                 "station": self.station.name,
@@ -4694,7 +4745,7 @@ class Harness:
             }
             | ({"lapsed": list(lapsed)} if lapsed else {}),
         )
-        whose = f"the station, held by {before}, had" if relieved else "I had"
+        whose = f"the station, held by {before}, {had}" if relieved else f"I {had}"
         self.note(
             f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
             kind="agent.stationed",
@@ -5418,8 +5469,9 @@ class Harness:
         if self.agent.released:
             return
         said = full_stop(f"{by}: {reason}")  # one full stop after a reason ending in one
+        was = "was " if (by, reason) == OWNERS_EXIT else ""
         text = (
-            f"The {self.station.name} stood down by {said} The station is released and "
+            f"The {self.station.name} {was}stood down by {said} The station is released and "
             "may be taken again. The game is saved."
         )
         try:
@@ -5534,6 +5586,10 @@ class Harness:
                     by=by,
                 )
             )
+        # in a manned boat, who has her now that this station is nobody's (carried fault 167)
+        from freesail.world.movement import station_let_go_or_taken
+
+        station_let_go_or_taken(self)
 
     def _in_the_game(self) -> bool:
         return any(h is self for _hull, h in harnesses_of(game_of(self.world)))

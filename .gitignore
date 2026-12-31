@@ -40,3 +40,5 @@ data/charts/tiles/1/*
 !tests/fixtures/saves/
 # a save not yet put in its place when the server died (core/replay.py)
 .*.part
+# what tools/windows_tests.py writes: its whole log has the folders of the PC it ran on
+/windows-tests/

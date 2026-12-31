@@ -868,6 +868,25 @@ VISITOR_DOMAIN = dataclasses.replace(
     words=VISITOR_DOMAIN_WORDS,
 )
 
+# The domain of one who commands his own ship's boat (carried fault 167; `docs/design/
+# Design-BoatAndPersonAboard.md` §2: "in his own ship's boat he is her commander: the senior
+# officer in a boat has her ... every order of the boat's his"; Luce 1866, 'Boats'). The
+# captain's kind on a small hull: every order she understands is his, and what is a ship's and not
+# a boat's her own grammar refuses in words. `movement.put_aboard` gave him a visitor's in her,
+# and with it no order of her oars, her lug or her helm, and no word of his own that took him home.
+BOAT_DOMAIN_WORDS = (
+    "You are in your own ship's boat and she is yours to command, as the senior officer in "
+    "her: every order of hers is yours to give. The oars ('out oars', 'give way', 'easy all', "
+    "'lie on your oars', 'boat your oars'), 'pull for <a point, a bearing, the ship, the shore, "
+    "a sail in sight>', the mast and the lug ('step the mast', 'set the lug', 'take in the "
+    "lug'), the helm ('steer <course>'), the hail, and 'come alongside' or 'come alongside the "
+    "<ship>'. 'come aboard' takes you home: she pulls for your ship and you are aboard her "
+    "again at your own station, with its whole surface. You read every reading of the boat "
+    "('where am I' says where she lies), speak and ask, and keep your journal. No order of "
+    "your ship's deck is yours from the boat: hail her. There is no deck to give or take here."
+)
+BOAT_DOMAIN = dataclasses.replace(CAPTAIN_DOMAIN, words=BOAT_DOMAIN_WORDS, deck=False)
+
 # The director's domain (spec M7b §2; package 50): no order of any ship, not even the
 # deck's conversation (the director has no place aboard; its words are its log's); the
 # readings and the queries, so that the player's ship's instruments are read beside the
@@ -2588,6 +2607,8 @@ def station_title_words(station: Station) -> str:
         return station.title
     if station.domain == VISITOR_DOMAIN:
         return "a visitor aboard another ship"
+    if station.domain == BOAT_DOMAIN:
+        return "the officer who commands his own ship's boat"
     if station.brief.startswith("You are the voice of "):  # `seats.VOICE_BRIEF`
         return "the voice of a person"
     return "a passenger"

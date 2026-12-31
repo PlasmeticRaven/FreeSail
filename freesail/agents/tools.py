@@ -1690,11 +1690,14 @@ def _picture(
         # picture says so and gives them (`pictures.not_shown`); one that shows it drops them
         return {"picture": made.note(), "words": made.words(), "readings": shown}
     what = "the chart" if view == P.CHART else f"the ship seen from {said}"
+    other = ""
     if aim:
         what = "what is seen from her deck" if aim.get("deck") else "her with it beyond"
+        if made == P.UNDRAWN_WORDS:
+            other = " Ask with orbit, and with nothing to look at, for the ship from off her."
     return {
         "words": f"{made}, so there is no picture of {what}; the readings it would have "
-        "shown, in words, instead.",
+        f"shown, in words, instead.{other}",
         "readings": shown,
     }
 
@@ -1720,18 +1723,31 @@ def chart(world: World, station: str, span: str = "") -> Any:
     return _picture(world, "chart", span=key, station=station)
 
 
+def _yes(word: Any) -> bool:
+    """Whether a tool's word that is yes or no says yes ("" is no)."""
+    return str(word or "").strip().lower() not in ("", "no", "false", "0", "none")
+
+
 def ship_view(
     world: World,
     station: str,
     facing: str = "",
-    from_deck: str = "",
+    orbit: str = "",
     focused_on: str = "",
     glass: str = "",
+    from_deck: str = "",
 ) -> Any:
     """The ship seen from where he stands (package 65, step 5): the open deck, aloft and
-    the boat; from the cabin or the hold the words say so, and the walk."""
+    the boat; from the cabin or the hold the words say so, and the walk.
+
+    What is seen from where he stands in her is what a picture is of, and the ship from off her is
+    had by `orbit` (the owner, 26 December 2026, on carried fault 278: "From the deck as default,
+    orbit available and described in the order description."). A game whose painter draws no view
+    from the deck gives her from off her, as it did, and so does one whose browser fails at the
+    deck's, where the deck was not asked for by name (the lead's nudge 761). `from_deck` is the word
+    a call had for the deck before it was the default, answered still."""
     from freesail.agents import pictures as P
-    from freesail.world import knowledge
+    from freesail.world import knowledge, stands
 
     try:
         P.facing_of(facing)
@@ -1743,16 +1759,23 @@ def ship_view(
         return words
     # from a boat (the lead's nudge 260): her as a man in her boat sees her, no instrument
     afloat = bool(knowledge.BOATS & senses.tokens) and not senses.everything
-    # a pilot (the owner's notes 6 and 7 of 10 December): the eye on her own deck, and the
-    # picture focused on a thing in sight
-    deck = str(from_deck or "").strip().lower() not in ("", "no", "false", "0", "none")
+    off = _yes(orbit) or bool(str(from_deck or "").strip() and not _yes(from_deck))
+    power = str(glass or "").strip().lower()
+    if power not in ("", "none", "eye", "low", "high"):
+        return f"'{glass}' is no glass: say low (8 times), high (20 times) or none."
+    if off and power in ("low", "high"):
+        return "The glass is used from where you stand in her: ask it without orbit."
+    # a thing in sight looked at, the glass, or the deck by name: asked of any painter, which
+    # refuses in words what it cannot draw
+    focused = bool(str(focused_on or "").strip())
+    more = focused or power in ("low", "high") or _yes(from_deck)
+    deck = not off and (more or (P.draws_from_deck(world) and not afloat))
     aim: dict[str, Any] | None = None
-    if deck or str(focused_on or "").strip() or str(glass or "").strip():
-        if str(glass or "").strip().lower() not in ("", "none", "eye", "low", "high"):
-            return f"'{glass}' is no glass: say low (8 times), high (20 times) or none."
-        if not deck and not str(focused_on or "").strip():
-            return "The glass is used from her deck: ask it with from_deck."
-        aim = {"deck": deck, "focused_on": focused_on, "glass": glass}
+    if deck or focused:
+        aim = {"deck": deck, "focused_on": focused_on, "glass": glass, "unasked": not more}
+        if deck and not afloat:
+            # from where he stands (package 135, the deck view's places)
+            aim["stand"] = stands.served(world, stands.where(world, senses.person, station))
     return _picture(world, P.SHIP, facing, station=station, afloat=afloat, aim=aim)
 
 
@@ -1849,6 +1872,9 @@ class Tool:
     # what the models read at the director's station when it differs (package 50; the
     # lead's note of 2026-10-17: the chart there is the player's, not the truth)
     at_director: str = ""
+    # parameters no longer offered and answered still: a shelved book of a saved game names the
+    # call that made it
+    formerly: tuple[str, ...] = ()
 
 
 TOOLS: dict[str, Tool] = {
@@ -2113,33 +2139,36 @@ TOOLS: dict[str, Tool] = {
         ),
         Tool(
             "ship_view",
-            "The ship as the game's viewer draws her, as a picture: her hull, spars and "
-            "sails as they are set, from where you stand, or what is seen from her own deck. "
-            "Where the game draws them, the sea, the land and the other ships in sight are in it "
-            "where they lie. From off her you look past her, so that a ship to starboard is seen "
-            "from the larboard side. Drawn by the game from your own "
-            "ship; where she cannot be drawn, the readings it would have shown, in words. "
-            "from_deck, focused_on and glass are not answered in every game, by how its owner "
-            "started it: where they are not, they are refused, in words. "
+            "A picture drawn by the game from your own ship: her spars and sails as they are "
+            "set and, where the game draws them, the sea, the land and the other ships in sight "
+            "where they lie. It is what is seen from where you stand in her (her quarterdeck, "
+            "her forecastle, the tops, the lookout's masthead), at a man's height; with orbit, "
+            "the ship herself, whole, from off her, where you look past her, so that a ship to "
+            "starboard is seen from the larboard side. Not every game draws the view from the "
+            "deck, by how its owner started it or by what it is drawn with: where it cannot be "
+            "drawn, and from a boat, the picture is from off her, and focused_on and glass are "
+            "refused, in words. The words with a picture say which it is; where she cannot be "
+            "drawn at all, the readings it would have shown, in words. "
             "A picture is a book that stays until you put it back: journal what it showed, "
             "then shelve it with a note, and its line keeps the note and the time it was "
             "open; ask again for a fresh one.",
             {
-                "facing": "string, optional: where you stand, in degrees from the bow, "
-                "any number of them, clockwise (0 right ahead, 90 the starboard beam, 180 right "
-                "astern, 270 the larboard beam), or 'leeward' (the default, abeam to leeward); "
-                "from her deck, which way you look, in the same degrees (0 ahead, the "
-                "default, 40 on the starboard bow, 90 to starboard, 270 to larboard, 350 a "
-                "little to larboard of ahead)",
-                "from_deck": "string, optional: 'yes' for the view from her quarterdeck at a "
-                "man's height, in place of the ship seen from off her",
+                "facing": "string, optional: which way you look, in degrees from the bow, any "
+                "number of them, clockwise (0 ahead, the default, 40 on the starboard bow, 90 to "
+                "starboard, 180 astern, 270 to larboard, 350 a little to larboard of ahead), or "
+                "'leeward'; of the ship from off her, where you stand, in the same degrees (0 "
+                "right ahead of her, 90 her starboard beam), or 'leeward' (the default there, "
+                "abeam to leeward)",
+                "orbit": "string, optional: 'yes' for the ship herself seen from off her, from "
+                "any side, in place of what is seen from where you stand in her",
                 "focused_on": "string, optional: a sail or a mark in sight, named as for a "
-                "bearing ('the brig', 'the San Josef', 'the Lizard'): the picture looks at it; "
-                "with from_deck, through the glass",
-                "glass": "string, optional, from her deck: 'low' (8 times), 'high' (20 times) or "
-                "'none'; with focused_on, chosen for you if you say nothing",
+                "bearing ('the brig', 'the San Josef', 'the Lizard'): the picture looks at it, "
+                "through the glass; with orbit, past the ship",
+                "glass": "string, optional, from where you stand in her: 'low' (8 times), 'high' "
+                "(20 times) or 'none'; with focused_on, chosen for you if you say nothing",
             },
             ship_view,
+            formerly=("from_deck",),
         ),
         Tool(
             "world_order",
@@ -2355,7 +2384,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
         return sentence
     if tool.name == "opt_out":
         args = opt_out_args(args)  # it leaves, whatever its arguments are named
-    unknown = [k for k in args if k not in tool.params]
+    unknown = [k for k in args if k not in tool.params and k not in tool.formerly]
     if unknown:
         return (
             f"{tool.name} does not take {', '.join(unknown)}; it takes "
@@ -2449,12 +2478,9 @@ def book_of(name: str, args: dict[str, Any], result: Any) -> tuple[str, str] | N
         seen = "the view" if facing.startswith("from ") else "the ship's view from"
         aimed = [
             f"{k}='{str(args[k]).strip()}'"
-            for k in ("from_deck", "focused_on", "glass")
+            for k in ("facing", "orbit", "from_deck", "focused_on", "glass")
             if str(args.get(k) or "").strip()
         ]
-        way = str(args.get("facing") or "").strip()
-        if way or not aimed:
-            aimed.insert(0, f"facing='{way or 'leeward'}'")
         return (
             f"{seen} {facing} at {pic.get('stamp')}, {size}",
             f"ship_view({', '.join(aimed)})",

@@ -81,6 +81,7 @@ DRAWN = frozenset(
     hull.profile.form.stern.lights_m hull.profile.form.stern.galleries_m
     spars.id spars.class spars.x_m spars.height_m spars.length_m spars.parent spars.side
     spars.brace_angle spars.rake spars.rigged_out
+    spars.top.height_m spars.top.breadth_m spars.top.length_m
     sails.id sails.class sails.roles sails.area_m2 sails.x_m sails.centre_height_m
     sails.reef_bands sails.reef_factor sails.side sails.state sails.reefs sails.sheet_angle
     sails.dipping sails.flying sails.sheeted_to sails.corners_m sails.settee sails.cut_at_mast

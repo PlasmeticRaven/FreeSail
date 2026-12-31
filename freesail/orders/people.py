@@ -172,7 +172,9 @@ def check(ship: Any, order: Order) -> None:
 
         # a role the game knows ('the pilot', who comes aboard later) is the moment's
         # business; a name nobody answers to, or no role at all, is the words'
-        if world.people.find(who) is None and _words(who) not in ROLE_WORDS:
+        # ...one of hers, or a visitor aboard her (package 151: a visitor could not be sent for)
+        here = world.people.find(who) or world.people.find_aboard(who)
+        if here is None and _words(who) not in ROLE_WORDS:
             names = ", ".join(x.name for x in world.people.all)
             raise OrderError(f"Nobody aboard answers to '{who}'; the people are {names}.")
     elif (

@@ -1000,6 +1000,7 @@ def rig(b, p, geom, rope_scale):
             + ("" if name == "main" else (", 9/10 of it" if name == "fore" else ", 5/7 of it"))
             + f"), its hoist above the lower cap the length less the lower mast head.{prov}",
         )
+        b.top(lower, gm["t_len"] * g.FT, gm["head"] * g.FT)
         tg = b.spar(
             f"{name}.topgallant_mast",
             "topgallant_mast",

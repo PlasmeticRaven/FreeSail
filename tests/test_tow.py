@@ -13,11 +13,13 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta
 
+import pytest
+
 from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.world import boats as B
-from freesail.world.geo import Position, bearing_and_distance
+from freesail.world.geo import Position, bearing_and_distance, destination
 from tests.test_reckoning import at_rest
 
 CUTTER = "data/ships/cutter.yaml"
@@ -207,3 +209,53 @@ def test_the_lugger_is_towed_clear_of_the_lavandiere_at_half_a_knot():
 
 def test_the_frigates_head_is_brought_round_by_her_launch_and_her_way_is_under_a_knot():
     the_frigates_head_brought_round_by_her_launch()
+
+
+def _with_a_consort():
+    """The cutter in a light air off the Lizard, and a crewed brig-sloop hove to near her."""
+    from tests.test_brains import put
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(49.5, -5.5, CUTTER, datetime(1805, 6, 12, 10, 0), crewed={"cap": 2})
+    off = destination(w.position, 90.0, 0.3 * units.NAUTICAL_MILE)
+    at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+    words = "bound for Falmouth"
+    v = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
+    w.run(60)
+    v.crew.submit("heave to")
+    w.run(125)
+    return w, v.crew
+
+
+@pytest.mark.parametrize("gap_s", [0, 3, 90])
+def test_a_consorts_boat_sent_out_again_at_once_is_not_lost(gap_s):
+    """The owner's cruise, 28 December 2026: a consort's launch brought alongside and sent ahead
+    again with fresh oarsmen three seconds later. A consort's boat come in was cleared from the
+    sea at the next minute's look and not at once, as the player's own is; and by the id they
+    share the launch sent out meanwhile was taken off the hulls with it, and her people signed
+    off: she towed on, and "No boat of hers is away as a vessel to bring alongside"."""
+    w, harpy = _with_a_consort()
+    assert harpy.submit("tow her with the boat to the NE").kind == "boat.towing"
+    boat = harpy.dealings.boat.hull
+    people = len(w.registry.aboard(boat))
+    w.run(120)
+    assert harpy.submit("the boat alongside").kind == "boat.alongside"
+    assert boat not in w.hulls and not w.registry.aboard(boat)  # gone at once, and her people
+    w.run(gap_s)
+    assert harpy.submit("tow her with the boat to the NE").kind == "boat.towing"
+    w.run(130)  # past two of the minute's looks
+    assert boat in w.hulls and len(w.registry.aboard(boat)) == people > 0
+    assert harpy.submit("the boat alongside").kind == "boat.alongside"
+    assert not harpy.dealings.boat.away and boat not in w.hulls
+
+
+def test_a_boat_so_lost_in_a_save_is_found_and_brought_in():
+    """A game saved after the fault has the boat on the sea and her hull in no list of the
+    World's: she is found by her vessel, and her captain's order brings her in."""
+    w, harpy = _with_a_consort()
+    assert harpy.submit("tow her with the boat to the NE").kind == "boat.towing"
+    boat = harpy.dealings.boat.hull
+    w.run(120)
+    w.hulls.pop(boat)
+    assert harpy.submit("the boat alongside").kind == "boat.alongside"
+    assert not harpy.dealings.boat.away and boat not in w.hulls

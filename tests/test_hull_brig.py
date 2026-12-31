@@ -530,11 +530,13 @@ def _git_show(path: str) -> str | None:
 
 def _without_the_drawing(doc: dict) -> dict:
     """The file's mapping less what the drawing adds and what nothing but the lee port will read:
-    the profile; a gun's `height_m` and `deck` (Build-Ships.md §5.3, §7.3: L1, no reader yet); and
-    the era note's words."""
+    the profile; a gun's `height_m` and `deck` (Build-Ships.md §5.3, §7.3: L1, no reader yet); a
+    lower mast's `top` (package 135: the views' and the eye's in it); and the era note's words."""
     doc = copy.deepcopy(doc)
     doc["hull"].pop("profile", None)
     doc["ship"].pop("era_notes", None)
+    for mast in (s for s in doc["spars"] if s["class"] == "mast"):
+        mast.pop("top", None)
     for fit in doc["armament"]["fits"].values():
         for gun in fit["guns"]:
             gun.pop("height_m", None)

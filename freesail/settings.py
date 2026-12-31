@@ -50,10 +50,11 @@ DESKTOP_CONFIG_ENV = "FREESAIL_DESKTOP_CONFIG"
 DOORS = ("desktop", "api", "local", "codex", "claude")
 PACES = ("rule", "lockstep", "free")
 # The view's parts (package 135, step 3b; the lead's nudges 205 and 208): each part the new view
-# draws, on or off, every part on by default as the owner played the pilot. A part not yet built
-# is read and changes nothing until its step draws it. The view itself is not among them: the
-# default view is the owner's to switch (nudge 206), and until then it is a tester's key.
+# draws, on or off, every part on by default as the owner played the pilot. The first is the view
+# itself, on since the owner's word of 26 December 2026: off, the game's page opens in the plain
+# drawing of her, which `?view=plain` in its address gives for one page.
 VIEW_PARTS = (
+    "new_view",
     "light",
     "shadows",
     "lanterns",
@@ -156,10 +157,24 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
-        "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
+        # `director_seats`: the owner's switch for a director's seats through this door, off
+        # until ticked on the door's card (the environment's variable turns them on as well)
+        "codex": {
+            "model": "",
+            "executable": "",
+            "effort": DEFAULT_CODEX_EFFORT,
+            "director_seats": False,
+        },
         # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
         # name as its program knows it, and the program's full path where it is not found
-        "claude": {"model": "", "executable": "", "effort": DEFAULT_CLAUDE_EFFORT},
+        # `director_seats`: the owner's own switch for a director's seats through this door
+        # (carried fault 261), off until the owner turns it on in the harbour
+        "claude": {
+            "model": "",
+            "executable": "",
+            "effort": DEFAULT_CLAUDE_EFFORT,
+            "director_seats": False,
+        },
     },
     "view": {
         **{part: True for part in VIEW_PARTS},
@@ -540,6 +555,18 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Claude Code door's {name} must be text.")
         out["doors"]["claude"][name] = value.strip()
+    if not isinstance(out["doors"]["codex"].get("director_seats", False), bool):
+        raise SettingsError(
+            "The Codex door's director_seats is true or false: whether the director may start "
+            "seats through it."
+        )
+    out["doors"]["codex"]["director_seats"] = bool(out["doors"]["codex"].get("director_seats"))
+    if not isinstance(out["doors"]["claude"].get("director_seats", False), bool):
+        raise SettingsError(
+            "The Claude Code door's director_seats is true or false: whether the director may "
+            "start seats through it."
+        )
+    out["doors"]["claude"]["director_seats"] = bool(out["doors"]["claude"].get("director_seats"))
     out["doors"]["codex"]["effort"] = codex_effort(
         out["doors"]["codex"].get("effort", DEFAULT_CODEX_EFFORT)
     )

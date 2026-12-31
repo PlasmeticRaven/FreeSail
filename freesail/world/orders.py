@@ -1061,6 +1061,21 @@ _HAND_TAIL = re.compile(r"^order:?\s+(?P<words>.+?)\s*$", re.I)
 _CREWED_TAIL = re.compile(r"^(?:crewed|at\s+full\s+detail)\.?$", re.I)
 
 
+_ANCHOR_TAIL = re.compile(r"(?:^|,)\s*((?:lying\s+)?at\s+(?:an\s+)?anchor|anchored)\s*$", re.I)
+
+
+def _peel_anchor(goal: str) -> tuple[str, str]:
+    """(her words without it, "at anchor") where a new ship is said to lie at anchor, by a clause of
+    its own anywhere after her place; else her words as they are, and ""."""
+    m = _INTENT_AT.search(goal)
+    head, tail = (goal[: m.start()], goal[m.start() :]) if m is not None else (goal, "")
+    clauses = head.split(",")
+    kept = [c for c in clauses if _ANCHOR_TAIL.match(c) is None]
+    if len(kept) == len(clauses):
+        return goal, ""
+    return (",".join(kept) + tail).strip(" ,"), "at anchor"
+
+
 def _peel_tails(goal: str) -> tuple[str, bool, str]:
     """(the goal, no colours, the intent's words) from a new ship's words after her
     place, the tails peeled from the end in either order. The intent is everything after
@@ -1837,7 +1852,8 @@ def new_ship_spec(world: Any, body: str) -> dict[str, Any]:
     on_land = _on_the_land(world, found[0])
     if on_land:
         raise WorldOrderError(f"the place '{where}' {on_land}")
-    goal, no_colours, intent = _peel_tails(m.group("goal"))
+    said, lies = _peel_anchor(m.group("goal"))
+    goal, no_colours, intent = _peel_tails(said)
     letter: dict[str, Any] | None = None
     lm = _LETTER.match(goal)
     if lm:
@@ -1862,6 +1878,17 @@ def new_ship_spec(world: Any, body: str) -> dict[str, Any]:
         spec["departing"] = harbour.id
     if intent:
         spec["intent"] = intent
+    if lies:
+        from freesail.world.ships import said_at_anchor, too_deep_to_anchor
+
+        spec["lies"] = lies
+        try:
+            said_at_anchor(spec)
+        except ValueError as e:
+            raise WorldOrderError(str(e)) from None
+        deep = too_deep_to_anchor(world, found[0])
+        if deep:
+            raise WorldOrderError(f"she cannot be at anchor at '{where}': {deep}")
     if letter is not None:
         spec["letter"] = {
             "text": letter["text"],
@@ -3277,7 +3304,10 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
         who = "the player at his seat" if h is seat else "a model"
         out.append((name, holder.name if holder is not None else "", who))
         held.add(name)
-    if CAPTAIN not in held and (seat is None or seat.agent.released):
+    if CAPTAIN not in held and (seat is None or seat.agent.released) and _players_own(world):
+        # ...of the ONE ship the player is in (package 151, carried fault 164): asked of every
+        # hull, every captain nobody held was "held by the player at the prompt", and the
+        # director was refused his voice ("say as Captain Hudson", in the middle of a rescue)
         people = getattr(world, "people", None)
         try:
             cap = people.captain if people is not None else None
@@ -3285,6 +3315,26 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
             cap = None
         out.append((CAPTAIN, cap.name if cap is not None else "", "the player at the prompt"))
     return out
+
+
+def _players_own(world: Any) -> bool:
+    """Whether this hull is the one the player is in: the game's `players`. A World asked
+    with no hulls of its own to tell apart (a ship that sails alone) is the player's."""
+    from freesail.world.hulls import world_of
+
+    try:
+        root = world_of(world)
+    except Exception:  # noqa: BLE001  (a bare world in a test)
+        return True
+    players = getattr(root, "players", None)
+    if players is None:
+        return True
+    mine = getattr(world, "own", world)
+    return (
+        mine is players
+        or world is players
+        or str(getattr(mine, "id", "")) == str(getattr(players, "id", ""))
+    )
 
 
 def held_stations_everywhere(world: Any) -> list[tuple[str, str, str]]:
@@ -5706,7 +5756,7 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "ship.new",
         "ship",
         'ship: <a description> "<name>" of <nation> at <place or position>, <goal>[, no '
-        "colours][, intent: <words>]",
+        "colours][, at anchor | , intent: <words>]",
         (
             'ship: a brig-sloop "Harpy" of France at 48 44 N 5 20 W, bound for the Start, no '
             "colours, intent: run home to Brest",

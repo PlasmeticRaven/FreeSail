@@ -244,6 +244,7 @@
     if (f.kind === "boat") return [f.part === "gunwale" ? "polyline" : "polygon", "boat " + f.part + (f.side ? " " + f.side : "") + (f.cls ? " " + f.cls : "")];
     if (f.kind === "gun") return ["polygon", "gun " + f.part + " " + f.cls + " " + f.state + (f.piece ? " " + f.piece : "")];
     if (f.kind === "flag") return ["polygon", "flag " + f.cls];
+    if (f.kind === "top") return ["polygon", "top " + f.part];
     if (f.kind === "spar") return ["line", "spar " + f.cls + " " + f.state + (f.busy ? " busy" : "")];
     if (f.kind === "sail") return ["path", "sail " + f.cls + " " + f.state + (f.backed ? " backed" : "") + (f.reefs ? " reefed" : "") + (f.busy ? " busy" : "")];
     if (f.kind === "line") return ["line", "line " + f.cls + " " + f.state + (f.busy ? " busy" : "")];
@@ -266,6 +267,7 @@
     if (f.kind === "boat") return f.words || "a boat in tow";
     if (f.kind === "gun") return f.words || f.id;
     if (f.kind === "flag") return f.words || "a flag";
+    if (f.kind === "top") return f.words;
     if (f.kind === "spar") {
       var hoist = f.hoist === 0 ? ", lowered" : f.hoist > 0 && f.hoist < 1 ? ", hoisting or settling" : "";
       var deg = f.brace != null ? Math.round((Math.abs(f.brace) * 180) / Math.PI) : null;
@@ -3481,6 +3483,10 @@
   var SEA_NODES = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
   var SEA_WEIGHTS = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
   var ROLL_DAMPING = 0.2, MOTION_GAIN = 1.27, PITCH_WAVE_LENGTHS = 2.0;
+  // a wave short beside her beam lifts both her sides at once and hardly rolls her: her roll to
+  // each wave is its slope averaged over her beam (this share of her length, judgement), after the
+  // scale is taken, so that a calm's ripples no longer shake her
+  var BEAM_OF_LENGTH = 0.27;
   // a roll named for the guns (V-g29) is a swing past level that goes on to this share of her
   // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
   // captain)
@@ -3552,8 +3558,10 @@
     var rollS = served.roll_period_s || 8;
     var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
     var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
-    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
+    sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS };
     sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
+    // her significant roll as she is drawn, by which a roll named for the guns is one (`nextRoll`)
+    sw.state.rollDrawn = sw.state.rollScale * sigOf({ vr: her.vf, vh: her.vh }, trains).roll;
     sw.state.heaveScale = sig.heave > 1e-9 ? served.heave_m / (MOTION_GAIN * sig.heave) : 0;
     return sw.state;
   }
@@ -3563,7 +3571,7 @@
    *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
    *  metre high; and each train's share of the roll's and the heave's variance at that height. */
   function responseOf(waves, body) {
-    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {}, vf = {};
     waves.forEach(function (wv) {
       var dx = wv.dh[0], dy = wv.dh[1];
       var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
@@ -3572,11 +3580,14 @@
       var lag = (we < 0 ? -1 : 1) * Math.atan2(2 * ROLL_DAMPING * r, 1 - r * r);
       var share = Math.min(1, (2 * Math.PI) / wv.k / (PITCH_WAVE_LENGTHS * (body.lengthM || 40)));
       var roll = wv.a1 * wv.k * across * gain, heave = wv.a1 * share;
+      var over = (wv.k * BEAM_OF_LENGTH * (body.lengthM || 40)) / 2; // whichever way it runs
+      var felt = over > 1e-6 ? (over < Math.PI ? Math.sin(over) / over : 0) : 1;
       vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
       vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
-      out.push({ roll: roll, lag: lag, heave: heave });
+      vf[wv.train] = (vf[wv.train] || 0) + (roll * felt * roll * felt) / 2; // of the roll as drawn
+      out.push({ roll: roll * felt, lag: lag, heave: heave });
     });
-    return { waves: out, vr: vr, vh: vh };
+    return { waves: out, vr: vr, vh: vh, vf: vf };
   }
 
   /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
@@ -3666,7 +3677,7 @@
    *  or null. */
   function nextRoll(sw, t0, side, which) {
     var sign = which === "up" ? -1 : 1, step = 0.05, st0 = stateAt(sw, t0), rollS = st0.rollS, end = t0 + 1.5 * rollS;
-    var least = (ROLL_NAMED_SHARE * st0.rollRad) / MOTION_GAIN, at = null, most = 0;
+    var least = ROLL_NAMED_SHARE * st0.rollDrawn, at = null, most = 0;
     var prev = side * herAt(sw, t0).roll;
     for (var t = t0 + step; t <= end + rollS / 2; t += step) {
       var r = side * herAt(sw, t).roll;
@@ -3797,6 +3808,137 @@
     });
     var near = Math.max(ORBIT_NEAR_M, ORBIT_NEAR_PART * nearest);
     return { at: at, dist: dist, tilt: tilt, zoom: zoom, eye: eye, F: F, R: R, U: U, fov: ORBIT_FOV, clip: [near, dist + Math.max(radius, reach) + 10] };
+  }
+
+  // The view from where a person stands (package 135, the deck view's places). Judgement: abaft
+  // the middle of a top and just within its rim; at a masthead close by the mast on one side; and
+  // on deck beside a boom that sweeps the stand at the height of a head, clear of it.
+  var IN_TOP = [-0.12, 0.42], BY_MAST_M = [-0.3, 0.6], BOOM_CLEAR_M = 1.3, RAIL_CLEAR_M = 0.6, BOOM_AMIDSHIPS_M = 0.3;
+  // the cloth this near the stand is his own mast's; he keeps this far abaft it, holding on by the
+  // shrouds abaft the top where it drives him so far, and no farther
+  var OWN_SAIL_M = 4, CLOTH_CLEAR_M = 0.5, HOLDS_ON_M = 2;
+  var SIDE_BETTER = 0.15; // a side that sees so much more is worth going over to
+
+  /** Where the eye stands in each place of hers (`stand`, as served: {place, `mast` in a top and at
+   *  the masthead, and there `eye_m`}; her quarterdeck where none is said): {at [x, y, z] in her own axes, half
+   *  (her half breadth there, 0 aloft), side (1 starboard, -1 larboard, 0 on the middle line), and
+   *  cloth (the share of the way he looks that lies behind her own sails)}. In a top and at
+   *  the masthead he goes to the side that sees more the way he looks (`turn`, clockwise from her
+   *  bow); on deck to the side away from a boom. `was` is the side he was on, kept where the other
+   *  is little better: so that the page's eye does not go to and fro. */
+  function placeEye(graph, skeleton, stand, turn, was) {
+    var place = (stand && stand.place) || "quarterdeck", deck = graph.hull.deck_height_m || 1.5;
+    var line = function (m) { return function (z) { return (m.x_m || 0) - Math.tan(m.rake || 0) * (z - deck); }; };
+    if (place === "tops") {
+      var m = graph.spars.filter(function (s) { return s.top && s.id === (stand.mast || "fore.mast"); })[0];
+      if (m) {
+        var z = deck + m.top.height_m, x = line(m)(z) + IN_TOP[0] * m.top.length_m;
+        return clearerSide(skeleton, x, IN_TOP[1] * m.top.breadth_m, z + P().EYE_ABOVE_DECK_M, turn, was);
+      }
+    }
+    if (place === "masthead") {
+      var by = graph.spars.filter(function (s) { return s.id === stand.mast; })[0];
+      if (by) return clearerSide(skeleton, line(by)(stand.eye_m) + BY_MAST_M[0], BY_MAST_M[1], stand.eye_m, turn, was);
+      var aboard = P().deckStand(graph, false); // a boat, or no mast: at the lookout's height where he stands
+      return { at: [aboard.at[0], 0, stand.eye_m], half: aboard.half, side: 0 };
+    }
+    var on = place === "deck" ? P().forecastleStand(graph) : P().deckStand(graph, false);
+    if (on.beside) return Object.assign(clearerSide(skeleton, on.at[0], on.beside, on.at[2], turn, was), { half: on.half });
+    var clear = clearOfBooms(skeleton, on, was);
+    clear.cloth = behindCloth(clothAt(skeleton, clear.at[2]), clear.at, turn);
+    return clear;
+  }
+
+  /** The nearest boom that sweeps over the point `at` at the height of a head: its y there; null
+   *  with none. */
+  function boomOver(skeleton, at) {
+    var y = null;
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || f.cls !== "boom" || f.state === "wrecked") return;
+      var a = f.pts[0], b = f.pts[1], lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]);
+      if (at[0] < lo || at[0] > hi || hi === lo) return;
+      var t = (at[0] - a[0]) / (b[0] - a[0]);
+      if (Math.abs(a[2] + t * (b[2] - a[2]) - at[2]) < BOOM_CLEAR_M) y = a[1] + t * (b[1] - a[1]);
+    });
+    return y;
+  }
+
+  /** `stand` moved BOOM_CLEAR_M to the side away from a boom that sweeps it, held within her side;
+   *  with the boom near amidships he keeps the side he was on. */
+  function clearOfBooms(skeleton, stand, was) {
+    var y = boomOver(skeleton, stand.at);
+    if (y === null) return { at: stand.at, half: stand.half, side: 0 };
+    var side = Math.abs(y) < BOOM_AMIDSHIPS_M ? was || (y > 0 ? -1 : 1) : y > 0 ? -1 : 1;
+    var out = Math.min(BOOM_CLEAR_M, Math.max(stand.half - RAIL_CLEAR_M, 0));
+    return { at: [stand.at[0], side * out, stand.at[2]], half: stand.half, side: side };
+  }
+
+  /** Her cloth cut level at the height `z`: each sail's as a line of points in plan, of the surface
+   *  it is drawn as. */
+  function clothAt(skeleton, z) {
+    var out = [];
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "sail" || !f.path) return;
+      var ends = f.path.map(function (seg) { return seg[seg.length - 1][2]; });
+      if (z > Math.max.apply(null, ends) + 1 || z < Math.min.apply(null, ends) - 3) return;
+      var S = coons(f.path), cut = [];
+      for (var i = 0; S && i <= GRID; i++) {
+        for (var j = 0, a = S(i / GRID, 0), b; j < GRID; j++, a = b) {
+          b = S(i / GRID, (j + 1) / GRID);
+          if (a[2] > z !== b[2] > z) {
+            var t = (z - a[2]) / (b[2] - a[2]);
+            cut.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+            break;
+          }
+        }
+      }
+      if (cut.length > 1) out.push({ square: f.cls === "square", line: cut });
+    });
+    return out;
+  }
+
+  /** Aloft at (x, z), `out` to starboard or to larboard: the side from which less of what lies
+   *  40 degrees each way of `turn` is behind her own cloth at that height; and abaft the cloth of
+   *  a square sail that is aback on his own mast, which he cannot stand before. */
+  function clearerSide(skeleton, x, out, z, turn, was) {
+    var cloth = clothAt(skeleton, z);
+    function stood(y) {
+      var at = x;
+      cloth.forEach(function (c) {
+        if (!c.square) return;
+        for (var i = 1; i < c.line.length; i++) {
+          var a = c.line[i - 1], b = c.line[i];
+          if (a[1] > y === b[1] > y) continue;
+          var over = a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+          if (Math.abs(over - x) < OWN_SAIL_M) at = Math.min(at, Math.max(over - CLOTH_CLEAR_M, x - HOLDS_ON_M));
+        }
+      });
+      return [at, y, z];
+    }
+    var star = stood(out), lar = stood(-out), side = Math.sin(turn) < 0 ? -1 : 1;
+    var s = behindCloth(cloth, star, turn), l = behindCloth(cloth, lar, turn);
+    if (Math.abs(s - l) > SIDE_BETTER) side = s < l ? 1 : -1;
+    else if (was) side = was;
+    return { at: side > 0 ? star : lar, half: 0, side: side, cloth: side > 0 ? s : l };
+  }
+
+  /** The share of what lies 40 degrees each way of `turn` from the point `p` that is behind
+   *  `cloth` (`clothAt`). */
+  function behindCloth(cloth, p, turn) {
+    var n = 0;
+    for (var deg = -40; deg <= 40; deg += 5) {
+      var a = turn + (deg * Math.PI) / 180, d = [Math.cos(a), Math.sin(a)];
+      if (cloth.some(function (c) { return c.line.some(function (q, i) { return i > 0 && crosses(p, d, c.line[i - 1], q); }); })) n++;
+    }
+    return n / 17;
+  }
+
+  /** Whether the ray from `p` along `d` meets the segment from `a` to `b`, in plan. */
+  function crosses(p, d, a, b) {
+    var u = [b[0] - a[0], b[1] - a[1]], w = [a[0] - p[0], a[1] - p[1]], k = d[0] * u[1] - d[1] * u[0];
+    if (Math.abs(k) < 1e-9) return false;
+    var s = (w[0] * d[1] - w[1] * d[0]) / k, t = (w[0] * u[1] - w[1] * u[0]) / k;
+    return s >= 0 && s <= 1 && t > 0;
   }
 
   /** The camera of the view from her deck (a pilot), in `orbitOf`'s shape: the eye at `o.at` in her
@@ -4146,6 +4288,8 @@
     spanOf: spanOf,
     orbitOf: orbitOf,
     deckOf: deckOf,
+    placeEye: placeEye,
+    boomOver: boomOver,
     GLASS_POWERS: GLASS_POWERS,
     DECK_FOV: DECK_FOV,
     ORBIT_FOV: ORBIT_FOV,

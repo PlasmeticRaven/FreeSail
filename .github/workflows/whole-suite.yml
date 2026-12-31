@@ -25,10 +25,15 @@ name: whole suite
 #     on Windows too (`windows`): they run both tiers there, and the fast tier would run
 #     twice.
 # Linux by default (the recorded passages are pinned on Linux); Windows as well when
-# asked, for the owner's platform (package 69 has the five cross-platform pins). Once a
-# week, on the schedule, the shards and the pace tests on Windows alone: informative, a
-# gate of nothing (package 128, step 2; the slow tier had not run on Windows since
-# 2026-10-23). A schedule runs on the repository's default branch, the trunk.
+# asked (`windows`), for the owner's platform (package 69 has the five cross-platform
+# pins); and Windows alone, on any version, when `linux` is switched off beside it: the six
+# slow shards and the pace tests on Windows, and nothing on Linux (the owner, 2026-12-26:
+# "a Windows-only test-suite for running on my PC and for checking on the GitHub end"; on a
+# PC it is tools/windows_tests.py, which reads its options out of this file). With `linux`
+# off and `windows` off, `windows_fast` is the fast tier on Windows alone. Every day, on the
+# schedule, the shards and the pace tests on Windows alone: a gate of nothing, read by the
+# lead the day it is run (rule 11 of docs/gates/README.md; once a week until 2026-12-26). A
+# schedule runs on the repository's default branch, the trunk.
 # In every test job: the skipped tests named in the log (`-rs`), and a test that runs past
 # an hour ended as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows,
 # which has no alarm signal), where a test that waits for ever held its worker to the
@@ -50,6 +55,10 @@ name: whole suite
 on:
   workflow_dispatch:
     inputs:
+      linux:
+        description: "Run the Linux jobs; off, with windows on: the Windows shards alone"
+        type: boolean
+        default: true
       windows:
         description: "Also run the slow shards on Windows"
         type: boolean
@@ -59,12 +68,12 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: "41 2 * * 6" # Saturdays, 02:41 UTC: Windows alone
+    - cron: "41 2 * * *" # every day, 02:41 UTC: Windows alone
 
-# The weekly run has a group of its own, so that it never cancels a run dispatched on the
-# trunk at a merge, nor is cancelled by one.
+# The daily run has a group of its own, so that it never cancels a run dispatched on the
+# trunk at a merge, nor is cancelled by one; and so has a run dispatched without Linux.
 concurrency:
-  group: whole-suite-${{ github.ref }}-${{ github.event_name }}
+  group: whole-suite-${{ github.ref }}-${{ github.event_name }}${{ github.event_name == 'workflow_dispatch' && !inputs.linux && '-windows' || '' }}
   cancel-in-progress: true
 
 env:
@@ -73,7 +82,7 @@ env:
 jobs:
   lint:
     name: lint
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && inputs.linux
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -103,10 +112,11 @@ jobs:
 
   slow:
     name: slow tier, shard ${{ matrix.shard }} of 6 (${{ matrix.os }})
+    if: github.event_name == 'schedule' || inputs.linux || inputs.windows
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ (github.event_name == 'schedule' || inputs.windows && !inputs.linux) && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
         shard: [0, 1, 2, 3, 4, 5]
     runs-on: ${{ matrix.os }}
     env:
@@ -178,7 +188,7 @@ jobs:
     # and the truths that read pixels run in their shards (a shard fails if a test of its
     # own skipped for want of a browser).
     name: the browser plans
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && inputs.linux
     runs-on: ubuntu-24.04
     env:
       PYTHONUTF8: "1"
@@ -203,12 +213,12 @@ jobs:
     # failed the gate day's floor by three ticks a second
     name: pace tests, alone, informative (${{ matrix.os }})
     needs: slow
-    if: always()
+    if: always() && (github.event_name == 'schedule' || inputs.linux || inputs.windows)
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ (github.event_name == 'schedule' || inputs.windows && !inputs.linux) && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"

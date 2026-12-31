@@ -81,7 +81,7 @@ def lateness(sent: list[tuple[float, int]], drawn: list[list[Any]]) -> list[floa
     [
         ("?view=webgl", "ShipGL", 700),
         ("?view=webgl", "ShipGL", 1200),
-        ("?view=svg", "ShipView", 1500),
+        ("?view=plain", "ShipView", 1500),
     ],
     ids=["webgl", "webgl slower", "plain"],
 )
@@ -153,7 +153,7 @@ def test_what_is_said_or_shown_once_is_not_lost_with_a_snapshot_let_go(gl_browse
     order, and every snapshot has its point on her track."""
     base = gl_game.driver.snapshot()
     base["reckoning"] = None  # the plane's chart, which keeps her track itself, point by point
-    pg = open_page(gl_browser, gl_game, "?view=svg")
+    pg = open_page(gl_browser, gl_game, "?view=plain")
     try:
         pg.evaluate(SLOW, ["ShipView", 0])
         pg.evaluate("""() => { const M = window.SeaMap.prototype, real = M.draw;
@@ -246,7 +246,7 @@ def test_a_game_that_sends_without_a_pause_is_drawn_all_the_same(gl_browser, gl_
     """Snapshots sent for three seconds, each before the page has taken in the last, so that its
     line never has none: it is drawn while they come, and not only when they end."""
     base = gl_game.driver.snapshot()
-    pg = open_page(gl_browser, gl_game, "?view=svg")
+    pg = open_page(gl_browser, gl_game, "?view=plain")
     over = threading.Event()
 
     def stream() -> None:
@@ -283,7 +283,7 @@ def test_a_line_lost_gives_what_it_held_and_is_found_again(gl_browser, tmp_path)
     game = LiveGame(tmp_path)
     try:
         game.driver.hold()
-        pg = open_page(gl_browser, game, "?view=svg")
+        pg = open_page(gl_browser, game, "?view=plain")
         come_together(pg, game, [line_of_the_log(game, f"last word {i}") for i in range(3)])
         time.sleep(0.3)
         game.close()

@@ -1576,6 +1576,8 @@ def test_a_ship_the_player_or_a_man_of_his_is_in_is_not_put_out_with_him(who, wh
         if v.brain is not None and v.brain.intent.kind == "trade"
     )
     v.position = w.position.advanced(0.0, 1000.0)
+    # drawn lying in port, and put to sea with her place: she would be met at her anchor else
+    v.brain.state, v.plan, v.saved_plan = "on passage", [("lie_to", float("inf"))], None
     w.run(61)
     assert v.crew is not None and v.crew.shape == "full"
     assert w.world_order(f'ship "{v.name}": order heave to for a watch').data["result"] == "done"

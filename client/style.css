@@ -248,6 +248,10 @@ main {
 .ship-view .gun.barrel { fill: var(--iron); stroke: var(--iron); }
 .ship-view .gun.carriage { fill: var(--carriage); stroke: var(--hull-far); }
 .ship-view .gun.muzzle { fill: var(--iron); stroke: var(--port); }
+/* package 135: a lower mast's top, planked as a deck, its rim painted as the masts are */
+.ship-view .top { stroke-width: 0.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ship-view .top.platform { fill: var(--deck); stroke: var(--deck); }
+.ship-view .top.rim { fill: var(--spar); stroke: var(--spar); }
 .ship-view .flag { stroke: var(--rope); stroke-width: 0.4px; vector-effect: non-scaling-stroke; }
 .ship-view .flag.colour-red { fill: var(--flag-red); }
 .ship-view .flag.colour-white { fill: var(--flag-white); }

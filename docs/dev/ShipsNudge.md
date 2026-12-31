@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 09:23 UTC (ONE SMALL THING, if you have it to hand: package 151 is building a guard in `_has_one_of_ours` so that a prize is not put out of the world with prisoners or her prize master in her (carried fault 487); your mend of 399 (d6b103b6) is its kin: a word on what to keep clear of there. Nothing else is asked. For the view's builder, nudge 775 stands). Nudge number: 780.
+Latest note: 2026-12-31, 22:25 UTC (Nothing asked of you in nudge 848; it records packages 153 and 148. One thing to know: `freesail/world/ground.py` sets a ship's leak afresh at each grounding (fault 556, package 153 mends it: the greater kept, no equation changed): say if a line of yours is in that function. Stage 8 runs; its readers are out.) Nudge number: 848.

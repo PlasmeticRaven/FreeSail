@@ -73,9 +73,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PLANS = ROOT / "tests" / "browser_plans"
-SENT_WAIT_S = 1.5  # how long a typed line is given to leave the page
+# How long the page is given to take a typed line, which it shows by emptying the box, and then to
+# send what it says it sent. Not a measure of the page: a line took up to 3.3 s to leave it on a
+# machine with no graphics card and four games at once (GitHub's Windows runner, 31 December 2026),
+# where 0.03 s is usual, and a wait of 1.5 s had it "sent to none".
+TAKEN_WAIT_S = 60.0
 ANSWER_WAIT_S = 60.0  # how long the server is given to answer it
-SHOWN_WAIT_S = 2.0  # how long the log pane is watched for the answer's row
+# How long the log pane is watched for the answer's row: so many frames of the page's own, two
+# seconds of a page that draws sixty a second and longer of a slow one, and SHOWN_WAIT_S at most
+SHOWN_FRAMES = 120
+SHOWN_WAIT_S = 30.0
 QUIET_S = 0.3  # the frames after the answer are kept until the socket is this quiet
 
 # The page's own record of the frames it is sent, put in before its scripts run: read as its
@@ -94,6 +101,17 @@ _WIRE_SCRIPT = """
       }
     });
     return worker;
+  };
+  // and of what it posts, written down as it is sent (`Page.type_line`)
+  window.__sent = [];
+  window.__frames = 0;
+  const drawn = () => { window.__frames += 1; requestAnimationFrame(drawn); };
+  requestAnimationFrame(drawn);
+  const fetched = window.fetch;
+  window.fetch = function (what, how) {
+    const post = ((how && how.method) || (what && what.method) || "GET").toUpperCase() === "POST";
+    if (post) window.__sent.push(String((what && what.url) || what));
+    return fetched.apply(this, arguments);
   };
 })();
 """
@@ -269,7 +287,16 @@ class Page:
         caption of the drawing, the name of the hull it was drawn from."""
         try:
             name = _clean(self.page.eval_on_selector("#ship-name", "e => e.textContent"))
-            caption = _clean(self.page.eval_on_selector("#ship-view", "e => e.textContent"))
+            # in a band of its own above the new view, and in the plain drawing itself
+            caption = _clean(
+                self.page.evaluate(
+                    """() => {
+                      const band = document.getElementById("ship-caption");
+                      const view = document.getElementById("ship-view");
+                      return (band && !band.hidden ? band : view).textContent;
+                    }"""
+                )
+            )
         except Exception:  # noqa: BLE001
             return ""
         return f"{name} | {caption}"
@@ -297,18 +324,31 @@ class Page:
         box = self.page.locator("#command")
         box.fill(text)
 
-        def leaves(r: Any) -> bool:
-            return r.method == "POST" and (
-                r.url.endswith("/api/order") or r.url.endswith("/api/driver")
-            )
+        def leaves(url: str) -> bool:
+            return url.endswith("/api/order") or url.endswith("/api/driver")
 
-        request = None
+        left: list[Any] = []
+
+        def seen(r: Any) -> None:
+            if r.method == "POST" and leaves(r.url):
+                left.append(r)
+
+        self.page.on("request", seen)
         try:
-            with self.page.expect_request(leaves, timeout=SENT_WAIT_S * 1000) as got:
-                box.press("Enter")
-            request = got.value
-        except Exception:  # noqa: BLE001  (no request left the page: it took the line itself)
-            request = None
+            before_sent = self.page.evaluate("window.__sent.length")
+            box.press("Enter")
+            # the page empties the box in the same turn in which it sends the line, or takes it
+            # itself, and has by then written down which (`_WIRE_SCRIPT`)
+            self.page.wait_for_function(
+                "document.querySelector('#command').value === ''", timeout=TAKEN_WAIT_S * 1000
+            )
+            posted = self.page.evaluate("(n) => window.__sent.slice(n)", before_sent)
+            deadline = time.monotonic() + TAKEN_WAIT_S
+            while any(leaves(u) for u in posted) and not left and time.monotonic() < deadline:
+                self.page.wait_for_timeout(20)
+        finally:
+            self.page.remove_listener("request", seen)
+        request = left[0] if left else None
         sent = "none"
         if request is not None:
             sent = "order" if request.url.endswith("/api/order") else "driver"
@@ -328,12 +368,15 @@ class Page:
                     answer = {"status": resp.status}
         said = str((answer or {}).get("text") or "") if sent == "order" else ""
         head = _head(said)
-        # the pane watched until the answer's row is in it, or SHOWN_WAIT_S
+        # the pane watched until the answer's row is in it, or SHOWN_FRAMES
         deadline = time.monotonic() + SHOWN_WAIT_S
+        frames = int(self.page.evaluate("window.__frames"))
         new: list[str] = []
         while True:
             new = self.rows()[before:]
             if head and any(head in r for r in new):
+                break
+            if int(self.page.evaluate("window.__frames")) - frames > SHOWN_FRAMES:
                 break
             if time.monotonic() > deadline:
                 break
