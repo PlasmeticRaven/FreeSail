@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 68 | 78 | 51 | 36 | 134 |  | 367 |
+| OPEN | 69 | 78 | 51 | 35 | 134 |  | 367 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 135 | 85 | 51 | 39 | 136 | 115 | 561 |
+| **All** | 136 | 85 | 51 | 38 | 136 | 115 | 561 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -369,7 +369,7 @@
 | 330 | directions past Blackstone strand her | IN HAND: built at bb1a8c82 on its branch, not merged | package 134 | none given |  | inferred |
 | 331 | aground, told she will float | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 332 | "full and by" orders all alike | OPEN: waits for the owner | nobody | 8d | RULED as proposed | entry says |
-| 333 | others' smoke moves with roll | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 333 | others' smoke moves with roll | OPEN | the ships session (with the picture's roll) | 8b | met again by the owner, 31 December; moved up by the lead | entry says |
 | 334 | recoil and flash out of step | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
 | 335 | two anchors down, neither weighs | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 336 | pilot leaves wrongly or never | OPEN | nobody | later | RULED, the lead's own: the world that moves and the career, with the pilots (the drafter: cannot tell) | entry says |
