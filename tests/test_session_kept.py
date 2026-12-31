@@ -262,15 +262,18 @@ def _again(world: Any, model: str = MODEL) -> Any:
 
 @pytest.mark.parametrize("road", ROADS)
 def test_a_game_opened_again_gives_the_same_model_what_it_held(w, road):
-    was = w.held()
+    # an order he is told to carry out is the captain's word for it too
+    w.g.world.submit("tell the officer to shorten sail")
+    was, whole = w.held(), w.h.agent.held_now(MODEL)
+    assert "shorten sail" in was[2] and whole["held"]["ordered"] and whole["held"]["bidden"]
     world = _opened(_closed(w), road)
     assert world.agents[OFFICER].agent.released and world.log.digest() == w.g.world.log.digest()
     h = _again(world)
-    assert w.held(h) == was
+    assert w.held(h) == was and h.agent.held_now(MODEL) == whole
     line = [e.text for e in world.log if "takes the station again" in e.text][-1]
     assert line.endswith(
         "the second seating; the game was closed. It has again what it held: the deck; the "
-        f"general authority; {was[2][0]}."
+        f"general authority; {'; '.join(was[2])}."
     ), line
     # the captain's word is still his word: taken back as it would have been
     assert world.submit("you may not work the ship").kind != "order.rejected"
