@@ -6092,7 +6092,7 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
             'person: "Mr Fox" goes ashore',
             'person: "Mr Fox" leaves the ship at Falmouth',
             'person: "Mr Veale" goes aboard the Medusa by the boat',
-            'person: "Mr Fox" goes to the cabin',
+            'person: "Mr Fox" goes on deck',
         ),
         "a person moved, or bound to a station; where no boat could carry him, doubted; a "
         "held station's person, refused; aboard another ship by his ship's boat, where she "
