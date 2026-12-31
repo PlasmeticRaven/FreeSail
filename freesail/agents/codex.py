@@ -114,9 +114,21 @@ def seats_enabled() -> bool:
     return os.environ.get("FREESAIL_CODEX_SEATS") == "1"
 
 
-def seat_refusal(configured: str = "") -> str | None:
-    if not seats_enabled():
-        return "the owner has not enabled seats through a command-line agent here"
+# Why a director's seat through this door is not given where the owner has not turned it on,
+# with the two ways the owner has of turning it on and which of them wants the server started
+# again (the owner's wish of 31 December 2026: the refusal said neither). It names no maker.
+SEATS_OFF_WORDS = (
+    "the owner has not enabled seats through a command-line agent here (the owner's to turn "
+    "on: the tick box on that door's card in the harbour's settings, which is read at once; or "
+    "the server's own variable for it, which is read only when the server is started)"
+)
+
+
+def seat_refusal(configured: str = "", switched: bool = False) -> str | None:
+    """`switched`: the owner's tick on the door's card (`doors.codex.director_seats`), which
+    turns the seats on as the environment's variable does."""
+    if not (switched or seats_enabled()):
+        return SEATS_OFF_WORDS
     if executable(configured) is None:
         return "Codex CLI was not found (set its executable in the harbour's settings)"
     return None

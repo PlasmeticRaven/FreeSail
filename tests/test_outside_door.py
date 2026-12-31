@@ -652,7 +652,9 @@ def test_truth_7_982_the_seats_form_and_its_refusals_are_as_before_and_name_no_m
     assert "codex" not in seats.SEAT_FORM.lower() and "within an hour" in seats.SEAT_FORM
     order = f"seat: {MODEL} as watcher for 20 samples via codex"
     refused = director.uncallable_seat(world, order)
-    assert refused == "the owner has not enabled seats through a command-line agent here"
+    assert refused == codex.SEATS_OFF_WORDS
+    assert refused.startswith("the owner has not enabled seats through a command-line agent here")
+    assert "codex" not in refused.lower()  # the refusal names no maker, as its truth says
     s.enable()
     assert director.uncallable_seat(world, order) is None
     assert director.uncallable_seat(MS.frigate_world(), order) == (
@@ -1248,7 +1250,12 @@ def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words
     config = settings_mod.load_settings(tmp_path / "absent.yaml")
     config["doors"]["codex"] = {"model": f"  {MODEL} ", "executable": " /somewhere/agent  "}
     kept = settings_mod.check_settings(config)["doors"]["codex"]
-    assert kept == {"model": MODEL, "executable": "/somewhere/agent", "effort": "medium"}
+    assert kept == {
+        "model": MODEL,
+        "executable": "/somewhere/agent",
+        "effort": "medium",
+        "director_seats": False,  # the owner's switch, off where the settings say nothing of it
+    }
 
 
 def test_a_line_sent_to_a_directors_seats_session_is_answered_truly(seated):
