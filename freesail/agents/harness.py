@@ -6381,8 +6381,9 @@ def _with_leave(line: str, change: Any, station: str) -> str:
 
 def _answer_as_leave(world: Any, held: Any, question: str, text: str) -> str:
     """The captain's answer to a station is his word like any other (the lead's nudge 468): "Yes,
-    tack ship" is leave, and the log says so. A yes alone names no order and is none, which is said
-    to him and to the one who asked, with the words that give it."""
+    tack ship" is leave, and the log says so. A yes alone is leave for the one order he was asked
+    for, once (`reports._he_was_asked`); one that is no leave is said to be none, to him and to the
+    one who asked, with the words that give it."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave, reports
 
