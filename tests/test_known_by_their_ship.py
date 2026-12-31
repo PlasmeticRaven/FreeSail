@@ -1,0 +1,188 @@
+"""Things and people are known by their SHIP, and not by a post's name alone (package 151; carried
+faults 507, 508, 309, 269, 411 and 164; the owner's two long games of 26 to 31 December 2026).
+
+A post's id is the same in every ship: every frigate has a "captain" and a "surgeon". Wherever
+the game asked "whose is this?" or "who is this?" by the post alone, one ship's man answered for
+another's: our captain's sealed orders went out of the world with a consort whose voyage ended;
+people our boat had brought off a sinking ship vanished from our deck when she went down; an
+enemy captain was listed as keeping our letters; a boat sent for her own surgeon carried off
+ours; and the director was refused the voice of a captain nobody held, "held by the player at
+the prompt". The one question is `things._keeps`'s: his id AND his ship.
+
+The scenes: our frigate hove to off the Lizard, and beside her a second frigate, the Lynx, or the
+merchant brig Nancy, each with a hull and a company of her own. A ship's end is made by the
+game's own functions (`Vessel.put_out`, her voyage over; `Water._founder`), in the test's hand
+where no order of a player's ends another ship.
+"""
+
+from __future__ import annotations
+
+from freesail.agents import director as D
+from freesail.world import crews as K
+from freesail.world import things as TH
+from freesail.world.water import WaterState
+from tests import test_boat_command as T
+from tests.test_crews import hove_to_world
+
+LYNX = (
+    'ship: a frigate "Lynx" of Britain at 49 30.2 N 5 30 W, bound for Falmouth, '
+    "intent: bound for Falmouth"
+)
+LETTER = 'a letter from the admiral to the captain, on the cabin table, sealed: "{}"'
+OURS = "aboard: " + LETTER.format("For Rochefort.")
+HERS = "aboard the Lynx: " + LETTER.format("Ushant.")
+
+
+def two_frigates():
+    """Ours and the Lynx, each captain with a sealed letter of the admiral's in his keeping."""
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    for words in (LYNX, 'ship "Lynx": order heave to for a watch'):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(125)
+    vessel, hull = K.station_world(w, "Lynx")
+    assert w.people.captain.id == hull.people.captain.id == "captain"  # one post, two ships
+    for words in (OURS, HERS):
+        assert w.world_order(words).data.get("result") == "done", words
+    for deck in (w.players, hull):
+        with w.as_hull(deck):
+            for order in ("go to the cabin", "take the letter", "come on deck"):
+                assert w.submit(order).kind != "order.rejected", (deck.id, order)
+            w.run(5)
+    return w, vessel, hull
+
+
+def _letter_of(w, answer) -> str:
+    """The ship whose captain keeps the letter an order's answer was about."""
+    assert answer.kind != "order.rejected", answer.text
+    thing = next(t for t in TH.things_of(w) if t.id == answer.data.get("thing"))
+    return str(thing.keeper_home)
+
+
+def letters(w):
+    return sorted((t.keeper, t.keeper_home) for t in TH.things_of(w) if t.is_letter)
+
+
+def test_507_our_captains_letter_stays_when_another_ships_voyage_ends_and_hers_go():
+    """Two frigates, a letter in each captain's keeping. The Lynx's voyage ends and her hull is
+    given up: HER captain's letter goes with her, and OURS is in our captain's keeping still, by
+    his own list and by the world's things. Ours went too: both captains are "captain"."""
+    w, vessel, hull = two_frigates()
+    assert letters(w) == [("captain", str(hull.id)), ("captain", str(w.players.id))]
+    assert vessel.put_out()
+    w.run(130)
+    assert vessel.crew is None and str(hull.id) not in w.hulls
+    assert letters(w) == [("captain", str(w.players.id))]
+    mine = w.submit("the people").text
+    assert "a sealed letter from the admiral to the captain in his keeping" in mine, mine
+    assert _letter_of(w, w.submit("read the letter")) == str(w.players.id)
+
+
+def test_309_another_ships_captain_is_not_said_to_keep_ours_nor_offered_it():
+    """Each captain's list names the letter he keeps and no other; and aboard the Lynx `read the
+    letter` is her captain's own, not refused as one of two and not ours. Her list had OUR letter
+    in her captain's keeping; `read the letter` there was refused as ambiguous, naming both
+    (carried faults 309 and 269)."""
+    w, _vessel, hull = two_frigates()
+    with w.as_hull(hull):
+        hers = "\n".join(hull.people.describe())
+        read = w.submit("read the letter")
+    assert hers.count("in his keeping") == 1, hers
+    assert _letter_of(w, read) == str(hull.id)
+    ours = "\n".join(w.people.describe())
+    assert ours.count("in his keeping") == 1, ours
+    assert _letter_of(w, w.submit("read the letter")) == str(w.players.id)
+    # a consort's captain is not offered what our captain keeps, nor told of it
+    with w.as_hull(hull):
+        theirs = w.submit("give the letter to the first lieutenant")
+        w.run(5)
+    assert letters(w).count(("captain", str(w.players.id))) == 1, (letters(w), theirs.text)
+
+
+def _mate_aboard_us():
+    w = T._made()
+    hull = w.vessels.find("Nancy").crew
+    mate = next(p for p in hull.people.all if p.role == "mate")
+    order = f'ship "Nancy": order send the boat to the frigate with {mate.name}'
+    assert w.world_order(order).data.get("result") == "done"
+    T.until(w, lambda: mate.hull == w.players.id, "he never came aboard the frigate")
+    return w, hull, mate
+
+
+def test_508_people_brought_aboard_us_are_aboard_still_when_their_ship_founders():
+    """The Nancy's mate brought aboard us by the boat; she founders (`Water._founder`, as the
+    water beats the pumps). He is aboard us still: in the registry, in our list by her name,
+    found by `where is`, and sent for by his name. Those who were in her are gone with her. He
+    vanished from our deck with her whole company, wherever each man stood."""
+    w, hull, mate = _mate_aboard_us()
+    hers = [p for p in hull.people.all if p is not mate]
+    with w.as_hull(hull):
+        hull.water._founder(WaterState(), w.clock.tick)
+    w.run(70)
+    assert str(hull.id) not in w.hulls
+    everyone = w.registry.persons()
+    assert any(p is mate for p in everyone) and mate.hull == w.players.id
+    assert not any(p is q for p in everyone for q in hers), "those in her went with her"
+    where = w.submit(f"where is {mate.name}").text
+    assert f"{mate.name}, mate of the Nancy, a visitor aboard" in where, where
+    assert f"{mate.name}, mate of the Nancy, a visitor aboard:" in w.submit("the people").text
+    sent = w.submit(f"send for {mate.name}")
+    assert sent.kind != "order.rejected" and "Nobody aboard answers" not in sent.text, sent.text
+
+
+def test_508_the_same_when_her_voyage_merely_ends():
+    """The other road by which a ship leaves the world: her voyage over. One of hers who stands
+    in our ship stays there."""
+    w, hull, mate = _mate_aboard_us()
+    assert w.vessels.find("Nancy").put_out()
+    w.run(130)
+    assert str(hull.id) not in w.hulls
+    assert any(p is mate for p in w.registry.persons()) and mate.hull == w.players.id
+    assert (
+        f"{mate.name}, mate of the Nancy, a visitor aboard"
+        in w.submit(f"where is {mate.name}").text
+    )
+
+
+def test_411_her_boat_sent_for_the_surgeon_or_a_name_brings_hers_home_and_leaves_ours():
+    """The Lynx's surgeon aboard us, where we have a surgeon of our own. Her captain's `send the
+    boat to the frigate for the surgeon` brings HER surgeon home, and ours stays; and so by his
+    name. The words were asked of our company first, and ours was carried off in her boat."""
+    w, _vessel, hull = two_frigates()
+    ours = w.people.find("the surgeon")
+    hers = hull.people.find("the surgeon")
+    assert ours is not None and hers is not None and ours is not hers and ours.id == hers.id
+    go = f'ship "Lynx": order send the boat to the frigate with {hers.name}'
+    assert w.world_order(go).data.get("result") == "done"
+    T.until(w, lambda: hers.hull == w.players.id, "her surgeon never came aboard us")
+    for _ in range(120):
+        if not hull.dealings.boat.away:
+            break
+        w.run(30)
+    assert not hull.dealings.boat.away, "her boat never came home"
+    back = 'ship "Lynx": order send the boat to the frigate for the surgeon'
+    assert w.world_order(back).data.get("result") == "done"
+    for _ in range(120):
+        if hers.hull == hull.id:
+            break
+        w.run(30)
+    assert hers.hull == hull.id, "her surgeon never went home"
+    assert ours.hull == w.players.id and ours.aboard, "ours was carried off"
+    assert f"{ours.name}" in w.submit("the people").text
+
+
+def test_164_the_director_speaks_as_another_ships_captain_whom_nobody_holds():
+    """Nobody holds the Lynx's captain: the director's `say as <her captain>: ...` is carried
+    out. He was "held by the player at the prompt", as every ship's captain was, and the
+    director was refused his voice; our own captain is the player's still."""
+    from freesail.world import orders as WO
+
+    w, _vessel, hull = two_frigates()
+    cap = hull.people.captain
+    held = WO.held_stations_everywhere(w)
+    assert [who for _st, person, who in held if person == cap.name] == [], held
+    assert any(person == w.people.captain.name and "player" in who for _st, person, who in held)
+    out = w.world_order(f"say as {cap.name}: More than two hundred remain aboard.", "the test")
+    assert out.data.get("result") == "done", out.text
+    refused = w.world_order(f"say as {w.people.captain.name}: I am the player.", "the test")
+    assert refused.data.get("result") != "done" and "held by the player" in refused.text
