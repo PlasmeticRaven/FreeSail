@@ -1,0 +1,28 @@
+diff --git a/freesail/ui/harbour.py b/freesail/ui/harbour.py
+index 270e6a66b..0d3832424 100644
+--- a/freesail/ui/harbour.py
++++ b/freesail/ui/harbour.py
+@@ -1840,7 +1840,13 @@ class Harbour:
+         if self.started and (lose_unsaved or not self.driver.unsaved()):
+             # the stations' last word before their doors are closed (the owner, 30 December
+             # 2026), with no lock held: a model writing in its journal asks the game for it
++            seats = list(getattr(self.driver.desk, "seats", {}).values())
++            before = {id(seat): len(getattr(seat, "saves", []) or []) for seat in seats}
+             last_words(self.driver)
++            # the player's word is had: the stand-downs' own lines in the log are no play lost
++            lose_unsaved = True
++        else:
++            before = {}
+         # the harbour's lock held throughout, so that no start or door begun from another
+         # page comes between the asking and the end; the driver's only for the World's
+         # replacing (the start's order: the harbour's first, then the driver's), so that a
+@@ -1862,7 +1868,8 @@ class Harbour:
+                 raise HarbourError(words, 409)
+             desk = self.driver.desk
+             seats = list(getattr(desk, "seats", {}).values()) if desk is not None else []
+-            before = {id(seat): len(getattr(seat, "saves", []) or []) for seat in seats}
++            for seat in seats:
++                before.setdefault(id(seat), len(getattr(seat, "saves", []) or []))
+             # the doors first, the driver's lock not held: a door stopping asks the game to
+             # release its station, and the release saves the station's record as it always has
+             for door in list(self.doors.values()):
