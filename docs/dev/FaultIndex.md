@@ -6,8 +6,8 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 115 | 91 | 51 | 37 | 134 |  | 428 |
-| IN HAND | 44 | 5 |  | 1 | 2 | 2 | 54 |
+| OPEN | 113 | 91 | 51 | 36 | 134 |  | 425 |
+| IN HAND | 46 | 5 |  | 2 | 2 | 2 | 57 |
 | MENDED | 43 | 2 |  | 1 |  | 100 | 146 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
@@ -668,15 +668,15 @@
 | 629 | a scenario's ship keeping a station within 90 miles stops the game from starting | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; player B's verdict on 573) |
 | 630 | the owner's wish: a ship aground may be towed off by her boats | OPEN | the ships session (after its boats' bundle) | 8b |  | entry says (the owner, 1 January 2027; the physics, by the owner's asking) |
 | 631 | the heavy work goes to the smaller boat in the merchant brig and the polacre (package 151's bundle; not on the trunk) | IN HAND | package 151 (in its join) | 8b |  | entry says (numbered 1 January 2027; ruled on the ships session's answer) |
-| 632 | a director's seat of hours that ends on a bell parts by the acts | OPEN | package 148 (its next bundle) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-73; the trunk's) |
+| 632 | a director's seat of hours that ends on a bell parts by the acts | IN HAND: bb0cf2697 named, with the door's reader | package 148 (its next bundle) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-73; the trunk's) |
 | 633 | when a second ship the captain commands sinks under him, the player's person becomes the first ship's officer | OPEN | package 151 (with 583, its next bundle) | 8b |  | entry says (numbered 1 January 2027; player B; the trunk's) |
 | 634 | a model asked its consent at one station that meanwhile leaves another and then says yes is met by an error in place of words | IN HAND | package 152 (its successor) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-75; the trunk's) |
 | 635 | a far ship under a commodore who obeys the night signal to alter the course stops the game with an error | IN HAND | package 153 (its second bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's) |
-| 636 | the harbour's answer to an opened game lists the game's captains by ship, an enemy under false colours among them | OPEN | package 148 (its next bundle; to look first) | 8b |  | entry says (numbered 1 January 2027; player A; the trunk's) |
+| 636 | the harbour's answer to an opened game lists the game's captains by ship, an enemy under false colours among them | IN HAND: bb0cf2697 named, with the door's reader | package 148 (its next bundle; to look first) | 8b |  | entry says (numbered 1 January 2027; player A; the trunk's) |
 | 637 | out of Falmouth at seed 23 the rules captain takes the ground in the bay, never having tacked | OPEN | package 134 (with 500 and 567) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
 | 638 | a wear or a tack begun in the second the last wear ended is steered against by the standing order 'by the wind' and fails | OPEN | the chart session (with 571) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
 | 639 | Bona's book brings her to an anchor in seven and a half fathoms where its own note has the roads in fourteen | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; the ships session's account) |
-| 640 | a test of the harbour may race (a door stopped waits for its reader) | OPEN | package 148 (to read) | beside the gates |  | entry says (numbered 1 January 2027; package 152's account) |
+| 640 | a test of the harbour may race (a door stopped waits for its reader) | IN HAND: bb0cf2697 named, with the door's reader | package 148 (to read) | beside the gates |  | entry says (numbered 1 January 2027; package 152's account) |
 | 641 | `come alongside` hoists the captain's launch into his own ship after she has gone down | IN HAND | the ships session (built, with 628 and 630) | 8b |  | entry says (numbered 1 January 2027; the trunk's) |
 | 642 | on GitHub's Windows a sleeping player's guess leaves one byte of the saved state different with a Fly and with none (one case of one test, once) | OPEN | the ships session (to try on Windows) | 8b |  | entry says (numbered 1 January 2027; GitHub's daily whole suite) |
 | 643 | a consent question already put at a second station stays open after a yes at the first | OPEN | nobody (beside the owner's question on what a leaving reaches) | 8b |  | entry says (numbered 1 January 2027; the door's reader; the trunk's) |
