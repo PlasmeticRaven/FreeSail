@@ -1453,6 +1453,8 @@ def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | N
 
     if not hasattr(ship, "parts") or not _gives_orders(agent) or not leave.is_plain_yes(words):
         return ""
+    if agent.released:
+        return ""  # said to a station that nobody is at (package 152): he asked as he was there
     last, _mine = _his_last_words(ship, agent, speaker)
     if last is None or _past(ship, agent, last):
         return ""
@@ -1515,6 +1517,8 @@ def _no_leave_by_a_yes(ship: Any, agent: Any, words: str, speaker: Any) -> str:
     from freesail.world import leave
 
     if not hasattr(ship, "parts") or not _gives_orders(agent) or not leave.is_plain_yes(words):
+        return ""
+    if agent.released:
         return ""
     last, before = _his_last_words(ship, agent, speaker)
     said = _said_in(before) if before is not None else ""
