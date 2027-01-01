@@ -733,7 +733,8 @@ def _keeps_her_in_sight(
     body = getattr(other, "vessel", None) if hid else world.vessels.get(str(vid))
     if "last_seen" in kept and minute and body is not None:
         eye_m = float(getattr(getattr(hull, "vessel", None), "eye_m", 2.0) or 2.0)
-        seen = world.vessels.look_for(world, hull.position, eye_m, body)
+        sea = getattr(world.vessels, "sea", world.vessels)  # a hull's view of the one sea
+        seen = sea.look_for(world, hull.position, eye_m, body)
         kept["in_sight"] = seen not in (BEYOND, SHUT_IN)
     if kept.get("in_sight", True):
         kept["last_seen"] = (target.lat_deg, target.lon_deg)

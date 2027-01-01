@@ -132,6 +132,11 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
     _, distance = bearing_and_distance(here, vessel.position)
     cables = distance / units.CABLE
     if distance > HAIL_NM * units.NAUTICAL_MILE:
+        from freesail.world.lookout import unseen_by
+
+        unseen = unseen_by(world, vessel, who_words)
+        if unseen:
+            raise OrderError(unseen)
         raise OrderError(
             f"She is beyond hail, {cables:.1f} cables off; within four cables she may be "
             "spoken by the trumpet."

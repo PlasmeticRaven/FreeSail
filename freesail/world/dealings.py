@@ -3397,6 +3397,12 @@ class Dealings:
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
         if nm > BOAT_BETWEEN_NM and not by_the_director:
+            body = getattr(target, "vessel", None) or target
+            from freesail.world.lookout import unseen_by
+
+            unseen = unseen_by(world, body, said or her)
+            if unseen:
+                raise OrderError(unseen)
             # the director's word carries the doubt (`orders.doubt`) and performs: the
             # boat's pull takes the time the distance gives
             raise OrderError(

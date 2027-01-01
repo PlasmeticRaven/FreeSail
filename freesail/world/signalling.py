@@ -15,6 +15,7 @@ it, whether she is an enemy), which `_is_enemy` reads before the colours.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
@@ -121,7 +122,14 @@ def _body_of(cap: Any, sid: str) -> Any:
 
 
 def _light(cap: Any) -> str:
-    return S.light_now(_root_world(cap))
+    """Day, night or fog where his own ship is (carried fault 575)."""
+    from freesail.world.ships import air_at
+
+    vessel = getattr(cap, "vessel", None)
+    if vessel is None:
+        return S.light_now(cap.world)
+    conditions, daylight = air_at(_root_world(cap), vessel)
+    return S.light_now(SimpleNamespace(conditions=conditions, daylight=daylight))
 
 
 # ---------------------------------------------------------------------------

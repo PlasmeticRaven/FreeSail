@@ -4409,7 +4409,10 @@ GATE_5C_CRUISE_DIGEST = (
     # lost at another tick: was d6bf34f5296b8d4d
     # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
     # pilot cutter called what she was made out to be; no other line: was 4e32ea2a6dd12133
-    "aede08d46609ed01"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was aede08d46609ed01
+    "2182c51077b213ca"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4677,7 +4680,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # package 154, GATE_5C_MERCHANT_LINES's: the lookout's lines alone: was 3e3f59d4ea4004b0
     # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
     # pilot cutter called what she was made out to be; no other line: was f8070a43cdaad05a
-    "2657ed1c316e7c06"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was 2657ed1c316e7c06
+    "d04e2882fc0c4bcc"
 )
 
 
@@ -5269,7 +5275,10 @@ GATE_6A_INTENT_DIGEST = (
     # package 154, GATE_6A_INTENT_LINES's; every other line the same: was a49527a213ef77e4
     # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
     # pilot cutter called what she was made out to be; no other line: was a6ef22c0aea79c85
-    "fb03b7c19be06a8b"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was fb03b7c19be06a8b
+    "a53c1fc2f3c250b3"
 )
 
 
@@ -5587,7 +5596,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_LINES's: was 0a2ae20df1292f30
     # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
     # pilot cutter called what she was made out to be; no other line: was 24256865ab2abd9a
-    "c1b2f9ec4f967a4f"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was c1b2f9ec4f967a4f
+    "7f90d2bce2b0a44a"
 )
 
 

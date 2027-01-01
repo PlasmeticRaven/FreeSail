@@ -366,3 +366,74 @@ The schooner's count for Windows (2,129) is a count of lines, and no line is add
 ## 4. Runs
 
 On `13c3a68a1`, Python 3.11, the slow ones in: the twelve pinned days with the new pins; the night signals, sight, one water, the pinned sky, the observer, the lookout, a sail by her name, ships in sight, the boat's orders and her hull, hails, signals, the primer and the lead's guards: **1597 passed, none failed**. By the lead's word of 1 January 2027, 10:20 UTC, no longer suite was run: the stage runs the whole. Not run: Windows, a browser.
+
+# Steps 2b and 3, with carried faults 554, 575 and 619
+
+One bundle, above the join (`027e2b891`), by the lead's word of 1 January 2027, 10:20 UTC.
+
+## 1. Each ship by the sky of her own place (575)
+
+- **A far captain looks by the weather and the daylight where he is,** and not by those of the ship the player follows (`World.air_of`, one answer for every ship; `perceive_vessel`, `Vessels.strangers_of`). In an observed world he no longer waits for the morning where the eye is.
+- **A ship is seen through the worse weather of the two places,** the eye's and hers, and no farther: in the lookout's look, the far captains', and every question of one ship asked through `Vessels.look_for`. From a clear sky a cutter in a mile's rain was seen at two miles, while she saw nobody. The air between the two is not asked: a shower that stands between two clear places hides nobody.
+- **What a signal is read by** (day, night or fog) is where the ship is that reads or makes it.
+- **A far ship and a light by night** is carried fault 589, the ships session's: no road for it is built here.
+
+## 2. The fights, the witnesses and a prize (step 2b, 554)
+
+| Place | Before | Now |
+|---|---|---|
+| `far_action.minute` | two far ships fired by range alone, through a head | no round while land stands between an eye at her masthead and the other's deck, by day or night |
+| `action.target_of` | a mark laid on through the land | no mark while the land is between; she is the mark again as she opens |
+| `action._witnessed` | every ship within eight miles by day, one by night, by the followed ship's weather | who had her in sight by the one rule, and within eight miles; by night her light counts |
+| `action._watch_struck` | a ship's colours seen to come down at four miles in any weather, by night, through land | seen when she is in sight, and said then if she struck while hidden |
+| `prize_readings._where_words` | a prize's bearing and distance to twenty miles | while the lookout has her; else "shut in behind the land" or "out of sight" |
+
+**A change to be seen in play:** a ship that strikes in a fog or by night beyond a mile is not known to have struck until she is in sight again, and the guns' book goes on with her till then.
+
+## 3. A hidden ship asked for by her name (619)
+
+`hail`, `send the boat to` and `take possession of` a ship too far off told her distance, seen or not; `pull for` was obeyed for her true place. Now, where neither this deck nor, in a boat, her ship's has her in sight: if she is shut in and kept, that is the answer; if nobody has her, nothing in sight answers to the words. **The boat pulls for a ship shut in where she was last seen,** by the lookout's bearing and his judgement of the distance, and takes her up if she shows. Her own ship, and a ship's own boat, are known to lie where they lie.
+
+A sail shut in answers to the name the deck has of her, and not to one that nobody aboard has heard: that told whose name was hers (the view's reader).
+
+**Left:** `send the boat to the brig`, by her kind, with no such ship in sight, is still answered of the shore.
+
+## 4. A sail lost keeps what was made out of her
+
+"The sail on the starboard bow is shut in behind the land." of a pilot cutter made out an hour before (both readers of the join): in the lines that a sail is shut in, or out of sight, she is called what she was made out to be.
+
+## 5. The cost shown (step 3)
+
+`tools/sight_cost.py`, to be run again: two hundred ships about the Lizard, each looking once for every other, by the game's own function, with the land asked and with no ground to ask.
+
+| | No land asked | The land asked | |
+|---|---|---|---|
+| counted (`--instructions`, valgrind) | 1,466 million | 2,038 million | **1.39 times** |
+| by the clock, this machine at one hour | 218 to 222 ms | 373 to 395 ms | 1.7 to 1.8 times |
+
+- **Lines asked:** 15,510 in the look, 78 a ship's minute. Each is 36,863 instructions.
+- **Before step 2** is the first column but for fault 575's part, which is in both. On the join, without 575, the clock gave 213 and 218 ms with no land asked: 575 adds nothing it can show.
+- **Where the clock's extra goes.** Of 154 ms added, 8 are the asking, with a ground that answers nought at once; 146 are the walk. A line takes 6.0 millionths of a second asked by itself, one after another, and 9.4 within the look. It is no slower by cold ground: a hundred lines repeated take as long as all of them in turn. So a third of the walk's time is lost by being mixed with the rest of the look. That the processor's own caches are the reason is likely, and not proved.
+- **A scenario sailed** (`--day`), the merchant ship's, six hours, 34 ships: 169 s of the processor with no land asked and 145 s with it, to the same log. The difference is the machine's: the land does not show. The same for its 24 hours with 575 and without: 645 s and 695 s.
+
+## 6. What 575 changes in a day of the trade
+
+The merchant ship's scenario, 24 hours, 25 ships at the end, on the join and with each ship by her own sky and daylight: six ships end elsewhere, one by 21 miles (a cruiser on her station), the others by half a mile to six. One is engaging who was on passage, and one evades who kept her station. Our own log differs by nine lines, in the order of a minute's sails and in one sail sighted more.
+
+## 7. The pins, old beside new
+
+**None of the twelve days moves for 575, 554, 619 or step 2b** (sailed so before section 4 was built: 12 passed). For section 4's words six move, in the lines "is out of sight" and "is shut in behind the land" and in Mr Ray's report of one; every tick, kind and count the same.
+
+| Day | The join | The bundle | Lines |
+|---|---|---|---|
+| the merchant passage | `2657ed1c316e7c06` | `d04e2882fc0c4bcc` | 19020, 20640, 26640, 46440, 104340, 126600 |
+| the fake captain's merchant passage | `c1b2f9ec4f967a4f` | `7f90d2bce2b0a44a` | the same six |
+| the schooner on an intent | `fb03b7c19be06a8b` | `a53c1fc2f3c250b3` | 20460, 22980, 27420, 50160, 112620, 112680 |
+| the naval cruise | `aede08d46609ed01` | `2182c51077b213ca` | 10260, 14820, 20580, 23280, 42600, 102360, 112020 |
+| the merchant hauls off from a privateer | `ffa9bd03f95016fa` | `9bf1ac5bdd40bf8a` | 57840 |
+| the station to seaward, the stranger chased | `13a84c7dcab42a71` | `2a6050446a64e0c8` | 21180 |
+
+## 8. Left behind the line
+
+- A launch lying on her oars by a ship at anchor goes off with a stated current, and nobody says so (the view's reader).
+- A shower between two ships in clear places hides neither.

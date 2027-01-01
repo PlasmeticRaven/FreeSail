@@ -267,6 +267,8 @@ def minute(world: Any) -> list[tuple[Any, ...]]:
             _fold_old_book(root, a, b, rec.pop("fired_on"))
         if tick - rec["last"] < FAR_ROUND_S:
             continue
+        if root.vessels.land_between(root, a.position, a.eye_m, b):
+            continue  # no shot crosses a head (carried fault 554)
         if _awake(b):
             _fallback_reply(root, a, b, rec, tick, lines)
             continue

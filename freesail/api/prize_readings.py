@@ -82,14 +82,17 @@ def _prizes(world: Any, _: str | None) -> dict[str, Any] | None:
 def _where_words(world: Any, v: Any) -> str:
     from freesail import units
     from freesail.world.geo import bearing_and_distance
+    from freesail.world.sight import UNSEEN
 
     here = getattr(world, "position", None)
     if here is None or getattr(v, "position", None) is None:
         return ""
     bearing, distance = bearing_and_distance(here, v.position)
     nm = distance / units.NAUTICAL_MILE
-    if nm > 20.0:
-        return "out of sight"
+    look = getattr(world, "lookout", None)
+    if look is None or look.has_of(world, v) in UNSEEN:
+        behind = look is not None and look.shut_in(str(v.id))
+        return "shut in behind the land" if behind else "out of sight"
     return f"bearing {units.point_name(units.deg_to_rad(bearing))}, {nm:.1f} miles"
 
 

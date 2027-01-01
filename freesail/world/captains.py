@@ -2361,7 +2361,8 @@ class Judgement:
         elif not held["shut_in"] and p.tick - held["tick"] <= 2 * JUDGE_EVERY_S:
             # the first look without her: why, once
             pos, eye_m = self._lookouts_eye()
-            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid)
+            looker = getattr(self, "vessel", None)
+            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid, looker)
 
     def _lookouts_eye(self) -> tuple[Any, float]:
         """Where her lookout looks from: her place and his eye over the water."""

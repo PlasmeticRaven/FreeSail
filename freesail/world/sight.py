@@ -21,6 +21,7 @@ __all__ = [
     "SHUT_IN",
     "SHUT_IN_S",
     "TOPSAILS",
+    "UNSEEN",
     "WHOLE",
     "Ground",
     "ground_of",
@@ -33,6 +34,7 @@ BEYOND = "beyond"  # past the horizon, the weather's sight, the night's mile or 
 WHOLE = "whole"  # in sight, no land in the way
 TOPSAILS = "topsails"  # in sight over the land, her deck hidden by it and her masthead not
 SHUT_IN = "shut in"  # within the reach, and the land stands over her masthead
+UNSEEN = (BEYOND, SHUT_IN)  # nobody at the eye has anything of her
 
 # Two heights see each other at `HORIZON_NM_PER_ROOT_METRE` times the sum of their roots, so the
 # sea's curve drops d * d / DROP metres in d miles.

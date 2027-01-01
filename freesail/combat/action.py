@@ -52,10 +52,13 @@ from freesail.crew.quarters import quarters_of
 from freesail.world import relations as R
 from freesail.world.geo import bearing_and_distance
 from freesail.world.ships import PLAYER_ID
+from freesail.world.sight import UNSEEN
 
 __all__ = ["GUNNERY_STREAM", "strike", "target_of", "tick_action"]
 
 GUNNERY_STREAM = "gunnery"
+# how near a witness of a ship's fire must be to tell what colours she showed, in metres
+WITNESS_M = 8.0 * units.NAUTICAL_MILE
 _CHANGED_HANDS = R.CHANGED_HANDS
 
 
@@ -178,6 +181,10 @@ def target_of(world: Any, target_id: str) -> Target | None:
     nation = _nation_made_out(world, target_id)
     if pos is None:
         return None
+    eye_m = float(getattr(getattr(world, "lookout", None), "height_of_eye_m", 0.0) or 0.0)
+    # a hull's `vessels` is her view of the one sea, which answers
+    if eye_m and getattr(sea, "sea", sea).land_between(world, here, eye_m, vessel):
+        return None  # the land between: nothing bears on her till she opens (package 154)
     bearing, distance = bearing_and_distance(here, pos)
     length = float(getattr(getattr(body, "hull", None), "length", 0.0) or 0.0)
     if length <= 0.0:
@@ -364,22 +371,26 @@ def _witnessed(world: Any, tick: int) -> None:
     """Every captain whose people had the firer in sight at her shot under false or no
     colours holds her a pirate from then on (the witnesses; the word reaches the ports
     with the complaint and nobody else)."""
-    from freesail.world.chart import NIGHT_LAND_NM
+    from freesail.world.hulls import world_of
 
-    root = getattr(world, "parent", None) or world
+    root = world_of(world)
     firer = _own_id(world)
     here = world.position
     if here is None:
         return
-    reach = (NIGHT_LAND_NM if str(root.daylight) != "day" else 8.0) * units.NAUTICAL_MILE
-    conditions = getattr(root, "conditions", None)
-    vis = getattr(conditions, "visibility_nm", None) if conditions is not None else None
-    if vis is not None:
-        reach = min(reach, float(vis) * units.NAUTICAL_MILE)
+    body = root.vessels.get(firer)
+
+    def saw(v: Any) -> bool:
+        """Whether a ship's people had her in sight, by the one rule (`sight.sees`), and near
+        enough to tell what she showed."""
+        if body is None or bearing_and_distance(here, v.position)[1] > WITNESS_M:
+            return False
+        return root.vessels.look_for(root, v.position, v.eye_m, body, v) not in UNSEEN
+
     for v in list(getattr(root.vessels, "vessels", []) or []):
         if v.id == firer or getattr(v, "done", False):
             continue
-        if bearing_and_distance(here, v.position)[1] > reach:
+        if not saw(v):
             continue
         brain = getattr(v, "brain", None)
         if brain is not None:
@@ -394,9 +405,9 @@ def _witnessed(world: Any, tick: int) -> None:
     from freesail.world.hulls import players_id
 
     players = getattr(root, "players", None) or root
-    seen_at = getattr(players, "position", None)
-    if firer != players_id(root) and seen_at is not None:
-        if bearing_and_distance(here, seen_at)[1] <= reach:
+    hers = root.vessels.get(players_id(root))
+    if firer != players_id(root) and hers is not None:
+        if saw(hers):
             cap = getattr(players, "captain", None)
             if cap is not None and hasattr(cap, "pirates"):
                 cap.pirates.add(firer)
@@ -583,11 +594,14 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
     candidates = list(getattr(sea, "vessels", []) or [])  # the player's ship among them (step 7)
     here = world.position
     own = _own_id(world)
+    look = getattr(world, "lookout", None)
     for v in candidates:
         if not getattr(v, "struck", False) or v.id in seen or v.id == own:
             continue  # her own body in the parent's list is not a sail she watches
         if here is None or bearing_and_distance(here, v.position)[1] > 4.0 * units.NAUTICAL_MILE:
             continue
+        if look is not None and look.has_of(world, v) in UNSEEN:
+            continue  # behind the land, or in the fog or the night: seen when she shows again
         seen.add(v.id)
         words = _words_in(world, v.id, v.name)
         world.record(

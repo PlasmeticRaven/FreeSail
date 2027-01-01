@@ -259,6 +259,11 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             return None
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
+            from freesail.world.lookout import unseen_by
+
+            unseen = unseen_by(world, vessel, name)
+            if unseen:
+                raise OrderError(unseen) from None
             raise OrderError(
                 f"The {called(world, world, vessel, name)} is {distance_words(metres)} off, "
                 f"beyond a boat's pull ({BOAT_BETWEEN_NM:g} mile); close her first."

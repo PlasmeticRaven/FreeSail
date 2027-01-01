@@ -262,6 +262,11 @@ def execute(ship: Any, order: Order) -> Result:
             )
         d = _distance_nm(world, mark)
         if d > BOAT_BETWEEN_NM:
+            from freesail.world.lookout import unseen_by
+
+            unseen = unseen_by(world, mark, words)
+            if unseen:
+                raise OrderError(unseen)
             raise OrderError(
                 f"The {_called(world, mark, words)} lies {d:.1f} miles off, beyond a boat's pull "
                 f"({BOAT_BETWEEN_NM:g} mile); close her first."
