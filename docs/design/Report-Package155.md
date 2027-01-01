@@ -1,6 +1,6 @@
 # Report: package 155, the marks and the dangers drawn
 
-Branch `claude/pkg-155-marks-and-dangers`, from the trunk at 7a530b73. The brief is `docs/dev/briefs/Brief-Package155-MarksAndDangers.md`; the pictures are in `docs/playtests/2027-01-package-155/`. "Tried" means run on this machine.
+Branch `claude/pkg-155-marks-and-dangers`, from the trunk at 7a530b73, with the trunk merged at 5aa87095. The brief is `docs/dev/briefs/Brief-Package155-MarksAndDangers.md`; the pictures are in `docs/playtests/2027-01-package-155/`. "Tried" means run on this machine.
 
 ## 1. What is drawn
 
@@ -43,6 +43,12 @@ The first count I sent the lead, 89 dangers that never uncover, was wrong: I had
 | `freesail/api/viewer_coast.py` | the import; `Ground` has a last field, `sights`; `what_is_asked` fills it; `coast_from` adds the key `marks` where there are any; the module's words |
 | `tools/checkpoint_names.py` | three lines: my three classes named among the page's figures, never in the World |
 | `tests/test_coast_in_sight.py`, `tests/test_view_payload.py` | the coast's keys admit `marks`; every other line of those two tests stands, and the new key passes them |
+
+The two tests, old beside new. In both the old line was `set(served) == {"tick", "rings"}` and the new is `set(served) == {"tick", "rings", "marks"}`. What the two protect is then asked of the whole answer as before, by their own lines, unchanged: no key beginning with a latitude, a longitude, a degree, a box, a compass point or a name, and no entry's id. The first run failed on my own word `box` for a solid, and I changed the word and not the test. `test_what_is_served_names_nothing` asks the same and more of `marks` alone.
+
+**Where this meets the frigate's builder** (`claude/pkg-135-frigate`, read and not merged). Its plan offers a mark the road `view.others` with a mesh by `laidStanding`, which is not on the trunk today, so I kept my two hooks. They already come to the same: the marks go in the coast's mesh, which is one of `view.others`, and so have the sun's light, the haze and the earth's curve. They cast no shadow and take none of her own sun's map, being outside it. The two of us meet in `coastMeshOf`'s end and in `render`'s line of the flashes, and nowhere else that I saw.
+
+**Towns** are not drawn. I judge a town simple to suggest well with what is here (a score of roofs and the spire below its castle); I have built none and have no picture of one.
 
 Nothing of the ship's own drawing, the physics, the saves, the consent, the seats or the chart's data is touched.
 
