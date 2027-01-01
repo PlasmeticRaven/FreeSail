@@ -509,6 +509,12 @@ from there holds her until that input and gives her up there, so that it comes t
 play wrote. The test's older game is made by this build's code with the giving up taken out,
 not by the older build's own.
 
+FOR THE OWNER, IN ONE SENTENCE: a save that holds this input can be opened only by a copy of
+the game that has this change or a later one; an older copy refuses it in plain words, as a
+newer build's save (the rule for every kind of entry a build does not know, carried fault
+307), and does not read it wrongly. Only a game in which a ship foundered under an older copy
+and was then opened by this one ever holds it.
+
 *What the director is shown after her end* is the lost ship's own readings still (its station
 is kept in her): her hands on deck, her empty log. It should be shown the sea and the ship the
 player is in; that is the director moved to the World (carried fault 607), not built here.
