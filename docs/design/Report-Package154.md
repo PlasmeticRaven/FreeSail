@@ -213,7 +213,7 @@ The other eight have no sail behind the land and should not move: `TRIAL_STATION
 
 Step 1 was named at `ed7b14a29db95845560d4e87d6a435f2f28ba52a`. Run here under Python 3.11: the twelve pinned days of section 6, all passed with every digest as it was; 1,608 tests around the change, the slow ones with them, all passed; the lead's list of guards, 17 passed. Its push check was red by two tests that are not this package's: one holds the year 2026 in its letters and fails on the trunk too since the new year, and one is carried fault 505 by the lead's word.
 
-# Step 2: the land between two ships (in hand, not named)
+# Step 2: the land between two ships
 
 ## 1. What is built
 
@@ -283,16 +283,40 @@ What the ship can do to bring her in: **by night a light shown** (`hoist the lig
 
 Two ships at one and the same place divided by a distance of nought, and the game stopped with an error. Fifteen thousand random lines had not met it; the test that saves every shipped scenario did, since one of them starts two ships at one place. Mended, with a test that fails without the mend.
 
-## 3. The pinned days that move, before the lookout's words
+## 3. The pinned days that move, old beside new
 
-Four, and the four foreseen in step 0. **Nothing is re-measured:** the lookout's words will move them again, and the digests below are for the trail only. Each was sailed on step 1's tree and on this one, and the two logs laid side by side.
+Four of the twelve, and the four foreseen in step 0. Each was sailed on step 1's tree and on `67c2ba44b`, and the two logs laid line by line. **The new pins are written in the tests for the reader to pass or refuse; no pin is settled by the builder alone.**
 
-| Day | Step 1 | Now | What changed |
-|---|---|---|---|
-| the merchant passage | `3e3f59d4ea4004b0` | `07583a592981c37b` | lookout's lines alone |
-| the fake captain's merchant passage | `0a2ae20df1292f30` | `c347e51350700c28` | the same lines |
-| the schooner on an intent | `a49527a213ef77e4` | `ac6b475b83544d5d` | lookout's lines, and one report to the cabin of a sail lost (112680) |
-| the naval cruise | `d6bf34f5296b8d4d` | `591d006a00e265ef` | lookout's lines; standing orders' lines that tell of them; and the knock-on below |
+| Day | Old | New | Lines | What changed |
+|---|---|---|---|---|
+| the merchant passage | `3e3f59d4ea4004b0` | `f8070a43cdaad05a` | 3,143, now 3,146 | the lookout's lines alone |
+| the fake captain's merchant passage | `0a2ae20df1292f30` | `24256865ab2abd9a` | 3,155, now 3,158 | the same lines |
+| the schooner on an intent | `a49527a213ef77e4` | `a6ef22c0aea79c85` | 2,104, now 2,107 | the lookout's lines, and Mr Ray's report of one to the cabin (112680) |
+| the naval cruise | `d6bf34f5296b8d4d` | `4e32ea2a6dd12133` | 2,194, now 2,193 | the lookout's lines, the standing orders' that tell of them, and the knock-on below |
 
-- **Who:** Falmouth's pilot cutters 1 and 3, Brest's 4 and 6, Plymouth's 1 and 3, and `ship-12` once. They are lost sooner, raised later, or lost and raised again. Which land hides each, tick by tick, comes with the final table.
-- **The knock-on in the cruise.** `ship-12` was raised for two minutes at 14400 and is now behind the land. The eye's error is drawn from one stream, once a sighting, so with one sighting fewer every later sail is judged by another draw: the brig of 103560 is "three leagues" for "four", and the course led ahead of her differs by one to five degrees at each `give chase`. No sail of the later day is raised or lost at another tick.
+**Which ship, behind which land, and when.** The land named is the nearest to the ground that hides most; the ground's height is the walk's.
+
+| Day | Ship | Behind | Ticks | Old line | New line |
+|---|---|---|---|---|---|
+| merchant (both) | Falmouth's cutter 1 | Pendennis castle and Point, 48 m, 2.6 to 4.0 miles | 18060 to 19020 | lost at 19080 | her topsails over the land at 18060; shut in at 19020 |
+| | Falmouth's cutter 3 | Pendennis, 38 to 48 m, 7.2 to 8.4 miles | 20640 to 21480 | lost at 21540 | shut in at 20640 |
+| | Brest's cutter 4 | Petit Minou, 36 m, 4.5 to 9.3 miles | 103740 to 107580 | lost at 107640 | topsails at 103740; shut in at 104340 |
+| | Brest's cutter 6 | Brest, 45 m, 3.4 miles | 116340 to 116460 | raised at 116340 | raised at 116460; opens clear at 117060 |
+| | the same | the same | 126600 to 126900 | lost at 126960 | shut in at 126600 |
+| intent | Falmouth's cutter 1 | Pendennis, 48 m, 2.5 to 3.9 miles | 19500 to 20520 | lost at 20580 | topsails at 19500; shut in at 20460 |
+| | Falmouth's cutter 3 | Pendennis, 53 m, 7.4 to 9.0 miles | 22200 to 23040 | lost at 23100 | topsails at 22200; shut in at 22980 |
+| | Brest's cutter 4 | Point Bertheaume, 56 m, 6.4 to 6.7 miles | 106140 to 106260 | raised at 106140 | raised at 106320 |
+| | the same | Petit Minou, 54 m, 3.2 to 9.4 miles | 112620 to 115740 | lost at 115800 | shut in at 112620 |
+| cruise | Plymouth's cutter 3 | Penlee Point, 29 m, 2.2 to 2.9 miles | 8880 to 9360 | raised at 8880 | raised at 9420 |
+| | Plymouth's cutter 1 | the Citadel, 34 m, 5.1 miles | 10260 to 10320 | lost at 10380 | shut in at 10260 |
+| | Plymouth's cutter 3 | the Citadel and Plymouth, 38 m, 11.3 to 11.8 miles | 14220 to 14340 | lost at 14400 | topsails at 14220; shut in at 14820 |
+| | `ship-12` | the Citadel, 36 m, 12 miles | 14400 to 14460 | raised at 14400, lost at 14520 | not raised |
+
+- **A line may come after the thing:** what the land does to one sail is said once in ten minutes, so a cutter hidden for three minutes and shown again is not told of each time. At 14820 in the cruise the line comes eight minutes after she was hidden, when she was already past the horizon as well: she is lost, and the last thing that hid her first was the land.
+- **The knock-on in the cruise.** The eye's error is drawn from one stream, once a sighting. `ship-12` is not raised now, so every later sail is judged by another draw: the sail of 35340 is at "four leagues" for "three", the brig of 103560 at "three" for "four", and the course led ahead of her differs by one to five degrees at the lines of the chase. No sail after 14820 is raised or lost at another tick.
+- **The pins for Windows** (`GATE_6A_INTENT_LINES_WINDOWS` and its like) are left as they were: no Windows machine was at hand, and by reading the same lines will move them.
+- The other eight days are as they were, with every digest.
+
+## 4. The cost
+
+Counted in instructions, the scene of 200 ships about the Lizard, one minute's look of every ship: 1,416 million without the land and 2,004 million with it, **1.41 times**, twice counted and the same. By the clock on a quiet machine 1.65 times (122 and 201 thousandths of a second). Where the clock's extra goes is step 3's.
