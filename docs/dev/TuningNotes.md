@@ -50925,7 +50925,7 @@ twelve knots (169 casts at four ports: Falmouth, Brest, Cádiz and Plymouth), an
 | `PILOT_FILLS` | a cable and a quarter, 180 s | by the wind, while she gathers way |
 | `PILOT_WEARS` | a cable and three quarters, 360 s | to leeward, cast on the other tack from his course, till the hands have worn her |
 | `PILOT_OPEN_AHEAD_NM` | 2 miles | the open water before her when he gives her up (judgement) |
-| `PILOT_CANTED_RAD` | four points | with the stream before her beam she casts as she lies from there (53 of 56), and as ordered with less (8 of 8) |
-| `PILOT_CANTED_EYE_RAD` | 2.75 points | with the stream in the wind's eye, either way from there: he wants room both ways |
+| `PILOT_STREAM_HOLDS` | 288 | how the stream holds her at a short stay against the wind, by the square of their rates: the two even at a knot of stream in seventeen of wind (300 casts at 25 ports, a frigate under her topsails) |
+| `PILOT_CANTED_RAD` | two points; three and a half in a lee tide | lying so far off the wind between the two, she may cast the way she lies whatever is ordered (40 of the 44 that did; 39 of the 256 that did not) |
+| `PILOT_ROUND_M` | five cables | clear all round by the lee, where his course lies by the wind and she must be cast away from it (judgement) |
 | `PILOT_BREAKS_OUT_S` | 900 s | his soonest from the word to weigh till the anchor is out of the ground; the cant is reckoned by the more of the stream then and in half an hour |
-| `PILOT_SWUNG_RAD_S`, `PILOT_SWINGS_S` | 1.5 degrees in the minute, 900 s | she has swung to the stream; and he does not wait for it longer (judgement) |

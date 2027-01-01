@@ -22,9 +22,10 @@ its own. Code: `freesail/world/dealings.py` (the pilot's conn), its constants in
 He judges her cast, the room for it, and his own way out, by the chart's water at the hour she will be under way and its dangers. Where one of them
 fails **he leaves her at her anchor and says which, and what he waits for.** Her captain may still weigh her himself; then he has her, and the pilot says so.
 
-1. **How she will cast.** Measured first, a hundred and sixty-nine casts at four ports (Falmouth, Brest, Cádiz, Plymouth), she ordered on the tack against the way she lay canted. With the stream setting up before her beam, she pays off the way she is canted whatever is ordered from four points on (53 of 56), and as ordered with less
-   (8 of 8); with the stream up in the wind's eye, either way from two points and three quarters; in a lee tide as ordered. He looks when she has swung to the stream, and reckons her cant by the stream as it will be when she breaks out. So: canted for certain, she is cast that way or not at all; where it may be either, there must be room both ways. Where his first
-   course lies by the wind she must be cast on its tack.
+1. **How she will cast.** Measured first: 300 casts of a frigate under her topsails at 25 ports, in twelve knots and every stream the day had, ordered on either tack. 256 went as ordered and 44 against the order. What tells them apart is how she lies at a short stay, when the anchor breaks out: between the wind on her hull and the stream on it, which counts by
+   the square of its rate (seven tenths of a knot holds her as hard as the twelve knots of wind). Two points off the wind so, or three and a half with the stream from abaft her beam, she may go the way she lies whatever is ordered; with the stream setting up in the wind's eye, either way. **That foretells 40 of the 44, and makes him wary for nothing in 39 of the 256.** How she lay to her long cable,
+   which he went by at first, foretells 21: at Catania she lay 21 degrees off the wind then and 45 at a short stay, was cast against his word, and was on the town's rocks. So: where she may go another way than he orders, there must be room that way too. He reckons by the stream as it will be when she breaks out, at the soonest and the latest.
+   Where his first course lies by the wind and she must be cast away from it, he wants five cables clear all round by the lee as well, for she stands on till her anchor is fished.
 2. **The room.** A cable clear astern, to leeward, and ahead by the wind, and the set of the stream meanwhile; longer in a strong stream, whose way she has to lose first (Messina). Cast on the other tack from his course, a cable and three quarters more to leeward while the hands wear her round. All of it
    with half a cable of water to either hand: at Calais there was water for her all along the line he had reckoned, and none half a cable inside it, where she fell.
 3. **The way from there.** His legs are judged from where the cast leaves her, and from half a cable either side of it, by his line or straight for the mark, with three quarters of a point of
@@ -32,8 +33,8 @@ fails **he leaves her at her anchor and says which, and what he waits for.** Her
 4. **His own line.** Each leg of his track is asked of the chart. Where it runs over a rock or ground too shoal for her he waits for the tide that serves; where none does, he does not weigh her: "my way to 41 52 N 8 40 E
    lies over the Citadel Rock; we lie here and do not take her over it: no tide serves for it, sir."
 
-What he says: "she has no room here to cast and come round for ..., the wind at N; we lie here and wait for water, about half past twelve in the afternoon"; "the stream has her lying with the wind on the larboard bow, and she has no
-room to cast that way; we lie here and wait for it to turn her head"; "she will not lie up for ... with the ebb running a knot and the wind at SW by W; we lie here and wait for the wind to serve". Within a quarter of an hour of being given her; once for each thing he waits for, and
+What he says: "she has no room here to cast and come round for ..., the wind at N; we lie here and wait for water, about half past twelve in the afternoon"; "the flood will have her lying with the wind on the larboard bow, and she has no
+room to cast that way; we lie here and wait for the stream to slacken"; "with the ebb setting up in the wind's eye she may cast either way, and she has not the room for both"; "she will not lie up for ... with the ebb running a knot and the wind at SW by W; we lie here and wait for the wind to serve". Within a quarter of an hour of being given her; once for each thing he waits for, and
 again when it is another.
 
 **He brings her up only where she can swing** (carried fault 581): he asks the rule every berth of the game's is chosen by, `regimes.floats_on_her_circle`, which
@@ -137,7 +138,7 @@ asked outward as it was inward. No captain of the world reads Falmouth's new mar
 
 **Falmouth's hundred,** as in the first commit's report, four of its five ways of being given not at her anchor: @HUNDRED@
 
-**The officer's reader's eight games and the brig,** the eighteen in from the southward, Carrick Road's mark over a spring's low water and the 169 casts are above.
+**The officer's reader's eight games and the brig,** the eighteen in from the southward, Carrick Road's mark over a spring's low water and the 300 casts are above.
 
 ## The ports he does not take her out of, and what he says
 
@@ -157,8 +158,8 @@ Nothing while no pilot has the conn. With it he looks past the mark in hand once
 
 ## The figures that are judgement
 
-All in `freesail/world/ports.py`, each marked so, and in `docs/dev/TuningNotes.md`. Measured first, on a frigate under her topsails in twelve knots at four ports: what she covers while she pays off (a cable), while she gathers way (a cable and a quarter), and to leeward till she is worn (a cable and three quarters); the cant from which she casts as she lies
-(four points; two and three quarters with the stream in the wind's eye). Judged: half a cable to either hand of all of it; two miles of open water before her when he gives her up; and the nine of the first commit.
+All in `freesail/world/ports.py`, each marked so, and in `docs/dev/TuningNotes.md`. Measured first, on a frigate under her topsails in twelve knots at four ports: what she covers while she pays off (a cable), while she gathers way (a cable and a quarter), and to leeward till she is worn (a cable and three quarters); and the 300 casts, from which the stream's hold on her, the two points and
+the three and a half. Judged: half a cable to either hand of all of it; five cables all round, cast away from a course by the wind; two miles of open water before her when he gives her up; and the nine of the first commit.
 
 ## Pinned days and tests that moved
 
