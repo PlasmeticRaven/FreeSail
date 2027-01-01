@@ -328,6 +328,54 @@ def in_place_spares(ship: Ship, sails: list[Sail]) -> list[Sail]:
     )
 
 
+def suit_of_small_lateens(ship: Ship) -> list[tuple[Sail, Sail]]:
+    """Each whole lateen of her plain sail with the smaller one her sail room holds to bend in its
+    place, largest first (package 90, A8): what a ship of whole lateens with no reef
+    (`whole_lateens_unreefed`) shortens by, her small lateens standing to her as a square rig's
+    reefs do: the xebec changes her lateens for smaller ones as it blows harder and does not reef
+    them (Falconer, XEBEC; Fincham p. 60; Steel: Design-Ship-Xebec.md, decision 7). Empty for every
+    other ship, and for one whose small lateens are all bent."""
+    if not whole_lateens_unreefed(ship):
+        return []
+    spares = in_place_spares(ship, list(ship.sails.values()))
+    pairs = [
+        (large, spare)
+        for spare in spares
+        if (large := _in_its_place(ship, spare)) is not None and spare.area_m2 < large.area_m2
+    ]
+    return sorted(pairs, key=lambda pair: -pair[0].area_m2)
+
+
+def small_lateen_lines(ship: Ship) -> list[str]:
+    """`shorten sail`'s lines for a ship of whole lateens with no reef (package 90, A8; the plan's
+    row: "the reduction shifts storm canvas set `in_place_of` a whole lateen ... at the topsails'
+    second reef ... in place of reefing"). A square rig takes one reef at the first `shorten sail`
+    and another, with her courses, at the second (Luce 1884, ch. XXIX, p. 476); a ship of lateens
+    has her mainsail shifted for the small one at the first, and her foresail and mizen at the
+    second, by when her whole suit is small. After that her lateens come in, largest first, as
+    before (`lateen_reduction_lines`).
+
+    The mainsail alone first: it is half her canvas, it is brailed up at once, and in 30 and 35
+    knots the small one took eight or nine degrees off her heel and put a knot on her way
+    (docs/dev/TuningNotes.md, "Package 90, step A8"). Each shift waits its turn behind the last
+    (`scripts.ShiftScript.holds`), so that she is never under none.
+
+    Nothing where her mainsail is in already: that was her first step, and the next lateen comes
+    in."""
+    busy = _in_hand(ship)
+    suit = [(large, small) for large, small in suit_of_small_lateens(ship) if large.id not in busy]
+    suit = [(large, small) for large, small in suit if standing(large)]
+    if not suit:
+        return []
+    plain = [ship.sails[sid] for sid in ship.groups.get("plain sail") or () if sid in ship.sails]
+    main = max(plain, key=lambda sl: sl.area_m2)
+    if suit[0][0] is main:
+        suit = suit[:1]
+    elif main.state is not SailState.UNBENT and not _being_shifted(ship, main):
+        return []
+    return [f"shift the {_name(ship, large)} for the {_name(ship, sm)}" for large, sm in suit]
+
+
 def shift_that_serves(ship: Ship, spares: list[Sail], vocab: Vocabulary) -> str | None:
     """The shift of the largest of these spares for the sail bent in its place, as said in her own
     names (`shift the mainsail for the small mainsail`), where that sail is whole and the grammar
@@ -948,6 +996,12 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
         return []
     if _heaving_to(ship) or _topsail_going_up(ship):
         return []
+    smaller = small_lateen_lines(ship) if "hove_to" not in ship.extra else []
+    if smaller:
+        return smaller
+    shifting = [sl for sl in lateens if _being_shifted(ship, sl)]
+    if shifting and refuse:
+        raise OrderError(_shifting_words(ship, shifting))
     busy, off = _in_hand(ship), coming_off(ship)
     staying = [sl for sl in up if sl.id not in off]
     free = [sl for sl in lateens if sl.id not in busy]
@@ -965,6 +1019,31 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     raise OrderError(
         f"Could not shorten sail: {name} is the last sail she has set, and 'shorten sail' leaves "
         f"it on her{instead}; 'take in {name}' takes it in."
+    )
+
+
+def _shifting_words(ship: Ship, shifting: list[Sail]) -> str:
+    """`shorten sail` given again while her lateens are being shifted for the small ones (package
+    90, A8): what is in hand, and the order that takes one in at once, for a wind that will not wait
+    an hour. Never the one she bears away under while another stands."""
+    from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+    def named(sails: list[Sail]) -> str:
+        return errors.join_names([f"the {part_name(ship, sl.id)}" for sl in sails], "and")
+
+    names = named(shifting)
+    said = f"Could not shorten sail: {names} {'is' if len(shifting) == 1 else 'are'} being shifted"
+    left = her_last_forward(ship, [sl for sl in ship.sails.values() if standing(sl)])
+    runner = ship.extra.get("evolutions")
+    waiting = {i.subject_id for i in getattr(runner, "instances", None) or () if i.waiting}
+    free = [sl for sl in shifting if sl.id in waiting and sl.id not in left]
+    if not free:
+        return f"{said} already."
+    first = max(free, key=lambda sl: sl.area_m2)
+    turn = "its turn" if len(free) == 1 else "their turn"
+    return (
+        f"{said} already, {named(free)} waiting {turn}; 'take in the {part_name(ship, first.id)}' "
+        f"takes it in meanwhile."
     )
 
 

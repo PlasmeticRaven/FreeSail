@@ -431,6 +431,16 @@ def _sail_evolution(
         sails = [sail for sail in sails if not sail.flying]
     if not sails:
         raise errors.NothingToDoError(f"Every sail of the {res.name} was already ordered.")
+    # a suit shifted for another, each sail named with the one bent for it (package 90, A8)
+    bend_for: dict[str, str] = {}
+    if verb == "shift" and params.get("for"):
+        suit = _a_suit_for_another(ship, sails, str(params["for"]))
+        if suit:
+            sails, bend_for = [old for old, _ in suit], {old.id: new.id for old, new in suit}
+    elif verb == "set":
+        suit = _shifted_to_be_set(ship, sails)
+        bend_for = {old.id: new.id for old, new in suit}
+        sails = [old for old, _ in suit] + [sl for sl in sails if sl.id not in bend_for.values()]
     started: list[dict[str, Any]] = []
     texts: list[str] = []
     failed: list[str] = []
@@ -440,7 +450,12 @@ def _sail_evolution(
     countermanded = _countermand_the_set(ship, sails, verb, vocab) or _countermand_the_taking_in(
         ship, sails, verb, vocab
     )
-    checks = {sail.id: _sail_check(ship, sail, verb, order, mapping, vocab) for sail in sails}
+    checks = {
+        sail.id: None
+        if verb == "set" and sail.id in bend_for
+        else _sail_check(ship, sail, verb, order, mapping, vocab)
+        for sail in sails
+    }
     belayed_words = ""
     if countermanded:
         from freesail.orders.work import _line as belay_line
@@ -480,7 +495,12 @@ def _sail_evolution(
     extra, call = _hands_params(
         ship,
         order,
-        [mapping[evolution_key(sail, mapping, sail_room, ship)] for sail in to_start],
+        [
+            scripts.SHIFT_SAIL
+            if sail.id in bend_for
+            else mapping[evolution_key(sail, mapping, sail_room, ship)]
+            for sail in to_start
+        ],
         _group_label(verb, res.name, group) if len(to_start) > 1 else None,
     )
     params.update(extra)
@@ -490,8 +510,14 @@ def _sail_evolution(
             failed.append(reason)
             failed_ids.append(sail.id)
             continue
-        evo = mapping[evolution_key(sail, mapping, sail_room, ship)]
         p = dict(params)
+        if sail.id in bend_for:
+            evo = scripts.SHIFT_SAIL
+            p |= {"sail": sail.id, "for": bend_for[sail.id]}
+            if verb == "set":
+                p[scripts.AND_SET] = True
+        else:
+            evo = mapping[evolution_key(sail, mapping, sail_room, ship)]
         if verb in SAIL_SCRIPT_VERBS:
             p["sail"] = sail.id
         if verb == "shake out" and order.modifiers.get("close"):
@@ -499,7 +525,7 @@ def _sail_evolution(
         if verb == "reef" and order.modifiers.get("close"):
             p["reefs"] = sail.reef_bands - sail.reefs  # every band still out: close reefed
         first_words = ""
-        if verb == "set":
+        if verb == "set" and sail.id not in bend_for:
             try:
                 here = frozenset(st["subject"] for st in started)
                 first, first_words = _taken_in_first(ship, sail, vocab, skip, group, here)
@@ -604,6 +630,68 @@ def evolution_key(
     if not sail_room and "whole_lateen" in mapping and scripts.is_whole_lateen(sail):
         return "whole_lateen"
     return "flying" if sail.flying and "flying" in mapping else sail.cls
+
+
+def _bent_for(ship: Ship, sail: Sail) -> Sail | None:
+    """The sail bent in this one's place, or None."""
+    return next(
+        (
+            other
+            for other in ship.sails.values()
+            if other is not sail
+            and other.state is not SailState.UNBENT
+            and scripts._in_each_others_place(sail, other)
+        ),
+        None,
+    )
+
+
+def _in_their_turn(pairs: list[tuple[Sail, Sail]]) -> list[tuple[Sail, Sail]]:
+    """Each sail to be unbent and the one to be bent for it, in the order a ship of lateens shifts
+    them (package 90, A8): her largest first, to smaller ones for her relief, and to larger ones
+    because the small mainsail alone has not the drive to keep way on her in a moderate breeze
+    while her foresail is off; but any that are in before those she stands under."""
+    return sorted(pairs, key=lambda pair: (pair[0].is_set, -pair[0].area_m2))
+
+
+def _a_suit_for_another(ship: Ship, named: list[Sail], wanted: str) -> list[tuple[Sail, Sail]]:
+    """`shift the lateens for the small lateens`, and back again (package 90, A8): each sail bent
+    and the one of the suit wanted that is bent in its place, in the order they are shifted. Empty
+    where the words wanted name one sail or none, which are the script's to read as before."""
+    words = wanted.split()
+    bare = " ".join(words[1:]) if words[:1] in (["large"], ["great"], ["big"], ["whole"]) else ""
+    for phrase in (wanted, bare):
+        try:
+            ids = resolve.resolve(ship, phrase, None, "shift").ids if phrase else []
+        except OrderError:
+            continue
+        suit = [ship.sails[i] for i in ids if i in ship.sails]
+        if len(suit) < 2:
+            continue
+        pairs = [(old, new) for new in suit if (old := _bent_for(ship, new)) is not None]
+        asked = {sl.id for sl in named}
+        if not any(asked & {old.id, new.id} for old, new in pairs):
+            if all(new.state is not SailState.UNBENT for new in suit):
+                raise OrderError(f"The {' '.join(words)} are bent already.")
+            continue
+        return _in_their_turn([p for p in pairs if asked & {p[0].id, p[1].id}])
+    return []
+
+
+def _shifted_to_be_set(ship: Ship, sails: list[Sail]) -> list[tuple[Sail, Sail]]:
+    """Of sails ordered set together, those that lie in the sail room with a smaller lateen bent in
+    their place, in a ship of whole lateens with no reef (package 90, A8): `set plain sail` shifts
+    the small lateens for them, as it would shake nothing out. Refused before, with "the fore
+    lateen is unbent; there is no sail on the yard. Bend one first", she stayed under her small
+    lateens for good once a captain by the rules had shortened sail."""
+    from freesail.orders import storm
+
+    if len(sails) < 2 or not storm.whole_lateens_unreefed(ship):
+        return []
+    lying = {sl.id for sl in storm.in_place_spares(ship, sails)} - storm._in_hand(ship)
+    pairs = [(_bent_for(ship, sl), sl) for sl in sails if sl.id in lying]
+    busy = storm._in_hand(ship)
+    return _in_their_turn([(old, new) for old, new in pairs if old and old.id not in busy])
 
 
 def _sail_params(order: Order) -> dict[str, Any]:
