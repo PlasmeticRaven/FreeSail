@@ -347,16 +347,19 @@ def test_the_view_follows_the_boat_he_is_in_and_draws_her_sail(gl_browser, tmp_p
         pg = open_page(gl_browser, game, "?view=webgl")
         drawn = """(name) => {
           const A = window.FreeSailApp, S = A.state;
-          if (!S.ship || S.ship.name !== name) return null;
+          // her name is the page's a moment before she is drawn: where an answer is awaited the
+          // drawing is owed, and the caption comes with it
+          const caption = document.getElementById('ship-caption').textContent;
+          if (!S.ship || S.ship.name !== name || !caption.startsWith(name)) return null;
           const svg = document.getElementById('ship-view'), gl = document.getElementById('ship-gl');
-          return {caption: document.getElementById('ship-caption').textContent, gl: !gl.hidden,
+          return {caption, gl: !gl.hidden,
             title: document.getElementById('ship-name').textContent,
             lug: (S.snapshot.sails || []).map((s) => [s.id, s.state]),
             cloth: A.state.ship && window.Projection.buildSkeleton(S.ship, S.snapshot).figures
               .filter((f) => f.kind === 'sail' && f.state === 'set').map((f) => f.id),
             where: document.getElementById('i-knowledge').textContent};
         }"""
-        first = pg.evaluate(drawn, own.ship.name)
+        first = pg.wait_for_function(drawn, arg=own.ship.name, timeout=20000).json_value()
         assert first["gl"] and "on the quarterdeck" in first["where"]
         order("go to the launch", 60)
         boat = game.world.own
@@ -465,9 +468,11 @@ CANVAS = """() => {
     drawn: long(c.last.skeleton),
     hers: long(window.Projection.buildSkeleton(S.ship, S.snapshot))};
 }"""
+# at her, and drawn: the caption comes with the drawing, and may be owed a while after her name
 AT_HER = """(name) => {
   const S = window.FreeSailApp.state;
-  return !!S.ship && S.ship.name === name;
+  const caption = document.getElementById('ship-caption').textContent;
+  return !!S.ship && S.ship.name === name && caption.startsWith(name);
 }"""
 TWO_FRAMES = """async () => {
   for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));

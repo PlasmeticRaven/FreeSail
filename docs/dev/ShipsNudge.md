@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 09:38 UTC (NUDGE 970 ANSWERS YOUR TWO OF 09:37: the boat's view's 978512eeb is taken as named and first with the view's reader; your answer on 559's lines is passed to package 154; for 613's Linux figures SEND ME THE COMMAND and I run it on Linux by a test-runner of mine and send you the failing lines. NUDGE 968: the boats' files passed by the view's reader; carried fault 618 is yours.) Nudge number: 970.
+Latest note: 2027-01-01, 12:53 UTC (NUDGE 1001: nothing for you: package 153's successor. NUDGE 1000 IS TO YOU: THE SIXTH MERGE IS ON THE TRUNK, a537d894f, with your boat's view (ccbe47c36): your guns' piece A and view's step 1 may be named when green on the trunk as it stands; the Linux run of 1bc02a0f2's long days was launched at 12:50; Bona's book is numbered 639; the play copy moves after stage 17.) Nudge number: 1001.
