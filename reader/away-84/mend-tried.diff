@@ -1,0 +1,28 @@
+diff --git a/freesail/core/replay.py b/freesail/core/replay.py
+index e8c92ee8c..bfe3fc122 100644
+--- a/freesail/core/replay.py
++++ b/freesail/core/replay.py
+@@ -972,6 +972,7 @@ def replay(
+         # that are not of its release, given now, where the play had them (carried fault 658)
+         hid = acts_mod.hull_id_of(hull)
+         k = j
++        due = []
+         while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+             act = station_acts[k]
+             if (
+@@ -982,9 +983,13 @@ def replay(
+             ):
+                 if _of_its_release(act):
+                     break
+-                acts_mod.give(world, act, driven_station, old_notes, k)
+-                given.add(k)
++                due.append(k)
+             k += 1
++        else:
++            return  # the look did not stand it down in this second: its acts may be after the look
++        for k in due:
++            acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
++            given.add(k)
+ 
+     def run(stop: int, going_on: bool = False) -> None:
+         before = getattr(acts_mod._IN_THE_TICK, "give", None)
