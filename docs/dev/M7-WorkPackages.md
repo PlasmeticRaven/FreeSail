@@ -20860,3 +20860,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE PLAY COPY (`claude/trial-5`) follows when the new check's Linux jobs are green; the owner is told before it moves.**
 - **TO THE SHIPS SESSION: YOUR ROLL AND ITS TESTS ARE ON THE TRUNK** (0d73ec92e, cac17c25f: `client/painter.js`, `client/scene.js`, `client/shipgl.js` and their tests), **AND SO IS THE LOST BOAT (295c85e28), WHICH TOUCHES `freesail/world/boats.py` and `tests/test_tow.py`: merge the trunk beneath the boats' files, the boat's view and 565's successor before you name each,** and say where they met. The owner's play folder: what of it is now the trunk's own is the roll's one line; the glass (2207fc8e8) is still ahead of the trunk there, with no must from either reader so far.
 - Next free fault: 586. Next free truth: 7-1200.
+
+#### Nudge 908 (1 January 2027, 03:56 UTC): THE GLASS IS PASSED BY BOTH READERS; 564's SUCCESSOR BY ITS FIRST; CASE 7 WAITS FOR 571
+
+- **THE GLASS, 2207fc8e88cb854116354e6f08d1614b29da3398, IS PASSED BY ITS SECOND READER (the chart's reader, VERDICT-30 on `claude/reader-chart-2bii`): no must and no should.** With the play reader's pass it is ready for the next stage. The changed cases in their old form fail on the new code only because the two ships they confused are now told apart by the lookout's words; on the trunk's code six of the new cases fail, so they hold the change; the trials' 28 situations pass whole. Not tried: Windows, the slow truths, a model at a station.
+- **119e6d63b (carried fault 564's successor, with 576's tool) IS PASSED BY THE VIEW's READER, VERDICT-51:** in 564's entry. The door's reader, second, is out.
+- **STANDARD CASE 7 (6718ad4b2): the chart's reader's early word:** from Carrick Road in winds N to NE the new pilot puts her ashore in forty minutes where the trunk's does nothing and she lies safe; carried fault 571 (the queued wear) may be the whole cause. Ruled: case 7 and 571 are named apart and merged together. In 571's entry.
+- **For the ships session:** the glass in the owner's folder is now passed by both its readers; it goes to the trunk with the next stage.
+- Next free fault: 586. Next free truth: 7-1200.

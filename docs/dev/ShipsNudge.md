@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:54 UTC (NUDGE 907: THE SECOND MERGE: the trunk's code tip is 24bb47386: your roll and its tests are on it, and the lost boat (295c85e28), which touches `freesail/world/boats.py` and `tests/test_tow.py`: MERGE THE TRUNK beneath the boats' files, the boat's view and 565's successor before you name each. Nudge 905's three things stand; 904: fault 578 may be built and merged.) Nudge number: 907.
+Latest note: 2027-01-01, 03:56 UTC (Nudge 908: THE GLASS (2207fc8e8) IS PASSED BY BOTH ITS READERS and goes to the trunk with the next stage. NUDGE 907: the second merge: the trunk's code tip is 24bb47386 (your roll on it; the lost boat touches `world/boats.py`): merge the trunk beneath each of yours before naming. Nudge 905's three things stand.) Nudge number: 908.
