@@ -622,6 +622,8 @@ class Desk:
         # the words to leave this desk has heard, by the key of the seating they were said at: for
         # a save made before one that is opened after it (`_what_was_said_since`). In no file
         self._said_to_leave: dict[str, tuple[Reply, str]] = {}  # the word, and the game's time
+        # every key of a seating with the line it is in (`_seal`): each station's keys in order
+        self._lines: dict[str, list[tuple[str, str]]] = {}
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -1286,6 +1288,7 @@ class Desk:
         model = RemoteModel(lambda: self._turn_is_open(seat))
         existing = home_harness(world, seat.station)
         samples_at = 0
+        before = existing.door_seal if existing is not None else ""
         budget = self._budget_tokens(seat)
         if existing is not None and existing.agent.released:
             # a released station taken again (package 37; 37g: by the same identity or by
@@ -1379,7 +1382,7 @@ class Desk:
                     + "."
                 ).strip()
         self._unkeep(seat)
-        self._seal(seat)
+        self._seal(seat, before)
         self._new_word(seat)
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
 
@@ -2026,11 +2029,19 @@ class Desk:
             self.changed()
             return self._answer(seat, before) | out
 
-    @staticmethod
-    def _seal(seat: Seat) -> None:
-        """The station's own mark of the key its door has now (`Harness.door_seal`)."""
-        if seat.harness is not None:
-            seat.harness.door_seal = _sealed(seat.key)
+    def _seal(self, seat: Seat, before: str = "") -> None:
+        """The station's own mark of the key its door has now (`Harness.door_seal`), and the key
+        kept in the line of those that station has had in this program, each with its model: by
+        the mark that was there `before`, in the game it is of or one opened from its save."""
+        h = seat.harness
+        if h is None:
+            return
+        before = before or h.door_seal
+        line = next((ln for k, ln in self._lines.items() if _opens(k, before)), None)
+        line = [] if line is None else line
+        line.append((seat.key, seat.model_name))
+        self._lines[seat.key] = line
+        h.door_seal = _sealed(seat.key)
 
     def _heard_by_its_seal(self, key: Any, reply: Reply) -> dict[str, Any] | None:
         """A word to leave from a door that this desk knows no seat of in the game in play, heard by
@@ -2073,7 +2084,9 @@ class Desk:
 
     def _remember(self, key: str, reply: Reply, world: Any) -> None:
         """The strongest word it has said: one for good is not undone by a plain one after it, nor
-        a withdrawal by a stand-down."""
+        a withdrawal by a stand-down. Kept for the key it was said with, and for those that the
+        same model had at that station before: a client that starts its bridge again has a new
+        one in the same seating, and a save made under the old has the old one's mark."""
 
         def weight(r: Reply) -> int:
             left = consent.leaving_in(r)
@@ -2081,12 +2094,14 @@ class Desk:
 
         from freesail import units
 
-        said = self._said_to_leave.get(key)
-        if said is None or weight(reply) > weight(said[0]):
-            self._said_to_leave[key] = (
-                reply,
-                f"{units.time_stamp(t := world.clock.ship_time)}, {t.day} {t:%B} {t.year}",
-            )
+        line = self._lines.get(key) or [(key, "")]
+        last = max(i for i, (k, _) in enumerate(line) if k == key)
+        t = world.clock.ship_time
+        at = f"{units.time_stamp(t)}, {t.day} {t:%B} {t.year}"
+        for k, model in line[: last + 1]:
+            said = self._said_to_leave.get(k)
+            if model == line[last][1] and (said is None or weight(reply) > weight(said[0])):
+                self._said_to_leave[k] = reply, at
 
     def _what_was_said_since(self) -> None:
         """A station asked for, in a game whose save was made before its model said that it leaves:
@@ -2097,12 +2112,15 @@ class Desk:
             for _, h in harness_mod.harnesses_of(self.world()):
                 if not _opens(key, h.door_seal):
                     continue
+                if any(s.harness is h and not s.released for s in self.seats.values()):
+                    continue  # a door has it now
                 left = consent.leaving_in(reply)
                 if left is None:
                     if h.agent.held_over:
                         self._heard_by_its_seal(key, reply)
-                elif not any(
-                    x.how == harness_mod.OPTED_OUT and (x.final or not left[2])
+                elif not any(  # (it has this leaving already: not an older one, answered yes since)
+                    x.how == harness_mod.OPTED_OUT
+                    and (x.final or (not left[2] and x.asked != consent.YES))
                     for x in harness_mod.leavings_on(h)
                     if x.identity == h.model_name
                 ):

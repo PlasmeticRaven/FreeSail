@@ -641,6 +641,87 @@ def test_a_word_to_leave_that_was_not_taken_is_not_remembered(s, then):
         assert bool(s.desk._said_to_leave) is (then == "it goes")
 
 
+def _opens_to(g: Game, path: Path) -> str:
+    """The save opened at the harbour, and how a new program of the same model is met there."""
+    choice = {"load": str(path), "lose_unsaved": True}
+    assert g.http.post("/api/harbour/start", json=choice).status_code == 200
+    client = GameClient("http://localhost:8000", OFFICER, http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    officer = g.driver.world.agents[OFFICER].agent
+    assert officer.has_deck is (b.phase == remote.STATION)
+    return b.phase
+
+
+def _again_by_its_yes(s) -> M.Bridge:
+    """Left plainly, a new program of it is asked, says yes, and has the deck given it."""
+    b = s.program()[0]
+    assert b.phase == remote.CONSENT
+    told = b.serve("answer", {"text": "Yes."})
+    for tool, args in (  # the officer's drill, where the question brings it
+        ("library", {"topic": "primer 6", "section": "watches"}),
+        ("journal", {"note": "The drill: a line in the journal."}),
+        ("stand_by", {"until": "eight bells"}),
+    ):
+        told = told if b.phase == remote.STATION else b.serve(tool, args)
+    assert b.phase == remote.STATION and BRIEF in read_whole(b, told)
+    s.g.world.submit("you have the deck")
+    assert s.h.agent.has_deck
+    return b
+
+
+@pytest.mark.parametrize("last", ["opt_out", "the token", "opt_out for good"])
+def test_each_leaving_is_heard_by_the_save_before_it(s, tmp_path, last):
+    """The door's reader (1 January 2027): a save that has a model's first leaving, answered since
+    with a yes, passed the second by, and seated it unasked with the deck. Left three times here,
+    a save before each, each opened after the last; and one for good is heard by all of them."""
+    (tmp_path / "saves").mkdir(exist_ok=True)
+    b, saves = s.b, []
+    for n, how in enumerate(("opt_out", "the token", last)):
+        if n:
+            b = _again_by_its_yes(s)
+        saves.append(tmp_path / "saves" / f"before-{n}.json")
+        s.g.driver.tick(60)
+        replay.save_to_file(s.g.world, saves[-1])
+        b.serve(*WAYS[how])
+        assert s.h.agent.released
+    for path in (*reversed(saves), *saves):  # (and again, where it was opened before)
+        met = _opens_to(s.g, path)
+        assert met == (M.STOPPED if last == "opt_out for good" else remote.CONSENT), path
+
+
+@pytest.mark.parametrize("how", ["opt_out", "the token", "opt_out for good"])
+def test_a_save_made_before_its_bridge_was_started_again_hears_it_too(s, tmp_path, how):
+    """One seating, and a new key in it: the save has the mark of the old one."""
+    path = tmp_path / "saves" / "before.json"
+    path.parent.mkdir(exist_ok=True)
+    replay.save_to_file(s.g.world, path)
+    b, _ = s.program()
+    b.serve("take_up", {"word": s.word})
+    assert b.phase == remote.STATION and s.h.agent.seatings == 1
+    b.serve(*WAYS[how])
+    assert s.h.agent.released
+    met = _opens_to(s.g, path)
+    assert met == (M.STOPPED if how == "opt_out for good" else remote.CONSENT)
+
+
+def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path):
+    """One model may have two stations: the officer's leaving is no word of the captain's."""
+    client = GameClient("http://localhost:8000", "captain", http=s.g.http)
+    captain = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    captain.serve("state", {})
+    assert captain.phase == remote.STATION
+    path = tmp_path / "saves" / "before.json"
+    path.parent.mkdir(exist_ok=True)
+    replay.save_to_file(s.g.world, path)
+    s.b.serve(*WAYS["opt_out"])
+    choice = {"load": str(path), "lose_unsaved": True}
+    assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+    s.program()
+    agents = s.g.driver.world.agents
+    assert agents[OFFICER].agent.released and not agents["captain"].agent.released
+
+
 def test_another_ships_captain_is_not_told_the_players_ship(s):
     own = remote._game_named(s.g.world, hers=True)
     assert own == "Open water: Amazon" and remote._game_named(s.g.world, hers=False) == "Open water"
