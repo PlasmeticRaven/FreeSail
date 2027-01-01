@@ -187,6 +187,16 @@ It is said once, as the captain is called up to the deck and a seated officer ha
 
 **323: another ship's man aboard us.** `where is` and `send for` found such a visitor by name already on this trunk. A visitor nobody holds may now be spoken to, and answers in every one of the three to the post held in that visitor's own ship ("the carpenter of the Archer"). With a director seated the word goes to the director as one to any person does; with none it is said and written, and a question is refused, since nobody would answer. The line says a visitor's post with the ship, from the people's list's own naming (`of_his_ship` in `freesail/agents/director.py`, which asks `People._her_name`): old, "to Mr Murray, the master (on the quarterdeck): ..."; new, "to Mr Murray, the master of the Archer (on the quarterdeck): ...", or "of the merchant brig" where the deck has not had her name; and so where the director speaks as the visitor, or is told of the word.
 
+Where else those words are served, each meant. They are one line, made once (`_say_as` in `freesail/world/orders.py`) and read as it stands: in the log of the ship the visitor stands in, by the page and by a model's `read_log` alike; in the next sample of every station within earshot; and in the director's log. The word put to the visitor, and the answer that comes back to the asker, say the visitor in the same way (`_who` in `freesail/agents/director.py`). A captain with the title in the name ("Captain Gale") is said by the name alone, as before.
+
+A slow test held the old words and was not run with the bundle: stage 19 found it. `test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands` in `tests/test_hails.py`, its one line:
+
+| Old | New |
+|---|---|
+| `"Mr Bradley, the master, on the quarterdeck: Good day to you."` | `"Mr Bradley, the master of the Nancy, on the quarterdeck: Good day to you."` |
+
+What it protects, that a captain the game holds speaks from our deck while aboard us, and not from the brig, and is heard once, is held as it was. It wants a reader other than the builder.
+
 **Names said without their accents** (the lead's ruling with 520). A person's name is compared in one place, `_words` in `freesail/world/people.py`, which now drops the accents of both sides: "Dona Ines Valcarcel" is Doña Inés. Where else names are compared by their letters, each by its own function and none changed here but the first two: the leave (`_folded` in `freesail/world/leave.py`, group A); a thing in the person's reach (`freesail/orders/free.py`, group C); a sail in sight and a mark of the chart, which fold already (`_name_words` in `freesail/world/geo.py`); a thing by its own names (`_key` in `freesail/world/things.py`); a ship on the sea by her name (`answers_to` in `freesail/world/ships.py`), which does not fold.
 
 Tests: `tests/test_who_hears_153.py`, truths 7-1159 to 7-1163.
