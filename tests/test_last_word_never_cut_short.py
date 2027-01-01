@@ -1,0 +1,324 @@
+"""The long line's successor: the last word is asked once and never skipped, whoever asks and
+however often; the owner's pause is the owner's; and a station told that nothing more is asked
+of it is asked nothing more.
+
+From its readers' verdicts on the line's tip (VERDICT-61, the officer's; VERDICT-62, the door's),
+each ruled in by the lead on 1 January 2027:
+
+1. **The director's `unseat` said again** while the station is being asked was given AT ONCE:
+   the station was stood down before it had read a word. It now waits with the first, and is
+   answered in the same words; the station is told once, in the owner's sentence, with the
+   reason of the first; the seat is given up once.
+2. **The owner's pause.** The clock ran; the order held it; the owner paused the game in the
+   wait; when the last word was done the clock started by itself. A hold of the desk's that ends
+   gives the clock back as it ran only when every such hold has ended and nobody else has set the
+   clock meanwhile.
+3. **A spent seat's model** was told "nothing more is asked of you" and stood down only at the
+   next minute's look: with the clock held it was given turns after that. It is stood down when
+   its last word is done (an input of its own kind, `seat_spent`).
+4. **The owner's exit while a director's stand-down is being asked:** the station is let go
+   because the game is ending, and is told so in the owner's exit sentences, once; it is not
+   asked a second time, and the director's order that waited is not given.
+
+No program of any maker is started and no model asked: the station is a bridge of the tests'.
+"""
+
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+pytest.importorskip("mcp")
+pytest.importorskip("fastapi")
+
+from test_claude_door import no_real_program  # noqa: E402, F401  (autouse here too)
+from test_director import EVERY, call, reply, seat_director  # noqa: E402
+from test_directors_last_word import (  # noqa: E402
+    DONE,
+    KEY,
+    NOTE,
+    OFFICER,
+    ORDER,
+    REASON,
+    TOLD,
+    UNTIL,
+    Under,
+    _after,
+    _note_then_stood_down,
+)
+
+from freesail.agents import Fake, remote  # noqa: E402
+from freesail.agents import director as D  # noqa: E402
+from freesail.agents.model import Reply  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
+from freesail.world.orders import director_seats  # noqa: E402
+
+OTHER_WORDS = "unseat: officer, I said so already"
+
+
+def _has_its_last_word(u: Under, reason: str = REASON) -> None:
+    """The station is told in the owner's sentence, writes, and is told it is stood down."""
+    assert not u.h.agent.released
+    told = u.held()
+    assert told.startswith(TOLD.replace("{reason}", reason)) and remote.LAST_WORD_HOW in told
+    u.b.serve("journal", {"note": NOTE})
+    assert not u.h.agent.released
+    assert DONE.replace("{reason}", reason) in u.held()
+
+
+def _the_play_again(w: Any, u: Under) -> None:
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries] == u.seat_log(), road
+        assert _note_then_stood_down(copy.agents[OFFICER]), road
+
+
+# ---------------------------------------------------------------------------
+# 1. The order said again
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("second", [ORDER, OTHER_WORDS])
+def test_the_directors_order_said_again_waits_with_the_first(tmp_path, second):
+    u = Under(tmp_path)
+    w, driver = u.g.world, u.g.driver
+    driver.tick(60)
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    # said again, in the same words or in others, while the station is being asked: held too,
+    # and answered as the first was; nothing of the World is touched
+    assert u.direct(second) == D.LAST_WORD_FIRST_WORDS
+    assert not u.h.agent.released and KEY in director_seats(w) and _after(w.inputs) == []
+    u.desk.tend_stand_downs()
+    assert not u.h.agent.released and not driver.running
+    tick = w.clock.tick
+    _has_its_last_word(u)  # told once, with the reason of the first
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and KEY not in director_seats(w)
+    assert u.h.agent.released_reason == f"stood down by the director: {REASON}"
+    # the seat is given up ONCE: the second order finds no seat when its turn comes
+    # and the save says of the second that it was held and not given
+    given = {"tick": tick, "after_last_word": ORDER, "by": "the director"}
+    assert _after(w.inputs) == [given, given | {"after_last_word": second, "not_given": True}]
+    assert len([t for t in u.seat_log() if t.startswith("Given: unseat")]) == 1
+    assert u.desk._stand_downs == [] and driver.running
+    driver.hold()
+    driver.tick(120)
+    _the_play_again(w, u)
+
+
+@pytest.mark.parametrize("how", ["in one reply", "in the next reply", "in other words"])
+def test_a_seated_director_that_repeats_itself_does_not_take_the_last_word_away(tmp_path, how):
+    """The officer's reader's scene: a director at its station gives the order twice by its own
+    tool. Both times the officer's held call returned "The station is released ...", and never
+    the owner's sentence."""
+    u = Under(tmp_path)
+    w, driver = u.g.world, u.g.driver
+    first = call("world_order", text=ORDER)
+    again = call("world_order", text=OTHER_WORDS if how == "in other words" else ORDER)
+    script = (
+        [reply("", first, again)]
+        if how != "in the next reply"
+        else [reply("", first), reply("", again)]
+    )
+    director = seat_director(w, Fake(script, loop=False, when_done=Reply()))
+    for _ in range(6):
+        if len(u.desk._stand_downs) >= 2 or u.h.agent.released:
+            break
+        driver.tick(EVERY)
+    assert len(u.desk._stand_downs) == 2 and not u.h.agent.released
+    said = str([t.content for t in director.turns])
+    assert said.count(D.LAST_WORD_FIRST_WORDS) == 2 and "given up (" not in said
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and KEY not in director_seats(w)
+    assert [bool(e.get("not_given")) for e in _after(w.inputs)] == [False, True]
+    assert u.desk._stand_downs == []
+    driver.tick(120)
+    # (the order given once, and replayed by the acts to the play's digest: carried faults 564
+    # and 576 hold with it)
+    _the_play_again(w, u)
+
+
+def test_the_owners_own_unseat_in_the_wait_ends_it_at_once_and_said_twice_is_refused(tmp_path):
+    """The owner has the last say, and is asked no reason and no wait: as before. The director's
+    order that waited finds no seat, and is not given."""
+    u = Under(tmp_path)
+    w, driver = u.g.world, u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    with driver.lock:
+        e = w.world_order("unseat: officer", "the owner")
+        twice = w.world_order("unseat: officer", "the owner")
+    assert e.data["result"] == "done" and u.h.agent.released
+    assert twice.data["result"] == "refused" and "holds no seat" in twice.text
+    assert u.h.agent.released_reason.startswith("stood down by the director")  # (the order's own)
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == []
+    assert [e.get("not_given") for e in _after(w.inputs)] == [True]
+    assert driver.running  # the owner gave an order and set no clock: it goes on as it ran
+    driver.hold()
+
+
+# ---------------------------------------------------------------------------
+# 2. The owner's pause
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "owner, runs_after",
+    [
+        ("says nothing", True),
+        ("pauses", False),
+        ("pauses and goes on", True),
+        ("runs a minute", False),
+    ],
+)
+def test_a_hold_that_ends_gives_the_clock_back_as_the_owner_last_left_it(
+    tmp_path, owner, runs_after
+):
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS and not driver.running
+    if owner.startswith("pauses"):
+        driver.hold()
+    if owner == "pauses and goes on":
+        driver.go()
+    if owner == "runs a minute":
+        driver.tick(60)  # a count of ticks by hand, which leaves the clock held
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and u.desk._stand_downs == []
+    assert driver.running is runs_after
+    driver.hold()
+
+
+def test_the_clock_stood_before_the_hold_and_stands_after_it(tmp_path):
+    u = Under(tmp_path)
+    assert not u.g.driver.running
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and not u.g.driver.running
+
+
+def test_the_clock_goes_on_only_when_every_hold_has_ended(tmp_path, monkeypatch):
+    """Two holds at once: the first ends and gives its order; the second still waits for a
+    station of its own (a stand-in here). The clock stays held until that one has ended too."""
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    other = SimpleNamespace(released=False, last_word="asked", kept_until=None, director_seat="")
+    with u.desk.lock:
+        u.desk._hold_for(u.g.world, [other])  # type: ignore[list-item]
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and len(u.desk._stand_downs) == 1
+    assert not driver.running  # a hold still stands
+    other.last_word = "done"
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == [] and driver.running
+    driver.hold()
+
+
+# ---------------------------------------------------------------------------
+# 3. A spent seat's model, told that nothing more is asked of it
+# ---------------------------------------------------------------------------
+
+
+def test_a_spent_seat_is_stood_down_when_its_last_word_is_done_and_has_no_turn_after(tmp_path):
+    """The officer's reader's scene, the clock held throughout as an owner holds it: the station
+    was told it was stood down, a word of the captain's then opened its turns again, and it had
+    four samples of its two."""
+    u = Under(tmp_path, budget="2 samples")
+    w = u.g.world
+    u.b.wait = 0.0
+    u.b.serve("say", {"text": "A word."})
+    u.b.serve("stand_by", UNTIL)
+    u.desk.tend_stand_downs()
+    u.b.wait = 30.0
+    why = "the director's budget of 2 samples is spent"
+    _has_its_last_word(u, why)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and KEY not in director_seats(w)
+    assert not u.g.driver.running  # it stood, and stands
+    samples = u.h.agent.samples
+    with u.g.driver.lock:
+        w.submit("tell the officer: what do you see?")
+    u.b.wait = 0.0
+    for _ in range(3):
+        assert "The station is released" in u.b.serve("say", {"text": "Sir."})
+    assert u.h.agent.samples == samples
+
+
+def test_a_seat_of_hours_within_its_last_minute_is_stood_down_the_same(tmp_path):
+    u = Under(tmp_path, budget="1 hours")
+    w, driver = u.g.world, u.g.driver
+    driver.tick(3600 - 30)
+    assert not u.h.agent.released and KEY in director_seats(w)
+    u.desk.tend_stand_downs()
+    why = "the director's budget of 1 hours is spent"
+    _has_its_last_word(u, why)
+    tick = w.clock.tick
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and w.clock.tick == tick
+    assert [e for e in w.inputs if "seat_spent" in e] == [{"tick": tick, "seat_spent": KEY}]
+    driver.tick(120)
+    _the_play_again(w, u)
+
+
+def test_a_build_from_before_refuses_a_save_with_a_seat_so_ended(tmp_path, monkeypatch):
+    u = Under(tmp_path, budget="2 samples")
+    u.b.wait = 0.0
+    u.b.serve("say", {"text": "A word."})
+    u.b.serve("stand_by", UNTIL)
+    u.desk.tend_stand_downs()
+    u.b.wait = 30.0
+    _has_its_last_word(u, "the director's budget of 2 samples is spent")
+    u.desk.tend_stand_downs()
+    data = json.loads(json.dumps(u.g.world.save()))
+    replay.refuse_unknown(data)
+    monkeypatch.setattr(replay, "INPUT_KINDS", replay.INPUT_KINDS - {"seat_spent"})
+    with pytest.raises(replay.ReplayRefused):
+        replay.refuse_unknown(data)
+
+
+# ---------------------------------------------------------------------------
+# 4. The owner's exit while a director's stand-down is being asked
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("when", ["before it is told", "while it writes"])
+def test_the_owners_exit_in_a_directors_stand_down_is_told_in_the_owners_exit_words(tmp_path, when):
+    u = Under(tmp_path)
+    w = u.g.world
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    if when == "while it writes":
+        assert u.held().startswith(TOLD.replace("{reason}", REASON))
+        u.b.serve("journal", {"note": NOTE})
+    assert u.desk.ask_last_word() == 1  # the one station, asked for both
+    assert u.desk.last_words_awaited() == [f"the {OFFICER}"]
+    if when == "before it is told":
+        told = u.held()
+        assert told.startswith(remote.LAST_WORD_WORDS) and remote.LAST_WORD_HOW in told
+        assert "director" not in told
+        u.b.serve("journal", {"note": NOTE})
+    assert u.held() == remote.LAST_WORD_DONE  # let go for the owner's exit, and told so
+    assert u.desk.last_words_awaited() == []
+    assert u.desk.ask_last_word() == 0  # never a second time
+    assert u.desk.stand_down_asked() == 1
+    by, reason = remote.OWNERS_EXIT
+    assert u.h.agent.released and reason in u.h.agent.released_reason
+    assert NOTE in [e.text for e in u.h.journal.entries][-2]
+    # the director's order that waited is not given: the game is ending
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == []
+    assert [e.get("not_given") for e in _after(w.inputs)] == [True]

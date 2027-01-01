@@ -91,8 +91,9 @@ def test_a_held_seat_is_given_a_number_no_session_had_and_no_seat_of_the_voyage_
     assert e.data.get("result") == "done", e.text
     assert "its session is to be started again" in e.text and "as MCP seat 2" in e.text
     assert seats.NO_NEW_SEAT_WORDS in e.text
-    # the same seat, and nothing else of it but how often it was started again
-    assert w.director_seats[key] == held | {"number": 2, "again": 1}
+    # the same seat, and nothing else of it but how often it was started again, and where its
+    # station stood when it was (nobody has been at it: the rule of once reads that)
+    assert w.director_seats[key] == held | {"number": 2, "again": 1, "started": [0, 0]}
     assert "started again 1 time" in D.budget_words(w)
     assert w.director_seats_made == 1 and w.director_seats_again == 1
     assert _agains(w.inputs) == [{"seat": key, "number": 2}]

@@ -751,8 +751,17 @@ def replay(
         )
         for o in data.get("world_orders") or []
     }
+    # the same order given more than once in one second (the clock held, as it is when an
+    # owner or a chat director orders) may be done and then refused: each outcome in its turn,
+    # with its words (carried faults 591 and 592; `world.seats._played`)
+    world.replayed_in_turn = {}
+    for o in data.get("world_orders") or []:
+        at = (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split()))
+        world.replayed_in_turn.setdefault(at, []).append(
+            (str(o.get("result") or ""), str(o.get("words") or ""))
+        )
     world.replayed_after_last_word = {
-        (int(e.get("tick") or 0), " ".join(str(e["after_last_word"]).split()))
+        (int(e.get("said", e.get("tick")) or 0), " ".join(str(e["after_last_word"]).split()))
         for e in data.get("inputs") or []
         if "after_last_word" in e
     }
@@ -1193,6 +1202,7 @@ INPUT_KINDS = frozenset(
         "seat_admitted",
         "seat_again",
         "seat_door",
+        "seat_spent",
         "player_word",
         "binding",
         "line",
@@ -1321,6 +1331,8 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.agents import director as director_mod
 
         world.inputs.append(dict(entry))
+        if entry.get("not_given"):
+            return  # held back in play and never given: its seat was gone when its turn came
         director_mod.direct(
             world,
             str(entry["after_last_word"]),
@@ -1335,6 +1347,14 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         admitted_again(world, entry["seat_admitted"])
+        return
+    if "seat_spent" in entry:
+        # a seat whose budget was spent, ended by the desk when its station had had its last
+        # word, and not by the minute's look: ended here again, in its place among the inputs
+        from freesail.world.seats import stand_down_spent
+
+        world.inputs.append(dict(entry))
+        stand_down_spent(world, str(entry["seat_spent"]), replayed=True)
         return
     if "seat_door" in entry:
         # a director's seat held through the second command-line door (package 148; carried

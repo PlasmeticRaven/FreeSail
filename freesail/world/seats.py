@@ -342,9 +342,7 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         raise _error(f"'{m.group('n')}' is no budget; say a number of samples or hours.")
     unit = "hours" if m.group("unit").lower().startswith("hour") else "samples"
     within = _within_s(m.group("within"))
-    played = (getattr(world, "replayed_orders", None) or {}).get(
-        (int(world.clock.tick), " ".join(str(body).split()))
-    )
+    played = _played(world, " ".join(str(body).split()))
     if played != "done":
         # a seat at the captain of a hull adversarial to a human (package 74, item 6; the
         # design's §6): refused in words before any consent record is read, as the desk's
@@ -485,6 +483,38 @@ def _free_or_refuse(world: Any, target: dict[str, Any]) -> None:
         )
 
 
+_REFUSED = "not carried out: "
+
+
+def _played(world: Any, order: str) -> str | None:
+    """In a replay, this order's outcome in play ("done", "refused", "failed"); None in play.
+
+    The same order given more than once in one second has each its own outcome, in its turn
+    (carried fault 591: the outcomes were kept by (tick, order), so the last won; an order
+    done and then refused in the same second was judged anew in the replay, read a consent
+    folder a replay has not, and was refused too: the seat was lost).
+
+    And an order REFUSED in play is refused here in the play's own words, before anything is
+    read (carried fault 592: judged anew, it met the missing consent folder first, and was
+    refused for another reason than the play's: the same game and another log). A save from
+    before the outcomes' words were kept is judged as it was."""
+    from freesail.world.hulls import world_of
+
+    at = (int(world.clock.tick), order)
+    told = (getattr(world, "replayed_in_turn", None) or {}).get(at)
+    if not told:
+        return (getattr(world, "replayed_orders", None) or {}).get(at)
+    before = sum(
+        1
+        for o in getattr(world_of(world), "world_orders", None) or []
+        if (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split())) == at
+    )
+    result, words = told[min(before, len(told) - 1)]
+    if result == "refused" and words.startswith(_REFUSED):
+        raise _error(words.removeprefix(_REFUSED))
+    return result
+
+
 def _fresh_number(world: Any) -> int:
     """The number of a seat's next session: one no session of this voyage had, whether the seat
     is new or its session is started again (the desk and the harbour know a session by it)."""
@@ -561,6 +591,14 @@ def again_of(world: Any, who: str) -> tuple[str, dict[str, Any], bool, dict[str,
     return key, both[key], key in seats, target
 
 
+def _station_mark(world: Any, key: str, seat: dict[str, Any]) -> list[int]:
+    """How far the seat's station has come: its samples and its seatings so far ([0, 0] where
+    nobody has ever been at it). A session that joins takes the station, or a sample at it; a
+    session started and never joined leaves the mark as it was (`again`: once)."""
+    agent = getattr(holder_of_seat(world, key, seat), "agent", None)
+    return [int(getattr(agent, "samples", 0) or 0), int(getattr(agent, "seatings", 0) or 0)]
+
+
 def again_order(world: Any, key: str, seat: dict[str, Any]) -> str:
     """The order that starts this seat again, in the words the seat's own keeping names it by."""
     ship, station = _where(key, seat)
@@ -596,7 +634,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     m = _AGAIN.match(order)
     if m is None:
         raise _error(AGAIN_FORM)
-    played = (getattr(world, "replayed_orders", None) or {}).get((int(world.clock.tick), order))
+    played = _played(world, order)
     key, seat, held, target = again_of(world, m.group("who").strip().strip('"'))
     model, door = str(seat["model"]), str(seat.get("door") or "")
     what = seat_words(world, key, seat)[len(model) + len(" as ") :]
@@ -613,14 +651,25 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         )
     if held and played != "done":
         _rule_or_refuse(world, key, seat, what)
-    if held and seat.get("admitted") is None and int(seat.get("again", 0) or 0) >= 1:
-        # the owner's purse (the officer's reader's edge; the lead's ruling): each start of a
-        # command-line session costs the owner's key its opening, and a seat no session has
-        # ever joined could be started again without end
+    if held and played != "done" and seat.get("started") == _station_mark(world, key, seat):
+        # the owner's purse (the officer's reader's edge and its should of VERDICT-61; the
+        # lead's rulings): each start of a command-line session costs the owner's key its
+        # opening. ONCE since a session last joined the seat, or since the seat was given if
+        # none ever has: a seat whose sessions never join could be started again without end.
+        # Whether one has joined is read from the station itself (`_station_mark`), which a
+        # replay has as the play had it. The owner's own order is held to the same once.
+        if seat.get("admitted") is None:
+            raise _error(
+                f"The seat at {what} has not yet been admitted, and its session was started "
+                "again once already: it is not started a second time. The owner may look at "
+                "why no session has joined (its pane is in the harbour). 'unseat:' gives the "
+                "seat up."
+            )
         raise _error(
-            f"The seat at {what} has not yet been admitted, and its session was started again "
-            "once already: it is not started a second time. The owner may look at why no "
-            "session has joined (its pane is in the harbour). 'unseat:' gives the seat up."
+            f"The session of the seat at {what} was started again once already, and none has "
+            "joined it since: it is not started a second time until one has. The owner may "
+            "look at why no session has joined (its pane is in the harbour). 'unseat:' gives "
+            "the seat up."
         )
     if held and not door:
         raise _error(
@@ -679,6 +728,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         said = "held again as it stood when its session dropped"
     w.director_seats_again = int(getattr(w, "director_seats_again", 0) or 0) + 1
     seat["again"] = int(seat.get("again", 0) or 0) + 1  # said in the budget line
+    seat["started"] = _station_mark(world, key, seat)  # once, until a session has joined
     if played != "done":
         # an input of its own kind, as a seat's door is (`hold`): a build from before this
         # order refuses the save in words, where it would else have replayed the order to a
@@ -1407,6 +1457,31 @@ def _used(world: Any, seat: dict[str, Any], h: Any) -> int:
         return _run_s(world, seat)
     used = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
     return max(0, used - int(seat.get("samples_at", 0) or 0))
+
+
+def stand_down_spent(world: Any, key: str, replayed: bool = False) -> bool:
+    """A seat whose budget is spent (or its hours within the minute) is ended NOW, and its
+    station stood down with the budget's reason: done by the desk when the station has had
+    its last word (`agents.remote.Desk.tend_stand_downs`), which has told it "nothing more is
+    asked of you". Before this it was stood down at the next minute's look, and with the clock
+    held it was given turns after it had been told so. An input of its own kind, so that a
+    replay does it at the same point; the director's log says it first and the station is
+    stood down after, so that the acts' road gives the two as the play had them. Whether it
+    was done: not where the seat is gone or its station is no longer its model's."""
+    seat = _seats(world).get(key)
+    h = holder_of_seat(world, key, seat) if seat is not None else None
+    if seat is None or h is None or h.agent.released or h.model_name != seat.get("model"):
+        return False
+    if not replayed:
+        inputs = getattr(world, "inputs", None)
+        if inputs is not None:
+            inputs.append({"tick": world.clock.tick, "seat_spent": key})
+    why = budget_words(seat)
+    _seats(world).pop(key, None)
+    _log(world, f"The seat stood down: {seat_words(world, key, seat)}; {why}.")
+    _end_voice(world, key, seat, why)
+    h.stand_down(why, by="the director")
+    return True
 
 
 def _end_voice(world: Any, key: str, seat: dict[str, Any], why: str) -> None:
