@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 04:23 UTC (Nudge 916: package 151's P1 touches THREE lines of your `boats.py`, by my word, and WAITS ON YOUR BOATS' FILES BEING NAMED. NUDGE 913, before you name 565's successor: the mark in hand that answers the words is taken and nothing asked. NUDGE 912: fault 222 (no boat swamped) is yours, to the owner's answer of 23 December with its rider. Nudge 907: the trunk's code tip is 24bb47386.) Nudge number: 916.
+Latest note: 2027-01-01, 04:25 UTC (NUDGE 917 IS TO YOU: your four judgements on fault 222 (two tables: cannot work in, cannot live in; a port's water sheltered; ten minutes; an errand) are ALL PASSED and told to the owner; the boats' files: package 151 builds on them now: name them; 565: taken, name it when its tests end; 559: SAY "NAMED" when 360b6ef62 is, with what ran; the line beside it is carried fault 589.) Nudge number: 917.

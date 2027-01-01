@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 95 | 78 | 51 | 35 | 134 |  | 393 |
+| OPEN | 96 | 78 | 51 | 35 | 134 |  | 394 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 163 | 85 | 51 | 38 | 136 | 115 | 588 |
+| **All** | 164 | 85 | 51 | 38 | 136 | 115 | 589 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -625,6 +625,7 @@
 | 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | MOVED: into 222, the same fault, answered by the owner on 23 December | the ships session | 8b |  | numbered in error by the lead, 1 January, and corrected the same hour |
 | 587 | an officer told to engage by `tell the officer ...` cannot answer the which-ship question his order raises | OPEN | package 153 (the leave; after group A's successor) | 8b |  | entry says (numbered by the lead, 1 January; player A, by play, both trees) |
 | 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
+| 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
 
 ## List 1: open, with nobody
 
