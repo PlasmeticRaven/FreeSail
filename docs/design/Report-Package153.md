@@ -212,3 +212,16 @@ What it protected, that a visitor is never said to be nobody aboard, is held sti
 ### Group B: each mend taken out, one at a time
 
 Eighteen plants on fe356978b, and the tests of this group run on each. Seventeen turned a test red: the log read back giving all talk; the order's own line read on deck, and read back; a word told that names no hearers; an older line without hearers kept back; words aboard another ship heard here; a hail not delivered; "beyond hail" not said; a hail from below; a man aloft not heard on deck; a visitor not found by post, not spoken to, and read as ours when asked and when speaking; the accents kept; which boat goes not said in the leave, and not in the refusal. One turned none red: an answer that names no hearers. `test_an_answer_below_is_read_back_by_those_who_were_there` holds it now, and is red without it.
+
+### Beside group B: what was carried with it from group A
+
+- **An edge, left as it is.** A model that stands down and is seated again within the five minutes is told that its own words of before "were another's, who had the station before": the asking is of the seating, and the seating is another.
+- **The speed.** Six readings on a loaded machine had group A's line four in a hundred slower than the trunk with three stations seated. Looked for, and not found again. Counted, which no load disturbs: 2,000 ticks with three seated are 27.63 million calls on the trunk and 27.75 million on cc6e5d389, four in a thousand more; the look at who is there (`Harness.note_who_is_there`) is three in a thousand of the time. By the processor's own time, five rounds in turn, each the best of eight thousands of ticks:
+
+| | Ticks a second, five rounds | Mean |
+|---|---|---|
+| the trunk at 24bb47386 | 500, 471, 496, 503, 498 | 494 |
+| cc6e5d389 | 484, 488, 497, 486, 489 | 489 |
+| cc6e5d389 with the look taken out | 480, 507, 493, 483, 474 | 487 |
+
+The line is one in a hundred slower at most, less than one round differs from the next, and the look is not where it goes. The look is made each tick and for each station, and writes only on a change. To be told of the change and not look would want a word from `kept.keep`, which is package 152's.
