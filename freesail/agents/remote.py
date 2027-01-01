@@ -238,6 +238,31 @@ LAST_WORD_DONE = (
     "Your station is stood down as it is, for the owner's exit from the game; nothing more is "
     "asked of you."
 )
+# What a station is told when THE DIRECTOR stands it down (carried fault 519): THE OWNER'S
+# SENTENCES, given through the lead on 31 December 2026 and not to be reworded, the director's
+# reason put in them as it was given; between them the owner's `LAST_WORD_HOW`, unchanged.
+# Where the seat's budget is spent the reason is the game's own (`seats.budget_words`).
+DIRECTORS_LAST_WORD_WORDS = (
+    "The director is standing your station down: {reason}. If you think the journal needs "
+    "updating for your current state or intentions, do so now, otherwise, the station will be "
+    "stood down as-is."
+)
+DIRECTORS_LAST_WORD_DONE = (
+    "Your station is stood down as it is, by the director: {reason}. It may be taken again in "
+    "this game; nothing more is asked of you."
+)
+# What the API door is told when it asks for a station whose director's seat, for its model,
+# ended when its session dropped and is kept for the director (carried fault 526).
+KEPT_SEAT_WORDS = (
+    "The director's seat for {model} at the {station} ended when its session dropped, and is "
+    "kept as it stood. A door that runs on the owner's key is not admitted there outside that "
+    "seat's budget: 'seat again: {station}' (the director's order, or the owner's as 'world: "
+    "seat again: {station}') holds the seat again, and this door is then admitted under it, "
+    "its budget counted on."
+)
+# How long the director's stand-down waits for the station's last word, the clock held (the
+# owner: two minutes at most).
+DIRECTORS_LAST_WORD_WAIT_S = 120.0
 
 # The doors the API serves, in the words a consent record's runtime and a stand-down use.
 DOORS: dict[str, tuple[str, str]] = {
@@ -366,6 +391,12 @@ NOT_ADMITTED_WORDS = (
 )
 
 
+def _with_reason(words: str, reason: str) -> str:
+    """The owner's sentence with the reason in it as it was given, and one full stop after a
+    reason that ends in one."""
+    return words.replace("{reason}.", full_stop(reason))
+
+
 class DeskError(Exception):
     """A request the API refuses, in words, with the HTTP status it answers with."""
 
@@ -432,6 +463,9 @@ class Seat:
     # the owner's exit (`Desk.ask_last_word`): "" before it, then "asked", "given" (the words sent
     # to the model) and "done" (the model came back after them)
     last_word: str = ""
+    # whose stand-down the last word is of: "" the owner's exit; else the director's reason
+    # (`Desk.director_stands_down`), or the budget's (`Desk.tend_stand_downs`)
+    last_word_why: str = ""
     # the word in the last line of the brief this seat's model was last given, by which a
     # program that follows its door's shows that it holds that brief; whether one has been
     # asked for it and has not answered, and what it sent as it asked for the station; and
@@ -629,6 +663,16 @@ class Desk:
         self._answered_yes: set[tuple[Any, ...]] = set()
         # every key of a seating with the line it is in (`_seal`): each station's keys in order
         self._lines: dict[str, list[tuple[str, str]]] = {}
+        # the driver's clock, for the director's stand-down (carried fault 519): (hold, go,
+        # whether it runs, how often anybody else has set it), given by the driver that has
+        # one; None at a desk with no clock to hold, where the director's order stands a
+        # station down at once, as before
+        self.clock: tuple[Callable[[], Any], ...] | None = None
+        self._stand_downs: list[dict[str, Any]] = []
+        # the clock as the desk's first hold found it: whether it ran, and how often anybody
+        # else had set it by then (`_hold_for`, `_clock_back`)
+        self._clock_was: tuple[bool, int] | None = None
+        self._giving = False
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -661,8 +705,13 @@ class Desk:
         return w
 
     def mark(self, world: Any) -> None:
-        """Give a World the desk's default saver, where it has none (`Harness._save`)."""
+        """Give a World the desk's default saver, where it has none (`Harness._save`); and
+        the desk's asking of a last word before the director stands a station down."""
+        from freesail.agents import director as director_mod
+
         root = world_of(world)
+        if root is not None:
+            director_mod.set_last_words(root, self.director_stands_down)
         if root is not None and root not in harness_mod.DEFAULT_SAVERS:
             harness_mod.DEFAULT_SAVERS[root] = self._default_save
 
@@ -974,6 +1023,15 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
+            if not director_seat and door == "api":
+                # a door that spends the owner's key, for a model whose seat at this station
+                # ended when its session dropped and is kept for the director: admitted so,
+                # it would take the station with NO budget, its samples counted by nothing
+                # (the officer's reader; the lead's ruling of 1 January 2027). Refused in
+                # words; the order that holds the seat again admits it under its budget.
+                kept_key = seats_mod.kept_for(parent, vessel_id, name, model_name)
+                if kept_key is not None:
+                    raise DeskError(409, KEPT_SEAT_WORDS.format(model=model_name, station=name))
             started_for = self._harbour_mcp_seats.get(launch, ("", 0))[0]
             if started_for and (why := self._seat_gone_why(parent, launch)):
                 raise DeskError(409, why)
@@ -1265,8 +1323,8 @@ class Desk:
             used = used_words(seat.parent, seat.director_seat, held)
             return (
                 f" The director seats you here under the owner's grant, for {held['budget']:g} "
-                f"{held['unit']} counted from the seat's first admission ({used} used so far), run "
-                "on the owner's key; when they are spent the game stands you down with the reason."
+                f"{held['unit']} counted on from where the seat stood ({used} used so far), run on "
+                "the owner's key; when they are spent the game stands you down with the reason."
             )
         return (
             f" The director seats you here under the owner's grant, for {held['budget']:g} "
@@ -1374,6 +1432,10 @@ class Desk:
             # the one rule (`seats.taken`): a first taking admits; a station taken again under
             # the seat it had is counted on from where it stood (carried fault 547)
             held, again = seats_mod.taken(seat.parent, seat.director_seat, samples_at)
+            # a seat already spent, taken again before the minute's keeping of the seats has
+            # looked (the door dropped and came back at once, or the clock stands): the look
+            # is made here, after the taking, or each such taking had one sample more
+            spent = again and held is not None and seats_mod.spent(seat.parent, seat.director_seat)
             if held is not None:
                 said = (
                     "Taken again under the director's seat: "
@@ -1389,7 +1451,10 @@ class Desk:
         self._unkeep(seat)
         self._seal(seat, before)
         self._new_word(seat)
+        seat.last_word = seat.last_word_why = ""  # a station taken again has had none yet
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
+        if seat.director_seat and seat.parent is not None and spent:
+            seats_mod.enforce(seat.parent)
 
     # -- a station kept while its door is gone (package 152; `freesail/agents/kept.py`) ---
 
@@ -2763,6 +2828,27 @@ class Desk:
                     seat.last_word = "asked"
                     seat.bump()
                     asked += 1
+                elif seat.last_word in ("asked", "given") and seat.last_word_why:
+                    # being asked its last word for a director's stand-down (carried fault
+                    # 519), and now the GAME is ending: it is let go for the owner's exit and
+                    # told so in the owner's exit sentences, and is not asked a second time
+                    # (the officer's reader's edge, VERDICT-61: it was told the director's
+                    # word, and stood down for the director's reason). One not yet told is
+                    # told of the exit; one told already and writing is told it when it has
+                    # written.
+                    seat.last_word_why = ""
+                    seat.bump()
+                    asked += 1
+            # a director's order that waited for those stations is not given: the game ends
+            world = self.world()
+            for waits in list(self._stand_downs):
+                if any(
+                    x.last_word in ("asked", "given") and x.last_word_why for x in waits["seats"]
+                ):
+                    continue
+                self._stand_downs.remove(waits)
+                if waits["world"]() is world_of(world):
+                    self._held_and_not_given(world, waits)
         return asked
 
     def last_words_awaited(self) -> list[str]:
@@ -2797,11 +2883,246 @@ class Desk:
 
     @staticmethod
     def _last_word_to(seat: Seat) -> str:
+        why = seat.last_word_why
         if seat.last_word == "asked":
             seat.last_word = "given"
-            return f"{LAST_WORD_WORDS}\n\n{LAST_WORD_HOW}"
+            told = _with_reason(DIRECTORS_LAST_WORD_WORDS, why) if why else LAST_WORD_WORDS
+            return f"{told}\n\n{LAST_WORD_HOW}"
         seat.last_word = "done"
-        return LAST_WORD_DONE
+        return _with_reason(DIRECTORS_LAST_WORD_DONE, why) if why else LAST_WORD_DONE
+
+    def owner_stops(self, seat: Seat) -> None:
+        """The owner stops the session of a director's seat from the harbour's page
+        (`Harbour.stop_door`): the station is stood down by the owner, in the owner's name,
+        where a session that merely ends is a door's drop (carried fault 526: such a seat is
+        not kept for the director)."""
+        with self.lock:
+            if seat.phase == STATION and seat.harness is not None and not seat.released:
+                self._unkeep(seat)
+                self._let_go(seat, "the owner stopped its session", "the owner")
+                seat.bump()
+                self.changed()
+
+    # -- the director's stand-down (carried fault 519) ----------------------------------
+
+    def _ask_for_the_director(self, world: Any, keys: Sequence[str], why: str) -> list[Seat]:
+        """The stations held under these seats of the director's that can be given a last
+        word (held through the bridge, not kept for a door that is gone, not paused, not
+        asked already), each asked with the reason; those asked."""
+        asked = []
+        root = world_of(world)
+        for seat in self.seats.values():
+            if seat.released or seat.phase != STATION or seat.harness is None:
+                continue
+            if seat.director_seat not in keys or world_of(seat.parent) is not root:
+                continue
+            if seat.door != "mcp" or seat.kept_until is not None or seat.last_word:
+                continue
+            if seat.harness.agent.paused:
+                continue
+            seat.last_word, seat.last_word_why = "asked", why
+            seat.bump()
+            asked.append(seat)
+        return asked
+
+    def _clock_said(self) -> int:
+        clock = self.clock or ()
+        return int(clock[3]()) if len(clock) > 3 else 0
+
+    def _hold_for(
+        self,
+        world: Any,
+        seats: list[Seat],
+        order: str = "",
+        by: str = "",
+        spent: Sequence[tuple[Any, str]] = (),
+    ) -> None:
+        """The clock held for these stations' last word, and what is to be done when they have
+        had it: the director's `order` given, or the seats `spent` stood down. THE OWNER's
+        PAUSE IS THE OWNER's (the door's reader's should, ruled a must): the clock is given
+        back as it ran only when EVERY hold of the desk's has ended and nobody else has set it
+        meanwhile (`_clock_back`)."""
+        hold, _go, running = self.clock[:3]  # type: ignore[index]
+        said = self._clock_said()
+        if not self._stand_downs or self._clock_was is None or self._clock_was[1] != said:
+            # the first of the desk's holds; or one that finds the clock set by somebody else
+            # since the hold before it (the owner saw the game stand and set it going, and a
+            # second hold now stops it): how the clock is NOW is how the owner last left it,
+            # and is what is given back (the door's reader's must on 76f915597: marked at the
+            # first hold alone, the owner's go counted as "somebody has set it since", and the
+            # clock stood at the end with nothing to set it going)
+            self._clock_was = (bool(running()), said)
+        hold()
+        self._stand_downs.append(
+            {
+                "world": weakref.ref(world_of(world)),
+                "seats": seats,
+                "order": order,
+                "by": by,
+                "spent": list(spent),
+                "said": int(world.clock.tick),
+                "until": time.monotonic() + DIRECTORS_LAST_WORD_WAIT_S,
+            }
+        )
+        inputs = getattr(world, "inputs", None)
+        if order and inputs is not None:
+            # the save says which orders wait (the officer's reader's should, VERDICT-68: a
+            # game SAVED in the wait and opened without its checkpoint gave the order where
+            # it was said, the station released and the seat gone). Nothing is given by this
+            # mark; a replay holds the order back by it, and a game read from a save with an
+            # order still waiting tells the director (`director.waits_no_more`)
+            mark = {"tick": world.clock.tick, "after_last_word": order, "waits": True}
+            inputs.append(mark | ({"by": by} if by else {}))
+        self.changed()
+
+    @staticmethod
+    def _said_at(world: Any, waits: dict[str, Any]) -> dict[str, int]:
+        """Where the order was said, when the clock has gone on since (the owner ran the game
+        on by hand in the wait): a replay holds the order back where it was said."""
+        said = int(waits.get("said", world.clock.tick))
+        return {} if said == int(world.clock.tick) else {"said": said}
+
+    def _held_and_not_given(self, world: Any, waits: dict[str, Any]) -> None:
+        """A director's order that was held back and is not given after all: kept in the save
+        as such, so that a replay holds it back where the director said it and gives nothing,
+        as the play did. (Without it a replay gave the order where it was said: a seated
+        director's order said again in other words stood the station down at once there.)"""
+        inputs = getattr(world, "inputs", None)
+        if inputs is None or not waits.get("order"):
+            return
+        entry = {"tick": world.clock.tick, "after_last_word": waits["order"], "not_given": True}
+        entry |= {"by": waits["by"]} if waits.get("by") else {}
+        inputs.append(entry | self._said_at(world, waits))
+
+    def _clock_back(self) -> None:
+        """The last of the desk's holds has ended: the clock goes on if it ran when the first
+        of them held it, and if nobody else has set it since: an owner who paused the game in
+        the wait finds it paused, and one who set it going finds it going."""
+        if self._stand_downs or self._clock_was is None or self.clock is None:
+            return
+        (ran, said), self._clock_was = self._clock_was, None
+        if ran and said == self._clock_said():
+            self.clock[1]()
+
+    def director_stands_down(self, world: Any, order: str, by: str = "") -> bool:
+        """The director's `unseat` (asked by `director.direct` before the order is given):
+        where a station under the seats it names can be told, it is told that the director is
+        standing it down and why, the clock is held, and the order is HELD BACK: the desk
+        gives it itself when the station has had its last word (`tend_stand_downs`). Whether
+        it was held back. Nothing of the World is touched here, and a model's own leaving
+        meanwhile is as at any time."""
+        from freesail.world import seats as seats_mod
+
+        if self.clock is None or self._giving:
+            return False
+        with self.lock:
+            keys, why = seats_mod.unseat_keys(world, order)
+            root = world_of(world)
+            # a station under those seats that is being asked already has its last word
+            # still: an order said again waits for it with the first, and is answered in the
+            # same words (the officer's reader's must and the door's reader's should,
+            # VERDICT-61 and 62: the second order found nobody to ask, was given at once, and
+            # the station was stood down before it had read a word). The budget's own asking
+            # counts too.
+            waiting = [
+                x
+                for waits in self._stand_downs
+                if waits["world"]() is root
+                for x in waits["seats"]
+                if x.director_seat in keys
+                and not x.released
+                and x.last_word in ("asked", "given")
+                and x.kept_until is None
+            ]
+            asked = self._ask_for_the_director(world, keys, why) if keys and why else []
+            if asked or waiting:
+                self._hold_for(world, [*asked, *waiting], order, by)
+        return bool(asked or waiting)
+
+    def tend_stand_downs(self) -> None:
+        """Called by the driver's clock every tenth of a second, running or not, off the
+        World's lock. A seat of the director's whose budget is spent (its hours within the
+        minute) has its station told so and given its last word, the clock held, before the
+        minute's keeping of the seats stands it down. And each stand-down that waits: when
+        every station asked has come back or left, or the two minutes are gone, the
+        director's order that was held back is given (an input of its own kind, so that a
+        replay gives it at the same point) and the director told what it did; the clock goes
+        on if it ran."""
+        from freesail.agents import director as director_mod
+        from freesail.world import seats as seats_mod
+
+        if self.clock is None:
+            return
+        with self.lock:
+            world = self.world()
+            for seat in list(self.seats.values()):
+                key = seat.director_seat
+                if not key or seat.last_word or seat.released or seat.parent is None:
+                    continue
+                if world_of(seat.parent) is not world_of(world):
+                    continue
+                if not seats_mod.spent_or_nearly(seat.parent, key):
+                    continue
+                held = seats_mod._seats(seat.parent).get(key) or {}
+                asked = self._ask_for_the_director(world, [key], seats_mod.budget_words(held))
+                if asked:
+                    self._hold_for(world, asked, spent=[(seat.parent, key)])
+            for waits in list(self._stand_downs):
+                left = [
+                    s
+                    for s in waits["seats"]
+                    if not s.released and s.last_word in ("asked", "given") and s.kept_until is None
+                ]
+                if waits["world"]() is not world_of(world):
+                    # another game was begun meanwhile: nothing of this one is given, and its
+                    # hold is over at once (it waited out its two minutes, and a hold of the
+                    # new game's that ended meanwhile did not give the clock back till then)
+                    self._stand_downs.remove(waits)
+                    for x in waits["seats"]:
+                        # and its stations are asked no more: left marked, the old game's
+                        # officer was waited for at the NEW game's exit, two minutes (the
+                        # door's reader's should, VERDICT-71)
+                        x.last_word = x.last_word_why = ""
+                    self._clock_back()
+                    continue
+                if left and time.monotonic() < waits["until"]:
+                    continue
+                self._stand_downs.remove(waits)
+                order, by = waits["order"], waits["by"]
+                if order and not seats_mod.unseat_keys(world, order)[0]:
+                    # its seat is gone meanwhile (the order was said twice and the first gave
+                    # it up; the owner's own `unseat`; the model's own leaving and the look):
+                    # nothing is given, and the save says that the order was held
+                    self._held_and_not_given(world, waits)
+                    order = ""
+                if order:
+                    inputs = getattr(world, "inputs", None)
+                    if inputs is not None:
+                        entry = {"tick": world.clock.tick, "after_last_word": order}
+                        entry |= {"by": by} if by else {}
+                        inputs.append(entry | self._said_at(world, waits))
+                    self._giving = True
+                    try:
+                        did = director_mod.direct(world, order, by=by, road=director_mod.REPLAY)
+                    finally:
+                        self._giving = False
+                    had = (
+                        "without a last word from the station in two minutes"
+                        if left
+                        else "the station having had its last word"
+                    )
+                    held_by = director_mod.seated(world)
+                    notices = getattr(getattr(held_by, "agent", None), "notices", None)
+                    if isinstance(notices, list):
+                        notices.append(f"Your order '{order}' was given, {had}. {did}")
+                for parent, key in waits.get("spent") or ():
+                    # a seat whose budget is spent: its station has been told "nothing more is
+                    # asked of you", and is stood down NOW, not at the next minute's look (the
+                    # officer's reader's should, ruled in: with the clock held it was given
+                    # turns after that, 4 samples of its 2); an input of its own kind
+                    seats_mod.stand_down_spent(parent, key)
+                self._clock_back()
+                self.changed()
 
     # -- what the drivers and the viewer show ------------------------------------------
 

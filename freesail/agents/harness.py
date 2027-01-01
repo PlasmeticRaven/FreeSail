@@ -1218,7 +1218,9 @@ class Harness:
         if post.name != CAPTAIN or cap is None:
             return
         others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
-        if any(h._is_captains and not h.agent.released for h in others):
+        # (one a replay has made ahead of its time is not there yet, and has her from nobody:
+        # carried fault 595, the door's reader's play of VERDICT-70)
+        if any(h._is_captains and not h.awaited and not h.agent.released for h in others):
             return  # taken while he is away, and another has her: the marks are his who has her
         # and that other may be aboard another ship himself: let go, one marks nothing while a model
         # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
