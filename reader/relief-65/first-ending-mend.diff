@@ -1,0 +1,15 @@
+diff --git a/freesail/agents/remote.py b/freesail/agents/remote.py
+index 11cd4fc19..1d176e3d5 100644
+--- a/freesail/agents/remote.py
++++ b/freesail/agents/remote.py
+@@ -2098,7 +2098,9 @@ class Desk:
+         last = max(i for i, (k, _) in enumerate(line) if k == key)
+         t = world.clock.ship_time
+         at = f"{units.time_stamp(t)}, {t.day} {t:%B} {t.year}"
+-        for k, model in line[: last + 1]:
++        # a stand-down is of its moment: it ends what is held over at the closing it was said after,
++        # and nothing that an earlier closing holds, whose model has sat there again since
++        for k, model in line[0 if _withdraws(reply) else last : last + 1]:
+             said = self._said_to_leave.get(k)
+             if model == line[last][1] and (said is None or weight(reply) > weight(said[0])):
+                 self._said_to_leave[k] = reply, at
