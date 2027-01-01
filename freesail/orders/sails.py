@@ -65,7 +65,10 @@ def _board(ship: Any, order: Order) -> list[str]:
     from freesail.orders import fight
     from freesail.orders import navigation as N
 
-    s = fight.whom_to_board(N._world_with_lookout(ship), _said(order) or None)
+    words = _said(order)
+    if not words:
+        return []  # "her": no sail is named by words
+    s = fight.whom_to_board(ship, N._world_with_lookout(ship), words)
     return [str(s.feature.modern)] if s is not None else _chase(ship, order)
 
 

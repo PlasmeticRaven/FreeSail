@@ -1991,15 +1991,55 @@ class Lookout:
             elif self._no_enemy(world, near):
                 asked = answer
         if not asked:
-            hers = {str(s.feature.modern): s for s in self.sightings if s.seen_as == "sail"}
-            return "", hers.get(str(answer[0]["id"])) if answer else None
+            return "", self.sail_of(answer[0]["id"]) if answer else None
+        return self._which(asked, f"answer to {quoted_words(words)!r}", world), None
+
+    def _which(self, asked: list[dict[str, Any]], why: str, world: Any) -> str:
+        """The question that is asked in an order's place, each sail as she can be told."""
         named = [self.told_apart(i, world) for i in asked]
         count = {2: "Two", 3: "Three", 4: "Four"}.get(len(asked), "Several")
         return (
-            f"{count} sail answer to {quoted_words(words)!r}: {'; '.join(named[:-1])}; and "
-            f"{named[-1]}. The order is given for none of them: say which, by her colours, her "
-            "bearing or her distance."
-        ), None
+            f"{count} sail {why}: {'; '.join(named[:-1])}; and {named[-1]}. The order is given for "
+            "none of them: say which, by her colours, her bearing or her distance."
+        )
+
+    def sail_of(self, vessel_id: Any) -> Sighting | None:
+        """The sail in sight that a vessel is, or None."""
+        vid = str(vessel_id or "")
+        mine = (s for s in self.sightings if s.seen_as == "sail" and str(s.feature.modern) == vid)
+        return next(mine, None) if vid else None
+
+    def her_to_fight(self, world: Any, engaged: Any = None) -> tuple[str, Sighting | None]:
+        """ "Her", where an order for the boarders names no sail, as `meant` answers: the ship the
+        guns are laid on (`engaged`, her id); with none, the chase in hand; with none, the rule
+        for words that answer to every sail in sight: the nearest, if every other is more than
+        `FAR_BEYOND` times as far off, and else it is asked which. Never one that has struck, nor,
+        but for the ship engaged, one known for a friend (`_no_enemy`). The helm went over for the
+        nearest stranger, a friend, with the guns on the enemy (carried fault 565)."""
+        from freesail.world import relations as R
+
+        def unstruck(s: Sighting | None) -> bool:
+            v = None if s is None else R.ship_of(world, str(s.feature.modern))
+            return s is not None and not (v is not None and R._struck(v))
+
+        sail = self.sail_of(engaged)
+        if unstruck(sail):
+            return "", sail
+        heading = math.radians(_heading_deg(world, self) or 0.0)
+        found = []
+        for i in self.strangers(world, heading).get("items") or []:
+            s = self.sail_of(i["id"])
+            if unstruck(s) and not self._no_enemy(world, i):
+                found.append(i | {"judged_m": float(s.judged_m), "sail": s})
+        chased = getattr(self, "_chases", None) or {}
+        in_hand = [i for i in found if i["sail"].feature.id in chased]
+        if in_hand:
+            return "", max(in_hand, key=lambda i: chased[i["sail"].feature.id][0])["sail"]
+        found.sort(key=lambda i: i["judged_m"])
+        close = [i for i in found if i["judged_m"] <= FAR_BEYOND * found[0]["judged_m"]]
+        if len(close) > 1:
+            return self._which(close, "may be meant by 'her'", world), None
+        return "", found[0]["sail"] if found else None
 
     def _fit_to_fight(self, words: str, world: Any, placed: bool = True) -> list[dict[str, Any]]:
         """The sails in sight the words answer to that have not struck, as `strangers` lists
@@ -2023,12 +2063,17 @@ class Lookout:
         return sorted(out, key=lambda i: i["judged_m"])
 
     def _no_enemy(self, world: Any, item: dict[str, Any]) -> bool:
-        """Whether the deck knows a sail for ours, or sees on her the colours of a nation that is
-        not at war with our own."""
+        """Whether the deck knows a sail for ours or for a friend, or sees on her the colours of a
+        nation that is not at war with our own; not one that it knows for an enemy under them, by
+        her shot, the private signal or the hail (`Captain._known_enemy`)."""
         vessels = getattr(world, "vessels", None)
         v = vessels.get(str(item["id"])) if vessels is not None else None
         if self.surely_ours(world, v):
             return True
+        knows = getattr(getattr(world, "captain", None), "_known_enemy", None)
+        enemy = knows(item) if callable(knows) else None
+        if enemy is not None:
+            return not enemy
         own = getattr(getattr(world, "dealings", None), "ship_nation", None)
         nations = getattr(world, "nations", None)
         shown = item.get("nation")

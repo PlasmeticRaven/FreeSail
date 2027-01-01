@@ -775,3 +775,54 @@ def test_a_sail_found_by_her_colours_or_her_name_is_the_one_every_order_goes_to(
                 assert got == vid, (line, told.text)
                 if order.startswith(("lay", "engage")):
                     assert f"under {whose} colours" in told.text, told.text
+
+
+PLAIN_FORMS = ("lay her aboard", "lay the enemy aboard", "stand by to board", "board and carry her")
+
+
+def _shows(world, vid, nation, adjective, state):
+    from freesail.world.signals import vessel_locker
+
+    colours = vessel_locker(world.vessels.get(vid)).colours
+    colours.nation, colours.adjective, colours.state = nation, adjective, state
+    world.run(60)
+
+
+def test_her_with_no_sail_named_is_the_ship_the_guns_are_laid_on():
+    """Player A's scene (1 January 2027): the enemy under false colours on the bow, a true friend a
+    little nearer abeam. The guns were on the enemy, and `lay her aboard`, as the primer teaches it,
+    laid the helm for the friend, the nearest stranger. In each plain form, before she shows her
+    own colours and after, she is the ship engaged; and with nobody engaged and every sail under
+    a friend's colours nobody is taken."""
+    world = _fight(("frigate", "france", 33.0, 0.60), ("frigate", "britain", 90.0, 0.55))
+    _shows(world, "sail-1", "britain", "British", "false")
+    for form in PLAIN_FORMS:
+        told = world.submit(form)
+        assert told.kind == "order.rejected" and "No enemy is made out" in told.text, told.text
+    world.submit("engage the frigate on the starboard bow to starboard")
+    assert _mark_of(world) == "sail-1"
+    for nation, whose, state in (("britain", "British", "false"), ("france", "French", "shown")):
+        _shows(world, "sail-1", nation, whose, state)
+        for form in PLAIN_FORMS:
+            told = world.submit(form)
+            assert _id_of(world, told) == "sail-1", (form, told.text)
+            assert f"under {whose} colours" in told.text, told.text
+
+
+def test_her_with_no_ship_engaged_is_the_chase_or_one_plainly_meant_or_is_asked():
+    """Two enemies near one another: which is asked. The one in chase is she; one known for an
+    enemy by the private signal is one under any colours; and of a friend and one enemy the enemy,
+    though the friend is the nearer."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("brig-sloop", "france", 80.0, 0.50))
+    told = world.submit("lay her aboard")
+    assert told.kind == "order.rejected" and "may be meant by 'her'" in told.text, told.text
+    assert "a frigate" in told.text and "a brig" in told.text
+    world.submit("give chase to the brig")
+    assert _id_of(world, world.submit("lay her aboard")) == "sail-2"
+    world = _fight(("frigate", "france", 33.0, 0.60), ("frigate", "britain", 90.0, 0.30))
+    assert _id_of(world, world.submit("lay her aboard")) == "sail-1"
+    _shows(world, "sail-1", "britain", "British", "false")
+    world.lookout.__dict__["_chases"] = {}
+    assert world.submit("lay her aboard").kind == "order.rejected"
+    world.captain.recognised = {"sail-1": {"enemy": True}}
+    assert _id_of(world, world.submit("lay her aboard")) == "sail-1"
