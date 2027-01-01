@@ -568,6 +568,7 @@ Each holds a name, and the name is not what it protects. By 527 a foreign ship's
 | `tests/test_the_ship_herself.py`, a far hull told as herself | a French brig's "Commanding: Mr Bradley" | "Commanding: Mr Goff" | that she is told as herself and not as her file's ship |
 | `tests/test_company_moved.py`, four tests | the Fly's master and mate by the names the file gave | the same names, given them by `_named_as_written` | what is done with those two people |
 | `tests/test_mends_120.py`, three tests | "Mr Cannon" | `_mr_cannon` | the same |
+| `tests/test_hails.py`, a captain spoken for from where he stands (a slow test) | the Nancy's captain by the name the file gave, "Mr Bradley" | the same name, given him by one line; no assertion changed | that he speaks from the deck he stands on, and from nowhere else |
 
 "Goff" is the last word of the surname drawn, as every such name is made; "Captain Le Goff" would be better, and would change the names of ships already French. It is not touched.
 

@@ -1197,6 +1197,9 @@ def test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands(ships):
     w, v = scene(ships)
     dh = director_by(w, "a watch")
     man = v.crew.people.captain
+    # the name this was written with: her people are named from her own nation's list since
+    # package 153 (fault 527), and her captain drew another
+    man.name = "Mr Bradley"
     words = 'say as the captain of the Nancy: "Good day to you."'
 
     def until(there) -> None:
