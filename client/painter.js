@@ -684,6 +684,7 @@
         bounds: drawn.bounds,
         band_px: CAPTION_BAND_PX,
         roll: made.sea ? made.sea.roll : null,
+        heel: heel, // as she is drawn, her roll in it
         ss: ss,
         shadow_px: PICTURE_SHADOW_PX,
         total_ms: ms,

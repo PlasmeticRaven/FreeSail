@@ -120,12 +120,14 @@ SMOKING = """async (p) => {
     const o = made.others[0], h = made.heel, c = Math.cos(h), n = Math.sin(h);
     const world = (q) => [q[0], q[1] * c + q[2] * n, -q[1] * n + q[2] * c];
     const from = o.rounds[0].smokeFrom, show = G.nightShow(p.shown);
+    const flash = P.effects(graph, s.snap, o.rounds, t + dt, {}).figures
+      .filter((f) => f.cls === 'flash')[0];
     return {
+      flash: made.flashes.length ? [world(made.flashes[0].at), flash.at] : null,
       ours: made.sea.roll, hers: o.heel - s.heel,
       o: {heel: o.heel, heading: o.heading, at: o.at},
       smoke: [world(made.smoke.rounds[0].muzzle), from.muzzle],
       lamp: [world(made.night.lamps[0]), G.signalLampsOf(o.skeleton, show, dt)[0]],
-      flashes: made.flashes.length,
     };
   });
 }"""
@@ -147,13 +149,13 @@ def test_another_ships_smoke_and_signals_stay_with_her_and_are_not_carried_by_ou
         sea = viewer_sea.SeaCarry(1805).at(1000, served | {"roll_period_s": 8.2}, (0.0, 1.0))
         shown = "two lights at the mizzen peak"
         got = pg.evaluate(SMOKING, {"at": at, "sea": dict(sea), "shown": shown})
-        assert got[0]["flashes"], "her gun's flash is drawn at its moment"
+        assert got[0]["flash"], "her gun's flash is drawn at its moment"
         assert max(abs(g["ours"]) for g in got) > 0.05 and max(abs(g["hers"]) for g in got) > 0.05
         for g in got:
             o = g["o"]
             c, s = math.cos(o["heel"]), math.sin(o["heel"])
             ct, st = math.cos(o["heading"]), math.sin(o["heading"])
-            for name in ("smoke", "lamp"):
+            for name in ("smoke", "lamp", "flash") if g["flash"] else ("smoke", "lamp"):
                 put, own = g[name]
                 q = [own[0], own[1] * c + own[2] * s, -own[1] * s + own[2] * c]
                 want = [

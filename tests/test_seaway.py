@@ -306,6 +306,38 @@ def gl_game(tmp_path_factory):
     yield from held_game(tmp_path_factory.mktemp("seaway"))
 
 
+# her snapshot taken again with a swell on her beam that rolls her, and the page's own draw of her
+# watched for the heel it is given: that, her heel as served, and her roll in that sea
+HER_HEEL = """() => {
+  const A = window.FreeSailApp, G = window.ShipGL, render = G.render, given = [];
+  const s = JSON.parse(JSON.stringify(A.state.snapshot)), T = s.seaway.trains;
+  Object.assign(T.swell, {m: 2, m_to: 2, period_s: 11, period_to: 11,
+                          from: s.ship.heading + 1.5, from_to: s.ship.heading + 1.5});
+  Object.assign(s.seaway.motion, {roll_deg: 14, roll_deg_to: 14});
+  G.render = function (canvas, skeleton, facing, heel) {
+    given.push(heel);
+    return render.apply(this, arguments);
+  };
+  try { A.take(s); A.drawShip(); } finally { G.render = render; }
+  const speed = (s.ship.speed_through_water || 0) * 1852 / 3600;
+  const sw = G.seawayOf(s.seaway, s.ship.heading, speed);
+  return {given: given, heel: s.ship.heel, roll: G.seawayAt(sw, s.tick).roll};
+}"""
+
+
+def test_the_page_draws_her_with_her_roll_upon_her_heel(gl_browser, gl_game):
+    """The view's reader (VERDICT-47): her hull drawn by her served heel alone was caught by no
+    test, and what other ships make, placed with her roll, would part from her."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        got = pg.evaluate(HER_HEEL)
+        assert got["given"] and abs(got["roll"]) > 0.01, got
+        assert got["given"][-1] == pytest.approx(got["heel"] + got["roll"], abs=1e-9)
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 # her snapshot taken again with the order to fire on the down roll and a round of her first
 # starboard gun served at its tick; the rounds as the view then holds them
 ON_THE_ROLL = """() => {
