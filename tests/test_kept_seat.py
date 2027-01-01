@@ -121,8 +121,12 @@ def test_the_word_is_the_briefs_last_line_and_new_with_each_brief(s):
     b, _ = s.program()
     again = read_whole(b, b.serve("take_up", {}))
     assert BRIEF in again and WORD.search(again)[1] != s.word
-    words = {kept.new_word() for _ in range(200)}
-    assert len(words) == 200 and all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words)
+    # every word of the right shape, and drawn, not one word given again and again. (That 200
+    # draws never repeat was a claim of chance: of some three and a half million words two of
+    # 200 are the same about once in 175 runs, and were on 1 January 2027; carried fault 562.
+    # That a brief's word differs from the one before it is shown above, of the two briefs.)
+    words = [kept.new_word() for _ in range(200)]
+    assert all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words) and len(set(words)) > 1
 
 
 def _at_the_watchers(s: Seated, args: dict[str, Any]) -> None:
@@ -360,8 +364,12 @@ def test_the_memory_of_the_flag_never_outranks_consent(tmp_path, bar):
     b, _ = _flagged(s)
     s.word = WORD.search(read_whole(b, b.serve("answer", {"text": "Yes."})))[1]
     b.close()
-    # (with a drill passed, which the officer's station asks of the chat that leaves there)
-    consent.Record(WEIGHTS, "t", "2026-12-31", consent.YES, answer="Yes.", drill="passed").write(
+    # (with a drill passed, which the officer's station asks of the chat that leaves there: the
+    # NEWEST record, by what makes one newest, its date and then the order it was written in.
+    # It is given the date of the latest on file, which the play has just written, and is
+    # written after it. Until 1 January 2027 it held "2026-12-31" as a date no play could pass.)
+    latest = consent.check(WEIGHTS, tmp_path / "consent").date
+    consent.Record(WEIGHTS, "t", latest, consent.YES, answer="Yes.", drill="passed").write(
         tmp_path / "consent"
     )
     BARS[bar][0](s)

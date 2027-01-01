@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-26, 17:24 UTC (THE PLAY COPY IS MERGED ON THE TRUNK at be78f8265: nine pieces by their hashes, on six Linux shards read by the lead. `claude/trial-5` HAS NOT MOVED YET: the owner is told first; nudge 828 will ask you to make the owner's copy. Do nothing on this nudge.) Nudge number: 827.
+Latest note: 2027-01-01, 05:09 UTC (Nothing new is asked of you in nudge 926. NUDGE 920: the boats' files 9c68a67ff are taken as named (the view's reader; player A). Nudge 917 stands: name 565's successor when its tests end; SAY "NAMED" for 559's 360b6ef62; 222 when it is whole.) Nudge number: 926.
