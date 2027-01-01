@@ -29,6 +29,7 @@ from freesail.combat.ports import PORT_PLACES
 from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import deck_at, half_breadth_at_sill, interp, ports_of, rail_at, sill_at
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIG = "data/ships/brig.yaml"
@@ -616,6 +617,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(path):
     then = yaml.safe_load(before)
     _without_sw4_words(path, now, then)
     _without_item_37(now, then)
+    if path == BRIG:  # package 90, step A7: her sixteen sweeps; the merchant lists none
+        assert sweeps_taken_out(now) == (16, {"diligence class 1796": 16})
     assert _without_the_drawing(now) == _without_the_drawing(then)
     # and the hull's own keys are in their old order, the profile last (§5.1)
     assert list(now["hull"]) == [*then["hull"], "profile"]

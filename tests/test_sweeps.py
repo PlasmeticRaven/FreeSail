@@ -44,6 +44,15 @@ def _world(path=XEBEC, knots: float = 0.0):
     return make_world(7, path, sc)
 
 
+def sweeps_taken_out(new) -> tuple[int, dict[str, int]]:
+    """Old beside new, for the tests that hold a ship's file to what git had before step A7: her
+    `sweeps` section, and the number on each fit that ships them, taken out of `new`; the section's
+    number and those fits, for the test to name."""
+    fits = new["armament"]["fits"]
+    shipped = {name: fit.pop("sweeps") for name, fit in fits.items() if "sweeps" in fit}
+    return new.pop("sweeps")["number"], shipped
+
+
 def _said(world, kind: str = "ship.sweeps", since: int = 0) -> list[str]:
     return [e.text for e in list(world.log)[since:] if e.kind == kind]
 
