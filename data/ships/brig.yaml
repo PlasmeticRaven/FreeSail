@@ -2089,6 +2089,8 @@ armament:
       source: The kit's manual (docs/design/VesselCandidates.md); Winfield, British Warships in the Age
         of Sail 1793-1817, the Diligence class (UNVERIFIED from memory); Lavery, Arming and Fitting; Douglas
         1820, the crews
+      # Red, as a navy's are (the owner's V-g80): the Navy's Diligence class (Winfield).
+      carriages: red
       guns:
       # Sixteen 32-pounder carronades, eight a side (the kit's manual; Winfield, the Diligence class, UNVERIFIED from memory): 17 cwt each (from memory), the ports 8 ft 5 in apart (ZAZ4491, measured; these x are the file's, kept), five men to the pair.
       - id: gun.1.starboard

@@ -5025,7 +5025,9 @@
   // the frame, which holds every gun run out and every flag's swing instead (`actionFrame`).
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
-  var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  // a lid hauled up from hanging shut, outboard: 80 degrees (it was 70, at which nine ships' guns run
+  // out touched or passed through their lids, by up to 7 cm; at 80 every gun of every ship clears)
+  var LID_OPEN_DEG = 80;
   var LID_THICK_M = 0.06; // a lid's plank, where it is drawn a solid thing (judgement)
   // nudge 295, item 2 (V-g49): a port's face laid on her drawn side (`portFace`): a column at each
   // of her stations within it, between which her side runs straight (FACE_COLS even ones on a hull
@@ -5076,8 +5078,10 @@
 
   function gunState(snapshot, id) {
     var guns = (snapshot && snapshot.guns) || [];
-    for (var i = 0; i < guns.length; i++) if (guns[i].id === id) return guns[i];
-    return { id: id, state: "secured", loaded: false, shut: false, fired: 0 };
+    // with the colour of the set's carriages, where the snapshot says one (the owner's V-g80)
+    var red = snapshot && snapshot.carriages;
+    for (var i = 0; i < guns.length; i++) if (guns[i].id === id) return red ? Object.assign({ carriages: red }, guns[i]) : guns[i];
+    return { id: id, state: "secured", loaded: false, shut: false, fired: 0, carriages: red || undefined };
   }
 
   /** The strips of the side as drawn, by side: [{x0, x1, mid}], for a port or a hole to be
@@ -5357,6 +5361,7 @@
   var SIDE_CLEAR_M = 0.06; // a carriage's or a slide's fore end, this far within her drawn side
   var SLIDE_OF_PIVOT = 1.3; // a pivot's slide, of its gun's length
   var WITHIN_MOST_M = 3; // no thing is looked for a place within her side farther in than this
+  var BOLT_CLEAR_M = 0.12; // a breeching's ring bolt in her side, this far from its port's edge
   var ROPE_STEPS = 10; // the breeching's bight on each side, in so many straight lines
 
   /** Triangles in a gun's own axes: each corner's place and its face's normal. */
@@ -5632,11 +5637,15 @@
   /** Whether the deck a gun stands on is closed over by others for its whole length, with no waist. */
   var CLOSED = typeof WeakMap === "function" ? new WeakMap() : null;
   function closedOver(hull, gun) {
-    var profile = drawnProfile(hull), decks = (profile && profile.decks_m) || {}, own = decks[gun.deck];
-    if (!own || own.length < 2) return false;
+    var profile = drawnProfile(hull), decks = (profile && profile.decks_m) || {};
+    // her deck by its height where the gun stands: a ship in sight's guns are served with no deck's name
+    var deck = Object.keys(decks).filter(function (w) {
+      return decks[w].length > 1 && Math.abs(lineAt(decks[w], gun.x_m) - gun.deck_z_m) < 0.05;
+    })[0], own = decks[deck];
+    if (!own) return false;
     var kept = (CLOSED && CLOSED.get(profile)) || {};
     if (CLOSED) CLOSED.set(profile, kept);
-    if (kept[gun.deck] !== undefined) return kept[gun.deck];
+    if (kept[deck] !== undefined) return kept[deck];
     var a = own[0][0], b = own[own.length - 1][0], open = 0, n = 60;
     for (var i = 0; i < n; i++) {
       var x = a + ((b - a) * (i + 0.5)) / n, z = lineAt(own, x);
@@ -5646,7 +5655,7 @@
       });
       if (!over) open += 1;
     }
-    return (kept[gun.deck] = open < WAIST_SHARE * n);
+    return (kept[deck] = open < WAIST_SHARE * n);
   }
 
   /** How far along the bore's way `d` from `at`, where the bore meets her side, a thing may come
@@ -5771,14 +5780,20 @@
       var S = solidOf(gun, "fine"), H = S.hold, c = S.c, h = gun.axis_z_m - z, lines = [];
       kept.ropes = { stood: stood, lines: lines };
       if (!H) return lines;
+      // her widest port's half, where a gun's own deck is not served: no bolt stands in an opening
+      var sizes = (drawnProfile(hull) || {}).port_size_m || {}, portHalf = 0;
+      Object.keys(sizes).forEach(function (w) {
+        if (!gun.deck || w === gun.deck) portHalf = Math.max(portHalf, sizes[w][0] / 2);
+      });
       var own = dot(sub(v(breech.at[0], breech.at[1], 0), v(m.at[0], m.at[1], 0)), d), was = back(H);
       var inn = runIn(), home = dot(sub(v(inn[0], inn[1], 0), v(m.at[0], m.at[1], 0)), d);
       function at(u, s, up) {
         return v(m.at[0] + d[0] * u + d[1] * s, m.at[1] + d[1] * u - d[0] * s, z + up);
       }
       [1, -1].forEach(function (s) {
-        // made fast to ring bolts in her side beside the port, or on a pivot at its slide's fore end
-        var across = s * (port ? H.wide + 0.2 : H.outer), hb = 0.5 * h, ht = 0.34 * h, ub, ut;
+        // made fast to ring bolts in her side beside the port and clear of its opening, or on a pivot
+        // at its slide's fore end
+        var across = s * (port ? Math.max(H.wide + 0.2, portHalf + BOLT_CLEAR_M) : H.outer), hb = 0.5 * h, ht = 0.34 * h, ub, ut;
         if (port) {
           var rail = drawnRailAt(hull)(gun.x_m).z - z - 0.08;
           hb = Math.min(hb, rail);
@@ -5832,6 +5847,7 @@
         f[k] = base[k];
       });
       f.part = part;
+      if (part === "carriage" && st.carriages) f.cls += " " + st.carriages; // red, a navy's (V-g80)
       f.pts = pts;
       if (piece) f.piece = piece;
       f.sortAt = centroid(pts);

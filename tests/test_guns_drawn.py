@@ -4,6 +4,7 @@ serves and a snapshot of each state, as tests/test_view_action.py runs the plate
 
 - **Carried fault 466**: no carriage, slide, bed or plate of any gun on any armed ship comes
   through her drawn side, secured, run in, run out, and on every step of the recoil between.
+- **No gun run out touches its own lid**, hauled up over it.
 - **The solid moves as the plates do**: its muzzle stands where the gun's muzzle is served, in
   every state and half way back; a slide stays while its gun slides on it; a pivot gun trains
   about its pivot, slide and all.
@@ -247,3 +248,41 @@ def test_a_gun_off_its_carriage_lies_on_a_deck_with_its_carriage_by(tmp_path, pa
             assert barrels[g["id"]] < rail - 0.3, g["id"]
         else:
             assert barrels[g["id"]] == pytest.approx(g["deck_z_m"], abs=0.02), g["id"]
+
+
+@needs_node
+@pytest.mark.parametrize("path", ARMED)
+def test_no_gun_run_out_touches_its_lid(tmp_path, path):
+    """Every corner of a gun's iron outboard of its port stands under the lid hauled up over it: of
+    the lid's own plank, within its width and its length (the lids hung at 70 degrees lay on nine
+    ships' guns)."""
+    data = _state(path, "run out")
+    got = run_js(
+        tmp_path,
+        data,
+        """
+      const figs = P.buildSkeleton(d.graph, d.snap).figures, out = {};
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const sub = (a, b) => a.map((v, k) => v - b[k]);
+      figs.filter(f => f.part === 'lid' && f.cls === 'open').forEach(lid => {
+        const p = lid.pts, e = sub(p[1], p[0]), s = sub(p[3], p[0]);
+        let n = [e[1] * s[2] - e[2] * s[1], e[2] * s[0] - e[0] * s[2], e[0] * s[1] - e[1] * s[0]];
+        n = n.map(v => v / Math.hypot(...n) * Math.sign(n[2]));
+        const g = d.graph.guns.find(g => g.how === 'port' && g.side === lid.side
+          && g.deck === lid.deck && Math.abs(g.x_m - lid.at_x) < 0.02);
+        if (!g) return;
+        let most = -9;
+        figs.filter(f => f.kind === 'gun' && f.id === g.id && f.part === 'barrel').forEach(f =>
+          f.solid(true).forEach(a => { for (let i = 0; i < a.length; i += 6) {
+            const q = sub([a[i], a[i + 1], a[i + 2]], p[0]);
+            const u = dot(q, e) / dot(e, e), v = dot(q, s) / dot(s, s);
+            if (u >= 0 && u <= 1 && v >= 0 && v <= 1) most = Math.max(most, dot(q, n));
+          } }));
+        out[g.id] = most;
+      });
+      return out;
+    """,
+    )
+    assert got or not any(g["how"] == "port" for g in data["graph"]["guns"])
+    touching = {g: round(v, 3) for g, v in got.items() if v > -0.01}
+    assert not touching, (path, touching)

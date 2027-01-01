@@ -682,6 +682,8 @@ armament:
     cazador 1759:
       source: Winfield et al. 2023, pp. 1141-1158, the Cazador class by 1759 (book, by Lie §0); the owner's
         X-6
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's Cazador class (Winfield et al. 2023).
+      carriages: red
       guns:
       # Her class's guns by 1759 (the owner's X-6, the default): eighteen long 8-pounders, a gun at every port, and fourteen pedreros on the rail, seven a side (the class's as built in 1750: JUDGEMENT for 1759, the book giving none then). The 1750 count of sixteen 8-pounders is recorded, not filed. The 8 filed at Adye's 9 of 7 ft 6 in, 24½ cwt (JUDGEMENT, the Armada's iron 8 not read: Xeb-D §7.1), its weight listed; six men to the pair, Falconer's to a 9. The King's allowance of shot (JUDGEMENT, as every man of war's file). Each in its own port, numbered from forward, its height the port's sill (Liebre's drawn sills, Lie §5.3); plainly, the sills stand 0.89 m above the deck at side as line A puts it, high for a carriage gun (Xeb-D §7.2 item 2; for the lead, §18.3 item 6c).
       - id: gun.1.starboard
@@ -1051,6 +1053,8 @@ armament:
     # The Regulation's xebec: fourteen long 4-pounders at the seven ports of nine nearest midships, the foremost and the aftermost of each side empty (JUDGEMENT: the weight amidships), and twenty pedreros on the rail, ten a side.
     regulation 1752:
       source: Winfield et al. 2023, pp. 1134-1136, the Regulation of 5 August 1752 (book)
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's Regulation of 1752 (Winfield et al. 2023).
+      carriages: red
       guns:
       # The Regulation's xebec: fourteen long 4-pounders at the seven ports of nine nearest midships, the foremost and the aftermost of each side empty (JUDGEMENT: the weight amidships), and twenty pedreros on the rail, ten a side. Each in its own port, numbered from forward, its height the port's sill (Liebre's drawn sills, Lie §5.3); plainly, the sills stand 0.89 m above the deck at side as line A puts it, high for a carriage gun (Xeb-D §7.2 item 2; for the lead, §18.3 item 6c).
       - id: gun.2.starboard
@@ -1436,6 +1440,8 @@ armament:
     # The Regulation's xebec of eighteen: long 6-pounders at every port, and thirty pedreros, fifteen a side (Minorca's own count, and the class's count by 1759).
     regulation 1752, of 18:
       source: Winfield et al. 2023, pp. 1134-1136, the Regulation of 5 August 1752 (book)
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's Regulation of 1752 (Winfield et al. 2023).
+      carriages: red
       guns:
       # The Regulation's xebec of eighteen: long 6-pounders at every port, and thirty pedreros, fifteen a side (Minorca's own count, and the class's count by 1759). Each in its own port, numbered from forward, its height the port's sill (Liebre's drawn sills, Lie §5.3); plainly, the sills stand 0.89 m above the deck at side as line A puts it, high for a carriage gun (Xeb-D §7.2 item 2; for the lead, §18.3 item 6c).
       - id: gun.1.starboard
@@ -1965,6 +1971,8 @@ armament:
     # The África's: fourteen long Spanish 4-pounders at the seven midship ports, and four brass 4-pounders on swivels, filed as the house's swivels (JUDGEMENT, above).
     africa 1799:
       source: James 1837 vol. II p. 365 (book)
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's xebec África (James 1837 vol. II p. 365).
+      carriages: red
       guns:
       # The África's: fourteen long Spanish 4-pounders at the seven midship ports, and four brass 4-pounders on swivels, filed as the house's swivels (JUDGEMENT, above). Each in its own port, numbered from forward, its height the port's sill (Liebre's drawn sills, Lie §5.3); plainly, the sills stand 0.89 m above the deck at side as line A puts it, high for a carriage gun (Xeb-D §7.2 item 2; for the lead, §18.3 item 6c).
       - id: gun.2.starboard
