@@ -159,15 +159,15 @@ def test_the_graph_serves_the_guns_and_the_ports():
     """§7: the graph's `guns`, each with its placing and figure or why not, and `ports`."""
     ship = load_ship("data/ships/frigate-36.yaml")
     g = queries.ship_graph(ship)
-    assert len(g["guns"]) == len(ship.guns) == 40
+    assert len(g["guns"]) == len(ship.guns) == 44  # old: 40, her quarterdeck of ten (V-g82)
     for e in g["guns"]:
         assert e["how"] in ("port", "over the rail") and FIGURE_KEYS <= set(e)
         assert "package" not in e["name"] and "package" not in e["kind_words"]
     assert e["kind_words"] in ("long 9-pounder", "long 18-pounder", "32-pounder carronade")
     ports = g["ports"]
     assert (
-        len(ports) == 13 + 5
-    )  # the upper deck's and the quarterdeck's; the forecastle's are over the rail
+        len(ports) == 13 + 7
+    )  # the upper deck's and the quarterdeck's (old: five); the forecastle's are over the rail
     assert all(set(p["guns"]) == {"starboard", "larboard"} for p in ports)
 
 

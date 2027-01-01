@@ -136,9 +136,9 @@ extreme less moulded (arithmetic).
 "Upper deck 26 of 18 Pounders; Quarterdeck 8 - 9; Forecastle 2 - " and a two-figure calibre, "36"
 under them (read). The forecastle's calibre has two strokes on both copies, 12 or 18, not the 9
 above it (tentative). Winfield p. 143 has 9-pounders on the forecastle of the first pair and
-12-pounders on the second, and adds carronades, which the table does not name. Recorded only: the
-file's fit keeps every calibre and number, its quarterdeck INCORRECT by the owner's ruling
-(`Build-Ships.md` §11).
+12-pounders on the second, and adds carronades, which the table does not name. The file's fit has
+carried Winfield's quarterdeck since the owner's words V-g51 and V-g82 (`Build-Ships.md` §11); it was
+kept INCORRECT until then.
 
 ### 2.3 The titles and notes
 
@@ -865,9 +865,8 @@ For the record and for package 81, whose ports these are:
 The file's fit has its upper guns 2.75 m apart, the sheet 2.97 m. Principle 8 and §5.3 keep each
 gun's `x_m`, and truth 7-185 wants each port gun on a triple of its deck within 0.01 m. So a triple
 for the file is **the gun's own x, and the sheet's sill line and side at that x** (judgement on
-measured lines; mark `sourced` for the sill line, the place the file's). The file's quarterdeck
-stands INCORRECT by the owner's ruling, so its triples follow its pairs as they are and name
-nothing to change. Each port gun's `height_m` is now its triple's sill, by `Build-Ships.md` §5.3: a
+measured lines; mark `sourced` for the sill line, the place the file's). On the quarterdeck, put
+right to its source (V-g51, V-g82), the guns stand at the sheet's own ports. Each port gun's `height_m` is now its triple's sill, by `Build-Ships.md` §5.3: a
 height is read by nothing in the engine until SW-5's L2.
 
 | The file's gun | `x_m` | ft from AP | Nearest port of the sheet, off by (ft) | Sill above WL1 (m) | Half-breadth at the sill, plank on (m) | The file's `height_m` before her lines |
@@ -890,16 +889,20 @@ height is read by nothing in the engine until SW-5's L2.
   [-16.5, 2.51, 4.84], [-13.8, 2.42, 5.13], [-11, 2.35, 5.3], [-8.2, 2.28, 5.44], [-5.5, 2.24,
   5.52], [-2.8, 2.21, 5.57], [0, 2.19, 5.6], [2.8, 2.2, 5.6], [5.5, 2.23, 5.6], [8.2, 2.28,
   5.57], [11, 2.34, 5.48], [13.8, 2.42, 5.31], [16.5, 2.51, 4.83]
-- `quarterdeck`: the file's pairs 17 to 14, carronades, and its pair 19, the long 9s. Sill: the
-  deck at side and 0.95 ft for a carronade, 1.55 ft for a long gun, the sheet's own heights (§7.2).
-  No sheet port stands at these x; the sheet's gun ports fall at -18.18, -14.90, -9.01 and -6.35:
-  [-17.5, 4.28, 4.52], [-14, 4.15, 4.95], [-10.5, 4.05, 5.21], [-7, 3.97, 5.37], [-4.5, 4.11,
-  5.42]
-- `forecastle`: the file's pair 18 at +14.0 and its chasers at +17.5, on no drawn port: the sill 2
+- `quarterdeck`: the file's pairs 20 to 14, aft to forward, at the sheet's six ports (§8.2): the long
+  9s, pairs 19, 18, 16 and 15, in the gun ports; the carronades, pairs 20 and 17, in the two wider;
+  and pair 14, a carronade, where no sheet draws a port (**judgement**: the 3.7 m of whole bulwark
+  between the sixth port and the break of the deck, the one stretch with room for it; its sill the
+  deck at side and a carronade port's 0.95 ft):
+  [-21.49, 4.47, 3.9], [-18.18, 4.51, 4.42], [-14.9, 4.37, 4.87], [-12.02, 4.08, 5.1], [-9.01,
+  4.19, 5.31], [-6.35, 4.13, 5.38], [-4, 3.92, 5.42]
+- `forecastle`: the file's pair 21 at +14.0 and its chasers at +17.5, on no drawn port: the sill 2
   in under the rail (§7.3, `judged`):
   [14, 4.08, 5.08], [17.5, 4.25, 4.56]
-- **`port_size_m`:** `upper` [0.88, 0.75]; `quarterdeck` [0.69, 0.71], the gun ports (the carronade
-  ports [0.91, 0.90]); `forecastle` [0.69, 0.71], the quarterdeck's (judgement).
+- **`port_size_m`:** `upper` [0.88, 0.75]; `quarterdeck` [0.69, 0.71], the gun ports; `forecastle`
+  [0.69, 0.71], the quarterdeck's (judgement).
+- **`port_own_size_m`:** `quarterdeck`, the carronade ports of §7.2, and the judged one the same:
+  [-21.49, 0.91, 0.9], [-12.02, 0.91, 0.9], [-4, 0.91, 0.9]
 
 ### 8.4 The shape keys
 
@@ -1007,6 +1010,7 @@ marks:
   decks_m: judged         # the deck at side, the second line and the plank
   ports_m: judged         # the half-breadths at the sills, the file's x, the forecastle's sills
   port_size_m: judged     # the forecastle's
+  port_own_size_m: judged # the foremost quarterdeck port, which no sheet draws
   head_m: sourced
   breadth_line_m: sourced
   sections_m: judged      # the sill's point at each station; the waterlines and main breadth are measured
@@ -1062,7 +1066,7 @@ the engine until SW-5's L2). No gun's `x_m`, calibre or number moved.
 | `mizzen.mast` `x_m`, `rake_deg` | -16.0, 4.5 | **-15.38**, 2.2 to K (measured) |
 | `bowsprit` `x_m`, `height_m` | +21.0; 6.0, its outer end above the deck (7.8 m above the water) | crosses the stem at x about +22.6, its axis 4.17 m above WL1, steeved 19.5° to K; the outer end not drawn (measured) |
 | The upper-deck guns | 13 a side, 2.75 m apart from -16.5 to +16.5, `height_m` 2.4 (judgement) | 13 a side (read), 2.97 m apart from -18.57 to +17.34, 3.33 m across the main mast; sills 2.19 to 2.59 m (measured). Steel's band's 2.34 m lies between; so does the file's 2.4 |
-| The quarterdeck's guns | 8 × 32-pounder carronades, 2 long 9s, at -7.0 to -17.5 and -4.5, `height_m` 4.5: **INCORRECT by the owner's ruling, kept** | 6 ports a side from -21.49 to -6.35, sills 4.08 to 4.51 m (measured); the table's 8 × 9-pounders (read). The sills at the file's own x, 3.97 to 4.28 m. No calibre or number touched |
+| The quarterdeck's guns | 8 × 32-pounder carronades, 2 long 9s, at -7.0 to -17.5 and -4.5, `height_m` 4.5, INCORRECT: **put right since (V-g82)**, 8 long 9s and 6 carronades at the sheet's ports and one judged | 6 ports a side from -21.49 to -6.35, sills 4.08 to 4.51 m (measured); the table's 8 × 9-pounders (read) |
 | The forecastle's guns | 2 long 9s as chasers at +17.5, 2 carronades at +14.0, `height_m` 4.5 | no port (read); the rail 4.13 m and 4.30 m at those x (measured); the table's 2 of a two-figure calibre (§2.2) |
 
 These are for the lead and the owner. Nothing here moves a figure the physics or the gunnery reads

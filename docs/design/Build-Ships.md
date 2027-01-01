@@ -1872,10 +1872,11 @@ reads it too (`viewer_guns.served(..., charges)`, package 81's file, passed the 
 table's (the first pass served the table to every gun, the eight's 32-pdr carronades and swivels
 an ounce and two ounces under their files).
 
-## 11. The frigate-36's quarterdeck: not corrected
+## 11. The frigate-36's quarterdeck: corrected (V-g51, V-g82)
 
-The owner's ruling of 2026-10-25 keeps it, marked INCORRECT against Winfield 1793-1817 p. 143
-(`gen_ships.py:3819-3834`). What correcting it would move, by the generator's own rules
+Kept, marked INCORRECT against Winfield 1793-1817 p. 143, by the owner's ruling of 2026-10-25; put right
+on the owner's words of 22 December 2026 and 1 January 2027 (`Report-Ships-Guns.md`, her places and
+every figure, old beside new). What was foretold here of correcting it, by the generator's own rules
 (measured by the shared draft):
 
 | What | As the fit has it | Corrected |

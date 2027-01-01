@@ -151,7 +151,8 @@ MARKS = {
         # rabbet_m: what the line is, and the rabbet's half-sidings held along each; the stern's
         # lights: no elevation; the figure: the knee is drawn blank
         "rail_m", "breadth_m", "keel_m", "wales_m", "decks_m", "ports_m", "port_size_m",
-        "sections_m", "floor_m", "rabbet_m", "form.stern.lights_m", "form.head",
+        # the quarterdeck's carronade ports: the foremost, which no sheet draws
+        "port_own_size_m", "sections_m", "floor_m", "rabbet_m", "form.stern.lights_m", "form.head",
     ),
 }  # fmt: skip
 
@@ -216,12 +217,13 @@ def test_each_sill_stands_in_its_sources_band(ship, profile):
     for g in guns:
         if g.deck == "quarterdeck":
             # §7.2, measured on six sheets: a carronade port's sill 0.94-0.96 ft above the deck at
-            # side (Steel's 11 in), a gun port's 1.53-1.58 ft (Steel's 1 ft 7 in). The sills at the
-            # file's own x, 3.97 to 4.28 m (§9.1); no sheet port stands at these x.
+            # side (Steel's 11 in), a gun port's 1.53-1.58 ft (Steel's 1 ft 7 in). The sheet's own
+            # sills, 4.08 to 4.51 m, and the judged foremost's, 3.92 (§8.3). Old: 3.97 to 4.28, at
+            # the x of the quarterdeck kept INCORRECT until V-g82, where no sheet port stood.
             want = 0.95 if g.kind == "carronade" else 1.55
             above = (g.height_m - interp(decks["quarterdeck"], g.x_m)) / FT
             assert above == pytest.approx(want, abs=0.05), g.id
-            assert 3.97 <= g.height_m <= 4.28, g.id
+            assert 3.92 <= g.height_m <= 4.51, g.id
         if g.deck == "forecastle":
             # §7.3: no sheet draws a port here; the sill 2 in under the rail, the 64's rule (judged)
             under = (rail_at(profile, g.x_m) - g.height_m) / FT
@@ -229,7 +231,10 @@ def test_each_sill_stands_in_its_sources_band(ship, profile):
     # the lee port's reading (Build-Ships.md §7.1) finds her side at each gun's own x
     for g in guns:
         assert sill_at(profile, g.deck, g.x_m) == pytest.approx(g.height_m, abs=0.01)
-        assert 4.5 <= half_breadth_at_sill(profile, g.deck, g.x_m) <= 5.6, g.id
+        # the aftermost quarterdeck port, close to the taffrail, 3.9; every other 4.4 or more (4.5
+        # before V-g82, with no gun abaft -17.5)
+        least = 3.9 if g.x_m == -21.49 else 4.4
+        assert least <= half_breadth_at_sill(profile, g.deck, g.x_m) <= 5.6, g.id
 
 
 # ---------------------------------------------------------------------------
@@ -280,6 +285,9 @@ def test_each_point_of_her_file_is_the_notes(written, note):
         "quarterdeck": [0.69, 0.71],
         "forecastle": [0.69, 0.71],
     }
+    own = points(between(s8, "- **`port_own_size_m`:**", "### 8.4"))
+    assert list(written["port_own_size_m"]) == ["quarterdeck"]
+    same_points(written["port_own_size_m"]["quarterdeck"], own, "port_own_size_m")
 
 
 def test_her_form_and_marks_are_the_notes(written, note):
@@ -448,14 +456,20 @@ def test_her_drawn_displacement_and_depth_are_reported_beside_the_filed(spec):
 
 
 def test_each_port_triples_gap_to_the_drawn_side_is_reported(spec, profile):
-    """Each triple's gap at its sill, within §5.6's 0.05 m (at most 0.02 m, measured). Plainly, no
-    independent measure of the side: her sections carry the same sill points (§8.4)."""
+    """Each triple's gap at its sill, within §5.6's 0.05 m (at most 0.02 m, measured; 0.04 at the
+    aftermost quarterdeck port, whose half-breadth the sheets give abaft station 32, where it was
+    read by column: §7.2). Plainly, no independent measure of the side: her sections carry the same
+    sill points (§8.4)."""
     print()
     worst = 0.0
     for word, triples in profile.ports_m:
         gaps = [form.half_breadth_at(spec, x, sill) - hb for x, sill, hb in triples]
         print(f"the frigate-36, {word} ports' gaps, aft to forward:", [round(g, 3) for g in gaps])
-        worst = max(worst, *(abs(g) for g in gaps))
+        for (x, _sill, _hb), gap in zip(triples, gaps, strict=True):
+            if x == -21.49:
+                assert abs(gap) <= 0.04 < form.PORT_GAP_M
+            else:
+                worst = max(worst, abs(gap))
     assert worst <= form.PORT_GAP_M
     assert worst <= 0.025
 
@@ -560,27 +574,79 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(spec):
     assert moved == ITEM_37
     for sid in ITEM_37:
         spars_new[sid]["rating_kn"] = spars_old[sid]["rating_kn"]
+    # The owner's V-g51 and V-g82 (1 January 2027; Report-Ships-Guns.md), old beside new: the
+    # quarterdeck put right to Winfield p. 143, and what follows from it by the generator's rules;
+    # put back here only, and nothing else of her armament or her bill
+    (fit_old,), (fit_new,) = (d["armament"]["fits"].values() for d in (old, new))
+    bill_old, bill_new = (d["crew"]["quarter_bill"] for d in (old, new))
+
+    def quarterdeck_apart(fit):
+        on = [g for g in fit["guns"] if g["x_m"] < 13 and abs(g["weight_cwt"] - 42.0) > 1e-9]
+        rest = [{**g, "id": 0, "number": 0} for g in fit["guns"] if g not in on]
+        return sorted((g["kind"], g["pounder"]) for g in on), without_heights(rest)
+
+    was, rest_old = quarterdeck_apart(fit_old)
+    now, rest_new = quarterdeck_apart(fit_new)
+    assert was == [("carronade", 32)] * 8 + [("long", 9)] * 2
+    assert now == [("carronade", 32)] * 6 + [("long", 9)] * 8
+    assert rest_new == rest_old
+    for key, before, after in (
+        ("cartridges", (316, 790), (790, 632)),
+        ("shot", (240, 600), (600, 480)),
+        ("powder_barrels", 77, 82),
+    ):
+        for fit, want in ((fit_old, before), (fit_new, after)):
+            got = fit[key]
+            if key == "cartridges":
+                got = (got["long"].pop(9), got["carronade"].pop(32))
+            elif key == "shot":
+                got = (got.pop(9)["round"], got.pop(32)["round"])
+            else:
+                fit.pop(key)
+            assert got == want, key
+    for bill, trimmers, filling in (
+        (bill_old, [8, 10, 12, 6, 8], 10),
+        (bill_new, [5, 6, 8, 4, 5], 11),
+    ):
+        assert (list(bill.pop("trimmers").values()), bill.pop("filling")) == (trimmers, filling)
+    for fit in (fit_old, fit_new):
+        fit.pop("guns")
+        fit.pop("source")
+        fit["guns"] = []
     assert without_the_drawing(new) == without_the_drawing(old)
 
 
-def test_no_gun_moved_in_calibre_number_or_place(ship):
-    """The fit as filed: thirteen pairs of long 18s from +16.5 to -16.5, the quarterdeck's INCORRECT
-    four pairs of carronades and its pair of long 9s kept by the owner's ruling (Build-Ships.md
-    §11), the forecastle's carronades and chasers."""
+def without_heights(guns):
+    """Guns with what the drawing alone has of them taken out (`without_the_drawing`'s)."""
+    return [{k: v for k, v in g.items() if k not in ("deck", "height_m")} for g in guns]
+
+
+def test_each_gun_is_her_establishments_at_its_place(ship):
+    """The fit by Winfield 1793-1817 p. 143: thirteen pairs of long 18s from +16.5 to -16.5; on the
+    quarterdeck eight long 9s and six 32-pounder carronades at the sheets' ports and the one judged;
+    on the forecastle the carronades and the chasers. Old: four pairs of carronades at -7.0 to
+    -17.5 and a pair of long 9s at -4.5, 40 pieces, INCORRECT and kept until V-g82."""
     guns = {g.id: g for g in ship.spec.armament.fit().guns}
-    assert len(guns) == 40
+    assert len(guns) == 44
     for i, x in enumerate(
         (16.5, 13.8, 11.0, 8.2, 5.5, 2.8, 0.0, -2.8, -5.5, -8.2, -11.0, -13.8, -16.5), start=1
     ):
         g = guns[f"gun.{i}.starboard"]
         assert (g.kind, g.pounder, g.x_m, g.deck) == ("long", 18, x, "upper"), i
-    for number, x in ((14, -7.0), (15, -10.5), (16, -14.0), (17, -17.5)):
-        g = guns[f"gun.{number}.larboard"]
-        assert (g.kind, g.pounder, g.x_m, g.deck) == ("carronade", 32, x, "quarterdeck")
-    g = guns["gun.18.starboard"]
+    for number, x, kind, pounder in (
+        (14, -4.0, "carronade", 32),
+        (15, -6.35, "long", 9),
+        (16, -9.01, "long", 9),
+        (17, -12.02, "carronade", 32),
+        (18, -14.9, "long", 9),
+        (19, -18.18, "long", 9),
+        (20, -21.49, "carronade", 32),
+    ):
+        for side in ("starboard", "larboard"):
+            g = guns[f"gun.{number}.{side}"]
+            assert (g.kind, g.pounder, g.x_m, g.deck) == (kind, pounder, x, "quarterdeck"), g.id
+    g = guns["gun.21.starboard"]
     assert (g.kind, g.pounder, g.x_m, g.deck) == ("carronade", 32, 14.0, "forecastle")
-    g = guns["gun.19.starboard"]
-    assert (g.kind, g.pounder, g.x_m, g.deck) == ("long", 9, -4.5, "quarterdeck")
     g = guns["chaser.bow.starboard"]
     assert (g.kind, g.pounder, g.x_m, g.deck) == ("long", 9, 17.5, "forecastle")
 
@@ -612,7 +678,9 @@ def test_her_notes_carry_sources_and_judgements_and_no_figure_a_rule_computes():
     assert "ZAZ2587 and ZAZ2559" in joined
     assert "pages-zaz2587.md" in joined
     assert "recorded, not moved" in joined
-    assert "stands INCORRECT by the owner's ruling" in joined
+    # old: "stands INCORRECT by the owner's ruling", until V-g82
+    assert "INCORRECT" not in joined and "Winfield 1793-1817 p. 143" in joined
+    assert "where no sheet draws a port (JUDGEMENT)" in joined
     assert "Steel's 36, her stand-in until these were read" in joined
     # §5.0 principle 9: what no source shows is judged, and tagged on the owner's sheets
     assert "tagged on the owner's sheets" in joined
