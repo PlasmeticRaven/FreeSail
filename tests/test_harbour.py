@@ -1832,6 +1832,50 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
     assert door.state()["state"] == "stopped"
 
 
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="a door is ended there, not asked")
+def test_a_door_hears_the_stop_where_the_harbours_own_ctrl_c_is_ignored(tmp_path):
+    """Carried fault 640. A process whose Ctrl-C is ignored hands that on to what it starts: a
+    job a shell runs in the background is so, and a harbour started that way started doors
+    that never heard its stop: each was ended when the stop's wait ran out, and went without
+    its last line (`test_a_door_stopped_waits_for_its_reader...` failed so, every time, run
+    from such a job, and not by any race). The scene is played in a process of the test's own
+    that ignores its Ctrl-C, as such a job does: the door's program says its last words at
+    the stop, at once, and is not ended."""
+    import subprocess
+
+    scene = (
+        "import json, signal, sys, threading, time\n"
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        "from freesail.ui.harbour import Door\n"
+        "child = ('import time\\n'\n"
+        "         'try:\\n'\n"
+        "         '    print(\"up\", flush=True)\\n'\n"
+        "         '    time.sleep(600)\\n'\n"
+        "         'except KeyboardInterrupt:\\n'\n"
+        "         '    print(\"released the station\", flush=True)\\n')\n"
+        "door = Door('d1', 'local', 'watcher', [sys.executable, '-c', child], cwd=sys.argv[1])\n"
+        "until = time.monotonic() + 60\n"
+        "while 'up' not in door.output()[0] and time.monotonic() < until:\n"
+        "    time.sleep(0.05)\n"
+        "began = time.monotonic()\n"
+        "door.stop()\n"
+        "print(json.dumps({'lines': door.output()[0], 'took': time.monotonic() - began}))\n"
+    )
+    root = str(Path(__file__).resolve().parent.parent)
+    r = subprocess.run(
+        [sys.executable, "-c", scene, str(tmp_path)],
+        capture_output=True,
+        text=True,
+        timeout=180,
+        cwd=root,
+        env=os.environ | {"PYTHONPATH": root},
+    )
+    assert r.returncode == 0, r.stderr[-800:]
+    said = json.loads(r.stdout.strip().splitlines()[-1])
+    assert said["lines"][:-1] == ["up", "released the station"], said
+    assert said["lines"][-1].endswith(": stopped from the harbour. ==")
+
+
 def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
     """The closing line and the code are written under a lock (`Door._close`): her reader
     held inside the writing of the closing line while her state is asked for past the

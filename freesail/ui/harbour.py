@@ -607,6 +607,29 @@ JOB_REFUSED_WORDS = (
 REPORT_WAIT_S = 90.0
 
 
+# A door's program started so that it HEARS the harbour's Ctrl-C (carried fault 640). A process
+# whose own Ctrl-C is ignored hands that on to every program it starts: so does any job a
+# shell starts in the background, and so would a harbour started that way. Its doors then
+# never heard the stop, were ended when the stop's wait ran out, and went without their last
+# line (a station's "released the station" among them). Where the harbour's own Ctrl-C is
+# ignored, the door's program is started through one line that takes the default back and
+# becomes the program (the same process, the same number); elsewhere it is started as it was.
+_HEARS_CTRL_C = (
+    "import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); "
+    "os.execvp(sys.argv[1], sys.argv[1:])"
+)
+
+
+def _hearing_ctrl_c(argv: list[str]) -> list[str]:
+    if sys.platform.startswith("win"):
+        return argv
+    try:
+        ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
+    except (ValueError, OSError):
+        ignored = False
+    return [sys.executable, "-c", _HEARS_CTRL_C, *argv] if ignored else argv
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -679,7 +702,7 @@ class Door:
                 self._job = _Job()
         try:
             self.proc = subprocess.Popen(
-                self.argv,
+                _hearing_ctrl_c(self.argv),
                 cwd=str(cwd),
                 stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
                 stdout=subprocess.PIPE,
