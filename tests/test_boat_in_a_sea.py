@@ -240,3 +240,101 @@ def test_the_warning_promises_her_only_what_she_can_pull_in_the_time(boat_word, 
     w.run(B.LIVES_MIN * MIN)
     assert (w.own is ship and not ship.dealings.boat.lost) == near
     assert captain.dead == (not near)
+
+
+# -- every boat put on the water is asked the sea (the play reader's second must) -----
+
+
+@pytest.fixture
+def the_sea(monkeypatch):
+    """The sea's state and words, changed by hand, where the scene keeps none of its own."""
+    now = ["very heavy", "a very heavy sea"]
+    monkeypatch.setattr(B, "the_sea", lambda world: tuple(now))
+    return now
+
+
+TOO_MUCH = "Too much sea for the launch (a very heavy sea): she would be swamped"
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        "take possession of her",
+        "send the boat to the X with Mr Ward",
+        "go to the boat",
+        "lay out the kedge",
+    ],
+)
+def test_no_order_puts_a_boat_into_such_a_sea(the_sea, order):
+    """A prize crew went aboard a ship nearly a mile off in a sea the boat was refused in."""
+    from freesail.world.prizes import is_prize
+    from tests.test_prizes import _struck_brig
+
+    w, brig, _hull = _struck_brig()
+    w.submit("belay the kedge")
+    told = w.submit(order)
+    if order == "lay out the kedge":  # asked as the hands come to it
+        w.run(15 * MIN)
+        (why,) = [e.text for e in w.log if e.kind == "evolution.failed" and "kedge" in e.text]
+        assert "there is too much sea for the launch (a very heavy sea)" in why
+        return
+    assert told.kind == "order.rejected" and TOO_MUCH in told.text, told.text
+    # which boats it takes: one away on an errand comes home through it (carried fault 620)
+    errand = "one away on an errand already comes home" in told.text
+    assert errand == (order != "go to the boat"), told.text
+    assert not is_prize(brig)
+
+
+def test_nothing_crosses_to_a_prize_in_such_a_sea_but_over_the_rail(the_sea):
+    from freesail.world.prizes import is_prize, record_of
+    from tests.test_prizes import _struck_brig
+
+    w, brig, hull = _struck_brig()
+    the_sea[:] = ["moderate", "a moderate sea"]
+    assert w.submit("take possession of her").kind == "prize.taken"
+    assert record_of(brig)["prisoners"]
+    the_sea[:] = ["very heavy", "a very heavy sea"]
+    for order in ("take the prisoners aboard", "burn the prize", "scuttle the prize"):
+        told = w.submit(order)
+        assert told.kind == "order.rejected" and TOO_MUCH in told.text, told.text
+    assert is_prize(brig) and not brig.done
+    # grappled, her people step over the rail and no boat is wanted
+    w.ship.extra["grappled_to"] = str(brig.id)
+    assert w.submit("take the prisoners aboard").kind == "prize.prisoners_aboard"
+
+
+def test_a_rules_captain_lies_by_a_struck_ship_till_the_sea_goes_down(the_sea):
+    """He says so once, gives no order that is refused, and takes her when he can."""
+    from freesail.world.captains import Captain
+    from freesail.world.prizes import is_prize
+    from tests.test_prizes import _struck_brig
+
+    w, brig, _hull = _struck_brig()
+    captain = w.own.captain = Captain(w, "cruise off Ushant")
+    w.run(2 * MIN)
+    assert captain.commands, captain.error
+    captain.state, captain._stranger = "taking possession", brig.id
+    n = len(w.log)
+    w.run(30 * MIN)
+    said = [(e.kind, e.text) for e in list(w.log)[n:]]
+    (waits,) = [t for k, t in said if k == "captain.waits"]
+    assert waits == (
+        "Too much sea to send the launch to her (a very heavy sea); we lie by her till it goes "
+        "down."
+    )
+    assert not [t for k, t in said if k == "order.rejected" and "possession" in t]
+    assert captain.state == "taking possession" and not is_prize(brig)
+    the_sea[:] = ["moderate", "a moderate sea"]
+    for _ in range(90):  # she has not lain still for him, and he comes up with her again
+        w.run(MIN)
+        if is_prize(brig):
+            break
+    assert is_prize(brig)
+
+
+def test_the_sea_is_read_in_the_boat_that_is_in_it():
+    """It was "no sea is kept in this scenario", in the boat being swamped by it."""
+    w, _harpy = _with_a_consort(sea=True)
+    aboard = w.submit("the sea").text
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("the sea").text == aboard and "no sea" not in aboard

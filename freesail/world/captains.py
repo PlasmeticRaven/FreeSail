@@ -6127,9 +6127,16 @@ class Captain(Judgement):
         _, distance = bearing_and_distance(here, v.position)
         last_tick = int(self._business.get("steered_tick", -(10**9)))
         if distance / units.NAUTICAL_MILE > BOAT_BETWEEN_NM * 0.8:
-            if p.tick - last_tick >= 180:
-                self._business["steered_tick"] = p.tick
-                self.give(self._chase_order(p), why="to take possession of her")
+            if p.tick - last_tick < 180 or p.manoeuvre == "heaving to":
+                return
+            self._business["steered_tick"] = p.tick
+            if p.manoeuvre == "hove to":
+                # lying by her, and she has drifted out of his reach: filled away first, or the
+                # chase is refused every three minutes and he never has her
+                self._business["steered_tick"] = p.tick - 120
+                self.give("fill away", why="she is beyond a boat's pull")
+                return
+            self.give(self._chase_order(p), why="to take possession of her")
             return
         lying = p.manoeuvre in ("hove to", "heaving to")
         if not lying:
@@ -6137,9 +6144,30 @@ class Captain(Judgement):
                 self._business["possession_hove"] = p.tick
                 self.give("heave to", why="within a boat's pull of the prize")
             return
+        if self._too_much_sea_to_take_her():
+            return
         if p.tick - int(self._business.get("possession_tick", -(10**9))) >= 180:
             self._business["possession_tick"] = p.tick
             self.give("take possession of her", why="she has struck")
+
+    def _too_much_sea_to_take_her(self) -> bool:
+        """Whether no boat can be sent to the struck ship for the sea, said once: he lies by her
+        till it goes down, and gives no order every three minutes that is refused."""
+        from freesail.world.boats import too_much_sea
+
+        world = self.world
+        dealings, hull = getattr(world, "dealings", None), getattr(world, "own", None)
+        boat = dealings.boat_spec() if dealings is not None else None
+        sea = too_much_sea(world, hull, boat) if boat is not None and hull is not None else ""
+        if sea and not self._business.get("possession_sea"):
+            world.record(
+                Severity.NOTABLE,
+                "captain.waits",
+                f"Too much sea to send {boat.name} to her ({sea}); we lie by her till it goes "
+                "down.",
+            )
+        self._business["possession_sea"] = bool(sea)
+        return bool(sea)
 
     def _vessel_of(self, vid: str) -> Any:
         world = self.world

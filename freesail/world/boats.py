@@ -129,11 +129,16 @@ def is_boat(hull: Any) -> bool:
     return getattr(getattr(ship, "spec", None), "oars", None) is not None
 
 
-def the_sea(world: Any) -> tuple[str, str]:
-    """The state and the words of the game's one sea, whichever hull asks: the game's first ship
-    keeps it, and a boat's hull and a consort's have none of their own. ("", "") for no sea."""
+def the_sea_kept(world: Any) -> Any:
+    """The game's one sea, whichever hull asks: the game's first ship keeps it, and a boat's hull
+    and a consort's have none of their own. None where the scenario keeps none."""
     first = _root(world).__dict__.get("_own")
-    sea = getattr(first if first is not None else world, "sea", None)
+    return getattr(first if first is not None else world, "sea", None)
+
+
+def the_sea(world: Any) -> tuple[str, str]:
+    """The state and the words of the game's one sea (`the_sea_kept`), ("", "") for none."""
+    sea = the_sea_kept(world)
     if sea is None:
         return "", ""
     try:
@@ -164,17 +169,25 @@ def going_down(ship_hull: Any) -> bool:
     return beaten is not None or lost is not None
 
 
-def refuse_the_sea(world: Any, ship_hull: Any, spec: Any, errand: bool = False) -> None:
-    """A boat is not put into a sea she cannot live in (`cannot_live`) from a ship that swims:
-    refused in words, with the first of her ship's that does, but not for an `errand`, whose boat
-    is not chosen. From one going down her people take to the boats whatever the sea, and are lost
-    in them if it is more than they can live in (the owner, 23 December 2026)."""
-    if going_down(ship_hull):
-        return
+def too_much_sea(world: Any, ship_hull: Any, spec: Any) -> str:
+    """The one question every order that puts a boat on the water asks at its start: the sea's
+    words where it is more than she can live in (`cannot_live`) and her ship swims, else "". From
+    a ship going down her people take to the boats whatever the sea, and are lost in them if it is
+    more than they can live in (the owner, 23 December 2026)."""
+    if spec is None or going_down(ship_hull):
+        return ""
     pos = getattr(ship_hull, "position", None)
-    sea = cannot_live(world, float(getattr(spec, "length_ft", 16.0) or 16.0), pos)
+    return cannot_live(world, float(getattr(spec, "length_ft", 16.0) or 16.0), pos)
+
+
+def refuse_the_sea(world: Any, ship_hull: Any, spec: Any, errand: bool = False) -> None:
+    """A boat is not put into a sea she cannot live in (`too_much_sea`): refused in words, with the
+    first of her ship's that does. An `errand`'s boat is not chosen, and is a job and no hull: one
+    away already as the sea gets up is not swamped, which the words say (carried fault 620)."""
+    sea = too_much_sea(world, ship_hull, spec)
     if not sea:
         return
+    pos = getattr(ship_hull, "position", None)
     boats = getattr(ship_hull.ship.spec, "boats", None) or []
     live = [
         b
@@ -187,6 +200,7 @@ def refuse_the_sea(world: Any, ship_hull: Any, spec: Any, errand: bool = False) 
         f"{_cap(live[0].name)} lives in it: 'go to {live[0].name}'"
         if live
         else "Wait for it to go down"
+        + ("; one away on an errand already comes home" if errand else "")
     )
     raise OrderError(
         f"Too much sea for {spec.name} ({sea}): she would be swamped, and the ship swims. {serves}."
