@@ -51001,5 +51001,14 @@ charted rock or ledge ends it as a shoal does (Messina's road to the eastward: t
 soundings, two cables to the Braccio). The 162 departures above: every one as it was.
 
 A person's plain order is told the water on each tack where neither has a mile, and the point that
-has the most. Of the 44 of the 162 that a plain order puts ashore, 26 are told such a point, and by
-it 20 go clear; 9 are told that there is none, and 9 nothing, a tack having its mile.
+has the most: one she has three cables of water on every heading round to (`COME_TO_IT_NM`), or,
+where none such has half a mile more than the tacks, the best there is, "if she can be brought to
+it in the room she has". Of the 44 of the 162 that a plain order puts ashore, 18 are told a point
+without that doubt and by it 15 go clear; 7 with it, and 4 go clear; 8 are told that there is none,
+and 11 nothing, a tack having its mile. Left unsaid where the room is small, it cost more than it
+spared.
+
+With nothing in sight, a "tide" greater than the highest of these waters
+(`AGROUND_HIGHEST_TIDE_M`), or an account on dry land, is an account astray: a person is told that
+nobody can say how the water lies, and no tack is preferred for it (the chart's reader, verdict 48:
+25 metres of tide at Falmouth).

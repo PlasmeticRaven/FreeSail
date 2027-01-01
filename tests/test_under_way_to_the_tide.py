@@ -333,3 +333,30 @@ def test_a_plain_order_in_a_narrow_road_is_told_where_the_water_lies_and_it_is_s
         world.run(1500)
         ashore.append(any(e.kind == "ship.aground" for e in world.log))
     assert ashore == [True, False]
+
+
+def test_with_nothing_in_sight_and_the_account_astray_they_say_that_they_cannot_say():
+    """The chart's reader on b36042743: the lead over her side less the chart's sounding at a wrong
+    account was a tide of 25 metres in Falmouth's road, and from an account on dry land she was told
+    of three miles of water nearly all round her."""
+    from freesail.world.geo import destination
+
+    for bearing, miles in ((0.0, 2.0), (270.0, 3.0)):  # the town, and the fields behind Helford
+        world = _at_anchor("falmouth", "frigate-36", 270.0)
+        out = destination(world.position, bearing, miles * units.NAUTICAL_MILE)
+        world.navigation.account_now = lambda _out=out: _out
+        world.lookout.sightings.clear()
+        world.submit(PLAIN)
+        world.run(5)
+        assert not _told_of_the_water(world)
+        assert _said(world, "nobody can say how the water lies about her")
+
+
+def test_a_point_she_has_hardly_the_room_to_come_to_is_told_with_its_doubt():
+    """Messina in a wind at north: three miles of water to the eastward from where she lies, and the
+    Braccio within two cables of her on the way round to it."""
+    world = _at_anchor("messina", "frigate-36", 0.0)
+    world.submit(PLAIN)
+    world.run(5)
+    (told,) = _told_of_the_water(world)
+    assert "to the E, for three miles, if she can be brought to it in the room she has." in told

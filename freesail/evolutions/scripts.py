@@ -14128,38 +14128,57 @@ def _cast_looses_aloft(ship: Ship) -> bool:
 
 CASTS = (("starboard", 1.0), ("larboard", -1.0))
 CLEAR_RUN_NM, CLEAR_RUN_STEP_NM = 3.0, 0.1  # how far ahead her water is asked for (judgement)
+COME_TO_IT_NM = 0.3  # the room she wants on every heading round to a point she is told of
+
+
+def _where_she_lies_by_her_people(world: Any) -> tuple[Any, float] | None:
+    """Where her people have her (`where_her_people_have_her`) and how high the tide is by them:
+    what the lead over her side has more than the chart's sounding there. None where that is more
+    than the highest tide of these waters, or less than none, or the place is dry land: the account
+    is wrong, and how the water lies about her is not to be had of the chart."""
+    from freesail.world.chart import AGROUND_HIGHEST_TIDE_M, AGROUND_MARGIN_M
+
+    chart, here = world.chart, world.position
+    lead = (chart.depth_at(here) or 0.0) + float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    nav = getattr(world, "navigation", None)
+    here = nav.where_her_people_have_her() if nav is not None else here
+    sounding = chart.depth_at(here)
+    if sounding is None or sounding <= 0.0:
+        return None
+    tide = lead - sounding
+    most = AGROUND_HIGHEST_TIDE_M + AGROUND_MARGIN_M
+    return (here, max(0.0, tide)) if -AGROUND_MARGIN_M <= tide <= most else None
 
 
 def _clear_run_nm(world: Any, heading: float) -> float:
-    """How far she may stand on from where her people have her (`where_her_people_have_her`) on a
-    heading, to three miles, before the chart has less water than she draws and half as much again,
-    or a charted rock or ledge with less over it. The tide is what the lead over her side has more
-    than the chart's sounding where they have her."""
+    """How far she may stand on from where her people have her on a heading, to three miles, before
+    the chart has less water than she draws and half as much again, or a charted rock or ledge with
+    less over it. Nothing where they do not know where she lies, whichever way."""
     from freesail.world.geo import bearing_and_distance, destination
 
-    chart, here = getattr(world, "chart", None), getattr(world, "position", None)
-    if chart is None or here is None:
+    chart = getattr(world, "chart", None)
+    if chart is None or getattr(world, "position", None) is None:
         return CLEAR_RUN_NM
-    nav = getattr(world, "navigation", None)
-    lead = (chart.depth_at(here) or 0.0) + float(getattr(world, "tide_height_m", 0.0) or 0.0)
-    here = nav.where_her_people_have_her() if nav is not None else here
-    tide = max(0.0, lead - (chart.depth_at(here) or 0.0))
+    known = _where_she_lies_by_her_people(world)
+    if known is None:
+        return 0.0
+    here, tide = known
     wants = 1.5 * float(world.ship.hull.spec.draught_m)
     dangers = [
         (f.position, max(float(f.extent_m), units.CABLE))
         for f in chart.dangers_about(here, CLEAR_RUN_NM * units.NAUTICAL_MILE)
         if (head := f.head_above_datum_m()) is not None and tide - head < wants
     ]
-    run, degrees = 0.0, math.degrees(heading) % 360.0
-    while run < CLEAR_RUN_NM:
+    steps, degrees = 0, math.degrees(heading) % 360.0
+    while steps < round(CLEAR_RUN_NM / CLEAR_RUN_STEP_NM):
         ahead = destination(here, degrees, CLEAR_RUN_STEP_NM * units.NAUTICAL_MILE)
         least = chart.least_depth_along(here, ahead)
         if least is not None and least[0] + tide < wants:
             break
         if any(bearing_and_distance(ahead, at)[1] <= reach for at, reach in dangers):
             break
-        here, run = ahead, run + CLEAR_RUN_STEP_NM
-    return run
+        here, steps = ahead, steps + 1
+    return round(steps * CLEAR_RUN_STEP_NM, 1)
 
 
 class GetUnderWayScript(_AnchorScript):
@@ -14280,6 +14299,12 @@ class GetUnderWayScript(_AnchorScript):
         def miles(nm: float) -> str:
             return distance_words(max(nm, CLEAR_RUN_STEP_NM) * units.NAUTICAL_MILE)
 
+        if getattr(world, "chart", None) is not None and not _where_she_lies_by_her_people(world):
+            self.note(
+                "With nothing in sight and the lead not agreeing with the chart at the account, "
+                "nobody can say how the water lies about her."
+            )
+            return
         runs = self._runs(wind)
         if not self.params.get("tack"):
             if max(runs.values()) >= 1.0:
@@ -14288,16 +14313,34 @@ class GetUnderWayScript(_AnchorScript):
             by = close_hauled_true_angle(self.ship) + 0.5 * POINT
             points = [units.wrap_2pi(i * POINT) for i in range(32)]
             lies = [a for a in points if abs(units.wrap_pi(a - blows)) >= by]
-            most, way = max((_clear_run_nm(world, a), -i) for i, a in enumerate(lies))
+            runs_to = [_clear_run_nm(world, a) for a in lies]
+
+            def room_to(a: float) -> bool:
+                """Whether she has three cables on every heading from by the wind round to it."""
+                off = units.wrap_pi(a - blows)
+                on = [b for b in lies if units.wrap_pi(b - blows) * off > 0.0]
+                by_way = [b for b in on if abs(units.wrap_pi(b - blows)) <= abs(off) + 1e-6]
+                return all(runs_to[lies.index(b)] >= COME_TO_IT_NM for b in by_way)
+
+            enough = max(runs.values()) + 0.5
+            told = [
+                (run, room_to(a), -i) for i, (a, run) in enumerate(zip(lies, runs_to, strict=True))
+            ]
+            # a point she has the room to come to, if any has the water; else the best, in doubt
+            open_to_her = [t for t in told if t[1]]
+            most, room, way = max(open_to_her, default=(0.0, False, 0))
+            if most < enough:
+                most, room, way = max(told)
             said = (
                 f"By the wind and the chart she has water for {miles(runs['starboard'])} on the "
                 f"starboard tack and {miles(runs['larboard'])} on the larboard, and no more"
             )
-            if most >= max(runs.values()) + 0.5:
+            if most >= enough:
                 to = units.point_name(lies[-way])
+                doubt = "" if room else ", if she can be brought to it in the room she has"
                 said += (
-                    f"; to the {to}, for {miles(most)}. For that, 'belay that' and then 'get under "
-                    f"way and steer {to}'"
+                    f"; to the {to}, for {miles(most)}{doubt}. For that, 'belay that' and then "
+                    f"'get under way and steer {to}'"
                 )
             self.note(f"{said}.")
             return
@@ -14865,7 +14908,7 @@ class GetUnderWayScript(_AnchorScript):
         else:
             runs = self._runs(wind)
             tack = max(runs, key=lambda t: (runs[t], t == self.tack))
-            serves = "with the more water before her"
+            serves = "with the more water before her" if max(runs.values()) > 0.0 else ""
         if tack == self.tack:
             return
         self.tack = tack
