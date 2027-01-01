@@ -1364,7 +1364,7 @@ def bound_held_over(ship: Any, agent: Any, grant: Any, said: str) -> str:
     gone = [x for x in was if x not in {y.text for y in now}]
     if given is None and gone:
         return f"The captain's word to {'; '.join(gone)} is taken back."
-    if not bounded or any(x.text not in was for x in now):
+    if not bounded:
         for k, v in kept.items():
             setattr(agent, k, v)
         return ""
