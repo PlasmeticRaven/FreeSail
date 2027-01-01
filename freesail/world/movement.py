@@ -1893,8 +1893,11 @@ def _unbind_visit(hull: Any, person: Any, why: str, name: str = "") -> None:
     stations = getattr(hull, "stations", None)
     if stations is None or not stations.aboard(name) or stations.kind_of(name) != VOICE_KIND:
         return
+    from freesail.agents.agent import there
+
     agents = getattr(hull, "agents", None)
-    if isinstance(agents, dict) and name in agents:
+    if isinstance(agents, dict) and there(agents.get(name)) is not None:
+        # (one a replay has made ahead under that name is not there yet: carried fault 595)
         return  # a model holds the voice by a seat of its own: not this move's to end
     stations.unbind(name, why=why, quiet=True)
 

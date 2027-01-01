@@ -655,7 +655,9 @@ def _to_full(vessel: Any) -> None:
 
             laid_at_her_anchor(crew)
         brain.fold_in(crew.captain)
-    seated = any(not h.agent.released for h in crew.agents.values())
+    from freesail.agents.agent import holds_now
+
+    seated = any(holds_now(h) for h in crew.agents.values())
     crew.record(
         Severity.URGENT if seated else Severity.ROUTINE,
         "crew.promoted",
@@ -719,7 +721,9 @@ def demote(world: World, vessel: Any) -> None:
         if brain is not None:
             brain.fold_back(crew.captain)
         write_damage(vessel, crew)
-    seated = any(not h.agent.released for h in crew.agents.values())
+    from freesail.agents.agent import holds_now
+
+    seated = any(holds_now(h) for h in crew.agents.values())
     crew.awake = False
     vessel.detail = "far"  # near by distance from here, as a hull-less vessel (step 6)
     crew._far_anchored = bool(vessel.plan) and vessel.plan[0][0] == "anchor"
@@ -923,8 +927,11 @@ def stationed_always(world: Any) -> bool:
 def _stationed(vessel: Any) -> bool:
     """Whether a person is stationed on her hull (a model's or the player's seat at one of
     her stations: `hull.agents`), the second rank of the cap's order (the design's 2.6)."""
+    from freesail.agents.agent import there
+
     hull = getattr(vessel, "crew", None)
-    return bool(getattr(hull, "agents", None)) if hull is not None else False
+    agents = (getattr(hull, "agents", None) or {}) if hull is not None else {}
+    return any(there(h) is not None for h in agents.values())
 
 
 def model_held(vessel: Any) -> bool:
