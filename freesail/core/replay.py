@@ -403,7 +403,7 @@ AGENT_RULINGS = {
     **dict.fromkeys(("stationed_after_inputs", "made_after_inputs"), SAME),
     **dict.fromkeys(("station", "state", "state_words", "deck", "seatings", "door_seqs"), SAID),
     **dict.fromkeys(("model_name", "door", "last_sample_tick", "acts"), SAID),
-    **dict.fromkeys(("door_note", "stand_by_ends_turn"), THE_CLIENTS),
+    **dict.fromkeys(("door_note", "stand_by_ends_turn", "door_seal"), THE_CLIENTS),
     **dict.fromkeys(("budget_tokens", "reserve_tokens"), THE_CLIENTS),
 }
 
@@ -1040,6 +1040,13 @@ def replay(
                 start = (records.get(name) or {}).get("stationed_seq")
                 if start is not None:
                     h._start_seq = int(start)
+    if end >= int(data["end_tick"]):
+        # which door holds the key of each station as it is at the save's end (package 152)
+        from freesail.agents.harness import harnesses_of
+
+        seals = {str(r.get("ident")): r.get("door_seal") for r in agent_records(data)}
+        for _hull, h in harnesses_of(world):
+            h.door_seal = str(seals.get(str(h.ident)) or "")
     left_out.end(world, data, road == BY_ACTS)
     return world
 

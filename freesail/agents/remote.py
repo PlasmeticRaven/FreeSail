@@ -91,6 +91,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import hashlib
 import json
 import secrets
 import threading
@@ -1374,6 +1375,7 @@ class Desk:
                     + "."
                 ).strip()
         self._unkeep(seat)
+        self._seal(seat)
         self._new_word(seat)
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
 
@@ -1739,6 +1741,7 @@ class Desk:
         if seat.asking is None:
             seat.key_before = seat.key
         seat.key = _new_key()
+        self._seal(seat)
         seat.asking = dict(body)
         seat.bump()
         stream = seat.stream()
@@ -1817,6 +1820,7 @@ class Desk:
         stopped = self.stopped_words()
         self._has_come(seat)
         seat.key = _new_key()
+        self._seal(seat)
         seat.door = door
         seat.client = " ".join(str(body.get("client") or "").split()) or seat.client
         seat.door_note = str(body.get("door_note") or "").strip() or seat.door_note
@@ -1934,6 +1938,8 @@ class Desk:
                 reply = dataclasses.replace(reply, raw=f"{reply.raw or ''}\n{whole}".strip())
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
+            if _leaves(reply) and (heard := self._heard_by_its_seal(body.get("key"), reply)):
+                return heard
             seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
             # (at a station of a game that is over, nothing but a word to leave comes this far)
             over = seat.phase == STATION and not self._of_this_game(seat)
@@ -1967,6 +1973,7 @@ class Desk:
                         self._keep_no_longer(seat)
                     else:  # the door before it has the station, as if it had not been asked
                         seat.key, seat.asking = seat.key_before, None
+                        self._seal(seat)
                     return self._answer(seat, before) | {"ask_anew": True}
                 return self._taken_up(seat, body["take_up"])
             if seat.asking is not None and not seat.released:
@@ -2006,6 +2013,37 @@ class Desk:
             self._call_is_answered(seat)
             self.changed()
             return self._answer(seat, before) | out
+
+    @staticmethod
+    def _seal(seat: Seat) -> None:
+        """The station's own mark of the key its door has now (`Harness.door_seal`)."""
+        if seat.harness is not None:
+            seat.harness.door_seal = _sealed(seat.key)
+
+    def _heard_by_its_seal(self, key: Any, reply: Reply) -> dict[str, Any] | None:
+        """A word to leave from a door that this desk knows no seat of in the game in play, heard by
+        the station whose save has the mark of its key (carried fault 593): the game was closed
+        and its save opened again, in this program or another, and the game is the one that it was
+        said of. Written there as any leaving, held or let go, so that the save refuses one that
+        left for good, asks one that left plainly, and gives nobody what it held. None where no
+        station has that mark: another game, or a station another door has had since."""
+        world = self.world()
+        key = str(key or "")
+        if not key or any(s.key == key and self._of_this_game(s) for s in self.seats.values()):
+            return None
+        h = next((h for _, h in harness_mod.harnesses_of(world) if _opens(key, h.door_seal)), None)
+        if h is None:
+            return None
+        name = h.station.name
+        seat = Seat(name, h.model_name, h.door, world=h.world, parent=world, key=key, address=name)
+        seat.harness, seat.phase = h, STATION
+        h.save_fn = self._saver(seat)
+        if h.agent.released:
+            words = h.heard_after_release(reply, h.model_name) or self.released_words(seat)
+        else:
+            words = str(self._stopped_reply(seat, reply, "")["words"])
+        self.changed()
+        return self._answer(seat, len(seat.stream())) | {"out_of_turn": True, "words": words}
 
     def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
         """A leaving for good sent after the consent conversation has closed with no
@@ -2951,9 +2989,22 @@ def _reconnected(seat: Seat | None, model_name: str) -> bool:
     return seat.held_at > 0 and time.monotonic() - seat.held_at <= RECONNECT_S
 
 
+def _sealed(key: str, salt: str = "") -> str:
+    """A mark of a seating's key for the save: a salt of its own, and the digest of the two. The
+    key is sixteen random bytes, so that nothing of it is to be had from the mark, and the mark
+    opens no door (`_opens`)."""
+    salt = salt or secrets.token_hex(8)
+    return f"{salt}:{hashlib.sha256(f'{salt}:{key}'.encode()).hexdigest()}"
+
+
+def _opens(key: str, seal: str) -> bool:
+    salt, _, _digest = str(seal or "").partition(":")
+    return bool(salt) and secrets.compare_digest(_sealed(key, salt), str(seal))
+
+
 def _new_key() -> str:
     """A seating's key: sixteen random bytes in hex. It is the door's alone, and enters
-    neither a save nor a transcript."""
+    neither a save nor a transcript (a save has a mark of it, `_sealed`)."""
     return secrets.token_hex(16)
 
 

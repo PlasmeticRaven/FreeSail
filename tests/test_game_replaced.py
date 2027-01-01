@@ -471,6 +471,110 @@ def test_a_word_to_leave_is_written_in_the_game_it_was_said_of(tmp_path, door, r
     _opened_after(s.g, seat, how)
 
 
+def _started_again(s, tmp_path: Path, path: Path | str, road: str) -> Game:
+    """The game's program started again from a save, with the chat's old bridge still there."""
+    g = Game(tmp_path)
+    if road == "the checkpoint":
+        world, report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+    else:
+        world = replay.replay(replay.load_file(path), ship_factory, road=getattr(replay, road))
+    g.driver.replace_world(world)
+    s.b.game.http = g.http
+    return g
+
+
+@pytest.mark.parametrize("how", WAYS)
+@pytest.mark.parametrize("first", [True, False], ids=["the next call", "after it was told"])
+@pytest.mark.parametrize("saved", ["at the closing", "with it seated"])
+@pytest.mark.parametrize("road", ["the checkpoint", "BY_TRANSCRIPT", "BY_ACTS"])
+def test_a_leaving_after_the_program_was_started_again_is_written(
+    tmp_path, road, saved, first, how
+):
+    """Carried fault 593: the game closed, its program started again from that save, and a chat
+    still there that says that it leaves: nobody is given what it held, for it or after it."""
+    s = Seated(tmp_path)
+    if saved == "at the closing":
+        _end(s.g)
+        path = s.seat.saves[-1]
+    else:
+        path = tmp_path / "mine.json"
+        replay.save_to_file(s.g.world, path)
+    key = s.b.game.key
+    assert all(key.encode() not in p.read_bytes() for p in tmp_path.rglob("*") if p.is_file())
+    g = _started_again(s, tmp_path, path, road)
+    officer = g.driver.world.agents[OFFICER]
+    assert officer.agent.has_deck or officer.agent.deck_held_over
+    if not first:
+        assert s.b.serve("readings", {}) == _notice("readings")
+    name, args = WAYS[how]
+    said = s.b.serve(name, args).removesuffix(AGAIN)
+    assert said == _heard(how, "ended" if saved == "at the closing" else "")
+    s.b.serve("readings", {})
+    assert officer.agent.released and officer.agent.seatings == 1
+    assert officer.agent.held_over is None
+    seat = remote.Seat(OFFICER, WEIGHTS, "mcp", harness=officer)
+    seat.saves = [officer.last_save]
+    _opened_after(g, seat, how)
+
+
+def test_a_mark_that_is_not_its_own_writes_nothing(tmp_path):
+    """Another seating's door, and a save from before there was a mark: nothing is written and
+    nothing given, and the chat is told as it is where no game has its seat."""
+    s, other = Seated(tmp_path / "a"), Seated(tmp_path / "b")
+    path = tmp_path / "other.json"
+    replay.save_to_file(other.g.world, path)
+    bare = replay.load_file(path)
+    assert bare["agents"][0].pop("door_seal")
+    for of, save in ((s, replay.load_file(path)), (other, bare)):
+        g = Game(tmp_path / "again")
+        g.driver.replace_world(replay.replay(save, ship_factory))
+        officer, log = g.driver.world.agents[OFFICER], g.driver.world.log
+        of.b.game.http, told = g.http, []
+        of.b.tell_owner = told.append
+        before = log.digest(), officer.agent.released, officer.agent.has_deck
+        name, args = WAYS["opt_out for good"]
+        _said_as_it_left(name, args, of.b.serve(name, args), told, RESTARTED)
+        assert (log.digest(), officer.agent.released, officer.agent.has_deck) == before
+        assert of.b.phase == M.STOPPED
+
+
+@pytest.mark.parametrize("how", WAYS)
+@pytest.mark.parametrize("first", [True, False], ids=["the next call", "after it was told"])
+def test_a_leaving_after_the_same_game_is_opened_again_is_written_in_it(s, first, how):
+    """Ended at the harbour and its save opened there again: the game in play is the one that the
+    leaving is said of, and has it; and not only the World that was put away."""
+    seat = s.seat
+    _end(s.g)
+    choice = {"load": str(seat.saves[-1])}
+    assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+    world = s.g.driver.world
+    assert world.agents[OFFICER].agent.deck_held_over
+    if not first:
+        assert s.b.serve("readings", {}) == _notice("readings")
+    name, args = WAYS[how]
+    assert s.b.serve(name, args).removesuffix(AGAIN) == _heard(how, "ended")
+    assert world.agents[OFFICER].agent.held_over is None
+    b = s.program()[0]  # in the game as it is, with no save opened
+    gate = {"stand_down": remote.STATION, "opt_out for good": M.STOPPED}
+    assert b.phase == gate.get(how, remote.CONSENT) and not world.agents[OFFICER].agent.has_deck
+
+
+def test_a_door_that_came_after_has_the_station_and_the_old_ones_word_ends_nothing(tmp_path):
+    """The mark is of the door that has the key now: once another program of the same model is
+    seated, the older chat's leaving is not written over its head."""
+    s = Seated(tmp_path)
+    path = tmp_path / "mine.json"
+    replay.save_to_file(s.g.world, path)
+    g = _started_again(s, tmp_path, path, "the checkpoint")
+    client = GameClient("http://localhost:8000", OFFICER, http=g.http)
+    newer = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    assert BRIEF in read_whole(newer, newer.serve("state", {}))
+    officer = g.driver.world.agents[OFFICER].agent
+    said = s.b.serve("opt_out", {"reason": "Enough.", "final": True})
+    assert not officer.released and officer.has_deck and "is held by" in said
+
+
 @pytest.mark.parametrize("door", ["mcp", "api", "runner"])
 def test_a_stand_down_with_no_note_is_a_word_to_leave_there(tmp_path, door):
     """An officer with the deck is asked for a note first, where there is a watch to hand over: in
