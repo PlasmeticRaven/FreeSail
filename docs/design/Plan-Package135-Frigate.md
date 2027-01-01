@@ -250,6 +250,9 @@ hers alone, and neither needs touching.
   painter made the view's programs anew for every picture, two thirds of its time. It now keeps its
   canvas, and a test holds that a picture is the same to the last pixel whatever was drawn
   before it.
+- **Saves:** her channels and the walls under her decks are kept in a save and given to an older
+  one; a checkpoint holds only the kinds of thing on a list, and her channel is now on it
+  (`freesail/core/checkpoint_names.py`; without it a frigate's checkpoint was refused).
 - **The code:** three new files, `client/rigging.js`, `client/inside.js` and `client/water.js`, hold
   the shapes;
   `client/shipgl.js` draws them, cuts the ports and lights her.

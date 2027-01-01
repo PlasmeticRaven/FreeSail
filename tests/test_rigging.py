@@ -386,3 +386,18 @@ def test_the_words_under_the_pointer_know_her_rigging_and_her_gun_deck(small_pag
     assert {"main shrouds (starboard side)", "main channel (starboard side)"} <= off.keys()
     assert any(k.startswith("hull side") for k in off) and any("gun" in k for k in off)
     assert {"a deck beam", "the deck over, from beneath", "a bulkhead"} <= under.keys()
+
+
+def test_a_frigates_game_is_taken_up_again_from_her_checkpoint(tmp_path):
+    """Her channels are kept in a checkpoint and come back from it (a checkpoint holds only the
+    kinds of thing on `checkpoint_names.ADMITTED`; hers was not among them, and a frigate's was
+    refused), with the walls under her raised decks."""
+    from test_seaway import _pose
+
+    w = _pose()
+    was = w.ship.spec
+    _header, again = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "her.checkpoint"))
+    now = again.ship.spec
+    assert [s.channel for s in now.spars] == [s.channel for s in was.spars]
+    assert any(s.channel for s in now.spars)
+    assert now.hull.bulkheads_m == was.hull.bulkheads_m is not None
