@@ -453,7 +453,8 @@
   function endGame(loseUnsaved) {
     $("btn-end").disabled = true;
     $("btn-end-sure").hidden = true;
-    show($("end-words"), "Ending the game...");
+    show($("end-words"), "Ending the game... A model at a station may write in its journal first " +
+      "(two minutes at most).");
     $("end-words").classList.remove("refusal");
     return api("POST", "/api/harbour/end", { lose_unsaved: !!loseUnsaved }).then(function (r) {
       show($("end-words"), r.lines.join("\n"));
