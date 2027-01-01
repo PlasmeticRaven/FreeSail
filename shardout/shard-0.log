@@ -1,0 +1,44 @@
+bringing up nodes...
+bringing up nodes...
+
+.....F.....................                                              [100%]
+=================================== FAILURES ===================================
+_ test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns _
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+station_gale = <freesail.core.world.World object at 0x7f40b054a5d0>
+
+    def test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns(station_gale):
+        """The doctrine's rows: a gale with sea room (the land to leeward beyond
+        `sea_room_nm`) heaves her to; the land within `lee_shore_nm` to leeward while she lies
+        to fills her away (on passage, then beating for the station to windward); the two
+        thresholds apart (`no sea room` against `lee shore`) so that she does not heave to and
+        fill away by turns at one line. She never takes the ground. The lead's finding on the
+        way (docs/dev/TuningNotes.md, package 40c): between the turns she lay aback with no
+        way for hours and was driven up-Channel at four knots. Since package 37p she lies
+        a-try under the close-reefed main topsail and the storm staysails for five hours,
+        drifting at a knot and a half over the ground, and is aback eleven minutes in the
+        twenty hours, never three together. Since package 88 she is tacked and never worn with
+        the land within the room a wear takes under her lee, puts about for the land on her bow
+        or a danger ahead by the chart, and never takes the ground; filled away in the gale's
+        tail she lies aback by turns for two hours (70 lines in the day), 58b's gale book's
+        ground, said in the notes."""
+        w = station_gale
+        st = states(w)
+        assert st[:5] == TRIAL_STATION_GALE_FIRST_STATES
+        assert "beating" in {s for _, s in st}
+        assert not [e for e in w.log if e.kind == "ship.aground"]
+        assert [e.tick for e in w.log if e.kind == "ship.hove_to"]
+        assert len(w.log) == TRIAL_STATION_GALE_LINES
+>       assert digest_as_pinned(
+            w.log.digest()[:16], TRIAL_STATION_GALE_DIGEST
+        )  # the reference system's
+E       AssertionError: assert False
+E        +  where False = digest_as_pinned('d5bc3e5fec060e6b', 'f124558b58d8c6d5')
+
+tests/test_captain_trials.py:345: AssertionError
+xdist groups: 4 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 11
+=========================== short test summary info ============================
+FAILED tests/test_captain_trials.py::test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns@test_captain_trials.py::station_gale
+1 failed, 26 passed in 1528.53s (0:25:28)
+exit 1
