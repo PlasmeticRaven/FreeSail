@@ -525,8 +525,12 @@ def run_interactive(
             left = again.left_harness or (
                 world.agents.get(again.left_at) if world is not None else None
             )
+            verdict = asked.verdict if asked is not None else ""
+            said = {} if world is None else harness_mod.unanswered(world, identity)
             if left is not None:
-                left.door_act("asked", identity, asked.verdict if asked is not None else "")
+                left.door_act("asked", identity, verdict)
+            if world is not None:  # and of any other station it left: one answer is for all
+                harness_mod.answer_leavings(world, identity, verdict, said)
         if record is None:
             return EXIT_NO_CONSENT
     else:
@@ -825,7 +829,10 @@ def run_turn(args: argparse.Namespace, wall: Callable[[], float] | None = None) 
         elif new_reply is not None and h.agent.released:
             # the token or opt_out sent after the release, by the identity that held the
             # station, is heard all the same (package 117; `Harness.heard_after_release`)
-            heard_after = h.heard_after_release(new_reply, args.model_name or "")
+            who = args.model_name or ""
+            on_record = consent.check(who, Path(args.records)) if who else None
+            yes = on_record is not None and on_record.verdict == consent.YES
+            heard_after = h.heard_after_release(new_reply, who, yes)
         if h.agent.released and new_reply is None:
             # a released station taken again by the game's one rule (package 37g): at
             # once when no question is owed; where one is, in words, for the interactive
