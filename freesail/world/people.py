@@ -1806,6 +1806,7 @@ class People:
     def captain_moves(self, below: bool) -> tuple[str, dict[str, Any]]:
         """`go below` and `come on deck`: the captain between the cabin and the quarterdeck."""
         from freesail.orders.errors import OrderError
+        from freesail.world.movement import ALOFT_PLACES, DECK_PLACES
 
         captain = self.captain
         want = "cabin" if below else "quarterdeck"
@@ -1814,12 +1815,15 @@ class People:
         if captain.occupied and captain.task == WRITING:
             # his writing is his own to leave (package 65, step 6), unlike a sight's working
             self.free(captain)
+        from_the_deck = captain.where in DECK_PLACES or captain.where in ALOFT_PLACES
         captain.where = want
         text = "The captain came on deck."
         if below:
-            from freesail.world.reports import deck_as_the_captain_goes_below
+            from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
 
-            deck = deck_as_the_captain_goes_below(self.world)
+            deck = THE_OFFICERS_DECK
+            if from_the_deck:  # and not from the gunroom to the cabin, the deck taken back there
+                deck = deck_as_the_captain_goes_below(self.world)
             text = f"The captain went below to his cabin; {deck}."
         return text, {"person": captain.to_dict(), "place": want}
 

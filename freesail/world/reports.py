@@ -606,6 +606,9 @@ def _ships_state(ship: Any) -> str:
     return f"the ship {state}, the deck {deck}, {tail}"
 
 
+THE_OFFICERS_DECK = "the deck is the officer of the watch's"
+
+
 def deck_as_the_captain_goes_below(world: Any) -> str:
     """Whose the deck is as the captain leaves it for below, in the words of the log's line; and it
     is given there and then to the officer whose station a model or the player holds, where no
@@ -619,7 +622,7 @@ def deck_as_the_captain_goes_below(world: Any) -> str:
     from freesail.orders.errors import OrderError
     from freesail.world import knowledge
 
-    officers = "the deck is the officer of the watch's"
+    officers = THE_OFFICERS_DECK
     if not getattr(world, "agents", None) and getattr(world, "player_seat", None) is None:
         return officers
     seated = {n: h for n in officer_stations(world) if (h := holder_of(world, n)) is not None}
@@ -1363,8 +1366,15 @@ def keep_captains_word(
     asked = _he_was_asked(ship, agent, words, speaker)
     if asked:
         return _his_yes(ship, agent, words, asked)
+    back = [x for x in _kept(agent) if x.once] if leave.thinks_better(words) else []
+    if back:  # "Aye", and then "No, wait"
+        _keep(agent, [x for x in _kept(agent) if not x.once])
+        agent.ordered = [n for n in agent.ordered if n not in {x.n for x in back}]
     meant = whom_he_means(ship, agent, words)
     change = _his_word(ship, agent, meant)
+    if back:
+        ended = (*change.ended, *(x.text for x in back if x.text not in change.ended))
+        change = change._replace(ended=ended)
     if not any(_FOR_HIM.search(x) for x in change.given):
         return change
     # nobody has been named, and "him" is nobody
@@ -1424,9 +1434,9 @@ def _said_in(e: Any) -> str:
 
 
 def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | None) -> str:
-    """The one order that a captain's plain yes is leave for (the lead's ruling of 31 December
-    2026): named, and no other with it, by the last words said within the ship, which are this
-    station's to him. "" where his words are more than a yes, or any of that is not so."""
+    """The one order that a captain's plain yes is leave for (the lead's ruling of 1 January 2027):
+    the one that the last words said within the ship, which are this station's to him, ask leave
+    for. "" where his words are more than a yes, or any of that is not so."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
@@ -1442,7 +1452,7 @@ def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | N
     data = (last.data if last is not None else None) or {}
     if not mine or data.get("speaker") != mine or data.get("station") != "captain":
         return ""
-    return leave.the_one_named(ship, load_vocabulary(), _said_in(last))
+    return leave.the_one_asked(ship, load_vocabulary(), _said_in(last))
 
 
 def _his_yes(ship: Any, agent: Any, words: str, order: str) -> Any:

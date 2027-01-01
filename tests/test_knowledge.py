@@ -2851,7 +2851,7 @@ def test_the_captains_answer_is_his_word_and_a_yes_put_off_is_said_to_be_none(
     """The play reader, 23 December: the refusal sends an officer to ask, a model captain answers
     "Yes, tack ship", both believe leave was given, and the officer is refused. His answer is his
     word like any other, and the log says what it gave; a yes alone is leave for the one order he
-    was asked for, once (the lead's ruling of 31 December, carried fault 520); one with more words
+    was asked leave for, once (the lead's rulings on carried fault 520); one with more words
     than a yes and no order in them is none, and he and the officer are told so, with the words that
     give it."""
     w, h, s, give = _asks_and_is_answered(who, deck)
@@ -3083,7 +3083,7 @@ def test_leave_by_name_waits_for_his_word_and_is_forbidden_as_plainly():
 def test_a_yes_put_off_is_said_to_be_no_leave_however_the_officer_asked(asks, monkeypatch):
     """The door's reader's should of 24 December: the line had gone from "ask the captain whether",
     the one form that the kept playtests hold. A yes alone is leave, once, by each form alike (the
-    lead's ruling of 31 December)."""
+    lead's ruling of 1 January 2027: each is an asking, and the order is the thing asked for)."""
     monkeypatch.setitem(globals(), "ASKED", f"ask the captain {asks}")
     w, h, s, _give = _asks_and_is_answered("a model", False)
     result = str(tools.call(w, h.station.name, "answer", {"text": "Yes, by and by."}))

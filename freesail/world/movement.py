@@ -1066,9 +1066,11 @@ def go(world: Any, person: Any, verb: str, words: str = "") -> tuple[str, str, d
     text = _moved_line(person, place_id)
     if from_the_deck and PLACES[place_id].below and _is_her_captain(world, person):
         # to the gunroom or the sick berth as to his cabin (`People.captain_moves`)
-        from freesail.world.reports import deck_as_the_captain_goes_below
+        from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
 
-        text = f"{text.rstrip('.')}; {deck_as_the_captain_goes_below(world)}."
+        deck = deck_as_the_captain_goes_below(world)
+        if deck != THE_OFFICERS_DECK:  # given, or nobody could take it: else the line as it was
+            text = f"{text.rstrip('.')}; {deck}."
     return PERSON_MOVED, text, {"person": person.to_dict(), "place": place_id}
 
 
