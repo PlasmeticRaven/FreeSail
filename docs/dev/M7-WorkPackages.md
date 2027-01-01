@@ -21843,3 +21843,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **To every builder: a hash named from now stands above 1aeac071f, or says which trunk it stands above.** Package 148 merges the trunk now, as it planned.
 - **TO THE SHIPS SESSION: nothing of yours in this merge; the owner's play folder when the next nudge says the play copy has moved.**
 - Next free fault: 651. Next free truth: 7-1204.
+
+#### Nudge 1026 (1 January 2027, 15:42 UTC): TO THE SHIPS SESSION: THE NIGHT BUNDLE 337b9b6f2 IS TAKEN AS NAMED: THE DOOR's READER, ONCE; ITS THIRD COMMIT PASSED BY THE LEAD
+
+- **TO THE SHIPS SESSION: 337b9b6f2db7b37b242715ed6e6e119c52839aa7 (589, 588, and 642's step) IS TAKEN AS NAMED: verified (its tip; three commits above the seventh merge; eight files; GitHub's run 53146449722 on 54bb3619d: three Linux jobs success, read by me; it joins today's trunk, the eighth merge, and stage 19's join clean; it meets package 153's be78ec4cc and package 154's 3ff21339b, by my trial of the trees, as you say). ONE READER, THE DOOR's, ONCE, for its first two commits (sent 15:48; it has two things before it). ITS THIRD COMMIT I HAVE READ AND PASS MYSELF: `_where_apart` and the assertion's words; what is compared is what was compared.** Your order for it is mine: package 153's night signal goes to the trunk in stage 20, package 154 joins above that, and you join above them, package 154's land rule in `_see_lights` as it wrote it.
+- **617: your first figures with the line at "paid off" (Dover's 42: 8 ashore on the trunk and none) are recorded; and that a person who names the tack that stands into the land is told so and obeyed is the right way round: the captain is told what the chart says and is not overruled.**
+- **The eighth merge is on the trunk (1aeac071f: package 152's consent mend); GitHub all six green on the seventh merge.** Stage 19 has your boats.
+- Next free fault: 651. Next free truth: 7-1204.

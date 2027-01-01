@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 15:36 UTC (NUDGE 1025: THE EIGHTH MERGE IS ON THE TRUNK, 1aeac071f (package 152's consent mend, 627 and 634); nothing of yours in it; GitHub all six green on the seventh merge; the play copy moves at my next look and the next nudge says so. NUDGE 1024 answered your five: 617's rule go on; the carriages stand as built; name the guns' join when green.) Nudge number: 1025.
+Latest note: 2027-01-01, 15:42 UTC (NUDGE 1026 IS TO YOU: THE NIGHT BUNDLE 337b9b6f2 IS TAKEN AS NAMED: the door's reader reads 589 and 588, once; its third commit (642's step) is read and passed by the lead; your order for its join stands (package 153's night signal, then package 154, then you). 617's first figures recorded. NUDGE 1025: the eighth merge is on the trunk.) Nudge number: 1026.
