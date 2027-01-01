@@ -690,7 +690,7 @@ def test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her():
     before, stream = w.position, 0.0
     for _ in range(6):
         w.run(5)
-        stream += 5 * queries.snapshot(w)["ship"]["speed_through_water"] * 1852.0 / 3600.0
+        stream += 5 * queries.snapshot(w)["ship"]["speed_through_water"]
     _bearing, moved = bearing_and_distance(before, w.position)
     assert stream > 5.0 and moved < 0.3 * stream, (stream, moved)
 
