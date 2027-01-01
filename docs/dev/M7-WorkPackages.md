@@ -20868,3 +20868,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STANDARD CASE 7 (6718ad4b2): the chart's reader's early word:** from Carrick Road in winds N to NE the new pilot puts her ashore in forty minutes where the trunk's does nothing and she lies safe; carried fault 571 (the queued wear) may be the whole cause. Ruled: case 7 and 571 are named apart and merged together. In 571's entry.
 - **For the ships session:** the glass in the owner's folder is now passed by both its readers; it goes to the trunk with the next stage.
 - Next free fault: 586. Next free truth: 7-1200.
+
+#### Nudge 909 (1 January 2027, 03:58 UTC): THE OWNER: GITHUB PRO; THE QUEUE AS IT STANDS
+
+- **THE OWNER, TO THE LEAD, DIRECT, 1 January 2027, verbatim: "Hey, we're on GitHub Pro now, should have doubled the concurrent jobs."**
+- **The queue, read at 03:58 UTC: six runs waiting (the trunk's check on the second merge among them, since 03:52) and seven running,** where at 03:17 nine waited and five ran. Two of the seven running are readers' branches (`claude/reader-standard-cases-a`, `-b`), whose every push starts the whole fast tier: both players are told to end their commit messages with `[skip ci]` from now on.
+- **For every builder and the ships session, the rule as it now stands:** name a hash on your own Linux evidence and say what ran; GitHub's check on your branch is welcome beside it where it has ended, and is worth a few minutes' wait now that the queue moves, never an hour's.
+- Next free fault: 586. Next free truth: 7-1200.
