@@ -21264,3 +21264,18 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **As relayed by the ships session, and recorded as relayed (the owner has not said it to the lead): for the richer view only (V-g73 to V-g76 on `claude/pkg-90`), the references are chosen, and where a ship has none the ships session reasons from other sources, her exterior, her type and her dimensions, and then from taste.**
 - Stage 14: four of six shards read green; 0 and 1 still run.
 - Next free fault: 614. Next free truth: 7-1204.
+
+#### Nudge 960 (1 January 2027, 08:25 UTC): SIX HASHES NAMED IN TEN MINUTES; A MUST ON 571's SUCCESSOR; FAULTS 614 AND 615
+
+- **Named, each checked by the lead (it exists, what it brings, and that it joins stage 14's join with no conflict by trial), each with its readers told:**
+  - package 152's new tip 8c9ded9f8de91c460ee8e30b3d9f4e8701c7f64d (a stand-down is remembered for its own seating alone): the door's reader and the officer's reader, first in both queues;
+  - package 148's bc00a4fb8ada4f23063414791653d072fa43aaf1 (577 joined with the trunk, 595 in it): the view's reader and the door's reader;
+  - package 148's 52b1313b189ee8743b134a8dc3386043a3a97eda (580 with 596, above the long line): the officer's reader and the play reader; not for a stage before the long line;
+  - package 134's 9f981ace5348b2222cc86c6551f8ce8e0632c2d6 (carried fault 500): the chart's reader and the play reader;
+  - package 154's 2acc26a0aa0c0f9b3c46e5332544b7094d126896 (carried fault 612): the view's reader and player B;
+  - package 154's step 2, 6141f4be1cda2fd2e677e009e4804abc18185cce (the land between two ships; four pinned days move): the chart's reader (the pins) and player B by play.
+- **A must on 571's successor 5adc0782d (the view's reader), worse than the trunk: a course SHAPED, given last, is lost to the one before it.** Ruled, with one rule for its three forms; in 571's entry.
+- **Carried faults 614 (the running-for-shelter books have no "tend the sheets"; package 134, in 602's hash) and 615 (a ship past some 1,500 km from the weather's centre is nearly becalmed; later) are numbered.**
+- **TO THE SHIPS SESSION: the play reader's whole verdict on 05b55c77b: its one must, which you have built; for your small things: "the chase's reply does not say whose ship she is, and in old words the chase still takes a frigate under British colours, up to 119 times in 300, as on the glass"; "of a Dane it says 'Only a friend answers'". A QUESTION MAY COME TO YOU THROUGH ME from package 154: its step 2 moves four pinned days, and Windows' own pins for the same days will move with the same lines: I would have those laid by a Windows run before the merge, and yours is the Windows machine: nothing is asked until I send its command.**
+- Stage 14: four of six shards read green; 0 and 1 still run.
+- Next free fault: 616. Next free truth: 7-1204.
