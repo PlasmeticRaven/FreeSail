@@ -1,0 +1,14 @@
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 444fc73ef..cc46080ec 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -5018,7 +5018,8 @@ class Captain(Judgement):
+         foul, its_foul = (
+             chart.line_passes(a, beyond.position, units.CABLE) for a in (here, mark.position)
+         )
+-        return not foul or bool(its_foul)
++        own = {f.id for f, _, _ in its_foul}
++        return all(f.id in own for f, _, _ in foul)  # none that the track's own leg does not pass
+ 
+     def _leg_reached(self, leg: Leg, p: Perception) -> None:
+         world = self.world
