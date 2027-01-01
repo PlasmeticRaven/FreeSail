@@ -370,21 +370,26 @@ def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
 @pytest.mark.parametrize("words", ["pull for {}", "pull to {}", "pull towards {}", "make for {}"])
 def test_the_boat_is_never_pulled_for_the_other_of_two_alike(words):
     """The same two brigs from the boat, whose orders are read without the article: alike in every
-    word the lookout has for them, the farther by her key is refused, and the oars are pulled for
-    nobody; told apart by how far off he judges each, she is pulled for the one whose key it is."""
+    word the lookout has for them, the one he judges the farther is refused by her key, and the
+    oars are pulled for nobody; told apart by how far off he judges each, or judged the nearer, she
+    is pulled for the one whose key it is."""
     alike = apart = 0
     for far in (1.05, 1.1, 1.15, 1.2, 1.5):
-        w, a, b = _two_like(1.0, far)
+        w, *pair = _two_like(1.0, far)
         assert w.submit("go to the boat").kind == "person.aboard"
         w.run(90)
         said = {i["id"]: i["words"] for i in w.own.readings["strangers"]["items"]}
-        line, guess = _given(w, words, b)
-        if said[a.id] == said[b.id]:
+        judged = {str(s.feature.modern): s.judged_m for s in w.own.lookout.sightings}
+        nearer, farther = sorted(pair, key=lambda v: judged[v.id])
+        line, guess = _given(w, words, nearer)
+        assert guess is None and sails.named(w.ship, line) == [nearer.id], line
+        line, guess = _given(w, words, farther)
+        if said[nearer.id] == said[farther.id]:
             alike += 1
             assert guess is not None and guess.startswith("Two sail in sight answer to "), line
         elif guess is None:
             apart += 1
-            assert sails.named(w.ship, line) == [b.id], line
+            assert sails.named(w.ship, line) == [farther.id], line
         if alike and apart:
             return
     raise AssertionError((alike, apart))

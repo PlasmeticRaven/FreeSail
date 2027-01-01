@@ -74,6 +74,12 @@ def _point(world, vid: str) -> str:
     raise AssertionError(f"{vid} not in sight")
 
 
+def _judged_nearest(world, *vids: str) -> str:
+    """Of the sails named, the one the lookout judges the nearest, which is what the deck knows."""
+    judged = {str(s.feature.modern): s.judged_m for s in world.lookout.sightings}
+    return min(vids, key=judged.__getitem__)
+
+
 # ---------------------------------------------------------------------------
 # The words read
 # ---------------------------------------------------------------------------
@@ -110,18 +116,19 @@ def test_the_kind_by_the_words_made_out_picks_her_over_a_nearer_sail():
     assert _relative(world, "nancy") and _relative(world, "swift")
     e = world.submit("the glass on the brig-sloop")
     assert e.kind == "lookout.glass", e.text
-    assert _id_of(world, e) == "swift"  # the nearer brig-sloop, not the nearest sail (nancy)
+    # the nearer brig-sloop by the lookout's judgement, and not the merchant brig
+    assert _id_of(world, e) == _judged_nearest(world, "swift", "raven")
     e = world.submit("make out the merchant brig")
     assert e.kind == "lookout.made_out" and _id_of(world, e) == "nancy", e.text
 
 
 def test_the_kind_and_the_quarter_pick_the_farther_of_two_alike():
-    """The kind and the quarter: of the two brig-sloops near, the one on the starboard bow,
-    the farther, where 'make out the brig' gives the nearer."""
+    """The kind and the quarter: of the two brig-sloops near, the one on the starboard bow, where
+    'make out the brig' gives the nearest of the three by the lookout's judgement."""
     world = sails_about()
     assert _relative(world, "raven") == "on the starboard bow"
     plain = world.submit("make out the brig")
-    assert _id_of(world, plain) == "nancy" or _id_of(world, plain) == "swift"
+    assert _id_of(world, plain) == _judged_nearest(world, "nancy", "swift", "raven")
     e = world.submit("make out the brig on the starboard bow")
     assert e.kind == "lookout.made_out" and _id_of(world, e) == "raven", e.text
     h = world.submit("hail the brig on the starboard bow: what ship is that?")
