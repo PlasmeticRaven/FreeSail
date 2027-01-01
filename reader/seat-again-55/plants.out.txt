@@ -1,0 +1,19 @@
+red  consent not read | FAILED tests/test_seat_again.py::test_what_the_order_is_refused_for_in_words
+red  grant not asked | FAILED tests/test_seat_again.py::test_what_the_order_is_refused_for_in_words
+red  any leaving kept | FAILED tests/test_seat_again.py::test_a_station_left_by_the_models_own_word_is_not_kept_for_the_director
+GREEN another model's drop kept | ....................                                                     [100%]
+red  number not fresh | FAILED tests/test_seat_again.py::test_a_held_seat_is_given_a_number_no_session_had_and_no_seat_of_the_voyage_is_counted
+GREEN spent not refused | ....................                                                     [100%]
+red  seats at once not asked | FAILED tests/test_seat_again.py::test_a_seat_kept_is_held_again_only_within_the_grant_and_a_new_seat_there_drops_it
+GREEN free station not asked | ....................                                                     [100%]
+red  used not counted on | FAILED tests/test_seat_again.py::test_a_session_ended_of_itself_is_started_again_by_the_directors_order
+red  hours not counted on | FAILED tests/test_seat_again.py::test_the_hours_of_a_seat_kept_are_counted_on_from_where_they_stood
+red  a seat of the voyage counted | FAILED tests/test_seat_again.py::test_a_held_seat_is_given_a_number_no_session_had_and_no_seat_of_the_voyage_is_counted
+red  the book kept after the order | FAILED tests/test_seat_again.py::test_a_seat_ended_by_its_doors_drop_is_kept_and_held_again_as_it_stood
+red  a running session not refused | FAILED tests/test_seat_again.py::test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_asked
+red  the switch not asked | FAILED tests/test_seat_again.py::test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_asked
+red  no input written | FAILED tests/test_seat_again.py::test_a_held_seat_is_given_a_number_no_session_had_and_no_seat_of_the_voyage_is_counted
+red  the kind missing | FAILED tests/test_seat_again.py::test_a_build_from_before_this_order_refuses_such_a_save_in_words
+red  the desk's words as at first | FAILED tests/test_seat_taken_again.py::test_the_door_gone_and_come_again_within_the_minute_counts_on_in_samples
+red  admitted anew at a taking | FAILED tests/test_seat_again.py::test_a_session_ended_of_itself_is_started_again_by_the_directors_order
+red  the harbour starts it itself at a reload | FAILED tests/test_seat_again.py::test_the_standard_case_a_save_read_again_in_the_middle_of_a_story

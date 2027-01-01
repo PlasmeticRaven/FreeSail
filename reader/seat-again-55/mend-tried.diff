@@ -1,0 +1,86 @@
+diff --git a/freesail/ui/harbour.py b/freesail/ui/harbour.py
+index 3c034e083..90bf43c52 100644
+--- a/freesail/ui/harbour.py
++++ b/freesail/ui/harbour.py
+@@ -2811,6 +2811,8 @@ class Harbour:
+         seat = director_seats(world).get(key)
+         if seat is None:
+             return ""
++        if seats_mod.left_by_word(world, key, seat):
++            return "Its station was left by a word, and the seat ends with it."
+         return _AGAIN_WORDS.format(
+             order=seats_mod.again_order(world, key, seat),
+             used=seats_mod.used_words(world, key, seat),
+diff --git a/freesail/world/seats.py b/freesail/world/seats.py
+index b34472c24..0c61bc5cc 100644
+--- a/freesail/world/seats.py
++++ b/freesail/world/seats.py
+@@ -558,6 +558,19 @@ def again_of(world: Any, who: str) -> tuple[str, dict[str, Any], bool, dict[str,
+     return key, both[key], key in seats, target
+ 
+ 
++def left_by_word(world: Any, key: str, seat: dict[str, Any]) -> bool:
++    """Whether a held seat's station was left by somebody's word (the model's own, the captain's,
++    the owner's), the minute's keeping of the seats not having looked yet."""
++    h = holder_of_seat(world, key, seat)
++    return bool(
++        seat.get("admitted") is not None
++        and h is not None
++        and h.agent.released
++        and h.model_name == seat.get("model")
++        and not _dropped(h, seat)
++    )
++
++
+ def again_order(world: Any, key: str, seat: dict[str, Any]) -> str:
+     """The order that starts this seat again, in the words the seat's own keeping names it by."""
+     ship, station = _where(key, seat)
+@@ -603,6 +616,11 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+             "that one itself, and a door started by hand for the seat is admitted under its "
+             "budget. Nothing is started again by this order."
+         )
++    if left_by_word(world, key, seat):
++        raise _error(
++            f"The seat at {what} ended by a word, not by its session's drop: nothing of it is "
++            "started again; a new seat is given by 'seat:'."
++        )
+     grant = _grant_naming(world, model)
+     _yes_or_refuse(world, model, door, played)
+     seats = _seats(world)
+@@ -610,6 +628,8 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+     number = _fresh_number(world)
+     if held:
+         seat["number"] = number
++        if seat.get("admitted") is not None:
++            seat["leavings"] = _leavings(holder_of_seat(world, key, seat))
+         said = "its session is to be started again"
+     else:
+         budget = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
+@@ -645,6 +665,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+             seat["samples_at"] = now - used
+         if door:
+             seat["number"] = number
++        seat["leavings"] = _leavings(holder_of_seat(world, key, seat))
+         seats[key] = seat
+         ended_seats(world).pop(key, None)
+         said = "held again as it stood when its session dropped"
+@@ -1121,6 +1142,8 @@ def enforce(world: Any) -> None:
+                 _end_voice(world, key, seat, why)
+             continue
+         if seat.get("admitted") is not None:
++            if seat.get("leavings") is not None and seat["leavings"] == _leavings(h):
++                continue  # seated again, and its new session has not come yet
+             seats.pop(key, None)
+             if _dropped(h, seat):
+                 # the door went, by no word of the model's or of anyone's: the seat is kept
+@@ -1140,6 +1163,10 @@ def enforce(world: Any) -> None:
+             _end_voice(world, key, seat, "no door came for it")
+ 
+ 
++def _leavings(h: Any) -> int:
++    return len(getattr(getattr(h, "agent", None), "leavings", None) or ())
++
++
+ def _dropped(h: Any, seat: dict[str, Any]) -> bool:
+     """Whether the seat's station was last left by its door's going (it closed, its client was
+     cut and did not come back) and by nobody's word: not the model's own stand-down or

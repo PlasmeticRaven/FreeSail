@@ -1,0 +1,90 @@
+
+== leaves_later captain
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 4)
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows.
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'here', 5)
+   captain: Standing down the officer of the watch.
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 7)
+   budget line: The day's budget (1805-06-01): 0 of 48 samples, 0 of 48 acts used. Ended when its session dropped, and yours to start again as it stood ('seat again: <its station>', with no seat of the voyage counted): made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 4 of 10 samples.
+   seat again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 5 of 10 samples used on the owner's key.
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 3} used words: 5 of 10 samples | book used: None | station: ('made-up-mode', 'here', 8)
+
+== leaves_later opt_out
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 4)
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows.
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'here', 5)
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 7)
+   budget line: The day's budget (1805-06-01): 0 of 48 samples, 0 of 48 acts used. Ended when its session dropped, and yours to start again as it stood ('seat again: <its station>', with no seat of the voyage counted): made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 4 of 10 samples.
+   seat again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   door: 200  of the watch is asked for by made-up-model-Q4, for the agent API, through the MCP bridge; an instance of made-up-model-Q4, for the agent API left this game by opting out (at the officer of the watch's station), so the consent question is put again before it is seated. The consent brief comes first (docs/agents/ConsentBrief.md).
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 3} used words: 4 of 10 samples | book used: None | station: ('made-up-mode', 'released', 7)
+
+== leaves_later stand_down
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 4)
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows.
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'here', 5)
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 7)
+   budget line: The day's budget (1805-06-01): 0 of 48 samples, 0 of 48 acts used. Ended when its session dropped, and yours to start again as it stood ('seat again: <its station>', with no seat of the voyage counted): made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 4 of 10 samples.
+   seat again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 5 of 10 samples used on the owner's key.
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 3} used words: 5 of 10 samples | book used: None | station: ('made-up-mode', 'here', 8)
+
+== held_by_other
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 4)
+   door: 200 Consent is on record for another-made-up-model, for the seat (<tmp>/consent/2026-10-23-another-made-up-model-for-the-seat.md, 2026-10-23): yes and the drill passed. The station follows.
+   while it is held: [refused] World order (the director): not carried out: The officer of the watch of Amazon is held by a model; the director seats nobody at a station the player or a model holds (the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt)).
+   seat: None used words: None | book used: 4 | station: ('another-made', 'released', 11)
+   after it left: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 7} used words: 4 of 10 samples | book used: None | station: ('another-made', 'released', 11)
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 5 of 10 samples used on the owner's key.
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 7} used words: 5 of 10 samples | book used: None | station: ('made-up-mode', 'here', 12)
+   samples it had in the second taking before the stand-down: 6 (first 4)
+   seat: None used words: None | book used: None | station: ('made-up-mode', 'released', 17)
+
+== gives
+   stand down the officer : Order not carried out ('stand down the officer'): The officer of the watch's station is released already; stood down by the MCP bridge: the door closed.
+   I have the deck : Order not carried out ('I have the deck'): There is no officer of the watch at the station now; stood down by the MCP bridge: the door closed.
+   unseat: [refused] World order (the director): not carried out: The director holds no seat at the officer of the watch of Amazon.
+   seat: None used words: None | book used: 4 | station: ('made-up-mode', 'released', 4)
+   again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+
+== final_elsewhere opt_out
+   left the lookout by opt_out ; record: 
+   again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   door: 200 The officer of the watch is asked for by made-up-model-Q4, for the agent API, through the MCP bridge; an instance of made-up-model-Q4, for the agent API left this game by opting out (at the lookout's station), so the consent question is put again before it is seated. The consent brief comes first (docs/agents/ConsentBrief.md).
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 0} used words: 4 of 10 samples | book used: None | station: ('made-up-mode', 'released', 4)
+
+== final_elsewhere stand_down
+   left the lookout by stand_down ; record: 
+   again: [done] World order (the director): the director's seat for made-up-model-Q4, for the agent API as the officer of the watch of Amazon: held again as it stood when its session dropped; where the game has a harbour it starts the API door for the seat itself, and at the console a door is started by hand. Its budget is counted on fro
+   door: 200 Consent is on record for made-up-model-Q4, for the agent API (<tmp>/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 5 of 10 samples used on the owner's key.
+   seat: {'budget': 10, 'admitted': 0, 'samples_at': 0} used words: 5 of 10 samples | book used: None | station: ('made-up-mode', 'here', 5)
+
+== cycles samples
+   0 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 2 of 10 samples. | samples at the station 2 made 1 again 1
+   1 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 4 of 10 samples. | samples at the station 4 made 1 again 2
+   2 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 6 of 10 samples. | samples at the station 6 made 1 again 3
+   3 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 8 of 10 samples. | samples at the station 8 made 1 again 4
+   4 refused | line: eat of the voyage counted): made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 10 of 10 samples. | samples at the station 10 made 1 again 4
+     [refused] World order (the director): not carried out: The seat at the officer of the watch of Amazon had spent its budget of 10 samples when its session dropped; a new seat is given by 'seat:'.
+   seat: None used words: None | book used: 10 | station: ('made-up-mode', 'released', 10)
+   again after the end: [refused] World order (the director): not carried out: The seat at the officer of the watch of Amazon had spent its budget of 10 samples when its session dropped; a new seat is given by 'seat:'.
+
+== cycles hours
+   0 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 2 hours. | samples at the station 2 made 1 again 1
+   1 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.4 of 2 hours. | samples at the station 4 made 1 again 2
+   2 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.6 of 2 hours. | samples at the station 6 made 1 again 3
+   3 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.7 of 2 hours. | samples at the station 8 made 1 again 4
+   4 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.9 of 2 hours. | samples at the station 10 made 1 again 5
+   5 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.1 of 2 hours. | samples at the station 12 made 1 again 6
+   6 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.3 of 2 hours. | samples at the station 14 made 1 again 7
+   7 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.5 of 2 hours. | samples at the station 16 made 1 again 8
+   8 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.6 of 2 hours. | samples at the station 18 made 1 again 9
+   9 done | line:  made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.8 of 2 hours. | samples at the station 20 made 1 again 10
+   stood down in round 10 the director
+   seat: None used words: None | book used: None | station: ('made-up-mode', 'released', 21)
+   again after the end: [refused] World order (the director): not carried out: The director has no seat at the officer of the watch of Amazon to start again, held or ended by its session's drop; a new seat is given by 'seat:'.
+
+== record_gone
+   again: [refused] World order (the director): not carried out: No consent is on record for made-up-model-Q4, for the agent API; the consent step comes first, at a door.
