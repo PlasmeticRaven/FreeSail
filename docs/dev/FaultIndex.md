@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 104 | 90 | 51 | 35 | 134 |  | 414 |
+| OPEN | 105 | 91 | 51 | 35 | 134 |  | 416 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 172 | 97 | 51 | 38 | 136 | 115 | 609 |
+| **All** | 173 | 98 | 51 | 38 | 136 | 115 | 611 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -646,6 +646,8 @@
 | 607 | the first hull, foundered, stays in the World as holder of the sea's list and of the director (P4's piece b) | OPEN | package 151 with 154 (after the gate) | later |  | entry says (numbered by the lead, 1 January; package 151's reading) |
 | 608 | a boat's coxswain steers straight for the ship over a charted danger (Maddalena: stove and lost) | OPEN | package 151 (after P4 a) | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 127 ports) |
 | 609 | consorts say "in station" while the line measures three and a half cables out and more | OPEN | package 134 (with 597) | 8c |  | entry says (numbered by the lead, 1 January; the chart's reader; both trees) |
+| 610 | a boat pulled straight on goes through her own ship's side | OPEN | package 151 with the ships session | 8c |  | entry says (numbered by the lead, 1 January; the chart's reader) |
+| 611 | back from the boat the deck's view is from her forecastle though the page says the quarterdeck | OPEN | the ships session (in the boat's view's successor) | 8b |  | entry says (numbered by the lead, 1 January; the chart's reader; both trees) |
 
 ## List 1: open, with nobody
 
