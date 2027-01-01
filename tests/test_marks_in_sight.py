@@ -206,6 +206,47 @@ def test_a_made_rise_takes_the_colour_of_the_land_about_it(chart):
         assert [s["c"] for s in rises] == [colour], fid
 
 
+def test_no_building_reaches_past_the_level_of_its_rise(chart):
+    """The view's reader on 9853d001: Dover's walls reach 171 m from their middle and its rise was
+    level to 90, so that its end towers stood on air, and nineteen more by less. Every building that
+    may stand on a rise is put on one, on low ground, near to and far off; each point of it lies
+    within the level's own sides, by its solids as the page lays them (x and y of each, turned)."""
+    on_rises = set()
+    for f in _drawn(chart):
+        if f.kind not in M.STRUCTURES or (f.kind == "light" and not f.lit_in(1805)):
+            continue
+        for far in (800.0, 6000.0):
+            s = M.Sight(f, True, False, 0.0, 0.0, 1.0)
+            mark = M.drawing_of(s, far, 0.0, lambda n, e: 1.0)
+            hills = [q for q in mark["solids"] if q["t"] == "hill"]
+            if not hills:
+                continue
+            on_rises.add(f.id)
+            level = hills[0]["edge"] * math.cos(math.pi / hills[0]["n"])
+            farthest = max(_plan_reach(q) for q in mark["solids"] if q["t"] != "hill")
+            assert farthest <= level, (f.id, far, farthest, level)
+            assert hills[0]["reach"] > hills[0]["edge"], f.id
+    assert "dover-castle" in on_rises and len(on_rises) > 100, len(on_rises)
+
+
+def _plan_reach(s: dict) -> float:
+    """The farthest point of a solid from its thing's middle, in plan, worked corner by corner."""
+    at, turn = s.get("at", [0.0, 0.0]), s.get("turn", 0.0)
+    if s["t"] == "bar":
+        pts = [s["a"][:2], s["b"][:2]]
+    elif "pts" in s:
+        pts = [(x * (1 + s.get("batter", 0.0) / math.hypot(x, y)), y) for x, y in s["pts"]]
+    elif s["t"] in ("block", "gable"):
+        x, y = s["size"][0] / 2, s["size"][1] / 2
+        pts = [(x, y), (x, -y), (-x, y), (-x, -y)]
+    else:
+        a, b = (max(r for r, _z in s["profile"]),) * 2 if "profile" in s else s["size"]
+        ring = [2.0 * math.pi * i / 24 for i in range(24)]
+        pts = [(a * math.cos(t), b * math.sin(t)) for t in ring]
+    c, n = math.cos(turn), math.sin(turn)
+    return max(math.hypot(x * c - y * n + at[0], x * n + y * c + at[1]) for x, y in pts)
+
+
 def test_what_is_served_names_nothing(chart):
     """The payload: the keys of the page's own vocabulary and no other, no word of the chart's, no
     number finer than a tenth of a metre (a rock's head a hundredth) but a turn's."""
