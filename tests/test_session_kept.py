@@ -446,6 +446,7 @@ def test_a_telling_takes_back_what_is_held_over_as_from_an_officer_there(
     for words in told:
         seated.g.world.submit(f"tell the officer: {words}")
         line = world.submit(f"tell the officer: {words}").text
+        assert "may" not in line.split("for whoever takes it)")[1], line  # it gives nobody leave
     assert ("tack ship" not in seated.h.agent.leaves_said()) is back  # the rule it is held to
     assert "the words are kept in its journal" in line
     assert ("The captain's word to tack ship is taken back." in line) is back
