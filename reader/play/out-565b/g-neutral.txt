@@ -1,0 +1,26 @@
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage the frigate to starboard -> Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing WNW, distant four cables, under Danish colours), the starboard battery, the guns to fire as they bear. | mark Freja(denmark)
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage the ship to starboard -> Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing WNW, distant four cables, under Danish colours), the starboard battery, the guns to fire as they bear. | mark Freja(denmark)
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage her to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate. | mark -
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage the frigate abeam to starboard, bearing WNW, distant four cables to starboard -> Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing WNW, distant four cables, under Danish colours), the starboard battery, the guns to fire as they bear. | mark Freja(denmark)
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 lay her aboard: the frigate -> To lay her aboard (abeam to starboard, bearing WNW, distant four cables, under Danish colours): Gave chase to a frigate abeam to starboard, bearing WNW, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by. (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.) | mark -
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 lay her aboard -> REFUSED No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: the brig'). | mark -
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage the enemy to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate. | mark -
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 give chase to the frigate -> Gave chase to a frigate abeam to starboard, bearing WNW, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by. | mark -
+== n1 | Freja[denmark] 4.1 cables, told on the starboard bow W by S four cables denmark
+  > 180 engage the frigate to starboard -> Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing WNW, distant four cables, under Danish colours), the starboard battery, the guns to fire as they bear. | mark Freja(denmark)
+  > 180 fire as they bear -> The guns are firing as they bear already. | mark Freja(denmark)
+     log 180 guns.engage Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing WNW, distant four cables, under Danish colours), the starboard battery, the guns to fire as they bear.
+     log 180 order.accepted Order: fire as they bear.
+     log 180 guns.mode The guns are firing as they bear already.
+     log 222 action.unrecognised Fired into a frigate, a Danish vessel by her colours, no enemy of ours: every port and ship that hears of it will hold us pirates (the stance of the ports is turned).
+     log 483 lookout.guns_out The frigate on the starboard quarter runs out her guns.
+  > 780 what is in sight -> What is in sight: Sail ho! A frigate right astern, bearing N, distant eight cables; Godolphin Hill bearing N by E, distant 17 leagues. | mark Freja(denmark)
+  > 780 cease firing -> Cease firing: the guns are loaded and run out and no gun fires but at the word. | mark Freja(denmark)

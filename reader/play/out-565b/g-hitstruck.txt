@@ -1,0 +1,36 @@
+== s1 | Gloire[france] 3.6 cables, told on the starboard bow WSW four cables france ; Sibylle[france] 4.9 cables, told on the starboard bow W by S four cables france
+  > 120 engage the nearer frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 fire as they bear -> The guns are firing as they bear already. | mark Gloire(france)
+  (the Gloire has struck, nobody in her)
+  > 120 engage the frigate to starboard -> Engage a frigate to starboard: the mark a frigate (abeam to starboard, bearing W, distant three cables, under French colours). | mark Sibylle(france)
+  > 120 engage the ship to starboard -> She is engaging a frigate (abeam to starboard, bearing W, distant three cables, under French colours) to starboard already. | mark Sibylle(france)
+  > 120 lay her aboard: the frigate -> To lay her aboard (abeam to starboard, bearing W, distant three cables, under French colours): [chase] | mark Sibylle(france)
+  > 120 lay her aboard -> To lay her aboard (abeam to starboard, bearing W, distant three cables, under French colours): [chase] | mark Sibylle(france)
+  > 120 engage her to starboard -> She is engaging a frigate (abeam to starboard, bearing W, distant three cables, under French colours) to starboard already. | mark Sibylle(france)
+  > 120 engage the frigate on the starboard bow, bearing W by S, distant three cables to starboard -> REFUSED A frigate has struck her colours: she is no mark for the guns. | mark Sibylle(france)
+  > 120 lay her aboard: the frigate on the starboard bow, bearing W by S, distant three cables -> REFUSED She has struck her colours, and is not to be boarded: 'take possession of her' sends an officer to her. | mark Sibylle(france)
+  > 120 give chase to the frigate -> Gave chase to a frigate on the starboard bow, bearing W by S, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by. | mark Sibylle(france)
+== s2 | Gloire[france] 3.6 cables, told on the starboard bow WSW four cables france
+  > 120 engage the nearer frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 fire as they bear -> The guns are firing as they bear already. | mark Gloire(france)
+  (the Gloire has struck, nobody in her)
+  > 120 engage the frigate to starboard -> REFUSED A frigate has struck her colours: she is no mark for the guns. | mark Gloire(france)
+  > 120 engage the ship to starboard -> REFUSED A frigate has struck her colours: she is no mark for the guns. | mark Gloire(france)
+  > 120 lay her aboard: the frigate -> REFUSED She has struck her colours, and is not to be boarded: 'take possession of her' sends an officer to her. | mark Gloire(france)
+  > 120 lay her aboard -> REFUSED No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: the brig'). | mark Gloire(france)
+  > 120 engage her to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate. | mark Gloire(france)
+  > 120 engage the frigate on the starboard bow, bearing W by S, distant three cables to starboard -> REFUSED A frigate has struck her colours: she is no mark for the guns. | mark Gloire(france)
+  > 120 lay her aboard: the frigate on the starboard bow, bearing W by S, distant three cables -> REFUSED She has struck her colours, and is not to be boarded: 'take possession of her' sends an officer to her. | mark Gloire(france)
+  > 120 give chase to the frigate -> Gave chase to a frigate on the starboard bow, bearing W by S, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by. | mark Gloire(france)
+== s3 | Gloire[france] 4.3 cables, told on the starboard bow WSW five cables france ; Lively[britain] 5.4 cables, told on the starboard bow W by S five cables britain
+  > 120 engage the nearer frigate to starboard -> REFUSED Only a friend answers to 'nearer frigate': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 fire as they bear -> Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns. | mark -
+  (the Gloire has struck, nobody in her)
+  > 120 engage the frigate to starboard -> REFUSED Only a friend answers to 'frigate': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 engage the ship to starboard -> REFUSED Only a friend answers to 'ship': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 lay her aboard: the frigate -> REFUSED Only a friend answers to 'frigate': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 lay her aboard -> REFUSED No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: the brig'). | mark -
+  > 120 engage her to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate. | mark -
+  > 120 engage the frigate on the starboard bow, bearing W by S, distant four cables to starboard -> REFUSED Only a friend answers to 'frigate on the starboard bow bearing w by s distant four cables': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 lay her aboard: the frigate on the starboard bow, bearing W by S, distant four cables -> REFUSED Only a friend answers to 'frigate on the starboard bow bearing w by s distant four cables': a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. The order is not given: say 'the British frigate' if you mean her. | mark -
+  > 120 give chase to the frigate -> Gave chase to a frigate on the starboard bow, bearing W by S, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by. | mark -

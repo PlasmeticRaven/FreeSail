@@ -1,0 +1,20 @@
+RED   the ship engaged is asked about | 1 failed, 51 passed in 161.75s (0:02:41)
+       FAILED tests/test_sail_by_name.py::test_the_ship_the_guns_are_laid_on_is_meant_wherever_she_answers_and_nothing_is_asked
+RED   one of ours alone is taken | 1 failed, 25 passed in 85.33s (0:01:25)
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[a friend, and no other frigate]
+RED   a neutral the nearer is given | 1 failed, 54 passed in 175.65s (0:02:55)
+       FAILED tests/test_sail_by_name.py::test_a_neutral_alone_is_taken_and_one_under_our_own_colours_is_not
+RED   a line of a minute ago forgotten | 1 failed, 47 passed in 144.54s (0:02:24)
+       FAILED tests/test_sail_by_name.py::test_words_that_were_one_enemys_line_are_not_given_to_another_who_has_come_there
+RED   no colours counted an enemy | 1 failed, 41 passed in 128.18s (0:02:08)
+       FAILED tests/test_sail_by_name.py::test_a_sail_that_shows_no_colours_is_asked_about_beside_an_enemy
+RED   ours chased | 1 failed, 53 passed in 159.83s (0:02:39)
+       FAILED tests/test_sail_by_name.py::test_one_known_for_ours_is_not_chased_by_her_kind_and_her_place
+RED   struck are counted | 1 failed, 40 passed in 125.30s (0:02:05)
+       FAILED tests/test_sail_by_name.py::test_a_struck_ship_is_never_taken_nor_asked_about_by_the_guns_or_the_boarders
+RED   her: the mark forgotten | 1 failed, 33 passed in 105.29s (0:01:45)
+       FAILED tests/test_sail_by_name.py::test_her_with_no_sail_named_is_the_ship_the_guns_are_laid_on
+RED   boarders by words again | 1 failed, 28 passed in 92.05s (0:01:32)
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the ship]
+RED   the reply names none | 1 failed, 19 passed in 67.59s (0:01:07)
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which

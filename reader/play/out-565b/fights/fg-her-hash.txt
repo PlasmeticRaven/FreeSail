@@ -1,0 +1,7 @@
+== fg | her | {'orders': 5, 'asked': 0, 'friend': 2, 'foe': 2, 'refused': 0, 'unnamed': 0, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase | took Renard(france) | Gave chase to a brig on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (213°).
+     | 120 | make her out | took Medusa(britain) | The glass aloft makes out the ship on the larboard bow, bearing S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 660 | make her out | took Medusa(britain) | The glass aloft makes out the ship on the larboard bow, bearing S: a frigate, standing to the southward (S by E), under reefed topsails; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+     | 780 | give chase | took Renard(france) | Gave chase to a brig on the starboard bow, bearing SW by S, drawing forward 3 degrees since the last, the course led 2 degrees to starboard of her; SW by S (217°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by.
+     end: Medusa[britain] 28.8 cables, told on the larboard bow S three miles britain ; Deux Freres[britain] 28.1 cables, told on the larboard bow S two miles britain ; Renard[france] 50.5 cables, told on the larboard bow SW by S three miles france

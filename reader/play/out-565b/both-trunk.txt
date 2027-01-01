@@ -1,0 +1,56 @@
+== 360 Lively[britain] 5.2 cables, told abeam to starboard W six cables britain ; Gloire[france] 6.5 cables, told on the starboard bow WSW six cables britain
+      lively a frigate abeam to starboard, bearing W, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war
+      gloire a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign
+  > 360 engage the frigate on the starboard bow, bearing WSW, distant six cables to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 360 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 engage the nearer frigate to starboard -> REFUSED Nothing in sight answers to 'nearer frigate'; the strangers: a frigate abeam to starboard, bearing W, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northward (N by E), under
+  > 360 engage the farther frigate to starboard -> REFUSED Nothing in sight answers to 'farther frigate'; the strangers: a frigate abeam to starboard, bearing W, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northward (N by E), und
+  > 360 engage the British frigate to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 360 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 engage the nearer British frigate to starboard -> REFUSED Nothing in sight answers to 'nearer british frigate'; the strangers: a frigate abeam to starboard, bearing W, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northward
+  > 360 engage the farther British frigate to starboard -> REFUSED Nothing in sight answers to 'farther british frigate'; the strangers: a frigate abeam to starboard, bearing W, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northwa
+  > 360 engage the Gloire to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 360 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 engage the frigate on the starboard bow, bearing WSW to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 360 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 360 engage the enemy to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate. | mark -
+== 420 Lively[britain] 5.4 cables, told abeam to starboard WNW six cables britain ; Gloire[france] 5.9 cables, told on the starboard bow WSW six cables britain
+      lively a frigate abeam to starboard, bearing WNW, distant six cables: standing to the northward (N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a ma
+      gloire a frigate on the starboard bow, bearing WSW, distant six cables: standing to the northward (N by E), under plain sail; British colours, the red ensign
+  > 420 engage the frigate on the starboard bow, bearing WSW, distant six cables to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 420 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 engage the nearer frigate to starboard -> REFUSED Nothing in sight answers to 'nearer frigate'; the strangers: a frigate abeam to starboard, bearing WNW, distant six cables: standing to the northward (N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore; a frigate on the starboard bow, bearing W
+  > 420 engage the farther frigate to starboard -> REFUSED Nothing in sight answers to 'farther frigate'; the strangers: a frigate abeam to starboard, bearing WNW, distant six cables: standing to the northward (N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore; a frigate on the starboard bow, bearing
+  > 420 engage the British frigate to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 420 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 engage the nearer British frigate to starboard -> REFUSED Nothing in sight answers to 'nearer british frigate'; the strangers: a frigate abeam to starboard, bearing WNW, distant six cables: standing to the northward (N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore; a frigate on the starboar
+  > 420 engage the farther British frigate to starboard -> REFUSED Nothing in sight answers to 'farther british frigate'; the strangers: a frigate abeam to starboard, bearing WNW, distant six cables: standing to the northward (N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore; a frigate on the starbo
+  > 420 engage the Gloire to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 420 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 engage the frigate on the starboard bow, bearing WSW to starboard -> Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 420 lay her aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay the enemy aboard -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 stand by to board -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 lay her aboard: the frigate -> To lay her aboard: [chase] | mark Gloire(france)
+  > 420 engage the enemy to starboard -> REFUSED There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate. | mark -

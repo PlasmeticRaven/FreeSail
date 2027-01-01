@@ -1,0 +1,36 @@
+== c1 | Gloire[france] 3.6 cables, told on the starboard bow WSW four cables france
+  > 120 engage the frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+  > 120 lay her aboard: the frigate -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+  > 120 engage the nearer frigate to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 engage her to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 engage the French frigate to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 lay her aboard: the French frigate -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+== c2 | Gloire[france] 3.6 cables, told on the starboard bow WSW four cables france ; Lively[britain] 5.0 cables, told on the starboard bow W by S four cables britain
+  > 120 engage the frigate to starboard -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant three cables, under French colours; and a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. [which?] | mark -
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark -
+  > 120 lay her aboard: the frigate -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant three cables, under French colours; and a frigate, on the starboard bow, bearing W by S, distant four cables, under British colours. [which?] | mark -
+  > 120 engage the nearer frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 engage her to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 engage the French frigate to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 lay her aboard: the French frigate -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+== c3 | Gloire[france] 4.3 cables, told on the starboard bow WSW five cables france ; Lively[britain] 5.5 cables, told abeam to starboard W five cables britain
+  > 120 engage the frigate to starboard -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant four cables, under French colours; and a frigate, abeam to starboard, bearing W by N, distant five cables, under British colours. [which?] | mark -
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant four cables, under French colours): [chase] | mark -
+  > 120 lay her aboard: the frigate -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant four cables, under French colours; and a frigate, abeam to starboard, bearing W by N, distant five cables, under British colours. [which?] | mark -
+  > 120 engage the nearer frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant four cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 engage her to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant four cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 engage the French frigate to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant four cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 lay her aboard: the French frigate -> To lay her aboard (on the starboard bow, bearing W by S, distant four cables, under French colours): [chase] | mark Gloire(france)
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant four cables, under French colours): [chase] | mark Gloire(france)
+== c4 | Gloire[france] 3.6 cables, told on the starboard bow WSW four cables france ; Sibylle[france] 4.9 cables, told on the starboard bow W by S four cables france
+  > 120 engage the frigate to starboard -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant three cables, under French colours; and a frigate, abeam to starboard, bearing W, distant three cables, under French colours. [which?] | mark -
+  > 120 lay her aboard -> REFUSED Two sail may be meant by 'her': a frigate, on the starboard bow, bearing W by S, distant three cables, under French colours; and a frigate, abeam to starboard, bearing W, distant three cables, under French colours. [which?] | mark -
+  > 120 lay her aboard: the frigate -> REFUSED Two sail answer to 'frigate': a frigate, on the starboard bow, bearing W by S, distant three cables, under French colours; and a frigate, abeam to starboard, bearing W, distant three cables, under French colours. [which?] | mark -
+  > 120 engage the nearer frigate to starboard -> Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours), the starboard battery, the guns to fire as they bear. | mark Gloire(france)
+  > 120 engage her to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 engage the French frigate to starboard -> She is engaging a frigate (on the starboard bow, bearing W by S, distant three cables, under French colours) to starboard already. | mark Gloire(france)
+  > 120 lay her aboard: the French frigate -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
+  > 120 lay her aboard -> To lay her aboard (on the starboard bow, bearing W by S, distant three cables, under French colours): [chase] | mark Gloire(france)
