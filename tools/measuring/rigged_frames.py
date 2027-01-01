@@ -8,7 +8,9 @@ all under working sail, lit, with their shadows.
     python3 tools/measuring/rigged_frames.py --ships 1 --frames 60
 
 For each eye it says the time of a frame (the median of `--frames`, each drawn to its end before
-the clock is read), the meshes' time when a snapshot is new, and what was drawn: bare (the switches
+the clock is read), how much of it is the page's own work (its lines, its maps' and its parts'
+calls handed over, which no card helps with) and how much the drawing's after it, the meshes' time
+when a snapshot is new, and what was drawn: bare (the switches
 of the rigging and of the sky's light off), rigged, with the ratlines of the ships within 300 m
 alone, open under her decks and at her ports, and then with the sky's light in her own shadows, as
 the view has it. It opens no game and writes nothing.
@@ -49,20 +51,22 @@ JS = r"""(a) => {
     });
     const theirs = performance.now() - t;
     for (const eye of ['orbit', 'deck']) {
-      const o = {mesh, others, light: a.sun, wind: 8, haze: 20000, finish: true};
+      const o = {mesh, others, light: a.sun, wind: 8, haze: 20000};
       o.skyLight = how === 'and the sky\'s light';
       o.pxRatio = window.devicePixelRatio;
       if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
       else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
-      const ms = [], px = new Uint8Array(4), gl = cv.getContext('webgl2');
+      const ms = [], own = [], px = new Uint8Array(4), gl = cv.getContext('webgl2');
       for (let i = 0; i < a.frames + 3; i++) {
         // the eye turned a little each frame; her shadows' map drawn anew, as in a seaway
         const t0 = performance.now();
         G.render(cv, sk, (100 + i * 0.2) * rad, 0.06 + i * 1e-4, o);
+        const t1 = performance.now();
         if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        if (i >= 3) ms.push(performance.now() - t0);
+        if (i >= 3) { ms.push(performance.now() - t0); own.push(t1 - t0); }
       }
-      out.push({how, eye, ms: median(ms), hers, theirs, failed: String(G.failed(cv) || '')});
+      const failed = String(G.failed(cv) || '');
+      out.push({how, eye, ms: median(ms), own: median(own), hers, theirs, failed});
     }
   }
   const gl = cv.getContext('webgl2'), info = gl && gl.getExtension('WEBGL_debug_renderer_info');
@@ -104,7 +108,8 @@ def main() -> int:
     print("software" if got["software"] else "the machine's card")
     for r in got["out"]:
         print(
-            f"{r['eye']:>6}, {r['how']:<20} {r['ms']:7.1f} ms a frame; "
+            f"{r['eye']:>6}, {r['how']:<20} {r['ms']:7.1f} ms a frame, "
+            f"the page's own {r['own']:.1f}, the drawing's {r['ms'] - r['own']:.1f}; "
             f"meshes anew: hers {r['hers']:.0f} ms, the rest {r['theirs']:.0f} ms {r['failed']}"
         )
     return 0

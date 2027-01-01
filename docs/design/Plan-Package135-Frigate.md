@@ -183,7 +183,12 @@ a waist, and every new part is a plain shape in a list of its own, as a hatch or
   deadeyes and lanyards are kept to the player's ship and those within 300 m; farther off they are
   thinner than a tenth of a pixel. **By the card: owed.** This machine has none; the same command
   with `--headed` measures it on one that has. On a machine with no card the sky's light is the
-  dearest thing here, and its switch is the first to turn off.
+  dearest thing here.
+- **How a slow machine could be spared the sky's light with no one looking for a switch**, if a
+  measure on an ordinary one shows it is needed (the owner expects not; nothing is built for it):
+  the page times its frames, takes one sample of each map in place of two where they are slow, then
+  the light's direction alone, and steps back up only after a minute of quick ones. A fast card's
+  figure is no evidence here: the machine in mind is a laptop with no card of its own.
 - **A model captain's picture is drawn faster than before**, all of this in it: 0.56 s by software,
   against 0.83 s on the trunk. It had gone over its budget of 1.5 s (1.57), which showed that the
   painter made the view's programs anew for every picture, two thirds of its time. It now keeps its
