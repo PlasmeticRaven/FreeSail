@@ -1454,7 +1454,7 @@ def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | N
     if not hasattr(ship, "parts") or not _gives_orders(agent) or not leave.is_plain_yes(words):
         return ""
     if agent.released:
-        return ""  # said to a station that nobody is at (package 152): he asked as he was there
+        return ""  # said to a station let go: the one who asked has left it
     last, _mine = _his_last_words(ship, agent, speaker)
     if last is None or _past(ship, agent, last):
         return ""
