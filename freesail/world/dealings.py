@@ -3400,6 +3400,13 @@ class Dealings:
         boat = self.boat_spec(light=not (hands or loads or take))
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
+        if self.boat.lost:
+            # A LOST BOAT IS SENT NOWHERE (carried fault 15's new road, player B's evening: a
+            # boat stove or swamped was refused the shore and taken for another ship, and
+            # came back "at the booms", whole, to be manned): the shore's own refusal
+            head = f"{boat.name[:1].upper()}{boat.name[1:]}"
+            why = self.boat.lost_words or self.boat.lost
+            raise OrderError(f"{head} is lost: {why}; a new one is the yard's.")
         if self.boat.away:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
         if target is None or getattr(target, "position", None) is None or world.position is None:
