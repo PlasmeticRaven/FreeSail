@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 108 | 91 | 51 | 35 | 135 |  | 420 |
+| OPEN | 109 | 91 | 51 | 35 | 135 |  | 421 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 176 | 98 | 51 | 38 | 137 | 115 | 615 |
+| **All** | 177 | 98 | 51 | 38 | 137 | 115 | 616 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -652,6 +652,7 @@
 | 613 | weighed from a tideway with the wind abeam her after sails are filled with no way on and she drives ashore sternmost (Dover, Ceuta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
 | 614 | the books' orders for running for shelter have no tend the sheets (five books) | OPEN | package 134 (in 602's hash) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder; the trunk's) |
 | 615 | a ship of the same game past some 1,500 km from the weather's centre is nearly becalmed | OPEN | package 154 (a piece of its own) | later |  | entry says (numbered by the lead, 1 January; package 154's builder; by reading the trunk's too) |
+| 616 | an observed game stops with an error after follow, save, open by the checkpoint, follow nobody | OPEN | package 154 (a small hash) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader; the trunk's) |
 
 ## List 1: open, with nobody
 
