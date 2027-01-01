@@ -1346,6 +1346,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.6
+  file: data/ships/boat-long-boat-20.yaml
 # The yawl, four oars (Falconer, YAWL).
 - id: yawl
   kind: yawl
@@ -1354,3 +1355,4 @@ boats:
   oars: 4
   crew: 5
   tons: 0.1
+  file: data/ships/boat-yawl-16.yaml

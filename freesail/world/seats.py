@@ -1396,6 +1396,11 @@ def enforce(world: Any) -> None:
             if _spent(world, seat, h):
                 why = budget_words(seat)
                 h.stand_down(why, by="the director")
+                # (a replay by the acts gives the station's lines here, where they came, and
+                # not after the tick's other lines: carried fault 632)
+                from freesail.core import acts
+
+                acts.stood_down_in_the_tick(getattr(h, "world", world), h.station.name)
                 seats.pop(key, None)
                 _log(world, f"The seat stood down: {seat_words(world, key, seat)}; {why}.")
                 _end_voice(world, key, seat, why)

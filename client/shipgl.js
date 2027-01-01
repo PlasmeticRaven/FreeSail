@@ -4589,6 +4589,9 @@
       }
       reach = Math.max(reach, half + Math.max(Math.abs(mid[0]), Math.abs(mid[1])));
     });
+    // the marks and the dangers in sight, laid with the land they stand on (package 155, marks.js)
+    var marked = root.ShipMarks ? root.ShipMarks.lay(served, fill, TWO_SIDED) : null;
+    if (marked) top = Math.max(top, marked.top), reach = Math.max(reach, marked.reach);
     var frame = [];
     [-reach, reach].forEach(function (x) {
       [-reach, reach].forEach(function (y) {
@@ -4953,7 +4956,7 @@
     }
     var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
     var flashes = opts.mode ? [] : (opts.flashes || [])
-      .slice()
+      .concat(root.ShipMarks ? root.ShipMarks.glowsOf(opts, heel) : [])
       .sort(function (a, b) { return b.strength - a.strength; })
       .slice(0, MAX_GLOWS)
       .map(function (f) { return { at: heeled(f.at, hc, hs, 0), radius: f.radius, strength: FLASH_K * f.strength, colour: f.colour, glowOnly: !!f.glowOnly }; });

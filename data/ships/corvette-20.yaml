@@ -2706,6 +2706,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.5
+  file: data/ships/boat-launch-28.yaml
 # The cutter, 0.9 of the launch (Luce's rule).
 - id: cutter
   kind: cutter
@@ -2714,6 +2715,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The jolly boat, the small boat at the stern davits (judgement in the size).
 - id: jolly_boat
   kind: jolly boat
@@ -2722,6 +2724,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-jolly-boat-18.yaml
 # The armament (spec M7 7; package 70): her four fits by their dates (Dia-D §5.1), the default the plan's own; the guns as parts of the graph by their place, each on its port (package 81's checklist), with its crew by the period's sources (D31 (c)) and the magazine's allowance by kind and calibre. Every figure's source is in tools/ships/diana.py.
 armament:
   default: carronadas de a 30 1810
