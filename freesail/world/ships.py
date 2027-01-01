@@ -95,7 +95,8 @@ __all__ = [
 # a brig at six knots moves a cable in a minute, which is the sighting's precision; spec
 # M5 §30, the roll-up's cadence).
 VESSEL_TICK_S = 60
-# She has steerage way in the lightest air that moves her (judgement).
+# The least way she is reckoned to have when a meeting with a ship under way is worked out
+# (judgement). It is no floor under what she makes: in no wind she makes none (carried fault 578).
 VESSEL_MIN_SPEED_KN = 1.0
 # Within this a sail's rig is made out ("a brig"): the angle subtended by her masts is
 # what the glass measures in a chase (Luce 1866 ch. XXXIII, 'Chasing'), and three masts
@@ -140,7 +141,9 @@ NEAR_TURN_DEG_S = 1.0
 # The polar's grid: the angles off the true wind and the wind speeds the file is balanced
 # at; between them linear (judgement: the truths' polars are read every ten degrees).
 POLAR_ANGLES_DEG = tuple(range(40, 181, 10))
-POLAR_WINDS_KN = (8.0, 15.0, 25.0)
+# The light airs are drawn as the rest are (carried fault 578): with 8 knots the lightest, a ship
+# at far detail made her speed of 8 knots in any less, three to five knots in a flat calm.
+POLAR_WINDS_KN = (0.0, 2.0, 4.0, 6.0, 8.0, 15.0, 25.0)
 # Beating for a mark she holds her tack until she can lay the mark, and goes about when
 # the mark has drawn to the other bow by this part of her beating angle (judgement: a
 # pilot cutter beating up to a ship under way must go about as the ship crosses her,
@@ -1021,7 +1024,7 @@ class Vessel:
         cap = getattr(self, "pace_cap_kn", None)
         if cap is not None:
             kn = min(kn, float(cap))  # package 72: the set's pace, the slowest member's
-        return max(VESSEL_MIN_SPEED_KN, kn) if off >= self.polar.closest_deg else kn
+        return kn
 
     def _intercept(self, world: Any, target: Position) -> Position:
         """Where to steer for a ship under way: her position run on at her way over the
