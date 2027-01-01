@@ -95,6 +95,10 @@ PASS_THE_WORD_S = 60
 # how often a ship asks whether she has drawn beyond a boat's pull of her own people standing in
 # another ship (carried fault 530)
 PARTED_EVERY_S = 60
+# ...and how near she must have come again before the word is said anew: half a boat's pull.
+# Said again at every crossing of the pull itself, two ships wavering about a mile apart heard it
+# thirty-one times in an hour (the door's reader's should on f733cb42). JUDGEMENT
+PARTED_AGAIN_SHARE = 0.5
 
 # Where the man in whose place the officer of the watch stands is, in the people's words
 # (package 37g, item 10): with the watch while the station has the deck, and off watch
@@ -1955,6 +1959,9 @@ class People:
         the same words where he cannot come. The captain goes by his own orders."""
         from freesail.orders.errors import OrderError
 
+        if getattr(p, "dead", False):
+            # a dead man walks nowhere (the door's reader's should on 32885671)
+            raise OrderError(f"{p.name} is {self._state_words(p)}; he goes nowhere.")
         if p is self.captain:
             raise OrderError(
                 f"{p.name} commands her and goes by his own orders ('go below', 'come on deck')."
@@ -2106,7 +2113,13 @@ class People:
         if not self._built:
             return []
         lines: list[tuple[Severity, str, str, dict[str, Any]]] = []
-        for p in self.people:
+        # a move of a man is finished by the ship he is IN, and not only by the ship he is OF
+        # (the door's reader's must on 32885671): one aboard her whose own ship is no more was
+        # told he was sent for and never came, and every later word for him was refused as "on
+        # his way already": the rescue of carried fault 508 left him where he stood
+        hulls = getattr(self.world, "hulls", None) or {}
+        left = [p for p in self.visitors() if hulls and str(p.home or "") not in hulls]
+        for p in [*self.people, *left]:
             if p.mirror is None and p.occupied_until is not None and now >= p.occupied_until:
                 was = p.occupied_with
                 p.occupied_until = None
@@ -2172,7 +2185,44 @@ class People:
             self.messages = left
         if now % PARTED_EVERY_S == 0:
             lines.extend(self._parted_from_her_own())
+        lines.extend(self._going_down_under_him())
         return lines
+
+    def _going_down_under_him(self) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """THE PLAYER's OWN PERSON aboard another ship that is going down (package 151, carried
+        fault 561; the lead's ruling of 1 January 2027, until the owner's rule of who takes to
+        the boats is built): his own ship's deck, which is the one he is told by, says at once
+        that she is going down under him and how he gets off her while she swims. Once a ship.
+        He was told nothing, and was "aboard another ship" when she was gone."""
+        from freesail.world import knowledge
+        from freesail.world.movement import hull_of
+
+        try:
+            player = knowledge.players_person(self.world)
+        except Exception:  # noqa: BLE001  (a world with no player's person)
+            return []
+        if player is None or str(player.home or "") != self.hull_id:
+            return []
+        there = str(player.hull or "")
+        if not there or there == self.hull_id or getattr(player, "dead", False):
+            return []
+        other = hull_of(self.world, there)
+        extra = getattr(getattr(other, "ship", None), "extra", None) or {}
+        if other is None or not extra.get("foundered"):
+            return []
+        if self.__dict__.get("_sinking_told") == there:
+            return []
+        self.__dict__["_sinking_told"] = there
+        her = self._her_name(there)
+        return [
+            (
+                Severity.URGENT,
+                "person.in_a_sinking_ship",
+                f"{her[:1].upper()}{her[1:]} is going down under you. 'come aboard' takes you "
+                "off her and home in your own ship's boat, while she swims.",
+                {"ship": there, "person": player.id},
+            )
+        ]
 
     def _parted_from_her_own(self) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """A word to her deck, once, when she draws beyond a boat's pull of a ship in which
@@ -2207,8 +2257,10 @@ class People:
             if prizes.is_prize(getattr(hull, "vessel", None)):
                 continue
             metres = bearing_and_distance(here, there)[1]
-            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
+            if metres / units.NAUTICAL_MILE <= PARTED_AGAIN_SHARE * BOAT_BETWEEN_NM:
+                # well within a pull of her again: the word may be said anew when she parts
                 told.discard(other)
+            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
                 continue
             if other in told:
                 continue

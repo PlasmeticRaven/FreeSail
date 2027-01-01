@@ -102,3 +102,41 @@ def test_561_a_consorts_man_in_a_ship_that_leaves_the_sea_is_gone_in_her_and_his
     assert "gone in the Juno, who is on the sea no more" in where, where
     assert sent.kind == "order.rejected", sent.text
     assert "send the boat" not in sent.text and "fetches him" not in sent.text, sent.text
+
+
+def test_561_the_players_own_person_in_a_ship_going_down_is_told_at_once_and_how_to_leave():
+    """The lead's ruling of 1 January 2027, until who takes to the boats is built: our captain,
+    the player's own person, a visitor aboard the Nancy when the water beats her pumps. His own
+    ship's log tells him at once that she is going down under him and that `come aboard` takes
+    him off; said once. He says it, and is home alive when she is gone. He was told nothing."""
+    from freesail.world import knowledge
+    from tests import test_boat_command as T
+
+    w = T._made()
+    assert w.submit("send the boat to the Nancy with the captain").kind != "order.rejected"
+    nancy = w.vessels.find("Nancy").crew
+    me = knowledge.players_person(w)
+    for _ in range(80):
+        if str(me.hull) == str(nancy.id):
+            break
+        w.run(60)
+    assert str(me.hull) == str(nancy.id), "he never came aboard the Nancy"
+    with w.as_hull(nancy):
+        nancy.water._founder(WaterState(), w.clock.tick)
+    w.run(2)
+    told = [e for e in w.players.log if e.kind == "person.in_a_sinking_ship"]
+    assert len(told) == 1 and told[0].severity.value == "urgent", [e.text for e in told]
+    assert "is going down under you" in told[0].text and "'come aboard' takes you off her" in (
+        told[0].text
+    ), told[0].text
+    assert w.submit("come aboard").kind != "order.rejected"
+    for _ in range(80):
+        if str(me.hull) == str(w.players.id):
+            break
+        w.run(30)
+    assert str(me.hull) == str(w.players.id) and not me.dead and me.aboard
+    # (Whether she then leaves the sea is not asked here: kept for him while he was aboard her,
+    # by carried fault 408's rule, she is not let go when he has left; found by this test and
+    # sent to the lead to be numbered.)
+    assert len([e for e in w.players.log if e.kind == "person.in_a_sinking_ship"]) == 1
+    assert _said(w, "person.lost") == []
