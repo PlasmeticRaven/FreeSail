@@ -66,6 +66,7 @@ from freesail.ship import graph
 from freesail.ship.graph import Ship
 from freesail.ship.loader import load_ship, ship_from_dict
 from freesail.ship.parts import SailState
+from tests.test_boat_files import BOATS
 
 ROOT = Path(__file__).resolve().parents[1]
 SHIP_FILES = sorted((ROOT / "data" / "ships").glob("*.yaml"))
@@ -808,7 +809,8 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
     the smack's topsail yard is on her pole mast, no topsail of a topmast; the lugger's are set
     flying; the boats have none; package 90's tartane and coastguard tartane cross no course, their
     lateens in no "courses" group, Design-Ship-Tartane.md §4.4; nor package 90's xebec and
-    merchant xebec, Design-Ship-Xebec.md §4.2; old: the list without them). Hers
+    merchant xebec, Design-Ship-Xebec.md §4.2; old: the list without them; the boats all, a
+    file for every one, old: five). Hers
     reefs her fore course once from her topsails' first reef
     on, and takes in nothing (`COURSE_REEFED_BY_THE_GALE`; her gale is her own tests'; her fore
     gaff sail taken in with it from B2b to B2c, when the owner's ruling for the lead moved it to
@@ -830,11 +832,7 @@ def test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_g
                 ship.sails[sid].reefs = min(reefs, ship.sails[sid].reef_bands)
             assert _after_sail_lines(ship) == named[reefs], (path.stem, reefs)
     assert fore_and_afters == [
-        "boat-cutter-23",
-        "boat-cutter-28",
-        "boat-launch-25",
-        "boat-launch-31",
-        "boat-yawl-16",
+        *BOATS,
         "coastguard-tartane",
         "cutter",
         "hermaphrodite-brig",

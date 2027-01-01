@@ -28,6 +28,7 @@ from freesail.evolutions import scripts
 from freesail.orders import verbs
 from freesail.ship.loader import load_ship
 from freesail.ship.parts import SailState
+from tests.test_boat_files import BOATS
 
 SHIP_FILES = sorted(Path("data/ships").glob("*.yaml"))
 SPAR_LEVELS = ("mast", "topmast", "topgallant_mast", "royal_mast")
@@ -84,11 +85,8 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
         "main.topgallant.yard": 2,
         "spritsail.yard": -1,
     },
-    "boat-cutter-23": {},
-    "boat-cutter-28": {},
-    "boat-launch-25": {},
-    "boat-launch-31": {},
-    "boat-yawl-16": {},
+    # a boat crosses no yard: her lug's is the lug's own (old: five rows, a file for five boats)
+    **{boat: {} for boat in BOATS},
     "brig": {
         "fore.yard": 0,
         "fore.topsail.yard": 1,
@@ -730,7 +728,8 @@ def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sa
     # old: 23; 24 since the Concepción's file (package 90), none of whose sails stands apart; 26
     # with the tartane's two files; 28 with the polacre's two, none of whose sails stands apart;
     # 30 with the xebec's two (package 90, her builder), none of whose sails stands apart
-    assert len(ships) == 30
+    # 52 with the files of the twenty-two boats that had none
+    assert len(ships) == 52
     got: dict[str, dict[str, list[str]]] = {}
     for name, s in ships:
         for sl in s.sails.values():
