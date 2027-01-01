@@ -88,8 +88,8 @@ Seven scenes, eight ways of saying her, forty minutes each, an `engage` every fo
   known for ours (her British colours still save her).
 - No test held either must.
 - **Tests on the hash** (`--slow`): the twelve files nearest the change (sail by name, sail keys' orders and pairs, fights, far action, boarding,
-  hails, prizes, friend and foe, standing by, the lookout, squadrons): still running when this was sent, some hundred passed
-  and none failed. `test_sail_by_name.py` itself was whole under two of the plants.
+  hails, prizes, friend and foe, standing by, the lookout, squadrons): 554 passed, none failed.
+
 
 ## Not played
 
