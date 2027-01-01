@@ -50935,6 +50935,15 @@ three knots after twenty minutes and under 0.95 of that before noon.
 | `test_probes_90.py`, the files that carry the `sweeps` key | the xebec's alone | eleven | the same |
 | `test_harbour.py`, the cutter's fits offered | `carronades`, `long guns` | those two, each `, without sweeps`, and `unarmed, with sweeps` | the choice is made where a fit is |
 | `test_ships_in_sight.py`, the fields served of another ship | none of sweeps | `sweeps.number`, `.out`, `.manned`, `.stroke`, while they are out | an eye sees them out |
+| `test_hull_brig.py`, the brig against git | no sweeps in her file | 16, and 16 on her fit | her file lists them |
+| `test_hull_cutter.py`, the same | none | 8, and 8 on both armed fits | the same |
+| `test_hull_frigate.py`, the same | none | 20, and none on her fit | the same; hers are by choice |
+| `test_bill_marines_and_flag.py`, the fits that ship sweeps | the xebec's five | and those of eight more files | the same |
+| `test_diana.py`, every evolution against her watches | 116: 88 numbered and manned whole, 28 all hands | 118: 90 and 28 | the two works |
+| `test_hands.py`, the evolutions that want no hands of the bill | 3 | and `in_sweeps` | the men at them lay them in |
+| `test_hands.py`, `test_settee.py`, all hands called until manned | `send_boat` | and `out_sweeps` | a watch is too few for 48 men |
+| `test_hands.py`, work that wants more than the schooner's watch | `back_anchor`, `cat_and_fish_anchor` | and `out_sweeps` | 48 by the file; the ship's own number when ordered |
+| `test_older_checkpoints.py`, what the load says of a kept save | no line of sweeps | the cutter's and the brig's are given theirs, and told of it | `core/gained.py` |
 
 **The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
 table and above the section in their files; the men to a sweep are a judgement in every row, the
