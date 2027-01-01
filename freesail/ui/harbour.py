@@ -1835,7 +1835,20 @@ class Harbour:
         since the last save would be lost, until the player says so (`lose_unsaved`)."""
         from freesail.core.world import Scenario, World
         from freesail.ui.console import DEFAULT_SEED
+        from freesail.ui.server import last_words
 
+        before: dict[int, int] = {}
+        games = self.games  # the game this asking is of
+        if self.started and (lose_unsaved or not self.driver.unsaved(stations_saved=True)):
+            # the stations' last word before their doors are closed (the owner, 30 December
+            # 2026), with no lock held: a model writing in its journal asks the game for it
+            for seat in list(getattr(self.driver.desk, "seats", {}).values()):
+                before[id(seat)] = len(getattr(seat, "saves", []) or [])
+            if last_words(self.driver):
+                # the player's word to end is had, and nothing of the play was unsaved, or he said
+                # to lose it: what the stand-downs wrote in the log since is no play of his, and
+                # is in the saves they left (VERDICT-50: the end was refused, the stations gone)
+                lose_unsaved = True
         # the harbour's lock held throughout, so that no start or door begun from another
         # page comes between the asking and the end; the driver's only for the World's
         # replacing (the start's order: the harbour's first, then the driver's), so that a
@@ -1843,6 +1856,12 @@ class Harbour:
         with self._lock:
             if not self.started:
                 raise HarbourError("No game is in play to end.", 409)
+            if self.games != games:
+                # another was begun while the stations were waited for, and is not touched: it
+                # was ended in its place, with its play not saved (VERDICT-52)
+                raise HarbourError(
+                    "That game is ended already; the game now in play is another.", 409
+                )
             lost = self.driver.unsaved()
             seated = [d for d in self.doors.values() if d.running]
             if lost and not lose_unsaved:
@@ -1857,7 +1876,8 @@ class Harbour:
                 raise HarbourError(words, 409)
             desk = self.driver.desk
             seats = list(getattr(desk, "seats", {}).values()) if desk is not None else []
-            before = {id(seat): len(getattr(seat, "saves", []) or []) for seat in seats}
+            for seat in seats:
+                before.setdefault(id(seat), len(getattr(seat, "saves", []) or []))
             # the doors first, the driver's lock not held: a door stopping asks the game to
             # release its station, and the release saves the station's record as it always has
             for door in list(self.doors.values()):
