@@ -12,10 +12,12 @@ pivot's slide go with their set. The picture: `pictures/ships-guns/carriages-by-
 
 - **Older saves**: a set saved before the word is given her file's as the save is opened, and nothing
   is said. Tested on the razee's real save from before.
-- **A stranger's carriages** are served only once the lookout has made out her colours, by the gate
-  her flags already wait for; else red would tell a King's ship from a privateer first. **For the lead's
-  eye**: this adds one field, `carriages`, to what a ship in sight is served, and so to the exact list
-  in `tests/test_ships_in_sight.py`.
+- **A stranger's carriages** are seen by how near she is, by the lead's ruling (nudge 983): within the
+  1,500 m at which her lines and her oars are served, whether or not her colours are made out, and
+  beyond it not at all. Tested each way, of a ship awake and of a far one. Nothing in words comes of
+  it: a test holds that no reading, hail, order or line of the log reads the word. One field more,
+  `carriages`, in what a ship in sight is served, and in the exact list of
+  `tests/test_ships_in_sight.py`.
 - **No figure of the physics reads it.** The ship files differ from before by that word and its note
   alone, in twelve files. That no pinned day moves is being shown by the whole fast tier on the three
   Linux shards, with no pin touched, and by the slow tests.
@@ -73,6 +75,14 @@ up to 7 cm. Lids are now hauled up to 80 degrees, where every gun clears, and a 
 failure was the depth checker's, which judged a gun on its old flat plate where the view lays the
 solid; it now judges a gun and an open lid on what is laid, as it does a sail held by its mast. Its
 bound and its tolerance are as they were.
+
+**Run again on the colour's state (33aa4856)**, the view's browser tests, the saves' and the guns', slow
+ones too: 823 passed, 1 skipped. After the lead's ruling on strangers, the carriages' and the ships in
+sight's tests again: 28 passed. **Still to run for A**: everything on the merge with the trunk once the
+boat's view is there, and the three Linux shards on that hash, each log read. A is not named.
+
+**Piece B** waits for the owner's answer and stays off the branch. Its fast tier is running in the
+builder's own copy, to find every pin that moves.
 
 ## 1 January 2027, later: the frigate's quarterdeck prepared (piece B, not named, not on the branch)
 

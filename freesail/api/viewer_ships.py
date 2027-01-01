@@ -58,7 +58,9 @@ SHIPS_LEAST = 4  # served with no number set, however low the cap (the pilot pag
 # The most drawn in a picture given to a model (`ui.painter`), whatever the player's setting: as
 # many as may be at full detail, and never more than these (the owner, 2026-12-23, V-g59)
 SHIPS_PICTURED = 12
-LINES_M = 1_500.0  # her lines within this (the pilot's distance, nudge 203)
+# her lines within this (the pilot's distance, nudge 203), and as far her oars and her guns'
+# carriages' paint
+LINES_M = 1_500.0
 # her flags and hoists from the level at which the lookout has made out her colours, and at no
 # distance of the view's own (`Lookout.made_out`; the lead's nudge 365: within the pilot's 4,000 m
 # the page had a cutter's tricolour while her people had "a cutter", her colours not made out)
@@ -214,10 +216,11 @@ def _smoke(ship: Any, gun_id: str) -> float:
 def _seen(
     world: Any, ship: Any, snap: dict[str, Any], range_m: float, made_out: int
 ) -> dict[str, Any]:
-    """What an eye sees of her, by `SEEN`: her flags, and what colour her guns' carriages are, once
-    her colours are made out (`COLOURS_MADE_OUT`: a navy's red carriages would else tell a King's
-    ship from a privateer before the lookout has), and her lights and night signals, as she shows
-    them; each round with the size of its smoke."""
+    """What an eye sees of her, by `SEEN`: her flags once her colours are made out
+    (`COLOURS_MADE_OUT`); the paint of her guns' carriages by how near she is, as her lines and her
+    oars are, whether or not her ensign has been read (`LINES_M`; the lead's nudge 983), and said in
+    no words; and her lights and night signals, as she shows them; each round with the size of its
+    smoke."""
     snap["rounds"] = [{**r, "smoke": _smoke(ship, r["gun"])} for r in snap.get("rounds", [])]
     if range_m > HOLES_M:
         # her shot holes, and whether plugged, only within the near band (should (a))
@@ -227,7 +230,7 @@ def _seen(
     snap["hoists"] = viewer_flags.hoists(world, ship) if read else []
     snap["dressed"] = viewer_flags.dressed(world, ship) if read else []
     snap.pop("carriages", None)
-    snap.update(viewer_guns.carriages(ship) if read else {})
+    snap.update(viewer_guns.carriages(ship) if range_m <= LINES_M else {})
     snap["lights"] = viewer_flags.lights(ship)
     snap["night_signals"] = viewer_flags.night_signals(ship)
     return only(snap, SEEN)
