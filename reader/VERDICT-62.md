@@ -1,0 +1,3 @@
+PASS for `f9c2b7f36ef270989b292026c6a507f6fc138be6` (package 154, one commit above `4bf28458b`, which passed in VERDICT-60). The four lines of `look_at` are my mend, and nothing else of the code is changed.
+
+First reader, 1 January 2027 (`reader/look-at-62/`). My four green plants again, and the four lines taken out: all five red, one test each. With the eye moved 300 miles to the west and back, the Harpy keeps her fine weather. "Refused in every world with a ship of the player's" is so: tried aboard, with another ship followed and from the boat: refused in words each time, and nothing moved or written by it. `test_pinned_sky.py` and `test_observer.py`, the slow ones in: 35 passed.
