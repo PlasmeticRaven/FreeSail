@@ -1,0 +1,139 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+............................................................F..          [100%]
+=================================== FAILURES ===================================
+_ test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules] _
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+situation = 'long-passage', agent = 'rules'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_truth_7_923_every_situati0')
+
+    @pytest.mark.parametrize("agent", ["rules", "fake"])
+    @pytest.mark.parametrize("situation", [p.stem for p in SITUATIONS])
+    def test_truth_7_923_every_situation_runs_to_its_end_twice_the_same(situation, agent, tmp_path):
+        """From one command each (the regatta's `main`), the situation sails to its end (its
+        line, one of its ends, or its limit) under the agent, and a second run on this machine
+        writes the same log, line for line, and the same truth track; and the run holds its
+        pins (`PINS`)."""
+        path = ROOT / "data" / "regatta" / "situations" / f"{situation}.yaml"
+        rows = []
+        for n in (1, 2):
+            out = tmp_path / f"run{n}"
+            argv = [str(path), "--agent", agent, "--out", str(out), "--date", "d"]
+            code = RG.main([*argv, "--saves", str(tmp_path / "saves")], out=io.StringIO())
+            assert code == 0
+            folder = out / "d" / situation
+            row = json.loads((folder / f"{agent}.json").read_text())
+            ended = row["finished"] or row.get("ended_tick") is not None
+            assert ended or row["ran_s"] == row["time_limit_s"], row
+            rows.append((row, folder))
+        (a, fa), (b, fb) = rows
+        assert a["digest"] == b["digest"] and a["lines"] == b["lines"]
+        for name in (f"{agent}.jsonl.gz", f"{agent}.truth.jsonl.gz"):
+            assert _gz(fa / name) == _gz(fb / name), name
+        pin = PINS.get((situation, agent))
+        if pin is not None:
+>           pin(a)
+
+tests/test_trials_144.py:2493: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+row = {'course': 'long-passage', 'course_name': 'A long passage, Falmouth to Lisbon', 'agent': 'rules', 'label': 'rules', ...}
+
+    def run(row: dict[str, Any]) -> None:
+        for check in checks:
+>           assert check(row), (check.__doc__ or "", row.get("measures"), row.get("ended_by"))
+E           AssertionError: ('miles_to_go 8.9 within [8.7, 9.1]', [{'name': 'her nearest to Cape Finisterre', 'least_nm': 3.18, 'tick': 392580, 'w...fathoms at 186 h 28 m'}, {'name': 'aground', 'n': 3, 'first_tick': 639380, 'words': '3, the first at 177 h 36 m'}], '')
+E           assert False
+E            +  where False = <function _row_figure.<locals>.check at 0x7f4a2c6e9ee0>({'course': 'long-passage', 'course_name': 'A long passage, Falmouth to Lisbon', 'agent': 'rules', 'label': 'rules', ...})
+
+tests/test_trials_144.py:2212: AssertionError
+xdist groups: 34 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 424
+============================= slowest 40 durations =============================
+2149.25s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+905.70s call     tests/test_known_truths.py::test_truth_7_294_the_frigate_sails_from_gibraltar_to_port_mahon_by_her_short_book
+464.67s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-20-38]
+384.61s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12-heading]
+342.15s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-fake]
+339.40s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[31]
+314.66s call     tests/test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book
+267.42s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-fake]
+242.04s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_a_day_of_the_owners_sea_lays_no_passage_again_and_again
+222.16s setup    tests/test_captain_trials.py::test_the_station_is_to_seaward_of_its_place_and_the_stranger_is_chased@test_captain_trials.py::station_stranger
+209.88s call     tests/test_known_truths.py::test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_and_hails_home
+207.68s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door
+197.99s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-20-38]
+170.07s call     tests/test_known_truths.py::test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_the_hour
+167.31s setup    tests/test_captain_trials.py::test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it@test_captain_trials.py::station_lee_shore
+153.59s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-rules]
+144.22s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-an anchorage]
+135.97s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-rochefort-ordinary]
+135.96s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[transcript-a key the door refuses]
+126.48s call     tests/test_chart_audit.py::test_the_full_sweep_is_the_known_list_exactly
+124.50s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-lorient-ordinary]
+123.49s call     tests/test_mends_109.py::test_every_form_of_the_directors_table_dry_runs_as_it_is_performed
+118.76s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-ordinary]
+107.16s call     tests/test_checkpoint.py::test_a_checkpoint_that_does_not_belong_is_passed_over_for_the_replay@test_checkpoint.py::saved
+102.77s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the page]
+98.87s setup    tests/test_known_truths.py::test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours@test_known_truths.py::gate_5b_schooner
+98.61s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-fake]
+90.23s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-rochefort-ordinary]
+89.52s call     tests/test_known_truths.py::test_truth_7_399_the_recorded_passages_name_their_sails_as_before
+88.82s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_seated_again]
+88.42s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 working]
+79.91s call     tests/test_known_truths.py::test_truth_7_448_every_line_typed_ashore_and_below_is_answered_in_the_page
+78.32s call     tests/test_known_truths.py::test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_the_ordnance_free
+71.72s call     tests/test_browser_probe.py::test_the_plan_is_played_and_every_line_is_as_the_plan_expects[boat-and-visitor]@test_browser_probe.py::probe_browser
+69.18s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[this one]
+65.08s call     tests/test_crews.py::test_a_vessel_with_a_brain_within_the_range_is_promoted_and_demoted_beyond_it
+60.73s call     tests/test_between_hulls.py::test_a_save_taken_mid_visit_replays_by_both_roads_with_the_harness_visiting
+60.62s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[her-service]
+58.08s call     tests/test_prize_home.py::test_fault_221_a_merchant_let_go_and_asleep_trades_out_and_home_by_the_tracks[Brest-300]@test_prize_home.py::off_falmouth
+56.92s call     tests/test_flag_drawings.py::test_dress_ship_hangs_her_flags_until_undress_ship_sunset_or_the_colours_coming_down
+=========================== short test summary info ============================
+FAILED tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+1 failed, 3014 passed in 6288.62s (1:44:48)
+timing table: timings.csv has 44 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 7372 of 18799 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
