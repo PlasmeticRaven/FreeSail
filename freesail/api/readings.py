@@ -4373,7 +4373,8 @@ def _truth_prize(world: Any, v: Any) -> dict[str, Any]:
     if rec:
         words = (
             f"prize to {rec.get('captor_name', rec.get('captor'))} ({rec.get('how', '')}), "
-            f"{rec.get('master') or 'no prize master'}, a prize crew of {rec.get('crew', 0)}, "
+            f"{rec.get('master') or 'no prize master'}, "
+            f"a prize crew of {P.crew_now(v, rec, world)}, "
             f"{rec.get('prisoners', 0)} prisoners"
         )
         if rec.get("retaken"):

@@ -1,0 +1,318 @@
+"""Every man carries whose books he is on, and it goes with him (package 151; S-B's successor;
+the lead's ruling of 1 January 2027 on five musts of two players' play of 33599466b).
+
+The mark that a man in our watches was the Juno's was a list kept beside our boat: dropped as
+the boat left to take them home and not put again when she was recalled; not read by the draw
+for a loan, which lent the Juno her own men back as ours; not carried into a boat that was then
+lost. It is on the man now (`Sailor.books`), and every count here is read off the men.
+
+Each scene is the player's, by orders. After every step `whole` adds up both ships: nobody
+twice, nobody lost, nobody on the wrong books.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from freesail.api.session import ship_factory
+from freesail.core import replay
+from freesail.world import crews as K
+from freesail.world.musters import books_of
+from tests.test_hands_lent_and_taken_off import COMPANY, beside, boat_home, hands, said
+
+
+def _muster(hull) -> list:
+    return list(hull.ship.extra["crew"].sailors)
+
+
+def _afloat(hull) -> list:
+    """The hands in her boat and told off for it: out of every muster, and somebody's."""
+    boat = hull.dealings.boat
+    return list(boat.hands) + [s for load, _ in boat.loads for s in load]
+
+
+def whole(ships, belong: dict[str, int]) -> dict[str, int]:
+    """Nobody twice, nobody lost, nobody on the wrong books: every man is in one muster or one
+    boat; a man in the muster of the ship whose books he is on carries no mark; and each ship's
+    own (in her muster unmarked, and wherever they carry her books) are as many as she began
+    with. Returns how many are in each ship's muster."""
+    seen: set[int] = set()
+    owned = {str(h.id): 0 for h in ships}
+    for h in ships:
+        for s in _muster(h):
+            assert id(s) not in seen, f"{s.name} is twice"
+            seen.add(id(s))
+            assert books_of(s) != str(h.id), f"{s.name} is marked another's in his own ship"
+            owned[books_of(s) or str(h.id)] += 1
+        for s in _afloat(h):
+            assert id(s) not in seen, f"{s.name} is in a boat and a muster"
+            seen.add(id(s))
+            assert books_of(s), f"{s.name} is in the boat on nobody's books"
+            owned[books_of(s)] += 1
+    assert owned == belong, (owned, belong)
+    return {str(h.id): len(_muster(h)) for h in ships}
+
+
+def _two():
+    w, _vessel, juno = beside("a frigate", "Juno")
+    assert w.world_order(COMPANY.format("Juno")).data.get("result") == "done"
+    ships = (w.players, juno)
+    belong = {str(h.id): hands(h) for h in ships}
+    whole(ships, belong)
+    return w, juno, ships, belong
+
+
+def _order(w, words: str) -> str:
+    out = w.submit(words)
+    assert out.kind != "order.rejected", (words, out.text)
+    return out.text
+
+
+def _lies_home(w, ships, belong, ticks: int = 3000) -> None:
+    """The boat home, and not away again in the next fifty minutes."""
+    boat_home(w)
+    for _ in range(ticks // 30):
+        w.run(30)
+        assert not w.dealings.boat.away, "she went out again"
+    whole(ships, belong)
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        "send the boat to the Juno for twenty hands",
+        "send the boat to the Juno for her people",
+        "send the boat to the Juno for our hands",
+    ],
+    ids=["twenty hands", "her people", "our hands"],
+)
+def test_a_boat_sent_to_take_hands_off_is_recalled_and_is_not_sent_again(order):
+    """Player B's must 1: recalled while she pulls, she came alongside and went away again in
+    the same second, four times for four recalls. Recalled, she is home and stays."""
+    w, juno, ships, belong = _two()
+    if "our hands" in order:
+        _order(w, "send the boat to the Juno with fifteen hands")
+        boat_home(w)
+        whole(ships, belong)
+    before = {str(h.id): hands(h) for h in ships}
+    _order(w, order)
+    w.run(150)
+    assert "recalled from her errand to the Juno" in _order(w, "recall the boat")
+    whole(ships, belong)
+    _lies_home(w, ships, belong)
+    assert {str(h.id): hands(h) for h in ships} == before
+
+
+def test_recalled_while_she_pulls_back_with_a_load_she_brings_it_and_is_not_sent_again():
+    """The same must, its other half: with the first twelve in her and eight to come she was
+    "pulling back already", and went again. She brings the twelve, and the eight stay."""
+    w, juno, ships, belong = _two()
+    ours, hers = hands(w.players), hands(juno)
+    _order(w, "send the boat to the Juno for twenty hands")
+    for _ in range(400):
+        if len(w.dealings.boat.hands) == 12:
+            break
+        w.run(10)
+    whole(ships, belong)
+    told = _order(w, "recall the boat")
+    assert "is not sent again for" in told, told
+    _lies_home(w, ships, belong)
+    assert (hands(w.players), hands(juno)) == (ours + 12, hers - 12)
+    assert len(w.dealings.hands_here_of(juno.id)) == 12
+
+
+def test_her_hands_going_home_recalled_are_hers_in_our_watches_still():
+    """Player B's must 2: twelve of hers in our watches, sent home and the boat recalled: they
+    were in our watches with no mark, "None of the Juno's hands are in our watches", and she
+    twelve short for good. They are hers still, our list says so, and the next boat takes
+    them home."""
+    w, juno, ships, belong = _two()
+    ours, hers = hands(w.players), hands(juno)
+    _order(w, "send the boat to the Juno for twelve hands")
+    boat_home(w)
+    whole(ships, belong)
+    _order(w, "send the boat to the Juno with her hands")
+    w.run(120)
+    whole(ships, belong)
+    _order(w, "recall the boat")
+    _lies_home(w, ships, belong)
+    assert (hands(w.players), hands(juno)) == (ours + 12, hers - 12)
+    assert len(w.dealings.hands_here_of(juno.id)) == 12
+    listed = w.submit("the people").text
+    assert "Twelve hands of the Juno's are in her watches, on their own ship's books." in listed
+    assert said(w, "company.taken_off")[-1].startswith("Twelve hands of the Juno's came aboard")
+    _order(w, "send the boat to the Juno with her hands")
+    _lies_home(w, ships, belong)
+    assert (hands(w.players), hands(juno)) == (ours, hers) and not w.dealings.hands_of
+
+
+@pytest.mark.parametrize("whose", ["hers", "ours"])
+def test_men_in_a_boat_that_is_lost_are_counted_and_said_to_both_decks(whose):
+    """Player B's must 3: twelve of the Juno's in our boat pulling back, and the boat swamped:
+    both logs silent of them, and the two ships mustering twelve fewer. The same with ours
+    coming home. They are picked up (no drowning is invented), counted, and each deck told."""
+    w, juno, ships, belong = _two()
+    if whose == "ours":
+        _order(w, "send the boat to the Juno with ten hands")
+        boat_home(w)
+        _order(w, "send the boat to the Juno for our hands")
+        n = 10
+    else:
+        _order(w, "send the boat to the Juno for twelve hands")
+        n = 12
+    for _ in range(400):
+        if len(w.dealings.boat.hands) == n:
+            break
+        w.run(10)
+    assert len(w.dealings.boat.hands) == n
+    whole(ships, belong)
+    assert w.world_order("aboard: the boat swamped").data.get("result") == "done"
+    w.run(30)
+    whole(ships, belong)
+    assert not w.dealings.boat.hands and w.dealings.boat.lost
+    lost = said(w.players, "boat.lost")[-1]
+    assert "picked up by" in lost, lost
+    up = [t for h in ships for t in said(h, "company.picked_up")]
+    assert up, "nobody was told who was picked up"
+    where = {str(h.id): len(h.dealings.hands_here_of(o.id)) for h, o in (ships, ships[::-1])}
+    if whose == "hers" and where[str(w.players.id)] == n:
+        # picked up by us: hers in our watches, on her books, and her deck told so
+        assert any(
+            t.startswith("Twelve of ours, in the Amazon's boat")
+            for t in said(juno, "company.picked_up")
+        ), up
+
+
+def test_a_loan_passes_over_the_other_ships_men_and_everybody_is_home_by_the_words():
+    """Player A's must 1: twenty of hers taken off, twenty lent, her hands sent home, our hands
+    fetched: "everybody is home by the words", and the musters were 274 and 254, ten of the
+    Juno's ours for good: the draw for the loan took her own men and lent them back as ours.
+    The loan is of ours alone, and both ships end as they began."""
+    w, juno, ships, belong = _two()
+    ours, hers = hands(w.players), hands(juno)
+    _order(w, "send the boat to the Juno for twenty hands")
+    boat_home(w)
+    whole(ships, belong)
+    _order(w, "send the boat to the Juno with twenty hands")
+    boat_home(w)
+    whole(ships, belong)
+    # twenty of hers with us, twenty of ours with her, and none of hers gone back as ours
+    assert len(w.dealings.hands_here_of(juno.id)) == 20
+    assert len(juno.dealings.hands_here_of(w.players.id)) == 20
+    assert (hands(w.players), hands(juno)) == (ours, hers)
+    _order(w, "send the boat to the Juno with her hands")
+    boat_home(w)
+    whole(ships, belong)
+    _order(w, "send the boat to the Juno for our hands")
+    boat_home(w)
+    assert whole(ships, belong) == belong
+    assert not w.dealings.hands_of and not juno.dealings.hands_of
+
+
+def test_a_prizes_crew_is_counted_as_it_is_and_ours_in_her_are_ours():
+    """Player A's must 2: a prize of ours, eight hands and a prize master in her. Ten hands
+    lent her, and `the prize` said "a prize crew of eight"; `for her hands` brought our own
+    eight off as "of the Fly's ... on their own ship's books"; `for her people` the prize master
+    too, and `the prize` said eight still with nobody in her. Her crew is counted by the men in
+    her, they are on our books in her and out of her, and she has no hands of her own."""
+    from freesail.combat import action
+
+    w, _vessel, hull = beside("a merchant brig", "Fly", nation="France")
+    action.strike(hull, False, "to the frigate")  # (struck by the test's hand)
+    assert w.submit("take possession of her").kind == "prize.taken"
+    w.run(5)
+    ships = (w.players, hull)
+    crew = len(_muster(hull))
+    belong = {str(w.players.id): hands(w.players) + crew, str(hull.id): 0}
+    whole(ships, belong)
+    assert f"a prize crew of {_words(crew)} and" in w.submit("the prize").text
+    _order(w, "send the boat to the Fly with ten hands")
+    _away_and_home(w)
+    whole(ships, belong)
+    assert f"a prize crew of {_words(crew + 10)} and" in w.submit("the prize").text
+    master = hull.people.captain
+    for what in ("hands", "people"):
+        refused = w.submit(f"send the boat to the Fly for her {what}")
+        assert refused.kind == "order.rejected", refused.text
+        assert f"is a prize: she has no {what} of her own to take off" in refused.text
+    assert master.aboard and str(master.hull) == str(hull.id)
+    assert len(_muster(hull)) == crew + 10 and not w.dealings.boat.away
+    _order(w, "send the boat to the Fly for ten of our hands")
+    _away_and_home(w)
+    whole(ships, belong)
+    assert f"a prize crew of {_words(crew)} and" in w.submit("the prize").text
+    assert "lent to the Fly, came home in the boat" in said(w, "company.came_back")[-1]
+    assert not said(w, "company.taken_off")
+
+
+def _away_and_home(w) -> None:
+    """This scene's orders are taken at the next second, and the boat is first hoisted out."""
+    for _ in range(60):
+        if w.dealings.boat.away:
+            break
+        w.run(5)
+    boat_home(w)
+
+
+def _words(n: int) -> str:
+    from freesail.crew.model import number_words
+
+    return number_words(n)
+
+
+def _state(w) -> tuple:
+    juno = K.station_world(w, "Juno")[1]
+    kinds = ("company.lent", "company.taken_off", "company.went", "company.came_back")
+    kinds += ("boat.returning",)
+    return (
+        hands(w.players),
+        hands(juno),
+        len(juno.dealings.hands_here_of(w.players.id)),
+        len(w.dealings.hands_here_of(juno.id)),
+        len(w.dealings.boat.hands),
+        bool(w.dealings.boat.away),
+        [e.text for hull in (w.players, juno) for e in hull.log if e.kind in kinds],
+    )
+
+
+@pytest.mark.parametrize("case", ["taking off", "her hands going home"])
+def test_a_save_after_a_recall_goes_on_to_the_same_end_by_all_three_roads(tmp_path, case):
+    """Saved with the boat recalled and pulling back (with twelve of hers in her, eight left in
+    the Juno; or with her twelve going home and brought back): read by the checkpoint and
+    replayed by the transcripts and by the acts, each copy stands where the game stood and
+    ends where it ends: the boat home and not sent again, the men on their own ship's books."""
+    w, juno, ships, belong = _two()
+    if case == "taking off":
+        _order(w, "send the boat to the Juno for twenty hands")
+        for _ in range(400):
+            if len(w.dealings.boat.hands) == 12:
+                break
+            w.run(10)
+    else:
+        _order(w, "send the boat to the Juno for twelve hands")
+        boat_home(w)
+        _order(w, "send the boat to the Juno with her hands")
+        w.run(120)
+    _order(w, "recall the boat")
+    w.run(20)
+    middle = _state(w)
+    assert middle[5] is True and middle[4] == 12, middle
+    data = json.loads(json.dumps(w.save()))
+    copies = [replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "mid.ckpt"))[1]]
+    copies += [
+        replay.replay(data, ship_factory, road=road)
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS)
+    ]
+    for copy in copies:
+        assert _state(copy) == middle
+    _lies_home(w, ships, belong)
+    end = _state(w)
+    assert end[5] is False and end[3] == 12 and end[4] == 0, end
+    for copy in copies:
+        boat_home(copy)
+        copy.run(3000)
+        assert _state(copy) == end
+        theirs = (copy.players, K.station_world(copy, "Juno")[1])
+        whole(theirs, {str(h.id): belong[str(g.id)] for h, g in zip(theirs, ships, strict=True)})

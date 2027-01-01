@@ -1504,7 +1504,8 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
             vessel.done = True
         release_done(_root(world))
     saved = ""
-    if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
+    in_her = state.people or getattr(state, "hands", ())  # hands taken off, or going home
+    if getattr(state, "load_of", 0) or (state.away and not state.hull and in_her):
         # a load of a transfer in her or told off for her (package 60), or a person she
         # carries on any errand (the lead's third reading of 52d99b9a, item 6): never lost from
         # every muster and log, nor a person left nowhere (`transfer.boat_lost`)
