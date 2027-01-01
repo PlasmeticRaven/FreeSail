@@ -1946,8 +1946,7 @@ class Desk:
                 self._remember(str(body["key"]), reply, self.world())
                 return heard
             seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
-            if _leaves(reply) and seat.key and seat.phase == STATION:
-                self._remember(seat.key, reply, seat.parent)
+            was = self._how_it_stands(seat)
             # (at a station of a game that is over, nothing but a word to leave comes this far)
             over = seat.phase == STATION and not self._of_this_game(seat)
             since = body.get("since")
@@ -2017,6 +2016,12 @@ class Desk:
                 own = (f"the {seat.harness.station.name}",)
                 self._leave_stopped(seat.harness, "stand_down", "its own word", *own)
                 out = {"out_of_turn": True, "words": self.released_words(seat)}
+            if seat.phase == STATION and seat.released and _leaves(reply):
+                # taken by its station, and only then its word: a `stand_down` may be sent back for
+                # its note, and the model stay (the door's reader, 1 January 2027); and one said
+                # where the captain had stood it down already changed nothing
+                if _withdraws(reply) or self._how_it_stands(seat) != was:
+                    self._remember(seat.key, reply, seat.parent)
             self._call_is_answered(seat)
             self.changed()
             return self._answer(seat, before) | out
@@ -2061,6 +2066,10 @@ class Desk:
         if h.agent.released:
             return h.heard_after_release(reply, h.model_name) or self.released_words(seat)
         return str(self._stopped_reply(seat, reply, "")["words"])
+
+    @staticmethod
+    def _how_it_stands(seat: Seat) -> tuple[bool, str]:
+        return seat.released, "" if seat.harness is None else seat.harness.agent.let_go
 
     def _remember(self, key: str, reply: Reply, world: Any) -> None:
         """The strongest word it has said: one for good is not undone by a plain one after it, nor
@@ -2931,7 +2940,7 @@ class Desk:
             offered = h.tool_names
         out: dict[str, Any] = {
             "station": seat.station,
-            "game": _game_named(seat.parent),
+            "game": _game_named(seat.parent, hers=not seat.ship),
             "model_name": seat.model_name,
             "door": seat.door,
             "phase": seat.phase,
@@ -2995,14 +3004,14 @@ def _read_to(stream: list[Turn]) -> int:
     return 1 + max((i for i, t in enumerate(stream) if t.role in (MODEL, OPERATOR)), default=-1)
 
 
-def _game_named(world: Any) -> str:
+def _game_named(world: Any, hers: bool) -> str:
     """The game as the harbour's page names it to the owner (*In play*): its scenario, and the
-    player's ship."""
+    player's ship, where the one who is told is of `hers`; no other ship's captain is told it."""
     own = getattr(world, "own", world)
     title = getattr(getattr(world, "scenario", None), "name", "") or "A ship on open water"
     ship = getattr(own, "ship", None)
     name = getattr(ship, "name", "") or getattr(getattr(ship, "spec", None), "name", "")
-    return f"{title}: {name}" if name else title
+    return f"{title}: {name}" if name and hers else title
 
 
 def _leaves(reply: Reply) -> bool:

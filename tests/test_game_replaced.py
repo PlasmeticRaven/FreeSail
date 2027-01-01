@@ -608,6 +608,44 @@ def test_a_save_from_before_a_leaving_opened_after_it_in_one_program(s, tmp_path
     assert officer.held_over is None
 
 
+@pytest.mark.parametrize("then", ["it stays", "it goes", "the captain"])
+def test_a_word_to_leave_that_was_not_taken_is_not_remembered(s, then):
+    """The door's reader (1 January 2027): a `stand_down` sent back for its note, whose model stayed
+    at its station with the deck, was written in the opened save as a stand-down it never made."""
+    s.g.world.submit("tell the officer: look to windward")
+    s.g.driver.tick(1)
+    said = s.b.serve("stand_down", {})
+    if said.startswith("Your turn is open"):  # (which it had not read, and comes first)
+        said = s.b.serve("stand_down", {})
+    assert "handover note" in said and not s.h.agent.released and s.h.agent.has_deck
+    if then == "it goes":
+        s.b.serve("stand_down", {"note": "All well."})
+        assert s.h.agent.released
+    elif then == "the captain":
+        s.g.world.submit(f"stand down the {OFFICER}")
+        s.g.world.tick()
+        s.b.serve("stand_down", {})
+    s.b.serve("stand_by", {"until": "eight bells"})
+    first = s.seat
+    if then == "it stays":
+        _end(s.g)
+        path = first.saves[-1]
+        assert not s.desk._said_to_leave
+        choice = {"load": str(path), "lose_unsaved": True}
+        assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+        world = s.g.driver.world
+        b = s.program()[0]
+        assert b.phase == remote.STATION and world.agents[OFFICER].agent.has_deck
+        assert not any("stood down by its own word" in e.text for e in world.log)
+    else:
+        assert bool(s.desk._said_to_leave) is (then == "it goes")
+
+
+def test_another_ships_captain_is_not_told_the_players_ship(s):
+    own = remote._game_named(s.g.world, hers=True)
+    assert own == "Open water: Amazon" and remote._game_named(s.g.world, hers=False) == "Open water"
+
+
 def test_a_door_that_came_after_has_the_station_and_the_old_ones_word_ends_nothing(tmp_path):
     """The mark is of the door that has the key now: once another program of the same model is
     seated, the older chat's leaving is not written over its head."""
