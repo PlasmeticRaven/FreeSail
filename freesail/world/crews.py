@@ -780,6 +780,15 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
                 pass
 
 
+def _sank_while_followed_and_is_left(crew: Any) -> bool:
+    """A hull that has foundered (and is not bilged where she lies: aground she is a wreck
+    there still), and is not the hull followed."""
+    extra = getattr(getattr(crew, "ship", None), "extra", None) or {}
+    if not extra.get("foundered") or extra.get("aground"):
+        return False
+    return not getattr(crew, "is_followed", False)
+
+
 def release_done(world: World) -> None:
     """A vessel gone from the sea (`done`) gives up her World (package 84, step 5): her
     persons and the things they keep out of the one registry, as the drop did before."""
@@ -789,6 +798,15 @@ def release_done(world: World) -> None:
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
     for v in world.vessels.vessels:
         crew = v.crew
+        if crew is not None and not v.done and _sank_while_followed_and_is_left(crew):
+            # SHE FOUNDERED WHILE SHE WAS THE HULL FOLLOWED, AND HE HAS LEFT HER (player B's
+            # must on abb550de2): the keeper of her water marks a ship done only where she has
+            # a parent, and the hull followed has none, so she was never done and never given
+            # up: he took to her launch, pulled off, and was hoisted in to a ship gone down,
+            # 264 souls by her muster. Done here, the first second she is followed no longer.
+            v.sunk = int(crew.ship.extra.get("foundered") or world.clock.tick)
+            v.struck = False
+            v.done = True
         if crew is None or not v.done:
             continue
         if first is not None and crew is first:
