@@ -1145,6 +1145,95 @@ LOOKOUTS = {
 }
 
 
+# A ship's own sweeps (package 90, A7), by file: how many, both sides together; the men to each;
+# whether her fits ship them (`True`) or she has them only where her fit says "with sweeps"
+# (`False`: the owner's V-g72, "if we can reasonably show a ship could use sweeps, then it should
+# at least be optional to have them"); and what shows it. The table with every source, and the
+# ships that have none, is docs/design/Report-Package90-Sweeps.md's. The men to a sweep are
+# JUDGEMENT in every row: the period's run from one, in luggers, to five.
+SWEEPS = {
+    "brig": (
+        16,
+        3,
+        True,
+        "eight sweep ports a side on her class's own sheet (ZAZ4491, measured); the Navy's "
+        "brigs at their sweeps, the Rambler twenty hours (James 1837 vol. V)",
+    ),
+    "cutter": (
+        8,
+        2,
+        True,
+        "four sweep ports a side on her own sheet (ZAZ6381, measured); the cutter Entreprenante"
+        " 'manned her starboard sweeps' (James 1837 vol. V)",
+    ),
+    "lugger": (
+        18,
+        1,
+        True,
+        "the French lugger privateer Princesse Caroline, six 4-pounders and 38 men, 'rowing "
+        "eighteen oars' (Naval Chronicle XV, 1806); a chasse-marée 'by the aid of her sweeps' "
+        "(James 1837 vol. III). None is drawn on her own sheet, whose rail has uprights that "
+        "may be tholes (JUDGEMENT)",
+    ),
+    "privateer-schooner": (
+        12,
+        2,
+        True,
+        "sweeps 'very common' in the Baltimore clippers and popular with privateersmen "
+        "(Chapelle 1930 p. 13); the Grecian's twelve, six a side. The Lynx's own draught shows "
+        "none (JUDGEMENT)",
+    ),
+    "topsail-schooner": (
+        12,
+        2,
+        False,
+        "as the privateer's of the same hull; a trader sails without them, for they 'would only"
+        " be used in small vessels with large crews' (Chapelle 1930 p. 13)",
+    ),
+    "hermaphrodite-brig": (
+        22,
+        3,
+        True,
+        "eleven small ports a side on her own lines (ZAZ6177, measured); the Pictou's 22 "
+        "sweeps, eleven oar-ports a side (Chapelle 1930). No account has her sweep",
+    ),
+    "corvette-20": (
+        14,
+        3,
+        True,
+        "a small square opening between each pair of ports on her own plan, seven or eight a "
+        "side, read as sweep ports (JUDGEMENT); ships of her force at their sweeps, the Cyane "
+        "and the Renard (James 1837 vols. IV and V). No account has her row",
+    ),
+    "polacre-of-war": (
+        12,
+        3,
+        True,
+        "a Spanish polacre privateer of 14 guns and 72 men hauling off in a calm as her "
+        "consorts did, with sweeps and boats (James 1837 vol. IV p. 185); the number one "
+        "between each pair of her seven ports a side (JUDGEMENT)",
+    ),
+    "coastguard-tartane": (
+        24,
+        1,
+        True,
+        "a tartan privateer of 4 long guns 'rowing 24 oars' (Naval Chronicle XVII, 1804), with "
+        "twice her people",
+    ),
+    "frigate-36": (
+        20,
+        4,
+        False,
+        "row ports 'cut through the sides of frigates, sloops, and small vessels, one between "
+        "each port in midships' (Steel 1805); ten of the twelve spaces between her thirteen "
+        "ports a side (JUDGEMENT). None is noted on her class's sheets, and a great frigate "
+        "seldom rowed (Willaumez 1831, AVIRON), so she has them only when they are asked for",
+    ),
+}
+# A man at a sweep pulls by the boats' law (`freesail/physics/oars.py`), the xebec's figures.
+SWEEP_MAN = {"thrust_n": 50, "power_w": 60, "tiring_h": 3.0}
+
+
 class Builder:
     def __init__(self, name, rig, era_notes, hull, hull_notes=None):
         self.doc = {
@@ -1163,6 +1252,7 @@ class Builder:
         self.hold_note: str = ""
         self.boat_notes: dict[tuple[str, ...], str] = {}
         self.oars_note: str = ""
+        self.sweeps_notes: dict[str, str] = {}
         self.timing_note: str = ""
         self.hands_note: str = ""
         # package 75 (SW-4; Build-Ships.md §9.2): each lower mast's channel as (fore end,
@@ -1633,8 +1723,27 @@ class Builder:
         spars[mast]["lookout_m"] = round(height_m, 2)
         self.notes[mast] = f"{self.notes[mast]} Her lookout stands at {words}."
 
+    def sweeps(self, stem):
+        """Her own sweeps (package 90, A7), by `SWEEPS`, where she has a row there; the xebec's are
+        her own module's."""
+        if stem not in SWEEPS:
+            return
+        number, men, shipped, why = SWEEPS[stem]
+        self.doc["sweeps"] = {"number": number, "men_each": men, **SWEEP_MAN}
+        self.sweeps_notes = {
+            "section": "Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a "
+            f"hull a boat; the men to each JUDGEMENT. {why[0].upper()}{why[1:]}."
+        }
+        if shipped:
+            for fit in self.doc["armament"]["fits"].values():
+                fit["sweeps"] = number
+        else:
+            self.sweeps_notes["section"] += " No fit ships them: '<fit>, with sweeps' does."
+
     def dump(self, path, header):
-        self.lookout(os.path.splitext(os.path.basename(path))[0])
+        stem = os.path.splitext(os.path.basename(path))[0]
+        self.lookout(stem)
+        self.sweeps(stem)
         self.whole_ship_groups()
         self.rate_spars()
         text = yaml.safe_dump(self.doc, sort_keys=False, allow_unicode=True, width=100)
@@ -1670,6 +1779,7 @@ class Builder:
         in_gear = False
         in_pumps = False
         in_armament = False
+        in_sweeps = False
         fit_name = ""
         gear_notes = getattr(self, "gear_notes", {})
         pump_notes = getattr(self, "pump_notes", {})
@@ -1726,6 +1836,17 @@ class Builder:
                 out.append("# " + self.hold_note)
             if line.startswith("oars:") and self.oars_note:
                 out.append("# " + self.oars_note)
+            # a ship's own sweeps (package 90): the section, its keys and each fit's number
+            in_sweeps = line.startswith("sweeps:") or (in_sweeps and line.startswith("  "))
+            if line.startswith("sweeps:"):
+                note = self.sweeps_notes.get("section")
+            elif in_sweeps and (m := re.match(r"^  (\w+):", line)):
+                note = self.sweeps_notes.get(m.group(1))
+            else:
+                fit_line = in_armament and re.match(r"^      sweeps: \d+$", line)
+                note = self.sweeps_notes.get("fit") if fit_line else None
+            if note:
+                out.append(" " * (len(line) - len(line.lstrip())) + "# " + note)
             # the ship's own timing figures (package 75, B7), noted as the hold is
             if line.startswith("timing:") and getattr(self, "timing_note", ""):
                 out.append("# " + self.timing_note)

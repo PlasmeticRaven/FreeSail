@@ -281,7 +281,10 @@ def test_the_catalogue_gives_each_kind_her_file_fit_and_roles_and_each_file_her_
     assert kinds["merchant brig"]["roles"] == ["merchant", "packet", "indiaman"]
     assert kinds["sixty-four"]["roles"] == []  # her file gives her kind none
     cutter = cat["fits"]["data/ships/cutter.yaml"]
-    assert cutter == {"fits": ["carronades", "long guns"], "default": "carronades"}
+    # each fit, and the other way it may be had of a ship whose file lists sweeps (package 90, A7;
+    # old: the two fits alone)
+    others = ["carronades, without sweeps", "long guns, without sweeps", "unarmed, with sweeps"]
+    assert cutter == {"fits": ["carronades", "long guns", *others], "default": "carronades"}
     assert len(cat["fits"]["data/ships/seventy-four.yaml"]["fits"]) == 3
     assert set(cat["fits"]) == set(cat["ships"])  # every ship offered, and no boat
     # step 7: each ship's wardroom posts, and the signal books there are
@@ -2842,7 +2845,9 @@ def test_in_the_browser_every_ship_is_set_up_on_her_card_and_the_scenario_made_i
     pg.click("#btn-m-open")
     pg.select_option("#m-port", "falmouth")
     fits = pg.eval_on_selector_all("#m-ship-fit option", "els => els.map(e => e.value)")
-    assert fits == ["", "carronades", "long guns", "unarmed"]
+    # old: no "sweeps" among them (package 90, A7)
+    others = ["carronades, without sweeps", "long guns, without sweeps", "unarmed, with sweeps"]
+    assert fits == ["", "carronades", "long guns", *others, "unarmed"]
     pg.select_option("#m-ship-fit", "long guns")
     pg.fill('#maker [data-field="ship.name"]', "Swift")
     pg.select_option('#maker [data-field="papers.service"]', "kings")

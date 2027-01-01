@@ -51,6 +51,7 @@ def _with_a_cutter(cables: float, bearing_deg: float = 180.0, name: str = "Renar
 # field: `roles`, `ports` and the decks are followed no further.
 SERVED = frozenset(
     """key made_out at range_m heading heel roll_period_s length_m name
+    snap.sweeps.number snap.sweeps.out snap.sweeps.manned snap.sweeps.stroke
     snap.ship.heading snap.ship.heel snap.ship.tack
     snap.wind.apparent_angle snap.wind.apparent_speed snap.wind.mean_speed
     snap.sails.id snap.sails.class snap.sails.state snap.sails.reefs snap.sails.backed

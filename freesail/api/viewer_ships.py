@@ -245,7 +245,7 @@ def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[st
     for k in ("guns", "rounds", "damage"):
         out[k] = action[k]
     sweeps = queries.sweeps_block(ship)
-    if sweeps is not None:
+    if sweeps is not None and sweeps["out"]:  # laid in, no eye tells that she has any
         out["sweeps"] = sweeps
     return _seen(world, ship, out, range_m, made_out)
 
@@ -312,10 +312,9 @@ class _Copies:
             out["rounds"] = []
             out["damage"] = {"holes": []}
             sweeps = queries.sweeps_block(ship)
-            if sweeps is not None:
-                pulled = bool(getattr(vessel, "at_sweeps", False))
-                n = sweeps["number"] if pulled else 0
-                out["sweeps"] = {**sweeps, "out": pulled, "manned": n, "stroke": float(pulled)}
+            if sweeps is not None and getattr(vessel, "at_sweeps", False):
+                n = sweeps["number"]
+                out["sweeps"] = {**sweeps, "out": True, "manned": n, "stroke": 1.0}
             return _seen(world, ship, out, range_m, made_out)
         finally:
             ship.extra.pop("signals", None)

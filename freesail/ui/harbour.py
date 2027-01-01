@@ -1540,6 +1540,7 @@ class Harbour:
             if Harbour._fits is not None:
                 return Harbour._fits
             from freesail.ship.loader import load_spec
+            from freesail.ship.schema import sweeps_options
 
             out: dict[str, dict[str, Any]] = {}
             for p in sorted(SHIPS_DIR.glob("*.yaml")):
@@ -1548,10 +1549,12 @@ class Harbour:
                 names: list[str] = []
                 default = ""
                 with contextlib.suppress(Exception):  # a file that does not load has none
-                    armament = load_spec(_rel(p)).armament
+                    spec = load_spec(_rel(p))
+                    armament = spec.armament
                     if armament is not None:
                         names = [str(n) for n in armament.fits]
                         default = str(armament.default or "")
+                        names += sweeps_options(spec)
                 out[_rel(p)] = {"fits": names, "default": default}
             Harbour._fits = out
         return Harbour._fits

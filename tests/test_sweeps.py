@@ -150,30 +150,91 @@ def test_a_fit_that_ships_no_sweeps_says_so(tmp_path):
     assert "sweeps" not in queries.snapshot(world)
 
 
-# The committed files that carry sweeps: the xebec's, sixteen. Her trader, on the same hull, lists
-# none.
-CARRIES_SWEEPS = {"xebec": 16}
+# The committed files that list sweeps (docs/design/Report-Package90-Sweeps.md's table; the
+# owner's V-g72): how many, and whether she ships them as her file is fitted by default. The
+# lugger's and the topsail schooner's default is no guns, the coaster's and the trader's.
+LISTS_SWEEPS = {
+    "xebec": (16, True),
+    "brig": (16, True),
+    "cutter": (8, True),
+    "privateer-schooner": (12, True),
+    "hermaphrodite-brig": (22, True),
+    "corvette-20": (14, True),
+    "polacre-of-war": (12, True),
+    "coastguard-tartane": (24, True),
+    "lugger": (18, False),
+    "topsail-schooner": (12, False),
+    "frigate-36": (20, False),
+}
 
 
 @pytest.mark.parametrize("path", sorted(Path("data/ships").glob("*.yaml")), ids=lambda p: p.stem)
 def test_every_committed_ship_says_what_sweeps_she_carries(path):
     """The truth of 'carries none': every committed file that lists no sweeps says so, a boat that
-    she pulls her oars; and a file that lists them (`CARRIES_SWEEPS`) gets them out, and is served
-    them for the views under a name of their own, never a boat's `oars`. Old, until A7: the xebec
-    refused it with the words that they were kept lashed inboard this cruise."""
+    she pulls her oars, a ship that lists them and is fitted without that she has none so fitted;
+    and one that ships them (`LISTS_SWEEPS`) gets them out, and is served them for the views under
+    a name of their own, never a boat's `oars`. Old, until A7: the xebec alone listed any, and was
+    refused them with the words that they were kept lashed inboard this cruise; the ten others said
+    "She carries no sweeps." """
     world = _world(path)
     result = world.submit("out sweeps")
     snapshot = queries.snapshot(world)
-    assert (world.ship.spec.sweeps is not None) == (path.stem in CARRIES_SWEEPS), path
-    if path.stem in CARRIES_SWEEPS:
+    listed, shipped = LISTS_SWEEPS.get(path.stem, (0, False))
+    assert getattr(world.ship.spec.sweeps, "number", 0) == listed, path
+    if shipped:
         assert result.kind == "order.accepted"
-        assert snapshot["sweeps"]["number"] == CARRIES_SWEEPS[path.stem]
+        assert snapshot["sweeps"]["number"] == listed
         assert "oars" not in snapshot
         return
     assert result.kind == "order.rejected" and "sweeps" not in snapshot
     boat = getattr(world.ship.spec, "oars", None) is not None
     said = ": a boat pulls her oars ('give way')." if boat else "."
+    said = " as she is now fitted." if listed else said
     assert result.text == f"Order not carried out ('out sweeps'): She carries no sweeps{said}"
+
+
+@pytest.mark.parametrize("stem", sorted(LISTS_SWEEPS))
+def test_every_fit_of_a_ship_that_lists_sweeps_may_be_had_with_them_and_without(stem):
+    """The owner's V-g72, "it should at least be optional to have them": a fit's words with "with
+    sweeps" or "without sweeps" after them, chosen where a fit is chosen, her guns the fit's own;
+    "with sweeps" alone is her file's default fit with them; and who lists the fits is given the
+    other way each may be had."""
+    from freesail.physics.oars import sweeps_carried
+    from freesail.ship.loader import load_ship
+    from freesail.ship.schema import sweeps_options
+
+    path, listed = f"data/ships/{stem}.yaml", LISTS_SWEEPS[stem][0]
+    spec = load_ship(path).spec
+    for fit in (*spec.armament.fits, "unarmed"):
+        plain = load_ship(path, fit)
+        for words, number in (("with sweeps", listed), ("without sweeps", 0)):
+            chosen = load_ship(path, f"{fit}, {words}")
+            assert sweeps_carried(chosen) == number, (fit, words)
+            assert list(chosen.guns) == list(plain.guns) and chosen.fit == plain.fit
+    assert sweeps_carried(load_ship(path, "with sweeps")) == listed
+    for other in sweeps_options(spec):
+        assert sweeps_carried(load_ship(path, other)) != sweeps_carried(
+            load_ship(path, other.rpartition(", ")[0])
+        )
+
+
+def test_a_frigate_asked_to_ship_sweeps_is_pulled_by_them_far_and_near():
+    """The option in play: a scenario's fit "amazon class 1795, with sweeps" gives the frigate her
+    twenty, and she makes near two knots in a calm; a ship whose file lists none is refused them by
+    name as she is loaded."""
+    from freesail.ship.schema import ShipFileError
+    from freesail.world.ships import sweeps_kn_of
+
+    fit, path = "amazon class 1795, with sweeps", "data/ships/frigate-36.yaml"
+    sc = Scenario(wind_speed_kn=0.0, start_time=datetime(1805, 6, 1, 10, 0), fit=fit)
+    world = make_world(7, path, sc)
+    world.submit("sweep her")
+    world.run(1800)
+    assert _sweeps(world).manned == 20 and len(world.ship.guns) == 40
+    assert 1.5 < units.ms_to_knots(world.ship.dyn.u) < 3.0
+    assert 1.5 < sweeps_kn_of(path, fit) < 3.0 and sweeps_kn_of(path) == 0.0
+    with pytest.raises(ShipFileError, match="her file lists no sweeps"):
+        make_world(7, "data/ships/smack.yaml", Scenario(fit="unarmed, with sweeps"))
 
 
 def test_sweeps_of_none_with_no_fit_say_she_carries_none():
@@ -342,3 +403,40 @@ def test_her_sweeps_are_read_and_served(pulled):
         "stroke": 1.0,
         "men_each": 3,
     }
+
+
+def test_another_ships_sweeps_are_served_while_they_are_out_and_not_laid_in():
+    """Of a ship in sight the views are given her sweeps while they are out (how many, how many
+    manned, the stroke) and nothing of them laid in, by which a brig of war would be told from a
+    merchant brig at three miles (the wall of `tests/test_ships_in_sight.py`); and never how tired
+    her men are. A privateer xebec in a calm, by her captain's rules, seen from a brig."""
+    xebec = {
+        "id": "xebec",
+        "description": "privateer xebec",
+        "name": "Esperanza",
+        "nation": "spain",
+        "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+        "goal": "cruising off the Lizard within 40 miles",
+        "intent": "cruise for prizes off the Lizard within 40 miles",
+        "colours": "shown",
+    }
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        wind_from_deg=270.0,
+        wind_speed_kn=1.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=[xebec],
+    )
+    world = make_world(7, Path("data/ships/brig.yaml"), sc)
+    world.run(60)
+    (seen,) = queries.snapshot(world)["ships"]
+    assert "sweeps" not in seen["snap"]
+    world.run(900)
+    (seen,) = queries.snapshot(world)["ships"]
+    assert seen["snap"]["sweeps"] == {"number": 16, "out": True, "manned": 16, "stroke": 1.0}

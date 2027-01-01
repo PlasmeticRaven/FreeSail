@@ -2320,7 +2320,7 @@ armament:
           round: 240
       # Her sweeps with this fit (Xeb-D §6: the King's and the privateer's with them).
       sweeps: 16
-# Her sweeps (package 90, Xeb-D §6; stage 0's SweepsSpec): a ship's own, never `oars:`, which makes a hull a boat. Read by nothing until the engine's step A7 builds them.
+# Her sweeps (package 90, Xeb-D §6; stage 0's SweepsSpec): a ship's own, never `oars:`, which makes a hull a boat.
 sweeps:
   # Sixteen, eight a side, a sweep port between each pair of her nine gunports (Willaumez 1831, CHEBEC; the owner's X-7; JUDGEMENT on her nine ports).
   number: 16

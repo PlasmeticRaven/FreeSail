@@ -318,6 +318,10 @@ GUN_KEYS = (
 # word a scenario or a description gives for her fit, and a file may give as its default;
 # `ArmamentSpec.fit` gives None for it, as for a file with no armament.
 UNARMED = "unarmed"
+# A fit named with its sweeps or without them (package 90, A7; the owner's V-g72: "it should at
+# least be optional to have them"): `amazon class 1795, with sweeps`; `unarmed, without sweeps`.
+WITH_SWEEPS = ", with sweeps"
+WITHOUT_SWEEPS = ", without sweeps"
 FIT_KEYS = (
     "source",
     "guns",
@@ -988,6 +992,27 @@ class FitSpec:
         return state
 
 
+def fit_and_sweeps(name: str | None) -> tuple[str, bool | None]:
+    """A fit's words as its name ("" for the file's default) and whether she is to have her sweeps:
+    True and False where the words say so, None where they do not and the fit's own number
+    stands."""
+    words = str(name or "").strip()
+    for tail, have in ((WITH_SWEEPS, True), (WITHOUT_SWEEPS, False)):
+        if f", {words}".endswith(tail):  # "with sweeps" alone is her file's default, with them
+            return f", {words}".removesuffix(tail).removeprefix(", "), have
+    return words, None
+
+
+def sweeps_options(spec: Any) -> list[str]:
+    """The other way each fit of a file with sweeps may be had, for whoever lists the fits: with
+    them where the fit ships none, and she unarmed, and without them where it does."""
+    if spec.sweeps is None or spec.armament is None:
+        return []
+    fits = spec.armament.fits.values()
+    named = [f.name + (WITHOUT_SWEEPS if f.sweeps else WITH_SWEEPS) for f in fits]
+    return [*named, UNARMED + WITH_SWEEPS]
+
+
 @dataclass
 class ArmamentSpec:
     """The ship's armament: the fits she may carry, and the default the scenario takes
@@ -1013,7 +1038,7 @@ class ArmamentSpec:
     def fit(self, name: str | None = None) -> FitSpec | None:
         """The fit named, else the default; None for `UNARMED`, named or by default (package
         75: she carries no guns, as a ship whose file lists no armament)."""
-        key = str(name or self.default)
+        key = fit_and_sweeps(name)[0] or self.default
         if key == UNARMED:
             return None
         if key not in self.fits:

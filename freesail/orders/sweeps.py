@@ -155,7 +155,7 @@ def carries(ship: Any) -> None:
     spec = getattr(ship, "spec", None)
     if getattr(spec, "oars", None) is not None:
         raise OrderError("She carries no sweeps: a boat pulls her oars ('give way').")
-    if getattr(ship, "fit", None) and getattr(spec, "sweeps", None) is not None:
+    if getattr(getattr(spec, "sweeps", None), "number", 0) > 0:
         raise OrderError("She carries no sweeps as she is now fitted.")
     raise OrderError("She carries no sweeps.")
 

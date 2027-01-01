@@ -143,15 +143,21 @@ def oars_of(ship: Any) -> Oars | None:
 
 
 def sweeps_carried(ship: Any) -> int:
-    """The sweeps she carries as she is fitted: her fit's own number where the file has fits
-    (`FitSpec.sweeps`, none on a fit that lists none), the `sweeps:` section's where it has
-    none; none where the file has no `sweeps:`."""
+    """The sweeps she carries as she is fitted. Where the fit she was given says "with sweeps" or
+    "without sweeps" (`schema.fit_and_sweeps`), so; else her fit's own number (`FitSpec.sweeps`,
+    none on a fit that lists none, and none unarmed), or the `sweeps:` section's where the file has
+    no fits; none where the file has no `sweeps:`."""
     section = getattr(getattr(ship, "spec", None), "sweeps", None)
     if section is None:
         return 0
+    have = getattr(ship, "sweeps_shipped", None)
+    if have is False:
+        return 0
     fit = getattr(ship, "fit_spec", None)
-    if fit is not None:
+    if fit is not None and (fit.sweeps or not have):
         return int(fit.sweeps or 0)
+    if fit is None and not have and getattr(ship.spec, "armament", None) is not None:
+        return 0
     return int(section.number)
 
 
