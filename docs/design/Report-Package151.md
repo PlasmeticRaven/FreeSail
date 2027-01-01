@@ -353,9 +353,9 @@ lost" and nothing asked of her.
 **The director, said plainly.** Its station is kept in her. A ship gone has no second of her
 own (her vessel is done and off the sea's list), so the director went silent the second she
 sank. Its sample is given from the core's vessel tick (`World._tick_vessels`, five lines) in
-the place of hers. Every other station held aboard her is told in words and stood down by the
-world, as a station ends with a death. THE WORDS TOLD TO A MODEL THERE ARE NEW AND ARE THE
-OWNER'S TO SETTLE: "The <ship> has gone down. Your station was aboard her, and ends with her."
+the place of hers. Every other station held aboard her is stood down by the world with the
+reason, as a station ends with a death (see "What a model is told" at the end: the sentence
+first written here was never read by a model and is taken out).
 
 **Older saves.** A save made before this, in which she had foundered and the captain was
 hoisted in to her again, opens. The replay loses her at the same tick, he is left in her launch,
@@ -463,3 +463,45 @@ CARRIED FAULT 628 IS NOT IN THIS BUNDLE (the lead, 13:06 on 1 January): the ship
 it built from the boat's side, under a key of its own (`ship.gone_down`). What was written of
 it above (his own ship named, and not told to him as an enemy) was taken out again: until
 theirs is on the trunk the launch is told "A frigate has gone down" beside her own line.
+
+**The second bundle's successor (after player B's and the door's reader's verdicts on
+abb550de2, and the lead's rulings of 1 January, 16:45 and 17:10).**
+
+*Foundered while she was the hull followed.* The keeper of her water marks a ship done only
+where she has a parent, and the hull followed has none: a ship that sank with the captain
+aboard (the commonest foundering) was never given up, and her launch was hoisted in to her
+again. She is done the first second she is followed no longer (`crews.release_done`): his
+first ship, and a second he commands.
+
+*The director standing by until a bell.* Nobody strikes the bell of a ship gone, and a
+stand-by "until eight bells" is ended by the bell's line in the log of the hull the station is
+kept in. The half hours are written in her log while a director is seated there
+(`Vessels._director_in_a_hull_gone`). A stand-by "until noon" was not tried.
+
+*What a model is told when its ship founders.* ONE THING, and it is the release's own line at
+its door, in the frame the game had already. The only new words are THE REASON, which are the
+owner's to settle, and there are two:
+
+- "the <ship> has gone down": she foundered.
+- "the <ship> is gone from the sea": she is gone and did not founder (no play of mine has
+  brought this about for the game's first hull; it is there so that the line is never false).
+
+Where each is read, all from the one field `agent.released_reason` ("stood down by the world:
+<reason>"): the outside door and the harbour's, at the model's next call of any kind: "The
+station is released: stood down by the world: the <ship> has gone down. The game is saved;
+nothing more is asked of you here." (tested, by a stub seat); the terminal door: "== The
+station is released: stood down by the world: the <ship> has gone down. ==" (read, not run);
+a player's order to the station after: "There is no <station> at the station now; stood down by
+the world: the <ship> has gone down." (read, not run); the log of her hull, `agent.stopped`:
+"The <station> stood down by the world: the <ship> has gone down. The station is released and
+may be taken again. The game is saved." (tested). A model whose loop runs in the game's own
+process was not traced. The sentence first put among the station's notices was never read (a
+released station is not sampled again; carried fault 652 is the same rule for a death, and is
+not this package's) and is taken out.
+
+*Left wrong, and said (carried fault 583's remainder; with who is saved).* The captain aboard
+when she sinks stays aboard a ship foundered until he leaves her. And HE ASHORE WHEN SHE SINKS
+IN THE ROAD: she is still the hull followed, for a man ashore is in no hull; `the ship` reads
+her as afloat and her muster whole while he is ashore. (That her launch is not hoisted in to
+her is the ships session's.) A ship gone while she is the one followed is a rule of the shared
+core and a piece of its own.

@@ -238,8 +238,14 @@ def test_583_with_a_consort_in_company_the_captain_comes_alongside_her_by_both_r
 def test_583_a_models_station_aboard_her_is_told_and_stood_down_when_she_is_gone(monkeypatch):
     """The lead's condition 5, with a model's station aboard her: the captain in her launch,
     a model at her officer of the watch's station. She goes down: the station was left held in
-    a hull with no second of her own, never sampled again and never told. It is told in words
-    and stood down by the world, as a station ends with a death; it may be taken again."""
+    a hull with no second of her own, never sampled again and never told. It is stood down by
+    the world with the reason, as a station ends with a death, and may be taken again. WHAT
+    ITS MODEL IS TOLD is the release's own line at its door, which carries that reason (the
+    lead's ruling of 1 January 2027, 17:10): a sentence put among its notices was never read,
+    a released station not being sampled again, and this test had accepted it waiting there."""
+    from types import SimpleNamespace
+
+    from freesail.agents import remote
     from freesail.agents.agent import officer
     from tests.test_boat_command import Bid
 
@@ -255,8 +261,13 @@ def test_583_a_models_station_aboard_her_is_told_and_stood_down_when_she_is_gone
     assert (
         len(stopped) == 1 and "stood down by the world: the Amazon has gone down." in (stopped[0])
     ), stopped
-    told = [n for n in model.h.agent.notices] + [str(t.content) for t in model.h.turns]
-    assert any("The Amazon has gone down. Your station was aboard her" in x for x in told), told
+    assert model.h.agent.released_reason == "stood down by the world: the Amazon has gone down"
+    assert not model.h.agent.notices  # nothing left waiting that nobody will read
+    seat = SimpleNamespace(phase="station", harness=model.h, words="")
+    assert remote.Desk.released_words(None, seat) == (
+        "The station is released: stood down by the world: the Amazon has gone down. "
+        "The game is saved; nothing more is asked of you here."
+    )
 
 
 @pytest.mark.parametrize("sail", ["a merchant brig", "a fishing smack"])
