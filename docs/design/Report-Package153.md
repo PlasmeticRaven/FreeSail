@@ -272,3 +272,25 @@ What it protects, that the deck taken back below is not given away by going from
 **Each mend taken out, one at a time:** twenty-one plants, seventeen on the no and four on the danger, the trim and 623. Eighteen turned a test red at once. Three did not, and each has a test now that is red with the plant in: that "No, wait" after a report ends the last yes alone; that a forbidding with a time in it ("do not shape a course for Brest before noon") forbids nothing; and that a model captain's sleeping below gives the deck where it was taken back.
 
 Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sentences that a no is obeyed and what it takes back; nothing there was untrue before but by its silence.
+
+## Carried fault 587: an officer told to engage can answer what is asked
+
+**What was wrong.** `tell the officer of the watch to engage the frigate` is leave for those words. The order is answered by a question ("Engage a frigate to which side? Say 'engage her to starboard' ..."), and every answer was refused with "has not the deck", the question's own example among them. `you may engage the frigate` is leave for the order whatever it names, and was not touched.
+
+**What changed.** For the two orders that lay the guns or the boarders on a sail (`engage`, `lay her aboard`), leave for the order is leave for the same order with more said of it: the side, her colours, her bearing, her distance. All that the captain said stays said.
+
+| Told | The officer's order | Leave |
+|---|---|---|
+| engage the brig | engage the brig to larboard; engage the French brig to starboard | yes |
+| engage the brig on the starboard bow | engage her to starboard | yes, where "her" is that brig, as the guns would be laid by each |
+| engage the merchant brig | engage her to starboard, "her" being the nearest enemy and another ship | no |
+| engage the brig to starboard | engage the brig to larboard | no |
+| engage the French brig | engage the brig to starboard; engage the British brig to starboard | no |
+| engage the brig bearing NE | engage the brig bearing SW to starboard | no |
+| engage the brig | engage our consort the brig to starboard | no |
+
+**Found with it.** `tell the officer of the watch to lay her aboard: the brig` was cut at the colon and kept as leave to "lay her aboard", so that the officer was refused the very words he was told. The sail is the order's now. "Lay her aboard: the wind is fair for it" is read as it was.
+
+**Not settled.** Two answers are still refused: "engage the nearer to starboard", which leaves out what the captain called her ("the nearer frigate" is taken); and a sail named by an officer told only `lay her aboard`. The second is asked about on the line of carried fault 565, which is not on the trunk ("Two sail may be meant by 'her'"): whether the officer may then choose is the lead's to say.
+
+**Tests.** `tests/test_engage_answered_153.py`, 25 cases. Eight plants, each red: no mend; "her" anyone; another side; another place; another kind; one of ours; the colon; any words after the colon. No test of the trunk is changed. Nothing in the primer becomes untrue.
