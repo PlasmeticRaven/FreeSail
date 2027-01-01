@@ -88,41 +88,58 @@ lower decks/overhangs"; V-g79: "would it be possible to make the gun ports see-t
 onto an actual deck or open space?"). On the frigate first; the other four ships with such walls
 after the owner has seen her.
 
-1. **The walls come down: built.** At the quarterdeck's break and the forecastle's after end, where
-   the view closed her, one sees the upper deck run on under the deck above, its beams, and her side
-   from within. Aft stands the cabin's own bulkhead by her plan (ZAZ2564, and ZAZ2561 agrees): one
-   plain wall between her second and third ports from aft. What walls she has is now in her file
-   (`bulkheads_m`), and a ship whose file says nothing of it is drawn as she was.
-2. **An open port is a hole in her side** wherever there is something true behind it: through a
-   quarterdeck port the sky and the sea, through a gun-deck port the deck within, and daylight
-   from within looking out. The cut shows the side's thickness. A shut lid stays shut; and a deck
-   with nothing drawn inside it keeps its dark ports until it is drawn.
+1. **The walls come down: built.** At the quarterdeck's break and the forecastle's after end,
+   where the view closed her, one sees the upper deck run on under the deck above, its beams, and
+   her side from within. Aft stands the cabin's own bulkhead by her plan (ZAZ2564, and ZAZ2561
+   agrees): one plain wall between her second and third ports from aft. What walls she has is now
+   in her file (`bulkheads_m`), and a ship whose file says nothing of it is drawn as she was.
+2. **An open port is a hole in her side: built**, wherever there is something true behind it:
+   through a quarterdeck port the sky and the sea, through a gun-deck port the deck within, and
+   daylight from within looking out. The cut shows the side's thickness: a sill, a top, two cheeks
+   and the frame about them. A shut lid stays shut. The captain's rooms, abaft the cabin wall, are
+   not drawn yet, so their two ports a side stay dark until they are.
 3. **A model's picture has all of it**, being drawn by the same code. **The plain view keeps its
-   walls**, and this is why: it is painted piece over piece from the farthest, which has no place for
-   a space inside her, and its eye is level with the sea, from where little under a deck is seen.
+   walls**, and this is why: it is painted piece over piece from the farthest, which has no place
+   for a space inside her, and its eye is level with the sea, from where little under a deck is
+   seen.
 
 ![The walls, before and after](pictures/package135-frigate/step2-walls.webp)
 
-The light in these is still today's: what lies under a deck is no darker than a shaded side, which is
-what the rest of this step is for.
+That picture was the first, under the old flat light. Three things seen in it are mended. **The
+mainmast** comes up through the quarterdeck, 0.4 m abaft its break, by her own profile (ZAZ2561);
+the deck is now carried past it, and every mast has its coat of tarred canvas where it passes a
+deck. **Two dark sticks in the air** were the mizzen's stays, led to the main mast's foot and so
+down through the quarterdeck: they are made fast at the deck. **Two bars under the forecastle**
+were her lower studding-sail booms, drawn from her middle line outward: they begin at her side, by
+the fore channels, where they hinge. Her **carriages are red** in the game, as the guns' session
+made them; the tool that took that picture had not told the page so.
 
 The guns' session's branch (367862b45) is taken in; the port's own face is this branch's from here.
 
-**Then the light.** Today a face out of the sun takes one flat colour whatever way it looks, and a
-deck in the open is as dark as a deck under a beam. Two parts, both cheap:
+**Then the light: built.** Before, a face out of the sun took one flat colour whatever way it
+looked, and a deck under a beam was as light as a deck in the open.
 
 4. **The sky's light has a direction.** A face that looks up takes the sky's, one that looks down
-   takes what the sea and the deck throw back, and a side toward the bright half of the sky is
+   takes what the sea and the deck throw back, and the side toward the bright half of the sky is
    lighter than the other. So a hull in shade keeps its shape.
-5. **How much sky a place can see.** Her own shapes are drawn into a few small maps from a handful
-   of places about the sky, as the sun's one map is now, and each point asks how many of them it
-   can see. The waist under the gangways, the gun deck under the quarterdeck, the place under a
-   boat and the deck under a low sail go dark by degrees, with soft edges; and light falls in by
-   an open port, since the maps see it open. They are drawn again only when her sails or spars
-   have moved.
+5. **How much sky a place can see.** Her own hull, decks, guns and masts are drawn into six small
+   maps, from overhead and from five ways about the sky, and each point asks which of those it can
+   see. The deck goes dark by degrees under the quarterdeck, the forecastle, a gun and the foot of
+   a bulwark, and lighter by an open port. What light is left under a deck comes from the ports
+   and the deck's open end, so the guns there keep their shape. Her sails are left out of it:
+   cloth lets light through, and it swings.
 
-The mark to reach is the photograph of the *Hermione*'s waist: the overhang dark beneath, the
-light falling in from above and through the ports.
+The maps are drawn again only when something solid of her has moved, as a gun run in: not when she
+heels, turns or trims a sail. An open deck out of the sun is as light as it was, within a
+twentieth; the strength of the rest is judgement, by eye, and easily moved. It has a switch of its
+own in the harbour's settings (*the sky's light in her shadows*) and in a page's address
+(`&sky=0`). **The other ships in sight keep the old light for now**, a frigate among them: theirs
+would be six maps each.
+
+![The same places with the ports open and the light in, and her side from off the beam](pictures/package135-frigate/step2-light.webp)
+
+Its tests are `tests/test_inside.py`. **Left in step 2:** the rooms abaft the cabin wall, which come
+with her deck; the mark to reach for them is still the photograph of the *Hermione*'s gun deck.
 
 ## Step 3: where she meets the water
 
@@ -154,17 +171,28 @@ a waist, and every new part is a plain shape in a list of its own, as a hatch or
 
 | | From the orbit | From her deck |
 |---|---|---|
-| No rigging (today) | 141 ms | 170 ms |
-| Every ship's ratlines and deadeyes | 206 ms (+46 %) | 257 ms (+51 %) |
-| **Those within 300 m alone, as built** | **174 ms (+24 %)** | **231 ms (+36 %)** |
-| She alone, before and after | 83 and 104 ms | 118 and 150 ms |
+| Twelve frigates, none of this | 181 ms | 229 ms |
+| Rigged, open under her decks and at her ports | 242 ms (+34 %) | 297 ms (+30 %) |
+| **And the sky's light in her shadows** | **308 ms at the most** | **408 ms at the most** |
+| She alone, none of this | 100 ms | 137 ms |
+| She alone, rigged and open | 124 ms | 174 ms |
+| **She alone, and the sky's light** | **172 ms** | **259 ms** |
 
-  So the ratlines, deadeyes and lanyards are kept to the player's ship and the near ones; farther
-  off they are thinner than a tenth of a pixel. **By the card: owed.** This machine has none; the
-  same command with `--headed` measures it on one that has.
-- **The code:** a new file, `client/rigging.js`, holds the shapes; `client/shipgl.js` draws them.
-  Of `client/projection.js` only two names already there are let out; none of the guns' functions
-  is touched.
+  (Taken in one sitting, with the guns' session's guns in every line. The sky's light was made a
+  quarter cheaper after the twelve were timed: its two figures there are from before.) The ratlines,
+  deadeyes and lanyards are kept to the player's ship and those within 300 m; farther off they are
+  thinner than a tenth of a pixel. **By the card: owed.** This machine has none; the same command
+  with `--headed` measures it on one that has. On a machine with no card the sky's light is the
+  dearest thing here, and its switch is the first to turn off.
+- **A model captain's picture is drawn faster than before**, all of this in it: 0.56 s by software,
+  against 0.83 s on the trunk. It had gone over its budget of 1.5 s (1.57), which showed that the
+  painter made the view's programs anew for every picture, two thirds of its time. It now keeps its
+  canvas, and a test holds that a picture is the same to the last pixel whatever was drawn
+  before it.
+- **The code:** two new files, `client/rigging.js` and `client/inside.js`, hold the shapes;
+  `client/shipgl.js` draws them, cuts the ports and lights her.
+  Of `client/projection.js`, two names already there are let out, the made-up walls are marked, and
+  the headsails' stays moved (below); none of the guns' functions is touched.
 
 ## Found beside it: two headsails on one stay
 
@@ -181,12 +209,12 @@ sails that move, the mean distance from where the file has them falls from 5.1 m
 
 ![Three of the other ships, before and after](pictures/package135-frigate/jibs-square-rigged.webp)
 
-**And the smack, the lugger and the two schooners, by the owner's word** (V-g81, 1 January: "Definite
-yes on the jibs"), in a commit of its own. Theirs was the same fault one stay lower: the jib lay on
-the forestay, over the fore staysail (the lugger has none, and hers was drawn over her fore lug), by
-the lead's ruling of 31 October that such a stay comes to the stem head. That ruling stands for the
-forestay and its staysail; the jib goes out to its own stay at the bowsprit's end. No two headsails of
-any ship now lie on one stay, and a test holds it.
+**And the smack, the lugger and the two schooners, by the owner's word** (V-g81, 1 January:
+"Definite yes on the jibs"), in a commit of its own. Theirs was the same fault one stay lower: the
+jib lay on the forestay, over the fore staysail (the lugger has none, and hers was drawn over her
+fore lug), by the lead's ruling of 31 October that such a stay comes to the stem head. That ruling
+stands for the forestay and its staysail; the jib goes out to its own stay at the bowsprit's end.
+No two headsails of any ship now lie on one stay, and a test holds it.
 
 ![The four small craft, before and after](pictures/package135-frigate/jibs-four-small-craft.webp)
 
