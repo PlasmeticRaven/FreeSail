@@ -2151,13 +2151,17 @@ class World:
             # whose box the systems were seeded from)
             self.systems.locate(pos.lat_deg, pos.lon_deg, self.ship_x_km, self.ship_y_km)
         self.conditions = self.systems.conditions_at(self.ship_x_km, self.ship_y_km, t)
-        if self.scenario.sky:
-            # the sky pinned by the scenario (package 33a): laid over the systems' words
+        pinned = self.first_hull.scenario.sky
+        if pinned:
+            # the sky pinned by the scenario (package 33a): laid over the systems' words. It is the
+            # game's, whichever hull is followed (fault 568): read from the followed hull's own
+            # scenario, which pins none, a fog was gone for every ship on the sea when the captain
+            # went down into his boat
             self.conditions = replace(
                 self.conditions,
                 **{
                     k: str(v)
-                    for k, v in self.scenario.sky.items()
+                    for k, v in pinned.items()
                     if k in ("sky", "weather", "visibility") and v is not None
                 },
             )
