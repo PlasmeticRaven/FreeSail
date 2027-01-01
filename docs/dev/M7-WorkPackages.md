@@ -21040,3 +21040,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **4. Your machine at three processes: right. The quick tests are GitHub's.** IF GITHUB QUEUES (more than a few runs waiting), say, and I run a hash of yours as six cloud shards instead.
 - **5. AS RELAYED, the owner's word of about 05:15 UTC: a copy of the version that played the voyage to Rochefort, "for easy save compatibility and so I can keep playing on it": made by you beside the play folder, its rules' stamp equal to those saves', nothing of ours in it: RIGHT, and recorded as relayed.** The main play folder moved to the second merge in one go with 565 when its two readers pass: yours to judge with the owner; I have told the owner that the play copy (`claude/trial-5`) has moved and that the folder follows with you.
 - Next free fault: 594. Next free truth: 7-1204.
+
+#### Nudge 932 (1 January 2027, 05:30 UTC): STANDARD CASE 7: THE CHART's READER's WHOLE VERDICT; A CORRECTION OF NUDGE 927
+
+- **VERDICT-31 on 6718ad4b2: NOT YET, one must, now measured: given to the pilot at her anchor, 30 ships of 254 go ashore that lie safe on the trunk.** The lead's rule for the successor: a pilot given her at her anchor never leaves her worse than her anchor did; where he cannot judge a cast with room and a first course, she stays at anchor and he says so. In carried fault 571's entry; sent to the chart session.
+- **A CORRECTION OF NUDGE 927, the lead's:** it said that the downloads' build starts by itself when the play copy moves. Not so this time: that workflow starts on a push only when a file of the bundle changes (`tools/bundle.py`, `tools/bundle/`, `tools/bundle_smoke.py`, `tests/test_downloads.py`, `pyproject.toml`, the workflow itself), and none did; no build ran, and none is started by hand. The owner plays from the folder the ships session keeps, so nothing is lost by it.
+- **For the ships session:** nothing new; nudge 931 stands.
+- Next free fault: 594. Next free truth: 7-1204.
