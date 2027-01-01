@@ -694,6 +694,25 @@ def test_her_yards_are_left_braced_up_till_she_has_way_to_turn_to_a_freer_course
     assert ordered == ["steer NE", "steer NE", "trim sails"]
 
 
+def test_come_to_his_course_she_is_trimmed_to_it_again(monkeypatch):
+    """His word to trim is carried out for the wind she has as she begins to turn. Out of the
+    Grand Harbour, the wind WNW, she was braced for it on her quarter, and stood twenty minutes
+    with it on her bow, aback, on to the Ricasoli side."""
+    w = _given("falmouth", (50.05, -5.0), wind=300.0, heading=62.0)
+    his, now = w.dealings, w.clock.tick
+    his.conn_no_way, his.conn_trim_first, his.conn_trim_off = None, None, math.radians(-90.0)
+    his.conn_trim_tick = -(10**9)
+    w.ship.dyn.heading, w.ship.dyn.u = math.radians(62.0), 1.5
+    his._conn_order(his.ports["falmouth"], math.radians(22.5), "his mark", now)
+    assert math.degrees(his.conn_trim_off) == pytest.approx(122.0, abs=12.0)  # as she lay then
+    ordered: list[str] = []
+    monkeypatch.setattr(his, "_submit", lambda order, **kw: ordered.append(order))
+    for head, more in ((55.0, 0), (24.0, 1), (24.0, 1)):  # turning yet; come to it; and once
+        w.ship.dyn.heading = math.radians(head)
+        his._sees_to_her_trim(now + 180)
+        assert ordered == ["trim sails"] * more
+
+
 def test_cast_away_from_his_course_he_wants_room_all_round_by_the_lee(monkeypatch):
     """In the Grand Harbour, the wind SSE, he had her cast to larboard for a course to the north-
     east; the hands were at her anchor, and she was on the St Elmo side before they wore her."""

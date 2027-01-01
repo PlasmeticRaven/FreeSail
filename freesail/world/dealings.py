@@ -1721,6 +1721,8 @@ class Dealings:
             # not have him ordering E and E by N by turns
             if fresh or abs(units.wrap_pi(wanted - self.conn_bearing)) >= PILOT_CONN_TURN_RAD:
                 self._conn_order(port, wanted, words, now)
+            else:
+                self._sees_to_her_trim(now)
             return
 
     def _turn_high(self, i: int, mark: Position) -> Position:
@@ -3050,7 +3052,29 @@ class Dealings:
             # (package 45c; the owner's merchantman, put five points up for the Goulet's
             # track with her yards for a broad reach, was taken aback and set onto the
             # Fillettes by the flood)
+            if not self.conn_inward and wind is not None:
+                # for the wind as she has it now, and seen to again when she has come round
+                self.conn_trim_off = units.wrap_pi(float(dyn.heading) - wind_from)
             self._submit("trim sails", said="The pilot: trim to it", routine=True)
+
+    def _sees_to_her_trim(self, now: int) -> None:
+        """Come to his course, her yards as they stood two points or more short of it, she is
+        trimmed to it again. `trim sails` is for the wind as she has it, and he gives it with the
+        order to turn: out of the Grand Harbour, the wind WNW, she was braced for it on her quarter
+        and stood twenty minutes with it on her bow, aback, a knot and a half, and sagged on to the
+        Ricasoli side."""
+        wind, dyn = getattr(self.world, "wind", None), self.world.ship.dyn
+        if self.conn_inward or wind is None or self.conn_trim_off is None:
+            return
+        if now - self.conn_trim_tick < PILOT_TRIM_EVERY_S or self.conn_bearing is None:
+            return
+        if abs(units.wrap_pi(float(dyn.heading) - self.conn_bearing)) > units.POINT:
+            return  # she is turning yet
+        lies = units.wrap_pi(float(dyn.heading) - _wind_from_over_the_water(self.world, wind))
+        if abs(units.wrap_pi(lies - self.conn_trim_off)) < PILOT_TRIM_POINTS * units.POINT:
+            return
+        self.conn_trim_tick, self.conn_trim_off = now, lies
+        self._submit("trim sails", said="The pilot: trim to it", routine=True)
 
     def _fills_as_she_is(self, off_wind: float) -> bool:
         """With no way on her yet, and his course freer by two points than she lies, her yards are
