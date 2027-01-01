@@ -68,6 +68,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -1721,17 +1722,17 @@ class Lookout:
                     or rig in _key(self._sail_known.get(s.feature.id, ""))
                 ]
                 if named:
-                    return min(named, key=lambda s: s.distance_m)
+                    return min(named, key=_as_judged(world))
                 if key not in _SAIL_WORDS and f"the {key}" not in _SAIL_WORDS:
                     return None
                 # 'the cutter' with no cutter made out: the nearest sail, as at 35
-            return min(sails, key=lambda s: s.distance_m) if sails else None
+            return min(sails, key=_as_judged(world)) if sails else None
         if stranger:
             # a name before an id, which may be the same word: our consort's id is no answer
             # while a stranger in sight has given her name
             called = self._so_called(name, world, stranger)
             if called:
-                return min(called, key=lambda s: s.distance_m)
+                return min(called, key=_as_judged(world))
         for s in self.sightings:
             f = s.feature
             if f.id == SHORE_ID:
@@ -1766,7 +1767,7 @@ class Lookout:
         bearing and the distance, each narrowing the sails in sight; the closer where more
         than one remains. None when the words name no sail in sight (or are no sail's)."""
         pool = self.sails_named(words, world, stranger)
-        return min(pool, key=lambda s: s.distance_m) if pool else None
+        return min(pool, key=_as_judged(world)) if pool else None
 
     def sails_named(self, words: str, world: Any = None, stranger: bool = False) -> list[Sighting]:
         """Every sail in sight the words name, by `sail_named`'s rule before the closer is
@@ -2378,6 +2379,14 @@ def _kind_tokens(text: str) -> list[str]:
 
 def _wrap_deg(d: float) -> float:
     return (d + 180.0) % 360.0 - 180.0
+
+
+def _as_judged(world: Any) -> Callable[[Sighting], float]:
+    """How near a sail is, for an order that names one of several: by the lookout's own estimate,
+    which is all that the deck knows of it and what he says of her, and never the true distance
+    (carried fault 565: the boarders went by the one and the guns by the other). The rules
+    captain's own reading of his lookout, which hands no world, is as it was."""
+    return (lambda s: s.judged_m) if world is not None else (lambda s: s.distance_m)
 
 
 def _heading_deg(world: Any, lookout: Any) -> float | None:

@@ -672,3 +672,25 @@ def test_which_is_asked_unless_one_is_plainly_meant(sails, taken):
     if taken:
         whose = "French" if sails[0][1] == "france" else "British"
         assert f"under {whose} colours" in told.text, told.text
+
+
+def test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true():
+    """The boarders went by the true distance and the guns by the lookout's. Here he has the near
+    one far and the far one near: the deck knows nothing else, and every order takes the one he
+    would say is the nearer."""
+    from dataclasses import replace
+
+    world = _fight(("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 0.9))
+    judged = {"sail-1": 3000.0, "sail-2": 700.0}
+    look = world.lookout
+    look.sightings = [
+        replace(s, estimate_m=judged.get(str(s.feature.modern), s.estimate_m))
+        for s in look.sightings
+    ]
+    words = "the frigate on the starboard bow"
+    for order in ("the glass on", "make out", "give chase to", "lay her aboard:"):
+        for said in (words, "the frigate"):
+            told = world.submit(f"{order} {said}")
+            assert _id_of(world, told) == "sail-2", (order, said, told.text)
+    world.submit(f"engage {words} to starboard")
+    assert _mark_of(world) == "sail-2"
