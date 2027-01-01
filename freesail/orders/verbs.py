@@ -451,9 +451,13 @@ def _sail_evolution(
     failed_ids: list[str] = []
     # a take-in or a furl countermands the setting of its sail in hand or waiting: belayed first,
     # said once; a sail it leaves furled is done, one half set is taken in from where it is
-    countermanded = _countermand_the_set(ship, sails, verb, vocab) or _countermand_the_taking_in(
-        ship, sails, verb, vocab
+    countermanded = (
+        _countermand_the_set(ship, sails, verb, vocab)
+        or _countermand_the_taking_in(ship, sails, verb, vocab)
+        or _countermand_the_shifts(ship, sails, verb)
     )
+    if verb in ("take in", "furl"):
+        _left_in_by_their_shifts(ship, sails)
     checks = {
         sail.id: None
         if verb == "set" and sail.id in bend_for
@@ -844,6 +848,53 @@ def _countermand_the_set(
     return runner.belay(ship, setting)
 
 
+def _countermand_the_shifts(ship: Ship, sails: list[Sail], verb: str) -> list[dict[str, Any]]:
+    """A set given while the shift of its sail for a smaller waits its turn belays that shift
+    (package 90, A8): the later order countermands the earlier, as above. Before, `set plain sail`
+    in the midst of her shortening left two orders waiting for each lateen, and one of them set the
+    large mizen beside the small. One begun goes on, and is said (`_sail_check`)."""
+    if verb != "set":
+        return []
+    waiting = [i for i in scripts.lateen_shifts(ship) if i.waiting and i.subject in sails]
+    return ship.extra["evolutions"].belay(ship, waiting) if waiting else []
+
+
+def call_off_shifts_to_larger(ship: Ship) -> list[dict[str, Any]]:
+    """`shorten sail` given while small lateens wait their turn to be shifted for the large ones:
+    those shifts belayed (package 90, A8)."""
+    larger = []
+    for inst in scripts.lateen_shifts(ship):
+        target = scripts._sail_named(ship, inst.params.get("for"))
+        if inst.waiting and target is not None and target.area_m2 > inst.subject.area_m2:
+            larger.append(inst)
+    return ship.extra["evolutions"].belay(ship, larger) if larger else []
+
+
+def _left_in_by_their_shifts(ship: Ship, sails: list[Sail]) -> None:
+    """A lateen brailed up while another is shifted, ordered taken in: it is not set again with that
+    one (package 90, A8), and the deck is told so."""
+    for inst in scripts.lateen_shifts(ship):
+        brailed = getattr(inst.script, "brailed", None)
+        if brailed in sails and brailed.state is SailState.IN_THE_GEAR:
+            inst.script.leave_it_in()
+            name = resolve.the(ship, brailed.id)
+            said = f"{name[0].upper()}{name[1:]} stays in when {resolve.the(ship, inst.subject_id)}"
+            ship.note("notable", "evolution.step", f"{said} is shifted.", brailed.id)
+
+
+def _in_a_shift(ship: Ship, sail: Sail, verb: str) -> str | None:
+    """A sentence where a whole lateen is being shifted, or is brailed up for another's shift, and
+    the order would have it shifted or set over that (package 90, A8), else None."""
+    name = resolve.the(ship, sail.id)
+    for inst in scripts.lateen_shifts(ship):
+        if inst.subject is sail:
+            return f"{name} is being shifted already"
+        if verb == "set" and getattr(inst.script, "brailed", None) is sail and not sail.is_set:
+            other = resolve.the(ship, inst.subject_id)
+            return f"{name} is brailed up while {other} is shifted, and is set again after it"
+    return None
+
+
 def _countermand_the_taking_in(
     ship: Ship, sails: list[Sail], verb: str, vocab: Vocabulary
 ) -> list[dict[str, Any]]:
@@ -951,6 +1002,8 @@ def _sail_check(
     standing) and refuses with its own sentence.
     """
     name = resolve.the(ship, sail.id)
+    if verb in ("shift", "set") and (said := _in_a_shift(ship, sail, verb)) is not None:
+        return said
     if sail.wrecked and verb != "unbend":
         # the refusal is the way out (package 30b): the wreck is cut away, or the sail cut
         # out of it and unbent; the spar is shifted for a spare
@@ -1610,6 +1663,20 @@ def trim_yards_for_the_course(ship: Ship) -> Result:
     order = grammar.parse(ship, "trim the yards", vocab)
     order.modifiers[POINT] = THE_COURSE
     return _trim(ship, order, vocab)
+
+
+def trim_sheets_for_the_course(ship: Ship) -> None:
+    """Her sheets trimmed by the watch for the wind she will have on the course the helm steers for,
+    as `trim_yards_for_the_course` has her yards (package 90, A8); nothing where none can be."""
+    from freesail.orders import grammar
+
+    vocab = load_vocabulary()
+    order = grammar.parse(ship, "trim the sheets", vocab)
+    order.modifiers[POINT] = THE_COURSE
+    try:
+        _trim(ship, order, vocab)
+    except OrderError:
+        return
 
 
 def yards_wanted_for_the_course(ship: Ship) -> dict[str, float]:

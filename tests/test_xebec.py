@@ -28,6 +28,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.ship.loader import load_ship, load_spec
+from freesail.ship.parts import SailState
 from freesail.world import captains
 from freesail.world import ships as S
 from freesail.world.ships import polar_of
@@ -785,6 +786,137 @@ def test_truth_7_1198_before_the_wind_she_loses_more_of_her_best_than_the_brig(k
     xebec, brig = share(HER), share("data/ships/brig.yaml")
     assert xebec == pytest.approx(hers, abs=0.02) and brig == pytest.approx(brigs, abs=0.02)
     assert xebec < brig - 0.03, (xebec, brig)
+
+
+def test_while_her_lateens_are_shifted_shorten_sail_names_the_one_that_comes_in_at_once():
+    """The wind rising faster than she can shift: `reduce sail` at 30 knots, and twice again within
+    ten minutes. The second has her foresail and mizen follow her mainsail, which is in its gear by
+    then: she is never without a sail set. The third is refused, says what is being shifted, and
+    names the order that takes one in at once, which given next is carried out while the others go
+    on. Never her foresail, the sail she bears away under."""
+    world = _full_and_by_under_plain_sail(HER, 25.0, 0.0)
+    world.wind.base_speed = units.knots_to_ms(30.0)
+    for _ in range(2):
+        assert world.submit("reduce sail").kind == "order.accepted"
+        world.run(300)
+    refused = world.submit("reduce sail").text
+    assert refused == (
+        "Order not carried out ('reduce sail'): Could not shorten sail: the foresail, the mainsail "
+        "and the mizen are being shifted already, the foresail and the mizen waiting their turn; "
+        "'take in the mizen' takes it in meanwhile."
+    ), refused
+    assert world.submit("take in the mizen").kind == "order.accepted"
+    world.run(240)
+    assert not world.ship.sails["mizzen.lateen"].is_set and world.ship.sails["fore.lateen"].is_set
+    for _ in range(3600):
+        world.tick()
+        assert _up(world), world.clock.tick
+    assert _up(world) == ["fore.small_lateen", "main.small_lateen"]
+
+
+# Found by playing her roughly: a wind that wandered from 12 to 42 knots, and orders at random.
+
+
+def _keeps_her_way(world, seconds: int, least: float = 0.0) -> None:
+    """Run on, a sail set and no sternway on her at any second, and never two bent in one place."""
+    ship = world.ship
+    for _ in range(seconds):
+        world.tick()
+        assert _up(world), world.clock.tick
+        assert units.ms_to_knots(ship.dyn.u) > least, (world.clock.tick, _up(world))
+        for mast in ("fore", "main", "mizzen"):
+            bent = [ship.sails[f"{mast}.{kind}"] for kind in ("lateen", "small_lateen")]
+            assert sum(sl.state is not SailState.UNBENT for sl in bent) < 2, (
+                mast,
+                world.clock.tick,
+            )
+
+
+@pytest.mark.slow
+def test_her_mainsails_sheet_is_eased_while_its_own_shift_waits():
+    """Her foresail shifted by name, and `reduce sail` four minutes after: her mainsail's shift
+    waits its turn, and the watch eases its sheet the while. Left flat, it held her in irons going
+    astern for nineteen minutes."""
+    world = _full_and_by_under_plain_sail(HER, 17.0)
+    assert world.submit("shift the foresail for the small foresail").kind != "order.rejected"
+    world.run(250)
+    world.submit("reduce sail")
+    _keeps_her_way(world, 3600)
+
+
+@pytest.mark.slow
+def test_fallen_off_while_her_mainsail_is_shifted_her_mizen_is_brailed_all_the_same():
+    """Steered 70 degrees off the wind, she falls off to 140 under her foresail and mizen while the
+    mainsail is off her. When the foresail's turn comes the wind is on her quarter by her head, and
+    not by her course: her mizen is brailed up for it. Read by her head, it was left, and she
+    griped up into irons for fourteen minutes."""
+    world = _full_and_by_under_plain_sail(HER, 20.0)
+    world.submit("steer 70")
+    world.submit("trim sails")
+    world.run(300)
+    for _ in range(2):
+        assert world.submit("reduce sail").kind == "order.accepted"
+        _keeps_her_way(world, 300)
+    _keeps_her_way(world, 4500)
+    assert "Brailed up the mizen." in [e.text for e in world.log.all()]
+    assert _up(world) == SMALL
+
+
+@pytest.mark.slow
+def test_plain_sail_given_while_she_shortens_calls_off_the_shifts_that_wait():
+    """Her mainsail in hand and the two others waiting, `set plain sail`: the two are belayed, her
+    large foresail and mizen stand, and the small mainsail is shifted back by the next. Before, each
+    lateen had two orders waiting for it, and the large mizen was set beside the small one. And the
+    other way about: `reduce sail` while the large ones wait to be bent leaves her the small."""
+    world = _full_and_by_under_plain_sail(HER, 25.0)
+    world.submit("shift the lateens for the small lateens")
+    _keeps_her_way(world, 300)
+    n0 = len(world.log.all())
+    world.submit("set plain sail")
+    world.run(2)
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
+    assert len(said) == 1 and "shifting the foresail" in said[0] and "the mizen" in said[0], said
+    _keeps_her_way(world, 1800)
+    assert _up(world) == ["fore.lateen", "main.small_lateen", "mizzen.lateen"]
+    world.submit("shift the lateens for the small lateens")
+    _keeps_her_way(world, 4500)
+    assert _up(world) == SMALL
+    world.submit("set plain sail")
+    _keeps_her_way(world, 300)
+    n0 = len(world.log.all())
+    world.submit("reduce sail")
+    world.run(2)
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
+    assert said and "shifting the small foresail" in said[0], said
+    _keeps_her_way(world, 1800)
+    assert _up(world) == ["fore.small_lateen", "main.lateen", "mizzen.small_lateen"]
+
+
+def test_a_mizen_brailed_for_the_shift_and_then_taken_in_by_order_stays_in():
+    """Brailed up while the foresail is shifted, it would be set again with that: ordered taken in
+    meanwhile, it stays in, and the deck is told so. `set the mizen` there says how it is."""
+    world = _full_and_by_under_plain_sail(HER, 25.0, 0.0)
+    world.submit("shift the foresail for the small foresail")
+    world.run(240)
+    assert world.ship.sails["mizzen.lateen"].state is SailState.IN_THE_GEAR
+    text = world.submit("set the mizen").text
+    assert "is brailed up while the fore lateen is shifted, and is set again after it" in text, text
+    world.submit("take in the mizen")
+    world.run(1800)
+    assert _up(world) == ["fore.small_lateen", "main.lateen"]
+
+
+def test_the_only_sail_she_has_shifted_by_name_she_is_told_of_bare_poles():
+    """The player's own order, and taken; its first line says what it costs."""
+    from tests.test_shorten_sail_refusal import _under_her_last_lateen
+
+    world, _refused = _under_her_last_lateen(ROOT / HER)
+    n0 = len(world.log.all())
+    world.submit("shift the foresail for the small foresail")
+    world.run(5)
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.started"]
+    bare = " She has no other sail set, and lies under bare poles till it is done."
+    assert said and said[0].endswith(bare), said
 
 
 def test_her_last_lateen_is_never_shifted_from_under_her():

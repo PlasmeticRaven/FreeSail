@@ -1004,9 +1004,8 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     smaller = small_lateen_lines(ship) if "hove_to" not in ship.extra else []
     if smaller:
         return smaller
-    shifting = [sl for sl in lateens if _being_shifted(ship, sl)]
-    if shifting and refuse:
-        raise OrderError(_shifting_words(ship, shifting))
+    if refuse and any(_being_shifted(ship, sl) for sl in lateens):
+        raise OrderError(_shifting_words(ship))
     busy, off = _in_hand(ship), coming_off(ship)
     staying = [sl for sl in up if sl.id not in off]
     free = [sl for sl in lateens if sl.id not in busy]
@@ -1027,7 +1026,7 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     )
 
 
-def _shifting_words(ship: Ship, shifting: list[Sail]) -> str:
+def _shifting_words(ship: Ship) -> str:
     """`shorten sail` given again while her lateens are being shifted for the small ones (package
     90, A8): what is in hand, and the order that takes one in at once, for a wind that will not wait
     an hour. Never the one she bears away under while another stands."""
@@ -1036,20 +1035,23 @@ def _shifting_words(ship: Ship, shifting: list[Sail]) -> str:
     def named(sails: list[Sail]) -> str:
         return errors.join_names([f"the {part_name(ship, sl.id)}" for sl in sails], "and")
 
-    names = named(shifting)
-    said = f"Could not shorten sail: {names} {'is' if len(shifting) == 1 else 'are'} being shifted"
-    left = her_last_forward(ship, [sl for sl in ship.sails.values() if standing(sl)])
     runner = ship.extra.get("evolutions")
-    waiting = {i.subject_id for i in getattr(runner, "instances", None) or () if i.waiting}
-    free = [sl for sl in shifting if sl.id in waiting and sl.id not in left]
-    if not free:
-        return f"{said} already."
-    first = max(free, key=lambda sl: sl.area_m2)
-    turn = "its turn" if len(free) == 1 else "their turn"
-    return (
-        f"{said} already, {named(free)} waiting {turn}; 'take in the {part_name(ship, first.id)}' "
-        f"takes it in meanwhile."
+    shifts = [i for i in getattr(runner, "instances", None) or () if i.evo.id == "shift_sail"]
+    waits = {i.subject_id for i in shifts if i.waiting}
+    shifting = [sl for sl in ship.sails.values() if _being_shifted(ship, sl)]
+    behind = [sl for sl in shifting if sl.id in waits]
+    said = (
+        f"Could not shorten sail: {named(shifting)} {'is' if len(shifting) == 1 else 'are'} being "
+        "shifted already"
     )
+    if behind:
+        said += f", {named(behind)} waiting {'its' if len(behind) == 1 else 'their'} turn"
+    left = her_last_forward(ship, [sl for sl in ship.sails.values() if standing(sl)])
+    free = [sl for sl in behind if sl.id not in left]
+    if not free:
+        return f"{said}."
+    first = part_name(ship, max(free, key=lambda sl: sl.area_m2).id)
+    return f"{said}; 'take in the {first}' takes it in meanwhile."
 
 
 def _scud_named(ship: Ship, under: str = "") -> str:

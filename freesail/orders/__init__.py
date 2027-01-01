@@ -427,6 +427,13 @@ def _group_evolution(
         lines = storm.bowsprit_sail_lines(ship) + storm.flying_topsail_lines(ship) + lines
         # package 125, D: a jib left on her because her helm will not hold her without it,
         # said in the reply (and so in the log's line of the order)
+        if off := verbs.call_off_shifts_to_larger(ship):
+            from freesail.orders.work import _line as belay_line
+
+            # that is the order's whole work: she keeps the smaller sails, and shortens further at
+            # the next
+            data = {"verb": order.verb, "level": 1, "belayed": off}
+            return "work.belayed", belay_line("belay", off), data
         added, kept = storm.shortening_plan(ship, storm.true_wind_kn(ship))
         lines += added
     else:
