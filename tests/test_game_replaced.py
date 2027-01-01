@@ -388,7 +388,7 @@ def test_the_first_call_after_seats_nobody(s, road):
     assert not held and s.desk.ask_last_word() == 0
 
 
-def _opened_after(g: Game, seat, how: str) -> None:
+def _opened_after(g: Game, seat, how: str, roads: bool = True) -> None:
     """The save that the leaving wrote, opened: the same model is seated by its yes, asked again,
     or refused, as after any such leaving."""
     choice = {"load": str(seat.saves[-1]), "lose_unsaved": True}
@@ -400,7 +400,7 @@ def _opened_after(g: Game, seat, how: str) -> None:
     assert b.phase == gate.get(how, remote.CONSENT)
     officer = g.driver.world.agents[OFFICER].agent  # and nobody with what was held before
     assert officer.held_over is None and not officer.has_deck and not officer.general
-    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):  # the same game by every road
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS) if roads else ():  # the same by every road
         data = replay.load_file(seat.saves[-1])
         copy = replay.replay(data, ship_factory, road=road)
         assert copy.agents[OFFICER].agent.held_over is None
@@ -544,13 +544,17 @@ def test_a_mark_that_is_not_its_own_writes_nothing(tmp_path):
 @pytest.mark.parametrize("first", [True, False], ids=["the next call", "after it was told"])
 def test_a_leaving_after_the_same_game_is_opened_again_is_written_in_it(s, first, how):
     """Ended at the harbour and its save opened there again: the game in play is the one that the
-    leaving is said of, and has it; and not only the World that was put away."""
+    leaving is said of, and has it, as has the World that was put away, whose save is opened yet
+    again after; and so is a save made between, before it was said, in the same program."""
     seat = s.seat
     _end(s.g)
     choice = {"load": str(seat.saves[-1])}
     assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
     world = s.g.driver.world
     assert world.agents[OFFICER].agent.deck_held_over
+    between = Path(seat.saves[-1]).with_name("between.json")
+    s.g.driver.tick(30)
+    replay.save_to_file(world, between)
     if not first:
         assert s.b.serve("readings", {}) == _notice("readings")
     name, args = WAYS[how]
@@ -559,6 +563,34 @@ def test_a_leaving_after_the_same_game_is_opened_again_is_written_in_it(s, first
     b = s.program()[0]  # in the game as it is, with no save opened
     gate = {"stand_down": remote.STATION, "opt_out for good": M.STOPPED}
     assert b.phase == gate.get(how, remote.CONSENT) and not world.agents[OFFICER].agent.has_deck
+    seat.saves.append(str(between))
+    _opened_after(s.g, seat, how, roads=False)
+    seat.saves.pop()
+    _opened_after(s.g, seat, how)
+
+
+@pytest.mark.parametrize("after", [None, "the token", "stand_down"])
+@pytest.mark.parametrize("how", WAYS)
+def test_a_save_from_before_a_leaving_opened_after_it_in_one_program(s, tmp_path, how, after):
+    """The save cannot have what was said since; the desk that heard it does, for as long as it
+    runs, and the strongest of what was said. A stand-down is of its moment: in a game opened
+    before it, its model is at the station still."""
+    path = tmp_path / "saves" / "before.json"
+    path.parent.mkdir(exist_ok=True)
+    replay.save_to_file(s.g.world, path)
+    for way in (how, after) if after else (how,):
+        s.b.serve(*WAYS[way])
+    choice = {"load": str(path), "lose_unsaved": True}
+    assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+    b = s.program()[0]
+    officer = s.g.driver.world.agents[OFFICER].agent
+    if how == "opt_out for good":
+        assert b.phase == M.STOPPED and officer.released
+    elif how == "stand_down" and after != "the token":
+        assert b.phase == remote.STATION and officer.has_deck
+    else:
+        assert b.phase == remote.CONSENT and officer.released
+    assert officer.held_over is None
 
 
 def test_a_door_that_came_after_has_the_station_and_the_old_ones_word_ends_nothing(tmp_path):

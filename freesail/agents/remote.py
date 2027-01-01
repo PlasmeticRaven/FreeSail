@@ -619,6 +619,9 @@ class Desk:
         # why no game is in play, in words, "" while one is: the harbour's to say, whose World with
         # no game in it seats nobody (`Harbour.no_game`; a desk without a harbour has its game)
         self.no_game: Callable[[], str] = lambda: ""
+        # the words to leave this desk has heard, by the key of the seating they were said at: for
+        # a save made before one that is opened after it (`_what_was_said_since`). In no file
+        self._said_to_leave: dict[str, Reply] = {}
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -911,6 +914,7 @@ class Desk:
             if why := self.no_game():
                 # the same answer as "not yet": the door may ask again, and is not stopped
                 raise DeskError(425, NO_GAME_WORDS.format(why=why))
+            self._what_was_said_since()
             vessel_id = ""
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
@@ -1939,8 +1943,11 @@ class Desk:
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
             if _leaves(reply) and (heard := self._heard_by_its_seal(body.get("key"), reply)):
+                self._remember(str(body["key"]), reply)
                 return heard
             seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
+            if _leaves(reply) and seat.key and seat.phase == STATION:
+                self._remember(seat.key, reply)
             # (at a station of a game that is over, nothing but a word to leave comes this far)
             over = seat.phase == STATION and not self._of_this_game(seat)
             since = body.get("since")
@@ -2025,25 +2032,57 @@ class Desk:
         the station whose save has the mark of its key (carried fault 593): the game was closed
         and its save opened again, in this program or another, and the game is the one that it was
         said of. Written there as any leaving, held or let go, so that the save refuses one that
-        left for good, asks one that left plainly, and gives nobody what it held. None where no
-        station has that mark: another game, or a station another door has had since."""
-        world = self.world()
+        left for good, asks one that left plainly, and gives nobody what it held; and written too
+        in the World that was put away, where this desk has the seat still, for its save may be
+        opened yet. None where no station has that mark: another game, or a station another door
+        has had since."""
         key = str(key or "")
         if not key or any(s.key == key and self._of_this_game(s) for s in self.seats.values()):
             return None
+        world = self.world()
         h = next((h for _, h in harness_mod.harnesses_of(world) if _opens(key, h.door_seal)), None)
         if h is None:
             return None
+        for old in [s for s in self.seats.values() if s.key == key and s.harness is not None]:
+            self._leave_at(old, reply)
+            old.bump()
         name = h.station.name
         seat = Seat(name, h.model_name, h.door, world=h.world, parent=world, key=key, address=name)
         seat.harness, seat.phase = h, STATION
         h.save_fn = self._saver(seat)
-        if h.agent.released:
-            words = h.heard_after_release(reply, h.model_name) or self.released_words(seat)
-        else:
-            words = str(self._stopped_reply(seat, reply, "")["words"])
+        words = self._leave_at(seat, reply)
         self.changed()
         return self._answer(seat, len(seat.stream())) | {"out_of_turn": True, "words": words}
+
+    def _leave_at(self, seat: Seat, reply: Reply) -> str:
+        """A word to leave written at its station as it is, held or let go, and by no turn of it."""
+        h = seat.harness
+        assert h is not None
+        if h.agent.released:
+            return h.heard_after_release(reply, h.model_name) or self.released_words(seat)
+        return str(self._stopped_reply(seat, reply, "")["words"])
+
+    def _remember(self, key: str, reply: Reply) -> None:
+        """The strongest word it has said: one for good is not undone by a plain one after it, nor
+        a withdrawal by a stand-down."""
+
+        def weight(r: Reply) -> int:
+            left = consent.leaving_in(r)
+            return 0 if left is None else 2 if left[2] else 1
+
+        said = self._said_to_leave.get(key)
+        if said is None or weight(reply) >= weight(said):
+            self._said_to_leave[key] = reply
+
+    def _what_was_said_since(self) -> None:
+        """A station asked for, in a game whose save was made before its model said that it leaves:
+        the save cannot have it, and this desk remembers it for as long as it runs. What is held
+        over ends by any of the ways; a station held in that save is left by a withdrawal alone,
+        for a stand-down is of its moment, and that moment has not come there."""
+        for key, reply in list(self._said_to_leave.items()):
+            for _, h in harness_mod.harnesses_of(self.world()):
+                if _opens(key, h.door_seal) and (h.agent.held_over or _withdraws(reply)):
+                    self._heard_by_its_seal(key, reply)
 
     def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
         """A leaving for good sent after the consent conversation has closed with no
@@ -2944,8 +2983,11 @@ def _game_named(world: Any) -> str:
 
 def _leaves(reply: Reply) -> bool:
     """Whether a reply is its model's word to leave: the token, `opt_out` or `stand_down`."""
-    by_name = any(c.name in ("opt_out", "stand_down") for c in reply.calls)
-    return by_name or opt_out_in(reply) is not None
+    return any(c.name == "stand_down" for c in reply.calls) or _withdraws(reply)
+
+
+def _withdraws(reply: Reply) -> bool:
+    return opt_out_in(reply) is not None or any(c.name == "opt_out" for c in reply.calls)
 
 
 def _a_way_out(reply: Reply) -> Reply | None:
