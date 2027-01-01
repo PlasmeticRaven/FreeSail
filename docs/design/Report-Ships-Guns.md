@@ -2,6 +2,47 @@
 
 The plan is `docs/design/Plan-Ships-Guns.md`. The newest entry is first.
 
+## 1 January 2027, night: what the quarterdeck costs her in handling, and two sizes of port (piece B)
+
+The owner has said yes to piece B (V-g82). It is ready in the builder's own copy and off the branch,
+its pins not laid, until the sweeps and fault 613's hash are on the trunk.
+
+**How she handles at quarters, before and after.** Minutes, the middle of six headings (285 to 297.5
+degrees), close hauled at seed 7, her guns run out:
+
+| | Cleared, either way | Sail before guns, before | after | Guns before sail, before | after |
+|---|---|---|---|---|---|
+| To tack | 6.6 | 6.6 | 6.6 | 8.9 | **11.4** |
+| To wear | 8.3 | 8.3 | 8.3 | 15, each time | **fails at four of the six** |
+| To shorten sail | 6.5 | 6.5 | 6.5 | 19.3 | **29.3** |
+| To reef the topsails | 6.5 | 6.5 | 6.5 | 18.1 | **27.6** |
+| Men taken from the guns to tack or wear | | 67 | **83** | none | none |
+| Men taken from the guns to shorten sail | | 103 | **115** | none | none |
+
+**This is not quite what the owner was told.** By her file's own rule, *sail before guns*, **she is no
+slower at all**: the sail work takes the men it wants back from the guns, sixteen more of them, and it
+is the guns that go short while she turns. She loses time only when the player orders *guns before
+sail*. Then she is half as slow again to shorten sail, and **wearing mostly fails**: 28 hands cannot
+brace her yards round within the fifteen minutes the game allows, and she lies with the wind abeam.
+Before, with 44, she came round at every heading, her yards not yet sharp up. Nothing is built for
+this; whether 28 should be enough is for the owner if it is thought wrong.
+
+**Two sizes of port on one deck: put in B, being small.** One optional line in a hull's profile,
+`port_own_size_m`, gives a port its own width and depth; her three carronade ports a side have the
+sheet's 3 ft by 2 ft 11 1/2 in. No other ship's file moves by it. Two things go with it, both outside
+the builder's own functions, to be joined with the viewer's builder's work:
+
+- `client/projection.js`, one line in each of the two places that lay a deck's painted strake
+  (`profileHullFigures`, `formHullFigures`) and one new function, `portsOfItsSize`: the strake runs by
+  the long guns' sills. Without it the strake dipped 18 cm at each carronade's port.
+- The same key among the fields of a ship in sight's drawing (`viewer_ships.DRAWN`, and the exact list
+  in `tests/test_ships_in_sight.py`): a shape, and nothing else.
+
+**Sure to move already**, each because it states the old quarterdeck: eight tests of
+`tests/test_hull_frigate.py` (the five ports, the forty guns, the word INCORRECT) and one of
+`tests/test_viewer_action.py` (forty guns, five ports). The whole fast tier is being run on the
+change; the days she fights follow.
+
 ## 1 January 2027, evening: the carriages' colour by who supplied the guns (V-g80), and two looks
 
 **The colour is built** as the owner decided it. A set of guns says it itself, `carriages: red` on
