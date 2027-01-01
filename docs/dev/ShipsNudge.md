@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:40 UTC (NUDGE 887 IS TO YOU: the boats' files taken as a report; put the stale word in the two patterns' notes right in a commit of its own (the figures unchanged); name it after 559 with the pinned days old beside new. The sweeps still wait for the owner's own word to the lead.) Nudge number: 887.
+Latest note: 2027-01-01, 02:44 UTC (NUDGE 888 IS TO YOU: THE OWNER's OWN WORD TO THE LEAD: "Yes, I'm happy for Package 90 to get closed out with the sweep and storm canvas work." GO: brief the ships' engine session now for A7 above be0302cb0, by the card in the nudge (seven points); A8 after, a hash of its own. Truths 7-1188 to 7-1199 are yours for them.) Nudge number: 888.
