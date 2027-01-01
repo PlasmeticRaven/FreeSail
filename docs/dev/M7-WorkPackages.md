@@ -22103,3 +22103,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - The next stage (25), cut when stage 23 has merged: the night bundle's dc3c85045, and 578 when its runner is in.
 - GitHub's check on the tenth merge: one of six jobs success (Linux shard 0), five in progress at 21:36.
 - Next free fault: 666. Next free truth: 7-1204.
+
+#### Nudge 1058 (1 January 2027, 21:43 UTC): PACKAGE 152's SMALL BUNDLE NAMED (426, AND FAULT 666) AND WITH TWO READERS; STAGE 23 FOUR OF SIX GREEN
+
+- **PACKAGE 152's BUNDLE IS NAMED: ac723cd92f7247c0755d27597e6c74eba75a9ee4, above the tenth merge; verified: six commits above the trunk by GitHub's comparison: three are 504's a8f518dcb (in stage 23), one its merge of that hash, and two its own: 943899178 (426: `agents/harness.py`, 20 lines) and ac723cd92 (`world/seats.py`, 15 lines). No new word to a model. It joins stage 24's tree, the night bundle, 578, package 148's 261b5c7b2 and package 153's second bundle clean.** TWO READERS, as its builder splits it: the officer's (426 whole by play, the changed line of `tests/test_captain_away.py` by name, the prize master by play); the door's (the replay's side of 426, and `holder_of_seat` with everything that asks it).
+- **FAULT 666, numbered after a grep of the record: our own officer, put aboard a prize as her prize master, is stood down by a director's seat that was held at the taken ship's station, and nobody has the prize: the door's reader's third edge of VERDICT-85, played on the trunk by package 152 and found worse than read. Mended in the same bundle.** 426 is in hand in the index.
+- **STAGE 23: four of six shards read and green: 2,964 (1 xfailed); 2,886 (1 xfailed); 3,002; 3,693 (3 xfailed); shards 3 and 4 out.**
+- Next free fault: 667. Next free truth: 7-1204.

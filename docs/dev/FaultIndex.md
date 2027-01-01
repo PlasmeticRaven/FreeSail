@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 91 | 51 | 36 | 136 |  | 425 |
-| IN HAND | 47 | 5 |  | 1 | 2 | 2 | 57 |
+| OPEN | 111 | 91 | 50 | 36 | 136 |  | 424 |
+| IN HAND | 47 | 5 | 2 | 1 | 2 | 2 | 59 |
 | MENDED | 58 | 2 |  | 2 | 2 | 100 | 164 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 218 | 100 | 51 | 40 | 141 | 115 | 665 |
+| **All** | 218 | 100 | 52 | 40 | 141 | 115 | 666 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -462,7 +462,7 @@
 | 423 | older save replays by today's rules | OPEN: in part met by 79eee199, merged, and 434 | nobody | later | RULED, the lead's own: known, for the release notes with 447 and 451 (the drafter: cannot tell) | inferred |
 | 424 | lost journal entries go unsaid | OPEN | nobody (the journals) | later |  | entry says |
 | 425 | GRAVE: old save leaves ship uncommanded | MENDED: 0335b5bf, merged | package 138 | 8b |  | entry says |
-| 426 | captain reseated abroad lacks ship | OPEN | nobody | 8d |  | entry says |
+| 426 | captain reseated abroad lacks ship | IN HAND | package 152 (built in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says |
 | 427 | deck view handed from outside | IN HAND: 397c6c72, in 17d7f044, passed, not merged | the view's builder | 8b |  | git log |
 | 428 | Goletta's own name is refused | IN HAND: closes with 341 | package 134 | 8b |  | entry says |
 | 429 | door ignores the stop signal | OPEN | package 148 | later |  | entry says |
@@ -702,6 +702,7 @@
 | 663 | as she gets under way, the water before her on each tack is asked from the ship's true place and the true tide, never from her own account: a ship anchored in thick weather off a shore she has not made out is told how it lies | OPEN | the ships session (its next sailing hash) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | OPEN | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 665 | a far ship hove to drifts a mile an hour to leeward in a flat calm (`LYING_TO_KN` whatever the wind) | OPEN | the ships' line (with 578's ground, the far ships' rows) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 666 | our officer put aboard a prize as prize master is stood down by a director's seat held at the taken ship's station, and nobody has the prize | IN HAND | package 152 (mended in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
