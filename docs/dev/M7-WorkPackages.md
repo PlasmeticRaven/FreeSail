@@ -21215,3 +21215,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 152's tip 8044b600f is passed by the door's reader (VERDICT-66); the officer's reader has passed the line to 25efbcff9 and reads the last two commits.** With that word the line (a1133bbe6 and 8044b600f) goes into the next stage. Two edges, holding nothing, in 593's entry; one of them belongs beside the owner's question (a leaving for good is known by the seating's key and not by the model's name).
 - **For the ships session:** nothing new; nudges 950 to 952 stand (two small successors: the boat's view; 565).
 - Next free fault: 612. Next free truth: 7-1204.
+
+#### Nudge 954 (1 January 2027, 07:49 UTC): A MUST ON PACKAGE 148's SUCCESSOR; STAGE 14: TWO OF SIX GREEN
+
+- **Stage 14: shards 2 and 3 are read green (2,647 passed and 1 xfailed; 2,578 passed); four still run.**
+- **Package 148's 76f915597: the door's reader's early word: the owner's pause is kept; the owner's GO is not, where a second hold comes after it (the clock stands with nothing to set it going): one small commit more.** In 526's entry.
+- **For the ships session:** nothing new; nudges 950 to 952 stand.
+- Next free fault: 612. Next free truth: 7-1204.
