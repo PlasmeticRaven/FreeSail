@@ -1,0 +1,26 @@
+diff --git a/freesail/agents/remote.py b/freesail/agents/remote.py
+index 1a0e4e813..a32a9bd5e 100644
+--- a/freesail/agents/remote.py
++++ b/freesail/agents/remote.py
+@@ -2277,8 +2277,19 @@ class Desk:
+                 left = seat.world.agents.get(seat.left_at)
+             if left is not None:
+                 left.door_act("asked", seat.model_name, rec.verdict)
+-                if rec.verdict == consent.YES and isinstance(left, Harness):
+-                    self._answered_yes |= {mark for mark in [_last_left(left)] if mark}
++                done = [left]
++                # one question is put for all that waited: of two stations left at one tick, the
++                # other's leaving has the same answer, or its yes could seat it nowhere
++                while seat.world is not None:
++                    rule = harness_mod.seating(seat.world, seat.station, seat.model_name)
++                    more = rule.left_harness if rule.ask_again else None
++                    if more is None or any(more is h for h in done):
++                        break
++                    more.door_act("asked", seat.model_name, rec.verdict)
++                    done.append(more)
++                if rec.verdict == consent.YES:
++                    marks = [_last_left(h) for h in done if isinstance(h, Harness)]
++                    self._answered_yes |= {mark for mark in marks if mark}
+             seat.left_at, seat.left_harness = "", None
+         if ok and seat.world is not None:
+             # the game's one rule once more before a seat is taken: a yes in a second
