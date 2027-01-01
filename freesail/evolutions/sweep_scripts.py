@@ -25,12 +25,14 @@ from freesail.crew.model import Crew, Sailor, Station
 from freesail.evolutions.scripts import PhasedScript
 from freesail.physics.oars import LYING_ON, Oars, stroke_words, sweeps_carried, sweeps_of
 from freesail.ship.graph import Ship
+from freesail.ship.parts import HelmMode
 
 __all__ = [
     "SWEEPS_ID",
     "SWEEP_SCRIPTS",
     "InSweepsScript",
     "OutSweepsScript",
+    "about_to_pull",
     "keep_at_the_sweeps",
     "man_them",
     "men_at",
@@ -47,6 +49,7 @@ OUTRUN_KN = 4.5
 # period's accounts have them in calms and light airs).
 TOO_MUCH_WIND_KN = 17.0
 LIGHT_AIR_KN = 3.0  # Beaufort's light air, at the most
+CALM_KN = 1.0  # and his calm, under it
 # The stations the sweeps are manned from, the soldiers first (JUDGEMENT on Monleón's xebec, her
 # oarsmen between the guns; the design's §6), the men who know the ropes last.
 STATIONS = ("marines", "waisters", "afterguard", "forecastle")
@@ -132,14 +135,26 @@ def not_now(ship: Ship) -> str:
 def pulled_in_a_calm(ship: Ship) -> bool:
     """Whether she goes where she is steered whatever the wind: her sweeps pulled, and either no
     sail set or no more than a light air (three knots) to lay one aback."""
+    sweeps = (getattr(ship, "extra", None) or {}).get("sweeps")
+    return sweeps is not None and sweeps.pulling and _no_wind_to_mind(ship)
+
+
+def _no_wind_to_mind(ship: Ship) -> bool:
     from freesail.orders.storm import true_wind_kn
 
-    sweeps = (getattr(ship, "extra", None) or {}).get("sweeps")
-    if sweeps is None or not sweeps.pulling:
-        return False
     return (true_wind_kn(ship) or 0.0) <= LIGHT_AIR_KN or not any(
         sl.is_set for sl in ship.sails.values()
     )
+
+
+def about_to_pull(ship: Ship) -> bool:
+    """Whether her sweeps are being got out to pull her at once (`sweep her`, `give way`), where she
+    will go as she is steered when they do (`pulled_in_a_calm`)."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(
+        i.evo.id == "out_sweeps" and float(i.script.params.get("stroke", LYING_ON)) > LYING_ON
+        for i in getattr(runner, "instances", None) or ()
+    ) and _no_wind_to_mind(ship)
 
 
 def man_them(ship: Ship) -> int:
@@ -267,9 +282,14 @@ def keep_at_the_sweeps(ship: Ship) -> None:
     sweeps, crew = ship.extra.get("sweeps"), _crew(ship)
     if sweeps is None or not sweeps.out:
         return
-    if sweeps.stroke > LYING_ON and units.ms_to_knots(ship.dyn.u) >= OUTRUN_KN:
+    if sweeps.stroke > LYING_ON and (why := not_now(ship)):
         sweeps.stroke = LYING_ON
-        _say(ship, "She outruns her sweeps, and the men lie on them.")
+        said = "She outruns her sweeps, and the men lie on them."
+        if units.ms_to_knots(ship.dyn.u) < OUTRUN_KN:
+            said = f"The men lie on the sweeps: {why}. 'In sweeps' lays them in."
+        _say(ship, said)
+    _steady_her(ship, sweeps)
+    _say_she_lies(ship, sweeps)
     if crew is None:
         return
     before = sweeps.manned
@@ -290,6 +310,42 @@ def keep_at_the_sweeps(ship: Ship) -> None:
     _count(ship, sweeps)
     if sweeps.manned < before:
         _say(ship, f"The sweeps are short of hands: {state_words(ship)}.")
+
+
+def _steady_her(ship: Ship, sweeps: Oars) -> None:
+    """Kept full and by, her sweeps pulling her in a calm and no course held for her: there is no
+    wind to be full by but what her own way makes, and steered by that she goes round and round. The
+    helmsman steadies her as her head lies."""
+    from freesail.evolutions.scripts import helm_lost
+    from freesail.orders.navigation import manoeuvre_in_hand
+    from freesail.orders.storm import true_wind_kn
+
+    dyn = ship.dyn
+    if dyn.helm_mode is not HelmMode.FULL_AND_BY or not sweeps.pulling:
+        return
+    if (true_wind_kn(ship) or 0.0) >= CALM_KN or helm_lost(ship):
+        return
+    if "course_pending" in ship.extra or manoeuvre_in_hand(ship) is not None:
+        return
+    dyn.helm_mode, dyn.target_heading, dyn.steady = HelmMode.HEADING, dyn.heading, False
+    shown = units.format_heading(dyn.heading)
+    _say(ship, f"No wind to keep her full by: under her sweeps she is steadied on {shown}.")
+
+
+def _say_she_lies(ship: Ship, sweeps: Oars) -> None:
+    """A word, once, where they pull a ship that lies at her anchor or hove to: round her anchor, or
+    off the wind she lies by. They are her captain's to lay in, for he may have his reason (to haul
+    up to the anchor, to sheer her clear)."""
+    lies = ""
+    if sweeps.pulling:
+        tackle = ship.extra.get("ground_tackle")
+        if tackle is not None and tackle.at_anchor():
+            lies = "at her anchor"
+        elif "hove_to" in ship.extra:
+            lies = "hove to"
+    if lies and lies != sweeps.told:
+        _say(ship, f"She lies {lies}, and her sweeps pull her still: 'in sweeps' lays them in.")
+    sweeps.told = lies
 
 
 def _relieve(ship: Ship, crew: Crew, sweeps: Oars) -> None:

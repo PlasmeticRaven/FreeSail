@@ -21,19 +21,23 @@ import pytest
 from rig_fixtures import write_ship
 
 from freesail import units
-from freesail.api import queries
+from freesail.api import queries, viewer_ships
 from freesail.api.session import make_world
 from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.evolutions import sweep_scripts as S
+from freesail.evolutions.scripts import close_hauled_true_angle, closest_she_is_steered
+from freesail.orders import station
 from freesail.orders.vocabulary import load_vocabulary
 from freesail.physics.oars import sweeps_carried
+from freesail.ship.parts import HelmMode
 from tests.test_lateen_gale import xebec_shape_doc
 
 VOCAB = load_vocabulary()
 OUT_FORMS = ("out sweeps", *VOCAB.verbs["out sweeps"].synonyms)
 IN_FORMS = ("in sweeps", *VOCAB.verbs["in sweeps"].synonyms)
 XEBEC = Path("data/ships/xebec.yaml")
+BRIG = Path("data/ships/brig.yaml")
 LYING = "Her sixteen sweeps out, three men to each, lying on their sweeps: 'give way' pulls her."
 PULLED = "Her sixteen sweeps out, three men to each, giving way together."
 
@@ -424,7 +428,7 @@ def test_another_ships_sweeps_are_served_while_they_are_out_and_not_laid_in():
         "description": "privateer xebec",
         "name": "Esperanza",
         "nation": "spain",
-        "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+        "position": {"lat_deg": 49.60, "lon_deg": -5.416},
         "goal": "cruising off the Lizard within 40 miles",
         "intent": "cruise for prizes off the Lizard within 40 miles",
         "colours": "shown",
@@ -451,7 +455,331 @@ def test_another_ships_sweeps_are_served_while_they_are_out_and_not_laid_in():
     assert seen["snap"]["sweeps"] == {"number": 16, "out": True, "manned": 16, "stroke": 1.0}
 
 
+def test_another_ships_sweeps_are_counted_no_further_than_her_lines(pulled):
+    """How many and how many manned, to 1,500 metres, as a boat's oars are; what the lookout says of
+    her further off is his to say. Old: at any range she was seen (the chart's reader)."""
+    near, far = (
+        viewer_ships._awake_snap(pulled, pulled.own, m, made_out=2).get("sweeps")
+        for m in (viewer_ships.LINES_M, viewer_ships.LINES_M + 1.0)
+    )
+    assert near["manned"] == 16 and far is None
+
+
+# -- a course against the wind, in a calm at her sweeps --------------------------------------------
+
+# No wind, its last air from the north: a course she could not lie by it.
+TOO_NEAR = "steer 20"
+
+
+@pytest.mark.parametrize(
+    "orders",
+    [
+        ("sweep her", TOO_NEAR),
+        (TOO_NEAR, "sweep her"),
+        (TOO_NEAR, 300, "sweep her"),
+        ("out sweeps", TOO_NEAR, 300, "give way"),
+        ("steer 60", 60, TOO_NEAR, "sweep her"),
+        ("sweep her", 400, TOO_NEAR),
+    ],
+    ids=["with them", "before them", "long before", "before the stroke", "the later", "after"],
+)
+def test_a_course_ordered_before_the_sweeps_pull_is_taken_up_when_they_do(orders):
+    """Old: judged by a wind there was not ("lies too near the wind to be laid; she is kept full and
+    by"), and when they pulled she went where the air of her own way sent her (the play reader's
+    must: seventeen runs of twenty-four, and the brig lost). The last two were right before."""
+    world = _world(BRIG)
+    for order in orders:
+        if isinstance(order, int):
+            world.run(order)
+        else:
+            assert world.submit(order).kind != "order.rejected", order
+    world.run(1200)
+    dyn = world.ship.dyn
+    assert dyn.helm_mode is HelmMode.HEADING
+    assert abs(units.rad_to_deg(units.wrap_pi(dyn.heading)) - 20.0) < 3.0
+
+
+def test_the_deck_is_told_the_course_is_held_and_when_it_is_given():
+    world = _world(BRIG)
+    world.submit("sweep her")
+    world.submit(TOO_NEAR)
+    assert _said(world, "helm.order")[-1].endswith(
+        "NNE (20°) is held till her sweeps pull, and given her then: there is too little wind to "
+        "lay it by. Helm ordered: keep her full and by."
+    )
+    world.run(400)
+    assert _said(world, "helm.course_given") == [
+        "Her sweeps pull her: NNE (20°) is steered. Helm ordered: steer NNE (20°)."
+    ]
+
+
+@pytest.mark.parametrize("later", ["steer 100", "bear away two points", "keep her full and by"])
+def test_a_later_word_to_the_helm_is_the_one_she_keeps(later):
+    """A course she could not lie is kept for her sweeps only while it is the last she was given."""
+    world = _world(knots=6.0)
+    world.submit("set plain sail")
+    world.run(600)
+    world.submit(TOO_NEAR)
+    assert world.ship.extra["course_pending"]["crossing"] == "sweeps"
+    world.submit(later)
+    assert "course_pending" not in world.ship.extra
+
+
+def test_by_the_wind_the_course_waits_for_a_calm():
+    """Kept for her sweeps, a course she cannot lie is not steered for while she has a wind to sail
+    by, though they pull; it is when the wind leaves her. Old: never."""
+    sc = Scenario(wind_from_deg=0.0, wind_speed_kn=5.0, ship_heading_deg=70.0, ship_speed_kn=2.0)
+    world = make_world(7, BRIG, sc)
+    world.submit("set the topsails")
+    world.run(900)
+    world.submit("sweep her")
+    world.submit(TOO_NEAR)
+    world.run(400)
+    assert _sweeps(world).pulling and world.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+    world.wind.base_speed = 0.0
+    world.run(1800)
+    assert abs(units.rad_to_deg(units.wrap_pi(world.ship.dyn.heading)) - 20.0) < 3.0
+
+
+def test_full_and_by_in_a_calm_her_sweeps_pull_her_as_her_head_lies():
+    """With no course given her there is no wind to be full by, and she is steadied; old, she was
+    steered by the air of her own way, and went round."""
+    world = _world()
+    world.submit("keep her full and by")
+    world.submit("sweep her")
+    world.run(200)
+    head = world.ship.dyn.heading
+    world.run(1200)
+    assert any("No wind to keep her full by" in t for t in _said(world))
+    assert abs(units.wrap_pi(world.ship.dyn.heading - head)) < units.deg_to_rad(5.0)
+
+
+def test_the_brig_off_the_manacles_is_saved_by_either_order_of_the_two():
+    """The reader's scene: 50.03 N 5.05 W, two in the morning, no wind, the stream setting her on.
+    Left alone she was on the rock within two hours; `sweep her` and `steer 150` together put her
+    ashore at two knots. Now she is a mile and a half clear in an hour, whichever is said first."""
+    from tests.test_ports import world_at
+
+    at = {"lat_deg": 50.03, "lon_deg": -5.05}
+    two = datetime(1805, 6, 14, 2, 0)
+    for orders in (("sweep her", "steer 150"), ("steer 150", "sweep her")):
+        world = world_at(at, "data/ships/brig.yaml", 0.0, start=two, wind=180.0, wind_kn=0.0)
+        for order in orders:
+            world.submit(order)
+        world.run(3600)
+        assert not world.ship.extra.get("aground")
+        assert world.position.lat_deg < 50.008, orders
+
+
+def _with_a_sail(wind_from: float, intent: str = "", ship: str = "brig", lon: float = -5.45):
+    """In the brig, or another, in a flat calm off the Lizard, with a sail two miles to the west."""
+    other = {
+        "id": "other",
+        "description": "privateer xebec" if intent else "merchant brig",
+        "name": "Esperanza",
+        "nation": "spain",
+        "position": {"lat_deg": 49.60, "lon_deg": lon},
+        "goal": "cruising off the Lizard within 40 miles"
+        if intent
+        else "bound from Brest for Falmouth",
+        "intent": intent or "bound for Falmouth",
+        "colours": "shown",
+    }
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        wind_from_deg=wind_from,
+        wind_speed_kn=0.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=[other],
+    )
+    return make_world(7, Path(f"data/ships/{ship}.yaml"), sc)
+
+
+def _bears(world) -> tuple[float, float]:
+    """Where the sail of `_with_a_sail` bears, and how far off she is."""
+    from freesail.world.geo import bearing_and_distance
+
+    sail = next(v for v in world.vessels.vessels if v.name == "Esperanza")
+    return bearing_and_distance(world.position, sail.position)
+
+
+@pytest.mark.parametrize("first", ["the chase", "the sweeps", "the sweeps pulling"])
+def test_a_chase_in_a_calm_is_steered_for_where_she_bears(first):
+    """Old: "as near the wind as she will lie", with no wind at all, 55 degrees off her."""
+    world = _with_a_sail(wind_from=260.0, ship="xebec")
+    world.run(60)
+    orders = ["sweep her", "give chase"] if first != "the chase" else ["give chase", "sweep her"]
+    world.submit(orders[0])
+    world.run(400 if first == "the sweeps pulling" else 0)
+    world.submit(orders[1])
+    world.run(900)
+    bearing, _ = _bears(world)
+    head = units.rad_to_deg(world.ship.dyn.heading)
+    assert world.ship.dyn.helm_mode is HelmMode.HEADING
+    assert abs((head - bearing + 180.0) % 360.0 - 180.0) < 15.0
+
+
+def test_an_enemy_at_her_sweeps_comes_down_on_a_becalmed_ship_whatever_wind_last_blew():
+    """The reader's scene: a privateer xebec three miles to the east of a becalmed merchantman. Old:
+    with the last air from the south-west she steered 33 degrees off her and was a third of a mile
+    off yet in an hour and a half, or pulled away "chasing" from a brig of war."""
+    world = _with_a_sail(
+        225.0, "cruise for prizes off the Lizard within 40 miles", "merchant-brig", -5.3232
+    )
+    world.run(90 * 60)
+    assert _bears(world)[1] < units.CABLE
+
+
+def test_whoever_judges_a_course_against_the_wind_has_the_one_answer(pulled):
+    """`scripts.steered_anywhere` is the one place that answers for a ship pulled in a calm, so that
+    the next to ask has it too: no other module reads the sweeps for it, and the chase, the station
+    and the pilot ask how near she may be *steered*, never how near she lies. Here the station's
+    own course, dead to the last of the wind, as she pulls and as she lies on them."""
+    assert closest_she_is_steered(pulled.ship) < 0.0
+    assert station._course_clamped(pulled, 0.0) == (0.0, "")
+    pulled.submit("lie on your sweeps")
+    assert closest_she_is_steered(pulled.ship) == close_hauled_true_angle(pulled.ship)
+    assert station._course_clamped(pulled, 0.0)[1] == ", as near the wind as she will lie"
+    root = Path("freesail")
+    asks = {p.name for p in root.rglob("*.py") if "pulled_in_a_calm" in p.read_text("utf-8")}
+    assert asks == {"scripts.py", "sweep_scripts.py"}
+    for name in ("orders/station.py", "world/dealings.py"):
+        assert "close_hauled_true_angle" not in (root / name).read_text("utf-8"), name
+
+
+def test_put_about_at_her_sweeps_in_a_calm_she_is_turned_by_the_helm(pulled):
+    """Old: a tack, with no wind to go about by, which missed stays."""
+    told = pulled.submit("put her about")
+    assert told.text.startswith("Put about: her sweeps turn her, there being no wind to do it.")
+    pulled.run(900)
+    assert pulled.ship.dyn.helm_mode is HelmMode.HEADING
+    assert not [e for e in pulled.log if e.kind in ("ship.missed_stays", "ship.aback")]
+
+
+# -- where they are not wanted ---------------------------------------------------------------------
+
+
+def _anchored_from_her_sweeps(where: dict[str, float]):
+    """The brig pulled to her berth in a calm, her anchor let go with the sweeps still pulling."""
+    from tests.test_ports import world_at
+
+    ten = datetime(1805, 6, 14, 10, 0)
+    world = world_at(
+        where, "data/ships/brig.yaml", 340.0, start=ten, wind_kn=0.0, ports=["falmouth"]
+    )
+    world.captain.set_intent("bound for Plymouth")
+    world.submit("sweep her")
+    world.run(400)
+    world.submit("let go the best bower")
+    world.run(300)
+    assert world.at_anchor and _sweeps(world).pulling
+    return world
+
+
+@pytest.mark.parametrize(
+    ("where", "state"),
+    [
+        ({"lat_deg": 50.1631, "lon_deg": -5.0345}, "in port"),
+        ({"lat_deg": 50.07, "lon_deg": -5.02}, "at anchor"),
+    ],
+)
+def test_a_captain_at_anchor_lays_them_in(where, state):
+    """Old: never, and she was pulled round her anchor as long as she lay there (the chart's
+    reader: eight hours and twenty minutes)."""
+    world = _anchored_from_her_sweeps(where)
+    world.submit("captain: carry on")
+    world.run(300)
+    assert world.captain.state == state
+    assert not _sweeps(world).out and not S.men_at(world.ship)
+    assert f"By the captain, {state}: laying the sweeps in (they are not wanted)." in [
+        e.text for e in world.log
+    ]
+
+
+def test_a_captain_in_distress_lays_them_in():
+    from freesail.world.captains import Perception
+    from tests.test_ports import world_at
+
+    world = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, "data/ships/brig.yaml", wind_kn=0.0)
+    world.captain.set_intent("bound for Falmouth")
+    world.run(60)
+    world.submit("sweep her")
+    world.run(400)
+    world.captain.state = "in distress"
+    world.captain._work(Perception.read(world), [])
+    world.run(200)
+    assert not _sweeps(world).out
+
+
+def test_a_player_is_told_once_that_they_pull_her_round_her_anchor():
+    """They are left to him: he may be hauling up to it. Old: nothing was said."""
+    world = _anchored_from_her_sweeps({"lat_deg": 50.1631, "lon_deg": -5.0345})
+    world.run(600)
+    line = "She lies at her anchor, and her sweeps pull her still: 'in sweeps' lays them in."
+    assert _said(world).count(line) == 1 and _sweeps(world).pulling
+
+
+def test_when_it_blows_the_men_lie_on_them(pulled):
+    """By the bound that refuses `give way`. Old: brig, cutter and xebec pulled on for an hour in 28
+    to 32 knots, and `out sweeps` sent more hands to them in 38."""
+    pulled.wind.base_speed = units.knots_to_ms(25.0)
+    pulled.run(120)
+    assert not _sweeps(pulled).pulling
+    assert _said(pulled)[-1] == (
+        "The men lie on the sweeps: it blows too fresh, and the sea would not let them be worked. "
+        "'In sweeps' lays them in."
+    )
+    assert pulled.submit("out sweeps").text == (
+        "Order not carried out ('out sweeps'): The sweeps are out already, and no help: it blows "
+        "too fresh, and the sea would not let them be worked."
+    )
+
+
+def test_the_two_orders_are_said_as_work_in_plain_words():
+    """Old: a captain's "ining sweeps", and "Nothing in hand or waiting is outing sweeps"."""
+    from freesail.standing.runtime import said_as_done
+
+    world = _world()
+    assert said_as_done(world.ship, "in sweeps") == "laying the sweeps in"
+    assert said_as_done(world.ship, "out sweeps") == "getting the sweeps out"
+    world.submit("set the mainsail")
+    told = world.submit("belay out sweeps").text
+    assert "Nothing in hand or waiting is getting the sweeps out" in told
+
+
 SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
+
+
+@pytest.mark.parametrize("where", ["on her deck", "in her boat", "an observer"])
+def test_the_load_names_the_players_ship_and_no_other(where):
+    """Old: every ship near by her true name, a French brig under British colours among them, and
+    that she carried sweeps (the play reader). Each is given hers all the same."""
+    from freesail.core.gained import give_what_is_missing
+    from tests.test_tow import _with_a_consort
+
+    world, harpy = _with_a_consort()
+    world.hulls[harpy.id].vessel.signals.colours.nation = "france"
+    own = world.own
+    if where == "in her boat":
+        assert world.submit("go to the boat").kind == "person.aboard"
+    elif where == "an observer":
+        world.followed = None
+    ships = [s for s in (own.ship, harpy.ship) if s.spec.sweeps is not None]
+    for s in ships:
+        s.spec.sweeps = None
+    said = [t for t in give_what_is_missing(world) if "own sweeps could be got out" in t]
+    assert ships and all(s.spec.sweeps is not None for s in ships)
+    hers = own.ship in ships and sweeps_carried(own.ship) and where != "an observer"
+    assert len(said) == bool(hers), said
+    if said:
+        assert f"the {own.ship.name} has hers now ('out sweeps')." in said[0]
+        assert harpy.ship.name not in said[0]
 
 
 @pytest.mark.parametrize(

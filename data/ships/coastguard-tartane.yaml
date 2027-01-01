@@ -909,7 +909,7 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-yawl-16.yaml
-# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. A tartan privateer of 4 long guns 'rowing 24 oars' (Naval Chronicle XVII, 1804), with twice her people.
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. A tartan privateer of 1804, of 4 long guns, 'rowing 24 oars' (Naval Chronicle XVII, 1807, p. 274; Marshall 1827, Supplement I p. 384), with twice her people.
 sweeps:
   number: 24
   men_each: 1

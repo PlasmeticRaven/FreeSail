@@ -3102,6 +3102,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # of way is given up for it (package 37m; an order reckoned in points from her
         # course leaves it)
         _drop_course_pending(ship)
+    elif (ship.extra.get("course_pending") or {}).get("crossing") == "sweeps":
+        # one kept for her sweeps alone is the last she was given, and this is a later
+        _drop_course_pending(ship)
 
     if verb == "keep her full":
         dyn.helm_mode = HelmMode.FULL_AND_BY
@@ -3238,6 +3241,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     if judged is not None:
         # steered into the wind's eye as given (she will be taken aback), or round by the
         # stern for a fore-and-after, her boom coming over: said, and notable for the eye
+        from freesail.orders.navigation import hold_for_her_sweeps
+
+        hold_for_her_sweeps(ship, judged)
         text = f"{text[:-1]}; {judged.words}."
         data["judged"] = judged.branch
         if judged.branch == "aback":

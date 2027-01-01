@@ -413,7 +413,14 @@ def _part_ids(ship: Ship, words: list[str], vocab: Vocabulary) -> list[str] | No
     return list(res.ids)
 
 
+# The orders that begin with the place and not a verb, said as work in hand (package 90, A7): a
+# captain's log had "ining sweeps", and a belay "outing sweeps".
+AS_DONE = {"out sweeps": "getting the sweeps out", "in sweeps": "laying the sweeps in"}
+
+
 def _gerund_words(verb: str) -> str:
+    if verb in AS_DONE:
+        return AS_DONE[verb]
     first, _, rest = verb.partition(" ")
     return f"{gerund(first)} {rest}".strip()
 

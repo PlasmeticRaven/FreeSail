@@ -50953,3 +50953,35 @@ table and above the section in their files; the men to a sweep are a judgement i
 period's running from one to five. With five men to each of her sixteen, the brig makes 2.99 knots
 fresh by the law as it stands, beside Smyth's "Brigs of 386 tons have been swept at 3 knots or more"
 (*The Sailor's Word-Book*, 1867, SWEEPS); no figure was tuned to it.
+
+### The readers' four musts on step A7 (1 January 2027)
+
+No figure of the sweeps is changed, and no pin. Old is `d2733a6c5`.
+
+**A course in a calm at her sweeps.** No wind, its last air from 225 degrees; the brig and the xebec,
+heads 0, 120, 225 and 300, courses 185, 200, 255 and 270; off her course by more than six degrees
+after forty minutes.
+
+| The two orders | Old | New |
+|---|---|---|
+| `sweep her`, then the course at once | 10 of 32 | 0 of 32 |
+| the course, then `sweep her` at once | 10 of 32 | 0 of 32 |
+| the course, and `sweep her` a minute after | 10 of 32 | 0 of 32 |
+| `sweep her`, and the course when they pull | 0 of 32 | 0 of 32 |
+
+**The brig off the Manacles** (50.03 N, 5.05 W, two in the morning, no wind): left alone, aground in an
+hour and a half here; with `sweep her` and `steer 150`, in either order, she is a mile and three
+quarters to the southward in an hour, and eight miles clear at six o'clock.
+
+**A privateer xebec three miles to the east of a becalmed merchant brig,** the last air from 225:
+
+| Minutes | Old: how far off | Her head | New: how far off | Her head |
+|---|---|---|---|---|
+| 45 | 1.57 miles | 292 | 1.55 | 277 |
+| 60 | 1.07 | 292 | 1.04 | 280 |
+| 90 | 0.35 | 243 | 0.05 | 292 |
+| 105 | 0.14 | 284 | alongside | |
+
+**Judged:** under one knot of wind (Beaufort's calm) there is nothing to be full and by of, and with no
+course given her she is steadied as her head lies; the men lie on the sweeps from 17 knots of wind, the
+figure at which they were refused already.

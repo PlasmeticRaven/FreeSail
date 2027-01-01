@@ -99,6 +99,8 @@ def _out(ship: Any, pull: float | None) -> Result:
     if sweeps is not None and sweeps.out:
         if pull is not None:
             return stroke(ship, "give way")
+        if why := S.not_now(ship):
+            raise OrderError(f"The sweeps are out already, and no help: {why}.")
         came = S.man_them(ship)
         if not came:
             short = sweeps.manned < sweeps.number

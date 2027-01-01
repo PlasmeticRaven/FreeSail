@@ -79,6 +79,7 @@ class Oars:
     stroke: float = LYING_ON  # the stroke pulled: FULL, EASY or LYING_ON
     hours: float = 0.0  # the hours pulled since the men were fresh
     pulling_for: dict[str, Any] = field(default_factory=dict)  # the coxswain's mark (`pull for`)
+    told: str = ""  # of a ship's sweeps: where she lies, pulled, and her deck has been told of it
 
     @property
     def pulling(self) -> bool:

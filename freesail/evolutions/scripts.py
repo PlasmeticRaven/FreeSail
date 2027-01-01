@@ -207,6 +207,30 @@ def close_hauled_true_angle(ship: Ship) -> float:
     return float(ship.extra.get("close_hauled_angle", 6 * POINT))
 
 
+def steered_anywhere(ship: Ship) -> bool:
+    """Whether she goes where she is steered whatever the wind: her sweeps pull her in a calm
+    (`sweep_scripts.pulled_in_a_calm`). The one answer for whoever judges a course against the wind:
+    the helm's judgement, a chase, a station, the pilot, the engaging helm, a captain's verdict on
+    his leg, the course a tack, a wear, a fill away or a weighing ends on, `put her about`, and the
+    helmsman's and a captain's boxing off (package 90, A7; the lead's rule of 1 January 2027: where
+    each asked for itself, a chase steered her as near the wind as she would lie with no wind at
+    all, and an enemy pulled away from the ship she was chasing)."""
+    from freesail.evolutions.sweep_scripts import pulled_in_a_calm
+
+    return pulled_in_a_calm(ship)
+
+
+def closest_she_is_steered(ship: Ship) -> float:
+    """How near the wind a course may be given her (radians): her close-hauled angle, and as near as
+    any course lies, a figure under every margin, where she is steered anywhere
+    (`steered_anywhere`) or is about to be, her sweeps being got out to pull her."""
+    from freesail.evolutions.sweep_scripts import about_to_pull
+
+    if steered_anywhere(ship) or about_to_pull(ship):
+        return -math.pi
+    return close_hauled_true_angle(ship)
+
+
 # A whole lateen lies a point nearer the wind than the rest of a ship's canvas (package 90, X-9;
 # carried fault 160; the owner's note of play of 21 December: "full and by, and trim for close
 # hauled, only brings the xebec barely close hauled, if at all"). Measured on the model, each
@@ -2201,6 +2225,9 @@ class CourseToSteer:
         if self.full_and_by:
             self.not_laid = ""
             return by_the_wind, True
+        if steered_anywhere(ship):
+            self.not_laid = ""
+            return self.course, False
         off = self.off(wind_from, sign)
         said = units.format_heading(self.course)
         if off < 0.0:
@@ -7663,6 +7690,9 @@ class FillAwayScript(Script):
         by_the_wind = units.wrap_2pi(wind.direction_from - self.sign * ch)
         if self.course is None:
             return by_the_wind
+        if steered_anywhere(self.ship):
+            self.not_laid = ""
+            return self.course
         # the wind's bearing on her bow when she is on the course, on this tack's side
         off = self.sign * units.wrap_pi(wind.direction_from - self.course)
         said = units.format_heading(self.course)
@@ -10780,7 +10810,7 @@ def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
         return
     if max(aback, irons) < BOX_OFF_AFTER_S or memo.get("boxed_off"):
         return
-    if "hove_to" in ship.extra or ship.extra.get("aground"):
+    if "hove_to" in ship.extra or ship.extra.get("aground") or steered_anywhere(ship):
         return
     tackle = ship.extra.get("ground_tackle")
     if tackle is not None and any(a.down for a in tackle.anchors):
@@ -14706,7 +14736,7 @@ class GetUnderWayScript(_AnchorScript):
         wind than she will sail, when she is kept full and by (a helm held to a course she
         cannot lie pinches her into irons)."""
         dyn = self.ship.dyn
-        closest = close_hauled_true_angle(self.ship) + 0.5 * POINT
+        closest = closest_she_is_steered(self.ship) + 0.5 * POINT
         if self.course is not None and (
             abs(units.wrap_pi(self.course - float(wind.direction_from))) >= closest
         ):

@@ -1217,8 +1217,8 @@ SWEEPS = {
         24,
         1,
         True,
-        "a tartan privateer of 4 long guns 'rowing 24 oars' (Naval Chronicle XVII, 1804), with "
-        "twice her people",
+        "a tartan privateer of 1804, of 4 long guns, 'rowing 24 oars' (Naval Chronicle XVII, 1807, "
+        "p. 274; Marshall 1827, Supplement I p. 384), with twice her people",
     ),
     "frigate-36": (
         20,
