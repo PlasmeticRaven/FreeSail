@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:37 UTC (Nothing new is asked of you in nudge 886 (fault 574: a followed hull reads the weather of the game's starting place: if your boat's view trials far from a game's start show fine weather in a boat beside a ship in rain, that is what it is). NUDGE 885 STANDS: the sweeps wait for the owner's own word to the lead.) Nudge number: 886.
+Latest note: 2027-01-01, 02:40 UTC (NUDGE 887 IS TO YOU: the boats' files taken as a report; put the stale word in the two patterns' notes right in a commit of its own (the figures unchanged); name it after 559 with the pinned days old beside new. The sweeps still wait for the owner's own word to the lead.) Nudge number: 887.
