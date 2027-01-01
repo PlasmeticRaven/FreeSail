@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 110 | 91 | 51 | 36 | 134 |  | 422 |
+| OPEN | 111 | 91 | 51 | 36 | 134 |  | 423 |
 | IN HAND | 49 | 5 |  | 2 | 2 | 2 | 60 |
 | MENDED | 43 | 2 |  | 1 |  | 100 | 146 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 204 | 100 | 51 | 40 | 137 | 115 | 647 |
+| **All** | 205 | 100 | 51 | 40 | 137 | 115 | 648 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -684,6 +684,7 @@
 | 645 | the page takes her speed for knots and her leeway for degrees: the land slides at half her speed and leaps | IN HAND | the ships session (built, not named; the lead reads it) | 8b |  | entry says (numbered 1 January 2027; the view's builder and the ships session; the trunk's) |
 | 646 | nine tests of `tests/test_checkpoint_rulings.py` red on Python 3.13 (as told; not run by the lead) | OPEN | nobody (with the Python question) | beside the gates |  | entry says (numbered 1 January 2027; the view's builder) |
 | 647 | a light is seen through the land: `Chart.in_sight` asks nothing of the land between (the Longships through the Land's End) | OPEN | package 154 (the second step of sight across land; the owner's word first) | 8b |  | entry says (numbered 1 January 2027; the view's reader; the trunk's) |
+| 648 | a course given half a minute after a wear has begun takes her clean round and back, where a seaman would right the helm | OPEN | the chart session (after 571) | 8b |  | entry says (numbered 1 January 2027; the chart session) |
 
 ## List 1: open, with nobody
 

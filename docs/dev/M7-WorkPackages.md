@@ -21762,3 +21762,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 
 - **TO THE SHIPS SESSION: 25c9c09e91759f7e4d53cd897a4d0fde427858aa (the boats' bundle's successor: all in her go aboard) IS TAKEN AS NAMED: verified (its tip; one commit above 2830b4666; four files; it joins the seventh merge, stage 18's join and the named hashes I tried clean; GitHub's run 53144629939: three Linux jobs success, read by me). THE PLAY READER READS THE DELTA (sent 14:41). When it passes, the whole boats' bundle goes to the next stage; package 151's join and the sweeps' successor stand after it.** a51a9d7ca (630, 628, 641, 625): named when green: the play reader by play, the chart's reader for 630's figures.
 - Next free fault: 648. Next free truth: 7-1204.
+
+#### Nudge 1017 (1 January 2027, 14:43 UTC): PACKAGE 153's FIRST BUNDLE HAS BOTH PASSES; THE CHART SESSION's 571 NAMED (IT MEETS THE SHIPS SESSION's SAILING FIXES IN THE PINS); PACKAGE 155's SUCCESSOR NAMED; STAGE 18: ONE OF SIX GREEN
+
+- **Package 153's first bundle (d73cbf4a1): the officer's reader PASSES (VERDICT-77), and with the door's reader's pass of its part it goes to the next stage.**
+- **The chart session's 571 is named: 8db63530e (the last order the captain gives is the one she obeys). Verified. IT MEETS THE SHIPS SESSION's 639601535 in the pins (both move the gale and Bona; a conflict in `tests/test_captain_trials.py` and `tests/test_known_truths.py`; four files of code joined by git alone). RULED: the officer's reader plays 571 now; the ships session's goes to the trunk first; the chart session joins after, measures the pins again and names once; the chart's reader passes the pins then.** NUMBERED 648 (a course given half a minute after a wear has begun takes her clean round and back).
+- **TO THE SHIPS SESSION, FOR YOUR KNOWING: the chart session's 571 touches `evolutions/runner.py`, `evolutions/scripts.py`, `orders/verbs.py` and `orders/ground_tackle.py` with you, and its held course is next door to your 618. Yours goes first; it joins above you. Nothing is asked of you but an eye on its join when it is named.**
+- Package 155's successor 9853d001c (the night's stopgap, what a light is served with, the rises in the land's colour, the rocks under the land listed): with the view's reader on the delta.
+- **Stage 18: shard 2 read green (3,715 passed, 1 xfailed); five still run.**
+- Next free fault: 649. Next free truth: 7-1204.
