@@ -1370,12 +1370,20 @@ def with_a_captain_at_load(world: Any) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def hull_of(world: Any, hull_id: str | None) -> Any:
-    """A hull of the one world by her id, or None (ashore, in a boat, a hull not made)."""
+def hull_of(world: Any, hull_id: str | None, kept: bool = False) -> Any:
+    """A hull of the one world by her id, or None (ashore, in a boat, a hull not made, or the
+    game's first hull gone from the sea: `hulls.gone`, whose object is kept and is answered
+    only to one who asks for it `kept`)."""
     if not hull_id:
         return None
     hulls = getattr(world, "hulls", None) or {}
-    return hulls.get(str(hull_id))
+    hull = hulls.get(str(hull_id))
+    if hull is not None and not kept:
+        from freesail.world.hulls import gone
+
+        if gone(hull):
+            return None
+    return hull
 
 
 def hull_name(hull: Any) -> str:

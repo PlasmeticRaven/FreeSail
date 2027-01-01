@@ -226,6 +226,20 @@ def at_rest(handle: Any) -> Iterator[Any]:
         yield world
 
 
+GONE = "gone_from_the_sea"
+
+
+def gone(hull: Any) -> bool:
+    """THE ONE QUESTION (package 151, carried fault 583; the lead's ruling of 1 January 2027):
+    whether a hull is gone from the sea and the game though her object is kept. Only the game's
+    FIRST hull is ever so: a ship that founders gives up her World and leaves `World.hulls`
+    (`crews.release_done`), but the first hull holds the sea's list of vessels and the
+    director's station, and stays, out of sight, marked here. Every reader that means "is she
+    afloat and in the game" asks this, and most ask it through `movement.hull_of`, which
+    answers None for her as for any ship gone."""
+    return bool(getattr(hull, "__dict__", {}).get(GONE))
+
+
 def players_id(world: Any) -> str:
     """The id of the player's ship now (package 60; `docs/design/Design-ShipBought.md` §2):
     the hull `World.players` names, the first hull's `own_id()` until the player takes
