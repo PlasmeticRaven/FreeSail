@@ -1860,48 +1860,6 @@ def isle(m: Any, s: Any) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Towns
-# ---------------------------------------------------------------------------
-
-
-def town(m: Any, s: Any, reach: float, most: int, high: float) -> None:
-    """A town on its hill by the water, suggested and not surveyed: plain houses in rows that run
-    along the slope, thick by the shore and about the town's place and thinner up the hill and
-    outward, each on the ground as it is drawn there; its churches and castles are entries of
-    their own. Where a house stands, and how many, is judgement: the entry gives one place."""
-
-    def chance(i: int, j: int, k: int) -> float:
-        x = math.sin(12.9898 * i + 78.233 * j + 37.719 * k + m.seed) * 43758.5453
-        return x - math.floor(x)
-
-    walls: dict[str, list[tuple[float, ...]]] = {"white": [], "granite": [], "limestone": []}
-    places = []
-    n = int(reach / 15.0)
-    for i in range(-n, n + 1):
-        for j in range(-n, n + 1):
-            x = 15.0 * i + 6.0 * (chance(i, j, 1) - 0.5)
-            y = 15.0 * j + 6.0 * (chance(i, j, 2) - 0.5)
-            out, g = math.hypot(x, y) / reach, m.land(x, y)
-            if out > 1.0 or not 1.5 < g < high:
-                continue
-            keep = 1.25 - 0.9 * out - 0.5 * (g / high)  # thick by the water and about its place
-            if chance(i, j, 3) < keep:
-                places.append((chance(i, j, 3) - keep, x, y, g, i, j))
-    for _, x, y, g, i, j in sorted(places)[:most]:
-        up, over = m.land(x + 12, y) - m.land(x - 12, y), m.land(x, y + 12) - m.land(x, y - 12)
-        if max(abs(up), abs(over)) > 20.0:
-            continue  # a cliff
-        turn = math.atan2(over, up) + math.pi / 2 + 0.25 * (chance(i, j, 4) - 0.5)
-        long, wide = 8.0 + 7.0 * chance(i, j, 5), 5.5 + 2.0 * chance(i, j, 6)
-        foot = max(g - 0.5 * max(abs(up), abs(over)) - 0.5, 0.2)  # and none in the sea
-        eaves = g + (5.0 if chance(i, j, 7) < 0.7 else 7.6)
-        which = ("white", "granite", "limestone")[int(2.999 * chance(i, j, 8))]
-        walls[which].append((x, y, long, wide, foot, eaves, turn))
-    for wall, rows in walls.items():
-        m.houses(wall, _roof(m), rows)
-
-
-# ---------------------------------------------------------------------------
 # Which entry is drawn by which
 # ---------------------------------------------------------------------------
 
@@ -2359,11 +2317,6 @@ DANGERS |= dict.fromkeys(
     (sand, {}),
 )
 
-# the trial of a town (the lead, 1 January 2027): one, for the owner to say yes or no to by looking
-TOWNS: dict[str, tuple[Any, dict[str, Any]]] = {
-    "falmouth-town": (town, {"reach": 400.0, "most": 320, "high": 42.0}),
-}
-
 # what is not drawn, and why: each wants something of its entry (the builder's list), or is no thing
 # that stands
 UNDRAWN: dict[str, str] = {
@@ -2396,10 +2349,6 @@ def compose(m: Any, s: Any) -> None:
     kind."""
     f = s.feature
     draw, particulars = (
-        LIGHTS.get(f.id)
-        or BUILDINGS.get(f.id)
-        or DANGERS.get(f.id)
-        or TOWNS.get(f.id)
-        or PLAIN[f.kind]
+        LIGHTS.get(f.id) or BUILDINGS.get(f.id) or DANGERS.get(f.id) or PLAIN[f.kind]
     )
     draw(m, s, **particulars)

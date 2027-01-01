@@ -38,7 +38,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from freesail.api import viewer_models
-from freesail.api.viewer_models import BUILDINGS, DANGERS, LIGHTS, TOWNS, UNDRAWN
+from freesail.api.viewer_models import BUILDINGS, DANGERS, LIGHTS, UNDRAWN
 
 STRUCTURES = frozenset({"light", "tower", "church", "castle", "beacon", "mill", "mark"})
 DANGERS_OF = frozenset({"rock", "ledge", "drying"})
@@ -113,12 +113,7 @@ def sighted(world: Any, seen_m: float, eye_m: float) -> tuple[Sight, ...]:
 
 
 def _drawn_kind(f: Any) -> bool:
-    return (
-        f.kind in STRUCTURES
-        or f.kind in DANGERS_OF
-        or (f.kind == "island" and f.grid_lacks)
-        or f.id in TOWNS
-    )
+    return f.kind in STRUCTURES or f.kind in DANGERS_OF or (f.kind == "island" and f.grid_lacks)
 
 
 def _highest_tide(f: Any) -> float:
@@ -186,7 +181,6 @@ class Model:
         self.fine = far <= FINE_M
         self.seed = _shape(f)
         self.earth = "land"
-        self.land: Any = lambda n, e: ground  # how high land is drawn about it, metres of its own
         self.stone = "ochre" if f.lat_deg < WARM_LAT else "granite"
 
     # -- the page's solids -------------------------------------------------------
@@ -248,14 +242,6 @@ class Model:
         s["seed"] = (self.seed + seed) % SHAPES + 1
         s["n"] = max(14, min(64, int(max(size) * 2.0)))
         self._put(s, at, turn)
-
-    def houses(self, wall: str, roof: str, rows: list[tuple[float, ...]]) -> None:
-        """Many plain houses in one solid: each its place, its length and breadth, its foot, its
-        eaves and its turn."""
-        if rows:
-            s: Solid = {"t": "houses", "c": wall, "roof": roof}
-            s["rows"] = [[*map(_r, row[:6]), round(row[6], 2)] for row in rows]
-            self.solids.append(s)
 
     def _put(self, s: Solid, at, turn: float) -> None:
         if at[0] or at[1]:
@@ -371,7 +357,7 @@ class Model:
 
 def plain(f: Any) -> bool:
     """Whether a thing is drawn as its plain kind, its entry giving no form to draw it by."""
-    return not any(f.id in table for table in (LIGHTS, BUILDINGS, DANGERS, TOWNS))
+    return f.id not in LIGHTS and f.id not in BUILDINGS and f.id not in DANGERS
 
 
 def drawing_of(
@@ -384,7 +370,7 @@ def drawing_of(
     here = ground(north, east)
     about = [ground(north + a, east + b) for a, b in ((-15, 0), (15, 0), (0, -15), (0, 15))]
     m = Model(f, float(f.height), here, min(here, *about), far, s.sea_m)
-    m.earth, m.land = earth, lambda a, b: ground(north + a, east + b)
+    m.earth = earth
     viewer_models.compose(m, s)
     out: dict[str, Any] = {"at": [int(round(north)), int(round(east))]}
     if m.turn:

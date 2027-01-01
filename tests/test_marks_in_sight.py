@@ -39,12 +39,10 @@ SOLIDS = {
     "prism": {"pts", "z", "batter", "top"},
     "wall": {"pts", "z", "thick", "closed", "teeth"},
     "bar": {"a", "b", "w"},
-    "houses": {"roof", "rows"},
     "crag": {"size", "z", "form", "n", "seed", "wet"},
     "surf": {"size", "high", "n", "seed"},
 }
 FACES_MOST = 6_000  # the dearest model close to (measured: the abbey mount's town and walls)
-TOWN_FACES_MOST = 10_000  # a town's houses together (the trial of one: 8,320)
 
 
 @pytest.fixture(scope="module")
@@ -164,7 +162,7 @@ def test_the_tables_name_only_the_charts_entries_of_their_kinds(chart):
         for fid in table:
             assert chart.features[fid].kind in of, fid
     for f in _drawn(chart):
-        assert f.kind in models.PLAIN or f.id in models.TOWNS, f.kind
+        assert f.kind in models.PLAIN, f.kind
         if f.kind == "light":
             assert not (f.id in M.LIGHTS and not f.lit_in(1805)), f.id
 
@@ -189,8 +187,6 @@ def test_every_models_top_stands_where_its_entry_puts_it(chart):
             continue
         burning = f.kind == "light"
         danger = f.kind in M.DANGERS_OF
-        if f.id in models.TOWNS:
-            continue  # its houses stand on the ground about it
         if danger and f.covered(0.0):
             continue
         ground = 0.0 if danger or f.kind == "island" else max(f.height - 12.0, 0.0)
@@ -250,8 +246,7 @@ def test_the_page_lays_every_model_within_its_count_of_faces(chart):
     )
     out = json.loads(got.stdout)
     for fid, laid in zip(ids, out["laid"], strict=True):
-        most = TOWN_FACES_MOST if fid in models.TOWNS else FACES_MOST
-        assert laid["bad"] == 0 and 0 < laid["faces"] <= most, (fid, laid)
+        assert laid["bad"] == 0 and 0 < laid["faces"] <= FACES_MOST, (fid, laid)
         assert laid["said"]["tris"] == laid["faces"]
     # a light that turns once in a minute is gone and comes; one that is fixed is as it was
     assert out["turning"][0] == pytest.approx(0.0) and out["turning"][2] == pytest.approx(1.0)

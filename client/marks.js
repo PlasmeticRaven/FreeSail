@@ -14,7 +14,6 @@
  *   gable   a pitched roof over `size`, `z` [eaves, ridge], its ridge along x; `hip` its ends sloped
  *   prism   a plan `pts` between `z` [foot, top], its foot spread by `batter` metres
  *   wall    a wall along `pts` (`closed` or not), `thick`, `teeth` its merlons
- *   houses  many plain houses, `rows` of [x, y, length, breadth, foot, eaves, turn], under `roof`
  *   bar     a square bar from `a` to `b`, `w` across
  *   crag    a rock of `size` [half length, half breadth], `form` and `seed`, dark to `wet`
  *   surf    broken water about `size`
@@ -164,15 +163,6 @@
         };
         for (var i = 0; i < 4; i++) quad(p(a, i), p(a, (i + 1) % 4), p(b, (i + 1) % 4), p(b, i), col);
         quad(p(b, 0), p(b, 1), p(b, 2), p(b, 3), col);
-      },
-      houses: function (s, col) {
-        var roof = COLOURS[s.roof] || COLOURS.slate;
-        s.rows.forEach(function (h, i) {
-          var at = [h[0], h[1]], k = 0.92 + 0.04 * ((i * 7) % 5), ridge = h[5] + 0.42 * h[3], c = Math.cos(h[6]), n = Math.sin(h[6]);
-          LAY.block({ at: at, size: [h[2], h[3]], z: [h[4], h[5]], turn: h[6] }, shade(col, k));
-          LAY.gable({ at: at, size: [h[2] + 0.4, h[3] + 0.5], z: [h[5], ridge], turn: h[6], ends: s.c }, shade(roof, k));
-          LAY.block({ at: [at[0] + 0.4 * h[2] * c, at[1] + 0.4 * h[2] * n], size: [0.9, 0.9], z: [h[5], ridge + 0.9], turn: h[6] }, shade(col, 0.8));
-        });
       },
       crag: crag,
       surf: surf,
