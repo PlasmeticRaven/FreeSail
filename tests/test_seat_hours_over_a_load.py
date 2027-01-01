@@ -129,6 +129,23 @@ def test_every_driver_marks_a_game_it_reads_from_a_save(tmp_path):
     assert seats.left_unattended(back) == []
 
 
+def test_the_consoles_own_replay_of_a_save_marks_it_too(tmp_path):
+    """The officer's reader's should (VERDICT-69): `replay FILE` at the console reads a save
+    and plays on, and did not mark: after an hour with nobody there the seat was spent and the
+    station stood down, as before the mend."""
+    import io
+
+    g, path = _ten_minutes_of_a_seat(tmp_path)
+    c = console.Console(Game(tmp_path / "other").world, out=io.StringIO())
+    c.handle_line(f"replay {path}")
+    w = c.world
+    assert w is not g.world and director_seats(w)[KEY]["unattended"] == w.clock.tick
+    assert _marks(w) == [{"seats_unattended": [KEY], "tick": w.clock.tick}]
+    w.run(61 * 60)
+    assert KEY in director_seats(w) and not w.agents[OFFICER].agent.released
+    assert _told(w) == "0.2 of 1 hours"
+
+
 @pytest.mark.parametrize("saved_when", ["nobody has come back", "a session has come back"])
 def test_a_game_saved_after_such_a_load_replays_to_the_same_seat_by_both_roads(
     tmp_path, saved_when
