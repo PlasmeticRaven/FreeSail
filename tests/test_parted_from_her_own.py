@@ -1,0 +1,100 @@
+"""A ship that draws beyond a boat's pull of her own people standing in another ship is told so
+(package 151; carried fault 530, the owner's frigate cruise of 26 to 31 December 2026).
+
+A frigate sent her boatswain and her gunner aboard a consort in distress, and later made sail for
+a wreck with both still there; nothing told her captain. The word is the deck's, once, as she
+passes a boat's pull, and again only if she has been within a pull of that ship since.
+
+The scene: our frigate hove to off the Lizard and the Juno lying to three cables off; the
+boatswain and the gunner go across in the launch by the captain's order, and we fill and make
+sail.
+"""
+
+from __future__ import annotations
+
+from freesail.agents import director as D
+from tests.test_crews import hove_to_world
+
+JUNO = (
+    'ship: a frigate "Juno" of Britain at 49 29.85 N 5 30.4 W, bound for Falmouth, '
+    "intent: bound for Falmouth"
+)
+
+
+def beside_the_juno():
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    for words in (JUNO, 'ship "Juno": order heave to for a watch'):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(125)
+    return w
+
+
+def sent_across(w, *people):
+    names = " and ".join(p.name for p in people)
+    sent = w.submit(f"send the boat to the Juno with {names}")
+    assert sent.kind != "order.rejected", sent.text
+    for _ in range(60):
+        if all(p.hull not in (None, w.players.id) for p in people) and not w.dealings.boat.away:
+            break
+        w.run(30)
+    assert all(p.hull not in (None, w.players.id) for p in people), "they never went"
+    assert not w.dealings.boat.away
+
+
+def _parted(w) -> list[str]:
+    return [e.text for e in w.log if e.kind == "person.parted"]
+
+
+def _make_sail(w) -> None:
+    for order in ("fill away", "make all sail"):
+        assert w.submit(order).kind != "order.rejected", order
+
+
+def _till_told(w) -> list[str]:
+    for _ in range(120):
+        if _parted(w):
+            break
+        w.run(30)
+    return _parted(w)
+
+
+def test_530_drawing_away_from_a_ship_with_two_of_ours_aboard_the_deck_is_told_once():
+    """The boatswain and the gunner aboard the Juno, the boat home, and we fill and make sail:
+    as she passes a mile (lying to, the two drift near as far apart by themselves) the deck is
+    told who is aboard the other ship still, and how far off she is; once, and not again in the
+    hour after."""
+    w = beside_the_juno()
+    bos, gun = w.people.find("the boatswain"), w.people.find("the gunner")
+    sent_across(w, bos, gun)
+    _make_sail(w)
+    said = _till_told(w)
+    assert len(said) == 1, said
+    assert said[0].startswith(
+        f"{bos.name}, boatswain, and {gun.name}, gunner, are aboard the frigate still; she is "
+    ), said[0]
+    assert said[0].endswith("off now, beyond a boat's pull."), said[0]
+    w.run(3600)
+    assert len(_parted(w)) == 1, _parted(w)
+
+
+def test_530_of_one_man_it_is_said_of_him_and_of_nobody_when_all_are_aboard():
+    """One man across: "is aboard". And the same making sail with all her people in her says
+    nothing: the word is of her own people in another ship, not of a ship left astern."""
+    w = beside_the_juno()
+    gun = w.people.find("the gunner")
+    assert w.submit(f"send the boat to the Juno with {gun.name}").kind != "order.rejected"
+    for _ in range(120):
+        if gun.hull not in (None, w.players.id):
+            break
+        w.run(10)
+    assert gun.hull not in (None, w.players.id), "he never went"
+    w.run(60)  # aboard her a minute, and she within a pull of us: nothing is said yet
+    assert _parted(w) == []
+    _make_sail(w)
+    said = _till_told(w)
+    assert len(said) == 1 and said[0].startswith(f"{gun.name}, gunner, is aboard the frigate"), said
+    alone = beside_the_juno()
+    _make_sail(alone)
+    alone.run(3600)
+    assert _parted(alone) == []

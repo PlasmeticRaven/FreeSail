@@ -3436,6 +3436,11 @@ class Dealings:
         if carrying or hands:
             who = f" with {_and([p.name for p in carrying] + _hands_words(hands))}"
         for_whom = f", for {_and([p.name for p in fetching])}" if fetching else ""
+        # a ship the deck has no name for is said with her bearing and distance, the lookout's
+        # (carried fault 514: "away for the frigate", of two frigates, said which to nobody)
+        lies = _lies(world, target, her)
+        if lies:
+            who = f", {lies}{',' if who else ''}{who}"
         minutes = max(1, round((back_at - now) / 60))
         if moving:
             minutes_words = _count_words(minutes, "minute")
@@ -3512,6 +3517,60 @@ class Dealings:
                 Job(at, "boat_to", "", {"stage": stage, "hull": str(target.id)}, hull=self.hull_id)
             )
         return alongside_at, back_at
+
+    def recall_boat(self) -> str:
+        """The boat sent to another ship called back before she is alongside her (package 151,
+        carried fault 514: a boat sent to the wrong frigate could not be turned, and went the
+        whole errand): her two stages taken off the list, and she is back alongside in the time
+        she has pulled, whoever is in her aboard again by the errand's own last stage; loads not
+        yet carried stand down. Refused in words where no boat of hers is away to a ship, or
+        she has been alongside her already and is pulling back."""
+        from freesail.orders.errors import OrderError
+
+        boat = self.boat_spec()
+        state = self.boat
+        if boat is None or not state.away or state.errand != "to_ship":
+            raise OrderError("No boat of hers is away to another ship to recall.")
+        mine = [j for j in self.jobs if j.kind == "boat_to" and j.hull == self.hull_id]
+        if not any(j.payload.get("stage") == "alongside" for j in mine):
+            was = "is recalled" if any(j.payload.get("recalled") for j in mine) else None
+            was = was or f"has been alongside the {state.to_name}"
+            raise OrderError(
+                f"{state.boat_name[:1].upper()}{state.boat_name[1:]} {was} and is {state.phase} "
+                "already."
+            )
+        now = int(self.world.clock.tick)
+        pulled = max(0, now - int(state.since_tick) - boat_out_s(boat))
+        back_at = now + pulled + boat_in_s(boat)
+        self.jobs = [j for j in self.jobs if not any(j is m for m in mine)]
+        self.jobs.append(
+            Job(
+                back_at,
+                "boat_to",
+                "",
+                {"stage": "back", "hull": state.to_hull, "recalled": True},
+                hull=self.hull_id,
+            )
+        )
+        state.landing = state.landing_of = ()
+        state.fetching = state.fetching_of = ()
+        state.joining = ()
+        state.phase = "pulling back to the ship"
+        if state.load_of:
+            self._loads_stand_down()
+        head = f"{state.boat_name[:1].upper()}{state.boat_name[1:]}"
+        with_whom = " with her people" if self._in_the_boat() else ""
+        text = (
+            f"{head} recalled from her errand to the {state.to_name}: she pulls back"
+            f"{with_whom}, alongside in some {max(1, round((back_at - now) / 60))} minutes."
+        )
+        self._record(
+            Severity.NOTABLE,
+            "boat.returning",
+            text,
+            {"ship": str(state.to_hull), "errand": "to_ship", "recalled": True},
+        )
+        return text
 
     def _boat_to_job(self, job: Job) -> None:
         """The boat's two stages at another hull (`send_boat_to`): alongside her, the
@@ -4291,6 +4350,27 @@ def _ordinal_words(n: int) -> str:
     from freesail.agents.agent import ordinal_words
 
     return ordinal_words(n)
+
+
+def _lies(world: Any, target: Any, her: str) -> str:
+    """Where a ship named to the deck by her kind alone lies, as the lookout has her ("bearing
+    SW by W, distant five cables"), for the line of a boat sent to her; "" for a ship named by
+    her name, or one the lookout has not in sight."""
+    import math
+
+    from freesail.world.lookout import estimate_words
+
+    vessel = getattr(target, "vessel", None)
+    name = str(getattr(vessel, "name", "") or "").removeprefix("the ")
+    if vessel is None or (name and name.lower() in her.lower()):
+        return ""
+    vid = str(getattr(vessel, "id", "") or "")
+    sightings = getattr(getattr(world, "lookout", None), "sightings", None) or ()
+    seen = next((s for s in sightings if str(s.feature.modern) == vid), None)
+    if seen is None:
+        return ""
+    point = units.point_name(math.radians(seen.bearing_deg))
+    return f"bearing {point}, distant {estimate_words(seen.judged_m)}"
 
 
 def _named(world: Any, target: Any, said: str = "") -> str:

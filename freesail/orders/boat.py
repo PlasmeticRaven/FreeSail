@@ -373,6 +373,10 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
             text = boats.end_tow(world, hull)
             return "boat.alongside", text, {"tow": True}
         manned = boats.manned_hull(world, hull)
+        errand = getattr(getattr(hull, "dealings", None), "boat", None)
+        if manned is None and getattr(errand, "away", False) and errand.errand == "to_ship":
+            # the boat away on an errand to another ship, called back (carried fault 514)
+            return "boat.returning", hull.dealings.recall_boat(), {"recalled": True}
         if manned is None:
             raise OrderError("No boat of hers is away as a vessel to bring alongside.")
         text = boats.come_alongside(world, manned)
