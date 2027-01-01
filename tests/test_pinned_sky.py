@@ -291,11 +291,11 @@ def test_a_game_begun_in_the_rain_has_none_of_it_nine_hours_on():
     assert w.own.lookout.made_out(brig.id) is not None
 
 
-def test_a_ship_taken_command_of_after_a_passage_has_the_weather_of_her_place(far_from_the_start):
+def _he_takes_the_brig(w):
+    """The captain put in command of the brig, his first ship left to herself."""
     from freesail.world import command, knowledge
     from freesail.world.movement import put_aboard
 
-    w = far_from_the_start
     brig = w.vessels.find("Betsey")
     w.follow("Betsey")
     w.follow("the ship")
@@ -303,6 +303,49 @@ def test_a_ship_taken_command_of_after_a_passage_has_the_weather_of_her_place(fa
     command.give(w, brig, person, by="the test")
     put_aboard(w, person, brig.crew, "quarterdeck", by="the boat")
     command.take_up(w, person, brig.crew)
+    return brig
+
+
+def test_the_pin_is_the_games_and_not_the_players_ships(in_a_fog):
+    w = in_a_fog
+    brig = _he_takes_the_brig(w)
+    w.run(600)
+    assert w.players is brig.crew is not w.first_hull
+    now = w.conditions
+    assert {"sky": now.sky, "weather": now.weather, "visibility": now.visibility} == FOG
+
+
+def test_the_weather_does_not_slide_along_with_the_first_ship_as_she_sails_asleep(
+    far_from_the_start,
+):
+    from freesail.world.crews import mirror_far
+
+    w = far_from_the_start
+    _he_takes_the_brig(w)
+    w.run(60)
+    first, there = w.first_hull, (w.ship_x_km, w.ship_y_km)
+    first.vessel.position = destination(first.position, 270.0, 200_000.0)
+    mirror_far(first)
+    assert (w.ship_x_km, w.ship_y_km) == (
+        pytest.approx(there[0], abs=3.0),
+        pytest.approx(there[1], abs=3.0),
+    )
+    assert first.ship_x_km == pytest.approx(there[0] - 205.0, abs=6.0)
+
+
+def test_the_air_she_sails_in_is_that_of_her_place(far_from_the_start):
+    w = far_from_the_start
+    w.submit("go to the launch")
+    ship, field = w.first_hull, w.systems.conditions_at
+    w.systems.conditions_at = lambda *a: replace(field(*a), air_mass="warm")
+    w.run(120)
+    assert w.own is not ship and ship.awake
+    assert ship.wind.air_mass == w.wind.air_mass == "warm"
+
+
+def test_a_ship_taken_command_of_after_a_passage_has_the_weather_of_her_place(far_from_the_start):
+    w = far_from_the_start
+    brig = _he_takes_the_brig(w)
     w.run(600)
     assert w.own is brig.crew is w.players and w.first_hull is not w.own
     assert _rain(w.conditions)
