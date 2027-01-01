@@ -130,6 +130,32 @@ def _said_as_it_left(name: str, args: dict, said: str, told: list[str], gone: st
     )
 
 
+@pytest.mark.parametrize("then", ["another game", "the game ended"])
+@pytest.mark.parametrize(
+    "how", ["stand_down", "opt_out", "opt_out for good", "the token", "the captain"]
+)
+def test_one_who_left_before_is_led_to_no_station_of_the_new_game(s, how, then):
+    """Its next call in the same chat, after another game was begun, had it seated there, who had
+    left for good it may be: 551's mend asked for a station for it. It is told again that it is
+    released, as it was before that mend."""
+    if how == "the captain":
+        s.g.world.submit(f"stand down the {OFFICER}")
+        s.g.world.tick()
+    elif how == "the token":
+        s.b.serve("say", {"text": OPT_OUT_TOKEN})
+    elif how == "stand_down":
+        s.b.serve("stand_down", {"note": "All well."})
+    else:
+        s.b.serve("opt_out", {"reason": "Enough.", "final": how.endswith("good")})
+    assert s.h.agent.released
+    released = s.b.serve("readings", {})
+    assert released.startswith("The station is released: ")
+    _another_game(s.g) if then == "another game" else _end(s.g)
+    for name, args in (("readings", {}), ("stand_by", {"until": "eight bells"}), ("say", {})):
+        assert s.b.serve(name, args) == released
+    assert not s.g.driver.world.agents
+
+
 def test_its_consent_is_looked_at_again_in_the_new_game(s, tmp_path):
     """The ordinary gate: a no on record since is a no."""
     for old in (tmp_path / "consent").glob("*"):

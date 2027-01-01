@@ -2635,9 +2635,10 @@ class Desk:
         asks again; or that its game was ended, where none is in play. It was answered out of
         the old game, call after call, and a held call was held to its end (carried fault 551).
         What is sent into a consent conversation, or after one that has closed, is heard all the
-        same: a no stands wherever it is said."""
+        same: a no stands wherever it is said. And one who has left, or was stood down, before
+        another was begun is told so as ever, and is not led to a station of the new one."""
         seat = self._seat(name, key, ship)
-        if self._of_this_game(seat) or (reply and seat.phase != STATION):
+        if self._of_this_game(seat) or seat.released or (reply and seat.phase != STATION):
             return seat
         if self.no_game():
             raise DeskError(410, GAME_ENDED_WORDS.format(name=seat.station))
