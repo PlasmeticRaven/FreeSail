@@ -76,3 +76,23 @@ def test_a_pinned_fog_is_the_same_with_another_ship_followed(in_a_fog):
     now = w.conditions
     assert {"sky": now.sky, "weather": now.weather, "visibility": now.visibility} == FOG
     assert not [s for s in w.lookout.sightings if s.seen_as == "sail"]
+
+
+def test_a_fog_come_down_while_the_captain_is_in_his_boat_is_come_down_for_his_ship(in_a_fog):
+    """His ship, awake and not followed, has the weather of the hull that is: it stood as it was
+    when he left her, and her lookout had the boat in sight half a mile off in a fog of a cable."""
+    w = in_a_fog
+    w.scenario.sky = None
+    w.run(60)
+    ship = w.own
+    assert w.conditions.visibility != "a cable"
+    w.submit("go to the launch")
+    w.submit("give way")
+    w.run(600)
+    assert [s for s in ship.lookout.sightings if s.seen_as == "sail"]
+    ship.scenario.sky = dict(FOG)
+    w.run(120)
+    assert w.own is not ship and ship.awake
+    assert ship.conditions.visibility == w.conditions.visibility == "a cable"
+    assert not [s for s in ship.lookout.sightings if s.seen_as == "sail"]
+    assert [e for e in ship.log if e.kind == "lookout.sail_lost"]
