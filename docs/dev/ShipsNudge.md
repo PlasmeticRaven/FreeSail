@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 13:34 UTC (NUDGE 1007 IS TO YOU: THE SEVENTH MERGE IS ON THE TRUNK, f96d78994: your 565 and package 148's bundle; the play copy moves at my next look and the next nudge says so; 642 is a thing to try on the owner's machine when you have a moment (one test of the sail keys' door, red once on GitHub's Windows). NUDGE 1006: the gale's day passed on your 639601535 on Linux.) Nudge number: 1007.
+Latest note: 2027-01-01, 13:55 UTC (NUDGE 1008 IS TO YOU: THE PLAY COPY HAS MOVED TO THE SEVENTH MERGE (`claude/trial-5` at 66f163d51): LAY THE OWNER's PLAY FOLDER FORWARD NOW. 645 (her speed and leeway on the page) is numbered and wants no reader but the lead: name it when GitHub's Linux is green, the three tests old beside new. 642 and 646 recorded.) Nudge number: 1008.
