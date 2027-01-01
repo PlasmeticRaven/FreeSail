@@ -3541,6 +3541,8 @@ class Captain(Judgement):
         rule: that is the owner's `resume` or his word."""
         if self.seated or self.state is None:
             return
+        from freesail.agents.watches import has_the_deck
+
         held = self._officer_held()
         if held is None:
             return
@@ -3548,7 +3550,8 @@ class Captain(Judgement):
         world = self.world
         wants = self.state not in CAPTAIN_ON_DECK_STATES
         actor = actor_for(self.state)
-        if wants and not a.deck and not a.deck_lost:
+        has_it = has_the_deck(world)  # the second officer may have it by the watch bill (572)
+        if wants and has_it is None and not a.deck_lost:
             try:
                 words = held.give_deck(by=self.name)
             except Exception:  # refused in words (no authority, paused): no deck by rule
@@ -3566,9 +3569,9 @@ class Captain(Judgement):
                     "state": self.state,
                 },
             )
-        elif not wants and a.deck:
+        elif not wants and has_it is not None:
             try:
-                words = held.take_deck(by=self.name)
+                words = has_it.take_deck(by=self.name)
             except Exception:
                 return
             world.record(
@@ -3578,7 +3581,7 @@ class Captain(Judgement):
                 f"{self.state}.)",
                 actor=actor,
                 data={
-                    "station": "officer of the watch",
+                    "station": has_it.station.name,
                     "deck": "taken",
                     "by": "rule",
                     "state": self.state,

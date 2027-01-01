@@ -173,6 +173,15 @@ class Ground:
         if pos is None or chart is None:
             return
         ship = world.ship
+        if _landed_boat(ship):
+            # a boat at the quay or with her stem on the beach is held by a hand, and is no
+            # ship aground when the ebb leaves her (carried fault 585: held on the beach at
+            # Cagliari she "took the ground on the ebb", strained and making water, and never
+            # came off): her people walk her down when she is wanted (`boats.tick_boat`)
+            if self.grounded is not None:
+                self.grounded = None
+                getattr(ship, "extra", {}).pop("aground", None)
+            return
         tide_m = world.tide_height_m
         length, draught = _length(ship), _draught(ship)
         if world.clock.tick - self._dangers_tick >= DANGERS_REFRESH_S:
@@ -247,6 +256,18 @@ class Ground:
         if state is not None and state.slack:
             tide_words = "at the turn of the tide"
         words = touched.words.rstrip(".")
+        if _is_boat(ship) and not rock:
+            # A BOAT THAT TOUCHES on sand, mud or shingle is not a ship aground (carried fault
+            # 585): nothing is strained, no master reckons her tide, and her people shove her
+            # off with the oars when she is given a stroke (`boats.tick_boat`)
+            world.record(
+                Severity.NOTABLE,
+                "ship.aground",
+                f"{words}; she touches at {_knots_words(speed_kn)}, {tide_words}. Her people "
+                "shove her off when she is given a stroke: 'give way'.",
+                data=touched.to_dict() | self.grounded.to_dict() | {"boat": True},
+            )
+            return
         head = (
             f"{words}; she struck at {_knots_words(speed_kn)}, "
             f"heeling {heel_deg:.0f} degrees, {tide_words}."
@@ -687,6 +708,21 @@ class Ground:
             "'lay out the kedge' has more force, the boat called alongside first, and the next "
             "flood more than either."
         )
+
+
+def _is_boat(ship: Any) -> bool:
+    """Whether she is a ship's boat manned as a hull: her file has oars."""
+    return getattr(getattr(ship, "spec", None), "oars", None) is not None
+
+
+def _landed_boat(ship: Any) -> bool:
+    """Whether she is a boat at the quay or on the beach (`boats._landed`, the coxswain's mark)."""
+    if not _is_boat(ship):
+        return False
+    from freesail.physics.oars import oars_of
+
+    oars = oars_of(ship)
+    return bool((getattr(oars, "pulling_for", None) or {}).get("landed"))
 
 
 def sound_well(world: Any) -> tuple[str, dict[str, Any]]:

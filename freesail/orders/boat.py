@@ -218,6 +218,14 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
     if low in _OWN_SHIP:
         own = boats.ship_of(world, hull)
         if own is None:
+            from freesail.world.movement import late_ship
+
+            late = late_ship(world, hull)[1]
+            if late:
+                raise OrderError(
+                    f"The {late} is gone: there is no ship of hers to pull for. Say a sail "
+                    "in sight, a point, or 'pull for the quay'."
+                )
             raise OrderError("She is no ship's boat: there is no ship to pull for.")
         mark = {"hull": str(own.id)}
         name = f"the {boats.hull_name_of(own)}"
@@ -509,6 +517,18 @@ def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
         return f"She carries no {said}; {mine.name} stands for all her boats here."
     other = f"{named.name[:1].upper()}{named.name[1:]}"
     return f"{other} stays griped on the booms; {mine.name} stands for all her boats here."
+
+
+def which_boat_goes(ship: Any, verb: str) -> str:
+    """For the leave to move a boat, and the refusal for want of it: which of her boats it is, for
+    "the cutter" is no leave for the cutter where the launch stands for all (carried fault 521); ""
+    for an order of no boat, and for a ship with one boat or none."""
+    from freesail.world import boats
+
+    if verb not in BOAT_PLACE or len(getattr(getattr(ship, "spec", None), "boats", None) or ()) < 2:
+        return ""
+    mine = boats.errands_boat(ship)
+    return f"The boat is {mine.name}: she stands for all her boats here." if mine else ""
 
 
 def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:

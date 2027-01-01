@@ -712,6 +712,21 @@ def _mark(ship: Any, words: str, given: bool = True) -> tuple[str, str]:
     raise OrderError(lookout.sail_refusal(words, float(ship.heading), world))
 
 
+def names_nobody(words: str) -> bool:
+    """Whether the words of an order to engage name no sail of their own: "her", or none."""
+    return not words.strip() or words.lower().strip() in _HER
+
+
+def her_is(ship: Any, words: str) -> bool:
+    """Whether "her" is the sail that other words name, as the guns would be laid by each."""
+    if names_nobody(words):
+        return True
+    try:
+        return _mark(ship, "")[0] == _mark(ship, words)[0]
+    except OrderError:
+        return False
+
+
 def _enemy_to_engage(world: Any, items: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The order's 'her' (the lead's last list of 2026-11-14, item 1): the nearest sail in sight
     (`items` are the lookout's, nearest first) that her captain holds an enemy (by her colours at

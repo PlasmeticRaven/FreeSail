@@ -690,6 +690,8 @@ class NeedsKeeper:
         deck = ""
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
             deck = self._to_his_berth(p)
+        elif aboard:
+            deck = self._his_deck_as_he_sleeps(p)
         return (
             f"You turn in below, {place_words(_place(self.world, p))}{deck}. Your next order wakes "
             "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
@@ -719,16 +721,21 @@ class NeedsKeeper:
         n.asleep = "below"
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
             return self._to_his_berth(p)
-        return ""
+        return self._his_deck_as_he_sleeps(p) if aboard else ""
 
     def _to_his_berth(self, p: Any) -> str:
         """From the deck or aloft to his berth. The captain who turns in has gone below like any
         other, and the officer has the deck from it (carried fault 513): "; the deck is given to
         Mr Pearce", or that nobody can take it; "" where there is nothing to say of it."""
+        p.where = self._berth(p)
+        return self._his_deck_as_he_sleeps(p)
+
+    def _his_deck_as_he_sleeps(self, p: Any) -> str:
+        """The captain's deck as he turns in, wherever he does: one who had taken it back in his
+        cabin slept with it, and nobody awake had it (carried fault 623)."""
         from freesail.world.movement import _is_her_captain
         from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
 
-        p.where = self._berth(p)
         if not _is_her_captain(self.world, p):
             return ""
         deck = deck_as_the_captain_goes_below(self.world)
