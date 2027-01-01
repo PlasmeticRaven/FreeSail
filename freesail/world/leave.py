@@ -1265,15 +1265,49 @@ def orders_asked(ship: Any, vocab: Any, words: str) -> list[str]:
     return list(dict.fromkeys(x for x in (named_in(ship, vocab, p) for p in parts) if x))
 
 
+# Orders by several names that do one thing to the ship, or are ways of doing it: a no to one is a
+# no to all (the officer's reader, 1 January 2027: "may I come to an anchor?", "no", and "let go the
+# best bower" went). What is apart is not here: to tack and to wear, a course by one order of the
+# helm and by another, to reef and to take in, to clear for action and to beat to quarters
+_ONE_BY_ANY_NAME = (
+    frozenset({"come to an anchor", "let go the anchor"}),
+    frozenset({"weigh", "get under way"}),
+    frozenset({"tack ship", "put her about"}),
+    frozenset({"wear ship", "wear short round", "box haul"}),
+    frozenset({"heave to", "lie a try"}),
+    frozenset({"strike the colours", "haul down the colours"}),
+    _GUNS | {"engage"},
+)
+# ...and those where it is one thing only of the same sail or spar
+_ONE_OF_THE_SAME = (
+    frozenset({"take in", "furl"}),
+    frozenset({"set", "sheet home"}),
+    frozenset({"cut away", "cut away the mast"}),
+)
+
+
+def _heaves_to(ship: Any, order: Any, text: str) -> bool:
+    """The main topsail to the mast is the heaving to of her."""
+    return order.verb == "back" and any(p.startswith("main.topsail") for p in _parts(ship, text))
+
+
 @_remembered
 def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
     """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
     told, order = _read(ship, vocab, no), _read(ship, vocab, text)
     if told is None or order is None:
         return f"{_folded(_plain(text))} ".startswith(f"{_folded(_plain(no))} ")
+    verbs = {
+        "heave to" if _heaves_to(ship, o, t) else o.verb for o, t in ((told, no), (order, text))
+    }
+    of_one = bool(_gear(ship, text) & _gear(ship, no))
+    if len(verbs) == 2 or (len(verbs) == 1 and told.verb != order.verb):
+        return any(verbs <= g for g in _ONE_BY_ANY_NAME) or (
+            of_one and any(verbs <= g for g in _ONE_OF_THE_SAME)
+        )
     if not _same(_on_the_tack_told(order, told), told):
         return False
-    return _one_thing(ship, order, told) or bool(_gear(ship, text) & _gear(ship, no))
+    return _one_thing(ship, order, told) or of_one
 
 
 @_remembered

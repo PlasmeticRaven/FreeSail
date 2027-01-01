@@ -253,6 +253,7 @@ The line is one in a hundred slower at most, less than one round differs from th
 | the lead | the last cast, within the half hour, found less than twice her draught |
 | the land, a shoal, a mark or a light in sight | judged within a mile |
 | a sail in sight | judged within five cables |
+| words hailed from the masthead (of the same list: "All is well aloft, sir" is such a hail) | not taken: what the lookout sights or hears is cried in lines of its own, which are above |
 | her sails lifting, an evolution failed (of the same list) | not taken: a matter of trim, or of hands, and no way round a captain's no |
 
 With none of these the order is refused: "The officer of the watch may not heave to: the captain has said no to it, and no danger is cried, sounded or in sight (breakers ahead). ..." With one, the log's line says all three things: "The officer of the watch gave that order on his own word, to avoid an immediate danger (land): heave to. The captain had said no to it. The danger: Land close ahead, half a mile." The half hour, the mile, the five cables and the twice are the builder's. Where there has been no "no", an officer's word of danger is taken as it always was, and nothing asks whether the danger is there.
@@ -342,6 +343,23 @@ Tests: `tests/test_one_deck_153.py`. No older test is changed.
 A game that the build before closed with a model at the officer's station has no list of what the captain said no to. The model that came back to it was met by an error, and its station was left half taken. Three places read the list bare: the seating again, `you may not ...`, and a leave bounded with nobody at the station. All three read a station without it now. Tests: five roads on a closing's checkpoint with the field taken out, and three words to an officer seated in such a save.
 
 With it, the reader's should: where an older closing held the deck over for two models, the first that comes back has it again and the other does not.
+
+**Two musts of the officer's reader, on the captain's no.** Any words of a seated lookout from the masthead counted as a danger for half an hour, "All is well aloft, sir" among them: the line is added to the list farther down its file, and the builder had not seen it. They do not now; what the lookout sights has lines of its own. And a no to "come to an anchor" left "let go the best bower" free. Every verb of the vocabulary was gone through for others:
+
+| One thing, and a no to one is a no to all | |
+|---|---|
+| come to an anchor; let go the anchor (any of them) | |
+| weigh; get under way | |
+| tack ship; put her about | |
+| wear ship; wear short round; box haul | ways of wearing |
+| heave to; lie a try; back the main topsail | |
+| engage; fire, as they bear, on the roll, by divisions | |
+| strike the colours; haul down the colours | |
+| take in and furl; set and sheet home; cut away and cut away the mast | of the same sail or spar |
+
+Judged apart, each asked and answered by itself: to tack and to wear; a course by `steer`, by points, or by `shape a course`; to reef and to take in; to clear for action and to beat to quarters; `make all sail` and one sail of it; `give chase` and `engage`; `lay her aboard` and `grapple her`; to back any other topsail. So a no to "may I set the royals?" does not stop `make all sail`, which sets them: it is another order, and the captain may say no to it.
+
+To call the captain is never forbidden: "May I call the captain?", "no", had shut it whatever the danger (the same reader's should).
 
 ## What is in the bundle, and what ran
 
