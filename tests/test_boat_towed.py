@@ -749,10 +749,14 @@ TOWED_BY = {
     "frigate-36": ("launch", "boat-launch-31", 7.5),
     "hermaphrodite-brig": ("long_boat", "boat-long-boat-22", 6.3),
     "lugger": ("boat", "boat-yawl-16", 5.4),
-    "merchant-brig": ("long_boat", "boat-launch-20", 6.0),
+    # package 151, one boat under one name: the boat her works move is the one `go to the boat`
+    # mans, the largest her sixteen people can spare (old: ("long_boat", "boat-launch-20", 6.0))
+    "merchant-brig": ("jolly_boat", "boat-yawl-16", 5.4),
     # package 90, the xebec's builder: her trader's yawl on its own file, as the tartane's
     "merchant-xebec": ("boat", "boat-yawl-16", 5.4),
-    "polacre": ("long_boat", "boat-launch-19", 5.8),  # her 19-ft launch (package 90)
+    # package 151, as the merchant brig (old: ("long_boat", "boat-launch-19", 5.8), her 19-ft
+    # launch of package 90, which is hers still by her name)
+    "polacre": ("jolly_boat", "boat-yawl-16", 5.4),
     "polacre-of-war": ("long_boat", "boat-launch-24", 6.6),  # her 24-ft launch (package 90)
     "privateer-schooner": ("long_boat", "boat-long-boat-20", 6.0),
     "razee-44": ("launch", "boat-launch-33", 7.7),

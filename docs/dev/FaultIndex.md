@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 102 | 86 | 51 | 35 | 133 |  | 407 |
+| OPEN | 108 | 91 | 51 | 35 | 135 |  | 420 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 170 | 93 | 51 | 38 | 135 | 115 | 602 |
+| **All** | 176 | 98 | 51 | 38 | 137 | 115 | 615 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -639,6 +639,19 @@
 | 600 | by night a lighthouse counts as land in sight, so a captain asks the chart for no rock ahead | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 | 601 | the beating book's offing fires the moment it is loaded and can put her on the tack that stands in | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 | 602 | a hand lead's cast is taken for the deep-sea cast a captain brought her to for | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 603 | two officers picked up from a swamped boat, then "whoever was in her is lost"; her oarsmen unsaid | OPEN | package 151 | 8c |  | entry says (numbered by the lead, 1 January; player B; the old copy too) |
+| 604 | a boat catches a ship 22 miles off in 27 minutes, with 40 tons of tin | OPEN | package 151 (after P3) | 8c |  | entry says (numbered by the lead, 1 January; player B; the old copy too) |
+| 605 | Ctrl-C at the harbour ends an unsaved game without a word where no station is seated | OPEN | the ships session (with 552 and 553) | 8b |  | entry says (numbered by the lead, 1 January; player B; the old copy too) |
+| 606 | an officer sent by his post cannot be fetched by it (`for the first lieutenant` refused) | OPEN | package 151 | 8c |  | entry says (numbered by the lead, 1 January; player B; the old copy too) |
+| 607 | the first hull, foundered, stays in the World as holder of the sea's list and of the director (P4's piece b) | OPEN | package 151 with 154 (after the gate) | later |  | entry says (numbered by the lead, 1 January; package 151's reading) |
+| 608 | a boat's coxswain steers straight for the ship over a charted danger (Maddalena: stove and lost) | OPEN | package 151 (after P4 a) | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 127 ports) |
+| 609 | consorts say "in station" while the line measures three and a half cables out and more | OPEN | package 134 (with 597) | 8c |  | entry says (numbered by the lead, 1 January; the chart's reader; both trees) |
+| 610 | a boat pulled straight on goes through her own ship's side | OPEN | package 151 with the ships session | 8c |  | entry says (numbered by the lead, 1 January; the chart's reader) |
+| 611 | back from the boat the deck's view is from her forecastle though the page says the quarterdeck | OPEN | the ships session (in the boat's view's successor) | 8b |  | entry says (numbered by the lead, 1 January; the chart's reader; both trees) |
+| 612 | `follow` a ship some 900 km off and back drops the weather's systems near the player (since 4bf28458b) | OPEN | package 154 (a small hash above 188c69f78) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader; of 4bf28458b) |
+| 613 | weighed from a tideway with the wind abeam her after sails are filled with no way on and she drives ashore sternmost (Dover, Ceuta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
+| 614 | the books' orders for running for shelter have no tend the sheets (five books) | OPEN | package 134 (in 602's hash) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder; the trunk's) |
+| 615 | a ship of the same game past some 1,500 km from the weather's centre is nearly becalmed | OPEN | package 154 (a piece of its own) | later |  | entry says (numbered by the lead, 1 January; package 154's builder; by reading the trunk's too) |
 
 ## List 1: open, with nobody
 
