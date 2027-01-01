@@ -2267,7 +2267,10 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
             # it, the manoeuvre ending on it (package 37m)
             helm_text, helm_data = carry_out(ship, judged)
             drift_words += f"; {judged.words}"
-        words = f"Gave chase to {who} {relative}, bearing {point}{drift_words}. {helm_text}"
+        # one of ours, whom he has named for it, is said to be so
+        whose = lookout.surely_ours(world, lookout._vessel(world, sighting))
+        whose = ", a ship of ours" if whose else ""
+        words = f"Gave chase to {who} {relative}, bearing {point}{whose}{drift_words}. {helm_text}"
         words = words.rstrip()
         data = {
             "verb": verb,

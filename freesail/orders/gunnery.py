@@ -658,12 +658,22 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     items = list(lookout.strangers(world, float(ship.heading)).get("items") or [])
     if not items:
         raise OrderError("There is no sail in sight to engage.")
+    mark = getattr(battery_of(ship), "target", None)
+
+    def struck(i: dict[str, Any]) -> bool:
+        v = R.ship_of(world, str(i["id"]))
+        return bool(v is not None and R._struck(v))
+
     want = words.lower().strip()
     for lead in ("the ", "a "):
         if want.startswith(lead) and want not in _HER:
             want = want[len(lead) :]
     if not want or words.lower() in _HER:
         pick = _enemy_to_engage(world, items)
+        if pick is None:
+            # the ship the guns are laid on already, whatever colours she shows: "engage the
+            # frigate" had asked which side, and bade him say 'engage her to starboard'
+            pick = next((i for i in items if str(i["id"]) == str(mark) and not struck(i)), None)
         if pick is None:
             seen = ", ".join(_name_of(world, i) for i in items)
             raise OrderError(
@@ -674,7 +684,7 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     ours = lookout.ours_so_called(words, world)
     if ours:
         raise OrderError(ours)
-    which, sail = lookout.meant(words, world)
+    which, sail = lookout.meant(words, world, mark)
     if which:
         raise OrderError(which)  # never one of two that the words answer alike (fault 565)
     by_id = {str(i["id"]): i for i in items}
@@ -686,10 +696,6 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
         from freesail.world.ships import id_hidden
 
         named = [i for i in items if str(i["id"]).lower() == want and not id_hidden(str(i["id"]))]
-
-    def struck(i: dict[str, Any]) -> bool:
-        v = R.ship_of(world, str(i["id"]))
-        return bool(v is not None and R._struck(v))
 
     afloat = [i for i in named if not struck(i)]
     if afloat:

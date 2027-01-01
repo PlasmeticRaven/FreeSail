@@ -1055,3 +1055,58 @@ def test_what_is_said_of_a_struck_ship_is_an_order_the_game_takes():
     order = parse(world.ship, "take possession of her", load_vocabulary())
     assert order.verb == "take possession of"
     assert "did you mean" not in world.submit("take possession of her").text
+
+
+def test_the_ship_the_guns_are_laid_on_is_meant_wherever_she_answers_and_nothing_is_asked():
+    """Player A's count: of 84 askings 60 came with the guns on the enemy already: "the frigate",
+    said again of the ship he is fighting. Asked the first time, and not after; but words that are
+    not hers, or that say another, are as they were."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "britain", 100.0, 0.50))
+    for order in ("engage the frigate to starboard", "lay her aboard: the frigate"):
+        assert "Two sail answer to" in world.submit(order).text
+    world.submit("engage the French frigate to starboard")
+    assert _mark_of(world) == "sail-1"
+    for minutes in range(10):  # every four minutes, the friend now the nearer and now not
+        _judge(world, sail_1=720.0, sail_2=500.0 + 90.0 * minutes)
+        for order in ("engage the frigate to starboard", "engage the ship to starboard"):
+            told = world.submit(order)
+            assert told.kind != "order.rejected" and _mark_of(world) == "sail-1", told.text
+        assert _id_of(world, world.submit("lay her aboard: the frigate")) == "sail-1"
+    _judge(world, sail_1=720.0, sail_2=500.0)
+    assert world.submit("engage the nearer frigate to starboard").kind == "order.rejected"
+    world.submit("engage the British frigate to starboard")
+    assert _mark_of(world) == "sail-2"
+
+
+def test_her_is_the_mark_he_was_asked_a_side_for_though_she_flies_our_colours():
+    """`engage the frigate` was answered "to which side? Say 'engage her to starboard'", and that
+    was refused: no enemy in sight, for she showed false colours."""
+    world = _fight(("frigate", "france", 33.0, 0.40))
+    _shows(world, "sail-1", "", "", "none")
+    told = world.submit("engage the frigate")
+    assert "Say 'engage her to starboard'" in told.text
+    told = world.submit("engage her to starboard")
+    assert told.kind != "order.rejected" and _mark_of(world) == "sail-1", told.text
+
+
+def test_one_known_for_ours_is_not_chased_by_her_kind_and_her_place(monkeypatch):
+    """Player A: "Gave chase to a frigate on the starboard bow" was our consort the Medusa. The
+    nearest stranger that answers is chased; where she alone does, the order is not given; and
+    named as ours she is, and the reply says so."""
+    from freesail.world import lookout
+
+    world = _fight(("frigate", "france", 33.0, 0.60), ("frigate", "britain", 31.0, 0.40))
+    medusa, ours = world.vessels.get("sail-2"), lookout._ours
+    medusa.name = "Medusa"
+    monkeypatch.setattr(
+        lookout, "_ours", lambda w, v, own: "our own consort" if v is medusa else ours(w, v, own)
+    )
+    assert _id_of(world, world.submit(f"give chase to {BOW}")) == "sail-1"
+    alone = _fight(("frigate", "britain", 31.0, 0.40))
+    medusa = alone.vessels.get("sail-1")
+    medusa.name = "Medusa"
+    told = alone.submit(f"give chase to {BOW}")
+    assert told.kind == "order.rejected" and "our own consort" in told.text, told.text
+    assert "say 'our consort the Medusa' if you mean her" in told.text, told.text
+    told = alone.submit("give chase to our consort the Medusa")
+    assert _id_of(alone, told) == "sail-1" and ", a ship of ours" in told.text, told.text

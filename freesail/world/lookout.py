@@ -1299,7 +1299,29 @@ class Lookout:
             raise OrderError(ours)
         if s is None:
             raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
-        return s
+        return self._none_of_ours(world, which, s) if to == "chase" else s
+
+    def _none_of_ours(self, world: Any, which: str, s: Sighting) -> Sighting:
+        """The sail a chase is given of by her kind and her place, `s` the nearest that answers:
+        one known for ours is not chased unasked (the lead, 1 January 2027: "Gave chase to a
+        frigate on the starboard bow" was our consort the Medusa), but the nearest stranger that
+        answers, and where there is none it is refused, with the words that would be hers."""
+        from freesail.orders.errors import OrderError
+
+        def ours(x: Sighting) -> bool:
+            return bool(self.surely_ours(world, self._vessel(world, x)))
+
+        said = read_sail_words(which)
+        if s.seen_as != "sail" or (said is not None and said.ours) or not ours(s):
+            return s
+        rest = [x for x in self.sails_named(which, world, True) if not ours(x)]
+        if rest:
+            return min(rest, key=lambda x: x.judged_m)
+        items = self.strangers(world, float(world.ship.heading)).get("items") or []
+        item = next((i for i in items if str(i["id"]) == str(s.feature.modern)), None)
+        if item is None:
+            return s
+        raise OrderError(self._a_friend_alone(which, item, world))
 
     def make_out(self, world: Any, which: str | None = None) -> tuple[str, dict[str, Any]]:
         """`make her out`: a glass sent aloft, and the answer at once with what the
@@ -1971,7 +1993,7 @@ class Lookout:
 
     # -- which of two, before the guns are laid (carried fault 565) ----------------------
 
-    def meant(self, words: str, world: Any) -> tuple[str, Sighting | None]:
+    def meant(self, words: str, world: Any, engaged: Any = None) -> tuple[str, Sighting | None]:
         """For an order that lays guns or boarders on a sail: (the question that is asked in its
         place, None) where the words given answer to more than one; ('', the sail herself) where
         one is plainly meant; ('', None) where none that has not struck answers to them. The sail
@@ -1994,8 +2016,14 @@ class Lookout:
         she alone answers (the lead, 1 January 2027; player A's play: the enemy had drawn abeam,
         and a brig of our own convoy lay where she had been): only words that have her colours or
         her name are hers. And words that were a sail's line within `LINES_KEPT` minutes, and are
-        nobody's now, are asked about, and never given to whoever has come to lie there."""
+        nobody's now, are asked about, and never given to whoever has come to lie there.
+
+        But the ship the guns are laid on already (`engaged`, her id) is the one meant wherever she
+        answers, and nothing is asked: "the frigate", said again of the ship he is fighting, was
+        asked about every time, 60 of player A's 84 askings (the lead, 1 January 2027)."""
         answer = self._fit_to_fight(words, world)
+        if engaged and any(str(i["id"]) == str(engaged) for i in answer):
+            return "", self.sail_of(engaged)
         asked: list[dict[str, Any]] = []
         said = read_sail_words(words)
         plain = said is not None and (said.rank is not None or said.ours)

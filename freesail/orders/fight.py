@@ -108,18 +108,18 @@ def whom_to_board(ship: Any, world: Any, words: str | None) -> Any:
     if lookout is None:
         return None
     said = " ".join(str(words or "").lower().split())
+    mark = getattr(battery_of(ship), "target", None)
     if said and said not in HER:
         if lookout.ours_so_called(said, world):
             return None
-        asked, sail = lookout.meant(said, world)
+        asked, sail = lookout.meant(said, world, mark)
         if sail is None and not asked and lookout.sails_named(said, world, True):
             asked = (
                 "She has struck her colours, and is not to be boarded: 'take possession of her' "
                 "sends an officer to her."
             )
     else:
-        engaged = None if said == "the chase" else getattr(battery_of(ship), "target", None)
-        asked, sail = lookout.her_to_fight(world, engaged)
+        asked, sail = lookout.her_to_fight(world, None if said == "the chase" else mark)
         if sail is None and not asked and any(s.seen_as == "sail" for s in lookout.sightings):
             asked = (
                 "No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: "

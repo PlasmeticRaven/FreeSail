@@ -301,7 +301,8 @@ def _refused_as(w: Any, ours: Any, called: str, words: str, *doors: Any) -> None
 
 def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it_is_gone(tmp_path):
     """The view's game-side reader: with the cutter gone, `engage the Active` took our own Active
-    and fired into her. By her kind she may still be named, as any ship may. By her key, which is
+    and fired into her. Nor by her kind, she alone in sight (carried fault 565; old: the three found
+    her), but called ours: "our consort the Active". By her key, which is
     hers alone, the order went to her with the cutter by or gone (`engage KEY`: her name refused,
     the door tried the lookout's words for her next, and laid the guns on her)."""
     w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
@@ -327,11 +328,14 @@ def test_our_consort_is_not_fired_into_by_her_name_when_the_stranger_who_gave_it
     shot = [e for e in w.log if e.kind.startswith("guns.") and consort.id in str(e.data)]
     w.run(120)
     assert not shot and w.ship.extra["battery"].target != consort.id
-    # an order that is not given of a stranger is hers by her name still; and by her kind the
-    # three find her
+    # an order that is not given of a stranger is hers by her name still; and the three are hers
+    # by no word but that she is ours
     assert sails.named(w.ship, "keep station two cables astern of the Active") == [consort.id]
     for form in TO_FIGHT:
-        assert sails.named(w.ship, form.format("brig")) == [consort.id], form
+        with pytest.raises(OrderError, match="^Only a friend answers to 'brig': the Active"):
+            sails.named(w.ship, form.format("brig"))
+        called = form.replace("the {}", "our consort the Active")
+        assert sails.named(w.ship, called) == [consort.id], called
 
 
 def test_the_orders_given_of_a_stranger_are_those_that_refuse_our_own_by_name(
