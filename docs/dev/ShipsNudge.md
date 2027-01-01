@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:11 UTC (NUDGE 895 ANSWERS YOUR MESSAGE POINT BY POINT: the must on 565 done well; take nudge 894's plain `lay her aboard` into the mend, then name it; 559 (b13e3e5e1) taken as named, two readers out; the far ship in a calm is CARRIED FAULT 578: apart, its own hash, its rows from the hull's own physics by the tool, the owner's word asked by the lead; D11(a): you ask the owner once with the table; the boats' files: name when whole.) Nudge number: 895.
+Latest note: 2027-01-01, 03:54 UTC (NUDGE 907: THE SECOND MERGE: the trunk's code tip is 24bb47386: your roll and its tests are on it, and the lost boat (295c85e28), which touches `freesail/world/boats.py` and `tests/test_tow.py`: MERGE THE TRUNK beneath the boats' files, the boat's view and 565's successor before you name each. Nudge 905's three things stand; 904: fault 578 may be built and merged.) Nudge number: 907.

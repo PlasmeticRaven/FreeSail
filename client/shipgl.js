@@ -3487,6 +3487,17 @@
   // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
   // captain)
   var ROLL_NAMED_SHARE = 0.3;
+  // A ship rolls at her own pace, as a pendulum does: a wave as long in coming as her own roll or
+  // longer she goes with, and a shorter one she cannot follow (her period over the wave's, its own
+  // or as she meets it, the quicker: all of it followed under the first figure, none over the
+  // second, judgement). What the shorter ones give her goes into swings of her own period, so that
+  // her size is the engine's and her pace her own: before this she shook at each wave's pace,
+  // scaled up to the engine's size, a roll in 0.7 s in a calm for a frigate of 8.2 (the owner, 31
+  // December 2026: "every ship rolls very quickly and constantly, in almost any sea"). Her own
+  // swings come in runs that grow and die away, one every ROLL_RUN_S of the game's clock, each of
+  // a size and a phase by its number and the ship, so that every page and every view finds the
+  // same.
+  var ROLL_FOLLOWS = [1.0, 1.3], ROLL_RUN_S = 40;
 
   /** The seaway for the served sea (`served`, the snapshot's `seaway`) about her on `heading`
    *  (radians true) at `speed` through the water (m/s), or null with no sea to draw: a train is
@@ -3552,7 +3563,7 @@
       return { a: wv.a1 * tr.m, a1: wv.a1, train: wv.train, k: (w * w) / G_MS2, w: w, dh: [Math.cos(rel), Math.sin(rel)], ph: ph < 0 ? ph + 2 * Math.PI : ph };
     });
     var rollS = served.roll_period_s || 8;
-    var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
+    var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed, seed: 0 });
     var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
     sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
     sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
@@ -3562,10 +3573,11 @@
 
   /** A body's response to each wave (`a1`, `k`, `w`, `dh` in her axes, `train`) at her turn
    *  `body.turn` (its heading less hers), by its roll period, length and speed (m/s): per wave,
-   *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
-   *  metre high; and each train's share of the roll's and the heave's variance at that height. */
+   *  its slope across it to its roll (gain and lag), as far as she follows it, and its height to
+   *  its heave, for its train a metre high; and each train's share of the roll's and the heave's
+   *  variance at that height, and of the roll of her own (`vo`: what she does not follow). */
   function responseOf(waves, body) {
-    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {}, vo = {};
     waves.forEach(function (wv) {
       var dx = wv.dh[0], dy = wv.dh[1];
       var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
@@ -3576,9 +3588,12 @@
       var roll = wv.a1 * wv.k * across * gain, heave = wv.a1 * share;
       vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
       vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
-      out.push({ roll: roll, lag: lag, heave: heave });
+      // (a short wave she overtakes slowly is short still, and does not carry her with it)
+      var quick = Math.max(r, wv.w / wn), past = Math.min(Math.max((quick - ROLL_FOLLOWS[0]) / (ROLL_FOLLOWS[1] - ROLL_FOLLOWS[0]), 0), 1);
+      vo[wv.train] = (vo[wv.train] || 0) + (past * roll * roll) / 2;
+      out.push({ roll: roll * Math.sqrt(1 - past), lag: lag, heave: heave });
     });
-    return { waves: out, vr: vr, vh: vh };
+    return { waves: out, vr: vr, vh: vh, vo: vo, wn: wn, seed: body.seed || 0 };
   }
 
   /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
@@ -3590,6 +3605,30 @@
       vh += m * m * rs.vh[name];
     });
     return { roll: 2 * Math.sqrt(vr), heave: 2 * Math.sqrt(vh) };
+  }
+
+  /** A number of a ship's own from the key she is served by (`viewer_ships`), ours being 0. */
+  function seedOf(key) {
+    var n = 7;
+    for (var i = 0; i < String(key || "").length; i++) n = (n * 31 + String(key).charCodeAt(i)) % 9973;
+    return n;
+  }
+
+  /** A ship's own swinging at game time `t` (s), at `wn` (radians a second), of variance one:
+   *  runs of ROLL_RUN_S that rise and fall across one another, their squares summing to one, the
+   *  phase of each told from its own middle, so that a period that changes by a little (her
+   *  stores, the water in her) moves it by a little however long the game has run. Each run's size
+   *  (from 0.37 of the mean to 1.52) and phase are of sequences that spread evenly, so that a
+   *  quarter of an hour has already her engine's size and she is never long without a lull. */
+  function ownSwing(t, wn, seed) {
+    var n = Math.floor(t / ROLL_RUN_S), x = 0, v = 0, half = Math.PI / (2 * ROLL_RUN_S);
+    for (var j = n; j <= n + 1; j++) {
+      var u = t - j * ROLL_RUN_S, k = (j % 9973) + seed, big = (k * 0.6180339887) % 1, turn = (k * k * 0.4142135624) % 1;
+      var a = 1.482 * (0.35 + 1.1 * big), th = wn * u + 2 * Math.PI * turn, w = half * u;
+      x += a * Math.cos(w) * Math.sin(th);
+      v += a * (wn * Math.cos(w) * Math.cos(th) - half * Math.sin(w) * Math.sin(th));
+    }
+    return { x: x, v: v };
   }
 
   /** A body's roll (radians, to starboard), heave (m) and roll's rate in the seaway `sw` as it is
@@ -3604,6 +3643,15 @@
       rate -= m * x.roll * Math.cos(th + x.lag) * we;
       heave += m * x.heave * Math.cos(th);
     });
+    var own = 0;
+    Object.keys(rs.vo).forEach(function (name) {
+      own += st.trains[name].m * st.trains[name].m * rs.vo[name];
+    });
+    if (own > 0) {
+      var swing = ownSwing(st.t, rs.wn, rs.seed);
+      roll += Math.sqrt(own) * swing.x;
+      rate += Math.sqrt(own) * swing.v;
+    }
     return { roll: roll * st.rollScale, heave: heave * st.heaveScale, rate: rate * st.rollScale };
   }
 
@@ -3655,10 +3703,11 @@
   }
 
   /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`,
-   *  `heading` (hers less the followed ship's), `rollS`, `lengthM` and `speed`; at her scale. */
+   *  `heading` (hers less the followed ship's), `rollS`, `lengthM`, `speed` and `key` (by which
+   *  no two of a squadron swing in step); at her scale. */
   function ridingAt(sw, o, t) {
     var st = stateAt(sw, t);
-    var rs = responseOf(st.waves, { turn: o.heading || 0, rollS: o.rollS, lengthM: o.lengthM, speed: o.speed });
+    var rs = responseOf(st.waves, { turn: o.heading || 0, rollS: o.rollS, lengthM: o.lengthM, speed: o.speed, seed: seedOf(o.key) });
     return motionAt(sw, rs, o.at, st);
   }
 
