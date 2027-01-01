@@ -903,8 +903,12 @@ def course_laid_meanwhile(ship: Any, params: dict[str, Any]) -> str | None:
 
     Begun all the same, it took her round onto the tack she had left: a frigate weighed in Carrick
     Road with a fair wind was steered SE by S, came round to it, and was then worn through west
-    and on to the mud (carried fault 571). A course the helm has been given since, on the tack the
-    manoeuvre was for, is the later order and is left her."""
+    and on to the mud (carried fault 571). Nearer the wind than she lies close-hauled her sails do
+    not draw, she gathers sternway, and the helm lays nothing: there the hands and the yards are
+    what she wants, and the manoeuvre is hers still, unless she is to be boxed off: that order came
+    after it, and fills her on the tack of her course. A course the helm has been given since, on
+    the tack the manoeuvre was for, is the later order and is left her."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.orders import handle
     from freesail.orders.prompt import world_of
     from freesail.ship.parts import HelmMode
@@ -914,8 +918,16 @@ def course_laid_meanwhile(ship: Any, params: dict[str, Any]) -> str | None:
     if course_deg is None or wind is None:
         return None
     course = math.radians(float(course_deg))
-    wind_from = float(wind.direction_from)
-    if _crosses(float(ship.dyn.heading), course, wind_from, sails_wind_from(ship, wind_from)):
+    wind_from, head = float(wind.direction_from), float(ship.dyn.heading)
+    if _crosses(head, course, wind_from, sails_wind_from(ship, wind_from)):
+        return None
+    if abs(units.wrap_pi(head - wind_from)) < close_hauled_true_angle(ship) - 0.5 * units.POINT:
+        # (a helmsman's half point, or a ship full and by is found in irons)
+        runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+        if any(i.evo.id == "box_off" for i in getattr(runner, "instances", None) or ()):
+            return (
+                f"she lies on the tack for {units.format_heading(course)}, and is to be boxed off"
+            )
         return None
     judged = judge_course(ship, course, helm_order=bool(params.get(COURSE_HELM_ORDER)))
     if judged.branch not in ("helm", "full_and_by"):

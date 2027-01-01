@@ -14,8 +14,9 @@ import pytest
 
 from freesail.api.session import ship_factory
 from freesail.core import replay as replay_mod
+from freesail.orders.navigation import course_laid_meanwhile
 from freesail.ship.parts import HelmMode
-from tests.test_ports import at_anchor_in, events
+from tests.test_ports import at_anchor_in, events, world_at
 
 CARRICK_ROAD = {"lat_deg": 50.1631, "lon_deg": -5.0345}
 NOT_WANTED = "The wear is not wanted: she lays SE by S (146°) by the helm."
@@ -69,6 +70,23 @@ def test_a_wear_ordered_by_its_name_is_never_let_go():
     w.run(25 * 60)
     assert _not_wanted(w) == [NOT_WANTED]
     assert len(events(w, "ship.wore")) == 2
+
+
+def test_near_the_wind_and_going_astern_the_wear_is_hers_still():
+    """Weighed in the outer road with her head a few points off the wind, she lay on the tack of
+    her course going astern at three knots, her sails aback: the helm could lay nothing, and with
+    the wear let go she drove on to the shore. There it is begun."""
+    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=146.0, wind=0.0, speed=4.0)
+    w.submit("set plain sail")
+    w.run(600)
+    wear = {"course_deg": 146.25, "course_helm_order": True}
+    for off, let_go in ((27.0, False), (50.0, False), (68.0, True), (140.0, True)):
+        w.ship.dyn.heading, w.ship.dyn.u = math.radians(off), -1.5
+        assert (course_laid_meanwhile(w.ship, wear) is not None) is let_go, off
+    # but ordered to be boxed off she is filled by that, on the tack of her course
+    w.ship.dyn.heading = math.radians(27.0)
+    w.submit("box her off")
+    assert "is to be boxed off" in course_laid_meanwhile(w.ship, wear)
 
 
 def test_a_course_given_since_is_left_to_the_helm():
