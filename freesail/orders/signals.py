@@ -963,12 +963,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
         f"{line.rstrip('.')} ({hoist.words()}, the {_adjective(world)} {entry.book} book; a "
         f"minute to run it up{_to_his_ship(world, his)})."
     )
-    if light == "night" and locker.lights == "none" and not S.shows_light(hoist.shown):
-        # by guns alone, and her own stern dark (carried fault 559)
-        text += (
-            " No light goes with it, and she shows none: a ship more than a mile off will not "
-            "see it; 'hoist the stern lantern' shows her."
-        )
+    text += _nothing_to_see(light, locker, hoist)
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
 
@@ -1122,6 +1117,19 @@ def _answer(world: Any, locker: Any, tick: int) -> Result:
     return "signal.ordered", text, {"verb": "answer the signal", "level": 1, "to": last["by"]}
 
 
+def _nothing_to_see(light: str, locker: Any, hoist: Any) -> str:
+    """What the order's reply adds where a signal by night is of guns alone and her own stern is
+    dark (carried fault 559); else ""."""
+    from freesail.world import signals as S
+
+    if light != "night" or locker.lights != "none" or S.shows_light(hoist.shown):
+        return ""
+    return (
+        " No light goes with it, and she shows none: a ship more than a mile off will not "
+        "see it; 'hoist the stern lantern' shows her."
+    )
+
+
 def _repeat(world: Any, locker: Any, tick: int) -> Result:
     from freesail.world import signals as S
 
@@ -1149,7 +1157,7 @@ def _repeat(world: Any, locker: Any, tick: int) -> Result:
     line = _start_hoist(world, locker, copy, 1, copy.words())
     return (
         "signal.ordered",
-        f"{line.rstrip('.')} (repeated).",
+        f"{line.rstrip('.')} (repeated).{_nothing_to_see(S.light_now(world), locker, copy)}",
         {"verb": "repeat the signal", "level": 1},
     )
 

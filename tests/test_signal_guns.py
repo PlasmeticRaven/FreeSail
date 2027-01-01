@@ -519,7 +519,9 @@ def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read
     assert kinds == (["signal.seen", "signal.read"] if read else [])
 
 
-def _company_by_night(miles: float, lantern: bool, hour: int = 23, heaves: bool = True):
+def _company_by_night(
+    miles: float, lantern: bool, hour: int = 23, heaves: bool = True, near: bool = True
+):
     """The cutter hove to off the Lizard in clear weather, and a brig-sloop hove to so many miles
     to the east, under her orders; her lantern lit or not. A ship hove to by an order given her
     from outside is not then her captain's to answer from, so where he is to answer she sails on
@@ -536,14 +538,14 @@ def _company_by_night(miles: float, lantern: bool, hour: int = 23, heaves: bool 
         datetime(1805, 6, 12, hour, 0),
         climatology=True,
         sky={"weather": "clear", "visibility": "the horizon"},
-        crewed={"cap": 1},
+        crewed={"cap": 1 if near else 0},
     )
     off = destination(w.position, 90.0, miles * units.NAUTICAL_MILE)
     at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
     words = "bound for Falmouth"
     consort = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
     w.run(60)
-    assert consort.crew is not None
+    assert (consort.crew is not None) == near
     w.submit("heave to")
     if heaves:
         consort.crew.submit("heave to")
@@ -640,6 +642,34 @@ def test_a_light_that_answers_by_a_strangers_book_is_a_light_and_no_more(miles, 
         assert seen == [f"{who} shows on the starboard bow, bearing E: one false fire."]
         # and she is not put down as having answered us, nor is there anything to answer
         assert all(x["kind"] == "signal.seen" for x in S.player_locker(w).log[-1:])
+
+
+def test_a_far_ship_answers_by_night_with_a_light_by_her_captain_or_the_director():
+    """A ship sailed by the plan answers by the same book as one sailed whole: by her captain's
+    rule, and again by the director's order."""
+    w, consort = _company_by_night(0.8, lantern=False, heaves=False, near=False)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    began, hers = len(w.log), S.vessel_locker(consort)
+    w.submit("make the signal to tack")
+    w.run(600)
+    told = "The brig-sloop of war answers the signal: one light."
+    assert _said(w.log, began, "signal.answered") == [told]
+    hers.flying, hers.answered = [], type(hers.answered)()
+    _kind, text, _ = S.far_order_words(w, consort, "answer the signal")
+    assert text == "The signal answered: one light: the signal seen and understood.", text
+    w.run(300)
+    assert _said(w.log, began, "signal.answered") == [told, told]
+
+
+def test_a_signal_of_guns_alone_repeated_from_a_dark_ship_is_warned_of_as_one_made():
+    """The door's reader: `repeat the signal` said nothing of it."""
+    w, consort = _company_by_night(0.8, lantern=False)
+    consort.crew.submit("make the signal to alter the course to starboard")
+    w.run(420)
+    warned = "No light goes with it, and she shows none"
+    assert warned in w.submit("repeat the signal").text
+    w.submit("hoist the stern lantern")
+    assert warned not in w.submit("repeat the signal").text
 
 
 def test_the_picture_is_given_the_light_of_an_answer_and_no_pendant():
