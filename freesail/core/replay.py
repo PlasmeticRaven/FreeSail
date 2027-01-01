@@ -794,9 +794,11 @@ def replay(
             if not left_out.passed_over(world, str(block.get("id") or ""), world.clock.tick):
                 restore_hull(world, block)
 
-    def give_acts(within: tuple[int, str] | None = None) -> None:
+    def give_acts(within: tuple[int, str] | None = None, to_its_release: bool = False) -> None:
         # the stations' acts due here: of this tick, after as many inputs as are given;
-        # `within`, the acts of a station made inside the input about to be given
+        # `within`, the acts of a station made inside the input about to be given;
+        # `to_its_release`, those before the one that releases it: what it wrote and said as
+        # it was stood down, the release itself left to the input that makes it
         nonlocal j
         upto = i if within is None else within[0]
         while (
@@ -806,6 +808,8 @@ def replay(
             and (within is None or station_acts[j].get("station") == within[1])
         ):
             act = station_acts[j]
+            if to_its_release and (act.get("state") or {}).get("agent.state") == "released":
+                break
             try:
                 acts_mod.give(world, act, driven_station, old_notes, j)
             except Exception:
@@ -912,6 +916,13 @@ def replay(
                     # a station stood down by its unbinding: its acts inside the input come
                     # where they came, before the binding's own line (package 42)
                     give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
+                for name in _unseated_by(world, inputs[i]) if station_acts else ():
+                    # and a station stood down by an `unseat` given as an input (the owner's
+                    # own, the director's at the console): what it wrote and said as it was
+                    # stood down comes where it came, before the order's own line; its release
+                    # is the order's to make, whose words say whom it stood down (carried
+                    # fault 564: the two lines came the other way round, and the log was another)
+                    give_acts(within=(i + 1, name), to_its_release=True)
                 try:
                     _give(world, inputs[i], i)
                 except Exception:
@@ -1159,6 +1170,22 @@ INPUT_KINDS = frozenset(
         "line",
     }
 )
+
+
+def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
+    """The stations of the seats an input's `unseat:` names, held now; [] for any other input."""
+    text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
+    if not text or not str(text).lstrip().lower().startswith("unseat"):
+        return []
+    from freesail.world import orders as world_orders
+    from freesail.world import seats
+
+    try:
+        keys, _note = seats.unseat_keys(world, world_orders.split_reason(str(text))[0])
+        held = seats._seats(world)
+        return [seats._where(key, held[key])[1] for key in keys]
+    except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
+        return []
 
 
 def refuse_unknown(data: dict[str, Any], path: str | Path = "") -> None:

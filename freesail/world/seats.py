@@ -714,6 +714,26 @@ def _unbind_voice(world: Any, name: str, why: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
+    """The seats an `unseat:` names, by their keys, and its note ("" with none): every seat on
+    the ship named, or the one at the station or for the person; none where the words name no
+    seat held (the order's own refusal says so when it is given)."""
+    m = _UNSEAT.match(" ".join(str(body).split()))
+    if m is None:
+        return [], ""
+    who = m.group("who").strip().strip('"')
+    note = " ".join(str(m.group("note") or "").split())
+    seats = _seats(world)
+    vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+    if vessel is not None:
+        return [k for k, s in seats.items() if _where(k, s)[0] == str(vessel.id)], note
+    try:
+        key = seat_key(_resolve(world, who))
+    except Exception:  # noqa: BLE001  (the words name nothing)
+        return [], note
+    return ([key] if key in seats else []), note
+
+
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
     """The harness at the seat's station (any state), or None: on the player's own World,
     or on the other ship's crewed World."""
