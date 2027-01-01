@@ -21208,3 +21208,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **INTO THE SAME SUCCESSOR, with the must:** (1) "her oars' number, men and stroke are served whole to the last of her, two miles by day and six cables in the dark; her lines stop at 1,500 m, and her oars might": RULED: they stop where her lines stop: the owner's rule for the view is what is seen; (2) **carried fault 611, numbered, the trunk's, "which the owner will meet in this very check": "back from the boat the page says 'on the quarterdeck' and the deck's view is 'from her forecastle', and so it stays; before the boat it was from the quarterdeck. Both trees."** (3) Carried fault 610, numbered, NOT for this successor: "a boat pulled straight on goes through her own ship's side": with package 151's boats and your view, after.
 - The view's reader reads 8d06fb8c7 second and will have the successor when named.
 - Next free fault: 612. Next free truth: 7-1204.
+
+#### Nudge 953 (1 January 2027, 07:45 UTC): PACKAGE 152's TIP PASSED BY THE DOOR's READER; STAGE 14: ONE SHARD OF SIX GREEN
+
+- **Stage 14: shard 2 is read green (2,647 passed, 1 xfailed); five still run.**
+- **Package 152's tip 8044b600f is passed by the door's reader (VERDICT-66); the officer's reader has passed the line to 25efbcff9 and reads the last two commits.** With that word the line (a1133bbe6 and 8044b600f) goes into the next stage. Two edges, holding nothing, in 593's entry; one of them belongs beside the owner's question (a leaving for good is known by the seating's key and not by the model's name).
+- **For the ships session:** nothing new; nudges 950 to 952 stand (two small successors: the boat's view; 565).
+- Next free fault: 612. Next free truth: 7-1204.
