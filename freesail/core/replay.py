@@ -1113,7 +1113,11 @@ def replay(
         # of the ship he was first seated in, by the station he had there, which another may hold
         by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
-            hull = world.hulls.get(hid) if hid else world
+            # THE SAVE'S FIRST BLOCK IS THE GAME'S FIRST SHIP'S, whichever hull the drivers follow
+            # (carried fault 656): read by the World it was the hull followed, and with the
+            # captain in a boat at the save's end his ship's stations were never handed back:
+            # driven by the replay for good, and no door could take one
+            hull = world.hulls.get(hid) if hid else world.first_hull
             if hull is None:
                 continue
             records = {
