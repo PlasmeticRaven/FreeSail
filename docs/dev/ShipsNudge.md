@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:29 UTC (NUDGE 901 IS TO YOU: 565's successor: the five taken; ONE RULING AGAINST YOUR READING: a ship KNOWN FOR OURS is never taken unasked by the guns or the boarders, though she alone answers the words: by her name only; your two sentences and the primer's line passed; read your clock (your "03:45" reached me at 03:28). NUDGE 900: a must on 559's hash by day: one line, one assertion.) Nudge number: 901.
+Latest note: 2027-01-01, 03:32 UTC (NUDGE 902 IS TO YOU, BEFORE YOU NAME 565's SUCCESSOR: player A's second must: the enemy under BRITISH colours, or drawn to another quarter since the lookout's line: the guns and the boarders go to OUR FRIEND unasked (one case worse than the trunk): it is nudge 901's ruling met in play: run its three scenes and the convoy's on 3e699226b and put them in as tests. Nudge 900: 559's must by day.) Nudge number: 902.
