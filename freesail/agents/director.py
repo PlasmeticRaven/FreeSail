@@ -1092,7 +1092,9 @@ COMMAND_LINE_SEAT_BRIEF = (
     "fresh session of that agent for the seat, and gives it the game's bridge as a tool server. "
     "The same grant and the same budgets apply, and such a seat costs the owner too. It is "
     "given only to a model whose consent is on record already; a session that cannot join "
-    "is told to you, and the seat is then yours to unseat before you try again. The "
+    "is told to you, and the seat is then yours to unseat before you try again. "
+    "A seat whose session is gone, by a reload or a drop, is started again by 'seat again: "
+    "<its station>', with no seat of the voyage counted. The "
     "owner's grant allows {at_once} model seats at a time and {voyage} over this voyage, "
     "for these models, each by its exact name: {models}."
 )
@@ -1164,7 +1166,9 @@ SECOND_COMMAND_LINE_SEAT_BRIEF = (
     "consent conversation, and then that it is admitted or that it is not; if the model asks "
     "the owner something, the seat waits for the owner. A model whose record is a no is "
     "refused. A session that cannot join is told to you, and the seat is then yours to unseat "
-    "before you try again. The owner's grant allows {at_once} model seats at a time and "
+    "before you try again. A seat whose session is gone, by a reload or a drop, is started "
+    "again by 'seat again: <its station>', with no seat of the voyage counted. The owner's "
+    "grant allows {at_once} model seats at a time and "
     "{voyage} over this voyage, for these models, each by its exact name: {models}."
 )
 

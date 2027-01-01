@@ -1119,7 +1119,10 @@ def spending_words(world: Any) -> str:
 
     ended = getattr(world_of(world), "director_seats_ended", None)  # (read, and made by none)
     if ended:
-        parts = [f"{seat_words(world, k, s)}, {_ended_used_words(s)}" for k, s in ended.items()]
+        parts = [
+            f"{seat_words(world, k, s)}, {_ended_used_words(s)}{_lost_words(world, k, s)}"
+            for k, s in ended.items()
+        ]
         out.append(ENDED_WORDS.format(seats="; ".join(parts)))
     return " ".join(out)
 
@@ -1129,6 +1132,17 @@ ENDED_WORDS = (
     "Ended when its session dropped, and yours to start again as it stood ('seat again: <its "
     "station>', with no seat of the voyage counted): {seats}."
 )
+
+
+def _lost_words(world: Any, key: str, seat: dict[str, Any]) -> str:
+    """Said of a kept seat whose ship is no longer on the sea: it cannot be started again."""
+    ship = _where(key, seat)[0]
+    if not ship:
+        return ""
+    vessels = getattr(world, "vessels", None)
+    vessel = vessels.find(ship) if vessels is not None else None
+    gone = vessel is None or getattr(vessel, "done", False)
+    return " (her ship is lost: it cannot be started again)" if gone else ""
 
 
 def _ended_used_words(seat: dict[str, Any]) -> str:

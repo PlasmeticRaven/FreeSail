@@ -2544,6 +2544,18 @@ class Desk:
         seat.last_word = "done"
         return _with_reason(DIRECTORS_LAST_WORD_DONE, why) if why else LAST_WORD_DONE
 
+    def owner_stops(self, seat: Seat) -> None:
+        """The owner stops the session of a director's seat from the harbour's page
+        (`Harbour.stop_door`): the station is stood down by the owner, in the owner's name,
+        where a session that merely ends is a door's drop (carried fault 526: such a seat is
+        not kept for the director)."""
+        with self.lock:
+            if seat.phase == STATION and seat.harness is not None and not seat.released:
+                self._unkeep(seat)
+                self._let_go(seat, "the owner stopped its session", "the owner")
+                seat.bump()
+                self.changed()
+
     # -- the director's stand-down (carried fault 519) ----------------------------------
 
     def _ask_for_the_director(self, world: Any, keys: Sequence[str], why: str) -> list[Seat]:

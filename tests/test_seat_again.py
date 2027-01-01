@@ -59,6 +59,7 @@ from freesail.agents import director as D  # noqa: E402
 from freesail.agents.remote import STATION  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
+from freesail.ui import harbour as harbour_mod  # noqa: E402
 from freesail.world import seats  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
 
@@ -469,3 +470,48 @@ def test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_ask
     assert d.world.director_seats_again == 0
     d.switch(True)
     assert not isinstance(_ordered(d), str)  # on again, and the session gone: the order is given
+
+
+def test_a_session_the_owner_stopped_is_the_owners_word_and_not_kept_for_the_director(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """The lead's ruling (1 January 2027): the owner's Stop on the harbour's page is the
+    owner's word, as a standing down by the owner is. The station is stood down by the owner,
+    the seat that ends with it is not kept, the director is told and is not offered the order;
+    a new seat within the grant is still the director's."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    r = d.s.g.http.post(f"/api/harbour/doors/{first.id}/stop")
+    assert r.status_code == 200, r.text
+    watcher = d.world.agents["watcher"]
+    assert watcher.agent.released
+    assert watcher.agent.released_reason == "stood down by the owner: the owner stopped its session"
+    assert d.told[-1] == harbour_mod._OWNER_STOPPED_WORDS.format(where="at watcher")
+    with d.s.g.driver.lock:
+        d.world.run(120)
+    assert not director_seats(d.world) and not seats.ended_seats(d.world)
+    assert "Ended when" not in D.budget_words(d.world)
+    refused = _ordered(d)
+    assert not isinstance(refused, str) and refused.data.get("result") == "refused"
+    assert "has no seat at" in refused.text
+    d.tend()
+    assert d.order().data.get("result") == "done"  # a new seat, within the grant
+    assert d.world.director_seats_made == 2
+
+
+def test_a_kept_seat_whose_ship_is_lost_is_said_so_in_the_budget_line_and_refused(tmp_path):
+    from test_director import put
+
+    w = _world(tmp_path)
+    put(w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth")
+    kept = {"model": SEATED, "budget": 5, "unit": "samples", "tick": 0, "admitted": 0}
+    seats.ended_seats(w)["ship-1"] = kept | {"samples_at": 0, "used": 2, "ended": 60}
+    line = seats.spending_words(w)
+    assert f"{SEATED} as captain of X, 2 of 5 samples." in line and "lost" not in line
+    w.vessels.find("X").done = True
+    line = seats.spending_words(w)
+    assert "2 of 5 samples (her ship is lost: it cannot be started again)" in line
+    e = _again(w, "seat again: captain of X")
+    assert e.data.get("result") == "refused", e.text

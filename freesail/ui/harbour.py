@@ -312,6 +312,13 @@ _AGAIN_WORDS = (
     "counted, and its budget is counted on from where it stood ({used})."
 )
 _UNSEAT_WORDS = " 'unseat:' gives the seat up."
+# What the director is told when the owner stops the session of one of its seats from the
+# harbour's page: the owner's word, and not a drop the director may undo.
+_OWNER_STOPPED_WORDS = (
+    "The owner has stopped the session of your seat {where} from the harbour. That is the "
+    "owner's word: the station is stood down by the owner, the seat ends with it, and it is "
+    "not yours to start again. A new seat within the grant is 'seat:'."
+)
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
@@ -2900,8 +2907,15 @@ class Harbour:
             raise HarbourError(f"There is no door {ident} started from the harbour.", 404)
         return door
 
-    def stop_door(self, ident: str) -> dict[str, Any]:
+    def stop_door(self, ident: str, by_owner: bool = False) -> dict[str, Any]:
+        """A door stopped. `by_owner`: from the harbour's page, by the owner's own hand. The
+        session of a director's seat stopped so is the owner's word, as a standing down by the
+        owner is (the lead's ruling of 1 January 2027 on carried fault 526): its station is
+        stood down BY THE OWNER before its session is closed, so that the seat that ends
+        with it is not kept for the director to start again, and the director is told."""
         door = self.door(ident)
+        if by_owner and door.seat and door.by == "the director":
+            self._owner_stops(door)
         if door.watch is not None:
             # a session that reports itself: the game is closed to it first, as at a
             # refusal, and not when its process has gone
@@ -2910,6 +2924,22 @@ class Harbour:
         door.stop()
         self._release(door)
         return self.door_state(door)
+
+    def _owner_stops(self, door: Door) -> None:
+        desk = self.driver.desk
+        if desk is None:
+            return
+        with self.driver.lock:
+            world = self.driver.world
+            seat = (
+                desk.harbour_mcp_seat(door.harbour_mcp)
+                if door.harbour_mcp
+                else desk.seat_of_door(door.station, door.ship, door.seat)
+            )
+            if seat is not None:
+                desk.owner_stops(seat)
+            where = f"at {door.station}{' of ' + door.ship if door.ship else ''}"
+            self._tell_director(world, _OWNER_STOPPED_WORDS.format(where=where))
 
     def door_state(self, door: Door) -> dict[str, Any]:
         out = door.state()
@@ -3540,7 +3570,7 @@ def harbour_routes(h: Harbour) -> APIRouter:
 
     @router.post("/api/harbour/doors/{ident}/stop")
     def api_door_stop(ident: str) -> JSONResponse:
-        return call(h.stop_door, ident)
+        return call(h.stop_door, ident, True)
 
     @router.get("/api/harbour/scenario")
     def api_scenario(path: str) -> JSONResponse:
