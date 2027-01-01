@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:13 UTC (NUDGE 896 RULES WHO "HER" IS: the chase in hand KEPT; on (3) a sail under colours not at war with us is asked about and not taken unless the captain knows her for an enemy; the widening right; your two sentences passed; the primer's line ruled in, in the same hash, worded in the nudge; then name it. Nudge 895 answered your earlier message point by point.) Nudge number: 896.
+Latest note: 2027-01-01, 03:16 UTC (NUDGE 897 IS TO YOU: the play reader's whole verdict on 565 is in: the guns right everywhere; FIVE things for the one successor, each with a test: a struck ship never taken nor asked about; a sail showing no colours asked about; the keys' loss counted again; FAR_BEYOND's bounds; two enemies alike in every word said so. Nudge 896 ruled who "her" is.) Nudge number: 897.
