@@ -686,7 +686,7 @@ unseat: lookout, the watch is relieved
 
 `via codex` comes after the budget and before any `within`. The seat is held under your grant and its budget exactly as an API seat is (the scenario's `director:` block, `models`, `seats`, `seats_in_voyage`), and it is numbered: the harbour starts a session for seat 1, and only the bridge that session starts, showing the seat's number and a key made for this voyage, is admitted to it. Three things differ from an API seat:
 
-- **It is off until you switch it on.** Set `FREESAIL_CODEX_SEATS=1` in the terminal that starts the harbour, then start it as always:
+- **It is off until you switch it on.** Either tick **the director may start seats through this door** on this door's card in the harbour's settings (it is read at once: no restart, and a director already seated is told that it may now ask); or set `FREESAIL_CODEX_SEATS=1` in the terminal that starts the harbour, which is read only when the harbour is started, and then start it as always:
 
   ```
   set FREESAIL_CODEX_SEATS=1
