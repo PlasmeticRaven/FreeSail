@@ -5983,6 +5983,8 @@
     forecastleStand: forecastleStand,
     EYE_ABOVE_DECK_M: EYE_ABOVE_DECK_M,
     topOutline: topOutline,
+    drawnSideAt: drawnSideAt,
+    drawnRailAt: drawnRailAt,
     project: project,
     pathData: pathData,
     leewardFacing: leewardFacing,

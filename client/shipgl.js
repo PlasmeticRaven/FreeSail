@@ -85,6 +85,7 @@
   // a gun band over the wale that runs up under it, as the plain view paints them: the wale's
   // flat stands up to 2.3 cm proud of the band's (the razee's quarter), 3 cm along a slanting eye
   var HULL_LAYER = { wale: 1, band: 2.5, light: 2, port: 3.5, lid: 3.5, hole: 4.5 };
+  var ROPE_SHADOW_M = 0.015; // a rope of her standing rigging this thick or more (its radius) casts its shadow
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
   var FLAG_LAYER = 0.2; // a flag's parts lie in one plane, each laid over the last in its drawing's order
@@ -1332,7 +1333,7 @@
     idx.forEach(function (fi) {
       var f = figs[fi];
       var c = classOf(f);
-      if (!c || (opts.noLines && f.kind === "line")) return;
+      if (!c || f.undrawn || (opts.noLines && f.kind === "line")) return;
       // her flags as cloth (step 5, the pilot's): laid on the cloth each frame (`clothOf`)
       if ((opts.noFlags || opts.cloth) && f.kind === "flag") return;
       // a sail aback: its shape on her mast and its light show it aback, and it takes the plain
@@ -1457,6 +1458,32 @@
     return { fill: fill, stroke: stroke, clear: clear, rods: rods, rodList: rodList, base: idx.length ? idx[0] : 0 };
   }
 
+  /** Her standing rigging and her tops (`Rigging.rigged`) as a part of her mesh: their faces as
+   *  triangles and their ropes as round things of their own thickness (`ropes`), those thick enough
+   *  for the sun's map casting their shadows with the spars. */
+  function laidStanding(st) {
+    var fill = new Grow(FILL_FLOATS), ropes = new Grow(ROD_FLOATS), rodList = [];
+    st.faces.forEach(function (f) {
+      var c = styleOf("polygon", "rigging " + f.cls).fill || [0, 0, 0, 1], n = f.n;
+      for (var i = 1; i + 1 < f.pts.length; i++) {
+        [f.pts[0], f.pts[i], f.pts[i + 1]].forEach(function (p) {
+          fill.push([p[0], p[1], p[2], c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, 0, n[0], n[1], n[2], SOLID]);
+        });
+      }
+    });
+    st.ropes.forEach(function (r) {
+      var c = styleOf("line", "rigging " + r.cls).stroke || [0, 0, 0, 1];
+      ropes.push([r.a[0], r.a[1], r.a[2], r.b[0], r.b[1], r.b[2], 0, c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, r.r]);
+      if (r.r >= ROPE_SHADOW_M) rodList.push({ a: r.a, b: r.b, r: r.r, ua: 0, ub: 0, sea: 0, num: 0 });
+    });
+    return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), ropes: ropes, rodList: rodList, base: 0 };
+  }
+
+  /** A mesh's parts, as they are drawn and let go. */
+  function partsOf(mesh) {
+    return mesh.standing ? [mesh.hull, mesh.rest, mesh.standing] : [mesh.hull, mesh.rest];
+  }
+
   /** The skeleton as a mesh: her lasting hull's figures (`hull`) and the rest (`rest`), each as
    *  `laid` gives them, and every figure by its number (`names`, the number less one). Her lasting
    *  hull is the figures of her hull that the last snapshot's skeleton gave too, the very same
@@ -1489,9 +1516,14 @@
         // the same figures in the same order and the same steps apart, wherever they begin
         return prev.hullFigs[k] === figs[i] && i - hullIdx[0] === prev.hullIdx[k] - prev.hullIdx[0];
       });
+    var st = skeleton.standing && !opts.noLines ? skeleton.standing : null;
     return {
       hull: same ? prev.hull : laid(skeleton, hullIdx, opts),
       rest: laid(skeleton, restIdx, opts),
+      // her standing rigging (`Rigging.rigged`), kept from snapshot to snapshot while nothing of it
+      // has moved
+      standing: !st ? null : prev && prev.standing && prev.standingKey === st.key ? prev.standing : laidStanding(st),
+      standingKey: st ? st.key : null,
       hullIdx: hullIdx,
       hullFigs: hullFigs,
       names: figs,
@@ -1692,6 +1724,12 @@
     "  vec3 side = cross(d, f); if (dot(onCanvas(mid + side) - onCanvas(mid), nrm) < 0.0) side = -side;",
     "  vAcross = aEnd.y; vSide = side; vFront = f; vNrm = f; vRad = aRad; }",
   ].join("\n");
+
+  // a rope of her standing rigging: a round thing as the spars are, as wide as it is; where that is
+  // less than a pixel it is drawn a pixel wide and as much thinner in its colour, so that a far
+  // ship's ratlines fade to a veil and neither sparkle nor thicken
+  var ROPE_VS = ROD_VS.replace(/  if \(uThick > 0\.5\) half_w = [^;]+;/, "  float whole = aRad * uNdc.x * uPx.x / at.w; half_w = max(whole, 0.5 * uPxRatio);")
+    .replace("  vCull = 0.0;", "  vCull = 0.0; vCol.a *= min(1.0, whole / half_w);");
 
   // the look (colour), each figure by its number (`uMode` 1) and its depth in metres along the
   // view between the near and far planes packed in 24 bits, taken before any layer's nudge
@@ -2433,6 +2471,7 @@
     c.fill = compile(gl, FILL_VS, FS);
     c.stroke = compile(gl, STROKE_VS, FS);
     c.rod = compile(gl, ROD_VS, FS.replace("#version 300 es", "#version 300 es\n#define ROD"));
+    c.rope = compile(gl, ROPE_VS, FS.replace("#version 300 es", "#version 300 es\n#define ROD"));
     c.sea = compile(gl, SEA_VS, SEA_FS);
     c.lamp = compile(gl, LAMP_VS, LAMP_FS);
     c.orbitSea = compile(gl, ORBIT_SEA_VS, ORBIT_SEA_FS);
@@ -2614,9 +2653,10 @@
       stroke: bind(c, c.stroke, SEG_LAYOUT, part.stroke, true),
       clear: bind(c, c.stroke, SEG_LAYOUT, part.clear, true),
       rod: bind(c, c.rod, ROD_LAYOUT, part.rods, true),
+      rope: part.ropes ? bind(c, c.rope, ROD_LAYOUT, part.ropes, true) : null,
       rodList: part.rodList,
     };
-    on.list = [on.fill, on.stroke, on.clear, on.rod];
+    on.list = [on.fill, on.stroke, on.clear, on.rod].concat(on.rope || []);
     part.__on = on;
     return on;
   }
@@ -2692,7 +2732,9 @@
       gl.uniform3fv(gl.getUniformLocation(prog, "uFrom"), from);
       gl.uniform1f(gl.getUniformLocation(prog, "uOrbit"), o ? 1 : 0);
       gl.uniform1f(gl.getUniformLocation(prog, "uInside"), o && o.deck && !ship ? 1 : 0);
-      gl.uniform1f(gl.getUniformLocation(prog, "uThick"), o && o.deck ? 1 : 0);
+      // from her deck her spars are as thick as they are, and everywhere on a ship drawn with her
+      // standing rigging
+      gl.uniform1f(gl.getUniformLocation(prog, "uThick"), (o && o.deck) || (ship ? ship.standing : view.standing) ? 1 : 0);
       gl.uniform2f(gl.getUniformLocation(prog, "uClip"), o ? o.clip[0] : 0, o ? o.clip[1] : 1);
       gl.uniform3fv(gl.getUniformLocation(prog, "uEyeW"), o ? o.eye : [0, 0, 0]);
       if (ship) {
@@ -2742,7 +2784,7 @@
       }
     }
     function drawn(b) {
-      if (!b.count) return;
+      if (!b || !b.count) return;
       gl.bindVertexArray(b.vao);
       if (b.instanced) gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, b.count);
       else gl.drawArrays(gl.TRIANGLES, 0, b.count);
@@ -2838,7 +2880,7 @@
     gl.depthMask(true);
     pass("fill", c.fill);
     pass("stroke", c.stroke);
-    if (sh) pass("rod", c.rod); // the spars as round things, each over its own stroke
+    if (sh || (view.standing && L)) pass("rod", c.rod); // the spars as round things, each over its own stroke
     // her flags as cloth (step 5, the pilot's): their fills sent to the card once a frame
     // (already, where the sun's map took them), their outlines as step 1's segments
     function clothPass(i, prog) {
@@ -2878,6 +2920,7 @@
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
+      pass("rope", c.rope);
       pass("clear", c.stroke);
       if (cl) clothPass(2, c.stroke);
       otherCloth(2, c.stroke);
@@ -4036,7 +4079,7 @@
     // her hull's numbers moved on by as many as the figures before it have grown by since it was
     // laid (a kept hull), the rest's as laid
     var shifts = [mesh.hullIdx.length ? mesh.hullIdx[0] - mesh.hull.base : 0, 0];
-    return { parts: [uploaded(c, mesh.hull), uploaded(c, mesh.rest)], shifts: shifts, facing: facing, heel: heel || 0, box: viewBox(bv.bounds), span: [bv.near, bv.far], bounds: bv.bounds };
+    return { parts: partsOf(mesh).map(function (p) { return uploaded(c, p); }), standing: !!mesh.standing, shifts: shifts, facing: facing, heel: heel || 0, box: viewBox(bv.bounds), span: [bv.near, bv.far], bounds: bv.bounds };
   }
 
   /**
@@ -4072,8 +4115,8 @@
     if (!c) return null;
     if (c.mesh && c.mesh !== mesh) {
       // the last mesh's parts let go from the card, but her hull's where this one keeps it
-      [c.mesh.hull, c.mesh.rest].forEach(function (p) {
-        if (p === mesh.hull || p === mesh.rest || !p.__on || p.__on.serial !== c.serial) return;
+      partsOf(c.mesh).forEach(function (p) {
+        if (partsOf(mesh).indexOf(p) >= 0 || !p.__on || p.__on.serial !== c.serial) return;
         release(p.__on.list);
         p.__on = null;
       });
@@ -4089,7 +4132,7 @@
     });
     (c.others || []).forEach(function (m) {
       if (kept.indexOf(m) >= 0 || m === mesh) return;
-      [m.hull, m.rest].forEach(function (p) {
+      partsOf(m).forEach(function (p) {
         if (!p.__on || p.__on.serial !== c.serial) return;
         release(p.__on.list);
         p.__on = null;
@@ -4100,7 +4143,7 @@
       var at = [o.at[0], o.at[1], o.at[2] || 0];
       var sp = spanOf(o.skeleton, facing, o.heel, o.heading, at);
       v.span = [Math.min(v.span[0], sp[0] - 1), Math.max(v.span[1], sp[1] + 1)];
-      return { parts: [uploaded(c, o.mesh.hull), uploaded(c, o.mesh.rest)], heel: o.heel || 0, turn: o.heading || 0, at: at };
+      return { parts: partsOf(o.mesh).map(function (p) { return uploaded(c, p); }), standing: !!o.mesh.standing, heel: o.heel || 0, turn: o.heading || 0, at: at };
     });
     // the coast (step 7, the pilot's: `opts.coast`, {served, turn, at, mesh}), its part on the
     // card while it is drawn and let go when it is not, its span taken into the depths'; and every
