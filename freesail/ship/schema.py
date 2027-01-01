@@ -637,6 +637,11 @@ class HullSpec:
     # Package 90, stage 0: what she steers by, one of `HELM_KINDS`; a file that says nothing
     # steers by a wheel. Read by the helm's words since A3 (`evolutions.scripts.helm_words`).
     helm: str = HELM_WHEEL
+    # Package 135 (the frigate's trial): the walls across her as her plan has them, by the deck they
+    # stand on, each its x. A file that gives them, if only an empty list, has her open under her
+    # raised decks but for these, as she is drawn; one that says nothing is drawn walled where a deck
+    # ends over another. Drawn only.
+    bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -647,6 +652,8 @@ class HullSpec:
             state.pop("profile", None)
         if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
             state.pop("helm", None)
+        if state.get("bulkheads_m") is None:
+            state.pop("bulkheads_m", None)
         return state
 
 
@@ -2007,7 +2014,36 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         rudder=rudder,
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
         helm=helm,
+        bulkheads_m=_bulkheads(h, source),
     )
+
+
+def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `bulkheads_m` (package 135): {deck: [x, ...]}, aft to forward, each deck one of her
+    profile's and each x within it; None where the file says nothing."""
+    raw = h.get("bulkheads_m")
+    if raw is None:
+        return None
+    decks = (h.get("profile") or {}).get("decks_m") or {}
+    if not isinstance(raw, dict) or not set(raw) <= set(decks):
+        raise ShipFileError(
+            f"{source}: the hull's bulkheads_m is {raw!r}; give each deck of her profile that has a "
+            "wall across it, and where they stand: {upper: [-12.4]}."
+        )
+    out = []
+    for deck, at in raw.items():
+        ends = decks[deck][0][0], decks[deck][-1][0]
+        good = isinstance(at, list) and all(
+            isinstance(x, int | float) and not isinstance(x, bool) and ends[0] < x < ends[1]
+            for x in at
+        )
+        if not good or list(at) != sorted(set(at)):
+            raise ShipFileError(
+                f"{source}: the hull's bulkheads_m has {at!r} on the {_deck_name(deck)}; give each "
+                f"wall's x, aft to forward, within that deck ({ends[0]:g} to {ends[1]:g})."
+            )
+        out.append((deck, tuple(float(x) for x in at)))
+    return tuple(out)
 
 
 # The lines of the hull's profile (package 75; Build-Ships.md §5.1, §5.2), by key: the numbers

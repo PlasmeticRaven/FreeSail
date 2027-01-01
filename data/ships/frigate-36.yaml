@@ -160,6 +160,10 @@ hull:
       form.stern.galleries_m: sourced
       form.stern.lights_m: judged
       form.head: judged
+  # The wall across her before the captain's rooms, between her second and third ports from aft (ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only.
+  bulkheads_m:
+    upper:
+    - -12.4
 spars:
 # fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.1 ft below the cap: a third of the topmast's 47.3 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel 24 ft long with 12 deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
 - id: fore.mast

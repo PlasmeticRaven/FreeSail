@@ -319,7 +319,14 @@ def depth_page():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_content(PAGE)
         page.add_style_tag(path=str(CLIENT / "style.css"))
-        for name in ("units.js", "projection.js", "shipview.js", "rigging.js", "shipgl.js"):
+        for name in (
+            "units.js",
+            "projection.js",
+            "shipview.js",
+            "rigging.js",
+            "inside.js",
+            "shipgl.js",
+        ):
             page.add_script_tag(path=str(CLIENT / name))
         if not page.evaluate("() => window.ShipGL.available()"):
             browser.close()

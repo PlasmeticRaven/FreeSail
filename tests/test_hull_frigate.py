@@ -508,6 +508,7 @@ def without_the_drawing(doc):
     key the physics, the gunnery or the crew reads remains, calibres and numbers and places. And
     a lower mast's `top` and `channel` (package 135), read by the views and the eye in it alone."""
     doc["hull"].pop("profile", None)
+    doc["hull"].pop("bulkheads_m", None)  # her walls, drawn only (package 135)
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
         mast.pop("channel", None)

@@ -3450,7 +3450,10 @@
               return v(p[0], -p[1], p[2]);
             })
         );
-        figs.push({ kind: "hull", part: "bulkhead", deck: word, pts: face, sortAt: centroid(face), outward: v(x === pts[0][0] ? -1 : 1, 0, 0) });
+        // `closes`: a deck's end walled for want of knowing better, which the WebGL view leaves open
+        // where her file says what walls she has (`bulkheads_m`; client/inside.js). This view keeps it:
+        // its painter's order has no place for what is within her, and its eye is level with the sea
+        figs.push({ kind: "hull", part: "bulkhead", deck: word, closes: true, pts: face, sortAt: centroid(face), outward: v(x === pts[0][0] ? -1 : 1, 0, 0) });
       });
     });
     return figs;

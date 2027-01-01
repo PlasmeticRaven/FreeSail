@@ -572,7 +572,7 @@
     var t0 = now(), t = snap.tick, ss = PICTURE_SS;
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
     // from her deck (`req.aim`: `ship_view`'s own default, and focused_on)
-    var aim = req.aim || null, skeleton = root.Rigging.rigged(drawing, snap, P.buildSkeleton(drawing, snap), true);
+    var aim = req.aim || null, skeleton = root.Rigging.rigged(drawing, snap, root.Inside.opened(drawing, P.buildSkeleton(drawing, snap)), true);
     var deck = aim && aim.deck ? deckLook(aim, drawing, skeleton) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
     var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);

@@ -294,6 +294,7 @@
         var k = shipsKept[s.key];
         if (!k || k.key !== key) {
           var sk = P.buildSkeleton(g, s.snap);
+          if (lines) sk = root.Inside.opened(g, sk);
           if (rigged) sk = root.Rigging.rigged(g, s.snap, sk, fine);
           k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, guns: guns, aback: S.aback }) };
         }

@@ -1497,7 +1497,7 @@
     idx.forEach(function (fi) {
       var f = figs[fi];
       var c = classOf(f);
-      if (!c || f.undrawn || (opts.noLines && f.kind === "line")) return;
+      if (!c || f.undrawn || (f.closes && skeleton.opened) || (opts.noLines && f.kind === "line")) return;
       // her flags as cloth (step 5, the pilot's): laid on the cloth each frame (`clothOf`)
       if ((opts.noFlags || opts.cloth) && f.kind === "flag") return;
       // a sail aback: its shape on her mast and its light show it aback, and it takes the plain
@@ -1652,7 +1652,7 @@
 
   /** A mesh's parts, as they are drawn and let go. */
   function partsOf(mesh) {
-    return mesh.standing ? [mesh.hull, mesh.rest, mesh.standing] : [mesh.hull, mesh.rest];
+    return [mesh.hull, mesh.rest].concat(mesh.standing || [], mesh.inside || []);
   }
 
   /** The skeleton as a mesh: her lasting hull's figures (`hull`) and the rest (`rest`), each as
@@ -1695,6 +1695,9 @@
       // has moved
       standing: !st ? null : prev && prev.standing && prev.standingKey === st.key ? prev.standing : laidStanding(st),
       standingKey: st ? st.key : null,
+      // what is under her raised decks (`Inside.opened`), kept as her standing rigging is
+      inside: !skeleton.inside ? null : prev && prev.inside && prev.insideKey === skeleton.inside.key ? prev.inside : laidStanding(skeleton.inside),
+      insideKey: skeleton.inside ? skeleton.inside.key : null,
       hullIdx: hullIdx,
       hullFigs: hullFigs,
       names: figs,

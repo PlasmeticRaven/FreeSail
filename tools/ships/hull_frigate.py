@@ -527,6 +527,18 @@ def add_her_lines(hull: dict, notes: dict) -> None:
         floor=FLOOR,
         rabbet=RABBET,
     )
+    # Her walls across (package 135, the frigate's trial), off her own plan of the upper deck, ZAZ2564,
+    # and her inboard profile, ZAZ2561: one before the captain's rooms, between her second and third
+    # ports from aft, 1.2 to 1.3 m before the mizzen's centre on both; none under the quarterdeck
+    # before it, and none under the forecastle. By the file's ports, which stand closer than the
+    # draught's: midway between her second's and her third's (judgement). The great cabin's own wall,
+    # abaft it, is for when her rooms are drawn.
+    aft = sorted(x for x, _sill, _hb in PORTS["upper"])
+    hull["bulkheads_m"] = {"upper": [round((aft[1] + aft[2]) / 2, 2)]}
+    notes["bulkheads_m"] = (
+        "The wall across her before the captain's rooms, between her second and third ports from aft "
+        "(ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only."
+    )
     REPORT.clear()
     # no triple's half-breadth was measured at its port (§7.1), so none is `measured`: every gap
     # is reported and none raises, as the 64's; her test holds them within the 0.05 m all the same

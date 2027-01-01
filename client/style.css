@@ -264,6 +264,9 @@ main {
 .ship-view .rigging.channel { fill: var(--wale); }
 .ship-view .rigging.timber { fill: var(--spar); }
 .ship-view .rigging.boards { fill: var(--deck); }
+.ship-view .rigging.deckhead { fill: #cdbf9f; }
+.ship-view .rigging.beam { fill: #b9a987; }
+.ship-view .rigging.wall { fill: #c9b892; }
 .ship-view .rigging.deadeye { fill: var(--hull-far); }
 .ship-view .rigging.standing, .ship-view .rigging.ratline { stroke: #26211b; }
 .ship-view .rigging.iron { stroke: #1b1917; }

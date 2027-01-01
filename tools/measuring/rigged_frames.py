@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 CLIENT = ROOT / "client"
-SCRIPTS = ("units.js", "projection.js", "shipview.js", "rigging.js", "shipgl.js")
+SCRIPTS = ("units.js", "projection.js", "shipview.js", "rigging.js", "inside.js", "shipgl.js")
 SIZE = (1280, 900)
 FINE_M = 300.0  # client/scene.js's SHIPS_RATLINES_M
 RANGES_M = (120, 180, 250, 320, 420, 540, 680, 820, 1000, 1200, 1400)

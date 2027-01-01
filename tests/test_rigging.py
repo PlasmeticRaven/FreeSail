@@ -246,7 +246,14 @@ def rig_page():
         pg = browser.new_page()
         pg.set_content("<html><body></body></html>")
         pg.add_style_tag(path=str(CLIENT / "style.css"))
-        for name in ("units.js", "projection.js", "shipview.js", "rigging.js", "shipgl.js"):
+        for name in (
+            "units.js",
+            "projection.js",
+            "shipview.js",
+            "rigging.js",
+            "inside.js",
+            "shipgl.js",
+        ):
             pg.add_script_tag(path=str(CLIENT / name))
         yield pg
 

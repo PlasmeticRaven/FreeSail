@@ -73,6 +73,7 @@ SERVED = frozenset(
 )
 DRAWN = frozenset(
     """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
+    hull.bulkheads_m.upper
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m

@@ -650,6 +650,9 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
             # and the view draws her boards, and a thwart to each pair of her oars
             hull["open"] = {"oars": int(ship.spec.oars.number)}
         hull["stations"] = [_station_entry(s) for s in drawn_stations(h)]
+        walls = getattr(h, "bulkheads_m", None)  # package 135: only where her file says
+        if walls is not None:
+            hull["bulkheads_m"] = {deck: list(at) for deck, at in walls}
     # package 81 (Design-ViewerAction.md §7): each gun placed by the one rule, or why not, and
     # each port of the hull with the guns that stand in it; its charge the fit's (package 75,
     # SW-1)
