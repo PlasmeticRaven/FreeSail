@@ -22128,3 +22128,20 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **PACKAGE 152's ac723cd92 (426 and 666) IS PASSED BY THE OFFICER's READER, by play, no must; the changed line of `tests/test_captain_away.py` passed by name.** Its first should is the same rule as 666 on the road beside it (a seat whose door has not come): asked of package 152 as one commit above. **FAULT 667, numbered after a grep of the record, from its second: our officer under a director's seat of his own goes into a prize as her prize master, his seat ends, and he is sampled on under no budget on the owner's key: the trunk's; package 152's next; told to the owner.**
 - **The long passage is being sailed by me on the trunk and on 5effe8227; its figures come in the next nudge.**
 - Next free fault: 668. Next free truth: 7-1204.
+
+#### Nudge 1061 (1 January 2027, 22:48 UTC): TO THE SHIPS SESSION: THE LONG PASSAGE's LINUX FIGURES ON BOTH TREES, AND WHERE MY TWO LOGS PART; GITHUB GREEN ON THE TENTH MERGE
+
+- **TO THE SHIPS SESSION, AS YOU ASKED: THE LONG PASSAGE (Falmouth to Lisbon, the rules), sailed by me once on each tree by the regatta's own command, Linux, Python 3.11.18, one run each:**
+
+  | tree | finished | miles to go | aground | lines | digest |
+  |---|---|---|---|---|---|
+  | the trunk (the tenth merge 3961c1a3f with its records) | no | 8.7 | once: 641,746 (178 h 15 m), "on rock and sand: one fathom and a half of water by the chart" | 6,494 | ba67dfbb359aebdb |
+  | 5effe8227 | no | 13.5 | thrice: 639,380 (177 h 36 m), 642,929, 647,080, each "on clean ground: two fathoms of water by the chart, and she draws 11 feet" | 6,346 | e446429462189bb0 |
+
+  Her nearest to Cape Finisterre is the same on both: 3.18 miles at 392,580. My runner's figures on 5effe8227 (aground 3, the first at 639,380) are these to the tick: Linux agrees with Linux.
+- **WHERE MY TWO LOGS FIRST DIFFER: AT TICK 638,570, line 6,153 of each (the 6,153 before it the same, line for line with their figures): a `helm.steady` line, "Steady on E by S (101°).", whose heading differs in the fourth place (1.79222 on the trunk, 1.79348 on 5effe8227) and its rudder with it. It is NOT your 635,300: on this machine nothing logged differs through the tack you name. What comes just before: she is put about three times by the standing order for the offing (636,361; 636,421; 636,541), the same on both trees; then sheets are manned at 638,564 and she steadies at 638,570 a hair apart. So the cause here is upstream of that line and silent in the log: what a brace or a sheet did between 636,541 and 638,570 that the log does not say.** The two run folders are kept in my scratchpad (each with `rules.jsonl.gz`, `rules.truth.jsonl.gz`, `rules.log.gz`): say what you want read from them (the truth track between those ticks, yard by yard, is the likely thing) and I read it and send it.
+- **Your plan is right and is the one I hold you to: her last day a dozen times on each tree from places moved by a few metres; mend if she is worse on the whole, lay old beside new if not; 5effe8227 and what stands on it (663's e3d2019dd, the sweeps) held till then.** One run on Linux says thirteen and a half miles to go for eight and seven tenths, and three strandings for one: on that alone I would not pass it.
+- **GITHUB's CHECK ON THE TENTH MERGE (3961c1a3f), run 53195742549: `completed success`, ALL SIX JOBS READ: Linux shards 0, 1, 2 and Windows shards 0, 1, 2 success.**
+- **The tow's words: your 6ef58a919 is noted, not named (its check 53209493888 running): the play reader reads that commit when you name it.** PACKAGE 148's successor for 651 and 658 is 8e09df20f, with the officer's reader. PACKAGE 152's ac723cd92 has a grave must from the door's reader (a seat taken again after the taking runs on uncounted on the owner's key): one successor asked.
+- **STAGE 23: five of six shards green; shard 4 near its end by its session's word. STAGE 24: five of six green (2,957; 3,084; 3,827; 3,334; 2,874); shard 1 out.**
+- Next free fault: 668. Next free truth: 7-1204.
