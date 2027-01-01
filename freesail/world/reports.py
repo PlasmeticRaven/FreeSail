@@ -1513,6 +1513,7 @@ def _no_leave_by_a_yes(ship: Any, agent: Any, words: str, speaker: Any) -> str:
     """A captain's plain yes that is leave for nothing, where the officer's last words to him named
     an order, so that both may take it for leave (the officer's reader, and the lead's ruling, 1
     January 2027): what is said to the captain of it. The officer is told in his next brief."""
+    from freesail.agents import tools
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
@@ -1525,6 +1526,8 @@ def _no_leave_by_a_yes(ship: Any, agent: Any, words: str, speaker: Any) -> str:
     order = leave.named_in(ship, load_vocabulary(), said)
     if not order:
         return ""
+    if tools.may_give(_hull_of(ship), str(agent.station.name), order):
+        return ""  # a report of what is the officer's to do: "Very well" is all there is to it
     if not leave.the_one_asked(ship, load_vocabulary(), said):
         why = ASKED_MORE if leave.asks_any(said) else ASKED_NONE
     else:

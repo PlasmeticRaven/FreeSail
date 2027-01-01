@@ -146,3 +146,18 @@ What it protects is held whole: a word in the cabin is no word on deck, and the 
 **Put back, and added after the first reader.** The two changed tests of `tests/test_knowledge.py` no longer held that a yes to a question that asks no leave is none; the new file holds it, for the captain's typed word and for a model captain's `answer`. Four faults planted by the reader were not caught and each has a test: another person's last words taken for that officer's to the captain; an older save's "him" made anybody; the deck given to a sleeping officer; the deck given on going from one place below to another. The last was so on 45a25527 from the gunroom to the cabin (`go below`), and is mended in `People.captain_moves`.
 
 The docstring of `_answer_as_leave` in `freesail/agents/harness.py` said that a yes alone is no leave, and says what it is now; nothing else in that file is changed.
+
+### Said of group A after it was named
+
+- **A commit that is there and undone.** e5ccf6975 is labelled "group B" and lies under the named hash 99d215732. It made "can I" and "can we" an asking, by the lead's word of 1 January; the officer's reader showed that they ask as often whether a thing can be done, the lead withdrew it, and 7302dfa2b took it out again. At 99d215732 "can I" asks no leave.
+- **Each mend taken out of 99d215732, one at a time, and the new test file run.** Fourteen plants. Thirteen turned a test red: turning in that gives no deck; the line that does not say so; "should I" no asking; "can I" an asking; "do not do it" ending nothing; "do not" of another order ending the leave; an asking that lasts for ever; another seating's asking (with one guard out, and with both); the sentences not said to the captain; the officer not told; the kept station given the deck; "nobody there" never noted. One turned none red: a yes said to a released station. On this line no word of the captain's comes to such a station; with package 152 one does. `test_a_yes_said_to_a_station_that_nobody_is_at_is_leave_for_nobody` holds it now, by asking the rule itself, and is red without it.
+- **A must of the officer's reader, and the third successor.** An officer with the deck and the general authority said "I am about to tack ship, sir"; the captain said "Very well"; and both were told that no leave was given by it. Neither the trunk nor 91e6a641 said so. The telling asks now whether the officer may give that order as things stand (`tools.may_give`: told or allowed it by name, or with the deck and the authority), and says nothing where so. The two sentences are not changed.
+
+| The officer has | says "I am about to tack ship, sir"; "Very well" | |
+|---|---|---|
+| the deck and the general authority | told that no leave was given | nothing said of leave |
+| leave by name, or was told to do it | told that no leave was given | nothing said of leave |
+| neither; the deck alone; the general authority without the deck; leave for another thing | told | told, as before |
+| (any) and says "the wind is backing, sir" | nothing | nothing |
+
+Three tests hold it, `test_very_well_to_...`, 27 cases; the first is red with the mend taken out.
