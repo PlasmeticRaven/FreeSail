@@ -759,6 +759,7 @@ def replay(
     old_notes = OldNotes(data, station_acts)  # whose journal each older note is in
     i = 0
     j = 0
+    given: set[int] = set()  # the acts given early, inside an `unseat` that is itself an act
 
     # the other hulls' stations a save of this build holds (package 84, step 8): each hull
     # made in the far shape and her stations restored when the first of them is due, as a
@@ -808,8 +809,27 @@ def replay(
             and (within is None or station_acts[j].get("station") == within[1])
         ):
             act = station_acts[j]
+            if j in given:
+                if world.station_acts is not None:
+                    world.station_acts.append(dict(act))  # the record, in its own place
+                j += 1
+                continue
             if to_its_release and (act.get("state") or {}).get("agent.state") == "released":
                 break
+            # an `unseat` that is a station's ACT and no input (the director's own tool): what
+            # the station it stands down wrote and said as it went comes before the order's
+            # own line, as for an input (carried fault 576; the door's reader's mend, VERDICT-58)
+            first = str((act.get("world_order") or {}).get("text") or "")
+            for name in _unseated_by(world, {"world_order": first}) if first else ():
+                k = j + 1
+                while (
+                    k < len(station_acts)
+                    and station_acts[k].get("station") == name
+                    and (station_acts[k].get("state") or {}).get("agent.state") != "released"
+                ):
+                    acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+                    given.add(k)
+                    k += 1
             try:
                 acts_mod.give(world, act, driven_station, old_notes, j)
             except Exception:
@@ -1183,7 +1203,17 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
     try:
         keys, _note = seats.unseat_keys(world, world_orders.split_reason(str(text))[0])
         held = seats._seats(world)
-        return [seats._where(key, held[key])[1] for key in keys]
+        out = []
+        for key in keys:
+            # only a seat whose station its own model holds now: the one the order stands
+            # down, as `seats.give_up` itself asks before it stands anybody down. A seat
+            # nobody has filled has no stand-down inside the order, and whatever that station
+            # does after it in the same second is not the order's (the view's reader's must
+            # on 9c6ef321e: a model seated there by hand in that second came before the order)
+            h = seats.holder_of_seat(world, key, held[key])
+            if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
+                out.append(seats._where(key, held[key])[1])
+        return out
     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
         return []
 

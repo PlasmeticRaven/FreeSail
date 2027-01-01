@@ -10,6 +10,21 @@ lines, the other way round, and another digest. The replay had this case and its
 station stood down by its unbinding (package 42); the same is done here, the station's release
 left to the order, whose words say whom it stood down.
 
+Two more roads, found by its readers and mended with it (its successor):
+
+- **A seat nobody has filled yet** (the view's reader's must). The replay named every seat the
+  words of the `unseat` name, whether or not anybody is stood down by it; with no release to
+  stop at, it then gave whatever that station did after the order in that second BEFORE the
+  order: a model seated there by hand, the clock held as an owner does it, came before the order
+  that gave up the seat, and where it was the seat's own model the order then said it had stood
+  that model down, which never happened. Only a seat whose station its own model holds now is
+  named, as `seats.give_up` itself asks before it stands anybody down.
+- **The director's own tool** (carried fault 576; the door's reader's mend, VERDICT-58): an
+  `unseat` that is a station's ACT and no input had the same two lines the other way round.
+
+Not mended here, and said: an `unseat` written in a scenario, which the world does in its tick,
+is neither an input nor an act and does not fall out of the same condition.
+
 No program of any maker is started and no model asked: the station is a bridge of the tests'.
 """
 
@@ -24,11 +39,14 @@ import pytest
 pytest.importorskip("mcp")
 pytest.importorskip("fastapi")
 
+from test_director import call, reply, seat_director  # noqa: E402
 from test_kept_seat import read_whole  # noqa: E402
 from test_mcp_server import Game  # noqa: E402
 
-from freesail.agents import consent  # noqa: E402
+from freesail.agents import Fake, consent  # noqa: E402
+from freesail.agents import director as D  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.model import Reply  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
@@ -36,26 +54,50 @@ from freesail.world.orders import director_seats  # noqa: E402
 
 # (a name of the tests' own with no " as " in it, which the seat's form reads the station after)
 MODEL = "made-up-model-of-the-watch-8"
+ANOTHER = "made-up-model-of-another-maker-5"
 OFFICER = "officer of the watch"
 KEY = f"own/{OFFICER}"
 
 
-def _an_officer_under_a_seat(tmp_path: Path) -> tuple[Any, Any]:
-    consent.Record(MODEL, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
-        tmp_path / "consent"
-    )
+def _a_seat_held(tmp_path: Path) -> Any:
+    """A game with a director's seat held for the officer's station, and nobody at it yet."""
+    for model in (MODEL, ANOTHER):
+        consent.Record(model, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+            tmp_path / "consent"
+        )
     g = Game(tmp_path)
     w = g.world
     w.consent_records_dir = str(tmp_path / "consent")
     w.scenario.director = {"models": [MODEL], "seats": 2, "seats_in_voyage": 4}
     e = w.world_order(f"seat: {MODEL} as officer for 20 samples", "the director")
     assert e.data["result"] == "done", e.text
+    return g
+
+
+def _takes_the_station(g: Any, model: str) -> None:
     client = GameClient("http://localhost:8000", "officer", http=g.http)
-    b = M.Bridge(client, MODEL, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    b = M.Bridge(client, model, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
     read_whole(b, b.serve("state", {}))
     b.serve("stand_by", {"until": "eight bells"})
-    assert director_seats(w)[KEY].get("admitted") is not None
-    return g, w.agents[OFFICER]
+    assert not g.world.agents[OFFICER].agent.released
+
+
+def _an_officer_under_a_seat(tmp_path: Path) -> tuple[Any, Any]:
+    g = _a_seat_held(tmp_path)
+    _takes_the_station(g, MODEL)
+    assert director_seats(g.world)[KEY].get("admitted") is not None
+    return g, g.world.agents[OFFICER]
+
+
+def _the_same_by_both_roads(w: Any, roads: tuple[str, ...] = ()) -> None:
+    data = json.loads(json.dumps(w.save()))
+    for road in roads or (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert [(x.tick, x.kind) for x in copy.log.all()] == [
+            (x.tick, x.kind) for x in w.log.all()
+        ], road
+        assert copy.log.digest() == w.log.digest(), road
+        assert director_seats(copy) == director_seats(w), road
 
 
 @pytest.mark.parametrize("source", ["the owner", "the director"])
@@ -75,3 +117,49 @@ def test_an_unseat_given_as_an_input_replays_by_both_roads_to_the_log_of_the_pla
         assert [x.kind for x in copy.log.all() if x.tick == 120] == at, road
         assert copy.log.digest() == w.log.digest(), road
         assert copy.agents[OFFICER].agent.released and not director_seats(copy), road
+
+
+@pytest.mark.parametrize("by_hand", ["the seat's own model", "another model", "nobody"])
+def test_an_unseat_of_a_seat_nobody_has_filled_replays_to_the_play_by_both_roads(tmp_path, by_hand):
+    """The view's reader's must: the seat held, a hundred seconds, the owner's `unseat`, and in
+    the same second (the clock held) the station taken at a door by hand, with no seat: by the
+    seat's own model, by another, or by nobody. The order stood nobody down, and says so; the
+    replay by the acts gives the taking after the order, as the play had it."""
+    g = _a_seat_held(tmp_path)
+    w = g.world
+    g.driver.tick(100)
+    with g.driver.lock:
+        e = w.world_order("unseat: officer, not wanted", "the owner")
+    assert e.data["result"] == "done" and "stood down" not in e.text, e.text
+    if by_hand != "nobody":
+        _takes_the_station(g, MODEL if by_hand == "the seat's own model" else ANOTHER)
+        assert w.clock.tick == 100  # in the same second as the order
+    g.driver.tick(120)
+    # (by the acts, which is this fault's road, in every case. By the TRANSCRIPT the case of
+    # the seat's own model parts, on the trunk as here and by nothing of this mend: that road
+    # seats the model's door before the order of the same second, and the order then stands it
+    # down. Found by this test and told to the lead; not asserted either way here.)
+    both = by_hand != "the seat's own model"
+    _the_same_by_both_roads(w, () if both else (replay.BY_ACTS,))
+
+
+def test_an_unseat_by_the_directors_own_tool_replays_to_the_play_by_both_roads(tmp_path):
+    """Carried fault 576: a director at its station gives the `unseat` through its own tool. It
+    is that station's ACT and no input, and the officer's stand-down inside it came after the
+    order's line in a replay by the acts. The door's reader's mend (VERDICT-58)."""
+    g, officer = _an_officer_under_a_seat(tmp_path)
+    w = g.world
+    D.set_brief(w, "quiet-passage", source="the test")
+    order = "unseat: officer, he has seen enough"
+    seat_director(w, Fake([reply("", call("world_order", text=order))], when_done=Reply()))
+    for _ in range(8):
+        if officer.agent.released:
+            break
+        g.driver.tick(60)
+    assert officer.agent.released and not director_seats(w)
+    assert officer.agent.released_reason == "stood down by the director: he has seen enough"
+    kinds = [x.kind for x in w.log.all() if x.tick == officer.agent.released_tick]
+    last_order = len(kinds) - 1 - kinds[::-1].index("world.order")
+    assert kinds.index("agent.stopped") < last_order  # as the play wrote them
+    g.driver.tick(120)
+    _the_same_by_both_roads(w)
