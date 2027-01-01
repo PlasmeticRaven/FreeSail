@@ -116,18 +116,54 @@ def test_no_weather_known_leaves_the_horizon():
     assert sight.reach_nm(25.0, 16.0, None, "day") == pytest.approx(2.08 * 9.0)
 
 
+THE_HORIZONS_NAMES = {"horizon_nm", "HORIZON_NM_PER_ROOT_METRE"}
+
+
+def _names_the_horizon(source: str) -> bool:
+    """Whether a file's code names the horizon's rule or its constant: called, read, taken from a
+    module, or brought in under another name."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom | ast.Import):
+            if any(a.name.split(".")[-1] in THE_HORIZONS_NAMES for a in node.names):
+                return True
+        elif isinstance(node, ast.Name) and node.id in THE_HORIZONS_NAMES:
+            return True
+        elif isinstance(node, ast.Attribute) and node.attr in THE_HORIZONS_NAMES:
+            return True
+        elif isinstance(node, ast.Constant) and node.value in THE_HORIZONS_NAMES:
+            return True  # by `getattr`, or in an `__all__`
+    return False
+
+
 def test_the_horizon_of_two_heights_is_worked_out_in_one_place():
-    """No looker keeps a sum of its own again: `geo.horizon_nm` is called by the rule, and by the
-    chart for its marks, land and lights (package 78a's second step). `sea.py` has a horizon of
-    its own name, the sea's under one eye."""
-    callers = set()
-    for path in sorted((ROOT / "freesail").rglob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Call):
-                name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-                if name == "horizon_nm":
-                    callers.add(path.relative_to(ROOT).as_posix())
-    assert callers == {"freesail/world/chart.py", "freesail/world/sight.py"}
+    """No looker keeps a sum of its own again: the horizon's rule and its constant are named by
+    `geo.py`, which has them; by `sight.py`; and by the chart for its marks, land and lights
+    (package 78a's second step)."""
+    named = {
+        path.relative_to(ROOT).as_posix()
+        for path in sorted((ROOT / "freesail").rglob("*.py"))
+        if _names_the_horizon(path.read_text(encoding="utf-8"))
+    }
+    assert named == {f"freesail/world/{x}.py" for x in ("chart", "geo", "sight")}
+
+
+@pytest.mark.parametrize(
+    "copy",
+    [
+        "from freesail.world.geo import horizon_nm as far",
+        "from freesail.world.geo import HORIZON_NM_PER_ROOT_METRE as K",
+        "from freesail.world import geo\nreach = geo.HORIZON_NM_PER_ROOT_METRE * 9.0",
+        "from freesail.world import geo\nfar = getattr(geo, 'horizon_nm')",
+    ],
+)
+def test_a_copy_under_another_name_is_caught(copy):
+    assert _names_the_horizon(copy)
+
+
+def test_a_visibility_that_is_no_number_shows_nobody():
+    body = SimpleNamespace(height_m=30.0, deck_m=5.0, seen_within_nm=None, position=None)
+    assert sight.sees(30.0, body, 1.0, math.nan, "day") == sight.BEYOND
+    assert sight.sees(30.0, body, 1.0, 5.0, "day") == sight.WHOLE
 
 
 # ---------------------------------------------------------------------------

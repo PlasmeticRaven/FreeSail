@@ -89,7 +89,8 @@ def sees(
     ground lowered by the tide's height over the chart's datum. Land with no height built hides
     nothing."""
     head = body.height_m
-    if distance_nm > reach_nm(eye_m, head, visibility_nm, daylight, body.seen_within_nm):
+    # asked so that a visibility which is no number (the weather never gives one) shows nobody
+    if not distance_nm <= reach_nm(eye_m, head, visibility_nm, daylight, body.seen_within_nm):
         return BEYOND
     if ground is None or here is None:
         return WHOLE

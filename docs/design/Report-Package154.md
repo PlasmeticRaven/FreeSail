@@ -224,6 +224,11 @@ Step 1 was named at `ed7b14a29db95845560d4e87d6a435f2f28ba52a`. Run here under P
 
 Not built yet: the lookout's words and the consort's scene, which wait for the night signals on the trunk; the primer.
 
+## 1a. From step 1's first reader, as the first lines of this step
+
+- **The should, taken:** the guard against a second copy now refuses both names, `horizon_nm` and `HORIZON_NM_PER_ROOT_METRE`, in any file but `geo.py`, `sight.py` and `chart.py`: called, read, brought in under another name, or named in a string for `getattr`. Four such copies are tried. `sea.py` has a function of its own by the same name, the sea's horizon under one eye with the figure written out; nothing was found that calls it, and it is left.
+- **The edge, chosen:** a visibility that is no number shows nobody. The two old copies differed there: the lookout saw nobody, and the far captain saw all. One of them had to change, and nobody is the answer that claims nothing. The weather gives no such visibility, by the reader's reading.
+
 ## 2. A fault of this step, found and mended
 
 Two ships at one and the same place divided by a distance of nought, and the game stopped with an error. Fifteen thousand random lines had not met it; the test that saves every shipped scenario did, since one of them starts two ships at one place. Mended, with a test that fails without the mend.
