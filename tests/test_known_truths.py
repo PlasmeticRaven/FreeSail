@@ -5153,7 +5153,11 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
+# package 154 (the land between two ships): 2129, from a run on the owner's Windows machine,
+# 1 January 2027, Python 3.11.9, on 6141f4be1, one process with `-o addopts=`; the count of lines
+# was all that parted there
+# 2125 at package 147, step 4 (2,130 at package 136, 2,127 before)
+GATE_6A_INTENT_LINES_WINDOWS = 2129
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
