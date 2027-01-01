@@ -695,6 +695,15 @@ def _retaken(w, prize):
     prize.vessel.prize["nation_was"] = "britain"
     P.retake(w, prize.vessel, by="the Amazon coming up", how="retaken", captor=w.players.vessel)
     assert not P.is_prize(prize.vessel)
+    # (new with package 151's manning of a far prize: her prize master is a man of ours who is
+    # really in her now, a captive in her by the retaking, and a ship with one of ours aboard
+    # is kept on the sea (carried fault 408). The scene's recaptor is his own frigate: he is
+    # brought home by the director's road, and she comes in with her own people alone. Old:
+    # the two lines above were the whole of it, her prize master being aboard the Amazon.)
+    master = prize.vessel.prize.get("master")
+    if master and any(p.name == master for p in w.registry.aboard(str(prize.id))):
+        moved = w.world_order(f'person: "{master}" comes aboard the Amazon')
+        assert moved.data.get("result") == "done", moved.text
 
 
 def test_fault_372_a_ship_retaken_who_comes_in_asleep_lies_there_for_her_salvage(off_falmouth):
