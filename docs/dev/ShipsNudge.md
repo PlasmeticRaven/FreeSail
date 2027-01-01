@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:06 UTC (NUDGE 892 STANDS FIRST: the must on fault 565's hash 9c4fd5e7e, in the owner's folder: tell the owner, take it out or mend within the hour. Nudge 893: stage 10 is green on all six and merges when GitHub's check on the first merge ends; stage 11 is cut.) Nudge number: 893.
+Latest note: 2027-01-01, 03:08 UTC (NUDGE 894 IS TO YOU, WITH 892: one more order for the successor of 565's hash 9c4fd5e7e: `lay her aboard` with NO sail named goes to the nearest stranger and not to the ship the guns are laid on (a friend, where the enemy is under false colours): ruled: "her" is the ship engaged, handed on as herself. 892 stands first: tell the owner; out of the folder or mended within the hour.) Nudge number: 894.
