@@ -1,0 +1,27 @@
+=== ORD the consort's letters made before ours, our captain on his own deck, then in his boat, then visiting; then her captain
+   read the letter -> ONCO ('read the letter'): 'the letter' names two letters: the first, a sealed letter for Rochefort, on the table in the cabin; the second, a letter from the consul to the captain, in the hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the 
+   read the first -> By the captain, on the quarterdeck: read the first, as said; NC (the letter for Rochefort is on the table in the cabin).
+   read the letter -> ONCO ('read the letter'): 'the letter' names two letters: the first, a sealed letter for Rochefort, on the table in the cabin; the second, a letter from the consul to the captain, in the hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the 
+   read the first letter -> By the captain, on the quarterdeck: read the first letter, as said; NC (the letter for Lisbon is on the table in the cabin).
+   read the second letter -> By the captain, on the quarterdeck: read the second letter, as said; NC (the letter from the bishop to the captain is in the hold).
+   take the first letter -> By the captain, on the quarterdeck: took the first letter, as said; NC (the letter for Lisbon is on the table in the cabin).
+   read the last letter -> By the captain, on the quarterdeck: read the last letter, as said; NC (the letter from the consul to the captain is in the hold).
+   give the first letter to the surgeon -> By the captain, on the quarterdeck: gave the first letter to the surgeon, as said; NC (the letter for Lisbon is on the table in the cabin).
+   open the first letter -> By the captain, on the quarterdeck: opened the first letter, as said; NC (the letter for Lisbon is on the table in the cabin).
+ -- cabin
+   go to the cabin -> The captain went below to his cabin; the deck is the officer of the watch's.
+   take the letter -> By the captain, in the cabin: took the letter; the letter for Rochefort is in the captain's keeping.
+   read the first letter -> ONCO ('read the first letter'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   read the other letter -> ONCO ('read the other letter'): Nothing of that name is known: there is no other letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   read the last letter -> ONCO ('read the last letter'): Nothing of that name is known: there is no last letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   come on deck -> The captain came on deck.
+ -- with one kept, in the boat
+   read the letter -> By Captain Bowen, on the deck: read the letter, as said; NC (the letter for Rochefort is sealed; sealed).
+   read the first -> ONCO ('read the first'): Nothing of that name is known: there is no first that you know of. Mr Pearce is one of the people, not a thing to read. You have in your keeping: a sealed letter for Rochefort.
+   read the letter -> By Captain Bowen, on the deck: read the letter, as said; NC (the letter for Rochefort is sealed; sealed).
+   read the first letter -> ONCO ('read the first letter'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   read the second letter -> ONCO ('read the second letter'): Nothing of that name is known: there is no second letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   take the first letter -> ONCO ('take the first letter'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   read the last letter -> ONCO ('read the last letter'): Nothing of that name is known: there is no last letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   give the first letter to the surgeon -> ONCO ('give the first letter to the surgeon'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Rochefort.
+   open the first letter -> ONCO ('open the first letter'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Rochefort.
