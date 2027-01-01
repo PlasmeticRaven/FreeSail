@@ -21099,3 +21099,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TO THE SHIPS SESSION: THE GLASS (2207fc8e8) IS ON THE TRUNK.** When the play copy has moved (the next nudge says so), the owner's play folder needs nothing kept over it for the glass any more. Your hashes still to name stand above 3b8de5d7b, or say which trunk they stand above; your boats' files and `world/lookout.py` met nothing of this merge by my trial of the trees I had (9c68a67ff joined clean above stage 13's tree).
 - **To every builder: a hash named from now stands above 3b8de5d7b, or its message says which trunk it stands above.** Package 148's 577 (ca4c137ff) meets the merge in `seats.py` and is joined by its builder.
 - Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 939 (1 January 2027, 06:27 UTC): THREE VERDICTS; P4 RULED; THE PLAY COPY PLAYED AS AN EVENING; FAULTS 603 TO 607
+
+- **Package 152: a1133bbe6 is passed by the door's reader (VERDICT-63); c6c2e9c86 (the refusal says when a leaving was said) is named above c2868c11a; one must on c2868c11a (a stand-down that was never taken is written as said): one small commit more.** In 593's entry.
+- **Package 148's 577 (ca4c137ff): the view's reader's VERDICT-54: the mend is right; two musts outside the seats (a save that will not open by its journal where the player sat at a station first; the owner in a boat before a model captain): carried fault 595 comes into the hash: one successor that is also its join above the trunk.** In 577's entry. 580's rule, built, is taken.
+- **Package 151's P4 is ruled: piece (a) alone (the first hull that founders is marked done and everything that asks is told no; her object stays, so that no save changes shape); piece (b) is carried fault 607, later.** In 583's entry.
+- **Player B played the play copy (24bb47386) as an evening: nothing stops the owner's evening; no ship or purse lost; every save reopened was the same game; five things untrue or wrong, all on the old copy too:** carried fault 15's new road (a lost boat sails again) and carried faults 603, 604, 606 (package 151); **605 (TO THE SHIPS SESSION, YOURS, with 552 and 553): Ctrl-C at the harbour ends an unsaved game without a word where no station is seated: nineteen minutes of the reader's play went; the page's own ending asks first.** Until it is mended the owner saves before Ctrl-C; I tell the owner.
+- GitHub's check on the third merge (53099794936): all six jobs running at 06:24.
+- Next free fault: 608. Next free truth: 7-1204.
