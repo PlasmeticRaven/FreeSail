@@ -147,6 +147,47 @@ def _prize_crews_given(world: Any) -> None:
                 man.books = captor
 
 
+def _players_ship(world: Any) -> Any:
+    """The ship the player is of: the one followed, or hers whose boat is; None for an observer."""
+    hulls = world.__dict__.get("hulls") or {}
+    if not hulls:
+        return getattr(world, "ship", None)
+    hull = hulls.get(str(world.__dict__.get("followed") or ""))
+    hull = hulls.get(str(hull.__dict__.get("boat_of") or ""), hull) if hull is not None else None
+    return getattr(hull, "ship", None)
+
+
+def _boats_hulls_given(world: Any) -> str:
+    """Each boat of a ship saved before every boat had a file to be a hull by (1 January 2027) is
+    given the one her ship's file gives her now, where the file has her still, of the same kind and
+    length. Her orders were refused for as long as the game was played ("has no file of her own"),
+    and ten classes could not tow in a calm. The player's own ship is named with what she gained,
+    "" for none, and no other is: the line gave a ship under false colours her true name (player
+    A, 1 January 2027)."""
+    from freesail.ship.loader import load_spec
+
+    hers, said = _players_ship(world), ""
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        without = [b for b in getattr(spec, "boats", None) or () if not getattr(b, "file", None)]
+        if not without:
+            continue
+        try:
+            filed = {(b.id, b.kind, b.length_ft): b.file for b in load_spec(spec.source).boats}
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        for b in without:
+            b.file = filed.get((b.id, b.kind, b.length_ft))
+        if ship is hers and any(b.file for b in without):
+            left = [b.name for b in without if not b.file]
+            said = f"every boat of the {ship.name}{f' but {_and(left)}' if left else ''}"
+    return said
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
+
+
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
     _scenarios_given(world)
@@ -161,8 +202,12 @@ def give_what_is_missing(world: Any) -> list[str]:
             setattr(ship, g.attribute, g.given())
         if lacking:
             names = [f"the {s.name}" for s in lacking]
-            ships = names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
             said.append(
-                g.words.format(ships=f"{ships} {'carries' if len(names) == 1 else 'carry'}")
+                g.words.format(ships=f"{_and(names)} {'carries' if len(names) == 1 else 'carry'}")
             )
+    if boats := _boats_hulls_given(world):
+        said.append(
+            "This game was saved before every boat of a ship could be taken as a vessel: "
+            f"{boats} can be now ('the boats' lists them)."
+        )
     return said

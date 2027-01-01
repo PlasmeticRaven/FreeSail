@@ -406,7 +406,7 @@ class Hull:
         endless plane."""
         world = getattr(self, "world", None)
         first, pos = getattr(world, "first_hull", self), getattr(self, "_position", None)
-        if first is not self and pos is not None:
+        if pos is not None and (first is not self or is_observer(self)):
             plane = world.weather_plane(pos)
             if plane is not None:
                 return plane[0] / 1000.0, plane[1] / 1000.0

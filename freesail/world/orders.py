@@ -833,6 +833,16 @@ def _seat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     comes for it under that name is admitted under its budget (`seats.match`)."""
     from freesail.world import seats
 
+    again = seats._AGAIN.match(" ".join(str(body).split()))
+    if again is not None:
+        # `seat again: <station or ship>` (carried fault 526): the seat's session again
+        who = again.group("who").strip().strip('"')
+        vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+        if vessel is not None:
+            _touch(world, "seat", ships=[str(vessel.id)])
+        else:
+            _touch_seat(world, "seat", who)
+        return seats.again(world, body)
     m = seats._SEAT.match(" ".join(str(body).split()))
     if m is not None:
         _touch_seat(world, "seat", m.group("who"))
@@ -2977,6 +2987,10 @@ def _person(world: Any, body: str) -> tuple[str, dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 _SAY_AS = re.compile(r"^say\s+as\s+(?P<who>[^:]+?)\s*:\s*(?P<words>.*?)\s*$", re.I)
+# "say as Mr Burke, hailing the Nimble: ...": by the trumpet to a ship within hail
+_HAILING = re.compile(r"\s*,?\s+(?:hailing|hails|to)\s+(?P<ship>(?:the\s+)?.+)$", re.I)
+# ...and words that say it themselves: "Frigate ahoy! My name is Burke!"
+_AHOY = re.compile(r"^\W*(?:the\s+)?(?P<ship>[^,.!?:;]{2,40}?),?\s+ahoy\b", re.I)
 # The log's kind for a person's words said by the director's voice: a word on deck.
 PERSON_SPOKE_KIND = "person.spoke"
 _QUOTES = "\"'\u201c\u201d\u2018\u2019"
@@ -3025,6 +3039,8 @@ def _say_as_parts(world: Any, body: str, draw: bool) -> tuple[Any, str]:
         raise WorldOrderError("Say what as him? Put his words after the colon.")
     who = " ".join(m.group("who").split()).strip(_QUOTES)
     hers = _her_captain(world, who)
+    if hers is None:
+        who = _HAILING.sub("", who)
     if hers is not None:
         return hers, words
     people = getattr(world, "people", None)
@@ -3264,7 +3280,6 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         # a captain the game holds speaks from where he stands (the lead's word, nudge 555's
         # shoulds): aboard the ship he is visiting, on her deck and in her log
         person, world = away, _hull_he_is_in(world, away)
-    people = world.people
     voice = isinstance(person, Voice)
     # a voice of the ship's own, or a person aboard her, speaks aboard her; ashore, he does not
     # (a man of the muster named and not yet drawn has no hull of his own to read: he is of
@@ -3279,6 +3294,13 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         hull=None if elsewhere else world,
         persons=[person] if elsewhere else (),
     )
+    theirs = world
+    if elsewhere and getattr(person, "aboard", True):
+        # one aboard another ship speaks there, and is heard and written there (carried fault 512:
+        # her first lieutenant's words were heard on our quarterdeck from a hundred miles off)
+        world = _hull_he_is_in(world, person)
+    people = world.people
+    hails = _whom_he_hails(world, person, body, words)
     if voice and person.place == "masthead":
         # the lookout's hail from the masthead reaches the deck (package 66)
         place, where = "masthead", "from the masthead"
@@ -3292,6 +3314,10 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         place = people.effective_place(person)
         where = place_words(place)
         heard = _hearers(world, place)
+        if place in ("tops", "masthead"):
+            # a man aloft is heard on deck, as the lookout is (carried fault 515)
+            where = f"from {PLACES_ALOFT[place]}"
+            heard += [h for h in _hearers(world, "quarterdeck") if h not in heard]
     else:
         ports = getattr(world, "dealings", None)
         port = ports.ports.get(person.port) if (ports is not None and person.port) else None
@@ -3315,6 +3341,10 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     tail = f", the {role}" if role and role not in ("captain", "commander") else ""
     if role and role.lower() in person.name.lower():
         tail = ""
+    if tail and not voice:
+        from freesail.agents.director import of_his_ship
+
+        tail += of_his_ship(world, person)  # another ship's man is not read as ours (fault 323)
     line = f"{person.name}{tail}, {where}: {words}"
     if voice:
         line = line[:1].upper() + line[1:]  # 'The lookout, from the masthead: ...'
@@ -3347,6 +3377,11 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         },
     )
     person_journal(world, person).append(world, f"Said, {where}: {words}", kind=SAID_KIND)
+    across = ""
+    if hails is not None:
+        from freesail.world.hail import hailed_from_the_deck
+
+        across = "; " + hailed_from_the_deck(world, hails, person.name, words)
     if not voice:
         # a free line in his mouth is his own act (package 84, step 4): the thing given,
         # taken or put by the rule of reach, said in the log as a free line of his
@@ -3365,14 +3400,64 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
 
     spot = (
         ("aboard", str(world.own.id), "quarterdeck")
-        if place == "masthead"
+        if place in PLACES_ALOFT
         else spot_of(world, person)
     )
     said = heard_words(world, spot, person, names, absent=_wanted(world))
     data: dict[str, Any] = {"person": person.name, "heard_by": names}
     if answered:
         data["answered"] = answered
-    return f"{person.name} spoke {where}, {said}", data
+    aboard = ""
+    if str(world.own.id) != str(theirs.own.id):
+        from freesail.world.movement import bare_name
+
+        aboard = f", aboard the {bare_name(world)}"
+    return f"{person.name} spoke {where}{aboard}, {said}{across}", data
+
+
+PLACES_ALOFT = {"tops": "the tops", "masthead": "the masthead"}
+
+
+def _whom_he_hails(world: Any, person: Any, body: str, words: str) -> Any:
+    """The ship that a person on deck or aloft hails (carried fault 515): named in the order ("say
+    as Mr Burke, hailing the Nimble: ..."), and then refused where she is not within hail; or by the
+    words themselves ("Frigate ahoy! ..."), and then None where she is not."""
+    from freesail import units
+    from freesail.orders.errors import OrderError
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.hail import _addressee
+    from freesail.world.ships import HAIL_NM
+
+    named = _HAILING.search(" ".join(_SAY_AS.match(body).group("who").split()))
+    said = named or _AHOY.match(words)
+    if said is None or getattr(world, "vessels", None) is None:
+        return None
+    her = said.group("ship").strip(_QUOTES)
+    voice = isinstance(person, Voice)
+    at = person.place if voice else world.people.effective_place(person)
+    why, vessel = "", None
+    if not getattr(person, "aboard", True):
+        why = f"{person.name} is not aboard a ship to hail from"
+    elif at not in ("quarterdeck", "deck", *PLACES_ALOFT):
+        why = f"{person.name} is below; a ship is hailed from the deck or aloft"
+    else:
+        try:
+            vessel = _addressee(world, her)
+        except OrderError as e:
+            why = str(e).rstrip(".")
+        if vessel is None:
+            why = why or f"no ship in sight of the {world.ship.name} answers to '{her}'"
+        else:
+            _, metres = bearing_and_distance(world.position, vessel.position)
+            bare = vessel.name.removeprefix("the ")
+            if metres > HAIL_NM * units.NAUTICAL_MILE:
+                why = (
+                    f"the {bare} is {metres / units.CABLE:.1f} cables "
+                    "off, beyond hail; within four cables he is heard aboard her"
+                )
+    if why and named is not None:
+        raise WorldOrderError(why)
+    return None if why else vessel
 
 
 def _at_his_place(world: Any, person: Any) -> bool:
@@ -6325,6 +6410,20 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         ),
     ),
     Form(
+        "seat.again",
+        "seat",
+        "seat again: <the seat's station | its ship>",
+        ("seat again: <the seat's station>",),
+        "a seat's session started again with no seat of the voyage counted and its budget "
+        "counted on: for a seat held through a command-line agent whose session is gone (a "
+        "game read from a save starts none), and for a seat that ended when its session "
+        "dropped; within the owner's grant",
+        reach=(
+            PLAYERS_SHIP,
+            ANOTHER_SHIP,
+        ),
+    ),
+    Form(
         "follow",
         "follow",
         'follow "<ship>" | follow nobody',
@@ -6341,9 +6440,10 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
     Form(
         "unseat",
         "unseat",
-        "unseat: <ship>[, <a note>]",
-        ("unseat: <ship>",),
-        "the seat stood down",
+        "unseat: <ship | the seat's station>, <the reason>",
+        ("unseat: <ship>, <the reason>",),
+        "the seat stood down; the reason is told to the station, which has its last word "
+        "first where its door can give it one",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,

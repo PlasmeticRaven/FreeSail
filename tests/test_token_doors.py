@@ -530,6 +530,10 @@ DOORS_THAT_BUILD_A_REPLY = {
         "station (tests/test_mcp_server.py): opt_out with final, the token in its reason, "
         "its raw the call whole"
     ),
+    ("freesail/agents/mcp_server.py", "_left_with_no_game"): (
+        "a word to leave sent by the key of a game that is over (tests/test_game_replaced.py): "
+        "opt_out, for good and not, and the token in a say, its raw the call whole"
+    ),
     ("freesail/agents/mcp_server.py", "_is_way_out"): (
         "a call sent while a long result's parts are unread (tests/test_mcp_server.py): "
         "the token in a note, in an argument the tool does not take, and as the name of "

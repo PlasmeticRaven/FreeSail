@@ -236,10 +236,9 @@ def take_up(
         person, "aboard", True
     ):
         raise CommandError(f"You are not aboard the {_name(hull)}; go aboard her first.")
-    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.agent import CAPTAIN, holds_now
 
-    held = (getattr(hull, "agents", None) or {}).get(CAPTAIN)
-    if held is not None and not held.agent.released:
+    if holds_now((getattr(hull, "agents", None) or {}).get(CAPTAIN)):
         raise CommandError(
             f"Her captain's station is held; the {_name(hull)} has a captain who is not yours "
             "to displace."

@@ -591,10 +591,17 @@ def _no_weather_words(world: Any) -> str | None:
     return NO_WEATHER_WORDS if _conditions_of(world) is None else None
 
 
+def _sea_of(world: Any) -> Any:
+    """The sea the hull asked at keeps; a boat's has none of her own and is in the game's one."""
+    from freesail.world.boats import is_boat, the_sea_kept
+
+    return the_sea_kept(world) if is_boat(world) else getattr(world, "sea", None)
+
+
 def _sea(world: Any, _: str | None) -> dict[str, Any] | None:
     """The sea in the period's words with the state word the dialect compares and the
     numbers behind them (`world.sea.Sea.reading`); None where no sea is kept."""
-    sea = getattr(world, "sea", None)
+    sea = _sea_of(world)
     return sea.reading().to_dict() if sea is not None else None
 
 
@@ -606,7 +613,7 @@ def _motion(world: Any, _: str | None) -> dict[str, Any] | None:
 
 
 def _no_sea_words(world: Any) -> str | None:
-    return NO_SEA_WORDS if getattr(world, "sea", None) is None else None
+    return NO_SEA_WORDS if _sea_of(world) is None else None
 
 
 # The chart's readings (spec M5 §11, §12; package 32): what the lookout sees, whether the
@@ -3637,7 +3644,9 @@ NO_OFFICER_WORDS = "no officer of the watch is stationed; the captain has the de
 
 
 def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
-    harness = (getattr(world, "agents", None) or {}).get("officer of the watch")
+    from freesail.agents.agent import there
+
+    harness = there((getattr(world, "agents", None) or {}).get("officer of the watch"))
     if harness is None:
         # the player's seat at the station (package 40; `agents.seat`)
         seat = getattr(world, "player_seat", None)
@@ -3730,9 +3739,9 @@ def _captain_reading(world: Any, _: str | None) -> dict[str, Any] | None:
     captain = getattr(world, "captain", None)
     if captain is None:
         return None
-    from freesail.agents.agent import door_words
+    from freesail.agents.agent import door_words, there
 
-    harness = (getattr(world, "agents", None) or {}).get("captain")
+    harness = there((getattr(world, "agents", None) or {}).get("captain"))
     held = harness is not None and not harness.agent.released
     words = captain.words()
     station = "nobody at the captain's station"

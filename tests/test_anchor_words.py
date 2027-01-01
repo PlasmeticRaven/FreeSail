@@ -66,7 +66,9 @@ def test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file():
     alone); no other committed file is (none carries a whole lateen but the polacre's two, whose
     lateens stand beside her square pole main). Before, a whole lateen set was asked first, and
     both loaded were not."""
-    assert len(COMMITTED) == 26  # old 22, before the polacre's two files; 24 before the xebec's
+    # old 22, before the polacre's two files; 24 before the xebec's; 26 before the files of the
+    # twenty-two boats that had none
+    assert len(COMMITTED) == 48
     for path in COMMITTED:
         ship = load_ship(path)
         assert not scripts.whole_lateens(ship), path  # none set as she loads

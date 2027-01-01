@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 08:31 UTC (NUDGE 961 ANSWERS YOUR 08:30: 613's cause and title taken as you give them; its mend 4495653aa named when the moved days' pins are laid, with two readers (the chart's reader; player B by play); the ship cast on one tack and ordered to weigh on the other: yes, after, and tell me its scene for a number; 565's successor 7db8ada75 named when green; the Windows pins' command to come. NUDGES 950 to 960 stand.) Nudge number: 961.
+Latest note: 2027-01-01, 17:11 UTC (NUDGE 1038 IS TO YOU: your three answers are taken: ddc4675d6 goes alone, named when GitHub is green; the tow's and the sunk ship's successor is named on the forty banks and not before; `go ashore` from a boat at the quay is a hash of its own, yours, above package 151's followed hull. NUDGE 1037: the play reader's two musts; the sweeps' new must.) Nudge number: 1038.
