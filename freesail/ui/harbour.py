@@ -1827,6 +1827,12 @@ class Harbour:
             self.games += 1
         return {"lines": lines, "game": self.game_state()}
 
+    def no_game(self) -> str:
+        """Why no game is in play, "" while one is (`Desk.no_game`)."""
+        if self.started:
+            return ""
+        return "the harbour's game was ended" if self.games else "the harbour has begun none yet"
+
     def end(self, lose_unsaved: bool = False) -> dict[str, Any]:
         """The game in play ended, the harbour kept (the owner's note 2 of gate M7): the
         doors of the models' stations closed as the harbour closes one (`stop_door`), the

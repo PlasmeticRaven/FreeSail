@@ -121,6 +121,80 @@ def test_a_session_the_harbour_started_is_told_its_seat_is_gone(tmp_path):
     assert h.agent.released
 
 
+NO_GAME = "No game is in play: the harbour's game was ended. When a game is begun, ask again."
+
+
+def _end(g: Game) -> None:
+    assert g.http.post("/api/harbour/end", json={"lose_unsaved": True}).status_code == 200
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
+    """Standard-cases player B's should (1 January 2027): at the harbour's *End the game* the model
+    was told of another game, and was seated and briefed in the World with no game in it."""
+    told: list[str] = []
+    s.b.tell_owner = told.append
+    if held:
+        s.b.wait = 60.0
+        got: dict[str, str] = {}
+        call = threading.Thread(
+            target=lambda: got.update(said=s.b.serve("stand_by", {"until": "eight bells"})),
+            daemon=True,
+        )
+        call.start()
+        until = time.monotonic() + 20
+        while not s.b._in_wait and time.monotonic() < until:
+            time.sleep(0.01)
+        assert s.b._in_wait
+        _end(s.g)
+        call.join(30)
+        said, s.b.wait = got["said"], 0.0
+    else:
+        _end(s.g)
+        said = s.b.serve("readings", {})
+    what = "stand_by waits no more" if held else "readings was not run"
+    assert said == (
+        f"Your call to {what}: the game its station was in has been ended, and no game is in play. "
+        "When a game is begun, your next call asks for the station again."
+    )
+    assert told == [
+        "FreeSail: The game this door's station was in has been ended, and no game is in play. "
+        f"The {OFFICER}'s station is over with it."
+    ]
+    # asked again, it is refused, and not stopped: and nobody is seated where there is no game
+    for _ in range(2):
+        assert s.b.serve("readings", {}) == NO_GAME
+    assert not s.g.driver.world.agents and s.b.phase != M.STOPPED
+    # a game begun, the next call has the station and its brief
+    begun = s.g.http.post(
+        "/api/harbour/start", json={"scenario": "data/scenarios/first-passage.yaml"}
+    )
+    assert begun.status_code == 200, begun.text
+    assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
+    assert OFFICER in s.g.driver.world.agents
+
+
+def test_a_leaving_after_the_games_end_leaves_nothing(s):
+    _end(s.g)
+    said = s.b.serve("stand_down", {"note": "All well."})
+    assert "has been ended" in said and not s.g.driver.world.agents
+
+
+@pytest.mark.parametrize("door", ["mcp", "runner", "api"])
+def test_no_door_is_seated_before_the_harbours_first_game(tmp_path, door):
+    g = Game(tmp_path)
+    harbour = g.http.app.state.harbour
+    harbour.started = False
+    client = GameClient("http://localhost:8000", OFFICER, http=g.http)
+    with pytest.raises(GameError) as why:
+        client.station(WEIGHTS, door)
+    assert why.value.status == 425
+    assert why.value.words == (
+        "No game is in play: the harbour has begun none yet. When a game is begun, ask again."
+    )
+    assert not g.world.agents
+
+
 def test_any_other_door_is_told_too(s):
     """The API's door and the runner ask the game by the same calls, and end on its word."""
     client = s.b.game

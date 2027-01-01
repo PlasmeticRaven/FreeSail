@@ -216,6 +216,13 @@ GAME_REPLACED_WORDS = (
     "Another game has been begun in place of the one this door's station was in. The {name}'s "
     "station of that game is over with it, and this game holds none for this door."
 )
+# ...and where that game was ended and none is in play (the harbour's *End the game*), and what a
+# door is refused with that asks for a station then, or before the harbour's first game.
+GAME_ENDED_WORDS = (
+    "The game this door's station was in has been ended, and no game is in play. The {name}'s "
+    "station is over with it."
+)
+NO_GAME_WORDS = "No game is in play: {why}. When a game is begun, ask again."
 DOORS: dict[str, tuple[str, str]] = {
     "mcp": ("the MCP bridge (freesail.agents.mcp_server)", "the MCP bridge"),
     "runner": ("the local runner (freesail.agents.local)", "the local runner"),
@@ -589,6 +596,9 @@ class Desk:
         self.changed = changed or (lambda: None)
         self.today = today
         self.seats: dict[str, Seat] = {}
+        # why no game is in play, in words, "" while one is: the harbour's to say, whose World with
+        # no game in it seats nobody (`Harbour.no_game`; a desk without a harbour has its game)
+        self.no_game: Callable[[], str] = lambda: ""
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -878,6 +888,9 @@ class Desk:
                 raise DeskError(409, "This launch has no matching station in this game.")
             if launch in self._harbour_mcp_waiting:
                 raise DeskError(425, NOT_ADMITTED_WORDS)
+            if why := self.no_game():
+                # the same answer as "not yet": the door may ask again, and is not stopped
+                raise DeskError(425, NO_GAME_WORDS.format(why=why))
             vessel_id = ""
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
@@ -2619,12 +2632,15 @@ class Desk:
     ) -> Seat:
         """`_seat`, for a call of the model's; and where the seat is of a game that another has
         been begun in place of, no seat: the door is told that the game holds none for it, and
-        asks again. It was answered out of the old game, call after call, and a held call was
-        held to its end (carried fault 551). What is sent into a consent conversation, or after
-        one that has closed, is heard all the same: a no stands wherever it is said."""
+        asks again; or that its game was ended, where none is in play. It was answered out of
+        the old game, call after call, and a held call was held to its end (carried fault 551).
+        What is sent into a consent conversation, or after one that has closed, is heard all the
+        same: a no stands wherever it is said."""
         seat = self._seat(name, key, ship)
         if self._of_this_game(seat) or (reply and seat.phase != STATION):
             return seat
+        if self.no_game():
+            raise DeskError(410, GAME_ENDED_WORDS.format(name=seat.station))
         raise DeskError(404, GAME_REPLACED_WORDS.format(name=seat.station))
 
     def seat_at(self, name: str, ship: str = "") -> Seat | None:

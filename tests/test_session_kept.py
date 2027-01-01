@@ -319,7 +319,11 @@ def test_anyone_else_ends_it(w, road, who):
         h.door_act("stand_down", "to rest", "its own word")
         h = _again(world)
     else:
-        seat_player(world, OFFICER).stand_down_quietly("done")
+        was = world.agents[OFFICER].agent
+        seat = seat_player(world, OFFICER)
+        # (and there and then: not first as a model comes after the player)
+        assert (was.held_over, was.general, was.leaves_said()) == (None, False, [])
+        seat.stand_down_quietly("done")
         h = _again(world)
     assert w.held(h) == (False, False, [])
     if who != "another model first":
@@ -426,6 +430,8 @@ def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
     [
         (["do not tack ship on any account"], True),
         (["belay that"], True),
+        (["shorten sail"], False),
+        (["set the royals"], False),
         (["shorten sail", "belay that"], False),
         (["tack ship", "belay that"], True),
         (["tack ship"], False),
@@ -450,6 +456,50 @@ def test_a_telling_takes_back_what_is_held_over_as_from_an_officer_there(
     assert ("The captain's word to tack ship is taken back." in line) is back
     h = _again(world)
     assert Watch.held(None, h) == (True, True, [] if back else ["tack ship"])
+    after = tmp_path / "after.json"
+    replay.save_to_file(world, after)
+    for other in ROADS:
+        copy = _opened(after, other)
+        assert copy.log.digest() == world.log.digest(), other
+        assert _whole(copy.agents[OFFICER]) == _whole(h), other
+
+
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize(
+    "order, rest",
+    [
+        ("you may tack ship only by day", "only by day"),
+        ("you may tack ship if the land closes", "if the land closes"),
+        ("you may tack ship when I give the word", None),
+        ("tell the officer: you may tack ship only by day", "only by day"),
+        # what gives an empty station more than it has is refused it, or kept to be read
+        ("you may tack ship", ""),
+        ("you may wear ship only by day", ""),
+        ("tell the officer: you may wear ship only by day", ""),
+    ],
+)
+def test_a_bound_put_to_a_leave_is_heard_with_nobody_there(tmp_path, order, rest, road):
+    """Standard-cases player B's edge: the narrowing was refused, and he came back with leave at
+    any hour. Beside each, what the same words leave a seated officer of the same leave."""
+
+    def tack(h: Any) -> list[str]:
+        return [x[3] for x in h.agent.leaves if x[1] == "tack ship"]
+
+    seated = Watch(tmp_path / "seated")
+    seated.g.world.submit(order)
+    world = _opened(_closed(Watch(tmp_path)), road)
+    line = world.submit(order)
+    h = _again(world)
+    assert tack(h) == tack(seated.h) == ([] if rest is None else [rest])
+    assert h.agent.leaves_said() == ([] if rest is None else ["tack ship"])
+    if rest:
+        said = f"The captain's word to tack ship stands now as he last said it: tack ship {rest}."
+        assert said in line.text and line.kind != "order.rejected"
+    elif rest is None:
+        assert "The captain's word to tack ship is taken back." in line.text
+    else:
+        assert "stands now" not in line.text
+        assert (line.kind == "order.rejected") is (not order.startswith("tell"))
     after = tmp_path / "after.json"
     replay.save_to_file(world, after)
     for other in ROADS:
@@ -497,6 +547,20 @@ def test_a_consent_asked_afresh_is_a_new_seating(w):
     assert b.phase == remote.STATION and not w.h.agent.released
     assert w.held() == (False, False, [])
     assert "The deck went back to the captain then" in w.lines("agent.stationed")[-1]
+
+
+def test_a_newer_yes_that_stands_is_no_asking_afresh(w):
+    """What is held over is the captain's word to that model there, and a consent that stands does
+    not undo it, the same yes or a newer one (ruled by the lead, 1 January 2027)."""
+    was = w.held()
+    w.g.driver.replace_world(_opened(_closed(w), "the checkpoint"))
+    w.g.world = w.g.driver.world
+    newer = consent.Record(MODEL, "t", "2027-06-01", consent.YES, answer="Yes.", drill="passed")
+    newer.write(w.tmp / "consent")
+    assert consent.check(MODEL, w.tmp / "consent").date == "2027-06-01"
+    _launch, b, brief = w.session()
+    assert BRIEF in brief and b.phase == remote.STATION
+    assert w.held() == was
 
 
 def test_the_deck_is_taken_back_from_the_officer_it_is_held_over_for(w):

@@ -70,6 +70,7 @@ __all__ = [
     "allow_by_name",
     "disallow_by_name",
     "keep_captains_word",
+    "bound_held_over",
     "take_back_held_over",
     "leaves_of",
 ]
@@ -1325,21 +1326,58 @@ def keep_captains_word(
 
 def take_back_held_over(
     ship: Any, agent: Any, words: str, speaker: dict[str, str] | None = None
-) -> Any:
+) -> str:
     """The captain's word to a station that nobody is at, heard against what is held over for the
-    model that was (`AgentState.held_over`): what it takes back of his leave is ended, as with an
-    officer there. It gives nothing new, since nobody is there to be told; but it counts as his
-    last word, which "belay that" is said of. Returns what it changed (`leave.Change`)."""
-    from freesail.world import leave
-
+    model that was (`AgentState.held_over`): what it takes back of his leave is ended, and what it
+    bounds ("tack ship only by day") is bounded, as with an officer there. It gives nothing new,
+    since nobody is there to be told; but it counts as his last word, which "belay that" is said
+    of. Returns what it changed, in words, "" for nothing."""
     if not agent.held_over:
-        return leave.Change((), ())
+        return ""
     was = {x.text: x for x in _kept(agent)}
     change = keep_captains_word(ship, agent, words, speaker)
-    new = [x for x in _kept(agent) if x.text in change.given]
-    again = [was[x.text]._replace(n=x.n) for x in new if x.text in was]
-    _keep(agent, [*(x for x in _kept(agent) if x not in new), *again])
-    return change._replace(given=())
+    now = []
+    for x in _kept(agent):
+        old = was.get(x.text)
+        if x.text not in change.given:
+            now.append(x)
+        elif old is not None:
+            now.append(x if x.rest and x.rest != old.rest else old._replace(n=x.n))
+    _keep(agent, now)
+    ended = change._replace(given=()).words(agent.station.name)
+    return " ".join(x for x in (ended, _bounded(was, now)) if x)
+
+
+def bound_held_over(ship: Any, agent: Any, grant: Any, said: str) -> str:
+    """`you may <said>` to a station that nobody is at: the leave held over for the same order takes
+    the bound he now puts to it, or is ended where he says no leave by it ("when I give the word"),
+    as with an officer there. Returns what it changed, in words; "", and nothing changed, for a
+    leave that none held over is for, or that puts no new bound to it."""
+    if not agent.held_over:
+        return ""
+    fields = ("bidden", "leaves", "ordered", "heard_upto")
+    kept = {k: getattr(agent, k) for k in fields}
+    was = {x.text: x for x in _kept(agent)}
+    given = allow_by_name(ship, agent, grant, said)
+    now = _kept(agent)
+    bounded = _bounded(was, now)
+    gone = [x for x in was if x not in {y.text for y in now}]
+    if given is None and gone:
+        return f"The captain's word to {'; '.join(gone)} is taken back."
+    if not bounded or any(x.text not in was for x in now):
+        for k, v in kept.items():
+            setattr(agent, k, v)
+        return ""
+    return bounded
+
+
+def _bounded(was: dict[str, Any], now: list[Any]) -> str:
+    """The leaves that stood and have a bound that they had not, in words."""
+    return " ".join(
+        f"The captain's word to {x.text} stands now as he last said it: {x.text} {x.rest}."
+        for x in now
+        if x.text in was and x.rest and x.rest != was[x.text].rest
+    )
 
 
 def _his_word(ship: Any, agent: Any, words: str) -> Any:

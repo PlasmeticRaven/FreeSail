@@ -1792,7 +1792,7 @@ class Bridge:
             try:
                 a = self.game.reply(reply, advance=False)
             except GameError as e:
-                if e.status == 404:
+                if e.status in (404, 410):
                     # the game holds no station for this door (it was restarted): the
                     # held call's poll is answered the same way at once, and this call
                     # takes its turn after it, where the leaving is settled as for any
@@ -1888,8 +1888,8 @@ class Bridge:
                 return self._for_the_word(name, args) + note, True
             except GameError as e:
                 self.tell_owner(f"FreeSail: {e.words}")
-                if e.status == 404:
-                    return self._ask_again_for_the_station(name, token) + note, True
+                if e.status in (404, 410):
+                    return self._ask_again(name, token, e) + note, True
                 if e.status == 409:
                     self.phase = STOPPED
                     self.stopped_words = f"No station is offered in this session: {e.words}"
@@ -1916,14 +1916,14 @@ class Bridge:
                 text, brought = self._one(Reply(calls=(ToolCall(name, args),), raw=raw)), True
         except GameError as e:
             self.tell_owner(f"FreeSail: {e.words}")
-            if e.status == 404:
+            if e.status in (404, 410):
                 if self.launched:
                     self.phase = STOPPED
                     self.stopped_words = "The game no longer holds your assigned MCP seat."
                     return self.stopped_words + note, True
                 # the game holds no station for this door (it was restarted): the bridge
                 # asks for its station again, and the brief comes first (package 37g)
-                return self._ask_again_for_the_station(name, token) + note, True
+                return self._ask_again(name, token, e) + note, True
             if e.status == 409:
                 # the seating's key was refused: another door holds the station now. The
                 # bridge stops, and does not take the seat back of itself.
@@ -2016,13 +2016,18 @@ class Bridge:
             now = f"{a.get('state_words') or 'It is not your turn yet'}: call stand_by to wait."
         return f"{did} {now}{past}"
 
-    def _ask_again_for_the_station(self, name: str, leaving: bool) -> str:
+    def _ask_again(self, name: str, leaving: bool, why: GameError) -> str:
+        return self._ask_again_for_the_station(name, leaving, ended=why.status == 410)
+
+    def _ask_again_for_the_station(self, name: str, leaving: bool, ended: bool = False) -> str:
         """The game answered that it holds no station for this door (package 37g, item
         8; the review's 5.4: the bridge asked for its station once in its life, and after
         a restart of the game every call failed the same way until Claude Desktop was
         restarted). The seating is forgotten and asked for again through the ordinary
         gate, the consent step included; the brief comes first, and the call is not run.
-        A call that was leaving has nothing left to leave, and no station is asked for."""
+        A call that was leaving has nothing left to leave, and no station is asked for. Nor where
+        the game was `ended` and none is in play: the model's next call asks for it, and is
+        answered so until one is begun."""
         self.phase = None  # first: no way out goes beside this with the key forgotten
         self._gave_again = True  # (the brief is given again below, or the session's end)
         self.game.reset()
@@ -2037,12 +2042,18 @@ class Bridge:
             "the game holds no station for this door any more (it was restarted, or "
             "another game was started in its place)"
         )
+        if ended:
+            gone = "the game its station was in has been ended, and no game is in play"
         if leaving or name == "opt_out":
             self.phase = STOPPED
             self.stopped_words = (
                 f"No station is held in this session: {gone}, so there was nothing to leave."
             )
             return self.stopped_words
+        if ended:
+            return (
+                f"{what}: {gone}. When a game is begun, your next call asks for the station again."
+            )
         words = self.contact(self.client)
         if words:
             return f"{what}: {gone}, and the bridge asked for the station again. {words}"

@@ -1276,8 +1276,8 @@ def _keep_word(
     if last is not None and last.agent.released:
         from freesail.world import reports
 
-        change = reports.take_back_held_over(ship, last.agent, words, speaker)
-        ended = f". {change.words(station)}" if change.words(station) else ""
+        ended = reports.take_back_held_over(ship, last.agent, words, speaker)
+        ended = f". {ended}" if ended else ""
     if speaker is not None:
         if speaker["station"] == station:
             raise OrderError(f"The {station} tells itself nothing; tell another station.")
@@ -1418,6 +1418,12 @@ def _deck(
             if change.ended or change.less:
                 return "agent.deck", agent.told_no(rest, change), data
         return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
+    if held.released and (bounded := reports.bound_held_over(ship, held, grant, rest)):
+        # nobody is there, and the leave held over for the model that was takes his bound
+        data = {"station": target, "allowed": grant.verb, "words": grant.words}
+        agent.note(f"{bounded} Nobody was at the station.", kind="agent.deck")
+        said = f"Nobody is at the {target}'s station. {bounded}"
+        return "agent.deck", said, data | {"thing": grant.thing}
     if held.has_deck or not agent.station.has_authority:
         _not_his_already(agent, grant, rest)
     return (
