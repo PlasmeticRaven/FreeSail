@@ -127,6 +127,7 @@ An hour of the game each, on a quiet machine, the trunk `be0302cb0` and the last
 - **The first mend, `f9c2b7f36`, was not enough** (the view's reader, VERDICT-55, and the chart's, VERDICT-32). It gave the eye its easting, and with it the eye carried the place the systems are drawn about: one minute's look at Lisbon dropped the Channel's systems for good. Round a square of ten degrees every ship was left 130 km off on the plane.
 - **The mend now.** In an observed world the plane is laid by the place where the game began, and by nothing of the eye's (`World._plane_pair`). The eye's own sky is read there by its place, as any ship's is. The three lines in `look_at` are out again.
 - **Whose place the systems are drawn about:** the ships'. It is the ship nearest the place they are drawn about already (`World._locate_by_the_ships`), so that it goes along with her, and a ship put into the world far away does not move it. With no ship on the sea it stays. While a hull is followed it is hers, as in every world.
+- **The edge it leaves, older than this:** in any world, `follow` to a ship more than 900 km off takes that place along with the hull followed, and can still drop the systems left behind.
 
 **Tests wanting, now there,** each with the plant that had stayed green, in `tests/test_pinned_sky.py`:
 
