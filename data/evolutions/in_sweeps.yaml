@@ -3,8 +3,8 @@
 # sweeps`.
 
 # Build notes (not served by the library's catalogue): package 90, step A7
-# (docs/design/Design-Ship-Xebec.md §6); freesail/evolutions/sweep_scripts.py. It asks no hands: the
-# men at the sweeps do it.
+# (docs/design/Design-Ship-Xebec.md §6); freesail/evolutions/sweep_scripts.py. It asks no hands of
+# the watch (`hands: 0`, as the reply to the private signal): the men at the sweeps do it.
 id: in_sweeps
 verb: in_sweeps
 work: lay the sweeps in
@@ -14,6 +14,7 @@ params: {}
 preconditions: []
 timing:
   lay_in_s: 90       # laid in and lashed: a minute and a half (judgement)
+crew: {hands: 0}
 on_start: {log: "Avast pulling: the {carried} sweeps laid in."}
 on_complete: {log: "The sweeps are in and lashed, and the men at them free.", kind: ship.sweeps, severity: routine}
 on_fail: {log: "Could not lay the sweeps in: {reason}.", kind: evolution.failed, severity: notable}

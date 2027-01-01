@@ -7,12 +7,13 @@ docs/design/ships-design/pages-liebre.md and pages-zaz4270.md; docs/design/Plan-
 Her truths (Xeb-D §15's X1 to X9) are written here under their letters where they hold on the tree
 as it stands, each a state: X1, her particulars against their sources; X2, a point nearer the wind
 than the brig, read on the polar; X4, her tack and wear with her three lateens changed, her times
-in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones; and
-X6's part the words hash brought, the gale's reduction taking in her lateens and its refusal at
-her last one naming the order that serves (truths 7-1020 and 7-1021). The others wait, in her
+in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones; X5,
+her own sweeps in a calm (truths 7-1188 to 7-1190, and `tests/test_sweeps.py`); and X6's part the
+words hash brought, the gale's reduction taking in her lateens and its refusal at her last one
+naming the order that serves (truths 7-1020 and 7-1021). The others wait, in her
 design's §15 and her report (docs/design/Report-Package90-Xebec.md): X3 (before the wind) and the
-rest of X6 (the gale's small lateens) on A8, X5 (her sweeps) on A7, X7 (her labour) in part, and
-X8's distances on the lookout's words.
+rest of X6 (the gale's small lateens) on A8, X7 (her labour) in part, and X8's distances on the
+lookout's words.
 """
 
 from __future__ import annotations

@@ -553,18 +553,23 @@ def test_her_trader_is_watched_six_a_side_seven_with_the_post():
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Package 116 on her files: every evolution of data/evolutions/ (116), its crew line asked of
+    """Package 116 on her files: every evolution of data/evolutions/ (118), its crew line asked of
     her watch on deck alone, through the muster's own request (`crew.hands`), as the Diana's
-    table is. The polacre of war's watch of 31 mans every numbered evolution; the trader's six
-    are short for 28, as the merchant brig's five are for 21, and her anchor let go by a watch
+    table is. The polacre of war's watch of 31 mans every numbered evolution but the
+    sweeps got out (forty-eight hands by the file; her own twelve want thirty-six); the trader's six
+    are short for 29, as the merchant brig's five are for 22, and her anchor let go by a watch
     too few calls all hands (`let_go_anchor`'s `too_few: all hands`); all hands' work is 28 by
     the files in both. Old: 115, before package 136's `answer_private_signal` (merged with the
     trunk at 11406063), which wants no hands and is enough on both files; no other count moved
-    (measured, 2026-12-18)."""
+    (measured, 2026-12-18). Old: 116, the trader short for 28 and the polacre of war for none,
+    before package 90's `out_sweeps` (forty-eight hands by the file, the ship's own number on a
+    ship that carries them: short on both) and `in_sweeps` (no hands: enough on both); no other
+    count moved (measured, 2027-01-01)."""
     evos = load_directory()
-    assert len(evos) == 116
+    assert len(evos) == 118
     assert evos["answer_private_signal"].crew == {"hands": 0}
-    for path, short in ((HER, 28), (WAR, 0)):
+    assert evos["in_sweeps"].crew == {"hands": 0}
+    for path, short in ((HER, 29), (WAR, 1)):
         spec = load_spec(path)
         by: dict[str, set] = {}
         for watch in (Watch.STARBOARD, Watch.LARBOARD):
@@ -585,8 +590,9 @@ def test_every_evolutions_want_against_her_watches_is_listed():
                 by.setdefault(said, set()).add(name)
         assert len(by["all hands"]) == 28, path
         assert {"tack", "wear", "change_lateen", "weigh_anchor"} <= by["all hands"]
-        assert len(by.get("short", set())) == short, path
-        if short:
+        assert len(by["short"]) == short, path
+        assert "out_sweeps" in by["short"], path
+        if path == HER:
             assert "let_go_anchor" in by["short"]
             assert evos["let_go_anchor"].crew["too_few"] == "all hands"
 

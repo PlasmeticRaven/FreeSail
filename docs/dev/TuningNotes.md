@@ -50945,6 +50945,8 @@ three knots after twenty minutes and under 0.95 of that before noon.
 | `test_hands.py`, work that wants more than the schooner's watch | `back_anchor`, `cat_and_fish_anchor` | and `out_sweeps` | 48 by the file; the ship's own number when ordered |
 | `test_older_checkpoints.py`, what the load says of a kept save | no line of sweeps | the cutter's and the brig's are given theirs, and told of it | `core/gained.py` |
 | `test_checkpoint.py`, the lines said of a playtest save opened | 4 | 5 | the same |
+| `test_polacre.py`, every evolution against her watches: the trader's watch of six | 116: 60 manned whole, 28 short, 28 all hands | 118: 61, 29 and 28 | the two works: none wanted to lay them in, and 48 by the file to get them out |
+| `test_polacre.py`, the same, the polacre of war's watch of 31 | 88, none short, 28 | 89, 1 short, 28 | the same; her own twelve sweeps want 36 |
 
 **The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
 table and above the section in their files; the men to a sweep are a judgement in every row, the

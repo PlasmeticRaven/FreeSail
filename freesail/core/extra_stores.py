@@ -270,6 +270,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.physics.hull", "'hull'"): (WORLD, "plugs"),
     ("freesail.physics.integrate", "'by_hand'"): (WANTING, "the yards braced by hand"),
     ("freesail.physics.oars", "'oars'"): (WORLD, "boat"),
+    ("freesail.physics.oars", "SWEEPS"): (WORLD, "sweeps"),
     ("freesail.physics.sails", "'by_hand_full'"): (WANTING, "the yards braced by hand, full"),
     ("freesail.physics.sails", "'helm_mark'"): (WORLD, "boarding"),
     ("freesail.physics.sails", "'helm_mark_alone'"): (WORLD, "boarding"),
