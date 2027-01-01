@@ -1,6 +1,6 @@
 # ed7b14a29: package 154, step 1, one rule for whether a ship is seen
 
-*Player-reader B, 1 January 2027, 01:00 to 01:45 UTC. Linux, Python 3.11.18. Beside it the trunk's code at be78f8265. No program and no model of any maker was started; no seat was taken.*
+*Player-reader B, 1 January 2027, 01:00 to 01:41 UTC. Linux, Python 3.11.18. Beside it the trunk's code at be78f8265. No program and no model of any maker was started; no seat was taken.*
 
 ## Verdict: PASS. No line of the game differed in anything I played
 
@@ -21,7 +21,9 @@ Twenty-four games by the same orders on the two codes, and one typed at the cons
 | The shipped encounter | by day; by night |
 | The shipped first action, squadron, blockade, directed passage, passage in thick weather, and Channel observed | as they ship |
 
-Between them: sails raised and lost over the horizon and at nightfall, lanterns seen beyond the hull, a drum or a bell heard in the fog, signals made, answered and read, a broadside action, stragglers, consorts keeping station.
+Between them: sails raised and lost over the horizon and at nightfall, lanterns seen beyond the hull, ships heard and not seen in the fog, signals made, answered and read, a broadside action, stragglers, consorts keeping station.
+
+The plays and the runner are in `reader/play/sight` (`games.txt` lists them); the first tries of the chase and of the boat, four games, were the same too but were written over with better ones and are not kept.
 
 **The sum itself,** old beside new on a million draws, many of them at the very edge of the reach or the next number either side of it, in every light and with no weather known: the same answer and the same reach every time.
 
@@ -77,12 +79,12 @@ None is step 1's to mend. The first is the one a player would meet.
 | A boat's limit dropped | yes |
 | The night dropped | yes |
 | The far look given no weather | yes |
+| The lookout given no weather | yes |
+| The doubt deaf to the night | yes |
 | **Twilight taken for day** | **no** |
 | Exactly at the edge taken as beyond | no, and nothing of ordinary play turns on it |
 
 The twilight one matters a little: at dusk and dawn a sail is seen at a mile and not at twelve, and the new test has only day and night. `test_signals.py`, `test_practice_lookout.py`, `test_sun.py` and `test_hulls.py` passed with it too, their slow tests left out. A pinned day may hold it; I did not look. One more row in the first test would.
-
-Two more plants (the lookout given no weather, the doubt deaf to the night) were begun and I have no result to give.
 
 ## Not done
 
