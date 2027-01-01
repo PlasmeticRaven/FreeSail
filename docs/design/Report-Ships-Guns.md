@@ -2,6 +2,46 @@
 
 The plan is `docs/design/Plan-Ships-Guns.md`. The newest entry is first.
 
+## 1 January 2027, later that night: the fight, the wear's words, and the ports by distance (piece B)
+
+All of it in the builder's own copy, off the branch; no pin laid.
+
+**The guns going short of 83 men does not turn a fight.** Her starboard battery at a mark abeam at 200
+m for twenty minutes, sail before guns, the mean of three seeds; the order given five minutes in:
+
+| | As she is | To her source |
+|---|---|---|
+| Steady: rounds, and pounds of shot | 446 rounds, 9,898 lb | 533 rounds, 9,983 lb |
+| With sail shortened | 368 rounds, 8,258 lb | 435 rounds, 8,353 lb |
+| With the ship tacked | 379 rounds, 8,160 lb | 436 rounds, 8,261 lb |
+
+The manoeuvre costs her about a sixth of her fire either way, and she throws one part in a hundred
+more than before in every case: the new 9-pounders, quicker to work than they are heavy, make up for the men
+lent. She throws it farther too. The pinned days she fights are still to be looked at by eye.
+
+**What the log says when the wear fails.** It said, when it began, "Only 28 hands to wear ship; there
+are no more on deck", and at the end only that she would not come to. Now, old beside new:
+
+- "Only 28 hands to wear ship; the rest are at the guns: 'sail before guns' gives them to the sails."
+- "Could not wear: she came round but would not come to, (as before). Her hands are at the guns: 'sail
+  before guns' gives them to the sails."
+
+It is a clause in the runner's own words (`Runner._note_short`, `_fail`), so it serves every ship and
+every work that goes short or fails for that reason, and no other. Tested, the cure too: after the
+failed wear, that order and the wear again bring her round. Her company, her bill and the fifteen minutes
+are as they were. One pinned line moves, in `tests/test_concepcion.py`, which had "there are no more on
+deck" of a three-decker with her crews at their guns.
+
+**Her ports of two sizes are told by distance** (the lead's nudge 991): within the 1,500 m of her lines
+and her carriages, and beyond it every port of a deck is served at its deck's size. Tested each way. The
+page keeps a ship's drawing once it has it, so it now asks for it again, once, as she comes near:
+`askGraphs` in `client/app.js`, and one condition in `shipsIn` of `client/scene.js`.
+
+**For the viewer's builder**, piece B's changes in `client/projection.js` outside the guns' functions:
+one line in `profileHullFigures` and one in `formHullFigures`, where each lays a deck's strake
+(`var ports = profile.ports_m[word];` becomes `portsOfItsSize(profile, word)`), and the new function
+itself, above `portsInSide`.
+
 ## 1 January 2027, night: what the quarterdeck costs her in handling, and two sizes of port (piece B)
 
 The owner has said yes to piece B (V-g82). It is ready in the builder's own copy and off the branch,
