@@ -437,7 +437,7 @@ The primer: chapter 25, after "the log says she is settling", has "and when the 
 
 **522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say.
 
-**538.** `sail_to_chase` in `freesail/orders/navigation.py`: a ship called by her kind is never one surely ours while a stranger answers to the same words.
+**538 is the trunk's now.** Package 148's mend of 565 (`Lookout._none_of_ours`), merged from the trunk, gives no chase of a ship of ours called by her kind, and refuses it with the words that would be hers where no stranger answers. Mine did the first and not the second, and is taken out; truth 7-1172's test holds theirs.
 
 **539.** `across the <ship>'s bows` with any name the deck has, fired from the side she bears on; a name nothing answers to is refused with the sails in sight. `run out the guns` given twice says how many are run out. **Not settled:** why none was run out in the owner's game.
 
@@ -445,7 +445,7 @@ Tests: `tests/test_ships_own_orders_153.py`, truths 7-1171 to 7-1173.
 
 **A fault of mine, found by the older tests and mended before the hash was named:** the new function for the side a ship bears on had the name of an older one in the same file, `_side_of`, and took its place, so that `engage` failed. Its name is `_side_a_bow_lies`. The tests of `engage` that stood already caught it (`test_signals`, `test_between_hulls`, `test_sail_keys_ours`); none of mine gave `engage`, for which there was no need beside theirs.
 
-The primer: chapter 11 (`steer <course>` and `full and by` while she fills away), chapter 15 (`chase the brig` is never a brig of ours while a strange one is in sight), chapter 22 (`fire a shot across the brig's bows`, from the side she bears on).
+The primer: chapter 11 (`steer <course>` and `full and by` while she fills away), chapter 15 (`chase the brig` is never a brig of ours unasked), chapter 22 (`fire a shot across the brig's bows`, from the side she bears on).
 
 ## Group G: the world's ships and what they say (527, 533)
 
@@ -489,7 +489,7 @@ What it protects, that she is told by her own name and class and not by her file
 
 **545.** `decline the pilot` with the cutter in sight and sent away: "the Falmouth cutter in sight is sent home already", and no longer "no pilot's boat is in sight". A pilot's boat hailed answers as one, by a row of her own in `data/captains/hail.yaml`. **Not settled:** why the cutter came on again in the owner's game.
 
-**546.** A sail answers to what she has been called since she was sighted, where no other in sight answers to it now.
+**546.** A sail answers to what she has been called since she was sighted, where no other in sight answers to it now. By her colours she is what she shows now and not what she has hauled down, as 565 has it.
 
 Tests: `tests/test_small_things_153.py`, 20 cases. No test of the trunk was changed for these.
 

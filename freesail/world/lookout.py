@@ -68,6 +68,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -607,6 +608,7 @@ class Lookout:
         elif not edges:
             self._edge_said = False
         self.sightings = found
+        self._keep_lines(world)
         self._had_land = land_now
         self._looked = True
         return lines
@@ -1314,7 +1316,29 @@ class Lookout:
             raise OrderError(ours)
         if s is None:
             raise OrderError(self.sail_refusal(which, float(world.ship.heading), world))
-        return s
+        return self._none_of_ours(world, which, s) if to == "chase" else s
+
+    def _none_of_ours(self, world: Any, which: str, s: Sighting) -> Sighting:
+        """The sail a chase is given of by her kind and her place, `s` the nearest that answers:
+        one known for ours is not chased unasked (the lead, 1 January 2027: "Gave chase to a
+        frigate on the starboard bow" was our consort the Medusa), but the nearest stranger that
+        answers, and where there is none it is refused, with the words that would be hers."""
+        from freesail.orders.errors import OrderError
+
+        def ours(x: Sighting) -> bool:
+            return bool(self.surely_ours(world, self._vessel(world, x)))
+
+        said = read_sail_words(which)
+        if s.seen_as != "sail" or (said is not None and said.ours) or not ours(s):
+            return s
+        rest = [x for x in self.sails_named(which, world, True) if not ours(x)]
+        if rest:
+            return min(rest, key=lambda x: x.judged_m)
+        items = self.strangers(world, float(world.ship.heading)).get("items") or []
+        item = next((i for i in items if str(i["id"]) == str(s.feature.modern)), None)
+        if item is None:
+            return s
+        raise OrderError(self._a_friend_alone(which, item, world))
 
     def make_out(self, world: Any, which: str | None = None) -> tuple[str, dict[str, Any]]:
         """`make her out`: a glass sent aloft, and the answer at once with what the
@@ -1704,12 +1728,15 @@ class Lookout:
 
     # -- for the bearing taken (package 33a, spec M5 §13, §15) ---------------------------
 
-    def find(self, name: str, world: Any = None, stranger: bool = False) -> Sighting | None:
+    def find(
+        self, name: str, world: Any = None, stranger: bool = False, judged: bool = False
+    ) -> Sighting | None:
         """The sighting a name means, for `take a bearing of <mark>` and `the bearing of
         <mark>`: a feature in sight by its period name or its modern one ('the Lizard',
         'Lizard Point'), 'the land' for the nearest land in sight, 'the light' for the
         nearest light; None when nothing in sight answers to it. `stranger`: the order is one
-        given of a stranger (`sails_named`)."""
+        given of a stranger (`sails_named`). `judged`: the nearest sail is the nearest by the
+        lookout's judgement, as with a world in hand it is."""
         key = _key(name)
         if not key:
             return None
@@ -1746,17 +1773,17 @@ class Lookout:
                     or rig in _key(self._sail_known.get(s.feature.id, ""))
                 ]
                 if named:
-                    return min(named, key=lambda s: s.distance_m)
+                    return min(named, key=_as_judged(world or judged))
                 if key not in _SAIL_WORDS and f"the {key}" not in _SAIL_WORDS:
                     return None
                 # 'the cutter' with no cutter made out: the nearest sail, as at 35
-            return min(sails, key=lambda s: s.distance_m) if sails else None
+            return min(sails, key=_as_judged(world or judged)) if sails else None
         if stranger:
             # a name before an id, which may be the same word: our consort's id is no answer
             # while a stranger in sight has given her name
             called = self._so_called(name, world, stranger)
             if called:
-                return min(called, key=lambda s: s.distance_m)
+                return min(called, key=_as_judged(world))
         for s in self.sightings:
             f = s.feature
             if f.id == SHORE_ID:
@@ -1791,7 +1818,7 @@ class Lookout:
         bearing and the distance, each narrowing the sails in sight; the closer where more
         than one remains. None when the words name no sail in sight (or are no sail's)."""
         pool = self.sails_named(words, world, stranger)
-        return min(pool, key=lambda s: s.distance_m) if pool else None
+        return min(pool, key=_as_judged(world)) if pool else None
 
     def sails_named(self, words: str, world: Any = None, stranger: bool = False) -> list[Sighting]:
         """Every sail in sight the words name, by `sail_named`'s rule before the closer is
@@ -1819,6 +1846,8 @@ class Lookout:
         if said is None or not said.name:
             return []
         sails = [s for s in self.sightings if s.seen_as == "sail"]
+        if said.ours:  # 'our consort the Active', and no stranger who has said so
+            sails = [s for s in sails if self.surely_ours(world, self._vessel(world, s))]
         named = [s for s in sails if self.called(s, said.name, world)]
         had = {s.feature.id: self._how_had(s, said.name, world, stranger) for s in named}
         return [s for s in named if had[s.feature.id] == max(had.values())]
@@ -1829,6 +1858,9 @@ class Lookout:
         where the words are no name or another sail in sight has it too. A stranger who said the
         name was hers takes it with her when she goes (into the smoke, over the horizon), and the
         same words would lay the guns on our own ship. Whoever means her names her by her kind."""
+        said = read_sail_words(words)
+        if said is not None and said.ours:
+            return ""  # named as ours: she is meant
         called = sorted(self._so_called(words, world, stranger=True), key=lambda s: s.distance_m)
         ours = [self.surely_ours(world, self._vessel(world, s)) for s in called]
         return ours[0] if ours and all(ours) else ""
@@ -1854,10 +1886,11 @@ class Lookout:
         heading = _heading_deg(world, self)
         pool = list(sails)
         if said.kind:
-            pool = [s for s in sails if self._answers_kind(s, said.kind)]
             # none by what she is known for now: one he has called so since she was sighted ("the
             # lugger", made out since for a chasse-marée; carried fault 546)
-            pool = pool or [s for s in sails if self._was_called(s, said.kind)]
+            pool = [s for s in sails if self._answers_kind(s, said.kind, world)] or [
+                s for s in sails if self._was_called(s, said.kind, world)
+            ]
         if said.quarter is not None and heading is not None:
             pool = [s for s in pool if _in_quarter(s.bearing_deg - heading, said.quarter)]
         if said.bearing_deg is not None:
@@ -1876,7 +1909,9 @@ class Lookout:
             ]
         if said.ward is not None and world is not None:
             pool = [s for s in pool if _on_ward(world, s.bearing_deg, said.ward)]
-        return self._said_exactly(pool, said, heading)
+        if said.ours:
+            pool = [s for s in pool if self.surely_ours(world, self._vessel(world, s))]
+        return _ranked(self._said_exactly(pool, said, heading), said.rank)
 
     def _said_exactly(
         self, pool: list[Sighting], said: SailWords, heading: float | None
@@ -1950,15 +1985,32 @@ class Lookout:
         )
         return 2 if sure != stranger else 1
 
-    def _was_called(self, s: Sighting, kind: tuple[str, ...]) -> bool:
+    def _was_called(self, s: Sighting, kind: tuple[str, ...], world: Any = None) -> bool:
+        """Whether the kind said is one she has been called by since she was sighted: of her rig and
+        her build, and never of colours she has hauled down since (carried fault 565)."""
         called = (self.__dict__.get("_sail_called") or {}).get(s.feature.id, ())
-        return any(set(kind) <= set(_kind_tokens(words)) for words in called)
+        nations = getattr(getattr(world, "nations", None), "nations", None) or {}
+        colours = {w for n in nations.values() for w in _kind_tokens(n.adjective)}
+        said = [w for w in kind if w not in colours]
+        if not said or not any(
+            set(said) <= set(_kind_tokens(words.split(",")[0])) for words in called
+        ):
+            return False
+        return all(self._answers_kind(s, (w,), world) for w in kind if w in colours)
 
-    def _answers_kind(self, s: Sighting, kind: tuple[str, ...]) -> bool:
+    def _answers_kind(self, s: Sighting, kind: tuple[str, ...], world: Any = None) -> bool:
         """Whether every word of the kind said is among the words made out of her so far
         (her sighting's name and what the tops and the glass have made out), a rig word
-        alone as 36 read it (a part of a word made out: 'brig' in 'brig-sloop')."""
-        made = _key(s.feature.name) + " " + _key(self._sail_known.get(s.feature.id, ""))
+        alone as 36 read it (a part of a word made out: 'brig' in 'brig-sloop'). Her colours are
+        those she shows now, as the strangers' list gives them, and not those she was made out
+        under: one that hauled down British and hoisted French answered to "the British frigate"
+        still, and to "the French frigate" nobody did (carried fault 565)."""
+        known = self._sail_known.get(s.feature.id, "")
+        level = self._sail_said.get(s.feature.id)
+        v = self._vessel(world, s) if world is not None and level is not None else None
+        if v is not None:
+            known = v.words_at(level)
+        made = _key(s.feature.name) + " " + _key(known)
         if len(kind) == 1 and kind[0] in _RIG_WORDS:
             return _RIG_WORDS[kind[0]] in made
         have = set(_kind_tokens(made))
@@ -1981,6 +2033,463 @@ class Lookout:
             # the lead's nudge 290: "the strangers are listed" listed none)
             return f"Nothing in sight answers to {words!r}."
         return f"Nothing in sight answers to {words!r}; the strangers: {listed}."
+
+    # -- which of two, before the guns are laid (carried fault 565) ----------------------
+
+    def meant(
+        self, words: str, world: Any, engaged: Any = None, given: bool = True
+    ) -> tuple[str, Sighting | None]:
+        """For an order that lays guns or boarders on a sail: (the question that is asked in its
+        place, None) where the words given answer to more than one; ('', the sail herself) where
+        one is plainly meant; ('', None) where none that has not struck answers to them. The sail
+        is handed on as she is, and never by words for her again: put back into the lookout's line,
+        which has neither her colours nor her name, she was lost to the friend beside her, who was
+        the nearer (the play reader on 9c4fd5e7e: "lay her aboard: the French frigate" went to the
+        British one).
+
+        One is, where she is the only one not struck that they answer to, whoever she is: a
+        captain may have his reasons. She is too where she is near and every other they answer to
+        is more than `FAR_BEYOND` times as far off ("the sail on the bow" is the frigate close
+        aboard and no speck beyond her), but only where the deck has her for an enemy: one known
+        for ours, under colours not at war with us or showing none may be a friend, and a friend
+        is the one the guns were laid on. Nor is such a one taken where she alone answers to the
+        bearing and the distance said, and another does to all the rest: the words were the
+        enemy's line a minute or two ago, she has closed since, and it is our friend who fits it
+        now (the play reader's case, 17 times in 19).
+
+        A friend, one of ours or under colours not at war with us, is never taken unasked where
+        another sail may be meant; and one of ours, or under our own colours, is not though she
+        alone answers (the lead, 1 January 2027; player A's play: the enemy had drawn abeam, and a
+        brig of our own convoy lay where she had been): only words that have her colours or her
+        name are hers. A neutral who alone answers is taken, and he is told what it is to fire into
+        her (truth 7-141). And words that were a sail's line within `LINES_KEPT` minutes, and are
+        nobody's now, are asked about, and never given to whoever has come to lie there.
+
+        But the ship the guns are laid on already (`engaged`, her id) is the one meant wherever she
+        answers, and nothing is asked: "the frigate", said again of the ship he is fighting, was
+        asked about every time, 60 of player A's 84 askings (the lead, 1 January 2027). Only where
+        she has drawn off, and an enemy who answers too is nearer by the same `FAR_BEYOND`, is it
+        asked: nothing takes the guns' mark off a ship five miles away, and the one alongside was
+        never fought (the play reader, the same day). And it is the enemy engaged: with the guns on
+        a friend or a neutral, it is asked as soon as an enemy answers too (player A: "the frigate"
+        stayed the Dane he had fired on once).
+
+        And a question that is asked is answerable in the words it asks for, and an answer to it is
+        never met by the same question (the lead, 1 January 2027, on player A's play: an enemy had
+        shifted to British colours near a British ship, and her own line, "the farther frigate" and
+        "the British frigate" were each asked about again, so the guns were never laid). So a sail
+        named in answer is taken, whatever colours she shows (`_answered`), and so is one whose
+        whole line as the lookout has it now is given, where it was no other's in the last minutes;
+        but one known for ours is taken only as ours.
+
+        Not `given`, the words are only read (`orders.sails.named`, for the page's keys and the
+        door's refusals): nobody is asked anything, and no question is opened or closed."""
+        question = self._question(world, words)
+        rule, sails = self._meant(words, world, engaged, question)
+        if rule == ASK:
+            why = f"answer to {quoted_words(words)!r}"
+            if not given:
+                return self._which(sails, why, world), None
+            return self._ask(sails, why, world, words), None
+        if rule == A_FRIEND:
+            return self._a_friend_alone(words, sails[0], world), None
+        if given and question is not None and sails:
+            question["answered"] = quoted_words(words)
+        return "", self.sail_of(sails[0]["id"]) if sails else None
+
+    def _meant(
+        self, words: str, world: Any, engaged: Any, question: dict[str, Any] | None
+    ) -> tuple[str, list[dict[str, Any]]]:
+        """`meant`'s rule alone, with nothing said and nothing kept: `SHE` and the sail meant, or no
+        sail; `ASK` and those to ask of; or `A_FRIEND` and the friend who alone answers and is not
+        taken. `question` is the one that is open (`_question`), or None."""
+        answer = self._fit_to_fight(words, world)
+        mark = next((i for i in answer if engaged and str(i["id"]) == str(engaged)), None)
+        if mark is not None:
+            rivals = self._rivals(mark, answer, world)
+            return (ASK, rivals) if rivals else (SHE, [mark])
+        told = self._answered(words, world, question) or self._her_line_alone(words, world, answer)
+        if told is not None:
+            known_ours = self._known_ours(world, told)
+            named = not known_ours or self._named_a_friend(words, told, world)
+            return SHE if named else A_FRIEND, [told]
+        asked: list[dict[str, Any]] = []
+        said = read_sail_words(words)
+        plain = said is not None and (said.rank is not None or said.ours)
+        friends = bool(answer) and all(self._no_enemy(world, i) for i in answer)
+        if friends and len(answer) == 1 and not self._named_a_friend(words, answer[0], world):
+            bare = said and replace(
+                said, rank=None, quarter=None, bearing_deg=None, distance_m=None
+            )
+            alike = self._fit_to_fight(words, world, placed=False, bare=bare)
+            others = {str(i["id"]): i for i in alike}
+            others |= {str(i["id"]): i for i in self._were_said(words, world)} | {
+                str(answer[0]["id"]): answer[0]
+            }
+            ranked = said is not None and said.rank is not None  # "the nearer" has been said
+            if len(others) > 1 and not ranked:
+                asked = sorted(others.values(), key=lambda i: i["judged_m"])
+            elif len(others) > 1 or self._of_our_side(world, answer[0]):
+                return A_FRIEND, answer
+        elif plain:
+            pass  # "the nearer frigate" is one, and is said to be she
+        elif answer and (were := self._were_said(words, world)):
+            both = {str(i["id"]): i for i in (*answer, *were)}
+            asked = sorted(both.values(), key=lambda i: i["judged_m"]) if len(both) > 1 else []
+        elif len(answer) == 1 and not self._an_enemy(world, answer[0]):
+            loose = self._fit_to_fight(words, world, placed=False)
+            if any(self._an_enemy(world, i) for i in loose):
+                asked = loose
+        elif len(answer) > 1:
+            near = answer[0]
+            close = [i for i in answer if i["judged_m"] <= FAR_BEYOND * near["judged_m"]]
+            if len(close) > 1:
+                asked = close
+            elif not self._an_enemy(world, near):
+                asked = answer
+        return (ASK, asked) if asked else (SHE, answer[:1])
+
+    def _rivals(
+        self, mark: dict[str, Any], items: list[dict[str, Any]], world: Any
+    ) -> list[dict[str, Any]]:
+        """The ship engaged, `mark`, and those of `items` that may be meant as well as she, the
+        nearest first; [] where she alone is. An enemy may be, or one that shows no colours, never
+        a friend: any, where she is no enemy herself, and else one that she is more than
+        `FAR_BEYOND` times as far off as."""
+        friend = self._no_enemy(world, mark)
+        also = [
+            i
+            for i in items
+            if str(i["id"]) != str(mark["id"])
+            and not self._no_enemy(world, i)
+            and (friend or mark["judged_m"] > FAR_BEYOND * i["judged_m"])
+        ]
+        return sorted([mark, *also], key=lambda i: i["judged_m"]) if also else []
+
+    def _question(self, world: Any, words: str = "") -> dict[str, Any] | None:
+        """The question last asked of whoever gives the order in hand, while it is open (the
+        minutes a line is kept, `LINES_KEPT`), or None; answered, it is closed but to the words
+        that answered it, said again."""
+        open_ = self.__dict__.get("_asked")
+        if not open_ or open_["by"] != _asker(world):
+            return None
+        if "answered" in open_ and open_["answered"] != quoted_words(words):
+            return None
+        return open_ if int(world.clock.tick) - open_["tick"] <= 60 * LINES_KEPT else None
+
+    def _ask(self, asked: list[dict[str, Any]], why: str, world: Any, words: str = "") -> str:
+        """The question asked, and kept with each sail's line as it told of her, and whom it was
+        asked of; asked again of the same sails, it gives the very words for each."""
+        before, heading = self._question(world), _heading_deg(world, self)
+        sails = {str(i["id"]): self.sail_of(i["id"]) for i in asked}
+        lines = {vid: _line_of(s, heading) for vid, s in sails.items() if s is not None}
+        self._asked = {
+            "by": _asker(world),
+            "tick": int(world.clock.tick),
+            "of": quoted_words(words),
+            "lines": lines,
+        }
+        again = before is not None and set(before["lines"]) == set(lines)
+        return self._which(asked, why, world, again)
+
+    def _answered(
+        self, words: str, world: Any, question: dict[str, Any] | None
+    ) -> dict[str, Any] | None:
+        """The sail these words name in answer to the open question: the one of those it told of
+        that they fit, by her line as it was told him, or as the lookout has her now; None where
+        there is no question, or they fit none of them, or more than one, or where one of them has
+        struck or is out of sight, for words that fitted both then name the other by default. The
+        words that raised the question, said again, are no answer to it, unless they are a whole
+        line, which is asked about once."""
+        said = read_sail_words(words)
+        if question is None or said is None:
+            return None
+        if question["of"] == quoted_words(words) and not _whole_line(said):
+            return None
+        hers: dict[str, tuple[str, int, str]] = question["lines"]
+        bare = replace(said, rank=None, quarter=None, bearing_deg=None, distance_m=None)
+        alike = self._fit_to_fight(words, world, placed=False, bare=bare)
+        alike = [i for i in alike if str(i["id"]) in hers]
+        if not set(hers) <= {str(i["id"]) for i in self._fit_to_fight("the sail", world)}:
+            return None
+        if said.quarter or said.bearing_deg is not None or said.distance_m:
+            now = {str(i["id"]) for i in self._fit_to_fight(words, world)}
+            then = [i for i in alike if _answers_line(said, hers[str(i["id"])])]
+            alike = then if len(then) == 1 else [i for i in alike if str(i["id"]) in now]
+        alike = _ranked(alike, said.rank, lambda i: i["judged_m"])
+        return alike[0] if len(alike) == 1 else None
+
+    def _her_line_alone(
+        self, words: str, world: Any, answer: list[dict[str, Any]]
+    ) -> dict[str, Any] | None:
+        """The sail whose whole line this is now, her quarter, her bearing and her distance, where
+        she alone answers to it and no other sail it may be had the same line in the last minutes
+        (`_keep_lines`): that one's order is for her, and a friend may have come to lie there."""
+        said = read_sail_words(words)
+        if said is None or len(answer) != 1 or not _whole_line(said):
+            return None
+        others = self._were_said(words, world, now_too=True)
+        return answer[0] if all(str(i["id"]) == str(answer[0]["id"]) for i in others) else None
+
+    def _known_ours(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether the deck knows a sail for one of ours (`surely_ours`), whatever she shows."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        return bool(self.surely_ours(world, v))
+
+    def _call_for(self, item: dict[str, Any], world: Any) -> str:
+        """Words that name a sail for the guns and the boarders, tried by `_meant` itself before
+        they are offered: as ours, by her colours, as the nearer or the farther of those that show
+        them, by the name she gave, or by her line; "" where none of them has her alone."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        name = str(getattr(v, "name", "") or "").removeprefix("the ").removeprefix("The ")
+        ours = _ours(world, v, _deck_id(world))
+        kind = str(item.get("known") or "a sail").split(";")[0].split(",")[0]
+        kind = kind.removeprefix("a ").removeprefix("an ")
+        shown, nations = item.get("nation"), getattr(world, "nations", None)
+        given = self.ident_name(f"sail:{item['id']}")
+        question, calls = self._question(world), []
+        if ours:
+            calls.append(f"our {'consort' if 'consort' in ours else 'prize'} the {name}")
+        flying = nations.get(str(shown)).adjective + " " if shown and nations is not None else ""
+        if flying:
+            calls.append(f"the {flying}{kind}")
+        ranks = ("nearer", "farther", "second nearest")
+        calls += [f"the {r} {flying}{kind}" for r in ranks]
+        if given:
+            calls.append(f"the {given.removeprefix('the ').removeprefix('The ')}")
+        calls.append(
+            f"the {kind} {item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+        )
+        calls += [f"the {r} {kind}" for r in ranks]
+        # first as if nothing had been asked, so that the words serve whenever they are given
+        for asked in (None, question) if question is not None else (None,):
+            for call in calls:
+                rule, sails = self._meant(call, world, None, asked)
+                if rule == SHE and [str(i["id"]) for i in sails] == [str(item["id"])]:
+                    return call
+        return ""
+
+    def _of_our_side(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether a sail is one of ours to the deck, or shows our own colours."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        ports = getattr(world, "dealings", None)
+        own = str(getattr(ports, "ship_nation", "") or "")
+        return bool(self.surely_ours(world, v)) or (bool(own) and item.get("nation") == own)
+
+    def _named_a_friend(self, words: str, item: dict[str, Any], world: Any) -> bool:
+        """Whether the words name a friend for what she is: by the colours she shows, by her name,
+        or as ours ('our consort the Active')."""
+        said = read_sail_words(words)
+        if said is None:
+            return False
+        shown = str(item.get("nation") or "")
+        nations = getattr(world, "nations", None)
+        hers = _kind_tokens(nations.get(shown).adjective.lower()) if shown and nations else ()
+        by_colours = bool(hers) and all(w in said.kind for w in hers)
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        if said.ours or self.surely_ours(world, v):
+            return said.ours  # one of ours is meant only where she is called so
+        return by_colours or bool(self._so_called(words, world, True))
+
+    def _a_friend_alone(self, words: str, item: dict[str, Any], world: Any) -> str:
+        """What is said in the order's place where a friend alone answers to the words."""
+        call = self._call_for(item, world)
+        end = f": say {call!r} if you mean her" if call else ""
+        return (
+            f"Only a friend answers to {quoted_words(words)!r}: {self.told_apart(item, world)}. "
+            f"The order is not given{end}."
+        )
+
+    def _were_said(self, words: str, world: Any, now_too: bool = False) -> list[dict[str, Any]]:
+        """The sails in sight that may be fought whose line these words were within the last
+        minutes (`_keep_lines`), every clause of them, where they are no sail's line now; [] for
+        words that say nothing of where she is."""
+        said = read_sail_words(words)
+        if said is None or not (said.quarter or said.bearing_deg is not None or said.distance_m):
+            return []
+        heading = _heading_deg(world, self)
+        bare = replace(said, rank=None, quarter=None, bearing_deg=None, distance_m=None)
+        alike = self._fit_to_fight(words, world, placed=False, bare=bare)
+        sails = {str(i["id"]): self.sail_of(i["id"]) for i in alike}
+        now = (s for s in sails.values() if s is not None and not now_too)
+        if any(_answers_line(said, _line_of(s, heading)) for s in now):
+            return []
+        kept = self.__dict__.get("_lines") or {}
+        return [
+            i
+            for i in alike
+            if any(_answers_line(said, line) for _tick, *line in kept.get(f"sail:{i['id']}", ()))
+        ]
+
+    def _keep_lines(self, world: Any) -> None:
+        """Each sail's line as he would say it now, kept `LINES_KEPT` looks (a look a minute), for
+        an order given by the words of a minute or two ago (`_were_said`)."""
+        heading, tick = _heading_deg(world, self), int(world.clock.tick)
+        kept = self.__dict__.get("_lines") or {}
+        now = {s.feature.id: s for s in self.sightings if s.seen_as == "sail"}
+        self._lines = {
+            fid: [*kept.get(fid, ()), (tick, *_line_of(s, heading))][-LINES_KEPT:]
+            for fid, s in now.items()
+        }
+
+    def _which(self, asked: list[dict[str, Any]], why: str, world: Any, again: bool = False) -> str:
+        """The question that is asked in an order's place, each sail as she can be told; `again`,
+        where it has just been asked, with the words that name each."""
+        named = [self.told_apart(i, world) for i in asked]
+        count = {2: "Two", 3: "Three", 4: "Four"}.get(len(asked), "Several")
+        by = "the nearer or the farther" if len(asked) == 2 else "the nearest or the second nearest"
+        # asked for by what does tell them apart: two may show one nation's colours, or lie on one
+        # bearing at one distance by the lookout's judgement, and be told by the nearer alone
+        told = {
+            "her colours": [i.get("nation") or "" for i in asked],
+            "her bearing": [(i["relative"], i["bearing"]) for i in asked],
+            "her distance": [i["estimate"] for i in asked],
+        }
+        ways = [way for way, of in told.items() if len(set(of)) == len(of)]
+        listed = " or ".join(filter(None, [", ".join(ways[:-1]), *ways[-1:]]))
+        how = f"say which, by {listed}, or as {by}" if ways else f"say which, as {by}"
+        calls = [self._call_for(i, world) for i in asked] if again else []
+        if calls and all(calls):
+            how = f"say {', '.join(map(repr, calls[:-1]))} or {calls[-1]!r}"
+        return (
+            f"{count} sail {why}: {'; '.join(named[:-1])}; and {named[-1]}. The order is given for "
+            f"none of them: {how}."
+        )
+
+    def sail_of(self, vessel_id: Any) -> Sighting | None:
+        """The sail in sight that a vessel is, or None."""
+        vid = str(vessel_id or "")
+        mine = (s for s in self.sightings if s.seen_as == "sail" and str(s.feature.modern) == vid)
+        return next(mine, None) if vid else None
+
+    def her_to_fight(self, world: Any, engaged: Any = None) -> tuple[str, Sighting | None]:
+        """ "Her", where an order for the boarders names no sail, as `meant` answers: the ship the
+        guns are laid on (`engaged`, her id), unless another may be meant as well (`_rivals`), when
+        it is asked; with none, the chase in hand; with none, the rule
+        for words that answer to every sail in sight: the nearest, if she is an enemy and every
+        other is more than `FAR_BEYOND` times as far off, and else it is asked which; none where
+        no enemy is made out. Never one that has struck, nor, but for the ship engaged, one known
+        for a friend (`_no_enemy`). The helm went over for the
+        nearest stranger, a friend, with the guns on the enemy (carried fault 565)."""
+        from freesail.world import relations as R
+
+        def unstruck(s: Sighting | None) -> bool:
+            v = None if s is None else R.ship_of(world, str(s.feature.modern))
+            return s is not None and not (v is not None and R._struck(v))
+
+        sail = self.sail_of(engaged)
+        if unstruck(sail):
+            afloat = self._fit_to_fight("the sail", world)
+            mark = next((i for i in afloat if str(i["id"]) == str(engaged)), None)
+            rivals = self._rivals(mark, afloat, world) if mark is not None else []
+            if rivals:
+                return self._ask(rivals, "may be meant by 'her'", world), None
+            return "", sail
+        heading = math.radians(_heading_deg(world, self) or 0.0)
+        found, in_hand = [], []
+        chased = getattr(self, "_chases", None) or {}
+        knows = getattr(getattr(world, "captain", None), "_known_enemy", None)
+        for i in self.strangers(world, heading).get("items") or []:
+            s = self.sail_of(i["id"])
+            if not unstruck(s) or self.surely_ours(world, self._vessel(world, s)):
+                continue
+            i = i | {"judged_m": float(s.judged_m), "sail": s}
+            if s.feature.id in chased and not (callable(knows) and knows(i) is False):
+                in_hand.append(i)  # he gave chase to her himself, whatever colours she shows
+            if not self._no_enemy(world, i):
+                found.append(i)
+        if in_hand:
+            return "", max(in_hand, key=lambda i: chased[i["sail"].feature.id][0])["sail"]
+        found.sort(key=lambda i: i["judged_m"])
+        if not any(self._an_enemy(world, i) for i in found):
+            return "", None
+        close = [i for i in found if i["judged_m"] <= FAR_BEYOND * found[0]["judged_m"]]
+        if len(close) == 1 and not self._an_enemy(world, close[0]):
+            close = found
+        if len(close) > 1:
+            return self._ask(close, "may be meant by 'her'", world), None
+        return "", found[0]["sail"]
+
+    def _fit_to_fight(
+        self, words: str, world: Any, placed: bool = True, bare: SailWords | None = None
+    ) -> list[dict[str, Any]]:
+        """The sails in sight the words answer to that have not struck, as `strangers` lists
+        them, the nearest by the lookout's judgement first; not `placed`, to the words but for
+        where they have her: the quarter, which a fight changes soonest, the bearing and the
+        distance. `bare`, the words already so."""
+        from freesail.world import relations as R
+
+        heading = math.radians(_heading_deg(world, self) or 0.0)
+        items = {str(i["id"]): i for i in self.strangers(world, heading).get("items") or []}
+        said = read_sail_words(words)
+        rank = (bare or said).rank if said is not None else None
+        sails = [s for s in self.sightings if s.seen_as == "sail"]
+        if said is None or self._so_called(words, world, True):
+            found = self.sails_named(words, world, True)
+        else:  # the nearer of those that may be fought, and not of them all
+            said = replace(said, rank=None)
+            if not placed:
+                said = bare or replace(said, quarter=None, bearing_deg=None, distance_m=None)
+            found = self.narrowed(sails, said, world)
+        out = []
+        for s in found:
+            vid = str(s.feature.modern)
+            v = R.ship_of(world, vid)
+            if vid in items and not (v is not None and R._struck(v)):
+                out.append(items[vid] | {"judged_m": float(s.judged_m)})
+        return _ranked(sorted(out, key=lambda i: i["judged_m"]), rank, lambda i: i["judged_m"])
+
+    def _an_enemy(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether the deck has a sail for an enemy: by her shot, the private signal or the hail,
+        or by colours at war with our own; one that shows none is no more than a stranger."""
+        knows = getattr(getattr(world, "captain", None), "_known_enemy", None)
+        enemy = knows(item) if callable(knows) else None
+        if enemy is not None or self._no_enemy(world, item):
+            return bool(enemy)
+        return bool(item.get("nation"))
+
+    def _no_enemy(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether the deck knows a sail for ours or for a friend, or sees on her the colours of a
+        nation that is not at war with our own; not one that it knows for an enemy under them, by
+        her shot, the private signal or the hail (`Captain._known_enemy`)."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        if self.surely_ours(world, v):
+            return True
+        knows = getattr(getattr(world, "captain", None), "_known_enemy", None)
+        enemy = knows(item) if callable(knows) else None
+        if enemy is not None:
+            return not enemy
+        own = getattr(getattr(world, "dealings", None), "ship_nation", None)
+        nations = getattr(world, "nations", None)
+        shown = item.get("nation")
+        return bool(shown and own and nations and not nations.at_war(str(shown), str(own)))
+
+    def told_apart(self, item: dict[str, Any], world: Any) -> str:
+        """A sail in sight (an item of `strangers`) in words that tell her from another: her name
+        where the deck has it, or her kind; where she lies, how far off, and her colours."""
+        kind = str(item.get("known") or "a sail").split(";")[0].split(",")[0]
+        name = self.ident_name(f"sail:{item['id']}")
+        who = f"the {name.removeprefix('the ').removeprefix('The ')}, {kind}" if name else kind
+        return f"{who}, {self.where_and_whose(item, world)}"
+
+    def where_and_whose(self, item: dict[str, Any], world: Any) -> str:
+        """Where she lies, how far off and whose she is: 'on the starboard bow, bearing NNE,
+        distant four cables, under French colours'."""
+        said = f"{item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        ours = _ours(world, v, _deck_id(world))
+        if ours:
+            return f"{said}, {ours}"
+        shown, nations = item.get("nation"), getattr(world, "nations", None)
+        if not shown or nations is None:
+            return f"{said}, her colours not made out"
+        return f"{said}, under {nations.get(str(shown)).adjective} colours"
 
     # -- the readings -------------------------------------------------------------------
 
@@ -2074,6 +2583,16 @@ SAIL_BY_NAME = True
 BEARING_SLACK_DEG = 1.5 * units.rad_to_deg(units.POINT)
 DISTANCE_SLACK = 2.0
 QUARTER_SLACK_POINTS = 1.0
+# Of the sails that an order for the guns or the boarders answers to, one this many times as far
+# off as the nearest is not the one meant (judgement: a frigate at four cables and a brig at a
+# mile are no two that a captain confuses; at four and six he may)
+FAR_BEYOND = 2.0
+# How many of his looks, one a minute, a sail's line is kept for the words of an order (judgement:
+# an order is given by a line read two or three minutes ago, and by five a fight has changed)
+LINES_KEPT = 5
+# What `Lookout._meant` rules of an order's words: the sail is meant; it is asked which; or a friend
+# alone answers, and is not taken
+SHE, ASK, A_FRIEND = "she", "ask", "a friend"
 _MIDDLE_LINE = ("ahead", "astern")  # the quarters that have no side
 
 # The words that name no particular sail: with no clause, the nearest; with one, the sail
@@ -2115,6 +2634,8 @@ class SailWords:
     bearing_deg: float | None = None
     distance_m: float | None = None
     ward: str | None = None  # 'leeward' or 'windward' of us
+    ours: bool = False  # 'our consort', 'our prize': one of ours is meant
+    rank: int | None = None  # of those that answer to the rest, by distance: 0 the nearer
 
     @property
     def placed(self) -> bool:
@@ -2123,10 +2644,31 @@ class SailWords:
         return any(clause is not None for clause in clauses)
 
 
+# which of several alike, by how far off the lookout judges them (carried fault 565: two enemies
+# alike in every word of his could be fought by no words at all); -1 the last
+RANKS = {
+    "nearer": 0,
+    "nearest": 0,
+    "second nearest": 1,
+    "third nearest": 2,
+    "fourth nearest": 3,
+    "fifth nearest": 4,
+    "farther": -1,
+    "farthest": -1,
+    "further": -1,
+    "furthest": -1,
+}
+_OURS_FORM = re.compile(r"^our (?:own )?(?:consorts?|prize|ship)\b(?:\s+the\b)?\s*")
+_RANK_FORM = re.compile(
+    rf"^(?P<rank>{'|'.join(sorted(RANKS, key=len, reverse=True))})\b"
+    r"(?:\s+(?:one|of (?:the )?(?:two|three|four|them|those)))?\s*"
+)
+
+
 def read_sail_words(words: str) -> SailWords | None:
     """The words an order names a sail by, read as the lookout says her ('the brig on the
     larboard quarter, bearing NE by N, distant a mile'), commas or none, the clauses in any
-    order; None for no words."""
+    order, and 'the nearer' or 'the farther' of them before the kind; None for no words."""
     text = " ".join(str(words or "").lower().replace("’", "'").translate(_PUNCTUATION).split())
     if not text:
         return None
@@ -2161,8 +2703,16 @@ def read_sail_words(words: str) -> SailWords | None:
     while words_left and words_left[-1] in ("and", "the", "a", "an", "which", "that", "is"):
         words_left = words_left[:-1]
     left = " ".join(words_left)
+    m = _OURS_FORM.match(left)
+    ours = m is not None
+    left = left[m.end() :] if m is not None else left
+    m = _RANK_FORM.match(left)
+    rank = RANKS[m.group("rank")] if m is not None else None
+    left = left[m.end() :] if m is not None else left
     kind: tuple[str, ...] = () if left in _ANY_SAIL else tuple(_kind_tokens(left))
     return SailWords(
+        ours=ours,
+        rank=rank,
         name="" if left in _ANY_SAIL else left,
         kind=kind,
         quarter=quarter,
@@ -2330,6 +2880,63 @@ def _kind_tokens(text: str) -> list[str]:
 
 def _wrap_deg(d: float) -> float:
     return (d + 180.0) % 360.0 - 180.0
+
+
+def _line_of(s: Sighting, heading: float | None) -> tuple[str, int, str]:
+    """Where the lookout says a sail is: the quarter, the point she bears on, how far off."""
+    relative = "" if heading is None else relative_words(math.radians(s.bearing_deg - heading))
+    return (
+        relative,
+        units.nearest_point_index(math.radians(s.bearing_deg)),
+        estimate_words(s.judged_m),
+    )
+
+
+def _whole_line(said: SailWords) -> bool:
+    """Whether the words have all that the lookout says of where a sail is."""
+    return bool(said.quarter and said.bearing_deg is not None and said.distance_m)
+
+
+def _answers_line(said: SailWords, line: Sequence[Any]) -> bool:
+    """Whether a sail's line (`_line_of`) has every clause said of where she is: her quarter, her
+    bearing and her distance."""
+    relative, point, judged = line
+    if said.quarter is not None:
+        part, side = said.quarter
+        if ("abeam" if part == "beam" else part) not in relative:
+            return False
+        if side is not None and side not in relative and part not in _MIDDLE_LINE:
+            return False
+    if said.bearing_deg is not None:
+        if point != units.nearest_point_index(math.radians(said.bearing_deg)):
+            return False
+    return said.distance_m is None or judged == estimate_words(said.distance_m)
+
+
+def _asker(world: Any) -> str:
+    """Who gives the order in hand (`World.submit`), "" where it is nobody's."""
+    from freesail.core.world import ORDER_ACTOR
+
+    extra = getattr(getattr(world, "ship", None), "extra", None)
+    return str(extra.get(ORDER_ACTOR) or "") if isinstance(extra, dict) else ""
+
+
+def _ranked(pool: list[Any], rank: int | None, far: Any = None) -> list[Any]:
+    """The one of `pool` that 'the nearer', 'the second nearest' or 'the farther' is, by the
+    lookout's judgement (`far`, of an item, where they are no sightings); all of it where no such
+    word was said, and none where it has not so many."""
+    if rank is None:
+        return pool
+    near = sorted(pool, key=far or (lambda s: s.judged_m))
+    return near[rank:][:1]
+
+
+def _as_judged(world: Any) -> Callable[[Sighting], float]:
+    """How near a sail is, for an order that names one of several: by the lookout's own estimate,
+    which is all that the deck knows of it and what he says of her, and never the true distance
+    (carried fault 565: the boarders went by the one and the guns by the other). The rules
+    captain's own reading of his lookout, which hands no world, is as it was."""
+    return (lambda s: s.judged_m) if world else (lambda s: s.distance_m)
 
 
 def _heading_deg(world: Any, lookout: Any) -> float | None:

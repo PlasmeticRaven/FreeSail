@@ -655,7 +655,9 @@ def _to_full(vessel: Any) -> None:
 
             laid_at_her_anchor(crew)
         brain.fold_in(crew.captain)
-    seated = any(not h.agent.released for h in crew.agents.values())
+    from freesail.agents.agent import holds_now
+
+    seated = any(holds_now(h) for h in crew.agents.values())
     crew.record(
         Severity.URGENT if seated else Severity.ROUTINE,
         "crew.promoted",
@@ -719,7 +721,9 @@ def demote(world: World, vessel: Any) -> None:
         if brain is not None:
             brain.fold_back(crew.captain)
         write_damage(vessel, crew)
-    seated = any(not h.agent.released for h in crew.agents.values())
+    from freesail.agents.agent import holds_now
+
+    seated = any(holds_now(h) for h in crew.agents.values())
     crew.awake = False
     vessel.detail = "far"  # near by distance from here, as a hull-less vessel (step 6)
     crew._far_anchored = bool(vessel.plan) and vessel.plan[0][0] == "anchor"
@@ -814,7 +818,10 @@ def enforce_budgets(world: World) -> None:
     director's seat is stood down, with the reason, when its samples or its hours are
     spent, and the seat given back; once a minute. Package 67 widened the seats to every
     station and to a person's voice, and keeps them in `world.seats.enforce`."""
-    if not (getattr(world, "director_seats", None) or {}):
+    from freesail.world.hulls import world_of
+
+    kept = getattr(world_of(world), "director_seats_ended", None)
+    if not (getattr(world, "director_seats", None) or {}) and not kept:
         return
     from freesail.world.seats import enforce
 
@@ -923,8 +930,11 @@ def stationed_always(world: Any) -> bool:
 def _stationed(vessel: Any) -> bool:
     """Whether a person is stationed on her hull (a model's or the player's seat at one of
     her stations: `hull.agents`), the second rank of the cap's order (the design's 2.6)."""
+    from freesail.agents.agent import there
+
     hull = getattr(vessel, "crew", None)
-    return bool(getattr(hull, "agents", None)) if hull is not None else False
+    agents = (getattr(hull, "agents", None) or {}) if hull is not None else {}
+    return any(there(h) is not None for h in agents.values())
 
 
 def model_held(vessel: Any) -> bool:

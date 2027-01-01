@@ -219,16 +219,32 @@ def test_a_sail_answers_to_what_she_has_been_called_while_she_is_in_sight():
     fid = next(s.feature.id for s in look.sightings if str(s.feature.modern) == b.id)
     look._sail_known[fid] = "a lugger"
     look._keep_called(fid)
-    look._sail_known[fid] = "a chasse-mar\u00e9e, three-masted under lugs"
+    b.kind = b.what = "a chasse-mar\u00e9e"  # made out for what she is
+    look._sail_known[fid] = b.words_at(look._sail_said[fid])
     assert [s.feature.id for s in look.sails_named("the lugger", w)] == [fid]
     assert [s.feature.id for s in look.sails_named("the chasse-mar\u00e9e", w)] == [fid]
     # but another who is a lugger now is the one meant
     c = _brig(w, "Y", "49 30.6 N 5 31 W")
     w.run(61)
     other = next(s.feature.id for s in look.sightings if str(s.feature.modern) == c.id)
-    look._sail_known[fid] = "a chasse-mar\u00e9e, three-masted under lugs"
-    look._sail_known[other] = "a lugger"
+    c.kind = c.what = "a lugger"
     assert [s.feature.id for s in look.sails_named("the lugger", w)] == [other]
+
+
+def test_a_sail_is_not_called_by_the_colours_she_has_hauled_down():
+    """What 546 keeps of her is her rig and her build; by her colours she is what she shows now
+    (carried fault 565)."""
+    w = world_at(49.5, -5.5)
+    b = _brig(w)
+    w.run(61)
+    look = w.lookout
+    s = next(s for s in look.sightings if str(s.feature.modern) == b.id)
+    fid = s.feature.id
+    look._sail_known[fid] = "a Danish lugger, standing to the east; under Danish colours"
+    look._keep_called(fid)
+    look._sail_known[fid] = b.words_at(look._sail_said[fid])
+    assert [x.feature.id for x in look.sails_named("the lugger", w)] == [fid]
+    assert look.sails_named("the Danish lugger", w) == []
 
 
 def test_the_hold_of_a_glass_is_what_the_orders_words_say():

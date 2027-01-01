@@ -826,33 +826,6 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
     return text, data
 
 
-def sail_to_chase(world: Any, which: str | None) -> Any:
-    """The sail that the words of a chase name (`Lookout.sail_said`), a ship surely ours passed over
-    where she is called by her kind and a stranger in sight answers to the same words (carried
-    fault 538: 'give chase to a ship', a strange sail ahead, wore after our own consort astern)."""
-    import dataclasses
-
-    from freesail.world import lookout as LO
-
-    lookout = world.lookout
-    found = lookout.sail_said(world, which, "chase")
-    if found is None or not lookout.surely_ours(world, lookout._vessel(world, found)):
-        return found
-    said = LO.read_sail_words(which or "")
-    if said is None:
-        return found
-    if all(w in ("ship", "sail", "vessel", "strange", "stranger") for w in said.kind or ()):
-        said = dataclasses.replace(said, kind=())  # whichever she is
-    strangers = [
-        s
-        for s in lookout.narrowed(
-            [x for x in lookout.sightings if x.seen_as == "sail"], said, world
-        )
-        if not lookout.surely_ours(world, lookout._vessel(world, s))
-    ]
-    return min(strangers, key=lambda s: s.distance_m) if strangers else found
-
-
 # The course held as the helm's intention while she has not the way to go about, wear or
 # gybe for it (`ship.extra`, a plain dict, so that a checkpoint carries it).
 COURSE_PENDING = "course_pending"
@@ -2086,8 +2059,9 @@ def check(ship: Any, order: Order) -> None:
         return
 
 
-def execute(ship: Any, order: Order) -> Result:
-    """Carry out a navigation order. The verb is the vocabulary's key."""
+def execute(ship: Any, order: Order, sail: Any = None) -> Result:
+    """Carry out a navigation order. The verb is the vocabulary's key. `sail`, to `give chase`: the
+    sail in sight herself (a `Sighting`) where another order has found her, in place of words."""
     verb = order.verb
     rest = (order.object or "").strip()
     if verb == "heave the log":
@@ -2242,7 +2216,9 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "give chase":
         world = _world_with_lookout(ship)
         lookout = world.lookout
-        sighting = sail_to_chase(world, _sail_and_rest(order.verb_phrase, rest))
+        sighting = sail  # she herself, where the order that gives chase has found her
+        if sighting is None:
+            sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
         if sighting is None:
             # never a ship of ours, whom the order by her name refuses (the lead's nudge 408)
@@ -2291,7 +2267,10 @@ def execute(ship: Any, order: Order) -> Result:
             # it, the manoeuvre ending on it (package 37m)
             helm_text, helm_data = carry_out(ship, judged)
             drift_words += f"; {judged.words}"
-        words = f"Gave chase to {who} {relative}, bearing {point}{drift_words}. {helm_text}"
+        # one of ours, whom he has named for it, is said to be so
+        whose = lookout.surely_ours(world, lookout._vessel(world, sighting))
+        whose = ", a ship of ours" if whose else ""
+        words = f"Gave chase to {who} {relative}, bearing {point}{whose}{drift_words}. {helm_text}"
         words = words.rstrip()
         data = {
             "verb": verb,

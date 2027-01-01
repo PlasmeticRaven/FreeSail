@@ -1626,7 +1626,14 @@ class People:
         nobody holds the station. The deck is the harness's to keep (`World.agents`);
         this reads it and changes nothing. The officer as a person who moves about the
         ship is Milestone 6's."""
-        agents = getattr(self.world, "agents", None) or {}
+        from freesail.agents.agent import there
+
+        # (a station a replay has made ahead of its time is not there yet: `there`)
+        agents = {
+            n: h
+            for n, h in (getattr(self.world, "agents", None) or {}).items()
+            if there(h) is not None
+        }
         harness = agents.get("officer of the watch")
         if harness is None or harness.agent.released or harness.station.person != p.name:
             # package 53: an officer of the watch's kind under another name (the second
@@ -1662,8 +1669,10 @@ class People:
         captain sails her by an intent, in which case the person the station is bound to
         commands. Then he is in command, wherever he stands. A scenario with a book and
         no intent says nothing: the book sails her, as it always did."""
+        from freesail.agents.agent import there
+
         agents = getattr(self.world, "agents", None) or {}
-        harness = agents.get("captain")
+        harness = there(agents.get("captain"))
         if harness is None or harness.agent.released:
             cap = getattr(self.world, "captain", None)
             if cap is None or not cap.commands:

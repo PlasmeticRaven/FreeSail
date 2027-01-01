@@ -55,7 +55,7 @@ def test_truth_7_1171_a_course_given_as_she_fills_is_the_course_she_fills_to():
 
 def test_truth_7_1172_a_chase_of_a_ship_by_her_kind_is_never_of_our_own_consort():
     """Truth 7-1172: with a stranger in sight 'a ship' is the stranger, though our consort is
-    nearer; and with none, or by the consort's name, the order is refused or answered as it was."""
+    nearer; and with none the order is refused, with the words that would be hers."""
     w, _x = _ships(cables=10)
     e = w.world_order(
         'ship: a merchant brig "Archer" of Britain at 49 29.8 N 5 30 W, bound for Falmouth', "t"
@@ -64,13 +64,13 @@ def test_truth_7_1172_a_chase_of_a_ship_by_her_kind_is_never_of_our_own_consort(
     archer, x = w.vessels.find("Archer"), w.vessels.find("X")
     archer.under_orders_of = w.own.id
     w.run(61)
-    from freesail.orders.navigation import sail_to_chase
-
     for words in ("a ship", "the brig", "a sail"):
-        assert str(sail_to_chase(w, words).feature.modern) == str(x.id), words
+        found = w.lookout.sail_said(w, words, "chase")
+        assert str(found.feature.modern) == str(x.id), words
     x.done = True
     w.run(61)
-    assert str(sail_to_chase(w, "the brig").feature.modern) == str(archer.id)
+    e = w.submit("give chase to the brig")
+    assert e.kind == "order.rejected" and "the Archer" in e.text, e.text
 
 
 def test_truth_7_1173_a_shot_goes_across_the_bows_of_the_ship_named():
