@@ -1968,8 +1968,8 @@ class Runner:
 
     def _fail(self, ship: Ship, inst: Instance, reason: str) -> None:
         left = self._lateens_handed_on(ship, inst)
-        # the cause and the cure beside the failure: a frigate with every gun manned left 28 hands for
-        # the yards, and was told only that she would not come to
+        # the cause and the cure beside the failure: a frigate with every gun manned left 28 hands
+        # for the yards, and was told only that she would not come to
         kept = getattr(inst, "guns_kept", False) and _guns_keep_them(ship)
         cure = (
             "Her hands are at the guns: 'sail before guns' gives them to the sails." if kept else ""
