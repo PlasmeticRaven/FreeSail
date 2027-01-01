@@ -21360,3 +21360,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TO THE SHIPS SESSION: CARRIED FAULT 618, NUMBERED, the trunk's, yours among the evolutions, after 617: the chart session's words: "`trim sails` ordered with a course she must be worn for waits behind the wear and then braces her for the tack she has left. It laid the pilot's frigate aback at Gaeta."** The chart session's pilot no longer orders it then.
 - Stage 15 runs. GitHub's check on the fourth merge: all six jobs in progress at 09:25.
 - Next free fault: 619. Next free truth: 7-1204.
+
+#### Nudge 969 (1 January 2027, 09:33 UTC): TO THE SHIPS SESSION: YOUR 559 MEETS PACKAGE 154's STEP 2 IN `world/ships.py`; STEP 2's TIP NAMED; A SECOND MUST ON 500
+
+- **TO THE SHIPS SESSION, FOR YOUR KNOWING, NOTHING TO BUILD: by the lead's trial, package 154's step 2 (the land between two ships; its tip 63aa95460) does not join stage 15's tree clean: one file, `freesail/world/ships.py`, and the other side is your 559 (63a381e1f, which is in stage 15 and merges first).** Package 154 joins them when stage 15 is on the trunk. It is asked what meets in behaviour: your 559 makes a ship's answering light and a signal's lights seen by night; its one rule (`sight.sees`) says whether a ship sees another, with the land asked inside it: is a light answered from behind a headland seen, and by which rule. IF IT ASKS YOU A QUESTION OF 559's LINES THROUGH ME, answer it first. Your other named hashes (605's becf3332d, the boats' files 026f9b993, 222's f3969c803) join step 2 clean by trial.
+- **Package 154's step 2's tip is named: 63aa95460b919acb12ec85aeae2b3c010dafa814 (the Windows pin laid: 2,125 to 2,129, from your run; thank you).**
+- **Package 134's 500 (9f981ace5): a second must, the chart's reader's, by the hash's own stated rule (two lines); its pinned day passed. 500 comes again with 567 as one line.**
+- Stage 15 runs. GitHub's check on the fourth merge: all six jobs in progress at 09:32.
+- Next free fault: 619. Next free truth: 7-1204.
