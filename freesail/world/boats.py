@@ -776,14 +776,14 @@ WATER_BEYOND_M = 2.0
 WATER_BEYOND_PAST_M = 185.0
 
 
-# A coxswain pulling for a mark holds water short of ground or a charted danger on his course,
+# A coxswain pulling for a mark holds water short of a charted danger on his course,
 # unless he is within this of the mark (a ship lying by a rock is come alongside as she lies).
 DANGER_CLEAR_OF_MARK_M = 2.0 * units.CABLE
 
 
 def _danger_ahead(world: Any, hull: Any, bearing_rad: float) -> bool:
-    """Whether a boat pulling for a mark has ground or a CHARTED DANGER a little ahead on her
-    course that she is not on already (carried fault 608: at Maddalena the coxswain, steering
+    """Whether a boat pulling for a mark has a CHARTED DANGER (a rock, a ledge) a little ahead on
+    her course that she is not on already (carried fault 608: at Maddalena the coxswain, steering
     straight for the ship, ran her on the rocks in the centre of Agincourt Sound, stove and
     lost, with the lookout's warning in her log two cables before)."""
     from freesail.world.geo import destination
@@ -797,8 +797,9 @@ def _danger_ahead(world: Any, hull: Any, bearing_rad: float) -> bool:
     tide = float(getattr(world, "tide_height_m", 0.0) or 0.0)
 
     def touches(pos: Any) -> bool:
-        if chart.aground(pos, bearing_rad, length, draught, 0.0, tide_m=tide) is not None:
-            return True
+        # the charted dangers by name, and not every shoal: sand and mud she touches without
+        # harm and is shoved off (`_shove_off`), and a coxswain who held water at every
+        # shoaling never brought her off three of the beaches
         dangers = chart.dangers_about(pos, length)
         return bool(dangers) and (
             chart.danger_under(pos, bearing_rad, length, draught, tide, dangers=dangers) is not None
@@ -817,9 +818,9 @@ def _holds_off_the_danger(hull: Any, oars: Any, name: str) -> None:
     hull.record(
         Severity.NOTABLE,
         "boat.mark",
-        f"Ground close ahead on the way to {name}: the men hold water, and the coxswain will "
-        "not pull her on to it. 'steer' a course to clear it and 'give way'; then 'pull for' "
-        "the mark again.",
+        f"Rocks close ahead on the way to {name}: the men hold water, and the coxswain will "
+        "not pull her on to them. 'steer' a course to clear them and 'give way'; then 'pull "
+        "for' the mark again.",
         data={"danger_ahead": True},
     )
 
