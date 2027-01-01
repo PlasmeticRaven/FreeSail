@@ -23,8 +23,8 @@ hull:
   beam_m: 1.4
   # 1.28 ft laden (judgement: to read, Steel 1805 Folio LVII).
   draught_m: 0.4
-  # 1,470 kg laden: the boat herself by Luce's weight rule and her men and their gear the rest (judgement).
-  displacement_kg: 1470.0
+  # 1,330 kg laden: the boat herself by Luce's weight rule and her men and their gear the rest (judgement).
+  displacement_kg: 1330.0
   # 0.5 m, a boat's (judgement: an open boat is tender under sail and stiff with her men sat low).
   gm_m: 0.5
   # Amidships (judgement).

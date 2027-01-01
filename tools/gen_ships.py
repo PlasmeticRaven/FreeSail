@@ -10170,8 +10170,8 @@ BOAT_PATTERNS = (
     ),
 )
 # The same by rule for a boat of any length (the owner, 1 January 2027: a hull for every boat, by
-# one road): each figure on the line through the patterns of her family above, straight or by a
-# power of the length as said, so that a boat between two of them lies between them. The full boats
+# one road): each figure on the line through the patterns of her family above, so that a boat
+# between two of them lies between them, and her weight by her own shape. The full boats
 # (the launch, the long-boat, the yawl, the jolly boat, the punt) by the 16-ft yawl and the 25 and
 # 31-ft launches; the fine ones (the cutter, the pinnace, the barge) by the 23 and 28-ft cutters.
 BOAT_FULL, BOAT_FINE = (0, 3, 2), (4, 1)  # rows of BOAT_PATTERNS, by length
@@ -10198,8 +10198,10 @@ BOAT_SMALL_SOURCES = (
 
 def boat_by_rule(kind, length_ft, oars):
     """A `BOAT_PATTERNS` row for a boat of `length_ft` feet: her depth, her draught and her mast
-    on the straight line by length through her family's patterns (least squares), her weight and
-    her lug by the power of the length through them."""
+    on the straight line by length through her family's patterns (least squares), her lug by the
+    power of the length through them; and her weight by the share of the box of her length, breadth
+    and draught, as filed, that theirs are of their own: on the line between the two she lies
+    between, and past the last the last's, so that she weighs what her drawn hull floats."""
     rows = [BOAT_PATTERNS[i] for i in (BOAT_FINE if kind in BOAT_FINE_KINDS else BOAT_FULL)]
 
     def line(xs, ys):
@@ -10212,10 +10214,17 @@ def boat_by_rule(kind, length_ft, oars):
     lengths = [row[3] for row in rows]
     straight = {k: line(lengths, [row[k] for row in rows])(length_ft) for k in (4, 5, 8)}
     logs = [math.log(x) for x in lengths]
-    power = {
-        k: math.exp(line(logs, [math.log(row[k]) for row in rows])(math.log(length_ft)))
-        for k in (6, 9)
-    }
+    lug = math.exp(line(logs, [math.log(row[9]) for row in rows])(math.log(length_ft)))
+
+    def box(feet, draught_ft):  # in kilogrammes of salt water, by the figures a file has
+        return ft(feet) * ft(feet * BOAT_BREADTH_OF_LENGTH) * ft(draught_ft) * 1025.0
+
+    shares = [(row[3], row[6] / box(row[3], row[5])) for row in rows]
+    share = shares[0][1] if length_ft <= shares[0][0] else shares[-1][1]
+    for (x0, y0), (x1, y1) in zip(shares, shares[1:], strict=False):
+        if x0 <= length_ft <= x1:
+            share = y0 + (y1 - y0) * (length_ft - x0) / (x1 - x0)
+    weight = share * box(length_ft, round(straight[5], 2))
     family = (
         "the 23 and 28-ft cutters"
         if kind in BOAT_FINE_KINDS
@@ -10229,10 +10238,10 @@ def boat_by_rule(kind, length_ft, oars):
         float(length_ft),
         round(straight[4], 2),
         round(straight[5], 2),
-        float(round(power[6], -1)),
+        float(round(weight, -1)),
         oars,
         round(straight[8] * 2.0) / 2.0,
-        float(round(power[9])),
+        float(round(lug)),
         f"every ship's {kind} of {length_ft:.0f} ft, her figures on the lines through {family} "
         "(judgement; `boat_by_rule`)",
         BOAT_KIND_SOURCES.get(kind, BOAT_SMALL_SOURCES),

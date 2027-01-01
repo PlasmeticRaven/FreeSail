@@ -70,6 +70,51 @@ def test_every_boat_of_every_ship_is_manned_pulls_away_and_comes_back(ship):
         assert w.own is own, b.name
 
 
+# the boat each ship sends where none is named: the largest that takes no more than a third of her
+# company, and where every one takes more, the smallest she has
+UNNAMED = {
+    "bilander": "long_boat",
+    "brig": "launch",
+    "coastguard-tartane": "boat",
+    "corvette-20": "launch",
+    "cutter": "boat",
+    "frigate-36": "launch",
+    "hermaphrodite-brig": "long_boat",
+    "lugger": "boat",
+    "merchant-brig": "jolly_boat",
+    "merchant-xebec": "boat",
+    "polacre": "jolly_boat",
+    "polacre-of-war": "long_boat",
+    "privateer-schooner": "long_boat",
+    "razee-44": "launch",
+    "seventy-four": "launch",
+    "sixty-four": "launch",
+    "smack": "boat",
+    "tartane": "boat",
+    "three-decker": "launch",
+    "topsail-schooner": "long_boat",
+    "xebec": "launch",
+}
+
+
+def test_the_boat_nobody_has_named_is_the_largest_her_people_can_spare():
+    """With a hull for every boat, "go to the boat" put seven of a merchant brig's sixteen in her
+    long-boat, which had none before and was passed over for her jolly boat. Called for by her
+    name the long-boat is had."""
+    from types import SimpleNamespace
+
+    from freesail.world.boats import boat_named
+
+    got = {}
+    for ship in CARRIERS:
+        hull = SimpleNamespace(ship=load_ship(f"data/ships/{ship}.yaml"))
+        got[ship] = boat_named(hull, "the boat").id
+        assert boat_named(hull, "").id == got[ship]
+        for b in hull.ship.spec.boats:
+            assert boat_named(hull, b.name).id == (got[ship] if b.name == "the boat" else b.id)
+    assert got == UNNAMED
+
+
 def test_the_files_are_the_boats_the_ships_list_and_no_other():
     asked = {
         Path(b.file).stem for s in CARRIERS for b in load_ship(f"data/ships/{s}.yaml").spec.boats
@@ -95,5 +140,6 @@ def test_a_boat_by_rule_lies_between_her_neighbours_and_the_patterns_are_as_they
             assert b["draught"] >= a["draught"] - 0.101, name  # filed to a tenth of a metre
     for row in g.BOAT_PATTERNS:
         ruled = g.boat_by_rule(row[1], row[3], row[7])
-        for k in (4, 5, 6, 8, 9):
+        for k in (4, 5, 8, 9):
             assert ruled[k] == pytest.approx(row[k], rel=0.1), (row[0], k)
+        assert ruled[6] == pytest.approx(row[6], rel=0.01), row[0]  # her weight, by her own share
