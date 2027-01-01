@@ -1,0 +1,17 @@
+name: Two sail on the bow
+seed: 7
+start: 1805-06-12T10:00
+position: {lat_deg: 49.8, lon_deg: -5.3}
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/frigate-36.yaml
+  heading_deg: 0
+  glass: true
+wind: {from_deg: 270, knots: 12, gustiness: 0.0, variability: 0.0}
+ships:
+  - {id: quorra, description: merchant brig, name: Quorra, nation: britain, position: {lat_deg: 49.8157, lon_deg: -5.2912}, goal: "bound for Falmouth", colours: shown}
+  - {id: zuleka, description: merchant brig, name: Zuleka, nation: britain, position: {lat_deg: 49.8256, lon_deg: -5.2712}, goal: "bound for Falmouth", colours: shown}
+  - {id: didon, description: frigate, name: Didon, nation: france, position: {lat_deg: 49.9324, lon_deg: -5.1909}, goal: "bound for Falmouth", colours: shown}
+orders:
+  - set plain sail

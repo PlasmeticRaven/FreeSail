@@ -1,0 +1,26 @@
+## guns: the enemy on the beam at three cables, a speck beyond
+       enemy | a frigate abeam to starboard, bearing ENE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war
+       speck | a sail abeam to starboard, bearing ENE, distant three leagues
+   engage the sail to leeward to starboard                                -> guns.engage            Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear.
+   give chase to the sail to leeward                                      -> helm.set               Gave chase to a frigate abeam to starboard, bearing ENE. Helm ordered: steer ENE (64°).
+   engage the sail abeam to starboard to starboard                        -> guns.engage            Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear.
+   give chase to the sail abeam to starboard                              -> helm.set               Gave chase to a frigate abeam to starboard, bearing ENE. Helm ordered: steer ENE (64°).
+## "the ship": a frigate close, made out a frigate; a ship two miles and a half beyond
+       enemy | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-w
+       far | a ship on the starboard bow, bearing NNE, distant two miles: lying to
+   give chase to the ship on the starboard bow                            -> helm.set               Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°).
+   hail the ship on the starboard bow: what ship is that?                 -> hail.answered          Hailed a frigate by the trumpet: 'what ship is that?'. A frigate answers: 'The French national ship Enemy. And what ship is that?'
+   the glass on the ship on the starboard bow                             -> lookout.glass          The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war. The glass shows her hove to on the larboard tack, main topsai
+   give chase to the ship to leeward                                      -> helm.set               Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°).
+   hail the ship to leeward: what ship is that?                           -> hail.answered          Hailed a frigate by the trumpet: 'what ship is that?'. A frigate answers: 'The French national ship Enemy. And what ship is that?'
+   the glass on the ship to leeward                                       -> lookout.glass          The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war. The glass shows her hove to on the larboard tack, main topsai
+## a point of swing: two brigs, the far one said in full
+       near | a merchant brig on the starboard bow, bearing N by E, distant a mile: lying to; British colours, the red ensign
+       far | a brig on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign
+   give chase to the brig on the starboard bow, bearing NNE, distant a mi -> helm.set               Gave chase to a merchant brig on the starboard bow, bearing N by E. Helm ordered: steer N by E (9°).
+   give chase to the brig on the starboard bow, bearing N by E, distant a -> helm.set               Gave chase to a merchant brig on the starboard bow, bearing N by E. Helm ordered: steer N by E (9°).
+## our consort near, a stranger far, both brigs
+       Archer | a brig-sloop of war on the starboard bow, bearing N by E, distant nine cables: lying to; British colours, the red ensign; she wears a pendant at the m
+       far | a brig on the starboard bow, bearing NNE, distant two miles: lying to
+   give chase to a brig on the starboard bow                              -> helm.set               Gave chase to a brig-sloop of war on the starboard bow, bearing N by E. Helm ordered: steer N by E (16°).
+   give chase to a sail on the starboard bow                              -> helm.set               Gave chase to a brig-sloop of war on the starboard bow, bearing N by E. Helm ordered: steer N by E (16°).

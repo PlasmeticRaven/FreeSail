@@ -1,0 +1,124 @@
+## speck: a brig a mile off and made out; a sail nine miles off on the same bow
+       near | {'words': 'a brig-sloop of war on the starboard bow, bearing N by E, distant a mile: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+       speck | {'words': 'a sail on the starboard bow, bearing NNE, distant three leagues', 'relative': 'on the starboard bow', 'bearing': 'NNE', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> near
+   the sail on the starboard bow, distant a mile           -> near
+   the brig on the starboard bow, distant three miles      -> refused: Order not carried out ('the glass on the brig on the starboard bow, distant three miles'):
+   a sail bearing N by E                                   -> near
+   a sail bearing NNE                                      -> near
+## speck, the near one a frigate at two miles; the speck on the same point
+       near | {'words': 'a ship on the starboard bow, bearing N by E, distant two miles: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+       speck | {'words': 'a sail on the starboard bow, bearing N by E, distant three leagues', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> refused: Order not carried out ('the glass on the brig on the starboard bow'): Nothing in sight ans
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> refused: Order not carried out ('the glass on the sail distant a mile'): Nothing in sight answers t
+   the sail on the starboard bow, distant a mile           -> refused: Order not carried out ('the glass on the sail on the starboard bow, distant a mile'): Noth
+   the brig on the starboard bow, distant three miles      -> refused: Order not carried out ('the glass on the brig on the starboard bow, distant three miles'):
+   a sail bearing N by E                                   -> near
+## two brigs on one point, near and far
+       near | {'words': 'a merchant brig on the starboard bow, bearing N by E, distant nine cables: lying to; British colours, the red ensign', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+       far | {'words': 'a brig on the starboard bow, bearing N by E, distant two miles: lying to', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> near
+   the sail on the starboard bow, distant a mile           -> near
+   the brig on the starboard bow, distant three miles      -> far
+   a sail bearing N by E                                   -> near
+## two brigs a point apart
+       near | {'words': 'a merchant brig on the starboard bow, bearing N by E, distant a mile: lying to; British colours, the red ensign', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+       far | {'words': 'a brig on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign', 'relative': 'on the starboard bow', 'bearing': 'NNE', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> near
+   the sail on the starboard bow, distant a mile           -> near
+   the brig on the starboard bow, distant three miles      -> refused: Order not carried out ('the glass on the brig on the starboard bow, distant three miles'):
+   a sail bearing N by E                                   -> near
+   a sail bearing NNE                                      -> near
+## a brig on the bow, a ship right ahead beyond
+       near | {'words': 'a brig right ahead, bearing NW by N, distant three miles: lying to', 'relative': 'right ahead', 'bearing': 'NW by N', 'level': None, 'distance': None}
+       far | {'words': 'a ship on the starboard bow, bearing N by W, distant three miles: lying to', 'relative': 'on the starboard bow', 'bearing': 'N by W', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> near
+   a sail right ahead                                      -> near
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> near
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> near
+   the sail to leeward                                     -> refused: Order not carried out ('the glass on the sail to leeward'): Nothing in sight answers to 's
+   the sail                                                -> near
+   the sail distant a mile                                 -> refused: Order not carried out ('the glass on the sail distant a mile'): Nothing in sight answers t
+   the sail on the starboard bow, distant a mile           -> refused: Order not carried out ('the glass on the sail on the starboard bow, distant a mile'): Noth
+   the brig on the starboard bow, distant three miles      -> near
+   a sail bearing NW by N                                  -> near
+   a sail bearing N by W                                   -> far
+## three: brig near, ship, a speck, all on the starboard bow
+       near | {'words': 'a merchant brig on the starboard bow, bearing N by E, distant nine cables: lying to; British colours, the red ensign', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+       ship | {'words': 'a ship on the starboard bow, bearing NNE, distant two miles: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war', 'relative': 'on the starboard bow', 'bearing': 'NNE', 'level': None, 'distance': None}
+       speck | {'words': 'a sail abeam to starboard, bearing NE by N, distant six miles', 'relative': 'abeam to starboard', 'bearing': 'NE by N', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> near
+   the sail on the starboard bow, distant a mile           -> near
+   the brig on the starboard bow, distant three miles      -> refused: Order not carried out ('the glass on the brig on the starboard bow, distant three miles'):
+   a sail bearing N by E                                   -> near
+   a sail bearing NNE                                      -> near
+   a sail bearing NE by N                                  -> ship
+## night: two
+       near | {'words': 'a merchant brig on the starboard bow, bearing N by E, distant six cables: lying to; British colours, the red ensign', 'relative': 'on the starboard bow', 'bearing': 'N by E', 'level': None, 'distance': None}
+   the sail on the starboard bow                           -> near
+   the sail ahead                                          -> refused: Order not carried out ('the glass on the sail ahead'): Nothing in sight answers to 'sail a
+   a sail right ahead                                      -> refused: Order not carried out ('the glass on a sail right ahead'): Nothing in sight answers to 'sa
+   the ship on the starboard bow                           -> near
+   the ship right ahead                                    -> refused: Order not carried out ('the glass on the ship right ahead'): Nothing in sight answers to '
+   the stranger on the starboard bow                       -> near
+   the brig on the starboard bow                           -> near
+   the sail to windward                                    -> refused: Order not carried out ('the glass on the sail to windward'): Nothing in sight answers to '
+   the sail to leeward                                     -> near
+   the sail                                                -> near
+   the sail distant a mile                                 -> near
+   the sail on the starboard bow, distant a mile           -> near
+   the brig on the starboard bow, distant three miles      -> refused: Order not carried out ('the glass on the brig on the starboard bow, distant three miles'):
+   a sail bearing N by E                                   -> near

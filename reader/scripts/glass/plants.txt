@@ -1,0 +1,7 @@
+no exact words at all              CAUGHT by 1: test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+the quarter left out               CAUGHT by 1: test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+the point left out                 NOT CAUGHT ........................                                                 [100%]
+'a sail' left out                  NOT CAUGHT ........................                                                 [100%]
+'a ship' left out                  NOT CAUGHT ........................                                                 [100%]
+strict: none said exactly, none    CAUGHT by 3: test_the_quarter_and_the_bearing_name_a_sail_with_no_kind_said; test_the_bearing_and_the_distance_pick_the_far_sail_on_the_same_bearing; test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+the quarter without its side       NOT CAUGHT ........................                                                 [100%]
