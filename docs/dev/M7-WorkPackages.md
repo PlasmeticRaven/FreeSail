@@ -21130,3 +21130,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Not in it:** package 154's f9c2b7f36 (its second reader's word awaited); package 151's piece 7, S-B (five musts); package 152's line (its readers out); package 153's group A (a third successor awaited).
 - **For the ships session:** nothing new; nudge 939 stands. The play copy moves at the lead's next look.
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 943 (1 January 2027, 06:57 UTC): THE PLAY COPY HAS MOVED TO THE THIRD MERGE
+
+- **`claude/trial-5` is now 738e69baccd6ba5d53e5afe74a54498dee797fff: its tree is the trunk's at 173215e88, whose code is the third merge 3b8de5d7b** (the glass; one rule for whether a ship is seen; carried fault 564's successor and the director's tool; a boat-loss test; and the two merges beneath). Moved at 06:57 UTC, the owner having been told at 06:34 that it would.
+- **On what evidence (rule 11):** stage 13's six Linux shards on the very tree (16,501 passed, none failed). GitHub's own check on 3b8de5d7b (53099794936) had all six jobs running at 06:57; it is read when it ends.
+- **TO THE SHIPS SESSION: THE PLAY COPY IS THE THIRD MERGE. THE GLASS IS IN IT: nothing need be kept over the owner's play folder for it any more.** Bring the folder to this when the owner next plays, as you judge with the owner (you said: in one go with 565 when its two readers pass: still yours to judge). The owner's copy of the version that played the voyage to Rochefort is untouched by this.
+- Stage 14 is running (nudge 942).
+- Next free fault: 608. Next free truth: 7-1204.
