@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from freesail.ship.loader import load_ship
+from freesail.ship.loader import load_ship, load_spec
 from tests.test_brains import world_at
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -226,49 +226,49 @@ def test_a_towing_boat_she_has_not_got_and_a_bearing_that_is_none_are_said():
 
 
 @pytest.mark.parametrize(
-    "order, said",
+    "order, goes",
     [
-        # THIS ROW CHANGED, OLD BESIDE NEW (package 151's join with the boats' bundle; the lead's
-        # ruling of 1 January 2027, 19:47, on the owner's word of 31 December 2026, "every boat
-        # of a ship being usable as it's own thing", and carried fault 521). OLD: the launch
-        # went in the cutter's place and the log said so:
-        #     ("send the cutter ashore",
-        #      "'go to the first cutter' takes the first cutter out manned."),
-        # NEW: the first cutter herself goes, and nothing is said, for nothing was put in her
-        # place; the row says which boat is away.
-        ("send the cutter ashore", None),
-        ("send the gig ashore", "She carries no gig."),
-        ("send the launch ashore", None),
-        ("send the boat ashore", None),
+        # the launch went for every one of them once and said so, for one boat stood for all
+        # (the owner, 5 December 2026); each has her hull since, and is usable as her own thing
+        # (the owner, 31 December 2026)
+        ("send the boat ashore", "the launch"),
+        ("send the launch ashore", "the launch"),
+        ("send the cutter ashore", "the first cutter"),
+        ("send the first cutter ashore", "the first cutter"),
+        ("send the second cutter ashore with the purser", "the second cutter"),
+        ("send the jolly boat to the quay", "the jolly boat"),
+        ("send the barge ashore for the prices", "the barge"),
+        ("send a pinnace ashore", "the pinnace"),
+        ("send the gig ashore", None),
+        ("send the long-boat ashore", None),
     ],
 )
-def test_an_errand_says_which_boat_goes_where_another_was_named(order, said):
-    """One boat stood for all in the script's errands (the owner, 5 December 2026), when one
-    alone had a hull, and `send the cutter ashore` sent the launch and did not say so. Every
-    boat has her hull since, and the owner's word of 31 December 2026 is that each is usable as
-    her own thing (the lead's ruling of 1 January 2027): THE BOAT NAMED IN THE ORDER IS THE
-    BOAT SENT. What this test protects is held: no boat goes in another's place in silence.
-    Where the order names a boat she has, that boat goes; where it names one she has not, it is
-    refused (as no order she understands, where no form of the order has the name); where it
-    names none, nothing was put in another's place."""
+def test_the_boat_an_errand_names_by_the_name_her_list_gives_is_the_one_that_goes(order, goes):
+    """Carried faults 631 and 664: `the boats` lists "the first cutter" and `go to the first cutter`
+    took her, and `send the first cutter ashore` was no order the ship understood. No boat goes in
+    another's place in silence: where the order names a boat she has not, it is refused."""
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
     w = at_anchor_in(CARRICK_ROAD)
-    began = len(w.log)
     told = w.submit(order)
-    if order == "send the cutter ashore":
-        assert told.kind != "order.rejected", told.text
-        assert w.dealings.boat.away and w.dealings.boat.boat_name == "the first cutter"
-    lines = [e.text for e in list(w.log)[began:] if e.kind == "boat.stands"]
-    if told.kind == "order.rejected":
-        assert "gig" in order  # no form of the order has her name
+    if goes is None:
+        name = order.removeprefix("send the ").removesuffix(" ashore").replace("-", " ")
+        assert told.kind == "order.rejected"
+        assert f"She carries no {name}" in told.text.replace("-", " "), told.text
+        assert not w.dealings.boat.away
         return
-    want = (
-        []
-        if said is None
-        else [f"The launch goes: she stands for all her boats in an errand. {said}"]
-    )
-    assert lines == want
+    assert told.kind != "order.rejected", told.text
+    assert w.dealings.boat.away and w.dealings.boat.boat_name == goes
+
+
+def test_every_boat_of_every_ship_has_her_name_in_the_order():
+    from freesail.orders.vocabulary import load_vocabulary
+
+    forms = load_vocabulary().phrase_to_verb
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        for boat in load_spec(str(path)).boats or ():
+            form = f"send {boat.name.lower().replace('-', ' ')} ashore"
+            assert forms.get(form) == "send the boat", (path.name, form)
 
 
 @pytest.mark.parametrize("ship", CARRIERS)

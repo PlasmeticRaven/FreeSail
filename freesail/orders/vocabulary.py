@@ -189,6 +189,15 @@ def load_vocabulary(path: str | Path | None = None) -> Vocabulary:
     for name, spec in (data.get("verbs") or {}).items():
         name = key(name)
         syns = _tuple(spec.get("synonyms"))
+        # the forms that say "the boat" or "a boat", with each boat's own name in her place
+        each = [
+            f.replace(f" {a} boat", f" {a} {b}")
+            for b in _tuple(spec.get("boats"))
+            for f in (name, *syns)
+            for a in ("the", "a")
+            if f" {a} boat" in f
+        ]
+        syns = tuple(dict.fromkeys((*syns, *each)))
         verbs[name] = VerbSpec(
             name=name,
             synonyms=syns,

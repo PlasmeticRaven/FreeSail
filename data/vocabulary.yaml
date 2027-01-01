@@ -1069,9 +1069,11 @@ verbs:
     synonyms: [send the boat ashore, send a boat ashore, send the boat to the shore,
                send the boat in, send the boat ashore with the, send the boat ashore with,
                send the boat with the, send the boat with, send the boat for, send the boat ashore for,
-               away the boat, man the boat, lower the boat, send the launch, send the launch ashore,
-               send the cutter ashore, send the pinnace ashore, send the barge ashore,
-               send the long boat ashore, send the yawl ashore, send a boat]
+               away the boat, man the boat, lower the boat, send a boat]
+    # every form above that says "the boat" is had with each of these in her place, the names the
+    # ships' files give their boats: the boat named is the boat sent (carried faults 631 and 664)
+    boats: [launch, second launch, long boat, barge, pinnace, cutter, first cutter, second cutter,
+            small cutter, yawl, jolly boat, punt, gig]
     object: port
     level: 1
   buy:
