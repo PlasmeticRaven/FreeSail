@@ -49,7 +49,7 @@ Six pinned days move, all on Linux. What they have in common: the sheets are tri
 
 | The day | Old | New | Why the new is the truer |
 |---|---|---|---|
-| **The merchant runs for the road in thick weather** (`test_captain_trials.py`) | at anchor 12,540 s, in port 12,900; anchor let go 12,850 in 13 fathoms; 430 lines, `721994a9550babff` | 12,000, 12,360; 12,310 in nine and a half; 469 lines, `7211ba164fad0f37` | The hand lead is hove every ten minutes across the mark passed at 1,380 s, as his orders say. No ground touched on either. |
+| **The merchant runs for the road in thick weather** (`test_captain_trials.py`) | at anchor 12,540 s, in port 12,900; anchor let go 12,850 in 13 fathoms; 430 lines, `721994a9550babff` | 12,000, 12,360; 12,310 in nine and a half; 469 lines, `7211ba164fad0f37` | The hand lead is hove every ten minutes across the mark passed at 1,380 s, as his orders say. No ground touched on either. **One thing is worse:** at 3,900 s, in fog, he brings her to for the deep-sea lead and goes without it. The hand lead falls in that same second, and he takes its "No bottom at twenty fathoms" for the cast he wanted. That is carried fault 602, the trunk's own, which this hash brings out (section 6). |
 | **The same day as a trial of the regatta** (`landfall-haze`) | ended at 12,900 s | 12,360 | The same. |
 | **The schooner on an intent alone, seed 7** (`test_known_truths.py`) | beating 23,340 s, on passage 28,020, in port 110,460; pilot aboard 108,480; anchored 110,430 in ten fathoms; 2,104 lines, `a49527a213ef77e4` | 23,160, 27,840, 112,260; 110,940; 112,233 in twelve and a half; 2,162 lines, `76ff503d78afcd41` | 41 fixes for 35 and 55 bearings for 48. She makes the same voyage to the same road, half an hour later. |
 | **The squadron's promotion, truth 7-155, the crewed half** | sailed at seed 7 | sailed at seed 3, the bound the same | See below. |
@@ -65,7 +65,9 @@ Six pinned days move, all on Linux. What they have in common: the sheets are tri
 | The trunk | 0.47 | 1.21 | 0.43 | 13.2 | 9.45 | 0.75 |
 | With 569 | 0.62 | 1.4 | 0.44 | 9.65 | 0.49 | 1.67 |
 
-At seed 7 the commodore trims her sheets at 1,860 s for 2,160, and the cutter is 31 metres outside the bound. When that fault is mended the truth should be sailed at all six.
+At seed 7 the commodore trims her sheets at 1,860 s for 2,160, and the cutter is 31 metres outside the bound. This hash's reader sailed twelve seeds: over the bound are 4, 5, 8 and 11 on the trunk, and 4, 7, 8, 10 and 11 with 569, the cutter every time. When that fault is mended the truth is to be sailed at seeds 3, 4, 5, 7, 8, 10 and 11, all within the bound.
+
+**Falmouth's mark is laid since,** in a hash of the chart's that merges in the same stage: 50° 08.54' N, 5° 01.50' W, on the leading line.
 
 **Not measured here: Windows.** The schooner's figures for Windows are the old ones, and are to be read from the daily run there.
 
@@ -100,6 +102,7 @@ On Linux, Python 3.11, on the trunk's code tip 24bb47386 with this hash above it
 ## 6. Found on the way, and not touched
 
 - **A change of state still turns every glass afresh.** A captain who goes from "on passage" to "beating" and back has two books, and each is loaded new. A ship beating in may still go an hour between fixes if she changes state often. It is the same on the trunk.
-- **One lead taken for the other.** A captain who has brought her to for the deep-sea lead fills away at the first cast reported, and the book's hand lead ("No bottom at twenty fathoms") is taken for it. It is the same on the trunk. The merchant's day in thick weather now shows it, since her hand lead falls due in that very second.
-- **The pilot's hail is not answered by a captain who is beating.** The order that answers it is in the book for a passage and not in the one for beating. His cutter bears away, and no other comes for six hours.
-- **A ship ahead of her station with nothing left to shorten runs past her commodore** (section 3). It belongs with carried fault 492's pace.
+- **One lead taken for the other: carried fault 602.** A captain who has brought her to for the deep-sea lead fills away at the first cast reported, and the book's hand lead ("No bottom at twenty fathoms") is taken for it. It is the same on the trunk. The merchant's day in thick weather now shows it, since her hand lead falls due in that very second.
+- **The pilot's hail is not answered by a captain who is beating: carried fault 598.** The order that answers it is in the book for a passage and not in the one for beating. His cutter bears away, and no other comes for six hours.
+- **A ship ahead of her station with nothing left to shorten runs past her commodore: carried fault 597** (section 3). It is mended with carried fault 492's pace.
+- **By three hours the line is three and a half cables out and more, and the consorts say "in station": carried fault 609,** found by this hash's reader on both trees at twelve seeds.

@@ -50924,3 +50924,29 @@ Windows figures are the old ones, and wait for the daily run there.
 | The squadron's promotion, truth 7-155, the crewed half: the seed | 7 | 3, its bound the same |
 | The trial `anchor-tideway`: how it ends | her limit, got off the Penwin | at anchor off the outer road, lost on the Black Rock (carried fault 566) |
 | The trial `long-passage` | 8.9 miles to go in a band; one grounding on each system | a state: not finished, and aground |
+
+## Carried fault 500: a mark is struck off when the line on from her has water
+
+Two miles from a mark of a port's track (four cables, for the pilot's own) it was struck off, whatever
+lay under the corner. Now it is struck off when the line from where she is to the next mark has water
+for her, or as much as the track's own leg has, or when the mark is abeam; till then he makes for the
+mark itself. What moves and why the new is the truer is in `docs/design/Report-CarriedFault500.md`,
+section 4. Measured on Linux, above carried fault 569; the schooner's Windows figures are the old ones,
+and wait for the daily run there.
+
+| Pin | Old, with 569 | New |
+|---|---|---|
+| The schooner on an intent alone at seed 7: in port | 112260 | 112500 |
+| anchored; brought up; the boat for the prices | 112233; 113195; 113280 | 112483; 113459; 113520 |
+| he waits for the pilot | 110700 and 111900 | 110700 and 112140 |
+| her depth at the anchor | twelve fathoms and a half | ten and a half |
+| her lines and digest | 2162, `76ff503d78afcd41` | 2190, `44e5f4da31a9c14b` |
+
+**The figure:** `MARK_COME_UP_WITH_NM`, 0.6 of a mile, is how near she must come to a mark that she
+makes for, before the glass's own order shapes for it no more. It is the distance at which the mark of
+a track out is reached.
+
+**The long passage keeps its pin, a state,** and the words beside it now say what it does not hold, and
+what it is to be tightened to when carried fault 566 is mended. `tools/last_place.py` sails her as on
+machines that differ in the last place: at salts 0, 1 and 2 she first takes the ground at 640567, 667620
+and 640571.

@@ -5117,8 +5117,8 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
-    # by the mark east of Bertheaume's fort (110340 before); carried fault 569: 112260
-    (112260, "in port"),
+    # by the mark east of Bertheaume's fort (110340 before); carried fault 569: 112260; 500: 112500
+    (112500, "in port"),
 ]
 # Carried fault 569 (an order that is the same on a new leg keeps its glass): her sheets are
 # trimmed and her bearings taken by the glass from her first leg on, and not a half hour after
@@ -5126,6 +5126,10 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
 # minutes sooner and comes to the Iroise on another track, half an hour later. Le Floch boards
 # at 110940, his cutter having kept company a few minutes with her at seven knots; the same end,
 # in the road of Bertheaume to wait for the flood to slacken. Every old figure is beside the new.
+# Carried fault 500 (a mark is not struck off where the line on has not the water) moves the last
+# of it, from 111240: two miles short of the mark off the Buzec he makes for the mark, and turns
+# for the road when he is come up with it, where he cut the corner over the shoal under Point
+# Bertheaume; she is in the same road four minutes later.
 # WINDOWS' below are from before it, and are to be read again there.
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 110940]  # 101820 at 68, 108480 before 569
@@ -5171,14 +5175,16 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
 # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
-# carried fault 569: 112233
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 112233]
+# carried fault 569: 112233; carried fault 500: 112483
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 112483]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
 # package 147, step 4: 111355 (111235 at 2b-i, 111238 before); carried fault 569: 113195
-GATE_6A_INTENT_BROUGHT_UP_TICK = 113195
+# carried fault 500: 113459
+GATE_6A_INTENT_BROUGHT_UP_TICK = 113459
 # the boat for the prices (111780 at 68, 105360 at 43b)
 # package 147, step 4: 111420 (111300 before); carried fault 569: 113280
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 113280
+# carried fault 500: 113520
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 113520
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -5201,7 +5207,8 @@ GATE_6A_INTENT_SOLD_TICK = None
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
 # carried fault 569: 2162 (2104 before), another day from 18240, as her states' note above
-GATE_6A_INTENT_LINES = 2162
+# carried fault 500: 2190, another end from 111240, as the same note
+GATE_6A_INTENT_LINES = 2190
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5264,7 +5271,8 @@ GATE_6A_INTENT_DIGEST = (
     # 22afe7363d153f4c
     # carried fault 569: the glass of an order that is the same on a new leg runs on: was
     # a49527a213ef77e4
-    "76ff503d78afcd41"
+    # carried fault 500: was 76ff503d78afcd41
+    "44e5f4da31a9c14b"
 )
 
 
@@ -5375,7 +5383,8 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
         ),
         # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
         # carried fault 569: his cutter keeps company a few minutes first, and then his own wait
-        "the pilot waits": ([e.tick for e in waits], [110700, 111900], [110280]),
+        # (111900; carried fault 500: 112140)
+        "the pilot waits": ([e.tick for e in waits], [110700, 112140], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5415,9 +5424,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 68: in the Bay again, let go in thirteen and a half (the figure as the
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
-    # carried fault 569: there too, in twelve and a half
+    # carried fault 569: there too, in twelve and a half; carried fault 500: in ten and a half
     anchored = [e for e in log if e.kind == "ship.anchored"]
-    assert "in twelve fathoms and a half" in anchored[1].text
+    assert "in ten fathoms and a half" in anchored[1].text
     assert "wait for the flood to slacken" in waits[-1].text
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,

@@ -596,6 +596,11 @@ IN_PORT_NM = 2.0
 # at the last anchorage he can reach. Six points: a square-rigged merchantman's full and
 # by with a little in hand for the stream (Fincham's "seldom within six points").
 ENTRY_POINTS = 6.0
+# A mark of a port's track that he must come up with (`Captain._makes_for_it`; carried fault
+# 500): he shapes for it till he is as near as the outer road is passed going out
+# (`Planner._port_track`), and not so near as the pilot's marks, whose legs are not beaten for
+# (`Captain._inner_leg`)
+MARK_COME_UP_WITH_NM = 0.6
 
 # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
 # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
@@ -4088,6 +4093,8 @@ class Captain(Judgement):
             to_mark = self._distance_by_account(leg)
             if to_mark is not None and to_mark * units.NAUTICAL_MILE <= reach:
                 return False  # she is making for it
+            if leg.kind == "to" and leg.port and leg.reached_nm <= MARK_COME_UP_WITH_NM:
+                return False  # and for a mark two miles off he comes up with (`_makes_for_it`)
         what = ""
         # the lookout's first, by any light: the land on her bow (within `BOW_POINTS` of her
         # head) within the distance (the lee-shore trial: "the land close aboard on the
@@ -4757,7 +4764,8 @@ class Captain(Judgement):
                 self._shape_leg(why="she is about")
             if dist is not None:
                 self._ease_in(leg, dist, p)
-        if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
+        reached = dist is not None and (dist <= leg.reached_nm or self._passed(leg))
+        if reached and not self._makes_for_it(leg):
             self._leg_reached(leg, p)
             return
         if "lookout.land_ahead" in kinds and leg.kind != "out":
@@ -4947,6 +4955,10 @@ class Captain(Judgement):
             pass  # a mark sailed by (package 45) is left on its hand, however far off
         elif leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0:
             return False
+        return self._abeam(leg)
+
+    def _abeam(self, leg: Leg) -> bool:
+        """Whether, by the account, the mark bears abaft the beam of the leg's own direction."""
         nav = getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
         if here is None:
@@ -4970,6 +4982,43 @@ class Captain(Judgement):
 
         near = WAY_PASSED_WITHIN_NM * units.NAUTICAL_MILE
         return dist <= near or off_the_line_m(start, leg.position, here) <= near
+
+    def _makes_for_it(self, leg: Leg) -> bool:
+        """Whether he stands on for a mark of a port's track that counts as reached (carried
+        fault 500). A mark is reached two miles off, so that a ship cuts the corner at it: it is
+        struck off so only where the line from her to the next has the water the track's own leg
+        has; else he makes for the mark itself, till that line serves or the mark is abeam.
+        Brest's last two marks before the road lie two miles apart: the second was struck off as
+        she came to the first, and the Didon was steered for the road over the shoal that it is
+        laid to clear."""
+        if leg.kind != "to" or not leg.port or self.leg_i + 1 >= len(self.legs):
+            return False
+        if self._abeam(leg) or self._line_on_serves(leg, self.legs[self.leg_i + 1]):
+            return False
+        if leg.reached_nm > MARK_COME_UP_WITH_NM:
+            self.legs[self.leg_i] = replace(leg, reached_nm=MARK_COME_UP_WITH_NM)
+            self._reload_leg_book()
+            self._shape_leg(why="to come up with it: the line on from here has not the water")
+        return True
+
+    def _line_on_serves(self, mark: Leg, beyond: Leg) -> bool:
+        """Whether, by the chart at his account, the line to the leg after this one has the water
+        for her and clears the charted dangers, or is no worse than the track's own from the
+        mark."""
+        chart, nav = getattr(self.world, "chart", None), getattr(self.world, "navigation", None)
+        here = nav.account_now() if nav is not None else None
+        figures = self._berth_figures()
+        if chart is None or here is None or figures is None:
+            return True
+        mine, its = (chart.least_depth_along(a, beyond.position) for a in (here, mark.position))
+        wants = figures.draught_m + units.FATHOM
+        # (a centimetre's play: where the least is at the far end, both lines read it)
+        if mine is not None and mine[0] + 0.01 < (wants if its is None else min(wants, its[0])):
+            return False
+        foul, its_foul = (
+            chart.line_passes(a, beyond.position, units.CABLE) for a in (here, mark.position)
+        )
+        return not foul or bool(its_foul)
 
     def _leg_reached(self, leg: Leg, p: Perception) -> None:
         world = self.world

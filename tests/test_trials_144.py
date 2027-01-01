@@ -2343,14 +2343,18 @@ PINS: dict[tuple[str, str], Any] = {
         _figure("her nearest to Ushant", "least_nm", 3.07, 2),
     ),
     ("long-passage", "rules"): _pins(
-        # States, the same on both systems (the lead's ruling of 1 January 2027, for carried
-        # fault 500; laid with carried fault 569, which moves her week): she does not arrive, and
-        # she has taken the ground. She strikes coming in to the Tagus, near São Julião and on the
-        # track's own line, where the chart has three metres at the datum: carried fault 566, the
-        # chart's, and when it is mended this row is to say that she arrives. OLD: 8.9 miles to
-        # go, in a band, and her groundings counted for each system, one and one (three on Linux
-        # before package 90's X-9): a week of sailing is each machine's own in its last digits
-        # (carried faults 74 and 77), and both figures followed the last digit of a sine.
+        # States, the same on both systems (the lead's ruling of 1 January 2027, for carried fault
+        # 500; laid with carried fault 569, which moves her week): she does not arrive, and she has
+        # taken the ground. She strikes coming in to the Tagus, under São Julião, within a cable of
+        # the track's own line; beyond the mark there that line has three metres at the datum and
+        # half of it forty metres to one side: carried fault 566, the chart's. UNTIL IT IS MENDED
+        # THIS ROW HOLDS ALMOST NOTHING: a passage much worse than this one would pass it. With the
+        # track laid in water it goes red of itself, and is to be tightened to: finished, and never
+        # aground, on both systems and at the three salts of `tools/last_place.py`, which sails her
+        # as on machines that differ in the last digit of a sine. OLD: 8.9 miles to go, in a band,
+        # and her groundings counted for each system, one and one (three on Linux before package
+        # 90's X-9): a week of sailing is each machine's own in its last digits (carried faults 74
+        # and 77), and both figures followed one.
         lambda r: not r["finished"],
         lambda r: len(r["groundings"]) > 0,
     ),
