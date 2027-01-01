@@ -611,6 +611,17 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             f"The seat at {what} is not started again: {how}, and the seat ends with that. "
             "Only a seat whose session dropped is started again."
         )
+    if held and played != "done":
+        _rule_or_refuse(world, key, seat, what)
+    if held and seat.get("admitted") is None and int(seat.get("again", 0) or 0) >= 1:
+        # the owner's purse (the officer's reader's edge; the lead's ruling): each start of a
+        # command-line session costs the owner's key its opening, and a seat no session has
+        # ever joined could be started again without end
+        raise _error(
+            f"The seat at {what} has not yet been admitted, and its session was started again "
+            "once already: it is not started a second time. The owner may look at why no "
+            "session has joined (its pane is in the harbour). 'unseat:' gives the seat up."
+        )
     if held and not door:
         raise _error(
             f"The seat at {what} is held, and its door is the API door: the harbour starts "
@@ -629,13 +640,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if seat.get("admitted") is not None and h is not None and h.agent.released:
             seat["waits"] = _leavings(h)  # (its station released by the drop: it waits)
     else:
-        budget = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
-        used = int(seat.get("used", 0) or 0)
-        if used >= budget:
-            raise _error(
-                f"The seat at {what} had spent its budget of {seat['budget']:g} "
-                f"{seat['unit']} when its session dropped; a new seat is given by 'seat:'."
-            )
+        used = int(seat.get("used", 0) or 0)  # (a seat spent as it dropped is not kept)
         _at_once_or_refuse(world, grant)
         if target is None:
             target = _target(world, again_order(world, key, seat).split(": ", 1)[1])
@@ -660,6 +665,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         h = holder_of_seat(world, key, seat)
         if seat.get("unit") == "hours":
             seat["admitted"] = int(world.clock.tick) - used
+            seat["looked"] = int(world.clock.tick)
         else:
             now = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
             seat["samples_at"] = now - used
@@ -672,6 +678,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         ended_seats(world).pop(key, None)
         said = "held again as it stood when its session dropped"
     w.director_seats_again = int(getattr(w, "director_seats_again", 0) or 0) + 1
+    seat["again"] = int(seat.get("again", 0) or 0) + 1  # said in the budget line
     if played != "done":
         # an input of its own kind, as a seat's door is (`hold`): a build from before this
         # order refuses the save in words, where it would else have replayed the order to a
@@ -681,7 +688,8 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             entry = {"seat": key, "number": int(seat.get("number") or 0)}
             inputs.append({"tick": world.clock.tick, "seat_again": entry})
     spent = used_words(world, key, seat)
-    _log(world, f"The seat again: {seat_words(world, key, seat)}; {said} ({spent}).")
+    times = f"started again {seat['again']} time{'s' if seat['again'] != 1 else ''}"
+    _log(world, f"The seat again: {seat_words(world, key, seat)}; {said} ({spent}; {times}).")
     if door:
         how = (
             f"the harbour starts a fresh session of the command-line agent for it, as MCP "
@@ -1001,8 +1009,7 @@ def spent_or_nearly(world: Any, key: str) -> bool:
     if seat is None or seat.get("admitted") is None:
         return False
     if seat.get("unit") == "hours":
-        due = int(seat["admitted"]) + float(seat["budget"]) * 3600
-        return world.clock.tick >= due - 60
+        return _run_s(world, seat) >= float(seat["budget"]) * 3600 - 60
     return spent(world, key)
 
 
@@ -1103,10 +1110,19 @@ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
 
 
+def _run_s(world: Any, seat: dict[str, Any]) -> int:
+    """The seconds a session of the seat has run: the clock since its admission, less the time
+    its station stood released while the seat was held (`idle`, kept by the minute's look: a
+    seat that waits for its session is not spending the owner's key; the officer's reader's
+    edge and the lead's ruling of 1 January 2027: a seat's hours are the hours a session of it
+    has run)."""
+    since = int(seat.get("admitted", seat.get("tick", 0)))
+    return max(0, int(world.clock.tick) - since - int(seat.get("idle", 0) or 0))
+
+
 def _spent(world: Any, seat: dict[str, Any], h: Any) -> bool:
     if seat.get("unit") == "hours":
-        since = int(seat.get("admitted", seat.get("tick", 0)))
-        return world.clock.tick - since >= float(seat["budget"]) * 3600
+        return _run_s(world, seat) >= float(seat["budget"]) * 3600
     used = int(getattr(h.agent, "samples", 0) or 0) - int(seat.get("samples_at", 0) or 0)
     return used >= int(seat["budget"])
 
@@ -1124,8 +1140,7 @@ def used_words(world: Any, key: str, seat: dict[str, Any]) -> str:
         return f"held for {seat['budget']:g} {seat['unit']}, no door yet"
     h = holder_of_seat(world, key, seat)
     if seat.get("unit") == "hours":
-        hours = (world.clock.tick - int(seat["admitted"])) / 3600.0
-        return f"{hours:.1f} of {seat['budget']:g} hours"
+        return f"{_run_s(world, seat) / 3600.0:.1f} of {seat['budget']:g} hours"
     used = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
     used -= int(seat.get("samples_at", 0) or 0)
     return f"{max(0, used)} of {seat['budget']:g} samples"
@@ -1147,7 +1162,8 @@ def spending_words(world: Any) -> str:
     ended = {k: s for k, s in (ended or {}).items() if _book_stands(world, k, s)}
     if ended:
         parts = [
-            f"{seat_words(world, k, s)}, {_ended_used_words(s)}{_lost_words(world, k, s)}"
+            f"{seat_words(world, k, s)}, {_ended_used_words(s)}{_again_count_words(s)}"
+            f"{_lost_words(world, k, s)}"
             for k, s in ended.items()
         ]
         out.append(ENDED_WORDS.format(seats="; ".join(parts)))
@@ -1162,9 +1178,19 @@ ENDED_WORDS = (
 
 
 def _left_words(world: Any, key: str, seat: dict[str, Any]) -> str:
-    """Said of a seat still in the list whose station was left by a word: it ends with that."""
+    """Said of a seat in the list: how often its session was started again (each start of a
+    command-line session costs the owner's key its opening, and is to be seen); and, where its
+    station was left by a word, that it ends with that."""
+    n = int(seat.get("again", 0) or 0)
+    started = f", started again {n} time{'s' if n != 1 else ''}" if n else ""
     how = left_by_a_word(world, key, seat)
-    return f" ({how}: the seat ends with that, and is not started again)" if how else ""
+    left = f" ({how}: the seat ends with that, and is not started again)" if how else ""
+    return started + left
+
+
+def _again_count_words(seat: dict[str, Any]) -> str:
+    n = int(seat.get("again", 0) or 0)
+    return f", started again {n} time{'s' if n != 1 else ''}" if n else ""
 
 
 def _lost_words(world: Any, key: str, seat: dict[str, Any]) -> str:
@@ -1206,6 +1232,12 @@ def enforce(world: Any) -> None:
     for key, seat in list(seats.items()):
         h = holder_of_seat(world, key, seat)
         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
+        if seat.get("admitted") is not None:
+            # the time its station stood released since the last look is none of a session's
+            looked = seat.get("looked")
+            if not here and looked is not None:
+                seat["idle"] = int(seat.get("idle", 0) or 0) + max(0, now - int(looked))
+            seat["looked"] = now
         if not here and seat.get("waits") is not None and seat["waits"] == _leavings(h):
             # held again by the director's `seat again:` with its station released as the drop
             # left it: it WAITS for its session, as a new seat waits for its door. (The look
@@ -1227,9 +1259,12 @@ def enforce(world: Any) -> None:
                 # the door went, by no word of the model's or of anyone's: the seat is kept
                 # as it stood, the director's to seat again (`again`; carried fault 526), for
                 # as long as the station is as the drop left it (`_book_stands`)
-                kept = {k: v for k, v in seat.items() if k != "waits"}
-                kept.update(used=_used(world, seat, h), ended=now, leavings=_leavings(h))
-                ended_seats(world)[key] = kept
+                used = _used(world, seat, h)
+                whole = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
+                if used < whole:  # (a seat spent as it dropped is over: nothing to offer)
+                    kept = {k: v for k, v in seat.items() if k not in ("waits", "looked", "idle")}
+                    kept.update(used=used, ended=now, leavings=_leavings(h))
+                    ended_seats(world)[key] = kept
             _log(world, f"The seat ends: {seat_words(world, key, seat)}; its station was released.")
             _end_voice(world, key, seat, "its station was released")
             continue
@@ -1272,6 +1307,19 @@ def left_by_a_word(world: Any, key: str, seat: dict[str, Any]) -> str:
     if last[0].by == f"the {h.station.name}":
         return f"{model} stood down by its own word"
     return f"its station was stood down by {last[0].by}"
+
+
+def _rule_or_refuse(world: Any, key: str, seat: dict[str, Any], what: str) -> None:
+    """The game's one rule of seating asked for a seat that is held (`_may_be_put_there_or_
+    refuse`, by the seat's own keeping): a model that has left this game by its own word at
+    ANY station is not started again by the director's order."""
+    ship, station = _where(key, seat)
+    vessels = getattr(world, "vessels", None)
+    vessel = vessels.find(ship) if ship and vessels is not None else None
+    if ship and vessel is None:
+        return
+    target = {"station": station, "vessel": vessel, "what": what}
+    _may_be_put_there_or_refuse(world, target, str(seat.get("model") or ""))
 
 
 def _may_be_put_there_or_refuse(world: Any, target: dict[str, Any], model: str) -> None:
@@ -1356,7 +1404,7 @@ def _dropped(h: Any, seat: dict[str, Any]) -> bool:
 def _used(world: Any, seat: dict[str, Any], h: Any) -> int:
     """What a seat has used of its budget: its samples, or the seconds of its hours."""
     if seat.get("unit") == "hours":
-        return max(0, int(world.clock.tick) - int(seat.get("admitted", seat.get("tick", 0))))
+        return _run_s(world, seat)
     used = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
     return max(0, used - int(seat.get("samples_at", 0) or 0))
 
