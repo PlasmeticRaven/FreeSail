@@ -15,6 +15,7 @@ What each port comes to is stated by its class, never by a position.
 
 from __future__ import annotations
 
+import functools
 from datetime import datetime
 from pathlib import Path
 
@@ -64,8 +65,10 @@ def _scenario(lat: float, lon: float) -> Scenario:
     )
 
 
-@pytest.fixture(scope="module")
-def anchorages() -> dict[str, tuple[float, float]]:
+@functools.cache
+def _anchorages() -> dict[str, tuple[float, float]]:
+    """Each port's anchorage, read once in each worker (no fixture of the module's, which
+    would keep all 127 on one worker: ten minutes of one, two and a half of four)."""
     w = make_world(7, FRIGATE, _scenario(50.16, -5.034))
     spots = {pid: p.anchorage.position for pid, p in w.dealings.ports.items()}
     return {pid: (s.lat_deg, s.lon_deg) for pid, s in spots.items()}
@@ -99,8 +102,8 @@ def _pulled_for_the_quay(pid: str, spot: tuple[float, float]):
 
 
 @pytest.mark.parametrize("pid", PORTS)
-def test_a_boat_pulling_for_the_quay_at_every_port(pid, anchorages):
-    w, ship, boat, came_to, port = _pulled_for_the_quay(pid, anchorages[pid])
+def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+    w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
     if pid in NO_BOAT:
         assert came_to == "no boat"
         return
@@ -142,3 +145,22 @@ def test_the_ports_are_all_tried_and_their_classes_counted():
     assert len(NO_BOAT) + len(BEYOND) + len(NOT_REACHED) == len(named) == 37
     assert named <= set(PORTS) and NO_WAY_HOME_TRIED <= set(PORTS) - named
     assert len(PORTS) - len(named) == QUAYS + BEACHES == 90
+
+
+def test_a_boat_left_on_the_beach_through_a_tide_takes_no_harm():
+    """On the beach at Calais for six hours, the tide falling under her: she is a boat on a
+    beach, held by a hand, and no ship aground: nothing strained, no water made, no master's
+    reckoning of her tide (she "took the ground on the ebb", strained and making water, and
+    was lost to her ship)."""
+    w, _ship, boat, came_to, _port = _pulled_for_the_quay("calais", _anchorages()["calais"])
+    assert came_to == "beach"
+    here, lowest = boat.position, float(w.tide_height_m)
+    first = lowest
+    for _ in range(36):
+        w.run(600)
+        lowest = min(lowest, float(w.tide_height_m))
+    assert first - lowest > 0.5, (first, lowest)  # the water did fall under her
+    assert bearing_and_distance(here, boat.position)[1] < 1.0
+    for kind in ("ship.aground", "ship.leak", "ground.master"):
+        assert not _said(boat, kind), _said(boat, kind)
+    assert "aground" not in boat.ship.extra and not boat.ship.extra.get("leak_m_per_h")
