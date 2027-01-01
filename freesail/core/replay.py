@@ -991,13 +991,52 @@ def replay(
                     break
             k += 1
 
+    def _of_its_release(act: dict[str, Any]) -> bool:
+        if (act.get("state") or {}).get("agent.state") == "released":
+            return True
+        return any((act.get(k) or {}).get("kind") == "agent.stopped" for k in ("note", "line"))
+
+    def give_before_the_look(hull: Any, name: str, why: str) -> None:
+        # a station of a hull that is not the one followed, about to be looked at by the
+        # minute's keeping of the seats (`acts.given_before_the_look`): its acts of this tick
+        # before its release, given now, where the play had them (carried fault 658). ONLY
+        # WHERE THE LOOK ITSELF STOOD IT DOWN IN THIS SECOND (the release carries `why`, the
+        # seat's budget spent): what stands before that release in the record came before
+        # the look. In any other second its acts of this tick may be what its door sent after
+        # the whole second, and are given between the ticks as they were.
+        hid = acts_mod.hull_id_of(hull)
+        due: list[int] = []
+        by_the_look = False
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            if (
+                k not in given
+                and act.get("station") == name
+                and str(act.get("ship") or "") == hid
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                if _of_its_release(act):
+                    by_the_look = bool(why) and why in json.dumps(act, ensure_ascii=False)
+                    break
+                due.append(k)
+            k += 1
+        if not by_the_look:
+            return
+        for k in due:
+            acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+            given.add(k)
+
     def run(stop: int, going_on: bool = False) -> None:
         before = getattr(acts_mod._IN_THE_TICK, "give", None)
+        look = getattr(acts_mod._IN_THE_TICK, "before", None)
         acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
+        acts_mod._IN_THE_TICK.before = give_before_the_look if station_acts else None
         try:
             _run(stop, going_on)
         finally:
             acts_mod._IN_THE_TICK.give = before
+            acts_mod._IN_THE_TICK.before = look
 
     def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
