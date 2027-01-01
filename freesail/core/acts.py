@@ -552,9 +552,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
             return fn(self, *args, **kwargs)
         world = self.world
         frames = _frames(world)
-        if frames is None or self.conversation or world.agents.get(self.station.name) is not self:
+        # (a taken captain's, kept beside the prize master's, acts under the name it is kept by:
+        # its model may leave yet, and that was in no act)
+        name = self._kept_as or self.station.name
+        if frames is None or self.conversation or world.agents.get(name) is not self:
             return fn(self, *args, **kwargs)
-        frames.append(_Frame(self.station.name, True))
+        frames.append(_Frame(name, True))
         try:
             if self._acts_last is None:
                 _seated(world, self)
