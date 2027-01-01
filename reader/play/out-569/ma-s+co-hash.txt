@@ -1,0 +1,6 @@
+==ma-s+co Flag to tick 8077 of 21600 | (count, longest gap in minutes) fixes (4, 35) bearings (4, 35) casts (11, 76) trims (30, 30) | states 2 [(300, 'o'), (8100, 'i')]..[(300, 'o'), (8100, 'i')]
+   fired: {'trim to the course': 15, 'tend the sheets': 4, 'bearings': 8, 'the leg': 1, 'the lead in pilot water': 13, 'keep her full': 4, 'a sail on passage': 1, 'the pilot boards': 1}
+   ends: [(8077, 'ship.anchored', 'The best bower let go in nine fathoms; veering to forty-four fathoms, five times the depth.')]
+==ma-s+co Consort to tick 21600 of 21600 | (count, longest gap in minutes) fixes (4, 205) bearings (4, 205) casts (14, 199) trims (36, 202) | states 18 [(301, 'o'), (301, 'i'), (601, 'o')]..[(5641, 'o'), (9541, 'i')]
+   fired: {'trim to the course': 18, 'tend the sheets': 4, 'bearings': 8, 'the lead in pilot water': 13, 'a sail on passage': 1, 'the leg': 1}
+   ends: [(9499, 'ship.aground', 'She has taken the ground forward, on the ledge off Mola Point (rock): half a fathom of water by the chart, and'), (9499, 'ground.master', "She took the ground on the ebb: she will not float before the flood, and the master makes it nine o'clock at n")]

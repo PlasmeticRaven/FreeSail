@@ -1,0 +1,9 @@
+==ma-s+co Flag to tick 21600 of 21600 | (count, longest gap in minutes) fixes (2, 295) bearings (2, 295) casts (8, 238) trims (20, 242) | states 2 [(300, 'o'), (7200, 'i')]..[(300, 'o'), (7200, 'i')]
+   fired: {'trim to the course': 9, 'tend the sheets': 3, 'bearings': 4, 'the leg': 1, 'keep her full': 2, 'the lead in pilot water': 8, 'a sail on passage': 1, 'the pilot boards': 1}
+   ends: [(7153, 'ship.aground', 'She has taken the ground forward, on the Lazaretto (island): no water by the chart, and she draws 15 feet; she'), (7153, 'ground.master', 'She took the ground on the flood; the master thinks she will float as it makes.')]
+==ma-s+co Consort to tick 9272 of 21600 | (count, longest gap in minutes) fixes (2, 96) bearings (2, 96) casts (4, 88) trims (23, 27) | states 20 [(301, 'o'), (301, 'i'), (601, 'o')]..[(9001, 'a'), (9301, 'i')]
+   fired: {'trim to the course': 12, 'tend the sheets': 2, 'bearings': 4, 'the lead in pilot water': 2, 'a sail on passage': 1, 'the offing': 1, 'the leg': 1}
+   ends: [(9272, 'ship.anchored', 'The best bower let go in 17 fathoms and a half; veering to eighty-eight fathoms, five times the depth.')]
+==ma-s+co Trader to tick 7428 of 21600 | (count, longest gap in minutes) fixes (22, 10) bearings (22, 10) casts (6, 85) trims (17, 29) | states 3 [(301, 'o'), (7141, 'a'), (7441, 'i')]..[(7141, 'a'), (7441, 'i')]
+   fired: {'trim to the course': 8, 'pilot water': 40, 'tend the sheets': 2, 'bearings': 4, 'the leg': 1, 'the lead in pilot water': 6}
+   ends: [(7428, 'ship.anchored', 'The best bower let go in ten fathoms and a half; veering to fifty-two fathoms, five times the depth.'), (7902, 'ship.aground', 'She has taken the ground aft, on the reef off Point Philipet (rock): half a fathom of water by the chart, and '), (7902, 'ground.master', 'She took the ground on the ebb: she will not float before the flood, and the master makes it a quarter past on')]

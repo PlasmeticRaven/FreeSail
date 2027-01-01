@@ -1,0 +1,3 @@
+==co-cut Flag to tick 21600 of 21600 | (count, longest gap in minutes) fixes (11, 35) bearings (11, 35) casts (2, 239) trims (34, 30) | states 1 [(300, 'o')]..[(300, 'o')]
+   fired: {'trim to the course': 10, 'tend the sheets': 11, 'bearings': 22, 'the leg': 5}
+   ends: []

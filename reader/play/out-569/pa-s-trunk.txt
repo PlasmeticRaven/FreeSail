@@ -1,0 +1,3 @@
+==pa-s Flag to tick 9799 of 11100 | (count, longest gap in minutes) fixes (4, 55) bearings (4, 55) casts (0, 163) trims (9, 30) | states 3 [(300, 'o'), (9420, 'a'), (9840, 'i')]..[(9420, 'a'), (9840, 'i')]
+   fired: {'trim to the course': 5, 'tend the sheets': 4, 'bearings': 8, 'the leg': 1, 'a sail on passage': 1}
+   ends: [(9799, 'ship.anchored', 'The best bower let go in 22 fathoms and a half; veering to a hundred and thirteen fathoms, five times the dept')]

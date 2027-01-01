@@ -1,0 +1,3 @@
+==co-brig Flag to tick 21600 of 21600 | (count, longest gap in minutes) fixes (9, 85) bearings (9, 85) casts (1, 320) trims (7, 235) | states 2 [(300, 'o'), (17580, 'i')]..[(300, 'o'), (17580, 'i')]
+   fired: {'trim to the course': 4, 'bearings': 18, 'the leg': 2, 'tend the sheets': 3}
+   ends: [(17576, 'ship.aground', 'She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one '), (17576, 'ground.master', 'She took the ground on the ebb: she will not float before the flood, and the master makes it a quarter past se')]

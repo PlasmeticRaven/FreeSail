@@ -1,0 +1,3 @@
+==ma-s Flag to tick 6376 of 7500 | (count, longest gap in minutes) fixes (3, 35) bearings (3, 35) casts (5, 76) trims (13, 30) | states 3 [(300, 'o'), (6060, 'a'), (6420, 'i')]..[(6060, 'a'), (6420, 'i')]
+   fired: {'trim to the course': 5, 'tend the sheets': 3, 'bearings': 6, 'the leg': 1, 'the lead in pilot water': 6, 'a sail on passage': 1, 'the pilot boards': 1}
+   ends: [(6376, 'ship.anchored', 'The best bower let go in 30 fathoms; veering to a hundred and fifty-one fathoms, five times the depth.')]

@@ -1,0 +1,3 @@
+==br-w Flag to tick 11912 of 12900 | (count, longest gap in minutes) fixes (1, 142) bearings (1, 142) casts (7, 149) trims (54, 29) | states 4 [(300, 'o'), (1020, 'b'), (3240, 'o')]..[(3240, 'o'), (11940, 'i')]
+   fired: {'trim to the course': 37, 'the offing': 1, 'a sail on passage': 1, 'the pilot boards': 1, 'tend the sheets': 1, 'bearings': 2, 'the lead in pilot water': 7, 'the anchorage': 1}
+   ends: [(11912, 'ship.anchored', 'The best bower let go in 13 fathoms and a half; veering to sixty-six fathoms, five times the depth.')]

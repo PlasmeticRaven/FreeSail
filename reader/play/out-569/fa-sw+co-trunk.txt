@@ -1,0 +1,9 @@
+==fa-sw+co Flag to tick 21600 of 21600 | (count, longest gap in minutes) fixes (10, 57) bearings (10, 57) casts (0, 360) trims (40, 30) | states 3 [(300, 'o'), (1020, 'b'), (15240, 'o')]..[(1020, 'b'), (15240, 'o')]
+   fired: {'trim to the course': 15, 'keep her full': 1, 'tend the sheets': 12, 'the leg': 8, 'bearings': 20, 'a sail on passage': 1}
+   ends: []
+==fa-sw+co Consort to tick 21600 of 21600 | (count, longest gap in minutes) fixes (7, 109) bearings (7, 109) casts (3, 124) trims (13, 109) | states 11 [(301, 'o'), (301, 'i'), (601, 'o')]..[(15241, 'o'), (15301, 'b')]
+   fired: {'the leg': 7, 'tend the sheets': 7, 'bearings': 14, 'trim to the course': 2}
+   ends: []
+==fa-sw+co Trader to tick 21600 of 21600 | (count, longest gap in minutes) fixes (28, 32) bearings (28, 32) casts (0, 360) trims (40, 30) | states 3 [(301, 'o'), (1021, 'b'), (16441, 'o')]..[(1021, 'b'), (16441, 'o')]
+   fired: {'pilot water': 36, 'trim to the course': 14, 'the leg': 9, 'tend the sheets': 10, 'bearings': 20}
+   ends: []

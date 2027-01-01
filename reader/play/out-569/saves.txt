@@ -1,0 +1,25 @@
+made 5400 {'the leg': 53, 'tend the sheets': 23, 'bearings': 23, 'the lead in pilot water': 3}
+made 5400 {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+## the trunk's on the hash
+load | at the save same | glasses, minutes to run {'the leg': 53, 'tend the sheets': 23, 'bearings': 23, 'the lead in pilot water': 3}
+     says: The checkpoint was written by another build (m8a, rules 730de068fbfddcff) and is read by this one (m8a, rules 87ea68858a461c31): the game goes on from where it was saved, under this build's rules.
+     an hour on: another game [(6780, 'reckoning.fix'), (8580, 'reckoning.fix')]
+transcript | at the save PARTS | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     an hour on: another game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+acts | at the save PARTS | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     an hour on: another game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+load, no checkpoint | at the save PARTS | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     says: It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 730de068fbfddcff; this is m8a, rules 87ea68858a461c31).
+     says: Its replay parted from the game as it was played between Forenoon watch (09:45), tick 2733, and Forenoon watch (09:48), tick 2880. From there the Flag's log is another game's from the same beginning.
+     an hour on: another game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+## the hash's on the hash
+load | at the save same | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     an hour on: the maker's game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+transcript | at the save same | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     an hour on: the maker's game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+acts | at the save same | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     an hour on: the maker's game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+load, no checkpoint | at the save same | glasses, minutes to run {'the leg': 54, 'tend the sheets': 24, 'bearings': 24, 'the lead in pilot water': 4}
+     says: Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 87ea68858a461c31).
+     an hour on: the maker's game [(6840, 'reckoning.fix'), (8640, 'reckoning.fix')]
+end

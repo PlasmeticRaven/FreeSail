@@ -1,0 +1,3 @@
+==pl-sw Flag to tick 7251 of 8700 | (count, longest gap in minutes) fixes (3, 36) bearings (3, 36) casts (8, 77) trims (9, 30) | states 3 [(300, 'o'), (6960, 'a'), (7260, 'i')]..[(6960, 'a'), (7260, 'i')]
+   fired: {'trim to the course': 4, 'tend the sheets': 3, 'bearings': 6, 'a sail on passage': 1, 'the leg': 1, 'the lead in pilot water': 9, 'the pilot boards': 1}
+   ends: [(7251, 'ship.anchored', 'The best bower let go in eight fathoms and a half; veering to forty-three fathoms, five times the depth.')]

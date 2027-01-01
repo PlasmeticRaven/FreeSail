@@ -1,0 +1,3 @@
+==fa-e Flag to tick 18322 of 19500 | (count, longest gap in minutes) fixes (7, 63) bearings (7, 63) casts (11, 141) trims (47, 29) | states 4 [(300, 'o'), (5880, 'b'), (12900, 'o')]..[(12900, 'o'), (18360, 'i')]
+   fired: {'trim to the course': 18, 'tend the sheets': 7, 'bearings': 14, 'the leg': 5, 'a sail on passage': 1, 'the lead in pilot water': 10, 'the pilot boards': 1, 'the anchorage': 1}
+   ends: [(18321, 'ship.aground', 'She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she '), (18321, 'ground.master', 'She took the ground on the flood; the master thinks she will float as it makes.'), (18322, 'ship.anchored', 'The best bower let go in seven fathoms; veering to thirty-five fathoms, five times the depth.')]
