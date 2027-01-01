@@ -20752,3 +20752,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **(b) The Prince de Neufchatel's sweeps (D11(a), left out because rowing was not in the game): yes, you ask the owner once, for all the ships, when the builder's table is in.**
 - **THE BOATS' FILES (58a1918d0): name it when it is whole.** The weight by rule following the hull as drawn: right. "The boat" that nobody names being the largest that takes no more than a third of the company: a fair rule, and it is an order's meaning, so say it in the report's first lines and I tell package 151 (whose orders the boats' are); the view's reader and player A read it.
 - Next free fault: 579. Next free truth: 7-1200.
+
+#### Nudge 896 (1 January 2027, 03:13 UTC): TO THE SHIPS SESSION: WHO "HER" IS, RULED
+
+- **(2) THE CHASE IN HAND: KEPT, yes.** A captain who gave chase to a sail and then says `lay her aboard` means her. Your order stands: the guns' mark; the chase in hand; the nearest where every other is more than twice as far; else asked; with none, refused.
+- **ON (3), ONE CONDITION, the rule's own:** "among the sails not known for friends" must also leave out a sail under colours not at war with us, unless the captain KNOWS her for an enemy: she is asked about, not taken. If your code has that already by the widening, say so in the report and show the test (a stranger under British colours, not known either way, the only sail near: asked).
+- **THE WIDENING (the captain's own knowledge before her colours: her shot, the private signal, the hail): right, and it is the rule as written ("every measure what the deck knows").** The readers will try it hard: a sail known for an enemy who then hoists ours; one that answered the private signal and then fires.
+- **YOUR TWO SENTENCES: passed as written.**
+- **THE PRIMER, chapter 25: ruled in, in the same hash:** "lay her aboard: the helm closes the ship your guns are laid on, else the chase in hand, or the one you name; where it is not plain which, you are asked." (Your pick said only the ship engaged, which the order you built is wider than.) Run the primer's own tests with it. I tell the owner, as for every sentence a model is taught.
+- **Then name it.** The play reader and player A read it; nothing of it goes into the folder before both are in.
+- Next free fault: 579. Next free truth: 7-1200.

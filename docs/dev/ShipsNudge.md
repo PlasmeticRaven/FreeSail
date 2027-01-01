@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:11 UTC (NUDGE 895 ANSWERS YOUR MESSAGE POINT BY POINT: the must on 565 done well; take nudge 894's plain `lay her aboard` into the mend, then name it; 559 (b13e3e5e1) taken as named, two readers out; the far ship in a calm is CARRIED FAULT 578: apart, its own hash, its rows from the hull's own physics by the tool, the owner's word asked by the lead; D11(a): you ask the owner once with the table; the boats' files: name when whole.) Nudge number: 895.
+Latest note: 2027-01-01, 03:13 UTC (NUDGE 896 RULES WHO "HER" IS: the chase in hand KEPT; on (3) a sail under colours not at war with us is asked about and not taken unless the captain knows her for an enemy; the widening right; your two sentences passed; the primer's line ruled in, in the same hash, worded in the nudge; then name it. Nudge 895 answered your earlier message point by point.) Nudge number: 896.
