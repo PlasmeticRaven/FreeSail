@@ -220,7 +220,7 @@ def lights(ship: Any) -> str:
 
 
 # the books whose signals are shown by lights, fires, rockets or guns (`Hoist.shown`)
-NIGHT_BOOKS = ("night", "fog", "private", "reply")
+NIGHT_BOOKS = ("night", "fog", "private", "reply", "answer")
 
 
 def night_signals(ship: Any) -> list[dict[str, Any]]:
@@ -238,7 +238,8 @@ def night_signals(ship: Any) -> list[dict[str, Any]]:
         if h.breaks_out >= NOT_YET:
             continue
         low = h.shown.lower()
-        if h.book in ("private", "reply") and "light" not in low and "false fire" not in low:
+        by_day_flags = h.book in ("private", "reply", "answer")
+        if by_day_flags and "light" not in low and "false fire" not in low:
             continue
         out.append(
             {

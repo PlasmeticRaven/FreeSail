@@ -14,7 +14,8 @@
       sight bearing NW              qualifiers read from the words; `No. 16` by number
     make the telegraphic signal:    Popham's free sentence, a hoist a word (a well-built book
       England expects ...           with a dictionary; refused in words otherwise)
-    answer the signal               the answering pendant to the last signal read
+    answer the signal               the answering pendant to the last signal read (by night
+                                    her night book's light)
     repeat the signal               the last signal read, made again (the repeating ship)
     haul down the signal            the hoists flying come down
     hoist the lights                a stern lantern (or `hoist the top lights`) by night
@@ -962,6 +963,12 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
         f"{line.rstrip('.')} ({hoist.words()}, the {_adjective(world)} {entry.book} book; a "
         f"minute to run it up{_to_his_ship(world, his)})."
     )
+    if light == "night" and locker.lights == "none" and not S.shows_light(hoist.shown):
+        # by guns alone, and her own stern dark (carried fault 559)
+        text += (
+            " No light goes with it, and she shows none: a ship more than a mile off will not "
+            "see who makes it; 'hoist the stern lantern' shows her."
+        )
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
 
@@ -1101,8 +1108,9 @@ def _answer(world: Any, locker: Any, tick: int) -> Result:
     if last["key"] in locker.answered:
         return ("signal.answered", "That signal is answered already.", {"level": 1})
     locker.answered.add(last["key"])
-    hoist = S.make_answer(locker, books, S.own_id(world), tick, str(last["by"]))
-    line = _start_hoist(world, locker, hoist, 1, "the answering pendant")
+    light = S.light_now(world)
+    hoist = S.make_answer(locker, books, S.own_id(world), tick, str(last["by"]), light=light)
+    line = _start_hoist(world, locker, hoist, 1, hoist.words())
     about = (
         f"the signal read, {_lower(last['hoist'].meaning)}"
         if last.get("kind") == "signal.read"

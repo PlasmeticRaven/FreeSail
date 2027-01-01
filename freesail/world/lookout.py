@@ -1118,6 +1118,8 @@ class Lookout:
         own = S.own_id(world)
         who = self._sail_word(v, level).removeprefix("the ")
         who = f"the {who}" if who != "sail" else "the sail"
+        if s.seen_as == "light":
+            who = "the light"  # no sail is in sight, and the strangers' list says none
         seen = S.read_flying(
             reader,
             books,

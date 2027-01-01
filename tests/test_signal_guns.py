@@ -496,11 +496,11 @@ def test_a_signals_gun_is_fired_from_a_blank_cartridge_and_never_from_shot(load,
 
 @pytest.mark.parametrize(
     "miles, lantern, read",
-    [(0.5, True, True), (1.9, True, True), (1.9, False, False), (3.6, True, False)],
+    [(0.5, True, True), (1.9, True, True), (1.9, False, True), (3.6, True, False)],
     ids=(
         "within her hull's loom",
         "by her lantern alone",
-        "no light shown",
+        "by the signal's own lights",
         "past a light's reach",
     ),
 )
@@ -508,7 +508,20 @@ def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read
     """The owner's cruise of 27 December 2026: by night, beyond a mile, a ship is made out by her
     lantern alone, a light and no sail, and the lookout read signals from a sail alone: a consort's
     captain standing by for "a signal seen" slept on at a mile and a third. Her signal is read as
-    far as her light carries, and not where she shows none."""
+    far as her light carries, her lantern's or the signal's own (carried fault 559)."""
+    w, consort = _company_by_night(miles, lantern)
+    began = len(consort.crew.log)
+    w.submit("make the signal to tack")
+    w.run(420)
+    kinds = [e.kind for e in consort.crew.log[began:] if e.kind in ("signal.seen", "signal.read")]
+    assert kinds == (["signal.seen", "signal.read"] if read else [])
+
+
+def _company_by_night(miles: float, lantern: bool, hour: int = 23, heaves: bool = True):
+    """The cutter hove to off the Lizard in clear weather, and a brig-sloop hove to so many miles
+    to the east, under her orders; her lantern lit or not. A ship hove to by an order given her
+    from outside is not then her captain's to answer from, so where he is to answer she sails on
+    (`heaves`)."""
     from freesail import units
     from freesail.world.geo import destination
     from tests.test_brains import put
@@ -518,7 +531,7 @@ def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read
         49.5,
         -5.5,
         CUTTER,
-        datetime(1805, 6, 12, 23, 0),
+        datetime(1805, 6, 12, hour, 0),
         climatology=True,
         sky={"weather": "clear", "visibility": "the horizon"},
         crewed={"cap": 1},
@@ -530,11 +543,68 @@ def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read
     w.run(60)
     assert consort.crew is not None
     w.submit("heave to")
-    consort.crew.submit("heave to")
+    if heaves:
+        consort.crew.submit("heave to")
     if lantern:
         w.submit("hoist the stern lantern")
-    began = len(consort.crew.log)
+    return w, consort
+
+
+def _said(log, began, *kinds):
+    return [e.text for e in list(log)[began:] if e.kind in kinds]
+
+
+@pytest.mark.parametrize("hour, answer", [(23, "one light"), (11, "the answering pendant")])
+def test_a_consort_answers_by_night_with_her_books_light_and_it_reaches_us(hour, answer):
+    """Carried fault 559: her captain answered our signal by night with the answering pendant, a
+    flag, and she shows no lantern: at two miles nothing of it reached us. The Admiralty's Night
+    Signals of 1799, No. 1, "Answer": one light; seen as far as a lantern is. By day a pendant."""
+    w, consort = _company_by_night(1.9, lantern=False, hour=hour, heaves=False)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    ours, hers = len(w.log), len(consort.crew.log)
     w.submit("make the signal to tack")
+    w.run(60)  # the hands at the halyards still: nothing is up, and no light is seen
+    assert not [x for x in consort.crew.lookout.sightings if x.seen_as == "light"]
+    w.run(540)
+    made = _said(consort.crew.log, hers, "signal.made")
+    assert made == [f"The signal is up: {answer}: the signal seen and understood."]
+    told = _said(w.log, ours, "signal.answered")
+    if hour == 23:
+        assert S.vessel_locker(consort).lights == "none"
+        assert told == ["The light answers the signal: one light."]
+        # a light tells nothing of her, her rig, her nation or her name
+        seen = _said(consort.crew.log, hers, "signal.seen", "signal.read")
+        assert seen and all(x.startswith("The light") and "cutter" not in x for x in seen)
+        # and with the signal down the light is gone
+        w.run(900)
+        assert not [s for s in w.lookout.sightings if s.seen_as == "light"]
+    else:
+        assert len(told) == 1 and told[0].endswith("hoists the answering pendant.")
+
+
+def test_a_night_signal_of_guns_alone_from_a_dark_ship_is_not_seen_and_he_is_told_so():
+    """Four guns and no light, 'alter the course to starboard': with her stern dark nobody beyond
+    a mile sees who makes it, and the order's own reply says so and what would serve."""
+    w, consort = _company_by_night(1.9, lantern=False)
+    hers = len(consort.crew.log)
+    told = w.submit("make the signal to alter the course to starboard").text
+    assert "No light goes with it" in told and "'hoist the stern lantern'" in told
     w.run(420)
-    kinds = [e.kind for e in consort.crew.log[began:] if e.kind in ("signal.seen", "signal.read")]
-    assert kinds == (["signal.seen", "signal.read"] if read else [])
+    assert not _said(consort.crew.log, hers, "signal.seen", "signal.read")
+    w.submit("hoist the stern lantern")
+    for words in ("to alter the course to starboard", "to tack"):
+        assert "No light goes with it" not in w.submit(f"make the signal {words}").text
+
+
+def test_each_nations_night_answer_is_by_lights_alone():
+    """Her own night book's where it gives one so, else a single lantern (the American book's
+    words, and the Admiralty's of 1799)."""
+
+    answers = {root: S.night_answer(S.load_books(root)) for root in S.roots()}
+    assert answers["britain"] == answers["united-states"] == "one light"
+    assert answers["basic"] == "one false fire"
+    for shown in answers.values():
+        assert S.shows_light(shown) and not S.guns_of(shown)[0]
+    lit = ("four guns and two lights, one over the other", "a rocket", "one false fire")
+    dark = ("four guns", "the answering pendant", "")
+    assert all(map(S.shows_light, lit)) and not any(map(S.shows_light, dark))

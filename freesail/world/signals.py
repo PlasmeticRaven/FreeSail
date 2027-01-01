@@ -748,7 +748,7 @@ class Hoist:
             return f"{_count(n)} flag{'s' if n > 1 else ''} at the {at}"
         if self.book in ("private", "reply"):
             return self.shown
-        if self.book == "answer":
+        if self.book == "answer" and not shows_light(self.shown):
             return "the answering pendant"
         return self.shown
 
@@ -1046,17 +1046,42 @@ def make_private(
     return locker.hoist(h)
 
 
+# the answer by night where the book gives none by lights alone: a single lantern, as the
+# American book's ("a single lantern the answer") and the Admiralty's of 1799, No. 1, "Answer"
+NIGHT_ANSWER = "one light"
+
+
+def night_answer(books: Books) -> str:
+    """How a ship of this book answers a signal by night, when a pendant is not to be seen: her
+    night book's own answer, where it is shown by lights alone and not by guns as well, else
+    `NIGHT_ANSWER`."""
+    for e in books.night:
+        if e.does.get("answer") == "affirmative" and "answer" in e.words:
+            if shows_light(e.show) and not guns_of(e.show)[0]:
+                return e.show
+    return NIGHT_ANSWER
+
+
 def make_answer(
-    locker: Locker, books: Books, by: str, tick: int, to: str, what: str = "", at_once: bool = False
+    locker: Locker,
+    books: Books,
+    by: str,
+    tick: int,
+    to: str,
+    what: str = "",
+    at_once: bool = False,
+    light: str = "day",
 ) -> Hoist:
-    """The answering pendant (or the negative, 'cannot comply')."""
+    """The answering pendant (or the negative, 'cannot comply'); by night (`light`,
+    `light_now`'s) the book's answer by lights (`night_answer`)."""
+    pendant = night_answer(books) if light == "night" else "the answering pendant"
     h = Hoist(
         book="answer",
-        meaning=what or "the answering pendant: the signal seen and understood",
+        meaning=what or f"{pendant}: the signal seen and understood",
         by=by,
         since=tick,
         breaks_out=tick if at_once else tick + books.hoist_s,
-        shown="the answering pendant" if not what else what,
+        shown=what or pendant,
         root=books.root,
         to=to,
     )
@@ -1150,6 +1175,8 @@ def read_flying(
         if first:
             if h.book == "answer":
                 text = f"{_cap(sender_words)} hoists the answering pendant."
+                if shows_light(h.shown):
+                    text = f"{_cap(sender_words)} answers the signal: {h.shown}."
                 reader.read[key] = tick
                 out.append(
                     Seen("signal.answered", text, {"id": sender_id, "hoist": h.to_dict()}, h, True)
@@ -1839,8 +1866,15 @@ def far_order_words(world: Any, vessel: Any, text: str) -> tuple[str, str, dict[
 
             raise OrderError("No signal has been seen to answer.")
         books = books_for_nation(nations, str(vessel.nation))
-        make_answer(locker, books, str(vessel.id), tick, str(last["by"]))
-        return "signal.made", "The answering pendant hoisted.", {}
+        h = make_answer(
+            locker, books, str(vessel.id), tick, str(last["by"]), light=light_now(world)
+        )
+        by_light = f"The signal answered: {h.words()}."
+        return (
+            "signal.made",
+            by_light if shows_light(h.shown) else "The answering pendant hoisted.",
+            {},
+        )
     if low in ("haul down the signal", "haul it down", "haul down the signals"):
         down = locker.haul_down(tick)
         return "signal.down", f"The signal hauled down ({len(down)}).", {}
@@ -1927,6 +1961,22 @@ _SHOWN = (
         "gun",
     ),
 )
+
+
+@cache
+def shows_light(words: str) -> bool:
+    """Whether what a signal shows has a light in it, a lantern's, a rocket's or a false fire's:
+    'four guns and two lights', and not 'two guns' or 'the answering pendant'."""
+    return (
+        re.search(r"\b(?:lights?|lanterns?|rockets?|false fires?)\b", str(words).lower())
+        is not None
+    )
+
+
+def signal_lights(locker: Locker, tick: int) -> str:
+    """What is shown by lights of the signals flying in `locker` now, or '': they are seen by
+    night as her lantern is, whether she shows a lantern or none."""
+    return "; ".join(h.shown for h in locker.flying_now(tick) if shows_light(h.shown))
 
 
 @cache
