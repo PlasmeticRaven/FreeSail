@@ -760,8 +760,8 @@
   // a sail's normal at a point of its patch's grid, across its neighbours; its outline's plane's
   // where the patch folds to a point (a three-edged sail's corner)
   function gridNormal(g, i, j, plane) {
-    var a = g[Math.min(i + 1, GRID)][j], b = g[Math.max(i - 1, 0)][j];
-    var c = g[i][Math.min(j + 1, GRID)], d = g[i][Math.max(j - 1, 0)];
+    var N = g.length - 1, a = g[Math.min(i + 1, N)][j], b = g[Math.max(i - 1, 0)][j];
+    var c = g[i][Math.min(j + 1, N)], d = g[i][Math.max(j - 1, 0)];
     var u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
     var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     return n[0] * n[0] + n[1] * n[1] + n[2] * n[2] > 1e-18 ? n : plane;
@@ -1258,6 +1258,102 @@
     return { grid: g, ring: ring, plane: plane, held: held, corners: corners };
   }
 
+  // a square sail laid over her own mast's shrouds and backstays (`draped`; judgement): its grid
+  // DRAPE_GRID by DRAPE_GRID cells where one of them stands before it; the cloth lies DRAPE_CLEAR_M
+  // before a rope; a rope's bulge runs out to nothing in DRAPE_RUN_M each way and DRAPE_RUN times
+  // what it stands out; from the head, which is bent to its yard, it grows over
+  // DRAPE_HEAD_M, and from the corners, where its gear is fast, over DRAPE_FROM_M; a rope's line is carried DRAPE_PAST_M past its ends;
+  // the bulge is made fair along each row DRAPE_FAIR times
+  var DRAPE_GRID = 16, DRAPE_FAIR = 4, DRAPE_CLEAR_M = 0.12, DRAPE_RUN_M = 2, DRAPE_RUN = 1.6, DRAPE_FROM_M = 1.2, DRAPE_HEAD_M = 0.5, DRAPE_PAST_M = 2;
+
+  /** A square sail's patch laid over the shrouds and backstays of its own mast (`gangs`, her
+   *  standing rigging's: `Rigging.rigged`): the cloth hangs before them, so that braced sharp its
+   *  lee half lies out over the lee rigging and does not pass through it. Nothing else moves: its
+   *  yard stands as it is braced, its head on it, its corners where they are. `cl` is the patch
+   *  (`sailPatchOf`), `S` its surface where her masts do not hold it. Each row of the grid is read as
+   *  a line seen from above; each rope that crosses its height before it pushes it forward, square
+   *  to the yard, by as much as the rope stands before it, in a smooth bulge. The patch as it was
+   *  where none does. */
+  function draped(cl, path, gangs) {
+    var g = cl.grid, N = DRAPE_GRID;
+    if (!g || !gangs.length || edgesOf(path).length !== 4) return cl;
+    var S = cl.held ? null : coons(path), a = g[0][0], b = g[GRID][0], d = [b[0] - a[0], b[1] - a[1]], dl = Math.hypot(d[0], d[1]);
+    if (!(dl > 0.5)) return cl;
+    d = [d[0] / dl, d[1] / dl];
+    var n = d[1] >= 0 ? [d[1], -d[0]] : [-d[1], d[0]]; // square to the yard, her way
+    function at(u, v) {
+      if (S) return S(u, v);
+      var x = u * GRID, y = v * GRID, i = Math.min(GRID - 1, Math.floor(x)), j = Math.min(GRID - 1, Math.floor(y));
+      var p = [0, 0, 0], fx = x - i, fy = y - j;
+      for (var k = 0; k < 3; k++) p[k] = (g[i][j][k] * (1 - fx) + g[i + 1][j][k] * fx) * (1 - fy) + (g[i][j + 1][k] * (1 - fx) + g[i + 1][j + 1][k] * fx) * fy;
+      return p;
+    }
+    function across(p) { return (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]; }
+    function before(p) { return (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]; }
+    var ropes = [].concat.apply([], gangs.map(function (q) { return q.lines; }));
+    var out = [], moved = false, i, j, rows = [];
+    for (i = 0; i <= N; i++) {
+      out.push([]);
+      for (j = 0; j <= N; j++) out[i].push(at(i / N, j / N));
+    }
+    for (j = 0; j <= N; j++) {
+      // the ropes that stand before this row: where along it, and by how much
+      var hits = [];
+      ropes.forEach(function (r) {
+        var lo = r[0], hi = r[1], z = out[N >> 1][j][2], t = 0, h = 0, k, q;
+        for (var go = 0; go < 3; go++) {
+          if (z < lo[2] - (r[2] ? DRAPE_PAST_M : 0) || z > hi[2] + (r[3] ? DRAPE_PAST_M : 0)) return;
+          var s = (z - lo[2]) / (hi[2] - lo[2]), o = [lo[0] + (hi[0] - lo[0]) * s, lo[1] + (hi[1] - lo[1]) * s, z];
+          t = across(o);
+          for (k = 0; k < N - 1 && across(out[k + 1][j]) < t; k++);
+          var t0 = across(out[k][j]), t1 = across(out[k + 1][j]);
+          if (!(t1 > t0) || t < t0 - 0.5 || t > t1 + 0.5) return;
+          q = (t - t0) / (t1 - t0);
+          h = before(o) - (before(out[k][j]) * (1 - q) + before(out[k + 1][j]) * q);
+          z = out[k][j][2] * (1 - q) + out[k + 1][j][2] * q;
+        }
+        if (h + DRAPE_CLEAR_M > 0) hits.push([t, h + DRAPE_CLEAR_M]);
+      });
+      rows.push(hits);
+      if (hits.some(function (q) { return q[1] > 2 * DRAPE_CLEAR_M; })) moved = true;
+    }
+    if (!moved) return cl;
+    var corners = [[0, 0], [N, 0], [N, N], [0, N]].map(function (c) { return out[c[0]][c[1]].slice(); });
+    var by = out.map(function (col, i) {
+      return col.map(function (p, j) {
+        var t = across(p), sum = 0;
+        rows[j].forEach(function (q) {
+          var w = 1 - Math.abs(t - q[0]) / (DRAPE_RUN_M + DRAPE_RUN * q[1]);
+          if (w > 0) sum += Math.pow(q[1] * w * w * (3 - 2 * w), 8);
+        });
+        var push = Math.pow(sum, 1 / 8);
+        corners.forEach(function (c) {
+          var far = Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
+          push *= smooth(0, DRAPE_FROM_M, far);
+        });
+        return push * smooth(0, DRAPE_HEAD_M, out[i][0][2] - p[2]);
+      });
+    });
+    // the bulge made fair along each row, never less than it was where it is at its most
+    for (var fair = 0; fair < DRAPE_FAIR; fair++) {
+      by = by.map(function (col, i) {
+        return col.map(function (q, j) {
+          var l = by[Math.max(i - 1, 0)][j], r = by[Math.min(i + 1, N)][j];
+          return i === 0 || i === N ? q : Math.max(q, (l + 2 * q + r) / 4);
+        });
+      });
+    }
+    out.forEach(function (col, i) {
+      col.forEach(function (p, j) { out[i][j] = [p[0] + n[0] * by[i][j], p[1] + n[1] * by[i][j], p[2]]; });
+    });
+    var ring = [];
+    for (i = 0; i <= N; i++) ring.push(out[i][0]);
+    for (j = 1; j <= N; j++) ring.push(out[N][j]);
+    for (i = N - 1; i >= 0; i--) ring.push(out[i][N]);
+    for (j = N - 1; j >= 0; j--) ring.push(out[0][j]);
+    return { grid: out, ring: ring, plane: cl.plane, held: cl.held, corners: cl.corners };
+  }
+
   /** The sails her masts hold (`sailPatchOf`'s `held`), for the depth checker
    *  (tests/test_ship_gl_depth.py), which judges them on the surface laid: each sail figure's
    *  number in `skeleton.figures` (every piece of a sail cut at its mast) to its patch's grid and
@@ -1386,15 +1482,21 @@
           if (wholes.indexOf(f.whole) >= 0) return;
           wholes.push(f.whole);
         }
-        var cl = patchOf(path), g = cl.grid, ring = cl.ring, plane = cl.plane;
+        var cl = patchOf(path);
+        if (skeleton.standing && f.cls === "square") {
+          // her own mast's shrouds and backstays under its lee half
+          var mast = String(f.id).split(".")[0];
+          cl = draped(cl, path, skeleton.standing.gangs.filter(function (q) { return q.mast === mast && (!q.rim || f.id === mast + ".topsail"); }));
+        }
+        var g = cl.grid, ring = cl.ring, plane = cl.plane;
         if (st.fill && g) {
-          var nm = [];
-          for (var i2 = 0; i2 <= GRID; i2++) {
+          var nm = [], cells = g.length - 1;
+          for (var i2 = 0; i2 <= cells; i2++) {
             nm.push([]);
-            for (var j2 = 0; j2 <= GRID; j2++) nm[i2].push(gridNormal(g, i2, j2, plane));
+            for (var j2 = 0; j2 <= cells; j2++) nm[i2].push(gridNormal(g, i2, j2, plane));
           }
-          for (var a = 0; a < GRID; a++) {
-            for (var b = 0; b < GRID; b++) {
+          for (var a = 0; a < cells; a++) {
+            for (var b = 0; b < cells; b++) {
               fv(g[a][b], 0, nm[a][b], CLOTH);
               fv(g[a + 1][b], 0, nm[a + 1][b], CLOTH);
               fv(g[a + 1][b + 1], 0, nm[a + 1][b + 1], CLOTH);

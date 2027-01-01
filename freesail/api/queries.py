@@ -464,8 +464,9 @@ def agents_state(world: World) -> list[dict[str, Any]]:
     return [agent.snapshot() for agent in world.agents.values()]
 
 
-def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
+def _spar_entry(s: Spar, tops: dict[str, Any], channels: dict[str, Any]) -> dict[str, Any]:
     top = tops.get(s.id)  # a lower mast's, from her file (package 135): none where she has none
+    channel = channels.get(s.id)  # and its channel (the frigate's trial)
     return {
         "id": s.id,
         "class": s.cls,
@@ -480,6 +481,7 @@ def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
         "rating_kn": s.rating_kn,
         "rigged_out": s.rigged_out,  # studding sail booms, a driver's boom; true for the rest
         **({"top": asdict(top)} if top is not None else {}),
+        **({"channel": asdict(channel)} if channel is not None else {}),
     }
 
 
@@ -653,11 +655,12 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     fit = getattr(ship, "fit_spec", None)
     action = viewer_guns.served(profile, ship.guns.values(), getattr(fit, "charges", None))
     tops = {s.id: s.top for s in ship.spec.spars if s.top is not None}
+    channels = {s.id: s.channel for s in ship.spec.spars if s.channel is not None}
     return {
         "name": ship.name,
         "rig": ship.spec.rig,
         "hull": hull,
-        "spars": [_spar_entry(s, tops) for s in ship.spars.values()],
+        "spars": [_spar_entry(s, tops, channels) for s in ship.spars.values()],
         "sails": [_sail_entry(s) for s in ship.sails.values()],
         "lines": [_line_entry(ln) for ln in ship.lines.values()],
         "groups": {g: list(m) for g, m in ship.groups.items()},

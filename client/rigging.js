@@ -1,17 +1,21 @@
 /* rigging.js: her standing rigging and her tops, for the WebGL view alone (package 135, the trial
  * of a richer view on the 36-gun frigate; the owner's V-g50). Pure geometry, in her own metres
  * (x ahead, y to starboard, z up from her water), laid from her spars as `Projection.buildSkeleton`
- * has them and from her channels as her file has them (`hull.profile.channels`); a ship whose file
- * gives none is drawn as she was.
+ * has them and from her channels as her file has them (a lower mast's `channel`, beside its `top`);
+ * a ship whose file gives none is drawn as she was.
  *
- * `of(graph, skeleton)` gives {key, skeleton, faces, ropes}, or null:
- * - `skeleton`: hers with its figures in the same number and order, but each lower mast stood abaft
- *   its topmast's heel, each topmast and the jib boom carried to its own heel (the doublings), and
- *   the old boards of her tops left out (`undrawn`), since `faces` has them whole;
+ * `rigged(graph, snapshot, skeleton, fine)` gives her skeleton with its figures in the same number
+ * and order, but each lower mast stood abaft its topmast's heel, each topmast and the jib boom
+ * carried to its own heel (the doublings), and the old boards of her tops left out (`undrawn`);
+ * and with `standing`, what is drawn whole beside them:
  * - `faces`: convex plane faces {pts, n, cls}: her channels, deadeyes, tops, trestle-trees,
  *   cross-trees and caps;
  * - `ropes`: round things {a, b, r, cls}: shrouds, ratlines, lanyards, chains, futtock shrouds,
- *   catharpins, backstays, stays, bobstays and a top's stanchions.
+ *   catharpins, backstays, stays, bobstays and a top's stanchions;
+ * - `gangs`: each gang of shrouds and backstays {mast, aloft, side, lines} for the sails to lie
+ *   over (`ShipGL`'s `draped`); `aloft` the topmast's;
+ * - `key`: what all these stand on, so that they are laid again only when a mast or a line of them
+ *   has changed. Without `fine`, her ratlines, lanyards and deadeyes are left out (a far ship's).
  *
  * The rules are Steel's (The Elements and Practice of Rigging and Seamanship, 1794, vol. I, the
  * tops, pp. 37-38, and the progressive method of rigging ships, pp. 198-200): the futtock staves as
@@ -31,10 +35,18 @@
   /** A rope's radius from its girth in inches, as the trade measures it. */
   function girth(inches) { return (inches * INCH) / (2 * Math.PI); }
 
+  var YARD_RADIUS = 1 / 96; // a yard's, of its length (`ShipGL`'s ROD_RADIUS)
   var MAST_RADIUS = 1 / 72; // of a stick's whole length: an inch across for each yard of it
   var RATLINE_M = 13 * INCH, RATLINE_R = girth(1.5), LEFT_OUT = 6;
   var TOPMAST_SHROUDS = 4, TOPGALLANT_SHROUDS = 3;
   var TOP_HOLE = [0.2, 0.7], TOP_HOLE_SHARE = 0.4; // the lubber's hole along the top from its after side, and across it
+  // the topmast's plates along the top from its after side: "Between the middle timbers on the
+  // 'thwartship sides are cut two mortises for the futtock-plates ... and one on each side them"
+  // (Steel, p. 37), four timbers equally spaced between the after side and the sweep
+  var PLATES = [0.5, 0.19];
+  // where a shroud leaves the masthead it goes round, abaft the mast's middle and beside it, in
+  // parts of the masthead's radius (judgement: the eyes lie over one another on the bolsters)
+  var EYES_ABAFT = 0.9, EYES_ASIDE = 0.7;
   var RAIL_HIGH_M = 0.95, RIM_M = 0.19, BOARD_M = 0.07;
   var CHANNEL_THICK_M = 0.1, CHANNEL_LEAST_M = 0.55, CLEAR_OF_RAIL_M = 0.12;
 
@@ -58,12 +70,22 @@
     return points[points.length - 1][k];
   }
 
-  function Works() {
+  function Works(fine, parted) {
     this.faces = [];
     this.ropes = [];
+    this.gangs = [];
+    this.fine = fine;
+    this.parted = parted; // her lines shot away or carried away, by their ids
   }
   Works.prototype.face = function (pts, n, cls) { this.faces.push({ pts: pts, n: n, cls: cls }); };
   Works.prototype.rope = function (a, b, r, cls) { this.ropes.push({ a: a, b: b, r: r, cls: cls || "standing" }); };
+  /** A gang of shrouds or backstays as it is led, for the sails to lie over: each rope's pieces,
+   *  and whether each is its lowest and its highest. */
+  Works.prototype.gang = function (mast, aloft, side, runs) {
+    var lines = [];
+    runs.forEach(function (run) { for (var i = 1; i < run.length; i++) lines.push([run[i - 1], run[i], i === 1, i === run.length - 1]); });
+    if (lines.length) this.gangs.push({ mast: mast, aloft: aloft, side: side, lines: lines });
+  };
   /** A block about `c`: its three half-sides as vectors. */
   Works.prototype.block = function (c, hx, hy, hz, cls) {
     var me = this;
@@ -92,6 +114,7 @@
   /** A rope set up by two deadeyes and their lanyard at `foot`, toward `head`: where the rope
    *  begins, over the upper deadeye. */
   Works.prototype.setUp = function (foot, head, r, out) {
+    if (!this.fine) return foot;
     var d = unit(sub(head, foot)), lower = add(foot, mul(d, r)), upper = add(foot, mul(d, 6.2 * r));
     var n = unit(sub(out, mul(d, out[0] * d[0] + out[1] * d[1] + out[2] * d[2]))), side = unit(cross(d, n));
     this.disc(lower, n, d, r, 0.3 * r, "deadeye");
@@ -140,37 +163,61 @@
     return out;
   }
 
-  function key(graph, sk) {
-    var standing = { stay: 1, shroud: 1, backstay: 1 };
-    return graph.spars.map(function (s) {
-      var r = sk.spars[s.id];
-      return r && /mast|bowsprit|boom/.test(s.class) && !/studding/.test(s.class) ? [r.state, r.housed ? 1 : 0].concat((r.head || r.b || []).map(function (q) { return Math.round(q * 1000); })).join(",") : "";
-    }).concat(graph.lines.filter(function (l) { return standing[l["class"]]; }).map(function (l) { return (sk.standingStates || {})[l.id] || l.state; })).join(";");
+  // the last rigging laid of each ship's drawing, kept while its key is the same
+  var KEPT = typeof WeakMap === "function" ? new WeakMap() : null;
+  var STANDING = { stay: 1, shroud: 1, backstay: 1 };
+
+  /** Her lines of the standing rigging that are parted now, by their ids. */
+  function partedNow(graph, snap) {
+    var out = {}, now = {};
+    ((snap && snap.lines) || []).forEach(function (l) { now[l.id] = l.state; });
+    graph.lines.forEach(function (l) {
+      if (STANDING[l["class"]] && (now[l.id] || l.state) === "parted") out[l.id] = true;
+    });
+    return out;
   }
 
-  function rigged(graph, sk) {
-    var hull = graph.hull, profile = hull.profile, rows = profile && profile.channels;
-    if (!rows || !rows.length) return sk;
-    var w = new Works(), moved = {}, sideAt = Projection.drawnSideAt(hull), railAt = Projection.drawnRailAt(hull);
-    rows.forEach(function (row) { oneMast(graph, sk, row, w, moved, sideAt, railAt); });
-    stays(graph, sk, rows, w, moved);
-    headRig(sk, profile, sideAt, w, moved);
+  /** What her rigging stands on: each stick's state and place, and the lines parted. */
+  function keyOf(graph, sk, parted, fine) {
+    return graph.spars.filter(function (s) {
+      return /mast|bowsprit|jib_boom/.test(s["class"]) || s["class"] === "yard";
+    }).map(function (s) {
+      var r = sk.spars[s.id];
+      return r ? [r.state, r.housed ? 1 : 0].concat((r.a || []).concat(r.b || []).map(function (q) { return Math.round(q * 50); })).join(",") : "";
+    }).concat(Object.keys(parted).sort(), fine ? "fine" : "far").join(";");
+  }
+
+  function rigged(graph, snap, sk, fine) {
+    var hull = graph.hull, profile = hull.profile;
+    var masts = graph.spars.filter(function (s) { return s.channel && s.top; });
+    if (!profile || !masts.length) return sk;
+    var parted = partedNow(graph, snap), key = keyOf(graph, sk, parted, fine), laid = KEPT && KEPT.get(graph);
+    if (!laid || laid.key !== key) {
+      var w = new Works(!!fine, parted), moved = {}, sideAt = Projection.drawnSideAt(hull), railAt = Projection.drawnRailAt(hull);
+      masts.forEach(function (spec) { oneMast(graph, sk, spec, w, moved, sideAt, railAt); });
+      stays(graph, sk, w);
+      headRig(sk, profile, sideAt, w, moved);
+      laid = { key: key, moved: moved, standing: { key: key, faces: w.faces, ropes: w.ropes, gangs: w.gangs } };
+      if (KEPT) KEPT.set(graph, laid);
+    }
     var figures = sk.figures.map(function (f) {
-      if (f.kind === "top" && moved[f.id.replace(/\.top$/, "")]) return Object.assign({}, f, { undrawn: true });
-      var m = f.kind === "spar" ? moved[f.id] : null;
+      if (f.kind === "top" && laid.moved[f.id.replace(/\.top$/, "")]) return Object.assign({}, f, { undrawn: true });
+      var m = f.kind === "spar" ? laid.moved[f.id] : null;
       return m ? Object.assign({}, f, { pts: m(f.pts, f) }) : f;
     });
-    return Object.assign({}, sk, { figures: figures, standing: { key: key(graph, sk), faces: w.faces, ropes: w.ropes } });
+    return Object.assign({}, sk, { figures: figures, standing: laid.standing });
   }
 
-  function oneMast(graph, sk, row, w, moved, sideAt, railAt) {
-    var name = row.mast, st = sticksOf(sk, name), spec = graph.spars.filter(function (s) { return s.id === name + ".mast"; })[0];
-    if (!st.mast || !spec || !spec.top) return;
+  function oneMast(graph, sk, spec, w, moved, sideAt, railAt) {
+    var name = spec.id.split(".")[0], st = sticksOf(sk, name);
+    if (!st.mast) return;
     var deck = graph.hull.deck_height_m, zTop = deck + spec.top.height_m;
     var low = st.mast, cap = low.b[2], rLow = (cap - low.a[2]) * MAST_RADIUS, rHead = 0.8 * rLow;
     var tm = st.topmast, rTm = tm ? (tm.b[2] - zTop) * MAST_RADIUS : 0.5 * rLow;
     // the lower mast abaft the topmast's heel, which stands before its head, both through the cap
     var back = [-(rHead + 1.1 * rTm), 0, 0];
+    // her channel lies to the mast as it is drawn
+    var ch = spec.channel, row = Object.assign({}, ch, { x_m: [ch.aft_m + back[0], ch.fore_m + back[0]], z_m: deck + ch.height_m, deadeye_m: ch.deadeye_in * INCH });
     moved[name + ".mast"] = function (pts) { return pts.map(function (p) { return add(p, back); }); };
     function axis(z) { return add(atZ(low.a, low.b, z), back); }
     function topmastAt(z) { return tm ? atZ(tm.a, tm.b, z) : atZ(low.a, low.b, z); }
@@ -194,37 +241,91 @@
     [1, -1].forEach(function (s) {
       function outer(x) { return sideAt(x, row.z_m) + wide; }
       channel(w, row, sideAt, outer, s);
-      var shrouds = [];
+      var yards = [".topgallant.yard", ".topsail.yard", ".yard"].map(function (y) { return sk.spars[name + y]; });
+      var shrouds = [], backs = [], word = s > 0 ? "starboard" : "larboard";
+      var gone = w.parted[name + ".shrouds." + word], backGone = w.parted[name + ".topmast.backstay." + word];
       xs.forEach(function (x, i) {
         var foot = [x, s * (outer(x) - 0.06), row.z_m + CHANNEL_THICK_M / 2];
         var isShroud = i < row.shrouds, head;
         if (isShroud) {
           head = axis(zHead + 0.03 * i);
-          head = [head[0] - 0.02 * i, s * rHead, head[2]];
+          head = [head[0] - EYES_ABAFT * rHead, s * EYES_ASIDE * rHead, head[2]];
         } else {
           var k = i - row.shrouds, tg = st.topgallant_mast, last = k === row.backstays - 1 && row.backstays > 3;
           if (!tm || (last && !tg)) return;
-          head = last ? add(tg.b, [-0.05, s * 0.06, -0.7]) : add(topmastAt(tg ? tg.a[2] + 0.25 : tm.b[2] - 0.6), [-0.05, s * rTm * 0.8, 0.03 * k]);
+          head = last ? add(tg.b, [-0.05, s * 0.06, -0.7]) : add(topmastAt(tg ? tg.a[2] + 0.25 : tm.b[2] - 0.6), [-1.3 * rTm, s * 0.5 * rTm, 0.03 * k]);
         }
+        if (isShroud ? gone : backGone) return cutAway(w, foot, head, girth(isShroud ? row.shroud_in : row.backstay_in), s, i);
         var start = w.setUp(foot, head, isShroud ? r : 0.75 * r, [0, s, 0]);
-        w.rope(start, head, girth(isShroud ? row.shroud_in : row.backstay_in));
+        var run = led(w, start, head, yards, s, girth(isShroud ? row.shroud_in : row.backstay_in));
+        (isShroud ? shrouds : backs).push(run);
+        head = run[1];
         // the chain, in the shroud's own line, to its bolt at the upper edge of her wale
         var d = unit(sub(head, foot)), zb = wale ? along(wale, x, 2) + 0.06 : row.z_m - 1.5;
         var bx = foot[0] - (d[0] / d[2]) * (foot[2] - zb), bolt = [bx, s * (sideAt(bx, zb) + 0.04), zb];
         w.rope(foot, bolt, 0.022, "iron");
-        if (isShroud) shrouds.push([start, head]);
       });
+      w.gang(name, false, s, shrouds);
+      w.gang(name, true, s, backs);
       if (shrouds.length < 3) return;
       // the futtock stave, as far below the trestle-trees as the cap is above them
-      var zf = zTop - (cap - zTop), staff = shrouds.map(function (q) { return atZ(q[0], q[1], zf); });
+      var zf = zTop - (cap - zTop), staff = shrouds.map(function (q) { return atHeight(q, zf); });
       strung(w, staff, 0.035);
       rattle(w, shrouds, zf, true);
       for (var c2 = 1; c2 < staff.length - 1 && s > 0; c2 += 2) {
         if (Math.abs(staff[c2][0] - axis(zf)[0]) > rLow) w.rope(staff[c2], [staff[c2][0], -staff[c2][1], staff[c2][2]], girth(3));
       }
-      if (tm) topmastRigging(w, spec, st, s, { axis: axis, zTop: zTop, at: topmastAt, r: rTm, staff: staff, row: row });
+      if (tm) topmastRigging(w, spec, st, s, { axis: axis, zTop: zTop, at: topmastAt, r: rTm, staff: staff, row: row, yards: yards });
     });
     if (tm) crossTrees(w, st, topmastAt, rTm);
+  }
+
+  /** A rope led from `start` up to `head` on side `s`, round any yard that bears on it: its points
+   *  from below up, as drawn. */
+  function led(w, start, head, yards, s, r) {
+    var run = [start].concat(roundYards(start, head, yards, s).reverse(), [head]);
+    strung(w, run, r);
+    return run;
+  }
+  /** The point of a rope so led at height z (past its ends, on its end pieces' lines). */
+  function atHeight(run, z) {
+    var i = 1;
+    while (i < run.length - 1 && z > run[i][2]) i++;
+    return atZ(run[i - 1], run[i], z);
+  }
+
+  /** Where a shroud or a backstay from `head` down to `start` on side `s` goes round the yards (`yards`, the
+   *  highest first) that are braced farther aft than it on that side: for each, the point of the
+   *  yard at which a tight rope would bear, just abaft it. In life the yard's whole swing was had so,
+   *  the lee rigging giving to it (the owner's V-g53: nothing that moves is stopped for a look). */
+  function roundYards(start, head, yards, s) {
+    var out = [], from = head;
+    yards.forEach(function (y) {
+      if (!y || !y.a || !y.b || !SOUND[y.state]) return;
+      var z = y.a[2];
+      if (z >= from[2] - 0.2 || z <= start[2] + 1 || Math.abs(y.b[1] - y.a[1]) < 0.5) return;
+      var mid = lerp(y.a, y.b, 0.5), arm = (y.b[1] - mid[1]) * s > 0 ? y.b : y.a, r = len(sub(y.b, y.a)) * YARD_RADIUS;
+      var at = atZ(start, from, z), t = (at[1] - mid[1]) / (arm[1] - mid[1]);
+      if (t <= 0 || t >= 1 || lerp(mid, arm, t)[0] - r > at[0]) return;
+      var lo = 0, hi = 1;
+      function long(q) { var p = lerp(mid, arm, q); return len(sub(from, p)) + len(sub(p, start)); }
+      for (var i = 0; i < 40; i++) {
+        var a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3;
+        if (long(a) < long(b)) hi = b; else lo = a;
+      }
+      from = add(lerp(mid, arm, (lo + hi) / 2), [-r - 0.03, 0, 0]);
+      out.push(from);
+    });
+    return out;
+  }
+
+  /** A shroud or a backstay shot away: its two ends, the lower lying out over her side from its
+   *  deadeye, the upper hanging from the masthead (judgement: a third of it, and a fifth). */
+  function cutAway(w, foot, head, r, s, i) {
+    var l = len(sub(head, foot)), low = add(foot, [-0.1 * (i % 3), 0.35 * s, 0.25]);
+    w.rope(foot, low, r);
+    w.rope(low, add(low, [-0.15 * (i % 4), 0.3 * s, -Math.min(0.12 * l, foot[2] - 0.2)]), r);
+    w.rope(head, add(head, [-0.12 * (i % 3) - 0.1, 0.1 * s, -0.2 * l - 0.15 * (i % 4)]), r);
   }
 
   function strung(w, pts, r, cls) {
@@ -234,10 +335,11 @@
   /** The ratlines across a gang of shrouds from `zf` down; `leave` the first and last shroud out of
    *  the first six and the last six. */
   function rattle(w, shrouds, zf, leave) {
+    if (!w.fine) return;
     var foot = Math.max.apply(null, shrouds.map(function (q) { return q[0][2]; })), rows = Math.floor((zf - foot) / RATLINE_M);
     for (var j = 1; j < rows; j++) {
       var z = zf - j * RATLINE_M, ends = leave && (j <= LEFT_OUT || rows - j <= LEFT_OUT) ? 1 : 0;
-      var pts = shrouds.slice(ends, shrouds.length - ends).map(function (q) { return atZ(q[0], q[1], z); });
+      var pts = shrouds.slice(ends, shrouds.length - ends).map(function (q) { return atHeight(q, z); });
       strung(w, pts, RATLINE_R, "ratline");
     }
   }
@@ -303,6 +405,16 @@
     [hx[0] - 0.05, hx[1] + 0.05].forEach(function (x) {
       w.block(p(x, 0, -BOARD_M - 0.1), [0.3 * d, 0, 0], [0, 0.46 * B, 0], [0, 0, 0.1], "timber");
     });
+    // the rim as the topsail's foot lies before it
+    var rim = [];
+    out.slice(1).forEach(function (q, i) {
+      var r = out[(i + 2) % out.length];
+      [0, 0.5].forEach(function (k) {
+        var e = [q[0] + (r[0] - q[0]) * k, q[1] + (r[1] - q[1]) * k];
+        rim.push([p(e[0], e[1], -0.6), p(e[0], e[1], 0.5), false, false]);
+      });
+    });
+    w.gangs.push({ mast: spec.id.split(".")[0], aloft: true, rim: true, side: 0, lines: rim });
     // the rail on the after side: four stanchions and a rail its whole breadth
     for (var k = 0; k < 4; k++) {
       var y = (-0.5 + (k + 0.15) / 3.3) * B;
@@ -317,23 +429,32 @@
     var t = spec.top, at = o.axis(o.zTop), x0 = Projection.topOutline(t)[0][0], r = 0.72 * (o.row.deadeye_m / 2);
     var tg = st.topgallant_mast, zHead = tg ? tg.a[2] + 0.15 : st.topmast.b[2] - 0.6, gang = [];
     for (var i = 0; i < TOPMAST_SHROUDS; i++) {
-      var x = at[0] + x0 + t.length_m * (0.62 - (0.5 * i) / (TOPMAST_SHROUDS - 1)), y = s * (t.breadth_m / 2 - 4.5 * INCH);
-      var head = add(o.at(zHead + 0.025 * i), [0, s * 0.85 * o.r, 0]), foot = [x, y, o.zTop + 0.06];
+      var x = at[0] + x0 + t.length_m * (PLATES[0] - ((PLATES[0] - PLATES[1]) * i) / (TOPMAST_SHROUDS - 1)), y = s * (t.breadth_m / 2 - 4.5 * INCH);
+      var head = add(o.at(zHead + 0.025 * i), [-EYES_ABAFT * o.r, s * EYES_ASIDE * o.r, 0]), foot = [x, y, o.zTop + 0.06];
       var start = w.setUp(foot, head, r, [0, s, 0]);
-      w.rope(start, head, girth(o.row.topmast_shroud_in));
-      gang.push([start, head]);
+      gang.push(led(w, start, head, o.yards, s, girth(o.row.topmast_shroud_in)));
       var to = o.staff[Math.round(((i + 0.5) * (o.staff.length - 1)) / TOPMAST_SHROUDS)];
-      w.rope([x, y, o.zTop - 0.1], to, girth(o.row.topmast_shroud_in));
+      if (!swungPast(o.yards[2], x, y)) w.rope([x, y, o.zTop - 0.1], to, girth(o.row.topmast_shroud_in));
     }
-    var zs = zHead - (st.topmast.b[2] - zHead) - 0.6, staff = gang.map(function (q) { return atZ(q[0], q[1], zs); });
+    var zs = zHead - (st.topmast.b[2] - zHead) - 0.6, staff = gang.map(function (q) { return atHeight(q, zs); });
     strung(w, staff, 0.025);
     rattle(w, gang, zs, false);
+    w.gang(spec.id.split(".")[0], true, s, gang);
     if (!tg) return;
     for (i = 0; i < TOPGALLANT_SHROUDS; i++) {
       var arm = crossTreeEnd(st, o.at, i, s), up = add(tg.b, [0, s * 0.07, -0.75 + 0.02 * i]);
       w.rope(arm, up, girth(3));
       w.rope(arm, staff[Math.min(i, staff.length - 1)], girth(3));
     }
+  }
+
+  /** Whether the lower yard is braced farther aft than the point x, y beside it. Her file slings
+   *  it close under the top (the frigate's main yard 0.65 m, where a yard hung lower in life), so
+   *  that braced sharp it stands where the lee futtock shrouds are: those it has swung past are
+   *  left out, and not drawn through the course. */
+  function swungPast(yard, x, y) {
+    if (!yard || !yard.a || Math.abs(yard.b[1] - yard.a[1]) < 0.5) return false;
+    return yard.a[0] + ((yard.b[0] - yard.a[0]) * (y - yard.a[1])) / (yard.b[1] - yard.a[1]) < x;
   }
 
   // the topmast's cross-trees (judgement): three, as long as the topgallant shrouds want to spread
@@ -358,14 +479,14 @@
   /** Her stays, each on the line its own sail is hanked to (`skeleton.stays`); of two on one line
    *  the one that carries none goes from the eyes of the shrouds, beside the mast ahead. */
   var STAY_R = { mast: girth(15), topmast: girth(7.5), topgallant_mast: girth(3.5), royal_mast: girth(2.5) };
-  function stays(graph, sk, rows, w) {
+  function stays(graph, sk, w) {
     var carries = {}, seen = {};
     graph.sails.forEach(function (s) { if (s.roles && s.roles.stay) carries[s.roles.stay] = true; });
     graph.lines.filter(function (l) { return l["class"] === "stay" && sk.stays[l.id]; })
       .sort(function (p, q) { return (carries[q.id] ? 1 : 0) - (carries[p.id] ? 1 : 0); })
       .forEach(function (l) {
         var spar = sk.spars[l.of], line = sk.stays[l.id];
-        if (!spar || !stands(spar) || l.state === "parted") return;
+        if (!spar || !stands(spar) || w.parted[l.id]) return;
         var k = line.head.concat(line.foot).map(function (q) { return q.toFixed(2); }).join(",");
         var head = line.head, foot = line.foot;
         if (seen[k]) {

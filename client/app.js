@@ -173,7 +173,7 @@
   // the scene's eye: in perspective from SCENE_EYE_M beyond her middle, the air hazing what lies
   // beyond her. They cast no shadow (step 12's), nor are they lit by her lanterns. Its address
   // switch: `&ships=0` none drawn (the pilot's key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, graph: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
+  var glView = { on: false, key: false, canvas: null, snap: null, graph: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, rigging: true, meshRigging: null, filesWords: "" };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn more plainly.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn more plainly.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn more plainly until it starts again.";
@@ -206,6 +206,7 @@
     glView.ships = on("ships");
     glView.coast = on("coast");
     glView.sea = on("sea");
+    glView.rigging = on("rigging");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -231,6 +232,8 @@
     if (!params.has("coast")) glView.coast = parts.coast !== false;
     // hash D's part (step 8): the seaway
     if (!params.has("sea")) glView.sea = parts.seaway !== false;
+    // the frigate's trial: her standing rigging and her tops
+    if (!params.has("rigging")) glView.rigging = parts.rigging !== false;
   }
 
   function sunOf(text) {
@@ -659,8 +662,9 @@
     var t0 = root.performance.now();
     // the same snapshot and the same hull: with the clock held, the drawing of a hull newly followed
     // comes after the snapshot that says he is in her, and is drawn on that same snapshot
-    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
+    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback && glView.meshRigging === glView.rigging;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    if (!same && glView.rigging) skeleton = root.Rigging.rigged(state.ship, snap, skeleton, true);
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
@@ -728,6 +732,7 @@
     glView.mesh = made.mesh;
     glView.meshCloth = glView.cloth;
     glView.meshAback = glView.aback;
+    glView.meshRigging = glView.rigging;
     glView.clothAt = t; // the game's clock as drawn: a frame draws again only as it moves
     // the SVG under the canvas: the sky and the action's layers, no figures, no caption
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
@@ -1901,6 +1906,7 @@
         ships: glView.ships,
         coast: glView.coast,
         sea: glView.sea,
+        rigging: glView.rigging,
       };
     },
   };

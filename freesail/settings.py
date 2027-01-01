@@ -62,6 +62,7 @@ VIEW_PARTS = (
     "smoke",
     "cloth",
     "held_sails",
+    "rigging",
     "ships",
     "coast",
     "seaway",

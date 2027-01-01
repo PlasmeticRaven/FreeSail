@@ -1205,6 +1205,17 @@ class Builder:
             f"(Steel 1794 vol. I, TOPS){words}."
         )
 
+    def channel(self, mast, *, mast_ft, ends_ft, above_m, words="", **rig):
+        """A lower mast's `channel` (package 135, the frigate's trial): her draught's, its ends
+        `ends_ft` and its mast `mast_ft` in feet from the after perpendicular, carried by as much
+        as her file's mast stands from the draught's, so that it lies to its mast as the draught
+        has it; `above_m` its height above the deck; `rig` the rest of its figures
+        (`schema.ChannelSpec`). `words` the sources. The note follows the mast's own."""
+        spar = next(s for s in self.doc["spars"] if s["id"] == mast)
+        aft, fore = (round(spar["x_m"] + (x - mast_ft) * FT, 2) for x in ends_ft)
+        spar["channel"] = {"aft_m": aft, "fore_m": fore, "height_m": above_m, **rig}
+        self.notes[mast] = f"{self.notes[mast]} {words}"
+
     def sail(self, id, cls, note=None, **kw):
         d = {"id": id, "class": cls}
         d.update({k: v for k, v in kw.items() if v is not None})
@@ -2573,6 +2584,22 @@ def frigate(out_dir="data/ships"):
         )
         bs_size = 6.0 if name != "mizzen" else 4.5
         b.sided(f"{name}.topmast.backstay", "backstay", top, rating=rope_kn(bs_size, 2))
+        channel = FRIGATE_CHANNELS[name]
+        b.channel(
+            lower,
+            mast_ft=channel["mast_ft"],
+            ends_ft=channel["ends_ft"],
+            above_m=channel["above_m"],
+            shrouds=shroud_count,
+            backstays=channel["deadeyes"] - shroud_count,
+            shroud_in=shroud_size,
+            topmast_shroud_in=bs_size,
+            backstay_in=bs_size,
+            deadeye_in=FRIGATE_DEADEYE_IN[name],
+            words=f"Her channel {channel['ends_ft'][1] - channel['ends_ft'][0]:g} ft long with "
+            f"{channel['deadeyes']} deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried "
+            "with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only.",
+        )
 
     g = geom["mizzen"]
     b.spar(
@@ -3280,6 +3307,23 @@ def frigate(out_dir="data/ships"):
 # in the references). Sail centres are carried aft with the mast as they rise.
 FRIGATE_RAKE_DEG = {"fore": 1.5, "main": 2.5, "mizzen": 4.5}
 FRIGATE_DECK_M = 1.8  # deck_height_m of the frigate's hull block, for the rake offset
+
+# Her channels (package 135, the frigate's trial), off her own draughts ZAZ2587 and ZAZ2559
+# (docs/design/ships-design/pages-zaz2587.md sections 5.7 and 5.8): each mast's place at the upper
+# deck and its channel's ends, in feet from the after perpendicular (the ends good to a foot), and
+# the deadeyes drawn on it. The shrouds are the file's own, the rest of the deadeyes backstays': on
+# the fore nine and the three pair of topmast backstays Steel's table gives a 36-gun ship (1794 vol.
+# II); on the main a fourth, taken for a topgallant backstay (judgement); on the mizzen the two the
+# draught has abaft the channel, taken as one with it, 2.5 ft longer for them (judgement). The
+# channels stand about 11 ft above the load line, over the upper deck's ports; the mizzen's by as
+# much more as those ports rise aft (judgement). Deadeyes: Steel's table, 14 inches on the fore
+# shrouds; the mizzen's 10 judgement, by her shrouds' size.
+FRIGATE_CHANNELS = {
+    "fore": {"mast_ft": 126.32, "ends_ft": (102.0, 126.0), "above_m": 1.55, "deadeyes": 12},
+    "main": {"mast_ft": 62.47, "ends_ft": (34.0, 62.0), "above_m": 1.55, "deadeyes": 13},
+    "mizzen": {"mast_ft": 21.44, "ends_ft": (7.5, 21.0), "above_m": 1.75, "deadeyes": 8},
+}
+FRIGATE_DEADEYE_IN = {"fore": 14, "main": 14, "mizzen": 10}
 
 
 def raked_x(mast_x_m, rake_deg, centre_height_m, deck_m=FRIGATE_DECK_M):

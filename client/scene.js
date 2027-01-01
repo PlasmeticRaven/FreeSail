@@ -12,7 +12,7 @@
  * signal's show, each ship in sight's skeleton and mesh, the seaway): the page keeps one for its
  * life; the painter makes one for each picture, so that the same state gives the same picture.
  * `env`: `ship()`, her drawing; `sw`, the parts' switches (`on`, `flash`, `smoke`, `light`,
- * `cloth`, `aback`, `hull`, `sea`, `ships`), read as they stand at each call; `graphs`, the ships
+ * `cloth`, `aback`, `hull`, `sea`, `ships`, `rigging`), read as they stand at each call; `graphs`, the ships
  * in sight's drawings by their keys; `wall()`, the page's own clock in seconds, for the cloth.
  */
 (function (root) {
@@ -23,6 +23,9 @@
   // the air's haze where no visibility is served (the pilot's scene's), in sea miles
   var SCENE_VISIBILITY_NM = 10;
   var SHIPS_LINES_M = 1500, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
+  // a ship in sight's ratlines, deadeyes and lanyards drawn within this (judgement: a ratline half
+  // an inch thick is a tenth of a pixel there, and her shrouds alone are what is seen)
+  var SHIPS_RATLINES_M = 300;
   // the step at which a night signal's whole show is read for the picture's frame (judgement: a
   // rocket's stars move a few metres in a quarter of a second)
   var NIGHT_FRAME_S = 0.25;
@@ -283,10 +286,12 @@
         if (!g || g.undrawn) return;
         var lines = s.range_m <= SHIPS_LINES_M, cloth = S.cloth && s.range_m <= SHIPS_CLOTH_M;
         if (s.seen === undefined) s.seen = JSON.stringify(s.snap);
-        var key = [lines, cloth, S.aback, S.hull, s.seen].join("|");
+        var fine = s.range_m <= SHIPS_RATLINES_M, rigged = S.rigging && lines;
+        var key = [lines, cloth, S.aback, S.hull, rigged, rigged && fine, s.seen].join("|");
         var k = shipsKept[s.key];
         if (!k || k.key !== key) {
           var sk = P.buildSkeleton(g, s.snap);
+          if (rigged) sk = root.Rigging.rigged(g, s.snap, sk, fine);
           k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, aback: S.aback }) };
         }
         var o = { key: s.key, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.snap.lights && s.snap.lights !== "none" ? s.snap.lights : null, served: s, graph: g };

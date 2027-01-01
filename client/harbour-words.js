@@ -115,6 +115,7 @@ window.freesailHarbourWords = {
   "[data-set=\"view.smoke\"]": "The guns' smoke in the new view.",
   "[data-set=\"view.cloth\"]": "Her flags drawn as cloth in the new view.",
   "[data-set=\"view.held_sails\"]": "A sail taken aback drawn pressed against her mast in the new view.",
+  "[data-set=\"view.rigging\"]": "Her shrouds, ratlines, stays and tops drawn whole in the new view, where a ship's file gives her channels (the 36-gun frigate's does).",
   "[data-set=\"view.ships\"]": "The ships in sight drawn in the new view.",
   "[data-set=\"view.coast\"]": "The coast drawn in the new view.",
   "[data-set=\"view.seaway\"]": "The seaway she sails in, in the new view.",
