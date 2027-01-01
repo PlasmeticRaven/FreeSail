@@ -110,6 +110,23 @@ def nation_in_words(nations: Any, words: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 
+def _beyond_hail(world: Any, vessel: Any) -> str:
+    """The trumpet does not carry to her, in what the deck knows: how far off the lookout judges
+    her, which is by eye, and not her true distance to a tenth of a cable (carried fault 531: four
+    cables by the lookout, and "beyond hail, 6.1 cables off")."""
+    sail = getattr(getattr(world, "lookout", None), "sightings", None) or ()
+    hers = next((s for s in sail if str(s.feature.modern) == str(vessel.id)), None)
+    words = "She is beyond hail: the trumpet carries four cables"
+    if hers is None:
+        return f"{words}."
+    from freesail.world.lookout import estimate_words
+
+    judged = estimate_words(hers.judged_m)
+    if hers.judged_m <= 1.15 * 4.0 * units.CABLE:
+        return f"{words}, and she lies farther off than she looks: {judged}, by the lookout's eye."
+    return f"{words}, and the lookout judges her {judged} off, by eye."
+
+
 def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[str, Any]]:
     """`hail her`, `hail the brig: what ship is that?`, `say to the Nancy: heave to`."""
     from freesail.world.ships import HAIL_NM
@@ -130,12 +147,8 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
     from freesail.world.geo import bearing_and_distance
 
     _, distance = bearing_and_distance(here, vessel.position)
-    cables = distance / units.CABLE
     if distance > HAIL_NM * units.NAUTICAL_MILE:
-        raise OrderError(
-            f"She is beyond hail, {cables:.1f} cables off; within four cables she may be "
-            "spoken by the trumpet."
-        )
+        raise OrderError(_beyond_hail(world, vessel))
     from freesail.world.service import service_role
 
     # her captain's role, else her service's (her papers first; package 121)
@@ -769,6 +782,10 @@ def of_one_company(world: Any, vessel: Any) -> bool:
 _ASKED_BACK = re.compile(r"(?<=[.!])\s+[^.!?]*\?$")
 
 
+def _is_a_pilots_boat(vessel: Any) -> bool:
+    return "-pilot-" in str(getattr(vessel, "id", ""))
+
+
 def answer_by_table(
     world: Any, vessel: Any, said: str, other_world: Any = None, known: bool = False
 ) -> str:
@@ -795,6 +812,8 @@ def answer_by_table(
         role = role_of_vessel(vessel, getattr(brain, "intent", None))
     if not role:
         role = "merchant"
+    if _is_a_pilots_boat(vessel):
+        role = "pilot"
     from freesail.world.signals import colours_of
 
     colours = colours_of(vessel if other_world is None else other_world.ship)
@@ -864,6 +883,8 @@ def _fills(
     captor = str(prize.get("captor_name") or "her captor")
     if role == "prize-master" and prize.get("master"):
         captain = str(prize["master"])
+    if _is_a_pilots_boat(vessel):
+        name = name.removeprefix("the ").removeprefix("The ")
     days = str(1 + rng.randrange(9))
     news = nations.wars_words() if nations is not None else "no news"
     whose, state_ship = _service_of(world, nation)

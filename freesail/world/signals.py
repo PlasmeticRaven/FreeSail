@@ -896,13 +896,21 @@ class Locker:
         return [h for h in self.flying if h.flying(tick)]
 
 
+def _guns_alone(h: Hoist) -> bool:
+    """Whether a night signal is made by guns and nothing to be seen (No. 20, "two guns"): none was
+    fired, and it was read and answered (carried fault 534)."""
+    shown = h.shown.lower()
+    return h.book == "night" and "gun" in shown and not re.search(r"light|rocket|fire", shown)
+
+
 def gun_heard(body: Any, h: Hoist) -> bool:
     """Whether a signal of `body`'s has been given as far as its guns go: a signal in fog is its
-    guns and nothing else, so it is heard from the first of them fired, and one of which none was
+    guns and nothing else, as some of the night's are (`_guns_alone`), so it is heard from the
+    first of them fired, and one of which none was
     fired is read by nobody (the lead's ruling, nudge 334: a ship with her guns secured was told
     "No gun fired for the signal", and the next ship heard three). A ship whose guns the game
     does not work, a far body's, is heard as her signal says."""
-    if h.book != "fog" or h.guns_fired:
+    if h.guns_fired or not (h.book == "fog" or _guns_alone(h)):
         return True
     crew = getattr(body, "crew", None)
     return not (h.unfired_said or (crew is not None and getattr(crew, "awake", True)))

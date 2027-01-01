@@ -117,6 +117,16 @@ answers:
     captain: "{captain}, master."
     days out: "{days} days from {port}."
     heave to: "{heave_to}"
+  pilot:  # a port's pilot cutter or boat (package 153, carried fault 545): she named a port drawn
+    # from the merchants' table, and a lading
+    what ship: "The {name}."
+    whence: "From our station off the port."
+    whither: "Our station; we cruise for ships that want a pilot."
+    cargo: "Pilots, and nothing else."
+    news: "{news}."
+    captain: "{captain}."
+    days out: "We keep the sea off our own port."
+    heave to: "{heave_to}"
   packet:
     what ship: "His Majesty's packet {name}, with the mails, {voyage}."
     whence: "From {port} with the mails, {days} days."

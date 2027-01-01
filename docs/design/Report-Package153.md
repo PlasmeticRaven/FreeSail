@@ -402,3 +402,28 @@ The primer: chapter 11 (`steer <course>` and `full and by` while she fills away)
 Tests: `tests/test_worlds_ships_153.py`, truths 7-1174 and 7-1175.
 
 **A test that held a name.** Three truths in `tests/test_mends_120.py` (7-709) are written round the brig's mate, "Mr Cannon", whom a British brig's company drew from the American list. Her people are named from the English list now and the mate drew another name; the tests give the mate that name by hand (`_mr_cannon`), and hold what they held. It wants a reader other than the builder.
+
+| Old, in three tests | New |
+|---|---|
+| `cannon = brig.people.find("Mr Cannon")` | `cannon = _mr_cannon(brig)`, which gives the brig's mate that name |
+
+## Groups G, H, F and I, the rest: the small things of the second bundle
+
+**517.** Hove to by the director's order, a ship lies so through an order that is not of her sailing (a boat, the people, the port, a signal, a reading of the reckoning), for as long as was said; an order of the helm, the sails or the anchor is instead of it. With a boat of hers away she waits for it past her time, and fills when it is back. Her captain's own reasons for taking her up, and the event a hold is named until, end it as before. At far detail, where she has no boat to send, it is as it was.
+
+**518.** An intent changed is put to whoever holds her captain's station, a model or the player, as a word that wakes one standing by: "Your orders are changed: ...". The order's answer ends "it is put to whoever holds her captain's station, as orders changed", and the warning that the rules captain will not follow a free intent is said only where nobody holds it.
+
+**523: two causes, and the entry had one.** Nothing set `commander` on the line `signal.read`; it is set where the sender commands this ship (`signals.commanded_by`). But with the player's ship in a set under another no such line was written at all: the least captain that reads for a far vessel with no brain (`signalling.brainless_minute`) read for the player's ship too, since she has none, and into her own locker; her lookout then found the signals read, and nothing of them was in her log. A ship with her own lookout reads for herself now. It means that a player in company sees the commodore's signals in the log, which the player did not.
+
+**531.** The refusal says what the deck knows: old, "She is beyond hail, 6.1 cables off; within four cables she may be spoken by the trumpet."; new, "She is beyond hail: the trumpet carries four cables, and the lookout judges her six cables off, by eye.", or, where the lookout has her at about four, "..., and she lies farther off than she looks: four cables, by the lookout's eye." The director's own refusals keep the true figure.
+
+**532.** In `squadron: "..." of <nation> under <ship> with <ship>, <ship>, <goal>` the ships are all the clauses before the goal. A clause that is no ship on the sea and begins no goal is refused by its name, and is not made part of the goal.
+
+**534.** A night signal of guns alone is given from its first gun, as a fog signal is. Those with a light, a rocket or a false fire stand as they were, and so does a far ship, whose guns the game does not work.
+
+**545.** `decline the pilot` with the cutter in sight and sent away: "the Falmouth cutter in sight is sent home already", and no longer "no pilot's boat is in sight". A pilot's boat hailed answers as one, by a row of her own in `data/captains/hail.yaml`. **Not settled:** why the cutter came on again in the owner's game.
+
+**546.** A sail answers to what she has been called since she was sighted, where no other in sight answers to it now.
+
+Tests: `tests/test_small_things_153.py`, 20 cases. No test of the trunk was changed for these.
+

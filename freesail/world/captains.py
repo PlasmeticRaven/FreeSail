@@ -2935,6 +2935,14 @@ class Judgement:
         return not R.still(self.world, own, self._stranger, R.STRUCK)
 
 
+def _boat_away(world: Any) -> bool:
+    """Whether a boat of hers is away from her: on an errand, or a vessel by herself."""
+    boat = getattr(getattr(world, "dealings", None), "boat", None)
+    if boat is None or getattr(boat, "lost", False):
+        return False
+    return bool(getattr(boat, "away", False) or getattr(boat, "hull", ""))
+
+
 class Captain(Judgement):
     """The rules-based captain of the player's ship: named after the person who commands
     her, with the scenario's book or his intent; the state machine, the plan and the
@@ -3332,6 +3340,13 @@ class Captain(Judgement):
         self.over_head_order = " ".join(str(text).split())
         self.over_head_event = str(event or "")
 
+    def holds_her_hove_to(self) -> bool:
+        """Whether an order over his head has her hove to, and it holds."""
+        if self.over_head_until is None or till_he_is_back(self.over_head_until):
+            return False
+        said = self.over_head_order.lower()
+        return said.startswith(("heave to", "heave her to", "lie to", "bring her to"))
+
     def take_up_again(self) -> None:
         """The glass out (or the director's `carry on`): he commands again from where she
         is, his plan worked afresh at his next judgement, as at `captain: carry on`."""
@@ -3473,8 +3488,12 @@ class Captain(Judgement):
         transitions, and work the state."""
         world = self.world
         until = getattr(self, "over_head_until", None)
+        # hove to by order with a boat of hers away, she waits for it past her time
+        waits = until is not None and self.holds_her_hove_to() and _boat_away(world)
         if until is not None and (
-            world.clock.tick >= until or self._hold_event_came() or self._left_lying_no_longer()
+            (world.clock.tick >= until and not waits)
+            or self._hold_event_came()
+            or self._left_lying_no_longer()
         ):
             self.take_up_again()
         if not self.commands:

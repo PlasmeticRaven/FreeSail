@@ -1235,7 +1235,7 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             from freesail.world.brains import FarCaptain
             from freesail.world.captains import FREE, FREE_WARNING, read_intent
 
-            refused = ""
+            refused = told = ""
             try:
                 read_intent(world, im.group("words"))
             except ValueError as e:
@@ -1250,6 +1250,7 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                 else:
                     if vessel.crew is not None and getattr(vessel.crew, "captain", None):
                         vessel.crew.captain.set_intent(im.group("words"), free=True)
+                        told = _tell_her_captain(vessel)
                     vessel.brain.set_intent(im.group("words"), free=True)
                     vessel.intent_words = vessel.brain.intent_words
                     words = f"the intent of {vessel.name}'s captain changed"
@@ -1261,6 +1262,10 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             data = {"id": vessel.id, "intent": vessel.brain.intent.words}
             if vessel.brain.intent.kind == FREE:
                 data["free"] = True
+            if told:
+                data["told"] = True
+                return f"{words}: {vessel.brain.intent.words}; {told}", data
+            if vessel.brain.intent.kind == FREE:
                 return (
                     f"{words}: {vessel.brain.intent.words} ({FREE_WARNING}; {refused})",
                     data,
@@ -1479,6 +1484,27 @@ _CONVOY_NEW = re.compile(
     r"(?P<escort>.+?)\s+from\s+(?P<a>.+?)\s+(?:for|to)\s+(?P<b>.+?)\s*$",
     re.I,
 )
+
+
+def _tell_her_captain(vessel: Any) -> str:
+    """Her intent changed, told to whoever holds her captain's station, a model or the player: a
+    word that wakes a captain standing by (carried fault 518: the change was written nowhere that
+    could wake anyone, and the director was told that nobody held the station). Returns what the
+    order's answer says of it; "" where nobody holds it."""
+    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.harness import holder_of
+
+    held = holder_of(vessel.crew, CAPTAIN)
+    if held is None or held.agent.released or held.agent.paused:
+        return ""
+    words = f"Your orders are changed: {vessel.crew.captain.intent.words}."
+    if hasattr(held, "add_word"):
+        held.add_word(words, "your orders, changed")
+    else:
+        held.agent.told.append(words)
+    return "it is put to whoever holds her captain's station, as orders changed"
+
+
 _DIVISION = re.compile(
     r"^detach\s+(?P<ships>.+?)\s+as\s+the\s+(?P<div>[\w' -]+?)\s+division"
     r"(?:\s+under\s+(?P<lead>.+?))?$",
@@ -1515,6 +1541,32 @@ def _ids_named(world: Any, words: str, what: str) -> list[str]:
         v = _ship_named(world, part, what)
         out.append("the ship" if v == "the ship" else str(v.id))
     return out
+
+
+def _ships_and_goal(world: Any, first: str, rest: str) -> tuple[str, str]:
+    """The list of ships and the goal of `squadron: ... with <ship>, <ship>, <goal>`: the goal is
+    the last of it, from the first clause no ship on the sea is named by (carried fault 532: the
+    list ended at its first comma, and the other ships were the squadron's goal). A clause with a
+    ship's name only misspelt, and more after it, is refused as no ship."""
+    clauses = [c.strip() for c in rest.split(",") if c.strip()]
+    ships = [first]
+    while len(clauses) > 1:
+        try:
+            _ids_named(world, clauses[0].removeprefix("and "), "join the squadron")
+        except WorldOrderError:
+            if _GOAL_BEGINS.match(clauses[0]) is None:
+                raise
+            break
+        ships.append(clauses.pop(0).removeprefix("and "))
+    return ", ".join(ships), ", ".join(clauses)
+
+
+# how a goal begins, as `captains.read_intent` and a set's goal have it
+_GOAL_BEGINS = re.compile(
+    r"^(?:bound|run|running|trad|keep|carry|cruis|blockad|escort|patrol|watch|chas|sail|for|to|home"
+    r"|off|in|find|convoy|look|hold|stand|land|take|lie|proceed|make|join|guard|protect)\w*\b",
+    re.I,
+)
 
 
 def _same_nation_or_refuse(world: Any, nation_id: str, vid: str, set_name: str) -> None:
@@ -1694,16 +1746,16 @@ def _squadron(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     nation = world.nations.find(m.group("nation").strip())
     if nation is None:
         raise WorldOrderError(f"'{m.group('nation')}' is no nation of the table.")
+    with_words, goal = m.group("with"), m.group("goal").strip()
+    if with_words:
+        with_words, goal = _ships_and_goal(world, with_words, goal)
     cdr = _ship_named(world, m.group("cdr"), "command the squadron")
     cdr_id = "the ship" if cdr == "the ship" else str(cdr.id)
     members = [cdr_id]
-    if m.group("with"):
-        members += [
-            x for x in _ids_named(world, m.group("with"), "join the squadron") if x != cdr_id
-        ]
+    if with_words:
+        members += [x for x in _ids_named(world, with_words, "join the squadron") if x != cdr_id]
     for x in members:
         _same_nation_or_refuse(world, nation.id, x, m.group("name"))
-    goal = m.group("goal").strip()
     merchant = sum(
         1
         for x in members

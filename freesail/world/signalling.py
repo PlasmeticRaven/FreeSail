@@ -1511,6 +1511,11 @@ def brainless_minute(world: Any) -> None:
     for v in list(getattr(sea, "vessels", []) or []):
         if v.brain is not None or not getattr(v, "under_orders_of", "") or v.done:
             continue
+        if getattr(getattr(v, "crew", None), "shape", "") == "full":
+            # a ship with her own lookout (the player's, in a set under another) reads for herself:
+            # read here first, the commodore's signals were in nobody's log and woke nobody
+            # (package 153, carried fault 523)
+            continue
         reader = getattr(v, "_signal_reader", None)
         if reader is None:
             reader = v._signal_reader = _Reader(world, v)

@@ -1836,8 +1836,44 @@ def _hand_crewed(vessel: Any, crew: CrewedWorld, text: str, until: int, event: s
         why = str((e.data or {}).get("reason") or e.text).rstrip(".")
         raise ValueError(f"{vessel.name}'s captain could not give it as said: {why}")
     # one clock since step 6 (a crewed World counted its ticks from her promotion before)
-    cap.over_his_head(text, until, event=event)
+    if cap.holds_her_hove_to() and not _works_her(crew.ship, text):
+        # hove to by the order before, and this one is of a boat, or of the people: she lies as she
+        # was told, and as long as was said (carried fault 517: a boat sent off, and she filled)
+        cap.over_his_head(
+            cap.over_head_order, max(until, cap.over_head_until), cap.over_head_event or event
+        )
+    else:
+        cap.over_his_head(text, until, event=event)
     return f"{vessel.name}'s captain gave it as his own, at full detail ({said})"
+
+
+# the orders that are not of her sailing, by what the vocabulary says they are of, and those of the
+# reckoning and the hands: any other is instead of lying to
+_NOT_OF_HER_SAILING = frozenset(
+    {"boat", "person", "port", "damage", "signals", "needs", "book", "prize", "fishing", "free"}
+    | {"station", "query", "driver", "allowance", "wreck", "glass", "command"}
+)
+_NOR_THESE = frozenset(
+    {"heave the log", "heave the lead", "heave the deep sea lead", "take a bearing of"}
+    | {"take a fix", "work up the reckoning", "observe the sun", "call all hands", "pipe down"}
+    | {"call the watch", "relieve the watch", "loose sails to dry", "sound the well"}
+)
+
+
+def _works_her(ship: Any, text: str) -> bool:
+    """Whether an order puts a ship about her sailing; one whose words the grammar cannot place is
+    taken for such."""
+    from freesail.orders import grammar as imperative
+    from freesail.orders.errors import OrderError
+    from freesail.orders.vocabulary import load_vocabulary
+
+    vocab = load_vocabulary()
+    try:
+        order = imperative.parse(ship, text, vocab)
+    except OrderError:
+        return not text.lower().startswith(("say ", "tell ", "ask ", "hail ", "make the signal"))
+    spec = vocab.verbs[order.verb]
+    return not (spec.object in _NOT_OF_HER_SAILING or order.verb in _NOR_THESE)
 
 
 def _hand_far(parent: World, vessel: Any, text: str, until: int, event: str = "") -> str:
