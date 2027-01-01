@@ -247,7 +247,22 @@ def test_a_station_that_ends_its_turn_after_the_save_is_no_play_not_saved(tmp_pa
     assert NOTE in kept.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("since", ["an order of the player's", "an order of his", "a second"])
+def test_another_game_begun_over_his_word_is_asked_about(tmp_path):
+    """There no station is asked and nothing is saved: a word he said after the save would be in
+    no file (the officer's reader, VERDICT-53)."""
+    port, http, b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    b.serve("say", {"text": NOTE})
+    b.serve("stand_by", UNTIL)
+    world = port.driver.world
+    asked = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert asked.status_code == 409 and "what has passed since" in asked.json()["detail"]
+    assert port.driver.world is world
+
+
+@pytest.mark.parametrize(
+    "since", ["an order of the player's", "an order of his", "the deck handed over", "a second"]
+)
 def test_what_is_ordered_or_played_after_the_save_is_play_not_saved(tmp_path, since):
     port, http, b = _officer_at(tmp_path)
     assert port.driver.submit("you have the deck").kind == "agent.deck"
@@ -257,6 +272,10 @@ def test_what_is_ordered_or_played_after_the_save_is_play_not_saved(tmp_path, si
     elif since == "an order of his":
         b.serve("submit_order", {"text": "set the jib"})
         b.serve("stand_by", UNTIL)
+    elif since == "the deck handed over":
+        b.serve("hand_over", {"note": "She is yours."})
+        b.serve("stand_by", UNTIL)
+        assert not port.driver.world.agents["officer of the watch"].agent.has_deck
     else:
         port.driver.tick(1)
     refused = http.post("/api/harbour/end", json={})

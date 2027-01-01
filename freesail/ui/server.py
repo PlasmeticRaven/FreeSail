@@ -966,19 +966,21 @@ class Driver(FaultKeeper):
         with self.lock:
             self._mark_kept("taken up")
 
-    def unsaved(self) -> str | None:
+    def unsaved(self, stations_saved: bool = False) -> str | None:
         """None when nothing of the game in play would be lost by letting it go (nothing
         played or ordered since its last save, or since it was taken up); else the words
         that say what would be. The game's clock moved is play, whoever stands by; and with it
-        where the save left it, any line in the log but a station's taking up of its turn and
-        its standing by again (`NOT_PLAYED`), however long after the save by the wall's clock:
-        one that ended its turn then had the ending refused for "what has passed since"."""
+        where the save left it, any line in the log. With `stations_saved`, where what the
+        stations have said is about to be saved as they are stood down (the harbour's ending),
+        all but a station's taking up of its turn and its standing by again (`NOT_PLAYED`),
+        however long after the save by the wall's clock: one that ended its turn then had the
+        ending refused for "what has passed since"."""
         with self.lock:
             world, tick, length, stamp, how = self.kept
             w = self.world
             if world is w and w.clock.tick == tick:
                 since = (w.log[i] for i in range(length, len(w.log)))
-                if all(e.kind in NOT_PLAYED for e in since):
+                if all(stations_saved and e.kind in NOT_PLAYED for e in since):
                     return None
             if world is w and stamp and how == "taken up":
                 return (
