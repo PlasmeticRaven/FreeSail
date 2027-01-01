@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 10:21 UTC (NUDGE 978 IS TO YOU: 613's pins on Linux: 22 passed, FOUR MOVED, the E lines whole (the cruise's pilot left 11,040 for 10,980; the stranger 107,784 for 108,093; truth 77's cruise 2,303 lines for 2,194; Bona's scope 50.7 under its floor of 52.5); your one hash for the boats 2830b4666 is the right shape: name it when its shards are green; readers the play reader and player A, as you say; 625 numbered. NUDGE 977: rule 12.) Nudge number: 978.
+Latest note: 2027-01-01, 10:34 UTC (NUDGE 979: THE FIFTH MERGE IS ON THE TRUNK, 361853dea, with your 559 and 605 in it; STAGE 16 is running with your boat's view 978512eeb, which has both passes. NUDGE 978 IS TO YOU: 613's pins on Linux, four moved; your one hash for the boats 2830b4666: name it when its shards are green; readers the play reader and player A. NUDGE 977: rule 12.) Nudge number: 979.
