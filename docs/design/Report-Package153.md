@@ -460,3 +460,27 @@ Tests: `tests/test_worlds_ships_153.py`, truths 7-1174 and 7-1175.
 Tests: `tests/test_small_things_153.py`, 20 cases. No test of the trunk was changed for these.
 
 By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622, 623 and 572 are one hash. What ran on it is told to the lead with its name.
+
+## Group C: what a typed address means (536, 540, 543, and 494's signal book)
+
+**536.** A line of `say to` that begins with a person aboard, by name or by post, is said to that person whatever comes after (`_begins_with_a_person` in `freesail/orders/signals.py`), unless a sail is known by that name. And a ship's name ends where it ends: "hail the brig we have seen a boat, take care" hails the brig.
+
+**543.** A name in small letters is a name where a ship is known by it. "Hail her Pilot cutter, we have no need" hails her, and says the rest. "Hail sail ho" stays the lookout's.
+
+**540.** The numbers go to the twentieth, in words and figures, and "letter No. 6" is read. `take the letter from X` looks for that letter before it looks for "the letter" and a place to take it from, which is why it named two. A thing the refusal lists is found by the words it lists it by, with "gray" for "grey" and with no accents.
+
+**494, the signal book.** A signal the book has not got is answered with its nearest meanings and their numbers, where any shares a word with what was said:
+
+| Old | New |
+|---|---|
+| "'land ho' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', ...)." | "'land ho' is no signal of the britain numerary book. The nearest in it: No. 11, 'land in sight'; ... Say the meaning, or the number ('make the signal No. ...')." |
+
+**An older save** replayed by its orders may take as said to a person a line it refused as a hail, and as a hail a name in small letters it refused. A checkpoint is not touched by it.
+
+Tests: `tests/test_what_an_address_means_153.py`, truths 7-1164 to 7-1167.
+
+It joins above package 151's pieces 1 to 6, which are on the trunk. Where it met them: a name that fits several things is answered from one list now (`_several` in `freesail/orders/free.py`), and "the sixth letter" and "letter No. 6" count by that list.
+
+## The plants of 572, 621, 622 and the second bundle
+
+Seventeen, one at a time. Sixteen were red: 517, an order of any kind taken instead of lying to, and no waiting for her boat; 518, not told; 523, nothing said of the commander, and read for her before her own lookout; 531, the eye not said; 532, the list ended at its first comma; 534, guns alone read unfired; 545, the cutter not seen, and answering as a merchant; 546, forgotten; 621, told and nothing given; 622, refused as it was, and another officer named; 572, the others keeping the deck, and a deck held over that stays. One was not: 572, a paused officer passed over for the next as the captain goes below. It has a test now, red with the plant in. Groups D, E, F and G were planted when each was built, and not again.

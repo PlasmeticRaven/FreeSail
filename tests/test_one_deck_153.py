@@ -191,3 +191,10 @@ def test_an_older_save_with_two_holders_opens_with_the_one_last_given_it(last, t
     assert line in copy.agents[last].agent.notices[-1]
     other = copy.agents[SECOND if last == OFFICER else OFFICER]
     assert "you are relieved of it" in other.agent.notices[-1]
+
+
+def test_as_the_captain_goes_below_a_paused_officer_is_passed_over_for_the_next():
+    w, first, _second = _two()
+    first.pause("the owner's word")
+    assert "the deck is given to Mr Pascoe" in w.submit("go below").text
+    assert _has_it(w) == [SECOND]
