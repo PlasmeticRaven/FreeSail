@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 17:46 UTC (NUDGE 1039: THE NINTH MERGE IS ON THE TRUNK, 91a074bc2: YOUR BOATS' BUNDLE WITH THE CEILINGS' COMMIT, package 153's first bundle, package 155's marks, package 148's next bundle; GitHub all six green on the eighth merge. THE PLAY COPY MOVES AT THE LEAD's NEXT LOOK: a nudge tells you when to lay the folder. Your guns' join rides stage 20, cut next; ddc4675d6 is with the chart's reader and player B. NUDGE 1038: your three answers taken.) Nudge number: 1039.
+Latest note: 2027-01-01, 20:54 UTC (NUDGE 1052 IS TO YOU: 663's b36042743 PASSES the chart's reader on its delta (four shoulds listed; the first, a wrong account's nonsense tide, with my weight on it); 578's cce64f081 is with the chart's reader and on two runners of mine; stage 24 is cut with package 151's join; the tenth merge is on the trunk and the play copy moves at my next look: I tell you when.) Nudge number: 1052.

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import re
 import shutil
@@ -573,6 +574,7 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
     out["doors"]["claude"]["effort"] = claude_effort(
         out["doors"]["claude"].get("effort", DEFAULT_CLAUDE_EFFORT)
     )
+    out["doors"]["desktop"]["wait"] = _desktop_wait(out["doors"]["desktop"].get("wait"))
     api = out["doors"].get("api") or {}
     try:
         callable_models(out)
@@ -964,6 +966,24 @@ def entry_name(station: str, ship: str = "") -> str:
     words = [station] + ([ship] if ship else [])
     slug = "-".join(re.sub(r"[^a-z0-9]+", "-", w.lower()).strip("-") for w in words)
     return ENTRY_PREFIX + slug
+
+
+def _desktop_wait(given: Any) -> float | None:
+    """The desktop client's wait as the settings have it, None for the game's own; refused in words
+    where it is no number of seconds, as one written into the file by hand may be (carried fault
+    449: it was kept unasked, and the entries then failed with an error of the server's)."""
+    if given in (None, ""):
+        return None
+    try:
+        wait = math.nan if isinstance(given, bool) else float(given)
+    except (TypeError, ValueError, OverflowError):
+        wait = math.nan
+    if not math.isfinite(wait) or wait < 0:
+        raise SettingsError(
+            "The desktop client's wait (`doors.desktop.wait`) is a number of seconds, or left "
+            f"empty for the game's own {DESKTOP_WAIT_S:g}, not '{given}'."
+        )
+    return given if isinstance(given, (int, float)) else wait
 
 
 def long_wait_words(settings: Mapping[str, Any]) -> str:
