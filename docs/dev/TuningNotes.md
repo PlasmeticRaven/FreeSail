@@ -50902,3 +50902,25 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## Carried fault 569: an order that is the same on the new leg keeps its glass
+
+A captain's book is written again at every mark of his track, and every glass in it was turned
+afresh with it. Now only an order new to the leg begins a new glass. The sheets are trimmed and the
+bearings taken by the glass from the first leg on. What each day did, and why the new is the truer,
+is in `docs/design/Report-CarriedFault569.md`, section 3. All measured on Linux; the schooner's
+Windows figures are the old ones, and wait for the daily run there.
+
+| Pin | Old | New |
+|---|---|---|
+| The merchant runs for the road in thick weather: at anchor, in port, anchored | 12540, 12900, 12850 | 12000, 12360, 12310 |
+| its lines and digest | 430, `721994a9550babff` | 469, `7211ba164fad0f37` |
+| The trial `landfall-haze`, the same day: ended | 12900 | 12360 |
+| The schooner on an intent alone at seed 7: beating, on passage, in port | 23340, 28020, 110460 | 23160, 27840, 112260 |
+| her pilot aboard; he waits | 108480; 110100 | 110940; 110700 and 111900 |
+| anchored; brought up; the boat for the prices | 110430; 111355; 111420 | 112233; 113195; 113280 |
+| her depth at the anchor | ten fathoms | twelve and a half |
+| her lines and digest | 2104, `a49527a213ef77e4` | 2162, `76ff503d78afcd41` |
+| The squadron's promotion, truth 7-155, the crewed half: the seed | 7 | 3, its bound the same |
+| The trial `anchor-tideway`: how it ends | her limit, got off the Penwin | at anchor off the outer road, lost on the Black Rock (carried fault 566) |
+| The trial `long-passage` | 8.9 miles to go in a band; one grounding on each system | a state: not finished, and aground |

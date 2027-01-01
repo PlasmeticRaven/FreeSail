@@ -655,10 +655,11 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
 TRIAL_TRADE_THICK_STATES = [
     (300, "on passage"),
     (300, "running for shelter"),
-    (12540, "at anchor"),  # 14400 at 45 (17280 at package 37p)
-    (12900, "in port"),  # 14820 at 45
+    (12000, "at anchor"),  # 12540 before carried fault 569; 14400 at 45 (17280 at package 37p)
+    (12360, "in port"),  # 12900 before carried fault 569; 14820 at 45
 ]
-TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
+# carried fault 569: 12310; 12850 from package 58b (14775 at 45, 17688 at package 37p)
+TRIAL_TRADE_THICK_ANCHORED_TICK = 12310
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
 # package 136, pass 2 (item 3): 431 for 429, the lookout's two lines of the pilot's cutter, "The
 # Falmouth pilot's cutter right ahead bears down on us." (11100) and "... right astern stands
@@ -693,7 +694,13 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
 # again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
 # and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
-TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
+# carried fault 569 (an order that is the same on the new leg keeps its glass): 469 for 430.
+# "Every ten minutes, heave the lead" keeps its ten minutes over the mark passed at 1,380 s, so a
+# cast of the hand lead falls in the very second, 3,900, that he brings her to for the deep-sea
+# lead; he takes the one for the other and fills away at once, without the 46 fathoms, and is at
+# the road nine minutes sooner, nearer in: let go in nine and a half fathoms for thirteen. No
+# ground touched on either (docs/dev/TuningNotes.md, carried fault 569)
+TRIAL_TRADE_THICK_LINES = 469
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -743,7 +750,8 @@ TRIAL_TRADE_THICK_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 4603ff694a4b1e21
-    "721994a9550babff"
+    # carried fault 569, the day as its lines say above: was 721994a9550babff
+    "7211ba164fad0f37"
 )
 
 

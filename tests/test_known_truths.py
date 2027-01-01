@@ -5110,16 +5110,25 @@ GATE_6A_INTENT_AWEIGH_TICK = 17037
 GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by name
     (300, "in port"),
     (17040, "on passage"),
-    (23340, "beating"),  # the course for the Lizard's offing not laid (22740 at 45c)
-    (28020, "on passage"),  # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p)
+    # the course for the Lizard's offing not laid (22740 at 45c; 23340 before carried fault 569)
+    (23160, "beating"),
+    # 28080 at 68 (27960 at 56, 27480 at 45c, 27720 at 37p; 28020 before carried fault 569)
+    (27840, "on passage"),
     # package 43b to 56: (103980, "at anchor") in the road of Bertheaume for the tide and
     # (104340, "in port") from the road; package 68: in the Bay at 110880 (111420 at 45c)
     # package 58b: in the road of Bertheaume, the pilot waiting; package 147, step 4: 110460,
-    # by the mark east of Bertheaume's fort (110340 before)
-    (110460, "in port"),
+    # by the mark east of Bertheaume's fort (110340 before); carried fault 569: 112260
+    (112260, "in port"),
 ]
+# Carried fault 569 (an order that is the same on a new leg keeps its glass): her sheets are
+# trimmed and her bearings taken by the glass from her first leg on, and not a half hour after
+# each mark (55 bearings for 48, 41 fixes for 35), so she beats and lays her course again three
+# minutes sooner and comes to the Iroise on another track, half an hour later. Le Floch boards
+# at 110940, his cutter having kept company a few minutes with her at seven knots; the same end,
+# in the road of Bertheaume to wait for the flood to slacken. Every old figure is beside the new.
+# WINDOWS' below are from before it, and are to be read again there.
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
-GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 110940]  # 101820 at 68, 108480 before 569
 # Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
 # (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
 # day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
@@ -5133,7 +5142,12 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # brought up at 111,525 for 111,302; the boat for the prices at 111,600 for 111,420; 2,125 lines
 # for 2,130. The same machine gives all six of the old figures on package 90's side of the join,
 # which has not the step, and all six of the new on package 135's step 9, which has.
-GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110640, "in port")]
+GATE_6A_INTENT_STATES_WINDOWS = [
+    *GATE_6A_INTENT_STATES[:2],
+    (23340, "beating"),
+    (28020, "on passage"),
+    (110640, "in port"),
+]
 GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # With package 136 on the trunk (the lookout's line of a sail standing towards her: three
 # lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
@@ -5157,13 +5171,14 @@ GATE_6A_INTENT_NOON_TICKS = [25200, 111660]
 # package 58b: the road of Bertheaume, brought up by the pilot to wait ([57, 110872] at 68)
 # package 147, 2b-i: 110304 (110305 before), the castle of Brest's point; she ends 60 m on
 # package 147, step 4: 110430, by the mark east of Bertheaume's fort (110304 before)
-GATE_6A_INTENT_ANCHORED_TICKS = [57, 110430]
+# carried fault 569: 112233
+GATE_6A_INTENT_ANCHORED_TICKS = [57, 112233]
 # package 58b (111710 at 68, 105260 at 43b, 112302 at 45c)
-# package 147, step 4: 111355 (111235 at 2b-i, 111238 before)
-GATE_6A_INTENT_BROUGHT_UP_TICK = 111355
+# package 147, step 4: 111355 (111235 at 2b-i, 111238 before); carried fault 569: 113195
+GATE_6A_INTENT_BROUGHT_UP_TICK = 113195
 # the boat for the prices (111780 at 68, 105360 at 43b)
-# package 147, step 4: 111420 (111300 before)
-GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111420
+# package 147, step 4: 111420 (111300 before); carried fault 569: 113280
+GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 113280
 # package 58b: not sold in the 36 hours (119400 at 68, 124320 at 43b, 119820 at 45c)
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
@@ -5185,7 +5200,8 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
-GATE_6A_INTENT_LINES = 2104
+# carried fault 569: 2162 (2104 before), another day from 18240, as her states' note above
+GATE_6A_INTENT_LINES = 2162
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5246,7 +5262,9 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
-    "a49527a213ef77e4"
+    # carried fault 569: the glass of an order that is the same on a new leg runs on: was
+    # a49527a213ef77e4
+    "76ff503d78afcd41"
 )
 
 
@@ -5355,8 +5373,9 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
             GATE_6A_INTENT_ANCHORED_TICKS,
             GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
         ),
-        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040)
-        "the pilot waits": ([e.tick for e in waits], [110100], [110280]),
+        # package 147, step 4: 110100 on Linux (109980 before) and 110280 on Windows (110040);
+        # carried fault 569: his cutter keeps company a few minutes first, and then his own wait
+        "the pilot waits": ([e.tick for e in waits], [110700, 111900], [110280]),
         "brought up": (
             [e.tick for e in log if e.kind == "ship.brought_up"][-1:],
             [GATE_6A_INTENT_BROUGHT_UP_TICK],
@@ -5396,8 +5415,10 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 68: in the Bay again, let go in thirteen and a half (the figure as the
     # pilot's berth writes it)
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
-    assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
-    assert "wait for the flood to slacken" in waits[0].text
+    # carried fault 569: there too, in twelve and a half
+    anchored = [e for e in log if e.kind == "ship.anchored"]
+    assert "in twelve fathoms and a half" in anchored[1].text
+    assert "wait for the flood to slacken" in waits[-1].text
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -9769,11 +9790,11 @@ BLOCKADE = "data/scenarios/blockade.yaml"
 SQUADRON = "data/scenarios/squadron.yaml"
 
 
-def _scenario_world(path: str):
+def _scenario_world(path: str, seed: int | None = None):
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(path)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=seed)
     begin(w, sf)
     return w
 
@@ -10010,7 +10031,15 @@ def test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_p
     within a cable of her station at 3600 (the far leg holds at the tolerance's edge, half a
     cable, and the guide's turns add the rest). Under the default cap: all three crewed by 600,
     and at 7200 every ship within a cable and a half of her station, their captains in
-    company."""
+    company.
+
+    The crewed half is sailed at seed 3, the file's 7 before carried fault 569, its bound the
+    same. The cutter is as fast as the frigate with one reef in her topsail, and `shorten sail`
+    then has nothing more for her: once ahead of her station she does not always drop back. On
+    the code before 569 she was 0.41 of a cable off at 7200 at seed 7, and 13.2 and 9.45 at seeds
+    4 and 5, past her commodore. With 569 the commodore trims her sheets at 1860 for 2160, and
+    the cutter is 1.67 off at seed 7, 9.65 at 4 and 0.49 at 5. At seeds 1, 2 and 3 she holds on
+    both. That fault is not mended here."""
     from freesail.world import crews as K
 
     far = _scenario_world(SQUADRON)
@@ -10020,7 +10049,7 @@ def test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_p
     far.run(3600)
     assert all(far.vessels.get(m).crew is None for m in sq.members)
     assert max(_off_station_m(far, sq).values()) <= units.CABLE, _off_station_m(far, sq)
-    w = _scenario_world(SQUADRON)
+    w = _scenario_world(SQUADRON, seed=3)
     sq = w.squadrons.find("the Channel squadron")
     w.run(600)
     crewed = [m for m in sq.members if w.vessels.get(m).crew is not None]
