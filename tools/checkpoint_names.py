@@ -517,15 +517,20 @@ def astern_world():
 
 
 def sweeps_world():
-    """The xebec in a flat calm with her own sweeps got out and pulled (package 90, A7): the
+    """The brig in a flat calm with her own sweeps got out and pulled (package 90, A7): the
     sweeps are kept in her `extra` with the men at them, the boats' oars (`Oars`) under a key of
-    the ship's own; ten minutes."""
+    the ship's own; ten minutes. Then the men lie on them till she has lost her way, and she is
+    given a course too near the last of the wind, which is kept for her sweeps."""
     from freesail.api.session import make_world
     from freesail.core.world import Scenario
 
-    world = make_world(7, str(ROOT / "data" / "ships" / "xebec.yaml"), Scenario(wind_speed_kn=0.0))
+    world = make_world(7, str(ROOT / "data" / "ships" / "brig.yaml"), Scenario(wind_speed_kn=0.0))
     world.submit("sweep her")
     world.run(600)
+    world.submit("lie on your sweeps")
+    world.run(1200)
+    world.submit("steer 270")
+    world.run(60)
     return world
 
 

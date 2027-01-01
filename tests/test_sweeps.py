@@ -520,9 +520,36 @@ def test_a_later_word_to_the_helm_is_the_one_she_keeps(later):
     world.submit("set plain sail")
     world.run(600)
     world.submit(TOO_NEAR)
-    assert world.ship.extra["course_pending"]["crossing"] == "sweeps"
+    assert world.ship.extra["course_for_her_sweeps"] == 20.0
     world.submit(later)
-    assert "course_pending" not in world.ship.extra
+    assert "course_for_her_sweeps" not in world.ship.extra
+
+
+@pytest.mark.parametrize("stem", ["cutter", "privateer-schooner", "brig", "xebec"])
+def test_by_the_wind_a_ship_with_sweeps_is_sailed_as_one_without(stem, monkeypatch):
+    """Her sweeps never touched, in a working breeze, and given courses she cannot lie: every line
+    of her hour is the same with the course kept for her sweeps as with none kept. The cutter in the
+    first draft of it had her mainsail kept off her and lay aback, for the course was held where the
+    making of sail reads it."""
+    from freesail.orders import navigation
+
+    def hour():
+        sc = Scenario(wind_from_deg=0.0, wind_speed_kn=10.0, ship_heading_deg=15.0)
+        world = make_world(7, Path(f"data/ships/{stem}.yaml"), sc)
+        for order, seconds in (
+            ("steer 50", 0),
+            ("set plain sail", 1500),
+            ("steer 30", 600),
+            ("put her about", 900),
+            ("steer 340", 600),
+        ):
+            world.submit(order)
+            world.run(seconds)
+        return [(e.tick, e.kind, e.text) for e in world.log], world.ship.dyn.state()
+
+    kept = hour()
+    monkeypatch.setattr(navigation, "hold_for_her_sweeps", lambda ship, course: None)
+    assert kept == hour()
 
 
 def test_by_the_wind_the_course_waits_for_a_calm():

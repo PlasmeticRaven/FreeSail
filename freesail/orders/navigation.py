@@ -802,8 +802,12 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
         return "", {"verb": inst.evo.id, "in_hand": True}
     if judged.branch == "full_and_by":
         _, text, data = handle(ship, "keep her full and by")
-        hold_for_her_sweeps(ship, judged)
+        hold_for_her_sweeps(ship, judged.not_laid)
         return text, data
+    if judged.crossing == "sweeps":
+        _, text, data = handle(ship, "keep her full and by")
+        hold_for_her_sweeps(ship, judged.course)
+        return text, data | {"held_for": "sweeps"}
     if judged.branch == "pending" and judged.crossing == "way":
         # weighed and casting (package 58b, item 4): the helm is the evolution's while she
         # casts, and the course is held for her, nothing ordered now
@@ -846,26 +850,60 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
         except OrderError as exc:
             said = judged.words[:1].upper() + judged.words[1:]
             raise OrderError(f"{said}; that could not be done: {exc}") from None
-        hold_for_her_sweeps(ship, judged)
+        hold_for_her_sweeps(ship, judged.not_laid)
         return text, data
     # the helm: steered as given, or round by the stern for a fore-and-after
     _, text, data = steer_degrees(ship, units.rad_to_deg(judged.course))
-    hold_for_her_sweeps(ship, judged)
+    hold_for_her_sweeps(ship, judged.not_laid)
     return text, data
 
 
-def hold_for_her_sweeps(ship: Any, judged: Judgement) -> None:
-    """A course she cannot lie by the wind, in a ship that carries sweeps: kept as the last she was
-    given, and hers if she comes to be pulled in a calm before any other word to the helm. Nothing
-    is said of it: by the wind she is kept full and by, as the order's line has it."""
-    if judged.not_laid is None or not sweeps_carried(ship):
+# The last course she was given, in degrees true, where she could not lie it by the wind and she
+# carries sweeps (`ship.extra`; package 90, A7). Nothing reads it but `take_up_for_her_sweeps`, and
+# that only while her sweeps pull her in a calm, so that by the wind she is sailed as a ship without
+# it. Kept at first with the courses held for want of way (`COURSE_PENDING`), it was read where sail
+# is made in the order a held course wants, and a cutter who never touched her sweeps, given a
+# course she could not lie from rest, had her mainsail kept off her and lay aback.
+SWEEPS_COURSE = "course_for_her_sweeps"
+
+
+def hold_for_her_sweeps(ship: Any, course: float | None) -> None:
+    """A course (radians true) she cannot lie by the wind, in a ship that carries sweeps: kept as
+    the last she was given, and hers if she comes to be pulled in a calm before any other word to
+    the helm. Nothing is said of it: by the wind she is kept full and by, as the order's line has
+    it."""
+    if course is not None and sweeps_carried(ship):
+        ship.extra[SWEEPS_COURSE] = round(units.rad_to_deg(units.wrap_2pi(course)), 3)
+
+
+def take_up_for_her_sweeps(ship: Any) -> None:
+    """Each tick she has one (`evolutions.runner.Runner.step`): the course kept for her sweeps
+    given her when they pull her in a calm, no manoeuvre in hand; let go at anchor and aground."""
+    from freesail.evolutions.scripts import steered_anywhere
+
+    extra = ship.extra
+    tackle = extra.get("ground_tackle")
+    if extra.get("aground") or (tackle is not None and tackle.at_anchor()):
+        extra.pop(SWEEPS_COURSE, None)
         return
-    ship.extra[COURSE_PENDING] = {
-        "course_deg": round(units.rad_to_deg(judged.not_laid), 3),
-        "helm_order": judged.helm_order,
-        "crossing": "sweeps",
-        "waited_s": 0.0,
-    }
+    if not steered_anywhere(ship) or manoeuvre_in_hand(ship) is not None:
+        return
+    course = float(extra.pop(SWEEPS_COURSE))
+    extra.pop(COURSE_PENDING, None)
+    shown = units.format_heading(math.radians(course))
+    try:
+        _, text, data = steer_degrees(ship, course)
+    except OrderError as exc:
+        said, data = f"the course kept for her could not be given: {exc}", {}
+    else:
+        said = f"{shown} is steered. {text}"
+    ship.note(
+        "notable",
+        "helm.course_given",
+        f"Her sweeps pull her: {said}",
+        ship.name,
+        {"judged": "helm", "course_deg": course, "helm": data, "held_for": "sweeps"},
+    )
 
 
 # The course held as the helm's intention while she has not the way to go about, wear or
@@ -1056,9 +1094,8 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     again once she has it: `PENDING_STAY_KN` to tack for a turn across the eye (or, after
     `STAY_WAIT_S` with the way to wear, to wear); the way to wear for a turn by the stern
     with a square sail set; steerage way to gybe without. The manoeuvre then comes, and
-    she ends on the course. At anchor or aground the intention is let go. A course held, for
-    want of way or of a wind to lie it by (`hold_for_her_sweeps`), is hers as soon as her
-    sweeps pull her in a calm (package 90, A7)."""
+    she ends on the course. At anchor or aground the intention is let go. Held for want of way,
+    it is hers as soon as her sweeps pull her in a calm (package 90, A7)."""
     from freesail.evolutions.scripts import WATCH_BRACED, steered_anywhere
 
     held = getattr(ship, "extra", None) or {}
@@ -1078,8 +1115,6 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     by_her_sweeps = not held_for_way and steered_anywhere(ship)
     if by_her_sweeps:
         ready = manoeuvre_in_hand(ship) is None
-    elif pending.get("crossing") == "sweeps":
-        ready = False
     elif pending.get(PENDING_WEAR):
         # held after a missed tack (`course_tack_missed`): worn for it when she has had the way
         # to wear, of headway, a minute; never put about again (no way is way enough to stay)
@@ -2332,7 +2367,7 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
             helm_text, helm_data = carry_out(ship, judged)
             drift_words += f"; {judged.words}"
         if wanted != course and judged.crossing != "sweeps":
-            hold_for_her_sweeps(ship, replace(judged, not_laid=math.radians(wanted)))
+            hold_for_her_sweeps(ship, math.radians(wanted))
         # one of ours, whom he has named for it, is said to be so
         whose = lookout.surely_ours(world, lookout._vessel(world, sighting))
         whose = ", a ship of ours" if whose else ""

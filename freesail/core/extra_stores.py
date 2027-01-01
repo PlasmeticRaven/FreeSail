@@ -261,6 +261,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("freesail.orders.navigation", "HELD_FOR_SAIL_LAST"): (WORLD, "practice"),
     ("freesail.orders.navigation", "STERN_WATCH"): (WORLD, "plugs"),
+    ("freesail.orders.navigation", "SWEEPS_COURSE"): (WORLD, "sweeps"),
     ("freesail.orders.resolve", "'orders.nouns'"): (WORLD, "practice"),
     ("freesail.orders.station", "'station'"): (WORLD, "scenario captive.yaml 600"),
     ("freesail.orders.storm", "KEPT"): (WANTING, "a gale with the jibs kept on her"),

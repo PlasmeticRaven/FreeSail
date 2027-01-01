@@ -317,7 +317,7 @@ def _steady_her(ship: Ship, sweeps: Oars) -> None:
     wind to be full by but what her own way makes, and steered by that she goes round and round. The
     helmsman steadies her as her head lies."""
     from freesail.evolutions.scripts import helm_lost
-    from freesail.orders.navigation import manoeuvre_in_hand
+    from freesail.orders.navigation import SWEEPS_COURSE, manoeuvre_in_hand
     from freesail.orders.storm import true_wind_kn
 
     dyn = ship.dyn
@@ -325,7 +325,9 @@ def _steady_her(ship: Ship, sweeps: Oars) -> None:
         return
     if (true_wind_kn(ship) or 0.0) >= CALM_KN or helm_lost(ship):
         return
-    if "course_pending" in ship.extra or manoeuvre_in_hand(ship) is not None:
+    if not {"course_pending", SWEEPS_COURSE}.isdisjoint(ship.extra):
+        return
+    if manoeuvre_in_hand(ship) is not None:
         return
     dyn.helm_mode, dyn.target_heading, dyn.steady = HelmMode.HEADING, dyn.heading, False
     shown = units.format_heading(dyn.heading)

@@ -870,6 +870,12 @@ class Runner:
             from freesail.orders.navigation import keep_course_pending
 
             keep_course_pending(ship, dt)
+        if "course_for_her_sweeps" in ship.extra:
+            # the last course she was given and could not lie, hers when her sweeps pull her in a
+            # calm (package 90, A7)
+            from freesail.orders.navigation import take_up_for_her_sweeps
+
+            take_up_for_her_sweeps(ship)
         # the wind across the stern, a lug left against its mast or the yards by the lee:
         # said once a crossing, nothing ordered (package 58b, item 3)
         from freesail.orders.navigation import watch_the_stern
