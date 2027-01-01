@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 01:51 UTC (NUDGE 876 IS TO YOU: BUILD BOTH: the boat in the viewer (first the rule lifted so that a manned boat is drawn and followed, then her oars, thwarts, staff, mast foot and standpoint), and a hull for every boat by your tool (after 565 and 559 are named; the five existing files unchanged; the pinned days with a tow measured before naming). Fault 565: name a93d3c584 when its run ends.) Nudge number: 876.
+Latest note: 2027-01-01, 02:14 UTC (NUDGE 881: THE FIRST MERGE IS ON THE TRUNK at be0302cb0, YOUR LEAK AND YOUR SIGNALS BY NIGHT IN IT with the new year's tests mended. Merge the trunk in (never a rebase) beneath fault 559, fault 565, the boat's view and the boats' files. Stage 10 runs with your last word, probe, lost boat and roll.) Nudge number: 881.
