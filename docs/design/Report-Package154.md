@@ -419,6 +419,8 @@ A sail shut in answers to the name the deck has of her, and not to one that nobo
 
 "The sail on the starboard bow is shut in behind the land." of a pilot cutter made out an hour before (both readers of the join): in the lines that a sail is shut in, or out of sight, she is called what she was made out to be.
 
+**A stranger on the bearing a ship was lost on** (the play reader of the second join). She was refused by every word, her own line too, till her colours were made out. Given by her whole line, her bearing and her distance, she is now the one meant, where that line was not the lost ship's as well.
+
 ## 5. The cost shown (step 3)
 
 `tools/sight_cost.py`, to be run again: two hundred ships about the Lizard, each looking once for every other, by the game's own function, with the land asked and with no ground to ask.

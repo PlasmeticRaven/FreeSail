@@ -2233,8 +2233,8 @@ class Lookout:
         behind = self.shut_in_words(world, words)
         if sails and behind and str(sails[0]["id"]) != str(engaged):
             # another answers to them, shut in behind the land a while (package 154), and may be
-            # the one meant: a neutral left in sight alone is not taken for her
-            if not self._an_enemy(world, sails[0]):
+            # the one meant: a neutral left in sight alone is not taken for her, but by her own line
+            if not (self._an_enemy(world, sails[0]) or self._her_line_now(words, world, sails)):
                 return f"{_head(behind)}.", None
         if given and question is not None and sails:
             question["answered"] = quoted_words(words)
@@ -2373,6 +2373,16 @@ class Lookout:
             return None
         others = self._were_said(words, world, now_too=True)
         return answer[0] if all(str(i["id"]) == str(answer[0]["id"]) for i in others) else None
+
+    def _her_line_now(self, words: str, world: Any, answer: list[dict[str, Any]]) -> bool:
+        """Whether the words are the whole line of the one sail in sight that answers, and were not
+        that of a ship shut in behind the land as she was last seen: then she is meant, whatever
+        was lost on the same bearing (the play reader, 1 January 2027)."""
+        said, heading = read_sail_words(words), _heading_deg(world, self)
+        if said is None or self._her_line_alone(words, world, answer) is None:
+            return False
+        lost = self.shut_in_named(world, words)
+        return not any(_answers_line(said, _line_of(s, heading)) for s in lost)
 
     def _known_ours(self, world: Any, item: dict[str, Any]) -> bool:
         """Whether the deck knows a sail for one of ours (`surely_ours`), whatever she shows."""
