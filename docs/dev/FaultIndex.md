@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 82 | 78 | 51 | 35 | 134 |  | 380 |
+| OPEN | 83 | 78 | 51 | 35 | 134 |  | 381 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 149 | 85 | 51 | 38 | 136 | 115 | 574 |
+| **All** | 150 | 85 | 51 | 38 | 136 | 115 | 575 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -611,6 +611,7 @@
 | 572 | two officers can have the deck at once | OPEN | package 153 (its own small hash) | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on the trunk) |
 | 573 | a scenario's stated current is read from the followed hull's scenario (it would stop while the player is in a boat) | OPEN | package 154 (apart, after step 2) | 8b |  | entry says (numbered by the lead, 1 January; package 154's builder, by reading) |
 | 574 | a followed hull that is not the game's first reads the weather of the place where the game began | OPEN | package 154 (in the successor of fault 568's hash) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader, tried on the trunk) |
+| 575 | a far captain looks by the followed hull's visibility, not by the weather of her own place | OPEN | package 154 (a measure first, after step 2) | 8b |  | entry says (numbered by the lead, 1 January; package 154's builder, asked for a ruling) |
 
 ## List 1: open, with nobody
 

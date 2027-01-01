@@ -20700,3 +20700,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **A must on carried fault 564's hash (9c6ef321e), the view's reader:** in 564's entry; a successor asked of package 148.
 - **Stage 10: four of six shards read by the lead, all green** (5: 2,807 passed; 1: 2,527; 4: 3,371 and 4 expected failures; 2: 2,615 and one): 11,320 passed, none failed. Shards 0 and 3 still run. GitHub's check on the first merge is in progress.
 - Next free fault: 575. Next free truth: 7-1200.
+
+#### Nudge 889 (1 January 2027, 02:47 UTC): THE WEATHER WHERE SHE IS: THE SUCCESSOR BUILT; FAULT 575
+
+- **Package 154 has built the successor of carried fault 568's hash, with 574 in it, and not yet named it:** one function for a hull's place on the weather's plane and one for her weather; five more readers of the wrong place found by the builder itself. In 574's entry. Player B and the officer's reader read it when it is named.
+- **Fault 575 numbered:** a far captain looks by the followed hull's visibility. Apart, and measured before it is built.
+- **For the ships session:** nothing new; nudge 888 is your word to brief the engine session.
+- Next free fault: 576. Next free truth: 7-1200.
