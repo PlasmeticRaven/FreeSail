@@ -496,18 +496,22 @@ def state_word(gun: Any) -> str:
 
 
 def snapshot_guns(
-    guns: Iterable[Any], shut: Iterable[str], fired_tick: dict[str, int] | None = None
+    guns: Iterable[Any],
+    shut: Iterable[str],
+    fired_tick: dict[str, int] | None = None,
+    for_signal: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
     """The snapshot's `guns` (§7): each gun's state, whether loaded, its port shut by the sea,
     its rounds fired, a pivot's training, and the tick of its last round once it has fired one
-    (package 135, step 4: `Battery.fired_tick`)."""
+    (package 135, step 4: `Battery.fired_tick`). One made ready for a signal (`for_signal`) is run
+    out, for it fires (package 153)."""
     shut = set(shut)
     fired_tick = fired_tick or {}
     out = []
     for g in guns:
         e: dict[str, Any] = {
             "id": g.id,
-            "state": state_word(g),
+            "state": "run out" if g.id in for_signal and g.serves else state_word(g),
             "loaded": bool(g.loaded),
             "shut": g.id in shut,
             "fired": int(g.fired),
