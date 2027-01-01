@@ -552,6 +552,20 @@ def test_she_is_never_the_later_off_for_her_boat(where, how):
     assert (w.clock.tick - began < alone - 600) == (how == "sooner"), (w.clock.tick - began, alone)
 
 
+def test_on_a_level_bank_she_is_not_refused_for_the_last_figure_of_a_sum():
+    """The play reader's second must: at 46 of 50 places where a cutter was refused there was better
+    water within a cable, and the sum of the tide she wanted fell short by less than a hair. On the
+    ebb the refusal says that the tide is not making, and not that there is no better water."""
+    w = _lying_on(50.361413, 4.167123, 3, 90.0, 0.0, CUTTER)
+    told = w.submit("tow her with the boat")
+    assert told.kind == "boat.towing" and "the best water about her" in told.text, told.text
+    w = _lying_on(50.361413, 4.167123, 9, 90.0, 0.0, CUTTER)
+    assert not w.tide_state.rising
+    told = w.submit("tow her with the boat")
+    assert told.kind == "order.rejected" and "the tide is not making" in told.text, told.text
+    assert NO_BETTER not in told.text
+
+
 def test_she_is_not_drawn_off_to_be_set_on_again_and_it_is_said_once():
     """On the flood that sets on the bank she took the ground nineteen times for the four she would
     have taken it alone, her boat holding her by it."""
@@ -568,7 +582,7 @@ def test_she_is_not_drawn_off_to_be_set_on_again_and_it_is_said_once():
     (said,) = [e.text for e in w.log if e.kind == "boat.no_farther"]
     assert said == (
         "The boat lies on her oars and does not draw her: the stream sets against her. She is to "
-        "float by herself as the tide makes."
+        "float by herself as the tide makes, if no better shows."
     )
 
 

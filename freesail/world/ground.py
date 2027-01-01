@@ -105,7 +105,7 @@ BOAT_WAITS_KN = 10.0
 # square root of it; and how much less water she may be drawn over than the best she has had, and
 # than she had where she lay (two inches: some four minutes of the flood, and no bottom is level).
 DRAWN_MS, DRAWN_BY_KN = 0.25, 0.5
-DIP_M, LIP_M = 0.1, 0.05
+DIP_M, LIP_M, HAIR_M = 0.1, 0.05, 0.001
 # How long her boat's people look for her to be clear of the ground once she floats, and by what
 # steps of it: the stream has her, and the sail she has set, before the boat has given her way.
 CLEAR_FOR_S, CLEAR_STEP_S = 600.0, 15.0
@@ -586,7 +586,9 @@ class Ground:
             d = casts[-1]
             if None in casts or min(casts) < max(floor - LIP_M, lies - DIP_M):
                 break
-            if not self._she_may_lie(there, draught, tide_m + rise, near):
+            # as the tide will have made, and a hair more: on a level bank the last figure of a sum
+            # is not what stops her
+            if not self._she_may_lie(there, draught, tide_m + rise + HAIR_M, near):
                 break
             if d >= enough:
                 # afloat where she first has her foot of water, and the stream has her from there
@@ -667,12 +669,14 @@ class Ground:
         if self._less_what_sets(pull_kn, bearing, stream=False) <= 0.0:
             return (
                 "lies on her oars, the line taut. But with this wind on her no boat can stir her, "
-                "afloat or aground: 'lay out the kedge' has more force."
+                "afloat or aground: 'lay out the kedge' has more force, the boat called alongside "
+                "first."
             )
         if self._less_what_sets(pull_kn, bearing) <= 0.0:
             return (
                 "lies on her oars, the line taut. But the stream sets on her the other way, and no "
-                "boat can draw her against it till it slacks: 'lay out the kedge' has more force."
+                "boat can draw her against it till it slacks: 'lay out the kedge' has more force, "
+                "the boat called alongside first."
             )
         state = self.world.tide_state
         if state is not None and state.rising:
@@ -680,7 +684,8 @@ class Ground:
         return (
             "lies on her oars, the line taut, to give way as she lifts. But the tide is not "
             "making, and no boat will start her by pulling: "
-            "'lay out the kedge' has more force, and the next flood more than either."
+            "'lay out the kedge' has more force, the boat called alongside first, and the next "
+            "flood more than either."
         )
 
 

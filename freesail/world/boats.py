@@ -588,9 +588,14 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
     if ground is not None:
         if not low:
             if ground.to_deep_water() is None:
+                state = ground.world.tide_state
                 raise OrderError(
                     "She is aground, and there is no better water about her than where she lies: "
                     "nothing the boat can tow her into. Wait for the tide, or lay out the kedge."
+                    if state is not None and state.rising
+                    else "She is aground and the tide is not making, and there is no water about "
+                    "her now that would float her: nothing the boat can tow her into. Wait for the "
+                    "flood, or lay out the kedge."
                 )
         elif ground.water_to(bearing) is None:
             raise OrderError(
@@ -713,7 +718,7 @@ def _point_her(world: Any, hull: Any, ship_hull: Any, mark: dict[str, Any], pull
     state = ground.world.tide_state
     tide = "as the tide makes" if state is not None and state.rising else "on the next flood"
     does = "can draw her no farther" if drawn > 0 else "lies on her oars and does not draw her"
-    text = f"The boat {does}: {why}. She is to float by herself {tide}."
+    text = f"The boat {does}: {why}. She is to float by herself {tide}, if no better shows."
     ship_hull.record(Severity.NOTABLE, "boat.no_farther", text, data={})
 
 
