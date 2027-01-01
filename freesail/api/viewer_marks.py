@@ -372,6 +372,34 @@ def plain(f: Any) -> bool:
     return f.id not in LIGHTS and f.id not in BUILDINGS and f.id not in DANGERS
 
 
+def corner_m(s: Solid) -> float:
+    """How far a solid reaches from the middle of its thing, level with it."""
+    at, out = math.hypot(*s.get("at", (0.0, 0.0))), 0.0
+    if "profile" in s:
+        out = max(r for r, _z in s["profile"])
+    elif "pts" in s:
+        out = max(math.hypot(a, b) for a, b in s["pts"])
+        out += s.get("batter", 0.0) + 0.5 * math.sqrt(2.0) * s.get("thick", 0.0)
+    elif s["t"] == "bar":
+        out = max(math.hypot(*s["a"][:2]), math.hypot(*s["b"][:2]))
+    elif s["t"] in ("block", "gable"):
+        out = 0.5 * math.hypot(*s["size"])
+    elif "size" in s:  # a rock's half length and half breadth, and what it is thrown past them
+        out = 1.3 * max(s["size"])
+    return at + out
+
+
+def _level_to_the_corners(solids: list[Solid]) -> None:
+    """A made rise level as far as the farthest corner of what stands on it, its slopes moved out
+    by as much: Dover's end towers stood on air past its shoulder (the view's reader, 9853d001)."""
+    for hill in (s for s in solids if s["t"] == "hill"):
+        corner = max((corner_m(s) for s in solids if s is not hill), default=0.0)
+        # the level is a figure of `n` sides, whose sides lie nearer its middle than its corners
+        edge = math.ceil(max(hill["edge"], corner / math.cos(math.pi / hill["n"]) + 1.0))
+        hill["reach"] = _r(hill["reach"] + edge - hill["edge"])
+        hill["edge"] = float(edge)
+
+
 def drawing_of(
     s: Sight, north: float, east: float, ground: Any, earth: str = "land"
 ) -> dict[str, Any] | None:
@@ -384,6 +412,7 @@ def drawing_of(
     m = Model(f, float(f.height), here, min(here, *about), far, s.sea_m)
     m.earth = earth
     viewer_models.compose(m, s)
+    _level_to_the_corners(m.solids)
     out: dict[str, Any] = {"at": [int(round(north)), int(round(east))]}
     if m.turn:
         out["turn"] = round(m.turn, 3)
