@@ -1,6 +1,6 @@
 # ed7b14a29: package 154, step 1, one rule for whether a ship is seen
 
-*Player-reader B, 1 January 2027, 01:00 to 01:41 UTC. Linux, Python 3.11.18. Beside it the trunk's code at be78f8265. No program and no model of any maker was started; no seat was taken.*
+*Player-reader B, 1 January 2027, 01:00 to 01:39 UTC. Linux, Python 3.11.18. Beside it the trunk's code at be78f8265. No program and no model of any maker was started; no seat was taken.*
 
 ## Verdict: PASS. No line of the game differed in anything I played
 
