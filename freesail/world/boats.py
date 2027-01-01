@@ -690,6 +690,16 @@ def tick_boat(world: Any) -> None:
     if mark.get("tow"):
         _tow_tick(world, hull, ship_hull, oars, mark)
         return
+    if mark.get("landed"):
+        # at the quay, or her stem on the beach, a hand holding her: she lies there until an
+        # oar is pulled or the lug set, which takes her off (carried fault 585: left to lie on
+        # her oars she drove on to the ground with the wind within two minutes, at the quay as
+        # on the beach, and was a ship aground who never came off)
+        if oars.stroke > 0.0 or _lug_set(hull):
+            oars.pulling_for = {}
+        else:
+            _held_at(hull, mark)
+        return
     target, name = _mark_position(world, hull, mark)
     if target is None:
         oars.pulling_for = {}
@@ -711,7 +721,7 @@ def tick_boat(world: Any) -> None:
             hoist_in(world, hull)
         return
     if mark.get("quay") and distance <= QUAY_M:
-        oars.pulling_for = {}
+        oars.pulling_for = _landed(hull, mark, beach=False)
         oars.stroke = 0.0
         hull.record(
             Severity.NOTABLE,
@@ -792,16 +802,14 @@ def _at_the_shore(
 
     oars.pulling_for = {}
     oars.stroke = 0.0
-    dyn = getattr(hull.ship, "dyn", None)
-    if dyn is not None:
-        # the men hold water: her way is off her before the shore is (at Cadiz she carried two
-        # knots on to the ooze after the word was given)
-        dyn.u = dyn.v = dyn.r = 0.0
-        dyn.speed = 0.0
+    # the men hold water: her way is off her before the shore is (at Cadiz she carried two
+    # knots on to the ooze after the word was given)
+    _way_off(hull)
     off = distance_words(distance)
     if distance <= BEACH_NM * units.NAUTICAL_MILE and not _water_beyond(
         world, hull.position, target
     ):
+        oars.pulling_for = _landed(hull, mark, beach=True)
         hull.record(
             Severity.NOTABLE,
             "boat.at_quay",
@@ -817,6 +825,35 @@ def _at_the_shore(
         f"{bearing}, {off} off. Lying on the oars; 'pull for' a point takes her round.",
         data={"port": mark.get("quay"), "beyond": True, "from_the_mark_m": round(distance)},
     )
+
+
+def _way_off(hull: Any) -> None:
+    """A boat's way taken off her: the men hold water."""
+    dyn = getattr(hull.ship, "dyn", None)
+    if dyn is not None:
+        dyn.u = dyn.v = dyn.r = 0.0
+        dyn.speed = 0.0
+
+
+def _landed(hull: Any, mark: dict[str, Any], beach: bool) -> dict[str, Any]:
+    """The coxswain's mark of a boat come to the quay or the beach: the port, and where she lies."""
+    pos = hull.position
+    return {
+        "landed": str(mark.get("quay") or ""),
+        "beach": beach,
+        "at_lat_deg": float(pos.lat_deg),
+        "at_lon_deg": float(pos.lon_deg),
+    }
+
+
+def _held_at(hull: Any, mark: dict[str, Any]) -> None:
+    """A landed boat held where she came in, as one made fast alongside is held to her ship."""
+    from freesail.world.geo import Position
+
+    dyn = hull.ship.dyn
+    _way_off(hull)
+    hull.__dict__["_position"] = Position(float(mark["at_lat_deg"]), float(mark["at_lon_deg"]))
+    hull.__dict__["_geo_last"] = (float(dyn.x), float(dyn.y))
 
 
 def _tend_sheet(hull: Any) -> None:
