@@ -400,6 +400,7 @@ def register() -> None:
         ev("the leak stopped", "leak.stopped"),
         ev("a shot hole plugged", "hole.plugged"),
         ev("she is settling", "ship.settling"),
+        ev("she is no longer settling", "ship.settling_no_more"),
         ev("she founders", "ship.foundered"),
         ev("the ship founders", "ship.foundered"),
         ev("the hatches battened", "hatches.battened"),

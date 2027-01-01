@@ -244,7 +244,10 @@ class Ground:
         # the leak by the bottom's kind and the speed
         rate = LEAK_ROCK_M_PER_H if rock else LEAK_SOFT_M_PER_H
         rate *= (speed_kn / LEAK_REFERENCE_KN) ** 2
-        if extra is not None:
+        was = float(extra.get("leak_m_per_h", 0.0) or 0.0) if extra is not None else 0.0
+        if extra is not None and rate >= was:
+            # never less than she made before it: a soft touch cures no planks stove on a rock
+            # (carried fault 556)
             extra["leak_m_per_h"] = rate
         if rate > 0.02:
             how = "stove on the rock" if rock else "strained on the ground"

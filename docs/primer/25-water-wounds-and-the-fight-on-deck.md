@@ -33,7 +33,8 @@ is at them). Where the pumps lose, the log says so ("the pumps losing: the well
 gains ten tons an hour on them"), and the water takes her stiffness before it takes her: a
 foot of free water across the hold is a third of a cutter's metacentric height, and she
 rolls deeper and heels further for it. At three fifths of the water that founders her the
-log says she is settling; at half her displacement she founders, held where she lies, her
+log says she is settling, and when the pumps have brought it down to four fifths of that, that
+she is no longer settling; at half her displacement she founders, held where she lies, her
 sails furled, the game's ship lost. `batten down the hatches` (ten minutes) stops the sea
 she ships in a gale from going below, and `open the hatches` (ten minutes) takes the battens
 off again; each is refused when the hatches are so already.

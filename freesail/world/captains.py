@@ -5605,7 +5605,25 @@ class Captain(Judgement):
             self.give(
                 "strike the colours", why="the water gaining on the pumps with an enemy at hand"
             )
+        self._stop_the_leak(water, tick)
         self._repairs(p)
+
+    def _stop_the_leak(self, water: Any, tick: int) -> None:
+        """The carpenter set to the planks stove on the ground and the seams started, which no order
+        of his was given for (carried fault 535: a merchant brig off a rock at 4 knots went down in
+        six hours with her pumps manned and her carpenter idle). In any state and any weather, for
+        it is done below; the shot holes under water first, which are `_repairs`'."""
+        ship = self.world.ship
+        if tick - int(self._business.get("leak_tick", -(10**9))) < 600:
+            return
+        found = [lk for lk in water.leaks() if lk.kind in ("the ground", "a seam", "shot hole")]
+        if not found or any(lk.kind == "shot hole" for lk in found):
+            return
+        runner = ship.extra.get("evolutions")
+        if any(i.evo.id == "plug_shot_hole" for i in getattr(runner, "instances", None) or ()):
+            return
+        self._business["leak_tick"] = tick
+        self.give("stop the leak", why=found[0].words)
 
     def _repairs(self, p: Perception) -> None:
         from freesail.evolutions.repair_scripts import (

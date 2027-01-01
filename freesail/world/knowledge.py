@@ -272,6 +272,7 @@ REACH: dict[str, str] = {
     "ship.beam_ends": "wakes",
     "ship.foundered": "wakes",
     "ship.settling": "aboard",
+    "ship.settling_no_more": "aboard",
     "ship.leak": "aboard",
     "ship.anchored": "aboard",
     "ship.brought_up": "aboard",

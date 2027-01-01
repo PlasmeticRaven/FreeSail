@@ -364,3 +364,15 @@ The order moved nothing and told the master nothing, and "ten miles east or west
 4. A departure and the pilot's fix, which use the same function, stay at their mile: those places are known.
 
 The doubt's growth, the leeway and the stream are left alone. An older save keeps its slate; a replay of an order to set the reckoning would have the wider doubt from there on, and a fix taken after it would move the account more than it did.
+
+## Group D: the water in a ship (529, 535)
+
+**535, sailed first.** A merchant brig under her captain by the rules, at sea, given the leak that a strike on rock at 4 knots makes (0.6 m of the well an hour); the leak was set by hand and she was not sailed onto a rock. On the trunk she took in 64 tons an hour against 30 pumped, was said to be settling two and a half hours after, and went down four hours and forty minutes after, her captain having ordered the pumps and nothing else. With the mend the captain orders `stop the leak` within a minute, the carpenter has it stopped in just under two hours, and the well is dry some five hours later. `_stop_the_leak` in `freesail/world/captains.py`, in any state and any weather, after the shot holes under water, which were seen to already.
+
+**529.** When the water has fallen to four fifths of the settling mark: "She is no longer settling: the water has fallen below the orlop, with ... feet in the well." (`ship.settling_no_more`, a new kind of line, read everywhere aboard), and the warning may be given again.
+
+**556, found on the way.** `freesail/world/ground.py` set the ship's leak afresh at every grounding, so that a soft touch after a strike on rock cured the rock's leak. The greater is now kept, and with it which bottom made it. Whether two leaks add is not decided and not built, and no equation is changed.
+
+Tests: `tests/test_water_in_her_153.py`, truths 7-1168 and 7-1169.
+
+The primer: chapter 25, after "the log says she is settling", has "and when the pumps have brought it down to four fifths of that, that she is no longer settling"; chapter 11's table of events has `at she is no longer settling`.
