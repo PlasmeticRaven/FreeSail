@@ -426,18 +426,91 @@ def test_a_squadrons_wind_and_the_regimes_are_the_winds_of_the_place(far_from_th
     assert _wind_kn_at(w, here) == pytest.approx(units.ms_to_knots(12.0))
 
 
-def test_the_weather_does_not_slide_with_the_eye_of_an_observer():
-    """An observed world, the view moved three hundred miles to the westward: a place that has not
-    moved keeps its weather's place."""
-    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
-    from tests.test_observer import OBSERVED
+OBSERVED_SEA = """name: An observed sea
+seed: 11
+start: 1805-11-12T04:00
+position: {lat_deg: 49.70, lon_deg: -5.20}
+region: channel-west
+ship: none
+weather: {climatology: true}
+ships:
+  - {id: a, description: merchant brig, name: Aa, nation: britain,
+     position: 49 45 N 5 15 W, goal: "bound from the Longships for the Eddystone"}
+  - {id: b, description: cutter, name: Bb, nation: britain,
+     position: 48 20 N 5 50 W, goal: "patrolling off the Wolf within 4 miles"}
+"""
 
-    sf = load_scenario(OBSERVED)
+
+def _an_observed_sea(tmp_path):
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    path = tmp_path / "observed.yaml"
+    path.write_text(OBSERVED_SEA, encoding="utf-8")
+    sf = load_scenario(str(path))
     w = make_scenario_world(sf)
     begin(w, sf)
-    mark = destination(w.position, 90.0, 5.0 * units.NAUTICAL_MILE)
-    before = w.weather_plane(mark)
-    w.look_at("49 50 N 12 30 W")
-    after = w.weather_plane(mark)
-    # a flat plane over the sphere: some miles out after three hundred, and not three hundred
-    assert abs(after[0] - before[0]) < 20_000.0 and abs(after[1] - before[1]) < 20_000.0
+    return w
+
+
+def _the_ships_weather(w) -> list:
+    out = [[(s.kind, s.x_km, s.y_km, s.anomaly_hpa) for s in w.systems.systems]]
+    for v in w.vessels.vessels:
+        x, y = w.weather_plane(v.position)
+        at = (x / 1000.0, y / 1000.0)
+        out.append((v.name, v.position, w.systems.surface_wind_at(*at)))
+        out.append(w.systems.conditions_at(*at, w.clock.ship_time))
+    return out
+
+
+@pytest.mark.parametrize(
+    "looks",
+    [
+        (("38 40 N 9 30 W", 60),),  # Lisbon, for a minute
+        (("45 00 N 20 00 W", 3600),),
+        (  # a square of ten degrees each way, and home
+            ("49 42 N 15 12 W", 60),
+            ("39 42 N 15 12 W", 60),
+            ("39 42 N 5 12 W", 60),
+        ),
+    ],
+    ids=["Lisbon", "the ocean", "a square"],
+)
+def test_an_observers_look_moves_no_ships_weather(tmp_path, looks):
+    """Beside a world where nobody looked: every system there, and every ship's wind and sky the
+    same, while the eye is away and when it is home again. A look at Lisbon for a minute had
+    dropped the Channel's systems for good."""
+    still, eye = _an_observed_sea(tmp_path), _an_observed_sea(tmp_path)
+    for w in (still, eye):
+        w.run(60)
+    assert len(still.systems.systems) > 1
+    for words, seconds in (*looks, ("49 42 N 5 12 W", 1200)):
+        eye.look_at(words)
+        for w in (still, eye):
+            w.run(seconds)
+        assert _the_ships_weather(eye) == _the_ships_weather(still), words
+
+
+def test_the_sky_an_observer_sees_is_that_of_the_place_looked_at(tmp_path):
+    w = _an_observed_sea(tmp_path)
+    w.run(60)
+    w.look_at("45 00 N 20 00 W")
+    w.run(60)
+    x, y = w.weather_plane(w.position)
+    assert w.conditions == w.systems.conditions_at(x / 1000.0, y / 1000.0, w.clock.ship_time)
+    assert w.ship_x_km == pytest.approx(x / 1000.0) and w.ship_x_km < -1000.0
+
+
+def test_an_observers_weather_is_drawn_about_the_ships(tmp_path):
+    """About the ship nearest the place it was drawn about; and with none on the sea it stays."""
+    w = _an_observed_sea(tmp_path)
+    w.run(60)
+    brig, cutter = w.vessels.vessels
+    brig.position = destination(brig.position, 270.0, 700_000.0)
+    cutter.position = destination(cutter.position, 270.0, 600_000.0)
+    w._observe_weather()
+    x, y = w.weather_plane(cutter.position)
+    assert w.systems.centre_km == pytest.approx((x / 1000.0, y / 1000.0))
+    kept = w.systems.centre_km
+    brig.done = cutter.done = "gone"
+    w._observe_weather()
+    assert w.systems.centre_km == kept
