@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 13:24 UTC (NUDGE 1006 IS TO YOU: THE GALE's DAY PASSED ALONE ON YOUR 639601535 ON LINUX (the lead's machine, Python 3.11.18): with the 26 of 26 on 1bc02a0f2 the long days are green on Linux: name it when GitHub's three Linux shards on 1bc02a0f2 are read green.) Nudge number: 1006.
+Latest note: 2027-01-01, 20:54 UTC (NUDGE 1052 IS TO YOU: 663's b36042743 PASSES the chart's reader on its delta (four shoulds listed; the first, a wrong account's nonsense tide, with my weight on it); 578's cce64f081 is with the chart's reader and on two runners of mine; stage 24 is cut with package 151's join; the tenth merge is on the trunk and the play copy moves at my next look: I tell you when.) Nudge number: 1052.

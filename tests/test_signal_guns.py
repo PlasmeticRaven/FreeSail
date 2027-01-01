@@ -16,6 +16,7 @@ import pytest
 from freesail.api import queries
 from freesail.api.session import make_world, ship_factory
 from freesail.combat import guns as G
+from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.world import signals as S
 
@@ -767,3 +768,121 @@ def test_a_strangers_answering_light_is_not_what_answer_the_signal_answers():
     assert S.player_locker(w).log[-1]["book"] == "answer"
     done = w.submit("answer the signal")
     assert done.kind == "signal.ordered" and read["hoist"].meaning.lower() in done.text.lower()
+
+
+def _by_night_in_company(loose: bool = False, loaded: object = None):
+    w, consort = _company_by_night(0.6, lantern=True)
+    for g in w.ship.guns.values():
+        g.cast_loose, g.loaded = loose, loaded
+    return w, consort, len(consort.crew.log), len(w.log)
+
+
+def _read_by(consort, began: int) -> list[str]:
+    return _said(consort.crew.log, began, "signal.seen", "signal.read")
+
+
+@pytest.mark.parametrize("loose", (False, True), ids=("secured", "cast loose"))
+def test_a_night_signal_of_guns_alone_is_read_when_its_gun_is_fired_and_not_before(loose):
+    """Carried faults 534 and 582: four guns and no light, made with every gun secured, was read by
+    the next ship as four guns, and none was fired. She makes her guns ready now, says so and how
+    long it is, and fires them."""
+    w, consort, hers, ours = _by_night_in_company(loose)
+    w.submit("make the signal to alter the course to starboard")
+    (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
+    w.run(1)
+    told = _said(w.log, ours, "signal.guns")
+    if loose:
+        assert not told and not h.made_ready
+    else:
+        assert told == [
+            f"Four guns are made ready for the signal ({h.shown}): cast loose, and loaded with "
+            "powder alone, in about two minutes."
+        ]
+        assert len(set(h.made_ready)) == 4
+        assert not any(g.cast_loose for g in w.ship.guns.values())  # she is not at quarters by it
+    for _ in range(300):
+        if h.guns_fired:
+            break
+        assert not _read_by(consort, hers)
+        w.run(1)
+    assert int(w.clock.tick) == max(h.breaks_out, h.ready_at)
+    w.run(240)
+    assert h.guns_fired == 4 and len(_read_by(consort, hers)) == 2
+    assert not _said(w.log, ours, "signal.unfired")
+    assert G.battery_of(w.ship).rounds_fired == 0  # no round of an action's
+
+
+def test_a_night_signal_of_guns_none_of_which_can_be_fired_is_read_by_nobody():
+    """Every gun of hers dismounted, and no gun to make ready; one with lights in it is read."""
+    w, consort, hers, ours = _by_night_in_company()
+    for g in w.ship.guns.values():
+        g.dismounted = True
+    w.submit("make the signal to alter the course to starboard")
+    w.run(420)
+    assert not _read_by(consort, hers) and not _said(w.log, ours, "signal.guns")
+    assert len(_said(w.log, ours, "signal.unfired")) == 1
+    w.submit("make the signal to tack")
+    w.run(420)
+    assert len(_read_by(consort, hers)) == 2
+
+
+def test_the_shot_is_drawn_from_a_secured_gun_for_a_signal_and_put_back():
+    """A ship that has been at quarters has her guns secured with the shot in them."""
+    from freesail.ship.parts import magazine
+
+    w, _consort, _hers, ours = _by_night_in_company(loaded=G.Charge.ROUND)
+    pounder = float(next(iter(w.ship.guns.values())).pounder)
+    was = magazine(w.ship).shot[pounder]["round"]
+    w.submit("make the signal to alter the course to starboard")
+    w.run(2)
+    (told,) = _said(w.log, ours, "signal.guns")
+    assert told.endswith("the shot drawn, and loaded with powder alone, in about six minutes.")
+    assert magazine(w.ship).shot[pounder]["round"] == was + 4
+    assert sum(g.loaded is None for g in w.ship.guns.values()) == 4
+    w.run(420)
+    (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
+    assert h.guns_fired == 4
+
+
+def test_a_gun_made_ready_for_a_signal_is_run_out_in_the_view_while_it_flies():
+    """The view draws no flash at a gun housed behind its port (carried fault 120)."""
+    w, _consort, _hers, _ours = _by_night_in_company()
+    w.submit("make the signal to alter the course to starboard")
+    w.run(5)
+    (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
+
+    def out() -> set[str]:
+        return {g["id"] for g in queries.snapshot(w)["guns"] if g["state"] == "run out"}
+
+    assert out() == set()
+    w.run(h.ready_at - int(w.clock.tick))
+    assert out() == set(h.made_ready)
+    w.submit("haul down the signal")
+    assert out() == set()
+
+
+def test_a_rules_captains_night_signal_has_its_guns_made_ready_too():
+    """A commodore by the rules has her guns secured on passage, and goes by the same rule."""
+    w, consort = _company_by_night(0.6, lantern=True)
+    consort.crew.submit("hoist the stern lantern")
+    began, hers = len(w.log), len(consort.crew.log)
+    assert not any(g.cast_loose for g in consort.crew.ship.guns.values())
+    consort.crew.submit("make the signal to alter the course to starboard")
+    w.run(420)
+    assert len(_said(consort.crew.log, hers, "signal.guns")) == 1
+    assert len(_said(w.log, began, "signal.seen", "signal.read")) == 2
+
+
+def test_a_signals_guns_half_made_ready_are_kept_in_a_save(tmp_path):
+    w, _consort, _hers, _ours = _by_night_in_company()
+    w.submit("make the signal to alter the course to starboard")
+    w.run(70)
+    path = tmp_path / "half.json"
+    replay.save_to_file(w, path)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "checkpoint"
+    for game in (w, copy):
+        game.run(200)
+    assert [e.text for e in copy.log] == [e.text for e in w.log]
+    (h,) = [h for h in S.player_locker(copy).flying if h.book == "night"]
+    assert h.guns_fired == 4
