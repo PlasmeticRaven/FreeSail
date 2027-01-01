@@ -118,6 +118,35 @@ def _boats_given(world: Any) -> None:
                 script.ports = getattr(hull, "dealings", None)
 
 
+def _prize_crews_given(world: Any) -> None:
+    """A PRIZE'S CREW CARRY THEIR CAPTOR'S BOOKS (package 151; player A's musts B and C on
+    4e66a5657). A game saved before whose books a man is on was kept on the man has a prize
+    crew on no books: opened by its checkpoint, `for our hands` found none of ours in her, and
+    when she foundered nothing was said of them, while the same save replayed by its acts had
+    them on our books: one save, two games. Each man in a prize's muster who carries no books
+    is given her captor's; and a prize taken as a far record and made a hull with her own
+    company for a crew is manned as she should have been (`prizes.man_her_hull`). There is
+    nothing to tell."""
+    from freesail.world import prizes
+
+    for hull in _hulls(world):
+        vessel = hull.__dict__.get("vessel")
+        record = prizes.record_of(vessel)
+        extra = getattr(getattr(hull, "ship", None), "extra", None)
+        if not record or not prizes.is_prize(vessel) or extra is None:
+            continue
+        try:
+            prizes.man_her_hull(world, vessel, hull)
+        except Exception:  # noqa: BLE001  (a save too old to be manned so is left as it was)
+            pass
+        if extra.get("prisoners") is None:
+            continue  # her own company work her still: they are hers
+        captor = str(record.get("captor") or "")
+        for man in getattr(extra.get("crew"), "sailors", None) or ():
+            if captor and not getattr(man, "books", ""):
+                man.books = captor
+
+
 def _players_ship(world: Any) -> Any:
     """The ship the player is of: the one followed, or hers whose boat is; None for an observer."""
     hulls = world.__dict__.get("hulls") or {}
@@ -189,6 +218,7 @@ def give_what_is_missing(world: Any) -> list[str]:
     _captains_given(world)
     _business_given(world)
     _boats_given(world)
+    _prize_crews_given(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
