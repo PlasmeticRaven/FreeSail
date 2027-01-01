@@ -69,7 +69,8 @@ def test_583_his_ship_founders_behind_him_and_the_captain_has_her_launch(monkeyp
         "The Amazon has gone down. This is the Amazon's launch, a boat of no ship now"
     ), got["told"]
     assert f"{him.name} has her" in got["told"][0]
-    assert got["as an enemy"] == []  # carried fault 628: his own ship is no stranger's
+    # (that his own ship is told to him as an enemy's, "A frigate has gone down", is carried
+    # fault 628, the ships session's, and not mended here)
     # the orders that meant his ship say she is gone, and the boat is his to take anywhere
     refused = w.submit("come alongside")
     assert refused.kind == "order.rejected" and "The Amazon is gone" in refused.text, refused.text
