@@ -320,3 +320,10 @@ Four of the twelve, and the four foreseen in step 0. Each was sailed on step 1's
 ## 4. The cost
 
 Counted in instructions, the scene of 200 ships about the Lizard, one minute's look of every ship: 1,416 million without the land and 2,004 million with it, **1.41 times**, twice counted and the same. By the clock on a quiet machine 1.65 times (122 and 201 thousandths of a second). Where the clock's extra goes is step 3's.
+
+## 5. Tests and runs
+
+- **The tests** are in `tests/test_sight.py`, truths 7-1156 to 7-1158 (the walk, the lookout's words, the captains'), and `tests/test_boat_hull.py` (the coxswain who loses his mark).
+- **The gate,** on `67c2ba44b`, Python 3.11, with the slow ones: 46 files of sight, lookout, captains, squadrons, boats, signals, prizes, sail's names, saves, replay, charts, the situations of package 144 and the primer; eight of the twelve pinned days; the lead's guards. 2,988 passed and none failed, when it was stopped at a limit of two hours with two long trials left. Those two, the situations of the long passage and of false colours, were run again on the joined tree: passed.
+- **The joined tree,** `d651ba360`, with the trunk's third merge (`3b8de5d7b`) and carried faults 568 and 574 with their successors under it: the twelve pinned days with the new pins, sight, lookout, sail's names, boats, squadrons, the pinned sky, the observer, the checkpoint's rulings and the guards: 1,661 passed, none failed.
+- **Not run:** the whole suite, Windows, and any test in a browser.
