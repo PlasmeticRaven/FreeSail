@@ -160,3 +160,26 @@ Each in a flat calm, `sweep her`, twenty minutes, then `beat to quarters`:
 ### Fault 578
 
 The owner's go is read (nudge 904). It is built on a branch of its own, `claude/pkg-90-light-airs`, **beside A7 and not after it**, since its measuring runs while A7's tests do. Two things are known already. No ship's file holds a polar row and `gen_ships.py` writes none: the game works each out from the file's hull and sails when it loads her, so the rows for the light airs are drawn there, by the same physics, and no ship's file changes. And a brig in four knots of wind on the beam makes 2.16 knots sailed near, 2.26 by the new rows, and 4.47 as the game has her today.
+
+## The tables that list every ship (2027-01-01, 05:23 UTC)
+
+The boats' branch is merged at `9c68a67f`, and the trunk at `546292bd`. My first wide run was on `dee801e9`, before those merges. I interrupted it 45% through: 5,807 tests had passed and 18 had failed. A run cut short is no pass, and it is not counted.
+
+**Mine, mended at `3a67e924`, old beside new.** Each is a table, and no rule is loosened.
+
+| Test | Old | New |
+|---|---|---|
+| `test_hull_brig`, the brig against git | no sweeps | 16, and 16 on her fit |
+| `test_hull_cutter` against git | no sweeps | 8, and 8 on both armed fits |
+| `test_hull_frigate` against git | no sweeps | 20 listed, none on her fit |
+| `test_bill_marines_and_flag`, the fits that ship sweeps | the xebec's five | eight more files |
+| `test_diana`, every evolution against her watches | 116, of which 88 numbered | 118, of which 90 numbered |
+| `test_hands`, evolutions that want no hands of the bill | three | and `in_sweeps` |
+| `test_hands`, all hands called until manned | the boat's | and `out_sweeps` |
+| `test_hands`, work that wants more than the schooner's watch | two | and `out_sweeps` |
+| `test_settee`, work that calls all hands for a short watch | ten | and `out_sweeps` |
+
+**The boats' files', left to the ship session.** Besides `test_yard_level`, `test_profile` and `test_schooner_mast`, two more fail for the same cause and were not in the list sent to me:
+
+- `test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`: 48 files where it holds 26.
+- `test_hull_brig.py::test_no_figure_the_physics_or_the_gunnery_reads_moved[data/ships/merchant-brig.yaml]`: her long-boat's new `file` key.
