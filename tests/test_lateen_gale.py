@@ -796,7 +796,13 @@ def test_reader_2_2_a_shift_in_hand_is_never_named_again(tmp_path):
     assert named.endswith("'shift the foresail for the small foresail' shifts it."), named
     # the whole of it set by one order, refused till A8: the two others follow, and the one in hand,
     # which was to be left furled as her mainsail was, is set when it is bent
+    n0 = len(world.log.all())
     assert world.submit("set the storm canvas").kind != "order.rejected"
+    world.run(1)
+    said = " ".join(e.text for e in world.log.all()[n0:])
+    assert "Not done" not in said and "The small mainsail will be set when it is bent." in said, (
+        said
+    )
     world.run(1200)
     assert world.ship.sails["main.small_lateen"].is_set and world.ship.sails["fore.lateen"].is_set
     world.run(3600)

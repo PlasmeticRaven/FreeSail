@@ -433,16 +433,18 @@ def _sail_evolution(
         raise errors.NothingToDoError(f"Every sail of the {res.name} was already ordered.")
     # a suit shifted for another, each sail named with the one bent for it (package 90, A8)
     bend_for: dict[str, str] = {}
+    bending: list[Sail] = []
     if verb == "shift" and params.get("for"):
         suit = _a_suit_for_another(ship, sails, str(params["for"]))
         if suit:
             sails, bend_for = [old for old, _ in suit], {old.id: new.id for old, new in suit}
     elif verb == "set":
         suit = _shifted_to_be_set(ship, sails)
-        if len(sails) > 1:
-            _set_when_shifted(ship, {sl.id for sl in sails})
         bend_for = {old.id: new.id for old, new in suit}
-        sails = [old for old, _ in suit] + [sl for sl in sails if sl.id not in bend_for.values()]
+        bending = _set_when_shifted(ship, sails) if suit else []
+        sails = [old for old, _ in suit] + [
+            sl for sl in sails if sl.id not in bend_for.values() and sl not in bending
+        ]
     started: list[dict[str, Any]] = []
     texts: list[str] = []
     failed: list[str] = []
@@ -584,6 +586,12 @@ def _sail_evolution(
             raise OrderError(failed[0][0].upper() + failed[0][1:].rstrip(".") + ".")
         raise OrderError(f"Nothing done: {errors.sentence_list(failed)}.")
     text = _summarise(ship, verb, res.name, started, texts, failed)
+    if bending:
+        from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+        names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in bending], "and")
+        said = f"{names[0].upper()}{names[1:]} will be set when it is bent."
+        ship.note("notable", "evolution.waiting", said, bending[0].id)
     data = {
         "verb": verb,
         "level": 1,
@@ -680,15 +688,18 @@ def _a_suit_for_another(ship: Ship, named: list[Sail], wanted: str) -> list[tupl
     return []
 
 
-def _set_when_shifted(ship: Ship, wanted: set[str]) -> None:
-    """Sails ordered set that are being bent in another's place now, and were to be left furled as
+def _set_when_shifted(ship: Ship, sails: list[Sail]) -> list[Sail]:
+    """Of sails ordered set, those being bent in another's place now that were to be left furled as
     that other was: set when they are bent (package 90, A8), so that the next shift does not find
     her under none."""
-    runner = ship.extra.get("evolutions")
+    runner, found = ship.extra.get("evolutions"), []
     for inst in getattr(runner, "instances", None) or ():
-        if inst.evo.id == scripts.SHIFT_SAIL and inst.params.get("for") in wanted:
-            for params in (inst.params, getattr(inst.script, "params", {})):
-                params[scripts.AND_SET] = True
+        target = getattr(inst.script, "target", None) if inst.evo.id == scripts.SHIFT_SAIL else None
+        if target is not None and target in sails:
+            inst.params[scripts.AND_SET] = True
+            inst.script.set_it_too()
+            found.append(target)
+    return found
 
 
 def _shifted_to_be_set(ship: Ship, sails: list[Sail]) -> list[tuple[Sail, Sail]]:

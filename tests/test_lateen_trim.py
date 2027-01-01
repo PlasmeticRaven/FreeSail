@@ -222,7 +222,8 @@ def test_x9_the_two_orders_no_longer_bear_her_away(name, kn, full_and_by, trimme
 @pytest.mark.parametrize("name", ["xebec", "merchant-xebec"])
 def test_x9_the_wind_risen_she_is_reduced_with_her_sheets_still_being_trimmed(name):
     """The wind come on from 15 knots to 35 and her sheets in hand: `reduce sail` is taken, and her
-    main lateen, her largest, is the sail to come in, as soon as the hands are off its sheet."""
+    main lateen, her largest, is the sail to come in, as soon as the hands are off its sheet: to be
+    shifted for the small one (package 90, A8; taken in and left so before it)."""
     w = _under_plain_sail(name, 15.0)
     _lies(w, "trim sails", 300)
     w.wind.follow(0.0, units.knots_to_ms(35.0))
@@ -234,9 +235,9 @@ def test_x9_the_wind_risen_she_is_reduced_with_her_sheets_still_being_trimmed(na
     assert w.submit("reduce sail").kind == "order.accepted"
     run(w, 5)
     in_hand = w.ship.extra["evolutions"].instances
-    assert [i.subject_id for i in in_hand if i.evo.id == "take_in_lateen"] == ["main.lateen"]
+    assert [i.subject_id for i in in_hand if i.evo.id == "shift_sail"] == ["main.lateen"]
     run(w, 900)
-    assert w.ship.sails["main.lateen"].state in (SailState.IN_THE_GEAR, SailState.FURLED)
+    assert w.ship.sails["main.lateen"].state in (SailState.IN_THE_GEAR, SailState.UNBENT)
     assert w.ship.dyn.u > 0.0
 
 

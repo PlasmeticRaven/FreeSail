@@ -716,6 +716,40 @@ def test_truth_7_1196_the_gale_over_plain_sail_shifts_her_large_lateens_back(pat
     ]
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("off", [70, 90])
+def test_truth_7_1197_on_a_course_near_the_wind_she_is_kept_full_while_her_foresail_is_off(off):
+    """Steered 70 and 90 degrees off the wind in 35 knots, her suit shifted for the small one: she
+    is kept full and by while the foresail is off her, goes ahead the whole while, and is given her
+    course again when it is set. Held to her course she griped up through the wind and lay going
+    astern for thirteen minutes, at two to three knots."""
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=35.0,
+        gustiness=0.3,
+        ship_heading_deg=float(off),
+        ship_speed_kn=4.0,
+    )
+    world = make_world(7, str(ROOT / HER), scenario)
+    world.submit("set plain sail")
+    world.run(900)
+    world.submit(f"steer {off}")
+    world.submit("trim sails")
+    world.run(600)
+    n0 = len(world.log.all())
+    assert world.submit("shift the lateens for the small lateens").kind == "order.accepted"
+    _seconds, least = _till_her_sail_work_is_done(world, 6000)
+    assert _up(world) == SMALL and least > 3.0, (_up(world), least)
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.step"]
+    course = units.format_heading(units.deg_to_rad(float(off)))
+    kept = f"Keep her full and by while the foresail is off her; {course} is her course again when"
+    assert sum(text.startswith(kept) for text in said) == 1, said
+    assert f"Steer {course} again." in said
+    world.run(900)
+    lies = units.rad_to_deg(units.wrap_pi(world.ship.dyn.heading - units.deg_to_rad(float(off))))
+    assert abs(lies) < 5.0, lies
+
+
 def test_her_last_lateen_is_never_shifted_from_under_her():
     """Her main lateen and her mizen in and the small mainsail bent, furled: `reduce sail` does not
     shift the foresail, which would leave her bare the twenty minutes of it. It is refused, and the

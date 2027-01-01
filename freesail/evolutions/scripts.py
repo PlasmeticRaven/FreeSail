@@ -8966,6 +8966,7 @@ class ShiftScript(_SailWork):
         return self._choose(target)
 
     brailed: Sail | None = None  # her aftermost lateen, in while her foremost is off her
+    course: float | None = None  # the course she is kept off meanwhile (`_keep_her_full`)
 
     def _lateen_of_lateens_alone(self) -> bool:
         """Whether the sail is a whole lateen of a rig of whole lateens alone."""
@@ -9047,6 +9048,44 @@ class ShiftScript(_SailWork):
             phases = ["brail_after", *phases, "set_after"]
         self.start_phases(phases)
 
+    def _keep_her_full(self) -> None:
+        """Her foremost lateen coming off her, and her course nearer the wind than she is kept by
+        her canvas then (`FORESAIL_OFF_POINTS`, and a point): she is kept full and by till it is
+        set, the watch easing her sheets for it, and her course is hers again after. Held to it she
+        griped up through the wind and lay going astern for seven to fourteen minutes."""
+        dyn = self.ship.dyn
+        if dyn.helm_mode is not HelmMode.HEADING or helm_lost(self.ship):
+            return
+        off = abs(units.wrap_pi(dyn.target_heading - estimated_wind_from(self.ship)))
+        if off > close_hauled_true_angle(self.ship) + (FORESAIL_OFF_POINTS + 1.0) * POINT:
+            return
+        self.course = dyn.target_heading
+        dyn.helm_mode, dyn.steady = HelmMode.FULL_AND_BY, False
+        self.note(
+            f"Keep her full and by while the {self._name(self.sail)} is off her; "
+            f"{units.format_heading(self.course)} is her course again when it is set."
+        )
+
+    def _her_course_again(self) -> None:
+        """The course she was kept off, given her again, unless she has had another order since."""
+        dyn = self.ship.dyn
+        if self.course is not None and dyn.helm_mode is HelmMode.FULL_AND_BY:
+            dyn.helm_mode, dyn.target_heading = HelmMode.HEADING, self.course
+            dyn.steady = False
+            self.note(f"Steer {units.format_heading(self.course)} again.")
+        self.course = None
+
+    def belayed(self) -> None:
+        super().belayed()
+        self._her_course_again()
+
+    def set_it_too(self) -> None:
+        """The new sail ordered set while this is in hand, and it was to be left furled as the old
+        one was: set when it is bent (package 90, A8)."""
+        self.params[AND_SET] = True
+        if self.plan and "set" not in self.plan:
+            self.plan.insert(self.plan.index("bend") + 1, "set")
+
     def words(self) -> dict[str, Any]:
         """`_SailWork`'s words, and the order's first line by the sail (`how_shifted`): a whole
         lateen is shifted with its yard lowered on deck, never by topmen laid out on it (the
@@ -9101,6 +9140,7 @@ class ShiftScript(_SailWork):
                 self.note(f"Brailed up the {self._name(self.brailed)}.")
             else:
                 self.brailed = None  # taken in by an order meanwhile, and not this work's to set
+            self._keep_her_full()
         elif name == "set_after":
             if self.brailed is not None and self.brailed.state is SailState.IN_THE_GEAR:
                 self.brailed.state = SailState.SET
@@ -9110,6 +9150,7 @@ class ShiftScript(_SailWork):
                     f"Set the {self._name(self.brailed)} again.",
                     self.brailed.id,
                 )
+            self._her_course_again()
         elif name == "take_in":
             # the sail hauled up in its gear or hauled down its stay, the hands standing
             # by to unbend it; the same state the take-in evolutions leave
