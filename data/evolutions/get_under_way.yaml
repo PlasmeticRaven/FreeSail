@@ -35,8 +35,10 @@
 #   break_out     the anchor broken out: aweigh; the jib hoisted; the helm a-lee for the
 #                 stern-board
 #   cast          the head yards kept abox till her head has paid off; then the helm
-#                 righted, the head yards braced round, the spanker set, the course
-#                 steered; meanwhile the anchor hove up, catted and fished
+#                 righted, the head yards braced round and the after yards squared, so
+#                 that their sails lift, the course steered; when she has way on her the
+#                 after yards braced up and the spanker set (Luce has it last); meanwhile
+#                 the anchor hove up, catted and fished
 # Parameters: `tack`, the tack to cast on (the pilot's, else the one her head falls off to
 # from the wind); `course_deg`, the course to steer when she has cast (the pilot's course
 # out of the road; none: full and by on the tack). The sails she gets under way under are
@@ -77,6 +79,8 @@ timing:
   cast_enough_points: 4     # at the timeout: paid off this far on the tack wanted she has cast; as far on the other she has cast the wrong way, and is got under way on that tack
   cast_give_up_s: 900       # hanging nearer the wind than that, she is given till this, and the evolution then fails in words, the anchor aweigh
   cat_and_fish_s: 300       # as weigh_anchor's: judgement
+  after_way_kn: 2           # her after yards braced up and her spanker set when the head yards are round and she goes ahead this fast, the helm having hold of her (carried fault 613): judgement
+  after_wait_s: 600         # and after ten minutes all the same, as in a light air: judgement
 # the first line by her rig (package 68): a ship's "Pass the messenger, ship the bars; send
 # the ready-men aloft", a lugger's windlass and no hand aloft (scripts.under_way_start_words)
 on_start: {log: "{start_words}"}

@@ -237,7 +237,7 @@ trim the sheets
 trim sails
 ```
 
-`trim the yards` is what Luce means by "trim the yards, haul taut the lifts and braces" after a tack or a wear; `trim the sheets` is "trim aft the head sheets"; `trim sails` is both. `brace the yards to the wind` is `trim the yards` by another name, and takes the yards you name.
+`trim the yards` is what Luce means by "trim the yards, haul taut the lifts and braces" after a tack or a wear; `trim the sheets` is "trim aft the head sheets"; `trim sails` is both. Given while the hands are at other work the braces wait their turn, and if she has gone round meanwhile they are braced for the wind she has then. `brace the yards to the wind` is `trim the yards` by another name, and takes the yards you name.
 
 ### Trimming for a point of sail
 

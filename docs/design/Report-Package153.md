@@ -187,6 +187,16 @@ It is said once, as the captain is called up to the deck and a seated officer ha
 
 **323: another ship's man aboard us.** `where is` and `send for` found such a visitor by name already on this trunk. A visitor nobody holds may now be spoken to, and answers in every one of the three to the post held in that visitor's own ship ("the carpenter of the Archer"). With a director seated the word goes to the director as one to any person does; with none it is said and written, and a question is refused, since nobody would answer. The line says a visitor's post with the ship, from the people's list's own naming (`of_his_ship` in `freesail/agents/director.py`, which asks `People._her_name`): old, "to Mr Murray, the master (on the quarterdeck): ..."; new, "to Mr Murray, the master of the Archer (on the quarterdeck): ...", or "of the merchant brig" where the deck has not had her name; and so where the director speaks as the visitor, or is told of the word.
 
+Where else those words are served, each meant. They are one line, made once (`_say_as` in `freesail/world/orders.py`) and read as it stands: in the log of the ship the visitor stands in, by the page and by a model's `read_log` alike; in the next sample of every station within earshot; and in the director's log. The word put to the visitor, and the answer that comes back to the asker, say the visitor in the same way (`_who` in `freesail/agents/director.py`). A captain with the title in the name ("Captain Gale") is said by the name alone, as before.
+
+A slow test held the old words and was not run with the bundle: stage 19 found it. `test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands` in `tests/test_hails.py`, its one line:
+
+| Old | New |
+|---|---|
+| `"Mr Bradley, the master, on the quarterdeck: Good day to you."` | `"Mr Bradley, the master of the Nancy, on the quarterdeck: Good day to you."` |
+
+What it protects, that a captain the game holds speaks from our deck while aboard us, and not from the brig, and is heard once, is held as it was. It wants a reader other than the builder.
+
 **Names said without their accents** (the lead's ruling with 520). A person's name is compared in one place, `_words` in `freesail/world/people.py`, which now drops the accents of both sides: "Dona Ines Valcarcel" is Doña Inés. Where else names are compared by their letters, each by its own function and none changed here but the first two: the leave (`_folded` in `freesail/world/leave.py`, group A); a thing in the person's reach (`freesail/orders/free.py`, group C); a sail in sight and a mark of the chart, which fold already (`_name_words` in `freesail/world/geo.py`); a thing by its own names (`_key` in `freesail/world/things.py`); a ship on the sea by her name (`answers_to` in `freesail/world/ships.py`), which does not fold.
 
 Tests: `tests/test_who_hears_153.py`, truths 7-1159 to 7-1163.
@@ -358,6 +368,17 @@ With it, the reader's should: where an older closing held the deck over for two 
 Judged apart, each asked and answered by itself: to tack and to wear; a course by `steer`, by points, or by `shape a course`; to reef and to take in; to clear for action and to beat to quarters; `give chase` and `engage`; `lay her aboard` and `grapple her`; to back any other topsail. A no to setting a sail is a no to `make all sail`, which sets it with the rest (the same reader's ruling, and the lead's: the builder had judged them apart); a no to `make all sail` leaves each sail by itself free, and `set plain sail` is another thing. Leave for either ends the no.
 
 To call the captain is never forbidden: "May I call the captain?", "no", had shut it whatever the danger (the same reader's should), and "May I send for the captain?" did so still: the order's verb is asked now and not its words.
+
+## Carried faults 534 and 582, in a hash of their own: a night signal's guns
+
+A night signal made by guns alone ("four guns", to alter the course to starboard) was read by the next ship though none was fired. The reading and the firing are mended together, by the lead's ruling of 1 January 2027, for either alone is worse than both.
+
+- **The reading** (`gun_heard`): a night signal of guns with no light is read from its first gun fired, as a signal in fog is. With a light, a rocket or a false fire in it, it is read as it was.
+- **The firing** (`_make_ready`): a ship with no gun cast loose and empty makes ready as many of her secured guns as the signal has, to leeward first. It takes two minutes from the order, six where the shot is to be drawn first (it goes back to the locker). The log says so as it begins: "Four guns are made ready for the signal (four guns): cast loose, and loaded with powder alone, in about two minutes." The signal's guns are counted from then. It is one rule for the player's order, a model's and a captain's by the rules. The minutes are the builder's.
+- **The rule of nudge 288 stands** ("a secured gun, or one loaded with shot, fires no signal"): the gun that fires is neither when it does. The ship is not at quarters by it: the guns made ready are kept with the signal, and no reading of her guns counts them cast loose, but the view has them run out while the signal flies, so that no flash is drawn at a housed gun.
+- **As they were:** guns cast loose and all loaded with shot fire none, and she is told so; a ship that can make none ready is told so once, and nobody reads a signal of guns alone; a far ship's signals are read as their words say; a signal in fog, which the ruling does not name, is still not fired from secured guns.
+
+No test of the trunk is changed: `test_a_signal_of_guns_alone_repeated_from_a_dark_ship_is_warned_of_as_one_made`, which was to have one line, is green as it stands, for its ship makes her guns ready. Tests: six, of seven cases, in `tests/test_signal_guns.py`; five plants, each red.
 
 ## What is in the bundle, and what ran
 
