@@ -65,9 +65,10 @@ it. By key a sail has the words that work among her own (`key565.py`, read, not 
 - **Plants** (`plant565b.py`, one broken at a time, against `tests/test_sail_by_name.py`): ten of ten RED: the ship engaged asked about; one of ours
   alone taken; a neutral given as the nearer; the line of a minute ago forgotten; no colours counted an enemy; ours chased; the struck counted; "her" without
   the mark; the boarders given by words again; the reply that names none.
-- No test holds the must.- **Tests** (`--slow`): `tests/test_sail_by_name.py`, 55 passed. The files of the keys, the lookout, hails, fights, far action, friend and foe,
+- No test holds the must.
+- **Tests** (`--slow`): `tests/test_sail_by_name.py`, 55 passed. The files of the keys, the lookout, hails, fights, far action, friend and foe,
   squadrons, standing by and the known truths were running when this was written. Left out: `test_nothing_served_holds_a_vessels_id...`, stopped unfinished
-  after half an hour on the hash; on the trunk it does not end in seven minutes either.
+  after twenty minutes on the hash; on the trunk it does not end in seven minutes either.
 
 ## Not played
 

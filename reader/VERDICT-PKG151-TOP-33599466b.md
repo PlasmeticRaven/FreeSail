@@ -63,8 +63,9 @@ and fifteen minutes on.
 
 ## Tests
 
-The boats, tows, people, visits, letters and prizes files and the seven new ones, `--slow`, two workers: running when this was
-written; the count follows.
+The boats, tows, people, visits, letters and prizes files and the seven new ones, `--slow`, two workers, 521 tests in two runs,
+neither finished: the first stopped by my own time limit at 397, the second, of the later files, stopped by me at 150 of its 217. None failed in either. Not
+reached: `test_tow.py`, `test_visitor_ashore.py`, `test_visitor_name.py`.
 
 ## Not played
 
