@@ -65,7 +65,7 @@ Two numbers of the twelve given for A7 and A8: **7-1192**, the brig and the cutt
 
 ## The long runs: no pinned day moves (2027-01-01, 15:29 UTC)
 
-**Not named yet: GitHub's check of the hash is running.** It is the first commit below this report's last.
+**Named (2027-01-01, 20:36 UTC): `cce64f0810d1b9664795ca45d9324901fd64c050`** on `claude/pkg-90-light-airs`, above the trunk's ninth merge (`91a074bc2`). GitHub's fast tests are green on it in three shards of three: 16,379 passed, 1 failed as expected, 370 skipped; the speed test run alone passed. The commits above it touch this report only. **It wants a reader other than me for the two moved pins below.** The long runs in the table were sailed before the eighth and ninth merges; the two truths of this fault were run again after them, and the slow tests were not.
 
 **No pinned day has moved.** The long runs below show it: none of them fails. I also counted, in each test, the times a far ship's speed is asked in less than eight knots of wind, which is the only place the new rows are read. That count does not see the floor of a knot, which is gone in every wind; one of the two moved pins at the end of this section is of that kind, and GitHub found it, not the count.
 
