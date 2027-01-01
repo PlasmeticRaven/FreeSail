@@ -35,6 +35,7 @@ from freesail.agents.remote import DeskError, GameClient, make_station  # noqa: 
 from freesail.agents.seat import seat_player  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
+from freesail.ui import server  # noqa: E402
 
 
 def _yes(tmp_path: Path, name: str = MODEL) -> None:
@@ -82,6 +83,12 @@ class Watch:
 
     def lines(self, kind: str = "agent.") -> list[str]:
         return [e.text for e in self.g.world.log if e.kind.startswith(kind)]
+
+
+@pytest.fixture(autouse=True)
+def _a_short_last_word(monkeypatch):
+    """No model is here to come back to the owner's exit (`ui.server.last_words`)."""
+    monkeypatch.setattr(server, "LAST_WORDS_WAIT_S", 0.3)
 
 
 @pytest.fixture

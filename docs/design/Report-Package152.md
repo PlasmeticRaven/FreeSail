@@ -666,11 +666,26 @@ The first and the last answer are new, and ruled in by the lead (1 January 2027)
 - *Old, the ending:* "The officer of the watch stood down by the MCP bridge: its session ended. The station is released and may be taken again. The game is saved." *New:* the rows above, by what happened.
 - *Old, seated again:* "...: the second seating; it had stood down by the MCP bridge: its session ended. What the captain's word allowed lapsed with it: tack ship; the general authority." The deck was not named. *New, the same model after the game was closed:* "...: the second seating; the game was closed. It has again what it held: the deck; the general authority; tack ship." *New, the deck gone after any other leaving:* "...; it had stood down by its own word: its own word. The deck went back to the captain then, and what the captain's word allowed lapsed with it: the general authority; tack ship."
 
-### The owner's exit with the last word (07fe70af, not on the trunk yet)
+### The join with the last word (the ships session's, 56b01a40f)
 
-Asked by the lead: a station stood down there, seated again, has not the deck. Is it one that comes back by B, or one that left?
+At the owner's exit each station held through the bridge is told of it, may write in its journal, and is stood down as it is. That act now says how it was let go (`GAME_CLOSED`), so that the same model, the next to sit there, has again what it held. The owner's three sentences to the model are not touched.
 
-**It should come back by B:** no model chose to go, and the owner's own words at the exit are that the station is stood down as it is. **It does not yet:** its act there says "the owner ended the game" and not how, so to this code it is a leaving like any other. With the note `game closed` on that act, one argument in `stand_down_asked`, it comes back. Both were tried here with the act alone: with the note, the deck, the general authority and both leaves; without it, none of them. That is for the join.
+**One ending had two wordings,** by which door it was. It has one:
+
+| | Old, by the last word | New, as at every closing |
+|---|---|---|
+| The log | *The officer of the watch was stood down by the owner: the game was ended. The station is released and may be taken again. The game is saved.* | *The game was closed with the officer of the watch at the station.* |
+| Its journal | *Stood down by the owner: the game was ended.* | *The game was closed.* |
+| The log, at the next seating | *...: the second seating; it was stood down by the owner: the game was ended.*, and what lapsed | *...: the second seating; the game was closed. It has again what it held: the deck; tack ship.* |
+| Its journal then | *Seated again, the second seating; I was stood down by the owner: the game was ended.* | *Seated again, the second seating; the game was closed.* |
+
+An act written before the join has no word of how, and is replayed in its old words, which the code keeps for it.
+
+**A chat client's model after the harbour's *End the game*:** it has its last word, and its station is stood down. It did not choose to leave, so its next call is told that the game was ended, and once a game is begun it asks for its station again in the same chat. If the owner opens the save that the ending wrote, it has the deck and its leaves as they were (a test of the two together). One that left by its own word, or was stood down by the captain, is told that it is released, as ever. A paused station is passed over by the last word, as before.
+
+**A seat of a game that is over** is not asked for a last word. With the two together, the end of a second game would have waited two minutes for a model of the first that had not been heard of since.
+
+**A director's seat:** B's road passes the desk's admission (`Desk._take_station`) as every seating does, and a station stood down by the director does not come back by B: its act has no word of the closing.
 
 **The readings' list** has two parts. *Told* is what the captain has told the station, kept through any seating to be read; it is no leave, and was so before. *May, by the captain's word* is the leave. After B the two agree again. After any other leaving the first still lists "shorten sail" and the second is empty: the list is true as a record and can be read as a leave that has lapsed. I have not changed it.
 
@@ -695,7 +710,7 @@ Two of its tests, and one of `test_outside_door.py` (that the line written at a 
 
 ### Not touched
 
-The API's door and the local runner: stopped from the harbour or with the game, their stations are let go in the old words and hold nothing over. A chat client's station at the closing is held in the save today, and comes back by that; with the ships session's last word (07fe70af) it is stood down at the owner's exit, and wants the same act there.
+The API's door and the local runner: stopped from the harbour or with the game, their stations are let go in the old words and hold nothing over. A chat client's station at the closing is held in the save today, and comes back by that; with the last word it is stood down at the owner's exit by the same act, and comes back by B (above).
 
 ## Another game begun under a held call (carried fault 551)
 
@@ -733,7 +748,19 @@ The bridge is not stopped by it: its next call asks again, and has the station a
 | The model, by `opt_out` or the token | *No station is held in this session: the game holds no station for this door any more (...), so there was nothing to leave.* | *Your word is heard: you have left. There was no station to release, for the game holds no station for this door any more (...); and none is asked for again in this session.* With `final`: *you have left for good*. |
 | The owner, at the bridge's window | only that another game had been begun | and then: *FreeSail: <the model> said that it leaves, when its game was already over, giving this reason: Enough. It is written in no game: this line is the only word of it.* With `final`: *leaves for good*. Without a reason: *giving no reason.* |
 
-**One who had left before** is led to no station of the new game. Found in making the join, by play, and a fault of 551's mend as it stood at 6bbb2e88d: a model that had stood down, or left, for good it may be, and made another call in the same chat after another game was begun, was seated and briefed there. Before that mend it was told *The station is released: left the game: ...*, and it is so again (`Desk._seat_in_play`); also after the game is ended. A test tries five ways of leaving with both.
+**One who had left before is led to no station of the new game.** Found in making the join, by play, and a fault of 551's mend as it stood at fd9e24e28 and 6bbb2e88d. A model that had stood down, or left, for good it may be, and made any further call in the same chat after another game was begun, was seated and briefed there. Before that mend it was told that its station is released; it is so again (`Desk._seat_in_play`). A test takes each of five ways of leaving, by another game begun and by the game ended, and makes every kind of call after it. What it is told is what a twin is told who left alike and whose game goes on:
+
+| How it left | What every further call is told |
+|---|---|
+| `stand_down` | *The station is released: stood down by the officer of the watch: its own word. The game is saved; nothing more is asked of you here.* |
+| `opt_out` | *The station is released: left the game: Enough. The game is saved; ...* |
+| `opt_out` with `final` | *The station is released: left the game: Enough, for good. The game is saved; ...* |
+| the token | *The station is released: left the game, giving no reason. The game is saved; ...* |
+| the captain's order | *The station is released: stood down by the captain: the captain's order. The game is saved; ...* |
+
+A further `opt_out` or the token is told that its leaving is kept, or kept already, as its own withdrawal (the game's words of before, unchanged).
+
+**How it came to pass two readers, and me.** The tests and both readings took a model that held its station as another game was begun, in a held call and between calls; the second reading took the leavings said in that very instant. None of us took a model that had left before, and called again after. For a model that has not left, nothing is changed: the tests of fd9e24e28 for it stand as they were.
 
 **An edge that stands** (the officer's reader). Where the game put in place is the same game opened again from its save, a leaving said in that instant is of that game and is not on its station there. Nothing the game keeps says that two Worlds are one game: a save has its seed and the builds it was played under, and no name of its own. To know it, the two stations' transcripts would have to be laid beside each other, and the leaving written on the new station by a road that is not there. That is more than this mend; the owner's line says it meanwhile.
 

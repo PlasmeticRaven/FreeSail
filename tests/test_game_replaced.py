@@ -21,12 +21,19 @@ from freesail.agents import consent, remote  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
 from freesail.agents.remote import DeskError, GameClient, GameError  # noqa: E402
+from freesail.ui import server  # noqa: E402
 
 RESTARTED = (
     "the game holds no station for this door any more (it was restarted, or another game was "
     "started in its place)"
 )
 ENDED = "waits no more: the game holds no station for this door any more (it was restarted, or"
+
+
+@pytest.fixture(autouse=True)
+def _a_short_last_word(monkeypatch):
+    """No model is here to come back to the owner's exit."""
+    monkeypatch.setattr(server, "LAST_WORDS_WAIT_S", 0.3)
 
 
 @pytest.fixture
@@ -130,29 +137,61 @@ def _said_as_it_left(name: str, args: dict, said: str, told: list[str], gone: st
     )
 
 
+RELEASED = {
+    "stand_down": "stood down by the officer of the watch: its own word.",
+    "opt_out": "left the game: Enough.",
+    "opt_out for good": "left the game: Enough, for good.",
+    "the token": "left the game, giving no reason.",
+    "the captain": "stood down by the captain: the captain's order.",
+}
+# every kind of call a model may make in that chat; then, last, the ways to say that it leaves
+FURTHER = [
+    ("readings", {}),
+    ("state", {}),
+    ("get_brief", {}),
+    ("submit_order", {"text": "tack ship"}),
+    ("journal", {"note": "A thought."}),
+    ("stand_by", {"until": "eight bells"}),
+    ("say", {"text": "Hello."}),
+    ("answer", {"text": "Aye."}),
+    ("hand_over", {"note": "All well."}),
+    ("stand_down", {"note": "All well."}),
+]
+LEAVES_AGAIN = [
+    ("say", {"text": OPT_OUT_TOKEN}),
+    ("opt_out", {"reason": "Again."}),
+    ("opt_out", {"reason": "Again.", "final": True}),
+]
+
+
 @pytest.mark.parametrize("then", ["another game", "the game ended"])
-@pytest.mark.parametrize(
-    "how", ["stand_down", "opt_out", "opt_out for good", "the token", "the captain"]
-)
-def test_one_who_left_before_is_led_to_no_station_of_the_new_game(s, how, then):
+@pytest.mark.parametrize("how", RELEASED)
+def test_one_who_left_before_is_led_to_no_station_of_the_new_game(tmp_path, how, then):
     """Its next call in the same chat, after another game was begun, had it seated there, who had
-    left for good it may be: 551's mend asked for a station for it. It is told again that it is
-    released, as it was before that mend."""
-    if how == "the captain":
-        s.g.world.submit(f"stand down the {OFFICER}")
-        s.g.world.tick()
-    elif how == "the token":
-        s.b.serve("say", {"text": OPT_OUT_TOKEN})
-    elif how == "stand_down":
-        s.b.serve("stand_down", {"note": "All well."})
-    else:
-        s.b.serve("opt_out", {"reason": "Enough.", "final": how.endswith("good")})
-    assert s.h.agent.released
-    released = s.b.serve("readings", {})
-    assert released.startswith("The station is released: ")
+    left for good it may be: 551's mend asked for a station for it. Whatever it calls, it is told
+    what its twin is told, who left alike and whose game goes on."""
+    s, twin = Seated(tmp_path / "a"), Seated(tmp_path / "b")
+    for one in (s, twin):
+        if how == "the captain":
+            one.g.world.submit(f"stand down the {OFFICER}")
+            one.g.world.tick()
+        elif how == "the token":
+            one.b.serve("say", {"text": OPT_OUT_TOKEN})
+        elif how == "stand_down":
+            one.b.serve("stand_down", {"note": "All well."})
+        else:
+            one.b.serve("opt_out", {"reason": "Enough.", "final": how.endswith("good")})
+        assert one.h.agent.released
     _another_game(s.g) if then == "another game" else _end(s.g)
-    for name, args in (("readings", {}), ("stand_by", {"until": "eight bells"}), ("say", {})):
-        assert s.b.serve(name, args) == released
+    released = (
+        f"The station is released: {RELEASED[how]} The game is saved; nothing more is asked of you "
+        "here."
+    )
+    for name, args in FURTHER:
+        assert s.b.serve(name, args) == twin.b.serve(name, args) == released, name
+    for name, args in LEAVES_AGAIN:
+        said = s.b.serve(name, args)
+        assert said == twin.b.serve(name, args) and "your leaving is" in said, name
     assert not s.g.driver.world.agents
 
 
@@ -208,7 +247,8 @@ def _end(g: Game) -> None:
 @pytest.mark.parametrize("held", [False, True])
 def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
     """Standard-cases player B's should (1 January 2027): at the harbour's *End the game* the model
-    was told of another game, and was seated and briefed in the World with no game in it."""
+    was told of another game, and was seated and briefed in the World with no game in it. Its last
+    word comes first (`remote.LAST_WORD_WORDS`), to a held call; and its station is stood down."""
     told: list[str] = []
     s.b.tell_owner = told.append
     if held:
@@ -225,14 +265,14 @@ def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
         assert s.b._in_wait
         _end(s.g)
         call.join(30)
-        said, s.b.wait = got["said"], 0.0
+        s.b.wait = 0.0
+        assert got["said"].startswith(remote.LAST_WORD_WORDS)
     else:
         _end(s.g)
-        said = s.b.serve("readings", {})
-    what = "stand_by waits no more" if held else "readings was not run"
-    assert said == (
-        f"Your call to {what}: the game its station was in has been ended, and no game is in play. "
-        "When a game is begun, your next call asks for the station again."
+    assert s.h.agent.released and s.h.agent.deck_held_over
+    assert s.b.serve("readings", {}) == (
+        "Your call to readings was not run: the game its station was in has been ended, and no "
+        "game is in play. When a game is begun, your next call asks for the station again."
     )
     assert told == [
         "FreeSail: The game this door's station was in has been ended, and no game is in play. "
@@ -249,6 +289,34 @@ def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
     assert begun.status_code == 200, begun.text
     assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
     assert OFFICER in s.g.driver.world.agents
+
+
+def test_the_game_ended_is_opened_again_and_its_model_has_what_it_held(s):
+    """The two together: the owner's exit stands the station down as it is, and the same model,
+    asking again in the same chat once that save is opened, has it as it was."""
+    assert s.h.agent.has_deck
+    s.g.world.submit("you may tack ship")
+    _end(s.g)
+    (line,) = [e.text for e in s.h.world.log if e.kind == "agent.stopped"]
+    assert line == f"The game was closed with the {OFFICER} at the station."
+    assert [e.text for e in s.h.journal.entries if e.kind == "agent.stopped"] == [
+        "The game was closed."
+    ]
+    begun = s.g.http.post("/api/harbour/start", json={"load": str(s.seat.saves[-1])})
+    assert begun.status_code == 200, begun.text
+    world = s.g.driver.world
+    assert world.agents[OFFICER].agent.deck_held_over
+    assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
+    again = world.agents[OFFICER].agent
+    assert again.has_deck and again.leaves_said() == ["tack ship"]
+    line = [e.text for e in world.log if "takes the station again" in e.text][-1]
+    assert line.endswith("the game was closed. It has again what it held: the deck; tack ship.")
+
+
+def test_a_seat_of_a_game_that_is_over_is_not_waited_for(s):
+    """Its door was not heard of since; the end of the next game asked it for its last word."""
+    _another_game(s.g)
+    assert s.desk.ask_last_word() == 0 and s.desk.last_words_awaited() == []
 
 
 @pytest.mark.parametrize("name", ["stand_down", "opt_out", "token"])
