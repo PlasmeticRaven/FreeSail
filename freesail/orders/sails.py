@@ -68,7 +68,7 @@ def _board(ship: Any, order: Order) -> list[str]:
     words = _said(order)
     if not words or words.lower() in fight.HER:
         return []  # "her": no sail is named by words
-    s = fight.whom_to_board(ship, N._world_with_lookout(ship), words)
+    s = fight.whom_to_board(ship, N._world_with_lookout(ship), words, given=False)
     return [str(s.feature.modern)] if s is not None else _chase(ship, order)
 
 
@@ -150,7 +150,7 @@ def _engage(ship: Any, order: Order) -> list[str]:
     _side, rest = G._side_of(said)
     if G._names_the_cask(ship, rest.strip()):
         return []
-    return [G._mark(ship, rest.strip())[0]]
+    return [G._mark(ship, rest.strip(), given=False)[0]]
 
 
 def _prize(ship: Any, order: Order) -> list[str]:

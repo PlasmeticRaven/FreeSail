@@ -96,12 +96,13 @@ def _at_quarters(ship: Any) -> None:
 HER = ("her", "him", "the enemy", "the chase", "the mark")
 
 
-def whom_to_board(ship: Any, world: Any, words: str | None) -> Any:
+def whom_to_board(ship: Any, world: Any, words: str | None, given: bool = True) -> Any:
     """The sail in sight herself that `lay her aboard` is given of, as the guns find theirs, never
     one of two that could be meant alike, for it is asked which (carried fault 565): by the words
     that name her (`Lookout.meant`), or with none the ship the guns are laid on, and with no ship
     engaged `Lookout.her_to_fight`'s rule. None where no lookout is kept, where words name none
-    that may be fought, or a ship of ours by her name: the chase then answers for them."""
+    that may be fought, or a ship of ours by her name: the chase then answers for them. Not
+    `given`, the words are read and no order is (`Lookout.meant`)."""
     from freesail.combat.guns import battery_of
 
     lookout = getattr(world, "lookout", None)
@@ -112,7 +113,7 @@ def whom_to_board(ship: Any, world: Any, words: str | None) -> Any:
     if said and said not in HER:
         if lookout.ours_so_called(said, world):
             return None
-        asked, sail = lookout.meant(said, world, mark)
+        asked, sail = lookout.meant(said, world, mark, given)
         if sail is None and not asked and lookout.sails_named(said, world, True):
             asked = (
                 "She has struck her colours, and is not to be boarded: 'take possession of her' "

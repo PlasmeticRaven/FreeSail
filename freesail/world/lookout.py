@@ -1993,7 +1993,9 @@ class Lookout:
 
     # -- which of two, before the guns are laid (carried fault 565) ----------------------
 
-    def meant(self, words: str, world: Any, engaged: Any = None) -> tuple[str, Sighting | None]:
+    def meant(
+        self, words: str, world: Any, engaged: Any = None, given: bool = True
+    ) -> tuple[str, Sighting | None]:
         """For an order that lays guns or boarders on a sail: (the question that is asked in its
         place, None) where the words given answer to more than one; ('', the sail herself) where
         one is plainly meant; ('', None) where none that has not struck answers to them. The sail
@@ -2035,14 +2037,20 @@ class Lookout:
         "the British frigate" were each asked about again, so the guns were never laid). So a sail
         named in answer is taken, whatever colours she shows (`_answered`), and so is one whose
         whole line as the lookout has it now is given, where it was no other's in the last minutes;
-        but one known for ours is taken only as ours."""
+        but one known for ours is taken only as ours.
+
+        Not `given`, the words are only read (`orders.sails.named`, for the page's keys and the
+        door's refusals): nobody is asked anything, and no question is opened or closed."""
         question = self._question(world, words)
         rule, sails = self._meant(words, world, engaged, question)
         if rule == ASK:
-            return self._ask(sails, f"answer to {quoted_words(words)!r}", world, words), None
+            why = f"answer to {quoted_words(words)!r}"
+            if not given:
+                return self._which(sails, why, world), None
+            return self._ask(sails, why, world, words), None
         if rule == A_FRIEND:
             return self._a_friend_alone(words, sails[0], world), None
-        if question is not None and sails:
+        if given and question is not None and sails:
             question["answered"] = quoted_words(words)
         return "", self.sail_of(sails[0]["id"]) if sails else None
 

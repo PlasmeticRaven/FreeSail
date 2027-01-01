@@ -1365,3 +1365,25 @@ def test_the_guns_on_a_friend_do_not_make_her_the_one_meant_when_an_enemy_comes_
     assert _mark_of(world) == "sail-1"  # and only another friend by
     for order in FIGHT:
         assert _given(world, order, "the frigate")[1] == "sail-1"
+
+
+@pytest.mark.parametrize("order", FIGHT)
+def test_an_order_only_read_asks_nothing_and_answers_nothing(order):
+    """The page's keys and the door's refusals read which sail an order would be of, giving none
+    (`orders.sails.named`): nobody was asked, so that "the farther frigate" given next is no
+    answer; and a question that is open stays so."""
+    from freesail.api import sail_keys
+    from freesail.orders import sails
+    from freesail.ship.stub import OrderError
+
+    world = _two_british()
+    with pytest.raises(OrderError, match="Two sail answer to"):
+        sails.named(world.ship, order.format("the frigate"))
+    assert "_asked" not in world.lookout.__dict__
+    assert _given(world, order, "the farther frigate")[1] is None
+    asked, _whom, _said = _given(world, order, "the frigate")
+    kept = dict(asked.lookout.__dict__["_asked"])
+    with sail_keys._as_the_giver(asked, "captain"):  # as the door reads it
+        assert sails.named(asked.ship, order.format("the farther frigate")) == ["sail-1"]
+    assert asked.lookout.__dict__["_asked"] == kept
+    assert _given(asked, order, "the nearer frigate")[1] == "sail-2"

@@ -637,7 +637,7 @@ def _held_words(ship: Any, battery: Battery) -> str:
     return "at your order"
 
 
-def _mark(ship: Any, words: str) -> tuple[str, str]:
+def _mark(ship: Any, words: str, given: bool = True) -> tuple[str, str]:
     """The sail the words name among those in sight: 'her' or nothing is the nearest sail
     her captain holds an enemy and may fight (`_enemy_to_engage`), refused in words with
     none; otherwise the sail the lookout's one reader of a sail named by words finds
@@ -648,7 +648,8 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     in words that listed a sixty-four in sight). Of two called by one name the guns are laid on
     the one that is not ours, and a name that only a ship surely ours answers to is refused
     (`Lookout.ours_so_called`). A struck ship is never the mark: named alone,
-    the order is refused, saying so."""
+    the order is refused, saying so. Not `given`, the words are read and no order is
+    (`Lookout.meant`)."""
     from freesail.world import relations as R
 
     world = world_of(ship)
@@ -684,7 +685,7 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     ours = lookout.ours_so_called(words, world)
     if ours:
         raise OrderError(ours)
-    which, sail = lookout.meant(words, world, mark)
+    which, sail = lookout.meant(words, world, mark, given)
     if which:
         raise OrderError(which)  # never one of two that the words answer alike (fault 565)
     by_id = {str(i["id"]): i for i in items}
