@@ -329,7 +329,7 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 ## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
 
-**Not named yet: GitHub's check of it is running.** It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+**Not named: it waits for one merge.** `38c4c50440e0e400b2bd68ef8dd7480f487e894c` is green on GitHub and the lead's runner has passed the 27 long days on it. But the sailing fixes within it (`ddc4675d6`) were red by one slow test, and their mend, `5effe8227`, is to be merged in when it is green. The merged hash is named in its place. It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
 
 ### The three, and what a player has now
 
@@ -383,7 +383,9 @@ It has the join you made with the sailing fixes (`2f408d553`, with `ddc4675d6` i
 
 | Tests | On | Result |
 |---|---|---|
-| GitHub's fast tests, whole, on Linux | this hash | running |
+| GitHub's fast tests, whole, on Linux | `38c4c5044` | green in three shards of three: 16,498 passed, 1 failed as expected, 370 skipped; the speed test run alone passed |
+| The 27 long days, on the lead's runner | `38c4c5044` (Linux, Python 3.11) | 27 passed, no pinned day moves (`6044fc551` on `claude/shard-dayssweeps2-0`) |
+| 26 pinned days, here | `38c4c5044` (Linux, Python 3.11.18) | 26 passed |
 | The sweeps' own tests, and the files of the anchor, the boat commanded and her hull, the heave-to and the sailing fixes, fast | this hash's code | 277 passed, 88 slow ones left out |
 | The new and changed tests, on the old code | `84c51b0cc` | 19 of 20 fail there; the one that passes is a captain in distress, who laid them in already |
 | Lint and format | this hash | clean |
