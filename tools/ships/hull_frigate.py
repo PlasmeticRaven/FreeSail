@@ -426,9 +426,9 @@ NOTES = {
     ),
     "profile.ports_m.quarterdeck": (
         "At the file's pairs 20 to 14, aft to forward: the sheet's own six ports a side (the "
-        "note's §7.2, measured on six sheets), the long 9-pounders in its four gun ports and a carronade "
-        "in each of its two wider; and a seventh at -4.0, which no sheet draws, for the foremost "
-        "carronade (JUDGEMENT: the only stretch of whole bulwark with room for it, its sill a "
+        "note's §7.2, measured on six sheets), the long 9-pounders in its four gun ports and a "
+        "carronade in each of its two wider; and a seventh at -4.0, which no sheet draws, for the "
+        "foremost carronade (JUDGEMENT: the only stretch of whole bulwark with room for it, its sill a "
         "carronade port's 0.95 ft over the deck at side). The half-breadth the top-timber line's, "
         "with the plank (judgement)."
     ),
