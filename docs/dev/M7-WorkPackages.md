@@ -21047,3 +21047,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **A CORRECTION OF NUDGE 927, the lead's:** it said that the downloads' build starts by itself when the play copy moves. Not so this time: that workflow starts on a push only when a file of the bundle changes (`tools/bundle.py`, `tools/bundle/`, `tools/bundle_smoke.py`, `tests/test_downloads.py`, `pyproject.toml`, the workflow itself), and none did; no build ran, and none is started by hand. The owner plays from the folder the ships session keeps, so nothing is lost by it.
 - **For the ships session:** nothing new; nudge 931 stands.
 - Next free fault: 594. Next free truth: 7-1204.
+
+#### Nudge 933 (1 January 2027, 05:36 UTC): THE WEATHER's HASH PASSED BY BOTH READERS; 593 WIDER, AND ON THE TRUNK; TO THE SHIPS SESSION: 565's NARROWING PASSED
+
+- **4bf28458b (package 154: carried faults 568 and 574) is passed by player B, by play: both its readers have passed it.** It goes into the next stage with f9c2b7f36 when the officer's reader's short verdict is in. In 574's entry.
+- **Carried fault 593 is wider (the door's reader): it needs no restart of the program; and half of it is on the trunk today: a model that left for good after its game was ended and the save opened is seated again in a new program and not asked.** Ruled: a leaving is heard by every game that holds anything for that seating. In 593's entry; the owner is told.
+- **Package 148's long line: the officer's reader's VERDICT-61: not yet, for what is ruled into its one successor;** two more ruled in. In 526's entry.
+- **The chart session's successors of 571 and case 7 are in hand; sixteen ports' tracks are laid again straight after case 7, before the landing places.** In 571's entry.
+- **Carried fault 594, numbered** (a launch ordered alongside again lies a cable off for over an hour; package 151).
+- **TO THE SHIPS SESSION: 565 AS YOU HAVE NARROWED IT FOR TRUTH 7-141 IS PASSED BY ME AS IT STANDS: (a) one of ours, or under our own colours, never taken unasked; (b) a neutral who alone answers is taken, and the reply says whose she is; (c) where an enemy answers to the same words, it is asked which, the neutral never taken.** You were right not to give the truth up, and right that it was not mine to give: what a test protects is the owner's. Name it when GitHub's shards and your 206 slow tests are green; the play reader and player A read it, and their lens is: (b) says whose she is BEFORE a gun is fired, and the consequence is told when he fires. The boats' files (a sixteenth list; the three roads tried in the naming): taken.
+- Next free fault: 595. Next free truth: 7-1204.
