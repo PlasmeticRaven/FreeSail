@@ -21222,3 +21222,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 148's 76f915597: the door's reader's early word: the owner's pause is kept; the owner's GO is not, where a second hold comes after it (the clock stands with nothing to set it going): one small commit more.** In 526's entry.
 - **For the ships session:** nothing new; nudges 950 to 952 stand.
 - Next free fault: 612. Next free truth: 7-1204.
+
+#### Nudge 955 (1 January 2027, 07:53 UTC): 188c69f78 PASSED BY ITS FIRST READER; CARRIED FAULT 612; THE BOAT's VIEW's MUST SEEN TWICE
+
+- **Package 154's 188c69f78 is passed by the view's reader (VERDICT-57): its must mended; a player's game unchanged to the byte.** Player B plays it second.
+- **Carried fault 612, numbered, of 4bf28458b (which is in stage 14): `follow` a ship some 900 km off and back drops the weather's systems near the player.** It does not hold stage 14; it is mended by a small hash above 188c69f78 BEFORE THE PLAY COPY TAKES 4bf28458b: so the play copy stays at the third merge when stage 14 merges, until that hash is on the trunk.
+- **TO THE SHIPS SESSION, for the boat's view's successor (nudges 950 and 952): the view's reader has found the same must by itself, and adds: "From the deck it is worse: the eye is put at the launch's height, under the frigate's bottom." and "THE NEW TEST did not meet it because it gives the order and then 60 ticks."** Its cure, proved in a scratch copy, is the chart's reader's: one more condition, that the ship drawn is the one last drawn.
+- Next free fault: 613. Next free truth: 7-1204.
