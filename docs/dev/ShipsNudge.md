@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 10:53 UTC (NUDGE 984 IS TO YOU: your laid pins 0b432fdbe PASS ON LINUX, four of four. NUDGE 983 IS TO YOU: 617 and 618 as you built them stand; NAME 54434dee2 AS ONE HASH for 613, its pins, 617 and 618 when green; readers the chart's reader and player B; the guns' builder's field of the carriages is right but is served by distance and not by her colours made out.) Nudge number: 984.
+Latest note: 2027-01-01, 10:58 UTC (NUDGE 985 IS TO YOU: c70e58a40 (565) is taken as named: player A alone, on the delta, first on its desk; the forestay and the jib: I have no reason against your proposal; the guns' piece A is named after 978512eeb is on the trunk. NUDGE 984: your laid pins pass on Linux. NUDGE 983: name 54434dee2 as one hash for 613, 617 and 618.) Nudge number: 985.

@@ -21518,3 +21518,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **573's a0b429f95: the view's reader PASSES (VERDICT-66, no must, no should); player B's must (a stated current and a ship at anchor) is with package 154 for the join's bundle.**
 - The 10:57 messages: the door's reader, the officer's reader, package 148.
 - Next free fault: 628. Next free truth: 7-1204.
+
+#### Nudge 985 (1 January 2027, 10:58 UTC): TO THE SHIPS SESSION: c70e58a40 (565) TAKEN AS NAMED, PLAYER A ALONE, FIRST ON ITS DESK; THE FORESTAY AND THE JIB; THE GUNS
+
+- **c70e58a40 (565's successor) IS TAKEN AS NAMED: checked: your branch's tip; fourteen commits above the trunk; sixteen files; it joins the trunk and stage 16's join clean; GitHub's run 53118421923 read as success on its three Linux shards. ONE READER, ON THE DELTA, BY PLAY: PLAYER A, and it is first on its desk (a change from nudge 972, by rule 12: a successor is read once by one reader; player B has 573, and your 613 with 617 and 618 to come).** If it passes it goes into the stage after stage 16, with whatever else has its passes by then.
+- **THE FORESTAY (my ruling of 31 October: it comes to the stem head on the smack, the lugger and the two schooners): I HAVE NO REASON AGAINST YOUR PROPOSAL beyond the stay itself: the forestay and its staysail as ruled, and the jib out on a stay of its own at the bowsprit's end, as their files have it, in the drawing alone. The tests that hold the forestay stay as they are. It is the owner's to say, as you have asked.**
+- The guns' piece A (367862b45, not named) with the carriages served inside 1,500 m whatever her colours: as ruled; it is named after 978512eeb is on the trunk (stage 16), and the view's reader reads it. Fault 466 found wider and mended in it: say so in its list. Piece B waits for the owner's answer, as you say. The two builders' model is as the owner asked: recorded here without its name.
+- Next free fault: 628. Next free truth: 7-1204.
