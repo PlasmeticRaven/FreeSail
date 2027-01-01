@@ -23,6 +23,9 @@
   // the air's haze where no visibility is served (the pilot's scene's), in sea miles
   var SCENE_VISIBILITY_NM = 10;
   var SHIPS_LINES_M = 1500, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
+  // within this a ship in sight's guns are drawn as her own are, past it with fewer sides and no
+  // tackle (judgement: a gun three metres long is there a dozen pixels to the naked eye)
+  var SHIPS_GUNS_M = 300;
   // the step at which a night signal's whole show is read for the picture's frame (judgement: a
   // rocket's stars move a few metres in a quarter of a second)
   var NIGHT_FRAME_S = 0.25;
@@ -281,13 +284,13 @@
         served[s.key] = true;
         var g = env.graphs[s.key];
         if (!g || g.undrawn) return;
-        var lines = s.range_m <= SHIPS_LINES_M, cloth = S.cloth && s.range_m <= SHIPS_CLOTH_M;
+        var lines = s.range_m <= SHIPS_LINES_M, cloth = S.cloth && s.range_m <= SHIPS_CLOTH_M, guns = s.range_m <= SHIPS_GUNS_M ? "fine" : "far";
         if (s.seen === undefined) s.seen = JSON.stringify(s.snap);
-        var key = [lines, cloth, S.aback, S.hull, s.seen].join("|");
+        var key = [lines, cloth, guns, S.aback, S.hull, s.seen].join("|");
         var k = shipsKept[s.key];
         if (!k || k.key !== key) {
           var sk = P.buildSkeleton(g, s.snap);
-          k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, aback: S.aback }) };
+          k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, guns: guns, aback: S.aback }) };
         }
         var o = { key: s.key, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.snap.lights && s.snap.lights !== "none" ? s.snap.lights : null, served: s, graph: g };
         o.rounds = servedRoundsOf(shipsRounds[s.key] || (shipsRounds[s.key] = {}), s.snap.rounds || []);

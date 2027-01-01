@@ -5026,6 +5026,7 @@
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
   var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  var LID_THICK_M = 0.06; // a lid's plank, where it is drawn a solid thing (judgement)
   // nudge 295, item 2 (V-g49): a port's face laid on her drawn side (`portFace`): a column at each
   // of her stations within it, between which her side runs straight (FACE_COLS even ones on a hull
   // with none served), and as few rows, up to FACE_ROWS, as lay it within FACE_OFF_M of her side,
@@ -5236,11 +5237,33 @@
           var depth = port.top_m - port.sill_m;
           var swing = v(0, sign * Math.sin(a) * depth, -Math.cos(a) * depth);
           var lid = [top[0], top[1], add(top[1], swing), add(top[0], swing)];
-          figs.push({ kind: "hull", part: "lid", side: side, cls: "open", pts: lid, sortAt: centroid(lid), sea: true, words: aPort + "'s lid, hauled up", deck: port.deck, at_x: port.x_m });
+          var slab = faces[side + " lid"] || (faces[side + " lid"] = lidSolid(lid, sign, hbAt, railAt));
+          figs.push({ kind: "hull", part: "lid", side: side, cls: "open", pts: lid, sortAt: centroid(lid), sea: true, words: aPort + "'s lid, hauled up", deck: port.deck, at_x: port.x_m, solid: slab.solid, ropes: slab.ropes });
         }
       });
     });
     return figs;
+  }
+
+  /** A lid hauled up as the WebGL view lays it: a plank LID_THICK_M through, its plate the under
+   *  face, and the two lanyards it is held up by, from near its lower corners to her side over it. On
+   *  a far ship its plate alone. */
+  function lidSolid(lid, sign, hbAt, railAt) {
+    var n = norm(cross(sub(lid[1], lid[0]), sub(lid[3], lid[0])));
+    if (n[2] < 0) n = mul(n, -1);
+    var top = lid.map(function (p) { return add(p, mul(n, LID_THICK_M)); }), S = new Shape(), mid = centroid(lid);
+    S.quad(lid[0], lid[1], lid[2], lid[3], mul(n, -1));
+    S.quad(top[0], top[1], top[2], top[3], n);
+    for (var i = 0; i < 4; i++) {
+      var j = (i + 1) % 4, out = norm(sub(lerp(lid[i], lid[j], 0.5), mid));
+      S.quad(lid[i], lid[j], top[j], top[i], out);
+    }
+    var tris = [new Float32Array(S.at)];
+    var lines = [0.12, 0.88].map(function (w) {
+      var a = lerp(top[3], top[2], w), x = lerp(top[0], top[1], w)[0], z = Math.min(top[0][2] + 0.45 * Math.abs(a[1] - lid[0][1]), railAt(x).z - ON_LINE_M);
+      return { of: "tackle", pts: [a, v(x, sign * hbAt(x, z), z)] };
+    });
+    return { solid: function (fine) { return fine ? tris : null; }, ropes: function () { return lines; } };
   }
 
   /** The direction a gun's bore points, (x, y, z), by its place: square to its side, a chaser
@@ -5308,6 +5331,483 @@
     return { inboard: part(false), outboard: part(true) };
   }
 
+  // -- a gun as a solid thing (the owner's V-g51: the guns and their carriages drawn in their true
+  // shape) ---------------------------------------------------------------------------------------
+  //
+  // A gun's figures are as above, flat plates that the plain view paints in order; the WebGL view,
+  // which sorts by depth, lays the gun's own solid in their place (`solid`, `ropes`: functions, so
+  // that a figure is as it was to everything else). The barrel is turned about its bore from a
+  // profile in calibres; its carriage, its slide or its yoke is built of plain blocks and wheels;
+  // the breeching and the side tackles are lines. All of it stands by the same muzzle and the same
+  // trunnions as the plates, so it recoils, runs out and trains as they do.
+  //
+  // A gun's own axes: u along the bore from its base ring toward its muzzle, s across it, h its
+  // height over the deck it stands on. Two shapes each: `fine` for a ship near enough to see it,
+  // and `far` with fewer sides; and of a gun on a deck closed over for its whole length (a two-decker's
+  // lower deck), which is seen through its port alone, the barrel from its trunnions forward is fine
+  // and the rest far, and on a far ship its barrel alone is drawn (`closedOver`). A gun under a
+  // quarterdeck or a forecastle is drawn as the rest of its deck's, seen from the waist. The
+  // proportions are the period's common ones, read off no one
+  // drawing (judgement), in calibres of the bore (c) and lengths of the gun (L).
+  var IRON = 0, WOOD = 1, BORE = 2;
+  var SOLID_SIDES = { fine: 12, far: 6 }, TRUCK_SIDES = { fine: 10, far: 6 };
+  // a deck this far over a gun's own is over its head; and a deck open over this much of its length
+  // has a waist (judgement: a deck's own line runs a little past the one over it at her ends)
+  var UNDER_DECK_M = 1.2, WAIST_SHARE = 0.1;
+  var SIDE_CLEAR_M = 0.06; // a carriage's or a slide's fore end, this far within her drawn side
+  var SLIDE_OF_PIVOT = 1.3; // a pivot's slide, of its gun's length
+  var WITHIN_MOST_M = 3; // no thing is looked for a place within her side farther in than this
+  var ROPE_STEPS = 10; // the breeching's bight on each side, in so many straight lines
+
+  /** Triangles in a gun's own axes: each corner's place and its face's normal. */
+  function Shape() {
+    this.at = [];
+  }
+  Shape.prototype.tri = function (a, b, c, na, nb, nc) {
+    nb = nb || na;
+    nc = nc || na;
+    this.at.push(a[0], a[1], a[2], na[0], na[1], na[2], b[0], b[1], b[2], nb[0], nb[1], nb[2], c[0], c[1], c[2], nc[0], nc[1], nc[2]);
+  };
+  Shape.prototype.quad = function (a, b, c, d, n) {
+    this.tri(a, b, c, n);
+    this.tri(a, c, d, n);
+  };
+  /** A block from u0 to u1, s0 to s1 and h0 to h1, its under face left out. */
+  Shape.prototype.block = function (u0, u1, s0, s1, h0, h1) {
+    this.quad([u0, s0, h1], [u1, s0, h1], [u1, s1, h1], [u0, s1, h1], [0, 0, 1]);
+    this.quad([u0, s0, h0], [u1, s0, h0], [u1, s0, h1], [u0, s0, h1], [0, -1, 0]);
+    this.quad([u0, s1, h0], [u1, s1, h0], [u1, s1, h1], [u0, s1, h1], [0, 1, 0]);
+    this.quad([u0, s0, h0], [u0, s1, h0], [u0, s1, h1], [u0, s0, h1], [-1, 0, 0]);
+    this.quad([u1, s0, h0], [u1, s1, h0], [u1, s1, h1], [u1, s0, h1], [1, 0, 0]);
+  };
+  /** A round thing turned about an axis through `o` along `w`, its profile [[how far along it, its
+   *  radius], ...] in `sides` sides: round across, and each length of the profile its own face. */
+  Shape.prototype.turned = function (o, w, profile, sides) {
+    var e = Math.abs(w[2]) > 0.5 ? [1, 0, 0] : [0, 0, 1];
+    e = norm(sub(e, mul(w, dot(e, w)))); // square to the axis, where it is tilted
+    var f = [w[1] * e[2] - w[2] * e[1], w[2] * e[0] - w[0] * e[2], w[0] * e[1] - w[1] * e[0]];
+    var round = [];
+    for (var k = 0; k <= sides; k++) {
+      // a side's flat underneath and on top, so that a seven-sided far barrel is level
+      var a = (2 * Math.PI * (k + 0.5)) / sides, c = Math.cos(a), s = Math.sin(a);
+      round.push([e[0] * c + f[0] * s, e[1] * c + f[1] * s, e[2] * c + f[2] * s]);
+    }
+    function at(p, q) {
+      return [o[0] + w[0] * p[0] + q[0] * p[1], o[1] + w[1] * p[0] + q[1] * p[1], o[2] + w[2] * p[0] + q[2] * p[1]];
+    }
+    for (var i = 0; i + 1 < profile.length; i++) {
+      var p = profile[i], q = profile[i + 1], run = q[0] - p[0], rise = q[1] - p[1], l = Math.sqrt(run * run + rise * rise);
+      if (l < 1e-9) continue;
+      var out = run / l, along = -rise / l;
+      for (var j = 0; j < sides; j++) {
+        var g = round[j], h = round[j + 1];
+        var ng = [g[0] * out + w[0] * along, g[1] * out + w[1] * along, g[2] * out + w[2] * along];
+        var nh = [h[0] * out + w[0] * along, h[1] * out + w[1] * along, h[2] * out + w[2] * along];
+        if (q[1] > 1e-9) this.tri(at(p, g), at(q, g), at(q, h), ng, ng, nh);
+        if (p[1] > 1e-9) this.tri(at(p, g), at(q, h), at(p, h), ng, nh, nh);
+      }
+    }
+  };
+  /** A cheek: a plank from s0 to s1 under the line `tops` ([[u from, u to, h], ...], its steps from
+   *  forward aft), its foot at h0. */
+  Shape.prototype.cheek = function (tops, s0, s1, h0) {
+    for (var i = 0; i < tops.length; i++) {
+      var t = tops[i], a = t[0], b = t[1], h = t[2], foot = i + 1 < tops.length ? tops[i + 1][2] : h0;
+      this.quad([a, s0, h], [b, s0, h], [b, s1, h], [a, s1, h], [0, 0, 1]);
+      this.quad([a, s0, h0], [b, s0, h0], [b, s0, h], [a, s0, h], [0, -1, 0]);
+      this.quad([a, s1, h0], [b, s1, h0], [b, s1, h], [a, s1, h], [0, 1, 0]);
+      this.quad([a, s0, foot], [a, s1, foot], [a, s1, h], [a, s0, h], [-1, 0, 0]);
+      if (!i) this.quad([b, s0, h0], [b, s1, h0], [b, s1, h], [b, s0, h], [1, 0, 0]);
+    }
+  };
+
+  /** A long gun's outside from its button to the lip of its muzzle, [[u, radius], ...]: the button
+   *  and its neck, the base ring, the first and second reinforces with a ring where each ends, the
+   *  chase tapering to the neck, and the swell of the muzzle. `rb` its base ring's radius, `rm` its
+   *  swell's (the figure served). */
+  function longProfile(L, c, rb, rm, shape) {
+    var neck = Math.min(0.86 * c, 0.8 * rm), r2 = (2 / 7) * L, r3 = TRUNNION_SHARE * L + 0.9 * c, ring = 0.2 * c;
+    var aft = [[-1.7 * c, 0], [-1.3 * c, 0.5 * c], [-0.3 * c, 0.72 * rb], [0, rb], [r3, 0.78 * rb]];
+    if (shape === "far") return aft.concat([[L - 1.9 * c, neck], [L - 0.5 * c, rm], [L, 0.9 * rm]]);
+    var chase = [
+      [r3 + ring, 0.76 * rb], [L - 2.6 * c, 1.04 * neck], [L - 2.45 * c, 1.16 * neck], [L - 2.3 * c, 1.03 * neck],
+      [L - 1.7 * c, neck], [L - 1.0 * c, 0.86 * rm], [L - 0.5 * c, rm], [L - 0.28 * c, rm], [L - 0.2 * c, 0.9 * rm], [L, 0.84 * rm],
+    ];
+    if (shape === "port") return aft.concat(chase);
+    return [
+      [-2.05 * c, 0], [-1.9 * c, 0.4 * c], [-1.55 * c, 0.56 * c], [-1.15 * c, 0.36 * c], [-0.8 * c, 0.4 * c], [-0.4 * c, 0.8 * rb], [-0.14 * c, 0.92 * rb],
+      [-0.1 * c, rb], [0.16 * c, rb], [0.26 * c, 0.94 * rb],
+      [r2 - ring, 0.89 * rb], [r2, 0.95 * rb], [r2 + ring, 0.86 * rb],
+      [r3 - ring, 0.81 * rb], [r3, 0.87 * rb],
+    ].concat(chase);
+  }
+
+  /** A carronade's: short and thick, its chamber's end a step above its chase, a plain moulding
+   *  round its muzzle. */
+  function carronadeProfile(L, c, rb, rm, shape) {
+    var step = 0.52 * L;
+    if (shape === "far") return [[-1.1 * c, 0], [-0.8 * c, 0.4 * c], [0, rb], [step, 0.92 * rb], [L - 0.8 * c, 0.76 * rb], [L - 0.7 * c, rm], [L, 0.94 * rm]];
+    return [
+      [-1.4 * c, 0], [-1.28 * c, 0.34 * c], [-1.02 * c, 0.44 * c], [-0.7 * c, 0.34 * c], [-0.28 * c, 0.78 * rb], [-0.08 * c, 0.92 * rb],
+      [-0.06 * c, rb], [0.16 * c, rb], [0.24 * c, 0.95 * rb],
+      [step - 0.24 * c, 0.9 * rb], [step - 0.14 * c, 0.96 * rb], [step, 0.95 * rb], [step + 0.05 * c, 0.84 * rb],
+      [L - 0.95 * c, 0.76 * rb], [L - 0.68 * c, rm], [L - 0.2 * c, rm], [L - 0.14 * c, 0.9 * rm], [L, 0.86 * rm],
+    ];
+  }
+
+  /** The bore seen in the muzzle: its lip's face in iron, and the dark of it. */
+  function muzzleOf(iron, dark, L, c, lip, h, fine) {
+    var sides = fine ? SOLID_SIDES.fine : SOLID_SIDES.far, deep = fine ? 0.5 * c : 0;
+    iron.turned([0, 0, h], [1, 0, 0], [[L, lip], [L, 0.5 * c]], sides);
+    // the bore's sides face inward: its profile run back toward the breech
+    if (deep) dark.turned([0, 0, h], [1, 0, 0], [[L, 0.5 * c], [L - deep, 0.5 * c]], sides);
+    dark.turned([0, 0, h], [1, 0, 0], [[L - deep, 0.5 * c], [L - deep, 0]], sides);
+  }
+
+  /** A truck carriage under a long gun whose bore is `h` over the deck, or the same cheeks on a
+   *  pivot's slide (`on`: the slide's top): two stepped cheeks, the transom between them, two
+   *  axletrees on four trucks, the stool bed with the quoin under the breech, the trunnions in the
+   *  cheeks under their cap-squares. Gives what the ropes are made fast to: {outer, aft, foot, high}. */
+  function truckCarriage(iron, wood, L, c, rb, h, on, fine) {
+    var ut = TRUNNION_SHARE * L, inner = 0.86 * rb + 0.06 * c, outer = inner + 0.95 * c;
+    var r = on === null ? Math.min(0.225 * h, 1.7 * c) : 0, r2 = 0.86 * r;
+    var foot = on === null ? r + 0.35 * c : on + 0.25 * c, top = Math.max(h, foot + c);
+    var aft = -0.045 * L, fore = ut + 1.5 * c, flat = ut - 1.3 * c, steps = fine ? 4 : 2;
+    var tops = [[flat, fore, top]], low = foot + 0.42 * (top - foot);
+    for (var k = 1; k <= steps; k++) {
+      tops.push([flat - ((flat - aft) * k) / steps, flat - ((flat - aft) * (k - 1)) / steps, top + ((low - top) * k) / steps]);
+    }
+    if (fine) {
+      [1, -1].forEach(function (s) {
+        wood.cheek(tops, s > 0 ? inner : -outer, s > 0 ? outer : -inner, foot);
+        // the trunnion and its cap-square
+        iron.turned([ut, 0, h], [0, s, 0], [[inner, 0.5 * c], [outer + 0.06 * c, 0.5 * c], [outer + 0.06 * c, 0]], 8);
+        iron.block(ut - 0.75 * c, ut + 0.75 * c, s > 0 ? inner + 0.15 * c : -outer + 0.15 * c, s > 0 ? outer - 0.15 * c : -inner - 0.15 * c, h, h + 0.58 * c);
+      });
+      wood.block(ut - 0.5 * c, ut + 0.5 * c, -inner, inner, foot, Math.max(h - 1.35 * rb, foot + 0.3 * c));
+      // the stool bed from the after axletree to the middle of the cheeks, and the quoin on it
+      var under = h - rb, bed = Math.max(under - 0.95 * c, foot - 0.1 * c), q0 = -0.9 * c, q1 = 1.7 * c, w = 0.5 * inner;
+      wood.block(aft, 0.24 * L, -inner, inner, bed - 0.35 * c, bed);
+      var hi = Math.max(under, bed + 0.15 * c);
+      wood.quad([q0, -w, hi], [0.1 * c, -w, hi], [0.1 * c, w, hi], [q0, w, hi], [0, 0, 1]);
+      wood.quad([0.1 * c, -w, hi], [q1, -w, bed], [q1, w, bed], [0.1 * c, w, hi], norm([hi - bed, 0, q1]));
+      wood.quad([q0, -w, bed], [q0, w, bed], [q0, w, hi], [q0, -w, hi], [-1, 0, 0]);
+      [1, -1].forEach(function (s) {
+        wood.quad([q0, s * w, bed], [q1, s * w, bed], [0.1 * c, s * w, hi], [q0, s * w, hi], [0, s, 0]);
+      });
+    } else {
+      tops.forEach(function (t) {
+        wood.block(t[0], t[1], -outer, outer, foot, t[2] - (t[2] > h - 0.5 * rb ? 0.5 * rb : 0));
+      });
+    }
+    if (on === null) {
+      [[ut, r], [aft + 1.7 * c, r2]].forEach(function (axle) {
+        var tree = 0.48 * c;
+        if (fine) wood.block(axle[0] - tree, axle[0] + tree, -outer - 0.1 * c, outer + 0.1 * c, axle[1] - 0.5 * tree, foot);
+        [1, -1].forEach(function (s) {
+          var a = outer + 0.08 * c, b = outer + 0.95 * c, e = axle[1];
+          wood.turned([axle[0], 0, e], [0, s, 0], fine ? [[a, 0], [a, e], [b, e], [b, 0]] : [[a, e], [b, e], [b, 0]], TRUCK_SIDES[fine ? "fine" : "far"]);
+          if (fine) iron.turned([axle[0], 0, e], [0, s, 0], [[b + 0.12 * c, 0.32 * c], [b + 0.18 * c, 0]], 6); // its axle's end
+        });
+      });
+    }
+    return { outer: outer, aft: aft, foot: foot, high: low, wide: on === null ? outer + 0.95 * c : outer, fore: on === null ? Math.max(fore, ut + r) : fore };
+  }
+
+  /** A carronade's bed under it, which slides with it: a block, the loop under the gun bolted down
+   *  to it, and the screw that lifts its breech. `low` the slide's top. */
+  function carronadeBed(iron, wood, L, c, rb, h, low, fine) {
+    var wide = 1.05 * c, top = Math.max(h - rb - 0.3 * c, low + 0.3 * c), aft = -1.5 * c, fore = 0.68 * L;
+    wood.block(aft, fore, -wide, wide, low, top);
+    if (fine) {
+      iron.block(0.5 * L - 0.4 * c, 0.5 * L + 0.4 * c, -0.35 * c, 0.35 * c, top, h - 0.8 * rb);
+      iron.turned([-0.92 * c, 0, top], [0, 0, 1], [[0, 0.17 * c], [h - top + 0.75 * c, 0.17 * c], [h - top + 0.75 * c, 0]], 6);
+      iron.block(-1.02 * c, -0.82 * c, -0.5 * c, 0.5 * c, h + 0.5 * c, h + 0.66 * c);
+    }
+    return { outer: wide, aft: aft, foot: low, high: top, wide: wide, fore: fore };
+  }
+
+  /** A slide, `u` 0 at its fore end and its length aft of it: two planks with the slot between
+   *  them, on a chock under its fore end, where it turns on its bolt, and on two trucks that run
+   *  athwart it under its after end. */
+  function slideOf(iron, wood, long, c, low, top, fine) {
+    var wide = 1.2 * c, slot = fine ? 0.2 * c : 0;
+    if (slot) {
+      wood.block(-long, 0, slot, wide, low, top);
+      wood.block(-long, 0, -wide, -slot, low, top);
+      iron.turned([-0.6 * c, 0, top], [0, 0, 1], [[0, 0.32 * c], [0.12 * c, 0.32 * c], [0.12 * c, 0]], 6);
+    } else wood.block(-long, 0, -wide, wide, low, top);
+    wood.block(-1.5 * c, -0.05 * c, -0.8 * wide, 0.8 * wide, 0, low);
+    var r = low / 2, at = -long + Math.max(1.1 * c, r);
+    if (r > 0.02) {
+      wood.block(at - 0.35 * c, at + 0.35 * c, -0.75 * wide, 0.75 * wide, r, low);
+      [1, -1].forEach(function (s) {
+        wood.turned([at, s * 0.72 * wide, r], [1, 0, 0], [[-0.3 * c, 0], [-0.3 * c, r], [0.3 * c, r], [0.3 * c, 0]], TRUCK_SIDES[fine ? "fine" : "far"]);
+      });
+    }
+  }
+
+  /** A pivot's slide, `u` 0 at the pivot: two long beams tied across, on a turning block at the
+   *  pivot and on trucks that run round it under each end. */
+  function pivotSlide(iron, wood, L, c, half, low, top, fine) {
+    var long = SLIDE_OF_PIVOT * L, fore = 0.27 * long, aft = fore - long, r = Math.min(0.9 * c, low / 2);
+    [1, -1].forEach(function (s) {
+      wood.block(aft, fore, s * half - 0.6 * c, s * half + 0.6 * c, low, top);
+    });
+    [fore - 0.7 * c, aft + 0.7 * c, (fore + aft) / 2].forEach(function (u) {
+      wood.block(u - 0.6 * c, u + 0.6 * c, -half, half, low, top - 0.3 * c);
+    });
+    wood.turned([0, 0, 0], [0, 0, 1], [[0, 3.1 * c], [0.4 * low, 3.1 * c], [0.4 * low, 2.3 * c], [low, 2.3 * c]], SOLID_SIDES[fine ? "fine" : "far"]);
+    [fore - 1.3 * c, aft + 1.3 * c].forEach(function (u) {
+      [1, -1].forEach(function (s) {
+        wood.block(u - 0.5 * c, u + 0.5 * c, s * half - 0.5 * c, s * half + 0.5 * c, r, low);
+        iron.turned([u, s * half, r], [1, 0, 0], [[-0.75 * c, 0], [-0.75 * c, r], [0.75 * c, r], [0.75 * c, 0]], TRUCK_SIDES[fine ? "fine" : "far"]);
+      });
+    });
+  }
+
+  /** A swivel in its crutch on the rail: the gun, its trunnions, the iron fork and its pin, the
+   *  bar at its breech it is pointed by, and the wooden stock the pin stands in. */
+  function swivelMount(iron, wood, L, c, rb, h, fine) {
+    var ut = TRUNNION_SHARE * L, in0 = 0.9 * rb, arm = 0.018, low = h - 1.5 * rb, stock = Math.max(0.35 * low, 0.01);
+    [1, -1].forEach(function (s) {
+      iron.block(ut - arm, ut + arm, s > 0 ? in0 : -in0 - 2 * arm, s > 0 ? in0 + 2 * arm : -in0, low, h + arm);
+    });
+    iron.block(ut - arm, ut + arm, -in0, in0, low - 2 * arm, low);
+    iron.block(ut - arm, ut + arm, -arm, arm, stock, low);
+    if (fine) iron.turned([-1.9 * c, 0, h], norm([-1, 0, 0.18]), [[0, 0.012], [0.32, 0.012], [0.32, 0.02], [0.4, 0.016], [0.4, 0]], 6);
+    wood.block(ut - 0.06, ut + 0.06, -0.06, 0.06, 0, stock);
+  }
+
+  // what is worked of each gun and kept: its shapes, where each last stood (`posed`), where her side
+  // lets a thing of it stand (`withinHers`) and its ropes as last led
+  var SOLIDS = typeof WeakMap === "function" ? new WeakMap() : null;
+  function solidsKept(gun) {
+    var kept = SOLIDS && SOLIDS.get(gun);
+    if (!kept) {
+      kept = { shapes: {}, posed: {}, within: {}, ropes: null };
+      if (SOLIDS) SOLIDS.set(gun, kept);
+    }
+    return kept;
+  }
+
+  /** A gun's solid in its own axes, worked once for each shape: `barrel`; `moves`, what goes with it
+   *  ([iron, wood, bore] each); `stays`, what does not (a slide), u 0 at its fore end or its pivot;
+   *  and `hold`, what the ropes are made fast to. `shape` "fine", "port" (on a ship drawn fine, a
+   *  gun's on a closed deck), "far", or "bare" (its barrel alone: such a gun's on a far ship). */
+  function solidOf(gun, shape) {
+    var kept = solidsKept(gun).shapes;
+    if (kept[shape]) return kept[shape];
+    var fine = shape === "fine", near = fine || shape === "port", sides = SOLID_SIDES[near ? "fine" : "far"];
+    var L = gun.length_m, rb = gun.breech_m / 2, rm = gun.muzzle_m / 2, c = gun.bore_m || gun.muzzle_m / MUZZLE_CALIBRES;
+    var h = gun.axis_z_m - gun.deck_z_m, short = gun.kind === "carronade", hold = null, slide = null;
+    function shapes() {
+      return [new Shape(), new Shape(), new Shape()];
+    }
+    var barrel = shapes(), moves = shapes(), stays = shapes();
+    var profile = (short ? carronadeProfile : longProfile)(L, c, rb, rm, near ? shape : "far");
+    barrel[IRON].turned([0, 0, h], [1, 0, 0], profile, sides);
+    muzzleOf(barrel[IRON], barrel[BORE], L, c, profile[profile.length - 1][1], h, near);
+    if (shape !== "bare") {
+      if (gun.how === "rail") swivelMount(moves[IRON], moves[WOOD], L, c, rb, h, fine);
+      else if (gun.how === "pivot") {
+        var on = Math.max(h - 4.4 * c, 0.3 * h);
+        hold = truckCarriage(moves[IRON], moves[WOOD], L, c, rb, h, on, fine);
+        pivotSlide(stays[IRON], stays[WOOD], L, c, hold.outer - 0.5 * c, Math.max(on - 1.5 * c, 0.4 * on), on, fine);
+      } else if (short) {
+        var under = Math.max(h - rb, 0.2), top = 0.56 * under, low = 0.3 * under;
+        hold = carronadeBed(moves[IRON], moves[WOOD], L, c, rb, h, top, fine);
+        slideOf(stays[IRON], stays[WOOD], SLIDE_SHARE * L, c, low, top, fine);
+        slide = { wide: 1.2 * c, top: top };
+      } else hold = truckCarriage(moves[IRON], moves[WOOD], L, c, rb, h, null, fine);
+    }
+    function packed(list) {
+      return list.map(function (s) {
+        return new Float32Array(s.at);
+      });
+    }
+    return (kept[shape] = { barrel: packed(barrel), moves: packed(moves), stays: packed(stays), hold: hold, slide: slide, c: c });
+  }
+
+  /** Whether the deck a gun stands on is closed over by others for its whole length, with no waist. */
+  var CLOSED = typeof WeakMap === "function" ? new WeakMap() : null;
+  function closedOver(hull, gun) {
+    var profile = drawnProfile(hull), decks = (profile && profile.decks_m) || {}, own = decks[gun.deck];
+    if (!own || own.length < 2) return false;
+    var kept = (CLOSED && CLOSED.get(profile)) || {};
+    if (CLOSED) CLOSED.set(profile, kept);
+    if (kept[gun.deck] !== undefined) return kept[gun.deck];
+    var a = own[0][0], b = own[own.length - 1][0], open = 0, n = 60;
+    for (var i = 0; i < n; i++) {
+      var x = a + ((b - a) * (i + 0.5)) / n, z = lineAt(own, x);
+      var over = Object.keys(decks).some(function (w) {
+        var d = decks[w];
+        return d.length > 1 && d[0][0] <= x && d[d.length - 1][0] >= x && lineAt(d, x) > z + UNDER_DECK_M;
+      });
+      if (!over) open += 1;
+    }
+    return (kept[gun.deck] = open < WAIST_SHARE * n);
+  }
+
+  /** How far along the bore's way `d` from `at`, where the bore meets her side, a thing may come
+   *  and stand `clear` metres within her drawn side at each of the hands `across` and the heights
+   *  `zs` (0 or less): a carriage cut off at her breadth at the bore's height stood through her
+   *  side at its foot, where she is narrower (carried fault 466). */
+  function withinSide(hull, at, d, across, zs, clear) {
+    var hbAt = drawnSideAt(hull), rail = drawnRailAt(hull), most = 0;
+    function inside(u, s, z) {
+      var x = at[0] + d[0] * u + d[1] * s, y = at[1] + d[1] * u - d[0] * s;
+      return Math.abs(y) <= hbAt(x, Math.min(z, rail(x).z - ON_LINE_M)) - clear;
+    }
+    across.forEach(function (s) {
+      zs.forEach(function (z) {
+        if (inside(most, s, z)) return;
+        var lo = most - 0.25, hi = most;
+        while (lo > -WITHIN_MOST_M && !inside(lo, s, z)) lo -= 0.25;
+        hi = Math.min(lo + 0.25, hi);
+        for (var n = 0; n < 10; n++) {
+          var mid = (lo + hi) / 2;
+          if (inside(mid, s, z)) lo = mid;
+          else hi = mid;
+        }
+        most = lo;
+      });
+    });
+    return most;
+  }
+  /** `withinSide` for a gun in a port or over the rail, whose way never changes: worked once for each
+   *  thing (`what`) that asks it. */
+  function withinHers(hull, gun, m, what, across, zs, clear) {
+    var kept = solidsKept(gun).within;
+    if (kept[what] === undefined) kept[what] = withinSide(hull, m.at, m.d, across, zs, clear);
+    return kept[what];
+  }
+  /** Five heights from `z0` to `z1`, her side running between them. */
+  function heights(z0, z1) {
+    return [0, 0.25, 0.5, 0.75, 1].map(function (k) {
+      return z0 + (z1 - z0) * k;
+    });
+  }
+
+  /** A gun's pose's triangles in her own axes, [x, y, z, its normal's three, ...]: the shape `of` in
+   *  the gun's axes, u 0 at `o` along `d`, its deck at `z`; kept for the pose it was last in. */
+  function posed(gun, key, of, o, d, z) {
+    var kept = solidsKept(gun).posed, was = kept[key];
+    if (was && was.of === of && was.o[0] === o[0] && was.o[1] === o[1] && was.z === z && was.d[0] === d[0] && was.d[1] === d[1]) return was.at;
+    var out = new Float32Array(of.length), dx = d[0], dy = d[1];
+    for (var i = 0; i < of.length; i += 6) {
+      var u = of[i], s = of[i + 1], nu = of[i + 3], ns = of[i + 4];
+      out[i] = o[0] + dx * u + dy * s;
+      out[i + 1] = o[1] + dy * u - dx * s;
+      out[i + 2] = z + of[i + 2];
+      out[i + 3] = dx * nu + dy * ns;
+      out[i + 4] = dy * nu - dx * ns;
+      out[i + 5] = of[i + 5];
+    }
+    kept[key] = { of: of, o: o, d: d, z: z, at: out };
+    return out;
+  }
+
+  /** A carriage thrown on its side: turned about the bore's way a quarter over, to stand on its
+   *  trucks' ends beside its gun, `by` its hand's nearest to the gun. */
+  function thrownOver(of, wide, by) {
+    var out = new Float32Array(of.length);
+    for (var i = 0; i < of.length; i += 6) {
+      out[i] = of[i];
+      out[i + 1] = by + of[i + 2];
+      out[i + 2] = wide - of[i + 1];
+      out[i + 3] = of[i + 3];
+      out[i + 4] = of[i + 5];
+      out[i + 5] = -of[i + 4];
+    }
+    return out;
+  }
+
+  /** The gun's solid as it stands, and its ropes: `solids(fine)`, its triangles by what they are
+   *  made of ({iron, wood, bore}, each a list of `posed`'s), and `ropes()`, its breeching's and its
+   *  side tackles' lines. `breech` the middle of its base ring, `m` its mount (`gunMount`). */
+  function gunSolid(hull, gun, st, m, breech) {
+    var down = st.state === "dismounted", d = m.d, z = gun.deck_z_m, port = gun.how === "port" || gun.how === "over the rail";
+    var under = closedOver(hull, gun);
+    function parts(fine) {
+      var name = under ? (fine ? "port" : "bare") : fine ? "fine" : "far";
+      var S = solidOf(gun, name), H = S.hold, out = { iron: [], wood: [], bore: [] };
+      function put(key, shapes, o, way, height) {
+        ["iron", "wood", "bore"].forEach(function (of, i) {
+          if (shapes[i].length) out[of].push(posed(gun, name + key + of, shapes[i], o, way, height));
+        });
+      }
+      if (down) {
+        put("barrel", S.barrel, breech.at, breech.d, breech.at[2] - gun.axis_z_m + z);
+        if (H && !S.slide && gun.how !== "pivot") {
+          S.over = S.over || S.moves.map(function (of) { return thrownOver(of, H.wide, gun.breech_m / 2 + 0.15); });
+        }
+        put("moves", S.over || S.moves, runIn(), d, z);
+      } else {
+        put("barrel", S.barrel, breech.at, d, z);
+        put("moves", S.moves, [breech.at[0] - d[0] * back(H), breech.at[1] - d[1] * back(H)], d, z);
+      }
+      if (S.slide) {
+        var u = withinHers(hull, gun, m, "slide", [-S.slide.wide, 0, S.slide.wide], heights(z, z + S.slide.top), SIDE_CLEAR_M);
+        put("stays", S.stays, [m.at[0] + d[0] * u, m.at[1] + d[1] * u], d, z);
+      } else if (gun.how === "pivot") put("stays", S.stays, [m.at[0], m.at[1]], d, z);
+      return out;
+    }
+    // where the base ring stands with the gun run in
+    function runIn() {
+      var L = gun.length_m, u = gun.how === "pivot" ? -(TRUNNION_SHARE + RECOIL_SHARE.long) * L : gun.how === "rail" ? -TRUNNION_SHARE * L : muzzleOut(gun, "run in") - L;
+      return [m.at[0] + d[0] * u, m.at[1] + d[1] * u];
+    }
+    // how far a carriage that would meet her side stands back from its gun's place
+    function back(H) {
+      if (!port || !H) return 0;
+      var u = dot(sub(v(breech.at[0], breech.at[1], 0), v(m.at[0], m.at[1], 0)), d) + H.fore;
+      return Math.max(0, u - withinHers(hull, gun, m, "carriage" + H.wide, [-H.wide, 0, H.wide], heights(z, z + H.high), SIDE_CLEAR_M));
+    }
+    function ropes() {
+      if (down || under) return [];
+      var kept = solidsKept(gun), stood = [breech.at[0], breech.at[1], d[0], d[1]].join();
+      if (kept.ropes && kept.ropes.stood === stood) return kept.ropes.lines;
+      var S = solidOf(gun, "fine"), H = S.hold, c = S.c, h = gun.axis_z_m - z, lines = [];
+      kept.ropes = { stood: stood, lines: lines };
+      if (!H) return lines;
+      var own = dot(sub(v(breech.at[0], breech.at[1], 0), v(m.at[0], m.at[1], 0)), d), was = back(H);
+      var inn = runIn(), home = dot(sub(v(inn[0], inn[1], 0), v(m.at[0], m.at[1], 0)), d);
+      function at(u, s, up) {
+        return v(m.at[0] + d[0] * u + d[1] * s, m.at[1] + d[1] * u - d[0] * s, z + up);
+      }
+      [1, -1].forEach(function (s) {
+        // made fast to ring bolts in her side beside the port, or on a pivot at its slide's fore end
+        var across = s * (port ? H.wide + 0.2 : H.outer), hb = 0.5 * h, ht = 0.34 * h, ub, ut;
+        if (port) {
+          var rail = drawnRailAt(hull)(gun.x_m).z - z - 0.08;
+          hb = Math.min(hb, rail);
+          ht = Math.min(ht, rail);
+          ub = withinHers(hull, gun, m, "breeching" + s, [across], [z + hb], 0.02);
+          ut = withinHers(hull, gun, m, "tackle" + s, [across], [z + ht], 0.02);
+        } else {
+          ub = ut = 0.25 * SLIDE_OF_PIVOT * gun.length_m;
+          hb = H.foot + 0.3 * c;
+          ht = H.foot;
+        }
+        var ring = H.aft + 0.36 * (H.fore - H.aft), high = 0.5 * (H.foot + H.high), by = s * (H.outer + 0.02);
+        var fast = at(ub, across, hb), cheek = at(own - was + ring, by, high), far = at(home + ring, by, high);
+        // the breeching: as long as brings the gun up run in, its slack lying on the deck in a bight
+        var long = len(sub(far, fast)), now = len(sub(cheek, fast)), slack = Math.max(long - now, 0);
+        var sag = Math.sqrt(0.375 * slack * Math.max(now, 0.3)), bow = Math.min(0.3, 0.2 * slack), run = [];
+        for (var k = 0; k <= ROPE_STEPS; k++) {
+          var w = k / ROPE_STEPS, q = lerp(fast, cheek, w), hang = 4 * w * (1 - w);
+          run.push(v(q[0] + d[1] * s * bow * hang, q[1] - d[0] * s * bow * hang, Math.max(q[2] - sag * hang, Math.min(z + 0.03, q[2]))));
+        }
+        run.push(at(own - 0.84 * c, 0, h));
+        lines.push({ of: "breeching", pts: run });
+        lines.push({ of: "tackle", pts: [at(ut, across, ht), at(own - was + H.aft + 0.2 * (H.fore - H.aft), by, H.foot + 0.25 * (H.high - H.foot))] });
+      });
+      return lines;
+    }
+    return { parts: parts, ropes: ropes };
+  }
+
   /** One gun's figures, its muzzle `out` metres outboard of where its bore meets the side. */
   function gunFigures(hull, gun, st, out) {
     var figs = gunFiguresAt(hull, gun, st, out);
@@ -5339,16 +5839,54 @@
     }
     var figs = [];
     var breech, muzzle;
+    /** The figures as they are laid in the WebGL view: the gun's solid in the stead of its plates,
+     *  each part of it on the first figure of its kind, the rest laid as nothing. */
+    function solidly(d) {
+      var S = gunSolid(hull, gun, st, m, { at: breech, d: d }), made = {}, laid = {};
+      function of(part) {
+        return function (fine) {
+          var name = fine ? "fine" : "far";
+          made[name] = made[name] || S.parts(fine);
+          return part ? made[name][part] : [];
+        };
+      }
+      figs.forEach(function (f) {
+        var part = { barrel: "iron", muzzle: "bore", carriage: "wood" }[f.part];
+        f.solid = of(laid[part] ? null : part);
+        if (f.part === "carriage" && !laid[part]) f.ropes = S.ropes;
+        laid[part] = true;
+      });
+      return figs;
+    }
+    /** The plate of the carriage a gun has come off, where it stands run in: a truck carriage thrown
+     *  over beside its gun, a slide or a swivel's stock in its place. */
+    function emptyCarriage() {
+      var on = gun.kind === "carronade" || gun.how === "pivot" || gun.how === "rail", half = (on ? SLIDE_SHARE : CARRIAGE_SHARE) * L * 0.5;
+      if (gun.how === "rail") half = YOKE_M / 2;
+      var by = on ? 0 : rb + 0.3, mid = gun.how === "rail" ? 0 : gun.how === "pivot" ? -RECOIL_SHARE.long * L : muzzleOut(gun, "run in") - L * (1 - TRUNNION_SHARE);
+      if (gun.how === "port" || gun.how === "over the rail") mid = Math.min(mid, withinHers(hull, gun, m, "plate", [0], heights(gun.deck_z_m, gun.axis_z_m - rb), SIDE_CLEAR_M) - half);
+      function at(u, z) {
+        return v(m.at[0] + m.d[0] * u + m.d[1] * by, m.at[1] + m.d[1] * u - m.d[0] * by, z);
+      }
+      var z1 = gun.deck_z_m + (on ? 0.5 : 1) * (gun.axis_z_m - rb - gun.deck_z_m);
+      return [at(mid - half, gun.deck_z_m), at(mid + half, gun.deck_z_m), at(mid + half, z1), at(mid - half, z1)];
+    }
     if (st.state === "dismounted") {
-      // off its carriage, on the deck at its port, tipped (§3.3)
+      // off its carriage, on the deck at its port, tipped (§3.3); a carronade or a pivot gun beside
+      // its slide, and a swivel on the deck under its rail
       var tip = (DISMOUNT_TIP_DEG * Math.PI) / 180;
       var dd = norm(v(m.d[0] * Math.cos(tip) + m.d[1] * Math.sin(tip), m.d[1] * Math.cos(tip) - m.d[0] * Math.sin(tip), 0));
-      muzzle = add(v(m.at[0], m.at[1], gun.deck_z_m + rb), mul(m.d, -0.3));
+      var deckZ = gun.how === "rail" ? deckAt(drawnProfile(hull), gun.x_m) : null;
+      if (deckZ === null) deckZ = gun.deck_z_m;
+      var aside = gun.kind === "carronade" || gun.how === "pivot" ? -2.2 * rb : 0;
+      var clear = gun.how === "pivot" ? -0.3 : Math.min(-0.3, withinHers(hull, gun, m, "down", [aside - rm, aside + rm], heights(deckZ, deckZ + 2 * rb), SIDE_CLEAR_M));
+      muzzle = v(m.at[0] + m.d[0] * clear + m.d[1] * aside, m.at[1] + m.d[1] * clear - m.d[0] * aside, deckZ + rb);
       breech = sub(muzzle, mul(dd, L));
       barrelQuads(breech, muzzle, rb, rm).forEach(function (q) {
         figs.push(fig("barrel", q));
       });
-      return figs;
+      figs.push(fig("carriage", emptyCarriage()));
+      return solidly(dd);
     }
     if (gun.how === "pivot") {
       var back = st.state === "run in" ? (RECOIL_SHARE[gun.kind] || 0) * L : 0;
@@ -5384,21 +5922,22 @@
       var across = mul(norm(cross(m.d, v(0, 0, 1))), YOKE_M / 2);
       var low = v(m.at[0], m.at[1], foot), high = v(m.at[0], m.at[1], under);
       figs.push(fig("carriage", [add(low, across), add(high, across), sub(high, across), sub(low, across)]));
-      return figs;
+      return solidly(m.d);
     }
     var trunnion = add(breech, mul(m.d, L * TRUNNION_SHARE));
     var len = (gun.kind === "carronade" || gun.how === "pivot" ? SLIDE_SHARE : CARRIAGE_SHARE) * L;
     var c0 = sub(trunnion, mul(m.d, len / 2)), c1 = add(trunnion, mul(m.d, len / 2));
-    if (gun.how === "port") {
-      // the carriage stays inboard of the side
-      var u1 = dot(sub(c1, m.at), m.d);
+    if (gun.how !== "pivot") {
+      // the carriage stays inboard of the side, at its foot as at its head, in a port or over the
+      // rail (carried fault 466)
+      var u1 = dot(sub(c1, m.at), m.d) - withinHers(hull, gun, m, "plate", [0], heights(foot, under), SIDE_CLEAR_M);
       if (u1 > 0) {
         c1 = sub(c1, mul(m.d, u1));
         c0 = sub(c0, mul(m.d, u1));
       }
     }
     figs.push(fig("carriage", [v(c0[0], c0[1], foot), v(c1[0], c1[1], foot), v(c1[0], c1[1], under), v(c0[0], c0[1], under)]));
-    return figs;
+    return solidly(m.d);
   }
 
   /** A shot hole's figure (§5): an octagon of its diameter on the drawn side at its place
