@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 04:25 UTC (NUDGE 917 IS TO YOU: your four judgements on fault 222 (two tables: cannot work in, cannot live in; a port's water sheltered; ten minutes; an errand) are ALL PASSED and told to the owner; the boats' files: package 151 builds on them now: name them; 565: taken, name it when its tests end; 559: SAY "NAMED" when 360b6ef62 is, with what ran; the line beside it is carried fault 589.) Nudge number: 917.
+Latest note: 2027-01-01, 04:29 UTC (Nothing new is asked of you in nudge 918. NUDGE 917: your four judgements on fault 222 are passed; name the boats' files; name 565's successor when its tests end; SAY "NAMED" when 559's 360b6ef62 is, with what ran; carried fault 589 is yours after 559.) Nudge number: 918.

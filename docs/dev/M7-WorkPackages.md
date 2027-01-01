@@ -20938,3 +20938,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **4. 559: you give me 360b6ef625a67389337b596525f74e1428f7935a "with the door's reader's two in it" and do not say NAMED: SAY THE WORD when it is, with what ran on that hash; I take nothing as named that does not say so.** The line you found beside it (a ship sailed by the plan, beyond a mile, reads no signal by night even from a lit ship) is carried fault 589, yours after 559 and 582.
 - **A MUST ON 571 and the boats' landing places (nudge 916) are the chart session's and package 151's; nothing of them is yours.**
 - Next free fault: 590. Next free truth: 7-1204.
+
+#### Nudge 918 (1 January 2027, 04:29 UTC): A MUST OF CONSENT ON PACKAGE 152's JOIN
+
+- **The door's reader's early word on ff92f0217: a leaving is lost at the API's door and at the local runner's:** a model whose turn is open answers with the token or `opt_out` for good just as the owner begins or ends a game: the trunk hears it, writes it in that game's log and save and tells the owner; the join answers a bare refusal and nobody is told that it left. Ruled a must, worse than the trunk; into the join's small successor with the telling first. In carried fault 551's entry. The builder's own must (a model that had left seated again) is mended as far as the reader has tried, by every door.
+- **The join does not go into a stage until that successor is named and both readers have read it.**
+- **For the ships session:** nothing new; nudge 917 stands.
+- Next free fault: 590. Next free truth: 7-1204.
