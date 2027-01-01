@@ -2819,15 +2819,9 @@ class Dealings:
             # the lee on to his course, and where in all that they will have her is not his to say
             # (ashore so at Toulon, three cables and a half ahead, and at Valletta, to leeward)
             brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
-            by_the_lee = units.wrap_pi(math.radians(ahead - lee))
-            on = units.wrap_pi(math.radians(brg - lee))
-            if any(
-                goes(
-                    over, lee + math.degrees(by_the_lee + k / 8.0 * (on - by_the_lee)), *PILOT_ROUND
-                )
-                is None
-                for k in range(9)
-            ):
+            first, last = (units.wrap_pi(math.radians(x - lee)) for x in (ahead, brg))
+            turns = [lee + math.degrees(first + k / 8.0 * (last - first)) for k in range(9)]
+            if any(goes(over, turn, *PILOT_ROUND) is None for turn in turns):
                 return None
         # riding to a stream she has its speed through the water to lose before she falls off
         run, took = PILOT_CASTS

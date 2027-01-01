@@ -665,6 +665,76 @@ def test_any_after_sail_is_taken_in_as_a_spanker_is(ship, words):
     assert said == [f"The pilot: {each} till she is clear." for each in words]
 
 
+def test_her_yards_are_left_braced_up_till_she_has_way_to_turn_to_a_freer_course(monkeypatch):
+    """Boxed off in Tabarka road with the wind abeam, she was trimmed at once for a course eleven
+    points from it: her sails shook, she came up into the wind, and went astern on to the sand."""
+    w = world_at(
+        {"lat_deg": 50.05, "lon_deg": -5.0},
+        heading=90.0,
+        speed=0.0,
+        wind=180.0,
+        chart="atlantic-east",
+        ports=["falmouth"],
+    )
+    w.submit("set the topsails")
+    w.run(300)
+    his, now = w.dealings, w.clock.tick
+    w.ship.dyn.heading, w.ship.dyn.u = math.radians(90.0), 0.05
+    ordered: list[str] = []
+    submit = his._submit
+    monkeypatch.setattr(
+        his, "_submit", lambda order, **kw: ordered.append(order) or submit(order, **kw)
+    )
+    his.conn_inward = False
+    his.conn_no_way, his.conn_trim_off, his.conn_trim_tick = now, math.pi, -(10**9)
+    his._conn_order(his.ports["falmouth"], math.radians(45.0), "his mark", now)
+    assert ordered == ["steer NE"]
+    his.conn_no_way, his.conn_trim_off = None, math.pi  # and with way on her she is trimmed
+    his._conn_order(his.ports["falmouth"], math.radians(45.0), "his mark", now)
+    assert ordered == ["steer NE", "steer NE", "trim sails"]
+
+
+def test_cast_away_from_his_course_he_wants_room_all_round_by_the_lee(monkeypatch):
+    """In the Grand Harbour, the wind SSE, he had her cast to larboard for a course to the north-
+    east; the hands were at her anchor, and she was on the St Elmo side before they wore her."""
+    from freesail.world import dealings
+    from freesail.world.sights import greenwich_time
+
+    road = {"lat_deg": 35.887, "lon_deg": 14.513}
+    w = world_at(road, heading=150.0, wind=150.0, chart="atlantic-east", ports=["valletta"])
+    his, when = w.dealings, greenwich_time(w)
+    his.conn_track, his.conn_i = his._outward_marks(his.ports["valletta"]), 0
+    assert his._room_to_cast(w.position, "larboard", False, when) is None
+    monkeypatch.setattr(dealings, "PILOT_ROUND", (1.0, 1.0))
+    assert his._room_to_cast(w.position, "larboard", False, when) is not None
+
+
+def test_where_his_way_ends_in_a_road_he_brings_her_up_there():
+    """The road of Verdon, before Royan, has the land beyond it and no open way on. Given up there
+    under sail, she was on the shore in seven minutes."""
+    w = world_at(
+        {"lat_deg": 45.562, "lon_deg": -1.0475},
+        heading=180.0,
+        speed=4.0,
+        wind=0.0,
+        chart="atlantic-east",
+        ports=["royan"],
+    )
+    w.submit("set the topsails")
+    _pilot_aboard(w, "royan")
+    w.submit("let the pilot take her out")
+    for _ in range(40):
+        w.run(60)
+        if not w.dealings.conn:
+            break
+    assert w.at_anchor and not events(w, "ship.aground")
+    assert "this is the road of Verdon, and my way ends in it; bring her up, sir." in " ".join(
+        _his_orders(w)
+    )
+    gives_up = events(w, "port.pilot_conn")[-1].text
+    assert gives_up.endswith("she is out in the road of Verdon, and yours at her anchor, sir.")
+
+
 def test_under_her_topsails_alone_he_has_the_jib_set_to_give_her_way():
     """With no jib nothing holds her head off: boxed off, she came up and fell aback again each
     four minutes for as long as she was watched."""
