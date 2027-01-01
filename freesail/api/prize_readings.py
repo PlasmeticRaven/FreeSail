@@ -59,7 +59,7 @@ def _prizes(world: Any, _: str | None) -> dict[str, Any] | None:
         w = (
             f"the {v.name}, {rec.get('how', 'taken')}, under "
             f"{rec.get('master') or 'a prize master'} "
-            f"with a prize crew of {number_words(int(rec.get('crew', 0)))} and "
+            f"with a prize crew of {number_words(P.crew_now(v, rec, world))} and "
             f"{number_words(int(rec.get('prisoners', 0)))} prisoners, {goal_words}, {company}"
             + (f", {where}" if where else "")
         )

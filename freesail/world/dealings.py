@@ -3363,6 +3363,8 @@ class Dealings:
         join: bool = False,
         loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = (),
         said: str = "",
+        lent: bool = False,
+        take: tuple[Any, ...] = (),
     ) -> tuple[str, dict[str, Any]]:
         """`send the boat to the <ship> [with <persons>] [for <persons>]`: the boat away
         to another hull lying within a boat's pull (`movement.BOAT_BETWEEN_NM`), the
@@ -3403,7 +3405,7 @@ class Dealings:
                 f"The {her} is {distance_words(metres)} off, beyond a boat's pull "
                 f"({BOAT_BETWEEN_NM:g} mile); close her first."
             )
-        if not carrying and not fetching and not hands:
+        if not carrying and not fetching and not hands and not take:
             raise OrderError(
                 f"Send the boat to the {her} with whom, or for whom? Say 'send the boat to the "
                 f"{her} with Mr Pope', or '... for Mr Pope'."
@@ -3432,12 +3434,16 @@ class Dealings:
             loads=tuple(loads),
             load_of=(1 + len(loads)) if moving else 0,
             her=her,
+            lent=lent,
+            take=take,
         )
         head = f"{boat.name[:1].upper()}{boat.name[1:]}"
         who = ""
         if carrying or hands:
             who = f" with {_and([p.name for p in carrying] + _hands_words(hands))}"
-        for_whom = f", for {_and([p.name for p in fetching])}" if fetching else ""
+            who += ", lent to her" if lent else ""
+        wanted = [p.name for p in fetching] + ([_take_words(take)] if take else [])
+        for_whom = f", for {_and(wanted)}" if wanted else ""
         # a ship the deck has no name for is said with her bearing and distance, the lookout's
         # (carried fault 514: "away for the frigate", of two frigates, said which to nobody)
         lies = _lies(world, target, her)
@@ -3482,6 +3488,8 @@ class Dealings:
         load_no: int = 1,
         load_of: int = 0,
         her: str = "",
+        lent: bool = False,
+        take: tuple[Any, ...] = (),
     ) -> tuple[int, int]:
         """One trip of the boat to another hull and back (`send_boat_to`, and each load after
         the first): her state, and her two jobs at the boat's pace (hoisted out, the pull,
@@ -3513,6 +3521,8 @@ class Dealings:
             loads=tuple(loads),
             load_no=load_no if load_of else 0,
             load_of=load_of,
+            lent=lent,
+            take=tuple(take),
         )
         for at, stage in ((alongside_at, "alongside"), (back_at, "back")):
             self.jobs.append(
@@ -3534,6 +3544,27 @@ class Dealings:
         if boat is None or not state.away or state.errand != "to_ship":
             raise OrderError("No boat of hers is away to another ship to recall.")
         mine = [j for j in self.jobs if j.kind == "boat_to" and j.hull == self.hull_id]
+        more = bool(state.take and state.take[1] != 0) or bool(state.loads)
+        if more and not any(j.payload.get("stage") == "alongside" for j in mine):
+            # RECALL ENDS EVERY ERRAND SHE IS ON (the lead's ruling of 1 January 2027): pulling
+            # back with a load and more to come, she was "pulling back already" and went again
+            # the second she was alongside, four times for four recalls. She comes home with
+            # what she has and is not sent again.
+            what = _take_words(state.take) if state.take else "the loads told off"
+            state.take = ()
+            if state.loads:
+                self._loads_stand_down()
+            text = (
+                f"{state.boat_name[:1].upper()}{state.boat_name[1:]} is {state.phase} with what "
+                f"she has, and is not sent again for {what}."
+            )
+            self._record(
+                Severity.NOTABLE,
+                "boat.returning",
+                text,
+                {"ship": str(state.to_hull), "errand": "to_ship", "recalled": True},
+            )
+            return text
         if not any(j.payload.get("stage") == "alongside" for j in mine):
             was = "is recalled" if any(j.payload.get("recalled") for j in mine) else None
             was = was or f"has been alongside the {state.to_name}"
@@ -3557,6 +3588,7 @@ class Dealings:
         state.landing = state.landing_of = ()
         state.fetching = state.fetching_of = ()
         state.joining = ()
+        state.take = ()  # the taking off too: she is not sent again when she is home
         state.phase = "pulling back to the ship"
         if state.load_of:
             self._loads_stand_down()
@@ -3675,6 +3707,8 @@ class Dealings:
                     data={"person": p.to_dict(), "ship": str(self.hull_id)},
                 )
             self.boat.fetching = self.boat.fetching_of = ()
+            if self.boat.take:
+                self._take_off(target)
             self.boat.phase = "pulling back to the ship"
             return
         if stage == "back":
@@ -3698,18 +3732,47 @@ class Dealings:
                 from freesail.world.musters import join
 
                 back = list(self.boat.hands)
+                # WHOSE THEY ARE IS ON EACH MAN (`Sailor.books`), read before they join: ours
+                # are in their watches again, another ship's are in our watches as they stand
+                # and on her books still, by whatever road the boat came back (her errand
+                # done, recalled, or the other ship gone from where she lay)
+                from freesail.world.musters import books_of
+
+                ours = [x for x in back if books_of(x) in ("", str(self.hull_id))]
+                theirs_by: dict[str, list[Any]] = {}
+                for x in back:
+                    if x not in ours:
+                        theirs_by.setdefault(books_of(x), []).append(x)
                 # told apart from a man of the same id come aboard meanwhile (a transfer the
                 # other way), by the ship they were bound for
                 join(own, back, came_from=str(self.boat.to_hull))
-                lines.append(
-                    (
-                        Severity.NOTABLE,
-                        "company.came_back",
-                        f"{_count_words(len(back), 'hand').capitalize()} came back aboard in "
-                        f"the boat; in their watches again.",
-                        {"hands": len(back)},
+                lent_home = bool(self.boat.take) and self.boat.take[0] == "ours"
+                for their_id, men in theirs_by.items():
+                    whose = _ship_name(hull_of(world, their_id)) if their_id else ""
+                    if not whose or whose == "other ship":
+                        whose = self.boat.to_name or "other ship"
+                    count = _count_words(len(men), "hand")
+                    lines.append(
+                        (
+                            Severity.NOTABLE,
+                            "company.taken_off",
+                            f"{count.capitalize()} of the {whose}'s came aboard in the boat: "
+                            "into our watches as they stand, and on their own ship's books.",
+                            {"hands": len(men), "of": their_id},
+                        )
                     )
-                )
+                if ours:
+                    count = _count_words(len(ours), "hand")
+                    said_of = (
+                        f"{count.capitalize()} of ours, lent to the {self.boat.to_name}, came "
+                        "home in the boat; in their watches again."
+                        if lent_home
+                        else f"{count.capitalize()} came back aboard in the boat; in their "
+                        "watches again."
+                    )
+                    lines.append(
+                        (Severity.NOTABLE, "company.came_back", said_of, {"hands": len(ours)})
+                    )
             if moving and self.boat.loads:
                 self._loads_stand_down()
             for pid, of in self.boat.each("people"):
@@ -3729,9 +3792,241 @@ class Dealings:
                         p.to_dict(),
                     )
                 )
+            still, her_name = self.boat.take, self.boat.to_name
             self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
             for severity, kind, text, data in lines:
                 self._record(severity, kind, text, data)
+            if still and still[1] != 0 and target is not None:
+                self._take_again(target, still, her_name)
+
+    # -- hands lent, taken off and sent home (package 151, S-B; carried fault 516) -----------
+
+    @property
+    def hands_of(self) -> dict[str, list[str]]:
+        """Another ship's hands in THIS ship's watches, by their own ship's id: the ids her
+        muster has them under. Lent to her, taken off their ship, or her captor's men in a
+        prize; on their own ship's books still. READ OFF THE MEN (`Sailor.books`), which each
+        carries with him, and kept nowhere else: a list kept here beside her boat was dropped
+        as the boat left and not put again when she was recalled. A game saved with that list
+        has it read on to the men once."""
+        from freesail.world.musters import books_of
+
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        sailors = list(getattr(crew, "sailors", ()))
+        old = self.__dict__.pop("_hands_of", None)
+        for their_id, ids in (old or {}).items():
+            for x in sailors:
+                if x.id in set(ids) and not books_of(x):
+                    x.books = str(their_id)
+        out: dict[str, list[str]] = {}
+        for x in sailors:
+            if books_of(x):
+                out.setdefault(books_of(x), []).append(x.id)
+        return out
+
+    def hands_here_of(self, their_id: str) -> list[Any]:
+        """The men of another ship's who are in this ship's muster now."""
+        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
+        ids = set(self.hands_of.get(str(their_id), ()))
+        return [x for x in getattr(crew, "sailors", ()) if x.id in ids]
+
+    def _in_loads(self, men: list[Any], carrying: list[Any]) -> tuple[Any, ...]:
+        from freesail.world.transfer import LOAD_MEN
+
+        room = max(1, LOAD_MEN - len(carrying))
+        chunks = [men[:room]] + [men[i : i + LOAD_MEN] for i in range(room, len(men), LOAD_MEN)]
+        return tuple(tuple(c) for c in chunks if c)
+
+    def lend_hands(
+        self, target: Any, n: int, carrying: list[Any], fetching: list[Any], said: str = ""
+    ) -> tuple[str, dict[str, Any]]:
+        """`send the boat to the <ship> with forty hands`: hands of ours LENT to her, in loads,
+        into her watches as they stand and marked ours; refused where she would be left unable
+        to be worked, or the fit hands at no work are fewer."""
+        from freesail.orders.errors import OrderError
+        from freesail.world.musters import draw, others_aboard
+        from freesail.world.transfer import _sail_hands, worked_by
+
+        own = self.world.own
+        # never another ship's men in our watches: they are not ours to lend (the draw went
+        # down our muster in its order, and lent the Juno's own hands back to her as ours)
+        men = draw(own, n, taken=others_aboard(own))
+        if len(men) < n:
+            raise OrderError(
+                f"Only {_count_words(len(men), 'hand')} of ours are fit and at no work to lend; "
+                "the boat is not sent."
+            )
+        going = {id(x) for x in men}
+        keeps = sum(1 for x in _sail_hands(own) if id(x) not in going)
+        if keeps < worked_by(own):
+            raise OrderError(
+                f"She would keep {_count_words(keeps, 'hand')} at her sail stations; she wants "
+                f"{_count_words(worked_by(own), 'hand')} to be worked. Lend fewer."
+            )
+        return self._hands_away(target, men, carrying, fetching, said, lent=True)
+
+    def send_hands_home(
+        self, target: Any, carrying: list[Any], fetching: list[Any], said: str = ""
+    ) -> tuple[str, dict[str, Any]]:
+        """`send the boat to the <ship> with her hands`: her hands in our watches go home."""
+        from freesail.orders.errors import OrderError
+
+        men = self.hands_here_of(str(target.id))
+        if not men:
+            raise OrderError(
+                f"None of the {_named(self.world, target, said)}'s hands are in our watches; the "
+                "boat is not sent."
+            )
+        # each carries her books with him: recalled, or the boat home with them because she
+        # is gone from where she lay, they are hers in our watches still
+        return self._hands_away(target, men, carrying, fetching, said, lent=False)
+
+    def _hands_away(
+        self,
+        target: Any,
+        men: list[Any],
+        carrying: list[Any],
+        fetching: list[Any],
+        said: str,
+        *,
+        lent: bool,
+    ) -> tuple[str, dict[str, Any]]:
+        from freesail.world.musters import keep_books, take_out
+
+        if lent:
+            keep_books(men, str(self.hull_id))  # ours, on our books wherever the boat takes them
+        first, *rest = self._in_loads(men, carrying)
+        out = self.send_boat_to(
+            target,
+            carrying,
+            fetching,
+            hands=first,
+            loads=tuple((chunk, ()) for chunk in rest),
+            said=said,
+            lent=lent,
+        )
+        take_out(self.world.own, men)  # every man told off out of our muster from the order
+        return out
+
+    def take_off(
+        self,
+        target: Any,
+        kind: str,
+        n: int,
+        people: bool,
+        carrying: list[Any],
+        fetching: list[Any],
+        said: str = "",
+    ) -> tuple[str, dict[str, Any]]:
+        """`send the boat to the <ship> for forty hands | her hands | her people | our hands`:
+        the boat goes for them and takes a load at her side each time, going again while any
+        are left and she lies within a pull. Whose word may take hands out of another ship is
+        the order's to judge (`orders.port`), not the boat's."""
+        from freesail.orders.errors import OrderError
+        from freesail.world import prizes
+
+        her = _named(self.world, target, said)
+        if kind == "hers" and prizes.is_prize(getattr(target, "vessel", None)):
+            # A PRIZE has no hands or people of her own to take off: her prize master and her
+            # prize crew are her captor's, on his books, and her own people are prisoners
+            # (they were brought off as "hands of the Fly's ... on their own ship's books",
+            # the prize master with them)
+            what = "people" if people else "hands"
+            raise OrderError(
+                f"The {her} is a prize: she has no {what} of her own to take off. Her prize "
+                "crew are her captor's ('for our hands' where they are ours), and her people "
+                "are prisoners ('take the prisoners aboard')."
+            )
+        if kind == "ours" and not target.dealings.hands_here_of(str(self.hull_id)):
+            raise OrderError(f"None of our hands are lent to the {her}; the boat is not sent.")
+        if kind == "hers" and not people and not _her_own_hands(target):
+            raise OrderError(f"The {her} has no hands of her own to take off.")
+        return self.send_boat_to(target, carrying, fetching, said=said, take=(kind, n, people))
+
+    def _take_off(self, target: Any) -> None:
+        """At her side: a load of the hands she was sent for into the boat (out of her muster),
+        and, where her people were asked for, her named people first, her captain the last of
+        all; said in her log."""
+        from freesail.world.movement import hull_name
+        from freesail.world.musters import keep_books, take_out
+        from freesail.world.transfer import LOAD_MEN
+
+        kind, n, people = self.boat.take
+        room = LOAD_MEN - len(self.boat.people)
+        theirs = getattr(target, "dealings", None)
+        if kind == "ours":
+            pool = theirs.hands_here_of(str(self.hull_id)) if theirs is not None else []
+        else:
+            pool = _her_own_hands(target)
+        came: list[Any] = []
+        if people and kind == "hers":
+            company = getattr(target, "people", None)
+            captain = getattr(company, "captain", None)
+            named = [
+                p
+                for p in (company.all if company is not None else ())
+                if p.aboard
+                and str(p.hull) == str(target.id)
+                and str(getattr(p, "home", "") or target.id) == str(target.id)
+                and not getattr(p, "confined_to", None)
+                and not getattr(p, "dead", False)
+            ]
+            # her captain the last of all: when no hand and nobody else is left in her
+            others = [p for p in named if p is not captain]
+            if not others and not pool and captain in named:
+                others = [captain]
+            for p in others[: max(0, room)]:
+                p.aboard = False
+                p.where = "boat"
+                p.port = None
+                self._into_the_boat(p)
+                came.append(p)
+            room -= len(came)
+        men = pool[: max(0, room)] if n < 0 else pool[: max(0, min(room, n))]
+        if men:
+            take_out(target, men)
+            keep_books(men, str(target.id))  # hers on her books; ours carry ours already
+            self.boat.hands = tuple(men)
+        left_n = n if n < 0 else max(0, n - len(men))
+        self.boat.take = (kind, left_n, people)
+        who = [p.name for p in came] + _hands_words(men)
+        if who:
+            target.record(
+                Severity.NOTABLE,
+                "company.went",
+                f"{_and(who)[:1].upper()}{_and(who)[1:]} went down into the "
+                f"{hull_name(self.world.own)}'s boat.",
+                data={"ship": str(self.hull_id), "hands": len(men), "persons": len(came)},
+            )
+
+    def _take_again(self, target: Any, still: tuple[Any, ...], her_name: str = "") -> None:
+        """The boat home with a load and more to come: away again for the next, while she has
+        any left and lies within a pull; else it is said why she is not."""
+        from freesail.orders.errors import OrderError
+
+        kind, n, people = still
+        theirs = getattr(target, "dealings", None)
+        if kind == "ours":
+            left = bool(theirs.hands_here_of(str(self.hull_id))) if theirs is not None else False
+        else:
+            company = getattr(target, "people", None)
+            aboard = [
+                p
+                for p in (company.all if (people and company is not None) else ())
+                if p.aboard and str(p.hull) == str(target.id) and not getattr(p, "dead", False)
+            ]
+            left = bool(_her_own_hands(target)) or bool(aboard)
+        if not left or getattr(getattr(target, "vessel", None), "done", False):
+            return
+        try:
+            self.send_boat_to(target, [], [], said=her_name, take=(kind, n, people))
+        except OrderError as e:
+            self._record(
+                Severity.NOTABLE,
+                "boat.stayed",
+                f"The boat is not sent again for {_take_words(still)}: {e}",
+                {"ship": str(target.id)},
+            )
 
     # -- the company moved by the boat (package 60, step 2) --------------------------------
 
@@ -3824,6 +4119,22 @@ class Dealings:
         if men:
             join(target, men, came_from=str(self.hull_id))
         self.boat.hands = ()
+        if men and self.boat.lent:
+            # LENT, never turned over (S-B): each man carries whose books he is on
+            # (`Sailor.books`), and her log says a loan: no articles signed, no books changed
+            n, of = self.boat.load_no, self.boat.load_of
+            part = (
+                f" (the {_ordinal_words(n)} load of {_count_words(of, 'load')})" if of > 1 else ""
+            )
+            target.record(
+                Severity.NOTABLE,
+                "company.lent",
+                f"{_count_words(len(men), 'hand').capitalize()} came aboard from the "
+                f"{_ship_name(self.world.own)}, lent{part}: into her watches as they stand, and "
+                "on their own ship's books still.",
+                data={"from": str(self.hull_id), "hands": len(men)},
+            )
+            return
         say_came_aboard(target, self.world.own, men, joined, self.boat.load_no, self.boat.load_of)
 
     def _next_load(self, target: Any) -> None:
@@ -3852,6 +4163,7 @@ class Dealings:
             load_no=n,
             load_of=of,
             her=self.boat.to_name,
+            lent=self.boat.lent,
         )
         who = _and([p.name for p in persons] + _hands_words(hands))
         name = boat.name
@@ -4349,6 +4661,32 @@ def _count_words(n: int, what: str) -> str:
     if not what:
         return count_words(n)
     return f"{count_words(n)} {what}" + ("" if n == 1 else "s")
+
+
+def _take_words(take: tuple[Any, ...]) -> str:
+    """What the boat is sent to take off, in the order's words."""
+    kind, n, people = take
+    if kind == "ours":
+        return "our hands"
+    if people:
+        return "her people"
+    return "her hands" if n < 0 else _count_words(n, "hand")
+
+
+def _her_own_hands(hull: Any) -> list[Any]:
+    """The hands of a ship's own muster who are not her named people's rows nor another ship's
+    men lent to her."""
+    from freesail.world.musters import books_of
+
+    crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+    theirs = getattr(hull, "dealings", None)
+    if theirs is not None:
+        theirs.hands_of  # noqa: B018  (a list of a game saved before read on to the men)
+    return [x for x in getattr(crew, "sailors", ()) if not x.post and not books_of(x)]
+
+
+def _ship_name(hull: Any) -> str:
+    return str(getattr(getattr(hull, "ship", None), "name", "") or "other ship")
 
 
 def _hands_words(hands: Any) -> list[str]:

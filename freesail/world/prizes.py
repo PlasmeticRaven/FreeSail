@@ -426,13 +426,33 @@ def prize_crew_size(captor_fit: int, prize_complement: int, doctrine: Any) -> in
 # -- the muster swapped ---------------------------------------------------------------------
 
 
+def crew_now(vessel: Any, record: dict[str, Any], world: Any = None) -> int:
+    """How many work a prize NOW: the men in her muster where she has a hull (her prize crew,
+    hands lent her since, fewer by those brought off), else the number put in her at the
+    taking (`record["crew"]`, which said "a prize crew of eight" with eighteen in her, and
+    with nobody)."""
+    hull = getattr(vessel, "crew", None)
+    if hull is None and world is not None:
+        from freesail.world.movement import hull_of
+
+        hull = hull_of(world, str(getattr(vessel, "id", "") or ""))
+    crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+    if crew is None:
+        return int(record.get("crew", 0) or 0)
+    return len(list(getattr(crew, "sailors", ()) or ()))
+
+
 def _draw_prize_crew(captor_hull: Any, n: int, party: list[Sailor] | None) -> list[Sailor]:
     """The men put aboard her: the party on her deck first (the boarders, whole and at no
     work), then the captor's fit seamen at no work by id, never a post, a marine or an idler
     (`musters.draw`, shared with package 60's transfer)."""
-    from freesail.world.musters import draw
+    from freesail.world.musters import draw, keep_books, others_aboard
 
-    return draw(captor_hull, n, party)
+    # never another ship's men in her watches, and each carries his captor's books into the
+    # prize and out of her (`Sailor.books`): a prize's crew is counted by them
+    men = draw(captor_hull, n, party, taken=others_aboard(captor_hull))
+    keep_books(men, str(getattr(captor_hull, "id", "")))
+    return men
 
 
 def _confine_people(hull: Any, tick: int) -> dict[str, str]:

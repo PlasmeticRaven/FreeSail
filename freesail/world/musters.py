@@ -71,6 +71,26 @@ def take_out(hull: Any, men: list[Sailor]) -> None:
             quarters.divisions[name] = [s for s in division if s.id not in ids]
 
 
+def books_of(man: Any) -> str:
+    """The id of the ship whose books a man is on where it is not the ship whose muster he is
+    in (`Sailor.books`); "" for a man of her own."""
+    return str(getattr(man, "books", "") or "")
+
+
+def keep_books(men: Any, hull_id: str) -> None:
+    """Men leaving a ship's muster who are not turned over (lent, taken off, a prize crew): each
+    carries her id as the ship whose books he is on, unless he carries another's already."""
+    for s in men:
+        if not books_of(s):
+            s.books = str(hull_id)
+
+
+def others_aboard(hull: Any) -> set[str]:
+    """The ids, in this hull's muster, of the men on another ship's books: not hers to lend."""
+    crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+    return {s.id for s in getattr(crew, "sailors", ()) if books_of(s)}
+
+
 def draw(
     hull: Any,
     n: int,
@@ -134,6 +154,8 @@ def join(hull: Any, men: list[Sailor], came_from: str = "") -> None:
                 s.id = f"{wanted}:{n}"
                 n += 1
         taken.add(s.id)
+        if books_of(s) == str(getattr(hull, "id", "")):
+            s.books = ""  # home: in the muster of the ship whose books he is on
         s.post = None
         s.at = None
         s.quarters = ""
