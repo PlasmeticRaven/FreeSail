@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 16:48 UTC (NUDGE 1035 IS TO YOU: the ceilings' commit 0e0ff921a is read and passed by the lead; your guns' join 3d7d1257c is taken and rides stage 20; the sweeps' 27 long days on Linux ALL PASSED, none moved; stage 19's second red is package 153's (a visitor's spoken line), not yours; name the tow's successor with its sample. NUDGE 1034: the play reader's must on the tow; the order of the sailing hashes.) Nudge number: 1035.
+Latest note: 2027-01-01, 16:58 UTC (NUDGE 1036 IS TO YOU: THE 27 LONG DAYS ON ddc4675d6 ALL PASSED ON LINUX, none moved: name it, or your join with the sweeps, as one hash with its list. Stage 19's six shards: 18,667 passed, 3 failed: your two sweeps (mended by 0e0ff921a) and one test of package 153's; the stage merges when package 153's small commit is named and read. NUDGE 1035: the ceilings' commit passed; the guns' join taken.) Nudge number: 1036.
