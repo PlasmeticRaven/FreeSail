@@ -9,3 +9,8 @@ seventy-four ((0.13, ' boat: the launch ahead on the tow-line, towing ahead to t
     acts same | on: same | 
     load, no checkpoint same | on: same | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules bc4e7d013cbe46ea).
 topsail-schooner ((0.97, 'at: the long-boat ahead on the tow-line, towing ahead to the NE (45°).'), "The Bess's long-boat hoisted in; her people aboard.", 'The boat: the long-boat at the booms.')
+topsail-schooner ((0.97, 'at: the long-boat ahead on the tow-line, towing ahead to the NE (45°).'), "The Bess's long-boat hoisted in; her people aboard.", 'The boat: the
+    load same | on: same | 
+    transcript same | on: same | 
+    acts same | on: same | 
+    load, no checkpoint same | on: same | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules bc4e7d013cbe46ea).
