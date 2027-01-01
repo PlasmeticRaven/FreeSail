@@ -1,0 +1,86 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+................x....................................................... [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.....................................                                    [100%]
+xdist groups: 30 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 313
+============================= slowest 40 durations =============================
+1115.05s call     tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+457.83s call     tests/test_known_truths.py::test_truth_7b_94_a_directed_voyage_saved_replays_to_the_same_log@test_known_truths.py::directed_day
+405.05s call     tests/test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile
+366.18s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12-heading]
+343.64s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-25]
+340.91s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-12-heading]
+330.17s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-20-38]
+328.96s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-rules]
+302.67s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12]
+301.46s call     tests/test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_shore
+289.43s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-20-38]
+217.33s setup    tests/test_known_truths.py::test_truth_7b_90_the_quiet_passage_raises_no_gale_above_the_briefs_force@test_known_truths.py::directed_day
+210.22s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[7]
+208.72s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-spar-rules]
+203.54s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo
+154.49s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-an anchorage]
+144.95s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-ferrol-ordinary]
+141.85s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-an anchorage]
+138.98s call     tests/test_stays_below.py::test_an_older_save_of_a_captain_left_below_brings_nobody_on_deck
+133.21s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-ordinary]
+132.91s call     tests/test_known_truths.py::test_truth_7_177_the_surgeon_returns_the_lightly_hurt_in_hours_and_days_and_not_the_badly
+122.42s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-an anchorage]
+119.21s call     tests/test_known_truths.py::test_truth_7_498_the_business_carries_the_alfaques_salt_to_barcelona
+116.73s call     tests/test_known_truths.py::test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the_land
+114.48s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-ordinary]
+110.88s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-lorient-ordinary]
+109.94s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-ordinary]
+96.08s call     tests/test_captive.py::test_the_parole_refused_asked_again_after_a_glass_and_given_by_rule_after_a_watch
+92.06s call     tests/test_known_truths.py::test_truth_7_155_the_squadron_keeps_its_line_at_far_detail_and_through_the_promotion
+91.42s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n0]
+91.01s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-consort-fake]
+90.63s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[checkpoint-an order his seat refuses]
+86.97s call     tests/test_known_truths.py::test_truth_7_382_the_player_at_the_prompt_reads_by_his_place
+85.31s call     tests/test_health.py::test_foul_water_puts_men_on_the_sick_list_at_the_morning_report
+82.25s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[fight-equal-rules]
+80.16s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-brest-ordinary]
+78.93s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_paused]
+76.56s call     tests/test_known_truths.py::test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads_back_unchanged
+62.15s call     tests/test_known_truths.py::test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_straggler
+58.41s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[one of before]
+2700 passed, 1 xfailed in 3988.61s (1:06:28)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5958 of 17386 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 0
