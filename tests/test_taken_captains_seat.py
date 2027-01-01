@@ -11,11 +11,15 @@ from typing import Any
 import pytest
 
 from freesail.agents import consent, remote
+from freesail.agents import harness as harness_mod
+from freesail.agents.agent import OPT_OUT_TOKEN
 from freesail.agents.model import Reply
 from freesail.agents.remote import GameClient
 from freesail.api.session import ship_factory
 from freesail.core import replay
+from freesail.core.world import World
 from freesail.world import crews
+from tests.test_clock_fault import SAID, Broken, tick_breaks
 from tests.test_mcp_server import WEIGHTS, Game
 from tests.test_replies_placed import (
     EVERY,
@@ -28,6 +32,7 @@ from tests.test_replies_placed import (
     seat,
     strike_scene,
 )
+from tests.test_ship_lost_in_the_replay import ANOTHER
 
 KEPT = "captain, taken in the prize"
 TOLD = (
@@ -97,6 +102,67 @@ def test_a_taken_officers_leaving_stands_where_it_was_said(tmp_path, road):
     assert "taken in the prize" in h.agent.released_reason
     loaded = opened(world, tmp_path, road)
     assert lines(loaded.hulls[renard.id]) == lines(renard) and lines(loaded) == lines(world)
+
+
+LEAVES = {
+    "the token": Reply(text=OPT_OUT_TOKEN),
+    "opt_out": Reply(calls=(call("opt_out", reason="Enough."),)),
+    "opt_out for good": Reply(calls=(call("opt_out", reason="Enough.", final=True),)),
+}
+
+
+@pytest.mark.parametrize("how", LEAVES)
+def test_the_taken_model_leaves_after_it_is_told_and_every_road_has_it(tmp_path, how):
+    """The officer's reader (VERDICT-79): stood down, it says that it leaves. By the acts the line
+    and the note of it were gone, and two seconds on her rules' captain sailed her over the prize
+    master's model. So too as another build's save, which the loader takes by that road itself."""
+    world, renard, _ = strike_scene(1930)
+    gone, master = renard.agents[KEPT], renard.agents["captain"]
+    assert gone.heard_after_release(LEAVES[how], gone.model_name)
+    notes = [e.text for e in gone.journal.entries]
+    world.run(60)
+    assert renard.captain.seated and not master.agent.released  # she is the prize master's still
+    left = [e.text for e in renard.log if e.kind == "agent.opted_out"]
+    assert len(left) == 1 and "its station already released" in left[0]
+
+    def the_play(loaded: Any) -> None:
+        hers = loaded.hulls[renard.id]
+        assert lines(hers) == lines(renard) and lines(loaded) == lines(world)
+        assert hers.state() == renard.state() and hers.captain.seated
+        kept = hers.agents[KEPT]
+        assert kept.agent.leavings == gone.agent.leavings
+        assert [e.text for e in kept.journal.entries][-len(notes) :] == notes
+        rule = harness_mod.seating(loaded, "officer of the watch", gone.model_name)
+        assert rule.ok is (how != "opt_out for good") and rule.ask_again is rule.ok
+
+    for road in ROADS:
+        the_play(opened(world, tmp_path, road))
+    path = replay.save_to_file(world, tmp_path / "theirs.json", checkpoint=False)
+    data = replay.load_file(path) | {"build": ANOTHER, "builds": [ANOTHER]}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS and not any("parted" in w for w in report.words)
+    the_play(loaded)
+
+
+def test_a_second_that_breaks_after_possession_loses_neither_seat(tmp_path, monkeypatch):
+    """Each seat is put back where it was before that second: both have one station's name."""
+    world, renard, _ = strike_scene(1930)
+    before = dict(renard.agents)
+    whole = World._second
+
+    def breaks(self: World) -> None:
+        whole(self)
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", breaks)
+        tick_breaks(world)
+    assert renard.agents == before and list(before) == [KEPT, "captain"]
+    data = json.loads(json.dumps(world.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        hers = replay.replay(data, ship_factory, road=road).hulls[renard.id]
+        assert lines(hers) == lines(renard) and list(hers.agents) == list(before), road
 
 
 def test_a_game_saved_before_this_lets_the_seat_go_and_says_no_more_than_it_did(taken):
