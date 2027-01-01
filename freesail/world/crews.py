@@ -755,15 +755,21 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
     """The stations held aboard the game's first hull when she is gone end with her, as a
     station ends with a death: the station stood down by the world with the reason, which
     the release's line says at every door ("The station is released: stood down by the world:
-    the <ship> has gone down." or "... is gone from the sea."). All but the director's, which
-    is of no ship and goes on (`Vessels._director_in_a_hull_gone`). Her hull is kept and has
-    no second of her own, so a station left held in her was never sampled again and never told
-    (carried fault 583)."""
+    the <ship> has gone down."). All but the director's, which is of no ship and goes on
+    (`Vessels._director_in_a_hull_gone`). Her hull is kept and has no second of her own, so a
+    station left held in her was never sampled again and never told (carried fault 583).
+
+    ONE REASON, AND NO OTHER (the owner's word of 1 January 2027, through the lead: a model
+    may be told "the <ship> has gone down"). Where she is gone and HAS NOT FOUNDERED, which no
+    play is known to bring about for the game's first hull, no station is stood down here and
+    no model is told anything by this: her stations are left as they were before this package
+    (held, and not sampled), which is carried fault 216's case."""
     from freesail.agents.agent import DIRECTOR
 
     name = str(getattr(getattr(crew, "ship", None), "name", "") or "ship")
-    sank = bool((getattr(getattr(crew, "ship", None), "extra", None) or {}).get("foundered"))
-    how = "has gone down" if sank else "is gone from the sea"
+    if not (getattr(getattr(crew, "ship", None), "extra", None) or {}).get("foundered"):
+        return
+    how = "has gone down"
     with world.as_hull(crew):
         for station, holder in list((crew.__dict__.get("agents") or {}).items()):
             agent = getattr(holder, "agent", None)

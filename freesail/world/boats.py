@@ -799,6 +799,13 @@ def _out_of_her_alongside(world: Any, hull: Any, ship_hull: Any, other: Any, sea
     if ship_hull is not None:
         lose_boat(world, ship_hull, "cast adrift", words, safe=safe)
     else:
+        # her ship is gone and her record is her own (`movement.record_of`): the loss is
+        # written there, as `lose_boat` writes it in her ship's (package 151)
+        from freesail.world.movement import record_of
+
+        own = record_of(world, hull)
+        if own is not None:
+            own.lost = "cast adrift"
         _looked_from_her(world, hull, None)
     text = f"{_cap(hull_name_of(hull))} {words}. {safe}."
     for deck in (hull, other):

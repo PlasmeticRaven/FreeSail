@@ -479,12 +479,17 @@ kept in. The half hours are written in her log while a director is seated there
 (`Vessels._director_in_a_hull_gone`). A stand-by "until noon" was not tried.
 
 *What a model is told when its ship founders.* ONE THING, and it is the release's own line at
-its door, in the frame the game had already. The only new words are THE REASON, which are the
-owner's to settle, and there are two:
+its door, in the frame the game had already. The only new words are THE REASON, and there is
+ONE, approved by the owner on 1 January 2027 (through the lead, 21:04 and 21:17): "the <ship>
+has gone down", where she foundered. WHERE SHE IS GONE AND HAS NOT FOUNDERED (no play of mine
+brings this about for the game's first hull) A MODEL IS TOLD NOTHING, to the letter: no
+station aboard her is stood down by this, and her stations are left as they were before this
+package, held and not sampled (carried fault 216's case). The second wording first written
+here, "is gone from the sea", was not approved and is taken out.
 
-- "the <ship> has gone down": she foundered.
-- "the <ship> is gone from the sea": she is gone and did not founder (no play of mine has
-  brought this about for the game's first hull; it is there so that the line is never false).
+"Foundered, and not aground" is asked in two lines of this package's own
+(`crews._sank_while_followed_and_is_left`, `crews.first_hull_given_up_at_the_load`) until the
+ships session's `boats.gone_down`, which says the same, is on the trunk: then they call it.
 
 Where each is read, all from the one field `agent.released_reason` ("stood down by the world:
 <reason>"): the outside door and the harbour's, at the model's next call of any kind: "The
