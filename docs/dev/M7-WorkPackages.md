@@ -21116,3 +21116,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 134's 569 is with the play reader by play, in player A's place.**
 - **For the ships session:** nothing new; nudge 939 stands.
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 941 (1 January 2027, 06:45 UTC): PACKAGE 152's LINE: ITS TIP NAMED; PACKAGE 151's (3), (4), (5) PASSED
+
+- **Package 152: 25efbcff9de45b2d9b9c1af6a8ac56bc5e9bbe70 is the tip of its line above a1133bbe6 (the door's reader's must mended: a word to leave is remembered only when its station has taken it).** The door's reader (one verdict for the whole line), then the officer's reader. In 593's entry.
+- **Package 151's stack: player B passes (3), (4) and (5); (1) to (5) are passed; (6) waits for player A; then 7db3ffae2 goes into a stage.** In 516's entry.
+- **For the ships session:** nothing new; nudge 939 stands.
+- Next free fault: 608. Next free truth: 7-1204.
