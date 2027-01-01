@@ -1879,6 +1879,36 @@ def test_a_door_hears_the_stop_where_the_harbours_own_ctrl_c_is_ignored(tmp_path
     assert said["lines"][-1].endswith(": stopped from the harbour. ==")
 
 
+def test_a_program_that_is_not_there_is_refused_where_ctrl_c_is_ignored(tmp_path, monkeypatch):
+    """The door's reader's finding on carried fault 640's mend: where the harbour's own Ctrl-C
+    is ignored a door is started through a line that takes the default back, and through it
+    a program that is not there "started" and ended with that line's traceback, where the
+    start was refused before. A program that is not there is started as it was, so the
+    start is refused as it was; one that is there goes through the line (on Windows
+    nothing is wrapped, and the refusal is the same)."""
+    import signal
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    real = signal.getsignal
+    monkeypatch.setattr(
+        harbour_mod.signal,
+        "getsignal",
+        lambda n: signal.SIG_IGN if n == signal.SIGINT else real(n),
+    )
+    gone = ["no-such-program-of-any-door", "--station", "watcher"]
+    assert harbour_mod._hearing_ctrl_c(gone) == gone
+    assert harbour_mod._hearing_ctrl_c(["./nope/prog"], None, tmp_path) == ["./nope/prog"]
+    there = harbour_mod._hearing_ctrl_c([sys.executable, "-c", "pass"])
+    if sys.platform.startswith("win"):
+        assert there == [sys.executable, "-c", "pass"]
+    else:
+        assert there[:2] == [sys.executable, "-c"] and there[3:] == [sys.executable, "-c", "pass"]
+    with pytest.raises(FileNotFoundError):
+        Door("d1", "local", "watcher", gone, cwd=tmp_path)
+
+
 def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
     """The closing line and the code are written under a lock (`Door._close`): her reader
     held inside the writing of the closing line while her state is asked for past the
@@ -2381,36 +2411,53 @@ def test_the_scenarios_plan_of_its_stations_and_the_other_captains_are_in_the_st
     assert game["chosen"]["plan"] == {} and game["captains"] == []
 
 
-def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(
-    port, client, monkeypatch
-):
+def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(port, client):
     """Carried fault 636 (player A, reading the boats' bundle): `game.captains` in the harbour's
     answer named every ship with a captain of her own by her true name, and the page drew a
     row for each: an enemy the lookout had only as "a cutter" among them. The player's tender
-    is listed at the opening and while the game runs (the deck has her name: she is under
-    its orders); the privateer is never listed while the deck has not her name."""
-    client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
-    assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Raven"]
-    with port.driver.lock:
-        port.driver.world.run(120)
-    assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Raven"]
-    # The opening's rule (a ship of the player's own nation, before anything is looked at) is
-    # the opening's only: once the clock has run, the deck's having her name is the whole of it.
+    is listed at the opening (the scenario's order that puts her under the ship's orders is
+    due, the clock not yet run) and while the game runs (she is under its orders); the
+    privateer is never listed while the deck has not her name for certain.
+
+    Carried fault 649 (the door's reader): a name hailed across the water lists nobody. An
+    honest stranger hailed was listed and a liar, who gives a name not hers, was not: the
+    list told the one from the other where the deck cannot. A friend who has answered the
+    private signal right is had for certain, and is listed."""
     from freesail.world import lookout
 
-    with monkeypatch.context() as m:
-        m.setattr(lookout, "name_had", lambda *a, **k: False)
-        assert client.get("/api/harbour/state").json()["game"]["captains"] == []
+    def listed() -> list[str]:
+        return client.get("/api/harbour/state").json()["game"]["captains"]
+
+    client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert listed() == ["Raven"]
+    with port.driver.lock:
+        port.driver.world.run(120)
+    assert listed() == ["Raven"]
     again = {"scenario": "data/scenarios/first-action.yaml", "lose_unsaved": True}
     r = client.post("/api/harbour/start", json=again)
     assert r.status_code == 200, r.text
-    assert client.get("/api/harbour/state").json()["game"]["captains"] == []
+    assert listed() == []  # at the opening nothing is listed by her nation, or at all
     w = port.driver.world
     with port.driver.lock:
         w.run(120)
     assert w.lookout.sail_name("sail:renard") == "a cutter"
-    assert client.get("/api/harbour/state").json()["game"]["captains"] == []
-    assert w.vessels.find("Renard") is not None  # she is there, and has a captain of her own
+    assert listed() == []
+    renard = w.vessels.find("Renard")
+    assert renard is not None  # she is there, and has a captain of her own
+    deck = str(w.own.id)
+    with port.driver.lock:
+        # hailed, she gives her own name: the deck has it, by her word only
+        w.lookout._sail_ident = {"sail:renard": {"name": "Renard", "how": "by hail", "tick": 120}}
+        assert lookout.name_had(w, renard, deck) and not lookout.name_sure(w, renard, deck)
+        assert port.harbour._captains(w) == []
+        # hailed, she gives another's: the same answer, so the list tells no liar
+        w.lookout._sail_ident = {"sail:renard": {"name": "Active", "how": "by hail", "tick": 120}}
+        assert port.harbour._captains(w) == []
+        # the private signal answered right: had for certain
+        w.lookout._sail_ident = {
+            "sail:renard": {"name": "Renard", "how": "by the private signal", "tick": 120}
+        }
+        assert port.harbour._captains(w) == ["Renard"]
 
 
 def test_only_a_seated_station_is_held_and_the_game_refuses_a_hostile_captains_seat(
