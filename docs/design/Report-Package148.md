@@ -2086,3 +2086,76 @@ No assertion is changed, added or taken out. What the test protects is kept whol
 **The mend of the transcript's placing** (carried fault 577 and the scene of section 90) is ruled its own hash above the trunk, after this tip; nothing of it is here.
 
 **What ran on the tree with the second merge under it** (910502538), Python 3.11, four workers: `ruff check .` clean; `ruff format --check .` 608 files clean; the guards by name with the thirty-one files of section 91: **1,322 tests, 1,322 passed, none failed, none skipped**; and the tests of `tests/test_known_truths.py` that speak of the forms, truth 7-469 among them. Not run on it: the fast tier whole (GitHub's run 53076289070 on bc6b95c9e, beneath this tip: its first Linux shard passed, 4,621 passed and 89 skipped; two were still running); the slow tests; `tests/test_trials_144.py`; Windows; no browser. **The long line's tip is the commit that adds this paragraph**; its commits are told apart in section 91.
+
+## 93. Carried fault 577: a station a replay has made ahead holds no seat yet (the lead's ruling of 1 January 2027, 03:50 UTC)
+
+**Its own hash above the trunk: ca4c137ff** (three commits above the trunk at b8cd89c3e: 2e5b951b6 the mend and the first two scenes, bf155ceb7 two more scenes, ca4c137ff words only), made in a scratch tree and merged into this line at addd01d22. Two files: `freesail/world/seats.py` and the new `tests/test_seats_made_ahead.py`. **The shared core (what a seat reads as held, in play and in every replay): two readers, the door's and the view's.**
+
+**577's own scene, run first, on the trunk's code with nothing of mine:** a brig put on the sea by the owner's order; a model seated as her captain and its door come; a minute on the same model seated as her lookout and its door come. Replayed by the TRANSCRIPT the second order reads "not carried out: The lookout of X is held by" that model, where the play had the seat held: another digest, other seats. By the ACTS the play's digest. As its finder said.
+
+**The cause, now seen in both scenes.** A replay by the transcript makes stations of the save ahead of their time, each to be seated where its door seated it: the player's ship's at the replay's beginning, and another ship's from the moment the first door comes aboard her (seen by a print at the look: her captain's station is not there until its own door; her lookout's is there from the captain's coming). The deck's readers have asked "is anybody there NOW" since nudge 555 (`Harness.awaited`, in `orders/stations.py`, `agents/harness.py`, `agents/director.py`). The seats did not: they asked only "a harness there, and not released".
+
+**The mend: one question in one place, `seats._there`,** which gives None for a harness that is `awaited`. It is asked at the four places the seats read a station: `holder_of_seat` (both Worlds: what `give_up`, the minute's look `enforce` and `used_words` read), `_held` (the refusal of a seat as held, another ship's; the player's ship's goes by `held_stations`, which already asks `started`), and the list in a ship's `unseat` of stations "seated by the owner". On this line, which has more, the seating rule's reading of a station's leavings asks it too (in the merge, addd01d22). `awaited` and not "its start still due": a station made in play and not yet at its first sample was there in play, and `awaited` says so by the count of inputs at its making.
+
+**Four scenes, each by both roads to the play's lines, digest and seats (eight tests); without the mend the four by the transcript are red and the four by the acts green:**
+
+| the scene | by the transcript before |
+|---|---|
+| two seats of one model in one other ship (577's own) | the second seat refused as held by that model |
+| a seat nobody has filled given up, and its own model seated there by hand in the same second (section 90's) | the station stood down by the order, before its door came |
+| her captain seated; a seat of one hour for her lookout whose door comes after more than an hour | the lookout's station stood down as spent at the hour from the order |
+| her captain under a seat; the ship's seats given up; her lookout taken by hand in the same second | the order named a lookout "seated by the owner" whom nobody had seated yet |
+
+Four plants, one at each place the question is asked, each caught by its own scene (the first run of the plants caught two of four; the third and fourth scenes were written for the two that were green).
+
+**A test of this line changed, old beside new** (`tests/test_unseat_replays_by_acts.py`, the unfilled seat taken by the seat's own model): old, `_the_same_by_both_roads(w, () if both else (replay.BY_ACTS,))`, the acts' road alone for that case, with a note that the transcript parted by nothing of that mend; new, `_the_same_by_both_roads(w)`, both roads in every case. What it protects is kept and widened.
+
+**Every shipped scenario with a seat, and every save in the repository that holds one: there is none.** By program over every `.json` and `.json.gz` that has inputs or a journal: no input is a `seat:` or an `unseat:`, no save has a seat held or a `seat_door`; the playtests' saves have the words "seat:" only in the director's brief. Of the scenarios only `data/scenarios/directed-passage.yaml` speaks of seats, in a comment on the owner's grant. So old beside new is the tests': the files that seat, direct and replay, below.
+
+**An older save with a station made ahead, tried on 577's scene:** with no `made_after_inputs` (no save of this scene has one: it is written only where an order came between a station's making and its first sample) and with `stationed_seq` taken out (a save from before package 138): the play's digest with the mend, another without it. With `stationed_after_inputs` taken out as well (a save from before package 37d, older than the seats themselves): another digest with the mend and without; no such save can hold a seat.
+
+**Is a station made ahead read as held anywhere OUTSIDE the seats? Yes, by reading; none tried, none mended here:**
+
+- `world/captive.py` (two places): "a model at her captain's station" keeps the captor's captain's rule for the prisoners' port, and the parole, from being done by the rules.
+- `world/people.py` (who is in command; who has the deck as an officer): a captain's harness there and not released is taken for the model commanding.
+- `world/crews.py` (a ship coming to full detail and going from it): "seated" makes the line urgent, and writes one more when she goes far.
+- `world/ships.py` (`kept_by_a_station`): a ship is kept in the world while a station in her is held. (She cannot have gone in play if a door came later, so this one cannot part.)
+- `agents/seat.py`: the player's own seat is refused where a model's harness is.
+- `agents/tools.py` (`state`): the list of stations told to a station names every harness there.
+- Already right: `orders/stations.py`, `agents/harness.py` (`holder_of`, `_stations_held`, `_station_held` of the readings), `agents/director.py` (both places), `agents/watches.py`.
+- The budget's look and the hours (carried fault 580) read through `holder_of_seat` and are within this mend. The page reads a played World, where no station is made ahead (`replay._none_to_come` at a hand-over).
+
+Each of the five is a scene of its own (a captor, a visit, a ship woken); whether any parts a replay is not known. For the lead to number or not.
+
+**Seen beside it, not mended:** `seat: <model> as <station> for half hours` is taken (the form reads a number in words) and held as a budget of 0 hours; its station is stood down at the first look, "the director's budget of 0 hours is spent".
+
+**The lead's 04:12, item 3** (the director unseating the same officer twice in one turn parts by the acts): not of this placing. The acts' road makes no station ahead, and this mend changes nothing by the acts (its four scenes were green by the acts before it). It is for the next hash of carried fault 564's line.
+
+**Carried fault 580 on the trunk, the lead's question: no, not as asked.** A seat's hours on the trunk are the GAME's seconds since its admission (`_spent`: `world.clock.tick - admitted`). A day with the game closed costs nothing, at the load or after: the game's clock did not run. What is counted is game time that runs with no session at the station, after a load or at any time, and on the trunk that is every hour since the admission whether a session is there or not.
+
+## 94. Carried fault 580: a seat is never ended by hours no session ran (the lead's ruling of 1 January 2027, 04:48 UTC)
+
+**Its own hash, on this line and not above the trunk: 37e54552b** (two commits above addd01d22: cdcbe402e the mend and its tests, 37e54552b its paragraph in `docs/agents/Harness.md`). It cannot stand above the trunk: what it mends is "the hours a session of the seat has run", which is this line's (the seat that waits, `idle`, `_run_s`); on the trunk a seat's hours are every game hour since its admission. **The shared core (the seats' spending, the replay's inputs, every driver's reading of a save): two readers.**
+
+**The fault, exactly.** A seat's hours are the GAME's seconds. A day with the game closed costs nothing. But a save holds the station as it stood, held and not released, and the session that sat there ended with the game that was closed: read again and played on, the clock ran the seat's hours with nobody there (tried, section 92: 0.2 of 1 hours at the load, 0.5 and 0.8 with no session, and at the hour the station stood down as spent).
+
+**Of the two costs, the first, made narrow: the load is an input of its own, and so is the session's coming back.** Why not the other (the idle seconds carried in the order's input from a tick the harbour stamps): (1) an API door's seat is taken again with no order at all, so there is no order's input to carry it; (2) between the load and the session's coming the minute's look must already leave the seat alone, and a game SAVED in that time and replayed would have no input yet to read the idle time from, so the replay would spend the seat where the play kept it; (3) the harbour is not the only reader of a save. What a save holds more is two small inputs, and only in a game that was read from a save while it held an admitted seat of hours.
+
+- `seats.left_unattended(world)`: every admitted seat of hours whose station is held and not released is marked from this second (`unattended`), and the input `{"seats_unattended": [keys]}` is kept. Called by `ui.console.start_world`, the one reading of `--load` for the console, the browser's server and a game the harbour starts.
+- `seats.taken` (the one rule of a station taken under its seat, which every door's taking passes at the desk): a seat so marked has the seconds since the mark added to its idle time, the mark taken off, and the input `{"seat_attended": key}` kept.
+- `seats._run_s`: while the mark stands, the hours are counted to the mark and no further. The budget line, the spending's words, the look, `spent` and `spent_or_nearly` (the last word's timing) all read it.
+- `core/replay.py`: the two kinds in `INPUT_KINDS`, each with its branch of `_give`. A build from before refuses such a save in words, by its own rule.
+- A seat of samples is not marked: only a session's samples spend it. A seat whose station is released is not marked: the look already counts that time as idle, or ends the seat.
+- No word is shown to any model by it. What the director is told of the hours is what stood at the load, until a session is there.
+
+**A save made before the mend** has no mark in it and needs none: it is marked when it is read.
+
+**Tests** (`tests/test_seat_hours_over_a_load.py`, seven): a seat of one hour with ten minutes used, saved, read by its checkpoint: eighty minutes with nobody there and the director is told "0.2 of 1 hours" throughout, the station held; a door comes, "Taken again under the director's seat"; thirty minutes more, 0.7; and it is stood down as spent when its sessions have run the hour. The two inputs, each at its tick. Without the mark the hours run on (the fault kept in sight). `start_world` makes the mark, and a second reading makes no second. A game saved after such a load, with nobody back and with a session back: by the transcript and by the acts the play's digest, seats and hours. A seat of samples not marked. A build from before refuses it in words. **Seven plants** (the freeze; the taking's effect; each input; the loader's call; the idle seconds; the unit), each caught.
+
+## 95. The small things of the lead's 04:12, on carried fault 564's line: 12c993def
+
+**One commit above 119e6d63b** (which stands above the trunk as it was at f5dd4c2e1), made in a scratch tree. `freesail/core/replay.py` and `tests/test_unseat_replays_by_acts.py`.
+
+1. **The door's reader's should:** after a replay by the acts, `copy.save()["station_acts"]` is the save's, whole and in its order, asserted in every case of the file. It was right; a plant that leaves the acts given early out of the record is caught by two tests. (By the transcript the record is made anew and differs from the play's in where one private count is written, `_start_after_inputs`, at a station's seating and at its next state: the trunk's own and none of this; told.)
+2. **The view's reader's two parts of the condition, a unit test each** (of `replay._unseated_by`): a station held by another model than its seat's, seated by hand, is not named; a station already released (stood down by the captain, before the minute's look) is not named; and the three kinds of input that carry an `unseat` are, where the seat's own model holds it. A plant at each part is caught.
+3. **The trunk's edge the view's reader found: MENDED HERE.** The director gives the same `unseat` twice in one turn. The acts' record keeps the officer's release where its state was next written, which is after the director's second order; the replay by the acts gave that second, refused order to a station still held, and it said a sentence more ("seated by the owner..."). The release is now given with the order that made it. Its test by both roads; the plant is caught. It is of the acts' record and not of the transcript's placing (section 93).
