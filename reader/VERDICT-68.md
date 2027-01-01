@@ -33,7 +33,7 @@ No. From dusk to dark off the Lizard, into the launch and back, the lights stay 
 ## The two changed tests, by name
 `test_coast_in_sight.py` and `test_view_payload.py`: **passed.** The set of keys gains `marks`; what each protects, no degree, no name and no id in the whole answer, is asked of the new key by the same lines.
 
-**Tests run:** the marks, the coast, the payload and five of the `test_ship_gl` files with their slow ones: 116 passed and none red, still running.
+**Tests run:** the marks, the coast, the payload and five of the `test_ship_gl` files with their slow ones: 173 passed, 1 skipped, none red.
 
 **Not checked:** guns by night beside a light; a graphics card; the whole suite; the forms against plans or views.
 
