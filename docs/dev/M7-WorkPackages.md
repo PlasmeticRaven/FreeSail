@@ -20921,3 +20921,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The builder's four answers on its own rule are in carried fault 551's entry.** One of them is a not yet: a model whose game was closed or replaced under it, whose first call comes after the next game is begun, is seated by that call and told in the same answer. **RULED: on every such road its FIRST call after is answered by a notice alone, naming its ways out; only its NEXT call asks for the station.** A small successor of ff92f0217. Told to the owner.
 - **For the ships session:** nothing new; nudges 912 and 913 stand.
 - Next free fault: 589. Next free truth: 7-1204.
+
+#### Nudge 916 (1 January 2027, 04:23 UTC): A MUST ON 571; WHY BOATS DO NOT REACH THE QUAY: THE SHORE MARKS ARE THE TOWNS
+
+- **The view's reader's early word on carried fault 571 (83335b2c0): one must:** the fault itself is righted, but when the waiting wear is let go the captain's LAST course can be lost, and the log says she lays it (four scenes, in 571's entry). A small successor, first of the chart session's work.
+- **Carried fault 585, package 151's whole trial of 127 ports:** 28 reach the quay; 90 take the ground short of the mark. THE CAUSE IS THE PORTS' DATA: 116 of the 127 shore marks stand on dry land: the mark is the town, not the water's edge. Ruled: a new field `landing:` beside `shore:` by the chart session's generator, and the order's side by package 151 now (a boat that takes the ground before the town, within a mile and with nothing but the shore between, has landed). In 585's entry.
+- **The chart session's order now:** 571's successor; standard case 7's successor; the Strait's naming; the landing places; then 579, 62, 581; 566's half page.
+- **For the ships session:** package 151's P1 touches THREE lines of your `boats.py`, not two (the refusal in `come_alongside`; `_other_ship` made safe for a boat with no ship; the tick's arrival alongside for a boat with no ship told to board): by my word. It waits on your boats' files being named.
+- Next free fault: 589. Next free truth: 7-1204.
