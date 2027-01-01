@@ -1865,6 +1865,12 @@ class Harbour:
             self.games += 1
         return {"lines": lines, "game": self.game_state()}
 
+    def no_game(self) -> str:
+        """Why no game is in play, "" while one is (`Desk.no_game`)."""
+        if self.started:
+            return ""
+        return "the harbour's game was ended" if self.games else "the harbour has begun none yet"
+
     def end(self, lose_unsaved: bool = False) -> dict[str, Any]:
         """The game in play ended, the harbour kept (the owner's note 2 of gate M7): the
         doors of the models' stations closed as the harbour closes one (`stop_door`), the
@@ -1918,8 +1924,10 @@ class Harbour:
                 before.setdefault(id(seat), len(getattr(seat, "saves", []) or []))
             # the doors first, the driver's lock not held: a door stopping asks the game to
             # release its station, and the release saves the station's record as it always has
+            self._sessions_close()
             for door in list(self.doors.values()):
-                if door.running:
+                # (and one whose session has ended and whose station is kept: package 152)
+                if door.running or self._keeps_for(door):
                     with contextlib.suppress(Exception):
                         self.stop_door(door.id)
             with self.driver.lock:
@@ -1935,8 +1943,10 @@ class Harbour:
             # a door begun from a page while the doors stopped (`start_door` takes no lock:
             # the clock's tending starts the director's under the driver's) is stopped too;
             # with no game in play none can begin after
+            self._sessions_close()
             for door in list(self.doors.values()):
-                if door.running:
+                # (and one whose session has ended and whose station is kept: package 152)
+                if door.running or self._keeps_for(door):
                     with contextlib.suppress(Exception):
                         self.stop_door(door.id)
             # the saves the stand-downs wrote, by the seats' own record of them (not by the
@@ -2923,6 +2933,21 @@ class Harbour:
             raise HarbourError(f"There is no door {ident} started from the harbour.", 404)
         return door
 
+    def _keeps_for(self, door: Door) -> bool:
+        """Whether the desk keeps the station of this door's session, which has ended."""
+        desk, launch = self.driver.desk, getattr(door, "harbour_mcp", "")
+        seat = desk.harbour_mcp_seat(launch) if desk is not None and launch else None
+        return seat is not None and desk._is_kept(seat)
+
+    def _sessions_close(self) -> None:
+        """The sessions of the models' stations are about to be stopped with the game, and not by
+        the owner's hand on one of them: said to the desk first, which lets each station go in
+        those words and keeps what it held (package 152)."""
+        desk = self.driver.desk
+        for door in list(self.doors.values()):
+            if desk is not None and (launch := getattr(door, "harbour_mcp", "")):
+                desk.harbour_mcp_stops(launch, closing=True)
+
     def stop_door(self, ident: str, by_owner: bool = False) -> dict[str, Any]:
         """A door stopped. `by_owner`: from the harbour's page, by the owner's own hand. The
         session of a director's seat stopped so is the owner's word, as a standing down by the
@@ -2936,6 +2961,9 @@ class Harbour:
             # a session that reports itself: the game is closed to it first, as at a
             # refusal, and not when its process has gone
             door._stop_asked = True
+        if door.harbour_mcp and self.driver.desk is not None:
+            self.driver.desk.harbour_mcp_stops(door.harbour_mcp)
+        if door.watch is not None:
             self._release(door)
         door.stop()
         self._release(door)
@@ -3017,7 +3045,9 @@ class Harbour:
         with self.driver.lock:
             if door.harbour_mcp:
                 self._player_codex.discard(door.id)
-                desk.close_harbour_mcp(door.harbour_mcp)
+                desk.close_harbour_mcp(
+                    door.harbour_mcp, by_itself=not (door._stop_asked or door._refused)
+                )
                 return
             seat = desk.seat_of_door(door.station, door.ship, door.seat)
             if seat is None or seat.released:
@@ -3044,6 +3074,7 @@ class Harbour:
         so is the wait for it here); then the stations a player's sessions held released,
         in the doors' order."""
         doors = list(self.doors.values())
+        self._sessions_close()
 
         def stop(door: Door) -> None:
             with contextlib.suppress(Exception):
