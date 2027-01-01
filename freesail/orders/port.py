@@ -556,6 +556,24 @@ def _beyond_her_pumps(hull: Any) -> bool:
     return st is not None and getattr(st, "pumps_lost_tick", None) is not None
 
 
+def _boat_sent_by_name(ship: Any, order: Any) -> Any:
+    """The boat of hers that `send the <boat> ...` names ("send the long-boat ashore"), or None
+    where the order says only "the boat"; refused in words for a boat she does not carry."""
+    from types import SimpleNamespace
+
+    from freesail.world.boats import boat_named
+
+    low = " ".join(str(order.said or order.text or "").lower().split())
+    m = re.match(r"send (?:the |a )?(?P<boat>[a-z' -]+?) (?:ashore|to|with|for|in)\b", low)
+    key = m.group("boat").strip() if m else ""
+    if not key or key == "boat":
+        return None
+    named = boat_named(SimpleNamespace(ship=ship), key)
+    if named is None:
+        raise OrderError(f"She carries no {key}; the boat is not sent.")
+    return named
+
+
 def _names(words: str) -> list[str]:
     out: list[str] = []
     for name in re.split(r"\s*,\s*|\s+and\s+", " ".join(str(words).split()).strip(" .")):
@@ -598,6 +616,12 @@ def execute(ship: Any, order: Order) -> Result:
                 text += f" ('{wants}' not carried out: {e})"
         return "port.pilot_answered", text, {"verb": verb, "level": 1} | data
     if verb == "send the boat":
+        named = _boat_sent_by_name(ship, order)
+        if named is not None:
+            # A BOAT NAMED IS THE ONE NAMED (carried fault 631; player A: `send the long-boat
+            # ashore` sent the jolly boat): her record takes the boat named, for the order
+            # given in this second (`Dealings.boat_spec`)
+            ports.__dict__["_boat_named"] = (named.id, int(world_of(ship).clock.tick))
         phrase = order.verb_phrase
         words = rest
         for lead in ("with the", "with", "for"):
