@@ -422,6 +422,43 @@ def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
         assert _whole(copy.agents[OFFICER]) == _whole(h), other
 
 
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize(
+    "told, back",
+    [
+        (["do not tack ship on any account"], True),
+        (["belay that"], True),
+        (["shorten sail", "belay that"], False),
+        (["tack ship", "belay that"], True),
+        (["tack ship"], False),
+        (["keep a good lookout"], False),
+    ],
+)
+def test_a_telling_takes_back_what_is_held_over_as_from_an_officer_there(
+    tmp_path, told, back, road
+):
+    """The officer's reader's fourth: the word was kept for whoever came, and his brief then said
+    both that he may tack ship and that he was told not to. It is kept still, and takes the leave
+    back where it would from an officer there; of itself it gives an empty station none."""
+    seated = Watch(tmp_path / "seated")
+    world = _opened(_closed(Watch(tmp_path)), road)
+    world.tick()
+    for words in told:
+        seated.g.world.submit(f"tell the officer: {words}")
+        line = world.submit(f"tell the officer: {words}").text
+    assert ("tack ship" not in seated.h.agent.leaves_said()) is back  # the rule it is held to
+    assert "the words are kept in its journal" in line
+    assert ("The captain's word to tack ship is taken back." in line) is back
+    h = _again(world)
+    assert Watch.held(None, h) == (True, True, [] if back else ["tack ship"])
+    after = tmp_path / "after.json"
+    replay.save_to_file(world, after)
+    for other in ROADS:
+        copy = _opened(after, other)
+        assert copy.log.digest() == world.log.digest(), other
+        assert _whole(copy.agents[OFFICER]) == _whole(h), other
+
+
 def _ended_at_the_harbour(tmp_path: Path, monkeypatch) -> Path:
     """The same watch in a real harbour's session, and the save its own end of the game left."""
     _yes(tmp_path)

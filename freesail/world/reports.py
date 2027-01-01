@@ -70,6 +70,7 @@ __all__ = [
     "allow_by_name",
     "disallow_by_name",
     "keep_captains_word",
+    "take_back_held_over",
     "leaves_of",
 ]
 
@@ -1320,6 +1321,25 @@ def keep_captains_word(
     if is_a_visitors(getattr(agent, "station", None)):
         return leave.Change((), ())
     return _his_word(ship, agent, words)
+
+
+def take_back_held_over(
+    ship: Any, agent: Any, words: str, speaker: dict[str, str] | None = None
+) -> Any:
+    """The captain's word to a station that nobody is at, heard against what is held over for the
+    model that was (`AgentState.held_over`): what it takes back of his leave is ended, as with an
+    officer there. It gives nothing new, since nobody is there to be told; but it counts as his
+    last word, which "belay that" is said of. Returns what it changed (`leave.Change`)."""
+    from freesail.world import leave
+
+    if not agent.held_over:
+        return leave.Change((), ())
+    was = {x.text: x for x in _kept(agent)}
+    change = keep_captains_word(ship, agent, words, speaker)
+    new = [x for x in _kept(agent) if x.text in change.given]
+    again = [was[x.text]._replace(n=x.n) for x in new if x.text in was]
+    _keep(agent, [*(x for x in _kept(agent) if x not in new), *again])
+    return change._replace(given=())
 
 
 def _his_word(ship: Any, agent: Any, words: str) -> Any:

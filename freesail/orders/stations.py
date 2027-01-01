@@ -1258,7 +1258,8 @@ def _keep_word(
     gate 5c's playtests, G17: the words were refused and lost): kept in the station's
     journal and passed to whoever takes it next, in its first sample; the log says so,
     under the speaker's own mark (package 68, R-13: "The captain to the captain" was
-    printed whoever spoke)."""
+    printed whoever spoke). What it takes back of what is held over there for the model that was
+    is ended, and said (package 152: `reports.take_back_held_over`)."""
     from freesail.agents.journal import WORD_KEPT_KIND, journal_of
     from freesail.orders.prompt import world_of
 
@@ -1270,6 +1271,13 @@ def _keep_word(
     if world is None or journals is None:
         raise OrderError(f"There is no {station} at the station; nobody has been stationed there.")
     journal = journal_of(world, station)  # the person's (package 45c)
+    ended = ""
+    last = (getattr(world, "agents", None) or {}).get(station)
+    if last is not None and last.agent.released:
+        from freesail.world import reports
+
+        change = reports.take_back_held_over(ship, last.agent, words, speaker)
+        ended = f". {change.words(station)}" if change.words(station) else ""
     if speaker is not None:
         if speaker["station"] == station:
             raise OrderError(f"The {station} tells itself nothing; tell another station.")
@@ -1282,7 +1290,7 @@ def _keep_word(
         return (
             "agent.told",
             f"{who}, {speaker['place']}, to the {station}: {words} (nobody holds the "
-            "station; the words are kept in its journal for whoever takes it)",
+            f"station; the words are kept in its journal for whoever takes it){ended}",
             {"station": station, "words": words, "kept": True, "speaker": speaker["station"]},
         )
     journal.append(
@@ -1291,7 +1299,7 @@ def _keep_word(
     return (
         "agent.told",
         f"The captain to the {station}: {words} (nobody holds the station; the words are kept "
-        "in its journal for whoever takes it)",
+        f"in its journal for whoever takes it){ended}",
         {"station": station, "words": words, "kept": True},
     )
 
