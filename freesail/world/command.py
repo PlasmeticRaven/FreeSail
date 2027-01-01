@@ -307,6 +307,9 @@ def take_up(
         _woken_at_her_anchor(root, hull, vessel)
     _seat_follows(root, person, hull)
     root.__dict__["_players"] = str(hull.id)
+    # who he is, kept beside which ship is his (carried fault 633): the ship may go from the
+    # sea under him, and "the player's person" was then taken to be whoever had the first hull
+    root.__dict__["_players_person"] = person
     # the hull he left, kept with no far brain, is woken within the range again
     # (`crews.switch`; the lead's review of 1eb18434: that hull alone, not any hull without one)
     left = list(root.__dict__.get(HULLS_LEFT) or [])

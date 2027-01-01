@@ -410,3 +410,30 @@ close ahead on the way to the Amazon: the men hold water ...". At Maddalena he h
 the rocks in the centre of Agincourt Sound with the lookout's warning in her log. He does not
 hold water for every shoal: sand and mud she touches without harm and is shoved off. Under the
 lug it is not built.
+
+**Which boat "the boat" is (carried fault 631; player B's must on 4e66a5657).** One rule for
+every work had put the jolly boat to the heavy work in the merchant brig and the polacre, and a
+save with her long-boat towing astern could not get her in again. As the lead ruled on the
+ships session's answer (Falconer 1780, LONG-BOAT; Luce 1866, 'Towing'): the heavy work is her
+largest boat's (the tow, the kedge, a boat veered astern, goods, hands moved by the load); a
+letter, an officer or the prices go in the boat `go to the boat` mans; and while a boat is out
+she is the one her record means. `tests/test_held_work.py` and `tests/test_boat_towed.py` are
+again as the trunk and the boats' files have them. The kedge is not weighed: her largest boat
+lays it out. One record still stands for all her boats: with one away, another is "away
+already" (each boat her own record is a later piece).
+
+**Who the player is when a second ship sinks under him (carried fault 633).** In the boat of a
+ship he had taken command of, sunk under him, the game took "the player's person" to be the
+officer left in his first ship, and `go to the cabin`, typed in the boat, sent that man below.
+Who he is is kept beside which ship is his.
+
+**Two of the players' small things.** A lost boat is sent to no ship (carried fault 15's new
+road: stove, she was refused the shore, taken for another ship, and came back whole). An
+officer sent by his post is fetched by it (carried fault 606: cured by the earlier asking of
+whose a man is before who he is; a test holds it).
+
+**Not in this bundle, one line each:** two officers picked up and then "whoever was in her is
+lost" with the oarsmen unsaid (603); a boat that catches a ship 22 miles off in 27 minutes with
+40 tons of tin (604); carried fault 594's scene was not played on this line (a launch that
+touched is now shoved off at once and does not lie aground for the hours that tired her people,
+which may be its cause: not shown).
