@@ -202,6 +202,31 @@ def test_the_captains_ordinary_orders_and_then_a_model_at_a_station(play, orders
     p.the_same_by_all_three_roads()
 
 
+@pytest.mark.parametrize("first_door", ["never came", "came"])
+def test_a_voice_given_up_and_seated_again_is_not_stood_down_before_its_door(play, first_door):
+    """`Stations.unbind` stands down whoever holds the station unbound. A person's voice seated
+    by the director; the seat given up, which unbinds the voice; the same person seated again,
+    and the door comes. By the transcript the voice's station made ahead for that later door
+    was STOOD DOWN by the unbinding ("stood down by the ship: the ... station is unbound"),
+    and was never seated. (The door's reader's plant at that line was green: no test held it.)"""
+    p = play()
+    p.world('person: make "Mr Veale", a merchant of fifty, ashore at Falmouth')
+    seat = f"seat: {MODEL} as Mr Veale for 5 samples"
+    p.world(seat)
+    p.d.tick(60)
+    if first_door == "came":
+        p.come("mr veale")
+        p.d.tick(60)
+    p.world("unseat: Mr Veale, enough")
+    p.d.tick(60)
+    p.world(seat)
+    p.d.tick(60)
+    p.come("mr veale")
+    p.d.tick(60)
+    assert not p.w.agents["mr veale"].agent.released
+    p.the_same_by_all_three_roads()
+
+
 # ---------------------------------------------------------------------------
 # A visiting captain who stands down aboard another ship (the door's reader's play, VERDICT-70)
 # ---------------------------------------------------------------------------
