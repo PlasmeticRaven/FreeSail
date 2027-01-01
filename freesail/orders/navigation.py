@@ -2059,8 +2059,9 @@ def check(ship: Any, order: Order) -> None:
         return
 
 
-def execute(ship: Any, order: Order) -> Result:
-    """Carry out a navigation order. The verb is the vocabulary's key."""
+def execute(ship: Any, order: Order, sail: Any = None) -> Result:
+    """Carry out a navigation order. The verb is the vocabulary's key. `sail`, to `give chase`: the
+    sail in sight herself (a `Sighting`) where another order has found her, in place of words."""
     verb = order.verb
     rest = (order.object or "").strip()
     if verb == "heave the log":
@@ -2215,7 +2216,9 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "give chase":
         world = _world_with_lookout(ship)
         lookout = world.lookout
-        sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
+        sighting = sail  # she herself, where the order that gives chase has found her
+        if sighting is None:
+            sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
         if sighting is None:
             # never a ship of ours, whom the order by her name refuses (the lead's nudge 408)

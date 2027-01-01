@@ -92,6 +92,20 @@ def _at_quarters(ship: Any) -> None:
         raise OrderError("The company is not at quarters: 'beat to quarters' first.")
 
 
+def whom_to_board(world: Any, words: str | None) -> Any:
+    """The sail in sight herself that `lay her aboard: <words>` is given of, as the guns find theirs
+    (`Lookout.meant`); refused, asking which, where the words answer to more than one (carried fault
+    565). None with no words, where none that may be fought answers, or for a ship of ours by her
+    name: the chase then takes its own, or refuses."""
+    lookout = getattr(world, "lookout", None)
+    if not words or lookout is None or lookout.ours_so_called(str(words), world):
+        return None
+    asked, sail = lookout.meant(str(words), world)
+    if asked:
+        raise OrderError(asked)
+    return sail
+
+
 def execute(ship: Any, order: Order) -> Result:
     from freesail.combat import boarding
     from freesail.combat.small_arms import kit_of, marines_of, musketry_of, small_arms_count
@@ -209,14 +223,9 @@ def execute(ship: Any, order: Order) -> Result:
         # the chase in hand is kept, else the nearest stranger: the mark engaged is she in
         # an action (the lookout's name for her is no mark of his to find by)
         which = order.object or None
-        lookout = getattr(world, "lookout", None)
-        asked = lookout.which_of(str(which), world) if which and lookout is not None else ""
-        if asked:
-            raise OrderError(asked)  # never one of two that the words answer alike (fault 565)
-        if which and lookout is not None and not lookout.ours_so_called(str(which), world):
-            which = lookout.meant(str(which), world)  # and she whom the question was not asked of
+        sail = whom_to_board(world, which)
         chase = replace(order, verb="give chase", verb_phrase="give chase", object=which)
-        kind, text, more = navigation.execute(ship, chase)
+        kind, text, more = navigation.execute(ship, chase, sail)
         ship.extra["laying_aboard"] = int(world.clock.tick)  # and by no order refused
         from freesail.orders.gunnery import told_apart
 

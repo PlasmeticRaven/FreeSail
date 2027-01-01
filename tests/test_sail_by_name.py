@@ -728,3 +728,50 @@ def test_the_boarders_go_to_the_one_the_question_was_not_asked_of(who):
     world = _fight(("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 3.0))
     told = world.submit(f"lay her aboard: {who}")
     assert _id_of(world, told) == "sail-1", told.text
+
+
+@pytest.mark.parametrize("nearer", ["the friend", "the enemy"])
+def test_a_sail_found_by_her_colours_or_her_name_is_the_one_every_order_goes_to(nearer):
+    """The play reader's must on 9c4fd5e7e: an enemy's frigate and a friend's on one bow, the
+    lookout's line the same for both but for the colours, and `lay her aboard: the French frigate`
+    went to the British one wherever she was the nearer: the sail found was put back into his line
+    for her, which has neither her colours nor her name, and the chase found again by that. Every
+    order goes to the one that is named, by her colours and by her name, the guns' and the
+    boarders' reply says whose colours she wears, and the keys read each order as it is carried
+    out."""
+    from dataclasses import replace
+
+    from freesail.orders.sails import named
+
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "britain", 31.0, 0.40))
+    look = world.lookout
+    judged = dict(zip(("sail-2", "sail-1"), (720.0, 760.0), strict=True))
+    if nearer == "the enemy":
+        judged = {"sail-1": 720.0, "sail-2": 760.0}
+    look.sightings = [
+        replace(s, estimate_m=judged.get(str(s.feature.modern), s.estimate_m))
+        for s in look.sightings
+    ]
+    lines = [i["words"].split(":")[0] for i in world.readings["strangers"]["items"]]
+    assert lines[0] == lines[1], lines
+    hers = {"sail-1": ("French", "Renard"), "sail-2": ("British", "Amelia")}
+    for vid, (_whose, name) in hers.items():
+        world.vessels.get(vid).name = name
+        known = {"name": name, "how": "hail", "tick": world.clock.tick}
+        look.__dict__.setdefault("_sail_ident", {})[f"sail:{vid}"] = known
+    for vid, (whose, name) in hers.items():
+        for who in (f"the {whose} frigate", f"the {name}"):
+            for order in (
+                "lay her aboard: {}",
+                "give chase to {}",
+                "make out {}",
+                "the glass on {}",
+                "engage {} to starboard",
+            ):
+                line = order.format(who)
+                assert named(world.ship, line) == [vid], line
+                told = world.submit(line)
+                got = _mark_of(world) if order.startswith("engage") else _id_of(world, told)
+                assert got == vid, (line, told.text)
+                if order.startswith(("lay", "engage")):
+                    assert f"under {whose} colours" in told.text, told.text

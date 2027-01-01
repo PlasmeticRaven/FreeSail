@@ -674,10 +674,12 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     ours = lookout.ours_so_called(words, world)
     if ours:
         raise OrderError(ours)
-    which = lookout.which_of(words, world)
+    which, sail = lookout.meant(words, world)
     if which:
         raise OrderError(which)  # never one of two that the words answer alike (fault 565)
     by_id = {str(i["id"]): i for i in items}
+    if sail is not None:
+        return str(sail.feature.modern), _name_of(world, by_id[str(sail.feature.modern)])
     named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world, True)]
     named = [i for i in named if str(i["id"]) in by_id]
     if not named:

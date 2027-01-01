@@ -1960,9 +1960,14 @@ class Lookout:
 
     # -- which of two, before the guns are laid (carried fault 565) ----------------------
 
-    def which_of(self, words: str, world: Any) -> str:
-        """For an order that lays guns or boarders on a sail: the question that is asked in its
-        place, where the words given answer to more than one; '' where one is plainly meant.
+    def meant(self, words: str, world: Any) -> tuple[str, Sighting | None]:
+        """For an order that lays guns or boarders on a sail: (the question that is asked in its
+        place, None) where the words given answer to more than one; ('', the sail herself) where
+        one is plainly meant; ('', None) where none that has not struck answers to them. The sail
+        is handed on as she is, and never by words for her again: put back into the lookout's line,
+        which has neither her colours nor her name, she was lost to the friend beside her, who was
+        the nearer (the play reader on 9c4fd5e7e: "lay her aboard: the French frigate" went to the
+        British one).
 
         One is, where she is the only one not struck that they answer to, whoever she is: a
         captain may have his reasons. She is too where she is near and every other they answer to
@@ -1986,25 +1991,15 @@ class Lookout:
             elif self._no_enemy(world, near):
                 asked = answer
         if not asked:
-            return ""
+            hers = {str(s.feature.modern): s for s in self.sightings if s.seen_as == "sail"}
+            return "", hers.get(str(answer[0]["id"])) if answer else None
         named = [self.told_apart(i, world) for i in asked]
         count = {2: "Two", 3: "Three", 4: "Four"}.get(len(asked), "Several")
         return (
             f"{count} sail answer to {quoted_words(words)!r}: {'; '.join(named[:-1])}; and "
             f"{named[-1]}. The order is given for none of them: say which, by her colours, her "
             "bearing or her distance."
-        )
-
-    def meant(self, words: str, world: Any) -> str:
-        """The lookout's own words for the one sail an order for the boarders is given of, where
-        `which_of` asks nothing: the nearest that the words answer to; the words as they are where
-        none does, for the order's own refusal."""
-        answer = self._fit_to_fight(words, world)
-        if not answer:
-            return words
-        i = answer[0]
-        kind = str(i.get("known") or "a sail").split(";")[0].split(",")[0]
-        return f"{kind} {i['relative']}, bearing {i['bearing']}, distant {i['estimate']}"
+        ), None
 
     def _fit_to_fight(self, words: str, world: Any, placed: bool = True) -> list[dict[str, Any]]:
         """The sails in sight the words answer to that have not struck, as `strangers` lists
