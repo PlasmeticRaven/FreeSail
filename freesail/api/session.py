@@ -68,6 +68,19 @@ def make_world(seed: int, ship_path: str | Path, scenario: Scenario | None = Non
     return world
 
 
+def _crew_of_her_nation(world: World) -> Any:
+    """The crew section her company is mustered from: for a ship put on the sea of a nation, with
+    that nation's names (carried fault 527: a British sloop of the corvette's build was commanded
+    by Captain Salvador). The file's names where the nation has no list of its own, and for the
+    scenario's own ship, whose nation is read from them."""
+    from dataclasses import replace
+
+    crew = world.ship.spec.crew
+    vessel = getattr(world, "vessel", None)
+    names = world.nations.names_list(str(vessel.nation)) if vessel is not None else ""
+    return replace(crew, names=names) if names and names != crew.names else crew
+
+
 def attach_crew(world: World) -> World:
     """Muster the ship's company and attach the watch routine, if the ship file has a crew."""
     ship = world.ship
@@ -76,7 +89,9 @@ def attach_crew(world: World) -> World:
         from freesail.crew.routine import Routine
 
         # The muster is a function of the seed, like everything else (spec M3 §2.4).
-        ship.extra["crew"] = muster(ship.spec.crew, world.rng.stream("muster"), ship_name=ship.name)
+        ship.extra["crew"] = muster(
+            _crew_of_her_nation(world), world.rng.stream("muster"), ship_name=ship.name
+        )
         # a merchantman's master and mate: the watch each heads, from her people file (package 75,
         # the lead's ruling 11 of 2026-11-13; `crew.hands.post_watch`), set only where the file
         # gives one, so that every other crew is mustered and pickled as before

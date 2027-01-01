@@ -390,3 +390,15 @@ Tests: `tests/test_ships_own_orders_153.py`, truths 7-1171 to 7-1173.
 **A fault of mine, found by the older tests and mended before the hash was named:** the new function for the side a ship bears on had the name of an older one in the same file, `_side_of`, and took its place, so that `engage` failed. Its name is `_side_a_bow_lies`. The tests of `engage` that stood already caught it (`test_signals`, `test_between_hulls`, `test_sail_keys_ours`); none of mine gave `engage`, for which there was no need beside theirs.
 
 The primer: chapter 11 (`steer <course>` and `full and by` while she fills away), chapter 15 (`chase the brig` is never a brig of ours while a strange one is in sight), chapter 22 (`fire a shot across the brig's bows`, from the side she bears on).
+
+## Group G: the world's ships and what they say (527, 533)
+
+**527.** A ship put on the sea is manned with her nation's names where the nation has a list; else with her file's. The scenario's own ship keeps her file's. A checkpoint keeps the people it has; a replay of an older save names a foreign ship's company anew.
+
+**533.** Her answer to a hail takes her voyage from her captain's intent, where its ports are known, and from the goal she was put on the sea with where not.
+
+**557, found on the way.** "On the King's service" was in the hail's table for every nation. `service` in `data/captains/hail.yaml` now has whose service it is by nation, and by the scene's date where the state changed its head: the French ("the Republic's" to 17 May 1804, "the Emperor's" after) and the Batavian (to 4 June 1806, "the King's" after). What the game knows of both: the vessel's nation, and the ship's own clock. A nation with no row of its own says "my country's". The dates are from memory, as the rest of that file is, and are marked so. "The French national corvette", in the same table, is left as it was.
+
+Tests: `tests/test_worlds_ships_153.py`, truths 7-1174 and 7-1175.
+
+**A test that held a name.** Three truths in `tests/test_mends_120.py` (7-709) are written round the brig's mate, "Mr Cannon", whom a British brig's company drew from the American list. Her people are named from the English list now and the mate drew another name; the tests give the mate that name by hand (`_mr_cannon`), and hold what they held. It wants a reader other than the builder.

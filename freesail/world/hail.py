@@ -849,7 +849,7 @@ def _fills(
     navy = str((table.get("navy") or {}).get(nation) or "the {kind} {name}").format(
         kind=kind, name=name
     )
-    goal = str(getattr(vessel, "goal", "") or "")
+    goal = _her_errand(world, vessel, other_world)
     voyage, voyage_short, frm = _voyage_words(world, vessel, goal, port, lying)
     description = str(vessel.what or vessel.description or "")
     deep = "deep" in description or "laden" in description
@@ -866,8 +866,11 @@ def _fills(
         captain = str(prize["master"])
     days = str(1 + rng.randrange(9))
     news = nations.wars_words() if nations is not None else "no news"
+    whose, state_ship = _service_of(world, nation)
     return {
         "navy": navy,
+        "service": whose,
+        "state_ship": state_ship,
         "name": name,
         "port": frm or port,
         "voyage": voyage,
@@ -879,6 +882,42 @@ def _fills(
         "news": news[:1].upper() + news[1:],
         "kind": kind,
     }
+
+
+def _service_of(world: Any, nation: str) -> tuple[str, str]:
+    """("the Emperor's", "a ship of the Emperor's"): whose service a nation's man of war is on, and
+    what she calls herself, by the table and the scene's date (carried fault 557)."""
+    table = _table().get("service") or {}
+    today = world.clock.ship_time.date()
+    for row in table.get(nation) or table.get("other") or ():
+        if row.get("until") is None or today <= row["until"]:
+            return str(row["whose"]), str(row["ship"])
+    return "my country's", "a man of war"
+
+
+def _her_errand(world: Any, vessel: Any, other_world: Any) -> str:
+    """The voyage she is on, in the words of a goal: by her captain's intent where the ports of it
+    are known, else her goal's (carried fault 533: every trader of the world's trade is put on the
+    sea with the goal "bound for Falmouth", which her intent's plan takes the place of and her
+    answer to a hail did not)."""
+    captain = getattr(other_world, "captain", None) if other_world is not None else None
+    intent = getattr(captain, "intent", None)
+    if intent is None:
+        intent = getattr(getattr(vessel, "brain", None), "intent", None)
+    goal = str(getattr(vessel, "goal", "") or "")
+    if intent is None or not getattr(intent, "destination", ""):
+        return goal
+    ports = getattr(getattr(world, "ports", None), "ports", None) or {}
+    features = getattr(getattr(world, "chart", None), "features", None) or {}
+
+    def named(where: str) -> str:
+        found = ports.get(where) or features.get(where)
+        return str(getattr(found, "name", "") or "")
+
+    to, frm = named(intent.destination), named(str(intent.origin or ""))
+    if not to:
+        return goal
+    return f"trading {frm} to {to}" if frm and frm != to else f"bound for {to}"
 
 
 def _voyage_words(
