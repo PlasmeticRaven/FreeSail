@@ -185,6 +185,8 @@ SEEN: dict[str, Any] = {
     "lights": None,
     "night_signals": dict.fromkeys(("shown", "since", "breaks_out")),
     "sweeps": dict.fromkeys(("number", "out", "manned", "stroke")),  # package 90, A7
+    # a boat's oars, as an eye has them: how many, out or laid in, and pulling
+    "oars": dict.fromkeys(("number", "out", "manned", "stroke")),
 }
 
 
@@ -249,6 +251,10 @@ def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[st
     sweeps = queries.sweeps_block(ship) if range_m <= LINES_M else None
     if sweeps is not None and sweeps["out"]:
         out["sweeps"] = sweeps
+    # her oars are as thin as her lines, and are made out as far
+    oars = queries.oars_block(ship) if range_m <= LINES_M else None
+    if oars is not None:
+        out["oars"] = oars
     return _seen(world, ship, out, range_m, made_out)
 
 
@@ -454,6 +460,7 @@ def ships(world: Any, most: int | None = None) -> list[dict[str, Any]]:
 DRAWN: dict[str, Any] = {
     "hull": {
         **dict.fromkeys(("length_waterline_m", "beam_m", "deck_height_m", "stations")),
+        "open": dict.fromkeys(("oars",)),
         "profile": {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")

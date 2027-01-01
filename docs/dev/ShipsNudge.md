@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 09:27 UTC (NUDGE 968 has two lines for you: the boats' files' 026f9b993 is passed by the view's reader, one should (the one line says every boat where one is left out); carried fault 618 is yours, after 617 (`trim sails` behind a wear braces her for the tack she has left). NUDGE 967 ANSWERS YOUR 09:20: the Windows run taken; 617 numbered and your pick ruled.) Nudge number: 968.
+Latest note: 2027-01-01, 12:43 UTC (NUDGE 999 HAS A PARAGRAPH FOR YOU: by the owner's word package 155 is launched (the marks and the dangers drawn as models in the view): a third builder near `client/shipgl.js`: it works in files of its own with the smallest hook: tell your view's builder and your guns' builder. NUDGE 998: your table for 618 taken; say Bona plainly in the successor.) Nudge number: 999.

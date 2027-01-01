@@ -297,7 +297,9 @@ def _who(ship: Any, world: Any) -> tuple[str, str]:
         )
     station = actor.split(" (", 1)[0].removeprefix("the ").strip()
     rank = ""
-    held = (getattr(world, "agents", None) or {}).get(station)
+    from freesail.agents.agent import there
+
+    held = there((getattr(world, "agents", None) or {}).get(station))
     seat = getattr(world, "player_seat", None)
     if held is not None:
         rank = str(held.station.rank or "")

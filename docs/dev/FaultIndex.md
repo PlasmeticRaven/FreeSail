@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 91 | 51 | 35 | 135 |  | 423 |
-| IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
+| OPEN | 125 | 93 | 51 | 35 | 135 |  | 439 |
+| IN HAND | 45 | 5 |  | 1 | 1 | 2 | 54 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 179 | 98 | 51 | 38 | 137 | 115 | 618 |
+| **All** | 197 | 100 | 51 | 38 | 137 | 115 | 638 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -655,6 +655,26 @@
 | 616 | an observed game stops with an error after follow, save, open by the checkpoint, follow nobody | OPEN | package 154 (a small hash) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader; the trunk's) |
 | 617 | weighed on the tack the tide has not cast her on, she makes a stern-board towards the land and strikes (Ceuta) | OPEN | the ships session (after 613) | 8b |  | entry says (numbered by the lead, 1 January; the ships session; the trunk's) |
 | 618 | trim sails ordered with a course she must be worn for braces her for the tack she has left (aback at Gaeta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
+| 619 | the hail, the boat sent and the boat pulled tell where a hidden ship is and steer for her | OPEN | package 154 (step 3) | 8c |  | entry says (numbered by the lead, 1 January; player B; older than step 2) |
+| 620 | a boat away on an errand when the sea gets up is neither warned nor lost, where a crewed boat is lost in ten minutes | OPEN | the ships session with package 151 (when errands' boats are hulls) | 8c |  | entry says (numbered by the lead, 1 January; the play reader; by judgement (d) of 222) |
+| 621 | `tell Mr Pearce you may work the ship` gives nothing and says nothing | OPEN | package 153 (after group B) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
+| 622 | "aye", "yes" and "very well, Mr Pearce" at the prompt are refused as no sail order with the officer's question hanging | OPEN | package 153 (after group B) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
+| 623 | the captain below takes the deck back and turns in: nobody awake has the deck, and no line says so | OPEN | package 153 (group B if small, else first after) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
+| 624 | another ship's person aboard a ship that sank is set dead but not by the death's road (muster, station, command) | OPEN | package 151 (after 222's successor) | 8b |  | entry says (numbered by the lead, 1 January; package 151's builder, of its own piece) |
+| 625 | the line said at a save's opening about the guns names every crewed ship | OPEN | the ships session (may ride its next bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's; found beside nudge 976's must) |
+| 626 | seven port tracks pass within the game's striking distance of a danger, and the tracks' test does not see them | OPEN | the chart session (with its tracks' bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's; the chart's reader's VERDICT-38) |
+| 627 | GRAVE: a model that leaves again after a yes is seated by that yes, unasked | IN HAND | package 152 (above its small thing; two readers) | 8b |  | entry says (numbered 1 January 2027; found by package 152 in play) |
+| 628 | the captain is told of his own lost first ship as of an enemy | OPEN | package 151 (with who is saved) | 8b |  | entry says (numbered 1 January 2027; player B's verdict on 573) |
+| 629 | a scenario's ship keeping a station within 90 miles stops the game from starting | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; player B's verdict on 573) |
+| 630 | the owner's wish: a ship aground may be towed off by her boats | OPEN | the ships session (after its boats' bundle) | 8b |  | entry says (the owner, 1 January 2027; the physics, by the owner's asking) |
+| 631 | the heavy work goes to the smaller boat in the merchant brig and the polacre (package 151's bundle; not on the trunk) | IN HAND | package 151 (in its join) | 8b |  | entry says (numbered 1 January 2027; ruled on the ships session's answer) |
+| 632 | a director's seat of hours that ends on a bell parts by the acts | OPEN | package 148 (its next bundle) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-73; the trunk's) |
+| 633 | when a second ship the captain commands sinks under him, the player's person becomes the first ship's officer | OPEN | package 151 (with 583, its next bundle) | 8b |  | entry says (numbered 1 January 2027; player B; the trunk's) |
+| 634 | a model asked its consent at one station that meanwhile leaves another and then says yes is met by an error in place of words | IN HAND | package 152 (its successor) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-75; the trunk's) |
+| 635 | a far ship under a commodore who obeys the night signal to alter the course stops the game with an error | IN HAND | package 153 (its second bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's) |
+| 636 | the harbour's answer to an opened game lists the game's captains by ship, an enemy under false colours among them | OPEN | package 148 (its next bundle; to look first) | 8b |  | entry says (numbered 1 January 2027; player A; the trunk's) |
+| 637 | out of Falmouth at seed 23 the rules captain takes the ground in the bay, never having tacked | OPEN | package 134 (with 500 and 567) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
+| 638 | a wear or a tack begun in the second the last wear ended is steered against by the standing order 'by the wind' and fails | OPEN | the chart session (with 571) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
 
 ## List 1: open, with nobody
 

@@ -409,8 +409,9 @@ def _course_for_port(root: Any, captor: Any, captor_hull: Any, record: dict[str,
     from freesail.world.prizes import _doctrine, _port_for, _th
 
     agents = getattr(captor_hull, "agents", None) or {}
-    held = agents.get("captain")
-    if held is not None and not getattr(held.agent, "released", False):
+    from freesail.agents.agent import holds_now
+
+    if holds_now(agents.get("captain")):
         return  # a model at her captain's station does this by its own orders, or not
     doctrine = _doctrine(captor)
     rule = str(_th(doctrine, "prisoners_landed", "the first friendly port") or "")
@@ -772,8 +773,9 @@ def _parole_minute(hull: Any, tick: int) -> None:
     if pris is None or not pris.parole:
         return
     agents = getattr(hull, "agents", None) or {}
-    held = agents.get("captain")
-    model_holds = held is not None and not getattr(held.agent, "released", False)
+    from freesail.agents.agent import holds_now
+
+    model_holds = holds_now(agents.get("captain"))
     vessel = getattr(hull, "vessel", None)
     accepted = bool(_th(_doctrine(vessel), "parole_accepted", True)) if vessel is not None else True
     asked = hull.ship.extra.setdefault("parole_asked", {})

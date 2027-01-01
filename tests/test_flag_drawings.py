@@ -277,6 +277,7 @@ def test_a_hoist_holds_its_flags_in_order_uppermost_first():
     ]
     assert h("telegraphic", "britain", (1987,))[:2] == ["telegraph flag", "thousand pendant"]
     assert h("answer", "britain") == ["answering pendant"]
+    assert h("answer", "britain", shown="one light") == []  # by night, and no flag
     shown = "a blue pendant at the fore yardarm, with the ensign at the mizen peak"
     assert h("reply", "britain", shown=shown) == ["blue pendant"]
     assert h("night", "britain", shown="two lights horizontal at the mizen peak") == []
