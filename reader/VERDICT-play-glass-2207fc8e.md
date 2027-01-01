@@ -39,7 +39,7 @@ The chase goes the same way: said apart, 70 on the trunk and 0 here in words jus
 - **But where the two are said alike and she has since closed, it is WORSE than the trunk.** The enemy no longer fits the distance said and the friend still does, so the rule picks the friend; the trunk took the nearer, who is the enemy. 19 places of 300.
 - The same happens less often to two said apart: the enemy, "distant a mile", is at nine cables three minutes later, and a friend is now the one at "a mile". I saw both `engage` and the chase go to the friend there, and the trunk take the enemy. "The French frigate" took the enemy every time.
 
-I do not call it a must, for the gain is some times the loss on the same road, and words just read are never wrong where the two can be told apart. Weigh that yourself: this is the nearest thing to one I found.
+I do not call it a must, for over the whole road the gain is larger than the loss at every age, and words just read are never wrong where the two can be told apart. Weigh that yourself: this is the nearest thing to one I found.
 
 Where nothing in sight fits the words, the order says so: "Nothing in sight answers to ...".
 
