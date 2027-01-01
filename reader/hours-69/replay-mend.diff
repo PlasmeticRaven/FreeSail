@@ -1,0 +1,14 @@
+diff --git a/freesail/ui/console.py b/freesail/ui/console.py
+index bb574eace..42cb7e5ec 100644
+--- a/freesail/ui/console.py
++++ b/freesail/ui/console.py
+@@ -1020,6 +1020,9 @@ class Console(FaultKeeper):
+         self._detach()
+         self._view = RollupView()
+         self.world = world
++        from freesail.world import seats as seats_mod
++
++        seats_mod.left_unattended(world)  # no session is at any station of a game just read
+         self._let_go_of_fault()
+         if self.desk is not None:
+             self.desk.mark(self.world)  # its default saver (package 117)
