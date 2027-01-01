@@ -96,3 +96,17 @@ def test_a_fog_come_down_while_the_captain_is_in_his_boat_is_come_down_for_his_s
     assert ship.conditions.visibility == w.conditions.visibility == "a cable"
     assert not [s for s in ship.lookout.sightings if s.seen_as == "sail"]
     assert [e for e in ship.log if e.kind == "lookout.sail_lost"]
+
+
+def test_the_pin_outlives_the_ship_the_game_began_with(in_a_fog):
+    """Her body gone from the sea, the first hull keeps the game's scenario still (package 60: she
+    is never given up), and the sky it pins with it."""
+    w = in_a_fog
+    first = w.first_hull
+    w.follow("Betsey")
+    w.run(60)
+    first.vessel.done = True
+    w.run(600)
+    assert w.first_hull is first and w.own is not first
+    now = w.conditions
+    assert {"sky": now.sky, "weather": now.weather, "visibility": now.visibility} == FOG
