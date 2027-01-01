@@ -92,7 +92,9 @@ log, and the order given again held (`p20`). But it is worse than the trunk, on 
 
 ## Tests (`--slow`, two workers, on the top)
 
-@@TESTS@@
+776 passed, 6 skipped, none failed: the five new files, and the files of boats, tows, letters, people, visitors, prizes,
+captives, hails, the lookout's words, world orders and the standard cases of people. No test holds the must. The pinned days
+and the rest of the slow tier were not run.
 
 ## Not played
 

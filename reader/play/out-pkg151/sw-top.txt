@@ -6,3 +6,16 @@
         says: Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 1c554d5ef3bdaa4d).
    letters | load_report:checkpoint | same at the save: True | 600 s on: True
    letters | transcript | same at the save: True | 600 s on: True
+   letters | acts | same at the save: True | 600 s on: True
+   letters | load_report:replay | same at the save: True | 600 s on: True
+        says: Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 1c554d5ef3bdaa4d).
+   people_across | load_report:checkpoint | same at the save: True | 600 s on: True
+   people_across | transcript | same at the save: True | 600 s on: True
+   people_across | acts | same at the save: True | 600 s on: True
+   people_across | load_report:replay | same at the save: True | 600 s on: True
+        says: Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 1c554d5ef3bdaa4d).
+   two_sails_words | load_report:checkpoint | same at the save: True | 600 s on: True
+   two_sails_words | transcript | same at the save: True | 600 s on: True
+   two_sails_words | acts | same at the save: True | 600 s on: True
+   two_sails_words | load_report:replay | same at the save: True | 600 s on: True
+        says: Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 1c554d5ef3bdaa4d).
