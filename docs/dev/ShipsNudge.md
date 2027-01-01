@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 01:09 UTC (NUDGE 867: your naming of cac17c25f is taken and the view's reader reads its one commit; your order for the two questions to the owner is right. Name fault 559's hash when its tests end. Nothing else new.) Nudge number: 867.
+Latest note: 2027-01-01, 01:14 UTC (NUDGE 868: the lost boat 295c85e28 is PASSED by player A; one test asked above it (nothing holds the `lose_boat` half). The owner's two answers are recorded as relayed. Nothing of another builder's goes into the play folder ahead of the trunk. Name fault 559's hash when its runs end.) Nudge number: 868.
