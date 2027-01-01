@@ -5,7 +5,7 @@ Python 3.11.18. `tests/test_ground.py`, `test_tow.py` and `test_boat_in_a_sea.py
 ## The must
 
 **The tow is refused for a rounding, in untrue words, over much of a level bank.**
-"She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into." I had it at 51 places of 204, all but one of them the cutter's. At 46 of the 50 cutter's places there is better water within a cable, and her people find it if she is asked a thousandth of a millimetre less draught. Two of them:
+"She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into." I had it at 51 places of 216, all but one of them the cutter's. At 46 of the 50 cutter's places there is better water within a cable, and her people find it if she is asked a thousandth of a millimetre less draught. Two of them:
 
 | The cutter, near Plymouth, 03:00 | The least water under her keel, more by | Moved a yard |
 |---|---|---|
@@ -25,12 +25,12 @@ My own count, 200 minutes each, alone and towed: my old draw on Falmouth bank (t
 | Falmouth, cutter | 32 | 21 | 11 | 0 | 0 |
 | Falmouth, frigate | 55 | 34 | 21 | 0 | 0 |
 | Plymouth, cutter | 17 | 14 | 3 | 0 | 0 |
-| Plymouth, frigate | 28 | 11 | 17 | 0 | 0 |
+| Plymouth, frigate | 39 | 17 | 22 | 0 | 0 |
 
 - At one more she was off for her boat and not alone.
 - Every ship refused the tow floated alone as she would have, to the minute.
-- She took the ground again 366 times for 336 alone.
-- **The two later in the builder's forty:** I have none in 132, so I call them the sea and not a must. The one that floated twelve minutes sooner and was set on the next lip is a captain who has made no sail and let go no anchor.
+- She took the ground again 381 times for 354 alone.
+- **The two later in the builder's forty:** I have none in 143, so I call them the sea and not a must. The one that floated twelve minutes sooner and was set on the next lip is a captain who has made no sail and let go no anchor.
 
 ## 641: closed, all four scenes
 
