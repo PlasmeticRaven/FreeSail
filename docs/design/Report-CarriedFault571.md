@@ -1,11 +1,16 @@
 # Report: carried fault 571, a wear queued for a course she has come round to
 
-*The chart session, 1 January 2027. The mend is 83335b2c and its successor above it, which answers the must of its
-readers: the captain's last course. On the trunk, apart from standard case 7's; either merges without the other.
-Code: `course_laid_meanwhile`, `belay_for_a_later_course` and `give_judged_course` in `freesail/orders/navigation.py`, the first asked by
-`Runner._start_waiting` in `freesail/evolutions/runner.py`, the second by every order to the helm (`orders/verbs.py`, `_helm`) and every course
-shaped; `let_go_held_course` and `last_course_given` beside them; `TackScript._to_the_course` and `CourseToSteer.heading` in `freesail/evolutions/scripts.py`.
-Tests: `tests/test_queued_wear.py`, forty-nine.*
+*The chart session, 1 January 2027. The mend is 83335b2c and its successors on `claude/charts-st-malo`, which answer the musts of its readers: the captain's
+last course. On the trunk, apart from standard case 7's; either merges without the other.
+Code: `freesail/orders/navigation.py` (`course_laid_meanwhile`, `belay_for_a_later_course`, `give_judged_course`, `let_go_held_course`, `manoeuvre_ordered`,
+`last_course_given`, `point_by_rule`, `hold_behind_work`, `keep_course_pending`, `watch_the_stern`), called from `orders/verbs.py`, `orders/ground_tackle.py` and `evolutions/runner.py`;
+`TackScript._to_the_course` and `CourseToSteer.heading` in `evolutions/scripts.py`. Tests: `tests/test_queued_wear.py`, fifty-eight, and one in `tests/test_ships.py`.*
+
+## The rule, in three sentences
+
+**The last order the captain gives is the one she obeys: whatever waits, or is held, for the course before it is belayed or let go, by whatever door the later order comes. A course she cannot have at
+once, because she is going about or is to be, is held, and is hers when she has come round and the helm alone lays it, or she has the way to go about for it. A point to keep her sails full or
+clear of a sail, given by the book or a rule, is no order of his.**
 
 ## The fault, by a player's own orders
 
@@ -39,7 +44,8 @@ When the turn of such a tack or wear comes, the course is looked at once more:
   and is begun, as before; unless a boxing off waits behind it, ordered later, which fills her on the tack of her
   course: then the manoeuvre is let go, she is boxed off, and **the course is held for her and given her after it.** (At first it
   was let go with nothing held, and boxed off she was kept by the wind for good.)
-- **The course still lies across the wind:** begun, as before.
+- **The course still lies across the wind:** begun, as before. Across her stern too, by however little: the helm turns her eight points through the wind's wake by itself, and her yards stand for the old tack. In the earlier forms the wear was let go there: weighed in Carrick Road, `steer SSW`, 45 s, `steer SE`, she was taken
+  aback and was on the mud in 23 minutes, where the trunk wears her and she stands out. Found by sailing the grid against the trunk; a test holds it.
 
 ## The last course the captain gives is the one she is left steering
 
@@ -73,6 +79,15 @@ Two more were lost on the trunk, and were met by the sequences below. Both are m
   wear took the helm: she ended on SE by S. Now it is held: "she is to come round first". When the wear or the tack is done the course is judged
   again, and she is put about for it if it wants that.
 - **A course on the new tack, given as her head pays off after stays.** The tack had taken its course a moment before, and ended on that one. Now it takes the later.
+- **Come round, she wants way before she goes about again** (the chart's reader's must). Larboard tack at sea, `steer NW`, two minutes, `steer NE`: she tacked, was worn in the same second with no way
+  on her, "Could not wear", and was going astern three quarters of an hour on. The course is given her at once if the helm lays it. If she must be put about or worn for it she has **three knots of headway** first, or a knot
+  for three minutes. Those are the figures a course held across the wind's eye has waited for since package 37m (`PENDING_STAY_KN`, `STAY_WAIT_S`): a tack wants two knots, and at two just gathered the frigate missed stays. They are of her way and not
+  of her kind; the games by lot below ask six kinds of them. Now: NE at 3 knots, 5 min 48 s after the first order, and by the wind on the larboard tack at the end.
+- **A tack for a course given up ends by the wind.** Put about for W by N, and SE by S held, she was brought to W by N all the same, lay aback, and never had the way for the other. (That a tack for W by N
+  alone leaves the frigate aback for half an hour is the trunk's, and is not touched.) A fore-and-after that will gybe for the course wants no way, and her tack is left as it was.
+- **A course given while a tack or a wear by its name waits.** The schooner: `steer NE`, 45 s, `wear ship`, 45 s, `steer SE by S`. She came round to SE by S and the wear took her off it for good. The wear is the captain's and is done; the
+  course is said to be "given her again when she has gone about by the order that waits", and is.
+- **A course given while she is to be boxed off,** the same. The boxing off ends her by the wind, and took the course from her: the schooner aback, `box her off` still waiting for the hands at the mainsail, `steer S`, and she lay by the wind on ENE for good, on the trunk too (found by the games by lot). Now: "It is given her again when she is boxed off."
 
 ## A held course is let go by whatever door the next order comes
 
@@ -91,16 +106,21 @@ manoeuvre:
 | a chase | the same | the function itself, with a course held |
 | a station | the same | the same test |
 | the pilot | he gives his orders as the captain does, by `steer` | as the first row |
-| a manoeuvre by its name | `verbs._ship_evolution` | `heave to`, `lie a-try`, `scud`, `tack ship`, `wear ship`, `box her off` |
-| an anchor: `let go`, `come to an anchor`, `moor` | `ground_tackle.execute` | `let go the anchor`, `come to an anchor` |
+| a manoeuvre by its name | `manoeuvre_ordered`, from `verbs._ship_evolution` | `heave to`, `lie a-try`, `scud`, `tack ship`, `wear ship`, `box her off` |
+| an anchor: `let go`, `come to an anchor`, `moor` | the same, from `ground_tackle.execute` | `let go the anchor`, `come to an anchor` |
 
-Each was ordered half a minute after W by N was held, and the log read for twenty-five minutes: W by N is given her by none. An anchor ordered also belays a tack or
-a wear waiting for a course: "Belayed the wear for SE by S (146°), not begun: she is to come to her anchor."
+Each was ordered half a minute after W by N was held, and the log read for twenty-five minutes: W by N is given her by none.
+
+**Her sailing ended, a tack or a wear waiting for a course is belayed too:** `heave to`, `lie a-try`, `scud` and the anchors. "Belayed the wear for SE by S (146°), not begun: she is to be hove to." Left waiting, it was worse than wrong. The whole run found a
+brig in a gale whose captain shaped a course and then lay a-try: the tack's turn came first, the helm was given the course, refused it ("She is hove to; fill away before giving her a course"), and **the game stopped with an error**. That was in the first commit as well.
 
 **Points are reckoned from the course she was last given.** While she is being put about her head is on its way from one course to another, and the helm's own course
 is the manoeuvre's. `bear away two points` was reckoned from that, said, and lost, on the trunk too. Now it is two points from the last course given (the one held, or the one she is being put about for; put about by
 name, the course she will lie by the wind), and is judged and kept as any course is. One assertion of `tests/test_ships.py` held the old way ("left to the helm as it always was") and is turned: `bear away a point`
 in the middle of a tack for SW is now "steer SW by S (214°)", and she ends on it.
+
+**Not a point by the book or by a rule.** Two pinned days showed it. The starter book's "keep her full" (the wind forward of 55 degrees, bear away one point) fires in every tack, her sails shaking: taken for a course it ended each tack
+a point off the wind. And the rules captain bears away two points by the rule of the road, in the same second in which he shapes the leg he is to tack for: the convoy's commodore stood on to the westward. Both are left as the trunk has them: they belay nothing, and a course held stays held.
 
 **A course dead before the wind lies on either tack** (the chart's reader's find; the trunk's own, and mended here by the lead's word, one line in `CourseToSteer.heading`). Wind at N, going round from the starboard
 tack to the larboard: `steer SE`, half a minute, `steer S`. The course's side of the wind was read as minus a half turn, "on the other tack", and she was left full and by on ENE. Within half a point of dead
@@ -114,44 +134,41 @@ What is left as it was:
 
 ## Every sequence of two courses, and a sample of three
 
-`steer` two and three times, 45 seconds and two minutes apart, from ten courses round the compass: the pairs, and forty of the eight hundred
-threes drawn by lot. Twelve knots at north, the frigate, each game sailed three quarters of an hour more or till she grounds. 583 games:
+`steer` two and three times, 45 seconds and two minutes apart, from ten courses round the compass: the ninety pairs, and forty of the eight hundred threes drawn by lot. Twelve knots at north, the frigate, each game sailed three quarters of an hour more or till she grounds.
+**1,040 games.** (The last mend, of a wear across her stern, touches the nine games in which a wear had been let go; those nine were sailed again on it, and the rest stand.) (The 583 of the earlier form were a part of them. Its count of 576 was too good: it took a ship by the wind on the tack of her last course for right, and did not ask whether she had way. The reader found one that lay astern.)
 
-| Where the orders begin | games | she ends on the last course | not |
+| Where the orders begin | games | on her last course | not |
 |---|---|---|---|
-| As the anchor leaves the ground, or three minutes and a half after | 187 | 186 | 1, and said: SE by S, NE, SW: held for her till she has way, and she has none yet |
-| The first before it has left it, the others after | 132 | 132 | 0 |
-| At sea, starboard tack | 132 | 128 | 4: NE, then NW (after E as well): worn for it with no way on her, "Could not wear: she came round and lies 47° off the wind in irons"; she lies on the tack of NW, held by compass |
-| At sea, larboard tack | 132 | 130 | 2: NE, then NW or W by N: "Missed stays", and she keeps the course before it. So on the trunk, by the lead's ruling of 4 December on a tack that misses |
+| As the anchor leaves the ground, or three minutes and a half after | 260 | 259 | 1, and said: SE by S, NE, SW, two minutes apart: held for her till she has way, and she has none yet |
+| The first before it has left it, the others after | 260 | 260 | 0 |
+| At sea, starboard tack | 260 | 260 | 0 (four of the seven before, NE and then NW, were these) |
+| At sea, larboard tack | 260 | 257 | 3: NE, and two minutes after NW, W by N or SW: "Missed stays", and she keeps the course before it. So on the trunk, by the lead's ruling of 4 December on a tack that misses |
 
-"She lays" is said of the last course given and of no other. In the seven the log tells what became of it. (The first two rows were sailed on
-3c3c05d4, the others on b062faf7. What came after touches orders in points, the other doors and a course within half a point of dead before the wind, and none of the ten is one.)
+**Of the earlier form's seven, three are left.** In 38 games more she has her last course and no way on her: no going about was ordered or it was done, her yards are not trimmed, and the trimming is her captain's. The 34 of them at sea were sailed on the trunk as well: 32 end there the same, and in two the trunk has lost the course.
 
-**Nine go aground that the trunk leaves afloat, and it is the captain's last course that takes each there.** Every game at the anchor that this code grounds was sailed on
-the trunk too, 134 of them: the trunk puts 125 ashore, and has lost the last course in 34. The nine are afloat on it because she is steering another. **Beside each, the last course given alone on the trunk, at the same tick:** Carrick
-Road has no water to the SW, W by N or NW.
+**Aground.** 357 of the games at the anchor end ashore, and every one was sailed on the trunk: 20 are afloat there, and in each of the twenty the trunk has lost the last course and is steering another. Carrick Road has no water to the SSW, SW, W by N or NW. No game is aground here
+that the trunk, steering the same last course, keeps afloat.
 
-| Orders, and how far apart; the first as the anchor leaves the ground (a), or 3½ minutes after (b) | The trunk: she steers | The last course alone, on the trunk | This code |
-|---|---|---|---|
-| SE, SW; 45 s (b) | SE, afloat | SW: aground at 9 min | aground at 9 min |
-| SE, SW; 2 min (b) | SE, afloat | SW: 7 | 7 |
-| SE by S, SW; 45 s (b) | SE by S, afloat | SW: 9 | 9 |
-| SE by S, SW; 2 min (b) | SE by S, afloat | SW: 7 | 7 |
-| S by E, W by N; 45 s (b) | S by E, afloat | W by N: 19 | 19 |
-| S by E, W by N; 2 min (b) | S by E, afloat | W by N: 17 | 17 |
-| SE by S, SE, W by N; 2 min (a) | SE, afloat | W by N: 18 | 18 |
-| W by N, S by E, NW; 45 s (b) | S by E, afloat | NW: 35 | 35 |
-| W by N, S by E, NW; 2 min (b) | S by E, afloat | NW: 31 | **8** |
-
-The last is the one that is sooner. NW comes half a minute after she has begun to wear for S by E: she comes round for that, is worn back for NW, and the two wears
-carry her over the ground between. The log says each. **What a captain has to do to avoid it is to give NW before the wear begins.** That game with the last order at five times after S by E:
+**Two of them are sooner than that course alone would be:** W by N, S by E, and then NW or W by N, two minutes apart: aground at 8 and 7 minutes, for 31 and 17. The last comes half a minute after she has begun to wear for S by E: she comes round for that, is worn back, and the two wears carry her over the ground between. The log says each.
+**What a captain has to do to avoid it is to give the last before the wear begins.** The game with NW, given at five times after S by E:
 
 | NW given after | The wear | This code | The trunk |
 |---|---|---|---|
 | 45 s, 75 s | not begun: belayed | aground at 34, 33 min | NW lost: on S by E, afloat |
 | 90 s, 2 min, 3 min | begun: she comes round first | 10, 9, 8 | the same |
 
-On the trunk he has to give NW again when she has come round, or it is never hers; and then she is aground at 11 and 10 minutes. No other game that is afloat on the trunk is aground here.
+On the trunk he has to give NW again when she has come round, or it is never hers; and then she is aground at 11 and 10 minutes. A seaman would right the helm half a minute into a wear and not go clean round. That is not built, and is the lead's to number.
+
+## Games by lot, six kinds of ship
+
+By the reader's own script (`reader/queued-wear-35/seq37.py`), with other seeds: two to five orders drawn by lot, among them words to the wheel, points, a heave-to, a tack or a wear by name, the last a course; 2 seconds to two minutes apart; at the anchor and on both tacks. The frigate, the topsail schooner, the lugger, the xebec, the tartane and the cutter, forty each.
+
+| | on the trunk | here |
+|---|---|---|
+| not on the last course given, of 240 | 37 | 9 |
+| aground | 37 | 36 |
+
+Each of the nine ends the same on the trunk: six missed stays, or were refused the order; two (a wear that failed, a lugger full and by on the tack of her course) are in order; and one is the schooner boxed off, which is mended since (above). Four ships of the forty-odd that ground are afloat on the trunk, all by one game (`steer SE`, `luff`, `steer W by N`, two seconds apart, in Carrick Road), in which the trunk has lost W by N.
 
 ## A tack or a wear ordered by its name is never let go
 
@@ -186,23 +203,50 @@ wear to the eastward, and counted as out at ten minutes by her distance from the
 
 ## Pinned days and known truths
 
-Only a day in which a tack or a wear is let go, or belayed for a later course, can move. Of the 354 games above two show it on the trunk.
+**An earlier form of this report said that one pinned day moves. That was wrong:** the first action had not been sailed. The whole run on 5adc0782 (349) was read to its end, and every day it found is here. Three of them were faults of
+that commit and are mended above (the game stopped lying a-try; the convoy's commodore; a point by the book in every tack). The others move because a course that was lost is now hers.
 
-**One pinned day moves, held by two tests: the gale with sea room off Ushant.** At 52620 her captain shapes W for his station, with a wear for
-SW by S, the course before it, waiting its turn. The trunk wore her for that one all the same and left her on the larboard tack, heading N by W, with W ordered. Now it is belayed,
-she stands W on the tack she is on, and she is on her station for more of the day. Every line before it is the same.
+### The first action (`first-action.yaml`, seed 7)
 
-| | the trunk | now |
-|---|---|---|
-| `test_captain_trials.py`, the trial: lines | 1,752 | 1,716 |
-| its digest | `f124558b58d8c6d5` | `f78572663942abf3` |
-| its first states (five), and never aground | | the same |
-| truth 7-923, `gale-sea-room` under the rules: on her station | 0.866 of the day | 0.915 |
-| spars and sails lost; hove to; aground | 0; twice; never | the same |
+In the sixth minute the King's cutter, tacking by her captain's book for her station, is ordered in chase of the Renard, ESE. On the trunk the helm took the order and the tack took the helm, and she lay N, with the enemy abeam, by luck. Now she has the course when she
+comes round, and the fight is fought from there.
 
-The whole suite was run in the cloud on the first commit's code (run 348, 32dfeb980): of its six slow shards the third is red by these two and nothing else, the second by the
-browser probe's wait of a second and a half (carried fault 550; "step 11 'hold': sent to none, expected driver"), the fifth is green, and the others had not ended when this was written. The
-successor belays where the first commit let go, so a day it did not move this one may; its own whole run is asked with its push.
+**Does she fight worse for it?** Sixteen seeds on each tree, by the rules captains, three hours:
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| the trunk: the privateer strikes, minutes after the first shot | 118 | 9 | no | no | no | 62 | 89 | 33 | 58 | 11 | no | 45 | 26 | 47 | 52 | 18 |
+| now | 42 | 10 | 66 | 26 | 56 | 36 | **no** | 28 | 56 | 12 | no | 45 | 27 | 35 | 56 | 18 |
+
+She strikes at 14 seeds of sixteen, at 12 before, and the first shot is sooner at twelve of the sixteen, by up to five minutes. At seed 7 the two part at long shot after an hour, the King's cutter's fore staysail halyard shot away.
+The scenario says of itself that "an action of a quarter of an hour and one of hours are both outcomes of the seed". So that is the seed's fortune.
+
+**But one thing was worse, and it is mended.** With stations seated on both ships (truth 7-901's scene) she lay **aback for half an hour**. She gybes for her chase by the helm, her topsail not set, and **her head sheets stay hauled for the tack she has left**: as the wind comes abeam they lie aback, and she gripes into the wind.
+The deck says such a thing of lugs and of yards ("dip them when you will") and the rules captain answers it. Of head sheets it said nothing; and nothing at all while her private signal was going up, which was taken for work of the whole ship. Now: "The wind has come across the stern to the starboard quarter: her head sheets are held to windward; trim
+the sheets when you will", and he trims them. It is the trunk's fault, met whenever a fore-and-after gybes by the helm (2.8 knots for 5.0, the cutter running SE), and more often met now that the course is hers.
+In that scene the two still pass on opposite courses eleven hundred metres apart, and the Renard, at six knots by the wind for the weather gage, is not come up with. That is their captains' way of fighting, and is not touched.
+
+| Truth | What it protects | The trunk | Now |
+|---|---|---|---|
+| 7-133, 7-148, 7-161, 7-183 | the privateer strikes, by the odds, within three quarters of an hour to three hours; no head in the wind's eye; the magazine; the carpenter and the pumps | asked at seed 7: struck at 6180 | asked at **seed 15**: 56 minutes after the first shot (52 on the trunk). Nothing else in them is changed |
+| 7-622 | the guns answer true when secured after a fight | the enemy abeam by luck | the player steers N, then engages to starboard |
+| 7-629 | the rules captain's hold does not bind the player's engage | as above; first broadsides 3720, 3780, 3840 | he steers N; 2940, 3000 |
+| 7-898 b | her guns run out are said once | action begun at 781; "on the starboard quarter" | 721; "abeam to starboard"; once |
+| 7-905 f | a station replayed falls asleep where it did | 600, 1320, 1380, 1500, 1560, 1680, 1800 | 600, 1200, 1320, 1380, 1500, 1560, 1680 |
+| 7-900, 7-901, 7-905 g | a game with a fight, and a strike between two ticks, replays line for line | seed 7: struck at 1680, scene ended at 1860 | **seed 11**: struck at 1440, ended at 1620, before possession is taken, as it was |
+
+### The others
+
+| Day | What it protects | The trunk | Now, and why it is truer |
+|---|---|---|---|
+| 7-888 b, a man of war with no colours | she is in doubt, is hailed, answers, and nobody fires | hailed at 1500 | 4800, in the same words. The Amethyst, wearing for her, is given a course led for a ship under way. It was lost, and is hers now. The player's frigate carries no sail and loses her way meanwhile, so that the Amethyst passes 600 m off and lays her course again at the glass. The scene runs an hour and a half for an hour |
+| 7-519, Bona at seed 7 with all hands called | her book anchors her once, by the lead, never aground | within the mile at 211,884; let go at 212,740 in 12½ fathoms | 211,040; 211,960 in **seven**. At 194,400 her book shapes two courses in one second, N by E and then SSW again. She was worn round through north for the first. Her account differs, and the cast that orders the anchor is of ten fathoms for fourteen |
+| the gale with sea room off Ushant: `test_captain_trials.py`, and 7-923 under the rules | her day, never aground | 1,752 lines, `f124558b58d8c6d5`; on her station 0.866 of the day | 1,716, `f78572663942abf3`; 0.915. At 52620 her captain shapes W for his station with a wear for SW by S, the course before it, waiting; she was worn for that one. Every line before it is the same |
+| `test_ships.py`, a course given while she is going about | a point off, in the middle of a tack | "left to the helm as it always was": said and lost | "steer SW by S (214°)", and she ends on it: the lead's rule |
+| `test_lateen_whole.py`, a lateen left on its mast by a gybe | the deck says it once | "shift the foresail, the mainsail and the mizen when you will." | the same "; and her head sheets are held to windward; trim the sheets when you will." |
+
+The ships session's scene of the naval cruise (a tack for a course shaped on the hour, waiting behind the log, and `wear at the hour` before it: "she misses stays by it") does not arise on this tree: the cruise at seed 7 was sailed to 160,000 here and on the trunk, and the two logs are the same. The rule it wants is in the first commit: a tack whose turn comes when she lies by the
+wind on that tack already is let go, and said (`test_by_the_wind_on_the_tack_it_was_for_she_is_not_put_about_again`).
 
 ## A game saved with the wear waiting
 
@@ -219,7 +263,10 @@ same game by both roads within the commit.
 
 ## Found beside it, and not built
 
-Both are numbered by the lead and come next, each in its own hash.
+- **A tack for a course a point or so freer than by the wind leaves the frigate aback.** `steer W by N` alone, from the larboard tack, the wind N: her yards are braced sharp up, her helm is given the course with half a knot of way on her, she comes up to it against the helm and lies aback half an hour. By the wind (`steer NW`) the same tack is good. The same on the trunk.
+- **A chase's course is laid once a glass by the rules captains.** A mark that stops within it is passed (the Amethyst, 600 m). The same on the trunk.
+
+These two are numbered by the lead already.
 
 - **A box off waits its turn behind the anchor: carried fault 579** (the other two of the four games). Ordered while the hands cat and fish the
   anchor it is done some four to six minutes after, and she goes astern a cable or two meanwhile. What it wants: its turn
@@ -237,18 +284,12 @@ nothing. The rule of the sails' drawing is from those two games, and a test hold
 
 ## Plants
 
-Each rule taken out by itself in a copy of the code, and the tests asked. **Thirty-nine on this code, all caught**, ten of them on the doors, the points and the course dead before the wind. Three were not at first and have a test each now: a course held for a boxing off given her before she
-has way; a going-about whose hands are called and which is not begun, not counted among those a later course belays; a shaped course the helm alone lays, not given to the helm.
+Each rule taken out by itself in a copy of the code, and the tests asked. @PL@
 
-The first commit's were ten, and its seven tests: never asked at all; let go though the course lies across the wind; one ordered by name let go too; let
-go in irons; a box off not given way to; the helm's later course taken from her; the course not given her; steered by compass where she should be kept by the
-wind; the hands not piped down; nothing said. All ten are caught. Three were not at first: two wanted a test, and the third showed that the by-name
-rule stood in two places, and it stands in one now.
+Six were not caught at first and have a test each now: a course held for a boxing off given her before she has way; a going-about whose hands are called and which is not begun, not counted among those a later course belays; a shaped course the helm alone lays, not given to the helm;
+points that leave the course held; the weather side taken from the tack she is on while she turns; a point and a half off taken for dead astern.
 
 ## The tests
 
-Python 3.11, on this commit's code. `tests/test_queued_wear.py`, forty-nine, and the fifteen guards by name; `tests/test_ships.py`; and the files that order a tack, a wear, a heave-to, an anchor or a
-course (`test_lying_to`, `test_standing`, `test_anchor`, `test_handling_133`, `test_evolutions`, `test_orders`, `test_reckoning`, `test_words_and_waits`, `test_settee`, `test_rig_words`,
-`test_checkpoint_of_a_ship`). `tests/test_captain_trials.py` whole, the slow ones in, and truth 7-923's gale with sea room and lee shore under the rules, with the pins above: they stand as they were
-before the doors. The first commit's five that sail a day were run on the trunk, and each fails there by that day.
-Falmouth's hundred and the 254 were sailed on 5adc0782, before the doors, and not one of the 354 ended otherwise or at another minute than on the first commit. The whole fast tier is the push check's.
+Python 3.11, on this commit's code: @TESTS@
+Falmouth's hundred and the 254 were sailed on 5adc0782, before this form, and have not been sailed again on it. The pilot gives courses by `steer` alone, and what has changed for such is the way she wants before she goes about again, and a wear across her stern.

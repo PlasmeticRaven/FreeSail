@@ -936,7 +936,7 @@ def give_judged_course(ship: Any, judged: Judgement, course: float) -> tuple[str
     else:
         text, data = carry_out(ship, judged)
     belay_for_a_later_course(ship, waited, course)
-    text += hold_behind_one_by_name(ship, course, judged.helm_order, judged.branch)
+    text += hold_behind_work(ship, course, judged.helm_order, judged.branch)
     return text, data
 
 
@@ -1081,7 +1081,12 @@ def course_laid_meanwhile(ship: Any, params: dict[str, Any]) -> str | None:
     wind_from, head = float(wind.direction_from), float(ship.dyn.heading)
     if _crosses(head, course, wind_from, sails_wind_from(ship, wind_from)):
         return None
-    if abs(units.wrap_pi(head - wind_from)) < close_hauled_true_angle(ship) - 0.5 * units.POINT:
+    lies, wants = (units.wrap_pi(x - wind_from) for x in (head, course))
+    if lies * wants < 0.0 and math.pi - abs(wants) > 0.5 * units.POINT:
+        # across her stern still, by less than the helm wants the hands for (`WAKE_HELM_POINTS`):
+        # her yards stand for the old tack, and given the helm alone she was aback and ashore
+        return None
+    if abs(lies) < close_hauled_true_angle(ship) - 0.5 * units.POINT:
         # (a helmsman's half point, or a ship full and by is found in irons)
         if not _boxing_off(ship):
             return None
@@ -1260,23 +1265,30 @@ def _one_by_name_waiting(ship: Any) -> bool:
     )
 
 
-def hold_behind_one_by_name(ship: Any, course: float, helm_order: bool, branch: str) -> str:
-    """A course (radians) given while a tack or a wear ordered by its name waits its turn: that is
-    never let go, and would take her off the course, so it is held too and given her again when she
-    has come round. What is said of it, or nothing. One she is to be put about for (`branch`) waits
-    behind the other already."""
+def hold_behind_work(ship: Any, course: float, helm_order: bool, branch: str) -> str:
+    """A course (radians) given while work of hers would take her off it: a tack or a wear ordered
+    by its name that waits its turn, and is never let go, or a boxing off, waiting or in hand, which
+    ends her by the wind. It is held too and given her again when that is done. What is said of it,
+    or nothing. One she is to be put about for (`branch`) waits behind the other already."""
     extra = getattr(ship, "extra", None)
-    if not isinstance(extra, dict) or branch in COURSE_MANOEUVRES or not _one_by_name_waiting(ship):
+    if not isinstance(extra, dict) or branch in COURSE_MANOEUVRES:
         return ""
-    if (extra.get(COURSE_PENDING) or {"crossing": TILL_ROUND}).get("crossing") != TILL_ROUND:
+    held = (extra.get(COURSE_PENDING) or {}).get("crossing")
+    if held not in (None, TILL_ROUND, TILL_BOXED_OFF):
         return ""  # held for want of way; asked again when it is given her
+    if _one_by_name_waiting(ship):
+        till, said = TILL_ROUND, "when she has gone about by the order that waits"
+    elif _boxing_off(ship):
+        till, said = TILL_BOXED_OFF, "when she is boxed off"
+    else:
+        return ""
     extra[COURSE_PENDING] = {
         "course_deg": round(units.rad_to_deg(course), 3),
         "helm_order": helm_order,
-        "crossing": TILL_ROUND,
+        "crossing": till,
         "waited_s": 0.0,
     }
-    return " It is given her again when she has gone about by the order that waits."
+    return f" It is given her again {said}."
 
 
 def keep_course_pending(ship: Any, dt: float) -> None:
@@ -1391,7 +1403,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
             ship.name,
         )
         return
-    text += hold_behind_one_by_name(ship, course, bool(pending["helm_order"]), judged.branch)
+    text += hold_behind_work(ship, course, bool(pending["helm_order"]), judged.branch)
     said = judged.words or f"{units.format_heading(course)} is steered"
     head = "She has way on her now"
     if held_for_way:

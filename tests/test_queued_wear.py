@@ -123,6 +123,22 @@ def test_near_the_wind_and_going_astern_the_wear_is_hers_still():
     assert _heading(w) == pytest.approx(146.0, abs=3.0)
 
 
+def test_the_wind_to_come_across_her_stern_the_wear_is_hers_still():
+    """Weighed in Carrick Road and steered SSW, and then SE: when the wear's turn came she lay SSW,
+    six points from it and on the other tack. Given the helm alone, her yards braced for the tack
+    she had, she was taken aback and drove on to the mud."""
+    w = _at_sea(210.0, 4.0)
+    for course, head, let_go in (
+        (135.0, 202.5, False),
+        (168.75, 190.0, False),
+        (135.0, 170.0, True),
+        (180.0, 190.0, True),  # dead before the wind, on either tack
+    ):
+        w.ship.dyn.heading = math.radians(head)
+        wear = {"course_deg": course, "course_helm_order": True}
+        assert (course_laid_meanwhile(w.ship, wear) is not None) is let_go, (course, head)
+
+
 def test_come_round_of_herself_she_is_given_the_course_by_the_helm(monkeypatch):
     """The helm steered her old course while the wear waited; she is given the new one as it is let
     go. Where the course lies across the wind from her still, nothing is let go: not a course shaped
@@ -493,6 +509,20 @@ def test_held_till_she_is_boxed_off_a_course_is_given_when_she_has_way():
     w.ship.dyn.u = way
     navigation.keep_course_pending(w.ship, 1.0)
     assert navigation.COURSE_PENDING not in w.ship.extra and _steering(w) == 270
+
+
+@pytest.mark.parametrize("wait", [0, 90])
+def test_a_course_given_while_she_is_to_be_boxed_off_is_hers_when_that_is_done(wait):
+    """A schooner aback, `box her off`, and S: the boxing off ended her by the wind for good."""
+    w = _at_sea(75.0, 4.0)
+    w.ship.dyn.heading, w.ship.dyn.u, w.ship.dyn.r = math.radians(20.0), -0.5, 0.0
+    w.submit("box her off")
+    w.run(wait)
+    assert navigation.goings_about_waiting(w.ship) == []
+    assert "given her again when she is boxed off" in w.submit("steer S by E").text
+    w.submit("bear away a point")  # from S by E, to S
+    w.run(1800)
+    assert events(w, "ship.boxed_off") and _steering(w) == 180
 
 
 def test_by_the_wind_on_the_tack_it_was_for_she_is_not_put_about_again():

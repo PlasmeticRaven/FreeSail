@@ -19094,7 +19094,12 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
     book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
     212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
-    and a half, never aground."""
+    and a half, never aground.
+
+    Since carried fault 571 she is a quarter of an hour sooner: at 194,400 her book shaped two
+    courses in one second, N by E and SSW again, and she was worn round through north for the
+    first. Within the mile at 211,040, the hands called at 210,740; ordered at 211,562 by the cast
+    of ten fathoms, and let go at 211,960 in seven."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -19102,16 +19107,16 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
     w = make_scenario_world(sf, seed=7)
     begin(w, sf)
-    while w.clock.tick < 211530:
-        w.run(min(600, 211530 - w.clock.tick))
+    while w.clock.tick < 210740:
+        w.run(min(600, 210740 - w.clock.tick))
     assert w.submit("call all hands").kind == "crew.order"
     for _ in range(6 * 6):
         w.run(600)
-        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 211530]:
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 210740]:
             break
     w.run(600)
     assert not [e for e in w.log if e.kind == "ship.aground"]
-    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 211530]
+    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 210740]
     assert len(anchored) == 1 and anchored[0].tick <= 212896  # no later than the trunk's
     by_book = [
         e
@@ -19121,9 +19126,9 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     ]
     assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
     casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
-    assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
+    assert casts[-1].tick > 211040  # a cast hove inside the mile, after all hands came up
     assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
-    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
+    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0  # fathoms; 10.5 till carried fault 571
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE

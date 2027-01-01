@@ -3069,7 +3069,7 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     if waited:
         navigation.belay_for_a_later_course(ship, waited, given)
     if given is not None and order.verb not in HELM_VERBS and not by_rule:
-        text += navigation.hold_behind_one_by_name(ship, given, True, data.get("judged", ""))
+        text += navigation.hold_behind_work(ship, given, True, data.get("judged", ""))
     return kind, text, data
 
 
