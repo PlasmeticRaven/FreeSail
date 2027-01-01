@@ -1,0 +1,151 @@
+############ refuse
+## ('heavy', 'a heavy sea')
+   > go to the jolly boat -> [order.rejected] Order not carried out ('go to the jolly boat'): She has 3.5 knots of way on her; heave to or come to an anchor before the boat is hoisted out.
+   > come aboard -> [order.rejected] Order not carried out ('come aboard'): You are aboard already, on the quarterdeck.
+## ('very heavy', 'a very heavy sea') 16160
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+   > go to the cutter -> [order.rejected] Order not carried out ('go to the cutter'): Too much sea for the first cutter (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+   > man the launch -> [order.rejected] Order not carried out ('man the launch'): 'man the launch' is not an order this ship understands; did you mean 'send the launch' or 'man the pumps'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   > hoist out the launch -> [order.rejected] Order not carried out ('hoist out the launch'): The launch would swamp astern in this sea (a very heavy sea); wait for it to go down.
+   > send the boat to the Harpy with Mr Bailey -> [order.rejected] Order not carried out ('send the boat to the Harpy with Mr Bailey'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+   > send the boat to the Harpy -> [order.rejected] Order not carried out ('send the boat to the Harpy'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+   > send the boat ashore -> [order.rejected] Order not carried out ('send the boat ashore'): She is not in port; there is no shore within a boat's pull.
+   > send the boat ashore for water -> [order.rejected] Order not carried out ('send the boat ashore for water'): She is not in port; there is no shore within a boat's pull.
+   > tow her with the boat -> [order.rejected] Order not carried out ('tow her with the boat'): The launch cannot work in this sea (a very heavy sea); wait for it to go down.
+   > a man overboard -> [order.rejected] Order not carried out ('a man overboard'): 'a man overboard' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   > lower a boat -> [order.rejected] Order not carried out ('lower a boat'): There is no such part as the a boat in this ship. ('take in' was understood.)
+   > veer the launch astern -> [order.rejected] Order not carried out ('veer the launch astern'): The launch would swamp astern in this sea (a very heavy sea); wait for it to go down.
+   > where is the boat -> [order.rejected] Order not carried out ('where is the boat'): Nobody aboard answers to 'the boat', and the chart has no mark of that name; 'the people' lists the people.
+   > the boat -> [query.reading] The boat: the launch at the booms.
+   > the boats -> [query.reading] The boats: the launch (31 ft, 10 oars, 11 hands), the barge (32 ft, 10 oars, 11 hands), the pinnace (28 ft, 8 oars, 9 hands), the first cutter (28 ft, 8 oars, 9 hands), the second cutter (25 ft, 8 oars, 9 hands), the jolly boat (20 ft, 6 oars, 7 hands).
+   Harpy > Order not carried out ('send the boat to the frigate'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+############ errand
+## ('heavy', 'a heavy sea') 15300 off 0.13
+   > send the boat to the Harpy with Mr Bailey -> [order.accepted] Order: send the boat to the Harpy with Mr Bailey.
+      15360 heavy away True stage None hull  lost  | Mr Bailey None boat
+      15840 heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      16320 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      16800 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      17280 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      17760 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      18240 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      18720 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      19200 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      19680 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      20160 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      20640 very heavy away True stage None hull  lost  | Mr Bailey ship-1 quarterdeck
+      [15300] NOT boat.away: The launch away for the Harpy with Mr Bailey; alongside her in some 7 minutes, back in some 19.
+      [16440] NOT boat.alongside: The launch alongside from the Harpy and hoisted in.
+      [16500] NOT lookout.towards: The brig-sloop of war abeam to larboard bears down on us.
+   > where is Mr Bailey -> [query.reading] Where is Mr Bailey: Mr Bailey, aboard the brig-sloop of war, on the quarterdeck.
+   > the boat -> [query.reading] The boat: the launch at the booms.
+############ near
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): She has 4.7 knots of way on her; heave to or come to an anchor before the boat is hoisted out.
+   > come aboard -> [order.rejected] Order not carried out ('come aboard'): You are aboard already, on the quarterdeck.
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+  caught at 16140 cables from her 5.1 ship speed
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+   ship:
+      [16140] ROU sea.change: A very heavy sea getting up.
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+   > come alongside -> [boat.alongside] Pulling for the Amazon, five cables off; alongside, she is hoisted in.
+   aboard at 10 min; dead False
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [16200] NOT lookout.towards: The boat abeam to larboard bears down on us.
+      [16740] URG boat.lost: The launch swamped in a very heavy sea; Captain Bowen lost with her. A new one is the yard's.
+  own log of the boat:
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+      [16740] URG boat.lost: The Amazon's launch swamped in a very heavy sea; her people lost into the water.
+   > the people -> [query.reading] The people: Captain Bowen: dead. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in 
+   > where am I -> [query.reading] Where am i: aboard the Amazon, on the quarterdeck.
+   > muster -> [order.rejected] Order not carried out ('muster'): 'muster' is a console command, not an order to the ship; the ship takes orders such as 'set the topsails' or 'steer south-west'.
+   > the boat -> [query.reading] The boat: the launch lost: swamped on the 12th; a new one is the yard's.
+   > set the topsails -> [order.rejected] Order not carried out ('set the topsails'): Nothing done: the fore topsail is blown out and there is no sail to set; shift it for a new one; the main topsail is blown out and there is no sail to set; shift it for a new one; the mizzen topsail is blown out and there is no sail to set; shift it for a new one.
+   > who has the deck -> [query.reading] Who has the deck: no officer of the watch is stationed; the captain has the deck.
+   > the captain -> [query.reading] The captain: Mr Harvey, by no book; nobody at the captain's station; the deck the player's.
+   captain: Mr Harvey False quarterdeck the ship
+   station captain: Captain Bowen
+   > heave the log -> [order.accepted] Order: heave the log.
+   > go below -> [captain.below] The captain went below to his cabin; the deck is the officer of the watch's.
+############ far
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): She has 4.7 knots of way on her; heave to or come to an anchor before the boat is hoisted out.
+   > come aboard -> [order.rejected] Order not carried out ('come aboard'): You are aboard already, on the quarterdeck.
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+   > out oars -> [boat.oars] Out oars: 10 oars shipped, the men lying on them.
+   > give way -> [boat.oars] Give way together: the full stroke.
+   > steer SW -> [helm.order] Helm ordered: steer SW (225°); SW (225°) lies in the wind's eye from her head; she will be taken aback.
+   > hold water -> [boat.oars] Lie on your oars: the oars out and the stroke stopped.
+  caught at 16140 cables from her 6.8 ship speed
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+   ship:
+      [16140] ROU sea.change: A very heavy sea getting up.
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+   > come alongside -> [boat.alongside] Pulling for the Amazon, seven cables off; alongside, she is hoisted in.
+      min 1 cables 6.6 speed
+      min 2 cables 5.8 speed
+      min 3 cables 5.5 speed
+      min 4 cables 4.9 speed
+      min 5 cables 4.4 speed
+      min 6 cables 3.9 speed
+      min 7 cables 3.3 speed
+      min 8 cables 2.9 speed
+      min 9 cables 2.4 speed
+   aboard at 10 min; dead False
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [16200] NOT lookout.towards: The boat abeam to larboard bears down on us.
+      [16740] URG boat.lost: The launch swamped in a very heavy sea; Captain Bowen lost with her. A new one is the yard's.
+  own log of the boat:
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+      [16260] NOT lookout.towards: The frigate right ahead stands towards us.
+      [16740] URG boat.lost: The Amazon's launch swamped in a very heavy sea; her people lost into the water.
+   > the people -> [query.reading] The people: Captain Bowen: dead. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in 
+   > where am I -> [query.reading] Where am i: aboard the Amazon, on the quarterdeck.
+   > muster -> [order.rejected] Order not carried out ('muster'): 'muster' is a console command, not an order to the ship; the ship takes orders such as 'set the topsails' or 'steer south-west'.
+   > the boat -> [query.reading] The boat: the launch lost: swamped on the 12th; a new one is the yard's.
+   > set the topsails -> [order.rejected] Order not carried out ('set the topsails'): Nothing done: the fore topsail is blown out and there is no sail to set; shift it for a new one; the main topsail is blown out and there is no sail to set; shift it for a new one; the mizzen topsail is blown out and there is no sail to set; shift it for a new one.
+   > who has the deck -> [query.reading] Who has the deck: no officer of the watch is stationed; the captain has the deck.
+   > the captain -> [query.reading] The captain: Mr Harvey, by no book; nobody at the captain's station; the deck the player's.
+   captain: Mr Harvey False quarterdeck the ship
+   station captain: Captain Bowen
+   > heave the log -> [order.accepted] Order: heave the log.
+   > go below -> [captain.below] The captain went below to his cabin; the deck is the officer of the watch's.
+############ stay
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): She has 4.7 knots of way on her; heave to or come to an anchor before the boat is hoisted out.
+   > come aboard -> [order.rejected] Order not carried out ('come aboard'): You are aboard already, on the quarterdeck.
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+   > out oars -> [boat.oars] Out oars: 10 oars shipped, the men lying on them.
+   > give way -> [boat.oars] Give way together: the full stroke.
+   > steer SW -> [helm.order] Helm ordered: steer SW (225°); SW (225°) lies in the wind's eye from her head; she will be taken aback.
+   > hold water -> [boat.oars] Lie on your oars: the oars out and the stroke stopped.
+  caught at 16140 cables from her 6.8 ship speed
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+   ship:
+      [16140] ROU sea.change: A very heavy sea getting up.
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      min 1 cables 7.1 speed
+      min 2 cables 7.1 speed
+      min 3 cables 7.6 speed
+      min 4 cables 7.8 speed
+      min 5 cables 8.1 speed
+      min 6 cables 8.5 speed
+      min 7 cables 8.5 speed
+      min 8 cables 9.0 speed
+      min 9 cables 9.2 speed
+   aboard at 10 min; dead False
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [16740] URG boat.lost: The launch swamped in a very heavy sea; Captain Bowen lost with her. A new one is the yard's.
+  own log of the boat:
+      [16140] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'come alongside' has her hoisted in, and a port's own water is out of it.
+      [16740] NOT lookout.towards: The brig on the larboard bow bears down on us.
+      [16740] URG boat.lost: The Amazon's launch swamped in a very heavy sea; her people lost into the water.
+   > the people -> [query.reading] The people: Captain Bowen: dead. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in 
+   > where am I -> [query.reading] Where am i: aboard the Amazon, on the quarterdeck.
+   > muster -> [order.rejected] Order not carried out ('muster'): 'muster' is a console command, not an order to the ship; the ship takes orders such as 'set the topsails' or 'steer south-west'.
+   > the boat -> [query.reading] The boat: the launch lost: swamped on the 12th; a new one is the yard's.
+   > set the topsails -> [order.rejected] Order not carried out ('set the topsails'): Nothing done: the fore topsail is blown out and there is no sail to set; shift it for a new one; the main topsail is blown out and there is no sail to set; shift it for a new one; the mizzen topsail is blown out and there is no sail to set; shift it for a new one.
+   > who has the deck -> [query.reading] Who has the deck: no officer of the watch is stationed; the captain has the deck.
+   > the captain -> [query.reading] The captain: Mr Harvey, by no book; nobody at the captain's station; the deck the player's.
+   captain: Mr Harvey False quarterdeck the ship
+   station captain: Captain Bowen
+   > heave the log -> [order.accepted] Order: heave the log.
+   > go below -> [captain.below] The captain went below to his cabin; the deck is the officer of the watch's.
