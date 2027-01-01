@@ -322,6 +322,7 @@ PILOT_NO_STREAM_MS = units.knots_to_ms(0.1)  # less than this cants nobody (judg
 PILOT_SWUNG_RAD_S = units.deg_to_rad(1.5 / 60.0)
 PILOT_SWINGS_S = 900
 PILOT_STRIKES_M = 0.5  # with less than this under her he puts her about from a shoal (judgement)
+PILOT_OPEN_AHEAD_NM = 2.0  # the open water before her when he gives her up (judgement)
 PILOT_LOOKS_OUT_NM = 5.0  # how far along a way out he asks whether it is open (judgement)
 PILOT_LEAVE_AGAINST_KN = 0.5  # the stream he will weigh against, bound out by the wind (judgement)
 PILOT_LEAVE_AGAINST_FREE_KN = 1.5  # and with the wind abeam or abaft it (judgement)

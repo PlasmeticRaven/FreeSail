@@ -70,6 +70,7 @@ from freesail.world.ports import (
     PILOT_NO_STREAM_MS,
     PILOT_NO_WAY_KN,
     PILOT_OFF_BEYOND_NM,
+    PILOT_OPEN_AHEAD_NM,
     PILOT_ROUND,
     PILOT_SAG_LEAST_RAD,
     PILOT_SAG_OUT_RAD,
@@ -161,6 +162,9 @@ def _takes_her_back(order: str) -> bool:
     if order.startswith(("come to an anchor", "box her off", "weigh", "get under way")):
         return True
     return order.startswith("let go") and ("anchor" in order or "bower" in order)
+
+
+THE_OPEN_SEA = "the open sea"  # the mark he adds to his own where land lies before her at the last
 
 
 def _after_sails(ship: Any) -> list[Any]:
@@ -1652,6 +1656,8 @@ class Dealings:
             if dist <= near or ((beyond or (abaft and not last)) and dist <= reach):
                 if last and self._ends_in_the_road(port, words, now):
                     return
+                if last and not self.conn_inward:
+                    last = not self._clears_the_land(pos)
                 self.conn_i += 1
                 self.conn_shut, self.conn_looked = False, None
                 self.conn_leg_from = mark  # the next leg begins at the mark passed (45c)
@@ -2392,6 +2398,26 @@ class Dealings:
         took the conn and nothing came of it (standard case 7)."""
         if self.anchored:
             self._wait_from(now)
+
+    def _clears_the_land(self, pos: Position) -> bool:
+        """Whether, out by his last mark, he takes her on by one more: her course, or the nearest
+        to it that she can lie, which is open for `PILOT_OPEN_AHEAD_NM`. He gives her up with that
+        before her. Off Vigo he left her standing on for the islands, the shore five cables ahead,
+        and she was on it in five minutes."""
+        if self.conn_track[-1][0] == THE_OPEN_SEA:
+            return False
+        wind, ahead = getattr(self.world, "wind", None), PILOT_OPEN_AHEAD_NM * units.NAUTICAL_MILE
+        heading = float(self.world.ship.dyn.heading)
+        for k in sorted(range(-16, 17), key=abs):
+            course = units.wrap_2pi(heading + k * units.POINT)
+            if k and wind is not None and self._as_she_will_lie(course) is not None:
+                continue
+            if self._way_open(pos, destination(pos, math.degrees(course), ahead)):
+                if k:
+                    on = destination(pos, math.degrees(course), 0.5 * ahead)
+                    self.conn_track = [*self.conn_track, (THE_OPEN_SEA, on)]
+                return k != 0
+        return False
 
     def _ends_in_the_road(self, port: Port, words: str, now: int) -> bool:
         """Out by his last mark, and it is the road, with no open way beyond it to take her on by

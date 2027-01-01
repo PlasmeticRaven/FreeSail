@@ -728,6 +728,31 @@ def test_cast_away_from_his_course_he_wants_room_all_round_by_the_lee(monkeypatc
     assert his._room_to_cast(w.position, "larboard", False, when) is not None
 
 
+def test_he_gives_her_up_with_open_water_before_her():
+    """Off Vigo, out by his last mark, she was given up standing WSW for the islands, the shore
+    five cables ahead, and was on it in five minutes. He takes her on till the way is open."""
+    at = _from_the_anchorage("vigo", -12275.0, -4960.0)
+    w = world_at(
+        {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg},
+        heading=247.0,
+        speed=4.0,
+        wind=330.0,
+        chart="atlantic-east",
+        ports=["vigo"],
+    )
+    his = w.dealings
+    his.conn_track, his.conn_i = his._outward_marks(his.ports["vigo"]), 0
+    assert his._clears_the_land(w.position)
+    words, mark = his.conn_track[-1]
+    course, run = bearing_and_distance(w.position, mark)
+    assert words == "the open sea" and run == pytest.approx(units.NAUTICAL_MILE, abs=2.0)
+    assert 150.0 < course < 215.0  # down the ria's mouth, the islands to the westward
+    assert not his._clears_the_land(w.position)  # one such mark, and no more
+    his.conn_track = his._outward_marks(his.ports["vigo"])
+    w.ship.dyn.heading = math.radians(course)
+    assert not his._clears_the_land(w.position) and his.conn_track[-1][0] == "the offing"
+
+
 def test_where_his_way_ends_in_a_road_he_brings_her_up_there():
     """The road of Verdon, before Royan, has the land beyond it and no open way on. Given up there
     under sail, she was on the shore in seven minutes."""
