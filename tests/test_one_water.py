@@ -206,3 +206,33 @@ def test_rain_is_in_the_log_of_every_ship_it_comes_to_at_its_own_minute():
     w.run(600)
     assert w.own is ship
     assert _weathers_lines(ship)[before[ship.id] :] == came[0]
+
+
+def test_a_stated_current_carries_off_no_ship_held_by_her_anchor_or_the_ground(tmp_path):
+    """Player B: two consorts at anchor in Carrick Road, and a current of two knots stated: both two
+    miles off in the hour with their anchors down, and aground on the way. The first ship had gone
+    so always."""
+    from tests.test_consort_at_anchor import TENDER, scenario_world
+
+    text = TENDER.read_text(encoding="utf-8")
+    text = text.replace("crewed: {cap: 0}", "crewed: {cap: 2, range_nm: 4}")
+    path = tmp_path / "tender.yaml"
+    path.write_text(text + "\ncurrent: {knots: 2.0, toward_deg: 90.0}\n", encoding="utf-8")
+    w = scenario_world(path, 60)
+    hull = w.vessels.find("Raven").crew
+    assert w.at_anchor and hull.at_anchor and hull.awake
+    began = [h.position for h in (w.first_hull, hull)]
+    w.run(1200)
+    for h, was in zip((w.first_hull, hull), began, strict=True):
+        assert bearing_and_distance(was, h.position)[1] < 150.0  # a mile and a quarter of it
+        assert h.at_anchor and not h._aground
+    # and a ship on the ground, no anchor down
+    w = _a_sea(SET)
+    was = w.position
+    w._aground = True
+    w._geo_last = (w.ship_x, w.ship_y)
+    w._tick_geo()
+    assert w.position == was
+    w._aground = False
+    w._tick_geo()
+    assert w.position != was

@@ -70,6 +70,8 @@ __all__ = [
     "allow_by_name",
     "disallow_by_name",
     "keep_captains_word",
+    "bound_held_over",
+    "take_back_held_over",
     "leaves_of",
 ]
 
@@ -612,6 +614,50 @@ def _ships_state(ship: Any) -> str:
     return f"the ship {state}, the deck {deck}, {tail}"
 
 
+THE_OFFICERS_DECK = "the deck is the officer of the watch's"
+
+
+def deck_as_the_captain_goes_below(world: Any) -> str:
+    """Whose the deck is as the captain leaves it for below, in the words of the log's line; and it
+    is given there and then to the officer whose station a model or the player holds, where no
+    officer has it (the owner's word of 31 December 2026 on carried fault 513). The deck and no
+    more: neither leave nor the general authority comes with it, and his coming on deck takes
+    nothing back ('I have the deck' does). Where that officer cannot take it (ashore, asleep, sick
+    or paused), the line says that nobody has it; the ship's own officer has it as he always did."""
+    from freesail.agents.agent import OFFICER, officer_stations
+    from freesail.agents.harness import holder_of
+    from freesail.crew.health import lies_below
+    from freesail.orders.errors import OrderError
+    from freesail.world import knowledge
+
+    officers = THE_OFFICERS_DECK
+    if not getattr(world, "agents", None) and getattr(world, "player_seat", None) is None:
+        return officers
+    seated = {n: h for n in officer_stations(world) if (h := holder_of(world, n)) is not None}
+    if not seated or any(getattr(h.agent, "deck", False) for h in seated.values()):
+        return officers
+    name = OFFICER if OFFICER in seated else next(iter(seated))
+    person = world.stations.holder(name) if getattr(world, "stations", None) is not None else None
+    who = str(getattr(person, "name", "") or f"the {name}")
+    nobody_there = getattr(seated[name].agent, "nobody_there", False)  # its model's door gone
+    able = not nobody_there and (
+        person is None
+        or not (
+            person.sick
+            or not _aboard_here(world, person)
+            or lies_below(world, person) is not None
+            or knowledge.is_asleep(world, person)
+        )
+    )
+    try:
+        if able:
+            seated[name].give_deck(by="the captain on going below")
+            return f"the deck is given to {who}"
+    except OrderError:
+        pass  # paused, or a station that takes no deck
+    return f"{who} cannot take the deck, and nobody has it"
+
+
 def _deck_words(ship: Any) -> str:
     from freesail.agents.agent import OFFICER, station_holder
     from freesail.agents.harness import holder_of
@@ -668,8 +714,10 @@ def _unavailable(world: Any, people: Any, cap: Any) -> str:
             return f"the captain in {hull_name(other)}"
         name = hull_name(other) if other is not None else "another ship"
         return f"the captain aboard the {name}"
-    where = str(getattr(cap, "where", "") or "")
-    if where in ("cockpit", "sick_berth"):
+    from freesail.crew.health import lies_below
+
+    body = lies_below(world, cap)
+    if body is not None and body.hurt == "wounded":
         return "the captain below wounded"
     if getattr(cap, "sick", False):
         return "the captain sick below"
@@ -744,6 +792,8 @@ def _senior(world: Any, people: Any) -> tuple[str, str]:
             return name, person
     except Exception:  # noqa: BLE001
         pass
+    from freesail.crew.health import lies_below
+
     for role in _SENIORITY:
         for p in people.people:
             if (
@@ -751,7 +801,7 @@ def _senior(world: Any, people: Any) -> tuple[str, str]:
                 and not getattr(p, "dead", False)
                 and _aboard_here(world, p)
                 and not getattr(p, "sick", False)
-                and str(getattr(p, "where", "") or "") not in ("cockpit", "sick_berth")
+                and lies_below(world, p) is None
             ):
                 return "", p.name
     return "", ""
@@ -1318,6 +1368,7 @@ def keep_captains_word(
     who speaks as captain there is his host's, and not his (the lead's nudge 557, by the rule of
     carried fault 343): it gives no leave for his own ship, and what his captain gave him stands.
     Returns what it changed (`leave.Change`)."""
+    from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
     from freesail.world.movement import is_a_visitors
 
@@ -1325,7 +1376,328 @@ def keep_captains_word(
         return leave.Change((), ())
     if is_a_visitors(getattr(agent, "station", None)):
         return leave.Change((), ())
-    return _his_word(ship, agent, words)
+    asked = _he_was_asked(ship, agent, words, speaker)
+    if asked:
+        return _his_yes(ship, agent, words, asked)
+    if speaker is None or "words" in speaker:  # by the `answer` tool he is told already
+        none = _no_leave_by_a_yes(ship, agent, words, speaker)
+        if none:
+            return _his_word(ship, agent, words)._replace(note=none)
+    back = [x for x in _kept(agent) if x.once]
+    if back and not leave.thinks_better(ship, load_vocabulary(), words):
+        back = []
+    if back:  # "Aye", and then "No, wait"
+        _keep(agent, [x for x in _kept(agent) if not x.once])
+        agent.ordered = [n for n in agent.ordered if n not in {x.n for x in back}]
+    meant = whom_he_means(ship, agent, words)
+    change = _his_word(ship, agent, meant)
+    if back:
+        ended = (*change.ended, *(x.text for x in back if x.text not in change.ended))
+        change = change._replace(ended=ended)
+    if not any(_FOR_HIM.search(x) for x in change.given):
+        return change
+    # nobody has been named, and "him" is nobody
+    _keep(agent, [x for x in _kept(agent) if not _FOR_HIM.search(x.text)])
+    given = tuple(x for x in change.given if not _FOR_HIM.search(x))
+    return change._replace(given=given, note=NOBODY_NAMED)
+
+
+# -- his plain yes, and whom he means by "him" (carried fault 520) ----------------------
+
+NOBODY_NAMED = "Whom is to be sent for is not said: 'send for Mr ...' names him."
+_FOR_HIM = re.compile(r"^send for (?:him|her|them)$")
+# "Send for him": a person by no name, and nothing after it that makes "her" another's
+_SEND_FOR_HIM = re.compile(
+    r"\b(?P<send>(?:send|pass the word) for) (?P<who>him|her|them)\b"
+    r"(?=\s*(?:$|[.,;:!?]|(?:now|please|sir|at once|directly|if|when|and|then|to|aft)\b))",
+    re.I,
+)
+_HER_TITLES = ("mrs", "miss", "madame", "mme", "mlle", "mademoiselle", "dona", "lady", "senora")
+_HIS_TITLES = ("mr", "mister", "monsieur", "don", "senor", "captain", "sergeant", "lord", "sir")
+_TALK_BACK = 40  # so many of the log's lines of talk are read back for a name
+_LINES_BACK = 2000  # ...among so many lines
+_TALK_KINDS = frozenset(
+    {
+        *("agent.told", "agent.asked", "agent.said", "agent.spoke", "agent.hail"),
+        *("person.spoke", "free.line", "hail.heard", "hail.answered"),
+    }
+)
+
+
+def _hull_of(ship: Any) -> Any:
+    """The hull a ship is, with her own log and people; the World where she is alone in it."""
+    from freesail.orders.prompt import world_of
+
+    root = world_of(ship)
+    hulls = (getattr(root, "hulls", None) or {}).values()
+    return next((h for h in hulls if getattr(h, "ship", None) is ship), root)
+
+
+def _talk(ship: Any) -> Iterator[Any]:
+    """The log's lines of talk, the latest first."""
+    log = getattr(_hull_of(ship), "log", None)
+    if log is None:
+        return
+    left = _TALK_BACK
+    for i in range(len(log) - 1, max(-1, len(log) - 1 - _LINES_BACK), -1):
+        if log[i].kind in _TALK_KINDS:
+            yield log[i]
+            left -= 1
+            if not left:
+                return
+
+
+def _said_in(e: Any) -> str:
+    data = e.data or {}
+    return str(data.get("words") or data.get("question") or e.text)
+
+
+def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | None) -> str:
+    """The one order that a captain's plain yes is leave for (the lead's ruling of 1 January 2027):
+    the one that the last words said within the ship, which are this station's to him, ask leave
+    for. "" where his words are more than a yes, or any of that is not so."""
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    if not hasattr(ship, "parts") or not _gives_orders(agent) or not leave.is_plain_yes(words):
+        return ""
+    if agent.released:
+        return ""  # said to a station let go: the one who asked has left it
+    last, _mine = _his_last_words(ship, agent, speaker)
+    if last is None or _past(ship, agent, last):
+        return ""
+    return leave.the_one_asked(ship, load_vocabulary(), _said_in(last))
+
+
+# How long an asking waits for a plain yes, in the game's time (the lead's ruling of 1 January
+# 2027: eight hours after it, "Very well" was leave): five minutes
+ASKING_LASTS_S = 300
+
+
+def _past(ship: Any, agent: Any, asked: Any) -> str:
+    """Why an asking is past answering by a plain yes, in a clause; "" where it is not: made by the
+    one who had the station before, or more than `ASKING_LASTS_S` ago."""
+    hull = _hull_of(ship)
+    mine = str(agent.station.name)
+    if asked.tick < int(agent.stationed_tick or 0):
+        return ASKED_BEFORE
+    for i in range(len(hull.log) - 1, max(-1, len(hull.log) - 1 - _LINES_BACK), -1):
+        e = hull.log[i]
+        if e is asked or e.tick < asked.tick:
+            break
+        if e.kind == "agent.stationed" and (e.data or {}).get("station") == mine:
+            return ASKED_BEFORE
+    now = int(hull.clock.tick)
+    return ASKED_LONG_AGO if now - asked.tick > ASKING_LASTS_S else ""
+
+
+def _his_last_words(ship: Any, agent: Any, speaker: dict[str, str] | None) -> tuple[Any, Any]:
+    """The last words said within the ship where they are this station's to the captain, else None;
+    and the last that this station said to the captain at all, whoever has spoken since."""
+    mine = str(getattr(getattr(agent, "station", None), "name", "") or "")
+    talk = _talk(ship)
+    last = next(talk, None)
+    if speaker is not None and "words" not in speaker and last is not None:
+        # an answer by his station's own tool stands in the log before it is heard here
+        if last.kind == "agent.said" and (last.data or {}).get("to") == mine:
+            last = next(talk, None)
+
+    def to_him(e: Any) -> bool:
+        data = (e.data if e is not None else None) or {}
+        return bool(mine) and data.get("speaker") == mine and data.get("station") == "captain"
+
+    before = last if to_him(last) else next((e for e in talk if to_him(e)), None)
+    return (last if to_him(last) else None), before
+
+
+ASKED_NONE = "asked for none"
+ASKED_MORE = "asked for something else, or for more than a yes can settle"
+ASKED_BEFORE = "were another's, who had the station before"
+ASKED_LONG_AGO = "were said more than five minutes ago"
+SPOKEN_SINCE = "are not the last that were said"
+
+
+def _no_leave_by_a_yes(ship: Any, agent: Any, words: str, speaker: Any) -> str:
+    """A captain's plain yes that is leave for nothing, where the officer's last words to him named
+    an order, so that both may take it for leave (the officer's reader, and the lead's ruling, 1
+    January 2027): what is said to the captain of it. The officer is told in his next brief."""
+    from freesail.agents import tools
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    if not hasattr(ship, "parts") or not _gives_orders(agent) or not leave.is_plain_yes(words):
+        return ""
+    if agent.released:
+        return ""
+    last, before = _his_last_words(ship, agent, speaker)
+    said = _said_in(before) if before is not None else ""
+    order = leave.named_in(ship, load_vocabulary(), said)
+    if not order:
+        return ""
+    if tools.may_give(_hull_of(ship), str(agent.station.name), order):
+        return ""  # a report of what is the officer's to do: "Very well" is all there is to it
+    if not leave.the_one_asked(ship, load_vocabulary(), said):
+        why = ASKED_MORE if leave.asks_any(said) else ASKED_NONE
+    else:
+        why = _past(ship, agent, before) or SPOKEN_SINCE
+    if (last is None or why == ASKED_NONE) and (
+        why == ASKED_NONE
+        and last is None
+        or int(_hull_of(ship).clock.tick) - before.tick > ASKING_LASTS_S
+    ):
+        return ""  # his yes is to something else that was said, or a while after a report
+    name = agent.station.name
+    who = str(getattr(agent.station, "person", "") or f"the {name}")
+    agent.notices.append(
+        f"The captain's yes gives you no leave to {order}: your last words to the captain {why}. "
+        f"Ask for it plainly: 'ask the captain may I {order}?'."
+    )
+    return f"No leave is given by that: {who}'s last words to you {why}."
+
+
+def _his_yes(ship: Any, agent: Any, words: str, order: str) -> Any:
+    """His yes to it kept as leave for one giving of the order, and said to him there and then with
+    the order it is taken for; his "belay that" takes it back as any word of his."""
+    from freesail.world import leave
+
+    change = _his_word(ship, agent, words)
+    stands = _kept(agent)
+    if any(x.text == order for x in stands):
+        return change  # his leave for it already, and for more than once
+    n = len(agent.bidden) - 1
+    _keep(agent, [*stands, leave.Leave(n, order, once=True)])
+    agent.ordered = [*agent.ordered, n]
+    name = agent.station.name
+    return change._replace(
+        note=f"The captain's yes is taken for leave to the {name} to {order}, this once."
+    )
+
+
+def leave_used(world: Any, actor: str, text: str) -> None:
+    """An order given by a station: the leave he had for it by a plain yes, which was for once, is
+    spent. For play and replay alike (`World.submit`)."""
+    from freesail.agents.harness import holder_of
+    from freesail.orders import grammar as imperative
+    from freesail.orders.errors import OrderError
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    held = holder_of(world, str(actor).split(" (", 1)[0].removeprefix("the "))
+    agent = getattr(held, "agent", None)
+    if not any(x.once for x in _kept(agent)):
+        return
+    ship, vocab = world.ship, load_vocabulary()
+    try:
+        order = imperative.parse(ship, text, vocab)
+    except OrderError:
+        order = None
+    kept = [x for x in _kept(agent) if not (x.once and leave.covers(ship, vocab, [x], text, order))]
+    _keep(agent, kept)
+
+
+def whom_he_means(ship: Any, agent: Any, words: str) -> str:
+    """The captain's words to a station with "send for him" made "send for Mr Harvey": the person
+    last named before it, in the same words or in the talk between the two. The line that answers
+    him says the name, and he sees whom he has been taken to mean. His words as they were, where
+    nobody has been named."""
+    said = _SEND_FOR_HIM.search(str(words or ""))
+    people = getattr(_hull_of(ship), "people", None) if said is not None else None
+    if said is None or people is None:
+        return words
+    mine = str(getattr(getattr(agent, "station", None), "name", "") or "")
+    me = people.holder(mine) if mine else None
+    aboard = [*people.people, *people.registry.aboard(people.hull_id)]
+    others = [p for p in aboard if p is not me and p is not people.captain]
+    between = (
+        _said_in(e)
+        for e in _talk(ship)
+        if mine in [(e.data or {}).get(k) for k in ("station", "speaker", "to")]
+    )
+    for text in (words[: said.start()], *between):
+        named = _named_last(others, text, said["who"].lower())
+        if named:
+            whom = f" and {said['send']} ".join(p.name for p in named)
+            return f"{words[: said.start('who')]}{whom}{words[said.end('who') :]}"
+    return words
+
+
+def _named_last(persons: Any, text: str, who: str) -> list[Any]:
+    """Of these persons the one named last in the words, by name, surname or post, whom "him" or
+    "her" may be; for "them", all that they name, in their order."""
+    from freesail.world.geo import _name_words
+
+    said = " ".join(_name_words(text))
+    named: dict[str, tuple[int, Any]] = {}
+    for p in persons:
+        name = _name_words(p.name)
+        title = name[0] if name else ""
+        if title in {"her": _HIS_TITLES, "him": _HER_TITLES}.get(who, ()):
+            continue
+        bare = [w for w in name if w not in (*_HER_TITLES, *_HIS_TITLES)]
+        forms = {" ".join(name), " ".join(bare), *(f"{title} {w}" for w in bare), *bare[-1:]}
+        if p.role:
+            forms.add(f"the {p.role}")
+        ends = [m.end() for f in forms if f for m in re.finditer(rf"\b{re.escape(f)}\b", said)]
+        if ends:
+            named[p.name] = (max(ends), p)
+    order = [p for _, p in sorted(named.values(), key=lambda x: x[0])]
+    return order if who == "them" else order[-1:]
+
+
+def take_back_held_over(
+    ship: Any, agent: Any, words: str, speaker: dict[str, str] | None = None
+) -> str:
+    """The captain's word to a station that nobody is at, heard against what is held over for the
+    model that was (`AgentState.held_over`): what it takes back of his leave is ended, and what it
+    bounds ("tack ship only by day") is bounded, as with an officer there. It gives nothing new,
+    since nobody is there to be told; but it counts as his last word, which "belay that" is said
+    of. Returns what it changed, in words, "" for nothing."""
+    if not agent.held_over:
+        return ""
+    was = {x.text: x for x in _kept(agent)}
+    change = keep_captains_word(ship, agent, words, speaker)
+    now = []
+    for x in _kept(agent):
+        old = was.get(x.text)
+        if x.text not in change.given:
+            now.append(x)
+        elif old is not None:
+            now.append(x if x.rest and x.rest != old.rest else old._replace(n=x.n))
+    _keep(agent, now)
+    ended = change._replace(given=()).words(agent.station.name)
+    return " ".join(x for x in (ended, _bounded(was, now)) if x)
+
+
+def bound_held_over(ship: Any, agent: Any, grant: Any, said: str) -> str:
+    """`you may <said>` to a station that nobody is at: the leave held over for the same order takes
+    the bound he now puts to it, or is ended where he says no leave by it ("when I give the word"),
+    as with an officer there. Returns what it changed, in words; "", and nothing changed, for a
+    leave that none held over is for, or that puts no new bound to it."""
+    if not agent.held_over:
+        return ""
+    fields = ("bidden", "leaves", "ordered", "heard_upto")
+    kept = {k: getattr(agent, k) for k in fields}
+    was = {x.text: x for x in _kept(agent)}
+    given = allow_by_name(ship, agent, grant, said)
+    now = _kept(agent)
+    bounded = _bounded(was, now)
+    gone = [x for x in was if x not in {y.text for y in now}]
+    if given is None and gone:
+        return f"The captain's word to {'; '.join(gone)} is taken back."
+    if not bounded:
+        for k, v in kept.items():
+            setattr(agent, k, v)
+        return ""
+    return bounded
+
+
+def _bounded(was: dict[str, Any], now: list[Any]) -> str:
+    """The leaves that stood and have a bound that they had not, in words."""
+    return " ".join(
+        f"The captain's word to {x.text} stands now as he last said it: {x.text} {x.rest}."
+        for x in now
+        if x.text in was and x.rest and x.rest != was[x.text].rest
+    )
 
 
 def _his_word(ship: Any, agent: Any, words: str) -> Any:

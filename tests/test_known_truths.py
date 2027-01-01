@@ -4407,7 +4407,9 @@ GATE_5C_CRUISE_DIGEST = (
     # the lookout's later judgements of distance drawn anew ("four leagues" for "three" and the
     # other way), and the course of the one chase led by them; no sail of the later day raised or
     # lost at another tick: was d6bf34f5296b8d4d
-    "4e32ea2a6dd12133"
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 4e32ea2a6dd12133
+    "aede08d46609ed01"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4673,7 +4675,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
     # package 154, GATE_5C_MERCHANT_LINES's: the lookout's lines alone: was 3e3f59d4ea4004b0
-    "f8070a43cdaad05a"
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was f8070a43cdaad05a
+    "2657ed1c316e7c06"
 )
 
 
@@ -5263,7 +5267,9 @@ GATE_6A_INTENT_DIGEST = (
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
     # package 154, GATE_6A_INTENT_LINES's; every other line the same: was a49527a213ef77e4
-    "a6ef22c0aea79c85"
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was a6ef22c0aea79c85
+    "fb03b7c19be06a8b"
 )
 
 
@@ -5579,7 +5585,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
     # package 154 (the land between two ships): the merchant passage's lines of the lookout, as
     # GATE_5C_MERCHANT_LINES's: was 0a2ae20df1292f30
-    "24256865ab2abd9a"
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 24256865ab2abd9a
+    "c1b2f9ec4f967a4f"
 )
 
 

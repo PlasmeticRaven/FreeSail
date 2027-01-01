@@ -329,3 +329,36 @@ Counted in instructions, the scene of 200 ships about the Lizard, one minute's l
 - **The joined tree,** `d651ba360`, with the trunk's third merge (`3b8de5d7b`) and carried faults 568 and 574 with their successors under it: the twelve pinned days with the new pins, sight, lookout, sail's names, boats, squadrons, the pinned sky, the observer, the checkpoint's rulings and the guards: 1,661 passed, none failed.
 - **With carried fault 612's mend under it** (`2acc26a0a`): the sight, the lookout, the ships in sight, the pinned sky and the guards again, 120 passed. That mend moves no pinned day on its own tree; the twelve were not sailed again on this one.
 - **Not run:** the whole suite, Windows, and any test in a browser.
+
+# The join: step 2, carried faults 573 and 616, and the night signals of fault 559
+
+Made above the trunk at stage 15 (`361853dea`), of the tip that holds step 2, 616 and 573.
+
+## 1. What met
+
+- **In lines,** one place: `ships.py`, `Vessels.in_sight`, the light seen by night. Both sides are kept: step 2's condition, with fault 559's `_lights_of(v, self)` in it, so that a signal's lights count as hers.
+- **In behaviour, where git shows nothing:** `Vessels.look_for`, new in step 2, asks the same function, and would not have known a signal's light. It is given the vessels' list.
+- **A light shown from behind a headland is not seen,** an answer's or a night signal's, and a signal answered so stays unanswered; in the open it is seen and taken. Fault 559 has no road of its own for sight.
+- **The guard against a second copy does not catch such a line:** it refuses the horizon's sum by its names, and that line compared a distance with `LIGHT_SEEN_NM`. The tests of what is seen do: with the old line kept, three go red.
+
+## 2. What is added, by the lead's rulings
+
+- **A ship shut in is answered as shut in, whatever is asked of her** (player B). `Lookout.shut_in_words`, one function: "the merchant brig is shut in behind the land, last seen bearing SE". It answers `the strangers`, `the bearing of` and `where is` her, `give chase`, `make her out`, the glass, `engage`, a hail, a private signal and `pull for` her. It tells the bearing of the last sight of her, never where she is, and no distance, for the same half hour.
+- **She opens as what she was made out to be** (player B), and her topsails are said so too, whatever the distance shows of her then.
+- **"... shows her topsails over the land, from the masthead."** In a boat the clause is left out.
+- **A stated current carries off no ship held by her anchor or the ground** (player B's must on fault 573). The first ship had gone so always.
+
+**Left, for carried fault 619:** a ship asked for by her name still has her distance told and is pulled for, and `send the boat to the brig` takes her for no ship and answers of the shore.
+
+## 3. The pins again, old beside new
+
+Of the twelve days the same four move, and in the lines of topsails alone: five sentences: the merchant passage (18060, 103740; the fake captain's the same two), the schooner on an intent (19500, 22200) and the cruise (14220). "The sail right astern shows her topsails over the land." is now "The Plymouth pilot's cutter right astern shows her topsails over the land, from the masthead." No other line, tick or count is another. No day moves for fault 559's lights or for 573.
+
+| Day | Step 2 | The join |
+|---|---|---|
+| the merchant passage | `f8070a43cdaad05a` | `2657ed1c316e7c06` |
+| the fake captain's merchant passage | `24256865ab2abd9a` | `c1b2f9ec4f967a4f` |
+| the schooner on an intent | `a6ef22c0aea79c85` | `fb03b7c19be06a8b` |
+| the naval cruise | `4e32ea2a6dd12133` | `aede08d46609ed01` |
+
+The schooner's count for Windows (2,129) is a count of lines, and no line is added or taken.

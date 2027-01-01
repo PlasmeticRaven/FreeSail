@@ -641,7 +641,9 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
         raise OrderError("There is no sail in sight to engage: the ship sails alone.")
     items = list(lookout.strangers(world, float(ship.heading)).get("items") or [])
     if not items:
-        raise OrderError("There is no sail in sight to engage.")
+        behind = lookout.shut_in_words(world, None if words.lower().strip() in _HER else words)
+        also = f": {behind}" if behind else ""
+        raise OrderError(f"There is no sail in sight to engage{also}.")
     want = words.lower().strip()
     for lead in ("the ", "a "):
         if want.startswith(lead) and want not in _HER:

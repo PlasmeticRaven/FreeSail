@@ -241,6 +241,43 @@ def test_a_light_behind_the_head_is_not_seen_by_night():
     assert 1.0 < nm < 3.0 and seen((49.97, -5.17)) == []
 
 
+@pytest.mark.parametrize("made", ["an answer", "a night signal"])
+def test_a_signals_light_is_seen_by_the_same_rule_and_not_through_the_land(made):
+    """Carried fault 559 joined with the land: a dark ship's answer, or her signal by lanterns, is
+    seen by night over a mile off, and not with a head between; nor is she in sight or shut in by it
+    once it is down."""
+    from freesail.world import signals as S
+
+    w = _world(23)
+    w.conditions = SimpleNamespace(visibility_nm=20.0)
+    looker = _put(w, "Looker", Position(49.97, -5.24))  # close west of the Lizard
+    other = _put(w, "Other", Position(49.97, -5.275))
+    locker, tick = S.vessel_locker(other), int(w.clock.tick)
+    locker.lights = "none"
+    books = S.load_books("britain")
+
+    def seen(at):
+        other.position = Position(*at)
+        found = w.vessels.in_sight(looker.position, looker.eye_m, 20.0, w.daylight, viewer=looker)
+        has = w.vessels.look_for(w, looker.position, looker.eye_m, other)
+        return [s.seen_as for s in found if s.feature.modern == other.id], has
+
+    open_sea, behind = (49.97, -5.275), (49.97, -5.17)
+    assert seen(open_sea) == ([], sight.BEYOND)
+    if made == "an answer":
+        hoist = S.make_answer(locker, books, other.id, tick, looker.id, light="night")
+    else:
+        entry = next(e for e in books.night if S.shows_light(e.show))
+        hoist = S.make_answer(locker, books, other.id, tick, looker.id, light="night")
+        hoist.book, hoist.shown = "night", entry.show
+    hoist.breaks_out = tick
+    assert S.signal_lights(locker, tick)
+    assert seen(open_sea) == (["light"], sight.WHOLE)
+    assert seen(behind) == ([], sight.SHUT_IN)
+    hoist.down = tick
+    assert seen(open_sea) == ([], sight.BEYOND)
+
+
 def test_her_topsails_show_over_low_land_and_the_tide_decides():
     line = (INSIDE_THE_NECK, OUTSIDE_THE_NECK, 18.0)
     assert _seen(*line, tide_m=0.0, head_m=36.0, deck_m=7.0) == sight.TOPSAILS
@@ -658,6 +695,78 @@ def test_a_sail_at_a_heads_edge_is_not_called_by_the_minute():
     assert c.look._land_said[f"sail:{c.brig.id}"][0] == sight.SHUT_IN
 
 
+def test_a_ship_shut_in_is_answered_as_shut_in_whatever_is_asked_of_her():
+    """Player B: the captain who has just watched her go behind the Lizard was told that no sail
+    was in sight, and nothing of her."""
+    from freesail.orders.errors import OrderError
+
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.minutes(BEHIND_IT)
+    words = c.look.shut_in_words(c.w)
+    assert words.startswith("the ") and " is shut in behind the land, last seen bearing " in words
+    c.minutes((49.0, -5.1))  # gone off behind it: the last sight of her is answered
+    kind = words.removeprefix("the ").split(" is shut")[0]
+    asked = ("the strangers", f"the bearing of the {kind}", f"where is the {kind}")
+    orders = ("give chase", f"give chase to the {kind}", "make her out", f"hail the {kind}")
+    for order in (*asked, *orders):
+        try:
+            said = c.w.submit(order).text
+        except OrderError as e:
+            said = str(e)
+        assert words[1:] in said, (order, said)
+        assert "cable" not in said and "mile" not in said
+    for other in ("the bearing of the Lizard", "give chase to the seventy-four"):
+        try:
+            assert "shut in" not in c.w.submit(other).text
+        except OrderError as e:
+            assert "shut in" not in str(e)
+    c.minutes(BEHIND_IT, 31)
+    assert not c.look.shut_in_words(c.w)
+    assert "shut in" not in c.w.submit("the strangers").text
+
+
+def test_the_guns_a_signal_and_her_name_have_the_same_answer_of_a_ship_shut_in():
+    from freesail.orders.errors import OrderError
+    from freesail.orders.gunnery import _mark
+    from freesail.orders.signals import sail_signalled
+
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.minutes(BEHIND_IT)
+    words = c.look.shut_in_words(c.w)
+    kind = words.removeprefix("the ").split(" is shut")[0]
+    for engaged in ("her", f"the {kind}"):
+        with pytest.raises(OrderError) as no:
+            _mark(c.w.ship, engaged)
+        assert str(no.value) == f"There is no sail in sight to engage: {words}."
+    with pytest.raises(OrderError) as no:
+        sail_signalled(c.w, f"the {kind}")
+    assert str(no.value) == f"T{words[1:]}."
+    began = len(c.w.log)
+    assert c.w.submit(f"hail the {kind}").text.endswith(f"T{words[1:]}.")
+    assert not [e for e in list(c.w.log)[began:] if e.kind.startswith("hail")]
+    # by her name, where the deck has it
+    fid = f"sail:{c.brig.id}"
+    c.look._sail_ident = {fid: {"name": "Nancy", "how": "by hail", "tick": 0}}
+    named = words.replace(f"the {kind}", "the Nancy", 1)
+    assert c.look.shut_in_words(c.w, "the Nancy") == c.look.shut_in_words(c.w) == named
+    assert c.w.submit("the strangers").text.endswith(f"no sail in sight; {named}.")
+
+
+def test_she_opens_as_what_she_was_made_out_to_be():
+    """Player B: a brig shut in as "The brig" opened, farther off, as "The sail"."""
+    c = _Scene()
+    c.brig.made_out = lambda distance_m, glass=False: (1, "a brig")
+    c.minutes(OFF_THE_POINT, 2)
+    c.minutes(BEHIND_IT, 12)
+    c.said()
+    c.brig.made_out = lambda distance_m, glass=False: (0, "a sail")
+    c.minutes(OFF_THE_POINT, 2)
+    (opens,) = [text for _kind, text, _ in c.said() if "opens clear of the land" in text]
+    assert opens.startswith("The brig opens clear of the land ")
+
+
 def test_over_the_horizon_she_is_out_of_sight_as_before():
     c = _Scene()
     c.minutes(OFF_THE_POINT, 2)
@@ -679,7 +788,7 @@ def test_her_topsails_over_the_land_are_said_and_nothing_of_her_deck(monkeypatch
     c.minutes(OFF_THE_POINT, 3)
     ((kind, text, severity),) = c.said()
     assert (kind, severity) == ("lookout.made_out", "ROUTINE")
-    assert text.endswith(" shows her topsails over the land.")
+    assert text.endswith(" shows her topsails over the land, from the masthead.")
     assert not glassed and c.look.made_out(c.brig.id) is not None
 
 

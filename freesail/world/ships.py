@@ -2565,7 +2565,7 @@ class Vessels:
         ground, tide_m = _ground_and_tide(world)
         daylight = str(world.daylight)
         seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m)
-        if seen == BEYOND and daylight == "night" and _lights_of(o):
+        if seen == BEYOND and daylight == "night" and _lights_of(o, self):
             seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m, LIGHT_SEEN_NM)
         return seen
 
@@ -2780,7 +2780,7 @@ class Vessels:
                 )
             elif (
                 daylight == "night"
-                and _lights_of(v)
+                and _lights_of(v, self)
                 and sees(
                     height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m, LIGHT_SEEN_NM
                 )
@@ -2864,13 +2864,21 @@ def _sound_of(v: Vessel, nm: float) -> str:
     return "a drum" if nm <= BELL_HEARD_NM else ""
 
 
-def _lights_of(v: Vessel) -> str:
-    """The lights a far vessel shows by night (package 71): her locker's, or a fishing
+def _lights_of(v: Vessel, sea: Any = None) -> str:
+    """The lights a far vessel shows by night (package 71): her locker's, those of the signals
+    she has up (carried fault 559; `sea`, the vessels' list, for the clock), or a fishing
     vessel's lantern at her gear (56's)."""
+    from freesail.world.signals import signal_lights
+
     locker = getattr(v, "signals", None)
     lights = str(getattr(locker, "lights", "") or "none") if locker is not None else "none"
     if lights != "none":
         return lights
+    clock = getattr(getattr(sea, "world", None), "clock", None)
+    if locker is not None and locker.flying and clock is not None:
+        shown = signal_lights(locker, int(clock.tick))
+        if shown:
+            return shown
     fishing = getattr(v, "fishing", None)
     out = getattr(fishing, "out", None) if fishing is not None else None
     return "a lantern at her nets" if out is not None and out.state == "fishing" else ""

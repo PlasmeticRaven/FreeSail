@@ -448,6 +448,7 @@ class Lookout:
     # last said of each and the land, with its tick (package 154)
     _shut_in: dict[str, str] = field(default_factory=dict)
     _land_said: dict[str, tuple[str, int]] = field(default_factory=dict)
+    _last_had: dict[str, Sighting] = field(default_factory=dict)  # each sail, as last seen
     # practice and resupply (between packages 72 and 73): the cask hove over for a mark is
     # judged from a stream of its own, opened at its first sighting, so that no draw of an
     # existing scenario moves; a plain default, so that a checkpoint from before loads
@@ -455,7 +456,7 @@ class Lookout:
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         """A lookout of a checkpoint from before package 154 has no sail shut in."""
-        self.__dict__.update({"_shut_in": {}, "_land_said": {}} | state)
+        self.__dict__.update({"_shut_in": {}, "_land_said": {}, "_last_had": {}} | state)
 
     def peg_own_run(self, world: Any) -> tuple[float, float]:
         """Her run through the water to now, pegged by the heading and the way since the
@@ -778,6 +779,7 @@ class Lookout:
                     self._made_out_line(v, s, level, words, relative, glass=False, world=world)
                 )
             seen[fid] = f"{_head(self._sail_word(v, level))} {relative}"
+            self._last_had[fid] = s
             over_land = self._has_of(world, v) == TOPSAILS
             out.extend(self._by_the_land(world, v, s, level, relative, over_land))
             if not over_land:  # her deck behind the land: nothing of what is done on it
@@ -829,6 +831,26 @@ class Lookout:
         open (`sight.SHUT_IN_S`)."""
         return f"sail:{vessel_id}" in self._shut_in
 
+    def shut_in_words(self, world: Any, words: str | None = None) -> str:
+        """What is answered of a sail shut in behind the land, whatever is asked of her, the last
+        lost first: "the brig is shut in behind the land, last seen bearing NNE"; of the one the
+        words name, where they are given. '' where there is none such."""
+        had = [self._last_had[fid] for fid in self._shut_in if fid in self._last_had]
+        if words:
+            said = read_sail_words(words) if SAIL_BY_NAME else None
+            named = [s for s in had if said and said.name and self.called(s, said.name, world)]
+            had = named or (self.narrowed(had, said, world) if said is not None else [])
+        out = []
+        for s in reversed(had):
+            v = self._vessel(world, s)
+            if v is None:
+                continue
+            name = self.ident_name(s.feature.id)
+            who = f"the {name}" if name else self._sail_word(v, self._sail_said[s.feature.id])
+            point = units.point_name(math.radians(s.bearing_deg))
+            out.append(f"{who} is shut in behind the land, last seen bearing {point}")
+        return "; ".join(out)
+
     def _forget(self, fid: str) -> None:
         """A sail lost, and what the deck had of her with her."""
         self._sail_said.pop(fid, None)
@@ -842,6 +864,7 @@ class Lookout:
         getattr(self, "_ready_said", {}).pop(fid, None)
         self._shut_in.pop(fid, None)
         self._land_said.pop(fid, None)
+        self._last_had.pop(fid, None)
 
     def _land_word(self, fid: str, state: str, tick: int) -> bool:
         """Whether the land's coming between, or her opening of it, is said now: a change from
@@ -870,10 +893,15 @@ class Lookout:
             return []
         if not self._land_word(fid, state, tick):
             return []
-        who = _head(self._sail_word(v, level))
+        # as what she was made out to be, whatever the distance shows of her now
+        who = _head(self._sail_word(v, max(level, self._sail_said.get(fid, 0))))
         data = self._line_data(s, float(world.ship.heading))
         if over_land:
-            text = f"{who} {relative} shows her topsails over the land."
+            # from aloft, where he is: the deck, and the glass there, may have nothing of her
+            from freesail.world.boats import is_boat
+
+            aloft = "" if is_boat(world) else ", from the masthead"
+            text = f"{who} {relative} shows her topsails over the land{aloft}."
             data |= {"id": v.id, "level": level, "over_land": True}
             return [(Severity.ROUTINE, "lookout.made_out", text, data)]
         text = f"{who} opens clear of the land {relative}."
@@ -1221,6 +1249,8 @@ class Lookout:
         own = S.own_id(world)
         who = self._sail_word(v, level).removeprefix("the ")
         who = f"the {who}" if who != "sail" else "the sail"
+        if s.seen_as == "light":
+            who = "the light"  # no sail is in sight, and the strangers' list says none
         seen = S.read_flying(
             reader,
             books,
@@ -1233,6 +1263,7 @@ class Lookout:
             tick,
             own,
             S.held_books(world),
+            self._where(world, s),
         )
         S.note_seen(reader, seen, tick)
         out = []
@@ -1245,6 +1276,14 @@ class Lookout:
             if due is not None:
                 out.append(due)
         return out
+
+    def _where(self, world: Any, s: Sighting) -> str:
+        """Where a sighting is, from her head and by compass: 'abeam to starboard, bearing E'."""
+        point = units.point_name(math.radians(s.bearing_deg))
+        heading = _heading_deg(world, self)
+        if heading is None:
+            return f"bearing {point}"
+        return f"{relative_words(math.radians(s.bearing_deg - heading))}, bearing {point}"
 
     def _glass_line(
         self, world: Any, v: Any, s: Sighting, level: int, relative: str
@@ -1393,7 +1432,8 @@ class Lookout:
         from freesail.orders.errors import OrderError
 
         if not any(s.seen_as == "sail" for s in self.sightings):
-            raise OrderError(f"No sail in sight to {to}.")
+            behind = self.shut_in_words(world, which)
+            raise OrderError(f"No sail in sight to {to}{f': {behind}' if behind else ''}.")
         if not which:
             return None
         s = self.find(which, world, stranger=to == "chase")
@@ -1480,9 +1520,11 @@ class Lookout:
                     ),
                 }
             )
+        behind = self.shut_in_words(world)
         if not items:
-            return {"in_sight": False, "count": 0, "words": "no sail in sight", "items": []}
-        words = "; ".join(lead_words(i["words"]) for i in items)
+            words = "; ".join(x for x in ("no sail in sight", behind) if x)
+            return {"in_sight": False, "count": 0, "words": words, "items": []}
+        words = "; ".join([*(lead_words(i["words"]) for i in items), *([behind] if behind else [])])
         return {"in_sight": True, "count": len(items), "words": words, "items": items}
 
     def stranger(self, world: Any, heading_rad: float, own_nation: str | None) -> dict[str, Any]:
@@ -2040,12 +2082,15 @@ class Lookout:
         """The refusal for words that name no sail in sight, with the strangers' words, so
         that the asker can name her as the lookout does; the words quoted in one form
         whatever order said them (`quoted_words`)."""
-        words = quoted_words(words)
         listed = (
             self.strangers(world, heading_rad)["words"]
             if world is not None and SAIL_BY_NAME
             else ""
         )
+        behind = self.shut_in_words(world, words) if world is not None else ""
+        if behind:
+            return f"{_head(behind)}."
+        words = quoted_words(words)
         if listed == "no sail in sight":
             return f"Nothing in sight answers to {words!r}; no sail is in sight."
         if not listed:
