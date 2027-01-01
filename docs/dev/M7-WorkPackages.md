@@ -20969,3 +20969,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Carried fault 580 is of the spending, by the builder's trial:** a seat of one hour is stood down at the hour after a reload with no session ever there. Ruled: mended, its own hash, after 577's. In 580's entry.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 922 (1 January 2027, 04:49 UTC): PLAYER B ON 571: THE SAME MUST; SIX SHIPS SAVED IN 117 GAMES
+
+- **Player B's whole verdict on carried fault 571 (83335b2c0):** the one must (the captain's last course lost, and the log says she has it), found again in three ports; and the claim's gain measured: 117 games by nine habits of giving orders: 104 the same as the trunk to the last line, SIX SHIPS SAVED that the trunk puts ashore, a tack or a wear ordered by name never let go. In 571's entry. Its successor is the chart session's first work.
+- **Player B reads package 154's weather hash (4bf28458b) next, by play;** the officer's reader has it by the code.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
