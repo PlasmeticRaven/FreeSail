@@ -157,7 +157,14 @@ DEFAULTS: dict[str, Any] = {
             "seat_budget_tokens": "",
         },
         "local": {"endpoint": "http://127.0.0.1:8080", "model": "", "flags": []},
-        "codex": {"model": "", "executable": "", "effort": DEFAULT_CODEX_EFFORT},
+        # `director_seats`: the owner's switch for a director's seats through this door, off
+        # until ticked on the door's card (the environment's variable turns them on as well)
+        "codex": {
+            "model": "",
+            "executable": "",
+            "effort": DEFAULT_CODEX_EFFORT,
+            "director_seats": False,
+        },
         # the second command-line agent's door (`agents/claude_cli.py`): the model's exact
         # name as its program knows it, and the program's full path where it is not found
         # `director_seats`: the owner's own switch for a director's seats through this door
@@ -548,6 +555,12 @@ def check_settings(data: Mapping[str, Any], keys: list[str] | None = None) -> di
         if not isinstance(value, str):
             raise SettingsError(f"The Claude Code door's {name} must be text.")
         out["doors"]["claude"][name] = value.strip()
+    if not isinstance(out["doors"]["codex"].get("director_seats", False), bool):
+        raise SettingsError(
+            "The Codex door's director_seats is true or false: whether the director may start "
+            "seats through it."
+        )
+    out["doors"]["codex"]["director_seats"] = bool(out["doors"]["codex"].get("director_seats"))
     if not isinstance(out["doors"]["claude"].get("director_seats", False), bool):
         raise SettingsError(
             "The Claude Code door's director_seats is true or false: whether the director may "
