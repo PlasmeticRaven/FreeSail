@@ -4248,7 +4248,7 @@ class Navigation:
                 agent = getattr(harness, "agent", None)
                 if agent is None or getattr(agent, "released", False) or stations is None:
                     continue
-                if getattr(harness, "awaited", False):
+                if getattr(harness, "awaited", False) is True:
                     continue  # made ahead by a replay: nobody is there yet (`agent.there`)
                 try:
                     held = stations.holder(name)
