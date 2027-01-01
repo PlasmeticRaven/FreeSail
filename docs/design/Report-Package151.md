@@ -513,15 +513,30 @@ process was not traced. The sentence first put among the station's notices was n
 released station is not sampled again; carried fault 652 is the same rule for a death, and is
 not this package's) and is taken out.
 
-*An older build's save with her gone already, read by its checkpoint.* A build that never
-gave her up saved her foundered, left, her vessel done and off the sea's list: nothing looked
-at her again, the launch was hoisted in to her still, and a station aboard her stayed held and
-silent. She is given up as the checkpoint is read (`core/gained.py`,
-`crews.first_hull_given_up_at_the_load`), and THE GIVING UP IS AN INPUT OF THE GAME at that
-tick (`first_hull_given_up`, a new kind of input in the save): a replay of the game played on
-from there holds her until that input and gives her up there, so that it comes to the log the
-play wrote. The test's older game is made by this build's code with the giving up taken out,
-not by the older build's own.
+*An older build's save with her gone already, opened by the game's own load.* A build that
+never gave her up saved her foundered and kept: nothing of this build's looked at her again,
+the launch was hoisted in to her still, and a station aboard her stayed held and silent. FROM
+THE LOAD SHE IS KEPT NO LONGER, AND THAT IS AN INPUT OF THE GAME at the load's tick
+(`first_hull_given_up`, a new kind of input in the save, written once, by
+`crews.first_hull_kept_no_longer_at_the_load`, which `replay.load_report` calls AFTER the
+checkpoint's log has been held to its digest: written before, the launch's line was in the log
+and the checkpoint "could not be read"). A replay of the game played on from there holds her as
+the older build kept her until that input, and from it she is given up by this build's rule.
+
+What an older save of each kind does, by each road (the two saves are the trunk's own, written
+by its code at the ninth merge, in `tests/fixtures/saves/`; she founders in them by the test's
+hand, as in every scene of this file):
+
+| the save | by its checkpoint | played on, saved here, then by the transcript and by the acts |
+|---|---|---|
+| he in her launch, she sunk and kept | opens; she is given up at the load, once; `come alongside` is refused | every ship's log line for line, both roads; opens again by its checkpoint and gives up nothing more |
+| he hoisted in to her again | opens; she is the hull followed with him aboard and is NOT given up; the input is written | the same, both roads; when he leaves her again she goes (asked once a minute beside the director's sample, whether or not her vessel is on the sea's list), and that game replays the same |
+
+The same older saves opened by their JOURNAL alone (no checkpoint beside them) are replayed under
+this build's rules, as every other build's save is: she goes when she founders, and where he was
+hoisted in to her the load says so once ("you were aboard the Amazon in the game as it was
+played, after she had gone down ..."). A test made of this build's code with the giving up taken
+out stood here before; the trunk's own saves stand in its place.
 
 FOR THE OWNER, IN ONE SENTENCE: a save that holds this input can be opened only by a copy of
 the game that has this change or a later one; an older copy refuses it in plain words, as a
