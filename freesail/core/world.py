@@ -675,6 +675,12 @@ class World:
     # in a checkpoint from before
     squadrons: Any = None
     director_seats_made: int = 0
+    # package 148 (carried fault 526): how many times a seat's session was started again by
+    # the director's `seat again:`, so that each start has a number no session before it had
+    # (`world.seats.again`); and the seats ended by their door's drop, the director's to seat
+    # again, by the seat's key. Class defaults for a checkpoint from before.
+    director_seats_again: int = 0
+    director_seats_ended: dict[str, dict[str, Any]] | None = None
     consent_records_dir: Any = None
     # package 67: in a replay, the world orders' outcomes in play by (tick, order), which a
     # seat's consent is read from (`world.seats.hold`); None in play

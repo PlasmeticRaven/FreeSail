@@ -1,0 +1,471 @@
+"""Carried fault 526, pieces 1 and 2: `seat again: <station or ship>`, the director's own.
+
+Standard cases 17 and 18 are an ordinary save and reload in the middle of a story. A director's
+seat held through a command-line agent's session came out of one with no session, since a game
+read from a save starts none (truth 7-987, which stays), and the director's only way back was
+`unseat:` then `seat:`: a seat of the voyage spent on each reload, and until carried fault 547
+a budget begun whole again. The same for a session that ended of itself.
+
+The owner's leave (31 December 2026): the director may have a seat's session started again
+without the owner, within the grant and the door's switch, and it is not a new seat of the
+voyage. What this file holds:
+
+1. **The order on the World**: a held seat of a command-line door is given a number no session
+   had; no seat of the voyage is counted; the save holds it as an input of its own kind, a
+   replay holds the seat the same and a build from before refuses the save in words; the
+   refusals.
+2. **A seat ended by its door's drop is kept in the director's book** and offered at the same
+   leave: held again as it stood, counted on from where it stood (in samples and in hours),
+   said in the director's budget line; a station left by the model's own word is not kept.
+3. **In the harbour, with a stand-in session**: the standard case played through (a seat
+   admitted, the game saved and read again, nothing started by the harbour itself, the
+   director's order, the fresh session taken again under the seat); a session ended of
+   itself; and no second session beside one that runs.
+
+No program of any maker is started by any test here: the door's program is the stand-in of
+`tests/test_claude_door.py`, a script of the tests' own.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from test_agent_api import WEIGHTS, Game, _door, _granted, _reply  # noqa: E402
+from test_claude_door import (  # noqa: E402
+    LINE_WAIT_S,
+    no_real_program,  # noqa: F401  (autouse here too: no test can find a real program)
+    started,  # noqa: F401
+)
+from test_director_door import (  # noqa: E402
+    DECLINED,
+    SEATED,
+    UNASKED,
+    Directed,  # noqa: F401
+    Ended,
+    _seat,
+    _world,
+    directed_harbour,  # noqa: F401
+)
+
+from freesail.agents import consent  # noqa: E402
+from freesail.agents import director as D  # noqa: E402
+from freesail.agents.remote import STATION  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
+from freesail.world import seats  # noqa: E402
+from freesail.world.orders import director_seats  # noqa: E402
+
+AGAIN = "seat again: lookout"
+
+
+def _again(w: Any, words: str = AGAIN) -> Any:
+    return w.world_order(words, "the director")
+
+
+def _agains(inputs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [e["seat_again"] for e in inputs if "seat_again" in e]
+
+
+# ---------------------------------------------------------------------------
+# 1. The order on the World
+# ---------------------------------------------------------------------------
+
+
+def test_a_held_seat_is_given_a_number_no_session_had_and_no_seat_of_the_voyage_is_counted(
+    tmp_path,
+):
+    w = _world(tmp_path)
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    (key,) = w.director_seats
+    assert w.director_seats[key]["number"] == 1 and w.director_seats_made == 1
+    held = dict(w.director_seats[key])
+    e = _again(w)
+    assert e.data.get("result") == "done", e.text
+    assert "its session is to be started again" in e.text and "as MCP seat 2" in e.text
+    assert seats.NO_NEW_SEAT_WORDS in e.text
+    assert w.director_seats[key] == held | {"number": 2}  # the same seat, and nothing else of it
+    assert w.director_seats_made == 1 and w.director_seats_again == 1
+    assert _agains(w.inputs) == [{"seat": key, "number": 2}]
+    # the number is never one a session had: a new seat after it is the third
+    assert w.world_order("unseat: lookout", "the director").data.get("result") == "done"
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    assert w.director_seats[key]["number"] == 3 and w.director_seats_made == 2
+
+
+def test_the_voyages_seats_spent_do_not_refuse_it_where_a_new_seat_is_refused(tmp_path):
+    """The whole of the owner's leave: with the seats of the voyage spent, `seat:` is refused
+    and `seat again:` is not."""
+    w = _world(tmp_path, seats_in_voyage=1)
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    assert _again(w).data.get("result") == "done"
+    assert _again(w).data.get("result") == "done"
+    assert w.director_seats_made == 1
+    assert w.world_order("unseat: lookout", "the director").data.get("result") == "done"
+    refused = _seat(w, SEATED, "codex")
+    assert refused.data.get("result") == "refused" and "in this voyage are spent" in refused.text
+
+
+def test_the_save_holds_the_order_as_an_input_of_its_own_and_a_replay_holds_the_seat_the_same(
+    tmp_path,
+):
+    w = _world(tmp_path)
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    w.run(60)
+    assert _again(w).data.get("result") == "done"
+    w.run(60)
+    data = json.loads(json.dumps(w.save()))
+    (entry,) = [e for e in data["inputs"] if "seat_again" in e]
+    # nothing of a session, a program or an account: the seat's key and its number
+    assert set(entry) == {"tick", "seat_again"} and set(entry["seat_again"]) == {"seat", "number"}
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.director_seats == w.director_seats, road
+        assert (copy.director_seats_made, copy.director_seats_again) == (1, 1), road
+        assert copy.save()["inputs"] == w.save()["inputs"], road
+        assert copy.log.digest() == w.log.digest(), road
+        told = [
+            [e.text for e in D.log_of(x).entries if e.kind == "director.seat"] for x in (copy, w)
+        ]
+        assert told[0] == told[1] and "The seat again:" in told[1][-1], road
+
+
+def test_a_build_from_before_this_order_refuses_such_a_save_in_words(tmp_path, monkeypatch):
+    """The build before knew no `seat again:`: it would have replayed the order to a refusal
+    for its form, and loaded another game with not a word. By the input's kind it refuses the
+    save in words, by its own rule."""
+    w = _world(tmp_path)
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    before = json.loads(json.dumps(w.save()))
+    assert _again(w).data.get("result") == "done"
+    data = json.loads(json.dumps(w.save()))
+    replay.refuse_unknown(data)  # this build knows it
+    monkeypatch.setattr(replay, "INPUT_KINDS", replay.INPUT_KINDS - {"seat_again"})
+    with pytest.raises(replay.ReplayRefused) as refused:
+        replay.refuse_unknown(data)
+    assert "It cannot be opened here" in " ".join(refused.value.report.words)
+    replay.refuse_unknown(before)  # and a save with no such order in it is opened as before
+
+
+def test_what_the_order_is_refused_for_in_words(tmp_path):
+    w = _world(tmp_path)
+    # no seat there, held or ended
+    e = _again(w)
+    assert e.data.get("result") == "refused" and "has no seat at" in e.text
+    assert "a new seat is given by 'seat:'" in e.text
+    # a seat of the game's own door, held: the harbour starts that door itself
+    assert _seat(w, SEATED).data.get("result") == "done"
+    e = _again(w)
+    assert e.data.get("result") == "refused" and "its door is the API door" in e.text
+    assert w.director_seats_again == 0 and _agains(w.inputs) == []
+    assert w.world_order("unseat: lookout", "the director").data.get("result") == "done"
+    # the grant no longer names the model
+    assert _seat(w, SEATED, "codex").data.get("result") == "done"
+    w.scenario.director["models"] = [UNASKED, DECLINED]
+    e = _again(w)
+    assert e.data.get("result") == "refused" and "grant does not name" in e.text
+    # a no put on record since the seat was held
+    w.scenario.director["models"] = [SEATED, UNASKED, DECLINED]
+    consent.Record(SEATED, "a test runtime", "2026-12-31", consent.NO, answer="No.").write(
+        Path(w.consent_records_dir)
+    )
+    e = _again(w)
+    assert e.data.get("result") == "refused"
+    assert "the director seats no model whose yes does not stand" in e.text
+    (held,) = w.director_seats.values()
+    assert held["number"] == 2 and w.director_seats_again == 0  # nothing done by a refusal
+
+
+def test_a_seat_on_another_ship_is_named_by_her_name_or_by_its_station(tmp_path):
+    """`seat again: <ship>` where the director has one seat on her; by its station where there
+    are two, and the refusal says which there are."""
+    from test_director import put
+
+    w = _world(tmp_path, seats=3)
+    put(w, "merchant brig", "britain", "49 33 N 5 30 W", "bound for Falmouth", "bound for Falmouth")
+    e = w.world_order(f"seat: {SEATED} as captain of X for 5 samples via codex", "the director")
+    assert e.data.get("result") == "done", e.text
+    assert _again(w, "seat again: X").data.get("result") == "done"
+    assert w.director_seats["ship-1"]["number"] == 2
+    assert seats.again_order(w, "ship-1", w.director_seats["ship-1"]) == "seat again: captain of X"
+    assert _again(w, "seat again: captain of X").data.get("result") == "done"
+    assert w.director_seats["ship-1"]["number"] == 3 and w.director_seats_made == 1
+    e = w.world_order(
+        f"seat: {SEATED} as officer of the watch of X for 5 samples via codex", "the director"
+    )
+    assert e.data.get("result") == "done", e.text
+    e = _again(w, "seat again: X")
+    assert e.data.get("result") == "refused" and "more than one seat on X" in e.text
+    assert "say which by its station" in e.text
+    assert _again(w, "seat again: officer of the watch of X").data.get("result") == "done"
+    assert w.director_seats["ship-1/officer of the watch"]["number"] == 5
+
+
+# ---------------------------------------------------------------------------
+# 2. A seat ended by its door's drop, kept in the director's book
+# ---------------------------------------------------------------------------
+
+KEY = "own/officer of the watch"
+OFFICER = "seat again: officer of the watch"
+
+
+def _seated(tmp_path: Path, budget: str, seats_at_once: int = 2) -> tuple[Game, dict[str, Any]]:
+    g = Game(tmp_path)
+    _granted(g, WEIGHTS, seats=seats_at_once)
+    e = g.world.world_order(f"seat: {WEIGHTS} as officer for {budget}")
+    assert e.data["result"] == "done", e.text
+    return g, _door(g, "officer", WEIGHTS)
+
+
+def _stand_by(g: Game, key: str, times: int, seconds: int = 600) -> None:
+    for _ in range(times):
+        _reply(g, "officer", key, "", ("stand_by", {"until": "ten minutes"}))
+        g.driver.tick(seconds)
+
+
+def _the_door_drops(g: Game, key: str) -> None:
+    """The door goes, by nobody's word, and the minute's keeping of the seats finds it gone."""
+    r = g.http.post("/api/agents/officer/release", json={"reason": "the door closed", "key": key})
+    assert r.status_code == 200, r.text
+    g.driver.tick(120)
+    assert KEY not in director_seats(g.world)
+
+
+def test_a_seat_ended_by_its_doors_drop_is_kept_and_held_again_as_it_stood(tmp_path):
+    g, a = _seated(tmp_path, "10 samples")
+    _stand_by(g, a["key"], 3)
+    officer = g.world.agents["officer of the watch"]
+    assert officer.agent.samples == 4
+    _the_door_drops(g, a["key"])
+    book = seats.ended_seats(g.world)
+    assert book[KEY]["used"] == 4 and book[KEY]["model"] == WEIGHTS
+    line = D.budget_words(g.world)
+    assert "Ended when its session dropped, and yours to start again as it stood" in line
+    assert f"{WEIGHTS} as the officer of the watch of" in line and "4 of 10 samples" in line
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "done", e.text
+    assert "held again as it stood when its session dropped" in e.text
+    assert "(4 of 10 samples)" in e.text and seats.NO_NEW_SEAT_WORDS in e.text
+    assert not seats.ended_seats(g.world) and "Ended when" not in D.budget_words(g.world)
+    assert g.world.director_seats_made == 1  # no seat of the voyage counted for it
+    seat = director_seats(g.world)[KEY]
+    assert "used" not in seat and "ended" not in seat and "number" not in seat
+    # the door that comes for it is taken again under the seat, never admitted anew
+    again = _door(g, "officer", WEIGHTS)
+    assert "Taken again under the director's seat: 5 of 10 samples used" in again["words"]
+    assert [e["seat_admitted"] for e in g.world.inputs if "seat_admitted" in e] == [
+        {"seat": KEY, "samples_at": 0}
+    ]
+    # and the budget is spent when ITS samples are, not ten more
+    _stand_by(g, again["key"], 6)
+    assert officer.agent.released and KEY not in director_seats(g.world)
+    assert officer.agent.samples <= 10
+    assert not seats.ended_seats(g.world)  # stood down for its budget: no drop, nothing kept
+
+
+def test_the_hours_of_a_seat_kept_are_counted_on_from_where_they_stood(tmp_path):
+    """The seat's hours are the hours its session had: the time between the drop and the
+    director's order is none of them."""
+    g, a = _seated(tmp_path, "2 hours")
+    _stand_by(g, a["key"], 1, seconds=3000)
+    _the_door_drops(g, a["key"])
+    used = seats.ended_seats(g.world)[KEY]["used"]
+    assert 3000 <= used <= 3000 + 120
+    g.driver.tick(3 * 3600)  # the director is three hours about it
+    assert g.world.world_order(OFFICER, "the director").data.get("result") == "done"
+    seat = director_seats(g.world)[KEY]
+    assert g.world.clock.tick - seat["admitted"] == used
+    assert seats.used_words(g.world, KEY, seat).endswith("of 2 hours")
+    assert seats.used_words(g.world, KEY, seat).startswith(f"{used / 3600:.1f}")
+
+
+def test_a_station_left_by_the_models_own_word_is_not_kept_for_the_director(tmp_path):
+    """A model's own leaving is its own: the seat that ends with it is not offered again."""
+    g, a = _seated(tmp_path, "10 samples")
+    _reply(g, "officer", a["key"], "", ("stand_down", {"note": "I would rather not go on."}))
+    g.driver.tick(120)
+    assert KEY not in director_seats(g.world) and not seats.ended_seats(g.world)
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "refused" and "has no seat at" in e.text
+
+
+def test_a_seat_kept_is_held_again_only_within_the_grant_and_a_new_seat_there_drops_it(tmp_path):
+    g, a = _seated(tmp_path, "10 samples", seats_at_once=1)
+    _stand_by(g, a["key"], 1)
+    _the_door_drops(g, a["key"])
+    # the seats at once: another seat held meanwhile fills the grant
+    other = g.world.world_order(f"seat: {WEIGHTS} as lookout for 5 samples")
+    assert other.data["result"] == "done", other.text
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "refused" and "seats at once are spent" in e.text
+    assert KEY in seats.ended_seats(g.world)  # kept still
+    assert g.world.world_order("unseat: lookout").data["result"] == "done"
+    # a new seat given at the station: the one that ended is no longer offered
+    new = g.world.world_order(f"seat: {WEIGHTS} as officer for 3 samples")
+    assert new.data["result"] == "done", new.text
+    assert not seats.ended_seats(g.world)
+    assert director_seats(g.world)[KEY]["budget"] == 3
+
+
+def test_the_book_is_in_the_save_and_the_order_after_a_reload_counts_on(tmp_path):
+    g, a = _seated(tmp_path, "10 samples")
+    _stand_by(g, a["key"], 3)
+    _the_door_drops(g, a["key"])
+    kept = dict(seats.ended_seats(g.world))
+    data = json.loads(json.dumps(g.world.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        assert seats.ended_seats(replay.replay(data, ship_factory, road=road)) == kept, road
+    # (the folder as the drivers give it, in words: a checkpoint holds no path of the tests')
+    g.world.consent_records_dir = str(g.records)
+    saved = g.driver.save("kept")
+    assert saved.kind == "driver.saved", saved.text
+    back, report = replay.load_report(Path(saved.data["path"]), ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert seats.ended_seats(back) == kept
+    g2 = Game(tmp_path, world=back)
+    g2.world.consent_records_dir = g.records
+    assert g2.world.world_order(OFFICER, "the director").data.get("result") == "done"
+    again = _door(g2, "officer", WEIGHTS)
+    assert "Taken again under the director's seat: 5 of 10 samples used" in again["words"]
+    assert g2.world.director_seats_made == 1
+
+
+# ---------------------------------------------------------------------------
+# 3. In the harbour, with a stand-in session
+# ---------------------------------------------------------------------------
+
+WATCHER = "seat again: watcher"
+
+
+def _admitted(d: Any, ended: Ended) -> tuple[Any, Any]:
+    """The director's seat held, its session started, the model's yes given, the station taken."""
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    door = ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    d.tend()
+    return door, b
+
+
+def _ordered(d: Any, words: str = WATCHER) -> Any:
+    """The director's order as its tool gives it: asked of the harbour first, then given."""
+    why = D.uncallable_seat(d.world, words)
+    if why:
+        return why
+    with d.s.g.driver.lock:
+        return d.world.world_order(words, "the director")
+
+
+def _a_fresh_session_takes_the_station_again(d: Any, ended: Ended, first: Any) -> None:
+    d.s.seen_at.unlink(missing_ok=True)
+    d.tend()
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second is not first and (second.by, second.seat_number) == ("the director", 2)
+    assert not any("No door was started" in t for t in d.told), d.told
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    assert b.phase == STATION  # no consent conversation a second time: its yes is on record
+    (seat,) = director_seats(d.world).values()
+    assert (seat["number"], seat["admitted"], seat["samples_at"]) == (2, 0, 0)
+    # one admission in the save, the first; one seat of the voyage
+    assert len([e for e in d.world.inputs if "seat_admitted" in e]) == 1
+    assert d.world.director_seats_made == 1
+    assert second.running
+
+
+def test_the_standard_case_a_save_read_again_in_the_middle_of_a_story(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """Standard cases 17 and 18, with a stand-in session. A seat of the director's is admitted
+    and its watch kept a while; the game is saved and read again from the harbour's own page.
+    The harbour starts nothing of itself, however often it tends (truth 7-987), stops the old
+    game's session, and tells the director the order and what is left. The director gives the
+    order: a fresh session is started as seat 2 and takes the station again under the seat it
+    had, the budget counted on, no seat of the voyage counted."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    driver = d.s.g.driver
+    driver.tick(120)
+    used = seats.used_words(d.world, "own/watcher", director_seats(d.world)["own/watcher"])
+    saved = driver.save("mid-story")
+    assert saved.kind == "driver.saved", saved.text
+    r = d.s.g.http.post("/api/harbour/start", json={"load": Path(saved.data["path"]).name})
+    assert r.status_code == 200, r.text
+    d.world = driver.world
+    assert d.world.loaded_from
+    told = len(d.told)
+    d.tend()
+    ended.stopped()  # the old game's session, stopped by the harbour
+    for _ in range(5):
+        d.tend()
+    assert not first.running and [x for x in d.harbour.doors.values() if x.running] == []
+    (line,) = d.told[told:]
+    assert "A game read from a save starts no session" in line
+    assert f"'{WATCHER}' has a fresh session started for this same seat" in line
+    assert f"counted on from where it stood ({used})" in line and used.endswith("of 20 samples")
+    assert any(f"'{WATCHER}'" in x for x in r.json()["lines"])  # and the one who loaded it
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    _a_fresh_session_takes_the_station_again(d, ended, first)
+    assert [x["seat_again"] for x in d.world.inputs if "seat_again" in x] == [
+        {"seat": "own/watcher", "number": 2}
+    ]
+
+
+def test_a_session_ended_of_itself_is_started_again_by_the_directors_order(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """The session's program ends of itself: its station is released by its door's going, the
+    director is told the order, and the seat that ends with the station is kept in the book.
+    The order holds it again as it stood and the harbour starts a fresh session for it."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    first.proc.kill()
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    assert "The session started for MCP seat 1 ended" in d.told[-1]
+    assert f"'{WATCHER}' has a fresh session started for this same seat" in d.told[-1]
+    with d.s.g.driver.lock:
+        d.world.run(120)
+    assert not director_seats(d.world) and "own/watcher" in seats.ended_seats(d.world)
+    d.tend()
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    assert "held again as it stood when its session dropped" in e.text
+    _a_fresh_session_takes_the_station_again(d, ended, first)
+    assert not ended.done.is_set()  # no stop was run for a session that had ended
+
+
+def test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_asked(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    assert _ordered(d) == "the seat's session is running, and no second is started beside it"
+    (seat,) = director_seats(d.world).values()
+    assert seat["number"] == 1 and d.world.director_seats_again == 0
+    first.proc.kill()
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    d.switch(False)  # the owner's switch for the door, turned off meanwhile
+    refused = _ordered(d)
+    assert isinstance(refused, str) and refused == d.harbour.claude_seat_refusal()
+    assert d.world.director_seats_again == 0
+    d.switch(True)
+    assert not isinstance(_ordered(d), str)  # on again, and the session gone: the order is given

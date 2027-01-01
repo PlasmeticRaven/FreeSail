@@ -833,6 +833,16 @@ def _seat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     comes for it under that name is admitted under its budget (`seats.match`)."""
     from freesail.world import seats
 
+    again = seats._AGAIN.match(" ".join(str(body).split()))
+    if again is not None:
+        # `seat again: <station or ship>` (carried fault 526): the seat's session again
+        who = again.group("who").strip().strip('"')
+        vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+        if vessel is not None:
+            _touch(world, "seat", ships=[str(vessel.id)])
+        else:
+            _touch_seat(world, "seat", who)
+        return seats.again(world, body)
     m = seats._SEAT.match(" ".join(str(body).split()))
     if m is not None:
         _touch_seat(world, "seat", m.group("who"))
@@ -5069,21 +5079,19 @@ _DOUBTS: dict[str, Any] = {
 
 def _horizon(world: Any) -> tuple[float | None, bool]:
     """(the lookout's reach in miles now, whether it is clear daylight): the horizon the
-    masthead gives a sail, cut to the visibility; None without a chart or a position."""
+    masthead gives a sail, cut to the visibility (`sight.reach_nm`); None without a chart or a
+    position."""
     lookout = getattr(world, "lookout", None)
     pos = getattr(world, "position", None)
     if lookout is None or pos is None:
         return None, False
-    from freesail.world.chart import NIGHT_LAND_NM
-    from freesail.world.geo import horizon_nm
+    from freesail.world.sight import reach_nm
 
-    day = str(getattr(world, "daylight", "")) == "day"
+    daylight = str(getattr(world, "daylight", ""))
     conditions = getattr(world, "conditions", None)
     vis = conditions.visibility_nm if conditions is not None else math.inf
-    reach = min(vis, horizon_nm(lookout.height_of_eye_m, SAIL_HEIGHT_M))
-    if not day:
-        reach = min(reach, NIGHT_LAND_NM)
-    return reach, day and vis >= CLEAR_NM
+    reach = reach_nm(lookout.height_of_eye_m, SAIL_HEIGHT_M, vis, daylight)
+    return reach, daylight == "day" and vis >= CLEAR_NM
 
 
 def _doubt_ship(world: Any, body: str) -> str | None:
@@ -6140,6 +6148,20 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         ("seat: <the model's exact name> as captain of <ship> for 20 samples",),
         "a model seated as the captain of another ship under the owner's grant; without "
         "its consent record, the grant or the budget, refused",
+        reach=(
+            PLAYERS_SHIP,
+            ANOTHER_SHIP,
+        ),
+    ),
+    Form(
+        "seat.again",
+        "seat",
+        "seat again: <the seat's station | its ship>",
+        ("seat again: <the seat's station>",),
+        "a seat's session started again with no seat of the voyage counted and its budget "
+        "counted on: for a seat held through a command-line agent whose session is gone (a "
+        "game read from a save starts none), and for a seat that ended when its session "
+        "dropped; within the owner's grant",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,
