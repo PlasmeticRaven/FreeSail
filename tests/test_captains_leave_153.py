@@ -130,6 +130,49 @@ def test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other(fr
         assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
 
 
+def _given(w) -> list[str]:
+    return [e.text for e in w.log if "gives you the deck" in e.text or "have the deck" in e.text]
+
+
+def test_the_turning_in_of_another_than_the_captain_gives_nobody_the_deck():
+    w, h = _seated()
+    for role in ("master", "second lieutenant"):
+        him = next(p for p in w.people.people if p.role == role)
+        him.where = "quarterdeck"
+        assert w.needs.sleep_below(him) == "" and him.needs.asleep and him.where != "quarterdeck"
+    assert not h.agent.deck and not _given(w)
+
+
+def test_an_officer_who_has_the_deck_is_not_given_it_again_as_the_captain_turns_in():
+    w, h = _seated("you have the deck")
+    h.agent.notices.clear()
+    was = (h.agent.deck, _given(w))
+    _tired(w)
+    e = w.submit("turn in")
+    assert "the deck is given" not in e.text and e.text.startswith(
+        "You turn in below, in the cabin."
+    )
+    assert (h.agent.deck, _given(w)) == was and not h.agent.notices
+
+
+@pytest.mark.parametrize("deck", [True, False])
+def test_the_captain_called_up_is_told_who_has_the_deck_and_how_to_take_it(deck):
+    """Waking gives nothing back, as coming on deck does not; and it is said, once (the play
+    reader, 1 January 2027: "You wake, on the quarterdeck", and no more)."""
+    w, h = _seated()
+    cap = _tired(w)
+    assert w.submit("turn in").text.startswith("You turn in below")
+    if not deck:
+        h.hand_over("the captain's again")
+    text = w.needs.wake(cap, None, "called", called=True)
+    still = " Mr Pearce has the deck still; 'I have the deck' takes it."
+    assert text == "You wake, on the quarterdeck." + still * deck
+    assert h.agent.has_deck is deck
+    if deck:
+        assert "The captain has the deck" in w.submit("I have the deck").text
+        assert not h.agent.has_deck
+
+
 def test_with_nobody_seated_turning_in_says_what_it_said():
     w = world_at()
     _tired(w)
@@ -533,6 +576,70 @@ def test_a_yes_to_nothing_of_the_ships_says_nothing_of_leave(before):
     assert "leave" not in w.submit("tell the officer Very well").text and not _leaves(h)
 
 
+REPORTS = [
+    "I am about to tack ship, sir",
+    "I have ordered the watch to tack ship",
+    "I shall tack ship at the turn of the glass",
+]
+
+
+@pytest.mark.parametrize("report", REPORTS)
+@pytest.mark.parametrize(
+    "has",
+    [
+        ("you have the deck", "you may work the ship"),
+        ("you may tack ship",),
+        ("tell the officer tack ship",),
+    ],
+)
+def test_very_well_to_an_officer_who_may_do_it_already_says_nothing_of_leave(has, report):
+    """The officer's reader, 1 January 2027: with the deck and the general authority the officer
+    reported, the captain said "Very well", and both were told that no leave was given by it."""
+    w, h = _seated(*has)
+    w.submit(f"say to the captain {report}", actor=HIS)
+    h.agent.notices.clear()
+    stood = _leaves(h)
+    e = w.submit("tell the officer Very well")
+    assert "leave" not in e.text, e.text
+    assert not [n for n in h.agent.notices if "leave" in n] and _leaves(h) == stood
+
+
+@pytest.mark.parametrize("report", REPORTS)
+@pytest.mark.parametrize(
+    "has",
+    [
+        (),
+        ("you have the deck",),
+        ("you have the deck", "you may work the ship", "I have the deck"),
+        ("you may set the royals",),
+    ],
+)
+def test_very_well_to_an_officer_who_may_not_do_it_is_said_to_be_no_leave(has, report):
+    """With neither; with the deck alone; with the general authority, which waits for the deck; and
+    with leave for another thing: it is told to both, as before."""
+    w, h = _seated(*has)
+    w.submit(f"say to the captain {report}", actor=HIS)
+    h.agent.notices.clear()
+    e = w.submit("tell the officer Very well")
+    assert e.text.endswith(
+        "No leave is given by that: Mr Pearce's last words to you asked for none."
+    )
+    assert any("gives you no leave to tack ship" in n for n in h.agent.notices)
+
+
+@pytest.mark.parametrize("has", [(), ("you have the deck", "you may work the ship")])
+@pytest.mark.parametrize(
+    "report",
+    ["the wind is backing, sir", "a sail on the larboard bow, sir", "all is well on deck, sir"],
+)
+def test_very_well_to_a_report_that_names_no_order_says_nothing_of_leave(has, report):
+    w, h = _seated(*has)
+    w.submit(f"say to the captain {report}", actor=HIS)
+    h.agent.notices.clear()
+    assert "leave" not in w.submit("tell the officer Very well").text
+    assert not [n for n in h.agent.notices if "leave" in n]
+
+
 def test_an_asking_waits_five_minutes_for_its_yes():
     w, h = _seated()
     w.submit(ASKS_TO_TACK, actor=HIS)
@@ -570,6 +677,35 @@ def test_a_station_kept_for_a_model_whose_door_has_gone_is_not_given_the_deck(tm
     assert not h.agent.nobody_there and not h.agent.deck
     w.submit("come on deck")
     assert w.submit("go below").text.endswith("the deck is given to Mr Pearce.")
+
+
+def test_a_yes_said_to_a_station_let_go_is_leave_for_nobody():
+    """The officer asks, and is stood down before the answer. No word of the captain's comes to a
+    station given up, so the rule is asked here itself."""
+    from freesail.world import reports
+
+    w, h = _seated()
+    w.submit(ASKS_TO_TACK, actor=HIS)
+    assert reports._he_was_asked(w.ship, h.agent, "Aye", None) == "tack ship"
+    h.stand_down("the session ended")
+    assert reports._he_was_asked(w.ship, h.agent, "Aye", None) == ""
+    assert "this once" not in w.submit("tell the officer Aye").text and not _leaves(h)
+
+
+def test_a_yes_said_to_a_station_kept_for_its_model_is_leave_for_that_model():
+    """Its door has gone and its station is held for it (package 152): it asked, and it reads the
+    answer when it is back."""
+    from freesail.agents import kept
+
+    w, h = _seated()
+    w.submit(ASKS_TO_TACK, actor=HIS)
+    kept.keep(h, True)
+    w.run(5)
+    assert h.agent.nobody_there
+    assert "this once" in w.submit("tell the officer Aye").text and _leaves(h) == ["tack ship"]
+    kept.keep(h, False)
+    w.run(5)
+    assert _may(w, "tack ship")
 
 
 def test_an_older_saves_leave_to_send_for_him_is_leave_for_nobody():

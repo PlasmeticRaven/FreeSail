@@ -767,6 +767,8 @@ class NeedsKeeper:
         text = f"You wake, {rested}{place_words(here)}."
         if PLACES.get(here, PLACES["deck"]).below:
             text += " Say 'come on deck' when you will come up."
+        elif called and (who := self._who_has_his_deck(p)):
+            text += f" {who} has the deck still; 'I have the deck' takes it."
         player = holder is None or getattr(holder, "model_name", "") == "the player"
         if player:
             self._tell(p, holder, text, Severity.NOTABLE, [])
@@ -775,6 +777,21 @@ class NeedsKeeper:
             if agent is not None:
                 agent.notices.append(text)
         return text
+
+    def _who_has_his_deck(self, p: Any) -> str:
+        """For the captain called up: the seated officer who has the deck from the captain's going
+        below, which waking does not give back; "" for anybody else, and with no such officer."""
+        from freesail.agents.watches import held_officers
+        from freesail.world.movement import _is_her_captain
+
+        if not _is_her_captain(self.world, p):
+            return ""
+        for held in held_officers(self.world):
+            if getattr(held.agent, "has_deck", False):
+                name = held.station.name
+                man = self.world.stations.holder(name)
+                return str(getattr(man, "name", "") or f"The {name}")
+        return ""
 
     def _with_the_surgeon(self, p: Any, where: str) -> bool:
         """Whether he lies below to be dressed or cured: in the cockpit or the sick berth, and his

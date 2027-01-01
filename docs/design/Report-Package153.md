@@ -147,6 +147,32 @@ What it protects is held whole: a word in the cabin is no word on deck, and the 
 
 The docstring of `_answer_as_leave` in `freesail/agents/harness.py` said that a yes alone is no leave, and says what it is now; nothing else in that file is changed.
 
+### Said of group A after it was named
+
+- **A commit that is there and undone.** e5ccf6975 is labelled "group B" and lies under the named hash 99d215732. It made "can I" and "can we" an asking, by the lead's word of 1 January; the officer's reader showed that they ask as often whether a thing can be done, the lead withdrew it, and 7302dfa2b took it out again. At 99d215732 "can I" asks no leave.
+- **Each mend taken out of 99d215732, one at a time, and the new test file run.** Fourteen plants. Thirteen turned a test red: turning in that gives no deck; the line that does not say so; "should I" no asking; "can I" an asking; "do not do it" ending nothing; "do not" of another order ending the leave; an asking that lasts for ever; another seating's asking (with one guard out, and with both); the sentences not said to the captain; the officer not told; the kept station given the deck; "nobody there" never noted. One turned none red: a yes said to a station let go, which another guard turns away too. `test_a_yes_said_to_a_station_let_go_is_leave_for_nobody` holds it now, by asking the rule itself, and is red without it.
+- **A must of the officer's reader, and the third successor.** An officer with the deck and the general authority said "I am about to tack ship, sir"; the captain said "Very well"; and both were told that no leave was given by it. Neither the trunk nor 91e6a641 said so. The telling asks now whether the officer may give that order as things stand (`tools.may_give`: told or allowed it by name, or with the deck and the authority), and says nothing where so. The two sentences are not changed.
+
+| The officer has | says "I am about to tack ship, sir"; "Very well" | |
+|---|---|---|
+| the deck and the general authority | told that no leave was given | nothing said of leave |
+| leave by name, or was told to do it | told that no leave was given | nothing said of leave |
+| neither; the deck alone; the general authority without the deck; leave for another thing | told | told, as before |
+| (any) and says "the wind is backing, sir" | nothing | nothing |
+
+Three tests hold it, `test_very_well_to_...`, 27 cases; the first is red with the mend taken out.
+
+- **A sentence of the builder's that was not so** (the officer's reader; the code was right). 99d215732 says in its title, and the lead was told, that a yes said to a station nobody is at is leave for nobody. That is so of a station let go. At a station KEPT for its model, whose door has gone, the yes is leave for that model: it asked, and it reads the answer when it is back. `test_a_yes_said_to_a_station_kept_for_its_model_is_leave_for_that_model` holds it.
+- **The captain called up is told whose the deck is** (the play reader's should). Waking gives nothing back, and nothing said so.
+
+| Old | New |
+|---|---|
+| "You wake, on the quarterdeck." | "You wake, on the quarterdeck. Mr Pearce has the deck still; 'I have the deck' takes it." |
+
+It is said once, as the captain is called up to the deck and a seated officer has it. With nobody seated, with the deck the captain's, and on waking rested or below, the words are as they were.
+- **Two things held by nothing** (the play reader's plants) have a test each, red with the plant in: another's turning in gives nobody the deck; an officer who has the deck is not given it again as the captain turns in.
+- **An edge, left as it is:** a model that stands down and is seated again within the five minutes is told that its own words of before "were another's, who had the station before".
+
 ## Group B: who hears a word, and where it was said (323, 512, 515, 524, 537)
 
 **524 and 537: a word has a place.** The line of a word told, a question put and an answer given now says where its speaker stood (`said_at`) and which stations heard it (`heard_by`), as a `say` has said since package 120 (`said_between` in `freesail/world/hearing.py`, asked once, in `stations.handle` and in `Harness.answer`). One rule then serves the player's log, a station's samples and `read_log`. `read_log` asks `was_heard`: a word is in the log that a station reads back where that station heard it, said it, or was spoken to.
