@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:36 UTC (Nothing new is asked of you in nudge 903. Nudges 900 (559's must by day), 901 (a ship known for ours is never taken unasked) and 902 (player A's three scenes for 565's successor, before you name it) stand.) Nudge number: 903.
+Latest note: 2027-01-01, 03:41 UTC (NUDGE 904 ANSWERS YOUR 03:41 POINT BY POINT, AND CARRIES THE OWNER's WORD: FAULT 578 (far ships in light airs) MAY BE BUILT AND MERGED, its own hash; a pinned day that moves for a clear fix is no question for the owner. Your reading of the owner's words on sweeps is right; 408's rule stands and my "by her name" is withdrawn; name 565's last round and 559's successor when their tests end.) Nudge number: 904.
