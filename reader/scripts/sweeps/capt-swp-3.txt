@@ -1,0 +1,4 @@
+RES 50.02 -5.045 Plymouth hour 8 wind 1 from 270 | aground None | made 9.4 183 boxed 0 on passage
+RES 49.95 -5.16 Plymouth hour 8 wind 1 from 270 | aground None | made 9.1 186 boxed 0 on passage
+RES 50.2 -4.2 Falmouth hour 8 wind 1 from 270 | aground None | made 12.8 200 boxed 0 beating
+RES 49.94 -5.25 Falmouth hour 8 wind 1 from 270 | aground None | made 9.0 184 boxed 0 on passage

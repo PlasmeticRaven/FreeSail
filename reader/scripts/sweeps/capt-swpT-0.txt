@@ -1,0 +1,4 @@
+RES 50.02 -5.045 Plymouth hour 2 wind 1 from 90 | aground (54, 'She has taken the ground forward, on the Manacles (rock): on') | made 1.2 12 boxed 1 in distress
+RES 49.95 -5.16 Plymouth hour 2 wind 1 from 90 | aground None | made 7.3 124 boxed 0 investigating a stranger
+RES 50.2 -4.2 Falmouth hour 2 wind 1 from 90 | aground None | made 2.8 57 boxed 0 on passage
+RES 49.94 -5.25 Falmouth hour 2 wind 1 from 90 | aground None | made 7.5 119 boxed 0 investigating a stranger

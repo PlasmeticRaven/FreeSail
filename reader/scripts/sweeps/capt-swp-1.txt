@@ -1,0 +1,4 @@
+RES 50.02 -5.045 Plymouth hour 2 wind 1 from 270 | aground None | made 8.4 123 boxed 0 investigating a stranger
+RES 49.95 -5.16 Plymouth hour 2 wind 1 from 270 | aground None | made 9.5 127 boxed 2 investigating a stranger
+RES 50.2 -4.2 Falmouth hour 2 wind 1 from 270 | aground None | made 9.2 130 boxed 2 investigating a stranger
+RES 49.94 -5.25 Falmouth hour 2 wind 1 from 270 | aground None | made 9.9 117 boxed 5 on passage

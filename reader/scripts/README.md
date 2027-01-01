@@ -34,3 +34,4 @@ Each file reads the ones before it by name, so keep them together.
 - `passage569/`: far captains sailed in upon ports, a consort, coasting passages and a trunk save, the trunk 24bb47386 (pkT) and 569ca76b0 (g569).
 - `seat580/`: a seat of hours over a save, 76f915597 and 52b1313b1. `passage569/` holds 9f981ace5's ships too (g500), and its control c9faeae06 (ctl).
 - `boatsea/`: a boat in a sea she cannot live in, f3969c803.
+- `sweeps/`: a ship's own sweeps, the trunk 22c1b558a (swpT) and d2733a6c5 (swp): `save.py`, `save2.py` the saves; `steer.py`, `shore.py` the course; `xc.py`, `mychase.py` the chase; `capt.py` captains near the land; `more.py`, `wind.py` the wind, quarters, a consort; `all.py` every ship.
