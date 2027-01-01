@@ -421,3 +421,31 @@ def test_the_boat_lost_is_named_and_not_the_one_asked_for():
         "The launch is lost: swamped on the" in told.text and "nobody mans the jolly" in told.text
     )
     assert "The jolly boat is lost" not in told.text
+
+
+@pytest.mark.parametrize("when", ["before the order", "as he pulls for her"])
+def test_his_ship_gone_down_while_he_is_in_her_boat_is_told_by_her_name_and_hoists_no_boat(when):
+    """In the launch as his own ship foundered he read "A frigate has gone down", an enemy's line;
+    and `come alongside` hoisted the launch into her, where he had the command of her again and set
+    her topsails."""
+    w, ship = _falmouth()
+    w.submit("go to the boat")
+    boat = w.own
+    assert boat is not ship
+    w.run(MIN)
+    late = when != "before the order"
+    if late:
+        assert w.submit("come alongside").kind != "order.rejected"
+    ship.water.state.tons = 1.2 * ship.water.founder_t()
+    w.run(2 * MIN)
+    name = ship.ship.name.removeprefix("the ")
+    assert _said(w, "ship.gone_down") == [
+        f"The {name} has gone down; her people are in the water and her boats."
+    ]
+    assert not _said(w, "action.enemy_sunk")
+    lying = f"The {name} has gone down; lying on the oars where she was."
+    assert (lying in _said(w, "boat.mark")) == late
+    told = w.submit("come alongside")
+    assert told.kind == "order.rejected" and "there is no ship to come alongside of" in told.text
+    w.run(10 * MIN)
+    assert w.own is boat and ship.ship.extra["foundered"]

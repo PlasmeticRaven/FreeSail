@@ -876,6 +876,12 @@ def tick_boat(world: Any) -> None:
     if mark.get("tow"):
         _tow_tick(world, hull, ship_hull, oars, mark)
         return
+    if mark.get("alongside") and not mark.get("board") and gone_down(ship_hull):
+        oars.pulling_for = {}
+        oars.stroke = 0.0
+        said = f"The {hull_name_of(ship_hull)} has gone down; lying on the oars where she was."
+        hull.record(Severity.NOTABLE, "boat.mark", said)
+        return
     target, name = _mark_position(world, hull, mark)
     if target is None:
         oars.pulling_for = {}
@@ -992,6 +998,12 @@ def _bearing_distance(a: Any, b: Any) -> tuple[float | None, float | None]:
 # ---------------------------------------------------------------------------
 
 
+def gone_down(ship_hull: Any) -> bool:
+    """Whether a boat's ship is no more on the sea: foundered, and not bilged where she lies."""
+    extra = getattr(getattr(ship_hull, "ship", None), "extra", None) or {}
+    return bool(extra.get("foundered")) and not extra.get("aground")
+
+
 def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     """`come alongside` from the boat: she pulls for her ship (the coxswain's mark her,
     the oars out and giving way) and, within a boat's length, is hoisted in; alongside
@@ -1002,6 +1014,11 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     if ship_hull is None:
         raise OrderError("She is no ship's boat: there is nothing to come alongside of.")
     other = _other_ship(world, hull, ship_hull, words)
+    if other is None and gone_down(ship_hull):
+        raise OrderError(
+            f"The {hull_name_of(ship_hull)} has gone down: there is no ship to come alongside of. "
+            "'Come alongside' with another ship's name, or pull for the land."
+        )
     target = other if other is not None else ship_hull
     _bearing, distance = _bearing_distance(hull, target)
     if distance is not None and distance <= ALONGSIDE_M:
