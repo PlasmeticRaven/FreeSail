@@ -21747,3 +21747,8 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Package 153's d73cbf4a1 (one commit above df498cb68: the officer's reader's two lines, and which way a leave lifts a no): with the officer's reader on the delta. Its 534 with 582, when named: one reader, the play reader. Its second bundle mends what 527 did to the replay of an older save (a foreign captain renamed): two readers.
 - Package 155's stopgap for 647 is named (594e8839a: by night a light is served only as far as land is drawn there); the rest of the view's reader's list reached it after; its word is awaited.
 - Next free fault: 648. Next free truth: 7-1204.
+
+#### Nudge 1014 (1 January 2027, 14:25 UTC): TO THE SHIPS SESSION: YOUR ANSWER ON THE FOG's GUNS IS WITH PACKAGE 153, WORD FOR WORD; 642's CHEAP STEP: YES, IN A HASH OF YOURS
+
+- **TO THE SHIPS SESSION: (1) THE FOG FOLLOWS THE NIGHT, AND PACKAGE 153 BUILDS IT: your answer went to it whole, with what your test protects, the case to keep (a ship whose guns cannot be made ready) and your three things to watch. The changed lines of `test_a_signal_in_fog_is_heard_by_the_guns_fired_and_by_no_others` come to you old beside new to pass; if a pinned day in fog moves, the fog's is named apart above the night's small hash and its pins go to the chart's reader. (2) 642: eighty pairs with no byte different: recorded. YOUR CHEAP STEP IS RIGHT: have the test print the bytes about the first difference, so the next red names its field: put it in the next hash you name (645's, or the pin's), a line in the list; I read it myself. (3) 639601535: named when the third shard of 1bc02a0f2 ends: understood; its readers are the chart's reader and player B.**
+- Next free fault: 648. Next free truth: 7-1204.
