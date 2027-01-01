@@ -42,11 +42,11 @@ The frigate at sea under plain sail, the wind north, on W by N; the second order
 ## 3. Others who give courses (TRIED)
 - **The officer with the deck,** by the captain's leave, between the captain's own: four games, each ends on the last given. The trunk loses it in three.
 - **The pilot,** given the conn before, between and after the captain's courses at the anchor: his last course is hers, and she is clear of the ground in all three. His course changes by a point a minute as his mark draws, so he has five wears belayed in five minutes, five lines. True, and a little long.
-- **A squadron astern, the signal made to tack in succession,** and our course changed twice behind it: we end on the last (in the squadron the parent ends on the first). Beside the parent, the ships astern go the same way, to the degree, for forty minutes, in the convoy and in the squadron.
+- **A squadron astern, the signal made to tack in succession,** and our course changed twice behind it: we end on the last (in the squadron the parent ends on the first). The ships astern go the same way as on the parent, to the degree: for forty minutes in the convoy, and for thirty in the squadron, whose ships then work their stations while we are elsewhere.
 - **A course corrected by a point** every 20, 40, 60 and 90 seconds for a quarter of an hour: the wear is not put off by it; the same as the parent in three ships.
 
 ## 4. Tests
-`test_queued_wear.py`, `test_trials_144.py` and `test_captain_trials.py`, slow ones in: 70 passed. They play every later order with the wear not begun, and every order by the compass with it begun; a course shaped with the wear begun and another held is what none plays.
+`test_queued_wear.py`, `test_trials_144.py` and `test_captain_trials.py`, slow ones in: the first 75 of some 130 passed and none red as this was pushed; the long days were still running. They play every later order with the wear not begun, and every order by the compass with it begun; a course shaped with the wear begun and another held is what none plays.
 
 **Not checked:** a chase or a station given with a course held (READ only), the pins and the grid (the first reader's), saves with a course held, the whole suite.
 

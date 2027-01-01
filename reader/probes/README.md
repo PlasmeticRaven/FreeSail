@@ -56,5 +56,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p59` | verdict 55: an observer's eye and the weather | `after.py`, a minute's look and the day after; `how.py`, how far a look may go; `rain.py`, the sky shown; `eye.py`, the rest, with saves |
 | `p60` | verdict 56: the answers by night again | `strange.py`, a stranger's light and what we make of it; `whom.py`, whom `answer the signal` answers; `tender.py`, the trunk's night opened; `page.py`, the light in the picture |
 | `p61` | verdict 58: the view in the boat | `held.py`, the must; `switch.py`, `press.py`, down and back; `boat.py`, the whole of it; `hers.py`, smoke and the roll; `many.py`, `many20.py`, the cost; `after.py`, hoisted in |
+| `p62` | verdict 59: the last course given | `shaped.py`, the must; `cap.py`, a captain's orders at the anchor, at sea and in other rigs; `who.py`, the officer, the pilot, a squadron; `drift.py`, a course corrected by a point |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
