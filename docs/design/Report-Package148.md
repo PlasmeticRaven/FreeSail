@@ -2440,7 +2440,7 @@ Run on my line's tip 3b2c8e786 (the trunk at 49201bd2f with 651's mend, which to
 
 **The mend** (`freesail/core/replay.py`, `give_before_the_look` only; the reader's tried road, in my own lines): the hook gives a station's acts of the tick before the look ONLY WHERE THAT TICK HOLDS THE STATION's RELEASE. Then what came before the release in the record came before the look (658's case). In any other second it gives nothing, and the acts are given between the ticks as they were.
 
-**What it does not mend, and is the trunk's:** the reader's plainest scene (`back_on_the_minute`, 102 seconds away, no seat held again) parts by the acts at the second of his return on the trunk too, and does here, the same way as the trunk. RUN by me with my helpers: it parts (the officer's turn and the launch's line). It is not this hash's; I name it for a number.
+**What it does not mend, and is the trunk's:** the reader's plainest scene (`back_on_the_minute`, 102 seconds away, no seat held again) parts by the acts at the second of his return on the trunk too, BY THE READER's WORD (I have not run the trunk's code for it). RUN by me with my helpers on this hash: it parts there still (the officer's turn and the launch's line). It is not this hash's; I name it for a number.
 
 **Test:** `tests/test_seat_kept_while_he_is_away.py`, one more (eleven now): the scene above, which asserts first that it is the scene meant (his officer woken in a whole minute's second with the launch's own line in it), then by both roads the same lines in the same order, the same digest and the same director's log. On 261b5c7b2's `replay.py` it fails; 658's test (j) passes on both.
 
