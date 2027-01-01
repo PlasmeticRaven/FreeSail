@@ -1155,7 +1155,7 @@ _ASKS_LEAVE = re.compile(
     r"^(?:(?:aye|yes|sir|captain|mr \w+|please|pray|then|now|so|and|but|well|excuse me|"
     r"(?:i )?beg (?:your )?pardon) )*"
     r"(?:(?P<alone>(?:if|whether) (?:i|we) (?:may|might|shall|should)|whether to)|"
-    r"(?:may|might|shall) (?:i|we)|"
+    r"(?:may|might|shall|can) (?:i|we)|"
     r"(?:with|by) your " + _LEAVE + r" (?:sir )?(?:i|we) (?:shall|will|ll|would|may)|"
     r"(?:have (?:i|we)|do (?:i|we) have) (?:your )?" + _LEAVE + r" to|"
     r"(?:(?:may i |(?:i|we) (?:would |should |must )?)?"
