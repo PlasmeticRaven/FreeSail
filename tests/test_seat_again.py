@@ -287,13 +287,29 @@ def test_the_hours_of_a_seat_kept_are_counted_on_from_where_they_stood(tmp_path)
 
 
 def test_a_station_left_by_the_models_own_word_is_not_kept_for_the_director(tmp_path):
-    """A model's own leaving is its own: the seat that ends with it is not offered again."""
+    """A model's own leaving is its own: the seat that ends with it is not offered again. AND
+    IT IS KNOWN THE MOMENT IT IS SAID (the officer's reader's must on df1ed2b95): until this
+    test was made to bite it turned the clock two minutes before the order, past the look that
+    ends the seat, and so passed while a held seat could be started again in the minute
+    between. Here the clock does not move before the first order."""
     g, a = _seated(tmp_path, "10 samples")
     _reply(g, "officer", a["key"], "", ("stand_down", {"note": "I would rather not go on."}))
+    tick = g.world.clock.tick
+    assert KEY in director_seats(g.world)  # the minute's look has not come: it is in the list
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "refused" and "is not started again" in e.text
+    assert f"{WEIGHTS} stood down by its own word" in e.text and g.world.clock.tick == tick
+    assert f"({WEIGHTS} stood down by its own word: the seat ends with that" in D.budget_words(
+        g.world
+    )
     g.driver.tick(120)
     assert KEY not in director_seats(g.world) and not seats.ended_seats(g.world)
     e = g.world.world_order(OFFICER, "the director")
     assert e.data.get("result") == "refused" and "has no seat at" in e.text
+    # and no new seat of the director's puts it back at the station it stood down from
+    e = g.world.world_order(f"seat: {WEIGHTS} as officer for 5 samples", "the director")
+    assert e.data.get("result") == "refused" and "by its own word" in e.text
+    assert "the owner may, at a door" in e.text and g.world.director_seats_made == 1
 
 
 def test_a_seat_kept_is_held_again_only_within_the_grant_and_a_new_seat_there_drops_it(tmp_path):
@@ -515,3 +531,86 @@ def test_a_kept_seat_whose_ship_is_lost_is_said_so_in_the_budget_line_and_refuse
     assert "2 of 5 samples (her ship is lost: it cannot be started again)" in line
     e = _again(w, "seat again: captain of X")
     assert e.data.get("result") == "refused", e.text
+
+
+# ---------------------------------------------------------------------------
+# 4. A leaving is known the moment it is said (the officer's reader's must on df1ed2b95)
+# ---------------------------------------------------------------------------
+
+
+def _opts_out(d: Any, b: Any, door: Any) -> None:
+    b.call("opt_out", {"reason": "I do not want this."})
+
+
+def _stands_down(d: Any, b: Any, door: Any) -> None:
+    b.call("stand_down", {"note": "I would rather not go on."})
+
+
+def _the_captain_stands_it_down(d: Any, b: Any, door: Any) -> None:
+    with d.s.g.driver.lock:
+        d.world.submit("stand down the watcher")
+
+
+def _the_owner_stops_it(d: Any, b: Any, door: Any) -> None:
+    assert d.s.g.http.post(f"/api/harbour/doors/{door.id}/stop").status_code == 200
+
+
+LEFT = {
+    "its own opt_out": (_opts_out, "left the game by its own word"),
+    "its own stand-down": (_stands_down, "stood down by its own word"),
+    "the captain's order": (_the_captain_stands_it_down, "stood down by the captain"),
+    "the owner's Stop": (_the_owner_stops_it, "stood down by the owner"),
+}
+
+
+@pytest.mark.parametrize("by", list(LEFT))
+def test_a_station_left_by_a_word_is_known_at_once_and_nothing_starts_it_again(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+    by,
+):
+    """The reader's three scenes and the owner's Stop, in the harbour with a stand-in session
+    of a command-line door, THE CLOCK HELD THROUGHOUT: the station is left by a word and, in
+    the same tick, its session's program ends. Until the minute's look the seat is still in
+    the list. The harbour's telling does not offer `seat again:` and says how the station was
+    left; the order is refused in words; the budget line says it; however often the harbour
+    tends, no session is started. When the look has come, no new seat of the director's opens
+    the consent question for a model that said it would not go on, or puts back one that stood
+    down; a station the captain or the owner stood down is the director's to seat anew."""
+    leave, how = LEFT[by]
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, b = _admitted(d, ended)
+    tick = d.world.clock.tick
+    leave(d, b, first)
+    watcher = d.world.agents["watcher"]
+    assert watcher.agent.released and director_seats(d.world)  # the look has not come
+    if first.running:
+        first.proc.kill()  # the session's program ends, in the same tick
+        first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    told = " ".join(d.told)
+    assert "has a fresh session started" not in told, told  # never offered
+    if by != "the owner's Stop":
+        assert "ended" in d.told[-1] and "was left by a word" in d.told[-1] and how in d.told[-1]
+    refused = _ordered(d)
+    assert not isinstance(refused, str) and refused.data.get("result") == "refused"
+    assert "is not started again" in refused.text and how in refused.text
+    assert how in D.budget_words(d.world) and "the seat ends with that" in D.budget_words(d.world)
+    for _ in range(5):
+        d.tend()
+    assert [x for x in d.harbour.doors.values() if x.running] == [] and len(d.harbour.doors) == 1
+    assert d.world.clock.tick == tick and d.world.director_seats_again == 0
+    with d.s.g.driver.lock:
+        d.world.run(120)  # the minute's look: the seat ends, and nothing is kept
+    assert not director_seats(d.world) and not seats.ended_seats(d.world)
+    d.tend()
+    anew = d.order()  # a new seat of the director's for the same model at that station
+    result = anew if isinstance(anew, str) else anew.data.get("result")
+    if by in ("its own opt_out", "its own stand-down"):
+        assert result == "refused" and "by its own word" in anew.text, anew
+        for _ in range(3):
+            d.tend()
+        assert [x for x in d.harbour.doors.values() if x.running] == []
+    else:
+        assert result == "done", anew

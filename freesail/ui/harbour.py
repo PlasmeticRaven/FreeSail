@@ -312,6 +312,12 @@ _AGAIN_WORDS = (
     "counted, and its budget is counted on from where it stood ({used})."
 )
 _UNSEAT_WORDS = " 'unseat:' gives the seat up."
+# What the director is told in the place of that order where the seat's station was left by a
+# word (the model's own, the captain's, the owner's): the seat ends with it.
+_LEFT_BY_A_WORD_WORDS = (
+    "The seat's station was left by a word and not by its session's drop ({how}): the seat "
+    "ends with that, and is not started again."
+)
 # What the director is told when the owner stops the session of one of its seats from the
 # harbour's page: the owner's word, and not a drop the director may undo.
 _OWNER_STOPPED_WORDS = (
@@ -2561,6 +2567,7 @@ class Harbour:
         session started for it: the director is told so, in words."""
         if not self.started:
             return
+        from freesail.world import seats as seats_mod
         from freesail.world.orders import director_seats
 
         d = self.driver
@@ -2620,6 +2627,11 @@ class Harbour:
                     continue
                 kind = seat.get("door", "api")
                 number = seat.get("number")
+                if seats_mod.left_by_a_word(world, key, seat):
+                    # its station was left by a word, and the minute's keeping of the seats
+                    # has not yet ended it (the clock may be held): no door is started for it
+                    self.seat_doors[key] = None, number
+                    continue
                 station, ship = self._seat_station(world, key, seat)
                 model = str(seat.get("model") or "")
                 where = f"{model} at {station}{' of ' + ship if ship else ''}"
@@ -2838,6 +2850,10 @@ class Harbour:
         seat = director_seats(world).get(key)
         if seat is None:
             return ""
+        how = seats_mod.left_by_a_word(world, key, seat)
+        if how:
+            # never offered for a station left by a word: said truly, and nothing to order
+            return _LEFT_BY_A_WORD_WORDS.format(how=how)
         return _AGAIN_WORDS.format(
             order=seats_mod.again_order(world, key, seat),
             used=seats_mod.used_words(world, key, seat),

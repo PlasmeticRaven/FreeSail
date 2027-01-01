@@ -63,6 +63,7 @@ __all__ = [
     "give_up",
     "hold",
     "holder_of_seat",
+    "left_by_a_word",
     "match",
     "seat_words",
     "spending_words",
@@ -377,6 +378,8 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             f"There is a director's seat at {target['what']} already ({seats[key]['model']})."
         )
     _free_or_refuse(world, target)
+    if played != "done":
+        _may_be_put_there_or_refuse(world, target, model)
     if target.get("person"):
         _bind_voice(world, target)
     seat: dict[str, Any] = {"model": model, "budget": int(n), "unit": unit}
@@ -597,6 +600,12 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     key, seat, held, target = again_of(world, m.group("who").strip().strip('"'))
     model, door = str(seat["model"]), str(seat.get("door") or "")
     what = seat_words(world, key, seat)[len(model) + len(" as ") :]
+    how = left_by_a_word(world, key, seat) if held and played != "done" else ""
+    if how:
+        raise _error(
+            f"The seat at {what} is not started again: {how}, and the seat ends with that. "
+            "Only a seat whose session dropped is started again."
+        )
     if held and not door:
         raise _error(
             f"The seat at {what} is held, and its door is the API door: the harbour starts "
@@ -632,6 +641,8 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                 raise _error(why)
         _on_hers_or_refuse(grant, target)
         _free_or_refuse(world, target)
+        if played != "done":
+            _may_be_put_there_or_refuse(world, target, model)
         if target.get("person"):
             _bind_voice(world, target)
         seat = {k: v for k, v in seat.items() if k not in ("used", "ended", "within")}
@@ -1113,7 +1124,10 @@ def spending_words(world: Any) -> str:
     seats = getattr(world, "director_seats", None) or {}
     out = []
     if seats:
-        parts = [f"{seat_words(world, k, s)}, {used_words(world, k, s)}" for k, s in seats.items()]
+        parts = [
+            f"{seat_words(world, k, s)}, {used_words(world, k, s)}{_left_words(world, k, s)}"
+            for k, s in seats.items()
+        ]
         out.append("The seats held, on the owner's key: " + "; ".join(parts) + ".")
     from freesail.world.hulls import world_of
 
@@ -1132,6 +1146,12 @@ ENDED_WORDS = (
     "Ended when its session dropped, and yours to start again as it stood ('seat again: <its "
     "station>', with no seat of the voyage counted): {seats}."
 )
+
+
+def _left_words(world: Any, key: str, seat: dict[str, Any]) -> str:
+    """Said of a seat still in the list whose station was left by a word: it ends with that."""
+    how = left_by_a_word(world, key, seat)
+    return f" ({how}: the seat ends with that, and is not started again)" if how else ""
 
 
 def _lost_words(world: Any, key: str, seat: dict[str, Any]) -> str:
@@ -1190,6 +1210,74 @@ def enforce(world: Any) -> None:
                 f"{_duration_words(int(within))}.",
             )
             _end_voice(world, key, seat, "no door came for it")
+
+
+def left_by_a_word(world: Any, key: str, seat: dict[str, Any]) -> str:
+    """THE ONE FACT of a seat whose station has been left: how, in words, where it was left BY A
+    WORD (the model's own stand-down or its withdrawal, the captain's order, the owner's, the
+    director's), and "" where the station is still held, was never taken, or was left only by
+    its door's going. Known from the station's own record the moment the leaving is said,
+    whatever the clock does: the minute's keeping of the seats (`enforce`) ends such a seat at
+    its next look, and until then nothing of the director's or the harbour's may start it
+    again or put the model back (the officer's reader's must on df1ed2b95; the lead's ruling of
+    1 January 2027). Asked by `again`, by the harbour before it starts or offers anything, and
+    by the director's budget line."""
+    from freesail.agents.agent import OPTED_OUT
+
+    if seat.get("admitted") is None:
+        return ""
+    h = holder_of_seat(world, key, seat)
+    if h is None or not h.agent.released or h.model_name != seat.get("model"):
+        return ""
+    if _dropped(h, seat):
+        return ""
+    last = (getattr(h.agent, "leavings", None) or ())[-1:]
+    model = str(seat.get("model") or "the model")
+    if not last:
+        return "its station was released"
+    if last[0].how == OPTED_OUT:
+        return f"{model} left the game by its own word" + (", for good" if last[0].final else "")
+    if last[0].by == f"the {h.station.name}":
+        return f"{model} stood down by its own word"
+    return f"its station was stood down by {last[0].by}"
+
+
+def _may_be_put_there_or_refuse(world: Any, target: dict[str, Any], model: str) -> None:
+    """No order of the director's opens the consent question anew for a model that has said it
+    will not go on in this game, or puts a model back at a station it stood down from by its
+    own word (the lead's ruling of 1 January 2027: what the game does with a no on record, it
+    does here, and nothing less). The game's one rule of seating is asked (`harness.seating`):
+    a model that left this game for good, or by its own word, is refused in words; and so is
+    one whose last leaving of this station was its own stand-down. What the owner may do at a
+    door is the owner's, and is not changed."""
+    from freesail.agents.agent import STOOD_DOWN
+    from freesail.agents.harness import leavings_on, seating
+
+    vessel = target.get("vessel")
+    hull = world
+    if vessel is not None:
+        from freesail.world.crews import station_world
+
+        try:
+            hull = station_world(world, vessel.id)[1]
+        except ValueError:
+            return
+    station = str(target["station"])
+    rule = seating(hull, station, model)
+    if not rule.ok:
+        raise _error(rule.why)
+    if rule.ask_again:
+        raise _error(
+            f"{model} left this game by its own word. The consent question is put to it again "
+            "only by the owner, at a door: the director seats no model that has said so."
+        )
+    h = (getattr(hull, "agents", None) or {}).get(station)
+    mine = [left for left in (leavings_on(h) if h is not None else []) if left.identity == model]
+    if mine and mine[-1].how == STOOD_DOWN and mine[-1].by == f"the {station}":
+        raise _error(
+            f"{model} stood down from {target['what']} by its own word. The director does not "
+            "put it back there; the owner may, at a door."
+        )
 
 
 def _dropped(h: Any, seat: dict[str, Any]) -> bool:
