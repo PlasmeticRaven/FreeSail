@@ -1,0 +1,30 @@
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index ed64234af..388501287 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -4012,6 +4012,7 @@ class Captain(Judgement):
+         sweeps = ship.extra.get(SWEEPS)
+         out = sweeps is not None and sweeps.out
+         wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
++        wanted = wanted and not any("anchor" in w for w in p.work_in_hand)
+         if wanted and p.wind_kn <= SWEEPING_WIND_KN:
+             if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
+                 self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
+@@ -4922,6 +4923,8 @@ class Captain(Judgement):
+     def _leg_serves(self, leg: Leg, p: Perception) -> bool:
+         """Whether a leg of the inner track lies no nearer the wind than `ENTRY_POINTS`
+         (package 45, Part B item 3a), from the account to its mark."""
++        if self._steered_anywhere():
++            return True
+         nav = getattr(self.world, "navigation", None)
+         here = nav.account_now() if nav is not None else None
+         if here is None or p.wind_from_deg is None:
+@@ -4934,6 +4937,8 @@ class Captain(Judgement):
+         """The inner track judged leg by leg from the one in hand (package 45, item 3a):
+         the index of the last leg before the first that the wind will not serve, where
+         she anchors if it is a port's road or anchorage; None when every leg serves."""
++        if self._steered_anywhere():
++            return None
+         if p.wind_from_deg is None or not self.legs:
+             return None
+         nav = getattr(self.world, "navigation", None)

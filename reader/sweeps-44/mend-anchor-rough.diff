@@ -1,0 +1,25 @@
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index c383c5ed8..77fc1e989 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -13173,6 +13173,8 @@ class ComeToAnchorScript(_AnchorScript):
+         if self.phase == "round_to":
+             depth = _water_depth(ship)
+             way = _headway_over_ground(ship)
++            if (sweeps := ship.extra.get("sweeps")) is not None:
++                sweeps.stroke = 0.0  # the men lie on them, or her way never comes off
+             timeout = self.timing_value("lose_way_timeout_s", 420.0)
+             if way <= 0.3 or self.phase_t >= timeout:
+                 if depth is None:
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index ed64234af..3f0583925 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -4012,6 +4012,7 @@ class Captain(Judgement):
+         sweeps = ship.extra.get(SWEEPS)
+         out = sweeps is not None and sweeps.out
+         wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
++        wanted = wanted and not any("anchor" in w for w in p.work_in_hand)
+         if wanted and p.wind_kn <= SWEEPING_WIND_KN:
+             if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
+                 self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
