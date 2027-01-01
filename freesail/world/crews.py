@@ -767,6 +767,14 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
                 holder.stand_down(f"the {name} {how}", by="the world")
             except Exception:  # noqa: BLE001  (a station already released)
                 pass
+        # the player's seat held in her, where it has not gone with his person to another
+        # hull (`movement`'s seat follows him): ended with her too
+        seat = crew.__dict__.get("player_seat")
+        if seat is not None and hasattr(seat, "stand_down"):
+            try:
+                seat.stand_down(f"the {name} {how}", by="the world")
+            except Exception:  # noqa: BLE001  (a seat already stood down)
+                pass
 
 
 def release_done(world: World) -> None:

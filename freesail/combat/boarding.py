@@ -245,7 +245,11 @@ def _hull_by_id(world: Any, ship_id: str) -> Any:
     from freesail.world.hulls import world_of
 
     hulls = (getattr(world_of(world), "__dict__", None) or {}).get("hulls") or {}
+    from freesail.world.hulls import gone
+
     hull = hulls.get(ship_id)
+    if hull is not None and gone(hull):
+        return None  # the game's first hull gone from the sea: nobody boards her
     return hull if hull is not None and getattr(hull, "shape", "full") == "full" else None
 
 

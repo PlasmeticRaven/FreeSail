@@ -43,9 +43,9 @@ BEYOND = {
 # rocks and the boat strikes within a length of the ship; Oristano's town is eight miles from
 # its anchorage and more than two hours' pull.
 NOT_REACHED = {"arrecife", "djidjelli", "oristano"}
-# The way home not tried, one line each: from Hyeres it is a five-mile pull; from Maddalena
-# the coxswain, steering straight for the ship, runs her on the charted rocks in Agincourt
-# Sound (told to the lead: the coxswain's course over a charted danger, not a landing's matter).
+# The way home not tried here, one line each: from Hyeres it is a five-mile pull; from Maddalena
+# the charted rocks in Agincourt Sound lie on the straight course for the ship, and the coxswain
+# holds water short of them (carried fault 608, its own test below).
 NO_WAY_HOME_TRIED = {"hyeres", "maddalena"}
 QUAYS = 24
 BEACHES = 66
@@ -164,3 +164,29 @@ def test_a_boat_left_on_the_beach_through_a_tide_takes_no_harm():
     for kind in ("ship.aground", "ship.leak", "ground.master"):
         assert not _said(boat, kind), _said(boat, kind)
     assert "aground" not in boat.ship.extra and not boat.ship.extra.get("leak_m_per_h")
+
+
+def test_608_the_coxswain_holds_water_short_of_a_charted_danger_on_his_course():
+    """Carried fault 608: from the beach at Maddalena `come alongside` laid the boat's course
+    straight for the ship across the rocks in the centre of Agincourt Sound; the lookout warned
+    of them at five cables and at two, and the coxswain ran her on, stove, and she filled and
+    was lost. He holds water short of them, says so once, and she is afloat and unhurt."""
+    w, ship, boat, came_to, _port = _pulled_for_the_quay("maddalena", _anchorages()["maddalena"])
+    assert came_to == "beach"
+    for words in ("come alongside", "out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    held: list[str] = []
+    for _ in range(60):
+        w.run(60)
+        held = [t for t in _said(boat, "boat.mark") if t.startswith("Ground close ahead")]
+        if held:
+            break
+    assert len(held) == 1 and "on the way to the Amazon: the men hold water" in held[0], held
+    warned = [e.text for e in boat.log if "rocks in the centre of Agincourt Sound" in e.text]
+    assert warned, "the lookout had not warned of them"
+    w.run(1800)
+    assert str(boat.id) in w.hulls and w.own is boat
+    assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+    assert not _said(boat, "ship.leak") and not _said(boat, "ship.foundered")
+    assert not (boat.ship.extra.get("aground") or {}).get("rock")
+    assert len([t for t in _said(boat, "boat.mark") if t.startswith("Ground close ahead")]) == 1

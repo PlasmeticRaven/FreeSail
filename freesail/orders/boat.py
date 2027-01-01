@@ -170,6 +170,7 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     'pull for the sail bearing NE'). A sail the deck knows by the name comes before any other
     called so, near as she may lie."""
     from freesail.world import boats
+    from freesail.world.hulls import gone
     from freesail.world.lookout import sail_known_as
     from freesail.world.ships import name_hidden
 
@@ -178,8 +179,8 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     low = rest.lower().removeprefix("the ").strip(" .")
     for h in (getattr(world, "hulls", None) or {}).values():
         hid = str(getattr(h, "id", "") or "")
-        if h is world.own or name_hidden(hid) or (known and hid != known):
-            continue
+        if h is world.own or name_hidden(hid) or (known and hid != known) or gone(h):
+            continue  # (her own; a name hidden; or the game's first hull gone from the sea)
         if boats.hull_name_of(h).lower().removeprefix("the ") == low:
             return h, None
     if v is None:

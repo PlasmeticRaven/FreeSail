@@ -991,10 +991,13 @@ class Vessel:
         (metres a second east and north): the player's ship (`captains.PLAYER_ID`), or
         another vessel; None when she is gone."""
         from freesail.world.brains import PLAYER_ID
-        from freesail.world.hulls import players_id
 
         # the game's first hull is the player's ship until he takes command of another
         # (package 60): after it, a chase of hers steers for her own body, not his new ship
+        from freesail.world.hulls import gone, players_id
+
+        if target_id == PLAYER_ID and gone(getattr(world, "players", None)):
+            return None  # she is gone from the sea: no chase of hers steers for his boat
         if target_id == PLAYER_ID and players_id(world) == PLAYER_ID:
             pos = world.position
             if pos is None:
@@ -1255,11 +1258,18 @@ class Vessel:
         followed; package 84, step 10), or the hull a letter she carries is for
         (`Message.to_hull`; package 84, step 9)."""
         to_hull = str(getattr(self.letter, "to_hull", "") or "") if self.letter is not None else ""
-        hull = (getattr(world, "hulls", None) or {}).get(to_hull) if to_hull else None
+        from freesail.world.hulls import gone
+        from freesail.world.movement import hull_of
+
+        hull = hull_of(world, to_hull) if to_hull else None
         if hull is not None:
             return hull.position
         players = getattr(world, "players", None)
-        return players.position if players is not None else world.position
+        if players is None or gone(players):
+            # his ship gone from the sea (carried fault 583): the letter is for him, where
+            # he is, and not for the place she went down
+            return world.position
+        return players.position
 
     def _arrived(self, world: Any, leg: tuple[Any, ...]) -> None:
         kind = leg[0]
@@ -2579,13 +2589,18 @@ class Vessels:
 
                     mirror_far(v.crew)  # a sleeping hull within the near range (step 6)
         lines = self._promote_and_hail(world)
-        self.vessels = [v for v in self.vessels if not v.done]
+        # a vessel done who has a World of her own stays on the list till the minute's
+        # release has seen her (`crews.release_done`, which walks this list): dropped here
+        # in the second she sank she was never released, her people never discharged, and
+        # the game's first hull never marked gone (carried fault 583; the reader's audit)
+        self.vessels = [v for v in self.vessels if not v.done or v.crew is not None]
         return lines
 
     def _deliver_to_hulls(self, world: Any) -> None:
         """A letter carried for another hull comes aboard her within hail (package 84,
         step 9), the lines hers; the carrier goes home after."""
         from freesail.core.events import Severity
+        from freesail.world.hulls import gone
 
         hulls = getattr(world, "hulls", None) or {}
         players = getattr(world, "players", None)
@@ -2595,7 +2610,14 @@ class Vessels:
                 continue
             to_hull = str(getattr(letter, "to_hull", "") or "")
             hull = hulls.get(to_hull) if to_hull else None
-            if hull is None and players is not None and players is not getattr(world, "own", None):
+            if hull is not None and gone(hull):
+                hull = None  # a ship gone from the sea takes no letter aboard
+            if (
+                hull is None
+                and players is not None
+                and players is not getattr(world, "own", None)
+                and not gone(players)
+            ):
                 hull = players  # the player's letter while another hull is followed (step 10)
             if hull is None or hull is getattr(world, "own", None) or hull.position is None:
                 continue
