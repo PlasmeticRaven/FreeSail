@@ -1,0 +1,7 @@
+  aboard the first                   a fixed place lies at   -52.354   -52.466 km | the first ship awake True at 49.301 -6.503, easting -0.22 0.16, sky detached clouds,the horizon | vessel apart 
+  in command of the brig             a fixed place lies at   -52.353   -52.466 km | the first ship awake True at 49.303 -6.503, easting -0.25 0.29, sky detached clouds,the horizon | vessel apart 
+   plan [] speed 4.7701566291566735
+  1 h on, asleep                     a fixed place lies at   -52.318   -52.466 km | the first ship awake True at 49.334 -6.558, easting -4.22 3.78, sky detached clouds,the horizon | vessel apart 
+  6 h on, asleep                     a fixed place lies at   -52.421   -52.466 km | the first ship awake False at 49.084 -6.572, easting -5.17 -24.04, sky hazy,a few miles | vessel apart 
+  12 h on, asleep                    a fixed place lies at   -52.545   -52.466 km | the first ship awake False at 48.831 -6.625, easting -9.06 -52.09, sky clear,the horizon | vessel apart 
+  waked and asleep six times         a fixed place lies at   -52.550   -52.466 km | the first ship awake False at 48.819 -6.634, easting -9.76 -53.48, sky clear,the horizon | vessel apart 
