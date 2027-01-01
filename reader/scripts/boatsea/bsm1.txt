@@ -1,0 +1,197 @@
+## very heavy then very heavy off 0.96
+   > take possession of her -> [order.rejected] Order not carried out ('take possession of her'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down; one away on an errand already comes home.
+   > take possession of the Marie -> [order.rejected] Order not carried out ('take possession of the Marie'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down; one away on an errand already comes home.
+   > board the prize with Mr Pascoe and ten hands -> [order.rejected] Order not carried out ('board the prize with Mr Pascoe and ten hands'): No ship named 'with mr pascoe and ten hands' is in sight.
+      [999] NOT sail.set: Set the mizzen topgallant.
+   > the boat -> [query.reading] The boat: the launch at the booms.
+   > the prizes -> [query.reading] The prizes: no prize.
+   lost/dead []
+## moderate then very heavy off 0.96
+   > take possession of her -> [prize.taken] Possession taken of the Marie: Mr Ward and 8 hands put aboard her, 16 of her people prisoners.
+   > take possession of the Marie -> [order.rejected] Order not carried out ('take possession of the Marie'): The Marie is a prize already.
+   > board the prize with Mr Pascoe and ten hands -> [order.rejected] Order not carried out ('board the prize with Mr Pascoe and ten hands'): No ship named 'with mr pascoe and ten hands' is in sight.
+      [720] NOT colours.changed: The merchant brig hoists her colours: British colours, the red ensign over france.
+      [999] NOT sail.set: Set the mizzen topgallant.
+      [1860] NOT sail.within_hail: A merchant brig, deep laden is within hail, standing to the north-westward (NW by W), under plain sail; British colours, the red ensign over france.
+   > the boat -> [query.reading] The boat: the launch at the booms.
+   > the prizes -> [query.reading] The prizes: the Marie, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing NW by W, 1.9 miles.
+   lost/dead []
+######## errand
+## off 0.58
+   > send the boat to the Harpy with Mr Bailey -> [order.accepted] Order: send the boat to the Harpy with Mr Bailey.
+   in a very heavy sea 31 minutes, and hoisted in
+      [3508] NOT boat.alongside: The launch alongside from the Harpy and hoisted in.
+## off 0.97
+   > send the boat to the Harpy with Mr Bailey -> [order.accepted] Order: send the boat to the Harpy with Mr Bailey.
+   in a very heavy sea 42 minutes, and hoisted in
+      [2760] NOT person.parted: Mr Bailey, surgeon, is aboard the brig-sloop of war still; she is a mile off now, beyond a boat's pull.
+      [4198] NOT boat.alongside: The launch alongside from the Harpy and hoisted in.
+######## aboardher
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+  cables to the Harpy 3.2
+   > come alongside the Harpy -> [boat.alongside] Pulling for the Harpy, three cables off; alongside, Captain Bowen goes aboard her.
+      [1320] NOT lookout.sighting: Sail ho! A frigate on the larboard bow, bearing NW by W, distant a cable.
+      [1320] NOT lookout.sighting: Sail ho! A brig-sloop of war, ten ports a side on the starboard quarter, bearing SE by E, distant three cables.
+      [1320] NOT lookout.towards: The brig-sloop of war on the starboard quarter stands towards us.
+      [1320] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'Come alongside' has her hoisted in. A port's own water is out of it.
+      [1569] NOT boat.commanded: Captain Bowen has left her: she is in her coxswain's charge.
+      [1569] NOT boat.alongside: The Amazon's launch alongside the Harpy; Captain Bowen went aboard her, the boat lying on her oars alongside.
+      [1920] URG boat.lost: The Amazon's launch swamped in a very heavy sea; her people lost into the water.
+      [1320] NOT lookout.sighting: Sail ho! A boat on the larboard quarter, bearing SE by E, distant a cable.
+      [1320] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [1920] URG boat.lost: The launch swamped in a very heavy sea. A new one is the yard's.
+      [1920] URG boat.crew_lost: Lost with her, of the hands: Angus Ward, Danl. Morris, Cornelius Nicholson, Giles Moore, Walter Johnson, Luke Banks, Jas. Thompson, Nichs. Tucker, Humphrey Blake, Abm. Day, Timothy White; struck from the books.
+   > where am I -> [query.reading] Where am i: aboard the Harpy, on the quarterdeck, a visitor, of the Amazon.
+   > the boat -> [query.reading] The boat: the launch at the booms.
+######## fb
+## heavy
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+ boat:
+      [1260] NOT world.start: Open water: the Amazon's launch at full detail. Wind SW, 18 knots, a fresh breeze. Heading WNW (287°).
+      [1260] NOT boat.manned: The Amazon's launch manned from the Amazon: the coxswain at the yoke lines, 10 oars; the oars in until 'give way'.
+      [1260] NOT person.aboard: Captain Bowen came aboard from the Amazon.
+      [1260] NOT boat.commanded: Captain Bowen takes her.
+      [1320] NOT lookout.sighting: Sail ho! A frigate on the larboard bow, bearing NW by W, distant a cable.
+      [1320] NOT lookout.sighting: Sail ho! A brig-sloop of war, ten ports a side abeam to starboard, bearing ESE, distant five cables.
+      [1320] NOT lookout.towards: The brig-sloop of war abeam to starboard stands towards us.
+      [1320] URG action.enemy_sunk: A frigate has gone down; her people are in the water and her boats.
+ ship:
+      [1260] NOT boat.manned: The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+      [1261] NOT ship.command_devolved: The command devolves on Mr Pearce, the captain in the Amazon's launch.
+      [1320] NOT lookout.sighting: Sail ho! A boat on the larboard quarter, bearing SE by E, distant a cable.
+      [1320] URG ship.foundered: She is going down: the water has beaten the pumps; the pumps lost her at 10:21. The hands take to the boats; the ship is lost.
+   > where am I -> [query.reading] Where am i: in the Amazon's launch, the oars in.
+   > come alongside -> [boat.alongside] Pulling for the Amazon, three cables off; alongside, she is hoisted in.
+## very heavy
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+ boat:
+      [1260] NOT world.start: Open water: the Amazon's launch at full detail. Wind SW, 18 knots, a fresh breeze. Heading WNW (287°).
+      [1260] NOT boat.manned: The Amazon's launch manned from the Amazon: the coxswain at the yoke lines, 10 oars; the oars in until 'give way'.
+      [1260] NOT person.aboard: Captain Bowen came aboard from the Amazon.
+      [1260] NOT boat.commanded: Captain Bowen takes her.
+      [1320] NOT lookout.sighting: Sail ho! A frigate on the larboard bow, bearing NW by W, distant a cable.
+      [1320] NOT lookout.sighting: Sail ho! A brig-sloop of war, ten ports a side abeam to starboard, bearing ESE, distant five cables.
+      [1320] NOT lookout.towards: The brig-sloop of war abeam to starboard stands towards us.
+      [1320] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Another ship has her people aboard ('come alongside the <her name>'). A port's own water is out of it.
+      [1320] URG action.enemy_sunk: A frigate has gone down; her people are in the water and her boats.
+      [1920] URG boat.lost: The Amazon's launch swamped in a very heavy sea; her people lost into the water, Captain Bowen with them.
+ ship:
+      [1260] NOT boat.manned: The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+      [1261] NOT ship.command_devolved: The command devolves on Mr Pearce, the captain in the Amazon's launch.
+      [1320] NOT lookout.sighting: Sail ho! A boat on the larboard quarter, bearing SE by E, distant a cable.
+      [1320] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds.
+      [1320] URG ship.foundered: She is going down: the water has beaten the pumps; the pumps lost her at 10:21. The hands take to the boats; the ship is lost.
+      [1920] URG boat.lost: The launch swamped in a very heavy sea; Captain Bowen lost with her. A new one is the yard's.
+      [1920] URG person.killed: Captain Bowen is drowned: the Amazon's launch swamped in a very heavy sea.
+      [1920] URG ship.command_passes: Mr Pearce, first lieutenant, takes the command.
+      [1920] URG boat.crew_lost: Lost with her, of the hands: Angus Ward, Danl. Morris, Cornelius Nicholson, Giles Moore, Walter Johnson, Luke Banks, Jas. Thompson, Nichs. Tucker, Humphrey Blake, Abm. Day, Timothy White; struck from the books.
+      [1980] NOT lookout.towards: The brig-sloop of war on the starboard quarter stands towards us.
+   > where am I -> [query.reading] Where am i: aboard the Amazon, on the quarterdeck.
+   > come alongside -> [order.rejected] Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+######## prize
+Order: heave to.
+The colours are struck: the ensign comes down and the guns fall silent; she lies to for the enemy. What follows (the prize crew, the prisoners, the captive's ch
+   > send a prize crew to the Marie -> [order.rejected] Order not carried out ('send a prize crew to the Marie'): 'send a prize crew to the marie' is not an order this ship understands; did you mean 'send for' or 'send down'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   > take possession of her -> [order.rejected] Order not carried out ('take possession of her'): No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+   > send Mr Pascoe to take possession of the Marie with ten hands -> [order.rejected] Order not carried out ('send Mr Pascoe to take possession of the Marie with ten hands'): 'send mr pascoe to take possession of the marie with ten hands' is not an order this ship understands; did you mean 'send for' or 'send down'? An order begins with a verb such as set, take in, furl, reef, shake 
+   > the boat -> [query.reading] The boat: the launch at the booms.
+   > the prizes -> [query.reading] The prizes: no prize.
+## refused in a very heavy sea?
+   > take possession of her -> [order.rejected] Order not carried out ('take possession of her'): No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+######## deadorders
+[(1980, "The launch swamped in a very heavy sea; Captain Bowen lost with her. A new one is the yard's.")]
+      [3645] ROU log.read: Hove the log: two knots and a quarter.
+released True turns 8
+[(2040, 'sim', 'The boat on the larboard quarter is out of sight.'), (3600, 'sim', '6 bells.'), (3645, 'sim', 'Hove the log: two knots and a quarter.'), (4680, 'sim', 'The Gray bearing NNE, distant 14 leagues.')]
+{'you': "You: Captain Bowen, captain of the Amazon, in the Amazon's launch, in command of her, in the stern sheets, since 10:21; the boat yours; on your feet since 10:00; Wednesday 12 June 1805; 2 minutes of the ship's time since your last reply.", 'tick': 1380, 'stamp': 'Forenoon watch (10:23)', 'r
+######## founder
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): Too much sea for the launch (a very heavy sea): she would be swamped, and the ship swims. Wait for it to go down.
+  (the pumps beaten)
+   > send the boat to the Harpy with Mr Bailey -> [order.accepted] Order: send the boat to the Harpy with Mr Bailey.
+      [1260] NOT boat.away: The launch away for the Harpy with Mr Bailey; alongside her in some 13 minutes, back in some 31.
+   > go to the boat -> [order.rejected] Order not carried out ('go to the boat'): The launch is away already (the launch away to the Harpy, pulling for the Harpy).
+   > go to the cutter -> [order.rejected] Order not carried out ('go to the cutter'): The first cutter is away already (the launch away to the Harpy, pulling for the Harpy).
+   > abandon ship -> [order.rejected] Order not carried out ('abandon ship'): 'abandon ship' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   > take to the boats -> [order.rejected] Order not carried out ('take to the boats'): Nothing of that name is known: there is no to the boats that you know of. You keep nothing, and nothing lies here.
+   > everyone to the boats -> [order.rejected] Order not carried out ('everyone to the boats'): 'everyone to the boats' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+  log of the boat:
+      [1260] NOT boat.away: The launch away for the Harpy with Mr Bailey; alongside her in some 13 minutes, back in some 31.
+      [1380] URG ship.foundered: She is going down: the water has beaten the pumps; the pumps lost her at 10:21. The hands take to the boats; the ship is lost.
+      [1440] NOT lookout.towards: The brig-sloop of war right astern stands towards us.
+  log of the ship:
+      [1260] NOT boat.away: The launch away for the Harpy with Mr Bailey; alongside her in some 13 minutes, back in some 31.
+      [1380] URG ship.foundered: She is going down: the water has beaten the pumps; the pumps lost her at 10:21. The hands take to the boats; the ship is lost.
+      [1440] NOT lookout.towards: The brig-sloop of war right astern stands towards us.
+   > where am I -> [query.reading] Where am i: aboard the Amazon, on the quarterdeck.
+   > the people -> [query.reading] The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: aboard the brig-sloop of war, on the quarterdeck. Mr Davies, sailmaker: in the sail room. Mr Oliver, master
+   followed the ship captain dead [('Captain Bowen', False, 'quarterdeck')]
+######## tow
+   > fill away -> [order.accepted] Order: fill away.
+   > tow her with the boat to the NE -> [boat.towing] The launch hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls to the NE (45°) with 10 oars, and the ship's head will follow her.
+      [1200] NOT boat.manned: The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by for the tow.
+      [1200] NOT boat.towing: The launch hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls to the NE (45°) with 10 oars, and the ship's head will follow her.
+      [1260] NOT lookout.sighting: Sail ho! A boat on the starboard bow, bearing N by E, distant a cable.
+      [1263] NOT ship.filled_away: Filled away on the larboard tack; braced full and steering WNW (292°).
+  --
+      [1860] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [2460] URG boat.lost: The launch swamped in a very heavy sea. A new one is the yard's.
+      [2460] URG boat.crew_lost: Lost with her, of the hands: Angus Ward, Danl. Morris, Cornelius Nicholson, Giles Moore, Walter Johnson, Luke Banks, Jas. Thompson, Nichs. Tucker, Humphrey Blake, Abm. Day, Timothy White; struck from the books.
+   > the boat -> [query.reading] The boat: the launch lost: swamped on the 12th; a new one is the yard's.
+######## port
+    49.95 None a very heavy sea
+    50.0 None a very heavy sea
+    50.05 None a very heavy sea
+    50.08 None a very heavy sea
+    50.1 Falmouth 
+    50.12 Falmouth 
+    50.14 Falmouth 
+    50.16 Falmouth 
+######## flicker
+   > go to the boat -> [person.aboard] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+alive after 30 min, heavy one minute in nine: True
+      [1200] NOT world.start: Open water: the Amazon's launch at full detail. Wind SW, 17 knots, a fresh breeze. Heading WNW (287°).
+      [1200] NOT boat.manned: The Amazon's launch manned from the Amazon: the coxswain at the yoke lines, 10 oars; the oars in until 'give way'.
+      [1200] NOT person.aboard: Captain Bowen came aboard from the Amazon.
+      [1200] NOT boat.commanded: Captain Bowen takes her.
+      [1260] NOT lookout.sighting: Sail ho! A frigate on the larboard bow, bearing NW by W, distant a cable.
+      [1260] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'Come alongside' has her hoisted in. A port's own water is out of it.
+      [1740] NOT boat.sea: The Amazon's launch is out of the worst of it.
+      [1800] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. 'Come alongside' has her hoisted in. A port's own water is out of it.
+      [2280] NOT boat.sea: The Amazon's launch is out of the worst of it.
+      [2340] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. The Amazon is five cables off, farther than she pulls in the time: pull for her all the same ('come alongside'), 
+      [2820] NOT boat.sea: The Amazon's launch is out of the worst of it.
+      [2880] URG boat.sea: The Amazon's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. The Amazon is eight cables off, farther than she pulls in the time: pull for her all the same ('come alongside'),
+######## rates
+1 [(60, 'boat.sea'), (660, 'boat.lost')]
+7 [(60, 'boat.sea'), (660, 'boat.lost')]
+60 [(60, 'boat.sea'), (660, 'boat.lost')]
+137 [(60, 'boat.sea'), (660, 'boat.lost')]
+600 [(60, 'boat.sea'), (660, 'boat.lost')]
+3600 [(60, 'boat.sea'), (660, 'boat.lost')]
+######## save
+saved 16440 16140
+played on [(16140, 'boat.sea', "The Amazon's launch is in more sea than she can live in (a v"), (16740, 'boat.lost', 'The launch swamped in a very heavy sea; Captain Bowen lost w')]
+checkpoint checkpoint [] [(16140, 'boat.sea', "The Amazon's launch is in more sea than she can live in (a v"), (16740, 'boat.lost', 'The launch swamped in a very heavy sea; Captain Bowen lost w')] True
+replay replay ["Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules 7c961253c1c51262).", 'Its replay parted from the game as it was played at Forenoon watch (10:01), tick 60: the Harpy was not there in the replay, and what was done aboard her from then is left out, 1 order among it. From there the game is another from the same beginning.', "The log shown is the Amazon's launch's, the ship followed at the save's end."] [(16140, 'boat.sea', "The Amazon's launch is in more sea than she can live in (a v"), (16740, 'boat.lost', 'The launch swamped in a very heavy sea; Captain Bowen lost w')] False
+######## consortlost
+The launch hoisted out and manned: her coxswain and 8 oarsmen in her, lying off the lee quarter by Captain Pope. Captain Pope went down into the Harpy
+ ours
+      [1260] NOT boat.manned: The launch hoisted out and manned: her coxswain and 8 oarsmen in her, lying off the lee quarter by Captain Pope.
+      [1261] NOT ship.command_devolved: The command devolves on Mr Newton, the captain in the Harpy's launch.
+      [1320] NOT lookout.sighting: Sail ho! A boat on the larboard quarter, bearing SE by E, distant a cable.
+      [1380] URG boat.sea: The Harpy's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [1980] URG boat.lost: The launch swamped in a very heavy sea; Captain Pope lost with her. A new one is the yard's.
+      [1980] URG person.killed: Captain Pope is drowned: the Harpy's launch swamped in a very heavy sea.
+      [1980] URG ship.command_passes: Mr Newton, lieutenant, takes the command.
+      [1980] URG boat.crew_lost: Lost with her, of the hands: Francis Hunt, Fredk. Watkins, Archd. Tucker, Matthw. Ball, Cornelius Prosser, Peter Pope, Peter Fox, Philip Nance, Alexr. Tapping; struck from the books.
+ hers
+      [1260] NOT boat.manned: The launch hoisted out and manned: her coxswain and 8 oarsmen in her, lying off the lee quarter by Captain Pope.
+      [1261] NOT ship.command_devolved: The command devolves on Mr Newton, the captain in the Harpy's launch.
+      [1320] NOT lookout.sighting: Sail ho! A boat on the larboard quarter, bearing SE by E, distant a cable.
+      [1380] URG boat.sea: The Harpy's launch is in more sea than she can live in (a very heavy sea): swamped in some 10 minutes, if it holds. Run down to her, and have her alongside and hoisted in.
+      [1980] URG boat.lost: The launch swamped in a very heavy sea; Captain Pope lost with her. A new one is the yard's.
+      [1980] URG person.killed: Captain Pope is drowned: the Harpy's launch swamped in a very heavy sea.
+      [1980] URG ship.command_passes: Mr Newton, lieutenant, takes the command.
+      [1980] URG boat.crew_lost: Lost with her, of the hands: Francis Hunt, Fredk. Watkins, Archd. Tucker, Matthw. Ball, Cornelius Prosser, Peter Pope, Peter Fox, Philip Nance, Alexr. Tapping; struck from the books.
+   > strangers -> [query.reading] The strangers: a frigate right ahead, bearing WNW, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+[('Captain Pope', True)] Mr Newton lieutenant None
