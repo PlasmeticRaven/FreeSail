@@ -1342,7 +1342,11 @@ def at_her_end(world: Any, vessel: Any, hull: Any) -> list[Any]:
     if sunk:
         for p in [p for p in registry.aboard(hid) if not getattr(p, "dead", False)]:
             held = harness_of(game, p)
-            p.dead, p.hull, p.where = True, None, "lost"
+            if str(getattr(p, "home", "") or "") == hid:
+                p.dead, p.hull, p.where = True, None, "lost"
+            # ...one of ANOTHER ship's in her is lost with her by the people's own road at her
+            # discharge (`People._others_in_her_at_her_end`, carried fault 561), which tells his
+            # own deck who; his station, if one is held, is told here as hers are
             if held is not None:
                 why = LOST_WITH_HER_WORDS.format(ship=name, how=how, person=p.name)
                 held[1].stand_down(why, by="the sea")
