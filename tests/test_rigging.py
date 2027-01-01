@@ -9,8 +9,7 @@ docs/design/Plan-Package135-Frigate.md, step 1; `client/rigging.js`, `ShipGL.dra
   sail, at any brace, on either tack, drawing or aback; each sail's corners where they were.
 - **Hurt**: a gang parted holds nothing and is not rattled; a mast gone takes its rigging with it,
   and leaves her channel on her side.
-- **No two headsails on one stay**, in every ship's file, but where the lead's ruling of 2026-10-31
-  brings the lower mast's stays to the stem head.
+- **No two headsails on one stay**, in any ship (the owner, V-g81: "Definite yes on the jibs").
 """
 
 from __future__ import annotations
@@ -159,12 +158,6 @@ STAYS = """
     if (f && q.class === 'jibheaded') out.push([q.id, q.roles.stay, f.head, f.foot]); });
   return out;
 """
-# the lower mast's stays, every one to the stem head (the lead's ruling of 2026-10-31)
-AT_THE_STEM = {
-    "smack.yaml": {"fore.staysail", "jib", "storm_jib"},
-    "privateer-schooner.yaml": {"fore.staysail", "jib", "storm_jib"},
-    "topsail-schooner.yaml": {"fore.staysail", "jib", "storm_jib"},
-}
 
 
 @needs_node
@@ -178,8 +171,7 @@ def test_no_two_headsails_are_drawn_on_one_stay(tmp_path, path):
         if foot[0] > fore:
             lines.setdefault((tuple(head), tuple(foot)), {})[sail] = stay
     for on in lines.values():
-        if len(set(on.values())) > 1:
-            assert set(on) == AT_THE_STEM.get(path), on
+        assert len(set(on.values())) == 1, on
 
 
 # ---------------------------------------------------------------------------

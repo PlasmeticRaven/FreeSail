@@ -1724,12 +1724,13 @@
     }
 
     /** Which spar of the head rig each of the foremost mast's stays lands on, by its number (0 the
-     *  stem): its level's; but, above the lower mast's own, no two that carry a sail on one spar, nor
-     *  two from one head, the one whose sail stands farther out (its file's `x_m`) carried to the
-     *  next beyond. A jib's stay is of the topmast as the fore topmast staysail's is, and both landed
+     *  stem): its level's; but no two that carry a sail on one spar, nor two from one head, the one
+     *  whose sail stands farther out (its file's `x_m`) carried to the next beyond. A jib's stay is of the topmast as the fore topmast staysail's is, and both landed
      *  on the bowsprit's end: one sail lay over the other, and the jib stood up to 8 m abaft its
-     *  place by the ship's file (the frigate's; package 135, the trial). The lower mast's land on the
-     *  stem head, every one (the lead's ruling of 2026-10-31). */
+     *  place by the ship's file (the frigate's; package 135, the trial). So did the jib's of the smack,
+     *  the lugger and the two schooners on the forestay, by the lead's ruling of 2026-10-31, which
+     *  stands for the forestay and its staysail, and for the jib no longer (the owner, 2027-01-01,
+     *  V-g81: "Definite yes on the jibs"): each jib goes out to the bowsprit's end. */
     var headLanding = (function () {
       var out = {}, before = [];
       graph.lines.filter(function (ln) {
@@ -1743,7 +1744,7 @@
       }).forEach(function (s) {
         var at = s.level;
         before.forEach(function (b) {
-          if (s.level > 0 && (b.of === s.of || (b.sail && s.sail))) at = Math.max(at, b.at + 1);
+          if (b.of === s.of || (b.sail && s.sail)) at = Math.max(at, b.at + 1);
         });
         before.push({ of: s.of, sail: s.sail, at: at });
         out[s.id] = at;
