@@ -1,0 +1,13 @@
+diff --git a/freesail/world/seats.py b/freesail/world/seats.py
+index d2a518162..cd8c1181c 100644
+--- a/freesail/world/seats.py
++++ b/freesail/world/seats.py
+@@ -1394,6 +1394,8 @@ def enforce(world: Any) -> None:
+     for key, seat in list(seats.items()):
+         h = holder_of_seat(world, key, seat)
+         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
++        # (one whose door has not come is under nobody: a prize master of that model is not its)
++        here = here and seat.get("admitted") is not None
+         if seat.get("admitted") is not None:
+             # the time its station stood released since the last look is none of a session's
+             looked = seat.get("looked")
