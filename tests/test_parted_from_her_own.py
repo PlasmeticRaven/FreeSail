@@ -127,3 +127,34 @@ def test_530_two_ships_wavering_about_a_mile_apart_are_told_once_and_again_only_
     for _ in range(4):
         said += w.people._parted_from_her_own()
     assert len(said) == 2, [line[2] for line in said]
+
+
+def test_530_a_prisoner_in_her_and_a_man_in_our_prize_are_not_spoken_of(monkeypatch):
+    """Who the word is NOT of (player A's plants, which no test caught). One of ours confined
+    aboard the other ship is a prisoner there, whose parting is no news to his own deck; and a
+    man sent into a prize of ours is meant to go where she goes. Each is made so by the test's
+    hand on the state the game keeps (`Person.confined_to`; the one answer to "is she a
+    prize"), and the distance given as in the test above; with the hand taken off, the same
+    man at the same distance is spoken of."""
+    from freesail import units
+    from freesail.world import crews as K
+    from freesail.world import geo, prizes
+
+    w = beside_the_juno()
+    gun = w.people.find("the gunner")
+    sent_across(w, gun)
+    vessel = K.station_world(w, "Juno")[0]
+    monkeypatch.setattr(geo, "bearing_and_distance", lambda a, b: (0.0, 1.5 * units.NAUTICAL_MILE))
+
+    def asked() -> list:
+        w.people.__dict__.pop("_parted_told", None)
+        return w.people._parted_from_her_own()
+
+    assert len(asked()) == 1
+    gun.confined_to = "gunroom"
+    assert asked() == []
+    gun.confined_to = ""
+    with monkeypatch.context() as m:
+        m.setattr(prizes, "is_prize", lambda v: v is vessel)
+        assert asked() == []
+    assert len(asked()) == 1

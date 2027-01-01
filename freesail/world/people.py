@@ -875,6 +875,7 @@ class People:
         """This hull's persons and things out of the registry (her World dropped), but those
         of her company who were not in her (`Registry.unregister`)."""
         others = self._others_in_her_at_her_end()
+        self._in_her_boat_at_her_end()
         self.registry.unregister(self.hull_id, keep)
         if self.registry.by_home.get(self.hull_id) or others:
             # some of hers are in the world still, or others were in her: her name is kept for
@@ -882,6 +883,47 @@ class People:
             name = str(getattr(getattr(self.world, "ship", None), "name", "") or "")
             lost = self.registry.__dict__.setdefault("lost_ships", {})
             lost.setdefault(self.hull_id, {"name": name, "how": "is gone from the sea"})
+
+    def _in_her_boat_at_her_end(self) -> None:
+        """HER OWN PEOPLE IN HER BOAT WHEN SHE ENDS (player A's verdict on the stack, its edge
+        2): two of hers pulling to us in her boat when she foundered stayed "in the boat" for
+        ever; no order found them and the director could not bring them aboard. The least that
+        makes them findable: her boat away to a ship that swims comes alongside that ship, and
+        those in her come aboard there, said to that deck with what became of their ship. Who
+        commands a boat of a ship that is gone is the owner's first check, and not built here;
+        a boat of hers away to the shore, or to a ship gone too: one line, not built."""
+        from freesail.world.movement import hull_of, put_aboard
+
+        world = self.world
+        state = getattr(getattr(world, "dealings", None), "boat", None)
+        if state is None or not state.away or state.errand != "to_ship":
+            return
+        target = hull_of(world, state.to_hull)
+        in_her = [
+            p
+            for p in self.people
+            if p.home == self.hull_id
+            and p.hull is None
+            and p.where == "boat"
+            and not getattr(p, "dead", False)
+        ]
+        if target is None or str(target.id) == self.hull_id or not in_her:
+            return
+        her = str(getattr(getattr(world, "ship", None), "name", "") or "the other ship")
+        sank = bool((getattr(getattr(world, "ship", None), "extra", None) or {}).get("foundered"))
+        for p in in_her:
+            put_aboard(world, p, target, "quarterdeck", by=f"the {her}'s boat", said=False)
+        who = [f"{p.name}, {p.role}" if p.role else p.name for p in in_her]
+        names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
+        comes = "comes" if len(who) == 1 else "come"
+        gone = "has gone down" if sank else "is gone from these waters"
+        target.record(
+            Severity.URGENT,
+            "person.off_her_boat",
+            f"The {her}'s boat is alongside: {names}, {comes} aboard. The {her} {gone} "
+            "behind them.",
+            data={"ship": self.hull_id, "people": [p.id for p in in_her], "sank": sank},
+        )
 
     def _others_in_her_at_her_end(self) -> list[Person]:
         """ANOTHER SHIP's PEOPLE IN HER WHEN SHE ENDS (package 151, carried fault 561, the other
