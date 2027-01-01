@@ -50,6 +50,7 @@ from freesail.agents.agent import (
     door_words,
     make_bound,
     station_name,
+    there,
 )
 from freesail.agents.harness import Harness, _with_leave
 from freesail.agents.journal import Journal, holders_journal
@@ -181,12 +182,14 @@ class PlayerSeat:
     def __init__(self, world: World, station: str = OFFICER, door: str = "console"):
         world = seat_world(world)
         name, make = seat_station(world, station)
-        held = world.agents.get(name)
+        held = there(world.agents.get(name))  # (one a replay has made ahead is not there yet)
         if held is not None and not held.agent.released:
             raise OrderError(
                 f"The station of the {name} is {held.agent.words()}; the player is not "
                 "seated where a model is."
             )
+        if held is not None:
+            held.agent.end_held_over()  # another has sat here since: no model's as it held it
         old = getattr(world, "player_seat", None)
         if old is not None and not old.agent.released:
             raise OrderError(f"The player is seated already, at the {old.station.name}'s station.")

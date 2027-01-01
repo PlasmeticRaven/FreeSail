@@ -484,6 +484,8 @@ def state(world: World, station: str) -> str:
     for agent in world.agents.values():
         if agent.station.name == DIRECTOR and station != DIRECTOR:
             continue  # a director you can see is not a director (spec M7b §6; package 50)
+        if getattr(agent, "awaited", False) is True:
+            continue  # made ahead by a replay: nobody is there yet (`agent.there`)
         lines.append(f"The {agent.station.name}: {agent.agent.words()}.")
     return "\n".join(lines)
 
@@ -1228,6 +1230,22 @@ def told_order(world: World, station: str, text: str) -> bool:
         order is not None
         and _granted(world, harness, order, vocab.verbs[order.verb], vocab) is True
     )
+
+
+def may_give(world: World, station: str, text: str) -> bool:
+    """Whether a station may give an order of the ship's as it stands, with no word more from the
+    captain: told or allowed it by name, or by its authority with the deck."""
+    try:
+        holder = _holder(world, station)
+    except KeyError:
+        return False
+    if told_order(world, station, text):
+        return True
+    domain = holder.domain
+    wants_the_deck = domain is not None and getattr(domain, "deck", True)
+    if wants_the_deck and not holder.agent.has_deck and not off_watch_order(world, station, text):
+        return False
+    return not judge(world, station, text)[1]
 
 
 def reach_order(world: World, text: str) -> bool:

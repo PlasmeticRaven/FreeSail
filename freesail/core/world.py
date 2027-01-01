@@ -1837,22 +1837,33 @@ class World:
         hull and every far ship. The plane is the frame of the game's first hull, whoever is
         followed; another hull counts her own easting from where she was made, and read by that
         she had the weather of the start. None on the endless plane."""
+        pair = self._plane_pair()
+        if pair is None:
+            return None
+        here, (lx, ly) = pair
+        dx, dy = here.offset_to(pos)
+        return lx + dx, ly + dy
+
+    def _plane_pair(self) -> tuple[Position, tuple[float, float]] | None:
+        """What the weather's plane is laid by: a place on the sphere, and the point of the plane
+        it stands for. The first hull's own; in an observed world, whose first hull is the eye
+        alone, the place where the game began, so that no look moves any ship's weather. None on
+        the endless plane, and while the World is being made."""
         first = self.first_hull
         here = getattr(first, "_position", None)
         if here is None:
             return None
-        dx, dy = here.offset_to(pos)
-        lx, ly = first._geo_last
-        return lx + dx, ly + dy
+        if first.scenario.observed:
+            return first.origin, (float(first.scenario.ship_x), float(first.scenario.ship_y))
+        return here, first._geo_last
 
     def _place_of_weather(self, x_km: float, y_km: float) -> Position | None:
         """The place on the sphere of a point of the weather's plane: `weather_plane` the other
         way about, for the coast the weather asks after."""
-        first = self.first_hull
-        here = getattr(first, "_position", None)
-        if here is None:
+        pair = self._plane_pair()
+        if pair is None:
             return self.place_of_plane(x_km * 1000.0, y_km * 1000.0)  # the World being made
-        lx, ly = first._geo_last
+        here, (lx, ly) = pair
         return here.advanced(x_km * 1000.0 - lx, y_km * 1000.0 - ly)
 
     def _coast_of_plane(self, x_km: float, y_km: float) -> tuple[float, float] | None:
@@ -2186,13 +2197,10 @@ class World:
         read into the ship's record, the wind's air mass set from the sector (when the
         systems drive the wind)."""
         t = self.clock.ship_time
-        pos = getattr(self, "_position", None)
-        if pos is not None:
-            # where she is, for the climatology's box she is in and the point the next
-            # system is drawn about (package 38); nothing on the plane, and nothing at the
-            # first look, which comes before her position is set (she is at her start,
-            # whose box the systems were seeded from)
-            self.systems.locate(pos.lat_deg, pos.lon_deg, self.ship_x_km, self.ship_y_km)
+        if getattr(self, "_position", None) is not None:
+            # nothing on the plane, and nothing at the first look, which comes before her
+            # position is set (she is at her start, whose box the systems were seeded from)
+            self._locate_the_weather()
         self.conditions = self.weather_of(self.own)
         if self.glass is not None:
             # the mercury pumps with the ship's motion (spec M5 §4)
@@ -2204,6 +2212,31 @@ class World:
             self._last_conditions = self.conditions
             if self.glass is not None:
                 self.glass.mark_watch()  # the reference for the first change of the watch
+
+    def _locate_the_weather(self) -> None:
+        """The climatology's box and the point the next system is drawn about (package 38): a
+        ship's place, and never that of whoever is watched, or two minutes' `follow` of a ship a
+        thousand kilometres off would drop the systems about the player's own for good. The
+        player's own ship's; in an observed world, which has none, that of the ship nearest the
+        point they are drawn about now, so that it goes along with her and no ship put into the
+        world far away moves it; with no ship on the sea it stays."""
+        if not self.first_hull.scenario.observed:
+            his = self.players
+            pos = his.position
+            if pos is not None:
+                self.systems.locate(pos.lat_deg, pos.lon_deg, his.ship_x_km, his.ship_y_km)
+            return
+        cx, cy = self.systems.centre_km
+        near = None
+        for v in self.sea_vessels.vessels:
+            plane = None if v.done or v.position is None else self.weather_plane(v.position)
+            if plane is not None:
+                x, y = plane[0] / 1000.0, plane[1] / 1000.0
+                off = math.hypot(x - cx, y - cy)
+                if near is None or off < near[0]:
+                    near = (off, v.position, x, y)
+        if near is not None:
+            self.systems.locate(near[1].lat_deg, near[1].lon_deg, near[2], near[3])
 
     def _say_the_fog(self, now: Any, was: Any) -> None:
         """The fog's sight closing or opening, said a step at a time from the sight the log
@@ -2505,6 +2538,8 @@ class World:
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
         station = not standing and self.is_station(actor)
         if not standing and not station:
+            for held in list((getattr(self, "agents", None) or {}).values()):
+                held.note_who_is_there()  # before the order that may give one of them the deck
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
                 entry["ship"] = self.own.id  # another hull's order (package 84, step 8)
@@ -2603,6 +2638,10 @@ class World:
             held = (self.agents or {}).get(name)
             if held is not None:
                 runner.hands_for(self.ship, given, (name, held.agent.seatings))
+        if not standing and actor != "captain":
+            from freesail.world.reports import leave_used
+
+            leave_used(self, actor, text)  # what the captain's plain yes was for, once
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay

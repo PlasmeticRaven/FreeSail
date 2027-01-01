@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from freesail.agents.agent import there
 from freesail.core.events import Severity
 
 __all__ = ["DECK_PASSED", "held_officers", "tick"]
@@ -39,7 +40,7 @@ def held_officers(world: Any) -> list[Any]:
     if not agents and seat is None:
         return out  # nobody is seated at any of hers: asked at every tick (`reports.tick`)
     for name in officer_stations(world):
-        held = agents.get(name)
+        held = there(agents.get(name))  # (one a replay has made ahead is not there yet)
         if held is None and seat is not None and seat.station.name == name:
             held = seat
         if held is None or held.agent.released or held.agent.paused:
