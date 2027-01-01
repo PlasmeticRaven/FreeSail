@@ -20166,10 +20166,11 @@ def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
 def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     """Package 109, step 4 (the owner's note 6): the ship's view is served from the hull the
     drivers follow (`ui.server.ship_drawing`, the hello and `/api/ship`): the frigate's own
-    drawing on her deck; in her launch, "a boat under oars, with no rig to draw"; aboard the
-    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk
-    the page kept the drawing of the hello's ship throughout; seen in the browser by the
-    plan `boat-and-visitor`)."""
+    drawing on her deck; in her launch, the launch's, with the one sail she has (until 1 January
+    2027 "a boat under oars, with no rig to draw", and nothing drawn); aboard the
+    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk the
+    page kept the drawing of the hello's ship throughout; seen in the browser by the plan
+    `boat-and-visitor`)."""
     pytest.importorskip("fastapi")
     from freesail.ui.server import ship_drawing
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -20189,7 +20190,8 @@ def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     w.submit("go to the boat")
     w.run(30)
     boat = ship_drawing(w)
-    assert boat is not None and boat["undrawn"] == "a boat under oars, with no rig to draw"
+    assert boat is not None and "undrawn" not in boat
+    assert "launch" in boat["name"] and [s["id"] for s in boat["sails"]] == ["lug"]
     w.submit("set plain sail")
     w.submit("come alongside the X")
     w.run(1800)
@@ -23972,8 +23974,10 @@ def test_truth_7_468_a_ship_in_commission_is_not_laid_up_and_the_door_answers_in
 
 def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_is_marked():
     """One table of the world-order forms, kept by the channel and read by the director:
-    43 forms, each with a reach of the five and a harm; twenty-seven of them can reach the
-    player's own ship, ten his person, three his prompt."""
+    44 forms, each with a reach of the five and a harm; twenty-eight of them can reach the
+    player's own ship, ten his person, three his prompt. (43 and twenty-seven until carried
+    fault 526 gave the director `seat again:`, a form of its own in the table, `seat.again`,
+    which reaches the player's ship or another as `seat:` does.)"""
     from freesail.agents import director as D
     from freesail.world import orders as WO
 
@@ -23982,12 +23986,15 @@ def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_i
     assert all(f.reach and set(f.reach) <= set(WO.REACHES) for f in forms)
     assert [f.key for f in forms if f.harm == WO.HARM_BY_THE_THING] == ["aboard.found"]
     count = {r: sum(1 for f in forms if r in f.reach) for r in WO.REACHES}
-    assert len(forms) == 43, len(forms)
+    assert len(forms) == 44, len(forms)
     assert (count[WO.PLAYERS_SHIP], count[WO.PLAYERS_PERSON], count[WO.PLAYERS_PROMPT]) == (
-        27,
+        28,
         10,
         3,
     ), count
+    again = next(f for f in forms if f.key == "seat.again")
+    assert again.channel == "seat" and again.reach == (WO.PLAYERS_SHIP, WO.ANOTHER_SHIP)
+    assert again.harm == WO.HARM_NONE
 
 
 # -- package 119 (the owner's word of 2026-11-19): the merchant brig's watches five and five ----
