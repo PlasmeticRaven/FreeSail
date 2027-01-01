@@ -1,0 +1,35 @@
+diff --git a/freesail/orders/navigation.py b/freesail/orders/navigation.py
+index 2dbf53236..957aee0ed 100644
+--- a/freesail/orders/navigation.py
++++ b/freesail/orders/navigation.py
+@@ -429,6 +429,8 @@ class Judgement:
+     helm_order: bool = False
+     # a course across the eye held because her ordered sail is still making (package 133)
+     for_sail: bool = False
++    # no room to wear for it: the course is not given her, nor held
++    no_room: bool = False
+ 
+ 
+ def _side(x: float) -> str:
+@@ -648,7 +650,7 @@ def _judge_course(
+             f"{what}; {lacks}there is no room to wear with {blocked}: she is kept full "
+             f"and by on the {own} tack to claw off"
+         )
+-        return Judgement("full_and_by", course, words, full_and_by=True, tack=own)
++        return Judgement("full_and_by", course, words, full_and_by=True, tack=own, no_room=True)
+     if (
+         crossing == "eye"
+         and speed > WEAR_FOR_IT_MIN_MS
+@@ -929,8 +931,10 @@ def give_judged_course(ship: Any, judged: Judgement, course: float) -> tuple[str
+     """A course (radians) shaped, a chase's or a station's, given her as it was judged: (the
+     helm's or the manoeuvre's own words, its data). It is the last she was given: what waits its
+     turn for another is belayed (`belay_for_a_later_course`), and what is held for her is let go."""
+-    let_go_held_course(ship)
+-    waited = goings_about_waiting(ship)
++    if not judged.no_room:
++        let_go_held_course(ship)
++    # no room to wear for it, she is not given it: what waits for the course she had is hers still
++    waited = [] if judged.no_room else goings_about_waiting(ship)
+     if judged.branch == "helm":
+         _, text, data = steer_degrees(ship, units.rad_to_deg(course))
+     else:

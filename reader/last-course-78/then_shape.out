@@ -1,0 +1,49 @@
+seconds to the ground (None: afloat after 50 minutes) | trunk | 8db63530e | with mend-tried.diff
+wind 0 aweigh+150 steer SE by S, 30 s, Ushant | 883 | 883 | 883
+wind 0 aweigh+150 steer SE by S, 90 s, Ushant | None | 883 | None
+wind 0 aweigh+240 steer SE by S, 30 s, Ushant | None | 793 | None
+wind 0 aweigh+240 steer SE by S, 90 s, Ushant | None | 793 | None
+wind 0 aweigh+150 steer SSE, 30 s, Ushant | 883 | 883 | 883
+wind 0 aweigh+150 steer SSE, 90 s, Ushant | 1171 | 883 | 1171
+wind 0 aweigh+240 steer SSE, 30 s, Ushant | 1081 | 793 | 1081
+wind 0 aweigh+240 steer SSE, 90 s, Ushant | 1081 | 793 | 1081
+wind 0 aweigh+150 steer S by E, 30 s, Ushant | 883 | 883 | 883
+wind 0 aweigh+150 steer S by E, 90 s, Ushant | None | 883 | None
+wind 0 aweigh+240 steer S by E, 30 s, Ushant | None | 793 | None
+wind 0 aweigh+240 steer S by E, 90 s, Ushant | None | 793 | None
+wind 0 aweigh+150 steer SE by S, 30 s, Plymouth | 883 | 883 | 883
+wind 0 aweigh+150 steer SE by S, 90 s, Plymouth | None | 883 | None
+wind 0 aweigh+240 steer SE by S, 30 s, Plymouth | None | 793 | None
+wind 0 aweigh+240 steer SE by S, 90 s, Plymouth | 1686 | None | None
+wind 0 aweigh+150 steer SSE, 30 s, Plymouth | 883 | 883 | 883
+wind 0 aweigh+150 steer SSE, 90 s, Plymouth | 1171 | 883 | 1171
+wind 0 aweigh+240 steer SSE, 30 s, Plymouth | 1081 | 793 | 1081
+wind 0 aweigh+240 steer SSE, 90 s, Plymouth | 1525 | None | None
+wind 0 aweigh+150 steer S by E, 30 s, Plymouth | 883 | 883 | 883
+wind 0 aweigh+150 steer S by E, 90 s, Plymouth | None | 883 | None
+wind 0 aweigh+240 steer S by E, 30 s, Plymouth | None | 793 | None
+wind 0 aweigh+240 steer S by E, 90 s, Plymouth | 1574 | None | None
+wind 20 aweigh+150 steer SE by S, 30 s, Ushant | 857 | 857 | 857
+wind 20 aweigh+150 steer SE by S, 90 s, Ushant | None | 857 | None
+wind 20 aweigh+240 steer SE by S, 30 s, Ushant | None | 767 | None
+wind 20 aweigh+240 steer SE by S, 90 s, Ushant | None | 767 | None
+wind 20 aweigh+150 steer SSE, 30 s, Ushant | 857 | 857 | 857
+wind 20 aweigh+150 steer SSE, 90 s, Ushant | 1231 | 857 | 1231
+wind 20 aweigh+240 steer SSE, 30 s, Ushant | 1141 | 767 | 1141
+wind 20 aweigh+240 steer SSE, 90 s, Ushant | 1141 | 767 | 1141
+wind 20 aweigh+150 steer S by E, 30 s, Ushant | 857 | 857 | 857
+wind 20 aweigh+150 steer S by E, 90 s, Ushant | None | 857 | None
+wind 20 aweigh+240 steer S by E, 30 s, Ushant | None | 767 | None
+wind 20 aweigh+240 steer S by E, 90 s, Ushant | None | 767 | None
+wind 20 aweigh+150 steer SE by S, 30 s, Plymouth | 857 | 857 | 857
+wind 20 aweigh+150 steer SE by S, 90 s, Plymouth | None | 857 | None
+wind 20 aweigh+240 steer SE by S, 30 s, Plymouth | 2174 | 2133 | 2133
+wind 20 aweigh+240 steer SE by S, 90 s, Plymouth | 2174 | 2133 | 2133
+wind 20 aweigh+150 steer SSE, 30 s, Plymouth | 857 | 857 | 857
+wind 20 aweigh+150 steer SSE, 90 s, Plymouth | 1231 | 857 | 1231
+wind 20 aweigh+240 steer SSE, 30 s, Plymouth | 1649 | 2133 | 2133
+wind 20 aweigh+240 steer SSE, 90 s, Plymouth | 1649 | 2133 | 2133
+wind 20 aweigh+150 steer S by E, 30 s, Plymouth | 857 | 857 | 857
+wind 20 aweigh+150 steer S by E, 90 s, Plymouth | None | 857 | None
+wind 20 aweigh+240 steer S by E, 30 s, Plymouth | 1495 | 2133 | 2133
+wind 20 aweigh+240 steer S by E, 90 s, Plymouth | 1495 | 2133 | 2133
