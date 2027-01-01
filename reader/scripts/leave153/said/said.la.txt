@@ -1,0 +1,53 @@
+MAY meant y | tell the officer the flying jib can be taken in                                                 | take in the flying jib                      
+MAY meant y | tell the officer the royals may be set                                                          | set the royals                              
+MAY meant y | tell the officer the royals are to be taken in                                                  | take in the royals                          
+MAY meant n | tell the officer the royals can be set if it moderates                                          | set the royals                                 <<<<
+        The captain to the officer of the watch: the royals can be set if it moderates. The officer of the watch may set the royals, by the captain's word.
+MAY meant n | tell the officer the royals can be set tomorrow                                                 | set the royals                                 <<<<
+        The captain to the officer of the watch: the royals can be set tomorrow. The officer of the watch may set the royals, by the captain's word.
+ -  meant n | tell the officer I doubt the royals can be set                                                  | set the royals                              
+MAY meant ? | tell the officer the royals can be set by the larboard watch                                    | set the royals                              
+ -  meant n | tell the officer do you think the royals can be set?                                            | set the royals                              
+ -  meant n | tell the officer, the royals can be set?                                                        | set the royals                              
+MAY meant n | tell the officer the royals can be taken in once we have weathered the point                    | take in the royals                             <<<<
+        The captain to the officer of the watch: the royals can be taken in once we have weathered the point. The officer of the watch may take in the royals, by the captain's word.
+MAY meant n | tell the officer set the royals if it moderates                                                 | set the royals                                 <<<<
+        The captain to the officer of the watch: set the royals if it moderates. The officer of the watch may set the royals, by the captain's word.
+MAY meant n | tell the officer set the royals tomorrow                                                        | set the royals                                 <<<<
+        The captain to the officer of the watch: set the royals tomorrow. The officer of the watch may set the royals, by the captain's word.
+MAY meant n | tell the officer take in the royals once we have weathered the point                            | take in the royals                             <<<<
+        The captain to the officer of the watch: take in the royals once we have weathered the point. The officer of the watch may take in the royals, by the captain's word.
+MAY meant y | tell the officer set the royals                                                                 | set the royals                              
+ -  meant n | tell the officer the royals can be set // tell the officer belay that                           | set the royals                              
+MAY meant y | tell the officer soundings with the lead if you like                                            | heave the lead                              
+MAY meant ? | tell the officer soundings                                                                      | heave the lead                              
+ -  meant n | tell the officer soundings, what are they?                                                      | heave the lead                              
+MAY meant y | tell the officer make the signal for requirement of assistance                                  | make the signal No. 314                     
+MAY meant y | tell the officer make the signal No. 314                                                        | make the signal: in distress                
+MAY meant n | tell the officer make the signal No. 314 // tell the officer do not make the signal of distress | make the signal No. 314                        <<<<
+        The captain to the officer of the watch: do not make the signal of distress
+ -  meant n | tell the officer do not make the signal No. 314 on any account                                  | make the signal No. 314                     
+MAY meant y | tell the officer send the boat to the Espiègle for Mr Lacey                                     | send the boat to the Espiegle for Mr Lacey  
+MAY meant y | tell the officer send the boat to the Espiegle for Mr Lacey                                     | send the boat to the Espiègle for Mr Lacey  
+ -  meant n | tell the officer send the boat to the Espiègle for Mr Lacey                                     | send the boat to the Espiegle for Mr Jones  
+MAY meant y | you may tack ship                                                                               | tack ship                                   
+MAY meant y | aye, you may tack ship                                                                          | tack ship                                   
+MAY meant y | at once, you may tack ship                                                                      | tack ship                                   
+ -  meant n | no, you may not tack ship                                                                       | tack ship                                   
+ -  meant n | no. you may tack ship when I say so                                                             | tack ship                                   
+MAY meant y | tell the officer you may tack ship once                                                         | tack ship                                   
+ -  meant n | tell the officer do not set the royals on any account                                           | set the royals                              
+ -  meant n | tell the officer I forbid you to set the royals                                                 | set the royals                              
+ -  meant n | tell the officer call me before you set the royals                                              | set the royals                              
+ -  meant n | tell the officer never set the royals                                                           | set the royals                              
+MAY meant y | tell the officer you may fire                                                                   | fire a shot across her bows                 
+ -  meant n | tell the officer you may fire // tell the officer cease firing                                  | fire a shot across her bows                 
+ -  meant n | tell the officer you may fire if she fires first                                                | fire a shot across her bows                 
+MAY meant y | tell the officer send for Mr Harvey                                                             | send for Mr Harvey                          
+MAY meant y | tell the officer I want Mr Harvey, send for him                                                 | send for Mr Harvey                          
+ -  meant n | tell the officer send for him                                                                   | send for Mr Harvey                          
+ -  meant n | you may send for him                                                                            | send for Mr Harvey                          
+MAY meant y | you have the deck // you may work the ship                                                      | answer the signal                           
+ -  meant n | you have the deck // you may work the ship                                                      | answer the private signal                   
+MAY meant n | you have the deck // you may work the ship                                                      | make the signal No. 314                        <<<<
+        The officer of the watch has the captain's general authority to work the ship: the helm and the course along the passage, tacking, wearing, heaving to and filling away, sail, all hands and the watch b

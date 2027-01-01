@@ -1,0 +1,42 @@
+## cabin and back
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: False]
+   officer: set the royals                                               -> Order: set the royals.   [officer has deck: False]
+   officer: tack ship                                                    -> Order not carried out ('tack ship'): She has not way enough on her to stay: 1.5 kn through the water.   [officer has deck: False]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: False]
+   officer: set the royals                                               -> Order: set the royals.   [officer has deck: False]
+   I have the deck                                              -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already.   [officer has deck: False]
+   officer: set the royals                                               -> Order: set the royals.   [officer has deck: False]
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: False]
+## gunroom, sick berth, cockpit, hold
+   go to the gunroom                                            -> Captain Bowen went below to the gunroom.   [officer has deck: False]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: False]
+   I have the deck                                              -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already.   [officer has deck: False]
+   go to the sick berth                                         -> Captain Bowen went below to the sick berth.  || The command devolves on Mr Pearce, the captain below wounded.   [officer has deck: True]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: True]
+   I have the deck                                              -> The captain has the deck. The officer of the watch stays at the station, off watch.   [officer has deck: False]
+   go to the hold                                               -> Captain Bowen went below to the hold.   [officer has deck: False]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: False]
+## from cabin on to the sick berth, the deck taken back while below
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: False]
+   I have the deck                                              -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already.   [officer has deck: False]
+   go to the sick berth                                         -> Captain Bowen went below to the sick berth.  || The command devolves on Mr Pearce, the captain below wounded.   [officer has deck: True]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: True]
+## to the top, and to the cabin from aloft
+   go aloft                                                     -> Captain Bowen went aloft into the tops.   [officer has deck: False]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: False]
+## officer has the deck already
+   you have the deck                                            -> Mr Pearce, you have the deck. The officer of the watch has the deck; the captain's standing orders are his night orders.   [officer has deck: True]
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: True]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: True]
+## officer sick
+   (the officer falls sick)
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: False]
+## officer paused
+   pause TypeError Harness.pause() missing 1 required positional argument: 'reason'
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: False]
+## nobody seated
+   go below                                                     -> The captain went below to his cabin; the deck is the officer of the watch's.   [officer has deck: -]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: -]
+   go to the sick berth                                         -> Captain Bowen went below to the sick berth.  || The command devolves on Mr Pearce, the captain below wounded.   [officer has deck: -]
+   come on deck                                                 -> The captain came on deck.   [officer has deck: -]
+   go to the gunroom                                            -> Captain Bowen went below to the gunroom.   [officer has deck: -]

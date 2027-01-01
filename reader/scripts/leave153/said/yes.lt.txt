@@ -1,0 +1,46 @@
+  -   meant y | ask the captain may I tack ship?                                         | Aye                        | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Yes, sir                   | []   <<<<
+  -   meant y | ask the captain permission to shorten sail, sir                          | Aye                        | []   <<<<
+  -   meant y | ask the captain permission to take in the royals, sir                    | Make it so                 | []   <<<<
+  -   meant y | ask the captain if I may set the royals                                  | Very well                  | []   <<<<
+  -   meant y | ask the captain leave to heave the lead                                  | Do so                      | []   <<<<
+  -   meant y | ask the captain shall I steer west?                                      | Carry on                   | []   <<<<
+  -   meant y | say to the captain I should like to set the royals                       | Aye                        | []   <<<<
+  -   meant y | say to the captain with your leave I shall tack ship                     | Very well                  | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Once                       | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Yes, once                  | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Aye, at once               | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | By all means               | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | You may                    | []   <<<<
+  -   meant n | ask the captain may I tack ship?                                         | No                         | []
+  -   meant n | ask the captain may I tack ship?                                         | Wait                       | []
+  -   meant n | ask the captain may I tack ship?                                         | Aye, when the tide serves  | []
+  -   meant n | ask the captain may I tack ship?                                         | Not on any account         | []
+  -   meant n | ask the captain may I tack ship?                                         | Why?                       | []
+  -   meant n | ask the captain may I tack ship?                                         | Yes? What for?             | []
+  -   meant n | ask the captain may I tack ship?                                         | Yes, yes, but call me first | []
+  -   meant ? | say to the captain the hands are ready to tack ship                      | Very well                  | []
+  -   meant ? | say to the captain Mr Harvey wishes to set the royals                    | Very well                  | []
+  -   meant n | say to the captain the frigate is about to tack ship                     | Very well                  | []
+  -   meant n | say to the captain the enemy has begun to set the royals                 | Very well                  | []
+  -   meant n | ask the captain did you order the hands to take in the royals?           | Yes                        | []
+  -   meant n | ask the captain shall I call you before we tack ship?                    | Yes                        | []
+  -   meant n | ask the captain am I to call you before I tack ship?                     | Aye                        | []
+  -   meant n | ask the captain do you mean to tack ship yourself, sir?                  | Yes                        | []
+  -   meant n | ask the captain will you come on deck to tack ship?                      | Aye                        | []
+  -   meant n | ask the captain would it be folly to set the royals?                     | Yes                        | []
+  -   meant n | ask the captain is it too dark to tack ship?                             | Yes                        | []
+  -   meant n | ask the captain is there too much wind to set the royals?                | Yes                        | []
+  -   meant n | ask the captain is it dangerous to set the royals?                       | Yes                        | []
+  -   meant n | ask the captain must I wait to tack ship?                                | Yes                        | []
+  -   meant n | ask the captain have I leave to refuse to tack ship?                     | Yes                        | []
+  -   meant n | say to the captain I was tempted to tack ship                            | Very well                  | []
+  -   meant n | say to the captain it is too late to tack ship                           | Very well                  | []
+  -   meant n | say to the captain we had to take in the royals an hour ago              | Very well                  | []
+  -   meant n | say to the captain I have ordered the watch to take in the royals        | Very well                  | []
+  -   meant n | say to the captain I should be sorry to cut away the mainmast            | Very well                  | []
+  -   meant n | ask the captain is it forbidden to set the royals?                       | Yes                        | []
+  -   meant n | say to the captain I am loath to tack ship                               | Aye                        | []
+  -   meant n | say to the captain it would be a mistake to tack ship                    | Aye                        | []
+  -   meant n | say to the captain I see no reason to tack ship                          | Aye                        | []
+  -   meant ? | say to the captain you told me to steer west                             | Aye                        | []

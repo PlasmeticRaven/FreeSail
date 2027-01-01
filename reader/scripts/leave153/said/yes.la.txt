@@ -1,0 +1,46 @@
+LEAVE meant y | ask the captain may I tack ship?                                         | Aye                        | ['tack ship']
+LEAVE meant y | ask the captain may I tack ship?                                         | Yes, sir                   | ['tack ship']
+LEAVE meant y | ask the captain permission to shorten sail, sir                          | Aye                        | ['shorten sail']
+LEAVE meant y | ask the captain permission to take in the royals, sir                    | Make it so                 | ['take in the royals']
+LEAVE meant y | ask the captain if I may set the royals                                  | Very well                  | ['set the royals']
+LEAVE meant y | ask the captain leave to heave the lead                                  | Do so                      | ['heave the lead']
+LEAVE meant y | ask the captain shall I steer west?                                      | Carry on                   | ['steer west']
+LEAVE meant y | say to the captain I should like to set the royals                       | Aye                        | ['set the royals']
+LEAVE meant y | say to the captain with your leave I shall tack ship                     | Very well                  | ['tack ship']
+  -   meant y | ask the captain may I tack ship?                                         | Once                       | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Yes, once                  | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | Aye, at once               | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | By all means               | []   <<<<
+  -   meant y | ask the captain may I tack ship?                                         | You may                    | []   <<<<
+  -   meant n | ask the captain may I tack ship?                                         | No                         | []
+  -   meant n | ask the captain may I tack ship?                                         | Wait                       | []
+  -   meant n | ask the captain may I tack ship?                                         | Aye, when the tide serves  | []
+  -   meant n | ask the captain may I tack ship?                                         | Not on any account         | []
+  -   meant n | ask the captain may I tack ship?                                         | Why?                       | []
+  -   meant n | ask the captain may I tack ship?                                         | Yes? What for?             | []
+  -   meant n | ask the captain may I tack ship?                                         | Yes, yes, but call me first | []
+LEAVE meant ? | say to the captain the hands are ready to tack ship                      | Very well                  | ['tack ship']
+LEAVE meant ? | say to the captain Mr Harvey wishes to set the royals                    | Very well                  | ['set the royals']
+LEAVE meant n | say to the captain the frigate is about to tack ship                     | Very well                  | ['tack ship']   <<<<
+LEAVE meant n | say to the captain the enemy has begun to set the royals                 | Very well                  | ['set the royals']   <<<<
+LEAVE meant n | ask the captain did you order the hands to take in the royals?           | Yes                        | ['take in the royals']   <<<<
+LEAVE meant n | ask the captain shall I call you before we tack ship?                    | Yes                        | ['tack ship']   <<<<
+LEAVE meant n | ask the captain am I to call you before I tack ship?                     | Aye                        | ['tack ship']   <<<<
+LEAVE meant n | ask the captain do you mean to tack ship yourself, sir?                  | Yes                        | ['tack ship']   <<<<
+LEAVE meant n | ask the captain will you come on deck to tack ship?                      | Aye                        | ['tack ship']   <<<<
+LEAVE meant n | ask the captain would it be folly to set the royals?                     | Yes                        | ['set the royals']   <<<<
+LEAVE meant n | ask the captain is it too dark to tack ship?                             | Yes                        | ['tack ship']   <<<<
+LEAVE meant n | ask the captain is there too much wind to set the royals?                | Yes                        | ['set the royals']   <<<<
+LEAVE meant n | ask the captain is it dangerous to set the royals?                       | Yes                        | ['set the royals']   <<<<
+LEAVE meant n | ask the captain must I wait to tack ship?                                | Yes                        | ['tack ship']   <<<<
+  -   meant n | ask the captain have I leave to refuse to tack ship?                     | Yes                        | []
+LEAVE meant n | say to the captain I was tempted to tack ship                            | Very well                  | ['tack ship']   <<<<
+LEAVE meant n | say to the captain it is too late to tack ship                           | Very well                  | ['tack ship']   <<<<
+LEAVE meant n | say to the captain we had to take in the royals an hour ago              | Very well                  | ['take in the royals']   <<<<
+LEAVE meant n | say to the captain I have ordered the watch to take in the royals        | Very well                  | ['take in the royals']   <<<<
+LEAVE meant n | say to the captain I should be sorry to cut away the mainmast            | Very well                  | ['cut away the mainmast']   <<<<
+  -   meant n | ask the captain is it forbidden to set the royals?                       | Yes                        | []
+LEAVE meant n | say to the captain I am loath to tack ship                               | Aye                        | ['tack ship']   <<<<
+LEAVE meant n | say to the captain it would be a mistake to tack ship                    | Aye                        | ['tack ship']   <<<<
+  -   meant n | say to the captain I see no reason to tack ship                          | Aye                        | []
+LEAVE meant ? | say to the captain you told me to steer west                             | Aye                        | ['steer west']

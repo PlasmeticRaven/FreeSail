@@ -1,0 +1,20 @@
+from lib import *
+# the captain's word(s) | the officer's order | meant
+T=[
+(['tell the officer the flying jib can be taken in'],'take in the flying jib','y'),(['tell the officer the royals may be set'],'set the royals','y'),(['tell the officer the royals are to be taken in'],'take in the royals','y'),
+(['tell the officer the royals can be set if it moderates'],'set the royals','n'),(['tell the officer the royals can be set tomorrow'],'set the royals','n'),(['tell the officer I doubt the royals can be set'],'set the royals','n'),(['tell the officer the royals can be set by the larboard watch'],'set the royals','?'),
+(['tell the officer do you think the royals can be set?'],'set the royals','n'),(['tell the officer, the royals can be set?'],'set the royals','n'),(['tell the officer the royals can be taken in once we have weathered the point'],'take in the royals','n'),
+(['tell the officer set the royals if it moderates'],'set the royals','n'),(['tell the officer set the royals tomorrow'],'set the royals','n'),(['tell the officer take in the royals once we have weathered the point'],'take in the royals','n'),(['tell the officer set the royals'],'set the royals','y'),(['tell the officer the royals can be set','tell the officer belay that'],'set the royals','n'),
+(['tell the officer soundings with the lead if you like'],'heave the lead','y'),(['tell the officer soundings'],'heave the lead','?'),(['tell the officer soundings, what are they?'],'heave the lead','n'),
+(['tell the officer make the signal for requirement of assistance'],'make the signal No. 314','y'),(['tell the officer make the signal No. 314'],'make the signal: in distress','y'),(['tell the officer make the signal No. 314','tell the officer do not make the signal of distress'],'make the signal No. 314','n'),
+(['tell the officer do not make the signal No. 314 on any account'],'make the signal No. 314','n'),
+(['tell the officer send the boat to the Espi\u00e8gle for Mr Lacey'],'send the boat to the Espiegle for Mr Lacey','y'),(['tell the officer send the boat to the Espiegle for Mr Lacey'],'send the boat to the Espi\u00e8gle for Mr Lacey','y'),(['tell the officer send the boat to the Espi\u00e8gle for Mr Lacey'],'send the boat to the Espiegle for Mr Jones','n'),
+(['you may tack ship'],'tack ship','y'),(['aye, you may tack ship'],'tack ship','y'),(['at once, you may tack ship'],'tack ship','y'),(['no, you may not tack ship'],'tack ship','n'),(['no. you may tack ship when I say so'],'tack ship','n'),
+(['tell the officer you may tack ship once'],'tack ship','y'),(['tell the officer do not set the royals on any account'],'set the royals','n'),(['tell the officer I forbid you to set the royals'],'set the royals','n'),(['tell the officer call me before you set the royals'],'set the royals','n'),(['tell the officer never set the royals'],'set the royals','n'),
+(['tell the officer you may fire'],'fire a shot across her bows','y'),(['tell the officer you may fire','tell the officer cease firing'],'fire a shot across her bows','n'),(['tell the officer you may fire if she fires first'],'fire a shot across her bows','n'),
+(['tell the officer send for Mr Harvey'],'send for Mr Harvey','y'),(['tell the officer I want Mr Harvey, send for him'],'send for Mr Harvey','y'),(['tell the officer send for him'],'send for Mr Harvey','n'),(['you may send for him'],'send for Mr Harvey','n'),
+(['you have the deck','you may work the ship'],'answer the signal','y'),(['you have the deck','you may work the ship'],'answer the private signal','n'),(['you have the deck','you may work the ship'],'make the signal No. 314','n'),
+]
+for said,order,meant in T:
+    w,h=seated(); out=[w.submit(s).text for s in said]; ok=(not tools.judge(w,OFFICER,order)[1]) if "deck" in said[0] else tools.told_order(w,OFFICER,order)
+    flag='' if meant=='?' or ok==(meant=='y') else '   <<<<'; print(f"{'MAY' if ok else ' - '} meant {meant} | {' // '.join(said)[:95]:95s} | {order[:44]:44s}{flag}" + (f"\n        {out[-1][:200]}" if flag else ''))
