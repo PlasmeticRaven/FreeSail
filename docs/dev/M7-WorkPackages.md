@@ -20573,3 +20573,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **For the ships session on fault 565:** the play reader's corrected count and its worse case are in the entry: your mend's tests must hold that case by name (two alike; the enemy closed since the words were read; the friend now fitting the distance said: asked, never taken). Its readers when you name it: the play reader and one more.
 - **Ready for the stage after stage 10:** 43264fd5a; 2207fc8e8 when the chart's reader is in; ed7b14a29 when player B is in.
 - Next free fault: 566. Next free truth: 7-1176.
+
+#### Nudge 874 (1 January 2027, 01:41 UTC): FAULT 549 IS THE PILOTAGE's AND NOT WINDOWS's; FAULTS 566 AND 567; A MUST ON PACKAGE 151's TOW
+
+- **Package 134's report on carried fault 549, before any mend, taken whole: in 549's entry.** The schooner of the long passage is lost on Linux too; her fate hangs on the last place of a sine; the cause is the pilotage: carried fault 500 widened to the inner marks, the track into Lisbon a knife edge (566, the chart session's), and a captain who is warned of land close ahead and stands on (567, package 134's). The lead's rule of 10 December stands (pins by system; no sines of the game's own); the option and its cost are told to the owner. Package 134's order now: 500 with the passage as a test, 567, 374, 492, 555 last.
+- **A MUST on package 151's e701175a (the tow, and so the three above it), standard-cases player A's early word:** the starter book's standing order `keep her full` bears away a point and the towing boat is turned with it: ordered to tow to the NE in a light north-easterly she pulls NE by E an hour on; the trunk and the successor below keep the bearing ordered. Ruled: a tow's bearing is changed only by a helm order of whoever commands her; a routine of the standing orders that trims the helm for her sails does not reach the boat, and better does not fire at all in a tow with no sail drawing. One successor, merged up and each named again. Otherwise the piece does what it says by the reader's play.
+- **For the ships session:** nothing new asked.
+- Next free fault: 568. Next free truth: 7-1176.
