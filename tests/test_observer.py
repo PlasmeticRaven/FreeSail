@@ -313,3 +313,25 @@ def test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_obser
 
     deadman = Position(50.22, -4.79)
     assert bearing_and_distance(deadman, hull.position)[1] / 1852.0 < 20.0
+
+
+@pytest.mark.parametrize("road", ["checkpoint", "journal"])
+def test_a_game_saved_with_a_ship_followed_gives_the_observer_his_view_back(tmp_path, road):
+    """Carried fault 616: a ship followed, saved, opened, and followed no more. By the
+    checkpoint the eye's lookout had no chart: an error stopped the game at the next minute."""
+    played, _sf = observed_world()
+    played.follow("Medusa")
+    played.run(60)
+    path = tmp_path / "followed.json"
+    replay.save_to_file(played, path)
+    if road == "journal":
+        for beside in tmp_path.glob("*.checkpoint"):
+            beside.unlink()
+    opened, how = replay.load(path, ship_factory)
+    assert (how == "checkpoint") is (road == "checkpoint")
+    for w in (played, opened):
+        w.follow("nobody")
+        w.run(120)
+        assert w.hulls.get(w.followed) is None
+    assert opened.lookout.chart is opened.chart
+    assert opened.log.digest() == played.log.digest()
