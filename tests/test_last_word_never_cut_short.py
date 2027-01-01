@@ -455,10 +455,8 @@ def test_an_order_held_back_is_not_given_in_another_game_begun_meanwhile(tmp_pat
     new = frigate_world()
     driver.replace_world(new)
     inputs = len(new.inputs)
-    remote_wait = u.desk._stand_downs[0]
-    remote_wait["until"] = 0.0  # its two minutes are gone
     u.desk.tend_stand_downs()
-    assert u.desk._stand_downs == []
+    assert u.desk._stand_downs == []  # over at once: it does not wait out its two minutes
     assert len(new.inputs) == inputs and _after(old.inputs) == []
     assert not driver.running  # a game taken up is held, and the old hold starts no clock
 

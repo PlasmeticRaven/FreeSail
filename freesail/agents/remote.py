@@ -2760,12 +2760,16 @@ class Desk:
                     for s in waits["seats"]
                     if not s.released and s.last_word in ("asked", "given") and s.kept_until is None
                 ]
+                if waits["world"]() is not world_of(world):
+                    # another game was begun meanwhile: nothing of this one is given, and its
+                    # hold is over at once (it waited out its two minutes, and a hold of the
+                    # new game's that ended meanwhile did not give the clock back till then)
+                    self._stand_downs.remove(waits)
+                    self._clock_back()
+                    continue
                 if left and time.monotonic() < waits["until"]:
                     continue
                 self._stand_downs.remove(waits)
-                if waits["world"]() is not world_of(world):
-                    self._clock_back()
-                    continue  # another game was begun meanwhile: nothing of this one is given
                 order, by = waits["order"], waits["by"]
                 if order and not seats_mod.unseat_keys(world, order)[0]:
                     # its seat is gone meanwhile (the order was said twice and the first gave
