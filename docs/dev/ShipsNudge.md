@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:49 UTC (Nothing new is asked of you in nudge 890. NUDGE 888 IS YOUR WORD for the sweeps (A7) and then the storm canvas (A8): brief the engine session now.) Nudge number: 890.
+Latest note: 2027-01-01, 02:51 UTC (Nothing new is asked of you in nudge 891 (package 134's table of 32 frigates into Brest). NUDGE 888 IS YOUR WORD for the sweeps (A7), then the storm canvas (A8).) Nudge number: 891.

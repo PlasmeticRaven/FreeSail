@@ -20713,3 +20713,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The door's reader's VERDICT-58 on 9c6ef321e (carried fault 564): no must of its own; the first reader's must (an unfilled seat) stands.** In 564's entry. Two roads still wrong on both trees are numbered 576 (the director's own tool; a scenario's `unseat`), and a fault beside it 577 (two seats of one model in one other ship, by the transcript). All to package 148.
 - **For the ships session:** nothing new; nudge 888 is your word for the sweeps.
 - Next free fault: 578. Next free truth: 7-1200.
+
+#### Nudge 891 (1 January 2027, 02:51 UTC): THIRTY-TWO FRIGATES INTO BREST: PACKAGE 134's TABLE
+
+- **The table asked for on 1 January, for the owner** (32 frigates bound into Brest by their own captains, 15 knots, eight hours of the day by four winds): on the trunk, with carried fault 569 (the fix near a port), and with 569 and 500 (the mark reached): AT ANCHOR 12, 16, 20; STILL AT SEA 8, 9, 6; AGROUND 12, 7, 6; AT ANCHOR WITHIN A MILE OF THE ROAD 2, 3, 13. Of the six still lost, five are carried fault 567's (warned of land close ahead and standing on; or refused when told to go about) and one is 374's (anchoring at five knots with the wind astern). In 567's entry.
+- **Ruled:** 569 and 500 are named apart and merged together (569 alone loses two ships the trunk saves); 567 is the one rule that puts her about from land ahead made to hold on a port's inner marks.
+- **569** is built with its test on `claude/pkg-134-passage` (aa4799e57, the trunk merged in), not named: its pinned days are sailing; two of the merchant's trials have moved so far. **500** is built and not committed; the long passage still strikes near São Julião with both, and the builder traces why (carried fault 566, the track itself, may be the rest).
+- **For the ships session:** nothing new; nudge 888 is your word for the sweeps.
+- Next free fault: 578. Next free truth: 7-1200.
