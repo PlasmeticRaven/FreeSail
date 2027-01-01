@@ -951,7 +951,35 @@ def replay(
                     m.ship,
                 )
 
+    def give_in_the_tick(hull: Any, name: str) -> None:
+        # a station the World stands down inside its own tick (`acts.stood_down_in_the_tick`):
+        # its acts of this tick, to its release, given now and kept in their own place in
+        # the record
+        hid = acts_mod.hull_id_of(hull)
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            if (
+                k not in given
+                and act.get("station") == name
+                and str(act.get("ship") or "") == hid
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                acts_mod.give(world, act, driven_station, old_notes, k)
+                given.add(k)
+                if (act.get("state") or {}).get("agent.state") == "released":
+                    break
+            k += 1
+
     def run(stop: int, going_on: bool = False) -> None:
+        before = getattr(acts_mod._IN_THE_TICK, "give", None)
+        acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
+        try:
+            _run(stop, going_on)
+        finally:
+            acts_mod._IN_THE_TICK.give = before
+
+    def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
         nonlocal i
         if going_on:

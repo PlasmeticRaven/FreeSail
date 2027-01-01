@@ -75,6 +75,7 @@ from freesail.ship.schema import (
 from freesail.world import brains, captains, regimes, squadrons
 from freesail.world import ships as S
 from freesail.world.geo import Position
+from tests.test_boat_files import PATTERNS
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIG = "data/ships/brig.yaml"
@@ -535,9 +536,13 @@ def test_the_hook_runs_the_nine_ships_modules_after_the_eight_each_writing_its_o
     seen = ast.literal_eval(run.stdout.strip())
     committed = sorted(p.name for p in (ROOT / "data" / "ships").glob("*.yaml"))
     eight = sorted(set(committed) - {f for files in MODULE_FILES.values() for f in files})
-    # the generator's own files: the eight ships and the five boats of the ships' lists
-    # (package 82, item 4: `boat-*.yaml`, written by `__main__` after the eight)
+    # the boats by rule, written last of all, when every ship's list of them is made (old: none)
+    by_rule = [f for f in eight if f.startswith("boat-") and f[:-5] not in PATTERNS]
+    eight = [f for f in eight if f not in by_rule]
+    # the generator's own files: the eight ships and the five boats of the ships' lists that are
+    # patterns (package 82, item 4: `boat-*.yaml`, written by `__main__` after the eight)
     assert len(eight) == 13 and sum(1 for f in eight if f.startswith("boat-")) == 5
+    assert len(by_rule) == 22 and not set(by_rule) & set(seen[-1][3])
     assert [name for name, *_ in seen] == list(MODULE_FILES)
     assert seen[0][2] == eight
     for name, aliased, before, after in seen:
