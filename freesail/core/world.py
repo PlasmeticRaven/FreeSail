@@ -2837,7 +2837,9 @@ class World:
         the followed hull's at the ship (the brief of package 43: the same visibility the
         player's lookout has), no line of the weather's in her log."""
         if not self.is_followed:
-            self.conditions = self.__dict__["_own"].conditions
+            # the followed hull's, whoever she is (fault 568): the first hull's stand still while
+            # the captain is in his boat, and his own ship's lookout saw through a fog come down
+            self.conditions = (self.hulls.get(self.followed) or self.players).conditions
             return
         if self.systems is not None:
             self._tick_weather()
