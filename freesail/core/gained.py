@@ -189,7 +189,8 @@ def _and(names: list[str]) -> str:
 
 
 def give_what_is_missing(world: Any) -> list[str]:
-    """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
+    """Each ship and each nation given what she lacks, and the scenario; the lines that say so,
+    which name the player's own ship and no other (carried fault 625)."""
     _scenarios_given(world)
     _captains_given(world)
     _business_given(world)
@@ -200,11 +201,9 @@ def give_what_is_missing(world: Any) -> list[str]:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
         for ship in lacking:
             setattr(ship, g.attribute, g.given())
-        if lacking:
-            names = [f"the {s.name}" for s in lacking]
-            said.append(
-                g.words.format(ships=f"{_and(names)} {'carries' if len(names) == 1 else 'carry'}")
-            )
+        hers = _players_ship(world)
+        if any(ship is hers for ship in lacking):
+            said.append(g.words.format(ships=f"the {hers.name} carries"))
     if boats := _boats_hulls_given(world):
         said.append(
             "This game was saved before every boat of a ship could be taken as a vessel: "
