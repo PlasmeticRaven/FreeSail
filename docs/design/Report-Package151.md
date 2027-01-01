@@ -473,6 +473,15 @@ aboard (the commonest foundering) was never given up, and her launch was hoisted
 again. She is done the first second she is followed no longer (`crews.release_done`): his
 first ship, and a second he commands.
 
+*Not while he is in her (player B's must on c3f756b24, grave).* "Followed no longer" was asked
+where "he has left her" was meant: she foundered with him aboard, the player only looked at
+another ship (`follow`), and she was given up with her people discharged and him among them:
+no captain in the registry, the player's person None for good. A ship is not given up while
+the player's person is in her (`crews._he_is_in_her`: when she goes, at the load of an older
+save, and in the first hull's own branch). WHAT BECOMES OF HIM ABOARD A SHIP FOUNDERED THAT HE
+NEVER LEAVES: he is held aboard her, as before this package; he is not drowned by this, and
+whether he should be is the owner's, with who is saved.
+
 *The director standing by until a bell.* Nobody strikes the bell of a ship gone, and a
 stand-by "until eight bells" is ended by the bell's line in the log of the hull the station is
 kept in. The half hours are written in her log while a director is seated there

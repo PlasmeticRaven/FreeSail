@@ -576,3 +576,62 @@ def test_583_one_reason_and_no_other_is_given_to_a_model(monkeypatch):
     assert not model.h.agent.released and not model.h.agent.released_reason
     assert not [e for e in w.first_hull.log if e.kind == "agent.stopped"]
     assert "gone from the sea" not in inspect.getsource(crews._stations_end_with_her)
+
+
+# -- player B's must on c3f756b24, grave: a look at another ship destroyed the player's captain --
+
+
+def test_583_looking_at_another_ship_does_not_give_up_the_ship_he_is_aboard(tmp_path, monkeypatch):
+    """She founders with him ABOARD her, and before he takes to a boat the player only gives
+    `follow Juno`. She was then "the hull followed no longer", and she was given up with her
+    people discharged and him among them: no captain in the registry and the player's person
+    None for good. That the drivers look elsewhere is not his leaving her: she is kept while
+    he is in her, `follow` takes the player back, he takes to her launch, and THEN she goes."""
+    from tests.test_hands_lent_and_taken_off import COMPANY, beside
+
+    down = 1500
+    _founders(monkeypatch, at=down)
+    w, _vessel, _juno = beside("a frigate", "Juno")
+    assert w.world_order(COMPANY.format("Juno")).data.get("result") == "done"
+    first, him = w.first_hull, players_person(w)
+    w.run(down + 120 - w.clock.tick)
+    assert first.ship.extra.get("foundered") and str(him.hull) == str(first.id)
+    w.follow("Juno")
+    w.run(180)
+    assert not first.is_followed
+    assert not gone(first) and players_person(w) is him
+    assert him in list(w.registry.persons()) and str(him.hull) == str(first.id)
+    copy, _report = _loaded(_saved(w), tmp_path, replay.BY_TRANSCRIPT)
+    assert players_person(copy) is not None and players_person(copy).name == him.name
+    w.follow(first.ship.name)
+    assert first.is_followed
+    for words in ("go to the boat", "out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(180)
+    assert gone(first) and players_person(w) is him and str(him.hull) == str(w.own.id)
+
+
+def test_583_looking_away_from_a_second_ship_he_commands_does_not_give_her_up():
+    """The same with a second ship he commands: she left the world and he left the registry
+    with her. She is kept while he is in her."""
+    from freesail.world.water import WaterState
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert w.submit("take command of her").kind != "order.rejected"
+    w.run(60)
+    hers = w.hulls[str(fly.id)]
+    with w.as_hull(hers):
+        hers.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    w.run(60)
+    w.follow(w.first_hull.ship.name)
+    w.run(180)
+    assert str(fly.id) in w.hulls and players_person(w) is him
+    assert him in list(w.registry.persons()) and str(him.hull) == str(fly.id)
