@@ -2446,6 +2446,8 @@ class TackScript(Script):
     spanker sheet") and the helm put up as an order the helmsman carries out.
     """
 
+    given_paying_off = False  # a class default, for a checkpoint from an earlier build
+
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
         # her head yards abaft a bare foremast are read at "ready about", by her build and the
@@ -2534,6 +2536,7 @@ class TackScript(Script):
         if self.steer is None:
             self.steer = CourseToSteer({})
         self.steer.give(course_deg, full_and_by)
+        self.given_paying_off = self.phase == "pay_off"
 
     # -- the vessel's way ------------------------------------------------------------
 
@@ -3334,6 +3337,12 @@ class TackScript(Script):
     def _pay_off(self, dt: float, wind: Wind, factor: float) -> None:
         """Paying off to the course: the yards trimmed to the wind on her bow every
         `retrim_s` as it draws aft, and to the course's own wind at the last."""
+        if self.given_paying_off:
+            # a later course, and she was paying off to the one before it: to this one now
+            # (carried fault 571: she was told it was given her, and ended on the other)
+            self.given_paying_off = False
+            self._to_the_course(wind)
+            return
         ship = self.ship
         new_sign = -self.sign
         ship.dyn.target_heading = self.new_course

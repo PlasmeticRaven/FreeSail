@@ -165,6 +165,21 @@ def test_a_course_on_the_tack_she_is_leaving_is_given_her_when_she_has_come_roun
     assert _steering(w) == 281 and _heading(w) == pytest.approx(281.0, abs=3.0)
 
 
+def test_a_course_given_as_she_pays_off_to_the_one_before_is_the_one_she_ends_on():
+    """Put about, and then given one course after another on the new tack. The second came while she
+    was paying off to the first: she was told it was given her, and she ended on the first."""
+    w = _at_sea(75.0, 4.0)
+    w.run(600)
+    w.submit("steer W by N")
+    while _goings_about(w)[0].script.phase != "pay_off":
+        w.run(1)
+    said = w.submit("steer SW").text
+    assert "SW (225°): she is going about, and the course is given her as she comes round" in said
+    w.run(15 * 60)
+    assert len(events(w, "ship.tacked")) == 1 and _steering(w) == 225
+    assert _heading(w) == pytest.approx(225.0, abs=3.0)
+
+
 def test_a_tack_that_misses_stays_leaves_her_the_later_course():
     """The course she was being put about for is held again when the tack misses (package 133); but
     not over one given since, on the tack she has fallen off on."""
