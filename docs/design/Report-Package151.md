@@ -437,3 +437,24 @@ lost" with the oarsmen unsaid (603); a boat that catches a ship 22 miles off in 
 40 tons of tin (604); carried fault 594's scene was not played on this line (a launch that
 touched is now shoved off at once and does not lie aground for the hours that tired her people,
 which may be its cause: not shown).
+
+**After both players' verdicts on 4e66a5657 (three musts; the successor 3451ec99d has them, and
+this bundle with it).** A boat named in the order is the one sent (`send the long-boat
+ashore`). A PRIZE'S CREW CARRY THEIR CAPTOR'S BOOKS: an old save's are given them at the load
+(`core/gained.py`), and a prize taken as a far record is manned when she is made a hull
+(`prizes.man_her_hull`): the shipped `prize-home` had her own sixteen for a crew on no books,
+her own captain commanding her, our eight in no ship's muster and her prize master aboard us
+still. One test of another's changed for it, old beside new: the helper `_retaken` of
+`tests/test_prize_home.py`. A real prize master is in her now, a captive by the retaking, and
+a ship with one of ours aboard is kept on the sea (carried fault 408); the scene's recaptor is
+his own frigate, and he is brought home by the director's road before she goes in.
+
+A vessel done who has a World of her own is released before she leaves the sea's list (the
+audit's first finding), in the second she is done, so that the list's timing is as it was.
+
+Behind the line from the players, not built, one line each: chapter 26 still says the one boat
+is "the largest she carries"; a boat pulled at a beach says aground and afloat every ten
+seconds; the hands of a sunken ship stay "another ship's" in our watches for good; a prize
+with nobody has "a prize crew of no"; `the prize` says 16 prisoners where `take the prisoners
+aboard` says none are left; after a second ship sinks under him the helm of her boat is
+refused him, and the drivers stay in the empty launch when he goes aboard another.
