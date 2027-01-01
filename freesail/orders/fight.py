@@ -92,6 +92,10 @@ def _at_quarters(ship: Any) -> None:
         raise OrderError("The company is not at quarters: 'beat to quarters' first.")
 
 
+# the words of `lay her aboard` that name no sail: the ship engaged, or as `her_to_fight` has it
+HER = ("her", "him", "the enemy", "the chase", "the mark")
+
+
 def whom_to_board(ship: Any, world: Any, words: str | None) -> Any:
     """The sail in sight herself that `lay her aboard` is given of, as the guns find theirs, never
     one of two that could be meant alike, for it is asked which (carried fault 565): by the words
@@ -103,12 +107,19 @@ def whom_to_board(ship: Any, world: Any, words: str | None) -> Any:
     lookout = getattr(world, "lookout", None)
     if lookout is None:
         return None
-    if words:
-        if lookout.ours_so_called(str(words), world):
+    said = " ".join(str(words or "").lower().split())
+    if said and said not in HER:
+        if lookout.ours_so_called(said, world):
             return None
-        asked, sail = lookout.meant(str(words), world)
+        asked, sail = lookout.meant(said, world)
+        if sail is None and not asked and lookout.sails_named(said, world, True):
+            asked = (
+                "She has struck her colours, and is not to be boarded: 'take possession of her' "
+                "sends an officer to her."
+            )
     else:
-        asked, sail = lookout.her_to_fight(world, getattr(battery_of(ship), "target", None))
+        engaged = None if said == "the chase" else getattr(battery_of(ship), "target", None)
+        asked, sail = lookout.her_to_fight(world, engaged)
         if sail is None and not asked and any(s.seen_as == "sail" for s in lookout.sightings):
             asked = (
                 "No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: "

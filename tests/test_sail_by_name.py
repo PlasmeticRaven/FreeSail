@@ -845,3 +845,113 @@ def test_a_stranger_under_a_friends_colours_is_taken_only_where_the_deck_knows_h
         assert (told.kind != "order.rejected") is taken, (known, told.text)
     world.captain._fired_on_by = lambda sid: sid == "sail-1"
     assert _id_of(world, world.submit("lay her aboard")) == "sail-1"
+
+
+def _judge(world, **metres):
+    """The lookout's guess of each sail set, metres (`sail_1=720.0`), and her true distance with
+    it."""
+    from dataclasses import replace
+
+    want = {k.replace("_", "-"): v for k, v in metres.items()}
+    world.lookout.sightings = [
+        replace(s, estimate_m=want[s.feature.modern], distance_m=want[s.feature.modern])
+        if s.feature.modern in want
+        else s
+        for s in world.lookout.sightings
+    ]
+    world.lookout.__dict__["_chases"] = {}
+
+
+BOW = "the frigate on the starboard bow"
+
+
+@pytest.mark.parametrize("times, asked", [(1.0, True), (1.9, True), (2.1, False), (4.0, False)])
+def test_twice_as_far_is_where_the_nearer_enemy_is_plainly_meant(times, asked):
+    """The lead's ruling, at its bounds: another as like her less than twice as far off by the
+    lookout's judgement, and it is asked which; more, and the near one is meant."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "france", 31.0, 0.40))
+    _judge(world, sail_1=700.0, sail_2=700.0 * times + 1.0)
+    for order in (f"engage {BOW} to starboard", f"lay her aboard: {BOW}"):
+        told = world.submit(order)
+        assert (told.kind == "order.rejected") is asked, told.text
+        if not asked:
+            assert (_mark_of(world) if "engage" in order else _id_of(world, told)) == "sail-1"
+
+
+def test_a_struck_ship_is_never_taken_nor_asked_about_by_the_guns_or_the_boarders():
+    """Two enemies alike, the nearer struck: the other is she, in words, as the nearer and as
+    "her"; and the struck one alone is refused, and said to have struck."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "france", 31.0, 0.40))
+    _judge(world, sail_1=700.0, sail_2=760.0)
+    world.vessels.get("sail-1").struck = True
+    for who in (f": {BOW}", ": the nearer frigate", ""):
+        world.lookout.__dict__["_chases"] = {}
+        assert _id_of(world, world.submit(f"lay her aboard{who}")) == "sail-2", who
+    world.submit(f"engage {BOW} to starboard")
+    assert _mark_of(world) == "sail-2"
+    world.vessels.get("sail-2").struck = True
+    for order in (f"lay her aboard: {BOW}", f"engage {BOW} to starboard"):
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "struck her colours" in told.text, told.text
+
+
+def test_a_sail_that_shows_no_colours_is_asked_about_beside_an_enemy():
+    """She may be a friend. Left alone by an enemy's old line, or the nearer of two, she is asked
+    about, and never taken by "her"; alone in sight and named she is taken, as any is."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "britain", 31.0, 0.40))
+    _shows(world, "sail-2", "", "", "none")
+    line = f"{BOW}, bearing {_point(world, 'sail-2')}, distant five cables"
+    _judge(world, sail_1=330.0, sail_2=930.0)
+    for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "not made out" in told.text, told.text
+    _judge(world, sail_1=3000.0, sail_2=700.0)
+    for order in (f"engage {BOW} to starboard", f"lay her aboard: {BOW}", "lay her aboard"):
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "not made out" in told.text, told.text
+    alone = _fight(("frigate", "britain", 33.0, 0.40))
+    _shows(alone, "sail-1", "", "", "none")
+    assert "No enemy is made out" in alone.submit("lay her aboard").text
+    alone.submit(f"engage {BOW} to starboard")
+    assert _mark_of(alone) == "sail-1"
+
+
+def test_two_enemies_alike_in_every_word_are_told_by_the_nearer_and_the_farther():
+    """No colours, bearing nor distance parted them, so that no words could fight either; the
+    question says the words that do, and every order has them."""
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "france", 33.0, 0.40))
+    _judge(world, sail_1=720.0, sail_2=760.0)
+    told = world.submit(f"engage {BOW} to starboard")
+    assert told.kind == "order.rejected" and "or as the nearer or the farther." in told.text
+    for who, hers in (
+        ("the nearer", "sail-1"),
+        ("the nearer frigate", "sail-1"),
+        ("the nearer of the two", "sail-1"),
+        ("the farther", "sail-2"),
+        ("the farther frigate on the starboard bow", "sail-2"),
+        ("the second nearest", "sail-2"),
+    ):
+        world.submit(f"engage {who} to starboard")
+        assert _mark_of(world) == hers, who
+        for order in ("lay her aboard: {}", "give chase to {}", "make out {}", "the glass on {}"):
+            told = world.submit(order.format(who))
+            assert _id_of(world, told) == hers, (order, who, told.text)
+    assert world.submit("engage the third nearest to starboard").kind == "order.rejected"
+
+
+def test_a_key_of_a_sail_in_sight_never_fails_the_guns_nor_the_boarders():
+    """The play reader's count: an enemy ordered by her own key was not given 8 times in 36 to the
+    guns and 12 to the boarders, the words the door puts for it answering to two. Alike in every
+    word, and near or far of one another, each key goes to her own, by every order."""
+    from freesail.api import sail_keys as K
+
+    world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "france", 33.0, 0.40))
+    for a, b in ((720.0, 760.0), (760.0, 720.0), (700.0, 900.0), (700.0, 1900.0), (1900.0, 700.0)):
+        for vid in ("sail-1", "sail-2"):
+            for order in ("engage {} to starboard", "lay her aboard: {}", "give chase to {}"):
+                _judge(world, sail_1=a, sail_2=b)
+                line, refused = K.door_order(world, order.format(K.key_of(world, vid)))
+                assert refused is None, (a, b, order, refused)
+                told = world.submit(line)
+                got = _mark_of(world) if "engage" in order else _id_of(world, told)
+                assert got == vid, (a, b, line, told.text)

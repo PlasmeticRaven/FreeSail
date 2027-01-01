@@ -361,23 +361,31 @@ def test_the_orders_given_of_a_stranger_are_those_that_refuse_our_own_by_name(
 def test_an_order_to_chase_with_no_name_is_never_for_a_ship_of_ours(tmp_path):
     """`chase her` and `lay her aboard` took the nearest sail, our consort where she was the only
     one; `engage her` was refused there. The stranger is taken with our consort the nearer, and with
-    her alone in sight all three are refused."""
+    our consort alone in sight all three are refused. `lay her aboard` is never given of a friend,
+    and the liar has passed for one by the hail (carried fault 565; old: she was taken, as the
+    nearest stranger)."""
     w, consort, liar = _a_consort_and_a_liar(tmp_path, "49 30.05 N 5 29.95 W")
     off_m = {str(s.feature.modern): s.distance_m for s in w.lookout.sightings}
     assert off_m[consort.id] < off_m[liar.id]
     assert w.submit("beat to quarters").kind != "order.rejected"
     w.run(900)
     nameless = ("chase", "chase her", "lay her aboard")
-    for line in nameless:
+    assert w.captain.recognised[liar.id]["enemy"] is False
+    assert "No enemy is made out" in w.submit("lay her aboard").text
+    assert w.ship.extra.get("laying_aboard") is None
+    for line in ("chase", "chase her"):
         e = w.submit(line)
         assert e.kind != "order.rejected" and e.data["id"] == liar.id, (line, e.text)
     _out_of_sight(w, liar, consort)
     w.ship.extra["laying_aboard"] = None
     for line in (*nameless, "engage her"):
         e = w.submit(line)
-        what = "enemy in sight to engage" if line == "engage her" else "stranger in sight to chase"
+        what = {
+            "engage her": "There is no enemy in sight to engage",
+            "lay her aboard": "No enemy is made out to lay aboard",
+        }.get(line, "There is no stranger in sight to chase")
         assert e.kind == "order.rejected", (line, e.text)
-        assert e.data["reason"].startswith(f"There is no {what}: name the sail"), e.text
+        assert e.data["reason"].startswith(f"{what}: name the sail"), e.text
     assert w.ship.extra["laying_aboard"] is None
 
 
@@ -451,6 +459,16 @@ def test_a_friend_and_a_ship_given_to_the_player_keep_their_names(how):
     _hers_by_name(w, ours, liar, "Nancy", "" if how == "a friend" else "your own ship")
 
 
+def _the_nearer_nancy(w, verb, form, near):
+    """Of two who say they are the Nancy an order takes the nearer; but the boarders are given
+    neither, both under colours not at war with us, and it is asked which (carried fault 565)."""
+    if verb == "lay her aboard":
+        with pytest.raises(OrderError, match="^Two sail answer to 'nancy': "):
+            sails.named(w.ship, form.format("the Nancy"))
+    else:
+        assert sails.named(w.ship, form.format("the Nancy")) == [near.id], form
+
+
 def test_a_ship_of_ours_is_sure_of_her_own_name_and_not_of_one_she_has_given():
     """The Zuleka said she was the Nancy, and was given to the player after: she is no surer of
     that name than the nearer brig who says it. By her own name every order is hers, but those
@@ -463,7 +481,7 @@ def test_a_ship_of_ours_is_sure_of_her_own_name_and_not_of_one_she_has_given():
         _gives_her_name_as(w, v, "Nancy")
     give(w, ours, players_person(w), by="the director")
     for verb, form in KEYED.items():
-        assert sails.named(w.ship, form.format("the Nancy")) == [near.id], form
+        _the_nearer_nancy(w, verb, form, near)
         if verb in ("give chase", "lay her aboard"):
             with pytest.raises(OrderError, match="^The Zuleka is your own ship.$"):
                 sails.named(w.ship, form.format("the Zuleka"))
@@ -485,8 +503,8 @@ def test_of_two_who_have_given_one_name_the_nearer_whichever_says_true(near):
     w.run(120)
     for v in (a, b):
         _gives_her_name_as(w, v, "Nancy")
-    for form in KEYED.values():
-        assert sails.named(w.ship, form.format("the Nancy")) == [a.id], form
+    for verb, form in KEYED.items():
+        _the_nearer_nancy(w, verb, form, a)
     assert w.submit("go to the boat").kind == "person.aboard"
     w.run(90)
     for form in IN_THE_BOAT.values():

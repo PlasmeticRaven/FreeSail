@@ -350,7 +350,9 @@ def _calls(world: Any, vessel: Any) -> list[str]:
     """What a sail in sight may be called in an order to the game, shortest first: her name
     where the deck has had it; the lookout's own words for her, her kind, her quarter and her
     bearing ('the cutter on the larboard quarter bearing S', no comma: a comma ends the head of
-    a hail); and the same with her distance."""
+    a hail); the same with her distance; and with another sail in sight, the same as the nearer
+    or the farther of such, which is always one, so that the key of a sail in sight never fails
+    for want of words, nor is its order asked "which" (carried fault 565)."""
     out: list[str] = []
     name = str(getattr(vessel, "name", "") or "")
     if name and name_known(world, vessel):
@@ -371,6 +373,11 @@ def _calls(world: Any, vessel: Any) -> list[str]:
             whole = words.split(": ")[0]  # no farther: how she stands is no part of a name
             near = whole.split(", distant")[0]
             out += ["the " + w.replace(",", "") for w in dict.fromkeys((near, whole))]
+            if len(items) > 1:
+                from freesail.world.lookout import RANKS
+
+                last = out[-1].removeprefix("the ")
+                out += [f"the {r} {last}" for r in RANKS if r not in ("nearest", "farthest")]
     return out
 
 
