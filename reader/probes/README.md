@@ -51,5 +51,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p54` | verdict 50: the answers by night | `night.py`, the exchange at each distance with a third ship by; `served.py`, what the page's snapshot holds; `day.py`, a day's answer saved and replayed by either build; `more.py`, our own answer, guns alone, the picture's share, a save in the middle; `door.py`, the officer's |
 | `p55` | verdict 51: the same, and the director's own tool | `play3.py`, twelve games more, the order given by the tool; `twice.py`, a game rebuilt by its acts, saved again and replayed; `p53/check.py` reads both |
 | `p56` | verdict 52: a wear queued for a course | `worse.py`, the must; `kin.py`, twelve ways of ordering behind the anchor; `sweep.py`, pairs of courses; `rest.py`, what is left half done, near the wind, a standing order, saves |
+| `p57` | verdict 53: a hull for every boat | `theboat.py`, which boat "the boat" is in 21 ships, each by name, the tow; `table.py`, `rule.py`, the files and the rule; `saves.py`, `astern.py`, the trunk's saves opened; `page.py`, each kind at the page; `words.py`, her names, and one already astern |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
