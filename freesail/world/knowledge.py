@@ -141,13 +141,15 @@ class Senses:
     """What a person perceives where he is: the set of his senses (`tokens`), his spot as
     66 has it (`spot`: ("aboard", hull, place), ("ashore", port, place), ("boat", hull)),
     his place's id aboard (`place`, "" elsewhere), the person himself (None for a station
-    bound to nobody) and whether he is asleep."""
+    bound to nobody), whether he is asleep, and the manned boat he is in by her name (`boat`,
+    "" in any other hull), which has no quarterdeck for him to be on."""
 
     tokens: frozenset[str]
     spot: tuple[str, ...] = ()
     place: str = ""
     person: Any = None
     asleep: bool = False
+    boat: str = ""
 
     @property
     def everything(self) -> bool:
@@ -164,6 +166,8 @@ class Senses:
             return "ashore"
         if self.spot and self.spot[0] in BOATS:
             return BOAT_WORDS[self.spot[0]]
+        if self.boat:
+            return f"in {self.boat}"
         if self.place:
             return place_words(self.place)
         return "aboard"
@@ -210,10 +214,20 @@ def senses_of(world: Any, person: Any) -> Senses:
         return Senses(frozenset({ASLEEP}), spot, place, person, asleep=True)
     if spot and spot[0] == "aboard" and len(spot) == 3:
         place = str(spot[2])
-        return Senses(senses_of_place(place), spot, place, person)
+        return Senses(
+            senses_of_place(place), spot, place, person, boat=_boat_called(world, spot[1])
+        )
     if spot and spot[0] == "ashore":
         return Senses(frozenset({ASHORE}), spot, "", person)
     return Senses(senses_of_place(spot[0] if spot else "boat"), spot, "", person)
+
+
+def _boat_called(world: Any, hull_id: str) -> str:
+    """The name of the manned boat a hull is ("the Amazon's launch"); "" for a ship."""
+    from freesail.world.movement import hull_name, hull_of, is_boat_hull
+
+    hull = hull_of(world, hull_id)
+    return hull_name(hull) if is_boat_hull(hull) else ""
 
 
 def station_senses(world: Any, station: str, person: Any = None) -> Senses:

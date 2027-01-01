@@ -326,3 +326,210 @@ def test_the_ships_own_shadows_are_the_same_with_her_boat_in_tow_and_with_none(g
     finally:
         take_aboard(world.ship)
         pg.close()
+
+
+def test_the_view_follows_the_boat_he_is_in_and_draws_her_sail(gl_browser, tmp_path):
+    """The owner's check of 1 January 2027: gone down into his launch, the view was blank, under
+    oars and under sail. She is drawn now as any hull is, under her own name and no other's; her
+    lug when it is set and not before; her ship beside her; "where you are" says the launch, and
+    was "on the quarterdeck", which she has not; and back aboard the ship is drawn again."""
+    from test_pictures import LiveGame
+
+    def order(line, ticks):
+        game.driver.submit(line)
+        game.driver.tick(ticks)
+
+    game = LiveGame(tmp_path)
+    own = game.world.own
+    try:
+        game.driver.hold()
+        order("heave to", 240)
+        pg = open_page(gl_browser, game, "?view=webgl")
+        drawn = """(name) => {
+          const A = window.FreeSailApp, S = A.state;
+          if (!S.ship || S.ship.name !== name) return null;
+          const svg = document.getElementById('ship-view'), gl = document.getElementById('ship-gl');
+          return {caption: document.getElementById('ship-caption').textContent, gl: !gl.hidden,
+            title: document.getElementById('ship-name').textContent,
+            lug: (S.snapshot.sails || []).map((s) => [s.id, s.state]),
+            cloth: A.state.ship && window.Projection.buildSkeleton(S.ship, S.snapshot).figures
+              .filter((f) => f.kind === 'sail' && f.state === 'set').map((f) => f.id),
+            where: document.getElementById('i-knowledge').textContent};
+        }"""
+        first = pg.evaluate(drawn, own.ship.name)
+        assert first["gl"] and "on the quarterdeck" in first["where"]
+        order("go to the launch", 60)
+        boat = game.world.own
+        assert boat is not own
+        seen = pg.wait_for_function(drawn, arg=boat.ship.name, timeout=20000).json_value()
+        assert seen["gl"] and seen["caption"].startswith(boat.ship.name)
+        assert seen["title"].startswith(boat.ship.name) and "no rig" not in seen["title"]
+        assert seen["lug"] == [["lug", "furled"]] and seen["cloth"] == []
+        # the ship she came from beside her, once her own drawing has come
+        pg.wait_for_function("window.FreeSailApp.shipsDrawn().length === 1", timeout=20000)
+        assert f"you are in {boat.ship.name}" in seen["where"]
+        order("step the mast", 60)
+        order("set the lug", 180)
+        pg.wait_for_function("window.FreeSailApp.state.snapshot.sails[0].state === 'set'")
+        assert set(pg.evaluate(drawn, boat.ship.name)["cloth"]) == {"lug"}
+        order("come alongside", 400)
+        back = pg.wait_for_function(drawn, arg=own.ship.name, timeout=20000).json_value()
+        assert back["gl"] and back["caption"].startswith(own.ship.name)
+        assert "on the quarterdeck" in back["where"] and not pg.errors
+        pg.close()
+    finally:
+        game.close()
+
+
+# the boat he is in, from her skeleton: her boards and thwarts, her mast's foot, her ensign's staff
+# and her oars
+OPEN_BOAT = """() => {
+  const S = window.FreeSailApp.state;
+  const F = window.Projection.buildSkeleton(S.ship, S.snapshot).figures;
+  const mid = (pts) => [0, 1, 2].map((k) => pts.reduce((t, p) => t + p[k], 0) / pts.length);
+  const decks = F.filter((f) => f.kind === 'hull' && f.part === 'deck');
+  const of = (cls) => F.filter((f) => f.kind === 'spar' && f.cls === cls).map((f) => f.pts);
+  return {
+    boards: decks.filter((f) => f.deck === 'upper').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    lining: decks.filter((f) => f.deck === 'lining').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    thwarts: decks.filter((f) => f.deck === 'thwart').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    mast: of('mast'), staff: of('staff'), oars: of('oar').length, rail: S.ship.hull.profile.rail_m,
+    flag: F.filter((f) => f.kind === 'flag').flatMap((f) => f.pts).map((p) => p[2]),
+  };
+}"""
+
+
+def test_an_open_boat_has_a_floor_thwarts_a_staff_and_her_oars(gl_browser, tmp_path):
+    """The owner's check, its second part: the sea showed inside her, her ensign flew astern of her
+    on nothing, her mast's foot came through her bottom, and from her deck he looked into her lug.
+    Her boards lie over the water, dry however she rolls, with a thwart to each pair of her oars;
+    her mast stands on them; her ensign is on its staff at her transom; and the view from aboard
+    her is from her stern sheets, beside her middle line."""
+    from test_pictures import LiveGame
+
+    def order(line, ticks):
+        game.driver.submit(line)
+        game.driver.tick(ticks)
+
+    game = LiveGame(tmp_path)
+    try:
+        game.driver.hold()
+        for line, ticks in (("heave to", 240), ("go to the launch", 60), ("out oars", 30)):
+            order(line, ticks)
+        for line, ticks in (("give way", 30), ("step the mast", 60)):
+            order(line, ticks)
+        boat = game.world.own.ship
+        number = boat.spec.oars.number
+        pg = open_page(gl_browser, game, "?view=webgl")
+        got = pg.evaluate(OPEN_BOAT)
+        assert got["boards"] and len(got["thwarts"]) == number // 2 + 1  # and her stern sheets
+        assert got["oars"] == number
+        assert not any(f["sea"] for f in got["boards"] + got["thwarts"] + got["lining"])
+        assert {f["at"][1] > 0 for f in got["lining"]} == {True, False}  # both her sides within
+        floor = {round(f["at"][2], 3) for f in got["boards"]}
+        assert min(floor) > 0.05 and max(floor) < min(z for _x, z in got["rail"])
+        assert all(f["at"][2] > max(floor) for f in got["thwarts"])
+        assert min(p[2] for pts in got["mast"] for p in pts) == pytest.approx(max(floor), abs=0.02)
+        (foot, top), stern = got["staff"][0], got["rail"][0]
+        assert foot[0] == pytest.approx(stern[0], abs=0.15)
+        assert foot[2] == pytest.approx(stern[1], abs=0.05)
+        assert max(got["flag"]) == pytest.approx(top[2], abs=0.05) and min(got["flag"]) > foot[2]
+        pg.click("#btn-view-deck")
+        pg.wait_for_function(
+            "document.getElementById('ship-caption').textContent.includes('from her stern sheets')"
+        )
+        eye = pg.evaluate(
+            """() => { const S = window.FreeSailApp.state, sk =
+              window.Projection.buildSkeleton(S.ship, S.snapshot);
+              return window.ShipGL.placeEye(S.ship, sk, S.snapshot.stand, 0).at; }"""
+        )
+        length = boat.spec.hull.length_waterline_m
+        assert -length / 2 < eye[0] < -length / 4 and 0.05 < abs(eye[1]) < 1.0
+        assert 1.0 < eye[2] < 1.6 and not pg.errors
+        pg.close()
+    finally:
+        game.close()
+
+
+# The hull whose figures are on the canvas, read from what was drawn there last and not from what
+# the page means to draw: how long she is over her hull's figures, beside the hull the page is at
+CANVAS = """() => {
+  const S = window.FreeSailApp.state, c = document.getElementById('ship-gl').__shipgl;
+  if (!S.ship || !c || !c.last) return null;
+  const long = (sk) => {
+    const xs = sk.figures.filter((f) => f.kind === 'hull').flatMap((f) => f.pts).map((p) => p[0]);
+    return Math.round(10 * (Math.max(...xs) - Math.min(...xs))) / 10;
+  };
+  return {name: S.ship.name, title: document.getElementById('ship-name').textContent,
+    caption: document.getElementById('ship-caption').textContent, tick: S.snapshot.tick,
+    drawn: long(c.last.skeleton),
+    hers: long(window.Projection.buildSkeleton(S.ship, S.snapshot))};
+}"""
+AT_HER = """(name) => {
+  const S = window.FreeSailApp.state;
+  return !!S.ship && S.ship.name === name;
+}"""
+TWO_FRAMES = """async () => {
+  for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
+}"""
+
+
+def _on_the_canvas(pg, name, tick):
+    pg.wait_for_function(AT_HER, arg=name, timeout=20000)
+    pg.evaluate(TWO_FRAMES)  # and the page has had its time to draw her
+    got = pg.evaluate(CANVAS)
+    assert got["name"] == name and got["title"].startswith(name), got
+    assert got["caption"].startswith(name) and got["tick"] == tick, got
+    assert got["drawn"] == got["hers"], got  # the words were right, and the picture another's
+    return got["drawn"]
+
+
+def test_with_the_clock_held_the_hull_drawn_is_the_one_he_is_in(gl_browser, tmp_path):
+    """The chart's reader, 1 January 2027: in Falmouth's lesson with the clock held, `go to the
+    boat` left the frigate on the canvas under the launch's name, and `come alongside` the launch
+    under the frigate's, until the clock moved. The page kept the picture by its snapshot alone,
+    and the hull's drawing comes after the snapshot that says he is in her."""
+    from test_pictures import LiveGame
+
+    game = LiveGame(tmp_path)
+    own = game.world.own
+    try:
+        game.driver.hold()
+        game.driver.submit("heave to")
+        game.driver.tick(240)
+        pg = open_page(gl_browser, game, "?view=webgl")
+        tick = game.world.clock.tick
+        ship = _on_the_canvas(pg, own.ship.name, tick)
+        game.driver.submit("go to the boat")
+        boat = game.world.own
+        assert boat is not own and game.world.clock.tick == tick
+        assert _on_the_canvas(pg, boat.ship.name, tick) < 0.5 * ship
+        game.driver.submit("come alongside")
+        assert game.world.own is own and game.world.clock.tick == tick
+        assert _on_the_canvas(pg, own.ship.name, tick) == ship and not pg.errors
+        pg.close()
+    finally:
+        game.close()
+
+
+def test_with_the_clock_held_the_hull_drawn_is_the_one_followed(gl_browser, tmp_path):
+    """The same of every other hull the page may be at: the squadron with the clock held, from the
+    frigate to the schooner, on to the cutter without coming back, and home."""
+    from test_pictures import LiveGame
+
+    game = LiveGame(tmp_path, "data/scenarios/squadron.yaml")
+    game.driver.follow_on = True  # the drivers' `follow`, a trial's (`--follow`)
+    try:
+        game.driver.hold()
+        pg = open_page(gl_browser, game, "?view=webgl")
+        tick, drawn = game.world.clock.tick, []
+        drawn.append(_on_the_canvas(pg, "Amazon", tick))
+        for name in ("Nimble", "Sparrow", "Medusa", "Amazon"):
+            told = game.driver.submit(f"follow the {name}")
+            assert game.world.own.ship.name == name, told.text
+            drawn.append(_on_the_canvas(pg, name, tick))
+        frigate, schooner, cutter, sister, home = drawn
+        assert frigate == home == sister and cutter < schooner < frigate and not pg.errors
+        pg.close()
+    finally:
+        game.close()
