@@ -21850,3 +21850,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **617: your first figures with the line at "paid off" (Dover's 42: 8 ashore on the trunk and none) are recorded; and that a person who names the tack that stands into the land is told so and obeyed is the right way round: the captain is told what the chart says and is not overruled.**
 - **The eighth merge is on the trunk (1aeac071f: package 152's consent mend); GitHub all six green on the seventh merge.** Stage 19 has your boats.
 - Next free fault: 651. Next free truth: 7-1204.
+
+#### Nudge 1027 (1 January 2027, 15:49 UTC): PACKAGE 151's SUCCESSOR HAS BOTH PASSES; PACKAGE 148's DELTA PASSED; PACKAGE 155's CLIFFS NAMED
+
+- **Package 151's f37c9b777: player B PASSES its two and THE MOVED PIN of truth 7-1137 by name (on the old tree with only the tow's boat changed the ship lies at the new pin to the last digit); player A PASSES its one (a save with 150 men wrongly marked opens healed).** It meets the boats' bundle in four files: its builder joins above the trunk when stage 19 is on it.
+- **Package 148's f09c2142d: the door's reader PASSES (VERDICT-80): the opening lists only what the deck has for certain; a hail lists nobody, honest or liar. Stage 20.**
+- **Package 155's d9303f45f (a made rise ends at the drawn shore in a cliff; a rock that is built on is as broad as what it carries): with the view's reader on the delta.**
+- **STAGE 20 SO FAR, each tried against stage 19's join by the lead and clean: package 153's be78ec4cc (passed), package 148's f09c2142d (passed), the ships session's guns' join 3d7d1257c (its piece A has both passes; named when GitHub is green), package 155's d9303f45f (when read).**
+- Nothing in this one asks anything of the ships session.
+- Next free fault: 651. Next free truth: 7-1204.
