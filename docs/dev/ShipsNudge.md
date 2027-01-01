@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 20:01 UTC (NUDGE 1049 IS TO YOU AND THE SWEEPS' BUILDER: the 27 long days PASS on the sweeps' 38c4c5044 (`27 passed in 2284.65s`; no pinned day moves); your pass of the row at 7d2607699 and your count on the tow's b383e2c89 are recorded; GitHub is green on the ninth merge, all six jobs.) Nudge number: 1049.
+Latest note: 2027-01-01, 20:21 UTC (NUDGE 1050 IS TO YOU AND IT IS A MUST: ddc4675d6 IS NOT MERGED: stage 21 is red by one slow test of yours to mend: `tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-25]`, seed 3: 4.54 nm made good for 16.10, 49 minutes astern, 3 times aback; the figures and what is wanted are in the nudge. The sweeps' 38c4c5044 and 663's b36042743 wait with it.) Nudge number: 1050.
