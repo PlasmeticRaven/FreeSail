@@ -1317,7 +1317,22 @@ def _left_words(world: Any, key: str, seat: dict[str, Any]) -> str:
     started = f", started again {n} time{'s' if n != 1 else ''}" if n else ""
     how = left_by_a_word(world, key, seat)
     left = f" ({how}: the seat ends with that, and is not started again)" if how else ""
-    return started + left
+    return started + left + _unattended_words(world, key, seat)
+
+
+def _unattended_words(world: Any, key: str, seat: dict[str, Any]) -> str:
+    """Said of a seat of hours that stands with nobody at its station since the game was read
+    from a save (carried fault 580; the play reader's should: the seat no longer ends of
+    itself and holds its place among those allowed at once, so the director is told; the
+    words passed by the lead on 1 January 2027). Only while the mark stands."""
+    if seat.get("unattended") is None:
+        return ""
+    order = again_order(world, key, seat)
+    return (
+        "; nobody is at its station since the game was read from a save: its hours stand still "
+        f"until a session comes ('{order}' where its door is a command-line agent's), and "
+        "'unseat:' ends it"
+    )
 
 
 def _again_count_words(seat: dict[str, Any]) -> str:

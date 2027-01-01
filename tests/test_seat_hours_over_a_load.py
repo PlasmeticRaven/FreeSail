@@ -90,11 +90,17 @@ def test_the_hours_stand_still_after_a_load_until_a_session_takes_the_station_ag
         assert KEY in director_seats(w) and not h.agent.released
         assert _told(w) == "0.2 of 1 hours"  # what the director is told is true
         assert not seats.spent(w, KEY) and not seats.spent_or_nearly(w, KEY)
-    assert "0.2 of 1 hours" in seats.spending_words(w)
+    # and the director's line says that nobody is there, what mends it and what ends it
+    assert (
+        "0.2 of 1 hours; nobody is at its station since the game was read from a save: its "
+        "hours stand still until a session comes ('seat again: officer of the watch' where its "
+        "door is a command-line agent's), and 'unseat:' ends it" in seats.spending_words(w)
+    )
     # a session at the station again: counted on from where it stood
     again = _door(g2, "officer", WEIGHTS)
     assert "Taken again under the director's seat" in again["words"], again["words"]
     assert "unattended" not in director_seats(w)[KEY]
+    assert "nobody is at its station" not in seats.spending_words(w)  # a session is there
     assert _marks(w) == [
         {"seats_unattended": [KEY], "tick": read_at},
         {"seat_attended": KEY, "tick": read_at + 80 * 60},
