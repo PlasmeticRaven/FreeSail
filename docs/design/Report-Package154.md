@@ -218,11 +218,28 @@ Step 1 was named at `ed7b14a29db95845560d4e87d6a435f2f28ba52a`. Run here under P
 ## 1. What is built
 
 - **The walk,** in `sight.py` below `sees`: `Ground` holds the two coarse levels, made in memory from a tile at first asking. `HeightLayer.tile(ty, tx)` is the one accessor added to `chart.py`.
+- **The lookout's words,** as ruled, each change said once and not again within ten minutes. Shut in, a sail keeps her name, what was made out of her and her key at the door for half an hour from the last sight of her. "Shows her topsails over the land" goes under the kind `lookout.made_out`, routine, with `over_land` true, by the lead's ruling, so that no new kind is made.
 - **The captains' thirty minutes** and the commodore's `enemy lost`, as ruled.
 - **`give chase` with no sail named, while his chase is shut in,** is refused and the helm stays as it is, in the lead's words: "The chase is shut in behind the land and is not given up yet: to chase another, name the sail."
 - **`sight.Ground` is in `LEFT_OFF`** of `tools/checkpoint_names.py`, beside the chart's layers, since no save holds it. The guard that asked is `test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name`: "freesail.world.sight.Ground is ruled on by nobody."
 
-Not built yet: the lookout's words and the consort's scene, which wait for the night signals on the trunk; the primer.
+**Functions changed in the neighbours' files:**
+
+| File | Functions |
+|---|---|
+| `captains.py` | new in `Judgement`: `_watch_the_land`, `_lookouts_eye`, `_shut_in`, `reckoned`, `_where_he_has_her`; changed: `Judgement._stimulus` (`stranger lost`), `Captain.tick`, `Captain._take_possession` |
+| `brains.py` | the far captain's minute (`FarCaptain.tick`) and `_work` |
+| `ships.py` | new: `deck_height_m`, `_ground_and_tide`, `Vessel.deck_m`, `Vessels.shut_in`, `Vessels.look_for`; changed: `Vessels.strangers_of`, `Vessels.in_sight`, `Vessel._target_of` |
+| `squadrons.py` | new: `_enemies_shut_in`; changed: `_set_perception` |
+| `lookout.py` | new: `_has_of`, `shut_in`, `_forget`, `_land_word`, `_by_the_land`, `_behind_the_land`, `__setstate__`; changed: `_sails`, `glass_on`; the constant `GLASS_NIGHT_NM` |
+| `reports.py` | `_sighting`, `_sail_lost`, `_made_out` |
+| `boats.py` | new: `_keeps_her_in_sight`; changed: `tick_boat` |
+| `orders/navigation.py`, `orders/station.py` | `give chase`; `_work` |
+| `sea.py`, `chart.py` | `Sea.horizon_nm`; `HeightLayer.tile`, new |
+
+**Nothing of the captains' books moved:** no file under `data/` is changed. **Fault 555** (a far ship's chase steers straight over land) is not touched. The reckoned place does not mend it, and by reading does not worsen it: the chase steered straight for a place before and does now, for the reckoned one in place of the true.
+
+**A signal's lights across land:** no rule of their own. They are read from a sighting of her as a sail or a light, and both are asked of the one function.
 
 ## 1a. From step 1's first reader, as the first lines of this step
 
@@ -253,6 +270,14 @@ The launch half a mile from her ship, a fog of a cable come down, the captain in
 - **her ship's deck is told,** by the line the game has: her lookout loses the boat as he would any sail ("The boat on the starboard quarter is out of sight."). Before fault 568's second half was mended, he went on seeing her.
 
 What the ship can do to bring her in: **by night a light shown** (`hoist the lights`) counts, since the one function asks for it out to three miles; whether the boat then steers by it is not tried in play. **A gun in fog** is heard by the boat's lookout as a sound, and the coxswain does not steer by a sound: the game does not do that today, and it is not built here.
+
+## 1d. The primer, old beside new
+
+| Chapter | Old | New |
+|---|---|---|
+| 15, the lookout's words | "... and by day (at night a sail is seen only close aboard, as the land is). From ..." | "... and by day (at night a sail is seen only close aboard, as the land is), and with no land standing between, where the chart has the land's heights. From ..." |
+| 15, after the pilot cutter | nothing | two paragraphs: "**A headland hides a ship.** ...", with the lookout's lines, the half hour, the topsails, the tide, the light by night, where the heights are built, and that rocks too small for them and the ground a ship lies on hide nothing; and "A captain who sails by his own judgement does as you would ...", with `give chase` |
+| 26, Coming alongside | ended "... with nobody in her and no change to their times." | goes on: "The coxswain pulls for the ship while he can see her. Lost in a fog, in the dark or behind a head, she is pulled for where he last had her, ..." |
 
 ## 2. A fault of this step, found and mended
 
