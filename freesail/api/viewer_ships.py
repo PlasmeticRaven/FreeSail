@@ -245,7 +245,8 @@ def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[st
     action = queries._action_entries(hull, ship)
     for k in ("guns", "rounds", "damage"):
         out[k] = action[k]
-    oars = queries.oars_block(ship)
+    # her oars are as thin as her lines, and are made out as far
+    oars = queries.oars_block(ship) if range_m <= LINES_M else None
     if oars is not None:
         out["oars"] = oars
     return _seen(world, ship, out, range_m, made_out)

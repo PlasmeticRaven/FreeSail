@@ -449,3 +449,87 @@ def test_an_open_boat_has_a_floor_thwarts_a_staff_and_her_oars(gl_browser, tmp_p
         pg.close()
     finally:
         game.close()
+
+
+# The hull whose figures are on the canvas, read from what was drawn there last and not from what
+# the page means to draw: how long she is over her hull's figures, beside the hull the page is at
+CANVAS = """() => {
+  const S = window.FreeSailApp.state, c = document.getElementById('ship-gl').__shipgl;
+  if (!S.ship || !c || !c.last) return null;
+  const long = (sk) => {
+    const xs = sk.figures.filter((f) => f.kind === 'hull').flatMap((f) => f.pts).map((p) => p[0]);
+    return Math.round(10 * (Math.max(...xs) - Math.min(...xs))) / 10;
+  };
+  return {name: S.ship.name, title: document.getElementById('ship-name').textContent,
+    caption: document.getElementById('ship-caption').textContent, tick: S.snapshot.tick,
+    drawn: long(c.last.skeleton),
+    hers: long(window.Projection.buildSkeleton(S.ship, S.snapshot))};
+}"""
+AT_HER = """(name) => {
+  const S = window.FreeSailApp.state;
+  return !!S.ship && S.ship.name === name;
+}"""
+TWO_FRAMES = """async () => {
+  for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
+}"""
+
+
+def _on_the_canvas(pg, name, tick):
+    pg.wait_for_function(AT_HER, arg=name, timeout=20000)
+    pg.evaluate(TWO_FRAMES)  # and the page has had its time to draw her
+    got = pg.evaluate(CANVAS)
+    assert got["name"] == name and got["title"].startswith(name), got
+    assert got["caption"].startswith(name) and got["tick"] == tick, got
+    assert got["drawn"] == got["hers"], got  # the words were right, and the picture another's
+    return got["drawn"]
+
+
+def test_with_the_clock_held_the_hull_drawn_is_the_one_he_is_in(gl_browser, tmp_path):
+    """The chart's reader, 1 January 2027: in Falmouth's lesson with the clock held, `go to the
+    boat` left the frigate on the canvas under the launch's name, and `come alongside` the launch
+    under the frigate's, until the clock moved. The page kept the picture by its snapshot alone,
+    and the hull's drawing comes after the snapshot that says he is in her."""
+    from test_pictures import LiveGame
+
+    game = LiveGame(tmp_path)
+    own = game.world.own
+    try:
+        game.driver.hold()
+        game.driver.submit("heave to")
+        game.driver.tick(240)
+        pg = open_page(gl_browser, game, "?view=webgl")
+        tick = game.world.clock.tick
+        ship = _on_the_canvas(pg, own.ship.name, tick)
+        game.driver.submit("go to the boat")
+        boat = game.world.own
+        assert boat is not own and game.world.clock.tick == tick
+        assert _on_the_canvas(pg, boat.ship.name, tick) < 0.5 * ship
+        game.driver.submit("come alongside")
+        assert game.world.own is own and game.world.clock.tick == tick
+        assert _on_the_canvas(pg, own.ship.name, tick) == ship and not pg.errors
+        pg.close()
+    finally:
+        game.close()
+
+
+def test_with_the_clock_held_the_hull_drawn_is_the_one_followed(gl_browser, tmp_path):
+    """The same of every other hull the page may be at: the squadron with the clock held, from the
+    frigate to the schooner, on to the cutter without coming back, and home."""
+    from test_pictures import LiveGame
+
+    game = LiveGame(tmp_path, "data/scenarios/squadron.yaml")
+    game.driver.follow_on = True  # the drivers' `follow`, a trial's (`--follow`)
+    try:
+        game.driver.hold()
+        pg = open_page(gl_browser, game, "?view=webgl")
+        tick, drawn = game.world.clock.tick, []
+        drawn.append(_on_the_canvas(pg, "Amazon", tick))
+        for name in ("Nimble", "Sparrow", "Medusa", "Amazon"):
+            told = game.driver.submit(f"follow the {name}")
+            assert game.world.own.ship.name == name, told.text
+            drawn.append(_on_the_canvas(pg, name, tick))
+        frigate, schooner, cutter, sister, home = drawn
+        assert frigate == home == sister and cutter < schooner < frigate and not pg.errors
+        pg.close()
+    finally:
+        game.close()

@@ -173,7 +173,7 @@
   // the scene's eye: in perspective from SCENE_EYE_M beyond her middle, the air hazing what lies
   // beyond her. They cast no shadow (step 12's), nor are they lit by her lanterns. Its address
   // switch: `&ships=0` none drawn (the pilot's key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
+  var glView = { on: false, key: false, canvas: null, snap: null, graph: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn more plainly.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn more plainly.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn more plainly until it starts again.";
@@ -657,7 +657,9 @@
     if (canvas.width !== cw) canvas.width = cw;
     if (canvas.height !== ch) canvas.height = ch;
     var t0 = root.performance.now();
-    var same = !outs && glView.snap === snap && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
+    // the same snapshot and the same hull: with the clock held, the drawing of a hull newly followed
+    // comes after the snapshot that says he is in her, and is drawn on that same snapshot
+    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
@@ -721,6 +723,7 @@
       return false;
     }
     glView.snap = outs ? null : snap;
+    glView.graph = outs ? null : state.ship;
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = made.mesh;
     glView.meshCloth = glView.cloth;

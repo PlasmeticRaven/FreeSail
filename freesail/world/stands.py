@@ -49,6 +49,10 @@ def where(world: Any, person: Any, station: str = "") -> Stand | None:
         return None
     people = company_of(world, person)
     place = people.effective_place(person) if people is not None else person.where
+    if place == "deck":
+        # where a boat or the load sets him down, and no order sends him: the quarterdeck in every
+        # word said of him (`hearing.spot_of`), and so to his eye (carried fault 611)
+        place = "quarterdeck"
     hull = getattr(person, "hull", None)
     return Stand(hull if isinstance(hull, str) and hull else str(own_hull(world)), str(place))
 

@@ -164,6 +164,38 @@ def test_in_his_boat_he_looks_out_from_her_stern_sheets_and_her_oars_are_seen_fr
     seen = viewer_ships._awake_snap(w, w.own, 200.0, 3)
     assert seen["oars"] == {"number": number, "out": True, "manned": number, "stroke": 1.0}
     assert "oars" not in viewer_ships._awake_snap(w, ship, 200.0, 3)
+    # as far as her lines are made out and no farther, by day or by night
+    near = viewer_ships.LINES_M
+    assert "oars" in viewer_ships._awake_snap(w, w.own, near, 3)
+    assert "oars" not in viewer_ships._awake_snap(w, w.own, near + 1.0, 3)
+
+
+def test_back_from_his_boat_he_looks_out_from_the_quarterdeck_again():
+    """Carried fault 611: back aboard he was "on the quarterdeck" in the page's words, and the
+    deck's view was from her forecastle, and so it stayed until he was ordered somewhere."""
+    from freesail.world import knowledge
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(SHIPS.parent / "scenarios" / "lesson-falmouth.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(600)
+    w.submit("heave to")
+    w.run(240)
+    ship, person = w.own, knowledge.players_person(w)
+    assert stands.served(w, stands.players(w)) == {"place": "quarterdeck"}
+    w.submit("go to the launch")
+    w.run(30)
+    assert w.own is not ship
+    assert stands.served(w, stands.players(w)) == {"place": "stern sheets"}
+    told = w.submit("come alongside")
+    w.run(600)
+    assert w.own is ship, told.text
+    assert knowledge.senses_of(w, person).words() == "on the quarterdeck"
+    assert stands.served(w, stands.players(w)) == {"place": "quarterdeck"}
+    w.submit("go to the galley")  # the forecastle's view is had from the galley, as it was
+    w.run(120)
+    assert stands.served(w, stands.players(w)) == {"place": "deck"}
 
 
 def test_a_top_goes_over_the_side_with_its_mast_and_the_eye_with_it():
