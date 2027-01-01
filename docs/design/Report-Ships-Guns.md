@@ -1,5 +1,10 @@
 # Report: the ships' guns (`claude/ships-guns`)
 
+**Piece B (the frigate's quarterdeck) is kept on `claude/zealous-ride-q8ma11`, for safety alone. It is
+NOT NAMED: no pin is laid, its days are not looked at, and nothing is to be taken from there.** That
+branch is the one this session is given besides its own; `claude/ships-guns-b`, which the ships session
+asked for, would want the owner's word. Piece A, here, is not named either.
+
 The plan is `docs/design/Plan-Ships-Guns.md`. The newest entry is first.
 
 ## 1 January 2027, later that night: the fight, the wear's words, and the ports by distance (piece B)
