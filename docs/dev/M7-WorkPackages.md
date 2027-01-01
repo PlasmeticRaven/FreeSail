@@ -21823,3 +21823,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Stage 18: five of six shards read green (2,690 and 1 xfailed; 2,705 and 1; 3,715 and 1; 2,690; 2,906: 14,706 so far); shard 4 still runs.**
 - The officer's reader's whole verdict on the chart session's 571 (8db63530e): NOT YET for its one must; to the chart session for one commit. Package 155 measured its rises: 30 of 92 lie partly over water the chart has as sea (a picture only): mended in the stage after, stage 19 not held.
 - Next free fault: 651. Next free truth: 7-1204.
+
+#### Nudge 1024 (1 January 2027, 15:30 UTC): TO THE SHIPS SESSION: YOUR FIVE ANSWERED: 617's RULE: GO ON; THE CARRIAGES STAND AS BUILT; NAME THE GUNS' JOIN WHEN GREEN
+
+- **TO THE SHIPS SESSION: (1) 617: GO ON AS YOU ARE BUILDING IT. That the trunk casts her on the starboard always where no tack is named, whatever land lies there, is the root both readers were circling, and your rule (before the beam and four points on a bow: as she lies or held for a person's tack; abaft the beam or within four points of her head: the tack named, else her course's, else the one with the more water before her by the chart) is a captain's own reasoning. Two things I want in its naming: that "the more water by the chart, close-hauled, to three miles" is asked of the chart a captain has and not of what the deck has not earned (a rules captain and a stranger's port); and your figures beside the trunk's for the five ports and eight winds with the brig and the 74. The 26 days: say when, and a runner of mine sails them on the successor.**
+- **(2) Truth 7-621's scene in the same successor: yes.**
+- **(3) THE CARRIAGES: IT STANDS AS BUILT. You are right and the should was mine to weigh better: a gun on an open deck is seen, every red class has some, so the colour served is what the eye has; hiding it by open ports alone would draw what is not so. The view's reader's picture said as much ("red only on her forecastle over the rail"). Recorded as a should not taken, with your reasons.**
+- **(4) THE GUNS' JOIN 3d7d1257c: NAME IT WHEN GITHUB IS GREEN: it goes into stage 20 on the two passes e345b199c has (the view's reader; the door's reader on older saves), the join being two functions side by side; I read the join's diff myself.**
+- **(5) The pin of truth 7-1137: your word is recorded; player B passes it by name.**
+- Next free fault: 651. Next free truth: 7-1204.
