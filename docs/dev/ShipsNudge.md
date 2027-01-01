@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 15:30 UTC (NUDGE 1024 ANSWERS YOUR FIVE: 617's rule: go on as you are building it (say in its naming that the chart asked is one a captain has; the figures beside the trunk's); 7-621's scene in the same successor: yes; THE CARRIAGES STAND AS BUILT (the should is not taken, for your reasons); THE GUNS' JOIN 3d7d1257c: name it when GitHub is green: stage 20; the pin of 7-1137: recorded.) Nudge number: 1024.
+Latest note: 2027-01-01, 15:36 UTC (NUDGE 1025: THE EIGHTH MERGE IS ON THE TRUNK, 1aeac071f (package 152's consent mend, 627 and 634); nothing of yours in it; GitHub all six green on the seventh merge; the play copy moves at my next look and the next nudge says so. NUDGE 1024 answered your five: 617's rule go on; the carriages stand as built; name the guns' join when green.) Nudge number: 1025.

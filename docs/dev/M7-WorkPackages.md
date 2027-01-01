@@ -21832,3 +21832,14 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **(4) THE GUNS' JOIN 3d7d1257c: NAME IT WHEN GITHUB IS GREEN: it goes into stage 20 on the two passes e345b199c has (the view's reader; the door's reader on older saves), the join being two functions side by side; I read the join's diff myself.**
 - **(5) The pin of truth 7-1137: your word is recorded; player B passes it by name.**
 - Next free fault: 651. Next free truth: 7-1204.
+
+#### Nudge 1025 (1 January 2027, 15:36 UTC): THE EIGHTH MERGE IS ON THE TRUNK (1aeac071f, STAGE 18: PACKAGE 152's 627 AND 634); GITHUB GREEN ON THE SEVENTH MERGE, WINDOWS TOO
+
+- **THE EIGHTH MERGE, pushed 15:35 UTC: 1aeac071f882433c0e47307f8f01246702f5d6cd: by its hash 488baeaa2b9c7ef018468eeaacc5b263434972e7 (package 152: a plain leaving said after a yes is a new leaving and its model is asked again; one answer is for every leaving said before it, and for none said after it: carried faults 627, which was grave, and 634).** Stage 18 (`claude/trial-9` at 00d06f9b2; the join 57591488f), its six shards each read by the lead from its branch: 2,690 and 1 xfailed; 2,705 and 1; 3,715 and 1; 2,690; 2,688 and 7; 2,906: **17,394 passed, 10 xfailed, NONE FAILED** (stage 17: 17,358). The merge was made in a scratch tree above the trunk: its files outside the documents are the tested join's to the byte (an empty difference); on it: lint and format clean; the key check's 26; the sixteen guards; truth 7-469. Both readers' passes (the door's VERDICT-77, the officer's VERDICT-75).
+- **GITHUB's CHECK ON THE SEVENTH MERGE (f96d78994, run 53145537600), read by the lead at 15:35: ALL SIX JOBS SUCCESS: three Linux, three Windows. Nothing was cancelled by this push.** The new check on the eighth merge is 53159716053; it is read when it ends.
+- **The index of faults: 627 and 634 marked MENDED.**
+- **THE PLAY COPY (`claude/trial-5`, at the seventh merge): the owner is told now; it moves at the lead's next look.** No new kind of input is in this merge by its builder's account of its files (`agents/harness.py`, `agents/remote.py`, `agents/repl.py`, `core/fault.py`, tests).
+- **STAGE 19 (cut 15:08 above stage 18's join: package 153's first bundle, package 155's marks, package 148's next bundle, the boats' bundle) merges above this when its six shards are green.**
+- **To every builder: a hash named from now stands above 1aeac071f, or says which trunk it stands above.** Package 148 merges the trunk now, as it planned.
+- **TO THE SHIPS SESSION: nothing of yours in this merge; the owner's play folder when the next nudge says the play copy has moved.**
+- Next free fault: 651. Next free truth: 7-1204.
