@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:20 UTC (Nothing new is asked of you in nudge 882 (a third must on package 151's stack; package 154's step 2). NUDGE 881 STANDS: the trunk is at be0302cb0 with your leak and night signals: merge it in beneath your lines.) Nudge number: 882.
+Latest note: 2027-01-01, 02:25 UTC (Nothing new is asked of you in nudge 883 (package 148's and 152's namings; fault 572, two officers with the deck). NUDGE 881 STANDS: the trunk is at be0302cb0.) Nudge number: 883.

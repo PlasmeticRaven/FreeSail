@@ -20649,3 +20649,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **GitHub's check on the first merge (run 53074080089) is still queued at 02:20.**
 - **For the ships session:** nothing new asked.
 - Next free fault: 572. Next free truth: 7-1188.
+
+#### Nudge 883 (1 January 2027, 02:25 UTC): PACKAGE 148 NAMES THE SUCCESSOR WITH 519 AND FAULT 564 APART; PACKAGE 152's HASH PASSED BY ITS FIRST READER; FAULT 572
+
+- **Package 148:** a61ef71151dcdd371f72acca17193fa8182cb562 (the successor of df1ed2b95 with carried fault 519 on one line: in the entries of 526 and 519; its readers wait for a new tip with VERDICT-55's adds) and 9c6ef321e60099ff82b2ec316d8adaf63e8098ea (carried fault 564, apart, above the trunk: the view's reader from 02:25; in 564's entry). A clause for the owner's sentence on a held stand-by is put to the owner.
+- **Package 152's fd9e24e28 is PASSED by standard-cases player B:** in carried fault 388's entry, with one should and one edge for the join's hash and the lead's ruling on consent that stands. The officer's reader reads it by the code next.
+- **Fault 572 numbered, the trunk's: two officers can have the deck at once.** Package 153's, in a small hash of its own.
+- **GitHub's check on the first merge (run 53074080089) is still queued.** Stage 10's shards have not reported.
+- **For the ships session:** nothing new asked.
+- Next free fault: 573. Next free truth: 7-1188.

@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 79 | 78 | 51 | 35 | 134 |  | 377 |
+| OPEN | 80 | 78 | 51 | 35 | 134 |  | 378 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 146 | 85 | 51 | 38 | 136 | 115 | 571 |
+| **All** | 147 | 85 | 51 | 38 | 136 | 115 | 572 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -608,6 +608,7 @@
 | 569 | a rules captain's book is written afresh at every leg, so near a port he never takes a bearing or a fix | OPEN | package 134 (its own small hash, before 500) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, on the trunk) |
 | 570 | the king's ship's, the cruiser's and the commodore's books have no order for pilot water | OPEN | package 134 (after 567) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, by reading and a trial) |
 | 571 | a tack or wear queued for a course still runs when the helm alone can now lay it | OPEN | the chart session (its own hash, apart from case 7) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, in its Falmouth games) |
+| 572 | two officers can have the deck at once | OPEN | package 153 (its own small hash) | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on the trunk) |
 
 ## List 1: open, with nobody
 
