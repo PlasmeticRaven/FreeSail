@@ -304,6 +304,9 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # What `answer` returns when no question was pending (package 30b, playtest 10's finding 3:
 # "Heard, though nothing was asked" was read as the answer refused and lost). The words
 # reached the log, and the result says so.
+# Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
+# stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
+OWNERS_EXIT = ("the owner", "the game was ended")
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
 # The calls that ran before a stand-by in the same reply are named in one line of the
@@ -4726,11 +4729,12 @@ class Harness:
             if lapsed
             else ""
         )
+        had = "was" if left == f"stood down by {': '.join(OWNERS_EXIT)}" else "had"
         world.record(
             Severity.NOTABLE,
             "agent.stationed",
             f"The {self.station.name} takes the station again{at}{relieving}: the "
-            f"{ordinal_words(a.seatings)} seating; it had {full_stop(left)}{gone}",
+            f"{ordinal_words(a.seatings)} seating; it {had} {full_stop(left)}{gone}",
             actor=self.actor,
             data={
                 "station": self.station.name,
@@ -4741,7 +4745,7 @@ class Harness:
             }
             | ({"lapsed": list(lapsed)} if lapsed else {}),
         )
-        whose = f"the station, held by {before}, had" if relieved else "I had"
+        whose = f"the station, held by {before}, {had}" if relieved else f"I {had}"
         self.note(
             f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
             kind="agent.stationed",
@@ -5465,8 +5469,9 @@ class Harness:
         if self.agent.released:
             return
         said = full_stop(f"{by}: {reason}")  # one full stop after a reason ending in one
+        was = "was " if (by, reason) == OWNERS_EXIT else ""
         text = (
-            f"The {self.station.name} stood down by {said} The station is released and "
+            f"The {self.station.name} {was}stood down by {said} The station is released and "
             "may be taken again. The game is saved."
         )
         try:

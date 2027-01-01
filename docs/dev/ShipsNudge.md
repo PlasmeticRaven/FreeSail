@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:14 UTC (NUDGE 881: THE FIRST MERGE IS ON THE TRUNK at be0302cb0, YOUR LEAK AND YOUR SIGNALS BY NIGHT IN IT with the new year's tests mended. Merge the trunk in (never a rebase) beneath fault 559, fault 565, the boat's view and the boats' files. Stage 10 runs with your last word, probe, lost boat and roll.) Nudge number: 881.
+Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.
