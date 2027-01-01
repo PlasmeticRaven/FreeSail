@@ -865,6 +865,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
             "smoke": True,
             "cloth": True,
             "held_sails": True,
+            "standing_rigging": True,
             "ships": True,
             "coast": True,
             "seaway": True,

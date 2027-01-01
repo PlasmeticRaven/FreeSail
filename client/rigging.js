@@ -210,7 +210,13 @@
 
   function oneMast(graph, sk, spec, w, moved, sideAt, railAt) {
     var name = spec.id.split(".")[0], st = sticksOf(sk, name);
-    if (!st.mast) return;
+    if (!st.mast) { // her mast gone by the board: her channel stands on her side still
+      var bare = spec.channel, z = graph.hull.deck_height_m + bare.height_m;
+      [1, -1].forEach(function (s) {
+        channel(w, { x_m: [bare.aft_m, bare.fore_m], z_m: z }, sideAt, function (x) { return sideAt(x, z) + CHANNEL_LEAST_M; }, s);
+      });
+      return;
+    }
     var deck = graph.hull.deck_height_m, zTop = deck + spec.top.height_m;
     var low = st.mast, cap = low.b[2], rLow = (cap - low.a[2]) * MAST_RADIUS, rHead = 0.8 * rLow;
     var tm = st.topmast, rTm = tm ? (tm.b[2] - zTop) * MAST_RADIUS : 0.5 * rLow;

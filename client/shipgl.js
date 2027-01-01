@@ -1290,7 +1290,9 @@
     }
     function across(p) { return (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]; }
     function before(p) { return (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]; }
-    var ropes = [].concat.apply([], gangs.map(function (q) { return q.lines; }));
+    // a bulge is at its full for a cell either side of its rope, so that the cloth between two points
+    // of the grid clears it as they do
+    var ropes = [].concat.apply([], gangs.map(function (q) { return q.lines; })), cell = dl / N;
     var out = [], moved = false, i, j, rows = [];
     for (i = 0; i <= N; i++) {
       out.push([]);
@@ -1315,7 +1317,7 @@
         if (h + DRAPE_CLEAR_M > 0) hits.push([t, h + DRAPE_CLEAR_M]);
       });
       rows.push(hits);
-      if (hits.some(function (q) { return q[1] > 2 * DRAPE_CLEAR_M; })) moved = true;
+      if (hits.some(function (q) { return q[1] > DRAPE_CLEAR_M; })) moved = true;
     }
     if (!moved) return cl;
     var corners = [[0, 0], [N, 0], [N, N], [0, N]].map(function (c) { return out[c[0]][c[1]].slice(); });
@@ -1323,7 +1325,7 @@
       return col.map(function (p, j) {
         var t = across(p), sum = 0;
         rows[j].forEach(function (q) {
-          var w = 1 - Math.abs(t - q[0]) / (DRAPE_RUN_M + DRAPE_RUN * q[1]);
+          var w = 1 - Math.max(0, Math.abs(t - q[0]) - cell) / (DRAPE_RUN_M + DRAPE_RUN * q[1]);
           if (w > 0) sum += Math.pow(q[1] * w * w * (3 - 2 * w), 8);
         });
         var push = Math.pow(sum, 1 / 8);

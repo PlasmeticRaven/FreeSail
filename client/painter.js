@@ -519,6 +519,51 @@
     return Object.assign(countsOf(others, seen), { elsewhere: bearingsOf(away) });
   }
 
+  // A person on deck who has lost a far sail behind a shroud moves their head and has her again; a
+  // single picture cannot, and told the model that its own ship's gear was in the way of a ship two
+  // miles off standing clear (package 135, the frigate's trial: her shrouds are drawn now). So the
+  // eye leans to one side or the other, as far as a step (LEANS_M, the least first), to where the
+  // most of the ships in the frame stand clear of every rope of LEAN_ROPE_M or more (its radius), by
+  // LEAN_CLEAR of an angle (radians).
+  var LEANS_M = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6], LEAN_ROPE_M = 0.01, LEAN_CLEAR = 0.006;
+
+  /** How far `p` to `q` (a rope's two ends, from the eye) passes from the line of sight `f` (a
+   *  unit), as an angle; none where it lies behind the eye. */
+  function offTheLine(p, q, f) {
+    function on(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    var d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], pf = on(p, f), df = on(d, f);
+    var a = [p[0] - pf * f[0], p[1] - pf * f[1], p[2] - pf * f[2]], b = [d[0] - df * f[0], d[1] - df * f[1], d[2] - df * f[2]];
+    var t = Math.min(1, Math.max(0, -on(a, b) / Math.max(on(b, b), 1e-12))), deep = pf + t * df;
+    return deep > 0.3 ? Math.hypot(a[0] + t * b[0], a[1] + t * b[1], a[2] + t * b[2]) / deep : Infinity;
+  }
+
+  /** Where he stands, leaned (above): `deck.at`, or a little to one side of it. */
+  function leaned(deck, skeleton, others, heel, aspect) {
+    var ropes = ((skeleton.standing && skeleton.standing.ropes) || []).filter(function (r) { return r.r >= LEAN_ROPE_M; });
+    if (!ropes.length) return deck.at;
+    var cam = root.ShipGL.deckOf(deck, heel, 0, 0), side = [-Math.sin(deck.turn), Math.cos(deck.turn)];
+    var ships = others.filter(function (o) { return inFrame(o, cam, aspect); }).map(function (o) {
+      return { at: root.ShipGL.intoHers([0, 0, 10], o, heel), half: ((o.served && o.served.length_m) || 30) / 2 };
+    });
+    var best = deck.at, most = -1;
+    if (ships.length) LEANS_M.forEach(function (m) {
+      var eye = [deck.at[0] + m * side[0], deck.at[1] + m * side[1], deck.at[2]];
+      var clear = ships.filter(function (s) {
+        var v = [s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]], l = Math.hypot(v[0], v[1], v[2]);
+        var f = [v[0] / l, v[1] / l, v[2] / l], from = function (p) { return [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]]; };
+        return ropes.every(function (r) {
+          var a = from(r.a), b = from(r.b), near = Math.min(Math.hypot(a[0], a[1], a[2]), Math.hypot(b[0], b[1], b[2]));
+          return offTheLine(a, b, f) > r.r / Math.max(near, 1) + s.half / l + LEAN_CLEAR;
+        });
+      }).length;
+      if (clear > most) {
+        most = clear;
+        best = eye;
+      }
+    });
+    return best;
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
@@ -546,6 +591,7 @@
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
     var mesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true });
     var made = scene.compose(snap, skeleton, t, { live: false, heaving: !!o });
+    if (deck) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
     var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
     var gc = document.createElement("canvas");

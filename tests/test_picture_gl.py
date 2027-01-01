@@ -1079,7 +1079,8 @@ MILE = 1852.0
         ("frigate-36", [("frigate", 40.0, 1.9 * MILE)], "40", {}, "shown", "is in the picture."),
         ("frigate-36", [("frigate", 40.0, 7 * MILE)], "43", {"glass": "high"}, "far", "so faint"),
         # on 76163b37, looking blind: standing clear, found at once and refused by one line for all
-        ("frigate-36", [("frigate", 40.0, 2.4 * MILE)], "40", {}, "shown", "is in the picture."),
+        # (at 2.4 miles until her shrouds were drawn: on the very bound, TuningNotes, package 135)
+        ("frigate-36", [("frigate", 40.0, 2.35 * MILE)], "40", {}, "shown", "is in the picture."),
         ("frigate-36", [("frigate", 40.0, 5.4 * MILE)], "40", {"glass": "low"}, "shown", "is in"),
     ],
     ids=[
