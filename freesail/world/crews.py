@@ -910,8 +910,6 @@ def release_done(world: World) -> None:
 
             # who of her company is somebody still, and who went with her (package 151)
             people.discharge(keep=at_her_end(world, v, crew))
-
-            people.discharge()
         # A MODEL AT A STATION ABOARD ANOTHER SHIP THAT HAS GONE DOWN (carried fault 216): her
         # World was dropped with its stations held, never sampled again and never released,
         # and its model was told nothing. Stood down by the world with the one reason, as the
