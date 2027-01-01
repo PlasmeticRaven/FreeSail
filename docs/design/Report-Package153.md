@@ -42,6 +42,15 @@ Branch `claude/pkg-153-two-long-games`, from the trunk at ce3d50fe. The brief is
 - 520: the jib, the lead and No. 314 were refused for want of the deck, and pass with it on the trunk.
 - 520, the boat at 178625: with the same spelling in both, the trunk allows it. It refuses, with "the port's business is the captain's", where the captain wrote *Espiègle* and the officer *Espiegle*. A name nobody aboard answers to makes no difference. That this is what happened in the owner's game is likely and not proved.
 - 520: "requirement of assistance" was in no signal book of the game, so the order in the captain's own words would itself have been refused. The British and American books have it now, with "require assistance" and "need assistance", beside the words they had for that signal.
+
+| The book's entry | Its words, old | New |
+|---|---|---|
+| Britain, the numerary, No. 314, "In distress and in want of immediate assistance" | "in distress", "in want of immediate assistance", "want assistance", "in want of assistance", "assistance" | those, and "requirement of assistance", "require assistance", "need assistance" |
+| Britain, by night, No. 12 (one gun and two lights, one over the other), and in fog, No. 17 (two guns at half a minute's interval, and half a minute after two quick) | the same but for "assistance", with "distress" | the same three added |
+| The United States, the numerary and by night, No. 453, "In distress, though not in want of immediate assistance" | "in distress", "distress", "want assistance", "in want of assistance", "assistance" | the same three added |
+
+No number, flag, light, gun or meaning is changed or added. The other books are as they were.
+
 - 520: "I would have her crew returned" is left as no leave: the entry calls it arguable, and it names no order.
 - `run out the guns` after "At your judgement" stays refused; the refusal names "you may run out the guns".
 
@@ -71,3 +80,5 @@ Chapter 16, three sentences: a yes alone was said to be no leave, and is said to
 ### Tests
 
 `tests/test_captains_leave_153.py` holds truths 7-1151 to 7-1154 and the cases of 296 in each new form. Two tests changed: `test_the_captains_answer_is_his_word_and_a_bare_yes_is_said_to_be_none` in `tests/test_knowledge.py` held that a bare "Yes" is no leave, which the lead's ruling changes. It is now `..._and_a_yes_put_off_is_said_to_be_none`: "Yes" gives leave once, and the case that is told "That is no leave" is "Yes, by and by.". In the same way `test_a_bare_yes_is_said_to_be_no_leave_however_the_officer_asked` is now `test_a_yes_put_off_is_said_to_be_no_leave_however_the_officer_asked`, with the same three ways of asking and both answers. What they caught, an officer and a captain who both believe in a leave that the game has not taken, is still caught. Both want a reader other than the builder.
+
+The docstring of `_answer_as_leave` in `freesail/agents/harness.py` said that a yes alone is no leave, and says what it is now; nothing else in that file is changed.
