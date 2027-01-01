@@ -964,7 +964,7 @@ class Vessel:
             # her place on the systems' plane by the world's one frame (package 37d: from
             # the player's own position and her offset from it, not by one jump from the
             # scenario's origin, which drifts from the ship's plane with the miles run)
-            plane = world.plane_of(self.position) if hasattr(world, "plane_of") else None
+            plane = world.weather_plane(self.position) if hasattr(world, "weather_plane") else None
             if plane is not None:
                 x_km, y_km = plane[0] / 1000.0, plane[1] / 1000.0
             else:
@@ -2714,7 +2714,7 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif daylight == "night" and nm <= min(vis_nm, LIGHT_SEEN_NM) and _lights_of(v):
+            elif daylight == "night" and nm <= min(vis_nm, LIGHT_SEEN_NM) and _lights_of(v, self):
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(
@@ -2793,13 +2793,21 @@ def _sound_of(v: Vessel, nm: float) -> str:
     return "a drum" if nm <= BELL_HEARD_NM else ""
 
 
-def _lights_of(v: Vessel) -> str:
-    """The lights a far vessel shows by night (package 71): her locker's, or a fishing
+def _lights_of(v: Vessel, sea: Any = None) -> str:
+    """The lights a far vessel shows by night (package 71): her locker's, those of the signals
+    she has up (carried fault 559; `sea`, the vessels' list, for the clock), or a fishing
     vessel's lantern at her gear (56's)."""
+    from freesail.world.signals import signal_lights
+
     locker = getattr(v, "signals", None)
     lights = str(getattr(locker, "lights", "") or "none") if locker is not None else "none"
     if lights != "none":
         return lights
+    clock = getattr(getattr(sea, "world", None), "clock", None)
+    if locker is not None and locker.flying and clock is not None:
+        shown = signal_lights(locker, int(clock.tick))
+        if shown:
+            return shown
     fishing = getattr(v, "fishing", None)
     out = getattr(fishing, "out", None) if fishing is not None else None
     return "a lantern at her nets" if out is not None and out.state == "fishing" else ""
