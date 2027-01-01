@@ -101,8 +101,23 @@ def _pulled_for_the_quay(pid: str, spot: tuple[float, float]):
     return w, ship, boat, "not reached", port
 
 
+# One port of each class in the fast tier; every port in the slow tier (`tests/conftest.py`,
+# `SLOW_TESTS`), where the whole sweep is some minutes: a quay, a beach, a landing that lies
+# beyond, an anchorage never left, and a road where no boat is hoisted out.
+ONE_OF_EACH = ("falmouth", "plymouth", "cadiz", "arrecife", "lisbon")
+
+
+@pytest.mark.parametrize("pid", ONE_OF_EACH)
+def test_a_boat_pulling_for_the_quay_at_one_port_of_each_class(pid):
+    _the_boat_pulls_for_the_quay(pid)
+
+
 @pytest.mark.parametrize("pid", PORTS)
 def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+    _the_boat_pulls_for_the_quay(pid)
+
+
+def _the_boat_pulls_for_the_quay(pid):
     w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
     if pid in NO_BOAT:
         assert came_to == "no boat"
