@@ -1180,6 +1180,8 @@ armament:
         late the privateer Lynx, taken April 1813: eight 18-pounder carronades and two 6-pounders, 50
         men); the ports a judgement; the 6-pounders'' weight from memory, the carronades'' Adye 1804 p.
         72'
+      # Red, as a navy's are (the owner's V-g80): the Navy's arming of H.M. schooner Musquidobit (Winfield p. 335).
+      carriages: red
       guns:
       # Musquidobit's two 6-pounders (Winfield 1793-1817 p. 335), long guns in the foremost ports a side (judgement): the 7 ft gun of 20 cwt (from memory, UNVERIFIED), six men to the pair.
       - id: gun.1.starboard
@@ -1344,6 +1346,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.6
+  file: data/ships/boat-long-boat-20.yaml
 # The yawl, four oars (Falconer, YAWL).
 - id: yawl
   kind: yawl
@@ -1352,3 +1355,4 @@ boats:
   oars: 4
   crew: 5
   tons: 0.1
+  file: data/ships/boat-yawl-16.yaml

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 15:30 UTC (NUDGE 1024 ANSWERS YOUR FIVE: 617's rule: go on as you are building it (say in its naming that the chart asked is one a captain has; the figures beside the trunk's); 7-621's scene in the same successor: yes; THE CARRIAGES STAND AS BUILT (the should is not taken, for your reasons); THE GUNS' JOIN 3d7d1257c: name it when GitHub is green: stage 20; the pin of 7-1137: recorded.) Nudge number: 1024.
+Latest note: 2027-01-01, 20:21 UTC (NUDGE 1050 IS TO YOU AND IT IS A MUST: ddc4675d6 IS NOT MERGED: stage 21 is red by one slow test of yours to mend: `tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-25]`, seed 3: 4.54 nm made good for 16.10, 49 minutes astern, 3 times aback; the figures and what is wanted are in the nudge. The sweeps' 38c4c5044 and 663's b36042743 wait with it.) Nudge number: 1050.

@@ -482,16 +482,20 @@ class Driver(FaultKeeper):
             self._follow_log()
             self.emit_snapshot()
 
-    def _follow_log(self) -> None:
+    def _follow_log(self, before: int | None = None) -> None:
         """The log the pages show is the followed hull's (package 84, step 10; 82's §11):
         `follow`, `go to the boat` and `come alongside` move it, and the listener moves
         with it, else the player's orders, refusals and answers never reach the pages (the
-        owner's finding of 2026-10-31, at the console first)."""
+        owner's finding of 2026-10-31, at the console first). Moved by the game in a tick (his
+        boat lost under him, or hoisted in), what the other log said in it, since the tick
+        `before`, is shown as well: that he was lost with her, and who commands now."""
         log = self.world.log
         if log is not self._log:
             self._log.unsubscribe(self._on_event)
             log.subscribe(self._on_event)
             self._log = log
+            for e in log.since(before) if before is not None else ():
+                self._on_event(e)
 
     def held_for(self) -> str | None:
         """In lockstep, the station whose door has the floor, which the clock waits for."""
@@ -1042,12 +1046,13 @@ class Driver(FaultKeeper):
         for _ in range(n):
             if self.held_for() is not None:
                 break  # lockstep: the World waits for the door that has the floor
+            before = int(self.world.clock.tick)
             try:
                 self.world.tick()
             except Exception as e:  # noqa: BLE001  (kept, written and said)
                 self._held_by(e)
                 break
-            self._follow_log()
+            self._follow_log(before)
             self._ticks_since_snapshot += 1
             if self._alarm is not None:
                 self._station_heard()  # the alarm's easing says it; a station's is past

@@ -2939,6 +2939,8 @@ armament:
       source: James, Naval History vol. 1, Abstract No. 1 (page image); RMG ZAZ0890, the armament block
         (read); Lavery, The 74-Gun Ship Bellona (1985), p. 21, Tables 17-18 (read (owner's book)); Adye
         1804 pp. 72 and 155, the pieces; Falconer 1780 (QUARTERS) and Douglas 1829 (art. 136), the crews
+      # Red, as a navy's are (the owner's V-g80): the Navy's establishment (James vol. 1, Abstract No. 1).
+      carriages: red
       guns:
       # The lower deck's twenty-eight long 32-pounders, fourteen a side: the 9 ft 6 in gun of 55 cwt (Adye 1804 p. 155; Lavery 1985 p. 21, Table 17, 1760-1812; answer 12), each on its port, its x and its sill to the centimetre (Bel-D §5.2); thirteen men to the pair, who fight whichever side bears (Falconer 1780, QUARTERS). Numbered by deck from forward, each deck from No. 1 as the period numbered each deck, a gun at a time, where a pair here keeps one number (the Regulations 1808 printing, the Gunner, p. 215: Bel-D §5.2, B7.d).
       - id: gun.lower.1.starboard
@@ -3793,6 +3795,8 @@ armament:
         vol. 1 p. 256 and Abstract No. 3, page images); Lavery 1985 p. 21, Tables 17-18 (read (owner's
         book)); Adye 1804 pp. 72 and 155, the pieces; Falconer 1780 (QUARTERS) and Douglas 1829 (art.
         136), the crews
+      # Red, as a navy's are (the owner's V-g80): the Admiralty Order of 19 November 1794 (James vol. 1).
+      carriages: red
       guns:
       # The lower deck's twenty-eight long 32-pounders, fourteen a side: the 9 ft 6 in gun of 55 cwt (Adye 1804 p. 155; Lavery 1985 p. 21, Table 17, 1760-1812; answer 12), each on its port, its x and its sill to the centimetre (Bel-D §5.2); thirteen men to the pair, who fight whichever side bears (Falconer 1780, QUARTERS). Numbered by deck from forward, each deck from No. 1 as the period numbered each deck, a gun at a time, where a pair here keeps one number (the Regulations 1808 printing, the Gunner, p. 215: Bel-D §5.2, B7.d).
       - id: gun.lower.1.starboard
@@ -4743,6 +4747,8 @@ armament:
         6 January 1812, after TNA ADM 160/54 (p. 23; read (owner's book)); the order of 17 March 1797
         (James, Naval History vol. 2 pp. 119-120, read (OCR)), the places; Adye 1804 pp. 72 and 155, the
         pieces; Falconer 1780 (QUARTERS) and Douglas 1829 (art. 136), the crews
+      # Red, as a navy's are (the owner's V-g80): the Navy's, the Bellona's at Chatham (Lavery 1985 p. 22).
+      carriages: red
       guns:
       # The lower deck's twenty-eight long 32-pounders, fourteen a side: the 9 ft 6 in gun of 55 cwt (Adye 1804 p. 155; Lavery 1985 p. 21, Table 17, 1760-1812; answer 12), each on its port, its x and its sill to the centimetre (Bel-D §5.2); thirteen men to the pair, who fight whichever side bears (Falconer 1780, QUARTERS). Numbered by deck from forward, each deck from No. 1 as the period numbered each deck, a gun at a time, where a pair here keeps one number (the Regulations 1808 printing, the Gunner, p. 215: Bel-D §5.2, B7.d).
       - id: gun.lower.1.starboard
@@ -5695,6 +5701,7 @@ boats:
   oars: 10
   crew: 11
   tons: 2.1
+  file: data/ships/boat-launch-31.yaml
 # Table 5's larger pinnace, of 32 ft, the captain's boat, doing the barge's work and filed as the barge (judgement, Bel-D §7; the owner's 'six or seven, with a barge', answer 13).
 - id: barge
   kind: barge
@@ -5703,6 +5710,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.7
+  file: data/ships/boat-barge-32.yaml
 # The pinnace, Table 5's smaller, of 28 ft.
 - id: pinnace
   kind: pinnace
@@ -5711,6 +5719,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.2
+  file: data/ships/boat-pinnace-28.yaml
 # The first of two cutters of 25 ft.
 - id: first_cutter
   kind: cutter
@@ -5719,6 +5728,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The second cutter of 25 ft.
 - id: second_cutter
   kind: cutter
@@ -5727,6 +5737,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The small cutter of 18 ft, the boat at the stern davits (judgement in the place).
 - id: small_cutter
   kind: cutter
@@ -5735,6 +5746,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-cutter-18.yaml
 # Her own figure for an evolution's timing, over its file's (the runner's): lying a-try, the helm a-lee 20 degrees where the evolution's file gives 5, the figure that brings her up from way on in a gale to six points with under 2 knots of way once what it hands is furled, where at 5 she lay eight points off at 3.5 knots; from rest she lies five points as before (measured: docs/dev/TuningNotes.md; judgement).
 timing:
   lie_a_try:

@@ -2713,6 +2713,8 @@ armament:
         fit's quarterdeck is from memory and INCORRECT against it, pending correction); Lavery, Arming
         and Fitting, the carronade establishment of 1794-5 and the Ordnance's allowance; Douglas 1820,
         the crews
+      # Red, as a navy's are (the owner's V-g80): the Navy's Amazon class (Winfield p. 143).
+      carriages: red
       guns:
       # The upper deck's twenty-six long 18-pounders, thirteen a side (Winfield, the Amazon class's establishment; UNVERIFIED from memory): the 9 ft gun of 42 cwt (Blomefield's pattern, from memory), about nine feet apart from 54 ft before midships to 54 ft abaft (judgement; the class's draught has its ports 9 ft 9 in apart, recorded in hull.profile.ports_m's note, not moved), each height the draught's sill at the gun's own x; a crew of ten to the pair, who fight whichever gun bears (Douglas 1820, the exercise; the rule in tools/gen_ships.py gun_crew).
       - id: gun.1.starboard
@@ -3234,6 +3236,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.7
+  file: data/ships/boat-barge-32.yaml
 # The pinnace, eight oars (Falconer, PINNACE).
 - id: pinnace
   kind: pinnace
@@ -3242,6 +3245,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.2
+  file: data/ships/boat-pinnace-28.yaml
 # The first cutter, 0.9 of the launch (Luce's rule).
 - id: first_cutter
   kind: cutter
@@ -3259,6 +3263,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The jolly boat, the small boat at the stern davits (judgement in the size).
 - id: jolly_boat
   kind: jolly boat
@@ -3267,3 +3272,4 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-jolly-boat-20.yaml
