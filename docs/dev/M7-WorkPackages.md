@@ -20707,3 +20707,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Fault 575 numbered:** a far captain looks by the followed hull's visibility. Apart, and measured before it is built.
 - **For the ships session:** nothing new; nudge 888 is your word to brief the engine session.
 - Next free fault: 576. Next free truth: 7-1200.
+
+#### Nudge 890 (1 January 2027, 02:49 UTC): FAULT 564's SECOND READER; FAULTS 576 AND 577
+
+- **The door's reader's VERDICT-58 on 9c6ef321e (carried fault 564): no must of its own; the first reader's must (an unfilled seat) stands.** In 564's entry. Two roads still wrong on both trees are numbered 576 (the director's own tool; a scenario's `unseat`), and a fault beside it 577 (two seats of one model in one other ship, by the transcript). All to package 148.
+- **For the ships session:** nothing new; nudge 888 is your word for the sweeps.
+- Next free fault: 578. Next free truth: 7-1200.
