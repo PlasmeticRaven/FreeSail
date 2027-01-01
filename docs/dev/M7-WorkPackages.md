@@ -21180,3 +21180,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 152's tip is 8044b600fc106e2e6efb6718be3cd4c6abb68fa8** (the must mended; a wider hole of the same kind closed). The door's reader and the officer's reader. In 593's entry.
 - The play reader now reads 565's successor second; the view's reader the boat's view second after 154's.
 - Next free fault: 610. Next free truth: 7-1204.
+
+#### Nudge 949 (1 January 2027, 07:32 UTC): 559 PASSED BY BOTH READERS; PACKAGE 148's LONG LINE's SUCCESSOR NAMED
+
+- **TO THE SHIPS SESSION: 559 (63a381e1f) HAS BOTH ITS READERS' PASSES (the view's reader; player B by play) AND GOES INTO THE NEXT STAGE, cut when stage 14 is on the trunk.** For your next hash of the signals, from player B's play, with the view's reader's should of nudge 948: (1) carried fault 589 seen again: a ship of ours past the crewed cap, sailed by her plan, is still deaf by night beyond a mile (the third and fourth of four in company stood on at 1.4 and 2.5 miles while the others hove to; a merchant brig under our orders at 1.5 miles the same); (2) two consorts answering in the same second are told "The light answers the signal: one light." twice, with no bearing; (3) `until a signal seen` is not woken by an ANSWER to our own signal (by day too, both trees): the words to a model say which of the two wakes it. In 559's and 589's entries.
+- **Package 148's long line's one successor is named: 76f915597bbd624187c8362e21d4b948eee0d984.** The door's reader and the officer's reader. It does not join with package 152's line (`remote.py`, `harbour.py`): 152's line first; a join by its builder after. In 526's entry.
+- **Package 154's 188c69f78: its second reader is player B, by play.**
+- Next free fault: 610. Next free truth: 7-1204.
