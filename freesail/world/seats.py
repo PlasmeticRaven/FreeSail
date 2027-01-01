@@ -1191,13 +1191,11 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
 
 
 def _at_the_hull_its_door_came_to(world: Any, seat: dict[str, Any]) -> None:
-    """At its admission a seat of the player's own ship is at the hull its door has come to
-    (both readers' must on 3b2c8e786). A door that names no ship is put at the hull followed
-    when it comes: with the captain in his launch, or in command of another ship since the
-    order, that is not the hull the seat was held on, and the seat looked for its station
-    aboard the first, found none held, and "ended" within the minute while its model went on
-    under no budget. The budget is counted where the model sits."""
-    if seat.get("hull") and _hull_id(world):
+    """A seat whose hull is gone from the game before its door comes (ordered in a boat since
+    hoisted in) is, at its admission, at the hull its door has come to: its budget is counted
+    where its model sits, and not by nothing. A seat whose hull is in the game is not moved:
+    the desk seats its door aboard her (`remote.Desk._aboard_the_seats_ship`)."""
+    if seat.get("hull") and _hull_id(world) and hull_of_seat(world, seat) is None:
         seat["hull"] = _hull_id(world)
 
 
@@ -1432,6 +1430,14 @@ def enforce(world: Any) -> None:
     now = world.clock.tick
     for key, seat in list(seats.items()):
         h = holder_of_seat(world, key, seat)
+        on = getattr(h, "world", None)
+        if on is not None and on is not world_of(world) and on is not getattr(world, "own", None):
+            # a station of a hull that is not the one followed: her second came before this
+            # look, and a replay by the acts gives what the station was given in it here
+            # (carried fault 658); nothing in play
+            from freesail.core import acts
+
+            acts.given_before_the_look(on, h.station.name)
         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
         if seat.get("admitted") is not None:
             # the time its station stood released since the last look is none of a session's

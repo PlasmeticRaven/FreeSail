@@ -136,6 +136,20 @@ def stood_down_in_the_tick(hull: Any, station: str) -> None:
         give(hull, station)
 
 
+def given_before_the_look(hull: Any, station: str) -> None:
+    """The minute's keeping of the director's seats is about to look at a station of a hull
+    that is NOT the one followed (another ship's captain; the player's own ship while he is in
+    his launch). In play that hull's second is a part of the followed hull's and comes before
+    the look: a sample the station was given in this second was counted by it. A replay by
+    the acts gives a station's acts between two ticks, so the look came first, found the
+    budget unspent, and the seat "ended, its station released" a minute late where the play
+    said its budget was spent (carried fault 658). Here the replay gives the station's acts of
+    this second that came before the look: all but its release, which is the look's own."""
+    give = getattr(_IN_THE_TICK, "before", None)
+    if give is not None:
+        give(hull, station)
+
+
 def hull_id_of(world: Any) -> str:
     """The hull a station acts on, by id: "" for the followed hull (the player's ship), so
     that every entry of hers reads as it did; another hull's id for a station on her

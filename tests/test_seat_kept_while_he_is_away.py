@@ -63,7 +63,7 @@ def _seated(tmp_path: Path, budget: str) -> tuple[Game, Any, Any]:
     driver.tick(600)
     if budget:
         _ordered(g, budget)
-        _door_comes(g)
+        g.session = _door_comes(g)
     ship = w.own
     return g, ship, ship.agents.get(OFFICER)
 
@@ -74,13 +74,13 @@ def _ordered(g: Game, budget: str) -> None:
     assert e.data["result"] == "done", e.text
 
 
-def _door_comes(g: Game) -> str:
-    """The seat's session comes, by a bridge of the tests', and stands by. What it was told."""
+def _door_comes(g: Game) -> GameClient:
+    """The seat's session comes, by a bridge of the tests', and stands by. Its client."""
     client = GameClient("http://localhost:8000", "officer", http=g.http)
     b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
-    told = read_whole(b, b.serve("state", {}))
+    read_whole(b, b.serve("state", {}))
     b.serve("stand_by", UNTIL)
-    return told
+    return client
 
 
 def _into_the_launch(g: Game, ship: Any) -> Any:
@@ -215,13 +215,14 @@ def test_a_seat_given_up_while_he_is_away_is_the_ships_and_is_said_so(tmp_path):
     assert _log_words(w)[-1] == f"The seat at {held} given up (the director's word)."
 
 
-def test_a_door_that_comes_while_he_is_away_is_counted_where_it_sits(tmp_path):
+def test_a_door_that_comes_while_he_is_away_is_seated_aboard_the_seats_ship(tmp_path):
     """Both readers' must on the first mend: the seat ordered aboard, the captain gone to his
-    launch, and THEN the seat's door comes. A door that names no ship is put at the hull
-    followed: it sits at the launch's officer, admitted under the seat. The seat looked for it
-    aboard the ship and "ended, its station released" within the minute, the model asked on
-    under no budget. The seat is at the hull its door came to, is counted there, and stands the
-    station down at its hour; by both roads of a replay the same."""
+    launch, and THEN the seat's door comes. A door that names no ship was put at the hull
+    followed: it sat at the launch's officer, admitted under the seat, while the seat looked
+    for it aboard the ship and "ended, its station released" within the minute, the model
+    asked on under no budget. The desk seats it aboard the ship the seat is held on (the door's
+    reader's road): it is counted there, and stood down at its hour; by both roads of a replay
+    the same."""
     g, ship, _ = _seated(tmp_path, "")
     w = g.world
     _ordered(g, "1 hours")
@@ -232,9 +233,11 @@ def test_a_door_that_comes_while_he_is_away_is_counted_where_it_sits(tmp_path):
     seat = director_seats(w)[KEY]
     assert seat.get("admitted") is not None, "its door is admitted under the seat"
     admitted = seat["admitted"]
-    assert seat["hull"] == boat.id
-    officer = boat.agents[OFFICER]
+    assert w.own is boat and seat["hull"] == ship.id
+    officer = ship.agents[OFFICER]
     assert seats.holder_of_seat(w, KEY, seat) is officer and officer.model_name == WEIGHTS
+    assert not officer.agent.released
+    assert boat.agents.get(OFFICER) is None  # and nobody of it sits in the launch
     for _ in range(5):
         g.driver.tick(60)
         assert KEY in director_seats(w) and not officer.agent.released, _log_words(w)[-2:]
@@ -278,3 +281,66 @@ def test_a_seat_ordered_from_the_launch_whose_door_comes_when_he_is_back(tmp_pat
         assert KEY in director_seats(w) and not officer.agent.released, _log_words(w)[-2:]
         assert seats.holder_of_seat(w, KEY, seat) is officer
     assert not any(ENDS in line for line in _log_words(w))
+
+
+def test_a_seat_held_again_while_he_is_away_counts_its_door(tmp_path):
+    """The door's reader's second way in: the seat's session ended and the seat kept in the
+    book; the captain in his launch; `seat again:` and then its door. It is seated aboard the
+    ship, under the seat held again, and counted on from where it stood."""
+    g, ship, officer = _seated(tmp_path, "500 samples")
+    w = g.world
+    g.driver.tick(120)
+    g.session.release("its session ended")
+    g.driver.tick(120)
+    assert KEY not in director_seats(w) and KEY in w.director_seats_ended
+    boat = _into_the_launch(g, ship)
+    g.driver.tick(60)
+    with g.driver.lock:
+        e = w.world_order("seat again: officer", "the director")
+    assert e.data["result"] == "done", e.text
+    assert director_seats(w)[KEY]["hull"] == ship.id
+    _door_comes(g)
+    assert w.own is boat and boat.agents.get(OFFICER) is None
+    assert ship.agents[OFFICER] is officer and not officer.agent.released
+    for _ in range(5):
+        g.driver.tick(60)
+        seat = director_seats(w).get(KEY)
+        assert seat is not None, _log_words(w)[-2:]
+        assert seats.holder_of_seat(w, KEY, seat) is officer and not officer.agent.released
+    assert seats.used_words(w, KEY, director_seats(w)[KEY]).endswith("of 500 samples")
+
+
+def test_a_seat_of_samples_spent_on_the_minute_while_he_is_away_replays_by_both_roads(tmp_path):
+    """Carried fault 658, on the road this mend opens: the ship's second is a part of the
+    launch's while he is in her, and comes before the minute's look; a sample given her
+    officer on the minute (a stand-by until a bell) was counted by that look, and the seat
+    stood down as spent. A replay by the acts gave the sample after the look: the seat was
+    not stood down there, and "ended, its station released" a minute late."""
+    g, ship, _ = _seated(tmp_path, "")
+    w = g.world
+    _ordered(g, "3 samples")
+    client = GameClient("http://localhost:8000", "officer", http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    b.serve("stand_by", UNTIL)
+    officer = ship.agents[OFFICER]
+    boat = _into_the_launch(g, ship)
+    g.driver.tick(30)
+    read_whole(b, b.serve("state", {}))  # told that the captain has left her: its second sample
+    b.serve("stand_by", UNTIL)
+    assert officer.agent.samples == 2
+    while not officer.agent.released:
+        assert w.clock.tick < 6 * 3600, "eight bells are struck within four hours"
+        g.driver.tick(60)
+    assert w.own is boat and officer.agent.samples == 3
+    assert officer.agent.released_tick % 60 == 0  # on the minute, by the look of that second
+    assert KEY not in director_seats(w)
+    assert "the director's budget of 3 samples is spent" in _log_words(w)[-1]
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert _log_words(copy) == _log_words(w), road
+        assert not director_seats(copy) and not copy.director_seats_ended, road
+        if road == replay.BY_ACTS:
+            assert copy.save()["station_acts"] == data["station_acts"], road
