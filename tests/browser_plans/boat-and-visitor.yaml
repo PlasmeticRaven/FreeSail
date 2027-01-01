@@ -22,7 +22,7 @@ steps:
   - {label: "IN THE BOAT"}
   - {say: go to the boat, expect: answered}
   - {tick: 30}
-  - {drawn: a boat under oars, absent: viewed from}  # package 109: no rig drawn for her
+  - {drawn: "the Amazon's launch", absent: no rig}  # the boat he is in, drawn (was undrawn)
   - where am I
   - the time
   - {say: set plain sail, expect: answered}

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 11:08 UTC (NUDGE 987 IS TO YOU: package 151's bundle 4e66a5657 is named and meets your boats' bundle 2830b4666 in three files: yours goes to the trunk first; AND A QUESTION: in the merchant brig and the polacre the tow and the kedge are now the jolly boat's: is that wrong enough by the sea to mend, and whose is it. NUDGE 985: c70e58a40 (565) taken as named, player A alone.) Nudge number: 987.
+Latest note: 2027-01-01, 15:25 UTC (NUDGE 1023 IS TO YOU: PLAYER B ON 639601535: NOT YET, ONE MUST IN 617 (with the wind abaft her beam she is held for a reason that is not so, and is sent from one tack to the other as she sheers); 613 AND 618 HOLD. With the chart's reader's must (nudge 1022) it is one cure: one successor. THE GUNS e345b199c HAVE BOTH PASSES (the view's reader; the door's reader on older saves): name your join with the boats for stage 20.) Nudge number: 1023.

@@ -68,10 +68,11 @@ SERVED = frozenset(
     snap.hoists.flags.words snap.hoists.flags.drawing
     snap.dressed snap.lights
     snap.night_signals snap.night_signals.shown snap.night_signals.since
-    snap.night_signals.breaks_out""".split()
+    snap.night_signals.breaks_out
+    snap.oars.number snap.oars.out snap.oars.manned snap.oars.stroke""".split()
 )
 DRAWN = frozenset(
-    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations
+    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m
