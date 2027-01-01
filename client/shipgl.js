@@ -1376,6 +1376,72 @@
     return out;
   }
 
+  // -- the guns and the ports' lids as solid things (the owner's V-g51) -------------------------
+  //
+  // What projection.js gives of them (`gunSolid`, `lidSolid`: triangles in her own axes, each corner
+  // with its normal, and the ropes as lines) laid as the rest of her is. All of it is in this block;
+  // `laid` calls `solidly`, once.
+
+  // what was laid of a solid, by the triangles it was laid from: a gun has hundreds and seldom
+  // moves, so its vertices are kept while it stands, and only its figure's number is written anew
+  var solidsLaid = typeof WeakMap === "function" ? new WeakMap() : null;
+
+  /** The triangles `of` ([x, y, z, its normal's three, ...]) in the ink `ink` as fill vertices of the
+   *  figure numbered `num`, put on the end of `into`: closed all round, so lit as they stand and seen
+   *  from every way; heeled with her; cut at the water where `sea` is 1. */
+  function solidInto(into, of, ink, alpha, sea, num) {
+    var n = (of.length / 6) * FILL_FLOATS, o = into.n, key = [ink, alpha, sea].join(), kept = solidsLaid && solidsLaid.get(of);
+    if (!kept || kept.key !== key) {
+      var b = new Float32Array(n); // a fill vertex's layout is FILL_LAYOUT's
+      for (var i = 0, k = 0; i < of.length; i += 6, k += FILL_FLOATS) {
+        b[k] = of[i];
+        b[k + 1] = of[i + 1];
+        b[k + 2] = of[i + 2];
+        b[k + 3] = ink[0];
+        b[k + 4] = ink[1];
+        b[k + 5] = ink[2];
+        b[k + 6] = alpha;
+        b[k + 11] = sea;
+        b[k + 14] = of[i + 3];
+        b[k + 15] = of[i + 4];
+        b[k + 16] = of[i + 5];
+        b[k + 17] = SOLID;
+      }
+      kept = { key: key, laid: b };
+      if (solidsLaid) solidsLaid.set(of, kept);
+    }
+    if (o + n > into.a.length) {
+      var a = new Float32Array(Math.max(into.a.length * 2, o + n));
+      a.set(into.a.subarray(0, o));
+      into.a = a;
+    }
+    into.a.set(kept.laid, o);
+    for (var j = o + 13; j < o + n; j += FILL_FLOATS) into.a[j] = num;
+    into.n = o + n;
+  }
+
+  /** The figure `f`, drawn by its class as `st` and numbered `num`, laid as the solid it gives: into
+   *  `fill` its triangles, the dark of a gun's bore in its muzzle's edge's colour, and where `fine`
+   *  (her own ship and one near) into `stroke` its ropes. False where it gives none to lay, and its
+   *  plate is laid as any other figure's. */
+  function solidly(f, st, sea, num, fine, fill, stroke) {
+    var solids = f.solid(fine), ink = f.part === "muzzle" ? st.stroke : st.fill;
+    if (!solids) return false;
+    if (!ink) return true; // the stylesheet gives it no colour
+    solids.forEach(function (of) {
+      solidInto(fill, of, ink, ink[3] * st.opacity, sea, num);
+    });
+    (fine && f.ropes ? f.ropes() : []).forEach(function (rope) {
+      var s = styleOf("polyline", "gun rope " + rope.of), c = s.stroke;
+      if (!c) return;
+      for (var i = 0; i + 1 < rope.pts.length; i++) {
+        var a = rope.pts[i], b = rope.pts[i + 1]; // a stroke's layout is SEG_LAYOUT's
+        stroke.push([a[0], a[1], a[2], b[0], b[1], b[2], s.width, c[0], c[1], c[2], c[3] * s.opacity, 0, 0, 0, 0, 0, sea, 0, num, 0, 0, 0]);
+      }
+    });
+    return true;
+  }
+
   /** The figures numbered `idx` of `skeleton` as triangles and segments: {fill, stroke, clear,
    *  rods, rodList}, where `clear` holds the strokes drawn through (their opacity under one) and
    *  `rods` each spar as a round thing for the sun. `opts.noLines` leaves the lines out, and
@@ -1518,6 +1584,7 @@
         outline(ring, false, OUTLINE_LAYER, true);
         return;
       }
+      if (f.solid && solidly(f, st, sea, num, !opts.noLines && opts.guns !== "far", fill, stroke)) return;
       var pts = f.pts;
       if (!pts || pts.length < 2) return;
       var closed = c[0] === "polygon";

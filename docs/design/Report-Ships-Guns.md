@@ -1,0 +1,168 @@
+# Report: the ships' guns (`claude/ships-guns`)
+
+The plan is `docs/design/Plan-Ships-Guns.md`. The newest entry is first.
+
+## 1 January 2027, evening: the carriages' colour by who supplied the guns (V-g80), and two looks
+
+**The colour is built** as the owner decided it. A set of guns says it itself, `carriages: red` on
+the fit in the ship's file (`armament.fits.<name>`), written by the generator from one table,
+`NAVY_SUPPLIED`; a set that says nothing has plain wood, and a colour of the owner's choosing would
+be a third word. It follows the guns: nothing of who holds the ship is asked. Swivels' stocks and a
+pivot's slide go with their set. The picture: `pictures/ships-guns/carriages-by-supplier.webp`.
+
+- **Older saves**: a set saved before the word is given her file's as the save is opened, and nothing
+  is said. Tested on the razee's real save from before.
+- **A stranger's carriages** are seen by how near she is, by the lead's ruling (nudge 983): within the
+  1,500 m at which her lines and her oars are served, whether or not her colours are made out, and
+  beyond it not at all. Tested each way, of a ship awake and of a far one. Nothing in words comes of
+  it: a test holds that no reading, hail, order or line of the log reads the word. One field more,
+  `carriages`, in what a ship in sight is served, and in the exact list of
+  `tests/test_ships_in_sight.py`.
+- **No figure of the physics reads it.** The ship files differ from before by that word and its note
+  alone, in twelve files. That no pinned day moves is being shown by the whole fast tier on the three
+  Linux shards, with no pin touched, and by the slow tests.
+
+**Every ship's every set** (36; 24 red). "Doubtful" is for the ships session to settle with the
+owner; each stands as the table has it until then.
+
+| Ship | Set | Carriages | Why | |
+|---|---|---|---|---|
+| bilander | armed merchant | plain wood | a merchantman's own guns (Lloyd's Register 1779 and 1782) |  |
+| brig | diligence class 1796 | red | the Navy's Diligence class (Winfield) |  |
+| coastguard-tartane | long guns | plain wood | a guarda-costa's: the King's, but a revenue cruiser and not the navy's (Chapman's plate names no owner) | **doubtful**: her file calls her "a King's tartane"; whether her guns were the navy's is not read |
+| corvette-20 | danish 1807 | red | the Danish navy's, as her papers of 1807 have her (Roos 1957 p. 94) |  |
+| corvette-20 | as captured 1809 | red | a navy's ship's, as she was taken (Winfield et al. 2023 p. 930, who names no source for it) | **doubtful**: the book gives no source for the set; a navy's either way, if it was hers |
+| corvette-20 | carronadas de a 30 1810 | red | the Spanish navy's own plan of her (BVD 1037832) |  |
+| corvette-20 | 1817 | red | the Spanish navy's, her armament of 1817 (Winfield et al. 2023 p. 930) |  |
+| cutter | carronades | red | the Admiralty's fit of 1805 (Winfield) | **doubtful**: her source is for the Admiralty's cutters and the hired ones alike; a hired cutter's guns were partly her owner's |
+| cutter | long guns | plain wood | "the revenue and hired cutters' fit" of her own file: the customs' or a private owner's | **doubtful**: the revenue was the Crown's service, if not the navy; a hired cutter's were her owner's or the Ordnance's |
+| frigate-36 | amazon class 1795 | red | the Navy's Amazon class (Winfield p. 143) |  |
+| hermaphrodite-brig | as taken 1814 | plain wood | an American privateer's own, as she was taken | **doubtful**: the count is the Admiralty's record of her, judged to be as taken and not as the Navy rearmed her |
+| lugger | gun lugger 1795 | plain wood | the sheet of a gun lugger taken off at Portsmouth Yard in 1795 (ZAZ6306), which the game gives to a privateer | **doubtful**: drawn in a Navy yard as a gun lugger, so the sheet's guns were a navy's; but the game's ship is a privateer |
+| merchant-brig | merchant | plain wood | a trader's few guns (judgement) |  |
+| merchant-xebec | armed merchant | plain wood | a trader's guns (judgement) |  |
+| polacre-of-war | spanish navy 1800 | red | the San Josef, 'the Spanish national polacre-ship' (James vol. 3) |  |
+| polacre-of-war | spanish navy 1818 | red | the Spanish navy's Angel de la Guarda (Winfield et al. 2023) |  |
+| polacre | armed trader | plain wood | an armed trader's (James vol. 4 p. 346) |  |
+| privateer-schooner | long tom | plain wood | a privateer's, the owner's own loadout |  |
+| privateer-schooner | letter of marque | plain wood | a letter of marque's, the Lynx's (Chapelle 1930) |  |
+| razee-44 | as razeed 1795 | red | the Navy's establishment of her as a frigate (Winfield p. 99) |  |
+| razee-44 | as carried 1796 | red | the Navy's, as Pellew had her at the Virginie (James vol. 1 p. 361) |  |
+| seventy-four | arrogant class 1793 | red | the Navy's establishment (James vol. 1, Abstract No. 1) |  |
+| seventy-four | arrogant class 1795 | red | the Admiralty Order of 19 November 1794 (James vol. 1) |  |
+| seventy-four | as the bellona 1812 | red | the Navy's, the Bellona's at Chatham (Lavery 1985 p. 22) |  |
+| sixty-four | ardent class 1784 | red | the Navy's Ardent class as built (Winfield p. 99) |  |
+| sixty-four | ardent class 1794 | red | the Navy's Ardent class from 1794 (Winfield p. 99) |  |
+| smack | culloden 1746 | red | the Navy's smack Culloden (Charnock 1802 vol. III p. 274) | **doubtful**: the Navy's smack by her source; two small guns over a fishing smack's rail |
+| three-decker | concepcion 1797 | red | the Spanish navy's establishment of 112 (Winfield et al. 2023 p. 407) |  |
+| three-decker | concepcion 1809 | red | the Spanish navy's, as altered at Ferrol (Winfield et al. 2023 p. 407) |  |
+| topsail-schooner | letter of marque | plain wood | a letter of marque's, the Lynx's (Chapelle 1930) |  |
+| topsail-schooner | musquidobit 1813 | red | the Navy's arming of H.M. schooner Musquidobit (Winfield p. 335) | **doubtful**: the Navy's arming of a taken privateer; her 6-pounders may have been her own |
+| xebec | cazador 1759 | red | the Spanish navy's Cazador class (Winfield et al. 2023) |  |
+| xebec | regulation 1752 | red | the Spanish navy's Regulation of 1752 (Winfield et al. 2023) |  |
+| xebec | regulation 1752, of 18 | red | the Spanish navy's Regulation of 1752 (Winfield et al. 2023) |  |
+| xebec | africa 1799 | red | the Spanish navy's xebec África (James 1837 vol. II p. 365) |  |
+| xebec | privateer | plain wood | a privateer's, the César's (James vol. V p. 128) |  |
+
+**The guns looked at with a port cut through** (in the builder's test page alone, on the frigate's two
+decks, the brig's bow and the corvette's quarter, from within and from without): each carriage's and
+slide's front stands inside her side and each breeching is made fast beside the port. Two things came
+of it. A ring bolt now stands at least 12 cm clear of its port's edge. And **an open lid lay on its
+gun**: at 70 degrees nine of the fourteen ships had a gun that touched its lid or passed through it, by
+up to 7 cm. Lids are now hauled up to 80 degrees, where every gun clears, and a test holds it.
+
+**The browser tests, slow ones too**, on the draft as first pushed: 484 passed, 1 failed, 1 skipped. The
+failure was the depth checker's, which judged a gun on its old flat plate where the view lays the
+solid; it now judges a gun and an open lid on what is laid, as it does a sail held by its mast. Its
+bound and its tolerance are as they were.
+
+**Run again on the colour's state (33aa4856)**, the view's browser tests, the saves' and the guns', slow
+ones too: 823 passed, 1 skipped. After the lead's ruling on strangers, the carriages' and the ships in
+sight's tests again: 28 passed. **Still to run for A**: everything on the merge with the trunk once the
+boat's view is there, and the three Linux shards on that hash, each log read. A is not named.
+
+**Piece B** waits for the owner's answer and stays off the branch. Its fast tier is running in the
+builder's own copy, to find every pin that moves.
+
+## 1 January 2027, later: the frigate's quarterdeck prepared (piece B, not named, not on the branch)
+
+**For the owner, as a change to the game.** The 36-gun frigate gets the guns her source gives her.
+Nothing is laid: the change stands in the builder's own copy until the sweeps and fault 613's mend
+are on the trunk.
+
+| | As she is | To her source |
+|---|---|---|
+| Quarterdeck | eight 32-pounder carronades, two 9-pounders | six 32-pounder carronades, **eight 9-pounders** |
+| Pieces in all | 40 | 44 |
+| Her broadside, one side's guns | 412 lb | 407 lb |
+| The same as the game weighs a ship against her (every chaser counted) | 421 lb | 416 lb |
+| Gun crews manned at quarters | 21 | 23 |
+| Men at the guns | 176 | 192 |
+| Men left for the sails at quarters | 44 | **28** |
+| Her company | 264 | 264 |
+| Cartridges for the 9-pounders | 316 | 790 |
+| Cartridges for the carronades | 790 | 632 |
+| Round shot, 9-pounder | 240 | 600 |
+| Round shot, 32-pounder | 600 | 480 |
+| Powder below, beyond the cartridges | 77 barrels | 82 barrels |
+| Men filling cartridges | 10 | 11 |
+| The guns' weight | 68 tons | 74 tons |
+
+- **How she fights.** Her broadside is 5 lb lighter and reaches farther: three more long guns a side,
+  one carronade fewer. **The sixteen men more at the guns come from the sail trimmers**, by the rule
+  her file already states (the company less the guns of a side and the two at the wheel), so she works
+  her sails with fewer hands while she fights. No man is added to her.
+- **Her weight.** The guns' six tons more change nothing in how she sails or floats: her
+  displacement is filed by itself, and no gun's weight enters it. It enters what a prize court gives
+  for her guns, and how long a gun takes to work.
+- **Where each piece stands**, a side, from forward:
+
+| Pair | Place (from midships) | Piece | Why |
+|---|---|---|---|
+| 14 | 4.0 m abaft | carronade | **Judgement: no sheet draws a port here.** |
+| 15 | 6.35 m | 9-pounder | her sheets' sixth port, a gun port |
+| 16 | 9.01 m | 9-pounder | the fifth, a gun port |
+| 17 | 12.02 m | carronade | the fourth, a carronade port |
+| 18 | 14.90 m | 9-pounder | the third, a gun port |
+| 19 | 18.18 m | 9-pounder | the second, a gun port |
+| 20 | 21.49 m | carronade | the first from aft, a carronade port |
+
+  Her class's sheets draw **six** ports a side on the quarterdeck, looked at again on ZAZ2561 and
+  ZAZ2565 and measured earlier on six sheets (`ships-design/pages-zaz2587.md` §7.2): four are 2 ft
+  3 in wide with sills 18 1/2 in over the deck, two are 3 ft wide with sills 11 1/2 in over it. That
+  the narrow ones are for long guns and the wide for carronades is judgement, by Steel's sizes. So
+  eight 9-pounders and four carronades have their own ports, and one carronade a side has none. The
+  only stretch of bulwark with room for it is the 3.7 m of whole bulwark between the sixth port and
+  the break of the deck; the Greenwich model of about 1801 has the same plain stretch there. The
+  forecastle's pair of carronades becomes No. 21.
+- **One departure kept**: the file has one size of port for a whole deck, so a carronade's port is
+  drawn at the gun port's size, 2 ft 3 in, where the sheet has 3 ft. It wants a key in the schema.
+- **Older saves.** A game saved before the change, with her guns cast loose, was opened by the new
+  code: she keeps her forty guns where they stood, each drawn in its own port, and sails on. Nothing
+  is given to her, so nothing is said.
+- **The generator** writes the change into her file alone: every other ship's file comes out byte
+  for byte as it was.
+- **Truths and pins.** Certain to move: her broadside of 421 lb pinned in `tests/test_neufchatel.py`,
+  and the forty guns listed in `tests/test_hull_frigate.py`. The truth that weighs her against the
+  razee already allows 416 to 421. The pinned days she fights are being measured; the whole list, old
+  beside new, comes with the named hash.
+
+## 1 January 2027: the reading, the plan and the first pictures
+
+- **Base.** Cut from the trunk at f9174eb4, with `origin/claude/ships-boat-look` (978512ee) merged.
+- **Piece A is drafted for every ship and shown**; nothing is named. The plan has the pictures, the
+  measures of fault 466 before and after, the frame's time before and after, and every function
+  changed.
+- **One question for the owner**: the carriages in plain wood, as now, or in dull red (since decided:
+  V-g80, above).
+- **Run so far**, by the builder, on the draft: the new `tests/test_guns_drawn.py`, 34 passed. On
+  earlier states of the same draft: the action, ports, plates, eye, rounds, scene and ships-in-sight
+  tests, 326 passed and 14 failed, all fourteen one slip (a page with no stylesheet), mended, and that
+  file then 18 passed; the depth checker, the boat's view, the told picture and the mends of package
+  109, 50 passed. **Not run yet**: the slow tests, the remaining browser tests, the whole suite and
+  GitHub's shards.
+- **References.** Seen: the Greenwich model of a 36-gun frigate, the *Hermione*'s waist, and the
+  sheets ZAZ2561, ZAZ2564 and ZAZ2565 at the size Greenwich shows on its pages. **Not seen**: the
+  *Unicorn*'s gun deck, which Wikimedia refused to this machine (too many requests). No other
+  reference was used. None is in the repository.
+- **Piece B**: see the entry above.

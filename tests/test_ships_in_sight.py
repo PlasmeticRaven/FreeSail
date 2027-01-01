@@ -58,7 +58,7 @@ SERVED = frozenset(
     snap.sails.shifting snap.sails.sheet_side
     snap.spars.id snap.spars.class snap.spars.state snap.spars.brace_angle snap.spars.rigged_out
     snap.lines snap.lines.id snap.lines.class snap.lines.state snap.lines.hauled
-    snap.guns snap.guns.id snap.guns.state snap.guns.shut snap.guns.train_deg
+    snap.guns snap.guns.id snap.guns.state snap.guns.shut snap.guns.train_deg snap.carriages
     snap.rounds snap.rounds.gun snap.rounds.tick snap.rounds.moment snap.rounds.smoke
     snap.damage.holes snap.damage.holes.side snap.damage.holes.x_m snap.damage.holes.z_m
     snap.damage.holes.diameter_m snap.damage.holes.plugged

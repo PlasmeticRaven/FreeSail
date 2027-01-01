@@ -12,7 +12,9 @@ here, as `project` leaves it behind (V-d's surface was its piece's own outline, 
 bouffette was judged on a surface the sail has not); and a strip of her side between two
 stations is cut by the form's rule (freesail/ship/form.py: at each height, straight from station
 to station), not by its outline's ears, which from astern, where the strip is seen edge on and
-its outline crosses itself, join points metres apart in depth.
+its outline crosses itself, join points metres apart in depth. And since the guns are drawn as solid
+things (the owner's V-g51), a gun and an open port's lid are judged on the triangles the view lays
+for them (`solid`), where they were on the flat plates the plain view paints.
 
 WebGL's figure and depth at each pixel are read back from the suite's Chromium, from the two
 passes the renderer hands the tests (`ShipGL.passes`: the figures' numbers, and the depths in
@@ -255,7 +257,15 @@ VIEW = r"""
   sc.figures.forEach(f => {
     if (f.kind === 'line') return;
     const wi = Number(f.words);
-    figs.push({wi, k: f.kind, id: f.id || '', pc: f.piece || '',
+    // a gun and an open lid as `ShipGL` lays them (`solid`: a far ship's shape, the mesh being
+    // laid with no lines): each corner projected, three to a triangle; null where it lays a plate
+    const lays = sk.figures[wi].solid && sk.figures[wi].solid(false);
+    const solid = lays && [].concat(...lays.map(a => {
+      const out = [];
+      for (let i = 0; i < a.length; i += 6) out.push(xyd([a[i], a[i + 1], a[i + 2]]));
+      return out;
+    }));
+    figs.push({wi, k: f.kind, id: f.id || '', pc: f.piece || '', solid,
       cls: f.cls || '', part: f.part || '', side: f.side || '',
       path: f.path ? segs(f.path) : null, whole: whole(sk.figures[wi]),
       // a strip of her side between two stations: its points in her own axes, for the form's
@@ -596,6 +606,14 @@ def checker(figs, box, deg=0.0, heel=0.0, cloths=None):
                     dry = ys + 0.5 <= sea_px
                     ys, xs, dep = ys[dry], xs[dry], dep[dry]
                 buf.put(fi, ys, xs, dep)
+            continue
+        if f["solid"] is not None:
+            if f["solid"]:
+                corners = to_px(f["solid"]).reshape(-1, 3, 3)
+                tris = [_tri_pixels(*t) for t in corners]
+                tris = [t for t in tris if t is not None and len(t[0])]
+                if tris:
+                    buf.put(fi, *(np.concatenate([t[k] for t in tris]) for k in range(3)))
             continue
         outline = to_px(_flat(f["path"]) if f["path"] else f["p"])
         if (

@@ -686,6 +686,8 @@ armament:
     culloden 1746:
       source: Charnock 1802 vol. III p. 274 (Culloden, 2 guns, 8 men); the calibre and the places a judgement;
         the weights from memory
+      # Red, as a navy's are (the owner's V-g80): the Navy's smack Culloden (Charnock 1802 vol. III p. 274).
+      carriages: red
       guns:
       # Culloden's two guns (Charnock vol. III p. 274), their calibre not given: long 3-pounders, the smallest of the table (judgement), one a side over the rail abaft the mast and the well (judgement); the gun of 7 cwt (from memory, UNVERIFIED), three men to a gun by the gun's rule.
       - id: rail.1.starboard
