@@ -131,14 +131,17 @@ def test_seated_again_he_was_stood_down_by_the_owner_and_did_not_go_himself(s):
     hurry = threading.Event()
     hurry.set()
     S.last_words(s.g.driver, hurry)
-    words = "stood down by the owner: the game was ended."
-    assert f"The officer of the watch was {words}" in [e.text for e in s.g.world.log][-1]
+    # (the line of every closing of the game since the join with package 152, which its model's
+    # next seating reads; until then "was stood down by the owner: the game was ended.")
+    words = "the game was closed."
+    line = [e.text for e in s.g.world.log][-1]
+    assert line == "The game was closed with the officer of the watch at the station."
     b, brief = s.program()
     read_whole(b, brief)
     assert not s.h.agent.released
     seated = next(e for e in reversed(list(s.g.world.log)) if e.kind == "agent.stationed")
-    assert f"the second seating; it was {words}" in seated.text
-    assert f"; I was {words}" in s.h.journal.entries[-1].text
+    assert f"the second seating; {words}" in seated.text
+    assert s.h.journal.entries[-1].text == f"Seated again, the second seating; {words}"
 
 
 # -- ended at the harbour ----------------------------------------------------------------------
