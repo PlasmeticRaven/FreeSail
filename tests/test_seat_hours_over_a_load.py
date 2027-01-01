@@ -174,6 +174,24 @@ def test_a_seat_of_samples_is_not_marked(tmp_path):
     assert seats.left_unattended(back) == [] and not _marks(back)
 
 
+def test_a_build_that_knows_the_mark_and_not_the_coming_back_refuses_it_too(tmp_path, monkeypatch):
+    """`seat_attended` by itself: each kind is refused by a build that has no branch for it."""
+    g, path = _ten_minutes_of_a_seat(tmp_path)
+    g2 = _read_again(tmp_path, path, g)
+    g2.driver.tick(60)
+    before = json.loads(json.dumps(g2.world.save()))
+    again = _door(g2, "officer", WEIGHTS)
+    assert "Taken again under the director's seat" in again["words"]
+    data = json.loads(json.dumps(g2.world.save()))
+    assert [e for e in data["inputs"] if "seat_attended" in e]
+    replay.refuse_unknown(data)  # this build knows it
+    monkeypatch.setattr(replay, "INPUT_KINDS", replay.INPUT_KINDS - {"seat_attended"})
+    with pytest.raises(replay.ReplayRefused) as refused:
+        replay.refuse_unknown(data)
+    assert "It cannot be opened here" in " ".join(refused.value.report.words)
+    replay.refuse_unknown(before)  # the save before the session came back has none of it
+
+
 def test_a_build_from_before_refuses_such_a_save_in_words(tmp_path, monkeypatch):
     g, path = _ten_minutes_of_a_seat(tmp_path)
     before = json.loads(json.dumps(g.world.save()))
