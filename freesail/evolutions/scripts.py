@@ -14131,21 +14131,32 @@ CLEAR_RUN_NM, CLEAR_RUN_STEP_NM = 3.0, 0.1  # how far ahead her water is asked f
 
 
 def _clear_run_nm(world: Any, heading: float) -> float:
-    """How far she may stand on from here on a heading before the chart has less water than she
-    draws and half as much again, to three miles."""
-    from freesail.world.geo import destination
+    """How far she may stand on from where her people have her (`where_her_people_have_her`) on a
+    heading, to three miles, before the chart has less water than she draws and half as much again,
+    or a charted rock or ledge with less over it. The tide is what the lead over her side has more
+    than the chart's sounding where they have her."""
+    from freesail.world.geo import bearing_and_distance, destination
 
     chart, here = getattr(world, "chart", None), getattr(world, "position", None)
     if chart is None or here is None:
         return CLEAR_RUN_NM
+    nav = getattr(world, "navigation", None)
+    lead = (chart.depth_at(here) or 0.0) + float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    here = nav.where_her_people_have_her() if nav is not None else here
+    tide = max(0.0, lead - (chart.depth_at(here) or 0.0))
     wants = 1.5 * float(world.ship.hull.spec.draught_m)
-    tide, run = float(getattr(world, "tide_height_m", 0.0) or 0.0), 0.0
+    dangers = [
+        (f.position, max(float(f.extent_m), units.CABLE))
+        for f in chart.dangers_about(here, CLEAR_RUN_NM * units.NAUTICAL_MILE)
+        if (head := f.head_above_datum_m()) is not None and tide - head < wants
+    ]
+    run, degrees = 0.0, math.degrees(heading) % 360.0
     while run < CLEAR_RUN_NM:
-        ahead = destination(
-            here, math.degrees(heading) % 360.0, CLEAR_RUN_STEP_NM * units.NAUTICAL_MILE
-        )
+        ahead = destination(here, degrees, CLEAR_RUN_STEP_NM * units.NAUTICAL_MILE)
         least = chart.least_depth_along(here, ahead)
         if least is not None and least[0] + tide < wants:
+            break
+        if any(bearing_and_distance(ahead, at)[1] <= reach for at, reach in dangers):
             break
         here, run = ahead, run + CLEAR_RUN_STEP_NM
     return run
@@ -14243,8 +14254,8 @@ class GetUnderWayScript(_AnchorScript):
         self.lugger = bool(_lugs_all(self.ship))
         if self.lugger:
             self.fore_and_aft = True  # her helm tended and her jib aback, as a cutter's
-        if self.params.get("by_hand") and self.params.get("tack") and not self.params.get("again"):
-            self._say_what_lies_on_that_tack()
+        if self.params.get("plain") or self.params.get("by_hand") and not self.params.get("again"):
+            self._say_what_water_she_has()
         if self.phase == "loose":
             self._begin_loose()
 
@@ -14254,23 +14265,48 @@ class GetUnderWayScript(_AnchorScript):
         blows, world = float(wind.direction_from), _world_of(self.ship)
         return {t: _clear_run_nm(world, blows - s * by) for t, s in CASTS}
 
-    def _say_what_lies_on_that_tack(self) -> None:
+    def _say_what_water_she_has(self) -> None:
         """A person's tack is the one she is cast on; where it stands her into the land or a shoal
         within a mile, and the other has a mile of water more, they are told so as the work begins,
-        with twenty minutes in which to think again."""
+        with twenty minutes in which to think again. Who named neither tack nor course is told where
+        neither tack has a mile, and the point of the compass that has the most."""
         from freesail.world.geo import distance_words
 
         world = _world_of(self.ship)
         wind = getattr(world, "wind", None)
         if wind is None or self.course is not None:
             return
-        runs, other = self._runs(wind), "larboard" if self.tack == "starboard" else "starboard"
+
+        def miles(nm: float) -> str:
+            return distance_words(max(nm, CLEAR_RUN_STEP_NM) * units.NAUTICAL_MILE)
+
+        runs = self._runs(wind)
+        if not self.params.get("tack"):
+            if max(runs.values()) >= 1.0:
+                return
+            blows = float(wind.direction_from)
+            by = close_hauled_true_angle(self.ship) + 0.5 * POINT
+            points = [units.wrap_2pi(i * POINT) for i in range(32)]
+            lies = [a for a in points if abs(units.wrap_pi(a - blows)) >= by]
+            most, way = max((_clear_run_nm(world, a), -i) for i, a in enumerate(lies))
+            said = (
+                f"By the wind and the chart she has water for {miles(runs['starboard'])} on the "
+                f"starboard tack and {miles(runs['larboard'])} on the larboard, and no more"
+            )
+            if most >= max(runs.values()) + 0.5:
+                to = units.point_name(lies[-way])
+                said += (
+                    f"; to the {to}, for {miles(most)}. For that, 'belay that' and then 'get under "
+                    f"way and steer {to}'"
+                )
+            self.note(f"{said}.")
+            return
+        other = "larboard" if self.tack == "starboard" else "starboard"
         if runs[self.tack] >= 1.0 or runs[other] < runs[self.tack] + 1.0:
             return
-        off = distance_words(max(runs[self.tack], CLEAR_RUN_STEP_NM) * units.NAUTICAL_MILE)
         self.note(
-            f"On the {self.tack} tack, by the wind, she has water for {off} and no more by the "
-            f"chart; on the {other} for {distance_words(runs[other] * units.NAUTICAL_MILE)}."
+            f"On the {self.tack} tack, by the wind, she has water for {miles(runs[self.tack])} and "
+            f"no more by the chart; on the {other} for {miles(runs[other])}."
         )
 
     def _sheer_helm(self) -> None:

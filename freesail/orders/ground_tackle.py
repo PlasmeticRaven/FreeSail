@@ -210,18 +210,23 @@ def _refuse_unless_carried(ship: Any, name: str | None) -> None:
     raise OrderError(f"she carries {what}; her anchors are {tackle.names_words()}")
 
 
+def _by_a_person(ship: Any) -> bool:
+    """Whether the order in hand is a person's, and no book's, rule's or pilot's."""
+    from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
+
+    extra = getattr(ship, "extra", None) or {}
+    return not str(extra.get(ORDER_ACTOR) or "captain").startswith(RULE_ACTOR_PREFIXES)
+
+
 def _tack_by_hand(ship: Any, tack: str) -> dict[str, Any]:
     """What a tack to cast on carries where a person names it, and no book, rule or pilot: that
     one did (`by_hand`), and `again` where the hands hold her at a short stay for that very order
     (`GetUnderWayScript._held_for_the_tack`, carried fault 617)."""
-    from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
-
     riding = ground_tackle(ship).riding_by()
     held, scope = (riding.held_for if riding is not None else None) or ("", 0.0)
     if riding is not None:
         riding.held_for = None
-    extra = getattr(ship, "extra", None) or {}
-    if str(extra.get(ORDER_ACTOR) or "captain").startswith(RULE_ACTOR_PREFIXES):
+    if not _by_a_person(ship):
         return {}
     there = riding is not None and abs(riding.scope_m - scope) < 1.0
     return {"by_hand": True} | ({"again": True} if held == tack and there else {})
@@ -368,6 +373,8 @@ def execute(ship: Any, order: Order) -> Result:
                 f"'{left}' was not understood after 'get under way'; say 'get under way', "
                 "'get under way on the larboard tack' or '... and steer S by E'."
             )
+        if "tack" not in params and "course_deg" not in params and _by_a_person(ship):
+            params["plain"] = True  # who may be told how the water lies (`_say_what_water_she_has`)
     elif verb == "lay out a kedge":
         # the bearing to lay it out on, and the fathoms of hawser (package 35)
         low = remainder.lower()

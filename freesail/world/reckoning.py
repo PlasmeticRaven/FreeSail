@@ -3486,6 +3486,17 @@ class Navigation:
         marks.sort(key=lambda s: s.judged_m)
         return marks
 
+    def where_her_people_have_her(self) -> Position:
+        """Where her people take her to lie, for a question of the chart: where she is, by the land
+        about her, with two marks of it in sight or the shore close aboard; else by the account."""
+        from freesail.world.lookout import SHORE_ID
+
+        world = self.world
+        lookout = getattr(world, "lookout", None)
+        seen = lookout.sightings if lookout is not None else []
+        by_eye = any(s.feature.id == SHORE_ID for s in seen) or len(self._fix_marks()) >= 2
+        return world.position if lookout is not None and by_eye else self.account_now()
+
     def take_fix(self, names: list[str] | None = None) -> tuple[str, dict[str, Any]]:
         """`take a fix`, `take a fix by <mark> and <mark>` (or with a third): cross
         bearings of two or three charted marks in sight, and the point that best fits

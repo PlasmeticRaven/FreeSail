@@ -50992,3 +50992,14 @@ Of the 162, forty-three are saved that were lost on the trunk, and seven lost th
 plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
 Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
 still are large ships in Falmouth's and Lisbon's narrows with no course given.
+
+**From where her people have her (carried fault 663, 1 January 2027).** The water was asked of the
+chart from her true place and by the true tide. Now from where they have her
+(`Navigation.where_her_people_have_her`): her own place with two marks or the shore in sight, else
+the account; the tide is what the lead over her side has more than the chart's sounding there. And a
+charted rock or ledge ends it as a shoal does (Messina's road to the eastward: three miles by the
+soundings, two cables to the Braccio). The 162 departures above: every one as it was.
+
+A person's plain order is told the water on each tack where neither has a mile, and the point that
+has the most. Of the 44 of the 162 that a plain order puts ashore, 26 are told such a point, and by
+it 20 go clear; 9 are told that there is none, and 9 nothing, a tack having its mile.

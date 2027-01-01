@@ -274,3 +274,62 @@ def test_he_is_told_which_tack_has_the_water_as_the_work_begins():
         world.run(5)
         lines = [e.text for e in world.log if "by the chart; on the" in e.text]
         assert lines == ([f"{told}on the starboard for three miles."] if said else []), lines
+
+
+def _told_of_the_water(world):
+    return [e.text for e in world.log if "she has water for" in e.text]
+
+
+def test_the_water_is_asked_from_where_her_people_have_her():
+    """Carried fault 663: it was asked from her true place whatever they knew, so that a ship
+    anchored in thick weather off a shore she had not made out was told how it lay. Their account
+    four miles out, the lights of the South Foreland put them right; with nothing in sight it is the
+    account they go by, and there is open water all about that place."""
+    from freesail.world.geo import destination
+
+    order = "get under way on the larboard tack"
+    for in_sight in (True, False):
+        world = _at_anchor("dover", "frigate-36", 225.0, hour=1)
+        out = destination(world.position, 150.0, 4.0 * units.NAUTICAL_MILE)
+        world.navigation.account_now = lambda _out=out: _out
+        if not in_sight:
+            world.lookout.sightings.clear()
+        world.submit(order)
+        world.run(5)
+        assert bool(_told_of_the_water(world)) == in_sight
+
+
+def test_a_charted_rock_ends_the_water_she_counts():
+    """The soundings alone gave three miles to the eastward from Messina's road, over the Braccio of
+    San Raineri at two cables."""
+    from freesail.evolutions.scripts import _clear_run_nm
+
+    world = _at_anchor("messina", "frigate-36", 225.0)
+    assert 0.1 <= _clear_run_nm(world, math.radians(90.0)) <= 0.3
+
+
+def test_a_plain_order_in_a_narrow_road_is_told_where_the_water_lies_and_it_is_so():
+    """Neither tack had a mile, and nothing was said of it. By the point they name she goes clear,
+    where by the plain order she is ashore."""
+    told = (
+        "By the wind and the chart she has water for five cables on the starboard tack and seven "
+        "cables on the larboard, and no more; to the SSE, for three miles. For that, 'belay that' "
+        "and then 'get under way and steer SSE'."
+    )
+    for order, actor, said in (
+        (PLAIN, "captain", [told]),
+        ("get under way and steer SSE", "captain", []),
+        (PLAIN, "captain's rule 'in port'", []),
+    ):
+        world = _at_anchor("falmouth", "frigate-36", 270.0)
+        world.submit(order, actor=actor)
+        world.run(5)
+        assert _told_of_the_water(world) == said, order
+    ashore = []
+    for order in (PLAIN, "get under way and steer SSE"):
+        world = _at_anchor("falmouth", "frigate-36", 315.0)
+        world.submit(order)
+        _until(world, "is aweigh", 2500)
+        world.run(1500)
+        ashore.append(any(e.kind == "ship.aground" for e in world.log))
+    assert ashore == [True, False]
