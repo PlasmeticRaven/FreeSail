@@ -776,14 +776,14 @@ WATER_BEYOND_M = 2.0
 WATER_BEYOND_PAST_M = 185.0
 
 
-# A coxswain pulling for a mark holds water short of ground or a charted danger on his course,
+# A coxswain pulling for a mark holds water short of a charted danger on his course,
 # unless he is within this of the mark (a ship lying by a rock is come alongside as she lies).
 DANGER_CLEAR_OF_MARK_M = 2.0 * units.CABLE
 
 
 def _danger_ahead(world: Any, hull: Any, bearing_rad: float) -> bool:
-    """Whether a boat pulling for a mark has ground or a CHARTED DANGER a little ahead on her
-    course that she is not on already (carried fault 608: at Maddalena the coxswain, steering
+    """Whether a boat pulling for a mark has a CHARTED DANGER (a rock, a ledge) a little ahead on
+    her course that she is not on already (carried fault 608: at Maddalena the coxswain, steering
     straight for the ship, ran her on the rocks in the centre of Agincourt Sound, stove and
     lost, with the lookout's warning in her log two cables before)."""
     from freesail.world.geo import destination
@@ -797,8 +797,9 @@ def _danger_ahead(world: Any, hull: Any, bearing_rad: float) -> bool:
     tide = float(getattr(world, "tide_height_m", 0.0) or 0.0)
 
     def touches(pos: Any) -> bool:
-        if chart.aground(pos, bearing_rad, length, draught, 0.0, tide_m=tide) is not None:
-            return True
+        # the charted dangers by name, and not every shoal: sand and mud she touches without
+        # harm and is shoved off (`_shove_off`), and a coxswain who held water at every
+        # shoaling never brought her off three of the beaches
         dangers = chart.dangers_about(pos, length)
         return bool(dangers) and (
             chart.danger_under(pos, bearing_rad, length, draught, tide, dangers=dangers) is not None
@@ -817,9 +818,9 @@ def _holds_off_the_danger(hull: Any, oars: Any, name: str) -> None:
     hull.record(
         Severity.NOTABLE,
         "boat.mark",
-        f"Ground close ahead on the way to {name}: the men hold water, and the coxswain will "
-        "not pull her on to it. 'steer' a course to clear it and 'give way'; then 'pull for' "
-        "the mark again.",
+        f"Rocks close ahead on the way to {name}: the men hold water, and the coxswain will "
+        "not pull her on to them. 'steer' a course to clear them and 'give way'; then 'pull "
+        "for' the mark again.",
         data={"danger_ahead": True},
     )
 
@@ -1354,23 +1355,26 @@ def towed_boats(ship: Any) -> list[Any]:
 
 
 def errands_boat(ship: Any) -> Any:
-    """The boat her errands send, and the one her `BoatState` stands for where it names none: THE
-    BOAT `go to the boat` MANS (`_spared`: the first of her boats her people can spare, her
-    largest in a ship of any size, the jolly boat in a merchant brig of sixteen), or None for a
-    ship with no boat (`Dealings.boat_spec`). It was her largest by her tons whatever her
-    company, so that in the two ships where the rules part (the merchant brig and the polacre)
-    `send the boat` sent the long-boat and `go to the boat` manned the jolly boat: two boats
-    under one name (the lead's ruling of 1 January 2027: one rule, the ships session's kept)."""
+    """THE BOAT OF HER HEAVY WORK, and the one her `BoatState` stands for where it names none:
+    the largest she carries (the launch or the long-boat), or None for a ship with no boat
+    (`Dealings.boat_spec`). The tow, the kedge, a boat veered astern to be towed, cargo and
+    water, hands moved by the load (the lead's ruling of 1 January 2027, carried fault 631, on
+    the ships session's answer: Falconer 1780, LONG-BOAT, "the largest and strongest boat
+    belonging to any ship", employed to carry great burthens, "as anchors, cables, ballast";
+    Luce 1866, 'Towing', "the heaviest boats should always be nearest the tow"). The errands
+    of a letter, an officer or the prices are another boat's (`light_boat`)."""
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
+
+
+def light_boat(ship: Any) -> Any:
+    """THE BOAT OF HER ERRANDS (a letter, an officer, the prices, a person landed or fetched):
+    the boat `go to the boat` mans, the largest her people can spare (`_spared`); None for a
+    ship with no boat. In a ship of any size she is her largest and the two are one; in a
+    merchant brig of sixteen she is the jolly boat, and the long-boat does the heavy work."""
     spec = getattr(ship, "spec", None)
     boats = list(getattr(spec, "boats", None) or [])
     return _spared(spec, boats) if boats else None
-
-
-def boat_to_carry(ship: Any, kg: float) -> Any:
-    """The first of her boats that carries so much (`BoatSpec.tons`), or None: the boat a
-    refusal names where the errands' boat cannot carry what the errand asks of her."""
-    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
-    return next((b for b in boats if 1000.0 * float(b.tons) >= float(kg)), None)
 
 
 def state_boat(ship_hull: Any) -> Any:

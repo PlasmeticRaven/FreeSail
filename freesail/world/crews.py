@@ -798,7 +798,9 @@ def release_done(world: World) -> None:
             # and a captain in her launch pulled back and was hoisted in to a ship gone down.)
             from freesail.world.hulls import GONE, gone
 
-            if not gone(crew):
+            if not gone(crew) and not crew.is_followed:
+                # (while she is the hull FOLLOWED she is not released: the player aboard his
+                # own ship when she goes down belongs with who is saved, and is not built)
                 master_ours_again(world, v)
                 people = getattr(crew, "people", None)
                 if people is not None and hasattr(people, "discharge"):

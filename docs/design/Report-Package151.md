@@ -281,3 +281,132 @@ A model's own `go to the boat` is still the same by both roads (truth 7-1137's f
   lines that are not on these lines: step 3.
 - While a captain is in his boat nobody commands his ship (carried fault 439, the ships
   session's).
+
+## The bundle of 1 January 2027 (4e66a5657): a boat whose ship is gone, a boat to the quay, whose books a man is on
+
+One hash for three lines joined, above the trunk's fourth merge (code tip 1eed84bda) and the
+ships session's boats' files (9c68a67ff). What ran on its own tip: lint, and 31 files with the
+eight guards, 2,460 passed and none failed. The whole suite was the stage's.
+
+**A boat whose ship is gone (carried fault 584).** Her record goes with her; the senior in her
+who gives orders has her, her late ship's people first; her deck is told once; the orders that
+meant her ship say the ship is gone and what serves; `come alongside the <ship>` puts them
+aboard a ship that swims. A BOAT OF NO SHIP IS NOT TRIED BY THE SEA: the trunk's swamping asks
+only a boat that has a ship. That waits for the ships session's one bound (carried fault 222).
+
+**One boat under one name.** `send the boat` and `go to the boat` meant two boats in the merchant
+brig and the polacre. They are one by the ships session's rule (the largest her people can
+spare). The lead has since ruled the heavy work (the tow, the kedge, cargo and water) to her
+largest boat that is in, and the errands to the boat this rule gives: carried fault 631, in the
+join.
+
+**A boat pulling for the quay (carried fault 585).** The port's `shore` mark is the town, and at
+116 of the 127 ports it stands on dry land. A frigate at each port's anchorage, her launch,
+`pull for the quay`:
+
+| what she comes to | ports | before |
+|---|---|---|
+| the quay | 24 | 28 reached anything |
+| the beach before the town, within a mile | 66 | took the ground short, a ship aground |
+| told "the landing lies beyond", its bearing and distance | 26 | took the ground short |
+| not reached (Arrecife, Djidjelli: the anchorage on charted rocks; Oristano: eight miles) | 3 | |
+| no boat hoisted out (the frigate lies in a stream of two to four knots at her anchor) | 8 | |
+
+Home again from 88 of the 90 landings (Hyeres is a five-mile pull; Maddalena is carried fault
+608, below). A landed boat is held where she came in and is not tried by the ground; a boat that
+touches sand or mud is told so, takes no harm, and her people shove her off when she is given a
+stroke. She had been a ship aground: strained, making water, the master reckoning her tide, and
+at 27 ports she never came off. The two lists for the chart session are in
+`docs/design/Notes-Package151-PortsForTheChart.md`.
+
+**Whose books a man is on is on the man (the successor of 33599466b).** Five musts of two
+players' play, one rule. The mark that a man in our watches was another ship's had been a list
+kept beside our boat; it is `Sailor.books` now, and every count is read off the men: into the
+boat, through a recall, through a lost boat, into a prize and out of her. Recall ends every
+errand the boat is on. A loan passes over men who are not ours to lend. Men in an errand's boat
+that is lost are picked up by the nearer ship, counted, and each deck told by ship and number:
+that is the OLDER rule for a boat lost alongside and not a new figure; nothing of
+`docs/design/Page-BoatsAndWhoIsSaved.md` is changed by it. A prize's crew is counted by the men
+in her, and she has no hands or people of her own to take off. Whoever is in her boat when a
+ship founders comes aboard the ship the boat was pulling for. A boat sent to a ship that is not
+there is refused, and never goes to the quay.
+
+Not tested, one line each: the rescue with a third ship's survivors; the other ship gone when
+the boat comes; a replay after a foundering the game itself made.
+
+## The second bundle: the first ship that founders goes (carried faults 583 and 628), and the coxswain (608)
+
+**Piece (a), as the lead ruled it.** The game's first hull that founders is marked gone by ONE
+question, `world.hulls.gone(hull)`, set once where her people are discharged
+(`crews.release_done`). Her OBJECT is kept in `World.hulls`: it holds the sea's list of vessels,
+the save's first block and the director's station. Taking it out is carried fault 607 and
+nothing of it is built. `World.first_hull_gone()` (package 154's) is not called: it is not on
+the trunk.
+
+What a player meets: in her launch he is told once, "The Amazon has gone down. This is the
+Amazon's launch, a boat of no ship now ...", and has the boat; his own ship is named and is not
+told to him as an enemy ("A frigate has gone down", carried fault 628); `come alongside`,
+`pull for the Amazon` and `follow "the ship"` say she is gone; `come alongside the <ship>` puts
+him aboard a consort, a visitor; he takes command of another ship of his with "the Amazon is
+lost" and nothing asked of her.
+
+**The director, said plainly.** Its station is kept in her. A ship gone has no second of her
+own (her vessel is done and off the sea's list), so the director went silent the second she
+sank. Its sample is given from the core's vessel tick (`World._tick_vessels`, five lines) in
+the place of hers. Every other station held aboard her is told in words and stood down by the
+world, as a station ends with a death. THE WORDS TOLD TO A MODEL THERE ARE NEW AND ARE THE
+OWNER'S TO SETTLE: "The <ship> has gone down. Your station was aboard her, and ends with her."
+
+**Older saves.** A save made before this, in which she had foundered and the captain was
+hoisted in to her again, opens. The replay loses her at the same tick, he is left in her launch,
+and the load says so once: "you were aboard the Amazon in the game as it was played, after she
+had gone down: she is gone in this one, and a ship gone takes nobody aboard."
+
+**The three roads.** In her launch, with a consort in company, and with a seated director, the
+transcript and the acts come to the one game; a checkpoint reads back the same.
+
+**The audit of every place that asks for her** (a reader other than the builder, by reading;
+the builder's fixes after it). The three words the lead asked for:
+
+- ASKS IT NOW: `movement.hull_of` and so every lookup of a home by her id that goes by it
+  (`captive`, `readings._line_who`, `dealings`, `reports`); `boats.ship_of` and the boat's marks
+  (`boats._hull_on_the_sea`); `orders/boat.sail_said`; `World.follow`; `command.take_up` and
+  `orders/command.ship_for_him`; `relations.ship_of` (and so `squadrons._covered`); the letter's
+  road and its delivery (`ships._ship_target`, `_deliver_to_hulls`); the chase
+  (`ships._target_of`); the director's truth and the prisoners' list (`api/readings`); `the
+  followed ship`; the load's places (`left_out._recorded_is_there`, `where_he_went`,
+  `_his_own`; `replay._parting_words`, `_not_there_words`); `People.tick` for a rescued man's
+  move; `transfer._the_other`; `boarding._hull_by_id`; `orders/station._named_or_kind`;
+  `Vessels._director_in_a_hull_gone`.
+- CANNOT BE REACHED: `Vessels.tick_crews` (a vessel done is skipped); the squadrons' branches on
+  a commander or a member who is the player's ship (the set is dissolved or left in that
+  minute); `left_out.keep_leavings`, `_write_down`, `lost_until` (her branch of the release
+  does not come to them: her leavings stay on her kept stations); `orders` `say` and the cartel
+  where she sank (nobody living has her for his hull).
+- RIGHT AS IT IS: `World.own`, `is_followed`, `players` as properties, `his_body`; `hulls.parent`,
+  `players_id`, `own_id`; `World.save` and its first block, `first_ship_foundered`,
+  `_agents_seated_on`; the acts' `""` for her (`hull_id_of`, `target_of`, `act_target_of`,
+  `hull_by_act_id`), which the director's acts need; `replay._sunk_words`, `_lost_in_play`,
+  `_ships_foundered`, `_empty_at_home`; `People.discharge`; `knowledge.player_hull`,
+  `players_person`, `the_player`; `harnesses_of`, `all_agents`; `court` (his nation, the lost
+  ship's log); `Vessels.player_shadow` (it does not put her back).
+
+ONE THING THE AUDIT FOUND THAT WAS WORSE THAN A WORD: the release itself was missed whenever
+another sail was near. The sea's list dropped a vessel done in the second she sank, and the
+release, which walks that list once a minute, never saw her. A vessel done who has a World of
+her own now stays on the list until the release has seen her. That mends ordinary ships too.
+
+NOT BUILT, one line each: the player ABOARD his own ship when she goes down (she is not
+released while she is the hull followed: it belongs with who is saved); the director's forms
+given of "the ship" after she is gone (`goes aboard the ship by the boat`, `ship "the ship": a
+prize of`, `say as the captain of`); guns heard are measured from where she went down; a flag
+said as "the ship" names the hull followed; nothing clears a grapple when a ship founders; not
+classified by the reader: `hulls.at_rest`, `acts.saved`, `Registry._hull`,
+`prize_court._hull_by_id`.
+
+**The coxswain (carried fault 608).** Pulling for a mark he holds water short of a CHARTED
+danger on his course that he is not on already, gives the mark up, and says so once: "Rocks
+close ahead on the way to the Amazon: the men hold water ...". At Maddalena he had run her on
+the rocks in the centre of Agincourt Sound with the lookout's warning in her log. He does not
+hold water for every shoal: sand and mud she touches without harm and is shoved off. Under the
+lug it is not built.

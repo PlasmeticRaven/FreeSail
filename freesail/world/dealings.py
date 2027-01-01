@@ -2753,11 +2753,20 @@ class Dealings:
 
     # -- the boat ---------------------------------------------------------------------------
 
-    def boat_spec(self) -> Any:
-        """The boat sent on an errand: the largest the ship carries (`boats.errands_boat`)."""
-        from freesail.world.boats import errands_boat
+    def boat_spec(self, light: bool = False) -> Any:
+        """The boat her one record stands for now: THE BOAT THAT IS OUT while one is away (the
+        one it names: sent on an errand, veered astern, manned by her name), else the boat of
+        her heavy work, her largest (`boats.errands_boat`), or, asked for a `light` errand (a
+        letter, an officer, the prices), the boat her people can spare (`boats.light_boat`)."""
+        from freesail.world.boats import errands_boat, light_boat
 
-        return errands_boat(self.world.ship)
+        ship = self.world.ship
+        if self.boat.away and self.boat.boat_id:
+            boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+            out = next((b for b in boats if b.id == self.boat.boat_id), None)
+            if out is not None:
+                return out
+        return light_boat(ship) if light else errands_boat(ship)
 
     def _tows_a_boat(self) -> bool:
         """Whether her file tows a boat astern (package 90, A4; a boat's `towed`)."""
@@ -2803,7 +2812,9 @@ class Dealings:
         from freesail.orders.errors import OrderError
 
         world = self.world
-        boat = self.boat_spec()
+        # goods go in her largest boat; a person, a letter or the prices in the boat her people
+        # can spare (carried fault 631)
+        boat = self.boat_spec(light=not carrying)
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
         if self.boat.lost:
@@ -3383,7 +3394,9 @@ class Dealings:
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
-        boat = self.boat_spec()
+        # hands moved by the load go in her largest boat; an officer carried or fetched in the
+        # boat her people can spare (carried fault 631)
+        boat = self.boat_spec(light=not (hands or loads or take))
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
         if self.boat.away:

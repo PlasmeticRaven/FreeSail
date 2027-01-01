@@ -15126,21 +15126,6 @@ class LayOutKedgeScript(_AnchorScript):
             # words, the yard's new one said (the lead's reader at nudge 86)
             why = self.ports.boat.lost_words or self.ports.boat.lost
             return f"{boat.name} is lost: {why}; a new one is the yard's"
-        from freesail.world.boats import boat_to_carry
-
-        kedge_kg = float(getattr(self.anchor, "weight_kg", 0.0) or 0.0)
-        could = boat_to_carry(self.ship, kedge_kg)
-        if kedge_kg > 1000.0 * float(boat.tons) and could is not None:
-            # the boat the errands send is the one her people can spare (`boats.errands_boat`):
-            # where the kedge is more than she carries and another of her boats would carry
-            # it, it is refused and the other named, never laid out by a boat it would sink
-            # nor in silence by another (the lead's condition of 1 January 2027). Where no
-            # boat of hers carries it, it is laid out as it always was, unweighed.
-            return (
-                f"the kedge, {kedge_kg / 50.802:.0f} cwt, is more than {boat.name} carries; "
-                f"{could.name} would carry it, and the errands go by {boat.name}, the boat "
-                "her people can spare"
-            )
         self.boat_name = boat.name
         if getattr(boat, "towed", False):
             self.towed = True

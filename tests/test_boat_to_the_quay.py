@@ -178,7 +178,7 @@ def test_608_the_coxswain_holds_water_short_of_a_charted_danger_on_his_course():
     held: list[str] = []
     for _ in range(60):
         w.run(60)
-        held = [t for t in _said(boat, "boat.mark") if t.startswith("Ground close ahead")]
+        held = [t for t in _said(boat, "boat.mark") if t.startswith("Rocks close ahead")]
         if held:
             break
     assert len(held) == 1 and "on the way to the Amazon: the men hold water" in held[0], held
@@ -189,4 +189,4 @@ def test_608_the_coxswain_holds_water_short_of_a_charted_danger_on_his_course():
     assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
     assert not _said(boat, "ship.leak") and not _said(boat, "ship.foundered")
     assert not (boat.ship.extra.get("aground") or {}).get("rock")
-    assert len([t for t in _said(boat, "boat.mark") if t.startswith("Ground close ahead")]) == 1
+    assert len([t for t in _said(boat, "boat.mark") if t.startswith("Rocks close ahead")]) == 1
