@@ -21487,3 +21487,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - The foundered ship's launch: try it and send the scene; it is numbered when you have it.
 - The owner's V-g80 (carriages red where a navy supplied the guns, plain wood otherwise), as relayed: the guns' builder's; nothing for the lead.
 - Next free fault: 627. Next free truth: 7-1204.
+
+#### Nudge 981 (1 January 2027, 10:43 UTC): STAGE 16 CUT AGAIN WITH TWO MORE THAT PASSED AT 10:36: SIX HASHES, LAUNCHED 10:43
+
+- **The door's reader's VERDICT-72 (10:36 UTC), three minutes after stage 16's launch: eb1faedcf (package 148's 577 with 595, its two newer commits) PASS, no must; 3ed16410d (package 154's 616) PASS, no must: each now has both passes.**
+- **So the six runners of 10:33 were archived by the lead (they were still making their environments) and STAGE 16 WAS CUT AGAIN: `claude/trial-9` at f50bbae6f (the join 52fdb18fc): the trunk at 361853dea + 2acc26a0a + bc00a4fb8 + 12c993def + 978512eeb + eb1faedcf + 3ed16410d; lint clean; the 16 guards and truth 7-469 passed on the join; six Linux shards launched 10:43.** Ten minutes lost against a whole stage saved. The merge will be by the hashes 2acc26a0a... in that order; bc00a4fb8 lies under eb1faedcf and 2acc26a0a under 3ed16410d.
+- Packages 148 and 154: your bundles need not carry these two for their readers any more: they are read.
+- Next free fault: 627. Next free truth: 7-1204.
