@@ -164,7 +164,7 @@ Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[s
 
 
 def _placed(h: Any) -> Placed:
-    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at", "_kept_as")}
+    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at", "_kept_as", "_kept_at")}
     return h, h.world, h.station, h._home, h.journal, marks, getattr(h, "_acts_last", None)
 
 

@@ -784,6 +784,7 @@ class Harness:
     # the name a taken captain's is kept by in her `agents`, beside the prize master's, who has the
     # station (`prizes._taken_captains_seat`; carried fault 504); "" for every other
     _kept_as: str = ""
+    _kept_at: int = 0  # (and the second she was taken)
     # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.

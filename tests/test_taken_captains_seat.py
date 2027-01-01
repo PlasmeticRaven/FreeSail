@@ -79,6 +79,7 @@ def test_a_save_made_after_possession_is_the_play_by_every_road(taken, tmp_path,
     assert lines(loaded) == lines(world) and lines(hers) == lines(renard)
     assert loaded.state() == world.state() and hers.state() == renard.state()
     assert list(hers.agents) == [KEPT, "captain"]
+    assert hers.agents[KEPT]._kept_at == renard.agents[KEPT]._kept_at > 0
     assert hers.agents[KEPT].agent.released and not hers.agents["captain"].agent.released
     for name, h in renard.agents.items():
         if road != replay.BY_ACTS:  # (whose stations keep no transcript)
@@ -296,3 +297,82 @@ def test_a_seat_whose_door_has_not_come_is_not_the_prize_masters(tmp_path, monke
         loaded = opened(world, tmp_path, road)
         assert lines(loaded) == lines(world) and lines(loaded.hulls[renard.id]) == lines(renard)
         assert not loaded.hulls[renard.id].agents["captain"].agent.released
+
+
+AGAIN = "seat again: Renard"
+ONE = "one model"
+
+
+def _dropped_and_taken(tmp_path: Any, budget: str, order: str) -> tuple[Any, ...]:
+    """Two doors of one model: hers under a seat of the director's at the Renard's captain's
+    station, ours our officer's. She strikes, her captain's door closes, and she is taken, our
+    officer her prize master, whose door closes too. The director's `seat again:` is given
+    `order` "before" she is taken or "after" it, and its answer is returned."""
+    yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    g = Game(tmp_path, first_action())
+    w = g.world
+    w.consent_records_dir = str(tmp_path / "consent")
+    w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+    e = w.world_order(f"seat: {ONE} as captain of Renard for {budget}", "the director")
+    assert e.data.get("result") == "done", e.text
+    hers = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
+    ours = GameClient("http://localhost:8000", "officer", http=g.http)
+    for client in (hers, ours):
+        assert client.station(ONE, "api")["phase"] == remote.STATION
+    renard = next(h for h in w.hulls.values() if getattr(h.ship, "name", "") == "Renard")
+    her_seat, our_seat = renard.agents["captain"], w.agents["officer of the watch"]
+    idle = Reply(calls=(call("stand_by", until="a notable event"),))
+    fired, lent, answered = 0, False, None
+    while KEPT not in renard.agents:
+        g.world.tick()
+        t = w.clock.tick
+        assert t < 2400
+        fired += any(e.kind == "action.fired" and e.tick == t for e in w.log.tail(12))
+        if not her_seat.agent.released and her_seat.open_sample is not None:
+            if fired >= 6:
+                hers.reply(Reply(calls=(call("submit_order", text="strike the colours"),)))
+                hers.release("the door closed")
+                assert her_seat.agent.released
+                struck = t
+            elif not lent:
+                hers.reply(Reply(calls=(call("hand_over", note="By the book."),)))
+                lent = True
+        elif order == "before" and answered is None and her_seat.agent.released:
+            if t > struck + 61:  # (past the look that puts the seat in the director's book)
+                answered = w.world_order(AGAIN, "the director")
+        if t % 11 == 0 and our_seat.open_sample is not None:
+            ours.reply(idle)
+    assert renard.agents["captain"] is our_seat
+    w.run(5)
+    ours.release("the door closed")
+    assert our_seat.agent.released
+    return g, renard, her_seat, answered
+
+
+@pytest.mark.parametrize("budget", ["20 samples", "1 hours"])
+@pytest.mark.parametrize("order", ["after", "before"])
+def test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again(tmp_path, budget, order):
+    """The door's reader (VERDICT-88). Her captain's session had dropped when she was taken, and
+    the director's `seat again:` was carried out, given before the taking or after it: the model
+    was told that it was taken again under the seat, and nothing counted it from there, two hours
+    on and more, for the seat went on finding the station she was taken from."""
+    g, renard, her_seat, answered = _dropped_and_taken(tmp_path, budget, order)
+    w = g.world
+    if order == "before":  # carried out, rightly: she was hers still, and the seat waited
+        assert answered.data.get("result") == "done", answered.text
+        (key, held), *_ = w.director_seats.items()
+        assert held["waits"] == 1 and seats.match(w, key, "captain", ONE) is None
+    for seconds in (0, 61):  # at once, before the minute's look, and past it
+        w.run(seconds)
+        e = w.world_order(AGAIN, "the director")
+        assert e.data.get("result") == "refused", e.text
+    assert not w.director_seats and not seats.ended_seats(w)
+    came = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
+    assert "under the director's seat" not in came.station(ONE, "api")["words"]
+    assert renard.agents["captain"] is not her_seat and renard.agents[KEPT] is her_seat
+    w.run(5)
+    for road in ROADS:
+        loaded = opened(w, tmp_path, road)
+        assert lines(loaded) == lines(w) and lines(loaded.hulls[renard.id]) == lines(renard)
+        assert not loaded.director_seats and not seats.ended_seats(loaded)
