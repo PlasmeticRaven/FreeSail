@@ -490,3 +490,68 @@ def test_583_a_director_standing_by_until_eight_bells_is_woken_at_them_after_she
 
 def _no_save(_world, _why) -> None:
     return None
+
+
+# -- the door's reader's first should on abb550de2, weighed a must: an older build's save with
+# her gone already, read by its CHECKPOINT (the ordinary way), played on, saved, replayed --------
+
+
+def _an_older_checkpoint(m, path):
+    """A game as a build from before it played it, saved with its checkpoint: she foundered
+    and "never went", and the captain is in her launch, pulling. (Made by this build's code
+    with the giving up taken out of it, and not by the older build's own: the nearest a test
+    can come.)"""
+    import pytest as _pytest
+
+    from freesail.world import crews, hulls
+
+    _founders(m, at=SUNK)
+    with _pytest.MonkeyPatch.context() as old:
+        old.setattr(hulls, "gone", lambda hull: False)
+        old.setattr(crews, "give_up_the_first_hull", lambda world, crew: None)
+        w = hove_to_world()
+        w.run(AWAY - w.clock.tick)
+        for words in ("go to the boat", "out oars", "give way", "steer north"):
+            assert w.submit(words).kind != "order.rejected", words
+        w.run(END - w.clock.tick)
+        assert w.first_hull.ship.extra.get("foundered") and not w.first_hull.is_followed
+        return replay.write_checkpoint(w, path)
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_583_an_older_save_read_by_its_checkpoint_gives_her_up_and_replays_to_its_own_log(
+    road, tmp_path, monkeypatch
+):
+    """She had foundered under a build that never gave her up, he in her launch. Read by its
+    checkpoint she was not marked gone: the launch was hoisted in to a ship gone down still;
+    and that game, played on and saved, no longer replayed by its journal to its own log. She
+    is given up at the load, the giving up an input of the game at that tick; played on and
+    saved, the game replays to the log it wrote, and stands the same."""
+    cp = _an_older_checkpoint(monkeypatch, tmp_path / "older.ckpt")
+    w = replay.read_checkpoint(cp)[1]
+    first = w.first_hull
+    assert gone(first) and B.ship_of(w, w.own) is None
+    assert [e for e in w.inputs if "first_hull_given_up" in e] == [
+        {"tick": END, "first_hull_given_up": True}
+    ]
+    assert (
+        w.submit("come alongside").kind == "order.rejected"
+    )  # no ship of hers to be hoisted in to
+    w.run(600)
+    assert w.submit("easy all").kind != "order.rejected"
+    w.run(300)
+    want = _stands(w)
+    logs = {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in w.hulls.items()}
+    copy, _report = _loaded(_saved(w), tmp_path, road)
+    assert _stands(copy)["told"] == want["told"], (
+        _stands(copy)["told"],
+        want["told"],
+        [e.tick for e in copy.own.log if e.kind == "boat.ship_gone"],
+        [e.tick for e in w.own.log if e.kind == "boat.ship_gone"],
+    )
+    assert _stands(copy) == want
+    got = {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in copy.hulls.items()}
+    if road == replay.BY_TRANSCRIPT:
+        assert got == logs
+    else:
+        assert got[str(w.own.id)] == logs[str(w.own.id)]  # (another build's: the launch's own)

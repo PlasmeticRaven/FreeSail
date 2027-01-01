@@ -765,6 +765,11 @@ def replay(
         for e in data.get("inputs") or []
         if "after_last_word" in e
     }
+    if any("first_hull_given_up" in e for e in data.get("inputs") or []):
+        # she was given up at a load, and not when she went: held until that input
+        from freesail.world.crews import FIRST_HULL_HELD
+
+        world.__dict__[FIRST_HULL_HELD] = True
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -1255,6 +1260,7 @@ INPUT_KINDS = frozenset(
         "seat_attended",
         "seat_door",
         "seats_unattended",
+        "first_hull_given_up",
         "seat_spent",
         "player_word",
         "binding",
@@ -1418,6 +1424,15 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         unattended_again(world, entry["seats_unattended"])
+        return
+    if "first_hull_given_up" in entry:
+        # the game's first ship, foundered under an older build that never gave her up, was
+        # given up as its checkpoint was read (`crews.first_hull_given_up_at_the_load`): held
+        # until here in this replay, and given up here again
+        from freesail.world.crews import first_hull_given_up_again
+
+        world.inputs.append(dict(entry))
+        first_hull_given_up_again(world)
         return
     if "seat_attended" in entry:
         # a session took the station again, and the seat's hours run on (carried fault 580)
