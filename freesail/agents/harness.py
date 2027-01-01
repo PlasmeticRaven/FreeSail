@@ -794,6 +794,10 @@ class Harness:
     # replay seats it at its place and nowhere else (`core.replay`); class defaults
     _start_seq: int | None = None
     _start_placed = False
+    # Package 152 (carried fault 593): a digest of the key that the door of this seating holds, and
+    # its salt ("salt:digest"; `remote._sealed`), never the key: by it a game opened again from a
+    # save knows that door's word to leave. "" where none has it. No act and in no log.
+    door_seal: str = ""
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -4765,6 +4769,7 @@ class Harness:
         a.deck = False
         a.deck_tick, a.deck_stamp = None, ""
         a.deck_lost, self._deck_was = "", None
+        self.door_seal = ""  # another door's, or none's, until the desk has given it a key
         let_go, had_deck, held = a.let_go, a.had_deck, a.held_over
         stands = a.word_stands() if held else ()
         a.let_go, a.had_deck, a.held_over = "", False, None
@@ -5829,6 +5834,7 @@ class Harness:
                 "ident": self.ident,
             }
             | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
+            | ({"door_seal": self.door_seal} if self.door_seal else {})
             | (
                 {"made_after_inputs": self._made_after_inputs}
                 if self._made_after_inputs is not None
