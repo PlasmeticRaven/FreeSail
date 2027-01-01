@@ -746,13 +746,40 @@ def test_a_captain_in_distress_lays_them_in():
     assert not _sweeps(world).out
 
 
-def test_a_player_is_told_once_that_they_pull_her_round_her_anchor():
-    """Given way again, they are left to him: he may be hauling up to it. Old: nothing was said."""
+def test_at_her_anchor_they_lie_whoever_has_her():
+    """The lead's rule: laid in, or lying, while she comes to her anchor and lies at it. `sweep her`
+    there is refused with the order that serves; they may be got out to lie ready; and as she is
+    got under way they pull. Old: pulled round her anchor, a player was told of it once."""
     world = _anchored_from_her_sweeps({"lat_deg": 50.1631, "lon_deg": -5.0345})
-    world.submit("give way")
-    world.run(600)
-    line = "She lies at her anchor, and her sweeps pull her still: 'in sweeps' lays them in."
-    assert _said(world).count(line) == 1 and _sweeps(world).pulling
+    why = "she lies at her anchor ('get under way' weighs it)"
+    for order in ("give way", "sweep her"):
+        text = world.submit(order).text
+        assert text == f"Order not carried out ('{order}'): The sweeps are no help: {why}."
+    world.submit("in sweeps")
+    world.run(240)
+    assert not _sweeps(world).out
+    text = world.submit("sweep her").text
+    assert text == f"Order not carried out ('sweep her'): The sweeps would be no help: {why}."
+    world.submit("out sweeps")
+    world.run(400)
+    assert _sweeps(world).out and not _sweeps(world).pulling
+    world.submit("get under way")
+    world.run(30)
+    assert world.submit("give way").kind == "ship.sweeps"
+    world.run(60)
+    assert _sweeps(world).pulling
+
+
+def test_a_captain_about_another_thing_at_his_anchor_lays_them_in():
+    """The play reader: a brig anchored by the player's order and given back to her captain pulled
+    at her anchor for two and a half hours, 'investigating a stranger'."""
+    from freesail.world.captains import Perception
+
+    world = _anchored_from_her_sweeps({"lat_deg": 50.1631, "lon_deg": -5.0345})
+    world.captain.state = "investigating a stranger"
+    world.captain._sweeps(Perception.read(world))
+    world.run(240)
+    assert not _sweeps(world).out
 
 
 def _off_falmouth(stem: str, wind_from: float = 110.0, knots: float = 2.5, swept: bool = True):
@@ -919,19 +946,12 @@ def test_a_captain_at_his_sweeps_asks_no_leg_of_the_wind():
     assert not captain._leg_serves(last, seen)
 
 
-@pytest.mark.parametrize(
-    "stem, wind_from, giver, old_min",
-    [
-        ("brig", 90.0, "The pilot: ", 11),
-        ("xebec", 180.0, "By the captain, on passage: shaping", 11),
-    ],
-)
-def test_nobody_steers_her_elsewhere_while_she_comes_to_her_anchor(stem, wind_from, giver, old_min):
-    """Coming to her anchor in Falmouth from her sweeps, the pilot gave her a course for his mark
-    each minute or two, or her captain shaped his next leg, over the helm put down to round her to:
-    she did not head the stream, and let go when the work's time was out (`old_min`, from the
-    order), if she had not touched."""
-    world = _last_legs_into_falmouth(stem, wind_from)
+def test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course():
+    """Coming to her anchor in Falmouth from her sweeps, she was given a course for his mark by the
+    pilot each few minutes, over the helm put down to bring her to. She did not head the stream;
+    stood back, she was steered away from the water she stood back for; and she never let go. He
+    gives them still; her helm is kept, and the deck is told so once."""
+    world = _last_legs_into_falmouth("brig", 270.0)
     for _ in range(150 * 60):
         world.tick()
         if any(i.evo.id == "come_to_anchor" for i in world.ship.extra["evolutions"].instances):
@@ -939,8 +959,28 @@ def test_nobody_steers_her_elsewhere_while_she_comes_to_her_anchor(stem, wind_fr
     told, since = world.clock.tick, len(world.log)
     while not world.at_anchor and world.clock.tick < told + 900:
         world.tick()
-    assert world.at_anchor and world.clock.tick - told <= 360 < old_min * 60
-    assert not [e.text for e in list(world.log)[since:] if e.text.startswith(giver)]
+    assert world.at_anchor and world.clock.tick - told <= 300
+    said = [e.text for e in list(world.log)[since:]]
+    assert any(text.startswith("The pilot: starboard ") for text in said)
+    assert sum(t.startswith("She is coming to her anchor: her helm is kept for") for t in said) == 1
+
+
+def test_to_steer_her_elsewhere_the_anchoring_is_belayed():
+    """A player's own course while she comes to is not taken over it either, and she is told why;
+    given when the anchoring is given up, it is."""
+    world = _off_falmouth("brig")
+    world.submit("come to an anchor")
+    world.run(60)
+    down = world.ship.dyn.target_heading
+    world.submit("steer 20")
+    world.run(5)
+    steps = _said(world, "evolution.step")
+    assert world.ship.dyn.target_heading == down
+    assert steps[-1].startswith("She is coming to her anchor: her helm is kept for")
+    world.submit("belay coming to anchor")
+    world.submit("steer 20")
+    world.run(5)
+    assert units.rad_to_deg(world.ship.dyn.target_heading) == pytest.approx(20.0)
 
 
 def test_a_boat_wanted_over_the_side_names_the_order_that_takes_her_way_off():

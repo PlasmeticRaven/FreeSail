@@ -12972,8 +12972,10 @@ class ComeToAnchorScript(_AnchorScript):
     rounded_in: tuple[str, ...] = ()
     stood_back = False
 
-    # the stroke her sweeps were pulled at when the men lay on them for this work
+    # the stroke her sweeps were pulled at when the men lay on them for this work, and whether the
+    # deck has been told her helm is kept for it over another course
     swept = 0.0
+    kept_told = False
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -13143,15 +13145,24 @@ class ComeToAnchorScript(_AnchorScript):
 
         return self.swept > 0.0 and units.ms_to_knots(wind.speed) <= LIGHT_AIR_KN
 
-    def _helm_down_from_her_sweeps(self, wind: Wind) -> None:
+    def _keep_her_helm_down(self, wind: Wind) -> None:
         """Pulled by her sweeps in a calm, it is not her sails that drive her: she is rounded to at
-        once, while the hands shorten sail, and loses her way in the turn (package 90, A7)."""
+        once, while the hands shorten sail, and loses her way in the turn (package 90, A7). And her
+        helm is kept so, as it is when she stands back: with the pilot's next course taken, or her
+        captain's next leg, she never came to, and the flood set her over the banks."""
         dyn = self.ship.dyn
-        self.heading_target = self._stronger(wind)
+        if self.heading_target is None:
+            self.heading_target = self._stronger(wind)
+            self.note(f"Helm down for {units.point_name(self.heading_target)}.")
+        elif dyn.helm_mode is HelmMode.HEADING and dyn.target_heading == self.heading_target:
+            return
+        elif not self.kept_told:
+            self.kept_told = True
+            point = units.point_name(self.heading_target)
+            self.note(f"She is coming to her anchor: her helm is kept for {point}.")
         dyn.helm_mode = HelmMode.HEADING
         dyn.target_heading = self.heading_target
         dyn.steady = False
-        self.note(f"Helm down for {units.point_name(self.heading_target)}.")
 
     def _stronger(self, wind: Wind) -> float:
         """The heading to come to: the stream's if it runs stronger than
@@ -13191,9 +13202,9 @@ class ComeToAnchorScript(_AnchorScript):
                     f"standing on; {_depth_words(depth)} here"
                 )
             return
+        if self.phase in ("shorten_sail", "round_to") and self.swept and no_wind_to_mind(ship):
+            self._keep_her_helm_down(wind)
         if self.phase == "shorten_sail":
-            if self.swept and self.heading_target is None and no_wind_to_mind(ship):
-                self._helm_down_from_her_sweeps(wind)
             if self.phase_t >= self.timing_value("clew_up_s", 150.0) * factor:
                 self.phase = "round_to"
                 self.phase_t = 0.0

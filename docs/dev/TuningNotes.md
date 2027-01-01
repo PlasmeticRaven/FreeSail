@@ -50986,6 +50986,30 @@ quarters to the southward in an hour, and eight miles clear at six o'clock.
 course given her she is steadied as her head lies; the men lie on the sweeps from 17 knots of wind, the
 figure at which they were refused already.
 
+### Her way taken off her at her sweeps (step A7's second successor, 1 January 2027)
+
+Old is `84c51b0cc`. One figure is new, `stem_tide_calm_kn` in `data/evolutions/come_to_anchor.yaml`,
+0.2 knots (judgement): a ship pulled in by her sweeps in a light air, three knots at the most, is
+brought to head a stream over that. One without sweeps heads it over 1.5 knots, as before.
+
+Twelve captains on the last legs into Falmouth on the flood, the wind 2.5 knots from four quarters,
+brig, xebec and cutter, on the join with Falmouth's way in (`9e21b90df`); the minutes from the order
+to anchor to the letting go:
+
+| Her helm | Let go | Minutes | Ashore |
+|---|---|---|---|
+| old: after the sails are shortened, for the wind, the sweeps pulling | 10 | 5 to 12 | 1 |
+| at the order, for the wind, the pilot kept silent for the trial | 9 | 4 to 12 | 3 |
+| at the order, for the stream, the pilot's courses taken | 11 | 4 to 11 | 0 |
+| at the order, for the stream, her helm held whatever he gives her (kept) | 12 | 4 to 5 | 0 |
+
+The brig in open water off Falmouth, heading the stream with the wind aft: 9.4 minutes with her
+spanker kept, 7.8 with it brailed up with the rest.
+
+Two tests of step A7's own are changed, and no other pin: the scene of a captain's ship anchored from
+her sweeps has the men lying on them, where they pulled; and a player at anchor is refused `give way`,
+where he was told once that they pulled her round.
+
 ## A ship weighed gathers way before her after sails are filled (carried fault 613, 1 January 2027)
 
 Lying to the tide with the wind abeam a square-rigged ship was "paid off" at once: her after yards

@@ -326,3 +326,66 @@ I wrote above that all hands are called where the watch is too few. They are cal
 - The braces wait for hands over and over in a light air, a line for each.
 - A far ship at her sweeps goes straight to windward in three knots of wind at her calm's pace, a little faster than one sailed near.
 - A small ship whose watch mans half her sweeps or more calls nobody from below for the rest.
+
+## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
+
+**Not named yet: GitHub's check of it is running.** It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+
+### The three, and what a player has now
+
+1. **Told to anchor, she stops and lets go.** The men lie on their sweeps at the order, and say why. In a light air her helm goes down at once, while the hands are still shortening sail, for it is not her sails that drive her. She is brought to head the stream if there is a fifth of a knot of it, and no sail is kept to bring her to.
+2. **A captain at his sweeps judges no leg of the way in by the wind.** So he gives the pilot the conn, which was the fifteenth place. `_leg_serves` and `_entry_stop_for` both ask `steered_anywhere`.
+3. **At her anchor the sweeps lie, whoever has her, until she is weighed.** `give way` and `sweep her` are refused there: "she lies at her anchor ('get under way' weighs it)". `out sweeps` gets them out to lie ready. A captain lays them in at anchor whatever he is about.
+
+### The must's kin
+
+**One rule answers for every work that wants her way off her.** Each work says so itself (`Script.wants_her_stopped`), and the rule that refuses `give way` in a fresh breeze reads it. The brig's way five minutes after the order, off Falmouth in two and a half knots of wind:
+
+| Order | Without sweeps | Old, pulled on | New |
+|---|---|---|---|
+| `heave to` | 0.59 kn | 1.46 | 0.70 |
+| `lie a-try` | 1.10 | 1.88 | 1.23 |
+| `back and fill` | 0.77 | 1.51 | 0.85 |
+| `let go the best bower` | 0.36 | 0.82 | 0.36 |
+| `lay out the kedge` | 1.30 | 1.89 | 1.33 |
+
+`moor` is the sixth. If the work is given up, the deck is told that the men lie on them still and that `give way` pulls her on. Getting under way wants no mend: the sweeps may pull while she weighs.
+
+**A boat wanted over the side** was refused with "heave to or come to an anchor", and a ship of lateens will not heave to. While the sweeps pull her the refusal says `lie on your sweeps`.
+
+### The reader's scenes, and mine
+
+| Scene | `84c51b0cc` | Now |
+|---|---|---|
+| The reader's script, captains on the last legs into Falmouth, one in the afternoon, 2.5 knots from four quarters: brig, xebec, cutter | a xebec and a brig ashore (the reader's figures) | twelve anchored, none ashore, none pulled at anchor |
+| The reader's script, a player's order in open water, 24 runs with sweeps | up to half a mile run on (the reader's figure) | let go in 3½ to 9 minutes, a sixth of a mile at the most |
+| Mine, the same last legs from two in the afternoon, 2.5 knots, twelve captains | a xebec ashore; a brig never let go; the rest 5 to 12 minutes | twelve let go, 4 to 5 minutes after the order |
+| Mine, from three in the afternoon, 1.5 knots, twelve captains | not run | twelve let go, 4 to 6 minutes |
+
+All of these are on the join with Falmouth's way in (`9e21b90df`), as the reader had it. **Without that join two of my twelve still fail, on this hash as on the last:** a cutter strikes the Black Rock, and a brig is steered back out by the pilot and is not told to anchor in two hundred minutes. That is the way in itself, and with the join both are well.
+
+### What I tried and did not keep
+
+- **Rounded to for the wind, as a ship under sail is,** three of twelve were set on the banks of Carrick Road by the flood. That is why she heads the stream.
+- **The spanker kept,** as it is to bring a sailing ship to the wind: heading the stream with the wind aft, it drove the brig on at nine tenths of a knot, and she let go only when the work's time was out.
+
+### One edge you said not to build, and how I kept off it
+
+**The pilot goes on giving her courses while she rounds to. I have left him as the trunk has him.** But with his courses taken, one brig of 24 never let go and three took eleven minutes. So the anchoring holds its own helm, as its standing back for good water always has. That is only for a ship who came to it from her sweeps, in a calm. The deck is told once: "She is coming to her anchor: her helm is kept for S by W." **It holds against a player's own `steer` as well;** `belay coming to anchor` gives him his helm again. A ship under sail has the trunk's fault still.
+
+### What is in it
+
+It has the join you made with the sailing fixes (`2f408d553`, with `ddc4675d6` in it) and the trunk at stage 19 (`91a074bc2`, with the boats' bundle). Both joined without a conflict.
+
+**A ship without sweeps does as she did, by the code.** The rule, the helm held and the stream's preference all ask whether men have lain on their sweeps for the work, and a captain's two judgements ask whether sweeps are pulling her.
+
+### What ran
+
+| Tests | On | Result |
+|---|---|---|
+| GitHub's fast tests, whole, on Linux | this hash | running |
+| The sweeps' own tests, and the files of the anchor, the boat commanded and her hull, the heave-to and the sailing fixes, fast | this hash's code | 277 passed, 88 slow ones left out |
+| The new and changed tests, on the old code | `84c51b0cc` | 19 of 20 fail there; the one that passes is a captain in distress, who laid them in already |
+| Lint and format | this hash | clean |
+
+**To the lead: the 27 long days on your runner, please,** as on the last.
