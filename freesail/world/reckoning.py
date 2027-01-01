@@ -3941,7 +3941,9 @@ class Navigation:
         """Who holds the master's station now, a model's harness or the player's seat,
         able to give a figure (not released, not paused); None otherwise."""
         world = self.world
-        held = (getattr(world, "agents", None) or {}).get("master")
+        from freesail.agents.agent import there
+
+        held = there((getattr(world, "agents", None) or {}).get("master"))
         if held is None:
             seat = getattr(world, "player_seat", None)
             if seat is not None and seat.station.name == "master":
@@ -4246,6 +4248,8 @@ class Navigation:
                 agent = getattr(harness, "agent", None)
                 if agent is None or getattr(agent, "released", False) or stations is None:
                     continue
+                if getattr(harness, "awaited", False):
+                    continue  # made ahead by a replay: nobody is there yet (`agent.there`)
                 try:
                     held = stations.holder(name)
                 except Exception:  # noqa: BLE001  (a station bound to nobody)

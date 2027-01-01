@@ -98,6 +98,7 @@ __all__ = [
     "READS_PER_TURN",
     "STOOD_DOWN",
     "door_words",
+    "holds_now",
     "ordinal_words",
     "OFFICER",
     "OFFICER_BRIEF",
@@ -141,6 +142,7 @@ __all__ = [
     "officer_stations",
     "officers_words",
     "station_name",
+    "there",
     "watcher",
 ]
 
@@ -296,6 +298,28 @@ DOOR_WORDS: dict[str, str] = {
 def door_words(door: str) -> str:
     """A door's key in words ('mcp' is the MCP bridge); the words themselves otherwise."""
     return DOOR_WORDS.get(str(door or ""), str(door))
+
+
+def there(harness: Any) -> Any:
+    """The harness, if it is at its station NOW; None for none, and for one a replay has made
+    ahead of its time (`Harness.awaited`, nudge 555).
+
+    THE ONE QUESTION of whoever reads a station out of a World's `agents` to ask whether
+    somebody holds it (carried faults 577 and 595). A replay by the transcript makes the
+    stations of the save ahead (the player's ship's at its beginning; another ship's when the
+    first door comes aboard her), each to be seated where its door seated it. In play nobody
+    was there before that: a reader that asked only "is a harness there, and not released"
+    took the station made ahead for somebody holding it, and the replay was another game (a
+    second seat refused as held; the player's own seat refused where a model came later; the
+    owner in a boat kept in the ship). Kept here, beside the stations' names, so that the
+    world's modules ask it without reaching into the harness or the seats."""
+    return None if harness is None or getattr(harness, "awaited", False) else harness
+
+
+def holds_now(harness: Any) -> bool:
+    """Whether the harness holds its station now: there (`there`), and not released."""
+    h = there(harness)
+    return h is not None and not getattr(getattr(h, "agent", None), "released", False)
 
 
 def station_name(words: str) -> str:
