@@ -31,7 +31,7 @@ From 49 54 N 5 04 W, wind SW, 11:30: aground on the Black Rock at 222 minutes; o
 
 Of the lead's 48 alone: trunk 18 berthed, 22 outside, 8 aground; hash 15, 26 and 7.
 
-**In, under a rules captain,** sixteen hours allowed. The schooner from the south, from the east and from the mouth, 36 games; the brig from the south and the east, 19 games: I stopped her there, with the must found.
+**In, under a rules captain,** sixteen hours allowed. The schooner from the south, from the east and from the mouth, 36 games; the brig from the south and the east, 20 games: I stopped her there, with the must found.
 
 | | schooner, trunk | schooner, hash | brig, trunk | brig, hash |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ Of the lead's 48 alone: trunk 18 berthed, 22 outside, 8 aground; hash 15, 26 and
 | at anchor in the mouth or the outer road | 7 | 15 | 0 | 1 |
 | at anchor outside, or at sea | 20 | 20 | 15 | 15 |
 | aground on the Black Rock | 3 | **0** | 0 | **1** |
-| aground elsewhere | 1 | 0 | 2 | 1 |
+| aground elsewhere | 1 | 0 | 3 | 2 |
 
 **Out, from Carrick Road for Brest,** schooner, brig and frigate, six winds at two hours: **36 of 36 the same on both trees, to the minute and the place.** The builder is right.
 
@@ -57,4 +57,4 @@ Of the lead's 48 alone: trunk 18 berthed, 22 outside, 8 aground; hash 15, 26 and
 
 ## NOT CHECKED
 
-The chart and the tests (the chart's reader has them); gusts, other strengths of wind, night; the brig's other 17 games; the joining with standard case 7's successor.
+The chart and the tests (the chart's reader has them); gusts, other strengths of wind, night; the brig's other 16 games; the joining with standard case 7's successor.
