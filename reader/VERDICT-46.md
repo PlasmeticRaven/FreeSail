@@ -26,7 +26,7 @@ READ. Old: "get under way", which took the starboard always. New: "get under way
 
 ## The seven lost that were not: seven edges, no must
 
-**Why none is a must.** The trunk does not keep them; it loses them later. OBSERVED, each sailed on to eighty minutes, with a sensible course out or the tack she pays off on: **the trunk puts six of the seven ashore itself**, 25 to 54 minutes after weighing. The seventh, the 74 at Falmouth, is afloat only because she lies in irons, boxing off, going astern. The trunk's ships creep, and these sail. All are weighed with nobody steering after.
+**Why none is a must.** The trunk does not keep them; it loses them later. OBSERVED, each sailed on to eighty minutes, with a sensible course out or the tack she pays off on: **the trunk puts six of the seven ashore itself**, 27 to 50 minutes after weighing. The seventh, the 74 at Falmouth, is afloat only because she lies in irons, boxing off, going astern. The trunk's ships creep, and these sail. All are weighed with nobody steering after.
 
 | ship | what she is told | by the chart, starboard / larboard | how she is lost |
 |---|---|---|---|
