@@ -309,3 +309,40 @@ def test_a_no_is_held_over_with_the_leave_for_a_model_that_has_its_station_again
     assert not tools.may_give(world, OFFICER, "tack ship")
     shown = str(h.model.seen)
     assert "you are not to tack ship until told otherwise" in shown
+
+
+@pytest.mark.parametrize(
+    "then",
+    [
+        "the model is seated again",
+        "you may not tack ship",
+        "you may tack ship only by day",
+        "tell the officer do not tack ship",
+        "you may work the ship",
+    ],
+)
+def test_a_closing_saved_by_an_older_build_is_opened_with_no_list_of_noes(then, tmp_path):
+    """The door's reader, 1 January 2027: a game that the build before closed has a station with no
+    such field, and the model that came back to it was met by an error, its station half taken."""
+    from tests import test_session_kept as kept_over
+
+    path = kept_over._closed(kept_over.Watch(tmp_path))
+    world = kept_over._opened(path, kept_over.ROADS[0])
+    agent = world.agents[OFFICER].agent
+    del agent.__dict__["forbidden"]
+    assert not hasattr(agent, "forbidden")
+    if then != "the model is seated again":
+        world.submit(then)
+    h = kept_over._again(world)
+    assert h.agent.has_deck and h.agent.general and not h.agent.released
+    assert tools.may_give(world, OFFICER, "set the royals")
+
+
+def test_an_officer_seated_in_an_older_builds_save_is_told_no_and_allowed_by_name():
+    """The same with the officer at the station as the game was saved."""
+    for word in ("you may not tack ship", "you may tack ship", "tell the officer no"):
+        w, h = _seated("you have the deck", "you may tack ship")
+        del h.agent.__dict__["forbidden"]
+        assert tools.may_give(w, OFFICER, "tack ship")
+        w.submit(word)
+        h.stand_down("the session ended")

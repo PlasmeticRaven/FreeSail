@@ -191,3 +191,18 @@ def test_an_older_save_with_two_holders_opens_with_the_one_last_given_it(last, t
     assert line in copy.agents[last].agent.notices[-1]
     other = copy.agents[SECOND if last == OFFICER else OFFICER]
     assert "you are relieved of it" in other.agent.notices[-1]
+
+
+def test_of_two_decks_held_over_by_an_older_build_one_is_had_again():
+    """A game closed by the build before, both its officers with the deck, and both models back."""
+    w, first, second = _two("you have the deck")
+    second.agent.deck = True
+    for h, model in ((first, "one"), (second, "two")):
+        h.stand_down("the game was closed")
+        h.agent.had_deck = True
+        h.agent.hold_over(model)
+    for h, model in ((first, "one"), (second, "two")):
+        h._reseat_now(model, "mcp", as_it_held=True)
+    assert _has_it(w) == [OFFICER]
+    lines = [e.text for e in w.log if "takes the station again" in e.text]
+    assert "the deck" in lines[0] and "the deck" not in lines[1]

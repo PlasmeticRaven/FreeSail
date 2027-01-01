@@ -1110,9 +1110,10 @@ def one_deck_at_load(world: Any) -> list[str]:
         keeps = max(having, key=lambda h: h.agent.deck_tick or 0)
         others = watches.relieve_the_others(hull, keeps, "the captain")
         who = keeps.station.person or f"the {keeps.station.name}"
+        many = {2: "Two", 3: "Three"}.get(len(having), "Several")
         said = (
-            f"{len(having)} officers of the {hull.ship.name} had the deck in the save, by an older "
-            f"build's fault. {who} keeps it, to whom it was last given. {others}"
+            f"{many} officers of the {hull.ship.name} had the deck when this game was saved. "
+            f"{who} keeps it, to whom it was last given. {others}"
         )
         out.append(said)
         keeps.agent.notices.append(said)
@@ -1746,7 +1747,7 @@ def bound_held_over(ship: Any, agent: Any, grant: Any, said: str) -> str:
     if not agent.held_over:
         return ""
     fields = ("bidden", "leaves", "ordered", "heard_upto", "forbidden")
-    kept = {k: getattr(agent, k) for k in fields}
+    kept = {k: getattr(agent, k, None) for k in fields}  # (an older checkpoint lacks the last)
     was = {x.text: x for x in _kept(agent)}
     given = allow_by_name(ship, agent, grant, said)
     now = _kept(agent)
@@ -1920,7 +1921,7 @@ def disallow_by_name(ship: Any, agent: Any, grant: Any, said: str, gone: Any = (
 
     before = leaves_of(ship, agent)
     fields = ("bidden", "leaves", "ordered", "heard_upto", "forbidden")
-    kept = {k: getattr(agent, k) for k in fields}
+    kept = {k: getattr(agent, k, None) for k in fields}  # (an older checkpoint lacks the last)
     words = {x.n for x in before if x.grant is not None and x.grant in gone}
     left = [x for x in before if x.n not in words]
     if hasattr(ship, "parts") and not (grant.key or grant.words):

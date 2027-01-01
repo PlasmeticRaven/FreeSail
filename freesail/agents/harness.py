@@ -4854,10 +4854,14 @@ class Harness:
         if let_go:
             had = full_stop(left)  # no model chose it: said as it was, and not as its doing
         if as_it_held and held is not None:
-            if held["deck"]:
+            from freesail.agents import watches
+
+            # one has it: with the decks of two held over, by an older build, the first back
+            if held["deck"] and watches.has_the_deck(world) is None:
                 a.deck, (a.deck_tick, a.deck_stamp) = True, held["deck"]
-            if a.forbidden:  # and what the captain had said no to (package 153)
-                what = " or ".join(a.forbidden)
+            # and what the captain had said no to (package 153); none in an older checkpoint
+            if noes := getattr(a, "forbidden", None):
+                what = " or ".join(noes)
                 a.notices.append(
                     f"The captain has said no: you are not to {what} until told otherwise."
                 )
