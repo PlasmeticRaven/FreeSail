@@ -90,11 +90,17 @@ def test_the_hours_stand_still_after_a_load_until_a_session_takes_the_station_ag
         assert KEY in director_seats(w) and not h.agent.released
         assert _told(w) == "0.2 of 1 hours"  # what the director is told is true
         assert not seats.spent(w, KEY) and not seats.spent_or_nearly(w, KEY)
-    assert "0.2 of 1 hours" in seats.spending_words(w)
+    # and the director's line says that nobody is there, what mends it and what ends it
+    assert (
+        "0.2 of 1 hours; nobody is at its station since the game was read from a save: its "
+        "hours stand still until a session comes ('seat again: officer of the watch' where its "
+        "door is a command-line agent's), and 'unseat:' ends it" in seats.spending_words(w)
+    )
     # a session at the station again: counted on from where it stood
     again = _door(g2, "officer", WEIGHTS)
     assert "Taken again under the director's seat" in again["words"], again["words"]
     assert "unattended" not in director_seats(w)[KEY]
+    assert "nobody is at its station" not in seats.spending_words(w)  # a session is there
     assert _marks(w) == [
         {"seats_unattended": [KEY], "tick": read_at},
         {"seat_attended": KEY, "tick": read_at + 80 * 60},
@@ -172,6 +178,24 @@ def test_a_seat_of_samples_is_not_marked(tmp_path):
     g, path = _ten_minutes_of_a_seat(tmp_path, budget="10 samples")
     back, _report = replay.load_report(path, ship_factory)
     assert seats.left_unattended(back) == [] and not _marks(back)
+
+
+def test_a_build_that_knows_the_mark_and_not_the_coming_back_refuses_it_too(tmp_path, monkeypatch):
+    """`seat_attended` by itself: each kind is refused by a build that has no branch for it."""
+    g, path = _ten_minutes_of_a_seat(tmp_path)
+    g2 = _read_again(tmp_path, path, g)
+    g2.driver.tick(60)
+    before = json.loads(json.dumps(g2.world.save()))
+    again = _door(g2, "officer", WEIGHTS)
+    assert "Taken again under the director's seat" in again["words"]
+    data = json.loads(json.dumps(g2.world.save()))
+    assert [e for e in data["inputs"] if "seat_attended" in e]
+    replay.refuse_unknown(data)  # this build knows it
+    monkeypatch.setattr(replay, "INPUT_KINDS", replay.INPUT_KINDS - {"seat_attended"})
+    with pytest.raises(replay.ReplayRefused) as refused:
+        replay.refuse_unknown(data)
+    assert "It cannot be opened here" in " ".join(refused.value.report.words)
+    replay.refuse_unknown(before)  # the save before the session came back has none of it
 
 
 def test_a_build_from_before_refuses_such_a_save_in_words(tmp_path, monkeypatch):
