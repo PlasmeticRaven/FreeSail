@@ -22,6 +22,10 @@ from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
 from freesail.agents.remote import DeskError, GameClient, GameError  # noqa: E402
 
+RESTARTED = (
+    "the game holds no station for this door any more (it was restarted, or another game was "
+    "started in its place)"
+)
 ENDED = "waits no more: the game holds no station for this door any more (it was restarted, or"
 
 
@@ -89,19 +93,41 @@ def test_no_call_is_run_in_the_game_that_is_over(s, name, args):
     [
         ("stand_down", {"note": "All well."}),
         ("opt_out", {"reason": "Enough."}),
+        ("opt_out", {"reason": "Enough.", "final": True}),
         ("say", {"text": OPT_OUT_TOKEN}),
     ],
 )
 def test_a_leaving_said_as_the_game_is_replaced_is_never_answered_with_a_new_seat(s, name, args):
     """The officer's reader on fd9e24e28, a must by the lead (1 January 2027): a `stand_down` sent
-    then was not run, and its model was seated and briefed in the new game, to say it again."""
-    _another_game(s.g)
+    then was not run, and its model was seated and briefed in the new game, to say it again. And a
+    withdrawal is said to be heard, to the model and to the owner, who alone seats it."""
+    told: list[str] = []
+    s.b.tell_owner = told.append
+    old = _another_game(s.g)
+    was = old.log.digest()
     said = s.b.serve(name, args)
-    assert said.startswith("No station is held in this session: the game holds no station for")
-    assert said.endswith("so there was nothing to leave.") and s.b.phase == M.STOPPED
+    _said_as_it_left(name, args, said, told, RESTARTED)
     for again in ("readings", name):  # and no call of that session asks for one after
         assert s.b.serve(again, args if again == name else {}) == said
-    assert not s.g.driver.world.agents
+    assert len(told) == (1 if name == "stand_down" else 2)
+    assert s.b.phase == M.STOPPED and not s.g.driver.world.agents
+    assert old.log.digest() == was
+
+
+def _said_as_it_left(name: str, args: dict, said: str, told: list[str], gone: str) -> None:
+    if name == "stand_down":
+        assert said == f"No station is held in this session: {gone}, so there was nothing to leave."
+        return
+    good = " for good" if args.get("final") else ""
+    assert said == (
+        f"Your word is heard: you have left{good}. There was no station to release, for {gone}; "
+        "and none is asked for again in this session."
+    )
+    gave = f"this reason: {args['reason']}" if "reason" in args else "no reason."
+    assert told[-1] == (
+        f"FreeSail: {WEIGHTS} said that it leaves{good}, when its game was already over, giving "
+        f"{gave} It is written in no game: this line is the only word of it."
+    )
 
 
 def test_its_consent_is_looked_at_again_in_the_new_game(s, tmp_path):
@@ -125,7 +151,8 @@ def test_a_no_said_as_the_game_is_replaced_is_heard(tmp_path):
     assert record is not None and record.verdict == consent.NO
 
 
-def test_a_session_the_harbour_started_is_told_its_seat_is_gone(tmp_path):
+@pytest.mark.parametrize("leaves", [False, True])
+def test_a_session_the_harbour_started_is_told_its_seat_is_gone(tmp_path, leaves):
     record = consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
     record.write(tmp_path / "consent")
     g = Game(tmp_path)
@@ -135,8 +162,11 @@ def test_a_session_the_harbour_started_is_told_its_seat_is_gone(tmp_path):
     read_whole(b, b.serve("get_brief", {}))
     h = g.world.agents[OFFICER]
     _another_game(g)
-    said = b.serve("readings", {})
-    assert "no longer holds your assigned" in said and OFFICER not in g.driver.world.agents
+    said = b.serve("opt_out" if leaves else "readings", {})
+    heard = "Your word is heard: you have left." in said
+    assert heard is leaves and b.phase == M.STOPPED
+    assert heard or "no longer holds your assigned" in said
+    assert OFFICER not in g.driver.world.agents
     # and the old game's station is let go all the same when its session is closed
     g.driver.desk.close_harbour_mcp(launch)
     assert h.agent.released
@@ -198,17 +228,19 @@ def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
 @pytest.mark.parametrize("name", ["stand_down", "opt_out", "token"])
 @pytest.mark.parametrize("when", ["at the end", "told of it", "another begun since"])
 def test_a_leaving_after_the_games_end_is_given_no_seat(s, name, when):
+    told: list[str] = []
+    s.b.tell_owner = told.append
     _end(s.g)
     if when != "at the end":
         s.b.serve("readings", {})
     if when == "another begun since":
         choice = {"scenario": "data/scenarios/first-passage.yaml"}
         assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
-    call, args = ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"note": "Done."})
-    assert s.b.serve(call, args) == (
-        "No station is held in this session: the game its station was in has been ended, so "
-        "there was nothing to leave."
+    call, args = (
+        ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"reason": "Done."})
     )
+    said = s.b.serve(call, args)
+    _said_as_it_left(call, args, said, told, "the game its station was in has been ended")
     assert s.b.phase == M.STOPPED and OFFICER not in s.g.driver.world.agents
 
 

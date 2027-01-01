@@ -724,7 +724,16 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 
 The bridge is not stopped by it: its next call asks again, and has the station and its brief once a game is begun. A word to leave said in between ends the session, and asks for no station. The API's door and the runner end with the words, as with any refusal.
 
-**A leaving said as the game is replaced** (the officer's reader; a must by the lead, 1 January 2027). `stand_down` sent then was not run: the bridge asked for the station in the new game, and the model was seated there and had to say it again. Now it ends the session as `opt_out` did, by the tool or the token: *No station is held in this session: ..., so there was nothing to leave.* No station is asked for after it. **What a leaving for good does then:** the same, and it is written in neither game. The old one is over and no call reaches it; so a save of it made before, if it is opened, still has the model at its station, as one made before any leaving has. In the new game the model had no seat to leave, and its yes on record stands.
+**A leaving said as the game is replaced** (the officer's reader; a must by the lead, 1 January 2027). `stand_down` sent then was not run: the bridge asked for the station in the new game, and the model was seated there and had to say it again. Now it ends the session as `opt_out` did, by the tool or the token: *No station is held in this session: ..., so there was nothing to leave.* No station is asked for after it. **What a leaving for good does then:** the same, and it is written in neither game. The old one is over and no call reaches it; so a save of it made before, if it is opened, still has the model at its station, as one made before any leaving has. In the new game the model had no seat to leave, and its yes on record stands. That is the rule of every door (ruled so by the lead): a leaving, for good or not, is of the game it is said in; the same model that leaves a game in good time is seated in the next by its yes too (played beside it).
+
+**But it is heard, and the owner is told.** For `opt_out` and the token the sentence above, *there was nothing to leave*, was old and not enough.
+
+| | Old | New |
+|---|---|---|
+| The model, by `opt_out` or the token | *No station is held in this session: the game holds no station for this door any more (...), so there was nothing to leave.* | *Your word is heard: you have left. There was no station to release, for the game holds no station for this door any more (...); and none is asked for again in this session.* With `final`: *you have left for good*. |
+| The owner, at the bridge's window | only that another game had been begun | and then: *FreeSail: <the model> said that it leaves, when its game was already over, giving this reason: Enough. It is written in no game: this line is the only word of it.* With `final`: *leaves for good*. Without a reason: *giving no reason.* |
+
+`stand_down` has the old sentence, which is true of it. The same holds where the game was restarted or ended, and in a session the harbour started. `test_mcp_server.py`'s own test of a restart read the old sentence, and reads the new.
 
 **A save made by debcf0115 itself,** the first commit of this work that was named, holds another layout, and the captain's words at the empty station fail on it with an error, by the checkpoint and the acts. That build was never on the trunk, so no such save exists but where that commit was tried. Nothing is built for it.
 

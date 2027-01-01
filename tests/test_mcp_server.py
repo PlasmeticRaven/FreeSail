@@ -1630,14 +1630,14 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     ) in b.told_owner
     assert "true_wind_speed" in json.loads(b.call("readings", {}))  # and the next call runs
     assert g2.world.agents["watcher"].agent.samples == 1
-    # a leaving call after a restart has nothing to leave, and asks for no station
+    # a leaving call after a restart is heard, releases nothing, and asks for no station
     g3 = Game(tmp_path)
     b.game.http = g3.http
     left = b.call("opt_out", {"reason": "enough"})
     assert left == (
-        "No station is held in this session: the game holds no station for this door any more "
-        "(it was restarted, or another game was started in its place), so there was nothing to "
-        "leave."
+        "Your word is heard: you have left. There was no station to release, for the game holds no "
+        "station for this door any more (it was restarted, or another game was started in its "
+        "place); and none is asked for again in this session."
     )
     assert g3.world.agents == {} and b.phase == M.STOPPED
 
