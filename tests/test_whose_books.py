@@ -316,3 +316,34 @@ def test_a_save_after_a_recall_goes_on_to_the_same_end_by_all_three_roads(tmp_pa
         assert _state(copy) == end
         theirs = (copy.players, K.station_world(copy, "Juno")[1])
         whole(theirs, {str(h.id): belong[str(g.id)] for h, g in zip(theirs, ships, strict=True)})
+
+
+def test_the_hands_in_her_boat_when_she_founders_come_aboard_us_and_are_said():
+    """Player A's should on (6) and (7) together: her boat pulling for us with twelve hands on
+    loan when she founders: our muster stayed 264 and no line told of them, where two named
+    people in the same boat come aboard. They come into our watches, our deck is told, and
+    they carry her books."""
+    w, juno, _ships, _belong = _two()
+    ours = hands(w.players)
+    with w.as_hull(juno):
+        sent = w.submit("send the boat to the Amazon with twenty hands")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(200)
+    in_boat = len(juno.dealings.boat.hands)
+    assert in_boat == 12
+    jid = str(juno.id)
+    with w.as_hull(juno):
+        juno.water._founder(juno.water.state, w.clock.tick)  # (her end by the test's hand)
+    for _ in range(40):
+        if jid not in w.hulls:
+            break
+        w.run(10)
+    assert jid not in w.hulls
+    assert hands(w.players) == ours + 12
+    assert len(w.dealings.hands_here_of(jid)) == 12
+    told = said(w.players, "person.off_her_boat")
+    assert (
+        len(told) == 1
+        and "alongside: twelve hands of hers come into our watches, on her books." in told[0]
+    ), told
+    assert "The Juno has gone down behind them." in told[0]

@@ -907,22 +907,46 @@ class People:
             and p.where == "boat"
             and not getattr(p, "dead", False)
         ]
-        if target is None or str(target.id) == self.hull_id or not in_her:
+        # THE HANDS IN HER, the same (player A's should on (6) and (7) together: twelve hands
+        # on loan to us in her boat vanished without a line where named people came aboard):
+        # into that ship's watches, each carrying whose books he is on (`Sailor.books`: the
+        # lost ship's, or the ship's they were going home to)
+        from freesail.world.musters import join, keep_books
+
+        men = list(getattr(state, "hands", ()) or ())
+        if target is None or str(target.id) == self.hull_id or not (in_her or men):
             return
         her = str(getattr(getattr(world, "ship", None), "name", "") or "the other ship")
         sank = bool((getattr(getattr(world, "ship", None), "extra", None) or {}).get("foundered"))
         for p in in_her:
             put_aboard(world, p, target, "quarterdeck", by=f"the {her}'s boat", said=False)
+        if men:
+            keep_books(men, self.hull_id)
+            join(target, men, came_from=self.hull_id)
+            state.hands = ()
         who = [f"{p.name}, {p.role}" if p.role else p.name for p in in_her]
-        names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
-        comes = "comes" if len(who) == 1 else "come"
+        came = ""
+        if who:
+            names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
+            came = f"{names}, {'comes' if len(who) == 1 else 'come'} aboard"
+        if men:
+            from freesail.world.dealings import _count_words
+
+            n = _count_words(len(men), "hand")
+            verb = "comes" if len(men) == 1 else "come"
+            hands = f"{n} of hers {verb} into our watches, on her books"
+            came = f"{came}, and {hands}" if came else hands
         gone = "has gone down" if sank else "is gone from these waters"
         target.record(
             Severity.URGENT,
             "person.off_her_boat",
-            f"The {her}'s boat is alongside: {names}, {comes} aboard. The {her} {gone} "
-            "behind them.",
-            data={"ship": self.hull_id, "people": [p.id for p in in_her], "sank": sank},
+            f"The {her}'s boat is alongside: {came}. The {her} {gone} behind them.",
+            data={
+                "ship": self.hull_id,
+                "people": [p.id for p in in_her],
+                "hands": len(men),
+                "sank": sank,
+            },
         )
 
     def _others_in_her_at_her_end(self) -> list[Person]:
