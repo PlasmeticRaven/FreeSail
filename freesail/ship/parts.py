@@ -1764,6 +1764,9 @@ class Anchor:
     brought_up: bool = True
     taut: bool = False  # the cable bar-taut (she is riding by it), else slack
     heaving: bool = False  # the cable being hove in at the capstan (weighing, heaving short)
+    # the tack a person ordered her cast on when she was held here for it, at a short stay, and the
+    # scope she was held at (carried fault 617): the same order again is then carried out
+    held_for: tuple[str, float] | None = None
 
     @property
     def weight_kn(self) -> float:

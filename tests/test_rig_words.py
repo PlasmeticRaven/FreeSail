@@ -959,12 +959,14 @@ def test_the_frigate_with_her_fore_gone_gets_under_way_naming_her_main_yards_aft
     world.run(600)
     _carried_away(world.ship, "fore")
     world.run(300)
-    said = [line for _, line in _lines(world, [("get under way", 1300)])]
+    said = [line for _, line in _lines(world, [("get under way", 1900)])]
     assert (
         "Let fall! Sheet home! Hoist away the topsails! Brace up the after yards for the starboard "
         "tack, the after yards abox. Man the bars; heave round!"
     ) in said
-    assert any(", brace round the after yards, set the spanker." in line for line in said)
+    assert any(line.endswith(", brace round the after yards.") for line in said)
+    # under her main and mizzen alone she makes no two knots in ten minutes (carried fault 613)
+    assert "Brace up the after yards, set the spanker." in said
     assert not [line for line in said if "head yards" in line]
 
 
