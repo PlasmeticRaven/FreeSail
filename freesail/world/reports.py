@@ -1747,7 +1747,7 @@ def bound_held_over(ship: Any, agent: Any, grant: Any, said: str) -> str:
     if not agent.held_over:
         return ""
     fields = ("bidden", "leaves", "ordered", "heard_upto", "forbidden")
-    kept = {k: getattr(agent, k) for k in fields}
+    kept = {k: getattr(agent, k, None) for k in fields}  # (an older checkpoint lacks the last)
     was = {x.text: x for x in _kept(agent)}
     given = allow_by_name(ship, agent, grant, said)
     now = _kept(agent)
@@ -1921,7 +1921,7 @@ def disallow_by_name(ship: Any, agent: Any, grant: Any, said: str, gone: Any = (
 
     before = leaves_of(ship, agent)
     fields = ("bidden", "leaves", "ordered", "heard_upto", "forbidden")
-    kept = {k: getattr(agent, k) for k in fields}
+    kept = {k: getattr(agent, k, None) for k in fields}  # (an older checkpoint lacks the last)
     words = {x.n for x in before if x.grant is not None and x.grant in gone}
     left = [x for x in before if x.n not in words]
     if hasattr(ship, "parts") and not (grant.key or grant.words):

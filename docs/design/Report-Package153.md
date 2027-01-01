@@ -337,6 +337,12 @@ Tests: `tests/test_one_deck_153.py`. No older test is changed.
 
 **What an older game says where its replay parts** (tried on six saves of the trunk at 361853dea, kept without a checkpoint and opened here). With a no, or "aye" typed with a question up: "Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:02), tick 120. From there the Amazon's log is another game's from the same beginning." With the captain turned in below, the deck taken back there: the log is the play's, and "One station's notes differ from the play's". Nothing parts in silence, and no words were added for it.
 
+## After the bundle was named: a must of the door's reader
+
+A game that the build before closed with a model at the officer's station has no list of what the captain said no to. The model that came back to it was met by an error, and its station was left half taken. Three places read the list bare: the seating again, `you may not ...`, and a leave bounded with nobody at the station. All three read a station without it now. Tests: five roads on a closing's checkpoint with the field taken out, and three words to an officer seated in such a save.
+
+With it, the reader's should: where an older closing held the deck over for two models, the first that comes back has it again and the other does not.
+
 ## What is in the bundle, and what ran
 
 By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622 and 623 are one hash. What ran on it is told to the lead with its name.

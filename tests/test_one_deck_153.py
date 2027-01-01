@@ -198,3 +198,18 @@ def test_as_the_captain_goes_below_a_paused_officer_is_passed_over_for_the_next(
     first.pause("the owner's word")
     assert "the deck is given to Mr Pascoe" in w.submit("go below").text
     assert _has_it(w) == [SECOND]
+
+
+def test_of_two_decks_held_over_by_an_older_build_one_is_had_again():
+    """A game closed by the build before, both its officers with the deck, and both models back."""
+    w, first, second = _two("you have the deck")
+    second.agent.deck = True
+    for h, model in ((first, "one"), (second, "two")):
+        h.stand_down("the game was closed")
+        h.agent.had_deck = True
+        h.agent.hold_over(model)
+    for h, model in ((first, "one"), (second, "two")):
+        h._reseat_now(model, "mcp", as_it_held=True)
+    assert _has_it(w) == [OFFICER]
+    lines = [e.text for e in w.log if "takes the station again" in e.text]
+    assert "the deck" in lines[0] and "the deck" not in lines[1]
