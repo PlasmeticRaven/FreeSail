@@ -1,6 +1,6 @@
 # Player A, reading: 295c85e28 (the ship's boat sent out again), with 92c07ef62 under it
 
-VERDICT: @@VERDICT@@
+VERDICT: **PASS. No must.** Edges below, one line each.
 
 Read and played: `295c85e28bc6f6404e83062667cbd5e6d0b29600` on `claude/ships-boat-lost`. Its game code is
 that of `92c07ef62`, on which the plays were made; the one commit between changes `tests/test_clock_fault.py`
@@ -82,7 +82,12 @@ hull off the list only when it was the very one done with, and not another by th
   `test_between_hulls`: 388 passed, 1 skipped. There is no `tests/test_transfer*.py` on this hash.
 - On 92c07ef62: twenty-odd files of boats, captains away, crews, saves and replays: 777 passed.
 - There is no `tests/test_pinned_days.py` on this hash; the pinned days are in `tests/test_known_truths.py`.
-@@DAYS@@
+- On 295c85e28, 33 tests of that file chosen by name: the gate's day and its replay, the day under systems and its
+  replay, the passages and cruises of gates 5b, 5c and 6a with their replays, the directed day, the fake captain's
+  passage, the convoy's day, and the single truths among 48 to 78 named with them. 32 passed. **No pinned figure
+  moved.** One is red: `test_the_pace_on_the_day_under_systems_holds_truth_51s_floor` (427 ticks a second for a floor
+  of 500). It is this machine: run alone, twice on each tree, 436 and 438 on the hash, 442 and 433 on the trunk.
+- A probe that only reads saw no manned boat hoisted in or lost in any of the 33, so none could have moved by this.
 - What can move: a day in which a consort's manned boat comes in. In my scene her log then differs from the trunk's in
   three lines (the boat "out of sight" a minute sooner, two leeway lines at other seconds) and ours in one bearing.
 
@@ -95,6 +100,7 @@ hull off the list only when it was the very one done with, and not another by th
 ## Not played
 
 A real model at any station; the page; a boat in a gale; an enemy's or a prize's boat in this fault; the director's own
-errands by a consort's boat beyond the swamping. @@NOTRUN@@
+errands by a consort's boat beyond the swamping. Of `tests/test_known_truths.py`, the whole file was not
+finished (925 tests; I stopped it after some 46, none failed). The pace floors of truths 51 and the others were not run but for the one above.
 
 For a short time I had four test workers running at once, and the brief allows two; I stopped one set when I saw it.

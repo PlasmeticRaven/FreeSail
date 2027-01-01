@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/claude-0/s/268865888708/scratchpad/succ
+configfile: pyproject.toml
+plugins: anyio-4.17.0, timeout-2.4.0, xdist-3.9.0
+timeout: 3000.0s
+timeout method: signal
+timeout func_only: False
+created: 2/2 workers
+2 workers [33 items]
+
+.............................F...                                        [100%]
+=================================== FAILURES ===================================
+_________ test_the_pace_on_the_day_under_systems_holds_truth_51s_floor _________
+[gw1] linux -- Python 3.11.18 /tmp/claude-0/s/268865888708/scratchpad/venv/bin/python
+
+    def test_the_pace_on_the_day_under_systems_holds_truth_51s_floor():
+        """Spec M5 §30: a truth per gate measures the whole at the gate's scenario. Truth 51's
+        measure on the day under systems alone (the systems' wind every tick, the sea once a
+        minute, the motion every tick, the strain's and the hull's factors): a thousand ticks
+        to settle, the best of three thousands, at least BUILD_MACHINE_FLOOR. Measured on the
+        build machine: 843 ticks a second (862 on the pinned day the same run;
+        docs/dev/TuningNotes.md, M5a)."""
+        import time
+    
+        world, _, _ = the_gate_day_under_systems(until=1000, saves=())
+        best = 0.0
+        for _ in range(3):
+            t0 = time.perf_counter()
+            world.run(1000)
+            best = max(best, 1000 / (time.perf_counter() - t0))
+>       assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"
+E       AssertionError: 427 ticks a second
+E       assert 426.50880499860324 >= 500.0
+
+tests/test_known_truths.py:2743: AssertionError
+xdist groups: 8 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 24
+============================= slowest 15 durations =============================
+473.46s call     tests/test_known_truths.py::test_truth_7b_94_a_directed_voyage_saved_replays_to_the_same_log@test_known_truths.py::directed_day
+447.50s setup    tests/test_known_truths.py::test_the_naval_cruise_at_seed_7_has_its_own_constants@test_known_truths.py::gate_5c_cruise
+373.18s call     tests/test_known_truths.py::test_truth_72_the_two_scenarios_replay_to_the_same_digest@test_known_truths.py::gate_5c_cruise
+318.71s call     tests/test_known_truths.py::test_the_day_under_systems_saved_in_the_gale_replays_to_the_same_digest@test_known_truths.py::gate_5a_day
+311.16s call     tests/test_known_truths.py::test_truth_49_the_day_saved_at_several_ticks_replays_to_the_same_digest@test_known_truths.py::gate_day
+277.22s setup    tests/test_known_truths.py::test_the_merchant_passage_at_seed_7_has_its_own_constants@test_known_truths.py::gate_5c_cruise
+265.20s setup    tests/test_known_truths.py::test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and_six_orders@test_known_truths.py::gate_5c_cruise
+259.61s setup    tests/test_known_truths.py::test_truth_7b_90_the_quiet_passage_raises_no_gale_above_the_briefs_force@test_known_truths.py::directed_day
+233.50s setup    tests/test_known_truths.py::test_truth_48_the_gates_day_under_the_standing_orders@test_known_truths.py::gate_day
+225.69s setup    tests/test_known_truths.py::test_truth_56_a_gale_of_a_day_raises_a_heavy_sea_the_reef_is_slower_in_and_that_outlasts_it@test_known_truths.py::gate_5a_day
+220.12s setup    tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants@test_known_truths.py::gate_6a_intent
+151.91s setup    tests/test_known_truths.py::test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants@test_known_truths.py::gate_5b_passage
+74.21s call     tests/test_known_truths.py::test_the_schooner_on_an_intent_alone_replays_to_the_same_digest@test_known_truths.py::gate_6a_intent
+41.72s call     tests/test_known_truths.py::test_truth_7b_95_a_person_made_from_words_is_on_the_muster_holds_his_station_and_replays@test_known_truths.py::voiced_watch
+40.79s call     tests/test_known_truths.py::test_truth_55_the_weather_replays_tick_for_tick_and_the_pinned_wind_wins
+=========================== short test summary info ============================
+FAILED tests/test_known_truths.py::test_the_pace_on_the_day_under_systems_holds_truth_51s_floor
+================== 1 failed, 32 passed in 1968.83s (0:32:48) ===================
+exit 1

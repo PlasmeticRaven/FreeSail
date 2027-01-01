@@ -1,0 +1,25 @@
+created: 2/2 workers
+2 workers [389 items]
+
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 55%]
+..........................................s............................. [ 74%]
+........................................................................ [ 92%]
+.............................                                            [100%]
+xdist groups: 1 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 11
+============================= slowest 12 durations =============================
+145.90s call     tests/test_boat_hull.py::test_the_boat_cut_adrift_is_lost_until_the_yard_replaces_her
+76.50s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[one of before]
+74.44s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[this one]
+68.02s call     tests/test_visitor_ashore.py::test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again[aboard us]
+66.24s call     tests/test_between_hulls.py::test_a_save_taken_mid_visit_replays_by_both_roads_with_the_harness_visiting
+65.18s call     tests/test_visitor_ashore.py::test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again[at home]
+59.20s call     tests/test_between_hulls.py::test_a_seat_not_taken_yet_goes_nowhere_with_the_man_who_will_have_it
+51.33s call     tests/test_between_hulls.py::test_the_moves_replay_by_both_roads_to_the_same_digests_with_the_harness_seated_at_home
+48.80s call     tests/test_visitor_ashore.py::test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_with_his_deck
+45.11s call     tests/test_clock_fault.py::test_a_station_moved_in_the_broken_second_leaves_from_where_it_was[our officer comes home]
+44.57s call     tests/test_boat_names.py::test_a_boat_sent_for_a_visiting_captain_brings_him_and_not_her_own[replayed]
+41.55s call     tests/test_between_hulls.py::test_a_hosts_captains_word_is_no_leave_for_a_visitors_own_ship_and_ends_none
+================= 388 passed, 1 skipped in 1524.33s (0:25:24) ==================
+exit 0
