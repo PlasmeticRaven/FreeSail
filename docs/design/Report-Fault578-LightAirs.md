@@ -4,7 +4,7 @@ Branch `claude/pkg-90-light-airs`, cut from the trunk at 59728046 and the trunk 
 
 ## Built and measured; the moved days still to run (2027-01-01, 04:06 UTC)
 
-**A far ship in less than eight knots of wind now sails as the same ship does when she is near.** Before, she made what she makes in eight knots, whatever less it blew, and three to five knots in a flat calm. Not named yet: which pinned days it moves is still to be run.
+**A far ship in less than eight knots of wind now sails as the same ship does when she is near.** Before, she made what she makes in eight knots, whatever less it blew, and three to five knots in a flat calm. It moves no pinned day and two pins of the fast tests.
 
 ### What was built
 
@@ -67,7 +67,7 @@ Two numbers of the twelve given for A7 and A8: **7-1192**, the brig and the cutt
 
 **Not named yet: GitHub's check of the hash is running.** It is the first commit below this report's last.
 
-**Nothing that is pinned has moved.** I looked for the days it could move by counting, in each test, the times a far ship's speed is asked in less than eight knots of wind, which is the only place the new rows are read.
+**No pinned day has moved.** The long runs below show it: none of them fails. I also counted, in each test, the times a far ship's speed is asked in less than eight knots of wind, which is the only place the new rows are read. That count does not see the floor of a knot, which is gone in every wind; one of the two moved pins at the end of this section is of that kind, and GitHub found it, not the count.
 
 | Run | Result | Tests that ask it |
 |---|---|---|
@@ -78,13 +78,16 @@ Two numbers of the twelve given for A7 and A8: **7-1192**, the brig and the cutt
 
 So there is no table of moved days to read, old beside new.
 
-**One pin of a figure moves, for a reader other than me to pass.** GitHub found it: the first hash of this fault, `33446da94`, was red by this one test.
+**Two pins move, for a reader other than me to pass.** GitHub found both: the first hash of this fault, `33446da94`, was red by these two tests and by no other.
 
 | Test | What it holds | Old | New |
 |---|---|---|---|
 | `test_bilander.py::test_her_polar_as_measured_and_tuned_beside_the_brig_sloops_and_the_merchant_brigs` | the angle off the wind the bilander beats at, in every wind her rows are drawn at | 60° in each of three winds (8, 15, 25 knots) | 60° in each of seven (half a knot, 2, 4, 6, 8, 15, 25) |
+| `test_brains.py::test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail` | the last states of the cruiser's captain at tick 2,400, and when | possession at 2,100, on passage at 2,340, turned to the frigate at 2,400, where the test stops | possession at 1,920, on passage at 2,160, turned to the frigate at 2,220, on passage again at 2,280 |
 
-It protects what it did, and holds her in four winds more. Her speeds at 8, 15 and 25 knots, which the rest of the test pins, are as they were. What is left for a reader to judge is the new rows themselves, in the tables above.
+The second is the floor of a knot. The test gives the merchant a tenth of her way so that the cruiser comes up with her; in its 14 knots of wind that is half a knot, and the floor made it one. He has her three minutes sooner, and the story is the same to the end: on the old rows too he was on passage again a minute after he turned to the frigate (2,460), when the test had stopped. It now holds four states with their ticks, where it held three states and one tick.
+
+The first protects what it did, and holds her in four winds more. Her speeds at 8, 15 and 25 knots, which the rest of the test pins, are as they were. What is left for a reader to judge is the new rows themselves, in the tables above.
 
 **Where each ran:** the slow tests on `0f5c5e396` and the truths on `2bbfa9880`, both on Linux here. The hash has the trunk's stages 16 and 17 besides.
 

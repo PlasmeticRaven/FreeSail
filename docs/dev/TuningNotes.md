@@ -50923,7 +50923,15 @@ Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
 ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
 wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
 
-**One pin moves, and it is a list of the winds.** `tests/test_bilander.py`,
+**Two pins move.** One is a list of the winds. `tests/test_bilander.py`,
 `test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
 drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
 and 25 knots, which the rest of the test holds, are as they were.
+
+The other is the floor of a knot, which is gone. In `tests/test_brains.py`,
+`test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, a merchant schooner is
+given a tenth of her way, in 14 knots of wind, so that a brig-sloop comes up with her. She made one
+knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1,860), takes
+possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
+and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
+so its last state moves from his turning to the frigate to his going on.
