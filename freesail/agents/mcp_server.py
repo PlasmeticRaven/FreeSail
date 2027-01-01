@@ -272,6 +272,12 @@ ASKED_WORDS = (
     "too; opt_out, stand_down and hand_over are taken at once, as always."
 )
 ASKED_URGENT = "What cannot wait: "
+# What happened, for the game's answer that it holds no station for this door (404)
+STOPPED_SEAT_WORDS = "The game no longer holds your assigned MCP seat."
+GAME_GONE = (
+    "the game holds no station for this door any more (it was restarted, or "
+    "another game was started in its place)"
+)
 AS_IT_WAS_WORDS = (
     "You are at your station, as you left it, and the brief you hold is not sent again."
 )
@@ -932,7 +938,8 @@ class Bridge:
         # the words put before the first result after a reconnection the game took for a
         # cut call (package 68, R-25): the brief is not sent again
         self._reconnected = ""
-        self._game_over = ""  # its game was ended, in words, until it has a station again
+        # its game is over, in words, until it has a station again; and the key it had there
+        self._game_over, self._old_key = "", ""
         # the word of the brief this model was last given, which ends it; whether the game has
         # asked this program for it, and whether the model has been asked (package 152)
         self._word = ""
@@ -1835,8 +1842,8 @@ class Bridge:
     ) -> tuple[str, bool]:
         """The call's result, and whether it brought the model anything the game sent
         (a turn, a tool's result), which a cut-off call must not lose."""
-        if self._game_over and self.phase is None and self._leaves(name, args):
-            # its game was ended and it has no station since: its word to leave asks for none
+        if self._game_over and self._leaves(name, args):
+            # its game is over and it has no station since: its word to leave asks for none
             self._left_with_no_game(name, args, self._game_over)
         words = self.contact(client)
         if words:
@@ -1857,9 +1864,23 @@ class Bridge:
 
     def _left_with_no_game(self, name: str, args: dict[str, Any], gone: str) -> str:
         """The model's word to leave where the game it was in is over for this door: the session
-        ends, and no station is asked for. A withdrawal is heard and said so, and the owner is
-        told of it, who alone seats the model again; it is of the game it was said in, for good or
-        not, by the rule of every door, and is written in no other (the lead, 1 January 2027)."""
+        ends, and no station is asked for. It is sent to the seat it had there, by the key it had:
+        a game that was ended or replaced in the harbour hears it, writes it in its log and its
+        save, and tells the owner of that (`Desk._seat_in_play`). Where the game has no such seat
+        (it was started again), a withdrawal is heard here, and the owner told at this window,
+        who alone seats the model again (the lead, 1 January 2027)."""
+        self.game.key, self._game_over = self._old_key, ""
+        try:
+            reply = Reply(calls=(ToolCall(name, args),), raw=_raw_of(name, args))
+            a = self.game.reply(reply, advance=False)
+            if a.get("released") and a.get("words"):
+                self.phase = STOPPED
+                self.stopped_words = f"{a['words']} None is asked for again in this session."
+                return self.stopped_words
+        except GameError:
+            pass
+        finally:
+            self.game.reset()
         self.phase = STOPPED
         if not self._withdraws(name, args):
             self.stopped_words = (
@@ -1870,8 +1891,8 @@ class Bridge:
         for_good = " for good" if tools.truthy(given.get("final", False)) else ""
         reason = " ".join(str(given.get("reason") or "").split())
         self.stopped_words = (
-            f"Your word is heard: you have left{for_good}. There was no station to release, for "
-            f"{gone}; and none is asked for again in this session."
+            f"You have left{for_good}: none is asked for again in this session. It is written in "
+            f"no game's record, for {gone}; the owner is told of it here."
         )
         gave = f", giving this reason: {full_stop(reason)}" if reason else ", giving no reason."
         self.tell_owner(
@@ -1958,9 +1979,11 @@ class Bridge:
         except GameError as e:
             self.tell_owner(f"FreeSail: {e.words}")
             if e.status in (404, 410):
-                if self.launched and not self._withdraws(name, args):
+                if self.launched and not self._leaves(name, args):
+                    # (a word to leave said after it is sent to the seat it had all the same)
+                    self._old_key, self._game_over = self.game.key, GAME_GONE
                     self.phase = STOPPED
-                    self.stopped_words = "The game no longer holds your assigned MCP seat."
+                    self.stopped_words = STOPPED_SEAT_WORDS
                     return self.stopped_words + note, True
                 # the game holds no station for this door (it was restarted): the model is
                 # told, and its next call asks for the station again (package 37g)
@@ -2068,6 +2091,7 @@ class Bridge:
         had the brief in its answer). A call that was leaving leaves, and none asks."""
         self.phase = None  # first: no way out goes beside this with the key forgotten
         self._gave_again = True  # (words to be read before any other call is run)
+        self._old_key = self.game.key
         self.game.reset()
         held, self._in_wait = self._in_wait, False
         what = f"Your call to {name} " + ("waits no more" if held else "was not run")
@@ -2076,10 +2100,7 @@ class Bridge:
         self._shown = 0
         self._word, self._asking = "", False
         self.stopped_words = ""
-        gone = (
-            "the game holds no station for this door any more (it was restarted, or "
-            "another game was started in its place)"
-        )
+        gone = GAME_GONE
         ended = why.status == 410
         if ended:
             gone = "the game its station was in has been ended"

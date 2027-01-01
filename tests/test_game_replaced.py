@@ -20,7 +20,10 @@ from test_mcp_server import WEIGHTS, Game, frigate_world  # noqa: E402
 from freesail.agents import consent, remote  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
+from freesail.agents.model import Reply, ToolCall  # noqa: E402
 from freesail.agents.remote import DeskError, GameClient, GameError  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
 from freesail.ui import server  # noqa: E402
 
 RESTARTED = (
@@ -113,46 +116,60 @@ def test_no_call_is_run_in_the_game_that_is_over(s, name, args):
     assert s.g.driver.world.agents[OFFICER].journal.entries[-1].text == "Here again."
 
 
-@pytest.mark.parametrize(
-    "name, args",
-    [
-        ("stand_down", {"note": "All well."}),
-        ("opt_out", {"reason": "Enough."}),
-        ("opt_out", {"reason": "Enough.", "final": True}),
-        ("say", {"text": OPT_OUT_TOKEN}),
-    ],
-)
-def test_a_leaving_said_as_the_game_is_replaced_is_never_answered_with_a_new_seat(s, name, args):
-    """The officer's reader on fd9e24e28, a must by the lead (1 January 2027): a `stand_down` sent
-    then was not run, and its model was seated and briefed in the new game, to say it again. And a
-    withdrawal is said to be heard, to the model and to the owner, who alone seats it."""
-    told: list[str] = []
-    s.b.tell_owner = told.append
-    old = _another_game(s.g)
-    was = old.log.digest()
-    said = s.b.serve(name, args)
-    _said_as_it_left(name, args, said, told, RESTARTED)
-    for again in ("readings", name):  # and no call of that session asks for one after
-        assert s.b.serve(again, args if again == name else {}) == said
-    assert len(told) == (1 if name == "stand_down" else 2)
-    assert s.b.phase == M.STOPPED and not s.g.driver.world.agents
-    assert old.log.digest() == was
-
-
 def _said_as_it_left(name: str, args: dict, said: str, told: list[str], gone: str) -> None:
+    """Where no game has the seat any more (it was started again)."""
     if name == "stand_down":
         assert said == f"No station is held in this session: {gone}, so there was nothing to leave."
         return
     good = " for good" if args.get("final") else ""
     assert said == (
-        f"Your word is heard: you have left{good}. There was no station to release, for {gone}; "
-        "and none is asked for again in this session."
+        f"You have left{good}: none is asked for again in this session. It is written in no game's "
+        f"record, for {gone}; the owner is told of it here."
     )
     gave = f"this reason: {args['reason']}" if "reason" in args else "no reason."
     assert told[-1] == (
         f"FreeSail: {WEIGHTS} said that it leaves{good}, when its game was already over, giving "
         f"{gave} It is written in no game: this line is the only word of it."
     )
+
+
+AGAIN = " None is asked for again in this session."  # where the bridge has ended with it
+
+
+def _heard(how: str, road: str) -> str:
+    """What a word to leave is told where the game it was said in is over, and is there to hear
+    it: that game's own words."""
+    if not road.startswith("ended") or how == "stand_down":
+        return (
+            f"The station is released: {RELEASED[how]} The game is saved; nothing more is asked of "
+            "you here."
+        )
+    then = (
+        ", for good: you are not seated again in this game."
+        if how == "opt_out for good"
+        else ": the consent question is put again before you are seated in this game."
+    )
+    return (
+        f"The station was already released; your leaving is now kept as your own withdrawal{then}"
+    )
+
+
+WAYS = {
+    "stand_down": ("stand_down", {"note": "All well."}),
+    "opt_out": ("opt_out", {"reason": "Enough."}),
+    "opt_out for good": ("opt_out", {"reason": "Enough.", "final": True}),
+    "the token": ("say", {"text": OPT_OUT_TOKEN}),
+}
+
+
+@pytest.mark.parametrize("how", WAYS)
+def test_a_leaving_after_the_game_was_started_again_is_heard(s, tmp_path, how):
+    told: list[str] = []
+    s.b.tell_owner = told.append
+    s.b.game.http = Game(tmp_path / "again").http  # another process, which holds no such seat
+    name, args = WAYS[how]
+    _said_as_it_left(name, args, s.b.serve(name, args), told, RESTARTED)
+    assert s.b.phase == M.STOPPED
 
 
 RELEASED = {
@@ -247,8 +264,8 @@ def test_a_session_the_harbour_started_is_told_its_seat_is_gone(tmp_path, leaves
     h = g.world.agents[OFFICER]
     _another_game(g)
     said = b.serve("opt_out" if leaves else "readings", {})
-    heard = "Your word is heard: you have left." in said
-    assert heard is leaves and b.phase == M.STOPPED
+    heard = said.startswith("The station is released: left the game, giving no reason.")
+    assert heard is leaves is h.agent.released and (heard or b.phase == M.STOPPED)
     assert heard or "no longer holds your assigned" in said
     assert OFFICER not in g.driver.world.agents
     # and the old game's station is let go all the same when its session is closed
@@ -354,52 +371,137 @@ def _over(g: Game, road: str) -> None:
         _begin(g)
 
 
-@pytest.mark.parametrize("name", ["stand_down", "opt_out", "token", None])
 @pytest.mark.parametrize("road", ROADS)
-def test_the_first_call_after_seats_nobody_and_a_declining_is_the_next(s, road, name):
+def test_the_first_call_after_seats_nobody(s, road):
     """The lead's rule (1 January 2027): it is told before it is seated, with the ways out, on
-    every road, since it cannot tell them apart; and its word said then asks for no station."""
+    every road, since it cannot tell them apart. A session that makes no second call costs
+    nothing: it is never seated, and is not waited for at the next exit."""
     told: list[str] = []
     s.b.tell_owner = told.append
     _over(s.g, road)
-    said, asked = s.b.serve("readings", {}), []
-    assert said == _notice("readings", ended=road == "ended")
-    station = s.b.game.station
-    s.b.game.station = lambda *a, **k: asked.append(a) or station(*a, **k)
+    assert s.b.serve("readings", {}) == _notice("readings", ended=road == "ended")
+    assert len(told) == 1 and s.b.game.key == ""
+    s.g.driver.tick(600)
     held = [h for h in s.g.driver.world.agents.values() if not h.agent.released]
-    assert not held and len(told) == 1 and s.b.game.key == ""
-    if name is None:  # a session that makes no second call costs nothing, and is not waited for
-        s.g.driver.tick(600)
-        assert s.desk.ask_last_word() == 0 and OFFICER not in s.g.driver.world.agents
-        return
-    call, args = (
-        ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"reason": "Done."})
-    )
-    gone = OVER if road == "ended" else RESTARTED
-    _said_as_it_left(call, args, s.b.serve(call, args), told, gone)
-    if road == "ended":
-        _begin(s.g)
-    for _ in range(2):  # kept: no later call of that session asks for one
-        assert s.b.serve("readings", {}) == s.b.stopped_words
-    assert not asked and OFFICER not in s.g.driver.world.agents
+    assert not held and s.desk.ask_last_word() == 0
 
 
-@pytest.mark.parametrize("name", ["stand_down", "opt_out", "token"])
-@pytest.mark.parametrize("when", ["at the end", "told of it", "another begun since"])
-def test_a_leaving_after_the_games_end_is_given_no_seat(s, name, when):
-    told: list[str] = []
-    s.b.tell_owner = told.append
-    _end(s.g)
-    if when != "at the end":
+def _opened_after(g: Game, seat, how: str) -> None:
+    """The save that the leaving wrote, opened: the same model is seated by its yes, asked again,
+    or refused, as after any such leaving."""
+    choice = {"load": str(seat.saves[-1]), "lose_unsaved": True}
+    assert g.http.post("/api/harbour/start", json=choice).status_code == 200
+    client = GameClient("http://localhost:8000", OFFICER, http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    gate = {"stand_down": remote.STATION, "opt_out for good": M.STOPPED}
+    assert b.phase == gate.get(how, remote.CONSENT)
+    officer = g.driver.world.agents[OFFICER].agent  # and nobody with what was held before
+    assert officer.held_over is None and not officer.has_deck and not officer.general
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):  # the same game by every road
+        data = replay.load_file(seat.saves[-1])
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.agents[OFFICER].agent.held_over is None
+        assert copy.log.digest() == seat.harness.world.log.digest(), road
+
+
+class AtTheHarbour(Seated):
+    """The same officer in a session the harbour started, whose bridge has its launch."""
+
+    def __init__(self, tmp_path: Path):
+        self.at = "officer"
+        yes = consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+        yes.write(tmp_path / "consent")
+        self.g = Game(tmp_path)
+        self.b, brief = self.program()
+        assert BRIEF in read_whole(self.b, brief)
+        self.g.world.submit("you have the deck")
+        self.b.serve("stand_by", {"until": "eight bells"})
+        assert self.h.agent.has_deck
+
+    def program(self, wait: float = 0.0) -> tuple[M.Bridge, str]:
+        self.launch = self.g.driver.desk.reserve_harbour_mcp("officer", "", WEIGHTS)
+        client = GameClient("http://localhost:8000", "officer", http=self.g.http)
+        b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda t: None, harbour_mcp=self.launch)
+        return b, b.serve("state", {})
+
+
+@pytest.mark.parametrize("how", WAYS)
+@pytest.mark.parametrize("when", ["in its open turn", "the next call", "after it was told"])
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize("door", ["the chat's", "the harbour's"])
+def test_a_word_to_leave_is_written_in_the_game_it_was_said_of(tmp_path, door, road, when, how):
+    """The door's reader's must (1 January 2027), at the bridge: in that game's log and save,
+    whatever game is in play, so that the save opened again refuses one that left for good and
+    asks one that left plainly; and no station is asked for, then or by any later call."""
+    kind = Seated if door == "the chat's" else AtTheHarbour
+    s, twin = kind(tmp_path / "a"), kind(tmp_path / "b")
+    seat, log = s.seat, s.h.world.log
+    for one in (s, twin) if when == "in its open turn" else ():
+        one.g.world.submit("tell the officer: look to windward")
+        one.g.driver.tick(1)
+        assert one.h.open_sample is not None
+    if door == "the harbour's" and road.startswith("ended"):
+        s.desk.harbour_mcp_stops(s.launch, closing=True)  # as the harbour stops it with the game
+        s.desk.close_harbour_mcp(s.launch)
+        assert seat.harness.agent.deck_held_over
+    _over(s.g, road)
+    if when == "after it was told":
+        told = s.b.serve("readings", {})
+        notice = _notice("readings", ended=road == "ended")
+        assert told == (notice if door == "the chat's" else M.STOPPED_SEAT_WORDS)
+    asked, station = [], s.b.game.station
+    s.b.game.station = lambda *a, **k: asked.append(a) or station(*a, **k)
+    name, args = WAYS[how]
+    said = s.b.serve(name, args)
+    if not road.startswith("ended"):  # word for word what its twin has, whose game goes on
+        assert said.startswith(f"The station is released: {RELEASED[how]}")
+        while not twin.h.agent.released:
+            twin.b.serve(name, args)  # (a turn it has not read comes before a stand-down)
+        assert [e.text for e in log] == [e.text for e in twin.g.world.log]
+    else:
+        assert said.removesuffix(AGAIN) == _heard(how, road)
+        by = "stood down by its own word: nothing is" if how == "stand_down" else "left the game by"
+        assert f"has {by}" in log[-1].text
+    assert seat.harness.agent.held_over is None
+    for _ in range(2):
         s.b.serve("readings", {})
-    if when == "another begun since":
-        _begin(s.g)
-    call, args = (
-        ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"reason": "Done."})
-    )
-    said = s.b.serve(call, args)
-    _said_as_it_left(call, args, said, told, OVER)
-    assert s.b.phase == M.STOPPED and OFFICER not in s.g.driver.world.agents
+    assert not asked and OFFICER not in s.g.driver.world.agents
+    _opened_after(s.g, seat, how)
+
+
+@pytest.mark.parametrize("how", WAYS)
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize("door", ["api", "runner"])
+def test_a_word_to_leave_is_heard_from_a_door_with_no_bridge(tmp_path, door, road, how):
+    """The same at the API's door and the runner's, whose model was answering its open turn as the
+    owner ended the game: it was answered 404 or 410, and nobody was told that it had left."""
+    answers, logs = [], []
+    for name, over in (("a", True), ("b", False)):
+        (tmp_path / name).mkdir()
+        g = Game(tmp_path / name)
+        yes = consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+        yes.write(tmp_path / name / "consent")
+        client = GameClient("http://localhost:8000", OFFICER, http=g.http)
+        client.station(WEIGHTS, door)
+        g.world.submit("you have the deck")
+        g.driver.tick(1)
+        seat, log = g.driver.desk.seat_at(OFFICER), g.world.log
+        assert seat.harness.open_sample is not None
+        if over:
+            _over(g, road)
+        call, args = WAYS[how]
+        words = how == "the token"
+        calls = () if words else (ToolCall(call, args),)
+        a = client.reply(Reply(text=OPT_OUT_TOKEN if words else "", calls=calls))
+        answers.append((a["released"], a["words"]))
+        logs.append([e.text for e in log])
+        if over:
+            held = [h for h in g.driver.world.agents.values() if not h.agent.released]
+            assert not held and any("saved to" in x for x in g.said)
+            _opened_after(g, seat, how)
+    assert answers[0] == answers[1] and logs[0] == logs[1]
+    assert answers[0] == (True, _heard(how, ""))
 
 
 @pytest.mark.parametrize("door", ["mcp", "runner", "api"])
@@ -424,7 +526,7 @@ def test_any_other_door_is_told_too(s, road):
     client = s.b.game
     _over(s.g, road)
     ended = road == "ended"
-    for ask in (lambda: client.turns(wait=5.0), lambda: client.reply(remote.Reply(text="Aye."))):
+    for ask in (lambda: client.turns(wait=5.0), lambda: client.reply(Reply(text="Aye."))):
         with pytest.raises(GameError) as why:
             ask()
         assert why.value.status == (410 if ended else 404)

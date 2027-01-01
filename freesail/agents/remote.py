@@ -1934,7 +1934,9 @@ class Desk:
                 reply = dataclasses.replace(reply, raw=f"{reply.raw or ''}\n{whole}".strip())
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
-            seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply=True)
+            seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
+            # (at a station of a game that is over, nothing but a word to leave comes this far)
+            over = seat.phase == STATION and not self._of_this_game(seat)
             since = body.get("since")
             before = len(seat.stream()) if since is None else int(since)
             if "client_cut" in body:
@@ -1994,6 +1996,13 @@ class Desk:
                 out = self._cut_off(seat, cut, reply)
             else:
                 out = self._station_reply(seat, reply)
+            if over and not seat.released:
+                # a `stand_down` that its station with the deck would ask a note for: in a game
+                # that is over there is no watch to hand over (as in a stopped one)
+                assert seat.harness is not None
+                own = (f"the {seat.harness.station.name}",)
+                self._leave_stopped(seat.harness, "stand_down", "its own word", *own)
+                out = {"out_of_turn": True, "words": self.released_words(seat)}
             self._call_is_answered(seat)
             self.changed()
             return self._answer(seat, before) | out
@@ -2725,7 +2734,7 @@ class Desk:
         return seat
 
     def _seat_in_play(
-        self, name: str, key: str | None, ship: str | None, reply: bool = False
+        self, name: str, key: str | None, ship: str | None, reply: Reply | None = None
     ) -> Seat:
         """`_seat`, for a call of the model's; and where the seat is of a game that another has
         been begun in place of, no seat: the door is told that the game holds none for it, and
@@ -2734,15 +2743,31 @@ class Desk:
         What is sent into a consent conversation, or after one that has closed, is heard all the
         same: a no stands wherever it is said. And one who has left, or was stood down, before
         another was begun is told so as ever, and is not led to a station of the new one; but one
-        whose station was let go as the game was closed did not choose it, and asks again."""
+        whose station was let go as the game was closed did not choose it, and asks again.
+
+        A `reply` that is a word to leave is heard by the seat it is said at, at every door and
+        whatever game is in play: written in that game's log and its save, as it ever was (the
+        door's reader, 1 January 2027: 551's mend refused it, and a leaving said as the owner
+        ended the game was lost at the two doors with no bridge)."""
         seat = self._seat(name, key, ship)
-        h = seat.harness
-        left = seat.released and not (h is not None and h.agent.let_go == GAME_CLOSED)
-        if self._of_this_game(seat) or left or (reply and seat.phase != STATION):
+        left = seat.released and not self._closed_under_it(seat)
+        if self._of_this_game(seat) or left:
+            return seat
+        if reply is not None and (seat.phase != STATION or _leaves(reply)):
             return seat
         if self.no_game():
             raise DeskError(410, GAME_ENDED_WORDS.format(name=seat.station))
         raise DeskError(404, GAME_REPLACED_WORDS.format(name=seat.station))
+
+    @staticmethod
+    def _closed_under_it(seat: Seat) -> bool:
+        """Whether its station was let go as the game was closed, by no choice of its model's, which
+        has said nothing of leaving since."""
+        h = seat.harness
+        if h is None or h.agent.let_go != GAME_CLOSED:
+            return False
+        said = [x for x in harness_mod.leavings_on(h) if x.identity == seat.model_name]
+        return not said or said[-1].how != harness_mod.OPTED_OUT
 
     def seat_at(self, name: str, ship: str = "") -> Seat | None:
         """The seat a door's address names (package 82b): of those asked at it, the one
@@ -2866,6 +2891,12 @@ def _read_to(stream: list[Turn]) -> int:
     """How far a seat's model has shown that it has read: to its last reply, or the brief it was
     sent since. What lies past it may have reached nobody."""
     return 1 + max((i for i, t in enumerate(stream) if t.role in (MODEL, OPERATOR)), default=-1)
+
+
+def _leaves(reply: Reply) -> bool:
+    """Whether a reply is its model's word to leave: the token, `opt_out` or `stand_down`."""
+    by_name = any(c.name in ("opt_out", "stand_down") for c in reply.calls)
+    return by_name or opt_out_in(reply) is not None
 
 
 def _a_way_out(reply: Reply) -> Reply | None:

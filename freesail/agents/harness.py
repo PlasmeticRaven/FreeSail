@@ -310,6 +310,7 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
 # stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
 OWNERS_EXIT = ("the owner", "the game was ended")
+ITS_OWN_WORD = "its own word"  # (`_left_after_release`: a stand-down, and no withdrawal)
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
 # The calls that ran before a stand-by in the same reply are named in one line of the
@@ -3827,7 +3828,9 @@ class Harness:
         Package 117 adds "left_after" (`reason` the reason, `by` how, `final` as with
         "leave"): the token or `opt_out` sent at a station already released, by the
         identity that held it, which is made on a released station like a reseat; its
-        leaving is kept as a withdrawal (`heard_after_release`).
+        leaving is kept as a withdrawal (`heard_after_release`). Package 152: with `by`
+        `ITS_OWN_WORD`, a `stand_down` said after the game was closed with it at the
+        station, which ends what is held over for it and is no withdrawal.
 
         "reseat" at a captain's station carries `note`: `WITH_THE_SHIP`, that he has the ship
         from his seating as at the first (package 152; carried fault 388), which is what is
@@ -3932,6 +3935,8 @@ class Harness:
         piece = opt_out_in(reply)
         out = next((c for c in reply.calls if c.name == "opt_out"), None)
         if piece is None and out is None:
+            if self.agent.held_over and any(c.name == "stand_down" for c in reply.calls):
+                return self.door_act("left_after", "", ITS_OWN_WORD)
             return None
         if piece is not None:
             reason, how, final = leaving_of(reply, piece)
@@ -3946,6 +3951,22 @@ class Harness:
         final where `final` is set), so that the rule of seating puts the question again
         before it is seated, or bars it; journaled, in the log, and saved."""
         a = self.agent
+        if how == ITS_OWN_WORD:
+            # a `stand_down` after the game was closed with it at the station: no withdrawal, and
+            # its own choice now, so that nothing is kept for it (package 152)
+            a.end_held_over()
+            a.let_go, a.released_reason = "", f"stood down by the {self.station.name}: {how}"
+            text = (
+                f"The {self.station.name}'s model, its station let go as the game was closed, has "
+                f"stood down by {how}: nothing is held over for it."
+            )
+            try:
+                self._said_as_it_left("Stood down.", "agent.stopped", text, {"how": how})
+            finally:  # as in `leave`
+                self._save(f"the {self.station.name}'s model stood down after the closing")
+            return full_stop(f"The station is released: {a.released_reason}") + (
+                " The game is saved; nothing more is asked of you here."
+            )
         identity = self.model_name
         mine = [x for x in leavings_on(self) if x.identity == identity]
         last = mine[-1] if mine else None
@@ -3995,6 +4016,7 @@ class Harness:
             )
             if final:
                 a.no_return = True
+            a.end_held_over()  # it has left by its own word since: nothing is kept for it
             self._save(f"the {self.station.name}'s model opted out after its release")
         return (
             "The station was already released; your leaving is now kept as your own "

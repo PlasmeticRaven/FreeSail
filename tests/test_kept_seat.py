@@ -546,6 +546,8 @@ def test_the_word_and_the_doors_closing_are_of_the_game_in_hand(s, tmp_path):
     b, _ = s.program()
     old = _another_game(s, tmp_path)
     before = len(old.agents[OFFICER].transcript)
+    told = b.serve("take_up", {"word": s.word})
+    assert "Your next call asks for the station again" in told and b.phase is None
     told = read_whole(b, b.serve("take_up", {"word": s.word}))
     assert BRIEF in told and M.AS_IT_WAS_WORDS not in told
     assert s.seat.harness is s.g.world.agents[OFFICER]
