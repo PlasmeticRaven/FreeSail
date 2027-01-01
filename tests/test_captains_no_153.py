@@ -307,5 +307,5 @@ def test_a_no_is_held_over_with_the_leave_for_a_model_that_has_its_station_again
     h = kept_over._again(world)
     assert h.agent.forbidden == ["tack ship"] and h.agent.general
     assert not tools.may_give(world, OFFICER, "tack ship")
-    shown = " ".join(t.text for turns in h.model.seen for t in turns)
+    shown = str(h.model.seen)
     assert "you are not to tack ship until told otherwise" in shown
