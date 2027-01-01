@@ -85,6 +85,28 @@ def test_truth_7_1173_a_shot_goes_across_the_bows_of_the_ship_named():
     assert "Nothing in sight answers to" in w.submit("fire a shot across the Hero's bows").text
 
 
+@pytest.mark.parametrize(("off", "side"), [(60.0, "starboard"), (-60.0, "larboard")])
+def test_the_shot_is_from_the_side_the_ship_named_bears_on(off, side):
+    import dataclasses
+    import math
+
+    from freesail.combat.guns import battery_of
+    from freesail.orders.gunnery import _a_gun_for_a_signal, _side_a_bow_lies
+
+    w, x = _ships()
+    w.submit("beat to quarters")
+    w.run(900)
+    hers = str(x.vessel.id)
+    bears = (math.degrees(float(w.ship.heading)) + off) % 360.0
+    w.lookout.sightings = [
+        dataclasses.replace(s, bearing_deg=bears) if str(s.feature.modern) == hers else s
+        for s in w.lookout.sightings
+    ]
+    lies = _side_a_bow_lies(w.ship, hers)
+    gun = _a_gun_for_a_signal(w.ship, battery_of(w.ship), lee=False, windward=False, side=lies)
+    assert (lies, gun.side) == (side, side)
+
+
 def test_run_out_already_says_how_many_are():
     w = world_at()
     w.submit("beat to quarters")
