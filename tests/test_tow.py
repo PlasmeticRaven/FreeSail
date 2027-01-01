@@ -211,12 +211,12 @@ def test_the_frigates_head_is_brought_round_by_her_launch_and_her_way_is_under_a
     the_frigates_head_brought_round_by_her_launch()
 
 
-def _with_a_consort():
+def _with_a_consort(**kw):
     """The cutter in a light air off the Lizard, and a crewed brig-sloop hove to near her."""
     from tests.test_brains import put
     from tests.test_known_truths import _sea_at
 
-    w = _sea_at(49.5, -5.5, CUTTER, datetime(1805, 6, 12, 10, 0), crewed={"cap": 2})
+    w = _sea_at(49.5, -5.5, CUTTER, datetime(1805, 6, 12, 10, 0), crewed={"cap": 2}, **kw)
     off = destination(w.position, 90.0, 0.3 * units.NAUTICAL_MILE)
     at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
     words = "bound for Falmouth"

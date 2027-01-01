@@ -3379,6 +3379,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
+        from freesail.world.boats import refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3394,6 +3395,8 @@ class Dealings:
         her = _named(world, target, said)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
+        if not by_the_director:
+            refuse_the_sea(world, world.own, boat, errand=True)
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
         if nm > BOAT_BETWEEN_NM and not by_the_director:
