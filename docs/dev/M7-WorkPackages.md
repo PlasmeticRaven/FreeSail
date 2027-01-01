@@ -20678,3 +20678,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 153's trial of fault 572** found a fourth way to two holders of the deck (a paused officer resumed has it back, against the captain's own word): it builds all four in one small hash.
 - **Stage 10: shards 5 and 1 read by the lead, both green (2,807 and 2,527 passed).**
 - Next free fault: 574. Next free truth: 7-1188.
+
+#### Nudge 886 (1 January 2027, 02:37 UTC): A MUST ON FAULT 568's HASH AND THE ROOT BENEATH IT (FAULT 574); PACKAGE 148's CORRECTION AND NEW TIP
+
+- **A must on b74b7cc2c (carried fault 568) from the officer's reader, and under it a fault of the trunk's, numbered 574: a followed hull that is not the game's first reads the weather of the place where the game began.** In 574's entry. Ruled: one successor of b74b7cc2c carries both: every hull has the weather of the place where she is. Package 154 is told; player B plays b74b7cc2c meanwhile and reads the successor.
+- **Package 148's correction:** a guard (truth 7-469, the one table of the world's forms) was red on df1ed2b95 and a61ef7115 and not run by the builder; found by GitHub's check of its own branch, mended old beside new; the new tip bc6b95c9e supersedes a61ef7115. In fault 526's entry. A further tip comes.
+- **For the ships session:** nudge 885 stands (the sweeps: the lead has asked the owner directly).
+- Next free fault: 575. Next free truth: 7-1188.
