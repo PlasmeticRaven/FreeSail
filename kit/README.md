@@ -90,3 +90,9 @@ the measures behind the steps of package 147; in `2bii/`, waters cut from the se
 - **`patches/sweep-1.patch`** to `sweep-4.patch`: the depth sweep's four commits, `git am` in order over e4c975a3; each gives its own tree again. They stand on `claude/charts-harbours` too, merged with the trunk as a5a8b6eee.
 
 - `sight/`: the measures behind `docs/design/Page-SightAcrossLand.md` (the walk down the levels, the levels against the 3-second ground, the cost by ships).
+
+## 1 January 2027
+
+- `f566/`: every port's track by the chart, its least water and how far to either side before it halves (carried fault 566, part 3).
+- `strait/`: the Strait's sheets, its builds and its heights.
+- `std/`: case 7 is mended; the tools that sailed it.
