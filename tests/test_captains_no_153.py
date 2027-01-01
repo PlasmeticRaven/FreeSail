@@ -402,15 +402,41 @@ def test_what_is_another_thing_is_not_forbidden_with_it(no, then):
     assert "the captain has said no to it" not in _gives(w, then)
 
 
-@pytest.mark.parametrize("no", ["no", "do not call the captain"])
-def test_to_call_the_captain_is_never_forbidden(no):
+@pytest.mark.parametrize("call", ["call", "send for", "pass the word for"])
+@pytest.mark.parametrize("no", ["no", "do not {call} the captain"])
+def test_to_call_the_captain_is_never_forbidden_by_any_name(no, call):
     """The officer's reader, 1 January 2027: "May I call the captain?", "no", and he could not be
-    called, whatever the danger."""
+    called, whatever the danger; and then the same by the order's other names."""
     w, h = _seated(*WHOLE)
-    _asks(w, "may I call the captain, sir?")
-    told = w.submit(f"tell the officer {no}").text
+    _asks(w, f"may I {call} the captain, sir?")
+    told = w.submit(f"tell the officer {no.format(call=call)}").text
     assert not h.agent.forbidden and "is not to" not in told
     w.submit("go below")
     w.run(60)
     said = _gives(w, "call the captain: breakers ahead")
     assert "sends for the captain: breakers ahead" in said, said
+
+
+@pytest.mark.parametrize("no", ["set the royals", "sheet home the royals"])
+@pytest.mark.parametrize("lifts", ["you may make all sail", "tell the officer set the royals"])
+def test_a_no_to_setting_a_sail_is_a_no_to_making_all_sail(no, lifts):
+    """The officer's reader, 1 January 2027: "may I set the royals?", "no", and `make all sail` had
+    the hands at all three. Plain sail is another thing; and leave for either ends the no."""
+    w, h = _seated(*WHOLE)
+    _asks(w, f"may I {no}, sir?")
+    w.submit("tell the officer no")
+    assert "the captain has said no to it" in _gives(w, "make all sail")
+    assert tools.may_give(w, OFFICER, "set plain sail")
+    w.submit(lifts)
+    assert not h.agent.forbidden
+    assert "the captain has said no" not in _gives(w, "make all sail")
+
+
+def test_a_no_to_making_all_sail_is_no_no_to_one_sail():
+    w, _h = _seated(*WHOLE)
+    _asks(w, "may I make all sail, sir?")
+    w.submit("tell the officer no")
+    assert not tools.may_give(w, OFFICER, "make all sail")
+    w.submit("you may set the jib")
+    assert tools.may_give(w, OFFICER, "set the jib")
+    assert not tools.may_give(w, OFFICER, "make all sail")
