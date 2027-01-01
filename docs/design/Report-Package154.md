@@ -1,0 +1,212 @@
+# Report: package 154, sight across land, the ships
+
+Branch `claude/pkg-154-sight-across-land`, from the trunk at d8c4ce49. The brief is `docs/dev/briefs/Brief-Package154-SightAcrossLand.md`; the ground is the chart session's page at 1e596725e. Line numbers are the trunk's at d8c4ce49.
+
+# Step 0: before anything is built (31 December 2026)
+
+Nothing of the game is changed. "Read" means read in the code. "Tried" means run on this machine, with scripts kept outside the repository.
+
+## 0. What the lead is asked to settle
+
+1. The design of the one function (section 2), and its place: a new file, `freesail/world/sight.py`.
+2. The words (section 3): four new sentences.
+3. A sail behind the land is **shut in, not lost**: for thirty minutes the lookout keeps her name, what was made out of her and her key, and a captain keeps his chase (sections 3 and 4).
+4. Four places that judge sight by a distance of their own (section 1, B): do they become calls of the one function in step 2? I propose yes.
+5. **The cost (section 6): by my first measure step 2 stands at the brief's stop line, not well under it.**
+6. One function of the chart's reader, to be agreed with the chart session (section 2).
+7. Four truth numbers: one for step 1, three for step 2.
+
+## 1. (a) Every place that decides or reads whether a ship is seen
+
+### A. Where the rule itself is written today
+
+| Place | What it decides | One rule today? | After step 1 | The land in step 2 |
+|---|---|---|---|---|
+| `ships.py` 2458, `Vessels.strangers_of` | a far captain's own look; also who shares a prize (`prize_court.in_sight_at_strike`) | a copy | calls it | yes |
+| `ships.py` 2680, `Vessels.in_sight`, a sail | every awake lookout's look; `crews.HullView.in_sight` calls it for another crewed hull | a copy | calls it | yes |
+| the same, a light by night (2727) | her lantern beyond her hull's loom: three miles, by night only | written there alone | calls it, asked of her light | yes: a light behind a head is not seen |
+| the same, a sound in fog (`_sound_of`) | bell, gun and drum | hearing | stays | no: sound is not stopped here |
+| `orders.py` 5070, `_horizon`, for `_doubt_ship` | whether a ship put into the world would have been seen: the same sum for a sail 30 m high | a third copy | calls it | yes: a ship put behind a head appears from nothing in nobody's sight |
+| the same, for `_doubt_mark` | the same of a mark | the same copy | takes its reach from it | no: marks are 78a's second step |
+
+The two copies in `ships.py` hold the same sum: the least of the visibility, the horizon, a boat's own limit, and by night a mile. They differ around it, and step 1 keeps each difference: a far captain has no lights and no sounds from `strangers_of`, and looks by the player's visibility; an awake lookout's eye is her ship's as she stands, a far one's is her file's.
+
+### B. Places that judge sight by a distance of their own
+
+| Place | What it does | Proposed |
+|---|---|---|
+| `combat/action.py` 363, `_witnessed` | every captain within 8 miles (a mile when it is not day) and the visibility "had the firer in sight", and holds her a pirate | step 2: the one function, with 8 miles as a further limit |
+| `combat/action.py` 574, `_watch_struck` | "has struck her colours!" within 4 miles by the truth, whatever the light, the weather or the land | step 2: only where the lookout has her in sight. **This changes nights and fogs too**, so it wants the lead's word |
+| `combat/action.py` 151, `target_of` | the guns' mark by the truth, a sail's sight never asked (a cask's is) | step 2: no mark while she is hidden. Today, inside gunshot, only thick weather could hide one |
+| `api/prize_readings.py`, `_where_words` | a prize's bearing and miles by the truth within 20 miles, else "out of sight" | step 2: only while in sight; else "out of sight" |
+| `lookout.py` 1048, `between_looks` | a sail's guns run out between two looks: asked of sails of the last look only | through the last look; at most a minute late. Leave |
+| `combat/far_action.py`, `minute` | two far ships fire by range alone | not sight, but shot crosses land today. A fault for the lead to number |
+| `combat/far_action.py`, `_guns_heard` | guns heard 12 miles, flashes 15 | hearing, and a loom in the sky. Leave |
+| `signalling.py` 208, `_hear_fog_guns` | a gun heard in fog | hearing. Leave |
+| `dealings.py` 696, `_boat_in_sight` | the pilot's boat in the lookout's sightings, or within hail | the first half through; the second is the voice. Leave |
+| `hail.py`; `ships.py` `_promote_and_hail`, `_deliver_to_hulls` | within four cables: the voice | leave |
+| `combat/marks.py`, `sightings` | the practice cask, within a mile | not a ship. Leave |
+| `squadrons.py` (stragglers, stations, cover, cutting out), `relations.still`, `business.py`, `crews.py` | who keeps company, who is near, who is awake: distances, not sight | leave |
+
+### C. Places that read the answer, and need no change of their own
+
+All of these take the lookout's `sightings`, `_sails_seen` or `strangers`, or a captain's `p.strangers`, and so follow the one rule at once:
+
+- **the lookout's own:** hails, made out, the glass and its words (`_glass_line`, `glass_on`, `make_out`), colours, making ready, steady bearings, the names of sails;
+- **readings and events:** `in sight`, `the strangers`, `a sail in sight`, `a stranger in sight`; `a sail sighted`, `a sail made out`, `a sail lost`, `a signal seen`, `a signal read`; the officer's reports to the cabin (`reports.py`);
+- **orders that name a sail:** chase, engage, make her out, signal to, hail, keep station, board, the door's keys (`sail_keys.in_sight_by_key`);
+- **signals:** the near reader by the sightings, the far reader by `p.strangers`; answers, the private signal, the colours held before an enemy;
+- **captains:** every stimulus that speaks of a stranger or an enemy, near and far; a commodore's book (`squadrons._set_perception`);
+- **far lines let into the player's log** (`ships._seen_from_her_deck`, `Vessels.spoke`);
+- **the view and the pictures:** `viewer_ships` draws only `the strangers`.
+
+`squadrons._read_commanders_signals` is the one reader of signals that asks nobody: a set forms on its commander's hoist wherever its ships are, fog and night included. A squadron's far ships keep station by the truth. I propose to leave both: they are the set's own machinery, not a claim that anybody saw.
+
+**The director's `truth`** tells all by design and stays.
+
+**What a save holds of sight:** on the lookout, `sightings`, `_sails_seen`, `_sail_said`, `_sail_known`, `_sail_ident`, `_sail_raised`, `_chases`; on a captain, `_stranger`, `_chase_log`, `recognised`, `spoken_ids`; on a ship under orders, `extra["station"]`; on a prize, who was in sight at her strike.
+
+### D. The other sessions' branches
+
+Read whole in `freesail/`: `claude/ships-glass` (2607bf20) changes `lookout.py` alone (`narrowed`, `read_sail_words`). `claude/ships-night-signals` (98e3c772) changes `lookout.py`, `_sails`, seven lines, and `signals.py`, `_fit_for_a_signal`. **Neither touches `ships.py`: the lead's reading is confirmed, and step 1 is free.** Step 2's words go into `_sails`, beside the seven lines, so that part waits for the night signals' merge. That branch also makes a ship seen by her light alone readable, so the light's answer matters more once it is in.
+
+## 2. (b) The one function
+
+A new file, `freesail/world/sight.py`, about a hundred and fifty lines when step 2 is in. It is new because the rule belongs to no asker: `ships.py`, `orders.py` and `combat/action.py` all call it.
+
+```
+reach_nm(eye_m, height_m, visibility_nm, daylight, within_nm=None) -> float
+    today's sum, once: the least of the visibility, geo.horizon_nm, a limit of her own
+    (a boat's two miles), and a mile when it is not day.
+
+sees(eye_m, body, distance_m, visibility_nm, daylight, line=None) -> str
+    BEYOND    past that reach
+    WHOLE     in sight, no land in the way
+    TOPSAILS  in sight, her deck hidden and her masthead showing over the land  (step 2)
+    SHUT_IN   within the reach, and the land stands over her masthead            (step 2)
+```
+
+- `body` gives her masthead's height, her deck's height and her own limit. `line` carries what the land's question needs: the chart, the two places and the tide.
+- **Step 1 builds `reach_nm` and `sees` with the first two answers only.** `strangers_of` and `in_sight` keep their own forms of answer and ask `sees`; `_horizon` takes its reach from `reach_nm`.
+- **Step 2 adds the walk below it in the same file.** Nothing else calls the walk.
+- **A light** is asked by the same function with the lantern's three miles for its reach. I propose it is seen unless she is `SHUT_IN`.
+- **The order inside:** reach first, so a ship beyond it costs what it costs today; then the land.
+- **The curve** is `geo.HORIZON_NM_PER_ROOT_METRE`, read and not copied. `horizon_nm` is not changed.
+- **The tide** is the observing hull's own (`tide_height_m`); for a far captain's look, that of the ship the game follows, as the visibility is.
+- **The two cells the ships float in are left out of the line.** The heights are of the surface, quays and houses with it, and a boat's eye two metres up at a quay would otherwise see nothing at all.
+- **Heights only from the 3" layer** (key "2"). Outside a built piece it holds nothing, so there the land hides nothing.
+
+**Wanted from the chart's reader,** which has only a private way to a whole tile (`HeightLayer._array`) and the fine `value(row, col)`: one public function, `HeightLayer.greatest(ty, tx)`, giving the greatest heights of a tile at 4 and at 32 cells, or None where there is no tile, made at first asking and kept when the tile is let go. If the chart session would rather not, a public `tile(ty, tx)` is enough, and I keep the levels in `sight.py`.
+
+## 3. (c) What is said when a sail passes behind the land
+
+Today she would be said to be "out of sight", and when she opened again within thirty minutes **nothing would be said at all**: the hail is given only after thirty minutes unseen (`LOOKOUT_REPEAT_MIN`), and `_sails` then takes up her level in silence. After thirty she is a new stranger, her name lost. Either is wrong for a consort who passed behind a head for ten minutes.
+
+**Proposed: she is shut in, not lost.** For thirty minutes from the last sight of her the lookout keeps her name, what he had made out, and her key at the door. Seen again in that time, she opens as herself. After it she is let go in silence, and is a stranger if she comes back. No distance or bearing of her is given meanwhile, and `the strangers` does not list her.
+
+| When | Today | Proposed |
+|---|---|---|
+| she goes behind the land | The brig on the larboard bow is out of sight. | The brig on the larboard bow is shut in behind the land. |
+| only her topsails show | (nothing) | The brig on the larboard bow shows her topsails over the land. |
+| she opens again | (nothing within thirty minutes) | The brig opens clear of the land on the larboard bow. |
+| the same, first sight of her | the hail | the hail, unchanged |
+| the officer's report below | the brig on the larboard bow lost sight of | the brig on the larboard bow shut in behind the land |
+| keeping station | Keeping station on the Venus: she is not in sight from the masthead. | Keeping station on the Venus: she is shut in behind the land. |
+| over the horizon, by night, in fog | ... is out of sight. | unchanged |
+
+- "Open" is the period's word for a mark that clears another, and the chart's own sources have it ("just open of the Lazaretto Point", Purdy 1826, in `balearics.yaml`). "Shut in", its opposite, I give from memory and found nowhere in the project's references; the game already says it of a fog ("The fog has shut in thick."). If the lead wants no word without a source, "is hidden by the land" says the same.
+- The land is not named: the lookout does not know which head he looks past unless he has it by name.
+- **The kinds stay**, so every stand-by and standing order still answers: shut in is `lookout.sail_lost` with `shut_in: true`, routine; opening is `lookout.sighting` with `opens: true`, notable as a sail sighted is.
+- **At a head's edge** a sail may come and go. In one pinned day, below, the pilot's cutter does it several times in twenty minutes. Each change is said once, and not again within ten minutes unless the last word said is no longer true at the end of them.
+- **With only her topsails over the land** she is in sight: her bearing, her distance, her colours and her signals as today, for they fly aloft. The glass says nothing of what is done on her deck, and her guns are not seen run out.
+
+## 4. (d) A captain whose chase, consort or flagship goes behind a head
+
+**What today's code would do** (read, not tried):
+
+| Case | Today, with a ship suddenly not in sight |
+|---|---|
+| a chase, or a stranger closed, near or far | `stranger lost` is true in the first minute: he gives her up and goes back to his passage or station (`kings-ship.yaml` 320 and 323, and the like in the privateer's, the cruiser's, the revenue's and the commodore's books). When she opens he takes her for a new stranger: at a ragged head, up and down by the minute |
+| a ship he runs from | the same row: he turns back to his passage in the first minute, with the enemy behind the head |
+| in action | `enemy out of range` waits ten minutes, then the action ends. Meanwhile a far ship's course follows the enemy **by the truth** (`Vessel._target_of`), and a near captain takes the next enemy |
+| the flagship, a crewed ship | says she is not in sight every glass, and holds the course she has. Straggler and lost are judged by distance, as before |
+| the flagship, a far ship | keeps station by the truth: nothing changes |
+| signals | not read while she is hidden; one still flying when she opens is read then. Right as it is |
+| a commodore's book | `enemy lost` rearms the rule, and the signal for the enemy is hoisted again each time she opens |
+
+**The least rule I propose, one for all of them:** *a ship that goes behind the land in his sight is shut in, not lost. He stands on for where she would be, and looks for her to open, for thirty minutes; then she is lost.*
+
+1. It lives in one place, the captains' shared judgement (`Judgement._stimulus`, `stranger lost`), and serves near and far, chaser and chased. The thirty minutes are the lookout's, one number.
+2. While she is shut in, a far ship's chase or flight steers for a **reckoned** place, her last seen place run on by her last seen course and speed, and never for the truth. That is one change in `Vessel._target_of`.
+3. A crewed captain's helm stays as it is. He does not turn to another sail while the thirty minutes run, unless it is an enemy his book has him engage or run from.
+4. He is not told whether she is still behind the head or gone over the horizon beyond it: for thirty minutes both are the same to him.
+5. A commodore's `enemy lost` waits the same thirty minutes, so his signal is not hoisted again at every opening.
+6. The dangers of the land come before any chase, as now.
+
+**Found by the way:** I read no question of the land in a far ship's chase leg (`Vessel.tick`, 1109 to 1150): she steers straight for her chase whatever lies between. The land's question makes that more visible and does not cause it. For the lead to number.
+
+## 5. (e) Saves
+
+- **A checkpoint** goes on from where it was, by the new rule. A ship held in sight that the land now hides is said to be shut in at the first look, which is true, and is kept thirty minutes like any other. Whatever I add to the lookout or a captain is read with a default, so an older checkpoint opens. The coarse levels stay with the chart, which a checkpoint leaves out and reads again at load (`replay.py` 1337 and 1690), so no save grows.
+- **A replay under the same build** is unchanged. The fingerprint of the rules covers `freesail/`, so a save of an earlier build is known for one, and the load already says that it is replayed "from its orders under this one's rules" and where the log may differ.
+- **What can part in such a replay:** an order that names a sail now hidden would be refused where it was once obeyed. That is by reading the order and not the replay, and is not tried; step 2 will have a test of it.
+
+## 6. The first measures
+
+**The cost, tried** on the game's own `strangers_of` and the page's scene made again (200 ships about the Lizard and Falmouth, by day, 15 miles' visibility; 15,510 lines a ship's minute). By the clock, with other work on the machine, the best of five:
+
+| | a ship's minute |
+|---|---|
+| today's look | 115 ms |
+| the walk as the page has it, on the game's reader | 133 ms more |
+| the walk tuned: distance taken from the caller, each ship's place on the grid worked once, each pair's coarse land walked once for both ships | 80 ms more (5 millionths of a second a line) |
+
+- The two walks gave the same answer on every line. 2,422 ships were hidden and 29 showed topsails only.
+- **So the page's "less than half" does not hold for the far look.** Its figure for today's look was 14.5 millionths a ship seen; I measure 7.4. A hidden ship saves her share of the look, about 18 ms here, so step 2 stands at about **1.5 times today's look, which is the brief's stop line.**
+- Three lines in four (11,578) have no land under them in the coarsest cells, so a quicker "no land here at all" is the next thing to try. I would bring the counted instructions with step 2, and stop for the lead's word if they pass the line.
+
+**Which pinned days would move, tried** with a counter outside the game that asks the land of every sail the day's lookouts and far captains have in sight, and changes nothing. Twelve pinned days were set to run:
+
+**Four of the twelve would move.** The counts are minutes in which today's lookout has a sail in sight and the land would hide her ("hidden") or leave her topsails alone showing. All twelve tests passed with the counter in place, their digests as they are pinned.
+
+| Day | Sails behind the land |
+|---|---|
+| the merchant passage (`GATE_5C_MERCHANT_DIGEST`) | Falmouth's pilot cutters: hidden 4 minutes between ticks 18120 and 19020, topsails 13; hidden 13 between 20640 and 21480, topsails 2. Brest's: hidden 63 between 103860 and 107580, topsails 2; hidden 8 between 116340 and 126900, topsails 1 |
+| the fake captain's merchant passage (`GATE_6A_FAKE_CAPTAIN_DIGEST`) | the same cutters at the same ticks |
+| the schooner on an intent (`GATE_6A_INTENT_DIGEST`) | Falmouth's: hidden 5 between 19560 and 20520, topsails 11; hidden 8 between 22260 and 23040, topsails 7. Brest's: hidden 56 between 106140 and 115740 |
+| the naval cruise (`GATE_5C_CRUISE_DIGEST`) | Plymouth's: hidden 11 between 8880 and 14340, topsails 1; hidden 2 at 10260. `ship-12`: hidden 2 at 14400 |
+
+The other eight have no sail behind the land and should not move: `TRIAL_STATION_STRANGER`, `TRIAL_STATION_GALE`, `TRIAL_TRADE_STRANGER`, `TRIAL_TRADE_THICK`, `GATE_5A_DAY`, `GATE_5B`, `GATE_5B_THICK` and `GATE_5B_SCHOONER`.
+
+- Nearly all of it is pilots' cutters under their own shore, and no chase and no enemy is among them. **So these twelve days do not try section 4 at all:** step 2 needs a scene of its own for a chase behind a head.
+- The count is of the days as they are sailed now. A day that parts early may meet others later.
+- Other tests hold days that these twelve do not, and are not counted yet.
+
+## 7. What step 1 will be
+
+`freesail/world/sight.py` with `reach_nm` and `sees`; `Vessels.strangers_of`, `Vessels.in_sight` and `orders._horizon` asking it; and a test that a sail at the reach's edge gets the same answer from all three, by day, by night, in thick weather, and for a boat. No behaviour changes and no pinned day moves. It can begin at once, and is not held by the rulings on (c) and (d).
+
+## 8. The lead's rulings on step 0 (31 December 2026, 22:13 UTC)
+
+1. The design is adopted as in section 2: a light is seen unless she is shut in, and the two cells the ships float in are left out of the line (to be said in the primer).
+2. The words are adopted as in section 3, and the kinds with them. **The source of "shut in"** is the lead's memory, not checked and not a citation: the period's word for one mark hiding another, the opposite of "open", and by that memory so in Smyth's *Sailor's Word-Book* (1867). If a reader finds it otherwise, "is hidden by the land" stands instead.
+3. The captains' one rule is adopted as in section 4, with two scenes: a chase behind a head, and a consort ten minutes behind one who opens as herself.
+4. The places of section 1, B, become calls of the one function in a hash of their own after step 2 (step 2b): `_witnessed`, `target_of`, `_where_words` and `_watch_struck`, the last with its change by night and in fog.
+5. The chart's reader gets one public accessor, `HeightLayer.tile(ty, tx)`, in a small commit of this package; the levels are made and kept in `sight.py`.
+6. Truths: 7-1155 for step 1; 7-1156, 7-1157 and 7-1158 for step 2.
+7. The stop line is read by the counted instructions, not the clock.
+8. The two faults are numbered. **554** (two far ships fire on each other with land between) is this package's, in step 2b. **555** (a far ship's chase steers straight over the land) goes to package 134; the reckoned place must not make it worse.
+
+# Step 1: the rule in one place
+
+**What it is.** `freesail/world/sight.py`, new: `reach_nm`, today's sum, and `sees`, which answers `BEYOND` or `WHOLE`. No behaviour changes.
+
+| Function changed | Old | New |
+|---|---|---|
+| `ships.py`, `Vessels.strangers_of` | the sum written out | asks `sight.sees` |
+| `ships.py`, `Vessels.in_sight` | the sum written out | asks `sight.sees`; sounds and lights by night as they were |
+| `orders.py`, `_horizon` | the sum written out | asks `sight.reach_nm` |
+
+**The test** is `tests/test_sight.py`, truth 7-1155, eleven cases: the far look, the lookout and the rule give one answer just inside and just outside the reach, by day, in thick weather, by night and for a boat; the doubt of a ship put into the world reaches as far; and `geo.horizon_nm` is called in `sight.py` and `chart.py` alone.
+
+**What fails without the change.** With the three old copies put back beside the new file, the last test fails, and the others pass, as they should where no behaviour changes. Planted faults: the lookout deaf to the night fails the night's case; the far look without a boat's own limit fails the boat's.
