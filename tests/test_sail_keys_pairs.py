@@ -136,8 +136,7 @@ def test_a_pair_of_a_kind_each_ordered_by_her_key_and_never_the_other(kind, boat
     assert all(items[v.id].startswith(f"{made_out} ") for v in (a, b)), items
     for verb, form in (BOAT if boat else DECK).items():
         for v in (a, b):
-            assert _by_her_key(w, form, v) in (v.id, None), (verb, v.name)
-        assert _by_her_key(w, form, a) == a.id, verb  # the nearer is always to be ordered
+            assert _by_her_key(w, form, v) == v.id, (verb, v.name)  # near or far, always hers
 
 
 def test_every_kind_of_ship_is_found_by_her_key_for_every_order():
@@ -206,7 +205,11 @@ def test_an_article_typed_before_a_key_goes_with_it():
 
 @pytest.mark.parametrize("verb", ["chase {}", "make out {}"])
 def test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer(verb, monkeypatch):
+    """With no word for the farther of two alike (`lookout.RANKS`), she is refused at each."""
+    from freesail.world import lookout
+
     w, (a, b) = _cutters_alike()
+    monkeypatch.setattr(lookout, "RANKS", {})
     line = verb.format(sail_keys.key_of(w, b.id))
     d, out = Driver(w), StringIO()
     d.hold()
@@ -245,8 +248,12 @@ def test_a_key_in_the_book_is_judged_in_every_phrase(kind):
 
 
 def test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen(monkeypatch):
-    """The table read short, as it was: the finding is right and the words are not."""
+    """The table read short, as it was: the finding is right and the words are not (and with no
+    word for the farther of two alike, by which she is hers now: `lookout.RANKS`)."""
+    from freesail.world import lookout
+
     w, (a, b) = _cutters_alike()
+    monkeypatch.setattr(lookout, "RANKS", {})
     monkeypatch.setitem(sails._FINDERS, "give chase", (lambda ship, order: [], sails._chase))
     assert _by_her_key(w, "chase {}", b) is None
     assert _by_her_key(w, "chase {}", a) == a.id
