@@ -350,12 +350,19 @@ def _falmouth_plan(at: Position, departing: str = "", figures="hers"):
     return port, planner.legs_for(intent, at, departing, fig), planner.arrived(port, at, fig)
 
 
-FALMOUTH_FROM_SEA = ["49 52 N 5 06 W", "50 00 N 4 57 W", "Falmouth outer road", "Carrick Road"]
+# the track's own marks; the one in the eastern channel is carried fault 566's
+FALMOUTH_FROM_SEA = [
+    "49 52 N 5 06 W",
+    "50 00 N 4 57 W",
+    "Falmouth outer road",
+    "50 08.54 N 5 01.50 W",
+    "Carrick Road",
+]
 
 
 def _the_trunks_plan(words: list[str]) -> None:
     """The plan as it always was: to sea by the Lizard's point and in by the outer road."""
-    assert words[-4:] == FALMOUTH_FROM_SEA
+    assert words[-5:] == FALMOUTH_FROM_SEA
     assert len(words) > 4  # a leg to seaward before the from-sea track
 
 
@@ -491,7 +498,7 @@ def test_fault_135_a_ship_given_her_departure_is_planned_as_before():
     _, legs, arrived = _falmouth_plan(CARRICK_BRIG, departing="falmouth")
     words = [lg.words for lg in legs]
     assert words[0] == "Falmouth outer road" and legs[0].kind == "out"
-    assert words[-4:] == FALMOUTH_FROM_SEA
+    assert words[-5:] == FALMOUTH_FROM_SEA
 
 
 def test_fault_135_a_ship_a_mile_outside_the_outer_road_sails_the_from_sea_track_as_before():
@@ -505,8 +512,8 @@ def test_fault_135_a_ship_a_mile_outside_the_outer_road_sails_the_from_sea_track
     at = destination(port.outer_road.position, away, 1852.0)
     _, legs, arrived = _falmouth_plan(at)
     assert not arrived
-    assert [lg.words for lg in legs][-4:] == FALMOUTH_FROM_SEA
-    assert [lg.kind for lg in legs][-2:] == ["road", "anchorage"]
+    assert [lg.words for lg in legs][-5:] == FALMOUTH_FROM_SEA
+    assert [lg.kind for lg in legs][-3:] == ["road", "to", "anchorage"]
 
 
 def _the_fly(wind: float):

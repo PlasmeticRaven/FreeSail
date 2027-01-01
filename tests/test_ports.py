@@ -1737,7 +1737,9 @@ def test_the_pilot_is_put_off_at_the_anchor_and_the_pilotage_paid_once():
     assert w.dealings.pilot is None and w.people.find("the pilot") is None
 
 
-def test_the_pilot_given_the_conn_takes_her_in_by_his_marks_and_keeps_her_off_the_black_rock():
+def test_the_pilot_given_the_conn_takes_her_in_by_his_marks_and_keeps_her_off_the_black_rock(
+    monkeypatch,
+):
     """Package 45 (Part B item 2c; the owner's wardroom game, aground on the Filletes with
     the pilot aboard warning): `let the pilot take her in` gives him the conn, and he
     conns her along his port's track from where she is to the berth under the rules
@@ -1749,6 +1751,8 @@ def test_the_pilot_given_the_conn_takes_her_in_by_his_marks_and_keeps_her_off_th
     from freesail.world.ports import PILOT_ACTOR
 
     w = world_at(SOUTH_OF_FALMOUTH, heading=0.0, speed=5.0, wind=225.0)
+    # the track as it was laid, from road to road over the rock (carried fault 566 has it round)
+    monkeypatch.setitem(w.dealings.ports["falmouth"].tracks, "in", ["carrick-road"])
     _pilot_aboard(w)
     w.submit("set plain sail")
     w.submit("steer north")
@@ -2695,6 +2699,52 @@ def test_truth_7_1006_a_tracks_own_data_says_its_least_depth_and_its_tide_as_the
         _track_notes({"out": {"least_m": 1.0}}, {"in": ["x"]}, "f.yaml")
     with pytest.raises(ValueError, match="a note says least_m and tide"):
         _track_notes({"in": {"least": 1.0}}, {"in": ["x"]}, "f.yaml")
+
+
+# the tracks laid through a charted danger's own size, each (port, track, danger): carried fault
+# 566's, to be laid again by its tool. A row goes when its track is mended; none is added
+_TRACKS_THROUGH_A_DANGER = {
+    ("djidjelli", "to_sea", "djidjelli-reef"),
+    ("djidjelli", "from_sea", "djidjelli-reef"),
+    ("falmouth", "to_sea", "black-rock-falmouth"),
+    ("le-havre", "in", "l-eclat"),
+    ("maddalena", "to_sea", "parau-rocks"),
+    ("maddalena", "in", "parau-rocks"),
+    ("rochefort", "to_sea", "boyart-bank"),
+    ("rochefort", "in", "boyart-bank"),
+    ("santander", "to_sea", "santander-bank"),
+    ("santander", "in", "santander-bank"),
+}
+
+
+def test_no_ports_track_runs_through_a_charted_danger_but_the_carried_ones():
+    """A track's water is read from the soundings, and a rock is a charted danger with a size:
+    Falmouth's way in held 6.5 m all along and ran 87 m from the middle of the Black Rock, a
+    hundred in extent, and a schooner with no pilot was lost on it. Every leg of every port's
+    track, as the planner sails it, is asked of the dangers."""
+    w = _track_world()
+    through = {
+        (pid, which, f.id)
+        for pid, port in w.ports.ports.items()
+        for which in port.tracks
+        for a, b in _track_legs(port, which)
+        for f, off, _ in w.chart.line_passes(a, b, 0.0)
+        if off < f.extent_m
+    }
+    assert through == _TRACKS_THROUGH_A_DANGER
+
+
+def test_falmouths_way_in_goes_by_the_eastern_channel():
+    """Between the Black Rock and St Anthony's Head on White's leading line, two cables all but a
+    few metres off the Lugo rock and more off the Black Rock, in ten metres at the datum."""
+    w = _track_world()
+    legs = _track_legs(w.ports.ports["falmouth"], "in")
+    rock = w.chart.feature("black-rock-falmouth").position
+    assert len(legs) == 2 and legs[0][1].lon_deg > rock.lon_deg
+    for a, b in legs:
+        assert w.chart.least_depth_along(a, b)[0] >= 10.0
+        near = {f.id: off for f, off, _ in w.chart.line_passes(a, b, 2.0 * units.CABLE)}
+        assert all(off >= 1.9 * units.CABLE for off in near.values()), near
 
 
 def test_truth_7_1010_roscoffs_road_and_falmouths_mooring_say_the_water_they_hold():
