@@ -1432,11 +1432,13 @@ STATION_WORDS = {
 # Liebre's puntal (computed in the design; JUDGEMENT on the rule).
 BURTHEN_TONS = 370.0
 # Her boats (Xeb-D §14): the King's a launch, 25 ft, the house's launch's file (Luce's rule gives
-# 27 ft on her length: the house's nearest launch, JUDGEMENT); the trader's a yawl, 16 ft, the
-# house's yawl's file (JUDGEMENT, the tartane's road); both aboard at the start (the owner's B-1).
+# 27 ft on her length: the house's nearest launch, JUDGEMENT); the trader's a long-boat, 18 ft, as
+# the bilander's, a trader with one boat (JUDGEMENT; old: a yawl of 16 ft, the tartane's road, which
+# carries a tenth of a ton and could not take her own kedge of 120 kg, package 151); both aboard at
+# the start (the owner's B-1).
 BOATS = {
     KINGS: ("launch", "launch", "the launch", 25.0, "data/ships/boat-launch-25.yaml"),
-    TRADER: ("boat", "yawl", "the boat", 16.0, "data/ships/boat-yawl-16.yaml"),
+    TRADER: ("boat", "launch", "the boat", 18.0, "data/ships/boat-launch-18.yaml"),
 }
 
 
@@ -1609,8 +1611,8 @@ def hold_pumps_boat(b, role: str) -> None:
         f"Her one boat, a launch of {feet:g} ft, the house's launch's file (Luce's rule gives "
         f"{launch:.0f} ft on her length: the nearest launch filed, JUDGEMENT; Xeb-D §14). "
         if kings
-        else f"Her one boat, a yawl of {feet:g} ft, the house's yawl's file (JUDGEMENT; Xeb-D "
-        "§14, the tartane's road). "
+        else f"Her one boat, a long-boat of {feet:g} ft, as the bilander's (JUDGEMENT; Xeb-D "
+        "§14 has a yawl of 16 ft, which could not carry her kedge). "
     ) + (
         "Griped on deck at the start, as every ship's boat is (the owner's B-1), hoisted out by "
         "order and in again."

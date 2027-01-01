@@ -92,12 +92,26 @@ STERNWAY_HOIST_OUT_KN = WAY_ON_KN
 # Within this of a port's shore (metres), the boat is at the quay (a cable: the shore's spot
 # is a point of the chart, and the boat takes the ground or lies off the steps; judgement).
 QUAY_M = 200.0
-# The sea's states a boat is swamped in when she is away under oars or sail (the design's
+# The sea's states a boat cannot work in, towing her ship or towed or hoisted in (the design's
 # §5.3; judgement): beyond "moderate" for a boat under twenty feet, beyond "short" for a
 # launch or a cutter (`world.sea.SEA_STATE_WORDS`: smooth, moderate, short, heavy, very heavy).
 SWAMP_STATES_SMALL = frozenset({"short", "heavy", "very heavy"})
 SWAMP_STATES_LARGE = frozenset({"heavy", "very heavy"})
 SMALL_BOAT_FT = 20.0
+# And those she cannot live in at all, in open water (carried fault 222; judgement): a state
+# worse. By the first table a launch of thirty feet was lost in the sea of twenty knots of wind,
+# a day's ordinary breeze, and a yawl in that of sixteen; by this, in those of thirty-one and
+# twenty. No boat had been lost by either: her hull keeps no sea, and the rule asked her for it.
+LOST_STATES_SMALL = frozenset({"heavy", "very heavy"})
+LOST_STATES_LARGE = frozenset({"very heavy"})
+# How long she lives in such a sea when she is caught out in it, from her being told (minutes;
+# judgement: of the accounts of boats swamped in James, Luce and the Naval Chronicle none says how
+# long): a pull of half a mile, and time for her ship to run down to her.
+LIVES_MIN = 10
+# How far she pulls home within them: four cables. A frigate's launch, her ship hove to, made good
+# 2.8 to 3.4 knots: in from four cables in 450 to 480 seconds, from five on one side only, and from
+# six on neither (measured, 1 January 2027)
+PULLS_HOME_M = 4 * 185.2
 # The yard's time to find a ship a new boat (hours; judgement: two days), and the chandlers'
 # price for one (pounds; judgement).
 NEW_BOAT_HOURS = 48.0
@@ -113,6 +127,84 @@ def is_boat(hull: Any) -> bool:
     """Whether a hull (or a World read at its current hull) is a boat's: her file has oars."""
     ship = getattr(hull, "ship", None)
     return getattr(getattr(ship, "spec", None), "oars", None) is not None
+
+
+def the_sea_kept(world: Any) -> Any:
+    """The game's one sea, whichever hull asks: the game's first ship keeps it, and a boat's hull
+    and a consort's have none of their own. None where the scenario keeps none."""
+    first = _root(world).__dict__.get("_own")
+    return getattr(first if first is not None else world, "sea", None)
+
+
+def the_sea(world: Any) -> tuple[str, str]:
+    """The state and the words of the game's one sea (`the_sea_kept`), ("", "") for none."""
+    sea = the_sea_kept(world)
+    if sea is None:
+        return "", ""
+    try:
+        reading = sea.reading()
+        return str(reading.state), str(reading.words)
+    except Exception:  # noqa: BLE001  (a sea that cannot be read stops no boat)
+        return "", ""
+
+
+def cannot_live(world: Any, length_ft: float, pos: Any) -> str:
+    """The sea's words where a boat of this length cannot live in it, lying or pulling at `pos`;
+    "" where she can, or in a port's own water (`Ports.in_port_at`), which the sea outside is not
+    in: the game keeps one sea, and a road or a harbour would have been as bad as the offing."""
+    state, words = the_sea(world)
+    if state not in (LOST_STATES_SMALL if length_ft < SMALL_BOAT_FT else LOST_STATES_LARGE):
+        return ""
+    ports = getattr(_root(world), "ports", None)
+    if pos is not None and ports is not None and ports.in_port_at(pos) is not None:
+        return ""
+    return words or state
+
+
+def going_down(ship_hull: Any) -> bool:
+    """Whether a ship is lost under her people: the water has beaten her pumps, or she has
+    foundered or bilged (`world.water`)."""
+    well = (getattr(ship_hull.ship, "extra", None) or {}).get("well")  # and none made by asking
+    beaten, lost = (getattr(well, k, None) for k in ("pumps_lost_tick", "foundered"))
+    return beaten is not None or lost is not None
+
+
+def too_much_sea(world: Any, ship_hull: Any, spec: Any) -> str:
+    """The one question every order that puts a boat on the water asks at its start: the sea's
+    words where it is more than she can live in (`cannot_live`) and her ship swims, else "". From
+    a ship going down her people take to the boats whatever the sea, and are lost in them if it is
+    more than they can live in (the owner, 23 December 2026)."""
+    if spec is None or going_down(ship_hull):
+        return ""
+    pos = getattr(ship_hull, "position", None)
+    return cannot_live(world, float(getattr(spec, "length_ft", 16.0) or 16.0), pos)
+
+
+def refuse_the_sea(world: Any, ship_hull: Any, spec: Any, errand: bool = False) -> None:
+    """A boat is not put into a sea she cannot live in (`too_much_sea`): refused in words, with the
+    first of her ship's that does. An `errand`'s boat is not chosen, and is a job and no hull: one
+    away already as the sea gets up is not swamped, which the words say (carried fault 620)."""
+    sea = too_much_sea(world, ship_hull, spec)
+    if not sea:
+        return
+    pos = getattr(ship_hull, "position", None)
+    boats = getattr(ship_hull.ship.spec, "boats", None) or []
+    live = [
+        b
+        for b in boats
+        if not errand
+        and getattr(b, "file", None)
+        and not cannot_live(world, float(b.length_ft), pos)
+    ]
+    serves = (
+        f"{_cap(live[0].name)} lives in it: 'go to {live[0].name}'"
+        if live
+        else "Wait for it to go down"
+        + ("; one away on an errand already comes home" if errand else "")
+    )
+    raise OrderError(
+        f"Too much sea for {spec.name} ({sea}): she would be swamped, and the ship swims. {serves}."
+    )
 
 
 def ship_of(world: Any, boat_hull: Any) -> Any:
@@ -246,6 +338,13 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
         raise OrderError(f"No boat of hers answers to {words!r}; her boats: {names}.")
     state = dealings.boat
     if state.lost:
+        gone = state.boat_name or "the boat"
+        if state.boat_id and str(spec.id) != str(state.boat_id):
+            raise OrderError(
+                f"{_cap(gone)} is lost: {state.lost_words}, and one boat stands for all of hers "
+                f"here: nobody mans {spec.name} till a yard gives her a new one ('demand a boat of "
+                "the yard')."
+            )
         raise OrderError(f"{_cap(spec.name)} is lost: {state.lost_words}; nobody mans her.")
     if state.hull:
         held = (getattr(world, "hulls", None) or {}).get(state.hull)
@@ -262,6 +361,7 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     refused = way_on_her(ship_hull, spec)
     if refused:
         raise OrderError(refused)
+    refuse_the_sea(world, ship_hull, spec)
     pos = getattr(ship_hull, "position", None)
     if pos is None:
         raise OrderError(
@@ -457,8 +557,10 @@ TOW_LINE_M = 36.0
 TOW_ERRAND = "towing"
 
 
-def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
-    """`tow her with the boat [to <the point or bearing>]` from the ship, in a calm or an air
+def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -> str:
+    """`tow her with the boat [to <the point or bearing>]` from the ship, or with a boat of hers
+    by her name (`words`, as `go to the long-boat` reads one; she sent "the boat" whatever was
+    said, or took the name for a bearing), in a calm or an air
     too light to steer by: the boat manned and made a hull of the world (`man_boat`) with the
     tow-line, her oars out and giving way, holding her station a line's length ahead on the
     bearing (ahead when none is said, as the kedge is laid ahead); the force on the ship is
@@ -488,21 +590,16 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
         raise OrderError(
             "She is aground: the tide floats her or the kedge hauls her off; the boat cannot."
         )
-    sea = getattr(world, "sea", None)
-    spec = boat_named(ship_hull, "")
-    if sea is not None and spec is not None and getattr(spec, "file", None):
-        try:
-            state = str(sea.reading().state)
-            sea_words = str(sea.reading().words)
-        except Exception:  # noqa: BLE001  (a sea that cannot be read stops no tow)
-            state, sea_words = "", ""
-        length_ft = float(getattr(spec, "length_ft", 16.0) or 16.0)
-        states = SWAMP_STATES_SMALL if length_ft < SMALL_BOAT_FT else SWAMP_STATES_LARGE
-        if state in states:
-            raise OrderError(
-                f"{_cap(spec.name)} cannot work in this sea ({sea_words}); wait for it to go down."
-            )
-    hull, _text = man_boat(world, ship_hull, "", by="for the tow")
+    spec = boat_named(ship_hull, words)
+    if spec is None and words:
+        hers = ", ".join(b.name for b in getattr(ship_hull.ship.spec, "boats", None) or [])
+        raise OrderError(f"No boat of hers answers to {words!r}; her boats: {hers}.")
+    sea = _sea_swamps(world, spec) if spec is not None and getattr(spec, "file", None) else ""
+    if sea:
+        raise OrderError(
+            f"{_cap(spec.name)} cannot work in this sea ({sea}); wait for it to go down."
+        )
+    hull, _text = man_boat(world, ship_hull, words, by="for the tow")
     oars = _oars(hull)
     oars.out, oars.manned, oars.stroke = True, oars.number, FULL_STROKE
     oars.pulling_for = {
@@ -661,28 +758,117 @@ def _tow_tick(world: Any, hull: Any, ship_hull: Any, oars: Any, mark: dict[str, 
         )
 
 
+def _fast_to(world: Any, hull: Any) -> Any:
+    """The other ship a boat is made fast alongside of (`board_from_boat`) and that swims, or
+    None."""
+    mark = getattr(_oars(hull), "pulling_for", None) or {}
+    hulls = getattr(_root(world), "hulls", None) or {}
+    other = hulls.get(str(mark.get("hull") or "")) if mark.get("fast") else None
+    return other if other is not None and not going_down(other) else None
+
+
+def _out_of_her_alongside(world: Any, hull: Any, ship_hull: Any, other: Any, sea: str) -> None:
+    """Alongside another ship in a sea the boat cannot live in, all in her go aboard that ship, her
+    coxswain and oarsmen with the one she brought, and she is cast adrift: they lay on their oars
+    beside her till they were swamped and drowned (the play reader, 1 January 2027, of the line
+    that says "Another ship has her people aboard"). Her hands stay on their own ship's books,
+    which they are never off while they are in a boat."""
+    from freesail.world.crews import release_done
+    from freesail.world.movement import put_aboard
+
+    for p in _in_her(world, hull):
+        put_aboard(world, p, other, "quarterdeck", by="the boat", said=True)
+    hers = f"the {hull_name_of(other).removeprefix('the ')}"
+    words = f"cast adrift alongside {hers}, in more sea than she can live in ({sea})"
+    safe = f"Her coxswain and oarsmen are aboard {hers}"
+    if ship_hull is not None:
+        lose_boat(world, ship_hull, "cast adrift", words, safe=safe)
+    else:
+        _looked_from_her(world, hull, None)
+    text = f"{_cap(hull_name_of(hull))} {words}. {safe}."
+    for deck in (hull, other):
+        deck.record(Severity.URGENT, "boat.lost", text, data={"how": "cast adrift", "lost": []})
+    vessel = getattr(hull, "vessel", None)
+    if vessel is not None:
+        vessel.done = True
+    release_done(_root(world))
+
+
+def _sea_takes_her(world: Any, hull: Any, ship_hull: Any) -> bool:
+    """A boat away as a hull, and the sea (carried faults 222 and 584): in one she cannot live in
+    (`cannot_live`) she and her ship are told at once, what it is and what serves; `LIVES_MIN`
+    minutes after, if it holds and she is out in it still, she is swamped (True). Told when it has
+    gone down. A boat whose ship is gone is lost as any other. One that never was a ship's (played
+    as the player's own) is left to him, as she always was."""
+    if not hull.__dict__.get("boat_of"):
+        return False
+    length = round(float(getattr(hull.ship.hull.spec, "length_waterline_m", 5.0)) / 0.3048)
+    sea, tick = cannot_live(world, length, hull.position), int(world.clock.tick)
+    since, name = hull.__dict__.get("sea_since"), _cap(hull_name_of(hull))
+    friend = _fast_to(world, hull) if sea else None
+    if friend is not None:
+        _out_of_her_alongside(world, hull, ship_hull, friend, sea)
+        return True
+    decks = [h for h in (hull, ship_hull) if h is not None]
+    if not sea:
+        if since is not None:
+            hull.__dict__["sea_since"] = None
+            for deck in decks:
+                deck.record(Severity.NOTABLE, "boat.sea", f"{name} is out of the worst of it.")
+        return False
+    if since is None:
+        hull.__dict__["sea_since"] = tick
+        said = f"{name} is in more sea than she can live in ({sea}): "
+        said += f"swamped in some {LIVES_MIN} minutes"
+        # no word of going back to a ship that is going down, or has gone
+        sinking = ship_hull is None or going_down(ship_hull)
+        home = "Another ship has her people aboard ('come alongside the <her name>'). "
+        if not sinking:
+            off = _bearing_distance(hull, ship_hull)[1] or 0.0
+            home = "'Come alongside' has her hoisted in. "
+            if off > PULLS_HOME_M:
+                home = (
+                    f"The {hull_name_of(ship_hull).removeprefix('the ')} is {distance_words(off)} "
+                    "off, farther than she pulls in the time: pull for her all the same ('come "
+                    "alongside'), but she must run down to you. "
+                )
+        hull.record(
+            Severity.URGENT,
+            "boat.sea",
+            f"{said}, if it holds. {home}A port's own water is out of it.",
+            data={"sea": sea, "minutes": LIVES_MIN},
+        )
+        if ship_hull is not None:
+            serves = " Run down to her, and have her alongside and hoisted in."
+            ship_hull.record(
+                Severity.URGENT,
+                "boat.sea",
+                f"{said}, if it holds.{'' if sinking else serves}",
+                data={"sea": sea, "minutes": LIVES_MIN, "boat": str(hull.id)},
+            )
+        return False
+    if tick - since < LIVES_MIN * 60:
+        return False
+    words = f"swamped in {sea}"
+    if ship_hull is not None:
+        lose_boat(world, ship_hull, "swamped", words)
+    else:
+        lose_her_alone(world, hull, "swamped", words)
+    return True
+
+
 def tick_boat(world: Any) -> None:
     """Every tick, with a boat's hull current (`World.tick`): the coxswain steers for the
     mark `pull for` set and keeps steering as it bears; within reach of her ship when she
     was told to come alongside she is hoisted in; at the quay she lies on her oars and
-    says so; once a minute, in a sea above her weather she is swamped."""
+    says so; once a minute the sea is looked to (`_sea_takes_her`)."""
     hull = world.own
     oars = _oars(hull)
     if oars is None:
         return
     ship_hull = ship_of(world, hull)
-    sea = getattr(world, "sea", None)
-    minute = world.clock.ship_time.second == 0
-    if minute and sea is not None and ship_hull is not None:
-        try:
-            state = str(sea.reading().state)
-        except Exception:  # noqa: BLE001  (a sea that cannot be read swamps nobody)
-            state = ""
-        length_ft = float(getattr(hull.ship.hull.spec, "length_waterline_m", 5.0)) / 0.3048
-        states = SWAMP_STATES_SMALL if length_ft < SMALL_BOAT_FT else SWAMP_STATES_LARGE
-        if state in states:
-            lose_boat(world, ship_hull, "swamped", f"swamped in {sea.reading().words}")
-            return
+    if world.clock.ship_time.second == 0 and _sea_takes_her(world, hull, ship_hull):
+        return
     _tend_sheet(hull)
     mark = dict(oars.pulling_for or {})
     if not mark:
@@ -1309,14 +1495,7 @@ def tow_limit_ms(boat: Any) -> float:
 def _sea_swamps(world: Any, boat: Any) -> str:
     """The sea's words where it is one a boat of her length is swamped in alongside or astern
     (`SWAMP_STATES_SMALL`, `_LARGE`: the table `tow her with the boat` refuses by), else ""."""
-    sea = getattr(world, "sea", None)
-    if sea is None:
-        return ""
-    try:
-        state = str(sea.reading().state)
-        words = str(sea.reading().words)
-    except Exception:  # noqa: BLE001  (a sea that cannot be read stops no boat)
-        return ""
+    state, words = the_sea(world)
     length_ft = float(getattr(boat, "length_ft", 16.0) or 16.0)
     states = SWAMP_STATES_SMALL if length_ft < SMALL_BOAT_FT else SWAMP_STATES_LARGE
     return (words or state) if state in states else ""
@@ -1493,41 +1672,94 @@ def _spec_of(ship_hull: Any, hull: Any) -> Any:
 # ---------------------------------------------------------------------------
 
 
-def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
+def _in_her(world: Any, hull: Any) -> list[Any]:
+    """The persons in a manned boat; her own crew are her file's, and gone with her."""
+    registry = getattr(world, "registry", None)
+    aboard = list(registry.aboard(str(hull.id))) if registry is not None else []
+    return [p for p in aboard if str(getattr(p, "home", "") or "") != str(hull.id)]
+
+
+def _looked_from_her(world: Any, hull: Any, ship_hull: Any) -> None:
+    """Whoever looked from a lost boat back to her ship or, she gone, to the game's first."""
+    root = _root(world)
+    if getattr(root, "followed", None) == hull.id:
+        root.follow_him(str((ship_hull or root.__dict__["_own"]).id), body=False)
+
+
+def _lost_with_her(world: Any, hull: Any, how: str, words: str, ship_hull: Any) -> list[str]:
+    """A manned boat lost with all in her, and their names: each dead by the one road every death
+    takes (`crew.health.Health.drowned`), her vessel off the sea and her hull released."""
+    from freesail.world.crews import release_done
+
+    root, people = _root(world), _in_her(world, hull)
+    lost = [p.name for p in people]
+    named = f", {', '.join(lost)} with them" if lost else ""
+    hull.record(
+        Severity.URGENT,
+        "boat.lost",
+        f"{_cap(hull_name_of(hull))} {words or how}; her people lost into the water{named}.",
+        data={"how": how, "lost": lost},
+    )
+    for p in people:
+        home = (getattr(root, "hulls", None) or {}).get(str(getattr(p, "home", "") or ""))
+        health = getattr(home if home is not None else hull, "health", None)
+        if health is not None:
+            health.drowned(p, f"{hull_name_of(hull)} {words or how}")
+        p.dead = True
+        p.hull = None
+        p.where = "lost"
+    if ship_hull is not None:
+        _her_crew_lost(hull, ship_hull, f"{hull_name_of(hull)} {words or how}")
+    vessel = getattr(hull, "vessel", None)
+    if vessel is not None:
+        vessel.done = True
+    release_done(root)
+    return lost
+
+
+def _her_crew_lost(hull: Any, ship_hull: Any, words: str) -> None:
+    """The coxswain and the oarsmen of a manned boat lost, on the books they are on: so many of her
+    ship's hands, drawn as a party is (`musters.draw`), struck off and said by name in her log."""
+    from freesail.world.musters import draw
+
+    health = getattr(ship_hull, "health", None)
+    crew = getattr(getattr(hull, "health", None), "crew", None)
+    hands = draw(ship_hull, len(crew.sailors) if crew is not None else 0)
+    if health is None or not hands:
+        return
+    health.lost_at_sea(hands, words)
+    ship_hull.record(
+        Severity.URGENT,
+        "boat.crew_lost",
+        f"Lost with her, of the hands: {', '.join(s.name for s in hands)}; struck from the books.",
+        data={"count": len(hands), "sailors": [s.id for s in hands]},
+    )
+
+
+def lose_her_alone(world: Any, hull: Any, how: str, words: str = "") -> list[str]:
+    """A manned boat whose ship is gone lost by the sea (the lead's plan of 1 January 2027 for the
+    owner's four checks, P2): all in her with her, by name in her own log, there being no ship's
+    log to say it in, and no ship whose boat she is to be marked the poorer."""
+    _looked_from_her(world, hull, None)
+    return _lost_with_her(world, hull, how, words, None)
+
+
+def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "", safe: str = "") -> str:
     """The ship's boat lost (`how`: swamped, stove, cut adrift): her people lost into the
     water where she was manned and away (as a man overboard is lost), the drivers back to
     the ship, her vessel gone and her hull released; the ship's `BoatState.lost` carries
     the word and the tick, and the boat is sent on no errand and manned by nobody until the
-    yard replaces her. Said urgently in both logs."""
-    from freesail.world.crews import release_done
+    yard replaces her. Said urgently in both logs. `safe`: nobody was in her, and where they are
+    (`_out_of_her_alongside`, which has the boat's own hull to put off the sea)."""
     from freesail.world.ports import BoatState
 
     dealings = ship_hull.dealings
     state = dealings.boat
     hull = manned_hull(world, ship_hull)
     name = state.boat_name or "the boat"
-    lost: list[str] = []
+    lost = [p.name for p in _in_her(world, hull)] if hull is not None else []
     if hull is not None:
-        registry = getattr(world, "registry", None)
-        for p in list(registry.aboard(str(hull.id))) if registry is not None else []:
-            if str(getattr(p, "home", "") or "") == str(hull.id):
-                continue  # her own crew are her file's: gone with her
-            p.dead = True
-            p.hull = None
-            p.where = "lost"
-            lost.append(p.name)
-        if getattr(_root(world), "followed", None) == hull.id:
-            _root(world).follow_him(str(ship_hull.id), body=False)
-        hull.record(
-            Severity.URGENT,
-            "boat.lost",
-            f"{_cap(hull_name_of(hull))} {words or how}; her people lost into the water.",
-            data={"how": how, "lost": lost},
-        )
-        vessel = getattr(hull, "vessel", None)
-        if vessel is not None:
-            vessel.done = True
-        release_done(_root(world))
+        _looked_from_her(world, hull, ship_hull)
     saved = ""
     if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
         # a load of a transfer in her or told off for her (package 60), or a person she
@@ -1545,10 +1777,13 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
         lost_words=f"{how} on the {when.day}{_th(when.day)}",
     )
     people_words = f"; {', '.join(lost)} lost with her" if lost else ""
-    text = f"{_cap(name)} {words or how}{people_words}{saved}. A new one is the yard's."
+    safe = f" {safe}." if safe else ""
+    text = f"{_cap(name)} {words or how}{people_words}{saved}.{safe} A new one is the yard's."
     ship_hull.record(
         Severity.URGENT, "boat.lost", text, data={"how": how, "lost": lost, "boat": state.boat_id}
     )
+    if hull is not None and not safe:
+        _lost_with_her(world, hull, how, words, ship_hull)
     return text
 
 

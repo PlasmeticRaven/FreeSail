@@ -193,6 +193,90 @@ def test_a_game_saved_before_them_has_them_when_it_is_opened_and_says_so(save):
     assert not [t for t in give_what_is_missing(w) if "could be taken" in t]
 
 
+@pytest.mark.parametrize(
+    "ship, order, boat, where",
+    [
+        ("merchant-brig", "tow her with the long-boat to the N", "the long-boat", "to the N"),
+        ("frigate-36", "tow her with the barge to the NE", "the barge", "to the NE"),
+        ("frigate-36", "tow her with the cutter", "the first cutter", "ahead"),
+        ("frigate-36", "tow her with the jolly boat right ahead", "the jolly boat", "ahead"),
+        ("frigate-36", "tow her with the boat to the NE", "the launch", "to the NE"),
+        ("frigate-36", "tow her to the NE", "the launch", "to the NE"),
+    ],
+)
+def test_the_boat_that_tows_is_the_one_named(ship, order, boat, where):
+    """Player A: `tow her with the long-boat to the N` was read as a bearing and refused, and
+    `tow her with the cutter` sent the launch."""
+    w = world_at(49.9, -5.6, f"data/ships/{ship}.yaml")
+    w.run(5)
+    w.ship.dyn.u = w.ship.dyn.v = 0.0
+    told = w.submit(order)
+    assert told.kind == "boat.towing", told.text
+    assert told.text.startswith(f"{boat[:1].upper()}{boat[1:]} hoisted out and manned for the tow")
+    assert f"she pulls {where}" in told.text
+
+
+def test_a_towing_boat_she_has_not_got_and_a_bearing_that_is_none_are_said():
+    w = world_at(49.9, -5.6, "data/ships/frigate-36.yaml")
+    w.run(5)
+    w.ship.dyn.u = w.ship.dyn.v = 0.0
+    assert "No boat of hers answers to 'gig'" in w.submit("tow her with the gig to the N").text
+    told = w.submit("tow her with the barge to the moon")
+    assert "'to the moon' is not a bearing to tow her on" in told.text
+
+
+@pytest.mark.parametrize(
+    "order, said",
+    [
+        ("send the cutter ashore", "'go to the first cutter' takes the first cutter out manned."),
+        ("send the gig ashore", "She carries no gig."),
+        ("send the launch ashore", None),
+        ("send the boat ashore", None),
+    ],
+)
+def test_an_errand_says_which_boat_goes_where_another_was_named(order, said):
+    """One boat stands for all in the script's errands (the owner, 5 December 2026); `send the
+    cutter ashore` sent the launch and did not say so."""
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD)
+    began = len(w.log)
+    told = w.submit(order)
+    lines = [e.text for e in list(w.log)[began:] if e.kind == "boat.stands"]
+    if told.kind == "order.rejected":
+        assert "gig" in order  # no form of the order has her name
+        return
+    want = (
+        []
+        if said is None
+        else [f"The launch goes: she stands for all her boats in an errand. {said}"]
+    )
+    assert lines == want
+
+
+@pytest.mark.parametrize("ship", CARRIERS)
+def test_a_boat_of_hers_can_carry_her_kedge(ship):
+    """Package 151, weighing a kedge against the boat: the merchant xebec's one boat, a yawl of a
+    tenth of a ton, could not take her own kedge of 120 kg."""
+    spec = load_ship(SHIPS / f"{ship}.yaml").spec
+    kedges = [a.weight_kg for a in spec.ground_tackle.anchors if a.kind == "kedge"]
+    assert kedges and min(kedges) <= 1000.0 * max(b.tons for b in spec.boats)
+
+
+def test_a_tow_in_hand_is_turned_by_the_boat_that_has_it_and_by_no_other():
+    """Carried fault 541's order, with the boat named (the fourth merge's and this, joined)."""
+    w = world_at(49.9, -5.6, "data/ships/frigate-36.yaml")
+    w.run(5)
+    w.ship.dyn.u = w.ship.dyn.v = 0.0
+    assert w.submit("tow her with the barge to the NE").kind == "boat.towing"
+    w.run(30)
+    told = w.submit("tow her with the barge to the E")
+    assert told.kind == "boat.towing" and "she pulls to the E" in told.text, told.text
+    assert "she pulls to the SE" in w.submit("tow her with the boat to the SE").text
+    told = w.submit("tow her with the cutter to the S")
+    assert told.kind == "order.rejected" and "The barge is towing her already" in told.text
+
+
 @pytest.mark.parametrize("where", ["on her deck", "in her boat", "an observer"])
 def test_the_load_names_the_players_ship_and_no_other(where):
     """Player A: a French frigate under British colours, "a frigate" to the lookout, was named the

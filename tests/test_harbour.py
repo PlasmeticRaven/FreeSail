@@ -1835,6 +1835,50 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(
     assert door.state()["state"] == "stopped"
 
 
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="a door is ended there, not asked")
+def test_a_door_hears_the_stop_where_the_harbours_own_ctrl_c_is_ignored(tmp_path):
+    """Carried fault 640. A process whose Ctrl-C is ignored hands that on to what it starts: a
+    job a shell runs in the background is so, and a harbour started that way started doors
+    that never heard its stop: each was ended when the stop's wait ran out, and went without
+    its last line (`test_a_door_stopped_waits_for_its_reader...` failed so, every time, run
+    from such a job, and not by any race). The scene is played in a process of the test's own
+    that ignores its Ctrl-C, as such a job does: the door's program says its last words at
+    the stop, at once, and is not ended."""
+    import subprocess
+
+    scene = (
+        "import json, signal, sys, threading, time\n"
+        "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+        "from freesail.ui.harbour import Door\n"
+        "child = ('import time\\n'\n"
+        "         'try:\\n'\n"
+        "         '    print(\"up\", flush=True)\\n'\n"
+        "         '    time.sleep(600)\\n'\n"
+        "         'except KeyboardInterrupt:\\n'\n"
+        "         '    print(\"released the station\", flush=True)\\n')\n"
+        "door = Door('d1', 'local', 'watcher', [sys.executable, '-c', child], cwd=sys.argv[1])\n"
+        "until = time.monotonic() + 60\n"
+        "while 'up' not in door.output()[0] and time.monotonic() < until:\n"
+        "    time.sleep(0.05)\n"
+        "began = time.monotonic()\n"
+        "door.stop()\n"
+        "print(json.dumps({'lines': door.output()[0], 'took': time.monotonic() - began}))\n"
+    )
+    root = str(Path(__file__).resolve().parent.parent)
+    r = subprocess.run(
+        [sys.executable, "-c", scene, str(tmp_path)],
+        capture_output=True,
+        text=True,
+        timeout=180,
+        cwd=root,
+        env=os.environ | {"PYTHONPATH": root},
+    )
+    assert r.returncode == 0, r.stderr[-800:]
+    said = json.loads(r.stdout.strip().splitlines()[-1])
+    assert said["lines"][:-1] == ["up", "released the station"], said
+    assert said["lines"][-1].endswith(": stopped from the harbour. ==")
+
+
 def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
     """The closing line and the code are written under a lock (`Door._close`): her reader
     held inside the writing of the closing line while her state is asked for past the
@@ -2337,6 +2381,38 @@ def test_the_scenarios_plan_of_its_stations_and_the_other_captains_are_in_the_st
     assert game["chosen"]["plan"] == {} and game["captains"] == []
 
 
+def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(
+    port, client, monkeypatch
+):
+    """Carried fault 636 (player A, reading the boats' bundle): `game.captains` in the harbour's
+    answer named every ship with a captain of her own by her true name, and the page drew a
+    row for each: an enemy the lookout had only as "a cutter" among them. The player's tender
+    is listed at the opening and while the game runs (the deck has her name: she is under
+    its orders); the privateer is never listed while the deck has not her name."""
+    client.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Raven"]
+    with port.driver.lock:
+        port.driver.world.run(120)
+    assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Raven"]
+    # The opening's rule (a ship of the player's own nation, before anything is looked at) is
+    # the opening's only: once the clock has run, the deck's having her name is the whole of it.
+    from freesail.world import lookout
+
+    with monkeypatch.context() as m:
+        m.setattr(lookout, "name_had", lambda *a, **k: False)
+        assert client.get("/api/harbour/state").json()["game"]["captains"] == []
+    again = {"scenario": "data/scenarios/first-action.yaml", "lose_unsaved": True}
+    r = client.post("/api/harbour/start", json=again)
+    assert r.status_code == 200, r.text
+    assert client.get("/api/harbour/state").json()["game"]["captains"] == []
+    w = port.driver.world
+    with port.driver.lock:
+        w.run(120)
+    assert w.lookout.sail_name("sail:renard") == "a cutter"
+    assert client.get("/api/harbour/state").json()["game"]["captains"] == []
+    assert w.vessels.find("Renard") is not None  # she is there, and has a captain of her own
+
+
 def test_only_a_seated_station_is_held_and_the_game_refuses_a_hostile_captains_seat(
     port, client, monkeypatch
 ):
@@ -2356,7 +2432,10 @@ def test_only_a_seated_station_is_held_and_the_game_refuses_a_hostile_captains_s
 
     monkeypatch.setattr(seat_rules, "ADVERSARIAL_SEATS_CONSENTED", False)
     client.post("/api/harbour/start", json={"scenario": "data/scenarios/first-action.yaml"})
-    assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Renard"]
+    # (carried fault 636: the page's list names only a ship whose name the player's deck has;
+    # the Renard is "a cutter" to the lookout, and is not offered. Asked for by hand, by her
+    # name, the game answers as it did.)
+    assert client.get("/api/harbour/state").json()["game"]["captains"] == []
     seat = {"model_name": "made-up-b", "door": "api", "ship": "Renard"}
     r = client.post("/api/agents/captain", json=seat)
     assert r.status_code == 403 and "the game seats no model as the captain of the Renard" in r.text
@@ -3718,7 +3797,13 @@ def test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_
 
     def doors_offered() -> list[list[str]]:
         pg.click("nav.tabs button[data-tab=doors]")
-        pg.wait_for_selector("#t-stations tbody tr[data-row='captain|Renard']", timeout=10_000)
+        # (carried fault 636: the Renard, "a cutter" to the lookout, has no row; the table is
+        # the new game's own when the last game's tender's row is gone from it)
+        pg.wait_for_function(
+            "document.querySelectorAll('#t-stations tbody tr').length > 0 && "
+            "!document.querySelector(\"#t-stations tbody tr[data-row='captain|Raven']\")",
+            timeout=10_000,
+        )
         return pg.eval_on_selector_all(
             "#t-stations tbody tr",
             "els => els.map(e => [e.getAttribute('data-row'), e.querySelector('.t-door').value, "
@@ -3749,7 +3834,7 @@ def test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_
     # the next game in its place: no choice of the last is kept
     first_action()
     rows = doors_offered()
-    assert len(rows) == 8, rows
+    assert len(rows) == 7 and not [r for r in rows if r[0].startswith("captain|R")], rows
     assert [r[1] for r in rows] == [""] * len(rows), rows
     assert [r[2] for r in rows] == [""] * len(rows), rows
     # played on a minute and not saved: ended only on the player's word
