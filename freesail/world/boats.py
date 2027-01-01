@@ -720,7 +720,103 @@ def tick_boat(world: Any) -> None:
             data={"port": mark.get("quay")},
         )
         return
+    if mark.get("quay") and _shoals_ahead(world, hull, bearing):
+        _at_the_shore(world, hull, oars, mark, target, name, distance)
+        return
     _steer(hull, bearing)
+
+
+# A boat pulling for the quay lands on the beach before the town when she is within this of the
+# port's mark with nothing but the shore between (carried fault 585: 116 of the 127 shore marks
+# stand on dry land, and a boat took the ground short of them at 90 ports; within a mile the
+# ground was taken at 62 of the 65 where the line only shoals up to the mark). A judgement.
+BEACH_NM = 1.0
+# She stops with this much water under her keel and this far ahead of her stem: afloat, her
+# oars tossed, and not on the ground as a ship is. Judgements.
+BEACH_UNDER_KEEL_M = 0.3
+BEACH_AHEAD_M = 15.0
+# Water "beyond" the shore she has met: this deep at the datum, farther along the line to the
+# mark than a cable: then there is land between her and the landing, and this is no beach of it.
+WATER_BEYOND_M = 2.0
+WATER_BEYOND_PAST_M = 185.0
+
+
+def _shoals_ahead(world: Any, hull: Any, bearing_rad: float) -> bool:
+    """Whether the water a little ahead of a boat, on her bearing for the mark, would not float
+    her: the chart's own touch (`Chart.aground`) asked at her draught and a little more."""
+    from freesail.world.geo import destination
+
+    chart, here = getattr(world, "chart", None), getattr(hull, "position", None)
+    spec = getattr(getattr(hull.ship, "hull", None), "spec", None)
+    if chart is None or here is None or spec is None:
+        return False
+    length = float(getattr(spec, "length_waterline_m", 8.0))
+    ahead = destination(here, math.degrees(bearing_rad), length / 2.0 + BEACH_AHEAD_M)
+    touched = chart.aground(
+        ahead,
+        bearing_rad,
+        length,
+        float(getattr(spec, "draught_m", 0.5)) + BEACH_UNDER_KEEL_M,
+        0.0,
+        tide_m=float(getattr(world, "tide_height_m", 0.0) or 0.0),
+    )
+    return touched is not None
+
+
+def _water_beyond(world: Any, here: Any, mark: Any) -> bool:
+    """Whether, on the straight line from a boat at the shore to the port's mark, there is water
+    again beyond the shore she has met (the town across a point, a spit or a mole)."""
+    from freesail.world.geo import bearing_and_distance, destination
+
+    chart = world.chart
+    bearing, distance = bearing_and_distance(here, mark)
+    step = 20.0
+    along = WATER_BEYOND_PAST_M
+    while along < distance:
+        depth = chart.depth_at(destination(here, bearing, along))
+        if depth is not None and depth >= WATER_BEYOND_M:
+            return True
+        along += step
+    return False
+
+
+def _at_the_shore(
+    world: Any, hull: Any, oars: Any, mark: dict[str, Any], target: Any, name: str, distance: float
+) -> None:
+    """The boat pulling for the quay has met the shore short of the mark (carried fault 585). With
+    nothing but the shore between her and the mark, within `BEACH_NM` of it, she HAS LANDED: on
+    the beach before the town, her oars tossed, as at the quay. With water again beyond (land
+    between her and the landing) or farther off, she is told the landing lies beyond and where,
+    and lies on her oars afloat. Either way she has not taken the ground as a ship does."""
+    from freesail.world.geo import bearing_and_distance
+
+    oars.pulling_for = {}
+    oars.stroke = 0.0
+    dyn = getattr(hull.ship, "dyn", None)
+    if dyn is not None:
+        # the men hold water: her way is off her before the shore is (at Cadiz she carried two
+        # knots on to the ooze after the word was given)
+        dyn.u = dyn.v = dyn.r = 0.0
+        dyn.speed = 0.0
+    off = distance_words(distance)
+    if distance <= BEACH_NM * units.NAUTICAL_MILE and not _water_beyond(
+        world, hull.position, target
+    ):
+        hull.record(
+            Severity.NOTABLE,
+            "boat.at_quay",
+            f"On the beach at {name}, {off} from the town; the oars tossed and laid in.",
+            data={"port": mark.get("quay"), "beach": True, "from_the_mark_m": round(distance)},
+        )
+        return
+    bearing = units.format_heading(math.radians(bearing_and_distance(hull.position, target)[0]))
+    hull.record(
+        Severity.NOTABLE,
+        "boat.mark",
+        f"The shore here is not the town's: the landing at {name} lies beyond, bearing "
+        f"{bearing}, {off} off. Lying on the oars; 'pull for' a point takes her round.",
+        data={"port": mark.get("quay"), "beyond": True, "from_the_mark_m": round(distance)},
+    )
 
 
 def _tend_sheet(hull: Any) -> None:
@@ -775,7 +871,10 @@ def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, st
     if port_id:
         port = world.ports.ports.get(str(port_id)) if getattr(world, "ports", None) else None
         if port is not None:
-            return port.shore.position, port.name
+            # the landing where the port's file gives one (the water's edge a boat lands at),
+            # else its shore mark, which at most ports is the town (carried fault 585)
+            place = getattr(port, "landing", None) or port.shore
+            return place.position, port.name
         return None, str(port_id)
     vid = mark.get("vessel")
     if vid:
