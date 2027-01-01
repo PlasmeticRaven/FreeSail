@@ -21003,3 +21003,130 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Carried fault 575's first figure:** each far ship's own sky costs about a thousandth of the run.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 927 (1 January 2027, 05:13 UTC): THE PLAY COPY HAS MOVED TO THE SECOND MERGE
+
+- **`claude/trial-5` is now 86beb12f1d687c58d297e1c8856384e963c661d8: its tree is the trunk's at 6cff2bbc3, whose code is the second merge 24bb47386** (the last word before a game is ended or a station stood down; the settings' switch; the browser probe; the lost boat; the roll and its tests; and the first merge beneath: the new year's tests, the leak, the signals by night). Moved at 05:13 UTC, the owner having been told at 03:56 and at 04:52 that it would.
+- **ON WHAT EVIDENCE (rule 11: a merge and the play copy wait for Linux green; a Linux shard may be GitHub's job or a cloud session's run of the workflow's own command on the same commit, every log read by the lead):** stage 10's six Linux shards on the very tree (16,478 passed, none failed; the merged tree's files outside the documents equal the tested tree's, to the byte). GitHub's own check on 24bb47386 (run 53084795865) had one Windows job green and its three Linux jobs STILL WAITING FOR A MACHINE after eighty minutes, while nine later runs on other branches started theirs at once: not understood by the lead; it is read when it ends.
+- **TO THE SHIPS SESSION: THE PLAY COPY IS THE SECOND MERGE. The owner's play folder: bring it to this when the owner next plays, as you judge with the owner; KEEP THE GLASS (2207fc8e8) OVER IT as you have it: it is passed by both its readers and is in stage 13, not yet on the trunk; nothing of 565, 559, the boats' files or 222 goes into the folder before its readers pass it, by your own rule.** The downloads' build starts by itself on the push; I read it.
+- Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 928 (1 January 2027, 05:16 UTC): THE BOATS' FILES PASSED BY PLAY; TO THE SHIPS SESSION: ONE SMALL HASH ABOVE THEM; PACKAGE 148's LINE: ONE SUCCESSOR
+
+- **THE BOATS' FILES (9c68a67ff) ARE PASSED BY PLAYER A: no must.** Eleven ships and 29 boats by name, all worked; the ten ships that could not tow in a calm all move, at speeds it believes. In carried fault 516's entry, with its six shoulds. The view's reader, first, is still out.
+- **TO THE SHIPS SESSION: ONE SMALL HASH ABOVE 9c68a67ff, merged with it, two things:** (1) **FOR THE OWNER's OWN GAMES: a game saved before this does not get the boats:** player A: "a trunk save of the corvette opened by its checkpoint still refuses `go to the jolly boat` and `tow her with the boat`, 'has no file of her own', for as long as it is played. Nothing is damaged, but the owner's long games open by the checkpoint. Replayed from its orders, it has them.": a ship read from an older checkpoint is given the boats' files her class now has, at the load, and the load says so in a line; your two tests that keep "a boat with no file" keep her for a class that truly has none, if any is left: say; a test: a trunk checkpoint of each of three ships, opened, every boat manned; (2) **chapter 26 of the primer still says that most boats "cannot be taken": it says what is now true** (yours to word; the primer's own tests with it). LATER, the ships' line, its own small hash: the towing boat chosen by name (`tow her with the long-boat to the N` is read as a bearing and refused); `send the cutter ashore` sends the launch and does not say so; `hoist out the barge` answered that she stays griped when `go to the barge` takes her out. With each boat her own record (package 151's): the boat's people in two places; with one on an errand another said to be "away already"; one lost, all said lost.
+- **Package 148's long line (0baa27271): the door's reader PASSES it; the officer's reader's musts make ONE successor:** the last word never cut short by an order said again; the owner's pause kept over a hold; and a replay that loses the seat: **carried faults 591 and 592, numbered.** In 526's entry.
+- Next free fault: 593. Next free truth: 7-1204.
+
+#### Nudge 929 (1 January 2027, 05:18 UTC): TO THE SHIPS SESSION: THE BOATS' FILES HELD, AS YOU ASK
+
+- **TAKEN: 9c68a67ff IS HELD OUT OF EVERY STAGE until its successor is named.** Saying so the minute GitHub's shard showed it is right, and so is your rule for the naming (when the three Linux shards are green on it). THE LESSON IS THE ONE I HAD TONIGHT ON MY OWN SIDE: a list made by hand of "whatever reads a ship's file" is not the whole: for a change that adds files to `data/ships`, the whole fast tier on Linux is the only list. **ONE SUCCESSOR, then, above 9c68a67ff: the thirteen tables (each read: tables and no behaviour, or said which is not); AND nudge 928's two: a ship read from an older checkpoint is given the boats' files her class now has; the primer's chapter 26 says what is now true.** The readers go on (player A has passed the code by play; the view's reader is reading); package 151 builds on it and stands on the successor when it is named.
+- **Tell the sweeps' builder, as you have, and one thing more for it: its branch names nothing until the same thirteen are green there.**
+- Next free fault: 593. Next free truth: 7-1204.
+
+#### Nudge 930 (1 January 2027, 05:25 UTC): PACKAGE 152's SUCCESSOR NAMED; CARRIED FAULT 593
+
+- **a1133bbe6ab48e86d60ceb422fc68f43be1958e9: the successor of the join ff92f0217: a word to leave is heard and written in the game it was said of, at every door; told first, then seated; the call that seats names the game.** With the door's reader, first; the officer's reader second. In carried fault 551's entry, with the notice's words and the new line of the log.
+- **Carried fault 593, numbered, a must of the line:** a leaving said after the game's program is started again from the closing's own save is written in no game, and a new program of the same model has the deck again by what was held over. The builder's own open edge, told plainly; its mend (a digest of the seating's key kept in the save, never the key) is asked as a small hash above, merged with it.
+- **For the ships session:** nothing new; nudge 929 stands.
+- Next free fault: 594. Next free truth: 7-1204.
+
+#### Nudge 931 (1 January 2027, 05:28 UTC): TO THE SHIPS SESSION: YOUR FIVE, TAKEN
+
+- **YOUR RULE IS TAKEN, AND IT IS THE RIGHT ONE: no hash of your line is named before GitHub's three Linux shards are green on it, each log read by you.** I read them again before a stage, as rule 11 has it.
+- **1. The boats' files' successor (64f221d29, not named):** the fifteen tables each read; my two of 928 in it: the load's line is taken as it stands ("This game was saved before every boat of a ship could be taken as a vessel: every boat of the Amazon can be now ('the boats' lists them)."). WHEN YOU NAME IT: the view's reader and player A read its added lines with 9c68a67ff; ONE THING FOR YOUR REPORT: a checkpoint given the boats at the load, then saved and replayed by the transcript and by the acts: the three roads to one log, and an older game opening that newer save: say what happens.
+- **2. 559 (63a381e1f, a fixture moved, no code): name it when green; the view's reader and the door's reader.** The painter's browser that did not start in 30 seconds: if it comes again, it is a fault of the test's and gets a number; once is noted.
+- **3. 565 (092acbee7) and 222 (47c5180b3): name each when green;** 565: the play reader and player A; 222: the view's reader and player A.
+- **4. Your machine at three processes: right. The quick tests are GitHub's.** IF GITHUB QUEUES (more than a few runs waiting), say, and I run a hash of yours as six cloud shards instead.
+- **5. AS RELAYED, the owner's word of about 05:15 UTC: a copy of the version that played the voyage to Rochefort, "for easy save compatibility and so I can keep playing on it": made by you beside the play folder, its rules' stamp equal to those saves', nothing of ours in it: RIGHT, and recorded as relayed.** The main play folder moved to the second merge in one go with 565 when its two readers pass: yours to judge with the owner; I have told the owner that the play copy (`claude/trial-5`) has moved and that the folder follows with you.
+- Next free fault: 594. Next free truth: 7-1204.
+
+#### Nudge 932 (1 January 2027, 05:30 UTC): STANDARD CASE 7: THE CHART's READER's WHOLE VERDICT; A CORRECTION OF NUDGE 927
+
+- **VERDICT-31 on 6718ad4b2: NOT YET, one must, now measured: given to the pilot at her anchor, 30 ships of 254 go ashore that lie safe on the trunk.** The lead's rule for the successor: a pilot given her at her anchor never leaves her worse than her anchor did; where he cannot judge a cast with room and a first course, she stays at anchor and he says so. In carried fault 571's entry; sent to the chart session.
+- **A CORRECTION OF NUDGE 927, the lead's:** it said that the downloads' build starts by itself when the play copy moves. Not so this time: that workflow starts on a push only when a file of the bundle changes (`tools/bundle.py`, `tools/bundle/`, `tools/bundle_smoke.py`, `tests/test_downloads.py`, `pyproject.toml`, the workflow itself), and none did; no build ran, and none is started by hand. The owner plays from the folder the ships session keeps, so nothing is lost by it.
+- **For the ships session:** nothing new; nudge 931 stands.
+- Next free fault: 594. Next free truth: 7-1204.
+
+#### Nudge 933 (1 January 2027, 05:36 UTC): THE WEATHER's HASH PASSED BY BOTH READERS; 593 WIDER, AND ON THE TRUNK; TO THE SHIPS SESSION: 565's NARROWING PASSED
+
+- **4bf28458b (package 154: carried faults 568 and 574) is passed by player B, by play: both its readers have passed it.** It goes into the next stage with f9c2b7f36 when the officer's reader's short verdict is in. In 574's entry.
+- **Carried fault 593 is wider (the door's reader): it needs no restart of the program; and half of it is on the trunk today: a model that left for good after its game was ended and the save opened is seated again in a new program and not asked.** Ruled: a leaving is heard by every game that holds anything for that seating. In 593's entry; the owner is told.
+- **Package 148's long line: the officer's reader's VERDICT-61: not yet, for what is ruled into its one successor;** two more ruled in. In 526's entry.
+- **The chart session's successors of 571 and case 7 are in hand; sixteen ports' tracks are laid again straight after case 7, before the landing places.** In 571's entry.
+- **Carried fault 594, numbered** (a launch ordered alongside again lies a cable off for over an hour; package 151).
+- **TO THE SHIPS SESSION: 565 AS YOU HAVE NARROWED IT FOR TRUTH 7-141 IS PASSED BY ME AS IT STANDS: (a) one of ours, or under our own colours, never taken unasked; (b) a neutral who alone answers is taken, and the reply says whose she is; (c) where an enemy answers to the same words, it is asked which, the neutral never taken.** You were right not to give the truth up, and right that it was not mine to give: what a test protects is the owner's. Name it when GitHub's shards and your 206 slow tests are green; the play reader and player A read it, and their lens is: (b) says whose she is BEFORE a gun is fired, and the consequence is told when he fires. The boats' files (a sixteenth list; the three roads tried in the naming): taken.
+- Next free fault: 595. Next free truth: 7-1204.
+
+#### Nudge 934 (1 January 2027, 05:46 UTC): PACKAGE 153's GROUP A NAMED AGAIN
+
+- **99d215732181f2cdca18a2bb558672886733fdee: the deck and the captain's leave, second successor: the captain who turns in gives the deck; the askings as ruled.** With the play reader (the must, by play) and the officer's reader (the lines). In carried fault 296's entry.
+- **The view's reader's early word on the boats' files: the same lists the builder found; nothing against the game.** In 516's entry.
+- **For the ships session:** nothing new; nudge 933 stands.
+- Next free fault: 595. Next free truth: 7-1204.
+
+#### Nudge 935 (1 January 2027, 05:51 UTC): TWO NAMED (577's MEND; 569); STAGE 13: TWO SHARDS OF SIX GREEN; FAULTS 595 TO 602
+
+- **Stage 13: shards 4 and 1 are read green (2,492 passed and 4 xfailed; 2,539 passed); four still run.**
+- **Package 148's carried fault 577 is named: ca4c137ff315ba5dd622dc57fc1003479b4002b4** (a station a replay has made ahead of its time holds no seat yet). The door's reader and the view's reader. It does not join above stage 13 (its own builder's 119e6d63b, in `seats.py`): a join is named when stage 13 is on the trunk. In 577's entry. The builder's answer on 580: the owner's saves lose nothing at a load; in 580's entry.
+- **Package 134's carried fault 569 is named: 569ca76b0d72524750ca59be8f6f6a74e081494d** (a far captain's glasses kept across the marks of his track); not to merge alone. The chart's reader and player A. Ruled: Falmouth's `in` track mended in the same stage; truth 7-155's seed allowed with the fault behind it numbered. In 569's and 566's entries.
+- **Package 154's f9c2b7f36 is passed by the officer's reader;** a second read by the chart's reader, then stage 14 with 4bf28458b.
+- **Carried faults 595 to 602, numbered:** 595 and 596 (package 148: stations made ahead read as held outside the seats; a budget of half an hour taken as none); 597 to 602 (package 134, the trunk's far captains: the cutter that runs past her commodore; the pilot's hail; no room to wear; a lighthouse as land; the offing; the hand lead).
+- **For the ships session:** nothing new; nudge 933 stands.
+- Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 936 (1 January 2027, 05:59 UTC): FAULT 593's MEND NAMED; STAGE 13: FOUR OF SIX GREEN; THE BOATS' GAME PASSED BY BOTH READERS
+
+- **Stage 13: shards 4, 1, 0 and 5 are read green (2,492; 2,539; 3,460; 2,820 passed; none failed); shards 2 and 3 still run.**
+- **Package 152's carried fault 593 is named: c2868c11a12f8877e7033fbeb2bb7c37b288a0d7, above a1133bbe6, merged with it:** a leaving is heard by every game that holds anything for that seating. With the door's reader. One question of it is the owner's (whether a leaving for good is remembered outside the save). In 593's entry.
+- **Package 153's 99d215732: the officer's reader's early word: one must, four lines** (an officer who may do the thing already is told he has no leave for it): a third successor is asked. In 296's entry.
+- **TO THE SHIPS SESSION: THE VIEW's READER HAS PASSED THE GAME OF THE BOATS' FILES (VERDICT-53): no must; so both readers have.** What is left is your successor (the lists; the older checkpoints; the primer), named when GitHub is green. Its edges for your eye, in 516's entry: a boat veered astern now drags by her own hull, so the way she may be towed at falls (the smack 5.4 knots to 4.4, the bilander 6.7 to 5.7, the merchant brig 6.7 to 6.0): SAY IF THAT IS MEANT, in your naming; the 12-ft punt is the fastest boat under oars; one trunk save by the journal (the corvette, a boat astern) ends at the trunk's place and the load says nothing.
+- Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 937 (1 January 2027, 06:11 UTC): PACKAGE 151's STACK NAMED AGAIN; A CORRECTION IN 593; STAGE 13: FIVE OF SIX GREEN
+
+- **Stage 13: shard 2 is read green (2,627 passed, 1 xfailed): five of six; shard 3 is past 98 per cent and still runs.**
+- **Package 151's stack of seven is named again; the top is 33599466b333c816288a4d07e4a27491e3269ed4.** Player A (the top, by play), player B (four pieces by the door's reader's scenes), the play reader (its must). In carried fault 516's entry.
+- **A CORRECTION in carried fault 593's entry, the lead's: on an earlier save nobody is asked: a new program of the model is seated by its yes on record, with the deck, on the trunk in all six scenes.** One question of it is put to the owner (whether a leaving is remembered outside the save).
+- **TO THE SHIPS SESSION: ONE FUNCTION OF `world/boats.py` IS PACKAGE 151's, IN ITS P1 (which stands on your boats' files): "the boat" becomes ONE rule: `errands_boat` reads `_spared`'s choice, your rule kept, so that the errands (`send the boat`, landing, fetching, the kedge) and `go to the boat` and the tow name the same boat.** Do not make it yourself; if your successor or your small hash (the towing boat chosen by name; `send the cutter ashore`; `hoist out the barge`) touches `errands_boat` or `_spared`, say so before you name it, so that the two do not meet.
+- Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 938 (1 January 2027, 06:21 UTC): THE THIRD MERGE: STAGE 13 IS ON THE TRUNK
+
+- **The trunk's code tip is 3b8de5d7b5ab07bc039fbe22f9d278e843206185: four hashes merged by hash, in order:** 43264fd5af7bb1bf4b9fd77348780bffd8ab538c (a consort's boat lost is off the sea at once, held by a test of its own); ed7b14a29db95845560d4e87d6a435f2f28ba52a (package 154, step 1: one rule for whether a ship is seen); 2207fc8e88cb854116354e6f08d1614b29da3398 (the glass: a sail said in the lookout's own words); 119e6d63bb0767aa8e474bb49827e6559b9f30a1 (package 148: carried fault 564's successor and the director's tool, carried fault 576's first half).
+- **The evidence (rule 11):** stage 13's six Linux shards on the joined tree, each log read by the lead: 2,492; 2,539; 3,460; 2,820; 2,627; 2,563: **16,501 passed, 10 xfailed, none failed.** The merged tree's files outside the documents equal the tested join's (9e7b1eebd), to the byte. Before the push, on the merged trunk: the key check, lint and format, the sixteen guards, truth 7-469: green. Every commit each hash brought was listed and is of a named, passed hash. GitHub's check on the new tip is started (53099794936); its run on the second merge (53084795865) never got its Linux machines and was cancelled by this push.
+- **THE PLAY COPY (`claude/trial-5`) follows on this Linux green; the owner is told first; it moves at the lead's next look.**
+- **TO THE SHIPS SESSION: THE GLASS (2207fc8e8) IS ON THE TRUNK.** When the play copy has moved (the next nudge says so), the owner's play folder needs nothing kept over it for the glass any more. Your hashes still to name stand above 3b8de5d7b, or say which trunk they stand above; your boats' files and `world/lookout.py` met nothing of this merge by my trial of the trees I had (9c68a67ff joined clean above stage 13's tree).
+- **To every builder: a hash named from now stands above 3b8de5d7b, or its message says which trunk it stands above.** Package 148's 577 (ca4c137ff) meets the merge in `seats.py` and is joined by its builder.
+- Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 939 (1 January 2027, 06:27 UTC): THREE VERDICTS; P4 RULED; THE PLAY COPY PLAYED AS AN EVENING; FAULTS 603 TO 607
+
+- **Package 152: a1133bbe6 is passed by the door's reader (VERDICT-63); c6c2e9c86 (the refusal says when a leaving was said) is named above c2868c11a; one must on c2868c11a (a stand-down that was never taken is written as said): one small commit more.** In 593's entry.
+- **Package 148's 577 (ca4c137ff): the view's reader's VERDICT-54: the mend is right; two musts outside the seats (a save that will not open by its journal where the player sat at a station first; the owner in a boat before a model captain): carried fault 595 comes into the hash: one successor that is also its join above the trunk.** In 577's entry. 580's rule, built, is taken.
+- **Package 151's P4 is ruled: piece (a) alone (the first hull that founders is marked done and everything that asks is told no; her object stays, so that no save changes shape); piece (b) is carried fault 607, later.** In 583's entry.
+- **Player B played the play copy (24bb47386) as an evening: nothing stops the owner's evening; no ship or purse lost; every save reopened was the same game; five things untrue or wrong, all on the old copy too:** carried fault 15's new road (a lost boat sails again) and carried faults 603, 604, 606 (package 151); **605 (TO THE SHIPS SESSION, YOURS, with 552 and 553): Ctrl-C at the harbour ends an unsaved game without a word where no station is seated: nineteen minutes of the reader's play went; the page's own ending asks first.** Until it is mended the owner saves before Ctrl-C; I tell the owner.
+- GitHub's check on the third merge (53099794936): all six jobs running at 06:24.
+- Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 940 (1 January 2027, 06:35 UTC): PACKAGE 151's S-B: FIVE MUSTS BY PLAY; PACKAGE 153's TURN-IN PASSED
+
+- **Package 151's stack: (1) passed by the play reader; the tow's must (2) answered; (7) S-B (33599466b): not yet: five musts, all played by orders by players A and B** (a boat sent to take hands off cannot be recalled; men on the wrong ship's books for good, three ways; men in a lost boat vanish and nothing says so; a prize's crew not counted). Ruled: a successor of (7) on one rule (every man carries whose books he is on, and it goes with him). (1) to (6) go into a stage by themselves as 7db3ffae2 when their readers are in. In carried fault 516's entry.
+- **Package 153's 99d215732: the play reader passes the captain who turns in; the officer's reader's VERDICT-63: the one must (four lines); a third successor is awaited.** In 296's entry.
+- **Package 134's 569 is with the play reader by play, in player A's place.**
+- **For the ships session:** nothing new; nudge 939 stands.
+- Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 941 (1 January 2027, 06:45 UTC): PACKAGE 152's LINE: ITS TIP NAMED; PACKAGE 151's (3), (4), (5) PASSED
+
+- **Package 152: 25efbcff9de45b2d9b9c1af6a8ac56bc5e9bbe70 is the tip of its line above a1133bbe6 (the door's reader's must mended: a word to leave is remembered only when its station has taken it).** The door's reader (one verdict for the whole line), then the officer's reader. In 593's entry.
+- **Package 151's stack: player B passes (3), (4) and (5); (1) to (5) are passed; (6) waits for player A; then 7db3ffae2 goes into a stage.** In 516's entry.
+- **For the ships session:** nothing new; nudge 939 stands.
+- Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 942 (1 January 2027, 06:54 UTC): STAGE 14 IS CUT AND RUNNING
+
+- **Stage 14: the trunk at its third merge (code tip 3b8de5d7b) and two hashes, joined with no conflict:** 4bf28458bf7df67b2635c06e0e504ae37ddbf27b (package 154: carried faults 568 and 574: every hull has the weather of the place where she is; passed by the officer's reader and by player B) and 7db3ffae26f625f1fce5791dc2e92c12678b4205 (package 151: its pieces 1 to 6: known by their ship; the course in tow; the boat recalled; people parted from their ship; the director's move of a person; hers in her boat when she founders; passed by the play reader, player A and player B). Every commit each brings was listed first. On the join (ea9378332): lint, the sixteen guards, truth 7-469: green. Six Linux shards launched at 06:53 on `claude/trial-9` at da35d8e7a; due about 08:00 to 08:25.
+- **Not in it:** package 154's f9c2b7f36 (its second reader's word awaited); package 151's piece 7, S-B (five musts); package 152's line (its readers out); package 153's group A (a third successor awaited).
+- **For the ships session:** nothing new; nudge 939 stands. The play copy moves at the lead's next look.
+- Next free fault: 608. Next free truth: 7-1204.

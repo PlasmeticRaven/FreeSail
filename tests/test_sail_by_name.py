@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import math
 
+import pytest
+
 from freesail.world.geo import destination
 from freesail.world.lookout import read_sail_words
 from freesail.world.ships import vessel_from_spec
@@ -468,3 +470,100 @@ def test_a_sail_named_reaches_the_next_sample_of_a_station_standing_by():
     ]
     assert again and "Two Brothers" not in again[-1], again
     assert again[-1].startswith("a brig") or again[-1].startswith("a merchant brig"), again
+
+
+def _lying_to(*sails, orders=(), nation="britain"):
+    """Ships lying to about us, `sail-1` and on, each (what she is, degrees from our head, miles
+    off), a look just taken of them; `orders` given first, and a quarter of an hour for them."""
+    world = sails_about((), hour=8, settle_s=60)
+    for order in orders:
+        assert world.submit(order).kind != "order.rejected", order
+    world.run(900 if orders else 0)
+    world.run(59 - world.clock.tick % 60)
+    head = math.degrees(world.ship.heading)
+    for i, (description, off, nm) in enumerate(sails):
+        world.vessels.serial += 1
+        v = vessel_from_spec(
+            world,
+            {
+                "id": f"sail-{i + 1}",
+                "description": description,
+                "name": f"sail-{i + 1}",
+                "nation": nation if i == 0 else "britain",
+                "position": destination(world.position, head + off, nm * 1852.0).to_dict(),
+                "goal": "bound for 49 48 N 4 30 W",
+            },
+            world.vessels.serial,
+        )
+        v.plan = [("lie_to", math.inf)]
+        world.vessels.add(v)
+    world.run(1)
+    return world
+
+
+def test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer():
+    """The owner, 28 December 2026: "it is difficult to put the glass in the orders box exactly on
+    the sail you intend, even when typing the seemingly distinct callout for it precisely". A brig
+    three miles off, a point and a half on the bow, and a ship beyond her right ahead."""
+    world = _lying_to(("brig-sloop", -20.0, 3.0), ("frigate", -3.0, 3.4))
+    assert _relative(world, "sail-1") == "on the larboard bow"
+    assert _relative(world, "sail-2") == "right ahead"
+    point = _point(world, "sail-2")
+    for words, hers in (
+        ("a sail right ahead", "sail-2"),
+        ("a ship right ahead", "sail-2"),
+        (f"a sail right ahead, bearing {point}, distant three miles", "sail-2"),
+        (f"a sail bearing {point}", "sail-2"),
+        ("a sail on the larboard bow", "sail-1"),
+        ("a brig right ahead", "sail-1"),  # the slack stands where none is said exactly
+    ):
+        assert _id_of(world, world.submit(f"the glass on {words}")) == hers, words
+
+
+def test_the_sail_and_the_ship_are_the_one_close_by_and_never_a_speck_beyond_her():
+    """A reader's play, 1 January 2027: "the sail on the starboard bow" went past a frigate at four
+    cables, made out as one, to a sail three leagues beyond her, and "the ship" to a second two
+    miles off: the guns were laid on the speck, and the helm put for her."""
+    world = _lying_to(("frigate", 30.0, 0.4), ("frigate", 30.0, 9.0), ("frigate", 34.0, 2.0))
+    assert {_relative(world, f"sail-{i}") for i in (1, 2, 3)} == {"on the starboard bow"}
+    for who in ("the sail", "a sail", "the ship", "a ship", "the frigate"):
+        for order in ("the glass on", "make out", "take a bearing of", "give chase to"):
+            told = world.submit(f"{order} {who} on the starboard bow")
+            taken = _id_of(world, told).removeprefix("sail:")
+            assert taken == "sail-1", (order, who, told.text)
+
+
+@pytest.mark.parametrize("who", ["the sail", "the ship"])
+def test_the_guns_the_boarders_and_the_hail_go_to_the_one_close_by(who):
+    """The worst of them: an enemy's frigate close on the starboard bow and a sail of ours three
+    leagues beyond. The battery is laid, she is laid aboard, and she is hailed, not the speck."""
+    sails = (("frigate", 35.0, 0.35), ("corvette", 38.0, 9.5))
+    orders = ("beat to quarters", "clear for action")
+    world = _lying_to(*sails, orders=orders, nation="france")
+    assert {_relative(world, v) for v in ("sail-1", "sail-2")} == {"on the starboard bow"}
+    for order in (
+        f"engage {who} to leeward to starboard",
+        f"hail {who} on the starboard bow: what ship is that?",
+        f"lay her aboard: {who} on the starboard bow",
+    ):
+        told = world.submit(order)
+        assert told.kind != "order.rejected", told.text
+        said = f"{told.text} {told.data}"
+        assert "sail-1" in said and "sail-2" not in said, (order, told.text, told.data)
+
+
+def test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave():
+    """Two brigs on one bow, a point and a little apart, each by her own bearing; and two on one
+    point, each by how far off he judges her, where the nearer took the words of both."""
+    world = _lying_to(("brig-sloop", 22.0, 1.0), ("brig-sloop", 35.0, 1.5))
+    one, other = _point(world, "sail-1"), _point(world, "sail-2")
+    assert one != other and _relative(world, "sail-1") == _relative(world, "sail-2")
+    for point, hers in ((one, "sail-1"), (other, "sail-2")):
+        told = world.submit(f"the glass on the brig on the starboard bow, bearing {point}")
+        assert _id_of(world, told) == hers, told.text
+    world = _lying_to(("brig-sloop", 30.0, 1.0), ("brig-sloop", 30.0, 2.0))
+    point = _point(world, "sail-1")
+    assert point == _point(world, "sail-2")
+    for miles, hers in (("a mile", "sail-1"), ("two miles", "sail-2")):
+        words = f"the brig on the starboard bow, bearing {point}, distant {miles}"
+        assert _id_of(world, world.submit(f"the glass on {words}")) == hers, words
