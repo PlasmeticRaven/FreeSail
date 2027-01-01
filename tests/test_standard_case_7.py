@@ -695,6 +695,42 @@ def test_her_yards_are_left_braced_up_till_she_has_way_to_turn_to_a_freer_course
     assert ordered == ["steer NE", "steer NE", "trim sails"]
 
 
+@pytest.mark.parametrize(
+    ("east_m", "gives"),
+    [
+        (550.0, ["steer W", "trim for close hauled"]),
+        (-420.0, ["steer SW"]),  # the shoal to the westward; freer, and her yards left braced up
+    ],
+)
+def test_with_no_way_on_her_she_is_trimmed_close_hauled_and_steered_clear_of_a_shoal(
+    monkeypatch, east_m, gives
+):
+    """Off Bona, the wind north, boxed off half a mile from the beach: steered for it with the wind
+    abeam and trimmed as she lay, she made a knot and a half, never the two he wants to steer by,
+    and he gave no other order till she was on it."""
+    at = _from_the_anchorage("bona", east_m, -350.0)
+    w = world_at(
+        {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg},
+        heading=250.0,
+        wind=0.0,
+        chart="atlantic-east",
+        ports=["bona"],
+    )
+    w.submit("set the topsails")
+    w.submit("set the jib")
+    w.run(420)
+    his, port = w.dealings, w.dealings.ports["bona"]
+    his.conn_inward, his.conn_track, his.conn_i = False, his._outward_marks(port), 1
+    his.conn_no_way, his.conn_trim_off = w.clock.tick, math.pi
+    w.ship.dyn.heading, w.ship.dyn.u = math.radians(250.0), 0.2
+    monkeypatch.setattr(type(w), "position", property(lambda self: at))
+    ordered: list[str] = []
+    accepted = SimpleNamespace(kind="order.accepted", data={})
+    monkeypatch.setattr(his, "_submit", lambda order, **kw: ordered.append(order) or accepted)
+    assert his._gathers_way(port, w.clock.tick)
+    assert ordered == gives
+
+
 def test_come_to_his_course_she_is_trimmed_to_it_again(monkeypatch):
     """His word to trim is carried out for the wind she has as she begins to turn. Out of the
     Grand Harbour, the wind WNW, she was braced for it on her quarter, and stood twenty minutes

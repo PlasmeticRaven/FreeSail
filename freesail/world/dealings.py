@@ -2540,12 +2540,17 @@ class Dealings:
         tack = 1.0 if lies >= 0.0 else -1.0
         if tack * wanted >= 8.0 * units.POINT:
             return False
-        abeam = units.wrap_2pi(wind_from + tack * 8.0 * units.POINT)
+        # abeam, or as much freer as is clear of a shoal; off Bona she was steered for the beach so,
+        # twenty minutes, for want of half a knot more
+        by = [units.wrap_2pi(wind_from + tack * k * units.POINT) for k in range(8, 15)]
+        run = (PILOT_CASTING_M, PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M)
+        clear = (c for c in by if self._run_clear(world.position, math.degrees(c), *run))
+        gives = next(clear, by[0])
         if (
             self.conn_bearing is None
-            or abs(units.wrap_pi(abeam - self.conn_bearing)) >= PILOT_CONN_TURN_RAD
+            or abs(units.wrap_pi(gives - self.conn_bearing)) >= PILOT_CONN_TURN_RAD
         ):
-            self._conn_order(port, abeam, "way enough to steer by", now)
+            self._conn_order(port, gives, "way enough to steer by", now)
         return True
 
     def _canvas_to_pay_her_off(self) -> None:
@@ -3069,10 +3074,15 @@ class Dealings:
             # (package 45c; the owner's merchantman, put five points up for the Goulet's
             # track with her yards for a broad reach, was taken aback and set onto the
             # Fillettes by the flood)
+            order, how = "trim sails", "trim to it"
             if not self.conn_inward and wind is not None:
                 # for the wind as she has it now, and seen to again when she has come round
-                self.conn_trim_off = units.wrap_pi(float(dyn.heading) - wind_from)
-            self._submit("trim sails", said="The pilot: trim to it", routine=True)
+                self.conn_trim_off = lies = units.wrap_pi(float(dyn.heading) - wind_from)
+                if self.conn_no_way is not None and abs(lies) <= 10.0 * units.POINT:
+                    # from rest with the wind abeam a frigate makes near five knots so, and three
+                    # and a half by `trim sails`; off Bona, by that, a knot and a half, and ashore
+                    order, how = "trim for close hauled", "trim for close hauled, to give her way"
+            self._submit(order, said=f"The pilot: {how}", routine=True)
 
     def _sees_to_her_trim(self, now: int) -> None:
         """Come to his course, her yards as they stood two points or more short of it, she is
