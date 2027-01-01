@@ -93,13 +93,7 @@ classes:
   lateen:
     alpha_deg: [0, 10, 15, 22, 28, 35, 45, 60, 75, 90]
     lift: [0.0, 0.0, 0.3, 0.8, 1.1, 1.15, 0.95, 0.65, 0.36, 0.0]
-    # Package 90, step A8: 0.86, 0.92 and 0.86 from sixty degrees on, where it was 0.92, 1.12 and
-    # 1.20, a square sail's. Before the wind a lateen is the worst sail of all (Forfait 1788
-    # p. 129; Fincham 1843 p. 59): its yard stands fore and aft along the mast and cannot be
-    # squared, and its sheet is eased against the shrouds, so that much of it is spilled. No
-    # source has a figure: JUDGEMENT, chosen so that the xebec loses more of her best dead
-    # before the wind than the brig does, in 15 knots and 25 (docs/dev/TuningNotes.md).
-    drag: [0.10, 0.12, 0.17, 0.25, 0.35, 0.48, 0.66, 0.86, 0.92, 0.86]
+    drag: [0.10, 0.12, 0.17, 0.25, 0.35, 0.48, 0.66, 0.92, 1.12, 1.20]
     luff_angle_deg: 18
     reef_factor: 0.25
     furled_windage: 0.08

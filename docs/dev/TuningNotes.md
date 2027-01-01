@@ -50905,27 +50905,30 @@ beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32
 
 ## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
 
-**The lateen's row before the wind.** `data/sail_classes.yaml`, `lateen`, the drag at 60, 75 and 90
-degrees to the wind: old 0.92, 1.12, 1.20, a square sail's; new 0.86, 0.92, 0.86. JUDGEMENT: the
-sources say that it is the worst sail of all before the wind (Forfait 1788 p. 129; Fincham 1843
-p. 59) and give no figure. Chosen so that the xebec's speed dead before the wind, over her best, is
-below the brig's. Every far ship with a whole lateen, in knots at 150 and 180 degrees off; her best,
-and her speed at 120 degrees and nearer, are as they were, and every other ship's polar too:
+**The lateen's row before the wind: tried, and left as it was.** Her design's X3 has her lose more
+of her best dead before the wind than the brig does (Forfait 1788 p. 129; Fincham 1843 p. 59), and
+was held on this step for the lateen's row to be tuned (`data/sail_classes.yaml`). The far ships'
+table fails it. The ship a player sails does not, and did not before this step. Each ship sailed
+under plain sail for twenty minutes on each course, her way at 179 degrees off over her best from 80
+to 120:
 
-| Ship | Wind | 150, old | new | 180, old | new | 180 over her best, old | new |
-|---|---|---|---|---|---|---|---|
-| xebec, merchant xebec | 8 | 3.09 | 3.07 | 2.81 | 2.58 | 0.759 | 0.697 |
-| | 15 | 5.73 | 5.71 | 5.23 | 4.82 | 0.771 | 0.711 |
-| | 25 | 9.09 | 9.05 | 8.42 | 7.81 | 0.821 | 0.761 |
-| tartane, coastguard tartane | 15 | 4.94 | 4.93 | 4.55 | 4.37 | 0.820 | 0.787 |
-| polacre | 15 | 5.23 | 5.22 | 4.82 | 4.64 | 0.784 | 0.754 |
-| polacre of war | 15 | 5.34 | 5.32 | 4.91 | 4.73 | 0.779 | 0.751 |
-| the brig, for her | 8 | | | 3.11 | 3.11 | 0.681 | 0.681 |
-| | 15 | | | 5.73 | 5.73 | 0.723 | 0.723 |
-| | 25 | | | 8.84 | 8.84 | 0.806 | 0.806 |
+| | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| xebec, sailed | 0.691 | 0.708 | 0.775 |
+| merchant xebec, sailed | 0.691 | 0.709 | 0.770 |
+| brig, sailed | 0.686 | 0.765 | 0.868 |
+| xebec, the far ships' table | 0.759 | 0.771 | 0.821 |
+| brig, the far ships' table | 0.681 | 0.723 | 0.806 |
 
-The near ships sailed, 179 degrees off over 100 degrees off, in 15 and 25 knots: the xebec 0.710 and
-0.744, now 0.650 and 0.686; the brig 0.780 and 0.890, unmoved.
+Two rows were tried that bring the table right, by the drag at 60, 75 and 90 degrees (0.92, 1.12 and
+1.20 as it is). A sail held aback meets the wind at the same angles as one before it, and so both
+move the heaving to, the lying to and the wearing of the polacre and the tartane:
+
+| The row | The far xebec's share, 8, 15, 25 kn | The 52 tests that the wide one had moved when its run was stopped, a third through |
+|---|---|---|
+| as it is | 0.759, 0.771, 0.821 | all pass |
+| 0.92, 1.12, 0.80 | 0.703, 0.717, 0.768 | 15 fail |
+| 0.86, 0.92, 0.86 | 0.697, 0.711, 0.761 | 22 and more fail |
 
 **`scripts.FORESAIL_OFF_POINTS`, two points.** A ship of whole lateens alone with her foremost off
 her is kept two points freer than six. At one point the xebec went astern in 35 knots in gusts, at

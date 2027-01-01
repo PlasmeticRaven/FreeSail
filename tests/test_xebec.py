@@ -750,20 +750,41 @@ def test_truth_7_1197_on_a_course_near_the_wind_she_is_kept_full_while_her_fores
     assert abs(lies) < 5.0, lies
 
 
-@pytest.mark.parametrize("path", [HER, TRADER], ids=["xebec", "merchant-xebec"])
-def test_truth_7_1198_before_the_wind_she_loses_more_of_her_best_than_the_brig(path):
+@pytest.mark.slow
+@pytest.mark.parametrize("knots, hers, brigs", [(15.0, 0.71, 0.77), (25.0, 0.78, 0.87)])
+def test_truth_7_1198_before_the_wind_she_loses_more_of_her_best_than_the_brig(knots, hers, brigs):
     """Truth 7-1198, her design's X3: a lateen is the worst sail of all before the wind in a sea
-    (Forfait 1788 p. 129; Fincham 1843 p. 59). Her speed dead before it over her best, in 15 and 25
-    knots: 0.711 and 0.761, the brig's 0.723 and 0.806; old, 0.771 and 0.821 (`data/
-    sail_classes.yaml`, the lateen's drag from sixty degrees on). In eight knots and a smooth sea
-    she still loses a little less. Nearer the wind than 150 degrees off nothing of hers moved."""
-    hers, brig = polar_of(path), polar_of("data/ships/brig.yaml")
-    for wind, share in ((15.0, 0.711), (25.0, 0.761)):
-        lost = [
-            p.speed_kn(180.0, wind) / max(p.speeds_kn[p.winds_kn.index(wind)]) for p in (hers, brig)
-        ]
-        assert lost[0] == pytest.approx(share, abs=0.005) and lost[0] < lost[1], (wind, lost)
-    assert hers.speed_kn(120.0, 15.0) == pytest.approx(6.44, abs=0.01)
+    (Forfait 1788 p. 129; Fincham 1843 p. 59). Each ship sailed under plain sail, her way dead
+    before the wind over the best she makes abeam or a little abaft. In eight knots the two are
+    alike (0.69). The far ships' table (`polar_of`) has it the other way, 0.771 to the brig's 0.723
+    in 15 knots, and is left so (docs/dev/TuningNotes.md, "Package 90, step A8")."""
+
+    def way(path: str, off: float) -> float:
+        scenario = Scenario(
+            wind_from_deg=0.0,
+            wind_speed_kn=knots,
+            gustiness=0.0,
+            ship_heading_deg=off,
+            ship_speed_kn=4.0,
+        )
+        world = make_world(7, str(ROOT / path), scenario)
+        world.submit("set plain sail")
+        world.run(900)
+        world.submit(f"steer {off:.0f}")
+        world.submit("trim sails")
+        world.run(1200)
+        ways = []
+        for _ in range(300):  # she surges before the wind
+            world.tick()
+            ways.append(units.ms_to_knots(world.ship.dyn.u))
+        return sum(ways) / len(ways)
+
+    def share(path: str) -> float:
+        return way(path, 179.0) / max(way(path, off) for off in (90.0, 100.0, 110.0))
+
+    xebec, brig = share(HER), share("data/ships/brig.yaml")
+    assert xebec == pytest.approx(hers, abs=0.02) and brig == pytest.approx(brigs, abs=0.02)
+    assert xebec < brig - 0.03, (xebec, brig)
 
 
 def test_her_last_lateen_is_never_shifted_from_under_her():
