@@ -35,3 +35,5 @@ Each file reads the ones before it by name, so keep them together.
 - `seat580/`: a seat of hours over a save, 76f915597 and 52b1313b1. `passage569/` holds 9f981ace5's ships too (g500), and its control c9faeae06 (ctl).
 - `boatsea/`: a boat in a sea she cannot live in, f3969c803; `succ.py`, `succ2.py`, `succ3.py`, `trunk.py`, `alongside.py`, `bsm1.txt` for 2830b4666 (bsm).
 - `sweeps/`: a ship's own sweeps, the trunk 22c1b558a (swpT) and d2733a6c5 (swp): `save.py`, `save2.py` the saves; `steer.py`, `shore.py` the course; `xc.py`, `mychase.py` the chase; `capt.py` captains near the land; `more.py`, `wind.py` the wind, quarters, a consort; `all.py` every ship.
+- `land565/`: a sail named when another of her rig is shut in behind the land, 3ff21339b (j154); the plain scenes are `glass/`, run there and on the trunk 1a0fc137e.
+- `signalguns/`: a night signal by guns, be78ec4cc (sig): `play.py <scene>`, `p2.py raced|stale`.
