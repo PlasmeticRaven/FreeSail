@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 116 | 92 | 51 | 36 | 135 |  | 430 |
-| IN HAND | 43 | 5 |  | 1 | 1 | 2 | 52 |
-| MENDED | 38 | 1 |  | 1 |  | 100 | 140 |
+| OPEN | 113 | 91 | 51 | 36 | 135 |  | 426 |
+| IN HAND | 42 | 5 |  | 1 | 1 | 2 | 51 |
+| MENDED | 43 | 2 |  | 1 |  | 100 | 146 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 199 | 100 | 51 | 39 | 137 | 115 | 641 |
+| **All** | 200 | 100 | 51 | 39 | 137 | 115 | 642 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -542,7 +542,7 @@
 | 503 | `smack-falmouth`: a brig of the traffic four metres from us at the start | OPEN | nobody yet | later |  | entry says (added by the lead, 26 December; the view's reader) |
 | 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | OPEN | package 149, with package 138 beside (first next week; 149 is not merged) | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
 | 505 | on GitHub's runners the director not told, within the test's three tendings, that a model's record is no yes that stands (a new test: all four cases red on Windows, one on Linux; the trunk's check red till mended) | MENDED: 46509748, merged (the first merge of 1 January, be0302cb0) | package 148 | 8b |  | entry says (added by the lead, 26 December; the trunk's check on the merge) |
-| 506 | the Codex door hands a station standing by its seat back every 30 to 60 seconds; the owner's one-line hotfix holds the stand-by, on the owner's PC alone | IN HAND: 3dab67e77 with c3d6aa75d (its tests mended), not named | the ships session; read by package 148 | 8b |  | entry says (added by the lead, 26 December; the owner; the outside reviewer's report 10) |
+| 506 | the Codex door hands a station standing by its seat back every 30 to 60 seconds; the owner's one-line hotfix holds the stand-by, on the owner's PC alone | MENDED: c3d6aa75, merged (the seventh merge, f96d78994: within package 148's bundle) | the ships session; read by package 148 | 8b |  | entry says (added by the lead, 26 December; the owner; the outside reviewer's report 10) |
 | 507 | our captain's letters vanish when another ship's people leave the game (kept by post, not by ship) | OPEN | package 151 (people and things known by their ship: one mend with 309, 269, 411 and 164), FIRST of its work | 8b |  | entry says (numbered by the lead, 31 December; the two readers of the owner's Rochefort game) |
 | 508 | people brought off a sinking ship vanish from ours when she founders | OPEN | package 151 (people and things known by their ship: one mend with 309, 269, 411 and 164), FIRST of its work | 8b |  | entry says (numbered by the lead, 31 December; the ships session) |
 | 509 | a bearing of a ship's light at night is worked as a fix and moves the account | OPEN | package 153 (the faults of the owner's two long games), its group E (the master's reckoning | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the Rochefort game) |
@@ -555,14 +555,14 @@
 | 516 | no boat can be sent to a boat adrift, wreck or mark; the director cannot move a person | OPEN | package 151 to SIZE it in a note first (a boat to a wreck, a mark or a boat adrift | 8b |  | entry says (numbered by the lead, 31 December; the readers of both games; the owner's wish) |
 | 517 | a ship hove to by the director makes sail again at a boat order or the end of a glass | OPEN | package 153 (the faults of the owner's two long games), its group H (the director's tools) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 518 | a seated captain is not woken by a changed intent; the answer says nobody holds the station | OPEN | package 153 (the faults of the owner's two long games), its group I (signals, and what wakes a captain), after the ships session's seven hashes are me | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
-| 519 | the director stands a seated captain down mid-scene with no word before and no reason | OPEN | package 148 (seats) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
+| 519 | the director stands a seated captain down mid-scene with no word before and no reason | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (seats) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 520 | the officer refused what the captain has just told the officer to do (leave read by the letter) | OPEN | package 153 (the faults of the owner's two long games), its group A (the deck and the captain's leave) | 8b |  | entry says (numbered by the lead, 31 December; the readers of the stations' roads of both games) |
 | 521 | leave to hoist out the cutter is accepted, then the cutter refused: only the launch can go | OPEN | package 151 (boats), after its first group | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the Rochefort game) |
 | 522 | every course refused while she is filling, with "fill away before giving her a course" | OPEN | package 153 (the faults of the owner's two long games), its group F (the ship's own orders) | 8b |  | entry says (numbered by the lead, 31 December; the readers of the owner's Rochefort game) |
 | 523 | "the commodore makes a signal" can never wake a station: nothing marks the commander | OPEN | package 153 (the faults of the owner's two long games), its group I (signals, and what wakes a captain), after the ships session's seven hashes are me | 8b |  | entry says (numbered by the lead, 31 December; the ships session) |
 | 524 | a station is shown a private talk its person could not have heard | OPEN | package 153 (the faults of the owner's two long games), its group B (who hears a word, and where it was said) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the Rochefort game) |
 | 525 | the clock held for the director's turn with no bound (up to 1,582 real seconds), and nothing offered | OPEN | package 139 (the floor of waking and the clock), not launched | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
-| 526 | the director's seats fall at a reload and their budgets are rebuilt by hand | OPEN | package 148 (the director's seats) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
+| 526 | the director's seats fall at a reload and their budgets are rebuilt by hand | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (the director's seats) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 527 | ships' companies named by the hull file, not the nation (a British sloop's Captain Salvador) | OPEN | package 153 (the faults of the owner's two long games), its group G (the world's ships and what they say) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 528 | `answer the signal` is outside "you may work the ship" | OPEN | package 153 (the faults of the owner's two long games), its group A (the deck and the captain's leave) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 529 | "she is settling" said once and never taken back when the pumps win | OPEN | package 153 (the faults of the owner's two long games), its group D (the water in a ship) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
@@ -601,7 +601,7 @@
 | 562 | a test of chance: two hundred random seating words asserted all different (`tests/test_kept_seat.py`) | OPEN | package 148 (with the new year's tests) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, met once) |
 | 563 | a save written inside a stand-down: an order in the opened game's first second replays by the acts with another line | OPEN | package 152 (with its join after the last word) | 8b |  | entry says (numbered by the lead, 1 January; package 152's builder, tried on the trunk) |
 | 564 | an `unseat` given as an input replays by its acts with two lines reversed (the owner's `world: unseat:` too) | MENDED: 119e6d63, merged (the third merge, 3b8de5d7b; its line 12c993def in the sixth) | package 148 (apart if it parts cleanly, else with 519) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, tried on the code before its change) |
-| 565 | where the lookout's words for two sail are alike, `engage` takes one and asks nobody: our own consort ten times in ten | OPEN | the ships session (above the glass's successor) | 8b |  | entry says (numbered by the lead, 1 January; the play reader, on both trees) |
+| 565 | where the lookout's words for two sail are alike, `engage` takes one and asks nobody: our own consort ten times in ten | MENDED: c70e58a4, merged (the seventh merge, f96d78994) | the ships session (above the glass's successor) | 8b |  | entry says (numbered by the lead, 1 January; the play reader, on both trees) |
 | 566 | Lisbon's pilot's track holds 3.1 m at the datum and dries a cable to one side | OPEN | the chart session | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, by the chart's figures) |
 | 567 | a rules captain told "Land close ahead!" shapes the same course again and stands on | OPEN | package 134 (after 500) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, on the trunk) |
 | 568 | a scenario's pinned fog is gone when the captain goes into the boat, and for every far captain with it | MENDED: 4bf28458, merged (the fourth merge, 1eed84bda; its successor 188c69f78 in the fifth) | package 154 (apart, above the trunk) | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on both trees) |
@@ -616,7 +616,7 @@
 | 577 | two seats of one model in one other ship part in a replay by the transcript at the second seat | MENDED: eb1faedc, merged (the sixth merge, a537d894f) | package 148 (a trial first) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
 | 578 | a far ship in a calm makes three to five knots (her polar below 8 knots of wind holds the speed of 8) | OPEN | the ships' line (its own hash, apart from the sweeps; the owner's word GIVEN 1 January) | 8b |  | entry says (numbered by the lead, 1 January; the ships' engine session, relayed) |
 | 579 | a boxing off waits four to six minutes behind the catting and fishing of the anchor | OPEN | the chart session (its own hash, after 571) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, beside 571) |
-| 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | OPEN | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
+| 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
 | 581 | the pilot judges a berth by the chart's water and not by its rocks (she swings on to one) | OPEN | the chart session (with 579 or apart) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, with case 7's naming) |
 | 582 | a signal by guns of which none was fired is read by the other ship as four guns | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader, VERDICT-50, both trees) |
 | 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | OPEN | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
@@ -632,7 +632,7 @@
 | 593 | a leaving said after the program is started again from the closing's save is written in no game; a new program of the same model has the deck again | MENDED: 8c9ded9f, merged (the fifth merge, 361853dea) | package 152 (a small hash above a1133bbe6, merged with it) | 8b |  | entry says (numbered by the lead, 1 January; the builder's own open edge) |
 | 594 | a launch that touched and came off lies a cable from the ship for over an hour though ordered alongside | OPEN | package 151 | 8c |  | entry says (numbered by the lead, 1 January; player B; older) |
 | 595 | a station made ahead by a replay is read as held in six places outside the seats (by reading) | MENDED: eb1faedc, merged (the sixth merge, a537d894f) | package 148 (after 580) | 8c |  | entry says (numbered by the lead, 1 January; package 148, by reading) |
-| 596 | `seat: ... for half hours` is taken as a budget of 0 hours and stood down at the first look | OPEN | package 148 (small) | 8c |  | entry says (numbered by the lead, 1 January; package 148) |
+| 596 | `seat: ... for half hours` is taken as a budget of 0 hours and stood down at the first look | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (small) | 8c |  | entry says (numbered by the lead, 1 January; package 148) |
 | 597 | a cutter ahead of her station with nothing left to shorten runs past her commodore (truth 7-155's seed) | OPEN | package 134 (with 492's pace rule) | 8b |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 | 598 | the pilot's hail is not answered by a captain who is beating | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 | 599 | the helm finds no room to wear and a captain on passage does not notice for up to an hour | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
@@ -678,6 +678,7 @@
 | 639 | Bona's book brings her to an anchor in seven and a half fathoms where its own note has the roads in fourteen | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; the ships session's account) |
 | 640 | a test of the harbour may race (a door stopped waits for its reader) | OPEN | package 148 (to read) | beside the gates |  | entry says (numbered 1 January 2027; package 152's account) |
 | 641 | `come alongside` hoists the captain's launch into his own ship after she has gone down | IN HAND | the ships session (built, with 628 and 630) | 8b |  | entry says (numbered 1 January 2027; the trunk's) |
+| 642 | on GitHub's Windows a sleeping player's guess leaves one byte of the saved state different with a Fly and with none (one case of one test, once) | OPEN | the ships session (to try on Windows) | 8b |  | entry says (numbered 1 January 2027; GitHub's daily whole suite) |
 
 ## List 1: open, with nobody
 
