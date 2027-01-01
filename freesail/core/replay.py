@@ -1461,8 +1461,9 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         return
     if "first_hull_given_up" in entry:
         # the game's first ship, foundered under an older build that never gave her up, was
-        # given up as its checkpoint was read (`crews.first_hull_given_up_at_the_load`): held
-        # until here in this replay, and given up here again
+        # kept no longer from the load of its checkpoint (`crews`,
+        # `first_hull_kept_no_longer_at_the_load`): held until here in this replay, and from
+        # here given up by this build's rule
         from freesail.world.crews import first_hull_given_up_again
 
         world.inputs.append(dict(entry))
@@ -3578,6 +3579,13 @@ def load_report(
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
                 )
             else:
+                # the game's first ship, foundered under a build that never gave her up, is kept
+                # no longer from here (`crews`): AFTER the log was held to its digest, for the
+                # giving up writes in her launch's log (the door's reader on c3f756b24: written
+                # before, the checkpoint "could not be read")
+                from freesail.world.crews import first_hull_kept_no_longer_at_the_load
+
+                first_hull_kept_no_longer_at_the_load(world)
                 stamp = stamp_of(data)
                 written_by = stamp_of(header)
                 report = LoadReport(

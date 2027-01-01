@@ -2396,6 +2396,12 @@ class Vessels:
         from freesail.core.events import Severity
         from freesail.world.hulls import gone
 
+        if world.clock.ship_time.second == 0:
+            # once a minute, where the hull followed is not the game's first: she goes when he
+            # has left her, whether or not her vessel is on the sea's list (`crews`)
+            from freesail.world.crews import first_hull_goes_when_left
+
+            first_hull_goes_when_left(world)
         # (from the second she goes down: she is marked gone at the minute after it, and a
         # vessel done has no second of her own in between either)
         done = bool(getattr(crew.__dict__.get("vessel"), "done", False))

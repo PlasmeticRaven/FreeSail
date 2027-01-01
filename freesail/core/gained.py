@@ -188,18 +188,6 @@ def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
 
 
-def _first_hull_given_up(world: Any) -> None:
-    """The game's first ship, foundered and left in a game a build saved that never gave her
-    up, is given up as the checkpoint is read (`crews.first_hull_given_up_at_the_load`, which
-    makes it an input of the game). There is nothing to tell: her launch is told by the game."""
-    from freesail.world import crews
-
-    try:
-        crews.first_hull_given_up_at_the_load(world)
-    except Exception:  # noqa: BLE001  (a save it cannot be done for loads as it was)
-        pass
-
-
 def _carriages_given(world: Any) -> None:
     """Each set of guns of a ship, saved before a set said how its carriages are finished (the
     owner's V-g80, 1 January 2027), is given what her file says of it now, by its name. It is how
@@ -231,7 +219,6 @@ def give_what_is_missing(world: Any) -> list[str]:
     _business_given(world)
     _boats_given(world)
     _prize_crews_given(world)
-    _first_hull_given_up(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
