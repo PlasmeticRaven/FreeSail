@@ -227,11 +227,10 @@ def ship_drawing(world: Any) -> dict[str, Any] | None:
     2026-11-12, note 6: the page drew his first ship's rig with the state of the one he was
     aboard): her graph (`queries.ship_graph`); or her name and the words that say why she is
     not drawn as she stands (`undrawn`): a hull asleep (her sails as her ship is rigged, not
-    as they are set; the words say she is not seen closely enough), a boat under oars, a
-    hull with no spars standing; None where the world has no ship file (the point ship, an
-    observer's view)."""
-    from freesail.world.boats import is_boat
-
+    as they are set; the words say she is not seen closely enough), a hull with no spars
+    standing; None where the world has no ship file (the point ship, an observer's view). A
+    manned boat is a hull as any other, her mast and her lug in her file, and is drawn as one
+    (the owner, 1 January 2027: in his boat the view was blank, under sail and under oars)."""
     hull = getattr(world, "own", None)
     ship = getattr(world, "ship", None)
     if ship is None or not hasattr(ship, "spars"):
@@ -239,8 +238,6 @@ def ship_drawing(world: Any) -> dict[str, Any] | None:
     name = str(getattr(ship, "name", "") or "")
     if hull is not None and getattr(hull, "awake", True) is False:
         undrawn = "she is not seen closely enough to draw her sails as they are set"
-    elif is_boat(world):
-        undrawn = "a boat under oars, with no rig to draw"
     elif not ship.spars:
         undrawn = "no spar of hers is standing; there is nothing aloft to draw"
     else:

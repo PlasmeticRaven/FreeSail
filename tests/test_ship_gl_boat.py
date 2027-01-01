@@ -326,3 +326,56 @@ def test_the_ships_own_shadows_are_the_same_with_her_boat_in_tow_and_with_none(g
     finally:
         take_aboard(world.ship)
         pg.close()
+
+
+def test_the_view_follows_the_boat_he_is_in_and_draws_her_sail(gl_browser, tmp_path):
+    """The owner's check of 1 January 2027: gone down into his launch, the view was blank, under
+    oars and under sail. She is drawn now as any hull is, under her own name and no other's; her
+    lug when it is set and not before; her ship beside her; "where you are" says the launch, and
+    was "on the quarterdeck", which she has not; and back aboard the ship is drawn again."""
+    from test_pictures import LiveGame
+
+    def order(line, ticks):
+        game.driver.submit(line)
+        game.driver.tick(ticks)
+
+    game = LiveGame(tmp_path)
+    own = game.world.own
+    try:
+        game.driver.hold()
+        order("heave to", 240)
+        pg = open_page(gl_browser, game, "?view=webgl")
+        drawn = """(name) => {
+          const A = window.FreeSailApp, S = A.state;
+          if (!S.ship || S.ship.name !== name) return null;
+          const svg = document.getElementById('ship-view'), gl = document.getElementById('ship-gl');
+          return {caption: document.getElementById('ship-caption').textContent, gl: !gl.hidden,
+            title: document.getElementById('ship-name').textContent,
+            lug: (S.snapshot.sails || []).map((s) => [s.id, s.state]),
+            cloth: A.state.ship && window.Projection.buildSkeleton(S.ship, S.snapshot).figures
+              .filter((f) => f.kind === 'sail' && f.state === 'set').map((f) => f.id),
+            where: document.getElementById('i-knowledge').textContent};
+        }"""
+        first = pg.evaluate(drawn, own.ship.name)
+        assert first["gl"] and "on the quarterdeck" in first["where"]
+        order("go to the launch", 60)
+        boat = game.world.own
+        assert boat is not own
+        seen = pg.wait_for_function(drawn, arg=boat.ship.name, timeout=20000).json_value()
+        assert seen["gl"] and seen["caption"].startswith(boat.ship.name)
+        assert seen["title"].startswith(boat.ship.name) and "no rig" not in seen["title"]
+        assert seen["lug"] == [["lug", "furled"]] and seen["cloth"] == []
+        # the ship she came from beside her, once her own drawing has come
+        pg.wait_for_function("window.FreeSailApp.shipsDrawn().length === 1", timeout=20000)
+        assert f"you are in {boat.ship.name}" in seen["where"]
+        order("step the mast", 60)
+        order("set the lug", 180)
+        pg.wait_for_function("window.FreeSailApp.state.snapshot.sails[0].state === 'set'")
+        assert set(pg.evaluate(drawn, boat.ship.name)["cloth"]) == {"lug"}
+        order("come alongside", 400)
+        back = pg.wait_for_function(drawn, arg=own.ship.name, timeout=20000).json_value()
+        assert back["gl"] and back["caption"].startswith(own.ship.name)
+        assert "on the quarterdeck" in back["where"] and not pg.errors
+        pg.close()
+    finally:
+        game.close()

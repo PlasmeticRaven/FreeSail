@@ -20166,10 +20166,11 @@ def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
 def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     """Package 109, step 4 (the owner's note 6): the ship's view is served from the hull the
     drivers follow (`ui.server.ship_drawing`, the hello and `/api/ship`): the frigate's own
-    drawing on her deck; in her launch, "a boat under oars, with no rig to draw"; aboard the
-    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk
-    the page kept the drawing of the hello's ship throughout; seen in the browser by the
-    plan `boat-and-visitor`)."""
+    drawing on her deck; in her launch, the launch's, with the one sail she has (until 1 January
+    2027 "a boat under oars, with no rig to draw", and nothing drawn); aboard the
+    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk the
+    page kept the drawing of the hello's ship throughout; seen in the browser by the plan
+    `boat-and-visitor`)."""
     pytest.importorskip("fastapi")
     from freesail.ui.server import ship_drawing
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -20189,7 +20190,8 @@ def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     w.submit("go to the boat")
     w.run(30)
     boat = ship_drawing(w)
-    assert boat is not None and boat["undrawn"] == "a boat under oars, with no rig to draw"
+    assert boat is not None and "undrawn" not in boat
+    assert "launch" in boat["name"] and [s["id"] for s in boat["sails"]] == ["lug"]
     w.submit("set plain sail")
     w.submit("come alongside the X")
     w.run(1800)
