@@ -118,3 +118,27 @@ An hour of the game each, on a quiet machine, the trunk `be0302cb0` and the last
 | `merchant-brig`, the same, with the trade about her | 28 | 1 | 6.8, 7.1, 7.4 | 6.8, 6.8, 7.3 |
 
 **No cost shows.** None of the four has both several hulls and the systems' weather, so the question itself was timed: 18 millionths of a second, once a minute for each hull, where a minute of a hull awake takes about a tenth of a second in `squadron`. That is some two parts in ten thousand. No hour with guns firing was measured: none of these four was seen to come to an action.
+
+# The officer's reader's four shoulds, and the observer's eye (above `4bf28458b`)
+
+**An observer's eye moves no ship's weather,** far or near, out and home, or round a square.
+
+- **The fault of `4bf28458b`:** the view is the hull whose frame the weather's plane is, and `look at` moved its place and not its easting. Every ship's weather went along with the eye.
+- **The first mend, `f9c2b7f36`, was not enough** (the view's reader, VERDICT-55, and the chart's, VERDICT-32). It gave the eye its easting, and with it the eye carried the place the systems are drawn about: one minute's look at Lisbon dropped the Channel's systems for good. Round a square of ten degrees every ship was left 130 km off on the plane.
+- **The mend now.** In an observed world the plane is laid by the place where the game began, and by nothing of the eye's (`World._plane_pair`). The eye's own sky is read there by its place, as any ship's is. The three lines in `look_at` are out again.
+- **Whose place the systems are drawn about:** the ships'. It is the ship nearest the place they are drawn about already (`World._locate_by_the_ships`), so that it goes along with her, and a ship put into the world far away does not move it. With no ship on the sea it stays. While a hull is followed it is hers, as in every world.
+
+**Tests wanting, now there,** each with the plant that had stayed green, in `tests/test_pinned_sky.py`:
+
+| Test | Red with |
+|---|---|
+| a consort asleep has the weather of her own place | the followed hull's given to a sleeping one (`crews.far_tick`) |
+| rain that came while she slept is not said to set in as she is followed | the same plant, and the last weather left as it was there |
+| a squadron's wind and the regimes' are the winds of the place | either of the two put back to the followed hull's frame |
+| an observer's look moves no ship's weather: Lisbon for a minute, 45 N 20 W for an hour, a square and home | `f9c2b7f36`, all three |
+| an observer's weather is drawn about the ships | `f9c2b7f36` |
+| the sky an observer sees is that of the place looked at | the parent, by the view's reader's trial; not run here |
+
+The looks are held against a world beside it where nobody looked: every system and every ship's wind and sky the same to the last figure, while the eye is away and after. The view's reader's own probe (`reader/probes/p59/eye.py`) was run on it: the ships' weather the same at every step, and its save opens alike by both roads.
+
+**Not in it:** a far captain still goes by the daylight of the place where the eye is, as on the trunk. That is carried fault 575's kind, and is said there.
