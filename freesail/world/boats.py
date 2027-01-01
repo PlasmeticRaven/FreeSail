@@ -676,6 +676,8 @@ def tick_boat(world: Any) -> None:
             return
     _tend_sheet(hull)
     mark = dict(oars.pulling_for or {})
+    if oars.stroke > 0.0 and _touching(hull):
+        _shove_off(world, hull, mark)
     if not mark:
         return
     if mark.get("fast"):
@@ -825,6 +827,57 @@ def _at_the_shore(
         f"{bearing}, {off} off. Lying on the oars; 'pull for' a point takes her round.",
         data={"port": mark.get("quay"), "beyond": True, "from_the_mark_m": round(distance)},
     )
+
+
+# Her people over the side walk a boat that has touched into water that floats her, no farther
+# than this (a judgement: a boat's crew move her a ship's length or two over sand, not a flat
+# the ebb has left dry for a cable).
+SHOVE_OFF_M = 60.0
+
+
+def _touching(hull: Any) -> bool:
+    """Whether a boat lies touching soft ground (`Ground._strike`'s boat's touch), not a rock."""
+    touch = (getattr(hull.ship, "extra", None) or {}).get("aground")
+    return bool(touch) and not touch.get("rock")
+
+
+def _shove_off(world: Any, hull: Any, mark: dict[str, Any]) -> None:
+    """A boat that touches is given a stroke: her people shove her off into the nearest water
+    that floats her, toward her mark first, within `SHOVE_OFF_M` (carried fault 585: she was
+    held as a ship aground is, and a boat that touched coming off a beach never came off).
+    Where there is none so near, the tide has left her, and it is said once."""
+    from freesail.world.geo import destination
+    from freesail.world.ground import AFLOAT_MARGIN_M
+
+    chart, here, spec = world.chart, hull.position, hull.ship.hull.spec
+    length = float(getattr(spec, "length_waterline_m", 8.0))
+    draught = float(getattr(spec, "draught_m", 0.5)) + AFLOAT_MARGIN_M
+    tide = float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    heading = float(hull.ship.dyn.heading)
+    first = heading + math.pi  # astern, the way she came
+    if mark and not mark.get("landed"):
+        target = _mark_position(world, hull, mark)[0]
+        if target is not None:
+            first = _bearing_to(hull, target)[0]
+    step = length / 2.0
+    for k in range(1, int(SHOVE_OFF_M / step) + 1):
+        for turn in (0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0):
+            there = destination(here, math.degrees(first + turn * math.pi), k * step)
+            if chart.aground(there, heading, length, draught, 0.0, tide_m=tide) is None:
+                dyn = hull.ship.dyn
+                hull.__dict__["_position"] = there
+                hull.__dict__["_geo_last"] = (float(dyn.x), float(dyn.y))
+                hull.ground._afloat()
+                return
+    touch = hull.ship.extra["aground"]
+    if not touch.get("left_said"):
+        touch["left_said"] = True
+        hull.record(
+            Severity.NOTABLE,
+            "boat.left_by_the_tide",
+            "The tide has left her: no water to float her within a stone's throw. She waits "
+            "for the flood.",
+        )
 
 
 def _way_off(hull: Any) -> None:
