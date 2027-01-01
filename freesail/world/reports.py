@@ -1110,9 +1110,10 @@ def one_deck_at_load(world: Any) -> list[str]:
         keeps = max(having, key=lambda h: h.agent.deck_tick or 0)
         others = watches.relieve_the_others(hull, keeps, "the captain")
         who = keeps.station.person or f"the {keeps.station.name}"
+        many = {2: "Two", 3: "Three"}.get(len(having), "Several")
         said = (
-            f"{len(having)} officers of the {hull.ship.name} had the deck in the save, by an older "
-            f"build's fault. {who} keeps it, to whom it was last given. {others}"
+            f"{many} officers of the {hull.ship.name} had the deck when this game was saved. "
+            f"{who} keeps it, to whom it was last given. {others}"
         )
         out.append(said)
         keeps.agent.notices.append(said)

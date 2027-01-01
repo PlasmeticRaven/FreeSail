@@ -329,11 +329,13 @@ A leave by name is its own officer's and stands; the general authority stands an
 
 **A word about a deck that nobody has** did not speak of the second officer who was there. With another officer's station held, `I have the deck` with nobody having it, and `you have the deck` with nobody at the officer of the watch's station, now end: "The second officer's station is held, by Mr Pascoe: 'second officer, you have the deck' gives it." A ship with one officer's station has the words she had.
 
-**An older save with two holders** (chosen by the builder, for the lead to overrule): at the opening, by the checkpoint, the officer it was last given to keeps it; the officer of the watch, where both were given it at one tick. It is said at the opening, and to both: "2 officers of the ship had the deck in the save, by an older build's fault. Mr Pascoe keeps it, to whom it was last given. Mr Pearce is relieved of it." (`one_deck_at_load` in `freesail/world/reports.py`). By the replay there are never two, since the orders are given again under this rule.
+**An older save with two holders** (chosen by the builder, for the lead to overrule): at the opening, by the checkpoint, the officer it was last given to keeps it; the officer of the watch, where both were given it at one tick. It is said at the opening, and to both: "Two officers of the Amazon had the deck when this game was saved. Mr Pascoe keeps it, to whom it was last given. Mr Pearce is relieved of it." (`one_deck_at_load` in `freesail/world/reports.py`). By the replay there are never two, since the orders are given again under this rule.
 
 **Where it meets package 152.** A deck held over for a model that is away counts as a holder's claim: giving the deck to another officer ends it (package 152's own), and `I have the deck` ends it too whoever answers, and says so: "Nobody is at the officer of the watch's station, and it does not come back with the model that held it."
 
 Tests: `tests/test_one_deck_153.py`. No older test is changed.
+
+**What an older game says where its replay parts** (tried on six saves of the trunk at 361853dea, kept without a checkpoint and opened here). With a no, or "aye" typed with a question up: "Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:02), tick 120. From there the Amazon's log is another game's from the same beginning." With the captain turned in below, the deck taken back there: the log is the play's, and "One station's notes differ from the play's". Nothing parts in silence, and no words were added for it.
 
 ## What is in the bundle, and what ran
 
