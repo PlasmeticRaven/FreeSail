@@ -62,5 +62,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p65` | verdict 64: the view in the boat again | `held2.py`, in and out of the launch with the clock held, orbit and `deck`; `follow.py`, through the squadron held; `places.py`, the words of his place and the eye, with a save; `visit.py`, another ship; `oars.py`, the oars by distance |
 | `p66` | verdict 65: an observed game opened with a ship followed | `served.py`, the snapshot and the log by each road beside the game played on: steady, sunk, struck, two crewed, ships near, a player's own; `p59/chart.py` again |
 | `p67` | verdict 66: one current, one sun, one weather | `logs.py`, a squadron's night, each ship's weather lines and the saves; `set.py`, a stated current on every kind of hull; `old.py`, the parent's saves; `eye.py`, the observer's sun; `seat.py`, a stand-in captain in the squalls |
+| `p68` | verdict 67: package 154's join | `words.py`, `names.py`, what is answered while a sail is shut in; `night.py`, our signal behind a headland; `save.py`, a chase saved while she is shut in (it reads player B's `land/scene.py`); `drag.py`, anchors under a stated current (`water/scene.py`) |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
