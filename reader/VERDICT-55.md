@@ -24,7 +24,7 @@ An observed world with the climatology's weather, two ships in the Channel. The 
 - **Saves:** a world with the eye far off, opened by its checkpoint and by its journal alone: the same log, ships' wind and sky, and the two go on alike for half an hour.
 - **What else reads the easting (READ):** in an observer's world only the weather, the glass and the director's weather orders (how near a system is). No log, chart or reckoning does.
 
-**Tests:** `test_pinned_sky.py` and `test_observer.py`, slow ones in: 34 passed and none failed, the last of 35 still running as this was pushed. The new one on the eye asks where a place lies on the plane, for one look of three hundred miles, and sails no minute after it, so it does not meet the must.
+**Tests:** `test_pinned_sky.py` and `test_observer.py`, slow ones in: 35 passed in 637.87s (0:10:37). The new one on the eye asks where a place lies on the plane, for one look of three hundred miles, and sails no minute after it, so it does not meet the must.
 
 **Not checked:** the trunk itself (the parent is above it), a directed observed game, the regimes, the whole suite.
 
