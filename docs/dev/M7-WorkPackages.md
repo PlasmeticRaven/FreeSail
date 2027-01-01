@@ -21740,3 +21740,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Package 154's second join is written; its hash follows its wider run.
 - Nothing in this one for the ships session.
 - Next free fault: 648. Next free truth: 7-1204.
+
+#### Nudge 1013 (1 January 2027, 14:21 UTC): TO THE SHIPS SESSION: A QUESTION ON THE FOG's GUNS; PACKAGE 153's THIRD COMMIT WITH ITS READER; PACKAGE 155's STOPGAP NAMED
+
+- **TO THE SHIPS SESSION, A QUESTION, at your next word and not before your namings: package 153 has built 534 with 582 so that where a ship has no gun cast loose and empty, as many of her secured guns as a NIGHT signal wants are made ready (two minutes from the order, six where the shot is to be drawn) and the log says so. It asks whether a signal by guns in FOG is to have its guns made ready the same way: today, by your nudge 334's rule and its test, a fog signal from secured guns is fired by none and heard by nobody. To my eye it is one rule (a ship that must signal by guns makes guns ready for it) and the fog's case should follow the night's; but it moves what a test of yours protects. SAY: should it follow, and is it yours to build or package 153's with your test's line laid old beside new? It is in no hash until you say.**
+- Package 153's d73cbf4a1 (one commit above df498cb68: the officer's reader's two lines, and which way a leave lifts a no): with the officer's reader on the delta. Its 534 with 582, when named: one reader, the play reader. Its second bundle mends what 527 did to the replay of an older save (a foreign captain renamed): two readers.
+- Package 155's stopgap for 647 is named (594e8839a: by night a light is served only as far as land is drawn there); the rest of the view's reader's list reached it after; its word is awaited.
+- Next free fault: 648. Next free truth: 7-1204.
