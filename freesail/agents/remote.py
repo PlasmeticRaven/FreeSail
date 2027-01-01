@@ -621,7 +621,7 @@ class Desk:
         self.no_game: Callable[[], str] = lambda: ""
         # the words to leave this desk has heard, by the key of the seating they were said at: for
         # a save made before one that is opened after it (`_what_was_said_since`). In no file
-        self._said_to_leave: dict[str, Reply] = {}
+        self._said_to_leave: dict[str, tuple[Reply, str]] = {}  # the word, and the game's time
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -1943,11 +1943,11 @@ class Desk:
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
             if _leaves(reply) and (heard := self._heard_by_its_seal(body.get("key"), reply)):
-                self._remember(str(body["key"]), reply)
+                self._remember(str(body["key"]), reply, self.world())
                 return heard
             seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
             if _leaves(reply) and seat.key and seat.phase == STATION:
-                self._remember(seat.key, reply)
+                self._remember(seat.key, reply, seat.parent)
             # (at a station of a game that is over, nothing but a word to leave comes this far)
             over = seat.phase == STATION and not self._of_this_game(seat)
             since = body.get("since")
@@ -2062,7 +2062,7 @@ class Desk:
             return h.heard_after_release(reply, h.model_name) or self.released_words(seat)
         return str(self._stopped_reply(seat, reply, "")["words"])
 
-    def _remember(self, key: str, reply: Reply) -> None:
+    def _remember(self, key: str, reply: Reply, world: Any) -> None:
         """The strongest word it has said: one for good is not undone by a plain one after it, nor
         a withdrawal by a stand-down."""
 
@@ -2070,19 +2070,43 @@ class Desk:
             left = consent.leaving_in(r)
             return 0 if left is None else 2 if left[2] else 1
 
+        from freesail import units
+
         said = self._said_to_leave.get(key)
-        if said is None or weight(reply) >= weight(said):
-            self._said_to_leave[key] = reply
+        if said is None or weight(reply) > weight(said[0]):
+            self._said_to_leave[key] = (
+                reply,
+                f"{units.time_stamp(t := world.clock.ship_time)}, {t.day} {t:%B} {t.year}",
+            )
 
     def _what_was_said_since(self) -> None:
         """A station asked for, in a game whose save was made before its model said that it leaves:
         the save cannot have it, and this desk remembers it for as long as it runs. What is held
         over ends by any of the ways; a station held in that save is left by a withdrawal alone,
         for a stand-down is of its moment, and that moment has not come there."""
-        for key, reply in list(self._said_to_leave.items()):
+        for key, (reply, at) in list(self._said_to_leave.items()):
             for _, h in harness_mod.harnesses_of(self.world()):
-                if _opens(key, h.door_seal) and (h.agent.held_over or _withdraws(reply)):
-                    self._heard_by_its_seal(key, reply)
+                if not _opens(key, h.door_seal):
+                    continue
+                left = consent.leaving_in(reply)
+                if left is None:
+                    if h.agent.held_over:
+                        self._heard_by_its_seal(key, reply)
+                elif not any(
+                    x.how == harness_mod.OPTED_OUT and (x.final or not left[2])
+                    for x in harness_mod.leavings_on(h)
+                    if x.identity == h.model_name
+                ):
+                    # written at the time of this save, and said so, with the time it was said at
+                    why, how, final = left
+                    why = (
+                        f"{f'{why} ' if why else ''}(said at {at}, after this save was made, and "
+                        "written here as it was opened)"
+                    )
+                    act = "left_after" if h.agent.released else "leave"
+                    h.save_fn = lambda w, r: _save_in(self.saves_dir, self.say, w, r)
+                    self._leave_stopped(h, act, why, how, final)
+        self.changed()
 
     def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
         """A leaving for good sent after the consent conversation has closed with no

@@ -578,6 +578,7 @@ def test_a_save_from_before_a_leaving_opened_after_it_in_one_program(s, tmp_path
     path = tmp_path / "saves" / "before.json"
     path.parent.mkdir(exist_ok=True)
     replay.save_to_file(s.g.world, path)
+    s.g.driver.tick(1800)
     for way in (how, after) if after else (how,):
         s.b.serve(*WAYS[way])
     choice = {"load": str(path), "lose_unsaved": True}
@@ -586,6 +587,20 @@ def test_a_save_from_before_a_leaving_opened_after_it_in_one_program(s, tmp_path
     officer = s.g.driver.world.agents[OFFICER].agent
     if how == "opt_out for good":
         assert b.phase == M.STOPPED and officer.released
+        # the refusal says when it was said, which is no time that this save has come to
+        said = (
+            "Enough. (said at Morning watch, 1 bell (04:30), 1 June 1805, after this save was "
+            "made, and written here as it was opened)."
+        )
+        assert f"left this game for good at Morning watch, 8 bells (04:00), at the {OFFICER}'s" in (
+            b.stopped_words
+        )
+        world = s.g.driver.world
+        assert said in b.stopped_words and said[:-1] in world.log[-1].text
+        for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+            data = replay.load_file(world.agents[OFFICER].last_save)
+            copy = replay.replay(data, ship_factory, road=road)
+            assert copy.log.digest() == world.log.digest(), road
     elif how == "stand_down" and after != "the token":
         assert b.phase == remote.STATION and officer.has_deck
     else:
