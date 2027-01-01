@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 11:13 UTC (NUDGE 988 IS TO YOU: THE OWNER's WISH, numbered 630 and yours: a ship aground may be towed off by her boats, where it honestly could work (the boats' pull set with the cables' against the ground's grip; a sourced figure; no free escape); which boat tows is ruled as you answer and is package 151's in its join (631); V-g81 and V-g82 recorded as relayed.) Nudge number: 988.
+Latest note: 2027-01-01, 11:24 UTC (NUDGE 989 IS TO YOU: the sweeps d2733a6c5 are taken as named: the chart's reader and the play reader; they go to the trunk AFTER your boats' bundle (they stand on 026f9b993 without its correction) and CONFLICT with stage 16's join in `api/queries.py` and `api/viewer_ships.py`: their builder merges the trunk and joins when both are on it; 630: go on as you propose (the boat has hold of her when she lifts); package 148's bundle is in stage 17.) Nudge number: 989.
