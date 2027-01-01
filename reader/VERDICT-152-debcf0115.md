@@ -100,3 +100,23 @@ No test asks what the captain says between the opening and the seating.
 ## Not done
 
 Windows; the harbour's page; a real thirty minutes; a station aboard another ship; the captain's own station; the fast tier whole.
+
+# Added, 1 January 2027: the game closed by both roads
+
+*Played 31 December 2026, 23:57 to 23:59 UTC, at the lead's asking, the hash beside the trunk at 7404a1c86. The harbour's own doors, with the tests' stand-in for the session's program. The verdict on the successor is held for its own hash. `reader/play/probe-388-two-closings.py`.*
+
+The officer has the deck, the general authority and two leaves. Each save below was opened by the checkpoint and by the replay, and the same model seated; the two agreed every time.
+
+| Closed by | The session | The log | In the save | Seated again |
+|---|---|---|---|---|
+| The harbour's End | live | "The owner stopped the officer of the watch's session; the station is open. The game is saved." | nothing kept | **nothing** |
+| The harbour's End | ended by itself, station kept | **no line** | **End writes no save**; the newest is the one made when the session ended, with the officer still at the station | all of it, from that older save |
+| The harbour's closing | live | "The game was closed with the officer of the watch at the station." | held over | all of it |
+| The harbour's closing | ended by itself, station kept | the same | held over | all of it |
+| A real server on this machine, Ctrl-C | live, and kept | the same | held over | all of it |
+
+- **The trunk,** session live: End and the closing do the same as each other, "stood down by the MCP bridge: its session ended", and nothing comes back. So End at debcf0115 is no worse than the trunk; it is the claim that fails there.
+- **End with a kept station:** sixty ticks were played on after the session ended. End's answer was only "The game is ended.", and those sixty ticks are in no save. End does say first that they will be lost. The harbour's closing saved them.
+- **A player's own save, made with the officer seated:** opens with all of it on every road, on hash and trunk.
+
+**The must is there on the real roads too.** In the save the harbour's closing or Ctrl-C wrote, before anyone is seated, `I have the deck` and `you may not tack ship` are refused and the officer is then seated with both. In the player's own save of the same moment the same two orders are carried out, and the officer is seated without them. Once End keeps what was held, End's saves should be expected to do as the closing's do. The cause is in `harness.py`, which the mend named does not change.
