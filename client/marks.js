@@ -16,6 +16,7 @@
  *   wall    a wall along `pts` (`closed` or not), `thick`, `teeth` its merlons
  *   bar     a square bar from `a` to `b`, `w` across
  *   crag    a rock of `size` [half length, half breadth], `form` and `seed`, dark to `wet`
+ *   hill    ground raised about a thing, level to `edge` and falling to `reach`, uneven by `seed`
  *   surf    broken water about `size`
  */
 (function (root) {
@@ -52,13 +53,15 @@
    *  as the coast's (FILL_LAYOUT, shipgl.js) pushed into `fill`. */
   function layer(mark, fill, how) {
     var ct = Math.cos(mark.turn || 0), st = Math.sin(mark.turn || 0), at = mark.at;
-    var out = { top: 0, tris: 0 };
+    // the ground's own faces are lit by the way they look, as the coast's are (SOLID, shipgl.js), and
+    // not turned to the viewer's side
+    var out = { top: 0, tris: 0 }, ground = false;
 
     function point(p, n, c) {
       if (p[2] > out.top) out.top = p[2];
       fill.push([
         p[0] * ct - p[1] * st + at[0], p[0] * st + p[1] * ct + at[1], p[2], c[0], c[1], c[2], 1, 0, 0, 0, 2, 0, 0, 0,
-        n[0] * ct - n[1] * st, n[0] * st + n[1] * ct, n[2], how,
+        n[0] * ct - n[1] * st, n[0] * st + n[1] * ct, n[2], ground ? 0 : how,
       ]);
     }
     function tri(a, b, c, col, na, nb, nc) {
@@ -165,6 +168,7 @@
         quad(p(b, 0), p(b, 1), p(b, 2), p(b, 3), col);
       },
       crag: crag,
+      hill: hill,
       surf: surf,
     };
 
@@ -221,6 +225,46 @@
       for (i = 0; i < n; i++) face(rings[m - 1][i], rings[m - 1][(i + 1) % n], summit);
     }
 
+    /** Ground raised under a thing: level to `edge`, then falling unevenly, by spurs and hollows,
+     *  to the land about it at `reach`. Lit across its faces unbroken, as the coast's mesh is; in the
+     *  stand-in's colour flat, as the stand-in is. */
+    function hill(s, col) {
+      var P = placed(s), rnd = run((s.seed || 1) + 331), n = s.n || 28, m = 8, lo = s.z[0], rise = s.z[1] - lo;
+      var flat = s.c === "land", ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU], grid = [], k, i;
+      for (k = 0; k <= m; k++) {
+        grid.push([]);
+        for (i = 0; i < n; i++) {
+          var t = (i / n) * TAU, u = k / m;
+          // a spur runs out farther and stands fuller than the hollow beside it
+          var spur = 0.5 * Math.sin(2 * t + ph[0]) + 0.3 * Math.sin(3 * t + ph[1]) + 0.2 * Math.sin(5 * t + ph[2]);
+          var r = s.edge + (s.reach - s.edge) * u * (1 + 0.34 * spur);
+          var down = Math.pow(u, 1.15 + 0.35 * spur), rough = 0.07 * Math.sin(4 * t + 5 * u + ph[3]) * Math.sin(Math.PI * u);
+          var z = k === m ? lo : lo + rise * Math.min(1, Math.max(0, 0.5 + 0.5 * Math.cos(Math.PI * down) + rough));
+          grid[k].push(P(r * Math.cos(t), r * Math.sin(t), z));
+        }
+      }
+      function normal(a, b) {
+        if (flat) return [0, 0, 1];
+        var q = grid[Math.min(a + 1, m)][b], w = grid[Math.max(a - 1, 0)][b], e = grid[a][(b + 1) % n], f = grid[a][(b + n - 1) % n];
+        var u = [q[0] - w[0], q[1] - w[1], q[2] - w[2]], v = [e[0] - f[0], e[1] - f[1], e[2] - f[2]];
+        var w3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        return w3[2] < 0 ? [-w3[0], -w3[1], -w3[2]] : w3; // the side toward the sky
+      }
+      var top = P(0, 0, s.z[1]);
+      ground = true;
+      for (i = 0; i < n; i++) {
+        var j = (i + 1) % n;
+        tri(top, grid[0][i], grid[0][j], col, [0, 0, 1]);
+        for (k = 0; k < m; k++) {
+          var A = grid[k][i], B = grid[k][j], C = grid[k + 1][j], D = grid[k + 1][i];
+          var na = normal(k, i), nb = normal(k, j), nc = normal(k + 1, j), nd = normal(k + 1, i);
+          tri(A, B, C, col, na, nb, nc);
+          tri(A, C, D, col, na, nc, nd);
+        }
+      }
+      ground = false;
+    }
+
     /** Broken water about a rock: short crests, here and not there, the higher the more
      *  sea; lit from above whichever way they face, as foam is. */
     function surf(s, col) {
@@ -263,7 +307,7 @@
 
   // The lights by night. A light far off is a point to the eye, its flame far under what the eye
   // tells apart: it is drawn as wide an angle whatever its distance, LIGHT_RAD across its heart
-  // and wider the nearer she is within its range, and as bright as it is near its range's end
+  // and wider the brighter it is from here (`bright`, as served: 0 at its range's end)
   // (judgement: a light at the end of its range is a spark, one close to a small star).
   var LIGHT_RAD = [0.0013, 0.0038], LIGHT_LEAST = 0.45;
   var LAMP = [1.0, 0.82, 0.5], FIRE = [1.0, 0.58, 0.24];
@@ -296,7 +340,7 @@
         // before its own lantern's glass, on her side of it
         var near = Math.min(4, far / 4) / far;
         p = [p[0] * (1 - near), p[1] * (1 - near), p[2]];
-        var close = Math.min(1, Math.max(0, 1 - far / (q.range_m || 20000)));
+        var close = q.bright || 0;
         out.push({
           at: root.ShipGL.intoHers(p, frame, heel),
           radius: glass * far * (LIGHT_RAD[0] + (LIGHT_RAD[1] - LIGHT_RAD[0]) * close * close),
