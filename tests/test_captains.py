@@ -396,17 +396,19 @@ def test_fault_135_the_anchorage_ground_is_the_anchorage_legs_own_reached_distan
 
 @pytest.mark.parametrize("side", ["within", "without"])
 def test_fault_135_the_edge_of_the_rule_is_half_a_mile_from_the_anchorage(side):
-    """The rule's edge from both sides, on the line from Carrick Road toward the outer
-    road: twenty yards inside the half mile she has arrived; twenty yards outside it the
-    plan is the trunk's, out by the Lizard's point and in (no direct joining: condition B
-    is dropped, the lead's ruling, item 2)."""
+    """The rule's edge from both sides, down the channel from Carrick Road, twenty degrees to the
+    eastward of the line to the outer road: twenty yards inside the half mile she has arrived;
+    twenty yards outside it the plan is the trunk's, out by the Lizard's point and in (no direct
+    joining: condition B is dropped, the lead's ruling, item 2). (Old: along the line itself,
+    which runs over the bank to the south of the road's mark since the mark stands in the channel,
+    carried fault 305: no water for her at the half mile.)"""
     from freesail.world.geo import bearing_and_distance
 
     w = world_at(CARRICK_BRIG.lat_deg, CARRICK_BRIG.lon_deg)
     port = w.dealings.ports["falmouth"]
     toward, _ = bearing_and_distance(port.anchorage.position, port.outer_road.position)
     nm = 0.5 - 0.01 if side == "within" else 0.5 + 0.01
-    at = destination(port.anchorage.position, toward, nm * 1852.0)
+    at = destination(port.anchorage.position, toward - 20.0, nm * 1852.0)
     _, legs, arrived = _falmouth_plan(at)
     words = [lg.words for lg in legs]
     if side == "within":

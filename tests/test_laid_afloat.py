@@ -35,6 +35,7 @@ her (the lead's nudge 150): the least and the greatest are taken among them as w
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -46,7 +47,7 @@ from freesail.ship.parts import AnchorState, ground_tackle
 from freesail.world import command, knowledge, regimes
 from freesail.world import crews as K
 from freesail.world.chart import load_chart
-from freesail.world.geo import bearing_and_distance
+from freesail.world.geo import Position, bearing_and_distance
 from freesail.world.ports import load_port, port_files
 from freesail.world.ships import DESCRIPTIONS
 from freesail.world.tide import load_tide
@@ -95,10 +96,10 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     # Before, on the side of Kingswear's hill, fifteen of these were moved, the xebec 667 m, and the
     # three-decker refused
     "dartmouth": ((), ()),
-    "falmouth": (
-        ("corvette-20", "frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
-        (),
-    ),
+    # package 147 (carried fault 305): Carrick Road's mark in the channel, in sixteen fathoms.
+    # Before, in twelve on the St Mawes side (`SHOAL_MARK`), the corvette and the five greater
+    # were moved; the three-decker alone is now, 265 m
+    "falmouth": (("three-decker",), ()),
     "morlaix": (
         (
             "bilander",
@@ -183,7 +184,9 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 # three-decker, 11 and 4 refused before
 # and since the road of Belém stands in its own water (carried fault 352), Lisbon's fourteen, 254
 # and 62 before; the three-decker there, 12 and 8 before
-BERTH_COUNTS = {"at the mark": 268, "moved": 48, "refused": 6}
+# and since Carrick Road's mark stands in the channel (carried fault 305), Falmouth's fourteen, 268
+# and 48 before
+BERTH_COUNTS = {"at the mark": 273, "moved": 43, "refused": 6}
 THREE_DECKER_COUNTS = {"at the mark": 13, "moved": 7, "refused": 3}
 # and the tartane's two, where her files are: moved at Oporto, at the mark at the other 22 ports
 # (package 90, the tartane's builder; measured by the rule; at Lisbon too before package 147's
@@ -292,8 +295,16 @@ def _port(port_id: str):
     return load_port(port_files()[port_id], load_chart("atlantic-east"))
 
 
-def _at_the_port(port_id: str):
-    """The player's cutter at anchor in the port's outer road, nobody woken but by the take-up."""
+# Carrick Road's mark as it stood until package 147's carried fault 305, on the St Mawes side: the
+# circles of the corvette and of every greater ship reach ground there shoaler than they draw. The
+# road's mark is in the channel now and floats all but the three-decker (`REGION_PORTS`); the made
+# cases of a mark where she would touch keep the old one
+SHOAL_MARK = Position(50.16307, -5.03453)
+
+
+def _at_the_port(port_id: str, mark: Position | None = None):
+    """The player's cutter at anchor in the port's outer road, nobody woken but by the take-up;
+    with `mark`, a made case: the anchorage's mark put there."""
     road = _port(port_id).outer_road.position
     w = at_anchor_in(
         {"lat_deg": road.lat_deg, "lon_deg": road.lon_deg},
@@ -301,6 +312,9 @@ def _at_the_port(port_id: str):
         ports=(port_id,),
     )
     w.crewed_settings = {"cap": 0}
+    if mark is not None:
+        port = w.dealings.ports[port_id]
+        port.anchorage = replace(port.anchorage, position=mark)
     return w
 
 
@@ -322,12 +336,12 @@ def _put_on(w, words: str, port, at, name: str = "Lark"):
     return K.station_world(w, name)
 
 
-def _asleep_at(port_id: str, words: str, place: str):
+def _asleep_at(port_id: str, words: str, place: str, at_mark: Position | None = None):
     """(the world, her vessel, her hull, the player's person, her port): a ship of `words`
     asleep at the port, given the player: in ordinary (laid up by the world order), or at the
     anchorage (put at its mark and brought to an anchor by the far order, her far captain taken
-    off, as the old test lays her)."""
-    w = _at_the_port(port_id)
+    off, as the old test lays her). With `at_mark` the anchorage's mark is put there."""
+    w = _at_the_port(port_id, at_mark)
     port = w.dealings.ports[port_id]
     mark = port.anchorage.position
     v, hull = _put_on(w, words, port, mark)
@@ -391,11 +405,11 @@ def test_a_hull_that_floats_at_the_mark_is_laid_up_at_it_as_before():
     [("frigate", 172), ("corvette", 158), ("seventy-four", 194), ("razee", 187)],
 )
 def test_a_hull_that_would_touch_on_her_swing_is_laid_up_at_her_berth(words, metres):
-    """At Carrick Road's mark the frigate's and the corvette's circles, and the ships of the
-    line's, reach the St Mawes side shoaler than they draw at the lowest of the tide: each is
-    laid up at her berth, the nearest place with a fathom under her keel over her whole circle,
-    and the reply says where it lies."""
-    w = _at_the_port("falmouth")
+    """A made case, Carrick Road's mark where it stood before (`SHOAL_MARK`): the frigate's and
+    the corvette's circles there, and the ships of the line's, reach the St Mawes side shoaler
+    than they draw at the lowest of the tide: each is laid up at her berth, the nearest place with
+    a fathom under her keel over her whole circle, and the reply says where it lies."""
+    w = _at_the_port("falmouth", SHOAL_MARK)
     port = w.dealings.ports["falmouth"]
     mark = port.anchorage.position
     fig = _figures(words)
@@ -497,13 +511,14 @@ def test_the_scenario_s_ship_in_ordinary_with_no_berth_is_refused_as_it_loads():
 
 
 def test_a_hull_at_the_mark_that_would_touch_is_taken_up_at_her_berth_riding():
-    """The 74 brought to an anchor at Carrick Road's mark by the far order: taken up, she is
-    laid at her berth, her anchor on the ground there, dropped back to her scope head to the
-    stream, no way over the ground; her log says where."""
+    """The 74 brought to an anchor by the far order at Carrick Road's mark where it stood before
+    (`SHOAL_MARK`, a made case): taken up, she is laid at her berth, her anchor on the ground
+    there, dropped back to her scope head to the stream, no way over the ground; her log says
+    where."""
     from freesail.evolutions.scripts import _ground_speed
     from freesail.physics.integrate import water_velocity
 
-    w, v, hull, me, port = _asleep_at("falmouth", "seventy-four", "an anchorage")
+    w, v, hull, me, port = _asleep_at("falmouth", "seventy-four", "an anchorage", SHOAL_MARK)
     mark = port.anchorage.position
     assert bearing_and_distance(mark, v.position)[1] < 2.0
     n = len(list(hull.log))
@@ -864,14 +879,13 @@ def test_the_charted_dangers_keep_a_berth_off_them(words, monkeypatch):
 
 
 def test_a_berth_too_deep_for_her_cable_is_passed_over(monkeypatch):
-    """The lead's nudge 139, item 6, a made case: the razee at Falmouth with a cable of 90 m. Her
-    berth with her own cable lies in 29 m at the datum, more than a third of 90 m at the highest of
-    the tide; the search passes over it to the nearest place her cable reaches, where her circle
-    keeps the fathom, and with a cable of 10 m it finds none."""
-    from dataclasses import replace
-
+    """The lead's nudge 139, item 6, a made case: the razee at Falmouth with a cable of 90 m, the
+    road's mark where it stood before (`SHOAL_MARK`). Her berth with her own cable lies in 29 m at
+    the datum, more than a third of 90 m at the highest of the tide; the search passes over it to
+    the nearest place her cable reaches, where her circle keeps the fathom, and with a cable of
+    10 m it finds none."""
     chart, tide = load_chart("atlantic-east"), load_tide()
-    mark = _port("falmouth").anchorage.position
+    mark = SHOAL_MARK
     fig = _figures("razee")
     deep = regimes.berth_for(chart, tide, mark, fig)
     short = replace(fig, cable_m=90.0)
@@ -886,12 +900,12 @@ def test_a_berth_too_deep_for_her_cable_is_passed_over(monkeypatch):
 def test_taken_up_with_no_berth_her_cable_reaches_she_is_laid_where_she_lies_and_told(
     monkeypatch,
 ):
-    """Item 6 at the take-up, a made case: the razee asleep at Carrick Road's mark, where she
-    would touch, and every place the search tries made too deep for her cable (her own place
-    she anchors in, as the take-up asks it). The search passes over every berth, and she is laid
-    where she lies with the take-up's line that no berth floats her (old: a berth found too deep
-    for her cable, and she laid where she lay with nothing said)."""
-    w, v, hull, me, port = _asleep_at("falmouth", "razee", "an anchorage")
+    """Item 6 at the take-up, a made case: the razee asleep at Carrick Road's mark where it stood
+    before (`SHOAL_MARK`), where she would touch, and every place the search tries made too deep
+    for her cable (her own place she anchors in, as the take-up asks it). The search passes over
+    every berth, and she is laid where she lies with the take-up's line that no berth floats her
+    (old: a berth found too deep for her cable, and she laid where she lay with nothing said)."""
+    w, v, hull, me, port = _asleep_at("falmouth", "razee", "an anchorage", SHOAL_MARK)
     assert not regimes.floats_on_her_circle(
         w.chart, w.tide, port.anchorage.position, _figures("razee")
     )
