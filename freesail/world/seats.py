@@ -1019,8 +1019,11 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         stood = f"; {h.model_name or 'the station'} stood down"
     if target.get("person"):
         _unbind_voice(world, target["station"], f"the director's seat given up ({note})")
-    _log(world, f"The seat at {target['what']} given up ({note}).")
-    return f"the director's seat at {target['what']} given up ({note}){stood}", {
+    # the seat in its own words: the words read now are of the hull followed, and named the
+    # launch for a seat on the ship while the captain was in her (carried fault 651)
+    what = str(seat.get("what") or target["what"])
+    _log(world, f"The seat at {what} given up ({note}).")
+    return f"the director's seat at {what} given up ({note}){stood}", {
         "station": target["station"],
         "note": note,
     }

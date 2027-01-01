@@ -184,3 +184,21 @@ def test_a_seat_whose_hull_is_gone_from_the_game_finds_no_station(tmp_path):
     seat = dict(director_seats(w)[KEY], hull="a hull that is gone")
     assert seats.hull_of_seat(w, seat) is None
     assert seats.holder_of_seat(w, KEY, seat) is None
+
+
+def test_a_seat_given_up_while_he_is_away_is_the_ships_and_is_said_so(tmp_path):
+    """`unseat:` given while the captain is in his launch stands the ship's station down, and
+    says the seat as it was held: the words read at the hull followed named the launch."""
+    g, ship, officer = _seated(tmp_path, "500 samples")
+    w = g.world
+    held = director_seats(w)[KEY]["what"]
+    assert held == f"the {OFFICER} of {ship.ship.name}"
+    boat = _into_the_launch(g, ship)
+    g.driver.tick(120)
+    with g.driver.lock:
+        e = w.world_order("unseat: officer", "the director")
+    assert e.data["result"] == "done", e.text
+    assert w.own is boat and officer.agent.released and KEY not in director_seats(w)
+    assert f"the director's seat at {held} given up (the director's word)" in e.text
+    assert boat.ship.name not in e.text
+    assert _log_words(w)[-1] == f"The seat at {held} given up (the director's word)."
