@@ -104,3 +104,26 @@ def test_her_long_boat_towing_astern_in_a_save_is_got_in_again(stem, order, tmp_
             assert "long-boat lost" in said or "lost" in said, said
         else:
             assert not B.errands_boat(game.ship).towed and "jolly" not in said, said
+
+
+@pytest.mark.parametrize("stem", sorted(PARTED))
+def test_her_long_boat_cut_adrift_before_a_save_is_the_boat_lost_after_it(stem, tmp_path):
+    """The second half of player B's must: "where the boat was CUT ADRIFT before the save, it
+    is the jolly boat that is now said to be lost, and the long-boat that was cut adrift is in
+    tow again." Read back, the boat lost is her long-boat and nothing tows astern."""
+    from freesail.core import replay
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD, ship=f"data/ships/{stem}.yaml")
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(900)
+    assert w.ship.extra["boat_in_tow"]
+    assert w.submit("cut the boat adrift").kind != "order.rejected"
+    w.run(60)
+    copy = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "adrift.ckpt"))[1]
+    for game in (w, copy):
+        game.run(120)
+        said = game.readings.words("boat")
+        assert "long-boat lost" in said and "jolly" not in said, said
+        assert not game.ship.extra.get("boat_in_tow")
+        assert B.state_boat(game.own).id == "long_boat"
