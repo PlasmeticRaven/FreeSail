@@ -84,9 +84,9 @@ a pull, say half a mile.
 - **Anything new kept on a world?** One thing: whom she has been told of (`_parted_told`, 530). It is
   in the checkpoint, and nothing was told twice after it. S-A uses the move in hand that was there.
 - **Do the two new forms shadow an older one?** No. 57 orders were given to the tree beneath and to
-  this one. Nine answers differ, and all were meant: `the frigate` with two in sight is now refused
-  and both are named (two orders); the two new forms; five hails of a boat. `call the boat` is no
-  order, as before, and now suggests `recall the boat`. `call the watch`, `call all hands`, `call the
+  this one. Ten answers differ, as they were meant to but for the first edge below: `the frigate` with two in sight is now refused
+  and both are named (two orders); the two new forms; five hails of a boat; and `call the boat`, no
+  order as before, which now suggests `recall the boat`. `call the watch`, `call all hands`, `call the
   surgeon` and every other hail read as they did.
 - **The two raises in `stations.py`:** both give the new sentence for our own boat, and the old one for
   all else I tried: the deck, the masthead, the boatswain, `the boats`.
@@ -97,7 +97,7 @@ a pull, say half a mile.
 
 ## Edges (they hold nothing)
 
-- `hail the launch of the Juno` is answered of OUR launch: "is not away".
+- `hail the launch of the Juno`, or `the boat of the brig`, is answered of OUR launch: "is not away".
 - An old save that sent the boat to "the frigate" with two in sight would part there if replayed by its
   orders on this build. Its checkpoint is not touched.
 
