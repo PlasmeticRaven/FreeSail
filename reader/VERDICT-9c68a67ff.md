@@ -80,7 +80,7 @@ is "on the deck", not the quarterdeck.
 ## Tests
 
 `--slow`, two workers: the boat files (`test_boat_*`), `test_tow`, the changed hull and deck files, `test_between_hulls` and `test_visitor_ashore`:
-still running when this was sent. The pinned days were not run.
+578 passed, none failed. The pinned days were not run.
 
 ## Not played
 
