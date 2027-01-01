@@ -103,6 +103,24 @@ def test_truth_7_1160_two_stations_talk_beside_the_captain_is_shown_the_captain(
     assert K.hears(w, K.senses_of(w, people.captain), e) is not heard
 
 
+@pytest.mark.parametrize(("master", "heard"), [("cabin", True), ("forecastle", False)])
+def test_an_answer_below_is_read_back_by_those_who_were_there(master, heard):
+    """What the officer answers in the cabin is in the log of a master who was there, and not of
+    one forward on deck; the line says who heard it and where it was said."""
+    w = world_at()
+    h = _officer_seated(w)
+    seat_player(w, "master")
+    w.run(5)
+    w.stations.holder(OFFICER).where = "cabin"
+    w.stations.holder("master").where = master
+    w.people.captain.where = "cabin"
+    h.answer(SECRET)
+    e = next(e for e in w.log if e.kind == "agent.said")
+    assert e.data["said_at"][2] == "cabin" and ("master" in e.data["heard_by"]) is heard
+    out = tools.read_log(w, "master", since_tick=0, count=1000)
+    assert any(SECRET in x["text"] for x in out["lines"]) is heard
+
+
 # -- 512: aboard another ship ----------------------------------------------------------------
 
 
