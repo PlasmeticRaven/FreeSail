@@ -1,0 +1,81 @@
+RES cutter 50.1419 -5.0158 3 1.5 200 alone None tow None drawn 0 again 0 0
+RES cutter 50.1437 -5.0422 11 0 90 alone None tow None drawn 0 again 0 0
+RES cutter 50.1448 -5.064 13 0 90 alone 70 tow 51 drawn 822 again 5 22
+RES cutter 50.1449 -5.0618 15 2 90 alone None tow 80 drawn 2570 again 0 6
+RES cutter 50.1457 -5.0604 15 0 90 alone None tow None drawn 0 again 0 0
+RES cutter 50.1501 -5.0167 12 0 90 alone 148 tow 130 drawn 600 again 2 2
+RES cutter 50.1503 -5.0443 13 1.5 200 alone 37 tow 20 drawn 1892 again 0 4
+RES cutter 50.1507 -5.0447 11 2 90 alone 128 tow 108 drawn 5842 again 1 0
+RES cutter 50.1507 -5.0581 2 1.5 200 alone 28 tow 69 drawn 3101 again 3 1
+RES cutter 50.1512 -5.0617 12 0 90 alone 50 tow 26 drawn 383 again 6 1
+RES cutter 50.1516 -5.0457 12 2 90 alone 48 tow 27 drawn 5738 again 1 2
+RES cutter 50.1521 -5.0628 12 2 90 alone 75 tow 54 drawn 103 again 5 28
+RES cutter 50.1524 -5.0599 2 2 90 alone 69 tow 57 drawn 349 again 1 2
+RES cutter 50.1529 -5.0495 2 1.5 200 alone 69 tow 58 drawn 4795 again 1 1
+RES cutter 50.1533 -5.0483 2 1.5 200 alone 69 tow 56 drawn 1658 again 1 1
+RES cutter 50.1568 -5.0271 12 2 90 alone 175 tow 156 drawn 1936 again 1 1
+RES cutter 50.1592 -5.0283 13 1.5 200 alone 50 tow 34 drawn 4930 again 3 2
+RES cutter 50.1594 -5.0287 12 2 90 alone 99 tow 80 drawn 1783 again 0 4
+RES cutter 50.1597 -5.0283 12 2 270 alone 84 tow 70 drawn 2493 again 2 4
+RES cutter 50.1604 -5.0286 12 0 90 alone 48 tow 23 drawn 2354 again 3 6
+RES cutter 50.1605 -5.056 12 1.5 200 alone 53 tow 29 drawn 897 again 7 22
+RES cutter 50.1605 -5.0582 12 0 90 alone 68 tow 65 drawn 173 again 7 6
+RES cutter 50.1606 -5.057 14 2 270 alone 68 tow 62 drawn 1160 again 3 1
+RES cutter 50.1608 -5.0281 12 1.5 200 alone 136 tow 118 drawn 2024 again 0 2
+RES cutter 50.1627 -5.0265 11 2 270 alone 124 tow None drawn 49 again 1 0
+RES cutter 50.1628 -5.0267 12 2 90 alone 64 tow None drawn 29 again 1 0
+RES cutter 50.1629 -5.0263 11 2 270 alone 124 tow 107 drawn 323 again 2 1
+RES cutter 50.1631 -5.0261 11 2 270 alone 116 tow None drawn 77 again 3 0
+RES cutter 50.1637 -5.0248 11 0 90 alone 124 tow None drawn 7 again 1 0
+RES cutter 50.1638 -5.0258 12 2 90 alone 55 tow 32 drawn 1904 again 1 6
+RES cutter 50.1645 -5.0253 12 0 90 alone 50 tow 28 drawn 4775 again 4 3
+RES cutter 50.1649 -5.0249 12 1.5 200 alone 65 tow 44 drawn 4299 again 4 2
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES cutter refused
+RES frigate-36 50.1451 -5.0604 14 2 90 alone None tow None drawn 0 again 0 0
+RES frigate-36 50.1468 -5.0569 12 0 90 alone 151 tow 132 drawn 10 again 3 1
+RES frigate-36 50.1469 -5.0413 11 0 90 alone 147 tow 128 drawn 2248 again 0 1
+RES frigate-36 50.1493 -5.0182 11 2 270 alone 124 tow 102 drawn 567 again 3 3
+RES frigate-36 50.1507 -5.0469 13 0 90 alone 123 tow None drawn 39 again 3 0
+RES frigate-36 50.151 -5.0458 2 2 270 alone 53 tow 34 drawn 108 again 0 3
+RES frigate-36 50.1516 -5.0637 11 1.5 200 alone 140 tow 120 drawn 66 again 3 1
+RES frigate-36 50.1519 -5.0179 12 2 270 alone 76 tow 56 drawn 478 again 5 1
+RES frigate-36 50.1527 -5.046 12 1.5 200 alone 90 tow 70 drawn 3565 again 2 3
+RES frigate-36 50.1528 -5.0177 12 2 90 alone 68 tow 49 drawn 310 again 6 6
+RES frigate-36 50.1529 -5.0176 11 0 90 alone 131 tow 114 drawn 337 again 3 3
+RES frigate-36 50.1535 -5.0186 12 2 90 alone 62 tow 42 drawn 218 again 2 7
+RES frigate-36 50.1538 -5.0175 12 1.5 200 alone 84 tow 68 drawn 263 again 5 1
+RES frigate-36 50.1545 -5.0569 13 2 90 alone 37 tow 29 drawn 646 again 6 7
+RES frigate-36 50.1553 -5.0161 11 0 90 alone 101 tow None drawn 142 again 5 0
+RES frigate-36 50.1554 -5.0169 11 2 90 alone 108 tow None drawn 97 again 4 0
+RES frigate-36 50.1557 -5.0526 13 1.5 200 alone 37 tow 52 drawn 735 again 5 5
+RES frigate-36 50.1557 -5.0526 13 2 270 alone 37 tow 52 drawn 871 again 3 3
+RES frigate-36 50.1558 -5.053 13 1.5 200 alone 37 tow 25 drawn 4639 again 6 3
+RES frigate-36 50.1559 -5.0495 13 0 90 alone 37 tow 20 drawn 4772 again 3 2
+RES frigate-36 50.1565 -5.0539 12 1.5 200 alone 74 tow 97 drawn 739 again 5 3
+RES frigate-36 50.1585 -5.0285 3 0 90 alone 84 tow 40 drawn 1663 again 0 1
+RES frigate-36 50.1629 -5.029 12 2 270 alone 84 tow 69 drawn 3381 again 3 1
+RES frigate-36 50.1635 -5.0328 11 0 90 alone 92 tow 64 drawn 1256 again 1 5

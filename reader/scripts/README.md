@@ -37,3 +37,4 @@ Each file reads the ones before it by name, so keep them together.
 - `sweeps/`: a ship's own sweeps, the trunk 22c1b558a (swpT) and d2733a6c5 (swp): `save.py`, `save2.py` the saves; `steer.py`, `shore.py` the course; `xc.py`, `mychase.py` the chase; `capt.py` captains near the land; `more.py`, `wind.py` the wind, quarters, a consort; `all.py` every ship.
 - `land565/`: a sail named when another of her rig is shut in behind the land, 3ff21339b (j154); the plain scenes are `glass/`, run there and on the trunk 1a0fc137e.
 - `signalguns/`: a night signal by guns, be78ec4cc (sig): `play.py <scene>`, `p2.py raced|stale`.
+- `towoff/`: a ship aground towed off by her boats, a51a9d7ca (off): `bank.py`, `count.py` places on Falmouth bank alone and towed; `trace.py` one place by the ten minutes; `more.py` the ebb, the kedge, a save, the wind; `remedy.py`; `founder.py`, `fsave.py` (run with `boatsea/` lib) his ship gone down.

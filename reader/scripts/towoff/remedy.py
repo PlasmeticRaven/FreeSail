@@ -1,0 +1,3 @@
+from lib import *
+w=mk('cutter',(50.15216587742906,-5.0527227561749495),14,0,90); w.run(5); w.submit('tow her with the boat'); w.run(6000); print(w.ground.aground,grip(w)); q(w,'the boat','the depth','tow her with the boat'); w2=w; w.submit('the boat alongside'); t=w.clock.tick; r=run(w,120); print('boat called in at 100 min: off after',r, [e.tick//60 for e in w.log if e.kind=='ship.afloat'][:2]); log(w,0,'aground|afloat|gives|tir')
+w=mk('cutter',(50.15216587742906,-5.0527227561749495),14,0,90); w.run(5); w.submit('tow her with the boat'); w.run(7200); q(w,'tow her to the N'); print('turned to the N at 120 min: off after',run(w,90))
