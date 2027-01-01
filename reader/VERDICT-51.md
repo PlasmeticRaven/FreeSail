@@ -44,7 +44,7 @@ The seat's own model taken by hand in the same second, replayed by the TRANSCRIP
 **The last two (edge):** two parts of the new condition are held by no test. I could not reach either by play: a seat is refused where another model has the station, and a seat goes with its model as it leaves. They do no harm, and are what `give_up` asks.
 
 ## 6. Files on 119e6d63 (TRIED, slow in, two workers)
-The new file: 6 passed. Thirteen files of the seats, the doors, the director, the replay, the saves and the boats, and `tests/test_known_truths.py -k "replay or unseat or stand"`, were still running as this was pushed; the counts are added when they end.
+The new file: 6 passed. Thirteen files of the seats, the doors, the director, the replay, the saves and the boats: 642 passed, none failed, in 53 minutes. `tests/test_known_truths.py -k "replay or unseat or stand"`: stopped by me after fifteen minutes with the first few passed, to give the machine to the next reading; it is run again after it.
 
 **Not checked:** an `unseat` written in a scenario, which the builder says is not mended; Windows; the whole suite; the rest of the branch.
 
