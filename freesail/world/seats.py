@@ -1465,9 +1465,8 @@ def stand_down_spent(world: Any, key: str, replayed: bool = False) -> bool:
     its last word (`agents.remote.Desk.tend_stand_downs`), which has told it "nothing more is
     asked of you". Before this it was stood down at the next minute's look, and with the clock
     held it was given turns after it had been told so. An input of its own kind, so that a
-    replay does it at the same point; the director's log says it first and the station is
-    stood down after, so that the acts' road gives the two as the play had them. Whether it
-    was done: not where the seat is gone or its station is no longer its model's."""
+    replay does it at the same point. Whether it was done: not where the seat is gone or its
+    station is no longer its model's."""
     seat = _seats(world).get(key)
     h = holder_of_seat(world, key, seat) if seat is not None else None
     if seat is None or h is None or h.agent.released or h.model_name != seat.get("model"):

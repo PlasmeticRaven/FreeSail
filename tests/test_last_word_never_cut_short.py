@@ -350,8 +350,9 @@ def test_an_order_held_back_is_not_given_in_another_game_begun_meanwhile(tmp_pat
 
 def test_a_station_taken_again_is_given_its_last_word_again(tmp_path):
     """Stood down by the director with its last word, seated again and taken again at the same
-    door: a second stand-down is a last word of its own. The mark of the first is not left on
-    the station (with it left, the second order found nobody to ask, and was given at once)."""
+    door: a second stand-down is a last word of its own. (The desk's line that takes the
+    first's mark off a seat taken again is a second guard, and this test does not hold it: a
+    taking after a release makes a new seat at the desk by every road played here.)"""
     u = Under(tmp_path)
     w = u.g.world
     assert u.direct() == D.LAST_WORD_FIRST_WORDS
@@ -361,7 +362,7 @@ def test_a_station_taken_again_is_given_its_last_word_again(tmp_path):
     with u.g.driver.lock:
         e = w.world_order(f"seat: {u.h.model_name} as officer for 20 samples", "the director")
     assert e.data["result"] == "done", e.text
-    u.b = u.bridge()
+    u.b = u.bridge()  # (a bridge whose station was released takes none again: a new one)
     u.b.serve("state", {})
     u.b.serve("stand_by", UNTIL)
     assert not u.h.agent.released and director_seats(w)[KEY].get("admitted") is not None
