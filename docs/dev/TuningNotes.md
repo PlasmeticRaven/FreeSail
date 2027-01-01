@@ -50924,7 +50924,7 @@ twelve knots (169 casts at four ports: Falmouth, Brest, Cádiz and Plymouth), an
 | `PILOT_SHEDS_S` | 180 s for each metre a second | and longer by so much where she rides to a stream, whose way she has to lose first (Messina, 4 knots) |
 | `PILOT_FILLS` | a cable and a quarter, 180 s | by the wind, while she gathers way |
 | `PILOT_WEARS` | a cable and three quarters, 360 s | to leeward, cast on the other tack from his course, till the hands have worn her |
-| `PILOT_ROUND` | three cables and a half, 600 s | and so much clear all round by the lee, cast so: where they will have her is not his to say (Toulon; judgement) |
+| `PILOT_OPEN_AHEAD_NM` | 2 miles | the open water before her when he gives her up (judgement) |
 | `PILOT_CANTED_RAD` | four points | with the stream before her beam she casts as she lies from there (53 of 56), and as ordered with less (8 of 8) |
 | `PILOT_CANTED_EYE_RAD` | 2.75 points | with the stream in the wind's eye, either way from there: he wants room both ways |
 | `PILOT_BREAKS_OUT_S` | 900 s | his soonest from the word to weigh till the anchor is out of the ground; the cant is reckoned by the more of the stream then and in half an hour |

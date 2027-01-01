@@ -27,7 +27,6 @@ fails **he leaves her at her anchor and says which, and what he waits for.** Her
    course lies by the wind she must be cast on its tack.
 2. **The room.** A cable clear astern, to leeward, and ahead by the wind, and the set of the stream meanwhile; longer in a strong stream, whose way she has to lose first (Messina). Cast on the other tack from his course, a cable and three quarters more to leeward while the hands wear her round. All of it
    with half a cable of water to either hand: at Calais there was water for her all along the line he had reckoned, and none half a cable inside it, where she fell.
-   **Cast away from his course** she runs on by the wind while the hands are at her anchor, and is then worn round by the lee; where they will have her by then he cannot say, and he wants three cables and a half clear all round that way (Toulon, ashore that far ahead).
 3. **The way from there.** His legs are judged from where the cast leaves her, and from half a cable either side of it, by his line or straight for the mark, with three quarters of a point of
    leeway on any she sails by the wind. On a leg seven points from the wind she had made eleven degrees of it, out of the channel on to the Lugo rock.
 4. **His own line.** Each leg of his track is asked of the chart. Where it runs over a rock or ground too shoal for her he waits for the tide that serves; where none does, he does not weigh her: "my way to 41 52 N 8 40 E
@@ -159,7 +158,7 @@ Nothing while no pilot has the conn. With it he looks past the mark in hand once
 ## The figures that are judgement
 
 All in `freesail/world/ports.py`, each marked so, and in `docs/dev/TuningNotes.md`. Measured first, on a frigate under her topsails in twelve knots at four ports: what she covers while she pays off (a cable), while she gathers way (a cable and a quarter), and to leeward till she is worn (a cable and three quarters); the cant from which she casts as she lies
-(four points; two and three quarters with the stream in the wind's eye). Judged: three cables and a half all round, cast away from his course; half a cable to either hand of all of it; and the nine of the first commit.
+(four points; two and three quarters with the stream in the wind's eye). Judged: half a cable to either hand of all of it; two miles of open water before her when he gives her up; and the nine of the first commit.
 
 ## Pinned days and tests that moved
 

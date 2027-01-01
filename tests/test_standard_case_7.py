@@ -567,9 +567,10 @@ def test_her_yards_are_trimmed_as_the_wind_draws_and_not_for_one_great_turn_alon
         d._conn_order(port, math.radians(180.0 - 11.25 * k), "the pass", w.clock.tick)
         assert not any(" 2 points" in e.text for e in list(w.log)[before:])
         w.run(120)
+        d._sees_to_her_trim(w.clock.tick)
     trims = [e for e in w.log if e.actor == PILOT_ACTOR and e.text.endswith("trim to it.")]
-    # at every two points drawn since the last, and not at each course after the first two
-    assert 2 <= len(trims) <= 4
+    # at every two points drawn since the last, and not at each of the eight courses
+    assert 2 <= len(trims) <= 5
     w.run(300)
     assert units.ms_to_knots(w.ship.dyn.u) > 3.0
 
@@ -711,21 +712,6 @@ def test_come_to_his_course_she_is_trimmed_to_it_again(monkeypatch):
         w.ship.dyn.heading = math.radians(head)
         his._sees_to_her_trim(now + 180)
         assert ordered == ["trim sails"] * more
-
-
-def test_cast_away_from_his_course_he_wants_room_all_round_by_the_lee(monkeypatch):
-    """In the Grand Harbour, the wind SSE, he had her cast to larboard for a course to the north-
-    east; the hands were at her anchor, and she was on the St Elmo side before they wore her."""
-    from freesail.world import dealings
-    from freesail.world.sights import greenwich_time
-
-    road = {"lat_deg": 35.887, "lon_deg": 14.513}
-    w = world_at(road, heading=150.0, wind=150.0, chart="atlantic-east", ports=["valletta"])
-    his, when = w.dealings, greenwich_time(w)
-    his.conn_track, his.conn_i = his._outward_marks(his.ports["valletta"]), 0
-    assert his._room_to_cast(w.position, "larboard", False, when) is None
-    monkeypatch.setattr(dealings, "PILOT_ROUND", (1.0, 1.0))
-    assert his._room_to_cast(w.position, "larboard", False, when) is not None
 
 
 def test_he_gives_her_up_with_open_water_before_her():

@@ -71,7 +71,6 @@ from freesail.world.ports import (
     PILOT_NO_WAY_KN,
     PILOT_OFF_BEYOND_NM,
     PILOT_OPEN_AHEAD_NM,
-    PILOT_ROUND,
     PILOT_SAG_LEAST_RAD,
     PILOT_SAG_OUT_RAD,
     PILOT_SET_WIND_MARGIN_RAD,
@@ -2811,8 +2810,7 @@ class Dealings:
         goes astern, or falls to leeward, or with a weather tide shoots ahead by the wind, as the
         stream has her lying: a cable each way. Then she gathers way by the wind, from where she has
         fallen to; cast on the other tack from his course (not `on_it`) she has fallen farther, till
-        her anchor is fished and the hands have worn her, and there must be room all round by the
-        lee (`PILOT_ROUND`)."""
+        her anchor is fished and the hands have worn her."""
         wind = getattr(self.world, "wind", None)
         if wind is None:
             return pos
@@ -2844,15 +2842,6 @@ class Dealings:
             or goes(over, ahead, *PILOT_FILLS) is None
         ):
             return None
-        if not on_it:
-            # she runs on by the wind while the hands are at her anchor, and is then worn round by
-            # the lee on to his course, and where in all that they will have her is not his to say
-            # (ashore so at Toulon, three cables and a half ahead, and at Valletta, to leeward)
-            brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
-            first, last = (units.wrap_pi(math.radians(x - lee)) for x in (ahead, brg))
-            turns = [lee + math.degrees(first + k / 8.0 * (last - first)) for k in range(9)]
-            if any(goes(over, turn, *PILOT_ROUND) is None for turn in turns):
-                return None
         # riding to a stream she has its speed through the water to lose before she falls off
         run, took = PILOT_CASTS
         fallen = goes(over, lee, run, took + PILOT_SHEDS_S * rate)
