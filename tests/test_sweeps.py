@@ -27,6 +27,7 @@ from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.evolutions import sweep_scripts as S
 from freesail.orders.vocabulary import load_vocabulary
+from freesail.physics.oars import sweeps_carried
 from tests.test_lateen_gale import xebec_shape_doc
 
 VOCAB = load_vocabulary()
@@ -208,7 +209,6 @@ def test_every_fit_of_a_ship_that_lists_sweeps_may_be_had_with_them_and_without(
     sweeps" or "without sweeps" after them, chosen where a fit is chosen, her guns the fit's own;
     "with sweeps" alone is her file's default fit with them; and who lists the fits is given the
     other way each may be had."""
-    from freesail.physics.oars import sweeps_carried
     from freesail.ship.loader import load_ship
     from freesail.ship.schema import sweeps_options
 
@@ -449,3 +449,40 @@ def test_another_ships_sweeps_are_served_while_they_are_out_and_not_laid_in():
     world.run(900)
     (seen,) = queries.snapshot(world)["ships"]
     assert seen["snap"]["sweeps"] == {"number": 16, "out": True, "manned": 16, "stroke": 1.0}
+
+
+SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
+
+
+@pytest.mark.parametrize(
+    ("save", "carried"),
+    [
+        ("m5c-b-harpy-tick602100", 16),  # a brig, saved before ships had guns or fits
+        ("pre-75-cutter-guns-cast-loose", 8),  # a cutter with her fit
+        ("m5c-c-37d-officer-tick5400", 0),  # a frigate: hers by choice, and no choice was made
+        ("pre-75-bilander-eight-under-sail", 0),  # no sweeps in her file
+    ],
+)
+def test_a_game_saved_before_a_ships_sweeps_has_them_when_it_is_opened_and_says_so(save, carried):
+    """Kept saves of four ships, written by older builds: she has what her file says now, by her
+    fit, and the load says so of one that carries some; she gets them out. Old: "She carries no
+    sweeps" for as long as the game was played."""
+    header, world = replay.read_checkpoint(SAVES / f"{save}.checkpoint")
+    assert sweeps_carried(world.ship) == carried
+    said = [w for w in header["given"] if "sweeps" in w]
+    assert len(said) == bool(carried)
+    told = world.submit("out sweeps")
+    if not carried:
+        assert "carries no sweeps" in told.text, told.text
+        return
+    assert f"the {world.ship.name} has hers now ('out sweeps')." in said[0]
+    assert told.kind == "order.accepted", told.text
+    world.run(900)
+    assert _sweeps(world).out and _sweeps(world).number == carried
+
+
+def test_a_game_saved_with_her_sweeps_is_given_nothing(pulled_file):
+    """One saved now has what it had, a choice of fit with it, and nothing is said."""
+    header, world = replay.read_checkpoint(pulled_file)
+    assert not [w for w in header["given"] if "sweeps" in w]
+    assert _sweeps(world).manned == 16

@@ -142,6 +142,38 @@ def _boats_hulls_given(world: Any) -> list[str]:
     return gained
 
 
+def _sweeps_given(world: Any) -> list[str]:
+    """Each ship saved before her file said what sweeps she carries (1 January 2027) is given what
+    it says now, by the fit she has, or by her file's own where she was saved before ships had
+    fits; the ships that carry some. `out sweeps` was refused her ("She carries no sweeps") for as
+    long as the game was played."""
+    from freesail.physics.oars import sweeps_carried
+    from freesail.ship.loader import load_spec
+
+    gained = []
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        if spec is None or getattr(spec, "sweeps", None) is not None:
+            continue
+        try:
+            filed = load_spec(spec.source)
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        if filed.sweeps is None:
+            continue
+        spec.sweeps = filed.sweeps
+        if filed.armament is not None and spec.armament is not None:
+            for name, fit in spec.armament.fits.items():
+                if name in filed.armament.fits:
+                    fit.sweeps = filed.armament.fits[name].sweeps
+        elif filed.armament is not None:
+            fitted = filed.armament.fit()
+            ship.sweeps_shipped = bool(fitted is not None and fitted.sweeps)
+        if sweeps_carried(ship):
+            gained.append(str(ship.name))
+    return gained
+
+
 def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
 
@@ -167,5 +199,11 @@ def give_what_is_missing(world: Any) -> list[str]:
         said.append(
             "This game was saved before every boat of a ship could be taken as a vessel: every "
             f"boat of {ships} can be now ('the boats' lists them)."
+        )
+    if gained := _sweeps_given(world):
+        ships = _and([f"the {n}" for n in gained])
+        said.append(
+            "This game was saved before a ship's own sweeps could be got out: "
+            f"{ships} {'has hers' if len(gained) == 1 else 'have theirs'} now ('out sweeps')."
         )
     return said
