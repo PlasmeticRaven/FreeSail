@@ -96,6 +96,13 @@ GRAVITY_M_S2 = 9.81
 # Hove off, she is moved this share of her length along the pull, where the water must be
 # deep enough for her or she stays (a kedge laid toward the shoal heaves her nowhere).
 HEAVE_OFF_STEP_FRACTION = 0.25
+# The boat that is to tow her off lies on her oars, the line taut, while the ground holds her by
+# more than this (judgement: some few times what the boats of any ship pull), so that her people
+# are fresh when she lifts.
+BOAT_WAITS_KN = 10.0
+# The way a boat draws a ship over ground that no longer bears her (judgement: half a knot, as she
+# tows a ship of any size from rest).
+DRAWN_MS = 0.25
 
 
 @dataclass
@@ -133,6 +140,9 @@ class Ground:
     # checkpoint written before it has neither, and reads these until it writes its own.
     _came_home_said = False
     _anchor_dist: dict[str, float] | None = None
+    # Whether the ground holds her by more than her boat would pull against (carried fault 630)
+    hard_on = False
+    drawn = False  # drawn off it by her boat since she took it
 
     def __init__(self, world: Any):
         self.world = world
@@ -279,15 +289,19 @@ class Ground:
         world = self.world
         state = world.tide_state
         self.grounded = None
+        self.hard_on, towed, self.drawn = False, self.drawn, False
         self._came_home_said = False
         self._anchor_dist = {}
         extra = getattr(world.ship, "extra", None)
         if extra is not None:
             extra.pop("aground", None)
         how = " on the flood" if state is not None and state.rising else ""
-        if kedged:
-            text = f"She is hove off by the kedge, and afloat again{how}."
-            world.record(Severity.NOTABLE, "ship.afloat", text, data={"kedged": True})
+        if kedged or towed:
+            by = "towed off by her boat" if not kedged else "hove off by the kedge"
+            by += " and her boat" if kedged and towed else ""
+            text = f"She is {by}, and afloat again{how}."
+            data = ({"kedged": True} if kedged else {}) | ({"towed": True} if towed else {})
+            world.record(Severity.NOTABLE, "ship.afloat", text, data=data)
         else:
             world.record(Severity.NOTABLE, "ship.afloat", f"She is off, and afloat again{how}.")
 
@@ -345,9 +359,16 @@ class Ground:
             heaving = bool(getattr(a, "heaving", False))
             came_home = came_home or (heaving and before is not None and dist < before - 0.01)
             self._anchor_dist[a.id] = dist
-        if pull_kn <= 0.0:
-            return
         grip = self.grip_kn(plain)
+        self.hard_on = grip > BOAT_WAITS_KN
+        boat, bearing = self.boat_kn()
+        if pull_kn <= 0.0:
+            if boat > grip:
+                self._drawn_along(bearing)
+            return
+        pull_kn += boat
+        px += boat * math.sin(bearing)
+        py += boat * math.cos(bearing)
         if pull_kn <= grip:
             if came_home and not self._came_home_said:
                 self._came_home_said = True
@@ -378,6 +399,100 @@ class Ground:
         dyn.x += sx
         dyn.y += sy
         self._afloat(kedged=True)
+
+    # -- towed off by her boat (carried fault 630) --------------------------------------------
+
+    def boat_kn(self) -> tuple[float, float]:
+        """The pull of the boat that tows her, in kilonewtons, and its bearing: her oars' at no way
+        (`boats._tow_tick`), less the wind's force on the ship against it. It is little: a man at
+        an oar gives some 53 foot-pounds a second (Rankine, A Manual of the Steam Engine, 1859,
+        art. 83, after Coulomb, Navier and Poncelet), and a launch of ten oars half a kilonewton,
+        where sand holds a frigate by fifteen for each centimetre of water she lacks. So no boat
+        drags a ship off, nor tows her against more than an air; she has hold of her, and draws
+        her into her water when the ground bears nothing of her (`_drawn_along`). A wind or a
+        sail that helps is not counted: the ground's balance is as it was but for the boat."""
+        tow = (getattr(self.world.ship, "extra", None) or {}).get("tow") or {}
+        boat = float(tow.get("force_n", 0.0) or 0.0) / 1000.0
+        bearing = float(tow.get("bearing_rad", 0.0))
+        return (self._less_the_wind(boat, bearing) if boat > 0.0 else 0.0), bearing
+
+    def _less_the_wind(self, boat: float, bearing: float) -> float:
+        """A boat's pull on a bearing, less what the wind on her and her sails has against it."""
+        from freesail.physics.sails import compute_sail_forces
+
+        ship = self.world.ship
+        f = compute_sail_forces(ship, self.world.wind)
+        off = units.wrap_pi(bearing - float(ship.dyn.heading))
+        wind = (f.thrust_n * math.cos(off) + f.side_n * math.sin(off)) / 1000.0
+        return max(0.0, boat + min(0.0, wind))
+
+    def _drawn_along(self, bearing: float) -> None:
+        """Her boat draws her over ground that bears nothing of her: a tick's way along the pull,
+        where there is water for her, till she has her foot of water and is afloat."""
+        world = self.world
+        ship, chart = world.ship, world.chart
+        dx, dy = DRAWN_MS * math.sin(bearing), DRAWN_MS * math.cos(bearing)
+        there, tide_m = world.position.advanced(dx, dy), world.tide_height_m
+        length, draught = _length(ship), _draught(ship)
+        if chart.aground(there, ship.heading, length, draught, _heel(ship), tide_m=tide_m):
+            return
+        if chart.danger_under(
+            there, ship.heading, length, draught, tide_m, dangers=chart.dangers_about(there, length)
+        ):
+            return
+        ship.dyn.x += dx
+        ship.dyn.y += dy
+        self.drawn = True
+
+    def water_to(self, bearing: float) -> Any:
+        """The water, in metres, a quarter of her length off on this bearing, where it is enough
+        for her and no danger lies there; None where it is not."""
+        world = self.world
+        ship, chart = world.ship, world.chart
+        step = HEAVE_OFF_STEP_FRACTION * _length(ship)
+        there = world.position.advanced(step * math.sin(bearing), step * math.cos(bearing))
+        length, draught, tide_m = _length(ship), _draught(ship), world.tide_height_m
+        # the water she will have as it makes: what she lacks where she lies is not asked of it
+        here = chart.aground(
+            world.position, ship.heading, length, draught, _heel(ship), tide_m=tide_m
+        )
+        short = max(0.0, draught - float(here.depth_m)) if here is not None else 0.0
+        rise = short if world.tide_state is not None and world.tide_state.rising else 0.0
+        if chart.aground(
+            there, ship.heading, length, draught, _heel(ship), tide_m=tide_m + rise
+        ) or chart.danger_under(
+            there,
+            ship.heading,
+            length,
+            draught,
+            tide_m + rise,
+            dangers=chart.dangers_about(there, length),
+        ):
+            return None
+        return chart.depth_at(there)
+
+    def to_deep_water(self) -> float | None:
+        """The bearing of the deepest water about her that is enough for her, to a point of the
+        compass, as her boat finds it with the lead; None for none."""
+        points = [math.radians(11.25 * i) for i in range(32)]
+        found = [(w, -i) for i, b in enumerate(points) if (w := self.water_to(b)) is not None]
+        return points[-max(found)[1]] if found else None
+
+    def boat_words(self, pull_kn: float, bearing: float) -> str:
+        """What the order to tow her off is answered with, by the wind and by the tide."""
+        if self._less_the_wind(pull_kn, bearing) <= 0.0:
+            return (
+                "lies on her oars, the line taut. But with this wind on her no boat can stir her, "
+                "afloat or aground: 'lay out the kedge' has more force."
+            )
+        state = self.world.tide_state
+        if state is not None and state.rising:
+            return "lies on her oars, the line taut, to give way as she lifts: the tide is making."
+        return (
+            "lies on her oars, the line taut, to give way as she lifts. But the tide is not "
+            "making, and no boat will start her by pulling: "
+            "'lay out the kedge' has more force, and the next flood more than either."
+        )
 
 
 def sound_well(world: Any) -> tuple[str, dict[str, Any]]:

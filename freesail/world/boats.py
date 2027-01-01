@@ -38,6 +38,7 @@ from freesail.core.events import Severity
 from freesail.orders.errors import OrderError
 from freesail.physics.hull import WAY_ON_KN
 from freesail.physics.oars import FULL as FULL_STROKE
+from freesail.physics.oars import LYING_ON as LYING_STROKE
 from freesail.world.geo import distance_words
 
 __all__ = [
@@ -546,6 +547,7 @@ def follow_boat(world: Any, hull: Any, person: Any) -> None:
 # pull acts on at the stem, the cable's at the hawse (`physics/anchor.HAWSE_FRACTION`).
 TOW_LINE_M = 36.0
 TOW_ERRAND = "towing"
+OFF_FOR_S = 600  # towed off the ground, she is clear of it when she has been afloat this long
 
 
 def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -> str:
@@ -558,7 +560,9 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
     the boat's oars' net pull at the ship's speed, read by the integrator at her stem
     (`ship.extra["tow"]`, `physics/integrate.py`). Refused in a sea the boat cannot work in
     (the same bound as her swamping), with no boat, with the boat away or lost, and when
-    the ship is at anchor or aground."""
+    the ship is at anchor. Aground the boat has hold of her for when she lifts (carried fault
+    630, the owner's wish; `Ground.boat_kn`): with no bearing said, to the deepest water about
+    her, which her people find with the lead."""
     low = " ".join(rest.lower().split()).removeprefix("to the ").removeprefix("to ").strip(" .")
     heading = float(getattr(ship_hull.ship, "heading", 0.0) or 0.0)
     bearing = heading
@@ -577,10 +581,22 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
         said = f"to the {units.format_heading(bearing)}"
     if getattr(ship_hull, "at_anchor", False):
         raise OrderError("She is at anchor; weigh first, and the boat can tow her.")
-    if _aground(ship_hull):
-        raise OrderError(
-            "She is aground: the tide floats her or the kedge hauls her off; the boat cannot."
-        )
+    aground = _aground(ship_hull)
+    ground = getattr(ship_hull, "ground", None) if aground else None
+    if ground is not None:
+        if not low:
+            bearing = ground.to_deep_water()
+            if bearing is None:
+                raise OrderError(
+                    "She is aground, and no water about her is deep enough for her: nothing the "
+                    "boat can tow her into. Wait for the tide, or lay out the kedge."
+                )
+            said = f"to the {units.format_heading(bearing)}, the deepest water about her"
+        elif not ground.water_to(bearing):
+            raise OrderError(
+                f"She is aground, and there is no water for her {said}: the boat would pull her "
+                "harder on. Say 'tow her with the boat' and her people find the deepest."
+            )
     spec = boat_named(ship_hull, words)
     if spec is None and words:
         hers = ", ".join(b.name for b in getattr(ship_hull.ship.spec, "boats", None) or [])
@@ -597,7 +613,7 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
         "tow": str(ship_hull.id),
         "bearing_rad": bearing,
         "said_h": 0,
-    }
+    } | ({"aground": True} if aground else {})
     state = ship_hull.dealings.boat
     state.errand = TOW_ERRAND
     state.phase = f"towing ahead {said}"
@@ -614,7 +630,13 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
     n = int(oars.number)
     text = (
         f"{_cap(spec.name)} {_launched(spec)} and manned for the tow, the hawser's bight to her "
-        f"stern-sheets; she pulls {said} with {n} oars, and the ship's head will follow her."
+        f"stern-sheets; "
+        + (
+            f"with {n} oars she points {said}, and "
+            + ground.boat_words(n * float(oars.thrust_n) / 1000.0, bearing)
+            if ground is not None
+            else f"she pulls {said} with {n} oars, and the ship's head will follow her."
+        )
     )
     ship_hull.record(
         Severity.NOTABLE,
@@ -727,10 +749,28 @@ def _tow_tick(world: Any, hull: Any, ship_hull: Any, oars: Any, mark: dict[str, 
     if ship_hull is None:
         oars.pulling_for = {}
         return
-    if getattr(ship_hull, "at_anchor", False) or _aground(ship_hull):
+    aground = _aground(ship_hull)
+    if mark.get("aground"):
+        # she is off, and towed on: touching again on her way out the boat has hold of her still,
+        # and only once she has been afloat `OFF_FOR_S` is a strike the end of the tow
+        now = int(_root(world).clock.tick)
+        since = mark.pop("off", now) if aground else mark.setdefault("off", now)
+        if not aground and now - since > OFF_FOR_S:
+            del mark["aground"], mark["off"]
+        oars.pulling_for = mark
+    if getattr(ship_hull, "at_anchor", False) or aground and not mark.get("aground"):
         why = "she is at anchor" if getattr(ship_hull, "at_anchor", False) else "she is aground"
         end_tow(world, ship_hull, why)
         return
+    if aground or oars.stroke == LYING_STROKE and mark.get("waits"):
+        waits = aground and bool(getattr(getattr(ship_hull, "ground", None), "hard_on", False))
+        if waits != bool(mark.get("waits")):
+            mark["waits"] = waits
+            oars.pulling_for = mark
+            oars.stroke = LYING_STROKE if waits else FULL_STROKE
+            if not waits:
+                said = f"She begins to lift: {hull_name_of(hull)} gives way together."
+                ship_hull.record(Severity.NOTABLE, "boat.gives_way", said, data={})
     bearing = float(mark.get("bearing_rad", float(ship_hull.ship.dyn.heading)))
     u = max(0.0, float(ship_hull.ship.dyn.u))
     pull = max(0.0, oar_thrust(oars, u) - hp.resistance(hull.ship.hull, u))

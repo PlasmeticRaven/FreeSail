@@ -409,3 +409,86 @@ def test_a_ground_restored_from_before_the_kedging_ticks_aground_with_a_taut_cab
     w.ground = old
     w.run(600)  # aground, the cable taut: no AttributeError, and the memory written
     assert w.ship.extra.get("aground") and isinstance(old._anchor_dist, dict)
+
+
+# -- towed off by her boat (the owner's wish; carried fault 630) --------------------------
+
+
+def on_the_bank_as_the_flood_makes(wind_kn: float, hour: int = 14):
+    """The frigate lying on Falmouth bank, some seven inches short of her water at two o'clock,
+    the flood making a foot and a half in the half hour; the wind on to the bank."""
+    w = make_world(
+        7,
+        FRIGATE,
+        Scenario(
+            start_time=datetime(1805, 6, 12, hour, 0),
+            wind_from_deg=90.0,
+            wind_speed_kn=wind_kn,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=270.0,
+            ship_speed_kn=0.0,
+            position={"lat_deg": 50.152, "lon_deg": -5.045},
+            region=REGION,
+        ),
+    )
+    w.run(5)
+    assert w.ground.aground
+    return w
+
+
+def _off_after(w, minutes: int = 40):
+    """The line that says she is off, and the seconds from now to it."""
+    began = w.clock.tick
+    for _ in range(minutes):
+        w.run(60)
+        off = [e for e in w.log if e.kind == "ship.afloat"]
+        if off:
+            return off[0], off[0].tick - began
+    return None, None
+
+
+def test_in_an_air_her_boat_has_hold_of_her_as_she_lifts_and_takes_her_clear():
+    """A launch pulls half a kilonewton, and sand holds the frigate by fifteen for a centimetre of
+    water she lacks: no boat drags her off. But the ground bears nothing of her a foot of tide
+    before she is afloat where she lies, and there the boat draws her into her water."""
+    alone, without = _off_after(on_the_bank_as_the_flood_makes(1.5))
+    assert alone.text == "She is off, and afloat again on the flood."
+    w = on_the_bank_as_the_flood_makes(1.5)
+    told = w.submit("tow her with the boat")
+    assert "the deepest water about her" in told.text
+    assert "to give way as she lifts: the tide is making." in told.text
+    w.run(120)  # hard on: her people rest on their oars, fresh for when she lifts
+    oars = next(h for h in w.hulls.values() if h.__dict__.get("boat_of")).ship.extra["oars"]
+    assert w.ground.aground and oars.stroke == 0.0 and w.ship.extra["tow"]["force_n"] < 10.0
+    off, with_her = _off_after(w)
+    assert off.text == "She is towed off by her boat, and afloat again on the flood."
+    assert with_her + 120 < without - 600
+    assert [e for e in w.log if e.kind == "boat.gives_way"]
+    w.run(900)  # and she is towed on, clear of it, where alone she would lie to the wind
+    assert not w.ground.aground and w.ship.extra.get("tow")
+    assert len([e for e in w.log if e.kind == "ship.aground"]) == 1
+
+
+def test_against_a_wind_no_boat_stirs_her_and_the_order_says_so():
+    """Eight knots on her bare masts is five times what her launch can pull."""
+    _alone, without = _off_after(on_the_bank_as_the_flood_makes(8.0))
+    w = on_the_bank_as_the_flood_makes(8.0)
+    told = w.submit("tow her with the boat to the NE")
+    assert "with this wind on her no boat can stir her" in told.text, told.text
+    assert "'lay out the kedge' has more force" in told.text
+    off, with_her = _off_after(w)
+    assert off.text == "She is off, and afloat again on the flood."
+    assert abs(with_her - without) <= 60
+
+
+def test_on_the_ebb_she_is_not_towed_off_nor_towards_the_shoal():
+    w = on_the_falmouth_bank()  # taken on the ebb of the forenoon
+    w.submit("take in the fore topsail")
+    harder = w.submit("tow her with the boat to the W")
+    assert harder.kind == "order.rejected" and "pull her harder on" in harder.text
+    told = w.submit("tow her with the boat")
+    assert told.kind != "order.rejected", told.text
+    assert "'lay out the kedge' has more force" in told.text
+    w.run(3600)
+    assert w.ground.aground and not [e for e in w.log if e.kind == "ship.afloat"]
