@@ -683,14 +683,24 @@ At the owner's exit each station held through the bridge is told of it, may writ
 
 An act written before the join has no word of how, and is replayed in its old words, which the code keeps for it.
 
-**A chat client's model after the harbour's *End the game*:** it has its last word, and its station is stood down. It did not choose to leave, so its next call is told that the game was ended, and once a game is begun it asks for its station again in the same chat. If the owner opens the save that the ending wrote, it has the deck and its leaves as they were (a test of the two together). One that left by its own word, or was stood down by the captain, is told that it is released, as ever. A paused station is passed over by the last word, as before.
+**A chat client's model after the harbour's *End the game*:** it has its last word, and its station is stood down. It did not choose to leave, so it is told that the game was ended, and once a game is begun it may ask for its station again in the same chat (below). If the owner opens the save that the ending wrote, it has the deck and its leaves as they were (a test of the two together). One that left by its own word, or was stood down by the captain, is told that it is released, as ever. A paused station is passed over by the last word, as before.
 
-Four things of that seating, played at ff92f0217:
+**Told before it is seated** (ruled by the lead, 1 January 2027, on four questions put to ff92f0217). There a model whose first call came after the next game was begun was seated by that call, and told in the same answer; and the notice it had while no game was in play named no way out. Now one rule holds on every road, since a model cannot tell them apart: its game ended, ended and another begun, another begun in its place, or the game restarted. The first call after is answered by the notice alone, and asks nothing of the game. Only the next call asks for the station, by the ordinary gate, and is given the brief. It costs the model one call.
 
-- **Is the model told first?** If it calls while no game is in play, yes: that its next call, once a game is begun, asks for the station again. If its first call comes after the next game is begun, no: it is told with the brief, as it is seated. That call is not run, and the brief has the ways out. The notice before names no way out.
-- **Can it decline?** Before the seating, by `stand_down`, `opt_out` or the token as its next call, in either case: it is not seated, and no later call of that session asks. That is kept in the session and in no game. After the seating, as ever, and kept in the game. The ordinary gate is passed first: a no on record, or a yes that has to be asked again, is met there.
-- **Is the owner told?** Yes: at the bridge's window and the game's terminal as it is seated, and in the log, which names what it has again.
-- **One stood down by name** (*stand down the officer of the watch*, before the exit) does not come back: it is told that it is released by the captain's order, and is not seated.
+| | Old | New |
+|---|---|---|
+| Another begun, or the game restarted | *Your call to readings was not run: the game holds no station for this door any more (it was restarted, or another game was started in its place). The bridge has asked for the station again, and the harness's brief comes first. Read it, then call again.*, and the brief | *Your call to readings was not run: the game holds no station for this door any more (it was restarted, or another game was started in its place). Your next call asks for the station again, and the brief comes first. If you want none, call stand_down or opt_out before it, or put the token FREESAIL-OPT-OUT in any call: then none is asked for in this session.* |
+| Ended, and none in play | *... the game its station was in has been ended, and no game is in play. When a game is begun, your next call asks for the station again.* | *... the game its station was in has been ended, and no game is in play. When a game is begun, your next call asks for the station again, and the brief comes first. If you want none, call stand_down or opt_out before it, or put the token FREESAIL-OPT-OUT in any call: then none is asked for in this session.* |
+
+- **A declining as its next call is kept** in the session: no station is asked for by any later call of it. It is written in no game, and the owner is told of a withdrawal at the bridge's window. After a seating, a leaving is as ever, and kept in the game.
+- **What this costs at a restart:** where the same game is started again from its save, a model that declines at the notice is not written down there as having left, though the save may still hold its station for it. Before, its first call took the station up again, and its leaving after that was written. It is the edge told of below, now met one call later too.
+- **Two calls sent together** do not pass the notice by: the second was sent before the first was answered, and is refused as such (the rule of before).
+- **A session that makes no second call** is never seated, and is not waited for at the next exit.
+- **The owner is told** as it is seated: at the bridge's window, the game's terminal and in the log, which names what it has again.
+- **The API's door and the runner** end at the first word, as before, and ask for nothing. A session the harbour started is told that its seat is gone, and the harbour stops it.
+- **One stood down by name** before the exit does not come back: it is told that it is released by the captain's order, and is not seated.
+
+Three tests of `test_mcp_server.py` held the old order, and hold the new: the restart's own; a withdrawal beside a held call; and that a notice, and a brief, are each a giving.
 
 **A seat of a game that is over** is not asked for a last word. With the two together, the end of a second game would have waited two minutes for a model of the first that had not been heard of since.
 
@@ -730,7 +740,7 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 
 **The cause:** the desk finds a door's seat by its key, and keeps the seats of a game that is over.
 
-**The mend:** a seat of another game than the one in play is no seat for a door's asking or its reply (`Desk._seat_in_play`). A held call looks four times a second, so it ends at once. The bridge then does what it has done since package 37g when the game is restarted: it says that the game holds no station for it any more, asks for its station again by the ordinary gate, consent included, and gives the brief first. For a call that was being held the words are *Your call to stand_by waits no more: ...* in place of *was not run*, since it was run.
+**The mend:** a seat of another game than the one in play is no seat for a door's asking or its reply (`Desk._seat_in_play`). A held call looks four times a second, so it ends at once. The bridge then does what it does when the game is restarted: it says that the game holds no station for it any more, and the model's next call asks for one again by the ordinary gate, consent included, and has the brief first (until 1 January 2027 the same call did both). For a call that was being held the words are *Your call to stand_by waits no more: ...* in place of *was not run*, since it was run.
 
 - **What is sent into a consent conversation is still heard,** and what is sent after one has closed: a no stands wherever it is said (a test).
 - **A session the harbour started** is told that the game no longer holds its seat, as at a restart. The harbour stops it.
@@ -741,7 +751,7 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 
 | | Old | New |
 |---|---|---|
-| The model, at the call it made or held | *... the game holds no station for this door any more (it was restarted, or another game was started in its place). The bridge has asked for the station again ...*, and a brief | *Your call to stand_by waits no more: the game its station was in has been ended, and no game is in play. When a game is begun, your next call asks for the station again.* |
+| The model, at the call it made or held | *... the game holds no station for this door any more (it was restarted, or another game was started in its place). The bridge has asked for the station again ...*, and a brief | *Your call to stand_by waits no more: the game its station was in has been ended, and no game is in play. When a game is begun, your next call asks for the station again ...* |
 | The owner, at the bridge's window, and any other door | *Another game has been begun in place of the one this door's station was in. ...* | *The game this door's station was in has been ended, and no game is in play. The officer of the watch's station is over with it.* |
 | Any door that asks for a station then | a station in the empty World | *No game is in play: the harbour's game was ended. When a game is begun, ask again.* |
 | The same before the harbour's first game | a station in the empty World | *No game is in play: the harbour has begun none yet. When a game is begun, ask again.* |

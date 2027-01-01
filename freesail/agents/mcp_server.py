@@ -104,10 +104,11 @@ every call; a call the game refuses for want of it (another door holds the stati
 stops this bridge, in the game's own words, and it does not ask again of itself: two
 doors under one model's name would otherwise take the seat from each other at every
 call. When the game answers that it holds **no** station for this door (404: it was
-restarted, or another game was started in its place), the bridge forgets its seating and
-asks for its station again, through the ordinary gate, and the brief comes first as at
-the first contact (until this package Claude Desktop had to be restarted after every
-restart of the game). It does not ask again after a release: a station stood down is the
+restarted, or another game was started in its place; or 410: it was ended), the bridge
+forgets its seating and tells the model so, with its ways out; the model's next call asks
+for its station again, through the ordinary gate, and the brief comes first as at the
+first contact (until this package Claude Desktop had to be restarted after every restart
+of the game). It does not ask again after a release: a station stood down is the
 captain's or the model's decision, and a new seating is the owner's to start.
 
 **The wait adapts when a call is cut short** (package 37g, item 8; the review's 5.4: a
@@ -1961,8 +1962,8 @@ class Bridge:
                     self.phase = STOPPED
                     self.stopped_words = "The game no longer holds your assigned MCP seat."
                     return self.stopped_words + note, True
-                # the game holds no station for this door (it was restarted): the bridge
-                # asks for its station again, and the brief comes first (package 37g)
+                # the game holds no station for this door (it was restarted): the model is
+                # told, and its next call asks for the station again (package 37g)
                 return self._ask_again_for_the_station(name, args, e) + note, True
             if e.status == 409:
                 # the seating's key was refused: another door holds the station now. The
@@ -2060,13 +2061,13 @@ class Bridge:
         """The game answered that it holds no station for this door (package 37g, item
         8; the review's 5.4: the bridge asked for its station once in its life, and after
         a restart of the game every call failed the same way until Claude Desktop was
-        restarted). The seating is forgotten and asked for again through the ordinary
-        gate, the consent step included; the brief comes first, and the call is not run.
-        A call that was leaving has nothing left to leave, and no station is asked for. Nor where
-        the game was ended and none is in play (`GAME_ENDED_WORDS`): the model's next call asks
-        for it, and is answered so until one is begun."""
+        restarted). The call is not run, the seating is forgotten, and the model is told so, with
+        its ways out; nothing is asked of the game. Its next call asks for the station, by the
+        ordinary gate, the consent step included, and the brief comes first: nobody is seated
+        again that was not told before (the lead, 1 January 2027; until then this call asked, and
+        had the brief in its answer). A call that was leaving leaves, and none asks."""
         self.phase = None  # first: no way out goes beside this with the key forgotten
-        self._gave_again = True  # (the brief is given again below, or the session's end)
+        self._gave_again = True  # (words to be read before any other call is run)
         self.game.reset()
         held, self._in_wait = self._in_wait, False
         what = f"Your call to {name} " + ("waits no more" if held else "was not run")
@@ -2084,24 +2085,15 @@ class Bridge:
             gone = "the game its station was in has been ended"
         if self._leaves(name, args):
             return self._left_with_no_game(name, args, gone)
+        self._game_over = gone
         if ended:
-            self._game_over = gone
-            return (
-                f"{what}: {gone}, and no game is in play. When a game is begun, your next call "
-                "asks for the station again."
-            )
-        words = self.contact(self.client)
-        if words:
-            return f"{what}: {gone}, and the bridge asked for the station again. {words}"
-        if self._asking:  # (another program has been seated there meanwhile)
-            asked = self._for_the_word(name, {})
-            return f"{what}: {gone}. {asked}"
-        self.briefed = True
-        self._shown = len(self.seen)
+            then = ", and no game is in play. When a game is begun, your next call asks"
+        else:
+            then = ". Your next call asks"
         return (
-            f"{what}: {gone}. The bridge has asked for the station "
-            "again, and the harness's brief comes first. Read it, then call again.\n\n"
-            f"{self.brief_text()}"
+            f"{what}: {gone}{then} for the station again, and the brief comes first. If you want "
+            "none, call stand_down or opt_out before it, or put the token "
+            f"{OPT_OUT_TOKEN} in any call: then none is asked for in this session."
         )
 
     def _unread(self, upto: int | None = None) -> list[Turn]:

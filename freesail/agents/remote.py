@@ -3213,8 +3213,8 @@ class GameClient:
 
     def reset(self) -> None:
         """Forget the seating (package 37g, item 8): the game answered that it holds no
-        station for this door (it was restarted). The door asks for its station again,
-        and reads from the start."""
+        station for this door (it was restarted). Where the door asks for its station again,
+        it reads from the start."""
         self.cursor = self.origin = self.revision = 0
         self.key = ""
         self.stale = False

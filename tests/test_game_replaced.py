@@ -27,7 +27,23 @@ RESTARTED = (
     "the game holds no station for this door any more (it was restarted, or another game was "
     "started in its place)"
 )
-ENDED = "waits no more: the game holds no station for this door any more (it was restarted, or"
+OVER = "the game its station was in has been ended"
+
+
+def _notice(name: str, held: bool = False, ended: bool = False) -> str:
+    """What the first call after is told, whole: what happened, what the next call does, and the
+    ways out; and no brief, for nobody is seated by it."""
+    what = f"Your call to {name} {'waits no more' if held else 'was not run'}: "
+    what += (
+        f"{OVER}, and no game is in play. When a game is begun, your next call asks"
+        if ended
+        else f"{RESTARTED}. Your next call asks"
+    )
+    return (
+        f"{what} for the station again, and the brief comes first. If you want none, call "
+        f"stand_down or opt_out before it, or put the token {OPT_OUT_TOKEN} in any call: then none "
+        "is asked for in this session."
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -65,8 +81,9 @@ def test_a_held_call_ends_and_says_why(s, call):
     log = old.log.digest()
     held.join(30)
     assert not held.is_alive() and time.monotonic() - begun < 20
-    said = read_whole(s.b, got["said"])
-    assert f"Your call to {call} {ENDED}" in said and BRIEF in said
+    assert got["said"] == _notice(call, held=True) and not s.g.driver.world.agents
+    s.b.wait = 0.0
+    assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
     # its station is in the new game now, by a seating of its own, and has not the old one's deck
     new = s.g.driver.world.agents[OFFICER]
     assert new is not h and not new.agent.has_deck and s.seat.harness is new
@@ -86,9 +103,10 @@ def test_no_call_is_run_in_the_game_that_is_over(s, name, args):
     h = s.h
     old = _another_game(s.g)
     was = old.log.digest(), len(h.transcript), len(h.journal.entries)
+    assert s.b.serve(name, args) == _notice(name) and not s.g.driver.world.agents
     said = read_whole(s.b, s.b.serve(name, args))
-    assert f"Your call to {name} was not run: the game holds no station for this door" in said
-    assert BRIEF in said and "waits no more" not in said
+    assert f"Your call to {name} was not run: the harness's brief comes first." in said
+    assert BRIEF in said
     assert (old.log.digest(), len(h.transcript), len(h.journal.entries)) == was
     # and the next is run in the new one, and says nothing more of it
     assert s.b.serve("journal", {"note": "Here again."}).startswith("Noted")
@@ -201,6 +219,7 @@ def test_its_consent_is_looked_at_again_in_the_new_game(s, tmp_path):
         old.unlink()
     consent.Record(WEIGHTS, "t", "2026-10-24", consent.NO, answer="No.").write(tmp_path / "consent")
     _another_game(s.g)
+    assert s.b.serve("readings", {}) == _notice("readings")
     said = s.b.serve("readings", {})
     assert BRIEF not in said and OFFICER not in s.g.driver.world.agents
     assert s.b.phase == M.STOPPED
@@ -270,10 +289,7 @@ def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
     else:
         _end(s.g)
     assert s.h.agent.released and s.h.agent.deck_held_over
-    assert s.b.serve("readings", {}) == (
-        "Your call to readings was not run: the game its station was in has been ended, and no "
-        "game is in play. When a game is begun, your next call asks for the station again."
-    )
+    assert s.b.serve("readings", {}) == _notice("readings", ended=True)
     assert told == [
         "FreeSail: The game this door's station was in has been ended, and no game is in play. "
         f"The {OFFICER}'s station is over with it."
@@ -306,6 +322,8 @@ def test_the_game_ended_is_opened_again_and_its_model_has_what_it_held(s):
     assert begun.status_code == 200, begun.text
     world = s.g.driver.world
     assert world.agents[OFFICER].agent.deck_held_over
+    assert s.b.serve("readings", {}) == _notice("readings")
+    assert world.agents[OFFICER].agent.released  # told first, and seated by the call after it
     assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
     again = world.agents[OFFICER].agent
     assert again.has_deck and again.leaves_said() == ["tack ship"]
@@ -319,6 +337,53 @@ def test_a_seat_of_a_game_that_is_over_is_not_waited_for(s):
     assert s.desk.ask_last_word() == 0 and s.desk.last_words_awaited() == []
 
 
+def _begin(g: Game) -> None:
+    choice = {"scenario": "data/scenarios/first-passage.yaml"}
+    assert g.http.post("/api/harbour/start", json=choice).status_code == 200
+
+
+ROADS = ["another begun in its place", "ended", "ended and another begun"]
+
+
+def _over(g: Game, road: str) -> None:
+    if road == ROADS[0]:
+        _another_game(g)
+        return
+    _end(g)
+    if road == ROADS[2]:
+        _begin(g)
+
+
+@pytest.mark.parametrize("name", ["stand_down", "opt_out", "token", None])
+@pytest.mark.parametrize("road", ROADS)
+def test_the_first_call_after_seats_nobody_and_a_declining_is_the_next(s, road, name):
+    """The lead's rule (1 January 2027): it is told before it is seated, with the ways out, on
+    every road, since it cannot tell them apart; and its word said then asks for no station."""
+    told: list[str] = []
+    s.b.tell_owner = told.append
+    _over(s.g, road)
+    said, asked = s.b.serve("readings", {}), []
+    assert said == _notice("readings", ended=road == "ended")
+    station = s.b.game.station
+    s.b.game.station = lambda *a, **k: asked.append(a) or station(*a, **k)
+    held = [h for h in s.g.driver.world.agents.values() if not h.agent.released]
+    assert not held and len(told) == 1 and s.b.game.key == ""
+    if name is None:  # a session that makes no second call costs nothing, and is not waited for
+        s.g.driver.tick(600)
+        assert s.desk.ask_last_word() == 0 and OFFICER not in s.g.driver.world.agents
+        return
+    call, args = (
+        ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"reason": "Done."})
+    )
+    gone = OVER if road == "ended" else RESTARTED
+    _said_as_it_left(call, args, s.b.serve(call, args), told, gone)
+    if road == "ended":
+        _begin(s.g)
+    for _ in range(2):  # kept: no later call of that session asks for one
+        assert s.b.serve("readings", {}) == s.b.stopped_words
+    assert not asked and OFFICER not in s.g.driver.world.agents
+
+
 @pytest.mark.parametrize("name", ["stand_down", "opt_out", "token"])
 @pytest.mark.parametrize("when", ["at the end", "told of it", "another begun since"])
 def test_a_leaving_after_the_games_end_is_given_no_seat(s, name, when):
@@ -328,13 +393,12 @@ def test_a_leaving_after_the_games_end_is_given_no_seat(s, name, when):
     if when != "at the end":
         s.b.serve("readings", {})
     if when == "another begun since":
-        choice = {"scenario": "data/scenarios/first-passage.yaml"}
-        assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+        _begin(s.g)
     call, args = (
         ("say", {"text": OPT_OUT_TOKEN}) if name == "token" else (name, {"reason": "Done."})
     )
     said = s.b.serve(call, args)
-    _said_as_it_left(call, args, said, told, "the game its station was in has been ended")
+    _said_as_it_left(call, args, said, told, OVER)
     assert s.b.phase == M.STOPPED and OFFICER not in s.g.driver.world.agents
 
 
@@ -353,16 +417,20 @@ def test_no_door_is_seated_before_the_harbours_first_game(tmp_path, door):
     assert not g.world.agents
 
 
-def test_any_other_door_is_told_too(s):
-    """The API's door and the runner ask the game by the same calls, and end on its word."""
+@pytest.mark.parametrize("road", ROADS)
+def test_any_other_door_is_told_too(s, road):
+    """The API's door and the runner ask the game by the same calls, and end on its word: nothing
+    of theirs asks for a station, and nobody is seated by any call of a seating that is over."""
     client = s.b.game
-    _another_game(s.g)
+    _over(s.g, road)
+    ended = road == "ended"
     for ask in (lambda: client.turns(wait=5.0), lambda: client.reply(remote.Reply(text="Aye."))):
         with pytest.raises(GameError) as why:
             ask()
-        assert why.value.status == 404
-        assert "Another game has been begun in place of the one" in why.value.words
-        assert f"The {OFFICER}'s station of that game is over" in why.value.words
+        assert why.value.status == (410 if ended else 404)
+        said = "has been ended, and no game is in play" if ended else "Another game has been begun"
+        assert said in why.value.words and f"The {OFFICER}'s station" in why.value.words
+    assert OFFICER not in s.g.driver.world.agents
 
 
 def test_the_old_games_door_may_still_go(s):
