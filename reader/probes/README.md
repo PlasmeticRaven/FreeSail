@@ -59,5 +59,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p62` | verdict 59: the last course given | `shaped.py`, the must; `cap.py`, a captain's orders at the anchor, at sea and in other rigs; `who.py`, the officer, the pilot, a squadron; `drift.py`, a course corrected by a point |
 | `p63` | verdict 62: old saves given their boats | `given.py`, a trunk save with the gift and without, saved and opened again; `odd.py`, a list changed or gone; `kept.py`, the tests' own old saves |
 | `p64` | verdict 63: a boat in a sea she cannot live in | `caught.py`, caught out by a real sea, with saves; `edge.py`, a sea at the limit; `port.py`, in and out of a port's water; `down.py`, a ship gone down; `other2.py`, the errand, the kedge, the tow, the sunk ship; `old.py`, the parent's save opened; `page.py`, `page2.py`, `lines.py`, what the player is shown; `seat.py`, stand-in seats |
+| `p65` | verdict 64: the view in the boat again | `held2.py`, in and out of the launch with the clock held, orbit and `deck`; `follow.py`, through the squadron held; `places.py`, the words of his place and the eye, with a save; `visit.py`, another ship; `oars.py`, the oars by distance |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
