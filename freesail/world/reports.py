@@ -1419,6 +1419,43 @@ _TALK_KINDS = frozenset(
 )
 
 
+def answer_at_the_prompt(world: Any, text: str) -> str:
+    """ "Aye", "very well, Mr Pearce" or "no" at the captain's prompt, with an officer's question to
+    him unanswered these five minutes, made the word to that officer it is ("tell the officer of the
+    watch aye"); any other words, and these with no question up, as they were. They were refused as
+    no order of the sails (carried fault 622)."""
+    from freesail.orders import stations
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
+
+    ship = getattr(world, "ship", None)
+    if not hasattr(ship, "parts") or not (leave.is_plain_yes(text) or leave.is_plain_no(text)):
+        return text
+    if leave.orders_in(ship, load_vocabulary(), text) or stations.recognises(text, ship):
+        return text
+    now, answered = int(world.clock.tick), set()
+    named = re.search(r"\bmr\.? (\w+)", text, re.I)
+    again = leave.is_plain_no(text)  # "no, wait" is of the yes just given, too
+    for e in _talk(ship):
+        if now - e.tick > ASKING_LASTS_S:
+            break
+        data = e.data or {}
+        who = str(data.get("speaker") or "")
+        if data.get("station") == "captain" and data.get("question") and who:
+            if who in answered and not again:
+                continue
+            held = (getattr(world, "agents", None) or {}).get(who)
+            if held is None or held.agent.released or held.agent.paused:
+                continue
+            person = str(getattr(held.station, "person", "") or "").lower().split()
+            if named is not None and named[1].lower() not in person:
+                continue
+            return f"tell the {who} {text}"
+        if not who and data.get("station"):
+            answered.add(str(data["station"]))  # his word to that station, since
+    return text
+
+
 def _hull_of(ship: Any) -> Any:
     """The hull a ship is, with her own log and people; the World where she is alone in it."""
     from freesail.orders.prompt import world_of

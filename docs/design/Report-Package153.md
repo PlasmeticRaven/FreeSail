@@ -267,7 +267,7 @@ What it protects, that the deck taken back below is not given away by going from
 
 **What a save gains.** One list on the station, `forbidden`, empty but after a no; an older save has none and opens as it did. A game of an older build replayed by its acts parts where such a no was said.
 
-**Not in this package's groups:** `tell Mr Pearce you may work the ship` gives nothing and says nothing; "aye" and "yes" at the prompt with a question hanging are refused as no sail order. They are carried faults 621 and 622.
+**The other older things player B found** are carried faults 621 and 622, in this bundle, below.
 
 **Each mend taken out, one at a time:** twenty-one plants, seventeen on the no and four on the danger, the trim and 623. Eighteen turned a test red at once. Three did not, and each has a test now that is red with the plant in: that "No, wait" after a report ends the last yes alone; that a forbidding with a time in it ("do not shape a course for Brest before noon") forbids nothing; and that a model captain's sleeping below gives the deck where it was taken back.
 
@@ -294,3 +294,17 @@ Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sent
 **Not settled.** Two answers are still refused: "engage the nearer to starboard", which leaves out what the captain called her ("the nearer frigate" is taken); and a sail named by an officer told only `lay her aboard`. The second is asked about on the line of carried fault 565, which is not on the trunk ("Two sail may be meant by 'her'"): whether the officer may then choose is the lead's to say.
 
 **Tests.** `tests/test_engage_answered_153.py`, 25 cases. Eight plants, each red: no mend; "her" anyone; another side; another place; another kind; one of ours; the colon; any words after the colon. No test of the trunk is changed. Nothing in the primer becomes untrue.
+
+## Carried faults 621 and 622: what is said to the officer at the prompt
+
+**621.** `tell Mr Pearce you may work the ship` was logged as a word said, gave nothing and said nothing. It gives the general authority now, as `you may work the ship` alone does and in the same line; so does `say to Mr Pearce you have my authority`, and `Mr Pearce, you may work the ship`, which was refused ("'work the ship' names no order the officer of the watch could be allowed"). The same road takes it back. Told to an officer who has it not, "you may not work the ship" is a word like any other, as before.
+
+**622.** "Aye", "yes", "very well, Mr Pearce" and "no" at the captain's prompt were refused as no order of the sails, with the officer's question hanging. They are the word to that officer now, where a seated officer's question to the captain is not five minutes old and not answered: the order kept in the save is "tell the officer of the watch aye", and all that a yes or a no does follows. With no such question, or with another officer named, the words are refused as they were. "No, wait", said so after the yes, takes the yes back.
+
+An older game replayed by its orders, in which "aye" was typed with a question up and refused, gives the leave now, and may part there.
+
+Tests: `tests/test_said_to_the_officer_153.py`, 17 cases.
+
+## What is in the bundle, and what ran
+
+By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622 and 623 are one hash. What ran on it is told to the lead with its name.

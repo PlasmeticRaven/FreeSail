@@ -923,6 +923,10 @@ def _handle(ship: Any, text: str) -> tuple[str, str, dict[str, Any]]:
                 )
             return kept
         agent = _manned(agents, station, seat)
+        if not by and (speaker is None or speaker["station"] == CAPTAIN):
+            given = _authority_told(agent, station, words)
+            if given is not None:
+                return given
         return (
             "agent.told",
             agent.put_word(words, by=by, officer=officer, speaker=speaker),
@@ -1486,6 +1490,9 @@ def _deck(
     assert m is not None
     from freesail.world import reports
 
+    given = _authority_told(agent, target, f"{verb} {m.group('rest')}")
+    if given is not None:
+        return given  # "Mr Pearce, you may work the ship"
     held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
     rest = reports.whom_he_means(ship, held, m.group("rest").strip(" ."))
     if (who := re.fullmatch(r"(?:send|pass the word) for (him|her|them)", rest)) is not None:
@@ -1514,6 +1521,22 @@ def _deck(
         agent.allow(grant.verb, grant.words, grant=grant, as_said=rest),
         {"station": target, "allowed": grant.verb, "words": grant.words, "thing": grant.thing},
     )
+
+
+def _authority_told(agent: Any, station: str, words: str) -> tuple[str, str, dict[str, Any]] | None:
+    """`you may work the ship` and its like said to an officer by name, or told him, which gives the
+    captain's general authority as the sentence alone does (carried fault 621: it gave nothing and
+    said nothing), and the taking back of it, where he has it; None for other words."""
+    found = _general(_ASSENT.sub("", " ".join(words.split())))
+    if found is None:
+        return None
+    verb, tail = found
+    if verb == GENERAL_GRANT:
+        data = {"station": station, "general": True, "words": tail}
+        return "agent.deck", agent.allow_general(tail), data
+    if not agent.agent.general:
+        return None
+    return "agent.deck", agent.disallow_general(), {"station": station, "general": False}
 
 
 def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat: Any) -> str:

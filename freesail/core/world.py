@@ -2472,6 +2472,10 @@ class World:
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
         station = not standing and self.is_station(actor)
         if not standing and not station:
+            if actor == "captain":
+                from freesail.world.reports import answer_at_the_prompt
+
+                text = answer_at_the_prompt(self, text)  # "aye", with an officer's question up
             for held in list((getattr(self, "agents", None) or {}).values()):
                 held.note_who_is_there()  # before the order that may give one of them the deck
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
