@@ -1,0 +1,12 @@
+## merchant brig (49.95, -5.0)->Plymouth wind 270 | on passage | at 50.1 -4.785 | {'captain.state': 1, 'sail.trimmed': 10, 'bearing.taken': 11, 'reckoning.fix': 11, 'helm.order': 1, 'sounding': 2, 'log.read': 2}
+    by order {'pilot water': 3, 'the lead in pilot water': 3, 'trim to the course': 8, 'tend the sheets': 10, 'bearings': 44, 'the leg': 6, 'the anchorage': 1, 'under way again': 1}
+    last {'pilot water': 14460, 'the lead in pilot water': 14460, 'trim to the course': 18419, 'tend the sheets': 20160, 'bearings': 20160, 'the leg': 18360, 'the anchorage': 16698, 'under way again': 16818}
+    rules due {'the leg': 290, 'tend the sheets': 290, 'bearings': 290, 'pilot water': 290, 'the lead in pilot water': 290} | ground [] sec 82
+## cutter (49.9, -5.3)->Plymouth wind 315 | on passage | at 50.086 -4.63 | {'captain.state': 1, 'sail.trimmed': 32, 'bearing.taken': 10, 'reckoning.fix': 10, 'helm.order': 2, 'sounding': 2, 'log.read': 3}
+    by order {'pilot water': 4, 'the lead in pilot water': 4, 'trim to the course': 24, 'tend the sheets': 20, 'bearings': 40, 'the anchorage': 2, 'under way again': 2, 'the leg': 8}
+    last {'pilot water': 14580, 'the lead in pilot water': 14580, 'trim to the course': 20069, 'tend the sheets': 19980, 'bearings': 19980, 'the anchorage': 19856, 'under way again': 19909, 'the leg': 18180}
+    rules due {'the leg': 110, 'tend the sheets': 110, 'bearings': 110, 'pilot water': 110, 'the lead in pilot water': 110} | ground [] sec 66
+## merchant brig (49.6, -5.2)->Plymouth wind 200 | on passage | at 49.79 -4.863 | {'captain.state': 1, 'sail.trimmed': 16, 'bearing.taken': 11, 'reckoning.fix': 9, 'log.read': 3, 'helm.order': 1, 'sounding': 1}
+    by order {'pilot water': 3, 'the lead in pilot water': 3, 'trim to the course': 16, 'tend the sheets': 14, 'bearings': 42, 'the leg': 8, 'the anchorage': 1, 'under way again': 1}
+    last {'pilot water': 14460, 'the lead in pilot water': 14460, 'trim to the course': 18380, 'tend the sheets': 20160, 'bearings': 20160, 'the leg': 18360, 'the anchorage': 16710, 'under way again': 16831}
+    rules due {'the leg': 290, 'tend the sheets': 290, 'bearings': 290, 'pilot water': 290, 'the lead in pilot water': 290} | ground [] sec 84

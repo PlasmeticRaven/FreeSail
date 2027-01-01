@@ -1,0 +1,28 @@
+   Order not carried out ('keep station four cables astern of the Harpy'): She is hove to; fill away before giving her a course.
+   World order (the director): the intent of Harpy's captain changed: bound for Plymouth.
+## consort brig-sloop -> Plymouth wind 200 | keeping station | at 50.089 -4.66 | {'captain.state': 4, 'helm.order': 3, 'ship.tacked': 1, 'sail.trimmed': 15, 'log.read': 4, 'ship.wore': 1, 'bearing.taken': 1, 'reckoning.fix': 1}
+    by order {'more of her': 2, 'trim to the course': 18, 'close the stranger': 12, 'by the wind': 2, 'tend the sheets': 2, 'bearings': 4}
+    last {'more of her': 1321, 'trim to the course': 12631, 'close the stranger': 12120, 'by the wind': 12500, 'tend the sheets': 13980, 'bearings': 13980}
+    rules due {'tend the sheets': 110, 'bearings': 110} | ground [] sec 60
+    our ship 7.51 nm off her; ground []
+   Order not carried out ('keep station four cables astern of the Harpy'): She is hove to; fill away before giving her a course.
+   World order (the director): the intent of Harpy's captain changed: bound for Falmouth.
+## consort brig-sloop -> Falmouth wind 110 | in port | at 50.116 -5.033 | {'captain.state': 7, 'sail.trimmed': 29, 'bearing.taken': 5, 'reckoning.fix': 5, 'helm.order': 1, 'ship.tacked': 1, 'log.read': 3, 'sounding': 5, 'ship.anchored': 1}
+    by order {'trim to the course': 22, 'the lead in pilot water': 9, 'tend the sheets': 10, 'bearings': 20, 'the morning sight': 1, 'the leg': 6, 'the anchorage': 1}
+    last {'trim to the course': 13460, 'the lead in pilot water': 13740, 'tend the sheets': 13440, 'bearings': 13440, 'the morning sight': 3600, 'the leg': 13440, 'the anchorage': 13234}
+    rules due {} | ground [] sec 49
+    our ship 12.56 nm off her; ground []
+   Order not carried out ('keep station four cables astern of the Harpy'): She is hove to; fill away before giving her a course.
+   World order (the director): the intent of Harpy's captain changed: bound for Plymouth.
+## consort brig-sloop -> Plymouth wind 110 | beating | at 50.242 -4.208 | {'captain.state': 4, 'sail.trimmed': 32, 'helm.order': 5, 'ship.wore': 1, 'bearing.taken': 7, 'reckoning.fix': 7, 'log.read': 4, 'ship.tacked': 4}
+    by order {'trim to the course': 26, 'the lead in pilot water': 1, 'tend the sheets': 14, 'bearings': 28, 'the morning sight': 1, 'the leg': 12, 'the offing': 2}
+    last {'trim to the course': 15436, 'the lead in pilot water': 1620, 'tend the sheets': 15000, 'bearings': 15000, 'the morning sight': 3600, 'the leg': 15000, 'the offing': 12900}
+    rules due {'the leg': 1130, 'tend the sheets': 1130, 'bearings': 1130} | ground [] sec 56
+    our ship 5.65 nm off her; ground ['She has taken the ground forward: two fathoms and a half of water by the chart, ']
+   Order not carried out ('keep station four cables astern of the Harpy'): She is hove to; fill away before giving her a course.
+   World order (the director): the intent of Harpy's captain changed: bound for Falmouth.
+## consort brig-sloop -> Falmouth wind 225 | keeping station | at 49.775 -5.114 | {'captain.state': 4, 'helm.order': 6, 'ship.tacked': 4, 'sail.trimmed': 16, 'log.read': 4, 'bearing.taken': 5, 'reckoning.fix': 5}
+    by order {'more of her': 2, 'trim to the course': 8, 'close the stranger': 4, 'the offing': 1, 'land ahead': 1, 'tend the sheets': 10, 'bearings': 20}
+    last {'more of her': 1321, 'trim to the course': 6826, 'close the stranger': 4920, 'the offing': 5521, 'land ahead': 6360, 'tend the sheets': 14520, 'bearings': 14520}
+    rules due {'tend the sheets': 650, 'bearings': 650} | ground [] sec 51
+    our ship 12.93 nm off her; ground ['She has taken the ground forward: two fathoms and a half of water by the chart, ']

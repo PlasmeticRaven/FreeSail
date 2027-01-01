@@ -1,0 +1,12 @@
+## merchant brig (50.15, -4.3)->Falmouth wind 90 | on passage | at 49.962 -4.686 | {'captain.state': 1, 'sail.trimmed': 16, 'bearing.taken': 11, 'reckoning.fix': 11, 'helm.order': 4, 'sounding': 1, 'log.read': 3, 'ship.wore': 3}
+    by order {'pilot water': 3, 'the lead in pilot water': 3, 'trim to the course': 14, 'tend the sheets': 10, 'bearings': 44, 'the leg': 7, 'the anchorage': 1, 'under way again': 1}
+    last {'pilot water': 14460, 'the lead in pilot water': 14460, 'trim to the course': 19401, 'tend the sheets': 20160, 'bearings': 20160, 'the leg': 18360, 'the anchorage': 16662, 'under way again': 16781}
+    rules due {'the leg': 290, 'tend the sheets': 290, 'bearings': 290, 'pilot water': 290, 'the lead in pilot water': 290} | ground [] sec 73
+## cutter (50.1, -4.4)->Falmouth wind 225 | beating | at 50.039 -4.912 | {'captain.state': 2, 'sail.trimmed': 41, 'bearing.taken': 11, 'reckoning.fix': 11, 'log.read': 3, 'helm.order': 8, 'ship.tacked': 8}
+    by order {'pilot water': 2, 'the lead in pilot water': 2, 'trim to the course': 26, 'the leg': 22, 'tend the sheets': 22, 'bearings': 44}
+    last {'pilot water': 660, 'the lead in pilot water': 660, 'trim to the course': 21004, 'the leg': 20880, 'tend the sheets': 20880, 'bearings': 20880}
+    rules due {'the leg': 1010, 'tend the sheets': 1010, 'bearings': 1010} | ground [] sec 58
+## cutter (50.2, -4.0)->Falmouth wind 90 | on passage | at 49.995 -4.716 | {'captain.state': 1, 'sail.trimmed': 22, 'bearing.taken': 11, 'reckoning.fix': 11, 'helm.order': 2, 'sounding': 2, 'log.read': 3}
+    by order {'pilot water': 3, 'the lead in pilot water': 3, 'trim to the course': 18, 'tend the sheets': 21, 'bearings': 44, 'the leg': 10, 'the anchorage': 2, 'under way again': 2}
+    last {'pilot water': 14460, 'the lead in pilot water': 14460, 'trim to the course': 20548, 'tend the sheets': 20160, 'bearings': 20160, 'the leg': 18360, 'the anchorage': 20317, 'under way again': 20369}
+    rules due {'the leg': 290, 'tend the sheets': 290, 'bearings': 290, 'pilot water': 290, 'the lead in pilot water': 290} | ground [] sec 66
