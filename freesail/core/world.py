@@ -685,6 +685,10 @@ class World:
     # package 67: in a replay, the world orders' outcomes in play by (tick, order), which a
     # seat's consent is read from (`world.seats.hold`); None in play
     replayed_orders: dict[tuple[int, str], str] | None = None
+    # carried fault 519: in a replay, the director's stand-downs that were held back in play
+    # until the station had had its last word, by (tick, order): given again where the save's
+    # own input gives them (`after_last_word`), not where the director said them; None in play
+    replayed_after_last_word: set[tuple[int, str]] | None = None
 
     # -- the current hull (package 84, step 6) ---------------------------------------------
     #

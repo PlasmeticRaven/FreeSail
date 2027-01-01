@@ -6186,9 +6186,10 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
     Form(
         "unseat",
         "unseat",
-        "unseat: <ship>[, <a note>]",
-        ("unseat: <ship>",),
-        "the seat stood down",
+        "unseat: <ship | the seat's station>, <the reason>",
+        ("unseat: <ship>, <the reason>",),
+        "the seat stood down; the reason is told to the station, which has its last word "
+        "first where its door can give it one",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,

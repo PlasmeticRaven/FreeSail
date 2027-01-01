@@ -1574,6 +1574,33 @@ _SEAT_DOORS: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
 _SEAT_MODEL = re.compile(r"^seat:\s*(?P<model>.+?)\s+as\s+", re.I)
 
 
+# The desk that gives a station its last word before the director stands it down (carried
+# fault 519), by the World it serves: `ask(world, order, by)` returns the words for the
+# director where it has held the order back and will give it itself, else None. A World with
+# none (the console, a replay) stands the station down at the order, as before.
+_LAST_WORDS: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
+
+# What the director is told of an `unseat` with no reason (the station is told the reason).
+UNSEAT_WANTS_REASON = (
+    "an unseat wants its reason, which the station is told as it is stood down: say 'unseat: "
+    "<the station or the ship>, <the reason>'"
+)
+# What the director is told where its order is held back for the station's last word.
+LAST_WORD_FIRST_WORDS = (
+    "Held for the station's last word: it is told that you are standing it down, and why, and "
+    "may write in its journal first. The clock is held meanwhile. The order is given when it "
+    "has had its last word, two minutes at most, and you are told then what it did."
+)
+
+
+def set_last_words(world: Any, ask: Any) -> None:
+    """The desk's asking of a last word for this World's stations (None takes it away)."""
+    if ask is None:
+        _LAST_WORDS.pop(world_of(world), None)
+    else:
+        _LAST_WORDS[world_of(world)] = ask
+
+
 def set_seat_doors(world: Any, doors: Any) -> None:
     """The harbour that starts the seats' doors for this World (None takes it away)."""
     if doors is None:
@@ -1751,6 +1778,15 @@ def _read(
             or world_orders.answers_a_hail(world, order.text, QUESTION_BOUND_S)
         )
     )
+    if order.channel == "unseat" and not _replaying(world):
+        # the director's stand-down says why (carried fault 519): the station is told it. (A
+        # replay repeats what the save holds, and the owner's own `world: unseat:` is not
+        # this door's.)
+        from freesail.world.seats import _UNSEAT
+
+        m = _UNSEAT.match(order.text)
+        if m is not None and not (m.group("note") or "").strip():
+            return _stopped(MALFORMED, UNSEAT_WANTS_REASON, order, free=free)
     uncallable = None
     if order.channel == "seat" and not _replaying(world):
         uncallable = uncallable_seat(world, order.text)
@@ -1933,6 +1969,21 @@ def direct(world: Any, text: str, by: str = "", road: str = ACT) -> str:
             f"Doubted, not performed: {doubted}. {world_orders.REENTER_WORDS} (Enter the "
             f"order as '{order.text} [reason: ...]'.)"
         )
+    if order.channel == "unseat":
+        # the station's last word first (carried fault 519): where the desk can tell it, the
+        # order is held back, and given by the desk when the station has had its word; a
+        # replay gives it where the save's own input does, not where the director said it
+        if _replaying(world):
+            held = getattr(world_of(world), "replayed_after_last_word", None) or ()
+            if road == ACT and (int(world.clock.tick), text) in held:
+                return LAST_WORD_FIRST_WORDS
+        else:
+            ask = _LAST_WORDS.get(world_of(world))
+            if ask is not None and ask(world, text, by):
+                inputs = getattr(world, "inputs", None)
+                if road == INPUT and inputs and inputs[-1].get("director_order") == text:
+                    inputs.pop()  # nothing given yet: the desk's own input gives it
+                return LAST_WORD_FIRST_WORDS
     if road == ACT:
         e = world.world_order(order.text, source=SOURCE)
     else:

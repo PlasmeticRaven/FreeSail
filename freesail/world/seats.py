@@ -945,6 +945,44 @@ def _unbind_voice(world: Any, name: str, why: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
+    """The seats an `unseat:` names, by their keys, and its note ("" with none): every seat on
+    the ship named, or the one at the station or for the person; none where the words name no
+    seat held (the order's own refusal says so when it is given)."""
+    m = _UNSEAT.match(" ".join(str(body).split()))
+    if m is None:
+        return [], ""
+    who = m.group("who").strip().strip('"')
+    note = " ".join(str(m.group("note") or "").split())
+    seats = _seats(world)
+    vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+    if vessel is not None:
+        return [k for k, s in seats.items() if _where(k, s)[0] == str(vessel.id)], note
+    try:
+        key = seat_key(_resolve(world, who))
+    except Exception:  # noqa: BLE001  (the words name nothing)
+        return [], note
+    return ([key] if key in seats else []), note
+
+
+def budget_words(seat: dict[str, Any]) -> str:
+    """Why a station is stood down when its seat's budget is spent, as the log says it."""
+    return f"the director's budget of {seat['budget']:g} {seat['unit']} is spent"
+
+
+def spent_or_nearly(world: Any, key: str) -> bool:
+    """Whether the seat's budget is spent, or its hours will be within the minute: the time to
+    give its station the last word, before the minute's keeping of the seats stands it down
+    (carried fault 519; `agents.remote.Desk.tend_stand_downs`)."""
+    seat = _seats(world).get(key)
+    if seat is None or seat.get("admitted") is None:
+        return False
+    if seat.get("unit") == "hours":
+        due = int(seat["admitted"]) + float(seat["budget"]) * 3600
+        return world.clock.tick >= due - 60
+    return spent(world, key)
+
+
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
     """The harness at the seat's station (any state), or None: on the player's own World,
     or on the other ship's crewed World."""
@@ -1114,7 +1152,7 @@ def enforce(world: Any) -> None:
         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
         if here:
             if _spent(world, seat, h):
-                why = f"the director's budget of {seat['budget']:g} {seat['unit']} is spent"
+                why = budget_words(seat)
                 h.stand_down(why, by="the director")
                 seats.pop(key, None)
                 _log(world, f"The seat stood down: {seat_words(world, key, seat)}; {why}.")

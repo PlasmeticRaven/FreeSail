@@ -751,6 +751,11 @@ def replay(
         )
         for o in data.get("world_orders") or []
     }
+    world.replayed_after_last_word = {
+        (int(e.get("tick") or 0), " ".join(str(e["after_last_word"]).split()))
+        for e in data.get("inputs") or []
+        if "after_last_word" in e
+    }
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -1146,6 +1151,7 @@ def restore_hull(world: World, block: dict[str, Any]) -> Any:
 # The kinds of input this build gives again, one to a branch of `_give`: a new one is put here too
 INPUT_KINDS = frozenset(
     {
+        "after_last_word",
         "order",
         "ship_opened",
         "crewed_settings",
@@ -1249,6 +1255,20 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         set_brief(world, entry["director_brief"], source=str(entry.get("source", "")), quiet=True)
+        return
+    if "after_last_word" in entry:
+        # the director's stand-down of a station, held back in play until the station had had
+        # its last word (carried fault 519) and given then, the clock held, by the desk: given
+        # again here, in its place among the inputs, through the director's door as it was
+        from freesail.agents import director as director_mod
+
+        world.inputs.append(dict(entry))
+        director_mod.direct(
+            world,
+            str(entry["after_last_word"]),
+            by=str(entry.get("by") or ""),
+            road=director_mod.REPLAY,
+        )
         return
     if "seat_admitted" in entry:
         # a door admitted under a director's seat (package 67): its budget counted from the

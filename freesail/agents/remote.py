@@ -223,6 +223,22 @@ LAST_WORD_DONE = (
     "Your station is stood down as it is, for the owner's exit from the game; nothing more is "
     "asked of you."
 )
+# What a station is told when THE DIRECTOR stands it down (carried fault 519): THE OWNER'S
+# SENTENCES, given through the lead on 31 December 2026 and not to be reworded, the director's
+# reason put in them as it was given; between them the owner's `LAST_WORD_HOW`, unchanged.
+# Where the seat's budget is spent the reason is the game's own (`seats.budget_words`).
+DIRECTORS_LAST_WORD_WORDS = (
+    "The director is standing your station down: {reason}. If you think the journal needs "
+    "updating for your current state or intentions, do so now, otherwise, the station will be "
+    "stood down as-is."
+)
+DIRECTORS_LAST_WORD_DONE = (
+    "Your station is stood down as it is, by the director: {reason}. It may be taken again in "
+    "this game; nothing more is asked of you."
+)
+# How long the director's stand-down waits for the station's last word, the clock held (the
+# owner: two minutes at most).
+DIRECTORS_LAST_WORD_WAIT_S = 120.0
 
 DOORS: dict[str, tuple[str, str]] = {
     "mcp": ("the MCP bridge (freesail.agents.mcp_server)", "the MCP bridge"),
@@ -350,6 +366,12 @@ NOT_ADMITTED_WORDS = (
 )
 
 
+def _with_reason(words: str, reason: str) -> str:
+    """The owner's sentence with the reason in it as it was given, and one full stop after a
+    reason that ends in one."""
+    return words.replace("{reason}.", full_stop(reason))
+
+
 class DeskError(Exception):
     """A request the API refuses, in words, with the HTTP status it answers with."""
 
@@ -416,6 +438,9 @@ class Seat:
     # the owner's exit (`Desk.ask_last_word`): "" before it, then "asked", "given" (the words sent
     # to the model) and "done" (the model came back after them)
     last_word: str = ""
+    # whose stand-down the last word is of: "" the owner's exit; else the director's reason
+    # (`Desk.director_stands_down`), or the budget's (`Desk.tend_stand_downs`)
+    last_word_why: str = ""
     # the word in the last line of the brief this seat's model was last given, by which a
     # program that follows its door's shows that it holds that brief; whether one has been
     # asked for it and has not answered, and what it sent as it asked for the station; and
@@ -600,6 +625,12 @@ class Desk:
         self.changed = changed or (lambda: None)
         self.today = today
         self.seats: dict[str, Seat] = {}
+        # the driver's clock, for the director's stand-down (carried fault 519): (hold, go,
+        # whether it runs), given by the driver that has one; None at a desk with no clock to
+        # hold, where the director's order stands a station down at once, as before
+        self.clock: tuple[Callable[[], None], Callable[[], None], Callable[[], bool]] | None = None
+        self._stand_downs: list[dict[str, Any]] = []
+        self._giving = False
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
         self._harbour_mcp: dict[str, tuple[World, str, str, str]] = {}
         # the launches reserved and not yet admitted by the harbour (`reserve_harbour_mcp`)
@@ -629,8 +660,13 @@ class Desk:
         return w
 
     def mark(self, world: Any) -> None:
-        """Give a World the desk's default saver, where it has none (`Harness._save`)."""
+        """Give a World the desk's default saver, where it has none (`Harness._save`); and
+        the desk's asking of a last word before the director stands a station down."""
+        from freesail.agents import director as director_mod
+
         root = world_of(world)
+        if root is not None:
+            director_mod.set_last_words(root, self.director_stands_down)
         if root is not None and root not in harness_mod.DEFAULT_SAVERS:
             harness_mod.DEFAULT_SAVERS[root] = self._default_save
 
@@ -1317,6 +1353,7 @@ class Desk:
                 ).strip()
         self._unkeep(seat)
         self._new_word(seat)
+        seat.last_word = seat.last_word_why = ""  # a station taken again has had none yet
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
         if seat.director_seat and seat.parent is not None and spent:
             seats_mod.enforce(seat.parent)
@@ -2499,11 +2536,132 @@ class Desk:
 
     @staticmethod
     def _last_word_to(seat: Seat) -> str:
+        why = seat.last_word_why
         if seat.last_word == "asked":
             seat.last_word = "given"
-            return f"{LAST_WORD_WORDS}\n\n{LAST_WORD_HOW}"
+            told = _with_reason(DIRECTORS_LAST_WORD_WORDS, why) if why else LAST_WORD_WORDS
+            return f"{told}\n\n{LAST_WORD_HOW}"
         seat.last_word = "done"
-        return LAST_WORD_DONE
+        return _with_reason(DIRECTORS_LAST_WORD_DONE, why) if why else LAST_WORD_DONE
+
+    # -- the director's stand-down (carried fault 519) ----------------------------------
+
+    def _ask_for_the_director(self, world: Any, keys: Sequence[str], why: str) -> list[Seat]:
+        """The stations held under these seats of the director's that can be given a last
+        word (held through the bridge, not kept for a door that is gone, not paused, not
+        asked already), each asked with the reason; those asked."""
+        asked = []
+        root = world_of(world)
+        for seat in self.seats.values():
+            if seat.released or seat.phase != STATION or seat.harness is None:
+                continue
+            if seat.director_seat not in keys or world_of(seat.parent) is not root:
+                continue
+            if seat.door != "mcp" or seat.kept_until is not None or seat.last_word:
+                continue
+            if seat.harness.agent.paused:
+                continue
+            seat.last_word, seat.last_word_why = "asked", why
+            seat.bump()
+            asked.append(seat)
+        return asked
+
+    def _hold_for(self, world: Any, seats: list[Seat], order: str = "", by: str = "") -> None:
+        hold, _go, running = self.clock  # type: ignore[misc]
+        was = bool(running())
+        hold()
+        self._stand_downs.append(
+            {
+                "world": weakref.ref(world_of(world)),
+                "seats": seats,
+                "order": order,
+                "by": by,
+                "until": time.monotonic() + DIRECTORS_LAST_WORD_WAIT_S,
+                "running": was,
+            }
+        )
+        self.changed()
+
+    def director_stands_down(self, world: Any, order: str, by: str = "") -> bool:
+        """The director's `unseat` (asked by `director.direct` before the order is given):
+        where a station under the seats it names can be told, it is told that the director is
+        standing it down and why, the clock is held, and the order is HELD BACK: the desk
+        gives it itself when the station has had its last word (`tend_stand_downs`). Whether
+        it was held back. Nothing of the World is touched here, and a model's own leaving
+        meanwhile is as at any time."""
+        from freesail.world import seats as seats_mod
+
+        if self.clock is None or self._giving:
+            return False
+        with self.lock:
+            keys, why = seats_mod.unseat_keys(world, order)
+            asked = self._ask_for_the_director(world, keys, why) if keys and why else []
+            if asked:
+                self._hold_for(world, asked, order, by)
+        return bool(asked)
+
+    def tend_stand_downs(self) -> None:
+        """Called by the driver's clock every tenth of a second, running or not, off the
+        World's lock. A seat of the director's whose budget is spent (its hours within the
+        minute) has its station told so and given its last word, the clock held, before the
+        minute's keeping of the seats stands it down. And each stand-down that waits: when
+        every station asked has come back or left, or the two minutes are gone, the
+        director's order that was held back is given (an input of its own kind, so that a
+        replay gives it at the same point) and the director told what it did; the clock goes
+        on if it ran."""
+        from freesail.agents import director as director_mod
+        from freesail.world import seats as seats_mod
+
+        if self.clock is None:
+            return
+        with self.lock:
+            world = self.world()
+            for seat in list(self.seats.values()):
+                key = seat.director_seat
+                if not key or seat.last_word or seat.released or seat.parent is None:
+                    continue
+                if world_of(seat.parent) is not world_of(world):
+                    continue
+                if not seats_mod.spent_or_nearly(seat.parent, key):
+                    continue
+                held = seats_mod._seats(seat.parent).get(key) or {}
+                asked = self._ask_for_the_director(world, [key], seats_mod.budget_words(held))
+                if asked:
+                    self._hold_for(world, asked)
+            for waits in list(self._stand_downs):
+                left = [
+                    s
+                    for s in waits["seats"]
+                    if not s.released and s.last_word in ("asked", "given") and s.kept_until is None
+                ]
+                if left and time.monotonic() < waits["until"]:
+                    continue
+                self._stand_downs.remove(waits)
+                if waits["world"]() is not world_of(world):
+                    continue  # another game was begun meanwhile: nothing of this one is given
+                order, by = waits["order"], waits["by"]
+                if order and seats_mod.unseat_keys(world, order)[0]:
+                    inputs = getattr(world, "inputs", None)
+                    if inputs is not None:
+                        entry = {"tick": world.clock.tick, "after_last_word": order}
+                        inputs.append(entry | ({"by": by} if by else {}))
+                    self._giving = True
+                    try:
+                        did = director_mod.direct(world, order, by=by, road=director_mod.REPLAY)
+                    finally:
+                        self._giving = False
+                    had = (
+                        "without a last word from the station in two minutes"
+                        if left
+                        else "the station having had its last word"
+                    )
+                    held_by = director_mod.seated(world)
+                    notices = getattr(getattr(held_by, "agent", None), "notices", None)
+                    if isinstance(notices, list):
+                        notices.append(f"Your order '{order}' was given, {had}. {did}")
+                if waits["running"]:
+                    self.clock[1]()
+                self.changed()
 
     # -- what the drivers and the viewer show ------------------------------------------
 

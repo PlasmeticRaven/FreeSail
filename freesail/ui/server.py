@@ -1655,6 +1655,10 @@ def create_app(
         driver.lock, lambda: driver.world, changed=driver.emit_snapshot, **options
     )
     driver.desk = router.desk  # type: ignore[attr-defined]
+    # the director's stand-down gives a station its last word with the clock held (carried
+    # fault 519): the desk holds this driver's clock, and is tended by it
+    router.desk.clock = (driver.hold, driver.go, lambda: bool(driver.running))  # type: ignore[attr-defined]
+    driver.on_tend(router.desk.tend_stand_downs)  # type: ignore[attr-defined]
     app.include_router(router)
     app.include_router(shelf_routes(driver.lock, lambda: driver.world))  # package 33d
     app.include_router(mark_routes(driver))  # package 37n: the chart's pencil
