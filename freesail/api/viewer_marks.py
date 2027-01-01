@@ -36,6 +36,7 @@ from __future__ import annotations
 import base64
 import math
 import zlib
+from functools import partial
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -53,6 +54,11 @@ WARM_LAT = (
     44.6  # south of this the plain wall is the south's ochre, north of it granite (judgement)
 )
 EARTH_M = 300.0  # the land whose colour a made rise takes lies within this of its place
+RUN_M = 4.0  # how finely the shore is sought about a made rise (a sixth of the near ring's cell)
+# how far past its level a rise's brow is thrown, and past its run a spur, at the most
+# (`hill`, client/marks.js)
+HILL_OUT, HILL_SPUR = 1.2, 1.34
+ROCK_TOP = 0.7  # the least of its size that a rock built on keeps at its top (`crag`, the same)
 HEADS_M = 120.0  # no head of a cluster is drawn farther than this from the place its entry gives
 
 Solid = dict[str, Any]
@@ -161,6 +167,25 @@ class _Drawn:
             return float(low * (1 - u) + (h[a + 1, b] * (1 - v) + h[a + 1, b + 1] * v) * u)
         return 0.0
 
+    def runs(self, north: float, east: float, ways: np.ndarray, most: float) -> np.ndarray:
+        """How far land is drawn from a place each way of `ways` (radians, north through east),
+        without a break, up to `most` metres: to the last of points `RUN_M` apart."""
+        out = np.arange(1, int(most / RUN_M) + 2) * RUN_M
+        n = north + out[None, :] * np.cos(ways)[:, None]
+        e = east + out[None, :] * np.sin(ways)[:, None]
+        high, unknown = np.zeros(n.shape), np.ones(n.shape, dtype=bool)
+        for half, cell, mid, cells, h in self.rings:
+            i, j = (n - mid[0] + half) / cell - 0.5, (e - mid[1] + half) / cell - 0.5
+            a, b = np.floor(i).astype(int), np.floor(j).astype(int)
+            here = unknown & (a >= 0) & (b >= 0) & (a + 1 < cells) & (b + 1 < cells)
+            a, b, u, v = a[here], b[here], (i - a)[here], (j - b)[here]
+            low = h[a, b] * (1 - v) + h[a, b + 1] * v
+            high[here] = low * (1 - u) + (h[a + 1, b] * (1 - v) + h[a + 1, b + 1] * v) * u
+            unknown &= ~here
+        water = high <= 0.05
+        first = np.where(water.any(axis=1), water.argmax(axis=1), out.size)
+        return np.minimum(first * RUN_M, most)
+
     def earth(self, north: float, east: float) -> str:
         """The colour of the land drawn about a place: the built land's where any lies within
         `EARTH_M`, else the stand-in's."""
@@ -189,6 +214,7 @@ class Model:
         self.turn = 0.0
         self.solids: list[Solid] = []
         self.lights: list[dict[str, Any]] = []
+        self.foot_rock: Solid | None = None  # the rock it stands high on, where no land is drawn
         self.fine = far <= FINE_M
         self.seed = _shape(f)
         self.earth = "land"
@@ -247,13 +273,14 @@ class Model:
         self._put(s, at, turn)
 
     def hill(self, edge: float, lo: float, top: float) -> None:
-        """Ground raised under a thing, level for `edge` metres about it, from the drawn land at
-        `lo`: uneven, with spurs and hollows, in the colour of the land beside it and lit as that
-        land is, so that it reads as the land it stands for."""
-        rise = top - max(lo, 0.0)
-        s: Solid = {"t": "hill", "c": self.earth, "edge": _r(edge), "reach": _r(edge + 2.4 * rise)}
+        """Ground raised under a thing, from the drawn land at `lo`: level under all of it and for
+        `edge` metres about its middle, then falling by spurs and hollows over `run` metres, in the
+        colour of the land beside it and lit as that land is, so that it reads as the land it stands
+        for. Where it is level, and where the land ends, are laid when all that stands on it is
+        known (`_ground_the_rise`)."""
+        n, lo = (32 if self.fine else 20), max(lo, 0.0)
+        s: Solid = {"t": "hill", "c": self.earth, "level": [edge] * n, "run": _r(2.4 * (top - lo))}
         s |= {"z": [_r(max(lo - 0.5, 0.0)), _r(top)], "seed": self.seed}
-        s["n"] = 32 if self.fine else 20
         self._put(s, (0.0, 0.0), 0.0)
 
     def surf(self, size, at=(0.0, 0.0), turn=0.0, seed=0) -> None:
@@ -290,7 +317,7 @@ class Model:
             if self.ground <= 0.5:  # no land is drawn there: a low rock for it to stand on
                 knoll = min(2.5, 0.3 * self.top)
                 self.crag("rock", (wide * 0.9, wide * 0.8), 0.0, knoll, "low", wet=0.8)
-                return 0.5 * knoll
+                return 0.0  # its walls down to the water, whatever of them is past the rock
             return min(self.low, self.ground) - 0.5
         foot = self.top - most
         if self.ground > 0.5:
@@ -300,6 +327,7 @@ class Model:
             return foot
         # flat above, as broad as what stands on it
         self.crag("rock", (wide * 1.1, wide), min(self.low, 0.0), foot + 0.6, "table", wet=1.0)
+        self.foot_rock = self.solids[-1]
         return foot - 0.5
 
     def slit(self, out: float, z: float, ang: float, w=0.8, h=1.6, at=(0.0, 0.0), c="dark"):
@@ -372,39 +400,100 @@ def plain(f: Any) -> bool:
     return f.id not in LIGHTS and f.id not in BUILDINGS and f.id not in DANGERS
 
 
-def corner_m(s: Solid) -> float:
-    """How far a solid reaches from the middle of its thing, level with it."""
-    at, out = math.hypot(*s.get("at", (0.0, 0.0))), 0.0
-    if "profile" in s:
-        out = max(r for r, _z in s["profile"])
-    elif "pts" in s:
-        out = max(math.hypot(a, b) for a, b in s["pts"])
-        out += s.get("batter", 0.0) + 0.5 * math.sqrt(2.0) * s.get("thick", 0.0)
-    elif s["t"] == "bar":
-        out = max(math.hypot(*s["a"][:2]), math.hypot(*s["b"][:2]))
-    elif s["t"] in ("block", "gable"):
-        out = 0.5 * math.hypot(*s["size"])
-    elif "size" in s:  # a rock's half length and half breadth, and what it is thrown past them
-        out = 1.3 * max(s["size"])
-    return at + out
+def plan_of(s: Solid) -> list[tuple[float, float]]:
+    """The corners of a solid in plan, about its thing's middle; a round one's of a figure of
+    twelve sides drawn outside it, and a rock's with what it is thrown past its size."""
+    if s["t"] == "bar":
+        return [tuple(s["a"][:2]), tuple(s["b"][:2])]
+    if "pts" in s:
+        out = s.get("batter", 0.0) + 0.5 * math.sqrt(2.0) * s.get("thick", 0.0)
+        far = [(math.hypot(x, y), x, y) for x, y in s["pts"]]
+        return [(x * (1 + out / max(r, 0.1)), y * (1 + out / max(r, 0.1))) for r, x, y in far]
+    if s["t"] in ("block", "gable"):
+        x, y = s["size"][0] / 2, s["size"][1] / 2
+        pts = [(x, y), (-x, y), (-x, -y), (x, -y)]
+    else:
+        round_m = max(r for r, _z in s["profile"]) if "profile" in s else 1.3 * max(s["size"])
+        r = round_m / math.cos(math.pi / 12)
+        pts = [(r * math.cos(k * math.pi / 6), r * math.sin(k * math.pi / 6)) for k in range(12)]
+    (a, b), c, n = s.get("at", (0.0, 0.0)), math.cos(s.get("turn", 0)), math.sin(s.get("turn", 0))
+    return [(x * c - y * n + a, x * n + y * c + b) for x, y in pts]
 
 
-def _level_to_the_corners(solids: list[Solid]) -> None:
-    """A made rise level as far as the farthest corner of what stands on it, its slopes moved out
-    by as much: Dover's end towers stood on air past its shoulder (the view's reader, 9853d001)."""
-    for hill in (s for s in solids if s["t"] == "hill"):
-        corner = max((corner_m(s) for s in solids if s is not hill), default=0.0)
-        # the level is a figure of `n` sides, whose sides lie nearer its middle than its corners
-        edge = math.ceil(max(hill["edge"], corner / math.cos(math.pi / hill["n"]) + 1.0))
-        hill["reach"] = _r(hill["reach"] + edge - hill["edge"])
-        hill["edge"] = float(edge)
+def stands(s: Solid) -> bool:
+    """Whether a solid wants ground under it: not the ground itself, nor broken water, nor a rock
+    that rises from the water."""
+    return s["t"] not in ("hill", "surf") and not (s["t"] == "crag" and s["z"][0] <= 0.0)
+
+
+def footing(solids: list[Solid], ways: np.ndarray) -> np.ndarray:
+    """How far what stands on a rise reaches from its middle each way of `ways` (radians from its
+    own x toward its y): to the edge of the figure drawn tight about its corners in plan."""
+    pts = [p for s in solids if stands(s) for p in plan_of(s)]
+    pts = sorted({(float(x), float(y)) for x, y in [*pts, (1, 1), (-1, 1), (-1, -1), (1, -1)]})
+    hull: list[tuple[float, float]] = []
+    for run in (pts, pts[::-1]):  # the lower side, then the upper
+        side: list[tuple[float, float]] = []
+        for p in run:
+            while len(side) > 1 and _left(side[-2], side[-1], p) <= 0:
+                side.pop()
+            side.append(p)
+        hull += side[:-1]
+    far = np.full(ways.shape, np.inf)
+    for (ax, ay), (bx, by) in zip(hull, hull[1:] + hull[:1], strict=True):
+        # the middle lies within, so that each way meets the sides it heads out through once
+        off, out_x, out_y = ax * by - ay * bx, by - ay, ax - bx
+        toward = out_x * np.cos(ways) + out_y * np.sin(ways)
+        ahead = toward > 1e-9
+        far[ahead] = np.minimum(far[ahead], off / toward[ahead])
+    return far
+
+
+def _widen_the_rock(solids: list[Solid], rock: Solid) -> None:
+    """The rock a thing stands high on, where no land is drawn, made as broad as what stands on it:
+    its flat top, drawn in and thrown about as the page does it (`crag`), holds every corner."""
+    rock["even"], ways = True, np.arange(48) * math.pi / 24
+    own = footing([s for s in solids if s is not rock], ways)
+    for k, along in enumerate((np.cos(ways), np.sin(ways))):
+        rock["size"][k] = _r(max(rock["size"][k], float(np.abs(own * along).max()) / ROCK_TOP))
+
+
+def _left(a: tuple[float, float], b: tuple[float, float], p: tuple[float, float]) -> float:
+    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+
+def _ground_the_rise(out: dict[str, Any], land_runs: Any) -> None:
+    """A made rise fitted to what stands on it and to the land it stands on. It is level under
+    every corner of the thing (Dover's end towers stood on air: the view's reader on 9853d001).
+    And it ends where the land drawn about it ends, as a cliff there (`shore`), so that no ground is
+    raised over water, but for what the thing itself stands on: thirty of the chart's rises ran
+    out over the sea, the Needles light's by 290 m. `land_runs(ways, most)` says how far land is
+    drawn each way from the middle, up to `most` metres."""
+    for hill in (s for s in out["solids"] if s["t"] == "hill"):
+        n = len(hill["level"])
+        step = 2.0 * math.pi / n
+        # each way, and seven ways between it and each of its neighbours: the rise's edge runs
+        # straight from one way to the next
+        about = np.arange(n)[:, None] * step + np.linspace(-step, step, 17)[None, :]
+        own = footing(out["solids"], about.ravel()).reshape(about.shape).max(axis=1)
+        own = own / math.cos(math.pi / n) + 1.0
+        level = np.maximum(own, hill["level"])
+        hill["level"] = [math.ceil(x) for x in level]
+        if land_runs is None:
+            continue
+        most = float(HILL_OUT * level.max() + HILL_SPUR * hill["run"])
+        land = land_runs(about.ravel() + out.get("turn", 0.0), most).reshape(about.shape)
+        shore = np.maximum(np.floor(land.min(axis=1)), np.ceil(own))
+        if (shore < most - 1.0).any():
+            hill["shore"] = [int(x) for x in shore]
 
 
 def drawing_of(
-    s: Sight, north: float, east: float, ground: Any, earth: str = "land"
+    s: Sight, north: float, east: float, ground: Any, earth: str = "land", land_runs: Any = None
 ) -> dict[str, Any] | None:
     """One thing in sight as it is served, its place so far north and east of her; `ground(n, e)`
-    how high land is drawn at a place from her, and `earth` the colour it is drawn in."""
+    how high land is drawn at a place from her, `earth` the colour it is drawn in, and
+    `land_runs(ways, most)` how far it runs each way from the thing (`_Drawn.runs`)."""
     f = s.feature
     far = math.hypot(north, east)
     here = ground(north, east)
@@ -412,11 +501,13 @@ def drawing_of(
     m = Model(f, float(f.height), here, min(here, *about), far, s.sea_m)
     m.earth = earth
     viewer_models.compose(m, s)
-    _level_to_the_corners(m.solids)
+    if m.foot_rock is not None:
+        _widen_the_rock(m.solids, m.foot_rock)
     out: dict[str, Any] = {"at": [int(round(north)), int(round(east))]}
     if m.turn:
         out["turn"] = round(m.turn, 3)
     out["solids"] = m.solids if s.body else []
+    _ground_the_rise(out, land_runs)
     if s.burning and m.lights:
         # how bright it looks from here, to a tenth, and never its range, which would name it
         reach = float((f.lit or {}).get("range_nm") or 10.0) * 1852.0
@@ -462,7 +553,7 @@ def marks_view(
     out = []
     for s in sights:
         n, e = (s.feature.lat_deg - lat0) * ky, (s.feature.lon_deg - lon0) * kx
-        got = drawing_of(s, n, e, drawn.at, drawn.earth(n, e))
+        got = drawing_of(s, n, e, drawn.at, drawn.earth(n, e), partial(drawn.runs, n, e))
         if got is not None:
             out.append(got)
     out.sort(key=lambda g: (math.hypot(*g["at"]), g["at"]))

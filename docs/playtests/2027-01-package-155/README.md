@@ -33,6 +33,7 @@ From the quarterdeck of the same frigate, through the glass (8 times) but where 
 | `deck-07-daymark-st-martins.webp` | St Martin's daymark; the same of its place |
 | `deck-18-needles.webp` | The Needles and the light on its cliff, to the naked eye, the cliff a made rise on the stand-in shore |
 | `deck-19-castle-dover.webp` | Dover castle, on the same |
+| `shore-1` to `shore-6` | The Needles light, the Stiff of Ushant and Scylla, each from half a mile and from two cables, to the naked eye: the made ground ends at the shore in a cliff |
 | `deck-08-church-roscoff.webp` | Roscoff's church and its belfry of domes |
 | `deck-09-cathedral-palma.webp` | The cathedral of Palma |
 | `deck-10-castle-st-mawes.webp` | St Mawes |
