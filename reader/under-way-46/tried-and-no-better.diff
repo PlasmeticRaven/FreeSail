@@ -1,0 +1,13 @@
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index 82ed7c4c0..5330748b6 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -14624,6 +14624,8 @@ class GetUnderWayScript(_AnchorScript):
+                         self.main_eased = True
+                         ease_off_sheets(ship, [sl for sl in _boom_mainsails(ship) if sl.is_set])
+                 before = self._before_the_wind(off)
++                if before and side != self.tack and not self.params.get("tack") and self.course is None:
++                    self.tack, self.sign = side, 1.0 if side == "starboard" else -1.0
+                 cast = off >= self.timing_value("cast_points", 7.0) and side == self.tack or before
+                 self.bring_to = before and side != self.tack
+                 how = "She has paid off"
