@@ -14,6 +14,8 @@ Her end is the game's own (`Water._founder`), at a tick, in the game and in each
 
 from __future__ import annotations
 
+import inspect
+
 import pytest
 
 from freesail.core import replay
@@ -555,3 +557,22 @@ def test_583_an_older_save_read_by_its_checkpoint_gives_her_up_and_replays_to_it
         assert got == logs
     else:
         assert got[str(w.own.id)] == logs[str(w.own.id)]  # (another build's: the launch's own)
+
+
+def test_583_one_reason_and_no_other_is_given_to_a_model(monkeypatch):
+    """The owner's word of 1 January 2027, through the lead: a model may be told "the <ship>
+    has gone down", and that is all that was approved. Where she is gone and has NOT foundered
+    (no play is known to bring it about; asked here of the function itself) no station is stood
+    down by it and no model is told anything."""
+    from freesail.agents.agent import officer
+    from freesail.world import crews
+    from tests.test_boat_command import Bid
+
+    w = hove_to_world()
+    model = Bid(w, w.first_hull, officer)
+    w.run(30)
+    assert not w.first_hull.ship.extra.get("foundered")
+    crews._stations_end_with_her(w, w.first_hull)
+    assert not model.h.agent.released and not model.h.agent.released_reason
+    assert not [e for e in w.first_hull.log if e.kind == "agent.stopped"]
+    assert "gone from the sea" not in inspect.getsource(crews._stations_end_with_her)
