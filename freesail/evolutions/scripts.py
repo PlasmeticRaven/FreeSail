@@ -15126,6 +15126,11 @@ class LayOutKedgeScript(_AnchorScript):
             # words, the yard's new one said (the lead's reader at nudge 86)
             why = self.ports.boat.lost_words or self.ports.boat.lost
             return f"{boat.name} is lost: {why}; a new one is the yard's"
+        from freesail.world.boats import too_much_sea
+
+        sea = too_much_sea(world, world.own, boat)
+        if sea:
+            return f"there is too much sea for {boat.name} ({sea}): she would be swamped under it"
         self.boat_name = boat.name
         if getattr(boat, "towed", False):
             self.towed = True
