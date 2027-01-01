@@ -88,18 +88,25 @@ lower decks/overhangs"; V-g79: "would it be possible to make the gun ports see-t
 onto an actual deck or open space?"). On the frigate first; the other four ships with such walls
 after the owner has seen her.
 
-1. **The walls come down** at the quarterdeck's break and the forecastle's after end, where the
-   view closes her today. Behind them is drawn what is there: the upper deck running on, the
-   underside of the deck above with its beams, and her side from within. Farther aft stands the
-   cabin's own bulkhead, where her plan has it (ZAZ2564), one plain wall for now.
+1. **The walls come down: built.** At the quarterdeck's break and the forecastle's after end, where
+   the view closed her, one sees the upper deck run on under the deck above, its beams, and her side
+   from within. Aft stands the cabin's own bulkhead by her plan (ZAZ2564, and ZAZ2561 agrees): one
+   plain wall between her second and third ports from aft. What walls she has is now in her file
+   (`bulkheads_m`), and a ship whose file says nothing of it is drawn as she was.
 2. **An open port is a hole in her side** wherever there is something true behind it: through a
    quarterdeck port the sky and the sea, through a gun-deck port the deck within, and daylight
    from within looking out. The cut shows the side's thickness. A shut lid stays shut; and a deck
    with nothing drawn inside it keeps its dark ports until it is drawn.
-3. **The same in the plain view and in a model's picture**, or said here why not.
+3. **A model's picture has all of it**, being drawn by the same code. **The plain view keeps its
+   walls**, and this is why: it is painted piece over piece from the farthest, which has no place for
+   a space inside her, and its eye is level with the sea, from where little under a deck is seen.
 
-The guns' session's branch is taken in before the ports are begun; the port's own face is this
-branch's from then.
+![The walls, before and after](pictures/package135-frigate/step2-walls.webp)
+
+The light in these is still today's: what lies under a deck is no darker than a shaded side, which is
+what the rest of this step is for.
+
+The guns' session's branch (367862b45) is taken in; the port's own face is this branch's from here.
 
 **Then the light.** Today a face out of the sun takes one flat colour whatever way it looks, and a
 deck in the open is as dark as a deck under a beam. Two parts, both cheap:
@@ -174,24 +181,23 @@ sails that move, the mean distance from where the file has them falls from 5.1 m
 
 ![Three of the other ships, before and after](pictures/package135-frigate/jibs-square-rigged.webp)
 
-**FOR THE OWNER TO SAY: the smack, the lugger and the two schooners.** The same fault, one stay
-lower: the jib lies on the forestay, over the fore staysail (the lugger has no staysail, and her
-jib is drawn over her fore lug). Here a ruling stands, the lead's of 31 October 2026, that such a
-stay comes to the stem head, and tests hold it; so these four are **not changed**. Proposed: the
-forestay and its staysail stay at the stem head, and the jib goes out to its own stay at the
-bowsprit's end.
+**And the smack, the lugger and the two schooners, by the owner's word** (V-g81, 1 January: "Definite
+yes on the jibs"), in a commit of its own. Theirs was the same fault one stay lower: the jib lay on
+the forestay, over the fore staysail (the lugger has none, and hers was drawn over her fore lug), by
+the lead's ruling of 31 October that such a stay comes to the stem head. That ruling stands for the
+forestay and its staysail; the jib goes out to its own stay at the bowsprit's end. No two headsails of
+any ship now lie on one stay, and a test holds it.
 
-![The four small craft, as ruled and as proposed](pictures/package135-frigate/jibs-four-small-craft.webp)
+![The four small craft, before and after](pictures/package135-frigate/jibs-four-small-craft.webp)
 
-| | Her file has the jib's middle at | Drawn now | As proposed |
+| | Her file has the jib's middle at | Drawn before | Now |
 |---|---|---|---|
 | The smack | 7.5 m before midships | 2.9 | 7.5 |
 | The lugger | 10.2 | 6.0 | 12.5 |
 | The two schooners | 20.7 | 7.9 | 10.1 |
 
-The schooners' would still fall short: their files' figure lies beyond the bowsprit's end, out on
-the jib boom, where the flying jib now goes. The owner has said (1 January) that they are "tempted
-to say yes", and will look at these.
+The schooners' still fall short: their files' figure lies beyond the bowsprit's end, out on the jib
+boom, where the flying jib now goes.
 
 ## The references read
 
