@@ -1053,6 +1053,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_sights.py::test_observe_the_sun_by_order_at_noon_and_refused_before_and_after",
         # standard case 7 played whole by a player's orders: ten hours at Falmouth, three ways out
         "test_standard_case_7.py::test_standard_case_7_whole_by_a_players_orders",
+        # the officer's reader's nine games into Falmouth, one to four hours' sailing each
+        "test_standard_case_7.py::test_from_the_eastward_she_is_berthed_in_carrick_road",
+        "test_standard_case_7.py::test_a_merchant_brig_from_the_south_is_anchored_by_her_captain_when_the_pilot_has_done",
         "test_standing.py::test_every_never_queues_more_than_one",
         "test_standing.py::test_firing_is_deterministic",
         "test_standing.py::test_strike_takes_an_order_out_of_the_book_and_belay_keeps_it",
@@ -1118,6 +1121,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_lying_to.py::test_the_tending_costs_the_watch_its_hands_and_the_relief_takes_them_over",
         "test_log_lines.py::test_a_standing_order_with_nothing_to_do_says_so_once_a_watch_for_each_reason",
         "test_tackle_orders.py::test_the_goulets_eight_hours_give_at_most_five_lines_the_first_urgent",
+        # carried fault 574: a run really sailed, and nine hours from a low
+        "test_pinned_sky.py::test_a_game_begun_in_the_rain_has_none_of_it_nine_hours_on",
+        "test_pinned_sky.py::test_the_boat_has_her_ships_weather_after_a_run_really_sailed",
         # package 37h: the pilot's hail answered and unanswered, his boat in company with a
         # fast ship, and his leaving at the anchor, each an hour or more of sailing
         "test_ports.py::test_the_pilot_unanswered_keeps_company_hails_once_more_and_bears_away",

@@ -408,13 +408,11 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     )
     helm_words = ""
     if turned:
-        from freesail.orders.navigation import carry_out, judge_course, steer_degrees
+        from freesail.orders.navigation import give_judged_course, judge_course
 
         judged = judge_course(ship, math.radians(course), helm_order=False)
-        if judged.branch == "helm":
-            _, helm_words, _ = steer_degrees(ship, course)
-        else:
-            helm_words, _ = carry_out(ship, judged)
+        helm_words, _ = give_judged_course(ship, judged, math.radians(course))
+        if judged.branch != "helm" or judged.instead:
             helm_words += f" ({judged.words})"
     # the sail: ahead of her station she shortens a step at a time, a step a glass while she
     # is still ahead (the topgallants, then the courses, then the reefs: the sail order's

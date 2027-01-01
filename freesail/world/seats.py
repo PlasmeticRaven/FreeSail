@@ -542,7 +542,7 @@ def _held(world: Any, target: dict[str, Any]) -> str:
     vessel = target.get("vessel")
     if vessel is not None:
         crew = getattr(vessel, "crew", None)
-        h = (getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None
+        h = _there((getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None)
         return f"{h.model_name or 'a model'}" if h is not None and not h.agent.released else ""
     for station, _person, who in held_stations(world):
         if station == target["station"]:
@@ -648,7 +648,8 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         held_by_owner = [
             h
             for h in (list(crew.agents.values()) if crew is not None else [])
-            if not h.agent.released
+            if _there(h) is not None
+            and not h.agent.released
             and not any(
                 holder_of_seat(world, k, seat) is h and h.model_name == seat.get("model")
                 for k, seat in given.items()
@@ -714,16 +715,48 @@ def _unbind_voice(world: Any, name: str, why: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
+    """The seats an `unseat:` names, by their keys, and its note ("" with none): every seat on
+    the ship named, or the one at the station or for the person; none where the words name no
+    seat held (the order's own refusal says so when it is given)."""
+    m = _UNSEAT.match(" ".join(str(body).split()))
+    if m is None:
+        return [], ""
+    who = m.group("who").strip().strip('"')
+    note = " ".join(str(m.group("note") or "").split())
+    seats = _seats(world)
+    vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+    if vessel is not None:
+        return [k for k, s in seats.items() if _where(k, s)[0] == str(vessel.id)], note
+    try:
+        key = seat_key(_resolve(world, who))
+    except Exception:  # noqa: BLE001  (the words name nothing)
+        return [], note
+    return ([key] if key in seats else []), note
+
+
+def _there(h: Any) -> Any:
+    """The harness, if it is at its station NOW; None for one a replay has made ahead of its
+    time: the one question (`agents.agent.there`), as the seats ask it (carried fault 577:
+    read as there, a station made ahead was refused a second seat as "held" by its own model,
+    stood down by an `unseat` given before its door came, named as the owner's by a ship's
+    `unseat`, and spent by the look before its door)."""
+    from freesail.agents.agent import there
+
+    return there(h)
+
+
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
-    """The harness at the seat's station (any state), or None: on the player's own World,
-    or on the other ship's crewed World."""
+    """The harness at the seat's station now (released or not), or None: on the player's own
+    World, or on the other ship's crewed World. One a replay has made ahead of its time is
+    not there yet (`_there`)."""
     ship, station = _where(key, seat)
     if not ship:
-        return (getattr(world, "agents", None) or {}).get(station)
+        return _there((getattr(world, "agents", None) or {}).get(station))
     vessels = getattr(world, "vessels", None)
     vessel = vessels.find(ship) if vessels is not None else None
     crew = getattr(vessel, "crew", None) if vessel is not None else None
-    return (getattr(crew, "agents", None) or {}).get(station) if crew is not None else None
+    return _there((getattr(crew, "agents", None) or {}).get(station)) if crew is not None else None
 
 
 def match(world: Any, ship: str, station: str, model: str) -> str | None:
@@ -779,6 +812,24 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
     seat["samples_at"] = int(samples_at)
     _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
     return seat
+
+
+def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None, bool]:
+    """A door has taken the station of this seat: THE ONE RULE of what that does to the seat's
+    budget (carried fault 547; package 152's keeping of a station calls it too). A FIRST taking
+    admits (`admit`): the budget is counted from here. A station TAKEN AGAIN UNDER THE SEAT IT
+    HAD (the door went and came again, or the game was saved and read again) is counted on
+    from where it stood: no second admission, nothing written into the save, no seat of the
+    voyage counted. Until this rule a seat that was not a command-line door's was admitted
+    anew at every taking, and its samples or its hours began whole again: the owner's key
+    spent past the budget the director gave. Returns the seat (None where there is none) and
+    whether it was taken again."""
+    seat = _seats(world).get(key)
+    if seat is None:
+        return None, False
+    if seat.get("admitted") is not None:
+        return seat, True
+    return admit(world, key, samples_at), False
 
 
 def admitted_again(world: Any, entry: dict[str, Any]) -> None:

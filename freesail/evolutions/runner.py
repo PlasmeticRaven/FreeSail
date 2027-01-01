@@ -286,6 +286,11 @@ TURN_WAIT_SEVERITY = "routine"
 # The work that lets an anchor go: no cast and no bracing keeps it waiting (carried fault 313;
 # `Runner._let_be_for_the_anchor`, `Runner._work_gives_way_to_the_anchor`)
 ANCHORINGS = ("come_to_anchor", "let_go_anchor")
+# The mark of work a pilot ordered while he had the conn (`Runner.for_the_pilot`), in its params;
+# and what her captain orders that is not kept waiting by it: the wear he had queued began seven
+# minutes after the captain had her, and the anchor waited behind it (standard case 7).
+PILOTS_WORK = "pilots_work"
+ACTS_AT_ONCE = (*ANCHORINGS, "heave_to", "box_off")
 # What such an order lets be: a cast of either lead, the log or a lunar, each of which holds the
 # ship. Named one by one, so that no other work that comes to hold her is ever dropped for it.
 CASTS = ("heave_lead", "heave_deep_sea_lead", "heave_log", "take_lunar")
@@ -622,6 +627,8 @@ class Runner:
                 raise OrderError(f"'{evolution_id}' names an unknown script '{evo.script}'.")
             inst.script = script_cls(ship, merged, self._timing(ship, evo))
         inst.holds = self._holds(ship, inst)
+        if self._for_the_pilot:
+            inst.params[PILOTS_WORK] = True
         if self._ahead:
             # the hands' own take-in of a kept jib (`orders.storm`; package 133, carried fault
             # 31): marked, so that it goes before work not begun and ends without a line if
@@ -665,6 +672,10 @@ class Runner:
             and id(other) not in stopping
             and not self._settees_only(ship, inst, other)
         ]
+        his: list[Instance] = []
+        if evo.id in ACTS_AT_ONCE and not self._for_the_pilot:
+            his = [b for b in blockers if b.params.get(PILOTS_WORK)]
+            blockers = [b for b in blockers if b not in his]
         if self._ahead:
             # a kept jib at its dire line is not left standing behind work that has not begun
             # (a `lie a-try` waiting its own turn holds every sail it will hand): the take-in
@@ -678,6 +689,7 @@ class Runner:
             # are checked when it begins, since the earlier work may satisfy them.
             self._coming_to_stops_sail(ship, stopped, *coming_to)
             self._let_be_for_the_anchor(ship, let_be)
+            self._pilots_work_gives_way(ship, his, inst)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             named = handed or blockers
@@ -731,6 +743,7 @@ class Runner:
         reason = self._failing_condition(ship, inst, evo.preconditions + evo.requires)
         if reason is not None:
             raise OrderError(reason)
+        self._pilots_work_gives_way(ship, his, inst)
         self._coming_to_stops_sail(ship, stopped, *coming_to)
         if evo.verb == SET_VERB and sid in sail_order_to_pay_off(ship)[1]:
             # a fore-and-after from rest who must pay off for her course: her after sail waits
@@ -915,6 +928,17 @@ class Runner:
         finally:
             self._ahead = outer
 
+    _for_the_pilot = False  # a class default: nothing of it is saved
+
+    @contextmanager
+    def for_the_pilot(self) -> Iterator[None]:
+        """While an order of the pilot's is carried out: what it starts is marked his."""
+        outer, self._for_the_pilot = self._for_the_pilot, True
+        try:
+            yield
+        finally:
+            self._for_the_pilot = outer
+
     @contextmanager
     def giving(self, text: str = "") -> Iterator[int]:
         """While an order is carried out (`orders.handle`), every evolution it starts is
@@ -992,6 +1016,15 @@ class Runner:
             self._after_all_hands(ship, inst)
             out.append(entry)
         return out
+
+    def belay_waiting(self, ship: Ship, inst: Instance, words: str) -> None:
+        """Belay work that waits its turn and is not wanted now, saying why in `words`. Waiting, it
+        may have kept the hands up when the work before it ended (`_after_all_hands`): its call ends
+        with it, and they are piped down as that end would have piped them."""
+        belayed = self.belay(ship, [inst])
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
 
     def _hand_on(
         self,
@@ -1637,6 +1670,47 @@ class Runner:
             {"belayed": belayed, "for": "the anchor"},
         )
 
+    def _pilots_work_gives_way(self, ship: Ship, his: list[Instance], inst: Instance) -> None:
+        """The captain's order taken that acts at once (`ACTS_AT_ONCE`): what the pilot had ordered
+        in its way is belayed for good, in hand or waiting, and said."""
+        if not his:
+            return
+        doing = _and([self._doing(i) for i in sorted(his, key=_by_order)])
+        belayed = self.belay(ship, his)
+        ship.note(
+            "notable",
+            "work.belayed",
+            f"Belayed {doing}, by the pilot's order: the captain's comes first, "
+            f"'{self._describe(inst)}'.",
+            ship.name,
+            {"belayed": belayed},
+        )
+
+    def _came_round_meanwhile(self, ship: Ship, inst: Instance) -> bool:
+        """A tack or a wear the helm's judgement ordered for a course, its turn come with the course
+        laid by the helm alone: let go and said so (`navigation.course_laid_meanwhile`; carried
+        fault 571). One ordered by its name is never let go here."""
+        if inst.evo.id not in ("tack", "wear"):
+            return False
+        from freesail.orders.navigation import course_laid_meanwhile
+
+        said = course_laid_meanwhile(ship, inst.params)
+        if said is None:
+            return False
+        self._remove(ship, inst)
+        data = {"evolution": inst.evo.id, "course_deg": inst.params["course_deg"]}
+        ship.note(
+            "notable",
+            "evolution.done_already",
+            f"The {inst.evo.id} is not wanted: {said}.",
+            inst.subject_id,
+            data | {"done_already": True},
+        )
+        # waiting its turn it kept the hands up when the work before it ended (`_box_not_wanted`)
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+        return True
+
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:
         """A tack or a wear ordered for a course, refused when its turn came: the course is held
@@ -1830,6 +1904,8 @@ class Runner:
                 else:
                     self._fail(ship, inst, reason)
                     self._course_held_again(ship, inst)
+                continue
+            if self._came_round_meanwhile(ship, inst):
                 continue
             self._begin(ship, inst)
 
@@ -2026,11 +2102,7 @@ class Runner:
         it to the end. Waiting, it kept the hands up when her heave-to or lie a-try ended (all
         hands work waiting its turn counts, `_after_all_hands`); belayed, its call ends, and they
         are piped down as that end would have piped them."""
-        belayed = self.belay(ship, [inst])
-        words = f"Belayed {self._doing(inst)}: she is hove to."
-        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
-        inst.held_up = inst.held_up or self._want(inst).all_hands
-        self._after_all_hands(ship, inst)
+        self.belay_waiting(ship, inst, f"Belayed {self._doing(inst)}: she is hove to.")
 
     def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
         """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand

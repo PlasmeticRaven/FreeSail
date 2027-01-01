@@ -428,10 +428,16 @@ features:
     kind: anchorage
     name: Carrick Road
     modern: Carrick Roads
-    lat_deg: 50.16307
-    lon_deg: -5.03453
+    # in the middle of the channel between the banks, the chart's 30 m at its datum, with nine and a
+    # half or more for 230 m all round (standard case 7; carried fault 305). It was 50.16307 N
+    # 5.03453 W and 12 fathoms, on the slope of St Mawes bank: 6 m forty metres to the eastward and
+    # 3.5 m at a hundred. A frigate brought there by the pilot with the wind abaft the beam was on
+    # the bank before her hands were at the anchor, and a seventy-four at anchor lay aground on it
+    # over a spring's low water, whatever the wind
+    lat_deg: 50.16200
+    lon_deg: -5.03700
     height_m: 0
-    depth_fathoms: 12
+    depth_fathoms: 16
     bottom: "good holding ground"
     source: "Imray 1874, 'Plymouth to Land's End', p. 90: between St Mawes and Falmouth banks, 7 to 17 fathoms, the channel 320 fathoms wide, the usual anchorage for ships of war; White 1835, p. 27: keep the hawse open, southerly winds throw in much sea"
     says: "Carrick Road, between St Mawes and Falmouth banks, seven to seventeen fathoms, the usual anchorage for ships of war; moored here the hawse must be kept open, for southerly winds throw in much sea."

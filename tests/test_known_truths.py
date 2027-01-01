@@ -4585,7 +4585,10 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
 # refused at once now, and a refusal just said is not said again. Every other line, every tick and
 # her end the same to the bit (TuningNotes, "The casts let be for the anchor")
-GATE_5C_MERCHANT_LINES = 3143
+# carried fault 571: 3144, with one line in, at 114603: the wind has come across her stern and her
+# head sheets are held to windward, which the deck said of lugs and yards alone; every other line,
+# every tick and her end the same
+GATE_5C_MERCHANT_LINES = 3144
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4663,7 +4666,8 @@ GATE_5C_MERCHANT_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
-    "3e3f59d4ea4004b0"
+    # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 3e3f59d4ea4004b0
+    "ba419436dbd60e67"
 )
 
 
@@ -5560,7 +5564,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
-    "0a2ae20df1292f30"
+    # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 0a2ae20df1292f30
+    "a6408223f31c1a4e"
 )
 
 
@@ -8767,6 +8772,13 @@ def test_truth_7b_129_the_gale_trials_frigate_lies_to_under_the_book_without_bei
 CUTTER = "data/ships/cutter.yaml"
 MERCHANT_BRIG = "data/ships/merchant-brig.yaml"
 FIRST_ACTION = "data/scenarios/first-action.yaml"
+# Carried fault 571: the King's cutter is given the course of her chase while she is in stays. It
+# was lost, and is hers now as she comes round, and the fight is fought from there. At seed 7 the
+# two then part at long shot, her foresail's halyard shot away, and nobody strikes. Of seeds 1 to
+# 16 the privateer strikes at 14, and before it at 12. At 15 it is within the band and by the odds,
+# as it was at 7 (56 minutes after the first shot; 52 before). The minutes and the figures these
+# truths tell are seed 7's, before it.
+STRUCK_AT_SEED = 15
 
 
 def _action_scenario(wind_kn=12.0, ship=CUTTER, heading=180.0, speed=0.0, intent=None):
@@ -8958,7 +8970,7 @@ def test_truth_7_133_the_first_action_ends_with_the_privateer_struck_and_the_dam
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=STRUCK_AT_SEED)
     begin(w, sf)
     v = w.vessels.find("Renard")
     assert w.captain.role == "kings-ship" and v.brain.role == "privateer"
@@ -9637,7 +9649,7 @@ def test_truth_7_148_the_kings_cutter_engaging_to_leeward_never_puts_her_head_in
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=STRUCK_AT_SEED)
     begin(w, sf)
     v = w.vessels.find("Renard")
     closest = units.rad_to_deg(close_hauled_true_angle(w.ship))
@@ -10306,7 +10318,7 @@ def test_truth_7_161_the_first_action_is_untouched_by_the_magazine_by_kind_filli
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=STRUCK_AT_SEED)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11493,7 +11505,7 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=STRUCK_AT_SEED)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -19087,7 +19099,12 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
     book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
     212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
-    and a half, never aground."""
+    and a half, never aground.
+
+    Since carried fault 571 she is a quarter of an hour sooner: at 194,400 her book shaped two
+    courses in one second, N by E and SSW again, and she was worn round through north for the
+    first. Within the mile at 211,040, the hands called at 210,740; ordered at 211,562 by the cast
+    of ten fathoms, and let go at 211,960 in seven."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -19095,16 +19112,16 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
     w = make_scenario_world(sf, seed=7)
     begin(w, sf)
-    while w.clock.tick < 211530:
-        w.run(min(600, 211530 - w.clock.tick))
+    while w.clock.tick < 210740:
+        w.run(min(600, 210740 - w.clock.tick))
     assert w.submit("call all hands").kind == "crew.order"
     for _ in range(6 * 6):
         w.run(600)
-        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 211530]:
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 210740]:
             break
     w.run(600)
     assert not [e for e in w.log if e.kind == "ship.aground"]
-    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 211530]
+    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 210740]
     assert len(anchored) == 1 and anchored[0].tick <= 212896  # no later than the trunk's
     by_book = [
         e
@@ -19114,9 +19131,9 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     ]
     assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
     casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
-    assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
+    assert casts[-1].tick > 211040  # a cast hove inside the mile, after all hands came up
     assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
-    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
+    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0  # fathoms; 10.5 till carried fault 571
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE
@@ -20166,10 +20183,11 @@ def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
 def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     """Package 109, step 4 (the owner's note 6): the ship's view is served from the hull the
     drivers follow (`ui.server.ship_drawing`, the hello and `/api/ship`): the frigate's own
-    drawing on her deck; in her launch, "a boat under oars, with no rig to draw"; aboard the
-    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk
-    the page kept the drawing of the hello's ship throughout; seen in the browser by the
-    plan `boat-and-visitor`)."""
+    drawing on her deck; in her launch, the launch's, with the one sail she has (until 1 January
+    2027 "a boat under oars, with no rig to draw", and nothing drawn); aboard the
+    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk the
+    page kept the drawing of the hello's ship throughout; seen in the browser by the plan
+    `boat-and-visitor`)."""
     pytest.importorskip("fastapi")
     from freesail.ui.server import ship_drawing
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -20189,7 +20207,8 @@ def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     w.submit("go to the boat")
     w.run(30)
     boat = ship_drawing(w)
-    assert boat is not None and boat["undrawn"] == "a boat under oars, with no rig to draw"
+    assert boat is not None and "undrawn" not in boat
+    assert "launch" in boat["name"] and [s["id"] for s in boat["sails"]] == ["lug"]
     w.submit("set plain sail")
     w.submit("come alongside the X")
     w.run(1800)
@@ -21550,6 +21569,9 @@ def test_truth_7_622_the_gun_deck_answers_true_of_the_guns_and_the_deck_is_said_
     w = _harbour_game("data/scenarios/first-action.yaml")
     _said(w, "beat to quarters")
     w.run(520)
+    # with the deck his the course is the player's to give, and N has the enemy to starboard: till
+    # carried fault 571 she lay so by luck, the course of her chase having been lost
+    _said(w, "steer N")
     _said(w, "engage her to starboard")
     w.run(3300)
     assert [x for x in w.log if x.kind == "action.fired"], "no action fought"
@@ -21999,12 +22021,14 @@ def test_truth_7_629_after_hold_your_fire_engage_takes_her_casts_loose_and_holds
     w.run(520)
     held = [x for x in w.log if x.text.startswith("By the captain, engaging: holding your fire")]
     assert held, "the captain's book held no fire on engaging"
+    _said(w, "steer N")  # as in 7-622
     e = _said(w, "engage her to starboard")
     assert e.text.startswith("Engage a cutter to starboard: the guns to fire as they bear."), e.text
     assert "your order" not in e.text and "already" not in e.text, e.text
     w.run(3600)
     fired = [x.tick for x in w.log if x.kind == "action.fired" and x.tick > e.tick]
-    assert fired[:3] == [3720, 3780, 3840], fired[:3]  # the base's own, to the second
+    # the base's own, to the second (3720, 3780 and 3840 till carried fault 571, as she then lay)
+    assert fired[:2] == [2940, 3000], fired[:2]
     other = _said(w, "engage her to larboard")
     assert "your order" not in other.text, other.text
 

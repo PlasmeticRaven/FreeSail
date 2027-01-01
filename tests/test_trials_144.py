@@ -2323,9 +2323,10 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        # a figure, baseline 0.866 (band 0.8487 to 0.8833): a long run's last digits are the
-        # machine's
-        _figure("on her station (within 15 miles of Ushant)", "share", 0.866, 3),
+        # a figure, baseline 0.915 (band 0.8967 to 0.9333): a long run's last digits are the
+        # machine's. 0.866 before carried fault 571: her captain shaped for the station with a wear
+        # for the course before it waiting its turn, and was worn away from the one he had given
+        _figure("on her station (within 15 miles of Ushant)", "share", 0.915, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),

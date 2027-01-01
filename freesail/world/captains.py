@@ -3652,9 +3652,13 @@ class Captain(Judgement):
         # conn was the officer's to give (package 58b: the pilot brought her up to wait for
         # the flood to slacken, and the book written again at the weigh carried "the leg",
         # which shaped her back out of the Goulet for the outer mark under the pilot's feet)
+        # the berth is the pilot's word too: "the anchorage" (within 1.8 miles of it, in soundings)
+        # had a brig coming to an anchor in Falmouth's mouth while he conned her on, and with the
+        # way off her she dropped on to the Black Rock (carried fault 566)
         conn = bool(self._business.get("conn_given")) or self._pilot_has_conn()
+        his = ('standing order "the leg"', 'standing order "the anchorage"')
         for line in self.doctrine.book(state):
-            if conn and 'standing order "the leg"' in line:
+            if conn and any(x in line for x in his):
                 continue
             if slots(line) <= set(fills):
                 out.append(fill(line, fills))

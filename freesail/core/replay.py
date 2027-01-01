@@ -403,7 +403,7 @@ AGENT_RULINGS = {
     **dict.fromkeys(("stationed_after_inputs", "made_after_inputs"), SAME),
     **dict.fromkeys(("station", "state", "state_words", "deck", "seatings", "door_seqs"), SAID),
     **dict.fromkeys(("model_name", "door", "last_sample_tick", "acts"), SAID),
-    **dict.fromkeys(("door_note", "stand_by_ends_turn"), THE_CLIENTS),
+    **dict.fromkeys(("door_note", "stand_by_ends_turn", "door_seal"), THE_CLIENTS),
     **dict.fromkeys(("budget_tokens", "reserve_tokens"), THE_CLIENTS),
 }
 
@@ -759,6 +759,7 @@ def replay(
     old_notes = OldNotes(data, station_acts)  # whose journal each older note is in
     i = 0
     j = 0
+    given: set[int] = set()  # the acts given early, inside an `unseat` that is itself an act
 
     # the other hulls' stations a save of this build holds (package 84, step 8): each hull
     # made in the far shape and her stations restored when the first of them is due, as a
@@ -794,9 +795,11 @@ def replay(
             if not left_out.passed_over(world, str(block.get("id") or ""), world.clock.tick):
                 restore_hull(world, block)
 
-    def give_acts(within: tuple[int, str] | None = None) -> None:
+    def give_acts(within: tuple[int, str] | None = None, to_its_release: bool = False) -> None:
         # the stations' acts due here: of this tick, after as many inputs as are given;
-        # `within`, the acts of a station made inside the input about to be given
+        # `within`, the acts of a station made inside the input about to be given;
+        # `to_its_release`, those before the one that releases it: what it wrote and said as
+        # it was stood down, the release itself left to the input that makes it
         nonlocal j
         upto = i if within is None else within[0]
         while (
@@ -806,11 +809,48 @@ def replay(
             and (within is None or station_acts[j].get("station") == within[1])
         ):
             act = station_acts[j]
+            if j in given:
+                if world.station_acts is not None:
+                    world.station_acts.append(dict(act))  # the record, in its own place
+                j += 1
+                continue
+            if to_its_release and (act.get("state") or {}).get("agent.state") == "released":
+                break
+            # an `unseat` that is a station's ACT and no input (the director's own tool): what
+            # the station it stands down wrote and said as it went comes before the order's
+            # own line, as for an input (carried fault 576; the door's reader's mend, VERDICT-58)
+            first = str((act.get("world_order") or {}).get("text") or "")
+            released: list[int] = []
+            for name in _unseated_by(world, {"world_order": first}) if first else ():
+                k = j + 1
+                while (
+                    k < len(station_acts)
+                    and station_acts[k].get("station") == name
+                    and (station_acts[k].get("state") or {}).get("agent.state") != "released"
+                ):
+                    acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+                    given.add(k)
+                    k += 1
+                # its release, which the play made INSIDE the order and the record keeps where
+                # the station's state was next written, perhaps after the director's next act:
+                # given with the order, so that whatever the director does next in the same turn
+                # finds the station released, as it did (the view's reader's edge, VERDICT-51:
+                # the same officer unseated twice in one turn, and the second, refused order
+                # said of a station still held that it was the owner's)
+                while k < len(station_acts) and int(station_acts[k]["tick"]) == int(act["tick"]):
+                    if station_acts[k].get("station") == name:
+                        if (station_acts[k].get("state") or {}).get("agent.state") == "released":
+                            released.append(k)
+                        break
+                    k += 1
             try:
                 acts_mod.give(world, act, driven_station, old_notes, j)
             except Exception:
                 if not _raised_in_play(world, act):
                     raise
+            for k in released:
+                acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+                given.add(k)
             if world.station_acts is not None:
                 world.station_acts.append(dict(act))  # the record, kept for a save of it
             j += 1
@@ -912,6 +952,13 @@ def replay(
                     # a station stood down by its unbinding: its acts inside the input come
                     # where they came, before the binding's own line (package 42)
                     give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
+                for name in _unseated_by(world, inputs[i]) if station_acts else ():
+                    # and a station stood down by an `unseat` given as an input (the owner's
+                    # own, the director's at the console): what it wrote and said as it was
+                    # stood down comes where it came, before the order's own line; its release
+                    # is the order's to make, whose words say whom it stood down (carried
+                    # fault 564: the two lines came the other way round, and the log was another)
+                    give_acts(within=(i + 1, name), to_its_release=True)
                 try:
                     _give(world, inputs[i], i)
                 except Exception:
@@ -1040,6 +1087,13 @@ def replay(
                 start = (records.get(name) or {}).get("stationed_seq")
                 if start is not None:
                     h._start_seq = int(start)
+    if end >= int(data["end_tick"]):
+        # which door holds the key of each station as it is at the save's end (package 152)
+        from freesail.agents.harness import harnesses_of
+
+        seals = {str(r.get("ident")): r.get("door_seal") for r in agent_records(data)}
+        for _hull, h in harnesses_of(world):
+            h.door_seal = str(seals.get(str(h.ident)) or "")
     left_out.end(world, data, road == BY_ACTS)
     return world
 
@@ -1159,6 +1213,32 @@ INPUT_KINDS = frozenset(
         "line",
     }
 )
+
+
+def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
+    """The stations of the seats an input's `unseat:` names, held now; [] for any other input."""
+    text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
+    if not text or not str(text).lstrip().lower().startswith("unseat"):
+        return []
+    from freesail.world import orders as world_orders
+    from freesail.world import seats
+
+    try:
+        keys, _note = seats.unseat_keys(world, world_orders.split_reason(str(text))[0])
+        held = seats._seats(world)
+        out = []
+        for key in keys:
+            # only a seat whose station its own model holds now: the one the order stands
+            # down, as `seats.give_up` itself asks before it stands anybody down. A seat
+            # nobody has filled has no stand-down inside the order, and whatever that station
+            # does after it in the same second is not the order's (the view's reader's must
+            # on 9c6ef321e: a model seated there by hand in that second came before the order)
+            h = seats.holder_of_seat(world, key, held[key])
+            if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
+                out.append(seats._where(key, held[key])[1])
+        return out
+    except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
+        return []
 
 
 def refuse_unknown(data: dict[str, Any], path: str | Path = "") -> None:
@@ -1743,6 +1823,11 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
         # a crewed vessel's own World (package 43): rebound as the parent is
         if getattr(v, "crew", None) is not None:
             _rebind(v.crew, seen)
+    # and the hull that is no vessel's (carried fault 616): an observer's eye, which the names above
+    # do not read where another was followed at the save; she had no chart, and the game stopped
+    # with an error the minute after she was let go
+    for hull in list((getattr(world, "hulls", None) or {}).values()) if is_world else []:
+        _rebind(hull, seen)
     if world.agents:
         # a station loaded from its checkpoint has played its transcript already: it gets
         # a spent `Playback`, as a replayed one has once its replies are given, so that the
@@ -3365,6 +3450,7 @@ def load_report(
                     report.words += heard + movement.in_no_boat_at_load(world)
                     report.words += movement.with_no_captain_at_load(world)
                     report.words += movement.with_a_captain_at_load(world)
+                    acts_mod.settle(world)
                     return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")

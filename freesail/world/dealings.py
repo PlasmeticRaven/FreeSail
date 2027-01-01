@@ -15,11 +15,12 @@ from __future__ import annotations
 import math
 import random
 import re
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from typing import Any
 
 from freesail import units
-from freesail.core.events import Severity
+from freesail.core.events import Event, Severity
 from freesail.world import ordnance
 from freesail.world.geo import Position, bearing_and_distance, destination, distance_words
 from freesail.world.people import Message, Person
@@ -36,7 +37,11 @@ from freesail.world.ports import (
     PILOT_BOARDS_UNDER_KN,
     PILOT_BOARDS_WITHIN_M,
     PILOT_BOX_OFF_S,
+    PILOT_BREAKS_OUT_S,
+    PILOT_CANTED_EYE_RAD,
+    PILOT_CANTED_RAD,
     PILOT_CASTING_M,
+    PILOT_CASTS,
     PILOT_COMES_OFF_OVER_KN,
     PILOT_COMMITTED_S,
     PILOT_COMPANY_M,
@@ -46,6 +51,7 @@ from freesail.world.ports import (
     PILOT_CONN_MARK_M,
     PILOT_CONN_ON_THE_LINE_M,
     PILOT_CONN_TURN_RAD,
+    PILOT_FILLS,
     PILOT_FIX_EVERY_S,
     PILOT_FIX_SIGMA_NM,
     PILOT_HAIL_AGAIN_S,
@@ -55,20 +61,26 @@ from freesail.world.ports import (
     PILOT_JUDGE_WAY_KN,
     PILOT_LEAVE_AGAINST_FREE_KN,
     PILOT_LEAVE_AGAINST_KN,
+    PILOT_LEEWAY_RAD,
     PILOT_LEG_INSIDE_M,
     PILOT_LETS_GO_FACTOR,
     PILOT_LIE_MARGIN_RAD,
     PILOT_LIES_TO_S,
     PILOT_LOOKS_OUT_NM,
+    PILOT_NO_STREAM_MS,
     PILOT_NO_WAY_KN,
     PILOT_OFF_BEYOND_NM,
     PILOT_SAG_LEAST_RAD,
+    PILOT_SAG_OUT_RAD,
     PILOT_SET_WIND_MARGIN_RAD,
+    PILOT_SHEDS_S,
     PILOT_STANDS_OUT_KN,
     PILOT_STEERS_KN,
     PILOT_STREAM_MOST_RAD,
     PILOT_STREAM_WAY_KN,
     PILOT_STRIKES_M,
+    PILOT_SWINGS_S,
+    PILOT_SWUNG_RAD_S,
     PILOT_THICK_AHEAD_S,
     PILOT_THICK_NM,
     PILOT_TRIM_EVERY_S,
@@ -88,6 +100,7 @@ from freesail.world.ports import (
     PILOT_WARN_AGAIN_S,
     PILOT_WARN_AHEAD_S,
     PILOT_WARN_MIN_M,
+    PILOT_WEARS,
     PILOT_WEIGH_AHEAD_S,
     RECRUIT_RATINGS,
     WATERMAN_FARE_POUNDS,
@@ -138,6 +151,15 @@ def _home_of(person: Any) -> str:
 def _is_of(person: Any, home: str | None) -> bool:
     """Whether a person is of that ship; any is, where the ship is not known."""
     return home is None or _home_of(person) == home
+
+
+def _takes_her_back(order: str) -> bool:
+    """Whether an order of her captain's has him conning her again, bound out: to box her off, to
+    weigh, or to bring her to an anchor. He weighed her himself while the pilot waited, and the
+    pilot conned her out with no sail set, and ashore (standard case 7)."""
+    if order.startswith(("come to an anchor", "box her off", "weigh", "get under way")):
+        return True
+    return order.startswith("let go") and ("anchor" in order or "bower" in order)
 
 
 class Dealings:
@@ -264,7 +286,9 @@ class Dealings:
         world = self.world
         if getattr(world, "parent", None) is None:
             return True
-        return any(not h.agent.released for h in (getattr(world, "agents", None) or {}).values())
+        from freesail.agents.agent import holds_now
+
+        return any(holds_now(h) for h in (getattr(world, "agents", None) or {}).values())
 
     # -- the world's ports, read through her (the names a reader of the old `Ports` had) ----
 
@@ -735,12 +759,22 @@ class Dealings:
         world = self.world
         if self.pilot is not None:
             port = self.ports.get(self.pilot_port or "")
+            if verb == "decline the pilot" and port is not None and self.anchored:
+                if not self.pilot_boat_asked:
+                    self.pilot_boat_asked = True
+                    self._launch_cutter(port, "fetch", start=port.shore.position)
+                text = f"Told {self.pilot.name} he is not wanted: his {port.pilot.craft} comes off"
+                return f"{text} for him.", {"port": port.id, "answer": "decline"}, ""
             where = f" of {port.name}" if port is not None else ""
             raise OrderError(
                 f"The pilot, {self.pilot.name}{where}, is aboard already; he is put off at "
                 "the anchor, or outward a mile beyond the outer road."
             )
         cutter = self._cutter()
+        if self.cutter_errand != "bring" and verb != "decline the pilot":
+            port = self.in_port()
+            if port is not None and self._comes_off_to_her_anchor(port):
+                return self._signalled_for_a_pilot(port)
         if cutter is None or self.cutter_errand != "bring":
             why = "no pilot's boat is in sight"
             found = self.nearest()
@@ -755,7 +789,8 @@ class Dealings:
                     )
             raise OrderError(
                 f"There is no pilot to {verb.split()[0]}: {why}. A pilot comes off by day "
-                "to a ship under way in his port's ground, and hails her."
+                "to a ship under way in his port's ground, and hails her; and from the quay to "
+                "one at anchor in it that hails for him."
             )
         port = self.ports[self.cutter_port or ""]
         craft = port.pilot.craft
@@ -791,6 +826,30 @@ class Dealings:
             return text, {"port": port.id, "answer": "take", "wants": wants}, ""
         text = head + (f"; {wants}, as she asks." if wants else ".")
         return text, {"port": port.id, "answer": "take", "wants": wants}, wants
+
+    def _comes_off_to_her_anchor(self, port: Port) -> bool:
+        """Whether a pilot comes off from the quay to her, at anchor in his port: by day, or by
+        night where he does, and to a ship the port is open to."""
+        return (
+            self.pilot_offered
+            and not self._aground()
+            and self.stance(port) not in ("hostile", "closed")
+            and (self.world.daylight == "day" or port.pilot.by_night)
+        )
+
+    def _signalled_for_a_pilot(self, port: Port) -> tuple[str, dict[str, Any], str]:
+        """Her signal for a pilot made at her anchor: his boat puts off with him from the quay, and
+        he boards her with nothing more to answer. The one who brought her in had been paid and gone
+        twenty minutes after she let go, no other was to be had there, and "let the pilot take her
+        out" could not be given (carried fault 336)."""
+        self._launch_cutter(port, "bring", start=port.shore.position)
+        self.cutter_hailed, self.hail_answer = True, "take"
+        self.hail_count, self.hail_tick = 1, self.world.clock.tick
+        cutter = self._cutter()
+        if cutter is not None:
+            cutter.plan = [("company", PILOT_COMPANY_M)]
+        text = f"Made the signal for a pilot: the {port.name} {port.pilot.craft} comes off with him"
+        return f"{text} from the quay.", {"port": port.id, "answer": "take", "wants": ""}, ""
 
     def _in_hand(self, wants: str) -> bool:
         """Whether what the hail asks is in hand already: sail being taken in, reefed or
@@ -934,6 +993,8 @@ class Dealings:
         in the outer road he stays: she waits there for the tide or the wind to go in."""
         if self.pilot_boat_asked or self._ground_speed_kn() > 0.5:
             return
+        if not self.pilot_inward:
+            return  # come off to take her out, he stays till she sails or he is told
         if self.conn and self.conn_wait is not None:
             return  # brought up by him to wait for the stream (package 58b): not his berth
         pos = self.world.position
@@ -1172,7 +1233,8 @@ class Dealings:
         if self.pilot is None or self.pilot_port not in self.ports:
             raise OrderError(
                 "No pilot is aboard to take her; a pilot comes off by day to a ship under way "
-                "in his port's ground, and hails her."
+                "in his port's ground, and hails her, and from the quay to one at anchor in it "
+                "that hails for him ('hail the pilot')."
             )
         port = self.ports[self.pilot_port]
         pos = world.position
@@ -1201,6 +1263,8 @@ class Dealings:
         self.conn_wait_refused = None
         self.conn_looked = self.conn_trim_off = None
         self.conn_shut = False
+        # bound out he may lie an hour before his first order, and his captain may have her before
+        self.conn_order_tick = None if inward else world.clock.tick
         self.conn = True
         self._his_boat_sent_back(port)
         if pos is not None:
@@ -1217,14 +1281,14 @@ class Dealings:
         return words
 
     def _outward_marks(self, port: Port) -> list[tuple[str, Position]]:
-        """The pilot's marks outward: his channel's from the anchorage, and the track to sea. The
-        channel's are the port's `out`, or, where the track to sea begins across the land or a
-        shoal from the anchorage (Ferrol, Setúbal), the marks he comes in by, taken backward."""
+        """The pilot's marks outward: the track to sea, and, where it begins across the land, a
+        rock or a shoal from the anchorage (Falmouth, Ferrol, Setúbal), the marks he comes in by
+        before it, taken backward."""
         road = (port.outer_road.name, port.outer_road.position)
         marks = self._track_marks(port, "to_sea") or [road]
-        channel = self._track_marks(port, "out")
+        channel: list[tuple[str, Position]] = []
         berth = port.anchorage.position
-        if not channel and not self._way_open(berth, marks[0][1]):
+        if not self._way_open(berth, marks[0][1]):
             _, begins = bearing_and_distance(berth, marks[0][1])
             channel = [
                 m
@@ -1236,9 +1300,14 @@ class Dealings:
             # his port's marks end at its road: he takes her on by his course out to where he is
             # put off, and does not haul her back to the road to say "this is the berth"
             off = (PILOT_OFF_BEYOND_NM + 0.5) * units.NAUTICAL_MILE
-            sea = destination(marks[0][1], port.pilot.course_out_deg, off)
-            if self._way_open(marks[0][1], sea):
-                marks.append(("the offing", sea))
+            # by the open way nearest his course out: at Corunna that course runs on the land, and
+            # he weighed her from the road, gave her up in the road, and she stood on to the shore
+            for points in (0, *(s * k for k in range(1, 9) for s in (1, -1))):
+                out = port.pilot.course_out_deg + 11.25 * points
+                sea = destination(marks[0][1], out % 360.0, off)
+                if self._way_open(marks[0][1], sea):
+                    marks.append(("the offing", sea))
+                    break
         return marks
 
     def inward_track(self, port: Port) -> list[tuple[str, Position]]:
@@ -1326,6 +1395,76 @@ class Dealings:
                 )
         return [*joining, *track]
 
+    def _submit(self, order: str, said: str, routine: bool = False) -> Event:
+        """An order of the pilot's: what it starts is marked his (`_his_work_ends`)."""
+        runner = (getattr(self.world.ship, "extra", None) or {}).get("evolutions")
+        with runner.for_the_pilot() if runner is not None else nullcontext():
+            return self.world.submit(order, actor=PILOT_ACTOR, said=said, routine=routine)
+
+    def _his_work_ends(self, by_word: bool) -> str:
+        """The captain takes her back: what the pilot had ordered and is not begun ends with his
+        conn, and the anchor, if it holds still, is not weighed; and his captain is told what has
+        ended, what is in hand, and how she is. He said "I have her" ten minutes before she struck,
+        and the wear the pilot had queued began seven minutes after (standard case 7).
+
+        `by_word`: by `I have the conn` itself, and not by an order of his own to the helm, which
+        has given her another course already."""
+        from freesail.evolutions.runner import PILOTS_WORK
+        from freesail.orders.errors import join_names
+        from freesail.orders.navigation import COURSE_MANOEUVRES, COURSE_PENDING
+
+        ship = self.world.ship
+        extra = getattr(ship, "extra", None) or {}
+        runner, tackle = extra.get("evolutions"), extra.get("ground_tackle")
+        if runner is None:
+            return ""
+        rides = tackle is not None and tackle.at_anchor()
+        ends, goes_on = [], []
+        for work in runner.work():
+            # a wear of the helm's own judging, for a course he had given it, is his as well
+            for_his_course = work.evo.id in COURSE_MANOEUVRES and work.given is None
+            if not (work.params.get(PILOTS_WORK) or for_his_course):
+                continue
+            work.params[PILOTS_WORK] = True
+            ended = work.waiting or (rides and work.evo.id == "get_under_way")
+            (ends if ended else goes_on).append(work)
+
+        def named(works: list[Any]) -> str:
+            doing = (
+                "bracing the yards" if w.evo.id == "brace" else runner._doing(w) for w in works
+            )
+            return join_names(list(dict.fromkeys(doing)), "and", limit=4)
+
+        said = []
+        if ends:
+            what = named(ends)
+            runner.belay(ship, ends)
+            said.append(f"What he had ordered is belayed: {what}.")
+        if by_word and extra.pop(COURSE_PENDING, None) is not None:
+            said.append("The course he had held for her is let go.")
+        if rides:
+            said.append("She rides to her anchor still.")
+            return " ".join(said)
+        weighs = next((w for w in goes_on if w.evo.id == "get_under_way"), None)
+        if weighs is not None:
+            goes_on.remove(weighs)
+            casting = weighs.script.phase == "cast"
+            does = f"she is casting on the {weighs.script.tack} tack"
+            said.append(f"The anchor is aweigh, and {does if casting else 'the hands are at it'}.")
+        if goes_on:
+            said.append(f"The hands are still {named(goes_on)}.")
+        dyn = getattr(ship, "dyn", None)
+        if dyn is not None:
+            knots = units.ms_to_knots(float(dyn.u))
+            how = "has no way on her" if abs(knots) < 0.5 else f"goes ahead at {knots:.0f} knots"
+            if knots <= -0.5:
+                how = f"goes astern at {-knots:.0f} knots"
+            steers = ""
+            if dyn.helm_mode.value == "heading":
+                steers = f", and the helm has {units.format_heading(float(dyn.target_heading))}"
+            said.append(f"She {how}{steers}.")
+        return " ".join(said)
+
     def take_conn_back(self, why: str = "") -> str:
         """`I have the conn`: the officer takes her back from the pilot, who stands by and
         still warns of his water."""
@@ -1333,9 +1472,17 @@ class Dealings:
 
         if not self.conn:
             raise OrderError("The pilot has not the conn; she is yours already.")
+        told = self._his_work_ends(by_word=True)
         self._conn_off(why or "the conn taken back")
         name = self.pilot.name if self.pilot is not None else "the pilot"
-        return f"I have the conn; {name} stands by and will still warn of his water."
+        text = f"I have the conn; {name} stands by and will still warn of his water."
+        return f"{text} {told}".rstrip()
+
+    def _captain_has_her(self) -> None:
+        """An order of her captain's to the helm has taken her back."""
+        told = self._his_work_ends(by_word=False).rstrip(".")
+        why = "you have her, sir (the helm was given another course)"
+        self._conn_off(f"{why}. {told}" if told else why)
 
     def _conn_off(self, why: str, said: bool = True) -> None:
         self.conn = False
@@ -1390,17 +1537,18 @@ class Dealings:
                     if book:
                         self.conn_bearing = None
                         continue
-                    self._conn_off("you have her, sir (the helm was given another course)")
+                    self._captain_has_her()
                     return
                 if e.kind == "order.accepted":
                     order = str((e.data or {}).get("order") or "")
                     if order.split(" ")[:1] in (["tack"], ["wear"], ["heave"], ["steer"]) or (
                         order.startswith(("keep her", "shape a course", "put her about"))
+                        or (not self.conn_inward and _takes_her_back(order))
                     ):
                         if book:
                             self.conn_bearing = None
                             continue
-                        self._conn_off("you have her, sir (the helm was given another course)")
+                        self._captain_has_her()
                         return
         if self.conn_wait is not None:
             # waiting for the stream or the wind (package 58b, item 6): at anchor he looks at
@@ -1415,9 +1563,8 @@ class Dealings:
                 # it was refused her, or given up: he does not wait for an anchor that is not
                 # coming (the frigate drove two miles up the Road so, and nobody gave an order)
                 self.conn_wait, self.conn_wait_refused = None, now
-                world.submit(
+                self._submit(
                     "set the topsails",
-                    actor=PILOT_ACTOR,
                     said="The pilot: we cannot bring her up here; get the topsails on her, sir",
                 )
                 return
@@ -1497,6 +1644,9 @@ class Dealings:
                     )
                     self._conn_off("her berth is under her", said=False)
                     return
+                # the next looked at as the first was, before her reach of it is asked: at Civita
+                # Vecchia he left both marks at once, and stood across the mole
+                self._marks_behind(pos, now)
                 continue
             # leg by leg (package 45c): he cons her along the leg from the mark before,
             # for a point on it a little ahead of her, and not straight for the mark from
@@ -1509,6 +1659,8 @@ class Dealings:
             kept_off = self._conn_keep_off(port, pos, brg, dist)
             if kept_off is not None:
                 wanted, words = kept_off[0], f"{words}, leaving {kept_off[1]}"
+                if not self.conn_inward:
+                    wanted = self._clear_of_it(pos, math.radians(brg), wanted)
             # the line is the one she is to make good over the ground; he allows for the
             # stream across it (package 45c: in the Goulet's flood the schooner, conned for
             # her mark by its bearing at two knots through the water, was set bodily onto
@@ -1640,7 +1792,10 @@ class Dealings:
         The way not open, and open from the mark, he stands on till she is up to it: two cables
         short of the mark east of the Black Rock the frigate was steered for the outer road across
         the rock (standard case 7)."""
-        if self.conn_inward or (self.conn_looked is not None and now - self.conn_looked < 60):
+        if self.conn_inward:
+            self._turns_back_no_more(pos)
+            return
+        if self.conn_looked is not None and now - self.conn_looked < 60:
             return
         from freesail.world.sights import greenwich_time
 
@@ -1710,18 +1865,24 @@ class Dealings:
         run: float,
         abeam_m: float = PILOT_WARN_ABEAM_M,
         keel_m: float = PILOT_UNDER_KEEL_M,
+        tide_m: float | None = None,
+        past_m: float = 0.0,
     ) -> bool:
         """Water for her along a run from `a`, and no danger within `abeam_m` of it with less
-        over it than she wants, `keel_m` beneath her keel."""
+        over it than she wants, `keel_m` beneath her keel: now, or with `tide_m` of tide. With
+        `past_m`, dangers so far beyond the run's end are asked too, which reach back over it: the
+        middle of the fort at Messina lay a ship's length past where the cast would leave her."""
         chart = getattr(self.world, "chart", None)
         if chart is None:
             return True
-        tide = float(getattr(self.world, "tide_height_m", 0.0) or 0.0)
+        now = float(getattr(self.world, "tide_height_m", 0.0) or 0.0)
+        tide = now if tide_m is None else tide_m
         hull = getattr(self.world.ship, "hull", None)
         wants = (float(hull.spec.draught_m) if hull is not None else 0.0) + keel_m
-        if chart.dangers_ahead(a, bearing, run, abeam_m, tide, wants):
+        found = chart.dangers_ahead(a, bearing, run + past_m, abeam_m, tide, wants)
+        if any(along - max(f.extent_m, units.CABLE) - abeam_m <= run for f, along, *_ in found):
             return False
-        return self._run_has_water(a, bearing, run, keel_m)
+        return self._run_has_water(a, bearing, run, keel_m + now - tide)
 
     def _run_has_water(
         self, a: Position, bearing: float, run: float, keel_m: float = PILOT_UNDER_KEEL_M
@@ -1774,7 +1935,11 @@ class Dealings:
         other = units.wrap_2pi(wind_from - sign * closest)
         # the tack she is on, unless its lie is more than eight points from the course he
         # wants and the other tack's is not (package 58b: cast the wrong way from her anchor,
-        # she was given the lie of her own tack, away from his mark, and worn by turns)
+        # she was given the lie of her own tack, away from his mark, and worn by turns); but for
+        # the offing, his last mark bound out, she stands on while she has water ahead
+        # (`_on_the_clear_tack`): from Almería she was put about for the shore again
+        if not self.conn_inward and self.conn_i == len(self.conn_track) - 1:
+            return lie
         if abs(units.wrap_pi(lie - wanted)) > math.pi / 2.0 >= abs(units.wrap_pi(other - wanted)):
             return other
         return lie
@@ -1825,19 +1990,24 @@ class Dealings:
         wind_from = units.wind_direction_from(vx - wx, vy - wy)
         closest = close_hauled_true_angle(ship) + PILOT_LIE_MARGIN_RAD
         x = units.wrap_pi(wanted - wind_from)
-        if abs(x) >= closest:
+        # bound out, her leeway is reckoned and a small sag looked at: on a leg seven points from
+        # the wind she made eleven degrees of leeway, out of the channel on to the Lugo rock
+        leeway = 0.0 if self.conn_inward else PILOT_LEEWAY_RAD
+        if abs(x) >= closest + leeway:
             return True, b
-        heading = units.wrap_2pi(wind_from + (1.0 if x >= 0.0 else -1.0) * closest)
-        east, north = way * math.sin(heading) + wx, way * math.cos(heading) + wy
+        through = units.wrap_2pi(wind_from + (1.0 if x >= 0.0 else -1.0) * (closest + leeway))
+        east, north = way * math.sin(through) + wx, way * math.cos(through) + wy
         made = math.atan2(east, north)
         sag = units.wrap_pi(made - line)
-        if abs(sag) < PILOT_SAG_LEAST_RAD:
+        if abs(sag) < (PILOT_SAG_LEAST_RAD if self.conn_inward else PILOT_SAG_OUT_RAD):
             return True, b
         if abs(sag) >= math.pi / 3.0 or chart is None:
             return False, b
         run = length / math.cos(sag)
         made_deg = math.degrees(made) % 360.0
-        clear = self._run_clear(a, made_deg, run)
+        # (bound out, by the water there will be: at Alderney the tide fell two feet meanwhile)
+        berth = (PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M, self._tide_at(a, when_ut))
+        clear = self._run_clear(a, made_deg, run, *(() if self.conn_inward else berth))
         return clear, destination(a, made_deg, run)
 
     def _wants_the_tide(self, a: Position, b: Position, when_ut: datetime) -> bool:
@@ -1945,9 +2115,43 @@ class Dealings:
             else:
                 self.conn_wait_for = None
         foul = self._foul_leg(pos, now_ut)
+        if foul is not None and self._goes_straight_for_the_next(pos, foul, now_ut):
+            self.conn_judged = (self.conn_i, now, said)
+            foul = self._foul_leg(pos, now_ut)
         if foul is None:
             return False
         return self._bring_up_to_wait(port, pos, now, now_ut, foul, said)
+
+    def _goes_straight_for_the_next(self, pos: Position, foul: int, when_ut: datetime) -> bool:
+        """Bound in, the mark in hand left for the one after it, the way on from it being foul for
+        her and she makes the next from where she is by an open way. With the wind at E she does not
+        lie from Falmouth's outer road for the mark in the eastern channel, and does from a mile to
+        the southward: he brought her up outside to wait for the wind."""
+        if not self.conn_inward or foul != self.conn_i + 1:
+            return False
+        there = self.conn_track[foul][1]
+        if not self._leg_made(pos, there, when_ut)[0] or not self._way_open(pos, there):
+            return False
+        self.conn_i, self.conn_leg_from = foul, pos
+        return True
+
+    def _turns_back_no_more(self, pos: Position) -> None:
+        """Bound in, a mark from which she would turn back more than eight points for the next is
+        for ships from its other side: he leaves it as soon as she makes the next by an open way.
+        Come to Falmouth from the eastward she was taken past the eastern channel's mark to the
+        outer road, and from there across the Black Rock (carried fault 566)."""
+        from freesail.world.sights import greenwich_time
+
+        when = greenwich_time(self.world)
+        while self.conn_i < len(self.conn_track) - 1:
+            mark, after = (self.conn_track[self.conn_i + k][1] for k in (0, 1))
+            to_it, _ = bearing_and_distance(pos, mark)
+            onward, _ = bearing_and_distance(mark, after)
+            if abs(units.wrap_pi(math.radians(onward - to_it))) <= math.pi / 2.0:
+                return
+            if not self._way_open(pos, after) or not self._leg_made(pos, after, when)[0]:
+                return
+            self.conn_i, self.conn_leg_from = self.conn_i + 1, pos
 
     def _waiting_words(self, foul: int, now_ut: datetime) -> tuple[str, str]:
         """(why the leg will not serve, in his words; the stream's word, flood or ebb)."""
@@ -1971,14 +2175,46 @@ class Dealings:
         if not self.conn_inward and self._wants_the_tide(start, mark, now_ut):
             return f"there is not water for her yet to {words}", "water"
         if not self.conn_inward and self._foul_leg(self.world.position, now_ut) is None:
-            return f"the {flood} would set her in again before she has way on her", flood
+            if self._sets_her_in(self.world.position, now_ut):
+                return f"the {flood} would set her in again before she has way on her", flood
+            over = self._over_what(self.world.position, now_ut)
+            if over is not None:
+                return f"my way to {over[0]} lies over {over[1]}", "over"
+            return f"she has no room here to cast and come round for {words}, {wind_words}", "room"
         stream = f"the {flood} running {rate_words(knots)}" if knots >= 0.25 else "slack water"
         return f"she will not lie up for {words} with {stream} and {wind_words}", flood
 
     def _serves(self, pos: Position, when_ut: datetime) -> bool:
         """Whether his legs will be made good from `pos` at `when_ut`; and outward, that the
-        stream does not set her in again before she has gathered way (`_sets_her_in`)."""
-        return self._foul_leg(pos, when_ut) is None and not self._sets_her_in(pos, when_ut)
+        stream does not set her in again before she has gathered way (`_sets_her_in`), and that she
+        has room to cast and come round to them (`_tack_to_weigh`)."""
+        if self._foul_leg(pos, when_ut) is not None or self._sets_her_in(pos, when_ut):
+            return False
+        return self.conn_inward or (
+            self._over_what(pos, when_ut) is None
+            and self._tack_to_weigh(pos, when_ut, False) is not None
+        )
+
+    def _over_what(self, pos: Position, when_ut: datetime) -> tuple[str, str] | None:
+        """(the first mark of his way out that she cannot come to by the straight line from the one
+        before, the water as it is at `when_ut`; what lies on it): None when his way is clear, as
+        far as he takes her. He weighed from Ajaccio with the Citadel Rock on the line to his mark,
+        warned of it at four cables, and put her on it."""
+        chart = getattr(self.world, "chart", None)
+        if chart is None:
+            return None
+        start, tide = pos, self._tide_at(pos, when_ut)
+        wants = float(self.world.ship.hull.spec.draught_m) + PILOT_STRIKES_M
+        for words, mark in (m[:2] for m in self.conn_track[self.conn_i :]):
+            if self._beyond_his_road(start):
+                return None
+            brg, run = bearing_and_distance(start, mark)
+            run = min(run, PILOT_LOOKS_OUT_NM * units.NAUTICAL_MILE)
+            if not self._run_clear(start, brg, run, PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M, tide):
+                met = chart.dangers_ahead(start, brg, run, PILOT_CONN_AT_MARK_M, tide, wants)
+                return words, met[0][0].name if met else "shoal water"
+            start = mark
+        return None
 
     def _sets_her_in(self, pos: Position, when_ut: datetime) -> bool:
         """Bound out, a stream against his first leg at `when_ut` of more than he weighs in: "a
@@ -1990,7 +2226,9 @@ class Dealings:
             return False
         brg, length = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
         line = math.radians(brg)
-        wx, wy = self._stream_at(destination(pos, brg, length / 2.0), when_ut)
+        # where she gathers way, and not the middle of a leg nine miles long
+        near = destination(pos, brg, min(length / 2.0, PILOT_CASTING_M))
+        wx, wy = self._stream_at(near, when_ut)
         against = -(wx * math.sin(line) + wy * math.cos(line))
         wind = getattr(self.world, "wind", None)
         free = wind is not None and (
@@ -2004,7 +2242,7 @@ class Dealings:
         self, pos: Position, now_ut: datetime, flood: str
     ) -> tuple[datetime | None, str]:
         """(the hour from which it will serve, within `PILOT_WAIT_HORIZON_H`; what he waits
-        for, in his words)."""
+        for, in his words, or that he will not take her)."""
         from freesail.world.tide import time_words
 
         for k in range(1, int(PILOT_WAIT_HORIZON_H * 3600 // PILOT_WAIT_AHEAD_S) + 1):
@@ -2012,8 +2250,14 @@ class Dealings:
             if self._serves(pos, t):
                 local = t + (self.world.clock.ship_time - now_ut)
                 hour = time_words(local.hour + local.minute / 60.0)
-                what = "water" if flood == "water" else f"the {flood} to slacken"
+                wet = flood in ("water", "over")
+                if flood == "room":  # to cast in: more water over the shoal, or less stream
+                    wet = self._tide_at(pos, t) > self._tide_at(pos, now_ut) + 0.1
+                    flood = "stream"
+                what = "water" if wet else f"the {flood} to slacken"
                 return t, f"wait for {what}, about {hour}"
+        if flood == "over":
+            return None, "do not take her over it: no tide serves for it"
         return None, "wait for the wind to serve"
 
     def _bring_up_to_wait(
@@ -2047,9 +2291,8 @@ class Dealings:
             return False
         when, wait = self._waits_for(pos, now_ut, flood)
         depth_words = f"{fathoms:.0f} fathoms"
-        e = world.submit(
+        e = self._submit(
             "come to an anchor",
-            actor=PILOT_ACTOR,
             said=f"The pilot: {why}; we bring her up here in {depth_words} and {wait}, sir",
         )
         if e.kind == "order.rejected":
@@ -2061,6 +2304,7 @@ class Dealings:
             "mark": self.conn_track[foul][0],
             "until": None if when is None else when.isoformat(),
             "weighing": False,
+            "words": f"{why}; we lie here and {wait}",
         }
         self._record(
             Severity.NOTABLE,
@@ -2086,16 +2330,24 @@ class Dealings:
         )
 
     def _room_to_swing(self, pos: Position) -> bool:
-        """Water for her at the lowest of the tide half a cable off all round: off Tangier she was
-        brought up with the shoal under her quarter, and swung on to it."""
-        chart = getattr(self.world, "chart", None)
+        """Water for her at the lowest of the tide over all her swinging circle, and no danger on
+        it, by the rule every berth of the game's is chosen by (`regimes.floats_on_her_circle`); and
+        half a cable off all round, for she runs on while she comes to. Off Tangier she was brought
+        up with the shoal under her quarter, and swung on to it; and in the road of Falmouth a cable
+        to windward of the Black Rock, and swung on to that (carried fault 581)."""
+        from freesail.world.regimes import figures_of_ship, floats_on_her_circle
+
+        chart, tide = getattr(self.world, "chart", None), getattr(self.world, "tide", None)
         if chart is None:
             return True
-        wants = float(self.world.ship.hull.spec.draught_m) + PILOT_UNDER_KEEL_M
+        figures = figures_of_ship(self.world.ship)
+        wants = figures.draught_m + PILOT_UNDER_KEEL_M
         round_her = (
             chart.depth_at(destination(pos, 45.0 * k, 0.5 * units.CABLE)) for k in range(8)
         )
-        return all(d is not None and float(d) >= wants for d in round_her)
+        return all(d is not None and float(d) >= wants for d in round_her) and (
+            floats_on_her_circle(chart, tide, pos, figures, PILOT_UNDER_KEEL_M)
+        )
 
     def _his_boat_sent_back(self, port: Port) -> None:
         """He has the ship again, and the boat he asked for at her anchor is not wanted: she
@@ -2123,7 +2375,9 @@ class Dealings:
 
         world = self.world
         ship = world.ship
-        if self._under_sail() or self._ahead_kn() >= PILOT_NO_WAY_KN or gathering_way(ship):
+        if self.conn_inward or self._under_sail():
+            return False  # (his way in stands as it was: Plymouth's lies close by the Knap)
+        if self._ahead_kn() >= PILOT_NO_WAY_KN or gathering_way(ship):
             return False
         wait = self.conn_wait_refused
         if wait is not None and now - wait < PILOT_WAIT_LOOK_S:
@@ -2137,7 +2391,7 @@ class Dealings:
             then = "we bring her up, and weigh with her topsails set, sir"
         else:
             order, then = "set the topsails", "get the topsails on her, sir"
-        e = world.submit(order, actor=PILOT_ACTOR, said=f"The pilot: she has no way on her; {then}")
+        e = self._submit(order, said=f"The pilot: she has no way on her; {then}")
         if order == "come to an anchor" and e.kind != "order.rejected":
             self._wait_from(now)
         else:
@@ -2170,8 +2424,11 @@ class Dealings:
                 self.conn_jib = False
                 self.conn_brailed = False
             return False
-        if self.conn_inward:
-            return False  # (he has lost nobody by it, and his way in stands as it was)
+        if self.conn_inward and since is None:
+            self.conn_no_way = now if self._under_sail() else None
+            return False
+        if self.conn_inward and not (self._ahead_kn() < 0.0 and now - since >= PILOT_BOX_OFF_S):
+            return False  # his way in stands as it was, but for a ship that lies in irons
         casting = gathering_way(ship)  # and no course is given her over it
         if not casting and (not self._under_sail() or manoeuvre_in_hand(ship) is not None):
             return False
@@ -2186,9 +2443,8 @@ class Dealings:
                 return True
         elif self._ahead_kn() < 0.0 and now - since >= PILOT_BOX_OFF_S:
             self.conn_no_way = now
-            world.submit(
+            self._submit(
                 "box her off",
-                actor=PILOT_ACTOR,
                 said="The pilot: she lies going astern and will not pay off; box her off, sir",
             )
             return True
@@ -2225,15 +2481,15 @@ class Dealings:
         the wind again, off St Anthony's Head and off Valletta."""
         from freesail.evolutions.scripts import head_sails, spankers_set
 
-        world, ship = self.world, self.world.ship
+        ship = self.world.ship
         if not self.conn_brailed and spankers_set(ship):
             said = "The pilot: brail up the spanker till she is clear"
-            e = world.submit("take in the spanker", actor=PILOT_ACTOR, said=said)
+            e = self._submit("take in the spanker", said=said)
             self.conn_brailed = e.kind != "order.rejected"
         if not self.conn_jib and not head_sails(ship) and "jib" in ship.sails:
             self.conn_jib = True
             said = "The pilot: set the jib, to hold her head off the wind"
-            world.submit("set the jib", actor=PILOT_ACTOR, said=said)
+            self._submit("set the jib", said=said)
 
     def _wait_from(self, now: int) -> None:
         """His wait at an anchor begun, the water to be looked at at once."""
@@ -2261,10 +2517,10 @@ class Dealings:
         wait = self.conn_wait or {}
         world = self.world
         if wait.get("weighing"):
-            if now - int(wait.get("weighing_tick") or now) < PILOT_WAIT_WEIGH_S:
+            if now - int(wait.get("weighing_tick", now)) < PILOT_WAIT_WEIGH_S:
                 return
             wait["weighing"] = False  # the weighing never came: he looks again
-        if now - int(wait.get("look") or now) < PILOT_WAIT_LOOK_S:
+        if now - int(wait.get("look", now)) < PILOT_WAIT_LOOK_S:
             return
         tackle = (getattr(world.ship, "extra", None) or {}).get("ground_tackle")
         riding = tackle.riding_by() if tackle is not None else None
@@ -2272,10 +2528,27 @@ class Dealings:
             riding is None
             or not riding.brought_up
             or riding.dragging
-            or self._ground_speed_kn() > 0.5
             or self._anchoring()
         ):
             return  # not yet brought up: he looks when she rides
+        sheers = self._ground_speed_kn() > 0.5
+        if sheers and self.conn_inward:
+            return
+        # (on ninety fathoms of cable she sheers about for the better part of an hour, and he said
+        # nothing of it)
+        swings = sheers or abs(float(world.ship.dyn.r)) > PILOT_SWUNG_RAD_S
+        if swings and not self.conn_inward and now - int(wait.get("since", now)) < PILOT_SWINGS_S:
+            # by how she lies to the stream he judges how she will cast
+            if not wait.get("said", True):
+                wait["said"] = "she swings"
+                self._record(
+                    Severity.NOTABLE,
+                    "port.pilot_waits",
+                    "The pilot: she is swinging to the tide yet; I will see how she lies to it "
+                    "before we weigh, sir.",
+                    {"port": port.id, "waits": True, "mark": wait.get("mark")},
+                )
+            return
         wait["look"] = now
         from freesail.world.sights import greenwich_time
 
@@ -2289,23 +2562,18 @@ class Dealings:
         if not self._serves(pos, under_way_at):
             self._say_what_he_waits_for(port, pos, under_way_at)
             return
-        wind = getattr(world, "wind", None)
         brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
         heading = math.radians(brg)
-        tack = "starboard"
-        if wind is not None:
-            wind_from = float(wind.direction_from)
-            tacks = ["starboard", "larboard"]
-            if units.wrap_pi(wind_from - heading) < 0.0:
-                tacks.reverse()
-            # the tack his course wants, if she has water to cast on it: two cables to windward
-            # of the Black Rock it stood her at the rock till she had way to bear up (standard
-            # case 7)
-            tack = next((t for t in tacks if self._room_to_cast(pos, t, wind_from)), tacks[0])
+        tack = self._tacks_for(heading)[0]
+        if not self.conn_inward:
+            cast = self._tack_to_weigh(pos, under_way_at, True)
+            if cast is None:
+                self._say_what_he_waits_for(port, pos, under_way_at)
+                return
+            tack = cast
         point = units.point_name(heading)
-        e = world.submit(
+        e = self._submit(
             f"get under way on the {tack} tack and steer {point}",
-            actor=PILOT_ACTOR,
             said=f"The pilot: the {'stream' if self.conn_inward else 'tide'} will serve for "
             f"{wait.get('mark', 'my track')} by the time she has weighed; we weigh and take her "
             f"{'in' if self.conn_inward else 'out'}",
@@ -2318,37 +2586,239 @@ class Dealings:
             # half an hour, not at every look
             wait["look"] = now + PILOT_WAIT_REFUSED_S - PILOT_WAIT_LOOK_S
 
+    def _clear_of_it(self, pos: Position, line: float, kept: float) -> float:
+        """Bound out, the course to keep off a danger on the `line` to his mark: the nearest to it,
+        by points from two to eight and the side of `kept` first, that gives her a clear run; `kept`
+        where none does. In the bight at Gaeta she was steered two points off towards the deeper
+        water, which lay beyond the spit, and struck on it (standard case 7)."""
+        side = math.copysign(units.POINT, units.wrap_pi(kept - line))
+        for points in (n * k for n in range(2, 9) for k in (1, -1)):
+            course = units.wrap_2pi(line + points * side)
+            if self._run_clear(pos, math.degrees(course), PILOT_CASTING_M):
+                return course
+        return kept
+
     def _on_the_clear_tack(self, pos: Position, lies: float) -> float:
         """Bound out as near as she will lie: her course on the other tack where the one nearer
-        his mark would strike within the run he looks at, and the other is clear.
+        his mark would strike within the run he looks at, and the other is clear; each as she makes
+        it good, her leeway with it (at Alderney she was put about for a shoal she was weathering).
         To windward for the outer road she was stood into the Black Rock (standard case 7)."""
         wind = getattr(self.world, "wind", None)
-        run = (PILOT_CASTING_M, PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M)
-        if wind is None or self._run_clear(pos, math.degrees(lies), *run):
+        if wind is None:
             return lies
         wind_from = _wind_from_over_the_water(self.world, wind)
         other = units.wrap_2pi(2.0 * wind_from - lies)
-        return other if self._run_clear(pos, math.degrees(other), PILOT_CASTING_M) else lies
 
-    def _room_to_cast(self, pos: Position, tack: str, wind_from: float) -> bool:
-        """Water, and no danger, where she stands while she gathers way on a tack: by the wind."""
-        side = -1.0 if tack == "starboard" else 1.0
-        head = math.degrees(wind_from + side * 6.0 * units.POINT) % 360.0
-        return self._run_clear(pos, head, PILOT_CASTING_M)
+        def clear(heading: float, *berth: float) -> bool:
+            leeway = math.copysign(PILOT_LEEWAY_RAD, units.wrap_pi(heading - wind_from))
+            return self._run_clear(pos, math.degrees(heading + leeway), PILOT_CASTING_M, *berth)
+
+        if clear(lies, PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M):
+            return lies
+        return other if clear(other) else lies
+
+    def _tacks_for(self, course: float) -> tuple[str, str]:
+        """The tack a course (radians) lies on, and the other."""
+        wind = getattr(self.world, "wind", None)
+        if wind is None or units.wrap_pi(float(wind.direction_from) - course) >= 0.0:
+            return "starboard", "larboard"
+        return "larboard", "starboard"
+
+    def _tack_to_weigh(self, pos: Position, when_ut: datetime, as_she_lies: bool) -> str | None:
+        """The tack he has her cast on from her anchor, bound out: the one his first course lies
+        on, or else the other, where there is water for her and no danger in all the ground she
+        covers till she is on that course (`_room_to_cast`); None where neither has it, and he does
+        not weigh. In Carrick Road with the wind at W she was cast away from her course and worn
+        for it on to the mud (standard case 7).
+
+        `as_she_lies`: canted by the stream (`_canted`) she is cast the way she lies, and no other;
+        or there must be room both ways. By the wind she must be cast on the tack of his course: on
+        the other she was aback and boxed off by turns (Falmouth, the wind at SW by W)."""
+        brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
+        course = math.radians(brg)
+        on_it, other = self._tacks_for(course)
+        wind = getattr(self.world, "wind", None)
+        free = wind is not None and (
+            abs(units.wrap_pi(course - float(wind.direction_from))) >= 8.0 * units.POINT
+        )
+        room = {t: False for t in (on_it, other)}
+        for tack in (on_it, other):
+            if tack == on_it or free:
+                at = self._room_to_cast(pos, tack, tack == on_it, when_ut)
+                # and his legs serve from there: at Alderney, from two cables to leeward and ahead
+                # of her berth, the shoal lay on the course she could lie
+                room[tack] = (
+                    at is not None
+                    and self._foul_leg(at, when_ut) is None
+                    and self._joins_his_line(pos, at, self._tide_at(pos, when_ut))
+                )
+        lies, surely = self._canted(pos, when_ut) if as_she_lies else (None, False)
+        if surely:
+            return lies if room[lies] else None
+        return next((t for t in (on_it, other) if room[t] and room[lies or t]), None)
+
+    def _joins_his_line(self, pos: Position, at: Position, tide_m: float) -> bool:
+        """Whether from `at`, near which the cast has left her, and from half a cable to either side
+        of it, the way is open: to the line from her berth `pos` to his first mark, as he steers
+        for it (`_along_the_leg`), or straight for the mark; or as near it as she makes good by the
+        wind. At Alderney he found her half a cable inside where he had reckoned, the shoal under
+        her lee, and no room to stay; at Gaeta she was cast away from his course because the line,
+        and not the mark, lay across the spit."""
+        from freesail.evolutions.scripts import close_hauled_true_angle
+
+        mark = self.conn_track[self.conn_i][1]
+        brg, run = bearing_and_distance(at, mark)
+        run = min(run, PILOT_CASTING_M)
+        wind = getattr(self.world, "wind", None)
+        least = close_hauled_true_angle(self.world.ship) + PILOT_LIE_MARGIN_RAD + PILOT_LEEWAY_RAD
+
+        def goes(bearing: float) -> float:
+            if wind is None:
+                return bearing
+            wind_from = float(wind.direction_from)
+            off = units.wrap_pi(math.radians(bearing) - wind_from)
+            by_the_wind = math.degrees(wind_from + math.copysign(least, off)) % 360.0
+            return by_the_wind if abs(off) < least else bearing
+
+        line, straight = goes(self._along_the_leg(pos, mark, at, brg)), goes(brg)
+        starts = [destination(at, line + 90.0, c * units.CABLE) for c in (0.0, 0.5, -0.5)]
+        return any(
+            all(self._ground_clear(a, destination(a, way, run), tide_m) for a in starts)
+            for way in (line, straight)
+        )
+
+    def _canted(self, pos: Position, when_ut: datetime) -> tuple[str | None, bool]:
+        """(the tack she will lie on as she breaks out, so far over that she may pay off on it
+        whatever is ordered; whether she surely will). She is canted as the stream has her now, by
+        so much more or less as it will run at `when_ut`. In a lee tide she casts as ordered; in one
+        from before her beam as she lies; and where it runs up in the wind's eye, either way."""
+        from freesail.world.sights import greenwich_time
+
+        wind = getattr(self.world, "wind", None)
+        if wind is None:
+            return None, False
+        wind_from = float(wind.direction_from)
+        bow = units.wrap_pi(wind_from - float(self.world.ship.dyn.heading))
+        now_ut = greenwich_time(self.world)
+        nx, ny = self._stream_at(pos, now_ut)
+        soonest = now_ut + timedelta(seconds=PILOT_BREAKS_OUT_S)
+        # the more of the two: a falling stream runs yet when she breaks out (Falmouth, twenty
+        # minutes short of the slack, cast the wrong way and ashore)
+        wx, wy = max(
+            (self._stream_at(pos, t) for t in (min(soonest, when_ut), when_ut)),
+            key=lambda v: v[0] * nx + v[1] * ny,
+        )
+        now = math.hypot(nx, ny)
+        if min(now, math.hypot(wx, wy)) < PILOT_NO_STREAM_MS:
+            return None, False
+        bow *= max(0.0, (wx * nx + wy * ny) / now**2)
+        off = abs(units.wrap_pi(math.atan2(wx, wy) - wind_from))
+        surely = off >= 3.0 * units.POINT
+        if off >= 7.5 * units.POINT or abs(bow) < (
+            PILOT_CANTED_RAD if surely else PILOT_CANTED_EYE_RAD
+        ):
+            return None, False
+        return "starboard" if bow > 0.0 else "larboard", surely
+
+    def _room_to_cast(
+        self, pos: Position, tack: str, on_it: bool, when_ut: datetime
+    ) -> Position | None:
+        """Where she is when she has way on her, cast on `tack` from her anchor; None where the
+        ground she covers is not clear, the water as it stands at `when_ut`. While she pays off she
+        goes astern, or falls to leeward, or with a weather tide shoots ahead by the wind, as the
+        stream has her lying: a cable each way. Then she gathers way by the wind, from where she has
+        fallen to; cast on the other tack from his course (not `on_it`) she has fallen farther, till
+        her anchor is fished and the hands have worn her."""
+        wind = getattr(self.world, "wind", None)
+        if wind is None:
+            return pos
+        lee = math.degrees(float(wind.direction_from)) + 180.0
+        ahead = lee + (1.0 if tack == "starboard" else -1.0) * 9.0 * 11.25
+        tide = self._tide_at(pos, when_ut)
+        wx, wy = self._stream_at(pos, when_ut)
+        set_to, rate = math.degrees(math.atan2(wx, wy)) % 360.0, math.hypot(wx, wy)
+
+        def clear(a: Position, b: Position) -> bool:
+            """And half a cable to either hand: at Calais she fell so much inside where he had
+            reckoned, with water for her all along his line, and was on the bank."""
+            way = bearing_and_distance(a, b)[0] + 90.0
+            return all(
+                self._ground_clear(
+                    destination(a, way, c * units.CABLE), destination(b, way, c * units.CABLE), tide
+                )
+                for c in (0.0, 0.5, -0.5)
+            )
+
+        def goes(at: Position, bearing: float, run: float, took_s: float) -> Position | None:
+            """Where a run through the water leaves her, the stream setting her; None if foul."""
+            on = destination(destination(at, bearing % 360.0, run), set_to, rate * took_s)
+            return on if clear(at, on) else None
+
+        over = self._over_her_anchor(pos)
+        if (
+            goes(over, ahead + 180.0, *PILOT_CASTS) is None
+            or goes(over, ahead, *PILOT_FILLS) is None
+        ):
+            return None
+        # riding to a stream she has its speed through the water to lose before she falls off
+        run, took = PILOT_CASTS
+        fallen = goes(over, lee, run, took + PILOT_SHEDS_S * rate)
+        filled = None if fallen is None else goes(fallen, ahead, *PILOT_FILLS)
+        if filled is None or not clear(over, filled):
+            return None  # (she does both at once, and the shoal at Calais lay between the two)
+        return filled if on_it else goes(fallen, lee, *PILOT_WEARS)
+
+    def _over_her_anchor(self, pos: Position) -> Position:
+        """Where she is when she has hove up to the anchor she rides by: she begins from there."""
+        tackle = (getattr(self.world.ship, "extra", None) or {}).get("ground_tackle")
+        riding = tackle.riding_by() if tackle is not None else None
+        if riding is None or riding.ground_x is None or riding.ground_y is None:
+            return pos
+        return self.world.place_of_plane(riding.ground_x, riding.ground_y) or pos
+
+    def _ground_clear(self, a: Position, b: Position, tide_m: float) -> bool:
+        """Water to float her from `a` to `b` with `tide_m` of tide, and no danger within half a
+        cable of the line."""
+        brg, run = bearing_and_distance(a, b)
+        return self._run_clear(
+            a, brg, run, PILOT_CONN_AT_MARK_M, PILOT_STRIKES_M, tide_m, units.NAUTICAL_MILE
+        )
+
+    def _tide_at(self, pos: Position, when_ut: datetime) -> float:
+        tide = getattr(self.world, "tide", None)
+        return 0.0 if tide is None else float(tide.height_at(pos, when_ut))
 
     def _say_what_he_waits_for(self, port: Port, pos: Position, when_ut: datetime) -> None:
-        """Given her at anchor and nothing to be done yet, he says why, once; brought up by
-        him to wait, he has said it."""
+        """Given her at anchor and nothing to be done yet, he says why, once, and again when it is
+        another thing he waits for; brought up by him to wait, he has said it."""
         wait = self.conn_wait or {}
-        if wait.get("until") is not None or wait.get("said", True):
+        if wait.get("until") is not None or wait.get("said", True) is True:
             return
-        wait["said"] = True
-        foul = self._foul_leg(pos, when_ut)
-        why, flood = self._waiting_words(self.conn_i if foul is None else foul, when_ut)
+        if self._serves(pos, when_ut):
+            kind = "her head"
+            wind = float(self.world.wind.direction_from)
+            bow = units.wrap_pi(wind - float(self.world.ship.dyn.heading))
+            side = "starboard" if bow > 0.0 else "larboard"
+            why = f"the stream has her lying with the wind on the {side} bow"
+            why += ", and she has no room to cast that way"
+            what = "wait for it to turn her head"
+        else:
+            foul = self._foul_leg(pos, when_ut)
+            why, flood = self._waiting_words(self.conn_i if foul is None else foul, when_ut)
+            at, what = self._waits_for(pos, when_ut, flood)
+            kind = "the wind" if at is None else "the hour"
+        wait["words"] = f"{why}; we lie here and {what}"  # as he sees it at this look, if asked
+        now = self.world.clock.tick
+        looked = {"the wind", "the hour"}  # where the two turn about he is not heard every look
+        if wait.get("said") == kind or (
+            {kind, wait.get("said")} == looked and now - wait["said_tick"] < 3600
+        ):
+            return
+        wait["said"], wait["said_tick"] = kind, now
         self._record(
             Severity.NOTABLE,
             "port.pilot_waits",
-            f"The pilot: {why}; we lie here and {self._waits_for(pos, when_ut, flood)[1]}, sir.",
+            f"The pilot: {wait['words']}, sir.",
             {"port": port.id, "waits": True, "mark": wait.get("mark")},
         )
 
@@ -2466,9 +2936,8 @@ class Dealings:
                         if off_pts <= 11.0
                         else "trim for the wind large"
                     )
-                    world.submit(
+                    self._submit(
                         trim,
-                        actor=PILOT_ACTOR,
                         said=f"The pilot: {trim}, before I put her head to {point}",
                         routine=True,
                     )
@@ -2483,7 +2952,9 @@ class Dealings:
         # log, his course every few minutes a notable line); a turn of `PILOT_TRIM_POINTS`
         # and more stays notable, and his warnings are what they were
         quiet = points < PILOT_TRIM_POINTS
-        e = world.submit(f"steer {point}", actor=PILOT_ACTOR, said=said, routine=quiet)
+        from freesail.orders.navigation import COURSE_MANOEUVRES
+
+        e = self._submit(f"steer {point}", said=said, routine=quiet)
         if e.kind == "order.rejected":
             self._conn_off(f"his course was refused ({e.data.get('reason', '')})")
             return
@@ -2507,13 +2978,15 @@ class Dealings:
             and now - self.conn_trim_tick >= PILOT_TRIM_EVERY_S
         ):
             self.conn_trim_tick, self.conn_trim_off = now, off_wind
+            if (e.data or {}).get("judged") in COURSE_MANOEUVRES:
+                # put about or worn for it: that leaves her trimmed. Ordered with the wear, the trim
+                # waited behind it and braced her for the tack she had left (Gaeta, aback)
+                return
             # a turn of two points and more: the yards and sheets trimmed to it at his word
             # (package 45c; the owner's merchantman, put five points up for the Goulet's
             # track with her yards for a broad reach, was taken aback and set onto the
             # Fillettes by the flood)
-            world.submit(
-                "trim sails", actor=PILOT_ACTOR, said="The pilot: trim to it", routine=True
-            )
+            self._submit("trim sails", said="The pilot: trim to it", routine=True)
 
     # -- the pilot's words -----------------------------------------------------------------
 
@@ -2573,7 +3046,7 @@ class Dealings:
         rise = units.m_to_feet(height)
         turn = self._stream_turn(port, now_ut, enter_on == "flood")
         if turn is None:
-            serves = f"the {enter_on} is making now and serves"
+            serves = f"the {enter_on} is making now" + ("" if self._lies_for() else " and serves")
         else:
             local = turn + offset
             serves = (
@@ -2599,9 +3072,16 @@ class Dealings:
                 w.get("marks", ""),
                 w.get("anchorage", ""),
                 _cap(self._tide_words(port)) + ".",
+                _cap(self._lies_for()) + ("." if self._lies_for() else ""),
             )
             if x
         )
+
+    def _lies_for(self) -> str:
+        """What he lies at her anchor for, as he saw it when he last looked; nothing when he has
+        not the conn or is not waiting."""
+        wait = self.conn_wait if self.conn else None
+        return "" if not wait or wait.get("weighing") else str(wait.get("words") or "")
 
     def answer(self, question: str) -> str:
         """`ask the pilot <question>`: by the words of the question."""
@@ -2610,8 +3090,12 @@ class Dealings:
         port = self.ports[self.pilot_port]
         q = question.lower()
         w = port.pilot.words
+        lies = self._lies_for()
+        if lies and any(k in q for k in ("why", "wait")):
+            return f"{self.pilot.name}: {lies}."
         if any(k in q for k in ("tide", "flood", "ebb", "high water", "serve", "when")):
-            return f"{self.pilot.name}: {self._tide_words(port)}."
+            waits = f" {_cap(lies)}." if lies else ""
+            return f"{self.pilot.name}: {self._tide_words(port)}.{waits}"
         if any(
             k in q for k in ("channel", "way in", "passage", "go in", "take her in", "entrance")
         ):
@@ -3938,6 +4422,11 @@ class Dealings:
         if carrying or hands:
             who = f" with {_and([p.name for p in carrying] + _hands_words(hands))}"
         for_whom = f", for {_and([p.name for p in fetching])}" if fetching else ""
+        # a ship the deck has no name for is said with her bearing and distance, the lookout's
+        # (carried fault 514: "away for the frigate", of two frigates, said which to nobody)
+        lies = _lies(world, target, her)
+        if lies:
+            who = f", {lies}{',' if who else ''}{who}"
         minutes = max(1, round((back_at - now) / 60))
         if moving:
             minutes_words = _count_words(minutes, "minute")
@@ -4014,6 +4503,60 @@ class Dealings:
                 Job(at, "boat_to", "", {"stage": stage, "hull": str(target.id)}, hull=self.hull_id)
             )
         return alongside_at, back_at
+
+    def recall_boat(self) -> str:
+        """The boat sent to another ship called back before she is alongside her (package 151,
+        carried fault 514: a boat sent to the wrong frigate could not be turned, and went the
+        whole errand): her two stages taken off the list, and she is back alongside in the time
+        she has pulled, whoever is in her aboard again by the errand's own last stage; loads not
+        yet carried stand down. Refused in words where no boat of hers is away to a ship, or
+        she has been alongside her already and is pulling back."""
+        from freesail.orders.errors import OrderError
+
+        boat = self.boat_spec()
+        state = self.boat
+        if boat is None or not state.away or state.errand != "to_ship":
+            raise OrderError("No boat of hers is away to another ship to recall.")
+        mine = [j for j in self.jobs if j.kind == "boat_to" and j.hull == self.hull_id]
+        if not any(j.payload.get("stage") == "alongside" for j in mine):
+            was = "is recalled" if any(j.payload.get("recalled") for j in mine) else None
+            was = was or f"has been alongside the {state.to_name}"
+            raise OrderError(
+                f"{state.boat_name[:1].upper()}{state.boat_name[1:]} {was} and is {state.phase} "
+                "already."
+            )
+        now = int(self.world.clock.tick)
+        pulled = max(0, now - int(state.since_tick) - boat_out_s(boat))
+        back_at = now + pulled + boat_in_s(boat)
+        self.jobs = [j for j in self.jobs if not any(j is m for m in mine)]
+        self.jobs.append(
+            Job(
+                back_at,
+                "boat_to",
+                "",
+                {"stage": "back", "hull": state.to_hull, "recalled": True},
+                hull=self.hull_id,
+            )
+        )
+        state.landing = state.landing_of = ()
+        state.fetching = state.fetching_of = ()
+        state.joining = ()
+        state.phase = "pulling back to the ship"
+        if state.load_of:
+            self._loads_stand_down()
+        head = f"{state.boat_name[:1].upper()}{state.boat_name[1:]}"
+        with_whom = " with her people" if self._in_the_boat() else ""
+        text = (
+            f"{head} recalled from her errand to the {state.to_name}: she pulls back"
+            f"{with_whom}, alongside in some {max(1, round((back_at - now) / 60))} minutes."
+        )
+        self._record(
+            Severity.NOTABLE,
+            "boat.returning",
+            text,
+            {"ship": str(state.to_hull), "errand": "to_ship", "recalled": True},
+        )
+        return text
 
     def _boat_to_job(self, job: Job) -> None:
         """The boat's two stages at another hull (`send_boat_to`): alongside her, the
@@ -4800,6 +5343,27 @@ def _ordinal_words(n: int) -> str:
     from freesail.agents.agent import ordinal_words
 
     return ordinal_words(n)
+
+
+def _lies(world: Any, target: Any, her: str) -> str:
+    """Where a ship named to the deck by her kind alone lies, as the lookout has her ("bearing
+    SW by W, distant five cables"), for the line of a boat sent to her; "" for a ship named by
+    her name, or one the lookout has not in sight."""
+    import math
+
+    from freesail.world.lookout import estimate_words
+
+    vessel = getattr(target, "vessel", None)
+    name = str(getattr(vessel, "name", "") or "").removeprefix("the ")
+    if vessel is None or (name and name.lower() in her.lower()):
+        return ""
+    vid = str(getattr(vessel, "id", "") or "")
+    sightings = getattr(getattr(world, "lookout", None), "sightings", None) or ()
+    seen = next((s for s in sightings if str(s.feature.modern) == vid), None)
+    if seen is None:
+        return ""
+    point = units.point_name(math.radians(seen.bearing_deg))
+    return f"bearing {point}, distant {estimate_words(seen.judged_m)}"
 
 
 def _named(world: Any, target: Any, said: str = "") -> str:

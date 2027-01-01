@@ -377,6 +377,13 @@ def execute(ship: Any, order: Order) -> Result:
     # its wait for the anchor said in its own words, in place of the runner's; any other wait
     # behind work, the runner's (`Runner.start`)
     text = runner.start(ship, evo, verbs.SHIP_SUBJECT, params)
+    if evo in _BRINGS_HER_UP and evo != "moor":
+        # she is to lie there: no course is held for her, nor a tack or a wear waiting for one
+        # (`moor` is for a ship at her anchor; under way it is refused her when its turn comes, and
+        # had belayed the wear that was to take her off the shore)
+        from freesail.orders.navigation import manoeuvre_ordered
+
+        manoeuvre_ordered(ship, evo)
     if _waits_for_the_anchor(ship, runner, evo):
         notes = getattr(ship, "notes", None)
         if isinstance(notes, list):

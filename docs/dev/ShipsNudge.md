@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:20 UTC (Nothing new is asked of you in nudge 882 (a third must on package 151's stack; package 154's step 2). NUDGE 881 STANDS: the trunk is at be0302cb0 with your leak and night signals: merge it in beneath your lines.) Nudge number: 882.
+Latest note: 2027-01-01, 13:00 UTC (NUDGE 1002 IS TO YOU: YOUR BOATS' BUNDLE 2830b4666 HAS ONE NEW MUST from the play reader: the new warning has the captain come alongside another ship and leaves the coxswain and ten oarsmen beside her to be swamped: her people go aboard with him in such a sea: one commit above it; 628 (his own ship told as an enemy's) is yours now with 641 (the launch hoisted into a ship gone down), in your hash with 630. NUDGE 1000: the sixth merge is on the trunk; your Linux run is launched.) Nudge number: 1002.

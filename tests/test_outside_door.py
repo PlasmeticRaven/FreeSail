@@ -536,7 +536,8 @@ def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_p
     assert g.harness.door == "mcp" and not g.harness.agent.released
     assert g.http.post(path + "/stop", json={}).status_code == 200
     assert not door.running and g.harness.agent.released
-    released = [e.text for e in g.world.log if "session ended" in e.text]
+    released = [e.text for e in g.world.log if e.kind == "agent.stopped"]
+    assert [t for t in released if t.startswith("The owner stopped the watcher's session")]
     assert released and not [t for t in released if "codex" in t.lower()], released
 
 
@@ -652,7 +653,9 @@ def test_truth_7_982_the_seats_form_and_its_refusals_are_as_before_and_name_no_m
     assert "codex" not in seats.SEAT_FORM.lower() and "within an hour" in seats.SEAT_FORM
     order = f"seat: {MODEL} as watcher for 20 samples via codex"
     refused = director.uncallable_seat(world, order)
-    assert refused == "the owner has not enabled seats through a command-line agent here"
+    assert refused == codex.SEATS_OFF_WORDS
+    assert refused.startswith("the owner has not enabled seats through a command-line agent here")
+    assert "codex" not in refused.lower()  # the refusal names no maker, as its truth says
     s.enable()
     assert director.uncallable_seat(world, order) is None
     assert director.uncallable_seat(MS.frigate_world(), order) == (
@@ -1248,7 +1251,12 @@ def test_the_settings_of_the_door_are_text_and_anything_else_is_refused_in_words
     config = settings_mod.load_settings(tmp_path / "absent.yaml")
     config["doors"]["codex"] = {"model": f"  {MODEL} ", "executable": " /somewhere/agent  "}
     kept = settings_mod.check_settings(config)["doors"]["codex"]
-    assert kept == {"model": MODEL, "executable": "/somewhere/agent", "effort": "medium"}
+    assert kept == {
+        "model": MODEL,
+        "executable": "/somewhere/agent",
+        "effort": "medium",
+        "director_seats": False,  # the owner's switch, off where the settings say nothing of it
+    }
 
 
 def test_a_line_sent_to_a_directors_seats_session_is_answered_truly(seated):

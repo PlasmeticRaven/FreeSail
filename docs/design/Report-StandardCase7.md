@@ -1,8 +1,82 @@
-# Report: standard case 7, the pilot takes her out
+# Report: standard case 7, the pilot takes her out, and Falmouth's way in
 
-*The chart session, 1 January 2027. One commit on the trunk. Code: `freesail/world/dealings.py` (the
-pilot's conn), nine constants in `freesail/world/ports.py`, one mark with its sources in
-`data/ports/falmouth.yaml`. Tests: `tests/test_standard_case_7.py`, thirty, three of them whole games.*
+*The chart session, 1 January 2027. One bundle, by the lead's word: the case's second commit (the first, 6718ad4b2, was not passed by its readers), and Falmouth's way in by the eastern channel (9e21b90d, carried fault 566), which got two musts of
+its own. Code: `freesail/world/dealings.py` (the pilot's conn), its constants in `freesail/world/ports.py`, his work and his captain's in `freesail/evolutions/runner.py`, one line of the captain's book in `freesail/world/captains.py`. Data: one mark in
+`data/ports/falmouth.yaml`, and Carrick Road's mark in `data/charts/features/channel-west.yaml`. Tests: `tests/test_standard_case_7.py`, @N7@; two in `tests/test_ports.py`. The last course given (carried faults 571 and 650, 723e4c13) is merged beneath it.*
+
+## The list
+
+| Fault | What was done |
+|---|---|
+| standard case 7: given to him at her anchor the pilot put her ashore in many harbours where the trunk leaves her safe | he judges her cast, the room for it and his way from there before he weighs, and leaves her at her anchor and says why where one of them fails |
+| the captain could not stop him in time | what the pilot had ordered and is not begun ends with his conn; the captain's anchor does not wait behind it; he is told |
+| 336: a pilot could not be had at her anchor | her signal brings him from the quay, by day; told he is not wanted, his boat takes him off |
+| 581: he brought her up where she could swing on to a rock | he asks the rule every berth of the game's is chosen by |
+| 566, Falmouth: the way in ran over the Black Rock | one mark more, in the eastern channel |
+| the two musts on that: eight games from the eastward and a brig from the south on the Black Rock | he leaves a mark she would turn back from; the captain's book does not anchor her under his conn |
+| 305: a seventy-four at anchor in Carrick Road aground over low water | the road's mark moved to mid-channel; it also takes the frigate off the bank in the last of the eight |
+
+## Before he weighs
+
+He judges her cast, the room for it, and his own way out, by the chart's water at the hour she will be under way and its dangers. Where one of them
+fails **he leaves her at her anchor and says which, and what he waits for.** Her captain may still weigh her himself; then he has her, and the pilot says so.
+
+1. **How she will cast.** Measured first, a hundred and sixty-nine casts at four ports, she ordered on the tack against the way she lay canted. With the stream setting up before her beam, she pays off the way she is canted whatever is ordered from four points on (53 of 56), and as ordered with less
+   (8 of 8); with the stream up in the wind's eye, either way from two points and three quarters; in a lee tide as ordered. He looks when she has swung to the stream, and reckons her cant by the stream as it will be when she breaks out. So: canted for certain, she is cast that way or not at all; where it may be either, there must be room both ways. Where his first
+   course lies by the wind she must be cast on its tack.
+2. **The room.** A cable clear astern, to leeward, and ahead by the wind, and the set of the stream meanwhile; longer in a strong stream, whose way she has to lose first (Messina). Cast on the other tack from his course, a cable and three quarters more to leeward while the hands wear her round. All of it
+   with half a cable of water to either hand: at Calais there was water for her all along the line he had reckoned, and none half a cable inside it, where she fell.
+3. **The way from there.** His legs are judged from where the cast leaves her, and from half a cable either side of it, by his line or straight for the mark, with three quarters of a point of
+   leeway on any she sails by the wind. On a leg seven points from the wind she had made eleven degrees of it, out of the channel on to the Lugo rock.
+4. **His own line.** Each leg of his track is asked of the chart. Where it runs over a rock or ground too shoal for her he waits for the tide that serves; where none does, he does not weigh her: "my way to 41 52 N 8 40 E
+   lies over the Citadel Rock; we lie here and do not take her over it: no tide serves for it, sir."
+
+What he says: "she has no room here to cast and come round for ..., the wind at N; we lie here and wait for water, about half past twelve in the afternoon"; "the stream has her lying with the wind on the larboard bow, and she has no
+room to cast that way; we lie here and wait for it to turn her head"; "she will not lie up for ... with the ebb running a knot and the wind at SW by W; we lie here and wait for the wind to serve". Within a quarter of an hour of being given her; once for each thing he waits for, and
+again when it is another.
+
+**He brings her up only where she can swing** (carried fault 581): he asks the rule every berth of the game's is chosen by, `regimes.floats_on_her_circle`, which
+counts the chart's dangers on her circle; he had read the water alone, and brought her up a cable from the Black Rock. The far captains ask the same function.
+
+## When the captain takes her back
+
+**What the pilot had ordered and is not begun ends with his conn, the weighing with it while the anchor holds, and the captain is told** what has ended, what is in hand and how she is: "I have the conn; Mr Pascoe stands by and will
+still warn of his water. What he had ordered is belayed: wearing ship. The anchor is aweigh, and the hands are at it. She goes ahead at 3 knots, and the helm has SSE (158°)." On the way in he is told how she goes as well: one assertion of `tests/test_ports.py` had the shorter answer, and is turned.
+
+**The captain's anchor, his `heave to` and his `box her off` do not wait behind the pilot's work,** in hand or not: "Belayed wearing ship, by the pilot's order: the captain's comes first, 'come to anchor'." Every order of the pilot's goes through one door, which marks what it starts as his; the mark is
+saved with the work. Weighing her, boxing her off or anchoring her himself, her captain has her: he weighed while the pilot lay waiting, and the pilot conned her with no sail set.
+
+## A pilot had at her anchor (carried fault 336, built here in part)
+
+`hail the pilot` at single anchor in port by day makes the signal, and his boat brings him from the quay; he stays till he has taken her out or is told that he is not wanted (`decline the pilot`), when his cutter comes off for him. By night, where the port shows him no light, none comes, and the answer says so. @336@
+
+## Falmouth's way in, and Carrick Road
+
+**From the eastward the pilot took her past the eastern channel's mark to the outer road, and from there across the Black Rock:** eight of the officer's reader's games. Now a mark from which she would turn back more than eight points for the next is left as soon as she makes the next by an open way. Six of the
+frigate's and two of the schooner's, the wind SE, SSE and S: **all eight are berthed, in 83 to 98 minutes, and pass the rock at three cables.**
+
+**A merchant brig from the south under her rules captain, the pilot aboard:** the captain's book has a line, "the anchorage", that brings her up within 1.8 miles of her berth in soundings, and it brought her up in the mouth while the pilot conned her on. The berth is his word as the leg is, and the book leaves out both while he has
+the conn. She is anchored in Carrick Road at 255 minutes.
+
+**Carrick Road's mark lay on the slope of St Mawes bank** (50.16307 N 5.03453 W): six metres of water forty metres to the eastward of it and three and a half at a hundred, where Imray has "between St Mawes and Falmouth banks, 7 to 17 fathoms". The frigate of the last of the eight, the wind SE at half past ten, was brought to it at five
+knots; her hands take three minutes to come to stations; and she ran on to the bank. It is now in the middle of the channel, **50.1620 N 5.0370 W**, sixteen fathoms, with nine and a half metres or more for 230 m all round.
+
+- **Carried fault 305 goes with it.** Over a spring's low water, fourteen hours at single anchor, the wind N, E, S and W: at the old mark the seventy-four lay aground 45, 80, 290 and 205 minutes, and a first-rate longer. At the new one neither touches.
+- The track to sea from the new mark no longer runs through the Black Rock's own size, and the road has the water of its own figure: a row goes from each of the two lists of `tests/test_ports.py` that held them.
+
+**From the southward, the frigate given to him a mile south of the outer road,** 14 June, twelve knots, at six, ten and half past two:
+
+| Wind | the trunk | the way in alone (9e21b90d) | the bundle |
+|---|---|---|---|
+| S, SW | berthed, six of six | the same | the same, "this is the berth" at 33 to 43 minutes |
+| W | three of three | three of three | two at 35 and 37; on the strong of the flood she will not lie up to mid-channel, and he waits at anchor for it to slacken: the berth at 162 |
+| E | three of three, by the western channel | none: he waits for the wind | **three of three, by the eastern channel,** at 30 to 41 |
+| NW, N | he waits for the wind, six of six | the same | the same |
+
+None aground. **For the owner's question, why it is better seamanship to wait outside with the wind at E: it was not, and he no longer does.** The way in alone had taken her to the outer road first, from where she cannot lie up the eastern channel; from the southward she fetches it, and he sees that now. He
+waits only with the wind before the beam of the channel, N and NW, in ten fathoms good ground; a ship of the day would have turned up with the flood, and he has not that art.
+
+**And once he had begun to wait he could wait for ever:** given her in the first second of a game, he read tick 0 as "never looked" and did not look at the water again. The trunk's, one word.
 
 ## What the case was
 
@@ -33,7 +107,7 @@ what some port showed.
    on her; a leg she sags off is good where the way on from it is.
 4. **He lies for the tide where his channel wants it** (Setúbal's bar, Paimboeuf, Lisbon's north side), says the
    hour, and weighs for it. What no tide covers he goes round.
-5. **Given her at anchor** he says what he waits for, or weighs and casts her on the tack that has water.
+5. **Given her at anchor** he judges whether to weigh, and how, as above.
    **Given her adrift with no sail set** he brings her up first, and weighs from there with her topsails set.
 6. **He brings her up only where she has room** to come to and to swing. An anchor refused he does not wait for.
 7. **With no way on her** he gives her the wind abeam before he gives her his course, has the spanker brailed up
@@ -45,6 +119,8 @@ what some port showed.
 
 It is one way of finding the channel for both: the same judging of a leg, the same waiting, the same weighing,
 asked outward as it was inward. No captain of the world reads Falmouth's new mark; a test holds it.
+
+@MEASURES@
 
 ## Falmouth, old beside new
 
@@ -84,8 +160,8 @@ the beam, St Mary's with it fair).
 
 - **Sixteen within a quarter of an hour of being given to him,** under way with the shore close to leeward and a cable or two of water:
   Augusta, Cartagena, Civita Vecchia, Gaeta, Lampedusa, Lorient, Marsaxlokk, Morlaix twice, Oran, Port Mahon, Porto Palo, Rochefort,
-  Santander, Syracuse twice. My trial weighs her by `get under way` at every port, whatever the wind, and gives her to him
-  after; given at her anchor he would wait.
+  Santander, Syracuse twice. The trial weighs her by `get under way` at every port, whatever the wind, and gives her to him
+  after. Given to him at her anchor, see the table below.
 - **Morlaix** is one of them and new with the wind on the beam. The river holds 2.8 m at the datum along his marks, and a frigate draws 4.6;
   the trial puts one there because the anchorage has eight. The trunk brought her up where she lay. Now he finds no room
   for her to swing, which is so, and stands on for a better berth that the river has not got. A merchant brig is taken out.

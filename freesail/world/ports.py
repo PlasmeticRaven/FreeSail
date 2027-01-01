@@ -289,6 +289,8 @@ PILOT_JOIN_BERTH_NM = 0.1
 # look at the water; ten minutes, the steps of his reckoning of the tide; seven hours, past
 # the next slack.
 PILOT_SAG_LEAST_RAD = units.POINT
+PILOT_SAG_OUT_RAD = 0.25 * units.POINT  # bound out, in the narrows from the first (judgement)
+PILOT_LEEWAY_RAD = 0.75 * units.POINT  # by the wind under her topsails, as he reckons (judgement)
 PILOT_WAIT_MOST_FATHOMS = 25.0
 PILOT_WAIT_LOOK_S = 300
 PILOT_WAIT_AHEAD_S = 600
@@ -299,6 +301,25 @@ PILOT_WEIGH_AHEAD_S = 1800  # he judges the stream for her under way in half an 
 PILOT_COMMITTED_S = 2700  # weighed for the slack, he does not bring her up again so soon
 PILOT_CONN_AT_MARK_M = 0.5 * units.CABLE  # up to a mark, the way on foul short of it (judgement)
 PILOT_CASTING_M = 4.0 * units.CABLE  # run off by the wind while she gathers way (judgement)
+# what she covers through the water from her anchor till he has her on his course (metres, seconds),
+# measured on a frigate under her topsails in twelve knots at four ports (judgement): while she pays
+# off with no way on her; by the wind, gathering it; and, cast on the other tack from his course, to
+# leeward till the hands have worn her for it, fourteen points round
+PILOT_CASTS = (units.CABLE, 240.0)
+PILOT_SHEDS_S = 180.0  # longer by so much for each metre a second of stream (Messina, 4 knots)
+PILOT_FILLS = (1.25 * units.CABLE, 180.0)
+PILOT_WEARS = (1.75 * units.CABLE, 360.0)
+# breaking out with the wind this far on one bow, the stream setting up before her beam, she casts
+# that way whatever is ordered (53 of 56 measured at four ports, and none of eight with less); and
+# the stream setting up in the wind's eye, with this much she may (judgement)
+PILOT_CANTED_RAD = 4.0 * units.POINT
+PILOT_CANTED_EYE_RAD = 2.75 * units.POINT
+PILOT_BREAKS_OUT_S = 900  # his soonest from the word to weigh till the anchor is out of the ground
+PILOT_NO_STREAM_MS = units.knots_to_ms(0.1)  # less than this cants nobody (judgement)
+# she has swung to the stream when her head moves less than this, a degree and a half in the minute;
+# and after this long he does not wait for it (judgement)
+PILOT_SWUNG_RAD_S = units.deg_to_rad(1.5 / 60.0)
+PILOT_SWINGS_S = 900
 PILOT_STRIKES_M = 0.5  # with less than this under her he puts her about from a shoal (judgement)
 PILOT_LOOKS_OUT_NM = 5.0  # how far along a way out he asks whether it is open (judgement)
 PILOT_LEAVE_AGAINST_KN = 0.5  # the stream he will weigh against, bound out by the wind (judgement)
