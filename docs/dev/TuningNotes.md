@@ -50929,13 +50929,18 @@ lies, and draws her then. What else it does, each rule from a bank where it did 
   her side is some fifty launches' pull. She is drawn at 0.25 m/s by half a kilonewton, and by less as
   the square root of it. With a kedge laid out, what of the boat's pull lies along its cable helps it.
 
-Alone and with the boat, the flood making, off and ten minutes clear:
+Alone and with the boat from the same spot, the flood making:
 
-| | Sooner | The same | Later | Not off | Refused |
-|---|---|---|---|---|---|
-| The play reader's places on Falmouth bank (cutter, frigate; two knots of wind or less), as it was | 40 | 0 | 4, by 15 to 41 minutes | 7 | |
-| The same draw, now | 35 | 24 | 0 | 0 | 14 |
-| Forty of the ships session's (and the brig; airs of nothing and three knots, four headings) | 21, the middle one by 17 minutes | 7 | 2, by 2 and 13 minutes | 0 | 10 |
+| | Places | Sooner | The same | Later | Not off | Refused |
+|---|---|---|---|---|---|---|
+| The play reader's on Falmouth bank, as it was (a51a9d7ca; cutter, frigate; two knots of wind or less) | 51 | 40 | 0 | 4, by 15 to 41 minutes | 7 | |
+| The play reader's second draw, Falmouth bank and Plymouth, now | 216 | 116, the middle one by 17 minutes | 73 | 0 | 0 | 5 |
+| Forty of the ships session's (and the brig; airs of nothing and three knots, four headings), off and ten minutes clear | 40 | 21, the middle one by 17 minutes | 7 | 2, by 2 and 13 minutes | 0 | 10 |
+
+Of the 216, 21 more float in neither case within the 200 minutes, and one is got off by the boat alone.
+Ships took the ground again 458 times with the boat for 422 without it. Of those 216, 51 were refused
+at first for the last figure of a sum (`HAIR_M`): better water by less than nothing. The forty were
+taken before that hair, and most of their ten refused are likely the same.
 
 The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
 was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
