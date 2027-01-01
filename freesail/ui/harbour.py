@@ -297,13 +297,13 @@ BEGIN_ALL_THE_SAME_WORDS = "Begin the other all the same, or save this one first
 # What a seated director is told when the owner turns its seats through a command-line door on
 # or off (the harbour's words to the director).
 _SWITCHED_ON_WORDS = (
-    "The owner has turned on your seats through {door}: add 'via {via}' to a seat order, after "
-    "the budget and before any 'within'. The same grant and the same budgets apply, and such a "
-    "seat costs the owner too."
+    "Your seats through {door} are on now, by the owner's settings: add 'via {via}' to a seat "
+    "order, after the budget and before any 'within'. The same grant and the same budgets "
+    "apply, and such a seat costs the owner too."
 )
 _SWITCHED_OFF_WORDS = (
-    "The owner has turned off your seats through {door}: a seat asked 'via {via}' is refused "
-    "until they are on again. Seats already held are as they were."
+    "Your seats through {door} are off now, by the owner's settings: a seat asked 'via {via}' "
+    "is refused until they are on again. Seats already held are as they were."
 )
 # The order that has a held seat's session started again, as the director is told of it
 # wherever a seat is held with no session (carried fault 526; the owner's leave).
@@ -2707,7 +2707,12 @@ class Harbour:
         owner turns it; nothing is told of how a door stood when the game began."""
         if not self.started:
             return
-        words = {"codex": "its first command-line agent", "claude": "its second command-line agent"}
+        # (whose door, said: the harbour's. And "on now, by the owner's settings", since the
+        # tick is one way of it and the program's path newly set is another: player B's edges)
+        words = {
+            "codex": "the harbour's first command-line agent",
+            "claude": "the harbour's second command-line agent",
+        }
         for kind, on in self.seat_switches().items():
             if before.get(kind) == on:
                 continue

@@ -1050,6 +1050,13 @@ def _spent(world: Any, seat: dict[str, Any], h: Any) -> bool:
     return used >= int(seat["budget"])
 
 
+def spent(world: Any, key: str) -> bool:
+    """Whether the seat held under this key has used its budget, its station held or not."""
+    seat = _seats(world).get(key)
+    h = holder_of_seat(world, key, seat) if seat is not None else None
+    return bool(seat is not None and h is not None and _spent(world, seat, h))
+
+
 def used_words(world: Any, key: str, seat: dict[str, Any]) -> str:
     """The seat's spending in words: '3 of 20 samples' (or hours), or 'no door yet'."""
     if seat.get("admitted") is None:

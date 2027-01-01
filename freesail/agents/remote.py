@@ -1175,8 +1175,8 @@ class Desk:
             used = used_words(seat.parent, seat.director_seat, held)
             return (
                 f" The director seats you here under the owner's grant, for {held['budget']:g} "
-                f"{held['unit']} counted from the seat's first admission ({used} used so far), run "
-                "on the owner's key; when they are spent the game stands you down with the reason."
+                f"{held['unit']} counted on from where the seat stood ({used} used so far), run on "
+                "the owner's key; when they are spent the game stands you down with the reason."
             )
         return (
             f" The director seats you here under the owner's grant, for {held['budget']:g} "
@@ -1280,6 +1280,10 @@ class Desk:
             # the one rule (`seats.taken`): a first taking admits; a station taken again under
             # the seat it had is counted on from where it stood (carried fault 547)
             held, again = seats_mod.taken(seat.parent, seat.director_seat, samples_at)
+            # a seat already spent, taken again before the minute's keeping of the seats has
+            # looked (the door dropped and came back at once, or the clock stands): the look
+            # is made here, after the taking, or each such taking had one sample more
+            spent = again and held is not None and seats_mod.spent(seat.parent, seat.director_seat)
             if held is not None:
                 said = (
                     "Taken again under the director's seat: "
@@ -1295,6 +1299,8 @@ class Desk:
         self._unkeep(seat)
         self._new_word(seat)
         self.say(f"FreeSail: the {seat.station} is {seat.who}. {seat.words}".strip())
+        if seat.director_seat and seat.parent is not None and spent:
+            seats_mod.enforce(seat.parent)
 
     # -- a station kept while its door is gone (package 152; `freesail/agents/kept.py`) ---
 

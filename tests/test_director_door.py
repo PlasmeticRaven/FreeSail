@@ -1111,14 +1111,16 @@ def test_a_seated_director_is_told_when_the_owner_turns_a_doors_switch(
     assert told == []
     keep("codex", True)
     assert told == [
-        harbour_mod._SWITCHED_ON_WORDS.format(door="its first command-line agent", via="codex")
+        harbour_mod._SWITCHED_ON_WORDS.format(
+            door="the harbour's first command-line agent", via="codex"
+        )
     ]
     assert "add 'via codex' to a seat order" in told[0]
     keep("codex", True)
     assert len(told) == 1
     keep("codex", False)
     assert told[1] == harbour_mod._SWITCHED_OFF_WORDS.format(
-        door="its first command-line agent", via="codex"
+        door="the harbour's first command-line agent", via="codex"
     )
     # the second door's switch turns nothing on here: its program is not found, so no seat
     # would be started, and the director is not told that it may ask
