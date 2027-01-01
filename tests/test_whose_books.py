@@ -490,3 +490,45 @@ def test_the_shipped_prize_home_has_our_eight_in_her_and_her_own_below():
     whole(
         {w.players: 0, hull: 0}.keys(), {str(w.players.id): hands(w.players) + 8, str(hull.id): 0}
     )
+
+
+def test_a_loan_refused_leaves_every_man_as_he_was():
+    """Player A's must on 3451ec99d: the boat away already, `send the boat to the Juno with
+    fifty hands` is refused ("away already"), and the men it had told off were marked all the
+    same: "150 hands of the Amazon's are in her watches, on their own ship's books" aboard the
+    Amazon herself, and with the boat home "only thirty-two hands of ours are fit and at no
+    work to lend". An order refused changes no man."""
+    w, juno, ships, belong = _two()
+    _order(w, "send the boat to the Juno for twenty hands")
+    for _ in range(3):
+        out = w.submit("send the boat to the Juno with fifty hands")
+        assert out.kind == "order.rejected" and "away already" in out.text, out.text
+        whole(ships, belong)  # no man of ours marked in his own ship
+        assert all(not books_of(s) for s in _muster(w.players))
+    assert "own ship's books" not in w.submit("the people").text
+    boat_home(w)
+    whole(ships, belong)
+    # and the fifty are there to lend when the boat is home
+    _order(w, "send the boat to the Juno with her hands")
+    boat_home(w)
+    _order(w, "send the boat to the Juno with fifty hands")
+    boat_home(w)
+    whole(ships, belong)
+    assert len(juno.dealings.hands_here_of(w.players.id)) == 50
+
+
+def test_our_own_men_are_never_another_ships_in_our_own_watches():
+    """The same must, for a game saved after it: men in our own muster carrying our own ship's
+    id (as the refused loan left them; set here as such a save has them, there being no order
+    that does it now) are ours: not said to be another ship's, and there to lend."""
+    w, juno, ships, belong = _two()
+    own = str(w.players.id)
+    marked = [s for s in _muster(w.players) if not s.post][:150]
+    for s in marked:
+        s.books = own
+    assert "own ship's books" not in w.submit("the people").text
+    _order(w, "send the boat to the Juno with fifty hands")
+    boat_home(w)
+    whole(ships, belong)
+    assert len(juno.dealings.hands_here_of(own)) == 50
+    assert all(not books_of(s) for s in _muster(w.players))

@@ -88,7 +88,8 @@ def keep_books(men: Any, hull_id: str) -> None:
 def others_aboard(hull: Any) -> set[str]:
     """The ids, in this hull's muster, of the men on another ship's books: not hers to lend."""
     crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
-    return {s.id for s in getattr(crew, "sailors", ()) if books_of(s)}
+    own = str(getattr(hull, "id", ""))
+    return {s.id for s in getattr(crew, "sailors", ()) if books_of(s) not in ("", own)}
 
 
 def draw(

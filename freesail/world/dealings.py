@@ -2774,6 +2774,17 @@ class Dealings:
                 return wanted
         return light_boat(ship) if light else errands_boat(ship)
 
+    def _boat_home(self) -> BoatState:
+        """Her record with the errand's boat home again: it stands for her heavy work's boat
+        once more and names none (player B's must on 3451ec99d: the jolly boat home from an
+        errand, the record kept her id, and with the long-boat towing astern `cut the boat
+        adrift` lost the jolly boat on the booms, and `hoist in the boat` said the long-boat
+        lost)."""
+        from freesail.world.boats import errands_boat
+
+        heavy = errands_boat(self.world.ship)
+        return BoatState(boat_name=heavy.name if heavy is not None else "the boat")
+
     def _tows_a_boat(self) -> bool:
         """Whether her file tows a boat astern (package 90, A4; a boat's `towed`)."""
         boats = getattr(getattr(self.world.ship, "spec", None), "boats", None) or []
@@ -3142,7 +3153,7 @@ class Dealings:
             self._aboard_again(p)
         errand = _errand_words(self.boat.errand)
         towed = self._towed()
-        self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
+        self.boat = self._boat_home()
         who = f"; {_and(people)} on deck again" if people else ""
         # a boat towed astern is veered astern on her painter again, never on the booms (package
         # 90, the lead's nudge 113)
@@ -3365,7 +3376,7 @@ class Dealings:
                             {"port": port.id, "good": good, "tons": tons},
                         )
                     )
-        self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
+        self.boat = self._boat_home()
         return lines
 
     # -- the boat between hulls (package 82; the design's §2) ------------------------------
@@ -3820,7 +3831,7 @@ class Dealings:
                     )
                 )
             still, her_name = self.boat.take, self.boat.to_name
-            self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
+            self.boat = self._boat_home()
             for severity, kind, text, data in lines:
                 self._record(severity, kind, text, data)
             if still and still[1] != 0 and target is not None:
@@ -3847,6 +3858,10 @@ class Dealings:
                     x.books = str(their_id)
         out: dict[str, list[str]] = {}
         for x in sailors:
+            if books_of(x) == str(self.hull_id):
+                # in our own muster and on our own books: ours, and never "another ship's"
+                # (an order to lend refused once marked the men it had told off, for good)
+                x.books = ""
             if books_of(x):
                 out.setdefault(books_of(x), []).append(x.id)
         return out
@@ -3920,9 +3935,9 @@ class Dealings:
     ) -> tuple[str, dict[str, Any]]:
         from freesail.world.musters import keep_books, take_out
 
-        if lent:
-            keep_books(men, str(self.hull_id))  # ours, on our books wherever the boat takes them
         first, *rest = self._in_loads(men, carrying)
+        # the order may be refused (the boat away already, the ship out of a pull): no man is
+        # marked, nor told off, before it is carried out
         out = self.send_boat_to(
             target,
             carrying,
@@ -3932,6 +3947,8 @@ class Dealings:
             said=said,
             lent=lent,
         )
+        if lent:
+            keep_books(men, str(self.hull_id))  # ours, on our books wherever the boat takes them
         take_out(self.world.own, men)  # every man told off out of our muster from the order
         return out
 
