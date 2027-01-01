@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 93 | 78 | 51 | 35 | 134 |  | 391 |
+| OPEN | 98 | 78 | 51 | 35 | 133 |  | 395 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 161 | 85 | 51 | 38 | 136 | 115 | 586 |
+| **All** | 166 | 85 | 51 | 38 | 135 | 115 | 590 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -372,7 +372,7 @@
 | 333 | others' smoke moves with roll | OPEN | the ships session (with the picture's roll) | 8b | met again by the owner, 31 December; moved up by the lead | entry says |
 | 334 | recoil and flash out of step | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
 | 335 | two anchors down, neither weighs | OPEN | nobody | 8c | RULED as proposed | entry says |
-| 336 | pilot leaves wrongly or never | OPEN | nobody | later | RULED, the lead's own: the world that moves and the career, with the pilots (the drafter: cannot tell) | entry says |
+| 336 | pilot leaves wrongly or never | OPEN | the chart session (woken 1 January: he does not stay, and none can be had at her anchor; after case 7's successor) | 8b | RULED, the lead's own: the world that moves and the career, with the pilots (the drafter: cannot tell) | entry says |
 | 337 | sail within hail cannot be hailed | OPEN | nobody | 8c | RULED, the lead's own: with the hails (the drafter: cannot tell) | entry says |
 | 338 | small words met in saves | OPEN | nobody | 8d | RULED, the lead's own: the handling's words (the drafter: cannot tell) | entry says |
 | 339 | modern works shut six harbours | OPEN | chart session | beside the gates |  | entry says |
@@ -623,6 +623,10 @@
 | 584 | a boat whose ship is gone: nobody in her commands her, nobody is told, and she can never be swamped | OPEN | package 151 (P1); the ships session (P2) | 8b |  | entry says (numbered by the lead, 1 January; package 151 and player A) |
 | 585 | `pull for the quay` takes the ground short of the shore mark at most ports (11 of 54 reach the quay) | OPEN | package 151 (P3); the chart session for landing places | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 54 ports) |
 | 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | MOVED: into 222, the same fault, answered by the owner on 23 December | the ships session | 8b |  | numbered in error by the lead, 1 January, and corrected the same hour |
+| 587 | an officer told to engage by `tell the officer ...` cannot answer the which-ship question his order raises | OPEN | package 153 (the leave; after group A's successor) | 8b |  | entry says (numbered by the lead, 1 January; player A, by play, both trees) |
+| 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
+| 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
+| 590 | the pilot puts her aground bringing her in at Rochefort, wind WNW (both trees) | OPEN | the chart session (the cause first) | 8b |  | entry says (numbered by the lead, 1 January; player B, by play, both trees) |
 
 ## List 1: open, with nobody
 

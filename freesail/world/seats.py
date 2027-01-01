@@ -804,7 +804,7 @@ def _held(world: Any, target: dict[str, Any]) -> str:
     vessel = target.get("vessel")
     if vessel is not None:
         crew = getattr(vessel, "crew", None)
-        h = (getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None
+        h = _there((getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None)
         return f"{h.model_name or 'a model'}" if h is not None and not h.agent.released else ""
     for station, _person, who in held_stations(world):
         if station == target["station"]:
@@ -910,7 +910,8 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         held_by_owner = [
             h
             for h in (list(crew.agents.values()) if crew is not None else [])
-            if not h.agent.released
+            if _there(h) is not None
+            and not h.agent.released
             and not any(
                 holder_of_seat(world, k, seat) is h and h.model_name == seat.get("model")
                 for k, seat in given.items()
@@ -1013,16 +1014,28 @@ def spent_or_nearly(world: Any, key: str) -> bool:
     return spent(world, key)
 
 
+def _there(h: Any) -> Any:
+    """The harness, if it is at its station NOW; None for one a replay has made ahead of its
+    time (`Harness.awaited`, nudge 555). The one question of the seats (carried fault 577):
+    a replay by the transcript makes the stations of the save ahead (her own at its beginning;
+    another ship's when the first door comes aboard her), each to be seated where its door
+    seated it, and in play nobody was there before that. Read as there, it was refused a
+    second seat as "held" by its own model, stood down by an `unseat` given before its door
+    came, named as the owner's by a ship's `unseat`, and spent by the look before its door."""
+    return None if h is None or getattr(h, "awaited", False) else h
+
+
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
-    """The harness at the seat's station (any state), or None: on the player's own World,
-    or on the other ship's crewed World."""
+    """The harness at the seat's station now (released or not), or None: on the player's own
+    World, or on the other ship's crewed World. One a replay has made ahead of its time is
+    not there yet (`_there`)."""
     ship, station = _where(key, seat)
     if not ship:
-        return (getattr(world, "agents", None) or {}).get(station)
+        return _there((getattr(world, "agents", None) or {}).get(station))
     vessels = getattr(world, "vessels", None)
     vessel = vessels.find(ship) if vessels is not None else None
     crew = getattr(vessel, "crew", None) if vessel is not None else None
-    return (getattr(crew, "agents", None) or {}).get(station) if crew is not None else None
+    return _there((getattr(crew, "agents", None) or {}).get(station)) if crew is not None else None
 
 
 def match(world: Any, ship: str, station: str, model: str) -> str | None:
@@ -1351,7 +1364,7 @@ def _may_be_put_there_or_refuse(world: Any, target: dict[str, Any], model: str) 
             f"{model} left this game by its own word. The consent question is put to it again "
             "only by the owner, at a door: the director seats no model that has said so."
         )
-    h = (getattr(hull, "agents", None) or {}).get(station)
+    h = _there((getattr(hull, "agents", None) or {}).get(station))
     mine = [left for left in (leavings_on(h) if h is not None else []) if left.identity == model]
     if mine and mine[-1].how == STOOD_DOWN and mine[-1].by == f"the {station}":
         raise _error(

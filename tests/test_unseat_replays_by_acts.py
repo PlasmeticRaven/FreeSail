@@ -135,12 +135,10 @@ def test_an_unseat_of_a_seat_nobody_has_filled_replays_to_the_play_by_both_roads
         _takes_the_station(g, MODEL if by_hand == "the seat's own model" else ANOTHER)
         assert w.clock.tick == 100  # in the same second as the order
     g.driver.tick(120)
-    # (by the acts, which is this fault's road, in every case. By the TRANSCRIPT the case of
-    # the seat's own model parts, on the trunk as here and by nothing of this mend: that road
-    # seats the model's door before the order of the same second, and the order then stands it
-    # down. Found by this test and told to the lead; not asserted either way here.)
-    both = by_hand != "the seat's own model"
-    _the_same_by_both_roads(w, () if both else (replay.BY_ACTS,))
+    # (By the TRANSCRIPT the case of the seat's own model parted until carried fault 577's mend:
+    # that road found the station made ahead for the model's door and stood it down. Both roads
+    # in every case now; `tests/test_seats_made_ahead.py` has the scene for itself.)
+    _the_same_by_both_roads(w)
 
 
 def test_an_unseat_by_the_directors_own_tool_replays_to_the_play_by_both_roads(tmp_path):
