@@ -60,7 +60,8 @@ from typing import Any
 
 from freesail import units
 from freesail.world.chart import Feature, Sighting
-from freesail.world.geo import Position, bearing_and_distance, horizon_nm
+from freesail.world.geo import Position, bearing_and_distance
+from freesail.world.sight import BEYOND, sees
 
 # The followed hull's vessel's id (package 84, step 7): the player's ship as a vessel of
 # the sea, the far brains' word for her since package 43 and the squadrons', the action's
@@ -2466,11 +2467,10 @@ class Vessels:
         the one her captain has in hand), her nation when her colours are shown and made
         out, `spoken` for a sail spoken; the distance is her truth, nearest first."""
         from freesail.world.captains import size_of_words
-        from freesail.world.chart import NIGHT_LAND_NM
         from freesail.world.lookout import relative_words
 
         conditions = getattr(world, "conditions", None)
-        vis_nm = float(conditions.visibility_nm) if conditions is not None else math.inf
+        vis_nm = float(conditions.visibility_nm) if conditions is not None else None
         daylight = str(world.daylight)
         pos, eye = vessel.position, vessel.eye_m
         heading = math.radians(vessel.heading_deg)
@@ -2480,12 +2480,7 @@ class Vessels:
         for o in others:
             bearing, distance = bearing_and_distance(pos, o.position)
             nm = distance / units.NAUTICAL_MILE
-            limit = min(vis_nm, horizon_nm(eye, o.height_m))
-            if o.seen_within_nm is not None:
-                limit = min(limit, o.seen_within_nm)
-            if daylight != "day":
-                limit = min(limit, NIGHT_LAND_NM)
-            if nm > limit:
+            if sees(eye, o.height_m, nm, vis_nm, daylight, o.seen_within_nm) == BEYOND:
                 continue
             level, _ = o.made_out(distance, glass=(o.id == glass_for))
             shown = o.nation_shown  # package 71: the colours SHOWN, false or true
@@ -2687,8 +2682,7 @@ class Vessels:
     ) -> list[Sighting]:
         """The vessels in sight from the masthead: within the horizon her rig's height
         and the eye give (truth 67), within the weather's visibility, by day; at night a
-        sail is seen only close aboard, as the land is (`chart.NIGHT_LAND_NM`)."""
-        from freesail.world.chart import NIGHT_LAND_NM
+        sail is seen only close aboard, as the land is: `sight.sees`, the one rule."""
         from freesail.world.signals import LIGHT_SEEN_NM
 
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
@@ -2698,12 +2692,8 @@ class Vessels:
                 continue  # her own body is no sail of hers (package 84, step 7)
             bearing, distance = bearing_and_distance(pos, v.position)
             nm = distance / units.NAUTICAL_MILE
-            limit = min(vis_nm, horizon_nm(height_of_eye_m, v.height_m))
-            if v.seen_within_nm is not None:
-                limit = min(limit, v.seen_within_nm)  # a boat: the eye's limit, not the horizon's
-            if daylight != "day":
-                limit = min(limit, NIGHT_LAND_NM)
-            if nm <= limit:
+            seen = sees(height_of_eye_m, v.height_m, nm, vis_nm, daylight, v.seen_within_nm)
+            if seen != BEYOND:
                 out.append(Sighting(v.seen_as_feature(distance), bearing, distance, "sail"))
             elif vis_nm < 1.0 and _sound_of(v, nm):
                 # package 71 (spec M7 §5): in fog her bell at anchor, her gun or her drum under

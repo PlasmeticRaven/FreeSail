@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.
+Latest note: 2027-01-01, 07:17 UTC (NUDGE 947 IS TO YOU: 565 (05b55c77b) AND THE BOAT's VIEW (8d06fb8c7) ARE TAKEN AS NAMED: player A then the play reader for 565; the chart's reader then the view's reader for the view. The owner's word of your order after package 90: recorded as relayed, yours to work by. The weather, the night sky and the moon: steps 10 to 19 of package 135's plan, beside the gates; step 10 after the frigate's trial is sound. ONE CONDITION: 605, the boats' files' successor, 222 and the boats' small things are named before the quarterdeck guns are begun.) Nudge number: 947.
