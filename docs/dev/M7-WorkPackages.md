@@ -21652,3 +21652,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Package 155's first word (nothing built yet): the view today draws the coast's rings and no mark at all; of 131 lights in the chart 56 were lit in 1805; of 245 rocks and ledges 90 stand above water; it serves by the chart's own rule of what a deck sees (`Chart.in_sight`), in files of its own with two one-line hooks in `client/shipgl.js`; first drawn: the Eddystone by day and night, a round watch tower, a standing rock. Answered: go on.
 - Stage 17: shards 1 and 2 read green (2,700 and 1 xfailed; 3,709 and 1 xfailed); four still run.
 - Next free fault: 642. Next free truth: 7-1204.
+
+#### Nudge 1003 (1 January 2027, 13:12 UTC): PACKAGE 155's FIRST SIX PICTURES ARE WITH THE OWNER; PACKAGE 153's FIRST SUCCESSOR PASSED BY THE DOOR's READER; STAGE 17: THREE OF SIX GREEN
+
+- **Package 155 pushed its first pictures (work in hand, `claude/pkg-155-marks-and-dangers` at 6d6f4a35f, `docs/playtests/2027-01-package-155/`): the Eddystone a quarter of a mile off, through the glass, and by night two and a half miles off as a light alone; a round watch tower south of Cadiz through the glass; the Needles with the light on its cliff behind; the Four off Ushant. Looked at by the lead and SENT TO THE OWNER at 13:13 with the builder's four questions (more worked or plainer; true size kept small to the naked eye; the light by night a small steady star; a plain rise stands under the Needles' light where the coast's height is not built).** Every kind in the brief has a model composed already, by its word; it goes on without waiting.
+- Package 153's 42ecc1cd7: the door's reader PASSES its part (VERDICT-76). The officer's reader's two small musts come in one more commit.
+- Package 152's c2f88ff41: the officer's reader's whole verdict (VERDICT-74): the one must, already mended in the successor 488baeaa2, which both readers have.
+- Stage 17: shards 1, 2 and 3 read green (2,700; 3,709; 2,685); three still run.
+- Nothing in this one for the ships session.
+- Next free fault: 642. Next free truth: 7-1204.
