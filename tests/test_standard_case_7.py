@@ -632,6 +632,39 @@ def test_her_spanker_is_brailed_up_and_left_in():
     assert not w.ship.sails["mizzen.spanker"].is_set
 
 
+@pytest.mark.parametrize(
+    ("ship", "words"),
+    [
+        ("topsail-schooner", ["take in the mainsail"]),  # thirty times boxed off, and ashore
+        ("xebec", ["take in the mizen"]),
+        ("seventy-four", ["take in the mizzen course"]),
+        ("cutter", []),  # her mainsail is most of her canvas
+    ],
+)
+def test_any_after_sail_is_taken_in_as_a_spanker_is(ship, words):
+    """The topsail schooner weighed in the Basque Roads on the flood, the wind NE by E, lay in the
+    wind's eye with her mainsail standing for an hour and a half, and drove on to the mud."""
+    at = {"lat_deg": 50.05, "lon_deg": -5.0}
+    w = world_at(
+        at,
+        ship=f"data/ships/{ship}.yaml",
+        heading=190.0,
+        speed=3.0,
+        wind=270.0,
+        chart="atlantic-east",
+        ports=["falmouth"],
+    )
+    w.submit("set plain sail")
+    w.run(900)
+    _pilot_aboard(w)
+    w.submit("let the pilot take her out")
+    for _ in range(150):
+        w.ship.dyn.u = -0.1
+        w.run(1)
+    said = [t for t in _his_orders(w) if "till she is clear" in t]
+    assert said == [f"The pilot: {each} till she is clear." for each in words]
+
+
 def test_under_her_topsails_alone_he_has_the_jib_set_to_give_her_way():
     """With no jib nothing holds her head off: boxed off, she came up and fell aback again each
     four minutes for as long as she was watched."""

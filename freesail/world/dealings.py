@@ -162,6 +162,22 @@ def _takes_her_back(order: str) -> bool:
     return order.startswith("let go") and ("anchor" in order or "bower" in order)
 
 
+def _after_sails(ship: Any) -> list[Any]:
+    """The fore-and-aft sails set on the aftermost mast of a vessel of two masts or more, which
+    bring her head up to the wind: a spanker, a schooner's mainsail, a lateen mizen. A cutter's
+    mainsail is most of her canvas, and is not one."""
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast" and sp.id.endswith(".mast")]
+    if len(masts) < 2:
+        return []
+    aftermost = min(masts, key=lambda sp: sp.x_m).id.removesuffix("mast")
+    cut = ("gaff", "lateen", "lug")
+    return [
+        sl
+        for sl in ship.sails.values()
+        if sl.is_set and sl.cls in cut and sl.id.startswith(aftermost)
+    ]
+
+
 class Dealings:
     """**One hull's dealings with the ports** (package 84, step 3; the design's §2.4):
     the pilot's coming and going and his conn, the cutter sent for her, her boat and its
@@ -2476,16 +2492,22 @@ class Dealings:
         return True
 
     def _canvas_to_pay_her_off(self) -> None:
-        """Her spanker brailed up, and a jib set where she has no head sail. He leaves the spanker
-        in, for her captain to set when she is out: hauled out at two knots it brought her up into
-        the wind again, off St Anthony's Head and off Valletta."""
-        from freesail.evolutions.scripts import head_sails, spankers_set
+        """Her spanker brailed up, or the sail that is one to her (a schooner's mainsail, a lateen
+        mizen: the fore-and-aft sails of her aftermost mast), and a jib set where she has no head
+        sail. He leaves it in, for her captain to set when she is out: hauled out at two knots the
+        spanker brought her up into the wind again, off St Anthony's Head and off Valletta; and
+        her mainsail standing, a schooner was boxed off thirty times in the Basque Roads, and
+        ashore."""
+        from freesail.evolutions.scripts import head_sails, part_name_of, spankers_set
 
         ship = self.world.ship
-        if not self.conn_brailed and spankers_set(ship):
-            said = "The pilot: brail up the spanker till she is clear"
-            e = self._submit("take in the spanker", said=said)
-            self.conn_brailed = e.kind != "order.rejected"
+        if not self.conn_brailed:
+            orders = [(f"take in the {part_name_of(ship, sl)}",) * 2 for sl in _after_sails(ship)]
+            if spankers_set(ship):
+                orders = [("take in the spanker", "brail up the spanker")]
+            for order, said in orders:
+                e = self._submit(order, said=f"The pilot: {said} till she is clear")
+                self.conn_brailed = e.kind != "order.rejected"
         if not self.conn_jib and not head_sails(ship) and "jib" in ship.sails:
             self.conn_jib = True
             said = "The pilot: set the jib, to hold her head off the wind"
