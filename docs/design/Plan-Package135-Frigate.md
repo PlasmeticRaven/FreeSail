@@ -141,18 +141,47 @@ would be six maps each.
 Its tests are `tests/test_inside.py`. **Left in step 2:** the rooms abaft the cabin wall, which come
 with her deck; the mark to reach for them is still the photograph of the *Hermione*'s gun deck.
 
-## Step 3: where she meets the water
+## Step 3: where she meets the water: built
 
-By her true way through the water, her leeway and her heel, all of them served now, and by the
-waves the game serves:
+By her true way through the water, her leeway and her heel, and by the waves the game serves. All
+of it comes of what the page has already. **Nothing new is served, and nothing that gives her
+place**: her road is kept in metres about herself, from wherever the page began to look, and a
+test holds that a snapshot with no place in it is drawn the same.
 
-1. **The wet line:** her side darker and smoother as high as the water has lately come.
-2. **The bow wave:** a crest thrown from her stem and along her side that grows with her way, none
-   when she lies still, higher on the lee bow as she heels.
-3. **The wake:** the smooth, foam-streaked road astern and the two arms that spread from her bows.
-   It lies along the way she has really come, so that it bends when she turns and lies to windward
-   as she makes leeway. The page reckons it from her heading and her way alone: **nothing new is
-   served, and nothing that gives her place.**
+1. **The bow wave.** A crest thrown from her stem that stands farther off her side as it goes aft,
+   and breaks on its outer face while it is young; behind it the hollow and the next crest along
+   her, as far apart as waves are that keep pace with her (2 pi v^2 / g: 4 m at five knots, 11 at
+   eight, 20 at eleven). It grows as the square of her way, and is nothing when she lies still. It
+   stands higher on the side she presses on, by her heel and her leeway. The water meets her where
+   it truly reaches, heeled and up her flare, and not along the line she would have upright.
+2. **The wake.** The churned road astern, white at her counter and breaking up into a lace of foam
+   as it ages, smoother and paler than the sea beside it; the waves that follow her square across
+   it; and its two arms, at the angle every ship's have in deep water. It lies along the way she has
+   really come: it bends when she turns, and lies to windward as she makes leeway. The foam lies
+   still in the water as she goes by it, and it ages though she stops.
+3. **The wet side.** Darker as high as the water has lately come, by the sea's height, her roll and
+   her bow wave, and giving back a little of the sky at a glancing angle. It shows least of the
+   three, since her lowest strakes are near black already.
+
+![Where she meets the water, before and after](pictures/package135-frigate/step3-water.webp)
+
+**How it is drawn.** Her road and the water along her side are drawn, five times a second, into
+two small maps seen from over her: how high she raises the water, and how much she churns it. The
+orbit's and the deck's sea reads them as it reads its waves, so that her wave stands on the sea's
+own, hides what is behind it, and takes the light and her shadow with it. The fixed view from off
+her has a flat band for a sea and shows her wet side alone; so does a browser whose card cannot
+draw into a map of heights. The reckoning is `client/water.js`, its tests `tests/test_water.py`,
+its switch *her bow wave, her wake and her wet side* in the harbour, and `&wake=0` in a page's
+address.
+
+**What is judged by eye, and easily moved:** the height of the bow wave (three quarters of the
+height water is thrown to by her way, v^2 / 2g), how fast the foam ages (half gone in the first
+ten seconds or so, the smooth road for a minute and more), and how high she is wet. No picture was
+used for any of it; the waves' lengths and the wake's angle are the deep water's own law, which
+the seaway already goes by.
+
+**What is left out:** the other ships in sight raise no water yet (theirs would need two maps each,
+and the way each of them makes); spray; and water on deck.
 
 ## What it is planned for and does not build: her deck and her rooms
 
@@ -171,19 +200,20 @@ a waist, and every new part is a plain shape in a list of its own, as a hatch or
 
 | | From the orbit | From her deck |
 |---|---|---|
-| Twelve frigates, none of this | 181 ms | 229 ms |
-| Rigged, open under her decks and at her ports | 242 ms (+34 %) | 297 ms (+30 %) |
-| **And the sky's light in her shadows** | **308 ms at the most** | **408 ms at the most** |
-| She alone, none of this | 100 ms | 137 ms |
-| She alone, rigged and open | 124 ms | 174 ms |
-| **She alone, and the sky's light** | **172 ms** | **259 ms** |
+| Twelve frigates, rigged, open under her decks and at her ports | 251 ms | 308 ms |
+| And the sky's light in her shadows | 295 ms (+17 %) | 386 ms (+25 %) |
+| **And her bow wave, her wake and her wet side** | **323 ms (+10 %)** | **397 ms (+3 %)** |
+| She alone, none of this | 114 ms | 139 ms |
+| She alone, rigged and open | 128 ms | 177 ms |
+| And the sky's light | 174 ms | 260 ms |
+| **And the water: all of the trial** | **203 ms** | **270 ms** |
 
-  (Taken in one sitting, with the guns' session's guns in every line. The sky's light was made a
-  quarter cheaper after the twelve were timed: its two figures there are from before.) The ratlines,
-  deadeyes and lanyards are kept to the player's ship and those within 300 m; farther off they are
-  thinner than a tenth of a pixel. **By the card: owed.** This machine has none; the same command
-  with `--headed` measures it on one that has. On a machine with no card the sky's light is the
-  dearest thing here.
+  (One sitting, the guns' session's guns in every line; in an earlier one the twelve with none of
+  this took 181 and 229 ms.) **The page's own share is 3 to 8 ms of each**, the water's 1 ms of it;
+  the rest is the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to
+  the player's ship and those within 300 m; farther off they are thinner than a tenth of a pixel.
+  **By a card: owed.** This machine has none; the same command with `--headed` measures it on one
+  that has. On a machine with no card the sky's light is the dearest thing here.
 - **How a slow machine could be spared the sky's light with no one looking for a switch**, if a
   measure on an ordinary one shows it is needed (the owner expects not; nothing is built for it):
   the page times its frames, takes one sample of each map in place of two where they are slow, then
@@ -194,7 +224,8 @@ a waist, and every new part is a plain shape in a list of its own, as a hatch or
   painter made the view's programs anew for every picture, two thirds of its time. It now keeps its
   canvas, and a test holds that a picture is the same to the last pixel whatever was drawn
   before it.
-- **The code:** two new files, `client/rigging.js` and `client/inside.js`, hold the shapes;
+- **The code:** three new files, `client/rigging.js`, `client/inside.js` and `client/water.js`, hold
+  the shapes;
   `client/shipgl.js` draws them, cuts the ports and lights her.
   Of `client/projection.js`, two names already there are let out, the made-up walls are marked, and
   the headsails' stays moved (below); none of the guns' functions is touched.

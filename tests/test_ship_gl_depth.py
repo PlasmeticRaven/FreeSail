@@ -65,6 +65,7 @@ VIEW_SCRIPTS = (
     "shipview.js",
     "rigging.js",
     "inside.js",
+    "water.js",
     "shipgl.js",
 )
 SHIPS = ROOT / "data" / "ships"

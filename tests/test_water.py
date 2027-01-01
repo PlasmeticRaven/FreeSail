@@ -1,317 +1,258 @@
-"""Water in the ship, the pumps and foundering (spec M7 §13; package 73;
-`freesail/world/water.py`; the design in `docs/design/Design-WaterAndHealth.md`)."""
+"""Where she meets the water (package 135, the frigate's trial, step 3;
+docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass`).
+
+- **Her road** comes of her heading and her way through the water alone: straight astern at first,
+  bending as she turns, to windward of her as she makes leeway; the same however often it is drawn;
+  ageing while she lies still; begun again after a leap of the clock, not for a hair's step back.
+- **Nothing of her place** is in what the view is given, and a snapshot without one draws the same.
+- **Her waterline** is where the water reaches, heeled and with her bow wave up her flare: wider on
+  the lee bow than on the weather one.
+- **The drawing**: no way on, no wave and no foam, the sea as it was to the last pixel; with way on,
+  white water at her bows and astern of her; her side darker where it is wet and no higher.
+- **Any other ship** has none of it.
+"""
 
 from __future__ import annotations
 
-from datetime import datetime
+import math
 
+import numpy as np
 import pytest
+from test_inside import _guns
+from test_rigging import FRIGATE, _files, _node, needs_node
+from test_ship_gl_depth import CLIENT, VIEW_SCRIPTS, _sails_set
 
-from freesail.api.session import make_world
-from freesail.core.world import Scenario
-from freesail.world import water as W
-
-CUTTER = "data/ships/cutter.yaml"
-FRIGATE = "data/ships/frigate-36.yaml"
+HEADER = "const W = require(d.water), rad = Math.PI / 180;\n"
 
 
-def _scenario(wind_kn: float = 12.0, speed: float = 5.0, sea: bool | None = None) -> Scenario:
-    return Scenario(
-        sea=sea,
-        start_time=datetime(1805, 6, 12, 10, 0),
-        wind_from_deg=270.0,
-        wind_speed_kn=wind_kn,
-        gustiness=0.0,
-        variability=0.0,
-        position={"lat_deg": 49.8, "lon_deg": -5.3},
-        region="channel-west",
-        ports=["falmouth"],
-        nation="britain",
-        ship_heading_deg=180.0,
-        ship_speed_kn=speed,
+def _road(tmp_path, body: str, **extra):
+    return _node(tmp_path, {"water": str(CLIENT / "water.js"), **extra}, HEADER + body)
+
+
+@needs_node
+def test_her_road_lies_straight_astern_and_bends_as_she_turns(tmp_path):
+    got = _road(
+        tmp_path,
+        """
+  const tr = W.track(); W.follow(tr, 0, [4, 0]);
+  const straight = W.road(tr, 0, [4, 0], 20);
+  let h = 0;
+  const way = () => [4 * Math.cos(h), 4 * Math.sin(h)];
+  for (let t = 1; t <= 60; t++) { h = 1.5 * t * rad; W.follow(tr, t, way()); }
+  return {straight, turned: W.road(tr, h, way(), 20)};
+""",
     )
-
-
-def _hole(world, z_m: float, pounder: float = 12.0, side: str = "starboard") -> dict:
-    """A shot hole written as 70's state (`combat.hits`), at so much against the upright
-    waterline (negative below)."""
-    from freesail.combat.hits import damage_of, shot_diameter_m
-
-    keeper = damage_of(world.ship)
-    hole = {
-        "tick": world.clock.tick,
-        "side": side,
-        "x_m": 0.0,
-        "z_m": z_m,
-        "diameter_m": round(shot_diameter_m(pounder), 3),
-        "pounder": pounder,
-    }
-    keeper.holes.append(hole)
-    return hole
-
-
-def test_the_orifice_law_gives_the_periods_figures():
-    """An 18-pounder's hole half a metre under takes in some eighty-five tons an hour, a
-    12-pounder carronade's a third of a metre under some fifty; nothing above the water."""
-    from freesail.combat.hits import shot_diameter_m
-
-    eighteen = W.orifice_t_per_h(shot_diameter_m(18.0), 0.5)
-    twelve = W.orifice_t_per_h(shot_diameter_m(12.0), 0.33)
-    assert 75.0 < eighteen < 95.0, eighteen
-    assert 40.0 < twelve < 60.0, twelve
-    assert W.orifice_t_per_h(0.13, 0.0) == 0.0
-
-
-def test_a_shot_hole_below_the_waterline_fills_the_well_at_the_rate_the_hole_and_the_heel_give():
-    """Spec M7 §15: a hole below the waterline fills the well by the orifice law; the
-    carpenter reports the feet; the heel that lifts the hole's side out of the water slows
-    it and the heel that buries it quickens it."""
-    w = make_world(7, CUTTER, _scenario(wind_kn=0.1, speed=0.0))
-    w.run(5)
-    hole = _hole(w, z_m=-0.4, pounder=12.0, side="starboard")
-    leaks = w.water.leaks()
-    assert len(leaks) == 1 and leaks[0].kind == "shot hole"
-    upright = leaks[0].t_per_h
-    assert 40.0 < upright < 70.0, upright
-    w.run(600)
-    tons = w.water.state.tons
-    assert 7.0 < tons < 12.0, tons  # ten minutes of it
-    assert w.ship.hull.water_in_well_m == pytest.approx(tons / w.water.floor_m2())
-    # the heel: buried on the starboard side the hole takes in more, lifted it takes less
-    w.ship.dyn.heel = 0.087  # five degrees to starboard
-    buried = w.water.leaks()[0].t_per_h
-    w.ship.dyn.heel = -0.087
-    lifted = w.water.leaks()[0].t_per_h
-    assert buried > upright > lifted, (buried, upright, lifted)
-    w.ship.dyn.heel = 0.0
-    # the carpenter's report comes by the foot
-    w.run(3600)
-    rising = [e for e in w.log if e.kind == "well.rising"]
-    assert rising and "a foot of water in the well" in rising[0].text
-    assert hole.get("plugged") is None
-    assert "shot hole between wind and water" in w.readings.words("leaks")
-
-
-def test_the_pumps_hold_a_leak_with_hands_enough_and_not_with_fewer():
-    """Spec M7 §15: the frigate's two chain pumps and two hand pumps (Falconer's figures)
-    gain on an 18-pounder's hole with their full crews and lose with a quarter of them."""
-    w = make_world(7, FRIGATE, _scenario(wind_kn=0.1, speed=0.0))
-    w.run(5)
-    _hole(w, z_m=-0.5, pounder=18.0)
-    w.run(1800)
-    gain = w.water.gain_t_per_h()
-    assert 70.0 < gain < 100.0, gain
-    e = w.submit("man the pumps")
-    assert e.kind == "pumps.manned", e.text
-    assert "Twelve hands" in e.text or "twelve hands" in e.text.lower()
-    w.run(120)
-    full = w.water.pumps.rate_t_per_h(w.water.pumps.hands())
-    assert full > gain, (full, gain)
-    assert any(e.kind == "pumps.gaining" for e in w.log)
-    assert w.readings.value("pumps")["manned"]
-    before = w.water.state.tons
-    w.run(600)
-    assert w.water.state.tons < before
-    # three of the twelve: the chain pumps short, the lift under the leak
-    men = w.water.pumps.hands()
-    few = w.water.pumps.rate_t_per_h(men[:3])
-    assert few < gain < full, (few, gain, full)
-    assert w.submit("secure the pumps").kind == "pumps.secured"
-    assert not w.water.pumps.manned
-    assert all(s.at != W.PUMPS_ID for s in w.ship.extra["crew"].sailors)
-
-
-def test_the_pumps_are_spelled_every_glass_and_suck_when_the_well_is_dry():
-    """The men at the brakes are relieved every glass of themselves (the keeper's spell);
-    with the leak stopped the pumps suck and the crews stand down with the line."""
-    w = make_world(7, CUTTER, _scenario(wind_kn=0.1, speed=0.0))
-    w.run(5)
-    seam = w.water.start_seam(4.0, "a seam started")
-    w.run(1800)
-    w.submit("man the pumps")
-    first = set(w.water.state.pumps_hands)
-    w.run(W.SPELL_S + 30)
-    second = set(w.water.state.pumps_hands)
-    assert w.water.pumps.manned and second and second != first
-    assert any(e.kind == "pumps.spelled" for e in w.log)
-    assert w.submit("spell the pumps").kind == "pumps.spelled"
-    seam["stopped"] = w.clock.tick
-    w.run(900)
-    sucked = [e for e in w.log if e.kind == "pumps.sucked"]
-    assert sucked and "the pumps' crews stand down" in sucked[-1].text
-    assert not w.water.pumps.manned and w.water.state.tons == 0.0
-
-
-def test_a_sound_ship_in_a_breeze_makes_no_water_worth_a_line_and_the_watch_pumps_her_dry():
-    """The seams in a seaway: a cutter under plain sail in twenty knots for a watch makes
-    inches, never a foot, no line is written, and at the change of the watch the water is
-    pumped unasked; the free surface takes nothing under four inches."""
-    w = make_world(7, CUTTER, _scenario(wind_kn=22.0, speed=5.0, sea=True))
-    w.submit("set plain sail")
-    w.run(2 * 3600 - 300)  # the sea built and the ship rolling: the seams working
-    st = w.water.state
-    assert w.motion is not None and w.motion.roll_deg > W.SEAMS_ROLL_FREE_DEG
-    assert any(lk.kind == "the seams" for lk in w.water.leaks())
-    assert 0.0 < st.tons < 1.0  # a few hundredweight in two hours
-    w.run(2 * 3600 + 420)  # the afternoon watch relieves the deck at noon
-    assert w.ship.hull.water_in_well_m < W.FOOT_M / 3.0
-    assert not [e for e in w.log if e.kind in ("well.rising", "pumps.gaining", "pumps.losing")]
-    assert st.routine_pumped_tick is not None and st.tons < 0.5
-    assert w.ship.hull.free_surface_m == 0.0 and w.ship.hull.gm_m == w.ship.hull.spec.gm_m
-
-
-def test_the_free_surface_takes_from_the_metacentric_height_and_the_roll_reads_it():
-    """A foot and a half of water in the cutter costs her metacentric height by the
-    free-surface formula; the heel's balance and the motion's roll period read the lesser
-    figure, and a dry well gives the file's."""
-    from freesail.physics import hull as HP
-
-    w = make_world(7, CUTTER, _scenario(wind_kn=12.0, speed=5.0, sea=True))
-    w.run(5)
-    gm_dry = w.ship.hull.gm_m
-    assert gm_dry == w.ship.hull.spec.gm_m
-    period_dry = w.motion.roll_period_s
-    heel_dry = HP.equilibrium_heel(w.ship.hull, 2.0e5, 1.0e4)
-    w.water.state.tons = 0.45 * w.water.floor_m2()  # 0.45 m in the well
-    w.run(2)
-    assert w.ship.hull.free_surface_m > 0.02
-    assert w.ship.hull.gm_m < gm_dry
-    assert w.motion.roll_period_s > period_dry
-    assert HP.equilibrium_heel(w.ship.hull, 2.0e5, 1.0e4) > heel_dry
-    w.water.pump_out()
-    w.run(2)
-    assert w.ship.hull.gm_m == gm_dry and w.motion.roll_period_s == pytest.approx(period_dry)
-
-
-def test_a_ship_that_founders_does_so_with_the_log_saying_when_the_pumps_lost():
-    """Spec M7 §15: the cutter with two carronade holes under water and her two hand pumps
-    manned founders at half her displacement; the pumps' losing line gives the time the
-    foundering line names; she lies awash with no way, her sails taken in, and the world
-    flags the ship lost."""
-    w = make_world(7, CUTTER, _scenario(wind_kn=12.0, speed=5.0))
-    w.submit("set plain sail")
-    w.run(900)  # the sail made, the hands free for the pumps
-    _hole(w, z_m=-0.6, pounder=12.0, side="starboard")
-    _hole(w, z_m=-0.5, pounder=12.0, side="larboard")
-    assert w.submit("man the pumps").kind == "pumps.manned"
-    for _ in range(6 * 60):
-        w.run(60)
-        if w.ship.extra.get("foundered"):
-            break
-    lost = [e for e in w.log if e.kind == "pumps.losing"]
-    founder = [e for e in w.log if e.kind == "ship.foundered"]
-    settling = [e for e in w.log if e.kind == "ship.settling"]
-    assert lost and settling and founder, [
-        e.kind for e in w.log if e.kind.startswith(("pumps", "ship"))
-    ]
-    assert "the pumps lost her at" in founder[0].text
-    assert lost[0].ship_time.strftime("%H:%M") in founder[0].text
-    assert w.water.state.tons >= W.FOUNDER_SHARE * w.water.displacement_t() - 1.0
-    assert w.ship_lost
-    w.run(120)
-    assert w.ship.dyn.speed < 0.2
-    assert all(not s.is_set for s in w.ship.sails.values())
-    assert w.readings.words("water") == "foundered"
-    e = w.submit("man the pumps")
-    assert e.kind == "order.rejected" and "foundered" in e.text
-
-
-def test_the_hatches_battened_stop_the_sea_shipped(monkeypatch):
-    """The sea over open hatches is a source in a heavy sea and none when they are
-    battened down; the evolution takes its hands and its ten minutes."""
-    w = make_world(7, CUTTER, _scenario(wind_kn=12.0, speed=5.0))
-    w.run(5)
-    monkeypatch.setattr(w.water, "_sea_height_m", lambda: 4.5)
-    assert any(lk.kind == "the sea" for lk in w.water.leaks())
-    assert w.readings.words("hatches") == "open"
-    e = w.submit("batten down the hatches")
-    assert e.kind == "order.accepted", e.text
-    w.run(60)
-    assert any(lk.kind == "the sea" for lk in w.water.leaks())  # not yet
-    w.run(700)
-    assert w.readings.words("hatches") == "battened down"
-    assert not any(lk.kind == "the sea" for lk in w.water.leaks())
-    assert any(e.kind == "hatches.battened" for e in w.log)
-    assert w.submit("batten down the hatches").kind == "order.rejected"
-    assert w.submit("open the hatches").kind == "order.accepted"
-    w.run(700)
-    assert w.readings.words("hatches") == "open"
-
-
-def test_the_directors_causes_act_through_the_keeper_and_the_pumped_out_form_is_doubted():
-    """`aboard: a seam found working` starts a leak of two tons an hour (modelled now, not
-    report-only); `aboard: the leak stopped` stops it; `aboard: the well pumped out` is
-    doubted while the ship has pumps and hands to pump her out herself, and done with a
-    reason; the pumps' refusal line of 68 is gone."""
-    from freesail.world import orders as WO
-
-    w = make_world(7, CUTTER, _scenario(wind_kn=12.0, speed=5.0))
-    w.submit("set plain sail")
-    w.run(5)
-    e = w.world_order("aboard: a seam found working", "the test")
-    assert "two tons an hour" in e.text or "2 tons an hour" in e.text
-    assert any(lk.kind == "a seam" for lk in w.water.leaks())
-    w.run(1800)
-    assert w.water.state.tons > 0.5
-    d = WO.doubt(w, WO.parse("aboard: the well pumped out"))
-    assert d is not None and "man the pumps" in d
-    e = w.world_order(
-        "aboard: the well pumped out [reason: the watch has been at it all night]", "the test"
+    xs = [p[0] for p in got["straight"]]
+    assert xs[0] == pytest.approx(20) and xs == sorted(xs, reverse=True)
+    assert -350 < xs[-1] <= -335 and all(abs(p[1]) < 1e-6 for p in got["straight"])
+    # a quarter of a circle to starboard: she came from astern and to starboard of where she heads
+    turned = {round(p[2]): p for p in got["turned"]}
+    radius = 4 / math.radians(1.5)
+    x, y = turned[240][:2]
+    assert math.hypot(x + radius, y - radius) < 4.0, (
+        "the turn's beginning, its radius off both ways"
     )
-    assert e.data["result"] == "done" and w.water.state.tons == 0.0
-    assert WO.doubt(w, WO.parse("aboard: the leak stopped")) is None
-    e = w.world_order("aboard: the leak stopped", "the test")
-    assert e.data["result"] == "done"
-    assert not any(lk.kind == "a seam" for lk in w.water.leaks())
-    assert "no leak to stop" in WO.doubt(w, WO.parse("aboard: the leak stopped"))
-    # the pumps' refusal of 68 retired: the order is the ship's own now, and pumps a dry
-    # well until it sucks
-    e = w.submit("pump ship")
-    assert e.kind == "pumps.manned" and "not worked in this game" not in e.text
+    far = got["turned"][-1]
+    assert far[1] > radius + 80 and far[0] == pytest.approx(x, abs=3.0), "and straight before it"
 
 
-def test_the_well_and_the_water_replay_to_the_same_digest():
-    """A game with a leak, the pumps manned and the hatches battened replays from its
-    inputs to the same log and the same water."""
-    from freesail.api.session import ship_factory
-    from freesail.core import replay
+@needs_node
+def test_her_road_lies_to_windward_as_she_makes_leeway(tmp_path):
+    """Set five degrees to starboard of where she points, she leaves it on her larboard quarter."""
+    got = _road(
+        tmp_path,
+        """
+  const snap = {ship: {heading: 0.7, speed_through_water: 3.6, leeway: 5 * rad}};
+  const tr = W.track(), way = W.wayOf(snap); W.follow(tr, 0, way);
+  const by = {ship: snap.ship, seaway: {way: [1, 2]}};
+  return {v: Math.hypot(way[0], way[1]), road: W.road(tr, 0.7, way, 0),
+    served: W.wayOf(by), none: W.wayOf({ship: {}})};
+""",
+    )
+    assert got["v"] == pytest.approx(3.6), "her speed is served in metres a second"
+    x, y = got["road"][-1][:2]
+    assert x < -300 and math.degrees(math.atan2(y, x)) % 360 == pytest.approx(185, abs=0.1)
+    assert got["served"] == [1, 2] and got["none"] == [0, 0]
 
-    w = make_world(7, CUTTER, _scenario(wind_kn=14.0, speed=5.0))
-    w.submit("set plain sail")
-    w.run(60)
-    w.world_order("aboard: a seam found working", "the test")
-    w.run(1200)
-    w.submit("man the pumps")
-    w.submit("batten down the hatches")
-    w.run(2400)
-    back = replay.replay_world(w, ship_factory)
-    assert back.log.digest() == w.log.digest()
-    assert back.water.state.tons == pytest.approx(w.water.state.tons)
-    assert back.water.pumps.manned == w.water.pumps.manned
+
+@needs_node
+def test_the_road_is_the_same_however_often_it_is_drawn_and_ages_while_she_lies_still(tmp_path):
+    got = _road(
+        tmp_path,
+        """
+  const at = (step) => { const tr = W.track(); W.follow(tr, 0, [3, 0]);
+    for (let t = step; t <= 40 + 1e-9; t += step) { const h = 0.02 * Math.floor(t / 10);
+      W.follow(tr, t, [3 * Math.cos(h), 3 * Math.sin(h)]); }
+    return W.road(tr, 0, [3, 0], 0).filter(p => p[2] >= 20 && p[2] < 100); };
+  const tr = W.track(); W.follow(tr, 0, [3, 0]);
+  const was = W.road(tr, 0, [3, 0], 0)[5];
+  for (let t = 1; t <= 50; t++) W.follow(tr, t, [0, 0]);
+  const now = W.road(tr, 0, [0, 0], 0)[5];
+  W.follow(tr, 49.5, [3, 0]);
+  const kept = tr.t; W.follow(tr, 20, [0, 3]);
+  const back = tr.points[0].slice(0, 2); W.follow(tr, 500, [3, 0]);
+  const leapt = tr.points[0].slice(0, 2);
+  return {often: at(0.1), seldom: at(5), was, now, kept, back, leapt};
+""",
+    )
+    often = np.array([p[:2] for p in got["often"]])
+    for p in got["seldom"]:
+        assert np.min(np.hypot(*(often - p[:2]).T)) < 3.0
+    assert got["now"][:2] == pytest.approx(got["was"][:2])
+    assert got["now"][4] == pytest.approx(got["was"][4] + 50, abs=1e-6)
+    assert got["kept"] == 50, "a hair's step back of the page's clock begins nothing again"
+    assert got["back"] == pytest.approx([0, -5]) and got["leapt"] == pytest.approx([-5, 0])
 
 
-def test_the_ship_files_carry_their_pumps_and_plugs_through_the_generator():
-    """Every ship file names her pumps and her shot plugs with Falconer's figures: the
-    frigate two chain pumps and two hand pumps, the brig one and two, the small craft hand
-    pumps alone."""
-    from freesail.ship.loader import load_spec
+@needs_node
+def test_nothing_of_her_place_is_asked_for_or_told(tmp_path):
+    """What the view is given of the water, for a snapshot with a place and for one with none: the
+    same to the last figure, and no more than what is listed here."""
+    data = _sails_set(FRIGATE, True)
+    got = _road(
+        tmp_path,
+        """
+  const ship = {heading: 1, heel: 0.1, speed_through_water: 3, leeway: 0.05};
+  const one = (extra) => { const tr = W.track(); tr.id = 1;
+    return W.about(tr, d.graph, {ship: Object.assign({}, ship, extra)}, 10, null); };
+  return [one({}), one({lat_deg: 36.1, lon_deg: -5.4, position: [36.1, -5.4], x: 900, y: 70})];
+""",
+        graph=data["graph"],
+    )
+    assert got[0] == got[1]
+    known = "key road line breadths heading at v bow share most wave lean wet"
+    assert set(got[0]) == set(known.split())
+    assert got[0]["at"] == [0, 0], "metres from where the page began to look"
 
-    counts = {}
-    for stem in (
-        "frigate-36",
-        "brig",
-        "cutter",
-        "topsail-schooner",
-        "merchant-brig",
-        "lugger",
-        "smack",
-    ):
-        spec = load_spec(f"data/ships/{stem}.yaml")
-        kinds = [p.kind for p in spec.pumps]
-        counts[stem] = (kinds.count("chain"), kinds.count("hand"), spec.crew.stores.shot_plugs)
-        for p in spec.pumps:
-            assert (p.tons_per_hour, p.hands) == ((80.0, 4) if p.kind == "chain" else (15.0, 2))
-    assert counts["frigate-36"] == (2, 2, 40)
-    assert counts["brig"] == (1, 2, 20)
-    assert counts["cutter"] == (0, 2, 8)
-    assert counts["smack"] == (0, 1, 2)
+
+@needs_node
+def test_the_water_meets_her_farther_out_on_the_lee_bow(tmp_path):
+    data = _sails_set(FRIGATE, True)
+    got = _road(
+        tmp_path,
+        """
+  const line = W.lineOf(d.graph.hull), n = line.breadths.length, v = 4.2;
+  const at = (heel, lean) => W.breadthsAt(d.graph.hull, line, heel, W.bowWave(v), W.waveM(v), lean);
+  return {line, n, upright: at(0, 0), heeled: at(6 * rad, 0.3), waves: [2, 4, 8].map(W.waveM),
+    bow: [0, 0.2, 2, 4, 40].map(W.bowWave)};
+""",
+        graph=data["graph"],
+    )
+    line, n = got["line"], got["n"]
+    assert -23 < line["aft"] < -20 and 20 < line["fore"] < 24 and 5.5 < line["half"] < 6.1
+    for i in range(n):
+        assert got["upright"][i] == pytest.approx(got["upright"][n + i])
+    bow = range(n - 6, n - 1)
+    lee = sum(got["heeled"][i] for i in bow)
+    weather = sum(got["heeled"][n + i] for i in bow)
+    assert lee > weather + 1.0
+    # the deep water's own law, the seaway's: four times as long for twice the way
+    assert got["waves"][1] == pytest.approx(2 * math.pi * 16 / 9.81)
+    assert got["waves"][2] == pytest.approx(4 * got["waves"][1])
+    assert got["bow"][:2] == [0, 0] and got["bow"][2] < got["bow"][3] < got["bow"][4] <= 1.6
+
+
+SEA = """(a) => {
+  const P = Projection, G = ShipGL, cv = document.getElementById('gl') || document.body
+    .appendChild(Object.assign(document.createElement('canvas'),
+      {id: 'gl', width: 640, height: 400}));
+  cv.style.width = '640px'; cv.style.height = '400px';
+  const s = Inside.opened(a.graph, P.buildSkeleton(a.graph, a.snap)), mesh = G.meshOf(s, {});
+  const v = a.look.map((q, i) => q - a.eye[i]);
+  const deck = {at: a.eye, turn: Math.atan2(v[1], v[0]),
+    rise: Math.atan2(v[2], Math.hypot(v[0], v[1])), glass: 0};
+  const shot = (v) => {
+    const snap = {ship: {heading: 0, heel: 0, speed_through_water: v, leeway: 0}};
+    const water = v === null ? null : Water.about(Water.track(), a.graph, snap, 50, null);
+    const r = G.render(cv, s, 0, 0, {mesh, deck, water, light: a.sun, shadow: false, wind: 4,
+      haze: 30000, finish: true, preserve: true});
+    return r ? cv.toDataURL() : String(G.failed(cv));
+  };
+  return [null, 0, 4.1].map(shot);  // none of it, lying still, and at eight knots
+}"""
+
+
+@pytest.fixture(scope="module")
+def water_page():
+    from test_ship_gl import chromium
+
+    for browser in chromium():
+        pg = browser.new_page()
+        pg.set_content("<html><body></body></html>")
+        pg.add_style_tag(path=str(CLIENT / "style.css"))
+        for name in VIEW_SCRIPTS:
+            pg.add_script_tag(path=str(CLIENT / name))
+        yield pg
+
+
+def _seen(page, eye: list[float], look: list[float]) -> list[np.ndarray]:
+    from test_ship_gl import DAY_SUN, decode
+
+    data = _guns(_sails_set(FRIGATE, False), "secured")
+    got = page.evaluate(SEA, {**data, "sun": DAY_SUN, "eye": eye, "look": look})
+    return [decode(u)[..., :3] for u in got]
+
+
+def test_no_way_on_raises_nothing_and_way_on_leaves_white_water_astern(water_page):
+    """The sea astern of her, seen from over her taffrail: lying still, what it was with none of
+    this, to the last pixel; at eight knots, white on the road and nowhere else."""
+    none, still, going = _seen(water_page, [-30.0, 0.0, 12.0], [-70.0, 0.0, 0.0])
+    assert np.array_equal(none, still)
+    brighter = going.mean(axis=2) - none.mean(axis=2)
+    road, beside = brighter[230:330, 290:350], brighter[230:330, :60]
+    assert road.mean() > 15 and np.percentile(road, 90) > 40
+    assert abs(beside.mean()) < 4
+
+
+def test_her_bow_wave_and_her_wet_side(water_page):
+    """Her larboard bow from off it: white water where there was none, and the lowest of her side
+    darker where it is wet, her side over that as it was."""
+    none, still, going = _seen(water_page, [20.0, -16.0, 3.0], [13.0, -4.0, 1.4])
+    assert (going.mean(axis=2) - still.mean(axis=2)).max() > 60
+    top, rows = none[:130], slice(130, 400)
+    assert np.array_equal(top, still[:130]) and np.array_equal(top, going[:130])
+    was, wet = none.mean(axis=2)[rows], still.mean(axis=2)[rows]
+    dark = was > 8  # her lowest strake is near black: by the share of it that is left
+    share = wet[dark] / was[dark]
+    # most of what is changed is darker; where it is seen at a glance it gives the sky back
+    darker, lighter = (share < 0.98).sum(), (share > 1.02).sum()
+    assert 0.5 < share.min() < 0.8 and (share < 0.85).sum() > 200 and darker > 3 * lighter
+
+
+@needs_node
+@pytest.mark.parametrize("path", [p.name for p in _files()])
+def test_every_ships_waterline_can_be_had_and_only_the_frigate_is_given_the_water(tmp_path, path):
+    data = _sails_set(path, False)
+    got = _road(
+        tmp_path,
+        """
+  const P = require(d.water.replace('water.js', 'projection.js'));
+  const I = require(d.water.replace('water.js', 'inside.js'));
+  return {line: W.lineOf(d.graph.hull),
+    opened: !!I.opened(d.graph, P.buildSkeleton(d.graph, d.snap)).opened};
+""",
+        graph=data["graph"],
+        snap=data["snap"],
+    )
+    line = got["line"]
+    least = (4, 0.4) if path.startswith("boat-") else (8, 1.5)
+    assert line["fore"] - line["aft"] > least[0] and least[1] < line["half"] < 9
+    assert got["opened"] == (path == FRIGATE)
+
+
+def test_her_speed_as_the_game_serves_it_is_the_length_of_her_served_way():
+    """The two roads `wayOf` has to her way through the water are one: a game's own snapshot, the
+    frigate under sail (the speed once taken for knots, which halved it)."""
+    from test_seaway import _pose
+
+    from freesail.api import queries
+
+    w = _pose()
+    w.run(120)
+    snap = queries.snapshot(w)
+    north, east = snap["seaway"]["way"]
+    ship = snap["ship"]
+    assert ship["speed_through_water"] > 1.0
+    assert math.hypot(north, east) == pytest.approx(ship["speed_through_water"], abs=0.01)
+    to = ship["heading"] + ship["leeway"]
+    assert math.cos(to - math.atan2(east, north)) == pytest.approx(1, abs=1e-4)

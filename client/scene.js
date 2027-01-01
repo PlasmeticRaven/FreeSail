@@ -403,7 +403,17 @@
       var night = nightIn(snap, skeleton, t, !!opts.live, others, heel);
       if (night.flashes.length) flashes = flashes.concat(night.flashes);
       if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
-      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel };
+      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel, water: waterIn(snap, skeleton, t, sea) };
+    }
+
+    // where she meets the water (package 135, the frigate's trial, step 3; client/water.js): her
+    // road through it kept from picture to picture, begun again for another ship
+    var water = { graph: null, road: null };
+    function waterIn(snap, skeleton, t, sea) {
+      var graph = env.ship();
+      if (!S.wake || !skeleton.opened || !root.Water || !graph) return null;
+      if (water.graph !== graph) water = { graph: graph, road: root.Water.track() };
+      return root.Water.about(water.road, graph, snap, t, sea);
     }
 
     /** Her night signals alive at `t`, each one's whole show (its lanterns, its rockets' stars

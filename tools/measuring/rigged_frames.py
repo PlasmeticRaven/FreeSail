@@ -12,8 +12,9 @@ the clock is read), how much of it is the page's own work (its lines, its maps' 
 calls handed over, which no card helps with) and how much the drawing's after it, the meshes' time
 when a snapshot is new, and what was drawn: bare (the switches
 of the rigging and of the sky's light off), rigged, with the ratlines of the ships within 300 m
-alone, open under her decks and at her ports, and then with the sky's light in her own shadows, as
-the view has it. It opens no game and writes nothing.
+alone, open under her decks and at her ports, then with the sky's light in her own shadows, and
+then with her bow wave, her wake and her wet side, as the view has it. It opens no game and writes
+nothing.
 """
 
 from __future__ import annotations
@@ -25,18 +26,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 CLIENT = ROOT / "client"
-SCRIPTS = ("units.js", "projection.js", "shipview.js", "rigging.js", "inside.js", "shipgl.js")
+SCRIPTS = (
+    "units.js",
+    "projection.js",
+    "shipview.js",
+    "rigging.js",
+    "inside.js",
+    "water.js",
+    "shipgl.js",
+)
 SIZE = (1280, 900)
 FINE_M = 300.0  # client/scene.js's SHIPS_RATLINES_M
 RANGES_M = (120, 180, 250, 320, 420, 540, 680, 820, 1000, 1200, 1400)
 
 JS = r"""(a) => {
-  const P = window.Projection, G = window.ShipGL, R = window.Rigging, I = window.Inside;
+  const P = window.Projection, G = window.ShipGL, R = window.Rigging;
+  const I = window.Inside, W = window.Water;
   const cv = document.getElementById('gl'), rad = Math.PI / 180, out = [];
   const plain = P.buildSkeleton(a.graph, a.snap);
   const graphs = a.ranges.map(() => JSON.parse(JSON.stringify(a.graph)));
   const median = l => l.slice().sort((p, q) => p - q)[Math.floor(l.length / 2)];
-  for (const how of ['bare', 'rigged and open', 'and the sky\'s light']) {
+  for (const how of ['bare', 'rigged and open', 'and the sky\'s light', 'and the water']) {
     const rig = (g, fine) => how === 'bare' ? plain
       : I.opened(g, R.rigged(g, a.snap, plain, fine));
     let t = performance.now();
@@ -52,7 +62,9 @@ JS = r"""(a) => {
     const theirs = performance.now() - t;
     for (const eye of ['orbit', 'deck']) {
       const o = {mesh, others, light: a.sun, wind: 8, haze: 20000};
-      o.skyLight = how === 'and the sky\'s light';
+      o.skyLight = how === 'and the sky\'s light' || how === 'and the water';
+      const road = W.track();
+      const ship = {heading: 0, heel: 0.06, speed_through_water: 4.1, leeway: 0.06};
       o.pxRatio = window.devicePixelRatio;
       if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
       else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
@@ -60,6 +72,8 @@ JS = r"""(a) => {
       for (let i = 0; i < a.frames + 3; i++) {
         // the eye turned a little each frame; her shadows' map drawn anew, as in a seaway
         const t0 = performance.now();
+        // eight knots, the road and its maps drawn as the game's clock runs at sixty frames
+        if (how === 'and the water') o.water = W.about(road, a.graph, {ship}, i / 60, null);
         G.render(cv, sk, (100 + i * 0.2) * rad, 0.06 + i * 1e-4, o);
         const t1 = performance.now();
         if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);

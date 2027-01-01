@@ -793,6 +793,7 @@ PARTS_BUILT = (
     "held_sails",
     "standing_rigging",
     "sky_light",
+    "wake",
     "flashes",
     "smoke",
     "cloth",
@@ -801,7 +802,7 @@ PARTS_BUILT = (
     "seaway",
 )
 # hashes B's, C's and D's parts (steps 4 to 8) as the page holds them, by their switches' names
-B_PARTS = ("flash", "smoke", "cloth", "ships", "coast", "sea", "rigging", "sky")
+B_PARTS = ("flash", "smoke", "cloth", "ships", "coast", "sea", "rigging", "sky", "wake")
 SETTINGS_READ = "() => window.FreeSailApp.parts() !== null"
 
 
@@ -868,6 +869,7 @@ def test_each_part_step_3_built_is_drawn_as_its_setting_says(
             "held_sails": True,
             "standing_rigging": True,
             "sky_light": True,
+            "wake": True,
             "ships": True,
             "coast": True,
             "seaway": True,

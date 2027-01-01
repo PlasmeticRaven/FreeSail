@@ -64,6 +64,7 @@ VIEW_PARTS = (
     "held_sails",
     "standing_rigging",
     "sky_light",
+    "wake",
     "ships",
     "coast",
     "seaway",

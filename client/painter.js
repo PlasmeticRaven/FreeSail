@@ -152,7 +152,7 @@
   var PICTURE_SS = 2, PICTURE_SHADOW_PX = 2048;
   var CAPTION_BAND_PX = 30; // the caption's band above the view (judgement: the page's 13 px line)
   var CAPTION_FONT = "15px Georgia, 'Times New Roman', serif";
-  var ALL_ON = { on: true, flash: true, smoke: true, light: true, cloth: true, aback: true, hull: "flat", sea: true, ships: true, rigging: true };
+  var ALL_ON = { on: true, flash: true, smoke: true, light: true, cloth: true, aback: true, hull: "flat", sea: true, ships: true, rigging: true, wake: true };
   // the caption's words when a ship in sight lies between the eye and her
   var BETWEEN_WORDS = "another ship lies between the eye and her";
 
@@ -626,6 +626,7 @@
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
       deck: deck,
+      water: made.water,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,
       hull: ALL_ON.hull,

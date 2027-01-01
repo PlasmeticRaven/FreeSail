@@ -208,6 +208,7 @@
     glView.sea = on("sea");
     glView.rigging = on("rigging");
     glView.skyLight = on("sky");
+    glView.wake = on("wake");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -237,6 +238,8 @@
     if (!params.has("rigging")) glView.rigging = parts.standing_rigging !== false;
     // and the sky's light in her shadows
     if (!params.has("sky")) glView.skyLight = parts.sky_light !== false;
+    // and where she meets the water
+    if (!params.has("wake")) glView.wake = parts.wake !== false;
   }
 
   function sunOf(text) {
@@ -715,6 +718,7 @@
       eye: !orbit && (others.length || coast) ? SCENE_EYE_M : 0,
       hull: glView.hull,
       aback: glView.aback,
+      water: besides.water,
       heave: sea && orbit ? sea.heave : 0,
       waves: sea && orbit ? sea.waves : null,
     });
@@ -1913,6 +1917,7 @@
         sea: glView.sea,
         rigging: glView.rigging,
         sky: glView.skyLight,
+        wake: glView.wake,
       };
     },
   };
