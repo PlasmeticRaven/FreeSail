@@ -401,3 +401,56 @@ def test_a_boat_sent_to_a_ship_that_is_not_there_is_refused_and_never_goes_to_th
     assert "the boat is not sent" in refused.text, refused.text
     w.run(120)
     assert not w.dealings.boat.away
+
+
+def test_an_old_saves_prize_crew_are_given_their_books_at_the_load(tmp_path):
+    """Player A's must B on 4e66a5657: a save from before whose books a man is on was kept on
+    the man, a prize in company, opened by its checkpoint: her prize crew were on no books;
+    `for our hands` found none of ours in her, and `for her hands` named the order just
+    refused. Given their captor's books at the load, they are had back by the boat."""
+    from freesail.combat import action
+    from freesail.core import replay
+
+    w, _vessel, hull = beside("a merchant brig", "Fly", nation="France")
+    action.strike(hull, False, "to the frigate")  # (struck by the test's hand)
+    assert w.submit("take possession of her").kind == "prize.taken"
+    w.run(5)
+    crew = len(_muster(hull))
+    ours = hands(w.players)
+    for man in _muster(hull):
+        man.__dict__.pop("books", None)  # (as a build from before it saved them)
+    assert not hull.dealings.hands_here_of(w.players.id)
+    old = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "old.ckpt"))[1]
+    prize = K.station_world(old, "Fly")[1]
+    assert len(prize.dealings.hands_here_of(old.players.id)) == crew
+    sent = old.submit("send the boat to the Fly for our hands")
+    assert sent.kind != "order.rejected", sent.text
+    _away_and_home(old)
+    assert hands(old.players) == ours + crew and not _muster(prize)
+    assert "lent to the Fly, came home in the boat" in said(old.players, "company.came_back")[-1]
+
+
+def test_the_shipped_prize_home_has_our_eight_in_her_and_her_own_below():
+    """Player A's must C on 4e66a5657: `data/scenarios/prize-home.yaml`, untouched, two minutes
+    in: the log said "Mr Ward and 8 hands aboard her", and `the prize` "a prize crew of 16":
+    taken before she was a full ship, made one she had her own whole company for a crew, on no
+    books, her own captain commanding her, and our eight in no ship's muster."""
+    from freesail.world import prizes as P
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/prize-home.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(121)  # possession is taken at two minutes
+    (prize,) = [v for v in w.sea_vessels.vessels if P.record_of(v)]
+    hull, rec = prize.crew, P.record_of(prize)
+    men = _muster(hull)
+    assert len(men) == rec["crew"] == 8 and {books_of(s) for s in men} == {str(w.players.id)}
+    assert P.prisoners_of(hull.ship).count == rec["prisoners"] == 16
+    assert not (w.players.ship.extra.get("prize_crews") or {})
+    master = hull.people.captain
+    assert master.name == rec["master"] and str(master.hull) == str(hull.id)
+    assert "with a prize crew of eight and 16 prisoners" in w.submit("the prize").text
+    whole(
+        {w.players: 0, hull: 0}.keys(), {str(w.players.id): hands(w.players) + 8, str(hull.id): 0}
+    )
