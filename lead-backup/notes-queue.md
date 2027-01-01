@@ -5201,3 +5201,5 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - 07:45 NUDGE 953 pushed: door's reader PASS on 152's tip 8044b600f (VERDICT-66); officer's reader's VERDICT-65 (last two commits) AWAITED: then 152's line READY for stage 15. 152 trig_014JWavtX2TpLS9UiWEfRRs2 stamped 07:48: FIRE. OWNER QUESTION widened (name vs key). NEXT NUDGE 954.
 - 07:48 Fired 152 at 07:48.
 - 07:48 STAGE 14 SHARD 3 READ GREEN: 2,578 passed, exit 0; archived. TWO OF SIX (2, 3).
+- 07:49 NUDGE 954 pushed: MUST on 148's 76f915597 (door's reader: the owner's go not kept over a second hold): 148 trig_0112jm7viup82c5RBJ57pDpt stamped 07:52: FIRE. NEXT NUDGE 955.
+- 07:52 Fired 148 at 07:52 (must on 76f915597: the owner's go). Stage 14: 2 of 6 green (2, 3); 0,1,4,5 out at 07:52.
