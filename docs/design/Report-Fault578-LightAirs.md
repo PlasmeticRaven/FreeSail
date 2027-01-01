@@ -74,12 +74,22 @@ Two numbers of the twelve given for A7 and A8: **7-1192**, the brig and the cutt
 | The known truths whole, with the slow ones, but the speed tests | 906 passed, 8 failed as expected | 14, two of them this fault's own |
 | Every slow test of the files with another ship in them, but two files | 1,632 finished: none failed but one that is expected to | 6 |
 
-**The twenty that ask it all pass as they stood.** Most ask it for a few minutes of a day in seven knots and over, where the old speed and the new are within half a knot. Three are in lighter airs than that: the *Harpy*'s kept save and the weather test on it, in 1.1 knots, and the day of the owner's sea that lays no passage again and again, in 3.1. They pin no place or moment of a far ship.
+**The twenty that ask it all pass as they stood.** Most ask it for a few minutes of a day in seven knots and over, where the old speed and the new are within half a knot. Four are in lighter airs than that: the *Harpy*'s kept save and the weather test on it, in 1.1 knots; the day of the owner's sea that lays no passage again and again, in 3.1; and the cutter's kept save, in 4.6. None of the four holds where a far ship is, or when.
 
-So there is no table of moved days to read, old beside new. What a reader has to judge is the rows themselves, in the tables above.
+So there is no table of moved days to read, old beside new.
+
+**One pin of a figure moves, for a reader other than me to pass.** GitHub found it: the first hash of this fault, `33446da94`, was red by this one test.
+
+| Test | What it holds | Old | New |
+|---|---|---|---|
+| `test_bilander.py::test_her_polar_as_measured_and_tuned_beside_the_brig_sloops_and_the_merchant_brigs` | the angle off the wind the bilander beats at, in every wind her rows are drawn at | 60° in each of three winds (8, 15, 25 knots) | 60° in each of seven (half a knot, 2, 4, 6, 8, 15, 25) |
+
+It protects what it did, and holds her in four winds more. Her speeds at 8, 15 and 25 knots, which the rest of the test pins, are as they were. What is left for a reader to judge is the new rows themselves, in the tables above.
 
 **Where each ran:** the slow tests on `0f5c5e396` and the truths on `2bbfa9880`, both on Linux here. The hash has the trunk's stages 16 and 17 besides.
 
-**Not run by me:** the speed tests; the slow tests of `test_mends_126.py` and `test_laid_afloat.py`; the fast tests, which are GitHub's.
+**The slow tests of `test_mends_126.py` and `test_laid_afloat.py`** ran on `33446da94`: 73 passed.
+
+**Not run by me:** the speed tests, and the fast tests, which are GitHub's.
 
 **It meets the sweeps' successor in one file,** `tests/test_known_truths.py`, where each adds its truths at the end: both are kept. Whichever reaches the trunk second joins. It joins the boats' bundle at `25c9c09e9` clean.

@@ -50922,3 +50922,8 @@ Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
 **No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
 ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
 wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
+
+**One pin moves, and it is a list of the winds.** `tests/test_bilander.py`,
+`test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
+drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
+and 25 knots, which the rest of the test holds, are as they were.
