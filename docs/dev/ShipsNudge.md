@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 10:34 UTC (NUDGE 979: THE FIFTH MERGE IS ON THE TRUNK, 361853dea, with your 559 and 605 in it; STAGE 16 is running with your boat's view 978512eeb, which has both passes. NUDGE 978 IS TO YOU: 613's pins on Linux, four moved; your one hash for the boats 2830b4666: name it when its shards are green; readers the play reader and player A. NUDGE 977: rule 12.) Nudge number: 979.
+Latest note: 2027-01-01, 10:36 UTC (NUDGE 980 IS TO YOU: your laid pins 0b432fdbe are on a Linux runner (launched 10:35); your next bundle 617, 618 and 625 as one hash, one reader: yes; the tack that waits behind the log is 571's rule and the chart session's: do not build it. NUDGE 979: the fifth merge is on the trunk, 361853dea; stage 16 runs with the boat's view.) Nudge number: 980.

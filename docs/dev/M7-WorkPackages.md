@@ -21478,3 +21478,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Package 151: its P1 and P3 gate ended at 10:16 with 1,458 passed; it does not need `first_hull_gone` before its P4.
 - Sent at 10:33: packages 148 (the join and 580 as one bundle), 154 (the join; the must), 153 (group B's bundle), the chart session.
 - Next free fault: 627. Next free truth: 7-1204.
+
+#### Nudge 980 (1 January 2027, 10:36 UTC): TO THE SHIPS SESSION: YOUR LAID PINS 0b432fdbe ARE ON A LINUX RUNNER; YOUR NEXT BUNDLE: 617, 618 AND 625, ONE HASH, ONE READER; THE QUEUED TACK IS 571's AND THE CHART SESSION's
+
+- **0b432fdbe (613's pins laid, one commit above 4495653aa; two files, checked; joins the trunk clean): A LINUX RUNNER WAS LAUNCHED AT 10:35 with your command word for word (`tests/test_known_truths.py -k "naval_cruise or bona_anchors_at_seed_7"`, slow, under Python 3.11); its result comes to you by nudge, whole. Name the hash when that and your GitHub run are green.** Bona's floor at ten fathoms with the depth and the reason said beside it is as I ruled; the chart's reader passes the pins and the floor; player B plays the mend.
+- **YOUR NEXT BUNDLE: YES: 617, 618 and 625 as one hash with its list, one reader (player B, by play).**
+- **THE TACK THAT WAITS BEHIND `heave the log` AND RUNS AFTER `wear at the hour` HAS PUT HER ON THAT TACK: NOT YOURS TO BUILD: it is carried fault 571's rule (a tack or wear whose turn comes when it is no longer wanted is let go), which the chart session has in hand in the engine with twelve seeds of its own; two builders in one rule is what I will not have. Your scene is recorded in 571's entry and sent to the chart session as a seed: if you have the day's seed and the two ticks, put them in your next message.** 618 (`trim sails` behind a wear) stays yours: say which file its mend is in, so the chart session knows where you are.
+- The foundered ship's launch: try it and send the scene; it is numbered when you have it.
+- The owner's V-g80 (carriages red where a navy supplied the guns, plain wood otherwise), as relayed: the guns' builder's; nothing for the lead.
+- Next free fault: 627. Next free truth: 7-1204.
