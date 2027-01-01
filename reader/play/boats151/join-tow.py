@@ -1,0 +1,9 @@
+"""The join of 151 with the boats' bundle: in a calm, `tow` with no boat named, with each boat named, with one she has not. join-tow.py K SHIP"""
+import sys,os,tempfile; A=sys.argv[:]; K_=A[1]; exec(open(K_+'/scene.py').read())
+t=open(K_+'/road.yaml').read().replace('NATION','britain').replace('data/ships/frigate-36.yaml',f'data/ships/{A[2]}.yaml').replace('from_deg: 320, knots: 14','from_deg: 320, knots: 1').replace('lat_deg: 50.4100, lon_deg: -3.4950','lat_deg: 50.4300, lon_deg: -3.4000'); t=''.join(l for l in t.splitlines(True) if 'under the orders of the ship' not in l and not l.startswith('world_orders:')).replace('  - let go the best bower','  - steer north')
+def sea():
+    f=tempfile.NamedTemporaryFile('w',suffix='.yaml',delete=False,dir='.'); f.write(t); f.close(); sf=load_scenario(f.name); w=make_scenario_world(sf); begin(w,sf); os.unlink(f.name); w.run(300); return w
+w=sea(); B=[(b.name,b.length_ft,b.oars,bool(getattr(b,'file',None))) for b in w.ship.spec.boats]; print(A[2],B)
+for o in ['tow her with the boat','tow her with the boat to the north east','tow with the boat','tow her','tow the ship']+[f'tow her with {b[0]}' for b in B]+['tow her with the galley','tow her with the gig','tow her with the long-boat','tow her with the launch to the east']:
+    w=sea(); x,y=w.ship_x,w.ship_y; say(w,o); w.run(900); d=w.players.dealings.boat; print(f'        boat {d.boat_name!r} away {d.away}; in the world {[h for h in w.hulls if "ship:" in h]}; moved {((w.ship_x-x)**2+(w.ship_y-y)**2)**.5:.0f} m',[e.text[:130] for e in w.log if e.tick>300 and e.kind.startswith("boat")][:2],flush=True)
+    if 'towing' in str([e.kind for e in w.log]): say(w,'tow her with the boat to the south'); say(w,'the boat alongside'); w.run(900); print('        after: ',d.boat_name,d.away,[h for h in w.hulls if 'ship:' in h])
