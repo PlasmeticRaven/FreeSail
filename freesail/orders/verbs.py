@@ -1591,12 +1591,16 @@ def _braced_for(
 
 def to_the_wind_now(ship: Ship, params: dict[str, Any], yard_id: str) -> dict[str, Any]:
     """A brace "to the wind" whose turn has come, for the wind she has: as it was ordered, but
-    where she has gone round meanwhile and the wind is on her other side. `trim sails` given with a
-    course she must be worn for waited behind the wear, and braced her then for the tack she had
-    left (carried fault 618): taken aback, she lay so till she was trimmed again."""
+    where she has gone about meanwhile (`gone_about`: tacked, worn or boxed off by order, as it
+    waited) and the wind is on her other side. `trim sails` given with a course she must be worn
+    for waited behind the wear, and braced her then for the tack she had left (carried fault 618):
+    taken aback, she lay so till she was trimmed again. A ship THROWN aback has the wind on her
+    other side too, and is not braced for it: a bilander with her fore topmast gone was, and lay in
+    sternway for three quarters of an hour (stage 21, truth 7-779)."""
     d = ship.dyn
     if (
         params.get("mode") != "to the wind"
+        or not params.get("gone_about")
         or params.get("point")
         or params.get("tack") == d.tack
         or d.apparent_wind_speed < 0.5
