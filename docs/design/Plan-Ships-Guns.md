@@ -116,6 +116,12 @@ For the viewer's builder, so that the two pieces of work can be joined without g
   `tools/gen_ships.py` (`NAVY_SUPPLIED`), `freesail/core/gained.py`, `freesail/api/viewer_guns.py`
   (`carriages`), `queries.py` and `viewer_ships.py` (one line each), and twelve ship files.
 
+**Piece B, when it comes, touches two functions of the viewer's builder's**: one line in each of
+`profileHullFigures` and `formHullFigures` of `client/projection.js`, where a deck's painted strake is
+laid, to run it by the long guns' sills past a carronade's lower port, with one new function beside them
+(`portsOfItsSize`); and `askGraphs` in `client/app.js`, which asks for a ship's drawing once more as she
+comes near.
+
 Two things seen beside the work, not built: an open port is a dark face from inside the ship too,
 where daylight would show; and the bulkhead at the break of the frigate's quarterdeck stands across a
 gun, whose trucks come out of the boards (the ships session has it: V-g78).
