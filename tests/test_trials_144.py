@@ -2282,10 +2282,14 @@ PINS: dict[tuple[str, str], Any] = {
     # count or a state exact, a figure in its band (`_within`, `_tick`), by the lead's ruling
     # of 12 December (A2; docs/dev/TuningNotes.md, package 144, old beside new)
     ("anchor-tideway", "rules"): _pins(
-        # the rules-based captain has the intent alone and anchors in no road of the orders;
-        # aground in the harbour at 2 h 07 m (the cable's mend, package 134, will move this)
-        _limit,
-        _grounded(1),
+        # the rules-based captain has the intent alone, and anchors by the outer road at 5 h 49 m,
+        # where the end finds her at half past four. Until carried fault 650 she was aground in the
+        # harbour at 2 h 07 m and lay there to her limit: her first course, for the marks to
+        # seaward, was refused her in the first minute for want of room to wear, and she was kept
+        # by the wind towards the land; now she is worn round for it at once
+        lambda r: r["ended_by"] == "at anchor off falmouth-outer-road",
+        lambda r: r["ended_tick"] == 37800,  # the hour the end asks for, she lying there already
+        _grounded(0),
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is None,
     ),
     ("casualty-leak", "rules"): _pins(

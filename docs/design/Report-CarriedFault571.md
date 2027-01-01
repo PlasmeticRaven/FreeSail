@@ -4,7 +4,7 @@
 last course. On the trunk, apart from standard case 7's; either merges without the other.
 Code: `freesail/orders/navigation.py` (`course_laid_meanwhile`, `belay_for_a_later_course`, `give_judged_course`, `let_go_held_course`, `manoeuvre_ordered`,
 `last_course_given`, `point_by_rule`, `hold_behind_work`, `keep_course_pending`, `watch_the_stern`; and for carried fault 650 `_water_for_her`), called from `orders/verbs.py`, `orders/ground_tackle.py` and `evolutions/runner.py`;
-`TackScript._to_the_course` and `CourseToSteer.heading` in `evolutions/scripts.py`. Tests: `tests/test_queued_wear.py`, seventy-four, and one in `tests/test_ships.py`.*
+`TackScript._to_the_course` and `CourseToSteer.heading` in `evolutions/scripts.py`. Tests: `tests/test_queued_wear.py`, seventy-five, and one in `tests/test_ships.py`.*
 
 ## The rule, in three sentences
 
@@ -162,6 +162,15 @@ is clear her captain shapes his course again.
 
 From the Sound with the wind NNE, `steer S` and then `shape a course for Falmouth`, both ships go ashore here and not on the trunk. The course, W by S, is given her, and lies over the land, which the answer says ("the line crosses the land about Cawsand"); the trunk said it too and lost it behind the wear for S. It is her captain's last order.
 
+**The five shoulds of the officer's reader (VERDICT-80):**
+
+1. The answer says how much water she was looked at to have: "the nearest to it with 2 miles of water for her".
+2. Where the course given is the one he shaped, it says so: "NW by W (304°), the course itself, with 2 miles of water for her".
+3. **Told of the shoal before her, she is not kept by the wind towards it till the sail she is making is set** (the helm's care in going about, package 133): she is worn round at once. The reader's four such games, each ashore in five to twelve minutes here and on the trunk, and two more of the draw (541 and 349 seconds), are
+   afloat an hour on, all six; the nine others tried again end as they did. A test holds it, off Lowland Point.
+4. "In no distance" is said in cables: "she would be on the shoal in a cable".
+5. Not built: the merchant brig in Carrick Road, the wind NNW, four and seven minutes after she is aweigh. Where a wear would leave her, two cables on and two to leeward, is the bank itself, and no course from there has more water than the one she has. She wants her anchor, and that is the captain's.
+
 ## Every sequence of two courses, and a sample of three
 
 `steer` two and three times, 45 seconds and two minutes apart, from ten courses round the compass: the ninety pairs, and forty of the eight hundred threes drawn by lot. Twelve knots at north, the frigate, each game sailed three quarters of an hour more or till she grounds.
@@ -274,6 +283,7 @@ In that scene the two still pass on opposite courses eleven hundred metres apart
 | the gale with sea room off Ushant: `test_captain_trials.py`, and 7-923 under the rules | her day, never aground | 1,752 lines, `f124558b58d8c6d5`; on her station 0.866 of the day | 1,716, `f78572663942abf3`; 0.915. At 52620 her captain shapes W for his station with a wear for SW by S, the course before it, waiting; she was worn for that one. Every line before it is the same |
 | the gale with Ushant under her lee: `test_captain_trials.py` | never left hove to on to it, never aground | 1,594 lines | 1,596, with two lines in, at 53408 and 57112, and every other line of the day the same. Her captain shapes W by S while she waits to be boxed off; when that is done she is told of it, "lies too near the wind to be laid; she is kept full and by", which is how she lay already |
 | the merchant passage, `test_known_truths.py` (and with the fake captain): | her day line for line | 3,143 lines, `3e3f59d4ea4004b0`; 3,155, `0a2ae20df1292f30` | 3,144, `ba419436dbd60e67`; 3,156, `a6408223f31c1a4e`. One line in, at 114603: the wind has come across her stern and her head sheets are held to windward |
+| 7-923, the tideway at Falmouth under the rules (650) | a day to its end, twice the same | aground in the harbour at 2 h 07 m, and there to her limit | **never aground:** at anchor by the outer road from 5 h 49 m, where the day's end finds her. Her first course, for the marks to seaward, was refused her in the first minute for want of room to wear, and she was kept by the wind towards the land; she is worn round for it at once now |
 | `test_ships.py`, a course given while she is going about | a point off, in the middle of a tack | "left to the helm as it always was": said and lost | "steer SW by S (214°)", and she ends on it: the lead's rule |
 | `test_lateen_whole.py`, a lateen left on its mast by a gybe | the deck says it once | "shift the foresail, the mainsail and the mizen when you will." | the same "; and her head sheets are held to windward; trim the sheets when you will." |
 

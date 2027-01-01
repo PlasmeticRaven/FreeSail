@@ -539,6 +539,26 @@ def test_out_of_plymouth_sound_she_is_not_left_by_a_course_shaped_without_one(sh
     assert not events(w, "ship.aground") and w.ship.dyn.u > 1.0
 
 
+def test_with_a_shoal_before_her_she_is_worn_at_once_and_not_when_her_sail_is_set():
+    """Off Lowland Point, the wind WSW, her plain sail going up. Told of the shoal and given a
+    course clear of it, she was kept by the wind towards it all the same till her sail should be
+    set, and was ashore in six minutes, as on the trunk (the officer's reader's game)."""
+    w = world_at(
+        {"lat_deg": 50.0281, "lon_deg": -5.0759},
+        heading=247.5 + 68.0,
+        speed=4.0,
+        wind=247.5,
+        wind_kn=10.0,
+    )
+    w.submit("set plain sail")
+    w.run(240)
+    answer = w.submit("shape a course for Ushant")
+    assert "she would be on the shoal in a cable, and she is given S" in answer.text
+    assert "her sail is still making" not in answer.text and "is worn round for it" in answer.text
+    w.run(3600)
+    assert not events(w, "ship.aground") and len(events(w, "ship.wore")) == 1
+
+
 def test_to_moor_under_way_is_refused_and_belays_nothing():
     """`moor` wants an anchor down. Refused when its turn came, it had belayed her wear at once, and
     she was ashore in Carrick Road at thirteen minutes."""

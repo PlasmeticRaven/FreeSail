@@ -531,6 +531,7 @@ def _judge_course(
     course: float,
     helm_order: bool,
     stay_kn: float = STAY_MIN_KN,
+    sail_first: bool = True,
 ) -> Judgement:
     """The one judgement of a course (radians true) against her head and the wind.
 
@@ -545,7 +546,8 @@ def _judge_course(
     A tack or a wear in hand takes a course on the tack she is going to, and one on the tack
     she is leaving is held till she has come round; an order in points with them, reckoned from the
     course she was last given (`last_course_given`; carried fault 571: left to the helm it was said
-    and lost)."""
+    and lost). `sail_first` is false where she cannot wait, with a shoal before her, for the sail
+    she is making to be set before she goes about."""
     from freesail.evolutions.scripts import (
         WATCH_BRACED,
         close_hauled_true_angle,
@@ -652,7 +654,8 @@ def _judge_course(
         found = _water_for_her(ship, by_the_wind, target)
         if found is not None:
             shoal_in, clear, water = found
-            judged = _judge_course(ship, clear, True, stay_kn)
+            # at once, and not when the sail she is making is set: on to the shoal she would be
+            judged = _judge_course(ship, clear, True, stay_kn, sail_first=False)
             words = (
                 f"{what}; by the wind on the {own} tack she would be on the shoal in {shoal_in}, "
                 f"and she is given {units.format_heading(clear)}, {water} by the chart"
@@ -674,6 +677,7 @@ def _judge_course(
         and speed > WEAR_FOR_IT_MIN_MS
         and float(ship.dyn.u) > HEADWAY_TO_HOLD_MS
         and bool(ship.extra.get(WATCH_BRACED))
+        and sail_first
         and sail_still_making(ship)
     ):
         # the helm does not, of its own judgement, take her across the wind's eye for a course
@@ -2021,7 +2025,6 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.orders.prompt import world_of
     from freesail.world.geo import destination
-    from freesail.world.reckoning import miles_words
 
     world = world_of(ship)
     chart, nav = getattr(world, "chart", None), getattr(world, "navigation", None)
@@ -2070,10 +2073,22 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     if best is None:
         return None
     near = "the course itself," if best == units.wrap_2pi(course) else "the nearest to it"
-    what = f"{near} with {miles_words(reach / units.NAUTICAL_MILE)} of water for her"
+    what = f"{near} with {_miles_or_cables(reach)} of water for her"
     if most < math.inf:
-        what = f"the most water for her, {miles_words(most / units.NAUTICAL_MILE)} of it,"
-    return miles_words(ahead / units.NAUTICAL_MILE), best, what
+        what = f"the most water for her, {_miles_or_cables(most)} of it,"
+    return _miles_or_cables(ahead), best, what
+
+
+def _miles_or_cables(metres: float) -> str:
+    """'2 miles', 'half a mile', 'four cables', 'less than a cable': a stretch of water ahead."""
+    from freesail.world.reckoning import miles_words, number_words
+
+    if metres >= 0.5 * units.NAUTICAL_MILE:
+        return miles_words(metres / units.NAUTICAL_MILE)
+    cables = int(metres / units.CABLE)
+    if cables == 0:
+        return "less than a cable"
+    return "a cable" if cables == 1 else f"{number_words(cables)} cables"
 
 
 def put_about_choice(ship: Any) -> tuple[str, str]:
