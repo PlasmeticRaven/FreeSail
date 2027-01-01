@@ -329,7 +329,7 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 ## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
 
-**Not named: it waits for one merge.** `38c4c50440e0e400b2bd68ef8dd7480f487e894c` is green on GitHub and the lead's runner has passed the 27 long days on it. But the sailing fixes within it (`ddc4675d6`) were red by one slow test, and their mend, `5effe8227`, is to be merged in when it is green. The merged hash is named in its place. It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+**Not named: it waits for one commit more of the sailing fixes.** `38c4c50440e0e400b2bd68ef8dd7480f487e894c` is green on GitHub and the lead's runner has passed the 27 long days on it. The sailing fixes within it (`ddc4675d6`) were red by one slow test, and their mend `5effe8227` is merged in above it, with the trunk at stage 20; a pinned day that mend moves (truth 7-923) is being laid or mended in a commit above it, and the hash with that one in it is the one that will be named. The slow files of the mends, the captains' trials and the trim ran on `38c4c5044` with `5effe8227`: 125 passed. It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
 
 ### The three, and what a player has now
 
