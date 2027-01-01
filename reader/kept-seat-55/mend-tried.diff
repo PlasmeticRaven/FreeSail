@@ -1,0 +1,24 @@
+diff --git a/freesail/orders/stations.py b/freesail/orders/stations.py
+index 823d2ee74..060bc3463 100644
+--- a/freesail/orders/stations.py
++++ b/freesail/orders/stations.py
+@@ -1352,6 +1352,19 @@ def _deck(
+                 "(docs/agents/Harness.md), and then the captain gives the deck."
+             )
+         raise OrderError(f"There is no {target} at the station; nobody has been stationed there.")
++    if (
++        verb in ("i have the deck", "you may not", GENERAL_TAKEN)
++        and agent.agent.released
++        and getattr(agent.agent, "held_over", None)
++    ):
++        # nobody sits there, and what is held over for its model is the captain's to take back
++        agent.agent.held_over = None
++        return (
++            "agent.deck",
++            f"Nobody is at the {target}'s station; what was kept there for whoever held it, the "
++            "deck and all the captain's word allowed, is taken back.",
++            {"station": target, "held_over": False},
++        )
+     if is_a_visitors(agent.station):
+         # "Mr Newton, you may weigh", of a visitor from another ship: his own weighed by it when he
+         # was home (the play's reader on de02c661, nudge 568; the rule of carried fault 343)
