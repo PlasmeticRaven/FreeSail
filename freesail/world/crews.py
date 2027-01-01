@@ -383,9 +383,14 @@ def mirror_far(hull: Any) -> None:
     of her far tick and again after the far body has moved at the minute, so that a
     station's readings and the body are one."""
     v = hull.vessel
+    dyn = getattr(hull.ship, "dyn", None)
+    if dyn is not None and hull is hull.world.first_hull and hull._position is not None:
+        # the weather is kept on the game's first hull's plane (`World.weather_plane`): her easting
+        # goes with her place as she sails asleep, or the weather would slide along with her
+        east, north = hull._position.offset_to(v.position)
+        dyn.x, dyn.y = float(dyn.x) + east, float(dyn.y) + north
     hull._position = v.position
     hull._geo_last = (hull.ship_x, hull.ship_y)
-    dyn = getattr(hull.ship, "dyn", None)
     if dyn is not None:
         dyn.heading = units.deg_to_rad(v.heading_deg)
         dyn.target_heading = dyn.heading

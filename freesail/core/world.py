@@ -2833,7 +2833,10 @@ class World:
                 # at her own place on the weather's plane
                 if self.position is not None and own._position is not None:
                     self.wind.follow(*self.systems.surface_wind_at(self.ship_x_km, self.ship_y_km))
-                self.wind.air_mass = own.wind.air_mass
+                # hers, by the minute's weather of her place; not the first hull's, which stands
+                # still while the captain is in his boat
+                if self.conditions is not None:
+                    self.wind.air_mass = self.conditions.air_mass
             elif self.weather is not None:
                 self.wind.follow(*self.weather.at(self.clock.ship_time))
                 self.wind.air_mass = self.weather.air_mass_at(
