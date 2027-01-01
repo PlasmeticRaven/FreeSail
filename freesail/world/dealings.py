@@ -3851,6 +3851,10 @@ class Dealings:
                     x.books = str(their_id)
         out: dict[str, list[str]] = {}
         for x in sailors:
+            if books_of(x) == str(self.hull_id):
+                # in our own muster and on our own books: ours, and never "another ship's"
+                # (an order to lend refused once marked the men it had told off, for good)
+                x.books = ""
             if books_of(x):
                 out.setdefault(books_of(x), []).append(x.id)
         return out
@@ -3924,9 +3928,9 @@ class Dealings:
     ) -> tuple[str, dict[str, Any]]:
         from freesail.world.musters import keep_books, take_out
 
-        if lent:
-            keep_books(men, str(self.hull_id))  # ours, on our books wherever the boat takes them
         first, *rest = self._in_loads(men, carrying)
+        # the order may be refused (the boat away already, the ship out of a pull): no man is
+        # marked, nor told off, before it is carried out
         out = self.send_boat_to(
             target,
             carrying,
@@ -3936,6 +3940,8 @@ class Dealings:
             said=said,
             lent=lent,
         )
+        if lent:
+            keep_books(men, str(self.hull_id))  # ours, on our books wherever the boat takes them
         take_out(self.world.own, men)  # every man told off out of our muster from the order
         return out
 
