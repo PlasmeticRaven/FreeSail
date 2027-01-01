@@ -210,3 +210,34 @@ The other eight have no sail behind the land and should not move: `TRIAL_STATION
 **The test** is `tests/test_sight.py`, truth 7-1155, eleven cases: the far look, the lookout and the rule give one answer just inside and just outside the reach, by day, in thick weather, by night and for a boat; the doubt of a ship put into the world reaches as far; and `geo.horizon_nm` is called in `sight.py` and `chart.py` alone.
 
 **What fails without the change.** With the three old copies put back beside the new file, the last test fails, and the others pass, as they should where no behaviour changes. Planted faults: the lookout deaf to the night fails the night's case; the far look without a boat's own limit fails the boat's.
+
+Step 1 was named at `ed7b14a29db95845560d4e87d6a435f2f28ba52a`. Run here under Python 3.11: the twelve pinned days of section 6, all passed with every digest as it was; 1,608 tests around the change, the slow ones with them, all passed; the lead's list of guards, 17 passed. Its push check was red by two tests that are not this package's: one holds the year 2026 in its letters and fails on the trunk too since the new year, and one is carried fault 505 by the lead's word.
+
+# Step 2: the land between two ships (in hand, not named)
+
+## 1. What is built
+
+- **The walk,** in `sight.py` below `sees`: `Ground` holds the two coarse levels, made in memory from a tile at first asking. `HeightLayer.tile(ty, tx)` is the one accessor added to `chart.py`.
+- **The captains' thirty minutes** and the commodore's `enemy lost`, as ruled.
+- **`give chase` with no sail named, while his chase is shut in,** is refused and the helm stays as it is, in the lead's words: "The chase is shut in behind the land and is not given up yet: to chase another, name the sail."
+- **`sight.Ground` is in `LEFT_OFF`** of `tools/checkpoint_names.py`, beside the chart's layers, since no save holds it. The guard that asked is `test_truth_7_999_every_class_of_the_game_is_on_the_list_or_left_off_by_name`: "freesail.world.sight.Ground is ruled on by nobody."
+
+Not built yet: the lookout's words and the consort's scene, which wait for the night signals on the trunk; the primer.
+
+## 2. A fault of this step, found and mended
+
+Two ships at one and the same place divided by a distance of nought, and the game stopped with an error. Fifteen thousand random lines had not met it; the test that saves every shipped scenario did, since one of them starts two ships at one place. Mended, with a test that fails without the mend.
+
+## 3. The pinned days that move, before the lookout's words
+
+Four, and the four foreseen in step 0. **Nothing is re-measured:** the lookout's words will move them again, and the digests below are for the trail only. Each was sailed on step 1's tree and on this one, and the two logs laid side by side.
+
+| Day | Step 1 | Now | What changed |
+|---|---|---|---|
+| the merchant passage | `3e3f59d4ea4004b0` | `07583a592981c37b` | lookout's lines alone |
+| the fake captain's merchant passage | `0a2ae20df1292f30` | `c347e51350700c28` | the same lines |
+| the schooner on an intent | `a49527a213ef77e4` | `ac6b475b83544d5d` | lookout's lines, and one report to the cabin of a sail lost (112680) |
+| the naval cruise | `d6bf34f5296b8d4d` | `591d006a00e265ef` | lookout's lines; standing orders' lines that tell of them; and the knock-on below |
+
+- **Who:** Falmouth's pilot cutters 1 and 3, Brest's 4 and 6, Plymouth's 1 and 3, and `ship-12` once. They are lost sooner, raised later, or lost and raised again. Which land hides each, tick by tick, comes with the final table.
+- **The knock-on in the cruise.** `ship-12` was raised for two minutes at 14400 and is now behind the land. The eye's error is drawn from one stream, once a sighting, so with one sighting fewer every later sail is judged by another draw: the brig of 103560 is "three leagues" for "four", and the course led ahead of her differs by one to five degrees at each `give chase`. No sail of the later day is raised or lost at another tick.
