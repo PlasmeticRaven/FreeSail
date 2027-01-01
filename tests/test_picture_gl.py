@@ -363,6 +363,20 @@ def test_the_picture_is_drawn_within_its_budget(painter):
 # ---------------------------------------------------------------------------
 
 
+def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):
+    """The view's reader (VERDICT-47): the picture given to a model, drawn by her served heel
+    alone, was caught by no test; the page's own draw is held in test_seaway.py."""
+    from freesail.api import queries
+    from tests.test_seaway_aboard import _pose
+
+    w = _pose()
+    gl = _drawn_or_skip(_paint(painter, w)[1])
+    assert abs(gl["roll"]) > 0.002, gl["roll"]
+    heel = queries.snapshot(w)["ship"]["heel"]
+    assert gl["heel"] == pytest.approx(heel + gl["roll"], abs=1e-3)
+    assert gl["heel"] != pytest.approx(heel, abs=1e-3)
+
+
 def test_a_ship_between_the_eye_and_her_is_drawn_and_the_caption_says_so(painter):
     """A brig a cable and a half on her starboard beam lies between the scene's eye, 400 m off
     that beam, and her: she is drawn where she is, and the caption says another ship lies
