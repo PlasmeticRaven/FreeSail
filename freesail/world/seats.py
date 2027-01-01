@@ -542,7 +542,7 @@ def _held(world: Any, target: dict[str, Any]) -> str:
     vessel = target.get("vessel")
     if vessel is not None:
         crew = getattr(vessel, "crew", None)
-        h = (getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None
+        h = _there((getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None)
         return f"{h.model_name or 'a model'}" if h is not None and not h.agent.released else ""
     for station, _person, who in held_stations(world):
         if station == target["station"]:
@@ -648,7 +648,8 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         held_by_owner = [
             h
             for h in (list(crew.agents.values()) if crew is not None else [])
-            if not h.agent.released
+            if _there(h) is not None
+            and not h.agent.released
             and not any(
                 holder_of_seat(world, k, seat) is h and h.model_name == seat.get("model")
                 for k, seat in given.items()
@@ -734,16 +735,28 @@ def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
     return ([key] if key in seats else []), note
 
 
+def _there(h: Any) -> Any:
+    """The harness, if it is at its station NOW; None for one a replay has made ahead of its
+    time: the one question (`agents.agent.there`), as the seats ask it (carried fault 577:
+    read as there, a station made ahead was refused a second seat as "held" by its own model,
+    stood down by an `unseat` given before its door came, named as the owner's by a ship's
+    `unseat`, and spent by the look before its door)."""
+    from freesail.agents.agent import there
+
+    return there(h)
+
+
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
-    """The harness at the seat's station (any state), or None: on the player's own World,
-    or on the other ship's crewed World."""
+    """The harness at the seat's station now (released or not), or None: on the player's own
+    World, or on the other ship's crewed World. One a replay has made ahead of its time is
+    not there yet (`_there`)."""
     ship, station = _where(key, seat)
     if not ship:
-        return (getattr(world, "agents", None) or {}).get(station)
+        return _there((getattr(world, "agents", None) or {}).get(station))
     vessels = getattr(world, "vessels", None)
     vessel = vessels.find(ship) if vessels is not None else None
     crew = getattr(vessel, "crew", None) if vessel is not None else None
-    return (getattr(crew, "agents", None) or {}).get(station) if crew is not None else None
+    return _there((getattr(crew, "agents", None) or {}).get(station)) if crew is not None else None
 
 
 def match(world: Any, ship: str, station: str, model: str) -> str | None:
