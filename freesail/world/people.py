@@ -95,6 +95,10 @@ PASS_THE_WORD_S = 60
 # how often a ship asks whether she has drawn beyond a boat's pull of her own people standing in
 # another ship (carried fault 530)
 PARTED_EVERY_S = 60
+# ...and how near she must have come again before the word is said anew: half a boat's pull.
+# Said again at every crossing of the pull itself, two ships wavering about a mile apart heard it
+# thirty-one times in an hour (the door's reader's should on f733cb42). JUDGEMENT
+PARTED_AGAIN_SHARE = 0.5
 
 # Where the man in whose place the officer of the watch stands is, in the people's words
 # (package 37g, item 10): with the watch while the station has the deck, and off watch
@@ -2013,7 +2017,13 @@ class People:
         if not self._built:
             return []
         lines: list[tuple[Severity, str, str, dict[str, Any]]] = []
-        for p in self.people:
+        # a move of a man is finished by the ship he is IN, and not only by the ship he is OF
+        # (the door's reader's must on 32885671): one aboard her whose own ship is no more was
+        # told he was sent for and never came, and every later word for him was refused as "on
+        # his way already": the rescue of carried fault 508 left him where he stood
+        hulls = getattr(self.world, "hulls", None) or {}
+        left = [p for p in self.visitors() if hulls and str(p.home or "") not in hulls]
+        for p in [*self.people, *left]:
             if p.mirror is None and p.occupied_until is not None and now >= p.occupied_until:
                 was = p.occupied_with
                 p.occupied_until = None
@@ -2114,8 +2124,10 @@ class People:
             if prizes.is_prize(getattr(hull, "vessel", None)):
                 continue
             metres = bearing_and_distance(here, there)[1]
-            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
+            if metres / units.NAUTICAL_MILE <= PARTED_AGAIN_SHARE * BOAT_BETWEEN_NM:
+                # well within a pull of her again: the word may be said anew when she parts
                 told.discard(other)
+            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
                 continue
             if other in told:
                 continue
