@@ -21108,3 +21108,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Player B played the play copy (24bb47386) as an evening: nothing stops the owner's evening; no ship or purse lost; every save reopened was the same game; five things untrue or wrong, all on the old copy too:** carried fault 15's new road (a lost boat sails again) and carried faults 603, 604, 606 (package 151); **605 (TO THE SHIPS SESSION, YOURS, with 552 and 553): Ctrl-C at the harbour ends an unsaved game without a word where no station is seated: nineteen minutes of the reader's play went; the page's own ending asks first.** Until it is mended the owner saves before Ctrl-C; I tell the owner.
 - GitHub's check on the third merge (53099794936): all six jobs running at 06:24.
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 940 (1 January 2027, 06:35 UTC): PACKAGE 151's S-B: FIVE MUSTS BY PLAY; PACKAGE 153's TURN-IN PASSED
+
+- **Package 151's stack: (1) passed by the play reader; the tow's must (2) answered; (7) S-B (33599466b): not yet: five musts, all played by orders by players A and B** (a boat sent to take hands off cannot be recalled; men on the wrong ship's books for good, three ways; men in a lost boat vanish and nothing says so; a prize's crew not counted). Ruled: a successor of (7) on one rule (every man carries whose books he is on, and it goes with him). (1) to (6) go into a stage by themselves as 7db3ffae2 when their readers are in. In carried fault 516's entry.
+- **Package 153's 99d215732: the play reader passes the captain who turns in; the officer's reader's VERDICT-63: the one must (four lines); a third successor is awaited.** In 296's entry.
+- **Package 134's 569 is with the play reader by play, in player A's place.**
+- **For the ships session:** nothing new; nudge 939 stands.
+- Next free fault: 608. Next free truth: 7-1204.
