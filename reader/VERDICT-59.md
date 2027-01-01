@@ -46,7 +46,7 @@ The frigate at sea under plain sail, the wind north, on W by N; the second order
 - **A course corrected by a point** every 20, 40, 60 and 90 seconds for a quarter of an hour: the wear is not put off by it; the same as the parent in three ships.
 
 ## 4. Tests
-`test_queued_wear.py`, `test_trials_144.py` and `test_captain_trials.py`, slow ones in: the first 75 of some 130 passed and none red as this was pushed; the long days were still running. They play every later order with the wear not begun, and every order by the compass with it begun; a course shaped with the wear begun and another held is what none plays.
+`test_queued_wear.py`, `test_trials_144.py` and `test_captain_trials.py`, slow ones in: 89 of some 130 passed and none red, and then my own time limit stopped the run among the long days; they are run again. They play every later order with the wear not begun, and every order by the compass with it begun; a course shaped with the wear begun and another held is what none plays.
 
 **Not checked:** a chase or a station given with a course held (READ only), the pins and the grid (the first reader's), saves with a course held, the whole suite.
 
