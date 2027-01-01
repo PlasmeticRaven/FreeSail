@@ -24,14 +24,16 @@ The first count I sent the lead, 89 dangers that never uncover, was wrong: I had
 
 **By night** a light that burned is a glow as the entry has it: fixed; St Agnes turning once in a minute; the three of the Casquets and of the Goodwin, the two of the Lizard and of la Heve, the two fires of Chassiron, one over the other; an open fire never quite still. Its tower, and any building, shows dark as far as land is seen by night.
 
+**A stopgap, by night (carried fault 647).** The view's reader found at a1a73849 that on a dark night a light was drawn shining through a hill: the lookout's rule asks nothing of the land between, and with no moon no land is drawn past a mile to hide the light. So a light is served no farther than land is drawn: a mile, a league under a moon. Beyond that the view shows none, though the lookout calls it and it may stand in the open sea. When `Chart.in_sight` asks the land, `_LIGHTS_TO_THEIR_RANGE` in `viewer_marks.py` is set true and then taken out.
+
 ## 2. How it is built
 
-- `freesail/api/viewer_marks.py` (new): what is in sight, and the serving of it. By day and for the lights it asks `Chart.in_sight`, the lookout's own rule; for buildings by night it gives that rule the coast's distance (`land_seen_nm`).
+- `freesail/api/viewer_marks.py` (new): what is in sight, and the serving of it. By day and for the lights it asks `Chart.in_sight`, the lookout's own rule (the lights under the stopgap above); for buildings by night it gives that rule the coast's distance (`land_seen_nm`).
 - `freesail/api/viewer_models.py` (new): the models and the tables of which entry has which.
 - `client/marks.js` (new): lays the solids into the coast's own mesh, so that they are lit, hazed, turned and curved with the land, in its one draw; and gives the lights as glows.
 - `tests/test_marks_in_sight.py` (new).
 
-**What the page is told:** for each thing a place from her in whole metres, a turn, and solids. No name, id, kind or degree (asserted). Two things to know. A model's shape can itself tell a reader who knows the coast which light it is, as it does the eye; within a mile and a half small parts are served, beyond it not. And what stands behind a hill is served and hidden only by the drawing, as the lookout's rule knows nothing yet of the land between (package 154's ground).
+**What the page is told:** for each thing a place from her in whole metres, a turn, and solids. No name, id, kind or degree (asserted). Two things to know. A model's shape can itself tell a reader who knows the coast which light it is, as it does the eye; within a mile and a half small parts are served, beyond it not. And what stands behind a hill is served, and hidden only by the drawing of the land, as the lookout's rule knows nothing yet of the land between (package 154's ground).
 
 ### The lines of shared files touched
 
@@ -101,3 +103,13 @@ On the tree joined with the trunk at 5aa87095, Linux, with the machine's own Chr
 Before the trunk was merged, and not again since: the pins, the workflows, the chart, the pictures and the checkpoint, 115 passed. Lint and format clean.
 
 Not run: the whole suite; the slow tests of the `test_ship_gl` files and of the seaway (their fast ones ran); the pace tests; the browser plans; anything on Windows; the page in a player's own browser with a graphics card. The live page was not opened by hand: the pictures are the painter's, which draws by the same code, and the page's own hooks are reached by the browser tests above.
+
+### The successor of a1a73849
+
+On a1a73849 itself, after it was named: the slow tests of every `test_ship_gl` file and the seaway, without the pace tests, 102 passed.
+
+What the successor changes is the stopgap by night (section 1), in `viewer_marks.py` alone, with its tests. The trial of a town, 303f5706, lies between the two in the branch's history and is taken back out whole: after it the tree was a1a73849's again, byte for byte.
+
+Tried with the painter at the reader's two places, 27 June 1805, 23:30: in Mount's Bay, and 1.8 miles east of the Lizard. With lights served to their range, the Longships and the Lizard's lights are drawn through the land. With the stopgap nothing is drawn.
+
+On the successor, fast and slow tests without the pace tests, 205 passed and none failed: the marks, the coast, the payload, the look that changes nothing and the checkpoint rulings (105); the picture, the painter and the scene (100).
