@@ -1,0 +1,34 @@
+### plc be78f8265 scene=old plant=none
+### plc be78f8265 scene=new plant=none
+### pla 295c85e28 scene=old plant=none
+E           assert not True
+E            +  where True = <function _hoisted_in.<locals>.<lambda> at 0x7f8fef25d1c0>()
+tests/test_clock_fault.py:655: AssertionError
+### pla 295c85e28 scene=new plant=none
+### pla 295c85e28 scene=new plant=hulls
+E       AssertionError: assert [('the ship',...'ship-1', [])] == [('the ship',...157b58ad0>)])]
+E         
+E         Right contains one more item: ('the ship:launch', [('officer of the watch', <freesail.agents.harness.Harness object at 0x7fe157b58ad0>)])
+E         Use -v to get more diff
+tests/test_clock_fault.py:678: AssertionError
+### plc be78f8265 scene=old plant=hulls
+E       AssertionError: assert [('the ship',...'ship-1', [])] == [('the ship',...806dca990>)])]
+E         
+E         Right contains one more item: ('the ship:launch', [('officer of the watch', <freesail.agents.harness.Harness object at 0x7fa806dca990>)])
+E         Use -v to get more diff
+tests/test_clock_fault.py:673: AssertionError
+### pla 295c85e28 scene=new plant=stations
+### plc be78f8265 scene=old plant=stations
+### pla 295c85e28 scene=new plant=all
+E       AssertionError: assert [('the ship',...'ship-1', [])] == [('the ship',...9699dc610>)])]
+E         
+E         Right contains one more item: ('the ship:launch', [('officer of the watch', <freesail.agents.harness.Harness object at 0x7f39699dc610>)])
+E         Use -v to get more diff
+tests/test_clock_fault.py:678: AssertionError
+### plc be78f8265 scene=old plant=all
+E       AssertionError: assert [('the ship',...'ship-1', [])] == [('the ship',...5ecc02a50>)])]
+E         
+E         Right contains one more item: ('the ship:launch', [('officer of the watch', <freesail.agents.harness.Harness object at 0x7f25ecc02a50>)])
+E         Use -v to get more diff
+tests/test_clock_fault.py:673: AssertionError
+done

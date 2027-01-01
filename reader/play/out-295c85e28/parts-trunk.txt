@@ -1,0 +1,61 @@
+tree /tmp/claude-0/s/268865888708/scratchpad/trunk
+== old scene, officer held
+      61 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      71 boat.alongside | The Amazon's launch hoisted in; her people aboard. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+   logs   {1: '83ff8c169d5d', 7: '83ff8c169d5d', 1000000: '83ff8c169d5d'} SAME | tick 271 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same | transcript: same | acts: same
+    save   1 s after the last order | checkpoint: same | transcript: same | acts: same
+    save  30 s after the last order | checkpoint: same | transcript: same | acts: same
+    save 130 s after the last order | checkpoint: same | transcript: same | acts: same
+== old scene, nobody held
+      61 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      71 boat.alongside | The Amazon's launch hoisted in; her people aboard. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+   logs   {1: '83ff8c169d5d', 7: '83ff8c169d5d', 1000000: '83ff8c169d5d'} SAME | tick 271 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+== new scene, officer held
+      61 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      71 boat.oars | Pulling N (0°): the oars out, giving way. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      161 boat.alongside | Pulling for the Amazon, a cable off; alongside, she is hoisted in. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+   logs   {1: '39a37e1f60ae', 7: '39a37e1f60ae', 1000000: '39a37e1f60ae'} SAME | tick 561 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same | transcript: same | acts: same
+    save   1 s after the last order | checkpoint: same | transcript: same | acts: same
+    save  30 s after the last order | checkpoint: same | transcript: same | acts: same
+    save 130 s after the last order | checkpoint: same | transcript: same | acts: same
+== ours in and out at once
+      61 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      71 boat.alongside | The Amazon's launch hoisted in; her people aboard. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      71 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      74 boat.alongside | The Amazon's launch hoisted in; her people aboard. |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+      94 person.aboard | The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bo |  | hulls ['ship-1', 'the ship', 'the ship:launch']
+   logs   {1: '452d3fe9ac12', 7: '452d3fe9ac12', 1000000: '452d3fe9ac12'} SAME | tick 294 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+== officer across
+   logs   {1: '02d81b570442', 7: '02d81b570442', 1000000: '02d81b570442'} SAME | tick 1561 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same | transcript: same | acts: same
+    save   1 s after the last order | checkpoint: same | transcript: same | acts: same
+    save  30 s after the last order | checkpoint: same | transcript: same | acts: same
+    save 130 s after the last order | checkpoint: same | transcript: same | acts: same
+== consort's tow in and out at once
+      61 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: heaving to); he | done | hulls ['ship-1', 'the ship']
+      186 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: towing her with | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      306 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: thing boat alon | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      309 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: towing her with | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      439 world.order | World order (the harness): not carried out: Harpy's captain could not give it as said: No boat of hers is away | refused | hulls ['ship-1', 'the ship']
+   logs   {1: '9ea11c3ea90d', 7: '9ea11c3ea90d', 1000000: '9ea11c3ea90d'} SAME | tick 569 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+exit 0

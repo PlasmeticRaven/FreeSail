@@ -1,0 +1,34 @@
+tree /tmp/claude-0/s/268865888708/scratchpad/hash
+== consort's tow in, once
+      61 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: heaving to); he | done | hulls ['ship-1', 'the ship']
+      186 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: towing her with | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      306 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: thing boat alon | done | hulls ['ship-1', 'the ship']
+   logs   {1: 'f5056bb0bc44', 7: 'f5056bb0bc44', 1000000: 'f5056bb0bc44'} SAME | tick 506 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+== consort's tow in and out at once
+      61 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: heaving to); he | done | hulls ['ship-1', 'the ship']
+      186 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: towing her with | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      306 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: thing boat alon | done | hulls ['ship-1', 'the ship']
+      309 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: towing her with | done | hulls ['ship-1', 'ship-1:launch', 'the ship']
+      439 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: thing boat alon | done | hulls ['ship-1', 'the ship']
+   logs   {1: '5012a672c77f', 7: '5012a672c77f', 1000000: '5012a672c77f'} SAME | tick 569 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+== consort's boat sent to us and home
+      61 world.order | World order (the harness): Harpy's captain gave it as his own, at full detail (By the captain: heaving to); he | done | hulls ['ship-1', 'the ship']
+      121 order.rejected | Order not carried out ('heave to'): No head sail is set to haul to windward, nor a topsail to lay aback. |  | hulls ['ship-1', 'the ship']
+      181 world.order | World order (the harness): not carried out: Harpy's captain could not give it as said: Send the boat to the Sh | refused | hulls ['ship-1', 'the ship']
+   logs   {1: '0e62b91b373b', 7: '0e62b91b373b', 1000000: '0e62b91b373b'} SAME | tick 1981 | hulls ['ship-1', 'the ship']
+    save, parts unlike between the three: ['sail_salt']
+    save   0 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save   1 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save  30 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+    save 130 s after the last order | checkpoint: same, 100 s on same | transcript: same, 100 s on same | acts: same, 100 s on same
+exit 0
