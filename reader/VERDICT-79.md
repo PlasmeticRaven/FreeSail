@@ -28,7 +28,7 @@ Across stage 17 itself the fight's journal does not replay to the same words: "S
 
 ## Not checked
 
-The drawing, the view and the page; `tools/gen_ships.py`; the other nine ships' files by a save of each; a save with a model's station; Windows; the whole suite.
+The drawing, the view and the page; `tools/gen_ships.py`; the other ten ships' files by a save of each; a save with a model's station; Windows; the whole suite.
 
 ## The probe
 
