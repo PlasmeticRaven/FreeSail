@@ -568,8 +568,8 @@
   }
 
   // the canvas the last picture was drawn on, taken up again for the next, so that the view's
-  // programs are made once and not for every picture (by software two thirds of its time). None
-  // while a picture is being drawn, so that one that fails leaves none behind it
+  // programs are made once and not for every picture. None while a picture is being drawn, so that
+  // one that fails leaves none behind it. And her mesh, whose parts are kept where she is the same
   var lastCanvas = null, lastMesh = null;
   function pictureCanvas(G) {
     var c = lastCanvas && G.afresh(lastCanvas) ? lastCanvas : document.createElement("canvas");
@@ -704,8 +704,8 @@
         return data;
       }
       // no drawing of the telling is looked at but about the ships, so no more of the frame is drawn:
-      // with the sky's light in her shadows a whole one from her deck costs twice what it did, and on
-      // a slow machine the time ran out before the last ships were told of
+      // with the frigate's trial a whole one from her deck costs three times what it did, and on a
+      // slow machine the time ran out before the last ships were told of
       var about = made.others.reduce(function (all, o) {
         var b = boxOf(o, cam, w, hv);
         if (!b) return all;

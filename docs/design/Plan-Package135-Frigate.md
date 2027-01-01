@@ -224,42 +224,51 @@ hers alone, and neither needs touching.
 - **The plain view is untouched**, and the harbour's settings get a switch for what is added.
 - **The frame's time, with twelve frigates drawn** (`tools/measuring/rigged_frames.py`; 1,280 by
   900, the shadows drawn anew each frame, which is the dearest case). **By software, on the
-  cloud's machine:**
+  cloud's machine, with the browser as anyone downloads it:**
 
 | | From the orbit | From her deck |
 |---|---|---|
-| Twelve frigates, none of this | 205 ms | 246 ms |
-| Rigged, open under her decks and at her ports | 263 ms | 314 ms |
-| And the sky's light in her shadows | 304 ms | 390 ms |
-| **And her bow wave, her wake and her wet side: all of it** | **338 ms (+65 %)** | **411 ms (+67 %)** |
-| She alone, none of this | 110 ms | 149 ms |
-| Rigged and open | 140 ms | 182 ms |
-| And the sky's light | 181 ms | 291 ms |
-| **And the water: all of it** | **210 ms (+91 %)** | **279 ms (+87 %)** |
+| Twelve frigates, none of this | 0.78 s | 0.82 s |
+| Rigged, open under her decks and at her ports | 1.01 s | 1.08 s |
+| And the sky's light in her shadows | 1.09 s | 1.25 s |
+| **And her bow wave, her wake and her wet side: all of it** | **1.10 s (+42 %)** | **1.24 s (+52 %)** |
+| She alone, none of this | 0.27 s | 0.35 s |
+| Rigged and open | 0.34 s | 0.41 s |
+| And the sky's light | 0.40 s | 0.57 s |
+| **And the water: all of it** | **0.42 s (+53 %)** | **0.57 s (+62 %)** |
 
-  (One sitting on a quiet machine, the guns' session's guns in every line, each the middle one of
-  sixteen frames or more; two sittings differ by five parts in a hundred or so, which is why the
-  last figure is under the one before it.) **The page's own share is 4 to 12 ms of each**; the
-  rest is the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to
-  the player's ship and those within 300 m; farther off they are thinner than a tenth of a pixel.
+  (The twelve by two sittings' mean, within three parts in a hundred of each; she alone by one; the
+  guns' session's guns in every line.) **The page's own share is 2 to 7 ms of each**; the rest is
+  the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to the
+  player's ship and those within 300 m; farther off they are thinner than a tenth of a pixel.
   **By a card: owed.** This machine has none; the same command with `--headed` measures it on one
-  that has. On a machine with no card the sky's light is the dearest thing here.
+  that has. On a machine with no card the sky's light is the dearest thing here for the player's
+  own ship, and the eleven others' rigging for the twelve.
+  **An earlier form of this table was wrong for any other machine** (338 and 411 ms for the
+  twelve, +65 and +67 %): the cloud machine's own browser draws by a quicker renderer than the one
+  anyone has. Times by software are taken with the browser as downloaded (`--browser`).
 - **How a slow machine could be spared the sky's light with no one looking for a switch**, if a
   measure on an ordinary one shows it is needed (the owner expects not; nothing is built for it):
   the page times its frames, takes one sample of each map in place of two where they are slow,
   then the light's direction alone, and steps back up only after a minute of quick ones. A fast
   card's figure is no evidence here: the machine in mind is a laptop with no card of its own.
-- **A model captain's picture is drawn faster than before**, all of this in it: 0.56 s by
-  software, against 0.95 s on the trunk in the same hour. It had gone over its budget of 1.5 s
-  (1.57), which showed that the painter made the view's programs anew for every picture, two
-  thirds of its time. It now keeps its canvas, and a test holds that a picture is the same to the
-  last pixel whatever was drawn before it.
+- **A model captain's picture from off her is drawn in less time than before**, all of this in it:
+  0.53 s by software, against 0.72 s on the trunk in the same hour (the limit is 1.5 s). It went
+  over the limit twice on the way, and each time the cause was work done anew for every picture:
+  the view's programs (the painter now keeps its canvas), and then all that lasts of a ship, her
+  hull's shapes, her mesh and the six maps of the sky she sees, since each request brings its
+  ships read anew (the painter now takes the one it has where the two read the same). Tests hold
+  that the maps are made once, and that a picture is the same whatever was drawn before it.
+- **The same from her deck is dearer: 2.6 s by software against 1.5 s**, and it is the one a model
+  is given unless it asks for another. About 0.6 s of that is the sky's light on the deck before
+  the eye. The painter allows a picture 10 s.
 - **Telling a model which ships are in its picture takes less time than before the trial.** It is
-  done by drawing her view again without each ship, and each such drawing had come to cost twice
-  what it did: on GitHub's machine the time allowed ran out, and ships were left untold. Only what
-  is looked at is drawn now, about the ships and along the horizon, to the same pixels. By software,
-  a 74 and a cutter behind her: 3.0 s before the trial, 5.5 with it, 2.8 now; five brigs in a
-  cluster: 2.0, 5.0 and 1.6 s. Held by a test that draws each part beside the whole.
+  done by drawing her view again without each ship, and with the trial in it that took three to
+  seven times what it had: on GitHub's machine the time allowed ran out, and ships were left
+  untold, as they would have been in play on a machine with no card. Only what is looked at is
+  drawn now, about the ships and along the horizon, to the same pixels. By software, a 74 and a
+  cutter behind her: 3.5 s before the trial, 12 with it, 2.5 now; five brigs in a cluster: 2.0, 14
+  and 1.5 s. Held by a test that draws each part beside the whole.
 - **Saves:** her channels and the walls under her decks are kept in a save and given to an older
   one; a checkpoint holds only the kinds of thing on a list, and her channel is now on it
   (`freesail/core/checkpoint_names.py`; without it a frigate's checkpoint was refused).

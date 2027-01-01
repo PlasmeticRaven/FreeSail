@@ -1322,9 +1322,9 @@ class _Parted(Chromium):
 
 @pytest.mark.parametrize("aloft", [False, True], ids=["from her deck", "past her own topsail"])
 def test_the_telling_draws_what_it_looks_at_alone_and_as_the_whole_picture_has_it(looker, aloft):
-    """GitHub's check on the frigate's trial: with the sky's light in her shadows a drawing from her
-    deck costs twice what it did, and the time for the telling ran out with ships untold. Each of
-    its drawings is of what is looked at alone: about the ships, or a strip along the horizon."""
+    """GitHub's check on the frigate's trial: with the trial a drawing from her deck costs three
+    times what it did, and the time for the telling ran out with ships untold. Each of its
+    drawings is of what is looked at alone: about the ships, or a strip along the horizon."""
     w = _sees("frigate-36.yaml", [("merchant brig", 0.0 if aloft else 40.0, 900)])
     aim = {}
     if aloft:
