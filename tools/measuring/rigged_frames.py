@@ -1,0 +1,112 @@
+"""What a frame of the WebGL view costs with twelve ships drawn, with and without the standing
+rigging (package 135, the frigate's trial; docs/design/Plan-Package135-Frigate.md): she and eleven
+more frigates of her class about her, from 120 m to 1,400 m, seen from the orbit and from her deck,
+all under working sail, lit, with their shadows.
+
+    python3 tools/measuring/rigged_frames.py                 # the browser's own drawing
+    python3 tools/measuring/rigged_frames.py --headed        # in a window, on the machine's card
+    python3 tools/measuring/rigged_frames.py --ships 1 --frames 60
+
+For each eye it says the time of a frame (the median of `--frames`, each drawn to its end before
+the clock is read), the meshes' time when a snapshot is new, and what was drawn: bare (the rigging's
+switch off), with every ship's ratlines, and with those of the ships within 300 m alone, as the
+view has it. It opens no game and writes nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+CLIENT = ROOT / "client"
+SCRIPTS = ("units.js", "projection.js", "shipview.js", "rigging.js", "shipgl.js")
+SIZE = (1280, 900)
+FINE_M = 300.0  # client/scene.js's SHIPS_RATLINES_M
+RANGES_M = (120, 180, 250, 320, 420, 540, 680, 820, 1000, 1200, 1400)
+
+JS = r"""(a) => {
+  const P = window.Projection, G = window.ShipGL, R = window.Rigging;
+  const cv = document.getElementById('gl'), rad = Math.PI / 180, out = [];
+  const plain = P.buildSkeleton(a.graph, a.snap);
+  const graphs = a.ranges.map(() => JSON.parse(JSON.stringify(a.graph)));
+  const median = l => l.slice().sort((p, q) => p - q)[Math.floor(l.length / 2)];
+  for (const how of ['bare', 'every ship fine', 'the near ones fine']) {
+    const rig = (g, fine) => how === 'bare' ? plain
+      : R.rigged(g, a.snap, plain, fine);
+    let t = performance.now();
+    const sk = rig(a.graph, true), mesh = G.meshOf(sk, {});
+    const hers = performance.now() - t;
+    t = performance.now();
+    const others = a.ranges.map((m, i) => {
+      const b = (i * 137 + 20) * rad, fine = how !== 'the near ones fine' || m <= a.fine;
+      const s = rig(graphs[i], fine);
+      const at = [m * Math.cos(b), m * Math.sin(b), 0];
+      return {skeleton: s, mesh: G.meshOf(s, {}), heel: 0.08, heading: i * 0.9, at};
+    });
+    const theirs = performance.now() - t;
+    for (const eye of ['orbit', 'deck']) {
+      const o = {mesh, others, light: a.sun, wind: 8, haze: 20000, finish: true};
+      o.pxRatio = window.devicePixelRatio;
+      if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
+      else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
+      const ms = [], px = new Uint8Array(4), gl = cv.getContext('webgl2');
+      for (let i = 0; i < a.frames + 3; i++) {
+        // the eye turned a little each frame; her shadows' map drawn anew, as in a seaway
+        const t0 = performance.now();
+        G.render(cv, sk, (100 + i * 0.2) * rad, 0.06 + i * 1e-4, o);
+        if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (i >= 3) ms.push(performance.now() - t0);
+      }
+      out.push({how, eye, ms: median(ms), hers, theirs, failed: String(G.failed(cv) || '')});
+    }
+  }
+  const gl = cv.getContext('webgl2'), info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  const card = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  return {out, software: /swiftshader|software|llvmpipe|basic render|warp/i.test(card)};
+}"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--ships", type=int, default=12, help="ships drawn, hers among them")
+    ap.add_argument("--frames", type=int, default=30)
+    ap.add_argument("--headed", action="store_true", help="a window, so that the card draws")
+    ap.add_argument("--browser", default=None, help="the browser's program, where not the suite's")
+    a = ap.parse_args()
+    from playwright.sync_api import sync_playwright
+    from test_pictures import chromium_path
+    from test_ship_gl import DAY_SUN
+    from test_ship_gl_depth import _sails_set
+
+    pose = _sails_set("frigate-36.yaml", True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            headless=not a.headed, executable_path=a.browser or chromium_path()
+        )
+        page = browser.new_page(viewport={"width": SIZE[0], "height": SIZE[1]})
+        page.set_content(
+            f'<canvas id="gl" width="{SIZE[0]}" height="{SIZE[1]}" '
+            f'style="width:{SIZE[0]}px;height:{SIZE[1]}px"></canvas>'
+        )
+        page.add_style_tag(path=str(CLIENT / "style.css"))
+        for name in SCRIPTS:
+            page.add_script_tag(path=str(CLIENT / name))
+        ranges = list(RANGES_M[: max(0, min(a.ships - 1, len(RANGES_M)))])
+        args = {**pose, "sun": DAY_SUN, "frames": a.frames, "ranges": ranges, "fine": FINE_M}
+        got = page.evaluate(JS, args)
+        browser.close()
+    print(f"{len(ranges) + 1} ships, {SIZE[0]} by {SIZE[1]}, drawn by", end=" ")
+    print("software" if got["software"] else "the machine's card")
+    for r in got["out"]:
+        print(
+            f"{r['eye']:>6}, {r['how']:<20} {r['ms']:7.1f} ms a frame; "
+            f"meshes anew: hers {r['hers']:.0f} ms, the rest {r['theirs']:.0f} ms {r['failed']}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
