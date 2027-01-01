@@ -20995,3 +20995,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The officer's reader's early word on 0baa27271: its two earlier musts are cured; one new must, small, of carried fault 519: the director's `unseat` given twice takes away the station's last word.** A small successor of the tip is asked. In 519's entry.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 926 (1 January 2027, 05:09 UTC): PACKAGE 154: THE FOUR SHOULDS NAMED; 573 DRAFTED
+
+- **f9c2b7f36ef270989b292026c6a507f6fc138be6: the officer's reader's four shoulds on the weather's hash, one small commit above 4bf28458b.** With that reader for a short verdict. In carried fault 574's entry.
+- **Carried fault 573 is drafted** (one current for all on one water; the sun by a hull's own easting; the World keeps the plane's origin when the first hull goes, by `World.first_hull_gone()`); its tracing found a true second reader (a stated current carried the weather's plane along with the water), mended in the draft. In 573's entry. Truths 7-1200 to 7-1203 are all used.
+- **Carried fault 575's first figure:** each far ship's own sky costs about a thousandth of the run.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
