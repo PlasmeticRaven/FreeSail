@@ -2565,12 +2565,17 @@ def _person_anywhere(world: Any, name: str) -> Any:
 
 
 def _no_held_person(world: Any, person: Any, how: str = "goes by his own word") -> None:
-    """THE ONE CHECK of every form by which the director's hand moves a person: is this MAN (and
-    not a man of his name) the person of a station somebody holds, in ANY ship? A model's own
-    person is its body in the world, and is moved by nobody but that model and his ship's own
-    orders (the door's reader's must on 32885671: a stand-in seated as the Lynx's officer of the
-    watch was put in her hold by the director, "done"). The rule of reach (`_touch`) looks a
-    name up among the giving ship's people alone; this asks over every ship, for the man."""
+    """THE ONE CHECK of the two forms by which the director's hand walks a person about: `goes
+    to the <place>` and `goes aboard ... by the boat`. Is this MAN (and not a man of his name)
+    the person of a station somebody holds, in ANY ship? A model's own person is its body in the
+    world, and is walked about by nobody but that model and his ship's own orders (the door's
+    reader's must on 32885671: a stand-in seated as the Lynx's officer of the watch was put in
+    her hold by the director, "done"). The rule of reach (`_touch`) looks a name up among the
+    giving ship's people alone; this asks over every ship, for the man. NOT asked of `comes
+    aboard the <ship>`: that is the director's own placing of a person, by which a held station
+    is carried to another ship and home again, and it stands as it was (`tests/
+    test_between_hulls.py`, `tests/test_captain_away.py`, which a first cut of this check
+    broke)."""
     hulls = [world, *(getattr(world, "hulls", None) or {}).values()]
     for hull in {id(h): h for h in hulls}.values():
         stations = getattr(hull, "stations", None)
@@ -2757,7 +2762,6 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
                 f'"{name}", ...\'.'
             )
         _touch(world, "person.move", hull=target, persons=[person])
-        _no_held_person(world, person, "comes aboard by his own word")
         words, data = _comes_aboard_hull(world, target, person, m.group("station"))
         return _on_hull_words(world, target, words, data)
     person = world.people.find(name)
@@ -2772,7 +2776,6 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     data: dict[str, Any] = {"person": person.name}
     # aboard her he comes, or out of her he goes: either way it is done to this ship
     _touch(world, "person.move", hull=world, persons=[person])
-    _no_held_person(world, person)
     if move.startswith("comes aboard"):
         from freesail.world.movement import hull_of, put_aboard
 
