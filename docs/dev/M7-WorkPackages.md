@@ -20976,3 +20976,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Player B reads package 154's weather hash (4bf28458b) next, by play;** the officer's reader has it by the code.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 923 (1 January 2027, 04:57 UTC): THE WEATHER's HASH PASSED BY ITS FIRST READER
+
+- **Package 154's 4bf28458b (carried faults 568 and 574) IS PASSED BY THE OFFICER's READER, VERDICT-60: no must; four shoulds, three of them tests.** In 574's entry. Player B reads it second, by play. The shoulds go in one small hash above it.
+- **Carried fault 575 is worth the sooner,** by the same verdict: a far captain now judges by a sight his own lookouts have not. In 575's entry.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
