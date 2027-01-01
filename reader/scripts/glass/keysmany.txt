@@ -1,0 +1,34 @@
+== gt
+('alike', 'chase {}', 'hers') 9
+('alike', 'chase {}', 'refused Two sail in sight ') 9
+('alike', 'hail {}', 'hers') 9
+('alike', 'hail {}', 'refused Two sail in sight ') 9
+('alike', 'make out {}', 'hers') 9
+('alike', 'make out {}', 'refused Two sail in sight ') 9
+('alike', 'take a bearing of {}', 'hers') 9
+('alike', 'take a bearing of {}', 'refused Two sail in sight ') 9
+('apart', 'chase {}', 'hers') 41
+('apart', 'chase {}', 'refused Two sail in sight ') 21
+('apart', 'hail {}', 'hers') 41
+('apart', 'hail {}', 'refused Two sail in sight ') 21
+('apart', 'make out {}', 'hers') 41
+('apart', 'make out {}', 'refused Two sail in sight ') 21
+('apart', 'take a bearing of {}', 'hers') 41
+('apart', 'take a bearing of {}', 'refused Two sail in sight ') 21
+== gy
+('alike', 'chase {}', 'hers') 9
+('alike', 'chase {}', 'refused Two sail in sight ') 9
+('alike', 'hail {}', 'hers') 9
+('alike', 'hail {}', 'refused Two sail in sight ') 9
+('alike', 'make out {}', 'hers') 9
+('alike', 'make out {}', 'refused Two sail in sight ') 9
+('alike', 'take a bearing of {}', 'hers') 9
+('alike', 'take a bearing of {}', 'refused Two sail in sight ') 9
+('apart', 'chase {}', 'hers') 59
+('apart', 'chase {}', 'refused Two sail in sight ') 3
+('apart', 'hail {}', 'hers') 59
+('apart', 'hail {}', 'refused Two sail in sight ') 3
+('apart', 'make out {}', 'hers') 59
+('apart', 'make out {}', 'refused Two sail in sight ') 3
+('apart', 'take a bearing of {}', 'hers') 59
+('apart', 'take a bearing of {}', 'refused Two sail in sight ') 3

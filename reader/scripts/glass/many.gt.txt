@@ -1,0 +1,12 @@
+   ('chase', 'said apart', '0 s old') {'enemy': 56, 'friend': 21}
+   ('chase', 'said apart', '180 s old') {'enemy': 48, 'refused': 10, 'friend': 19}
+   ('chase', 'said apart', '60 s old') {'enemy': 56, 'friend': 21}
+   ('chase', 'the two said alike', '0 s old') {'enemy': 7, 'friend': 3}
+   ('chase', 'the two said alike', '180 s old') {'enemy': 5, 'friend': 3, 'refused': 1}
+   ('chase', 'the two said alike', '60 s old') {'enemy': 7, 'friend': 3}
+   ('engage', 'said apart', '0 s old') {'enemy': 52, 'friend': 25}
+   ('engage', 'said apart', '180 s old') {'enemy': 42, 'refused': 10, 'friend': 25}
+   ('engage', 'said apart', '60 s old') {'enemy': 52, 'friend': 25}
+   ('engage', 'the two said alike', '0 s old') {'friend': 10}
+   ('engage', 'the two said alike', '180 s old') {'friend': 8, 'refused': 1}
+   ('engage', 'the two said alike', '60 s old') {'friend': 10}

@@ -1,0 +1,50 @@
+## control | ....................................................................     [100%]
+   found 1
+## the key guesses: TWO_ANSWER never said, the order given | FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[make out {}]
+     FAILED tests/test_sail_keys_orders.py::test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     FAILED tests/test_sail_keys_pairs.py::test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen
+     FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[chase {}]
+     FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[make out {}]
+   found 1
+## the key takes its first words unasked | FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[make out {}]
+     FAILED tests/test_sail_keys_orders.py::test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     FAILED tests/test_sail_keys_pairs.py::test_a_pair_of_a_kind_each_ordered_by_her_key_and_never_the_other[frigate-from the boat]
+     FAILED tests/test_sail_keys_pairs.py::test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen
+     FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[chase {}]
+     FAILED tests/test_sail_keys_pairs.py::test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer[make out {}]
+   found 1
+## the distance clause out | FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+   found 1
+## the point clause out | FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+     FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+   found 1
+## the quarter clause out | FAILED tests/test_sail_by_name.py::test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+     FAILED tests/test_sail_by_name.py::test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+   found 1
+## all the exact words out | FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     FAILED tests/test_sail_by_name.py::test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+     FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+   found 1
+## the farthest, not the nearest, on a distance | FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+     FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     FAILED tests/test_sail_keys_orders.py::test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
