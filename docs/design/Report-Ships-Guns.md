@@ -1,11 +1,109 @@
 # Report: the ships' guns (`claude/ships-guns`)
 
-**Piece B (the frigate's quarterdeck) is kept on `claude/zealous-ride-q8ma11`, for safety alone. It is
-NOT NAMED: no pin is laid, its days are not looked at, and nothing is to be taken from there.** That
-branch is the one this session is given besides its own; `claude/ships-guns-b`, which the ships session
-asked for, would want the owner's word. Piece A, here, is not named either.
+**PIECE A IS NAMED: `e345b199c06f95bc7099057deb419f18af0d3474`.** Its one reader is the view's. The
+entry below has what ran on it, its files and its tests, old beside new.
+
+**Piece B (the frigate's quarterdeck) is NOT NAMED and not here.** It is kept on
+`claude/zealous-ride-q8ma11` for safety alone: no pin is laid, its days are not looked at, and nothing
+is to be taken from there. That branch is the one this session is given besides its own;
+`claude/ships-guns-b`, which the ships session asked for, would want the owner's word.
 
 The plan is `docs/design/Plan-Ships-Guns.md`. The newest entry is first.
+
+## 1 January 2027: PIECE A NAMED, `e345b199c06f95bc7099057deb419f18af0d3474`
+
+**Where it stands.** Above the trunk at `93a9cc9c` (the sixth merge, stage 16), taken in by merge. The
+trunk has gone on to stage 17 since: no file is touched on both sides, and git merges the two without a
+word. Nothing was run on that later merge. What is pushed after the named hash is this report alone.
+
+**What it changes, plainly.** Every ship's guns are drawn as solid things near to: a long gun with its
+true taper and mouldings on a truck carriage, a carronade on its slide, a swivel on its stock, a pivot
+gun on its turning slide, each with its breeching and tackles, moving as they did (run in, run out,
+trained, housed, cast loose, thrown down). Far off they are simpler, by distance. Lids are solid and
+are hauled up to 80 degrees, where they were 70 and nine ships' guns touched them. No wood comes
+through her side (fault 466). The carriages' colour follows who supplied the guns (V-g80). No figure
+of the physics, the gunnery or the crew is changed.
+
+**V-g80's rule for the red carriages.** A set of guns a navy supplied has red carriages; any other has
+plain wood. The set says it itself in the ship's file (`carriages: red`), written by the generator
+from one table. It follows the guns and not the holder, so a prize keeps the carriages she was taken
+with. Of 36 sets, 24 are red. Every set with its reason is in the table of the entry "the carriages'
+colour" below. These eight are doubtful and stand as the table has them, by the ships session's word:
+
+| Ship | Set | As it stands | The doubt |
+|---|---|---|---|
+| corvette-20 | as captured 1809 | red | the book names no source for the set |
+| cutter | carronades | red | her source serves the Admiralty's and the hired cutters alike |
+| smack | culloden 1746 | red | the Navy's by her source, but two small guns over a fishing smack's rail |
+| topsail-schooner | musquidobit 1813 | red | the Navy's arming of a taken privateer, whose guns may have been her own |
+| coastguard-tartane | long guns | plain wood | the King's, but a revenue cruiser and not the navy's |
+| cutter | long guns | plain wood | the revenue's or a hired cutter's: the Crown's service, if not the navy |
+| hermaphrodite-brig | as taken 1814 | plain wood | the Admiralty's record of her, judged to be her guns as taken |
+| lugger | gun lugger 1795 | plain wood | drawn in a Navy yard, but the game's ship is a privateer |
+
+**What ran on that very hash**, by the builder (Linux, Python 3.11, with the browser):
+
+| Run | Count |
+|---|---|
+| `ruff check`, `ruff format --check`; the generator against every ship file | clean; no difference |
+| The view's browser tests, the saves', the hulls' and piece A's own, slow ones too | 1,035 passed, 1 skipped (the pace test, which wants the machine alone) |
+| That pace test alone, twice | 1 passed, 1 passed |
+| The page's other browser tests, slow ones too | 240 passed |
+| Every test file that reads an armament (34 files), fast tier | 2,503 passed |
+| The slow tests over every hull | 2,200 passed |
+
+GitHub's three Linux shards, run 53141621965, each log read by the builder:
+
+| Shard | Count |
+|---|---|
+| 0 of 3 | 4,907 passed, 67 skipped; then the picture's budget alone, 1 passed |
+| 1 of 3 | 5,641 passed, 61 skipped, 1 expected failure |
+| 2 of 3 | 4,572 passed, 132 skipped |
+
+GitHub's machines have no browser and no history, so they skip the browser's tests and those that
+compare with an older commit. Every file they skipped in was run by the builder in the runs above.
+
+**What it costs.** Time to draw one frame with twelve ships near, in milliseconds, on a machine that
+draws by software alone; a real graphics card was not measured:
+
+| | Ship turning, before | after | Fresh state, before | after | Guns recoiling, before | after |
+|---|---|---|---|---|---|---|
+| Twelve 36-gun frigates | 116 | 139 | 139 | 177 | 136 | 185 |
+| Twelve 74s | 129 | 167 | 164 | 214 | 160 | 224 |
+
+**Every test changed, old beside new.** No pinned figure of a day, a fight or a passage moves.
+
+| Test | Old | New |
+|---|---|---|
+| `test_ship_gl_depth.py` | judges a gun and an open lid on their flat plates | judges them on the solid the view lays; bound and tolerance as they were |
+| `test_ships_in_sight.py` | the exact list of what a ship in sight is served | one field more, `carriages` |
+| `test_bill_marines_and_flag.py` | no fit pickles `carriages` | a navy's set pickles it, and no other does |
+| `test_hull_brig.py`, `test_hull_frigate.py` | set aside what is drawn only before comparing with the older file | set `carriages` aside too |
+| `test_hull_cutter.py` | each set the same as the older file's | the same, but for `carriages`: red on the carronades, none on the long guns |
+| `test_parity.py` | every block of the snapshot and where a model meets it | `carriages` added: the `ship_view` picture |
+| `test_carriages.py`, `test_guns_drawn.py` | | new |
+
+**Its files, by the diff against `93a9cc9c`** (41):
+
+- `client/`: `projection.js`, `scene.js`, `shipgl.js`, `style.css`
+- `data/ships/`, by the generator: `brig`, `corvette-20`, `cutter`, `frigate-36`, `polacre-of-war`,
+  `razee-44`, `seventy-four`, `sixty-four`, `smack`, `three-decker`, `topsail-schooner`, `xebec`
+  (`.yaml`), each by the word `carriages` and its note alone
+- `freesail/`: `api/queries.py`, `api/viewer_guns.py`, `api/viewer_ships.py`, `core/gained.py`,
+  `ship/schema.py`
+- `tools/gen_ships.py`
+- `tests/`: `test_bill_marines_and_flag.py`, `test_carriages.py` (new), `test_guns_drawn.py` (new),
+  `test_hull_brig.py`, `test_hull_cutter.py`, `test_hull_frigate.py`, `test_parity.py`,
+  `test_ship_gl_depth.py`, `test_ships_in_sight.py`
+- `docs/design/`: `Plan-Ships-Guns.md`, `Report-Ships-Guns.md`, and under `pictures/ships-guns/`
+  `carriages-by-supplier`, `frigate-one-gun`, `frigate-ports`, `frigate-quarterdeck`, `schooner-deck`,
+  `schooner-pivot`, `schooner-ports`, `states` (`.webp`)
+
+**For the view's reader**, where the drawing is changed: in `client/shipgl.js` one line in `laid`, and a
+block of its own (`solidsLaid`, `solidInto`, `solidly`). In `client/projection.js`, `portFigures`,
+`gunFiguresAt` and `gunState`, `LID_OPEN_DEG` from 70 to 80, and the new functions from `lidSolid` to
+`gunSolid`. In `client/scene.js`, `shipsIn` and `SHIPS_GUNS_M`. In `client/style.css`, the iron's shade,
+the carriages' red and the gun ropes' colour.
 
 ## 1 January 2027, later that night: the fight, the wear's words, and the ports by distance (piece B)
 

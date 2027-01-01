@@ -3,7 +3,7 @@
 The owner's word is V-g51 of `docs/design/Decisions-Package90-2026-11.md` (on `claude/pkg-90`),
 with V-g50, V-g53 and V-g73 to V-g76. Two pieces, each its own named commit, on
 `claude/ships-guns`: **A**, how every ship's guns are drawn; **B**, the 36-gun frigate's quarterdeck
-guns put right to their source. A is drafted and shown here. Nothing is named yet.
+guns put right to their source. A is named; B is not (`Report-Ships-Guns.md`).
 
 ## 1. To look at
 
