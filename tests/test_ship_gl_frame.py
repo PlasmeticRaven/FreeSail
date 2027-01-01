@@ -791,7 +791,7 @@ PARTS_BUILT = (
     "shadows",
     "lanterns",
     "held_sails",
-    "rigging",
+    "standing_rigging",
     "flashes",
     "smoke",
     "cloth",

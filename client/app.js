@@ -233,7 +233,7 @@
     // hash D's part (step 8): the seaway
     if (!params.has("sea")) glView.sea = parts.seaway !== false;
     // the frigate's trial: her standing rigging and her tops
-    if (!params.has("rigging")) glView.rigging = parts.rigging !== false;
+    if (!params.has("rigging")) glView.rigging = parts.standing_rigging !== false;
   }
 
   function sunOf(text) {

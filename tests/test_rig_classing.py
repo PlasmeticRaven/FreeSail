@@ -299,6 +299,8 @@ NEW_SPAR = ("heave_to_aback",)
 # package 135's key of a lower mast, which twelve ships' files give: a spec's alone, and pickled
 # where the file gives it, so that every other spar of theirs is pickled as before
 TOPS = "top"
+# and its channel, which the frigate's file gives her three lower masts (the frigate's trial)
+CHANNEL = "channel"
 # and the lookout's place, which fourteen ships' files give, one spar each (carried fault 356)
 LOOKOUT = "lookout_m"
 
@@ -417,10 +419,10 @@ def test_a_ships_sails_and_spars_are_pickled_as_before_stage_0e(name):
     """The checkpoint (the owner's rule for stage 0E): every `Sail`, `Spar`, `SailSpec` and
     `SparSpec` of the eight files pickles its fields as before, in their order, the new ones
     left out while they hold their defaults; the whole ship's pickle names none of them; and
-    what is unpickled reads the class's default back. A lower mast's top and the lookout's place
-    (package 135) are in a `SparSpec`'s, last, where her file gives them, and in no other spar's."""
+    what is unpickled reads the class's default back. A lower mast's top, its channel and the lookout's
+    place (package 135) are in a `SparSpec`'s, last, where her file gives them, and in no other spar's."""
     doc = yaml.safe_load((ROOT / "data" / "ships" / f"{name}.yaml").read_text(encoding="utf-8"))
-    filed = {k: {s["id"] for s in doc["spars"] if k in s} for k in (TOPS, LOOKOUT)}
+    filed = {k: {s["id"] for s in doc["spars"] if k in s} for k in (TOPS, CHANNEL, LOOKOUT)}
     ship = load_ship(f"data/ships/{name}.yaml")
     for objs, new in (
         (ship.sails.values(), NEW_SAIL),
