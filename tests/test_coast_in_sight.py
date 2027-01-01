@@ -690,7 +690,7 @@ def test_at_anchor_in_a_stream_she_goes_nowhere_while_it_runs_by_her():
     before, stream = w.position, 0.0
     for _ in range(6):
         w.run(5)
-        stream += 5 * queries.snapshot(w)["ship"]["speed_through_water"] * 1852.0 / 3600.0
+        stream += 5 * queries.snapshot(w)["ship"]["speed_through_water"]
     _bearing, moved = bearing_and_distance(before, w.position)
     assert stream > 5.0 and moved < 0.3 * stream, (stream, moved)
 
@@ -889,7 +889,8 @@ def test_the_coast_served_names_no_place_and_no_degree(cartagena):
     beyond, so that it is her place in one cell of an unnamed grid and no more; no latitude or
     longitude, no step in degrees, no name or id of the chart's features, and no box."""
     w, served = cartagena
-    assert set(served) == {"tick", "rings"}
+    # and the marks in sight, as solids with no name (package 155; tests/test_marks_in_sight.py)
+    assert set(served) == {"tick", "rings", "marks"}
     for r in served["rings"]:
         assert set(r) == {"half_m", "cell_m", "mid_m", "n", "kinds", "heights_dm"}
         cells = [x[1] for x in V.RINGS]

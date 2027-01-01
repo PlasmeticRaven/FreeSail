@@ -56,7 +56,8 @@ def test_a_word_to_one_who_has_no_station_is_refused_in_words_that_are_so():
 
 
 def test_a_visitor_who_has_no_station_is_not_said_to_be_nobody_aboard():
-    """The owner's `say to Mr Murray Welcome aboard...`, of a visitor on the quarterdeck."""
+    """The owner's `say to Mr Murray Welcome aboard...`, of a visitor on the quarterdeck. The
+    refusal was that he had no station here; since package 153 (fault 323) the word reaches him."""
     from freesail.world import movement
     from tests.test_between_hulls import _brig_alongside
 
@@ -64,4 +65,5 @@ def test_a_visitor_who_has_no_station_is_not_said_to_be_nobody_aboard():
     mate = next(p for p in brig.people.people if p.role != "captain" and p.surname)
     movement.put_aboard(w, mate, w.own, "quarterdeck")
     said = _said(w, f"say to Mr {mate.surname} welcome aboard")
-    assert f"{mate.name} has no station here" in said, said
+    assert "Nobody aboard" not in said and "no station here" not in said, said
+    assert f"to {mate.name}" in said and said.endswith("welcome aboard"), said
