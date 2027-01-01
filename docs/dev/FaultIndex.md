@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 98 | 78 | 51 | 35 | 133 |  | 395 |
+| OPEN | 102 | 86 | 51 | 35 | 133 |  | 407 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 166 | 85 | 51 | 38 | 135 | 115 | 590 |
+| **All** | 170 | 93 | 51 | 38 | 135 | 115 | 602 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -616,7 +616,7 @@
 | 577 | two seats of one model in one other ship part in a replay by the transcript at the second seat | OPEN | package 148 (a trial first) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
 | 578 | a far ship in a calm makes three to five knots (her polar below 8 knots of wind holds the speed of 8) | OPEN | the ships' line (its own hash, apart from the sweeps; the owner's word GIVEN 1 January) | 8b |  | entry says (numbered by the lead, 1 January; the ships' engine session, relayed) |
 | 579 | a boxing off waits four to six minutes behind the catting and fishing of the anchor | OPEN | the chart session (its own hash, after 571) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, beside 571) |
-| 580 | the hours of a seat held over a reload count as if a session had been there | OPEN | package 148 (not in the long line; the builder says which it is) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
+| 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | OPEN | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
 | 581 | the pilot judges a berth by the chart's water and not by its rocks (she swings on to one) | OPEN | the chart session (with 579 or apart) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, with case 7's naming) |
 | 582 | a signal by guns of which none was fired is read by the other ship as four guns | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader, VERDICT-50, both trees) |
 | 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | OPEN | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
@@ -627,6 +627,18 @@
 | 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
 | 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
 | 590 | the pilot puts her aground bringing her in at Rochefort, wind WNW (both trees) | OPEN | the chart session (the cause first) | 8b |  | entry says (numbered by the lead, 1 January; player B, by play, both trees) |
+| 591 | the same order twice at one tick, done then refused, loses its seat in a replay (outcomes kept by tick and order) | OPEN | package 148 (in the long line's successor) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader; the trunk's root) |
+| 592 | a refused `seat:` replays with another reason (the log's digest differs) | OPEN | package 148 (with 591 if of the same lines) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader, on the trunk) |
+| 593 | a leaving said after the program is started again from the closing's save is written in no game; a new program of the same model has the deck again | OPEN | package 152 (a small hash above a1133bbe6, merged with it) | 8b |  | entry says (numbered by the lead, 1 January; the builder's own open edge) |
+| 594 | a launch that touched and came off lies a cable from the ship for over an hour though ordered alongside | OPEN | package 151 | 8c |  | entry says (numbered by the lead, 1 January; player B; older) |
+| 595 | a station made ahead by a replay is read as held in six places outside the seats (by reading) | OPEN | package 148 (after 580) | 8c |  | entry says (numbered by the lead, 1 January; package 148, by reading) |
+| 596 | `seat: ... for half hours` is taken as a budget of 0 hours and stood down at the first look | OPEN | package 148 (small) | 8c |  | entry says (numbered by the lead, 1 January; package 148) |
+| 597 | a cutter ahead of her station with nothing left to shorten runs past her commodore (truth 7-155's seed) | OPEN | package 134 (with 492's pace rule) | 8b |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 598 | the pilot's hail is not answered by a captain who is beating | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 599 | the helm finds no room to wear and a captain on passage does not notice for up to an hour | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 600 | by night a lighthouse counts as land in sight, so a captain asks the chart for no rock ahead | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 601 | the beating book's offing fires the moment it is loaded and can put her on the tack that stands in | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 602 | a hand lead's cast is taken for the deep-sea cast a captain brought her to for | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 
 ## List 1: open, with nobody
 
