@@ -5,7 +5,7 @@ Base for "old": 22c1b558a. OBSERVED means I ran it and saw it; INFERRED means re
 ## The must
 
 **A captain who comes to anchor at her sweeps never lays them in, and she is pulled round and round her anchor for as long as she lies.** OBSERVED.
-The King's brig as she usually comes, under her captain's rules, bound for Falmouth, wind east 2.5 knots, 06:00, from a mile south of the outer road. She anchors at 41 minutes and her captain is "in port". For the next eight hours and twenty minutes, when I stopped her, 24 men give way, relieved at the bells, and she goes about her anchor at a knot or so, heading every way. The report says the captain "lays them in when a breeze comes"; the code's own words are "or he wants them no more".
+The King's brig as she usually comes, under her captain's rules, bound for Falmouth, wind east 2.5 knots, 06:00, from a mile south of the outer road. She anchors at 41 minutes and her captain is "in port". For the next eight hours and twenty minutes, when I stopped her, 24 men give way, relieved at the bells, and she goes about her anchor at a knot or so, heading every way. It is not one wind's: of the eight games I ran with the brig from that place, two came to anchor (wind east, and wind west at 13:00), and both went on pulling till I stopped them. The report says the captain "lays them in when a breeze comes"; the code's own words are "or he wants them no more".
 
 - Cause: `captains.py`, `_work`, calls `_sweeps` only outside "at anchor", "in port" and "in distress", so its "not wanted" branch is never reached there.
 - Tried roughly: that one call moved out of the `if` (`sweeps-40/mend-rough.diff`). The order comes at 42 minutes, the sweeps are in at 43, and she lies quiet. OBSERVED on that one game, to three hours; no test was run on it.
@@ -27,7 +27,7 @@ The boats' files' moves in the same diff are the ships session's, and I did not 
 
 **What ran:** the four truths (4 passed); the sixteen files named above and in the brief, fast tier, no failure and one expected failure; not the slow tier, so not the harbour's browser test.
 **Saves:** six games (sweeps pulled, half out, half in, at quarters, by choice, without by choice) saved and opened by checkpoint and by acts: the same log, and the same forty minutes after. OBSERVED.
-**Near land:** 32 games of ten hours (xebec and cutter) and 15 of up to six hours (xebec and brig), captains bound for Falmouth in 2.5 knots: none aground.
+**Near land:** 32 games of ten hours (xebec and cutter) and 16 of up to six hours (xebec and brig), captains bound for Falmouth in 2.5 knots: none aground with the sweeps. On the base, without them, I ran ten of the same 32 before I stopped it, and five went aground (two cutters, three xebecs, all begun at 06:00): the sweeps mend that here, and the trunk has it still. OBSERVED.
 
 ## Shoulds and edges, a line each
 
