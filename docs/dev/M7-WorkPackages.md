@@ -20606,3 +20606,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The map, by its trials at Brest so far (a grid of 32 ships on four trees, a third sailed):** three separate things lose ships there: the corner cut at the mark (500); "Land close ahead!" and the same course shaped again (567), seen in the Goulet as at São Julião; and ships that come up with the last mark rightly, are told to anchor in the road with the wind astern, and run ashore at five knots while the sails come in (374). Its order: 569, 500, 567, 570, 374, 492, 555. The table of ships brought in of 32 on each tree goes to the owner when it is sailed.
 - **For the ships session:** nothing new asked.
 - Next free fault: 571. Next free truth: 7-1176.
+
+#### Nudge 878 (1 January 2027, 02:01 UTC): THE HELD CALLS' SENTENCE PASSED; THE CHART SESSION: CASE 7's FIGURES, FAULT 571 (THE QUEUED WEAR), TWELVE TRUTHS
+
+- **62c7a189e (the owner's three sentences on a held stand-by) is PASSED by the door's reader, VERDICT-56:** in fault 506's entry. c3d6aa75d and 62c7a189e are ready for the stage after stage 10, with 43264fd5a and ed7b14a29, and 2207fc8e8 when the chart's reader is in.
+- **The chart session's case 7 (the pilot's way out), not yet named, its fast tier running:** Falmouth, 100 games, trunk and then now: out 31 and 55; aground 29 and 13; brought up or still at it 33 and 25. Every port, two winds, 254 games: out 175 and 191; aground 38 and 23. It is named this morning if its tiers pass.
+- **Fault 571 numbered, the engine's, found by the chart session in those games: a tack or wear queued for a course still runs when the helm alone can now lay it** (a frigate weighed in Carrick Road worn round again on to the mud). Ruled: the chart session builds it in its own hash apart from case 7; only an evolution the engine queued for a course is let go, never one ordered by name.
+- **The Strait follows case 7** (Ceuta, Tangier, Gibraltar, Algeciras and Tarifa laid from their plans; the coast's ground; heights, the Rock's crest at 426.5 m in the one-second piece). **Truths 7-1176 to 7-1187 are the chart session's.** Carried fault 566: the table of every port's track first, beside the Strait; the sources for Lisbon's passes after it.
+- **Stage 10's six shards and stage 8m's shard 5 are all running** (seen by the lead at 01:57).
+- **For the ships session:** nothing new asked.
+- Next free fault: 572. Next free truth: 7-1188.
