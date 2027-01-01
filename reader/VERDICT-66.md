@@ -4,7 +4,7 @@ One commit above 4ac3894f (package 154 with 616). 1 January 2027, Python 3.11.18
 
 **PASS on a0b429f95bec7fd42215d89bfb1520ae26b7317d.** No must.
 
-- **A night of the climate's weather,** the player's frigate, a brig-sloop with a captain, a merchantman far off, fourteen hours (TRIED, on both): the frigate's log is the parent's to the line. The brig-sloop's has one line more, "The sky clear", at 10:02, a minute before ours has it at 10:03. Nobody is told a change late by being followed, there and back.
+- **A night of the climate's weather,** the player's frigate, a brig-sloop with a captain, a merchantman far off, fourteen hours (TRIED, on both): the frigate's log is the parent's to the line. The brig-sloop's has one line more, "The sky clear", ten hours and two minutes in, a minute before ours has it. Nobody is told a change late by being followed, there and back.
 - **Saves:** every ship's log is the same by the checkpoint and by the journal, and the same an hour on by both.
 - **The parent's saves** (in fog, the player in another ship; and under a stated current): by the checkpoint each goes on with the same place, sky and plane, and no fog told again. By its journal the fog's is the same game; the current's parts, as it must, since the other ships are set now, and it says so.
 - **A current of three knots, an hour with it less an hour without:** the frigate 3.0 miles, her launch 3.0, a far merchantman 3.0, a cutter on her station 2.9, a brig-sloop bound in 3.2. The observer's eye stays. Saved in it, both roads give the same places, the same plane and the same sun.
