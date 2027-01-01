@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import pytest
 
+from freesail.evolutions.repair_scripts import caulking_in_hand
 from freesail.world.water import SETTLED_NO_MORE_SHARE, SETTLING_SHARE
 from tests.test_captain import INTENT, scenario_world
+from tests.test_damage_control import _hole, _world
 from tests.test_knowledge import world_at
 
 
@@ -35,19 +37,24 @@ def test_truth_7_1168_a_ship_that_settles_no_more_is_said_to_and_may_settle_agai
     assert w.water.pump_out() > 0 and len(_kinds(w, "ship.settling_no_more")) == 2
 
 
+def _at_sea_under_her_captain(tmp_path, ship: str = "merchant-brig"):
+    from pathlib import Path
+
+    text = Path(INTENT).read_text(encoding="utf-8")
+    text = text.replace("topsail-schooner.yaml", f"{ship}.yaml")
+    text = text.replace("lat_deg: 50.1631, lon_deg: -5.0345", "lat_deg: 49.6, lon_deg: -5.0")
+    path = tmp_path / "hers.yaml"
+    path.write_text(text, encoding="utf-8")
+    w = scenario_world(str(path))
+    w.run(60)
+    return w
+
+
 @pytest.mark.parametrize("leak", ["the ground", "a seam", "none"])
 def test_truth_7_1169_a_captain_by_the_rules_orders_the_leak_stopped(leak, tmp_path):
     """Truth 7-1169: a merchant brig off a rock at 4 knots, or with a seam started, has her
     carpenter set to it by her captain; one that makes no water has not."""
-    from pathlib import Path
-
-    text = Path(INTENT).read_text(encoding="utf-8")
-    text = text.replace("topsail-schooner.yaml", "merchant-brig.yaml")
-    text = text.replace("lat_deg: 50.1631, lon_deg: -5.0345", "lat_deg: 49.6, lon_deg: -5.0")
-    path = tmp_path / "brig.yaml"
-    path.write_text(text, encoding="utf-8")
-    w = scenario_world(str(path))
-    w.run(60)
+    w = _at_sea_under_her_captain(tmp_path)
     if leak == "the ground":
         w.ship.extra["leak_m_per_h"], w.water.state.ground_rock = 0.6, True
     elif leak == "a seam":
@@ -83,3 +90,66 @@ def test_a_soft_touch_after_a_strike_on_rock_cures_nothing_of_the_leak():
     assert stove == pytest.approx(0.6, rel=0.02) and w.water.state.ground_rock
     assert strikes(False, 1.0) == stove and w.water.state.ground_rock
     assert strikes(True, 6.0) > stove
+
+
+def _plugged_in(w, hole: dict, within_s: int) -> int | None:
+    begun = w.clock.tick
+    while w.clock.tick < begun + within_s and hole.get("plugged") is None:
+        w.run(60)
+    return None if hole.get("plugged") is None else hole["plugged"] - begun
+
+
+@pytest.mark.parametrize("seam", [True, False])
+def test_a_shot_hole_takes_the_carpenter_off_the_caulking_of_a_seam(seam, tmp_path):
+    """A seam of two tons an hour kept him at it three hours, and a hole under water that came
+    meanwhile was not plugged: she foundered where she had been saved (the play reader). She is
+    plugged as soon as if there had been no seam, and the seam is stopped after."""
+    w = _at_sea_under_her_captain(tmp_path, "topsail-schooner")
+    if seam:
+        w.water.start_seam(2.0, "a seam started in the bow")
+    w.run(900)
+    assert bool(caulking_in_hand(w.ship)) is seam
+    took = _plugged_in(w, _hole(w, -0.5), 3600)
+    assert took is not None and took <= 2100, took  # his next round of repairs, and the plugging
+    if seam:
+        left = [e.text for e in w.log if "leaves the caulking" in e.text]
+        assert left == ["The carpenter leaves the caulking for the shot holes."]
+        w.run(1200)
+        assert caulking_in_hand(w.ship)
+
+
+@pytest.mark.parametrize(
+    ("z_m", "plugs", "at_once"), [(-0.3, 8, True), (1.5, 8, False), (-0.3, 0, False)]
+)
+def test_the_order_to_plug_a_hole_that_lets_in_water_does_not_wait_for_the_caulking(
+    z_m, plugs, at_once
+):
+    """But one high and dry waits for it, and so does one he has no plug for."""
+    from freesail.evolutions.repair_scripts import shot_plugs
+
+    w = _world(sail=False)
+    w.water.start_seam(2.0, "a seam started in the bow")
+    w.submit("stop the leak")
+    w.run(300)
+    assert caulking_in_hand(w.ship)
+    hole = _hole(w, z_m)
+    shot_plugs(w.ship).count = plugs
+    w.submit("plug the shot holes")
+    w.run(60)
+    assert bool(caulking_in_hand(w.ship)) is not at_once
+    assert (_plugged_in(w, hole, 2400) is not None) is at_once
+
+
+@pytest.mark.parametrize("gains", [True, False])
+def test_in_action_the_guns_hands_are_not_sent_to_a_seam_the_pumps_can_hold(gains, tmp_path):
+    w = _at_sea_under_her_captain(tmp_path)
+    w.run(600)
+    w.water.start_seam(2.0, "a seam started in the bow")
+    given = []
+    w.captain.give = lambda text, why="": given.append(text)
+    w.captain.state = "engaging"
+    w.captain._stop_the_leak(w.water, w.clock.tick, gains)
+    assert given == (["stop the leak"] if gains else [])
+    w.captain.state = "on passage"
+    w.captain._stop_the_leak(w.water, w.clock.tick, False)
+    assert given == ["stop the leak"]

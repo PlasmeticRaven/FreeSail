@@ -464,6 +464,14 @@ The doubt's growth, the leeway and the stream are left alone. An older save keep
 
 **535, sailed first.** A merchant brig under her captain by the rules, at sea, given the leak that a strike on rock at 4 knots makes (0.6 m of the well an hour); the leak was set by hand and she was not sailed onto a rock. On the trunk she took in 64 tons an hour against 30 pumped, was said to be settling two and a half hours after, and went down four hours and forty minutes after, her captain having ordered the pumps and nothing else. With the mend the captain orders `stop the leak` within a minute, the carpenter has it stopped in just under two hours, and the well is dry some five hours later. `_stop_the_leak` in `freesail/world/captains.py`, in any state and any weather, after the shot holes under water, which were seen to already.
 
+**535's own fault, found by the play reader and mended.** The caulking is hours of the carpenter's work, and is the same evolution as the plugging (`plug_shot_hole`). With it in hand for a seam of two tons an hour, a shot hole under water that came after was not plugged, and ships foundered that were saved before the bundle. Three things are changed.
+
+- An order to `plug the shot holes` takes the carpenter off the caulking, where a hole lets in water (or will as she rolls) and there is a plug for it. The log says: "The carpenter leaves the caulking for the shot holes." It holds for the player's order too, which had waited its turn behind the three hours. The caulking is begun anew when it is next ordered, and her captain orders it when the holes are seen to.
+- Her captain, by the rules, no longer counts the caulking as work in hand that a hole or a spar waits for.
+- In action the captain sends nobody to a seam or a ground's leak unless the water gains on the pumps: it is four of the guns' hands for hours. 535 was for a ship with no enemy by, or one losing to the water, and both are as they were.
+
+An older game replayed by its orders, with a hole that came while the carpenter was caulking by the player's order, plugs it sooner than it was played.
+
 **529.** When the water has fallen to four fifths of the settling mark: "She is no longer settling: the water has fallen below the orlop, with ... feet in the well." (`ship.settling_no_more`, a new kind of line, read everywhere aboard), and the warning may be given again.
 
 **556, found on the way.** `freesail/world/ground.py` set the ship's leak afresh at every grounding, so that a soft touch after a strike on rock cured the rock's leak. The greater is now kept, and with it which bottom made it. Whether two leaks add is not decided and not built, and no equation is changed.
