@@ -130,9 +130,10 @@ def manned_hull(world: Any, ship_hull: Any) -> Any:
 
 
 def boat_named(ship_hull: Any, words: str = "") -> Any:
-    """The boat of the ship's file the words name ('the launch', 'the cutter', 'the boat'):
-    with no words, the first that has a file of her own; by her name, her kind or her id.
-    None for no boat; a boat without a file is returned too, for the refusal's words."""
+    """The boat of the ship's file the words name ('the launch', 'the cutter', 'the boat'): by
+    her name, her kind or her id; with no words, or "the boat" where none is called so, the one
+    her people can spare (`_spared`), of those with a file of their own. None for no boat; a boat
+    without a file is returned too, for the refusal's words."""
     spec = getattr(getattr(ship_hull, "ship", None), "spec", None)
     boats = list(getattr(spec, "boats", None) or [])
     if not boats:
@@ -142,12 +143,26 @@ def boat_named(ship_hull: Any, words: str = "") -> Any:
         with_file = [b for b in boats if getattr(b, "file", None)]
         if with_file and (not key or len(boats) == 1 or key == "boat"):
             named = [b for b in with_file if b.name.lower().removeprefix("the ") == "boat"]
-            return named[0] if named else with_file[0]
+            return named[0] if named else _spared(spec, with_file)
         return boats[0]
     for b in boats:
         if key in (b.id.lower().replace("_", " "), b.name.lower().removeprefix("the "), b.kind):
             return b
     return None
+
+
+# of a ship's company, the most that go in a boat nobody has named, as one in so many (judgement)
+SPARED = 3
+
+
+def _spared(spec: Any, boats: list[Any]) -> Any:
+    """The first of the boats (a ship lists her largest first) whose crew is no more than a third
+    of her company; where every one takes more, the one that takes the fewest. A merchant brig of
+    sixteen sends her jolly boat and not seven men in her long-boat, which can be manned since
+    every boat has a file; the frigate sends her launch. A boat called for by name is hers."""
+    company = int(getattr(getattr(spec, "crew", None), "complement", 0) or 0)
+    spared = [b for b in boats if SPARED * int(b.crew) <= company]
+    return spared[0] if spared else min(boats, key=lambda b: int(b.crew))
 
 
 # ---------------------------------------------------------------------------
