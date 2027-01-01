@@ -540,11 +540,12 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
     if _names_the_cask(ship, rest):
         return _engage_cask(ship, battery, side)
     target_id, words = _mark(ship, rest)
+    whose = told_apart(ship, target_id)
     changed = []
     if target_id != battery.target:
         battery.target = target_id
         battery.target_words = words
-        changed.append(f"the mark {words}")
+        changed.append(f"the mark {words}{whose}")
     if side is not None and side != battery.engaged:
         battery.engaged = side
         changed.append(f"the {side} battery" if side != "both" else "both batteries")
@@ -569,9 +570,9 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
         if held:
             # not "engaging already" of a battery that is held (the lead's reading of part
             # D at 60af48e, item 1): she has the mark and the side, and her guns are held
-            text = f"She has {words} for her mark {where}, and her guns are held"
+            text = f"She has {words}{whose} for her mark {where}, and her guns are held"
             return "guns.engage", f"{text} {data['held']}: 'fire as they bear' to open.", data
-        return "guns.engage", f"She is engaging {words} {where} already.", data
+        return "guns.engage", f"She is engaging {words}{whose} {where} already.", data
     text = f"Engage {words} to {battery.engaged}: " + ", ".join(changed) + "."
     if battery.engaged == "both":
         text = f"Engage {words} on both sides: " + ", ".join(changed) + "."
@@ -581,6 +582,21 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
         # her for the mark and holds; before, it turned the hold into "as they bear"
         text += f" The guns are held {data['held']}: 'fire as they bear' to open."
     return "guns.engage", text, data
+
+
+def told_apart(ship: Any, target_id: str) -> str:
+    """Which of them the guns are laid on, for the one who gave the order: ' (on the starboard
+    bow, bearing NNE, distant four cables, under French colours)' (carried fault 565: "the mark
+    a frigate" told nobody that it was our own consort). The rules captain's own orders, which
+    nobody reads for an answer, are as they were."""
+    world = world_of(ship)
+    lookout = getattr(world, "lookout", None) if world is not None else None
+    if lookout is None or _by_the_rules(_order_hand(ship)):
+        return ""
+    for i in lookout.strangers(world, float(ship.heading)).get("items") or []:
+        if str(i["id"]) == str(target_id):
+            return f" ({lookout.where_and_whose(i, world)})"
+    return ""
 
 
 def _order_hand(ship: Any) -> str:
@@ -658,6 +674,9 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     ours = lookout.ours_so_called(words, world)
     if ours:
         raise OrderError(ours)
+    which = lookout.which_of(words, world)
+    if which:
+        raise OrderError(which)  # never one of two that the words answer alike (fault 565)
     by_id = {str(i["id"]): i for i in items}
     named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world, True)]
     named = [i for i in named if str(i["id"]) in by_id]

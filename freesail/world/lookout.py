@@ -1821,7 +1821,7 @@ class Lookout:
         heading = _heading_deg(world, self)
         pool = list(sails)
         if said.kind:
-            pool = [s for s in pool if self._answers_kind(s, said.kind)]
+            pool = [s for s in pool if self._answers_kind(s, said.kind, world)]
         if said.quarter is not None and heading is not None:
             pool = [s for s in pool if _in_quarter(s.bearing_deg - heading, said.quarter)]
         if said.bearing_deg is not None:
@@ -1914,11 +1914,19 @@ class Lookout:
         )
         return 2 if sure != stranger else 1
 
-    def _answers_kind(self, s: Sighting, kind: tuple[str, ...]) -> bool:
+    def _answers_kind(self, s: Sighting, kind: tuple[str, ...], world: Any = None) -> bool:
         """Whether every word of the kind said is among the words made out of her so far
         (her sighting's name and what the tops and the glass have made out), a rig word
-        alone as 36 read it (a part of a word made out: 'brig' in 'brig-sloop')."""
-        made = _key(s.feature.name) + " " + _key(self._sail_known.get(s.feature.id, ""))
+        alone as 36 read it (a part of a word made out: 'brig' in 'brig-sloop'). Her colours are
+        those she shows now, as the strangers' list gives them, and not those she was made out
+        under: one that hauled down British and hoisted French answered to "the British frigate"
+        still, and to "the French frigate" nobody did (carried fault 565)."""
+        known = self._sail_known.get(s.feature.id, "")
+        level = self._sail_said.get(s.feature.id)
+        v = self._vessel(world, s) if world is not None and level is not None else None
+        if v is not None:
+            known = v.words_at(level)
+        made = _key(s.feature.name) + " " + _key(known)
         if len(kind) == 1 and kind[0] in _RIG_WORDS:
             return _RIG_WORDS[kind[0]] in made
         have = set(_kind_tokens(made))
@@ -1941,6 +1949,82 @@ class Lookout:
             # the lead's nudge 290: "the strangers are listed" listed none)
             return f"Nothing in sight answers to {words!r}."
         return f"Nothing in sight answers to {words!r}; the strangers: {listed}."
+
+    # -- which of two, before the guns are laid (carried fault 565) ----------------------
+
+    def which_of(self, words: str, world: Any) -> str:
+        """For an order that lays guns or boarders on a sail: the question that is asked in its
+        place, where the words given answer to more than one; '' where one is plainly meant.
+
+        One is, where she is the only one not struck that they answer to, whoever she is: a
+        captain may have his reasons. She is too where she is near and every other they answer to
+        is more than `FAR_BEYOND` times as far off ("the sail on the bow" is the frigate close
+        aboard and no speck beyond her), but never where the deck knows her for ours, or sees
+        colours on her that are not an enemy's: that is the one the guns were laid on."""
+        answer = self._fit_to_fight(words, world)
+        if len(answer) < 2:
+            return ""
+        near = answer[0]
+        close = [i for i in answer if i["judged_m"] <= FAR_BEYOND * near["judged_m"]]
+        if len(close) == 1 and not self._no_enemy(world, near):
+            return ""
+        asked = close if len(close) > 1 else answer
+        named = [self.told_apart(i, world) for i in asked]
+        count = {2: "Two", 3: "Three", 4: "Four"}.get(len(asked), "Several")
+        return (
+            f"{count} sail answer to {quoted_words(words)!r}: {'; '.join(named[:-1])}; and "
+            f"{named[-1]}. The order is given for none of them: say which, by her colours, her "
+            "bearing or her distance."
+        )
+
+    def _fit_to_fight(self, words: str, world: Any) -> list[dict[str, Any]]:
+        """The sails in sight the words answer to that have not struck, as `strangers` lists
+        them, the nearest by the lookout's judgement first."""
+        from freesail.world import relations as R
+
+        heading = math.radians(_heading_deg(world, self) or 0.0)
+        items = {str(i["id"]): i for i in self.strangers(world, heading).get("items") or []}
+        out = []
+        for s in self.sails_named(words, world, True):
+            vid = str(s.feature.modern)
+            v = R.ship_of(world, vid)
+            if vid in items and not (v is not None and R._struck(v)):
+                out.append(items[vid] | {"judged_m": float(s.judged_m)})
+        return sorted(out, key=lambda i: i["judged_m"])
+
+    def _no_enemy(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether the deck knows a sail for ours, or sees on her the colours of a nation that is
+        not at war with our own."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        if self.surely_ours(world, v):
+            return True
+        own = getattr(getattr(world, "dealings", None), "ship_nation", None)
+        nations = getattr(world, "nations", None)
+        shown = item.get("nation")
+        return bool(shown and own and nations and not nations.at_war(str(shown), str(own)))
+
+    def told_apart(self, item: dict[str, Any], world: Any) -> str:
+        """A sail in sight (an item of `strangers`) in words that tell her from another: her name
+        where the deck has it, or her kind; where she lies, how far off, and her colours."""
+        kind = str(item.get("known") or "a sail").split(";")[0].split(",")[0]
+        name = self.ident_name(f"sail:{item['id']}")
+        who = f"the {name.removeprefix('the ').removeprefix('The ')}, {kind}" if name else kind
+        return f"{who}, {self.where_and_whose(item, world)}"
+
+    def where_and_whose(self, item: dict[str, Any], world: Any) -> str:
+        """Where she lies, how far off and whose she is: 'on the starboard bow, bearing NNE,
+        distant four cables, under French colours'."""
+        said = f"{item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        ours = _ours(world, v, _deck_id(world))
+        if ours:
+            return f"{said}, {ours}"
+        shown, nations = item.get("nation"), getattr(world, "nations", None)
+        if not shown or nations is None:
+            return f"{said}, her colours not made out"
+        return f"{said}, under {nations.get(str(shown)).adjective} colours"
 
     # -- the readings -------------------------------------------------------------------
 
@@ -2034,6 +2118,10 @@ SAIL_BY_NAME = True
 BEARING_SLACK_DEG = 1.5 * units.rad_to_deg(units.POINT)
 DISTANCE_SLACK = 2.0
 QUARTER_SLACK_POINTS = 1.0
+# Of the sails that an order for the guns or the boarders answers to, one this many times as far
+# off as the nearest is not the one meant (judgement: a frigate at four cables and a brig at a
+# mile are no two that a captain confuses; at four and six he may)
+FAR_BEYOND = 2.0
 _MIDDLE_LINE = ("ahead", "astern")  # the quarters that have no side
 
 # The words that name no particular sail: with no clause, the nearest; with one, the sail

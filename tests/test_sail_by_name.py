@@ -567,3 +567,95 @@ def test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
     for miles, hers in (("a mile", "sail-1"), ("two miles", "sail-2")):
         words = f"the brig on the starboard bow, bearing {point}, distant {miles}"
         assert _id_of(world, world.submit(f"the glass on {words}")) == hers, words
+
+
+AT_QUARTERS = ("beat to quarters", "clear for action")
+
+
+def _fight(*sails):
+    """Ships lying to on our starboard bow, each (what she is, whose, degrees from our head, miles
+    off), and our guns cleared away."""
+    world = _lying_to(*((kind, off, nm) for kind, _whose, off, nm in sails), orders=AT_QUARTERS)
+    for i, (_kind, whose, _off, _nm) in enumerate(sails):
+        v = world.vessels.get(f"sail-{i + 1}")
+        v.nation = whose
+        nation = world.nations.get(whose)
+        v.nation_adjective, v.flag = nation.adjective, nation.flag
+        v.signals = None
+    world.run(60)
+    return world
+
+
+def _mark_of(world):
+    from freesail.combat.guns import battery_of
+
+    return battery_of(world.ship).target
+
+
+def test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which():
+    """Carried fault 565: an enemy's frigate and a friend's on one bearing and a cable or so apart,
+    and the guns were laid on our own consort ten times in ten, "the mark a frigate"; the boarders
+    went to whichever lay nearer. Neither is taken; each is named as she can be told; and named so
+    she is taken, and the reply says who she is."""
+    world = _fight(("frigate", "france", 33.0, 0.42), ("frigate", "britain", 31.0, 0.40))
+    words = "the frigate on the starboard bow"
+    for order in (f"engage {words} to starboard", f"lay her aboard: {words}"):
+        course = world.readings["helm"]
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
+        assert "under French colours" in told.text and "under British colours" in told.text
+        assert not _mark_of(world) and world.readings["helm"] == course
+        assert "laying_aboard" not in world.ship.extra
+    for whose, hers in (("French", "sail-1"), ("British", "sail-2")):
+        told = world.submit(f"engage the {whose} frigate to starboard")
+        assert _mark_of(world) == hers, told.text
+        assert f"under {whose} colours" in told.text and "on the starboard bow" in told.text
+        told = world.submit(f"lay her aboard: the {whose} frigate")
+        assert _id_of(world, told) == hers and f"under {whose} colours" in told.text, told.text
+    # "her" is the nearest enemy that may be fought, as it was
+    told = world.submit("engage her to starboard")
+    assert _mark_of(world) == "sail-1" and "under French colours" in told.text
+
+
+def test_a_ship_is_named_by_the_colours_she_shows_now():
+    """Made out under British colours, she hauls them down and hoists French (a ruse, and no
+    other ship in sight): she is the French frigate to an order as she is to the strangers' list,
+    and the British one no longer."""
+    from freesail.world.signals import vessel_locker
+
+    world = _lying_to(("frigate", 33.0, 0.4))
+    assert _id_of(world, world.submit("the glass on the British frigate")) == "sail-1"
+    colours = vessel_locker(world.vessels.get("sail-1")).colours
+    colours.nation, colours.adjective = "france", "French"
+    world.run(60)
+    assert "French colours" in world.readings["strangers"]["items"][0]["words"]
+    assert _id_of(world, world.submit("the glass on the French frigate")) == "sail-1"
+    assert world.submit("the glass on the British frigate").kind == "order.rejected"
+
+
+@pytest.mark.parametrize(
+    "sails, taken",
+    [
+        ((("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 1.6)), "sail-1"),
+        ((("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 0.55)), ""),
+        ((("frigate", "britain", 33.0, 0.4), ("frigate", "france", 35.0, 1.0)), ""),
+        ((("frigate", "britain", 33.0, 0.4), ("brig-sloop", "france", 35.0, 1.6)), "sail-1"),
+    ],
+    ids=(
+        "an enemy close by and another far beyond",
+        "two enemies near one another",
+        "a friend close by and an enemy beyond",
+        "a friend, and no other frigate",
+    ),
+)
+def test_which_is_asked_unless_one_is_plainly_meant(sails, taken):
+    """One near, and every other more than twice as far, is the one meant; but never our friend for
+    an enemy beyond her. Where she alone answers the order is carried, whoever she is, and says so:
+    a captain may have his reasons."""
+    world = _fight(*sails)
+    told = world.submit("engage the frigate on the starboard bow to starboard")
+    assert (_mark_of(world) or "") == taken, told.text
+    assert (told.kind == "order.rejected") == (not taken), told.text
+    if taken:
+        whose = "French" if sails[0][1] == "france" else "British"
+        assert f"under {whose} colours" in told.text, told.text
