@@ -1145,6 +1145,9 @@ class Harbour:
         self._seat_phases: dict[str, tuple[str, str]] = {}
         # the seats whose earlier session (of that door) is being stopped, by the door's id
         self._seat_stopping: dict[str, str] = {}
+        # the sessions being stopped for whose station another seat is already waiting: they
+        # are given no time to end of themselves (`_stop_seat_door`)
+        self._no_grace: set[str] = set()
         from freesail.agents import director as director_mod
 
         director_mod.set_seat_doors(driver.world, self)
@@ -2585,6 +2588,11 @@ class Harbour:
                     stale.append(ident)
                     if getattr(door, "harbour_mcp", ""):
                         self._seat_stopping[key] = ident
+                    if key in seats:
+                        # another seat is given at that station and waits for this session's
+                        # end: the grace is for a program that may end of itself with nobody
+                        # waiting, and here it would only keep the new seat's start back
+                        self._no_grace.add(ident)
                     if told is not None and told[0] == "consent" and key not in seats:
                         # the seat went (its time ran out, or it was given up) while its
                         # session was still in its consent conversation
@@ -2679,6 +2687,12 @@ class Harbour:
             door = self.doors.get(ident or "")
             if door is not None and door.running:
                 threading.Thread(target=self._stop_seat_door, args=(door,), daemon=True).start()
+            elif door is not None and getattr(door, "harbour_mcp", ""):
+                # ended of itself, and its seat gone before a tending saw it end: nobody else
+                # gives its launch up, and the station was kept for a session that was gone,
+                # from the player's own and from the seat given again, the director told
+                # nothing (carried fault 548; the door's reader's VERDICT-49, its branch)
+                self._release(door)
 
     def seat_switches(self) -> dict[str, bool]:
         """Whether a director's seat through each command-line door would be started now."""
@@ -2799,9 +2813,15 @@ class Harbour:
         with self.driver.lock:
             seat = desk.seat_at(door.station, door.ship) if desk is not None else None
             released = bool(seat is not None and seat.released)
-        if released:
+        # (asked of whatever stands for the harbour and the door: other packages' tests call
+        # this with stand-ins that know nothing of a seat waiting)
+        hurried = getattr(self, "_no_grace", None)
+        ident = getattr(door, "id", None)
+        if released and not (hurried and ident in hurried):
             with contextlib.suppress(subprocess.TimeoutExpired):
                 door.proc.wait(timeout=SEAT_DOOR_GRACE_S)
+        if hurried:
+            hurried.discard(ident)
         door.stop()
         if getattr(door, "harbour_mcp", ""):
             # its launch given up at the desk, or the station is kept for a session that is
