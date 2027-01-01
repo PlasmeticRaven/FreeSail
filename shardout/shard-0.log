@@ -1,0 +1,58 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+.....F..                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules] _
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+situation = 'long-passage', agent = 'rules'
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw1/test_truth_7_923_every_situati4')
+
+    @pytest.mark.parametrize("agent", ["rules", "fake"])
+    @pytest.mark.parametrize("situation", [p.stem for p in SITUATIONS])
+    def test_truth_7_923_every_situation_runs_to_its_end_twice_the_same(situation, agent, tmp_path):
+        """From one command each (the regatta's `main`), the situation sails to its end (its
+        line, one of its ends, or its limit) under the agent, and a second run on this machine
+        writes the same log, line for line, and the same truth track; and the run holds its
+        pins (`PINS`)."""
+        path = ROOT / "data" / "regatta" / "situations" / f"{situation}.yaml"
+        rows = []
+        for n in (1, 2):
+            out = tmp_path / f"run{n}"
+            argv = [str(path), "--agent", agent, "--out", str(out), "--date", "d"]
+            code = RG.main([*argv, "--saves", str(tmp_path / "saves")], out=io.StringIO())
+            assert code == 0
+            folder = out / "d" / situation
+            row = json.loads((folder / f"{agent}.json").read_text())
+            ended = row["finished"] or row.get("ended_tick") is not None
+            assert ended or row["ran_s"] == row["time_limit_s"], row
+            rows.append((row, folder))
+        (a, fa), (b, fb) = rows
+        assert a["digest"] == b["digest"] and a["lines"] == b["lines"]
+        for name in (f"{agent}.jsonl.gz", f"{agent}.truth.jsonl.gz"):
+            assert _gz(fa / name) == _gz(fb / name), name
+        pin = PINS.get((situation, agent))
+        if pin is not None:
+>           pin(a)
+
+tests/test_trials_144.py:2493: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+row = {'course': 'long-passage', 'course_name': 'A long passage, Falmouth to Lisbon', 'agent': 'rules', 'label': 'rules', ...}
+
+    def run(row: dict[str, Any]) -> None:
+        for check in checks:
+>           assert check(row), (check.__doc__ or "", row.get("measures"), row.get("ended_by"))
+E           AssertionError: ('miles_to_go 8.9 within [8.7, 9.1]', [{'name': 'her nearest to Cape Finisterre', 'least_nm': 3.18, 'tick': 392580, 'w...fathoms at 186 h 28 m'}, {'name': 'aground', 'n': 3, 'first_tick': 639380, 'words': '3, the first at 177 h 36 m'}], '')
+E           assert False
+E            +  where False = <function _row_figure.<locals>.check at 0x7fec670ee840>({'course': 'long-passage', 'course_name': 'A long passage, Falmouth to Lisbon', 'agent': 'rules', 'label': 'rules', ...})
+
+tests/test_trials_144.py:2212: AssertionError
+xdist groups: 7 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 15
+=========================== short test summary info ============================
+FAILED tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+1 failed, 151 passed in 5939.81s (1:38:59)
+exit 1
