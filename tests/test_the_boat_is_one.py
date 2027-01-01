@@ -127,3 +127,20 @@ def test_her_long_boat_cut_adrift_before_a_save_is_the_boat_lost_after_it(stem, 
         assert "long-boat lost" in said and "jolly" not in said, said
         assert not game.ship.extra.get("boat_in_tow")
         assert B.state_boat(game.own).id == "long_boat"
+
+
+def test_a_boat_named_in_the_order_is_the_one_sent():
+    """Player A, behind the line on 4e66a5657: `send the long-boat ashore` sent the jolly boat.
+    A boat named is the one named; "the boat" is the one her people can spare; and a boat she
+    does not carry is refused in words."""
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER, ship="data/ships/merchant-brig.yaml")
+    who = next(p for p in w.people.all if p.aboard and p is not w.people.captain)
+    none = w.submit(f"send the pinnace ashore with {who.name}")
+    assert none.kind == "order.rejected" and "She carries no pinnace" in none.text, none.text
+    sent = w.submit(f"send the long-boat ashore with {who.name}")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(30)
+    state = w.dealings.boat
+    assert state.away and state.boat_id == "long_boat" and "long-boat" in state.boat_name

@@ -2765,6 +2765,13 @@ class Dealings:
             out = next((b for b in boats if b.id == self.boat.boat_id), None)
             if out is not None:
                 return out
+        named = self.__dict__.get("_boat_named")
+        if named and int(named[1]) == int(self.world.clock.tick):
+            # the boat the order of this second names: a boat named is the one named
+            boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+            wanted = next((b for b in boats if b.id == named[0]), None)
+            if wanted is not None:
+                return wanted
         return light_boat(ship) if light else errands_boat(ship)
 
     def _tows_a_boat(self) -> bool:
