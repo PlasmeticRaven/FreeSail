@@ -483,9 +483,9 @@ What it protects, that she is told by her own name and class and not by her file
 
 **532.** In `squadron: "..." of <nation> under <ship> with <ship>, <ship>, <goal>` the ships are all the clauses before the goal. A clause that is no ship on the sea and begins no goal is refused by its name, and is not made part of the goal.
 
-**534: built, and left out for a ruling.** With it, a night signal of guns alone is read by nobody till a gun of it is fired, as a fog signal is. A commodore by the rules has her guns secured on passage, and then none is fired: "wear" (seven guns) is read by her consort on the trunk, and by nobody with the mend. Six of the seven British night signals of guns alone are orders (Nos. 20, 30, 40, 50, 60 and 70). What it costs was tried: a consort at far detail in the commodore's squadron kept her station either way, and half an hour after the commodore wore the two were on headings within three points of each other and within five cables, with the mend and without. A ship under orders and in no set, or one a model commands, was not tried: she would have no order. One test of the trunk is red by it (`test_a_signal_of_guns_alone_repeated_from_a_dark_ship_is_warned_of_as_one_made`), whose scene has such a signal read with the guns secured; one line, giving the consort guns that can fire, makes it green, and it still catches its own fault. It was not changed without the lead's word.
+**534 is not here.** Built by itself, its one half had a commodore's signal of guns read by nobody, for her guns are secured on passage. By the lead's ruling of 1 January 2027 it comes with its other half, a gun made ready and fired, and with 582, in a hash of its own.
 
-**Found with it: the trunk stops on a signal.** A ship at far detail that obeys "alter the course to starboard" or "to port" (British night Nos. 40 and 50, "steer two points to starboard") stopped the game with an error: the course reader answers that it reads no course, and the code waited for it to fail. Mended in `signals.far_perform`, with a test.
+**635, found with it: the trunk stops on a signal.** A ship at far detail that obeys "alter the course to starboard" or "to port" (British night Nos. 40 and 50, "steer two points to starboard") stopped the game with an error: the course reader answers that it reads no course, and the code waited for it to fail. Mended in `signals.far_perform`, with a test.
 
 **545.** `decline the pilot` with the cutter in sight and sent away: "the Falmouth cutter in sight is sent home already", and no longer "no pilot's boat is in sight". A pilot's boat hailed answers as one, by a row of her own in `data/captains/hail.yaml`. **Not settled:** why the cutter came on again in the owner's game.
 
@@ -514,6 +514,19 @@ By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group 
 Tests: `tests/test_what_an_address_means_153.py`, truths 7-1164 to 7-1167.
 
 It joins above package 151's pieces 1 to 6, which are on the trunk. Where it met them: a name that fits several things is answered from one list now (`_several` in `freesail/orders/free.py`), and "the sixth letter" and "letter No. 6" count by that list.
+
+## Tests of the trunk changed by the second bundle, old beside new
+
+Each holds a name, and the name is not what it protects. By 527 a foreign ship's people are drawn from her nation's list, and a ship of a type whose file is written for another nation is manned anew. Each wants a reader other than the builder.
+
+| Test | Old | New | What it protects |
+|---|---|---|---|
+| `tests/test_captive.py`, the parole asked by doctrine | a French frigate's "Captain Pope, in the cabin: Votre parole" | "Captain Goff, in the cabin: Votre parole" (of Le Goff) | that the French captain asks, once, in French |
+| `tests/test_the_ship_herself.py`, a far hull told as herself | a French brig's "Commanding: Mr Bradley" | "Commanding: Mr Goff" | that she is told as herself and not as her file's ship |
+| `tests/test_company_moved.py`, four tests | the Fly's master and mate by the names the file gave | the same names, given them by `_named_as_written` | what is done with those two people |
+| `tests/test_mends_120.py`, three tests | "Mr Cannon" | `_mr_cannon` | the same |
+
+"Goff" is the last word of the surname drawn, as every such name is made; "Captain Le Goff" would be better, and would change the names of ships already French. It is not touched.
 
 ## The plants of 572, 621, 622 and the second bundle
 
