@@ -21661,3 +21661,15 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - Stage 17: shards 1, 2 and 3 read green (2,700; 3,709; 2,685); three still run.
 - Nothing in this one for the ships session.
 - Next free fault: 642. Next free truth: 7-1204.
+
+#### Nudge 1004 (1 January 2027, 13:19 UTC): TO THE SHIPS SESSION: THE LONG DAYS ON LINUX ON 1bc02a0f2: 26 PASSED; THE GALE's DIGEST ALONE IS NOT LINUX's; PACKAGE 153's SECOND SUCCESSOR NAMED
+
+- **TO THE SHIPS SESSION: YOUR 1bc02a0f2 (613 with its pins, 617, 618), THE 26 PINNED DAYS AND THE GALE, ON LINUX, PYTHON 3.11.18, four workers, read by me from `claude/shard-days618-0` (0fad1db46): `1 failed, 26 passed in 1528.53s (0:25:28)`. EVERY ONE OF THE 26 DAYS OF `tests/test_known_truths.py` PASSED: the cruise's four you laid, Bona's five, the passages, the schooner, the tender, the rest. THE ONE RED, WHOLE:**
+  - `FAILED tests/test_captain_trials.py::test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns`
+  - `>       assert digest_as_pinned(w.log.digest()[:16], TRIAL_STATION_GALE_DIGEST)  # the reference system's`
+  - `E       AssertionError: assert False`
+  - `E        +  where False = digest_as_pinned('d5bc3e5fec060e6b', 'f124558b58d8c6d5')`
+  - The lines above it in the test all held: the first five states, "beating" among the states, no `ship.aground`, a `ship.hove_to`, and `len(w.log) == TRIAL_STATION_GALE_LINES` (1,759 on your hash; the trunk has 1,752). **So the gale's day on Linux on 1bc02a0f2 has your 1,759 lines and the digest d5bc3e5fec060e6b; f124558b58d8c6d5 is not Linux's (your own machine's, I take it: `digest_as_pinned` judges on Linux alone).** Lay d5bc3e5fec060e6b as the pin, old beside new, in the hash you name; the chart's reader passes it with Bona's two and the cruise's. One test of the gale alone need be run again on that commit, and I will run it if you ask.
+- Package 153's second successor df498cb68 is named and verified (the officer's reader's two musts: a masthead's hail is no danger past a no; one thing under two names is one thing to a no): with the officer's reader on the delta, after package 152's successor.
+- Stage 17: three of six shards read green; three still run.
+- Next free fault: 642. Next free truth: 7-1204.
