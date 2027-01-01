@@ -3999,6 +3999,11 @@ class Captain(Judgement):
         ship = self.world.ship
         return hasattr(ship, "sails") and steered_anywhere(ship)
 
+    def _anchoring_from_her_sweeps(self) -> bool:
+        from freesail.evolutions.sweep_scripts import anchoring_from_her_sweeps
+
+        return anchoring_from_her_sweeps(self.world.ship)
+
     def _sweeps(self, p: Perception) -> None:
         """Becalmed with somewhere to go, a ship that carries sweeps is pulled by them, in the wind
         a far one is (`ships.SWEEPING_WIND_KN`); they are laid in when a breeze comes or he wants
@@ -4012,6 +4017,8 @@ class Captain(Judgement):
         sweeps = ship.extra.get(SWEEPS)
         out = sweeps is not None and sweeps.out
         wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
+        if p.anchoring and wanted:
+            return  # the men lie on them while she comes to (`Script.wants_her_stopped`)
         if wanted and p.wind_kn <= SWEEPING_WIND_KN:
             if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
                 self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
@@ -4764,6 +4771,9 @@ class Captain(Judgement):
         if "ship.filled_away" in kinds and p.manoeuvre not in ("hove to", "heaving to"):
             if leg.kind != "out":
                 self._shape_leg()
+        if self._business.get("leg_to_shape") and not self._anchoring_from_her_sweeps():
+            self._business.pop("leg_to_shape")
+            self._shape_leg()
         if self._business.get("course_not_laid") and self._inner_leg():
             # a course not laid in pilot water (package 40c, the captain's trials: the
             # schooner beat up the Goulet and took the ground on the Fillettes). Most often
@@ -4921,7 +4931,10 @@ class Captain(Judgement):
 
     def _leg_serves(self, leg: Leg, p: Perception) -> bool:
         """Whether a leg of the inner track lies no nearer the wind than `ENTRY_POINTS`
-        (package 45, Part B item 3a), from the account to its mark."""
+        (package 45, Part B item 3a), from the account to its mark; every leg serves one pulled
+        by her sweeps in a calm, steered where he will (package 90, A7)."""
+        if self._steered_anywhere():
+            return True
         nav = getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
         if here is None or p.wind_from_deg is None:
@@ -4934,7 +4947,7 @@ class Captain(Judgement):
         """The inner track judged leg by leg from the one in hand (package 45, item 3a):
         the index of the last leg before the first that the wind will not serve, where
         she anchors if it is a port's road or anchorage; None when every leg serves."""
-        if p.wind_from_deg is None or not self.legs:
+        if p.wind_from_deg is None or not self.legs or self._steered_anywhere():
             return None
         nav = getattr(self.world, "navigation", None)
         at = nav.account_now() if nav is not None else None
@@ -5175,6 +5188,9 @@ class Captain(Judgement):
             # the pilot has her (package 45), on any leg (45c: the owner's merchantman,
             # given to the pilot in the Goulet, was taken back from him by the captain's
             # course for the anchorage at his state's change, and stood out for the Iroise)
+            return
+        if self._anchoring_from_her_sweeps():
+            self._business["leg_to_shape"] = True  # given when her anchor is given up, if it is
             return
         if self._inner_leg():
             # the entry judged leg by leg (package 45, item 3a): the legs he can reach

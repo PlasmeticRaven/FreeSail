@@ -50,6 +50,7 @@ OUTRUN_KN = 4.5
 TOO_MUCH_WIND_KN = 17.0
 LIGHT_AIR_KN = 3.0  # Beaufort's light air, at the most
 CALM_KN = 1.0  # and his calm, under it
+FOR_A_WORK = "for a work"  # `Oars.told`, while the men lie on them for a work that stops her
 # The stations the sweeps are manned from, the soldiers first (JUDGEMENT on Monleón's xebec, her
 # oarsmen between the guns; the design's §6), the men who know the ropes last.
 STATIONS = ("marines", "waisters", "afterguard", "forecastle")
@@ -125,6 +126,8 @@ def not_now(ship: Ship) -> str:
     """Why her sweeps would be no help to her now, in words; "" where they would."""
     from freesail.orders.storm import true_wind_kn
 
+    if (work := _wants_her_stopped(ship)) is not None:
+        return work.wants_her_stopped()
     if units.ms_to_knots(ship.dyn.u) >= OUTRUN_KN:
         return "she has more way on her than sweeps can give her"
     if (true_wind_kn(ship) or 0.0) >= TOO_MUCH_WIND_KN:
@@ -132,14 +135,46 @@ def not_now(ship: Ship) -> str:
     return ""
 
 
+def _wants_her_stopped(ship: Ship) -> Any:
+    """The work begun that wants her way off her (`Script.wants_her_stopped`), or None."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return next(
+        (
+            i.script
+            for i in getattr(runner, "instances", None) or ()
+            if not i.waiting and i.script is not None and i.script.wants_her_stopped()
+        ),
+        None,
+    )
+
+
+def anchoring_from_her_sweeps(ship: Ship) -> bool:
+    """Coming to her anchor, and the men have lain on their sweeps for it: nobody else's course is
+    given her till it is let go or given up."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(
+        i.evo.id == "come_to_anchor" and getattr(i.script, "swept", 0.0) > LYING_ON
+        for i in getattr(runner, "instances", None) or ()
+    )
+
+
+def give_way_again(ship: Ship, stroke: float) -> None:
+    """The stroke the men lay on for a work that wants her to have way again (she stands back for
+    good water to anchor in); nothing where they pulled none."""
+    sweeps = ship.extra.get("sweeps")
+    if stroke > LYING_ON and sweeps is not None and sweeps.out and sweeps.stroke <= LYING_ON:
+        sweeps.stroke = stroke
+        _say(ship, f"Give way again at the sweeps: {state_words(ship)}.")
+
+
 def pulled_in_a_calm(ship: Ship) -> bool:
     """Whether she goes where she is steered whatever the wind: her sweeps pulled, and either no
     sail set or no more than a light air (three knots) to lay one aback."""
     sweeps = (getattr(ship, "extra", None) or {}).get("sweeps")
-    return sweeps is not None and sweeps.pulling and _no_wind_to_mind(ship)
+    return sweeps is not None and sweeps.pulling and no_wind_to_mind(ship)
 
 
-def _no_wind_to_mind(ship: Ship) -> bool:
+def no_wind_to_mind(ship: Ship) -> bool:
     from freesail.orders.storm import true_wind_kn
 
     return (true_wind_kn(ship) or 0.0) <= LIGHT_AIR_KN or not any(
@@ -154,7 +189,7 @@ def about_to_pull(ship: Ship) -> bool:
     return any(
         i.evo.id == "out_sweeps" and float(i.script.params.get("stroke", LYING_ON)) > LYING_ON
         for i in getattr(runner, "instances", None) or ()
-    ) and _no_wind_to_mind(ship)
+    ) and no_wind_to_mind(ship)
 
 
 def man_them(ship: Ship) -> int:
@@ -283,9 +318,15 @@ def keep_at_the_sweeps(ship: Ship) -> None:
     if sweeps is None or not sweeps.out:
         return
     if sweeps.stroke > LYING_ON and (why := not_now(ship)):
+        work = _wants_her_stopped(ship)
+        if hasattr(work, "swept"):
+            work.swept = sweeps.stroke
         sweeps.stroke = LYING_ON
         said = "She outruns her sweeps, and the men lie on them."
-        if units.ms_to_knots(ship.dyn.u) < OUTRUN_KN:
+        if work is not None:
+            said = f"The men lie on the sweeps: {why}. 'In sweeps' frees their hands."
+            sweeps.told = FOR_A_WORK
+        elif units.ms_to_knots(ship.dyn.u) < OUTRUN_KN:
             said = f"The men lie on the sweeps: {why}. 'In sweeps' lays them in."
         _say(ship, said)
     _steady_her(ship, sweeps)
@@ -338,13 +379,17 @@ def _say_she_lies(ship: Ship, sweeps: Oars) -> None:
     """A word, once, where they pull a ship that lies at her anchor or hove to: round her anchor, or
     off the wind she lies by. They are her captain's to lay in, for he may have his reason (to haul
     up to the anchor, to sheer her clear)."""
-    lies = ""
-    if sweeps.pulling:
-        tackle = ship.extra.get("ground_tackle")
-        if tackle is not None and tackle.at_anchor():
-            lies = "at her anchor"
-        elif "hove_to" in ship.extra:
-            lies = "hove to"
+    tackle = ship.extra.get("ground_tackle")
+    lies = "hove to" if "hove_to" in ship.extra else ""
+    if tackle is not None and tackle.at_anchor():
+        lies = "at her anchor"
+    if sweeps.told == FOR_A_WORK:
+        if _wants_her_stopped(ship) is not None:
+            return
+        if not lies and not sweeps.pulling:  # given up, and she is neither anchored nor hove to
+            _say(ship, "The men lie on the sweeps still: 'give way' pulls her on.")
+    if not sweeps.pulling:
+        lies = ""
     if lies and lies != sweeps.told:
         _say(ship, f"She lies {lies}, and her sweeps pull her still: 'in sweeps' lays them in.")
     sweeps.told = lies
