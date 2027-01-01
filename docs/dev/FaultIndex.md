@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 125 | 93 | 51 | 35 | 135 |  | 439 |
+| OPEN | 126 | 93 | 51 | 35 | 135 |  | 440 |
 | IN HAND | 45 | 5 |  | 1 | 1 | 2 | 54 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 197 | 100 | 51 | 38 | 137 | 115 | 638 |
+| **All** | 198 | 100 | 51 | 38 | 137 | 115 | 639 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -675,6 +675,7 @@
 | 636 | the harbour's answer to an opened game lists the game's captains by ship, an enemy under false colours among them | OPEN | package 148 (its next bundle; to look first) | 8b |  | entry says (numbered 1 January 2027; player A; the trunk's) |
 | 637 | out of Falmouth at seed 23 the rules captain takes the ground in the bay, never having tacked | OPEN | package 134 (with 500 and 567) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
 | 638 | a wear or a tack begun in the second the last wear ended is steered against by the standing order 'by the wind' and fails | OPEN | the chart session (with 571) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
+| 639 | Bona's book brings her to an anchor in seven and a half fathoms where its own note has the roads in fourteen | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; the ships session's account) |
 
 ## List 1: open, with nobody
 
