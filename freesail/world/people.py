@@ -937,7 +937,30 @@ class People:
                 text,
                 data={"ship": self.hull_id, "people": [p.id for p in theirs], "sank": sank},
             )
+        self._lent_hands_at_her_end(her, sank)
         return others
+
+    def _lent_hands_at_her_end(self, her: str, sank: bool) -> None:
+        """Another ship's HANDS in her watches when she ends (package 151, S-B; the lead's ruling
+        of 1 January 2027): they are that ship's people, named or not, and her deck is told of
+        them by their number: "Twenty of ours lent to the Juno are lost with her."."""
+        from freesail.world.dealings import _count_words
+        from freesail.world.movement import hull_of
+
+        mine = getattr(hull_of(self.world, self.hull_id), "dealings", None)
+        for lender in list(getattr(mine, "hands_of", None) or {}):
+            n = len(mine.hands_here_of(lender))
+            deck = hull_of(self.world, lender)
+            if not n or deck is None:
+                continue
+            fate = "lost with her" if sank else "gone in her, and no boat will fetch them"
+            verb = "is" if n == 1 else "are"
+            deck.record(
+                Severity.URGENT,
+                "company.lost" if sank else "company.gone",
+                f"{_count_words(n, '').capitalize()} of ours lent to the {her} {verb} {fate}.",
+                data={"ship": self.hull_id, "hands": n, "sank": sank},
+            )
 
     # -- building -------------------------------------------------------------------
 

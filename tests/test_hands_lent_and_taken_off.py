@@ -201,3 +201,22 @@ def test_516_case_5_a_brigs_people_taken_off_as_she_sinks_are_aboard_us_when_she
     assert f"{master.name}, master of the Nancy, a visitor aboard" in listed, listed
     assert "hands of the Nancy's are in her watches, on their own ship's books." in listed
     assert [e.text for e in w.log if e.kind == "person.lost"] == []
+
+
+def test_516_hands_lent_to_a_ship_that_sinks_are_told_to_our_deck_by_their_number():
+    """The lead's ruling of 1 January 2027. Fifteen of ours lent to the Juno, and she goes down
+    (`Water._founder`, in the test's hand): our deck is told, by their number, that they are
+    lost with her; our muster is the fifteen short, and nothing of hers is left marked."""
+    from freesail.world.water import WaterState
+
+    w, _vessel, juno = beside("a frigate", "Juno")
+    ours = hands(w.players)
+    assert w.submit("send the boat to the Juno with fifteen hands").kind != "order.rejected"
+    boat_home(w)
+    assert len(juno.dealings.hands_here_of(w.players.id)) == 15
+    with w.as_hull(juno):
+        juno.water._founder(WaterState(), w.clock.tick)
+    w.run(70)
+    assert str(juno.id) not in w.hulls
+    assert said(w, "company.lost") == ["Fifteen of ours lent to the Juno are lost with her."]
+    assert hands(w.players) == ours - 15
