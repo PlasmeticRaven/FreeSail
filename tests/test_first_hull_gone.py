@@ -188,3 +188,71 @@ def test_583_a_seated_director_goes_on_after_she_founders_and_comes_through_both
         assert _stands(copy) == want, road
         assert log_texts(copy) == log_texts(w), road
         assert D.budget_of(copy).acts == n, road
+
+
+def test_583_with_a_consort_in_company_the_captain_comes_alongside_her_by_both_roads(
+    tmp_path, monkeypatch
+):
+    """The lead's condition 5, with a consort in company: his ship founders behind him at
+    anchor by the Juno; `come alongside the Juno` puts him aboard a ship that swims, a visitor,
+    and she is the ship followed. By the transcript and by the acts the same."""
+    from tests.test_hands_lent_and_taken_off import COMPANY, beside
+
+    down = 1500
+    _founders(monkeypatch, at=down)
+    w, _vessel, juno = beside("a frigate", "Juno")
+    assert w.world_order(COMPANY.format("Juno")).data.get("result") == "done"
+    assert w.clock.tick < down - 250
+    w.run(down - 200 - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(down + 100 - w.clock.tick)
+    assert gone(w.first_hull) and B.ship_of(w, w.own) is None
+    assert "Captain" in w.submit("come alongside the Juno").text
+    him = players_person(w)
+    w.run(900)
+
+    def stands(game) -> tuple:
+        he, her = players_person(game), game.hulls[str(juno.id)]
+        return (
+            gone(game.first_hull),
+            str(he.hull),
+            str(game.followed),
+            [e.text for e in her.log if e.kind in ("person.aboard", "ship.parted")],
+        )
+
+    want = stands(w)
+    assert want[1] == want[2] == str(juno.id) and him.aboard
+    assert want[3] == [
+        "We are of the company no more: the ship that led it is gone.",
+        f"{him.name} came aboard from the Amazon's launch.",
+    ], want[3]
+    assert "aboard the Juno, on the quarterdeck, a visitor" in w.submit("where am i").text
+    d = _saved(w)
+    for road in ROADS:
+        copy, _report = _loaded(d, tmp_path, road)
+        assert stands(copy) == want, road
+
+
+def test_583_a_models_station_aboard_her_is_told_and_stood_down_when_she_is_gone(monkeypatch):
+    """The lead's condition 5, with a model's station aboard her: the captain in her launch,
+    a model at her officer of the watch's station. She goes down: the station was left held in
+    a hull with no second of her own, never sampled again and never told. It is told in words
+    and stood down by the world, as a station ends with a death; it may be taken again."""
+    from freesail.agents.agent import officer
+    from tests.test_boat_command import Bid
+
+    _founders(monkeypatch, at=SUNK)
+    w = hove_to_world()
+    model = Bid(w, w.first_hull, officer)
+    w.run(AWAY - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(END - w.clock.tick)
+    assert gone(w.first_hull) and model.h.agent.released
+    stopped = [e.text for e in w.first_hull.log if e.kind == "agent.stopped"]
+    assert (
+        len(stopped) == 1 and "stood down by the world: the Amazon has gone down." in (stopped[0])
+    ), stopped
+    told = [n for n in model.h.agent.notices] + [str(t.content) for t in model.h.turns]
+    assert any("The Amazon has gone down. Your station was aboard her" in x for x in told), told
