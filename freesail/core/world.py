@@ -910,6 +910,10 @@ class World:
                 ) from None
             pos = feature.position
             what = f"{feature.name} ({format_position(pos)})"
+        # the view's easting goes with it: the weather is kept on this hull's plane
+        # (`weather_plane`), or it would slide along with the eye
+        east, north = own.__dict__["_position"].offset_to(pos)
+        own.ship.x, own.ship.y = own.ship.x + east, own.ship.y + north
         own.__dict__["_position"] = pos
         own.__dict__["_geo_last"] = (own.ship.x, own.ship.y)
         return self.record_driver(

@@ -118,3 +118,18 @@ An hour of the game each, on a quiet machine, the trunk `be0302cb0` and the last
 | `merchant-brig`, the same, with the trade about her | 28 | 1 | 6.8, 7.1, 7.4 | 6.8, 6.8, 7.3 |
 
 **No cost shows.** None of the four has both several hulls and the systems' weather, so the question itself was timed: 18 millionths of a second, once a minute for each hull, where a minute of a hull awake takes about a tenth of a second in `squadron`. That is some two parts in ten thousand. No hour with guns firing was measured: none of these four was seen to come to an action.
+
+# The officer's reader's four shoulds (above `4bf28458b`)
+
+**The eye of an observer.** In an observed world `look at` moved the view's place and not its easting, and the view is the hull whose frame the weather's plane is: every ship's weather went along with the eye. The easting goes with it now, by the reader's least mend, in `World.look_at`. What is left is the globe's: a place watched while the view goes three hundred miles to the westward is some miles out on the plane, which is flat. The one observed scenario shipped pins its wind.
+
+**Three tests that were wanting,** each with the plant that had stayed green:
+
+| Test, in `tests/test_pinned_sky.py` | Red with |
+|---|---|
+| a consort asleep has the weather of her own place | the followed hull's given to a sleeping one (`crews.far_tick`) |
+| rain that came while she slept is not said to set in as she is followed | the same plant, and the last weather left as it was there |
+| a squadron's wind and the regimes' are the winds of the place | either of the two put back to the followed hull's frame |
+| the weather does not slide with the eye of an observer | the mend of `look_at` taken out |
+
+Run: `test_pinned_sky.py` and `test_observer.py`, the slow ones with them, 18 and 17 passed. No pinned day was sailed again: the one change of the code is in `look_at`, which is refused in every world with a ship of the player's.
