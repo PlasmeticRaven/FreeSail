@@ -1459,6 +1459,10 @@ class Runner:
             lying_to_hands_off(ship)
         if crew is not None and not self._take_hands(ship, inst, crew):
             return False
+        if inst.evo.id == "brace":
+            from freesail.orders.verbs import to_the_wind_now
+
+            inst.params = to_the_wind_now(ship, inst.params, inst.subject_id)
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1

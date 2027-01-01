@@ -50985,3 +50985,93 @@ quarters to the southward in an hour, and eight miles clear at six o'clock.
 **Judged:** under one knot of wind (Beaufort's calm) there is nothing to be full and by of, and with no
 course given her she is steadied as her head lies; the men lie on the sweeps from 17 knots of wind, the
 figure at which they were refused already.
+
+## A ship weighed gathers way before her after sails are filled (carried fault 613, 1 January 2027)
+
+Lying to the tide with the wind abeam a square-rigged ship was "paid off" at once: her after yards
+were braced up and her spanker set with no way on her, she luffed, and was driven ashore sternmost.
+Now the after yards wait, braced in to lift, till she has two knots (`after_way_kn`), or ten minutes
+(`after_wait_s`), in `data/evolutions/get_under_way.yaml`; and she is "under way" when they are
+filled. Thirteen departures of six kinds of ship: five lost before, none since.
+
+**The pinned days, sailed whole on Linux (26 tests) and here:** twenty-two unmoved, the merchant
+passage's and the schooner's among them, for a fore-and-after gets under way as she did. Moved:
+
+| The day | Before | Now |
+|---|---|---|
+| The naval cruise: under way; the pilot aboard | 6834; 7920 | the same |
+| the pilot left | 10980 | 11040 |
+| the admiral's cutter within hail; the letter read | 91210; 91270 | 91025; 91085 |
+| the Palinure sighted; chased; spoken | 103560; 103561; 108093 | 103560; 103561; 107784 |
+| she is out of sight | 112020 | 119820 |
+| lines; digest | 2194; `d6bf34f5296b8d4d` | 2303; `dade143655fbc1ed` |
+| Port Mahon to Bona: let go | 212,725 in 12.9 fathoms | 212,820 in 10.1 fathoms |
+
+**Bona's floor moves with it, 10.5 fathoms to 10.** She leaves Port Mahon some 220 metres ahead of
+where she was and comes into the road 130 to 190 metres to the shoaler side of her old track; each
+cast of the last half hour is two fathoms less, the same book gives the same order by a fresh cast
+under seventeen fathoms, and she lets go in four times the water she draws (4.6 m).
+
+**Seen in the cruise and not of this mend:** a tack that waits behind the log's heaving is carried
+out after `wear at the hour` has put her on that very tack, and she misses stays by it (115,912 and
+159,482). It is kin to carried fault 618, the trim that waits behind a wear.
+
+## A trim that waited its turn is for the wind she has then (carried fault 618, 1 January 2027)
+
+Yards and sheets ordered while the hands were wearing or tacking her were carried out after it with
+the angles worked out before it. Now the angles are asked again as the work begins
+(`orders/verbs.to_the_wind_now`, in `evolutions/runner._begin`). Each day sailed whole with the
+mend and without, nothing else changed:
+
+| The day | Without | With |
+|---|---|---|
+| The naval cruise, from 115,995 | worn at the chase's end, her sheets trimmed for the wind before: aback 4 times, 9 sails backed, 3 boxings off | none of any |
+| lines; digest | 2303; `dade143655fbc1ed` | 2269; `fec40df3764cc96b` |
+| the Palinure out of sight | 119820 | 118680 |
+| The station's gale, at 52,660 | boxed off and sharp up, six yards braced square | 49 to 54 degrees |
+| lines; aback | 1752; 70 | 1759; 70 |
+| Port Mahon to Bona | aback at 169,774; let go at 212,820 in 10.1 fathoms | let go at 204,303 in 7.5 |
+| Out of Falmouth (truth 7-621's game), seeds 11, 23, 31 and 42 | | the same to the place |
+| the same, seed 7 | stands east after 1 h 10 min | after 1 h 40 min, by the chance of a tack |
+
+**Bona's floor moves again, 10 fathoms to 7, and should be looked at.** Her book orders the anchor
+by account under four tenths of a mile from the road with a cast under seventeen fathoms, and asks
+no depth beyond that; its own note, from Berard 1837, p. 131, has the roads in fourteen, and the
+chart has seven at the road's mark. She comes in by another track and is ordered by the cast of
+thirteen (eleven and three quarters before); in the seven minutes the work takes her she runs six
+hundred metres over ground that rises five fathoms, where on the old track it rose two. She lies in
+seven and a half, 2.3 cables from the mark, where she lay in ten, 2.1 cables from it: three times
+the water she draws, and never aground. It is the book's order on that ground, and no fault of her
+coming sooner; an order given farther off would put her in Berard's fourteen.
+
+## Which tack a ship is cast on (carried fault 617, 1 January 2027)
+
+With no tack named a ship was cast on the starboard, always, whatever land lay there. 617's first
+rule cast her as she lay to the tide, and the chart's reader and player B sent it back together:
+with the wind abaft her beam she sheers over the stream, the bow it is on is chance, and a frigate
+that came clean away from Dover was put ashore; and a person's tack was held for a stern-board she
+would not have made. Now, for a square-rigged ship (`GetUnderWayScript`):
+
+- **the wind four to seven points on one bow** (`cast_enough_points`, `cast_points`): cast as she
+  lies, or held for a person's other tack, as before;
+- **nearer her head than four points, or seven and more from it**, her head paid off already: either
+  tack is open to her. The one named; else the one her course is on; else the one with the more
+  water before her by the chart, close-hauled, to three miles, in one and a half times her draught
+  (`_clear_run_nm`: the chart every ship has, asked from her own anchorage). With the wind on her
+  other quarter her helm brings it across the stern.
+- A person who names a tack that has water for less than a mile, where the other has a mile more,
+  is told how much each has as the work begins, and obeyed.
+
+Ashore within twenty-five minutes of weighing, 12 knots, 12 June, nobody steering after:
+
+| Departures | Number | Trunk | Now |
+|---|---|---|---|
+| A frigate from Dover's road, wind SSW, SW and WSW, seven hours of the day, plain and `and steer S` | 42 | 8 | 0 |
+| A frigate from Dover, Ceuta, Gibraltar, Falmouth and Lisbon, eight winds, 09:00, plain | 40 | 25 | 13 |
+| The brig, the same | 40 | 23 | 14 |
+| The 74, the same | 40 | 24 | 17 |
+
+Of the 162, forty-three are saved that were lost on the trunk, and seven lost that were not, each a
+plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
+Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
+still are large ships in Falmouth's and Lisbon's narrows with no course given.
