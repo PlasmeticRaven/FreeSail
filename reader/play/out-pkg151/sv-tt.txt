@@ -1,0 +1,150 @@
+## trunk's saves on the top
+   her_captains_words | load_report:checkpoint | same at the save: True | 600 s on: True
+        says: The checkpoint was written by another build (m8a, rules 398ff1a01817f3b9) and is read by this one (m8a, rules 1c554d5ef3bdaa4d): the game goes on from where it was saved, under this build's rules.
+   her_captains_words | transcript | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        - save: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (0°).")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (5°).")
+        + here: ('lynx', 60, 'evolution.step', 'Hauled up the courses; brailed up the spanker.')
+   her_captains_words | acts | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        - save: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (0°).")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (5°).")
+        + here: ('lynx', 60, 'evolution.step', 'Hauled up the courses; brailed up the spanker.')
+   her_captains_words | load_report:replay | same at the save: False | 600 s on: False
+        says: It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 398ff1a01817f3b9; this is m8a, rules 1c554d5ef3bdaa4d).
+        says: Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:01), tick 98. From there the Amazon's log is another game's from the same beginning.
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        - save: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (0°).")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('lynx', 60, 'world.start', "The voyage's people: Lynx at full detail. Wind W, 8 knots, a gentle breeze. Heading N (5°).")
+        + here: ('lynx', 60, 'evolution.step', 'Hauled up the courses; brailed up the spanker.')
+   letters | load_report:checkpoint | same at the save: True | 600 s on: True
+        says: The checkpoint was written by another build (m8a, rules 398ff1a01817f3b9) and is read by this one (m8a, rules 1c554d5ef3bdaa4d): the game goes on from where it was saved, under this build's rules.
+   letters | transcript | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 992, 'boat.ashore', 'The launch alongside the Lynx.')
+   letters | acts | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 992, 'boat.ashore', 'The launch alongside the Lynx.')
+   letters | load_report:replay | same at the save: False | 600 s on: False
+        says: It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 398ff1a01817f3b9; this is m8a, rules 1c554d5ef3bdaa4d).
+        says: Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:01), tick 98. From there the Amazon's log is another game's from the same beginning.
+        says: At Forenoon watch (10:15), tick 935, in the game as it was played you were with the Lynx, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there.
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 450, 'boat.away', 'The launch away for the Lynx with Captain Bowen; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 992, 'boat.ashore', 'The launch alongside the Lynx.')
+   people_across | load_report:checkpoint | same at the save: True | 600 s on: False
+        says: The checkpoint was written by another build (m8a, rules 398ff1a01817f3b9) and is read by this one (m8a, rules 1c554d5ef3bdaa4d): the game goes on from where it was saved, under this build's rules.
+   people_across | transcript | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 952, 'boat.ashore', 'The launch alongside the Lynx.')
+   people_across | acts | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 952, 'boat.ashore', 'The launch alongside the Lynx.')
+   people_across | load_report:replay | same at the save: False | 600 s on: False
+        says: It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 398ff1a01817f3b9; this is m8a, rules 1c554d5ef3bdaa4d).
+        says: Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:01), tick 98. From there the Amazon's log is another game's from the same beginning.
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 8 minutes, back in some 21.')
+        - save: ('the ship', 600, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 9 minutes, back in some 23.')
+        + here: ('the ship', 952, 'boat.ashore', 'The launch alongside the Lynx.')
+   two_sails_words | load_report:checkpoint | same at the save: True | 600 s on: True
+        says: The checkpoint was written by another build (m8a, rules 398ff1a01817f3b9) and is read by this one (m8a, rules 1c554d5ef3bdaa4d): the game goes on from where it was saved, under this build's rules.
+   two_sails_words | transcript | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): 'recall the boat' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.")
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 8 minutes, back in some 21.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): No boat of hers is away as a vessel to bring alongside.")
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 9 minutes, back in some 23.')
+   two_sails_words | acts | same at the save: False | 600 s on: False
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): 'recall the boat' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.")
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 8 minutes, back in some 21.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): No boat of hers is away as a vessel to bring alongside.")
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 9 minutes, back in some 23.')
+   two_sails_words | load_report:replay | same at the save: False | 600 s on: False
+        says: It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 398ff1a01817f3b9; this is m8a, rules 1c554d5ef3bdaa4d).
+        says: Its replay parted from the game as it was played between Forenoon watch (10:00), tick 1, and Forenoon watch (10:01), tick 98. From there the Amazon's log is another game's from the same beginning.
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): not carried out: Captain Munro is held by the player at the prompt: nothing is put into a held person's keeping but by his own act; leave it where he can take it ('on the cabin table') and say so; the stations held now: the captain (Captain Munro, the player at the pro
+        - save: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at far detail (By the captain: heaving to): Hove to (the far body lies to, drifting a knot to leeward); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        - save: ('the ship', 300, 'lookout.glass', 'The glass on the frigate on the larboard quarter: heaving to.')
+        - save: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): 'recall the boat' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.")
+        - save: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 8 minutes, back in some 21.')
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): aboard the Lynx: a letter from the admiral to the captain made, in Captain Munro's keeping.")
+        + here: ('the ship', 60, 'world.order', "World order (the scenario): Lynx's captain gave it as his own, at full detail (By the captain: heaving to); her captain holds by it until 14:01 or the next order to her, then sails by his intent again.")
+        + here: ('the ship', 300, 'lookout.glass', 'The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.')
+        + here: ('the ship', 420, 'order.rejected', "Order not carried out ('recall the boat'): No boat of hers is away as a vessel to bring alongside.")
+        + here: ('the ship', 420, 'boat.away', 'The launch away for the Lynx with Mr Gardner; alongside her in some 9 minutes, back in some 23.')

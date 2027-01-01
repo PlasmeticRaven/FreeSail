@@ -1,0 +1,20 @@
+#! --scenario reader/play/light.yaml
+## a tow with sail set in light air, the starter book in force
+tick 300
+steer 120
+tick 300
+set plain sail
+tick 600
+tow her with the boat to the NNE
+tick 120
+the boat
+the heading
+tick 600
+the boat
+the heading
+tick 1800
+the boat
+the heading
+tick 1800
+the boat
+the heading

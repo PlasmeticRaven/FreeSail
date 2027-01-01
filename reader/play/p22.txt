@@ -1,0 +1,8 @@
+#! --scenario reader/play/voyage.yaml
+## the builder's edge: on the Lynx's quarterdeck, two letters in her cabin, three in ours
+SEAT Ned captain of Lynx
+tick 420
+world: aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."
+world: aboard the Lynx: a letter from Mr Veale to the purser, on the cabin table: "Pay me."
+Ned: submit_order text=read the letter | submit_order text=read the first letter | submit_order text=read the first | submit_order text=read the second letter | submit_order text=read the third letter | submit_order text=read the fourth letter | submit_order text=read the last letter
+tick 60

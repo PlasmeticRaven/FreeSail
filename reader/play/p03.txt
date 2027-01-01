@@ -1,0 +1,32 @@
+#! --scenario reader/play/voyage.yaml
+## two stand-ins' ships: the Lynx's captain visits us, letters handed
+SEAT Ned captain of Lynx
+tick 420
+go to the cabin
+take the first letter
+go on deck
+tick 60
+my letters
+the people
+Ned: submit_order text=the people | submit_order text=my letters | submit_order text=read the letter
+tick 60
+Ned: submit_order text=send the boat to the Amazon with the captain
+tick 600
+Ned: submit_order text=where am I | submit_order text=who is aboard | submit_order text=my letters
+tick 60
+who is aboard
+Ned: submit_order text=read the letter | submit_order text=read my letter | submit_order text=give my letter to Captain Bowen
+tick 60
+my letters
+the people
+read the letter
+give my letter to Captain Munro
+my letters
+Ned: submit_order text=my letters | submit_order text=who is aboard
+tick 60
+Ned: submit_order text=read the letter | submit_order text=come aboard
+tick 900
+Ned: submit_order text=where am I | submit_order text=my letters | submit_order text=the people
+tick 60
+my letters
+the people

@@ -1,0 +1,30 @@
+#! --scenario data/scenarios/prize-home.yaml
+## people sent into a prize and home again; the prize goes off; who is told
+tick 300
+heave to
+tick 600
+the prize
+the people
+where is the prize master
+send the boat to the prize with the carpenter
+tick 30
+recall the boat
+tick 300
+send the boat to the Deux Frères with the carpenter
+tick 900
+where is the carpenter
+the people
+send the boat to the Deux Frères for the carpenter
+tick 1200
+where is the carpenter
+send the boat to the Deux Frères with the carpenter
+tick 900
+where is the carpenter
+send the prize to Falmouth
+fill away
+steer south
+tick 3600
+where is the carpenter
+where is the prize master
+the people
+what is in sight

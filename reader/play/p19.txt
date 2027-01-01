@@ -1,0 +1,14 @@
+#! --scenario reader/play/light.yaml
+## a consort nobody holds, told by the director to tow; and by a stand-in
+SEAT Tom captain of Nancy
+tick 300
+Tom: submit_order text=tow her with the boat to the NW
+tick 120
+Tom: submit_order text=the boat | submit_order text=steer N
+tick 300
+Tom: submit_order text=the boat | submit_order text=the heading
+tick 900
+Tom: submit_order text=the boat | submit_order text=the heading | submit_order text=recall the boat
+tick 60
+Tom: submit_order text=the boat
+tick 60

@@ -1,0 +1,95 @@
+Scenario: The voyage's people (reader/play/voyage.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  frigate Lynx of britain at 49 30.2 N 5 30.0 W, patrolling off the Lizard within 10 miles.
+World orders by time: 5.
+  06-12T10:01  ship "Lynx": order heave to for a watch
+  06-12T10:01  aboard: a letter from the admiral to the French admiral, on the cabin table, sealed: "For Rochefort."
+  06-12T10:01  aboard: a letter from Lord Keith to the first lieutenant, in the keeping of Mr Pearce: "Mind the French."
+  06-12T10:01  aboard: a letter from the agent to the captain, on the cabin table: "Your cargo waits."
+  06-12T10:01  aboard the Lynx: a letter from the admiral to the captain, in the keeping of the captain, sealed: "Ushant."
+* Forenoon watch, 4 bells (10:00)  The voyage's people. Wind W, 8 knots, a gentle breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A frigate on the starboard quarter, bearing N, distant two cables.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the frigate on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## the builder's edge: on the Lynx's quarterdeck, two letters in her cabin, three in ours
+
+>>> SEAT Ned captain of Lynx
+   <Ned is told, reason> the start
+
+>>> tick 420
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+   <Ned is told, reason> the interval
+* Forenoon watch (10:01)  A frigate is within hail, standing to the northward (N), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+  Forenoon watch (10:02)  Laid aloft and loosed the main topgallant.
+   <Ned is told, reason> the interval
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+* Forenoon watch (10:03)  Set the main topsail.
+* Forenoon watch (10:03)  Set the mizzen topsail.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:04)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:04)  Set the fore topsail.
+   <Ned is told, reason> the interval
+* Forenoon watch (10:05)  Set the spanker.
+  Forenoon watch (10:05)  Hauled up the courses; brailed up the spanker.
+  Forenoon watch (10:05)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:05)  Hands to the after braces; heave to.
+  Forenoon watch (10:05)  Leeway 44° to larboard.
+   <Ned is told, reason> the interval
+* Forenoon watch (10:06)  Set the fore topgallant.
+  Forenoon watch (10:06)  Leeway 23° to larboard.
+   <Ned is told, reason> the interval
+Advanced 420 ticks to Forenoon watch (10:07).
+
+>>> world: aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."
+  Forenoon watch (10:07)  Your world order 'aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."': aboard the Lynx: a letter from Lord Hood to the captain made, on the table in the cabin.
+
+>>> world: aboard the Lynx: a letter from Mr Veale to the purser, on the cabin table: "Pay me."
+  Forenoon watch (10:07)  Your world order 'aboard the Lynx: a letter from Mr Veale to the purser, on the cabin table: "Pay me."': aboard the Lynx: a letter from Mr Veale to the purser made, on the table in the cabin.
+
+>>> Ned: submit_order text=read the letter | submit_order text=read the first letter | submit_order text=read the first | submit_order text=read the second letter | submit_order text=read the third letter | submit_order text=read the fourth letter | submit_order text=read the last letter
+
+>>> tick 60
+  Forenoon watch (10:07)  Leeway 21° to larboard.
+   <Ned is told, reason> the interval
+   <Ned's tool> Order not carried out ('read the letter'): 'the letter' names two letters: the first, a letter from Lord Hood to the captain, on the table in the cabin, beginning "Off Ushant."; the second, a letter from Mr Veale to the purser, on the table in the cabin, beginning "Pay me.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the other'.
+   <Ned's tool> By the captain, on the quarterdeck: read the first letter, as said; nothing of the ship's changed (the letter from Lord Keith to the first lieutenant is in Mr Pearce's keeping).
+   <Ned's tool> By the captain, on the quarterdeck: read the first, as said; nothing of the ship's changed (the letter from Lord Hood to the captain is on the table in the cabin).
+   <Ned's tool> By the captain, on the quarterdeck: read the second letter, as said; nothing of the ship's changed (the letter from the admiral to the French admiral is on the table in the cabin).
+   <Ned's tool> By the captain, on the quarterdeck: read the third letter, as said; nothing of the ship's changed (the letter from the agent to the captain is on the table in the cabin).
+   <Ned's tool> By the captain, on the quarterdeck: read the fourth letter, as said; nothing of the ship's changed (the letter from Lord Hood to the captain is on the table in the cabin).
+   <Ned's tool> By the captain, on the quarterdeck: read the last letter, as said; nothing of the ship's changed (the letter from Mr Veale to the purser is on the table in the cabin).
+Advanced 60 ticks to Forenoon watch (10:08).

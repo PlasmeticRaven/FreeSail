@@ -1,0 +1,17 @@
+#! --scenario reader/play/light.yaml
+## a tow ordered while the captain has the deck on his passage
+tick 400
+tow her with the boat to the NW
+tick 300
+the boat
+the heading
+captain: carry on
+tick 900
+the boat
+the heading
+tow her with the boat to the NW
+tick 60
+the boat
+tick 900
+the boat
+the heading

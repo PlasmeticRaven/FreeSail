@@ -1,0 +1,25 @@
+#! --scenario reader/play/light.yaml
+## the player orders the same bearing again each time the book has turned the boat
+tick 300
+steer 120
+tick 300
+take in all sail
+tick 600
+tow her with the boat to the NE
+tick 120
+the boat
+tow her with the boat to the NE
+tick 300
+the boat
+steer 45
+tick 300
+the boat
+steer 120
+tick 900
+the boat
+steer 45
+tick 600
+the boat
+steer 45
+tick 600
+the boat

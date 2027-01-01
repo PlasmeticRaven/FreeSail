@@ -1,0 +1,45 @@
+#! --scenario reader/play/voyage.yaml
+## the Lynx's captain (a stand-in) with a letter of his own visits us; letters handed each way; he goes home; then saved
+SEAT Ned captain of Lynx
+tick 420
+world: aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."
+go to the cabin
+take the first letter
+go on deck
+Ned: submit_order text=go to the cabin | submit_order text=take the letter | submit_order text=come on deck | submit_order text=my letters
+tick 60
+Ned: submit_order text=send the boat to the Amazon with the captain
+tick 1200
+Ned: submit_order text=where am I | submit_order text=my letters | submit_order text=read the letter
+tick 60
+who is aboard
+read the letter
+Ned: submit_order text=give my letter to Captain Bowen
+tick 60
+my letters
+take the letter from Lord Hood to the captain
+take the first letter
+take the second letter
+my letters
+read the letter from Lord Hood to the captain
+read Lord Hood's letter
+give the letter to the French admiral to Captain Munro
+give the letter from the admiral to the French admiral to Captain Munro
+give the second letter to Captain Munro
+give the first letter to Captain Munro
+tick 30
+Ned: submit_order text=my letters | submit_order text=who is aboard
+tick 60
+Ned: submit_order text=take the letter from the admiral to the French admiral | submit_order text=take the first letter | submit_order text=take the second letter | submit_order text=my letters
+tick 60
+my letters
+the people
+Ned: submit_order text=come aboard
+tick 1500
+Ned: submit_order text=where am I | submit_order text=my letters | submit_order text=the people
+tick 60
+my letters
+the people
+read the letter
+Ned: submit_order text=give my letter to the first lieutenant | submit_order text=the people
+tick 60

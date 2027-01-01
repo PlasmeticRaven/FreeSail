@@ -1,0 +1,15 @@
+#! --scenario reader/play/light.yaml
+## a boat sent by the lookout's words among four merchant brigs; then called back; then home
+tick 300
+heave to
+tick 300
+what is in sight
+send the boat to the merchant brig with Mr Harvey
+send the boat to the merchant brig on the larboard quarter
+send the boat to the nearest merchant brig with the master
+the boat
+tick 60
+recall the boat
+tick 600
+the boat
+the people

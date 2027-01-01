@@ -1,0 +1,15 @@
+#! --scenario data/scenarios/first-action.yaml
+## we strike; the director speaks as the enemy's prize master in our own ship
+tick 300
+world: ship "the ship": struck to the Renard
+tick 60
+world: say as Mr Rose: "Keep her so."
+world: say as Mr Webster: "You are my prisoner, sir."
+world: say as Mr Bowen: "I am taken."
+world: say as Mr Pearce: "We are taken."
+world: person: "Mr Rose" goes to the cabin
+world: person: "Mr Pearce" goes on deck
+world: person: "Mr Bowen" goes on deck
+world: ship "the ship": order heave to
+tick 120
+the people

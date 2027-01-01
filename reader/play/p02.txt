@@ -1,0 +1,38 @@
+#! --scenario reader/play/voyage.yaml
+## letters given, kept, read and handed between two ships
+tick 420
+go to the cabin
+take the first letter
+go on deck
+tick 60
+my letters
+the people
+what is in sight
+send the boat to the Lynx with the captain
+tick 600
+where am I
+who is aboard
+my letters
+read the letter
+read my letter
+read the letter from the agent
+read the first letter
+read the second letter
+read Captain Munro's letter
+give the letter to the captain
+give my letter to the captain
+give the letter to the French admiral to the first lieutenant
+tick 60
+who is aboard
+my letters
+open the letter
+take the first letter
+come aboard
+tick 900
+where am I
+my letters
+read the letter
+the people
+go to the cabin
+my letters
+read the letter

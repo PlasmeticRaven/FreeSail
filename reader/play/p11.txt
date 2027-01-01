@@ -1,0 +1,20 @@
+#! --scenario reader/play/voyage.yaml
+## the director's move on people of two ships, and a held man
+SEAT Ned officer
+SEAT Tom captain of Lynx
+tick 420
+the stations
+world: person: "Mr Pearce" goes to the cabin
+world: person: "Captain Munro" goes to the cabin
+send the boat to the Lynx with the purser
+tick 700
+where is the purser
+world: person: "Mr Gardner" goes to the cabin
+tick 90
+where is the purser
+world: person: "Mr Heath" goes on deck
+tick 90
+Tom: submit_order text=who is aboard
+tick 60
+world: say as Captain Munro: "Good day."
+world: say as the captain of the Lynx: "Good day."

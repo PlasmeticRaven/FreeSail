@@ -1,0 +1,30 @@
+# Reader A's own, for the owner's kind of game: our frigate and a second of ours near her, in a light air.
+name: The voyage's people
+seed: 7
+start: 1805-06-12T10:00
+position: {lat_deg: 49.50, lon_deg: -5.50}
+region: channel-west
+nation: britain
+ship: {file: data/ships/frigate-36.yaml, name: Amazon, heading_deg: 200, glass: true}
+wind: {from_deg: 270, knots: 8, gustiness: 0.0, variability: 0.0}
+papers:
+  chart: {year: 1804}
+  almanac: 1805
+ports: [falmouth, plymouth, brest]
+people:
+  - {role: captain, name: Captain Bowen}
+ships:
+  - {id: lynx, description: frigate, name: Lynx, nation: britain,
+     position: 49 30.2 N 5 30.0 W, goal: "patrolling off the Lizard within 10 miles",
+     intent: "keep the station off the Lizard within 10 miles", colours: shown, heading_deg: 200,
+     squadron: channel}
+squadrons:
+  - {id: channel, name: the Channel squadron, kind: squadron, commander: the ship, members: [the ship, lynx], formation: line ahead, interval_cables: 2}
+world_orders:
+  - {at: 1805-06-12T10:01, order: 'ship "Lynx": order heave to for a watch'}
+  - {at: 1805-06-12T10:01, order: 'aboard: a letter from the admiral to the French admiral, on the cabin table, sealed: "For Rochefort."'}
+  - {at: 1805-06-12T10:01, order: 'aboard: a letter from Lord Keith to the first lieutenant, in the keeping of Mr Pearce: "Mind the French."'}
+  - {at: 1805-06-12T10:01, order: 'aboard: a letter from the agent to the captain, on the cabin table: "Your cargo waits."'}
+orders:
+  - set plain sail
+  - heave to

@@ -1,0 +1,15 @@
+#! --scenario data/scenarios/first-action.yaml
+## we strike; the enemy's prize master in our ship, and the director's voice for him
+tick 300
+the people
+world: ship "the ship": struck to the Renard
+tick 1800
+the people
+where am I
+the prisoners
+tick 1800
+the people
+where am I
+who is aboard
+world: say as the prize master: "You will be well used, sir."
+world: say as the captain: "We are taken, lads."

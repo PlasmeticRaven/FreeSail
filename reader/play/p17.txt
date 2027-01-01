@@ -1,0 +1,20 @@
+#! --scenario reader/play/light.yaml
+## a tow near the wind, all sail in, the book in force
+tick 300
+steer 120
+tick 300
+take in all sail
+tick 600
+tow her with the boat to the N
+tick 120
+the boat
+the heading
+tick 600
+the boat
+the heading
+tick 1800
+the boat
+the heading
+tick 1800
+the boat
+the heading

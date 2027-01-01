@@ -1,0 +1,31 @@
+#! --scenario reader/play/light.yaml
+## a tow under way (not hove to), courses given by the helm; then the tow ended and sail made
+tick 300
+steer 120
+tick 300
+take in all sail
+tick 600
+tow her with the boat to the NE
+tick 120
+steer 15
+tick 400
+the heading
+the boat
+steer W
+tick 600
+the heading
+two points to starboard
+come up a point
+luff
+steady
+steer full and by
+tick 200
+the heading
+the boat
+the boat alongside
+tick 60
+steer 15
+set plain sail
+tick 900
+the heading
+the ship

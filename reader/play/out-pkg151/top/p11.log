@@ -1,0 +1,192 @@
+Scenario: The voyage's people (reader/play/voyage.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  frigate Lynx of britain at 49 30.2 N 5 30.0 W, patrolling off the Lizard within 10 miles.
+World orders by time: 5.
+  06-12T10:01  ship "Lynx": order heave to for a watch
+  06-12T10:01  aboard: a letter from the admiral to the French admiral, on the cabin table, sealed: "For Rochefort."
+  06-12T10:01  aboard: a letter from Lord Keith to the first lieutenant, in the keeping of Mr Pearce: "Mind the French."
+  06-12T10:01  aboard: a letter from the agent to the captain, on the cabin table: "Your cargo waits."
+  06-12T10:01  aboard the Lynx: a letter from the admiral to the captain, in the keeping of the captain, sealed: "Ushant."
+* Forenoon watch, 4 bells (10:00)  The voyage's people. Wind W, 8 knots, a gentle breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A frigate on the starboard quarter, bearing N, distant two cables.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the frigate on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+
+## the director's move on people of two ships, and a held man
+
+>>> SEAT Ned officer
+  Forenoon watch, 4 bells (10:00)  The officer of the watch takes the station (the stand-in Ned, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+   <Ned is told, reason> the start
+
+>>> SEAT Tom captain of Lynx
+   <Tom is told, reason> the start
+
+>>> tick 420
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:01)  A frigate is within hail, standing to the northward (N), under plain sail; British colours, the red ensign.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+   <Ned is told, reason> a notable event: Set the fore topmast staysail.
+  Forenoon watch (10:02)  Laid aloft and loosed the main topgallant.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+   <Ned is told, reason> a notable event: Set the foresail.
+* Forenoon watch (10:03)  Set the main topsail.
+* Forenoon watch (10:03)  Set the mizzen topsail.
+   <Ned is told, reason> a notable event: Set the main topsail.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:04)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:04)  Set the fore topsail.
+   <Ned is told, reason> a notable event: Set the fore topsail.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+* Forenoon watch (10:05)  Set the spanker.
+  Forenoon watch (10:05)  Hauled up the courses; brailed up the spanker.
+  Forenoon watch (10:05)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:05)  Hands to the after braces; heave to.
+   <Ned is told, reason> a notable event: Set the spanker.
+  Forenoon watch (10:05)  Leeway 44° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+* Forenoon watch (10:06)  Set the fore topgallant.
+   <Ned is told, reason> a notable event: Set the fore topgallant.
+  Forenoon watch (10:06)  Leeway 23° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 420 ticks to Forenoon watch (10:07).
+
+>>> the stations
+  Forenoon watch (10:07)  The stations: the watcher (nobody named); the officer of the watch (Mr Pearce), held by the stand-in Ned, through the local runner; the captain (Captain Bowen); the master (Mr Harvey); the lookout (nobody named); the passenger (nobody named); the second officer (Mr Pascoe); the third officer (Mr Russell).
+
+>>> world: person: "Mr Pearce" goes to the cabin
+  Forenoon watch (10:07)  Your world order 'person: "Mr Pearce" goes to the cabin': not carried out: Mr Pearce is the officer of the watch's, held by a model: nobody moves or binds a person a model or the player holds; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).
+World order (the owner): not carried out: Mr Pearce is the officer of the watch's, held by a model: nobody moves or binds a person a model or the player holds; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).
+
+>>> world: person: "Captain Munro" goes to the cabin
+  Forenoon watch (10:07)  Your world order 'person: "Captain Munro" goes to the cabin': not carried out: Captain Munro commands her and goes by his own orders ('go below', 'come on deck').
+World order (the owner): not carried out: Captain Munro commands her and goes by his own orders ('go below', 'come on deck').
+
+>>> send the boat to the Lynx with the purser
+* Forenoon watch (10:07)  The launch away for the Lynx with Mr Gardner; alongside her in some 12 minutes, back in some 29.
+  Forenoon watch (10:07)  Order: send the boat to the Lynx with the purser.
+
+>>> tick 700
+   <Ned is told, reason> a notable event: The launch away for the Lynx with Mr Gardner; alongside her in some 12 minutes, back in some 29.
+  Forenoon watch (10:07)  Leeway 21° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+* Forenoon watch (10:08)  Set the main topgallant.
+   <Ned is told, reason> a notable event: Set the main topgallant.
+  Forenoon watch (10:08)  Leeway 23° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:09)  Leeway 27° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+* Forenoon watch (10:10)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+   <Ned is told, reason> a notable event: Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:11)  Leeway 28° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:12)  Leeway 31° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:13)  Leeway 32° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:14)  Leeway 30° to larboard.
+* Forenoon watch (10:14)  Set the mizzen topgallant.
+   <Ned is told, reason> a notable event: Set the mizzen topgallant.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:16)  Leeway 31° to larboard.
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 700 ticks to Forenoon watch (10:18).
+
+>>> where is the purser
+  Forenoon watch (10:18)  Where is the purser: Mr Gardner, in the boat.
+
+>>> world: person: "Mr Gardner" goes to the cabin
+  Forenoon watch (10:18)  Your world order 'person: "Mr Gardner" goes to the cabin': not carried out: Mr Gardner is in the boat; he is not moved about her.
+World order (the owner): not carried out: Mr Gardner is in the boat; he is not moved about her.
+
+>>> tick 90
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+  Forenoon watch (10:19)  The launch alongside the Lynx.
+  Forenoon watch (10:19)  Mr Gardner went aboard the Lynx.
+   <Tom is told, reason> a notable event: Mr Gardner came aboard from the Amazon's boat.
+   <Tom is told, reason> the interval
+* Forenoon watch (10:20)  Mr Gardner, purser, is aboard the Lynx still; she is a mile and a half off now, beyond a boat's pull.
+   <Ned is told, reason> the interval
+Advanced 90 ticks to Forenoon watch (10:20).
+
+>>> where is the purser
+  Forenoon watch (10:20)  Where is the purser: Mr Gardner, aboard the Lynx, on the quarterdeck.
+
+>>> world: person: "Mr Heath" goes on deck
+  Forenoon watch (10:20)  Your world order 'person: "Mr Heath" goes on deck': aboard the Lynx: Mr Heath goes on deck; he is in the gunroom.
+
+>>> tick 90
+   <Tom is told, reason> the interval
+   <Ned is told, reason> the interval
+Advanced 90 ticks to Forenoon watch (10:21).
+
+>>> Tom: submit_order text=who is aboard
+
+>>> tick 60
+   <Tom is told, reason> the interval
+   <Tom's tool> The people: Captain Munro: in command, on the quarterdeck. Mr Baker, first lieutenant: on the quarterdeck. Mr Reid, second lieutenant: on the quarterdeck. Mr Pearce, third lieutenant: on the quarterdeck. Mr Butler, master: on the quarterdeck. Mr Ryan, boatswain: on the deck. Mr James, gunner: on the deck. Mr Pritchard, carpenter: on the deck. Mr Lloyd, purser: in the gunroom. Mr Heath, surgeon: on the quarterdeck. Mr Barker, sailmaker: in the sail room. Mr Holmes, master-at-arms: on the deck. Mr Marshall, master's mate: on the quarterdeck. Mr Gregory, master's mate: on the quarterdeck. Mr Francis, midshipman: on the quarterdeck. Mr Elliott, lieutenant of marines: on the quarterdeck. Sergeant
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Forenoon watch (10:22).
+
+>>> world: say as Captain Munro: "Good day."
+  Forenoon watch (10:22)  Your world order 'say as Captain Munro: "Good day."': not carried out: Captain Munro is the captain's, held by a model: his words are his holder's own, and nobody speaks as a held station; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).
+World order (the owner): not carried out: Captain Munro is the captain's, held by a model: his words are his holder's own, and nobody speaks as a held station; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).
+
+>>> world: say as the captain of the Lynx: "Good day."
+  Forenoon watch (10:22)  Your world order 'say as the captain of the Lynx: "Good day."': not carried out: the captain of the Lynx is held by a model: his words are his holder's own, and nobody speaks as a held station; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).
+World order (the owner): not carried out: the captain of the Lynx is held by a model: his words are his holder's own, and nobody speaks as a held station; the stations held now: the officer of the watch (Mr Pearce, a model); the captain (Captain Bowen, the player at the prompt).

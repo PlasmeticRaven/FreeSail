@@ -1,0 +1,14 @@
+#! --scenario reader/play/voyage.yaml
+## people of ours left in a consort; she draws away; told once; fetched home
+tick 420
+send the boat to the Lynx with the boatswain and the gunner
+tick 1500
+the people
+make sail
+fill away
+steer S
+tick 2400
+where is the boatswain
+send the boat to the Lynx for the boatswain
+tick 1800
+where is the boatswain

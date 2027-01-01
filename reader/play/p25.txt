@@ -1,0 +1,24 @@
+#! --scenario reader/play/voyage.yaml
+## our captain visits the Lynx, takes a letter of her captain's home; her captain a stand-in
+SEAT Ned captain of Lynx
+tick 300
+world: aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."
+Ned: submit_order text=go to the cabin | submit_order text=take the letter | submit_order text=come on deck
+send the boat to the Lynx with the captain
+tick 700
+where am I
+Ned: submit_order text=give the letter to Captain Bowen | submit_order text=my letters
+tick 60
+my letters
+take the first letter
+take the letter
+my letters
+who is aboard
+come aboard
+tick 1200
+where am I
+my letters
+read Lord Hood's letter
+the people
+Ned: submit_order text=my letters | submit_order text=read the letter | submit_order text=the people
+tick 60

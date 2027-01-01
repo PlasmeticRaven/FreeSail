@@ -1,0 +1,20 @@
+#! --scenario data/scenarios/tender.yaml
+## the boat sent ashore in port: can she be called back? and hailed
+tick 60
+send the boat ashore
+tick 30
+the boat
+recall the boat
+hail the boat: come back
+tick 1200
+the boat
+recall the boat
+send the boat to the Raven with Mr Morris
+tick 2400
+send the boat to the Raven with Mr Morris
+tick 20
+hail the launch: come back
+hail the jolly boat come back
+recall the boat
+tick 900
+where is Mr Morris

@@ -1,0 +1,30 @@
+#! --scenario reader/play/light.yaml
+## a tow and a course given
+tick 300
+heave to
+tick 300
+take in all sail
+tick 900
+tow her with the boat to the NE
+tick 300
+the heading
+steer 15
+tick 300
+the heading
+steer west
+the boat
+tick 400
+the heading
+tow her with the boat
+tow her with the boat to the south
+tick 600
+the heading
+tow her with the boat to the moon
+two points to starboard
+tick 300
+the heading
+recall the boat
+the boat
+tick 60
+steer 15
+the heading

@@ -1,0 +1,44 @@
+#! --scenario reader/play/voyage.yaml
+## letters: one in each captain's keeping, by the director's hand; then given, read, handed, across two ships
+tick 120
+world: ship "Lynx": order heave to for a watch
+world: aboard: a letter from the admiral to the captain, on the cabin table, sealed: "For Rochefort."
+world: aboard: a letter from Lord Keith to the first lieutenant, on the cabin table: "Mind the French."
+world: aboard the Lynx: a letter from the admiral to the captain, on the cabin table, sealed: "Ushant."
+tick 60
+the people
+go to the cabin
+take the letter from the admiral
+take the letter from Lord Keith
+my letters
+go on deck
+tick 60
+send for the first lieutenant
+tick 120
+give the letter from Lord Keith to the first lieutenant
+my letters
+the people
+## aboard the Lynx
+send the boat to the Lynx with Captain Bowen
+tick 60
+what is in sight
+tick 600
+where am I
+who is aboard
+my letters
+read the letter
+read the letter from the admiral
+read the first letter
+give the letter to the captain
+the people
+tick 60
+open the letter
+read the letter
+give my letter to the first lieutenant of the Lynx
+the people
+tick 30
+come aboard
+tick 900
+where am I
+my letters
+the people

@@ -1,0 +1,42 @@
+#! --scenario reader/play/voyage.yaml
+## the director's move of a person, and each refusal
+tick 420
+where is the purser
+world: person: "Mr Gardner" goes on deck
+where is the purser
+world: person: "Mr Gardner" goes on deck
+tick 70
+where is the purser
+world: person: "Mr Gardner" goes on deck
+world: person: "Mr Gardner" goes to the cabin
+tick 70
+where is the purser
+the people
+world: person: "Mr Gardner" goes to the gunroom
+world: person: "Mr Gardner" comes to the galley
+world: person: "Mr Gardner" goes to the moon
+world: person: "Mr Nobody" goes on deck
+world: person: "Captain Bowen" goes on deck
+world: person: "Captain Bowen" goes to the cabin
+tick 70
+where is the purser
+world: person: "Mr Gardner" goes to the masthead
+tick 70
+where is the purser
+world: aboard: the surgeon taken ill
+world: person: "the surgeon" goes on deck
+the sick
+send the boat to the Lynx with Mr Russell
+world: person: "Mr Russell" goes on deck
+tick 700
+world: person: "Mr Russell" goes to the cabin
+tick 70
+where is Mr Russell
+send for the purser
+world: person: "Mr Gardner" goes to the hold
+tick 70
+where is the purser
+the people
+world: person: "Mr Gardner" goes ashore
+world: person
+world: person: "Mr Gardner"

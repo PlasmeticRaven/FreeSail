@@ -1,0 +1,41 @@
+#! --scenario reader/play/voyage.yaml
+## people sent, parted, told; the boat recalled; fetched by post
+tick 420
+send the boat to the Lynx with the boatswain and the gunner
+tick 30
+the boat
+recall the boat
+the boat
+recall the boat
+tick 200
+where is the boatswain
+the boat
+send the boat to the Lynx with the boatswain and the gunner
+tick 30
+call the boat back
+tick 200
+the people
+send the boat to the Lynx with the boatswain and the gunner
+hail the boat: come back
+tick 400
+recall the boat
+where is the boatswain
+where is the gunner
+tick 400
+the boat
+recall the boat
+hail the boat: come back
+the people
+send the boat to the Lynx for the boatswain
+tick 900
+where is the boatswain
+where is the gunner
+the people
+## now draw away with the gunner aboard her
+fill away
+steer south
+tick 3600
+where is the gunner
+tick 1800
+where is the gunner
+the people

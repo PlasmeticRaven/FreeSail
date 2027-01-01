@@ -1,0 +1,153 @@
+Scenario: The voyage's people (reader/play/voyage.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  frigate Lynx of britain at 49 30.2 N 5 30.0 W, patrolling off the Lizard within 10 miles.
+World orders by time: 5.
+  06-12T10:01  ship "Lynx": order heave to for a watch
+  06-12T10:01  aboard: a letter from the admiral to the French admiral, on the cabin table, sealed: "For Rochefort."
+  06-12T10:01  aboard: a letter from Lord Keith to the first lieutenant, in the keeping of Mr Pearce: "Mind the French."
+  06-12T10:01  aboard: a letter from the agent to the captain, on the cabin table: "Your cargo waits."
+  06-12T10:01  aboard the Lynx: a letter from the admiral to the captain, in the keeping of the captain, sealed: "Ushant."
+* Forenoon watch, 4 bells (10:00)  The voyage's people. Wind W, 8 knots, a gentle breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A frigate on the starboard quarter, bearing N, distant two cables.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the frigate on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## people of ours left in a consort; she draws away; told once; fetched home
+
+>>> tick 420
+tick 420
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Only seven hands to the mizzen topgallant; the rest are setting the foresail, the mainsail and the fore topsail and at other work.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+* Forenoon watch (10:01)  A frigate is within hail, lying to; British colours, the red ensign.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the spanker.
+  Forenoon watch (10:02)  Laid aloft and loosed the fore topgallant.
+* Forenoon watch (10:02)  Set the fore topmast staysail.
+* Forenoon watch (10:02)  Set the jib.
+  Forenoon watch (10:02)  Laid aloft and loosed the main topgallant.
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+* Forenoon watch (10:03)  Set the main topsail.
+* Forenoon watch (10:03)  Set the mizzen topsail.
+  Forenoon watch (10:04)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:04)  Set the fore topsail.
+  Forenoon watch (10:05)  The glass on the frigate right astern: hove to on the larboard tack, main topsail aback.
+* Forenoon watch (10:05)  Set the spanker.
+  Forenoon watch (10:05)  Hauled up the courses; brailed up the spanker.
+  Forenoon watch (10:05)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:05)  Hands to the after braces; heave to.
+  Forenoon watch (10:05)  Leeway 44° to larboard.
+* Forenoon watch (10:06)  Set the fore topgallant.
+  Forenoon watch (10:06)  Leeway 23° to larboard.
+Advanced 420 ticks to Forenoon watch (10:07).
+
+>>> send the boat to the Lynx with the boatswain and the gunner
+send the boat to the Lynx with the boatswain and the gunner
+* Forenoon watch (10:07)  The launch away for the Lynx with Mr Kemp and Mr Porter; alongside her in some 9 minutes, back in some 23.
+  Forenoon watch (10:07)  Order: send the boat to the Lynx with the boatswain and the gunner.
+
+>>> tick 1500
+tick 1500
+  Forenoon watch (10:07)  Leeway 21° to larboard.
+* Forenoon watch (10:08)  Set the main topgallant.
+  Forenoon watch (10:08)  Leeway 23° to larboard.
+  Forenoon watch (10:09)  Leeway 27° to larboard.
+* Forenoon watch (10:10)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+  Forenoon watch (10:11)  Leeway 28° to larboard.
+  Forenoon watch (10:12)  Leeway 31° to larboard.
+  Forenoon watch (10:13)  Leeway 32° to larboard.
+  Forenoon watch (10:14)  Leeway 30° to larboard.
+* Forenoon watch (10:14)  Set the mizzen topgallant.
+  Forenoon watch (10:15)  The launch alongside the Lynx.
+  Forenoon watch (10:15)  Mr Kemp went aboard the Lynx.
+  Forenoon watch (10:15)  Mr Porter went aboard the Lynx.
+  Forenoon watch (10:16)  Leeway 31° to larboard.
+  Forenoon watch (10:26)  The land is out of sight.
+* Forenoon watch (10:29)  The launch alongside from the Lynx and hoisted in.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+* Forenoon watch (10:31)  Mr Kemp, boatswain, and Mr Porter, gunner, are aboard the Lynx still; she is a mile off now, beyond a boat's pull.
+Advanced 1500 ticks to Forenoon watch (10:32).
+
+>>> the people
+the people
+  Forenoon watch (10:32)  The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck, a letter from Lord Keith to the first lieutenant in his keeping. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: aboard the Lynx, on the quarterdeck. Mr Porter, gunner: aboard the Lynx, on the quarterdeck. Mr Chambers, carpenter: on the deck. Mr Gardner, purser: in the gunroom. Mr Bailey, surgeon: in the gunroom. Mr Davies, sailmaker: in the sail room. Mr Oliver, master-at-arms: on the deck. Mr Ward, master's mate: on the quarterdeck. Mr Morris, master's mate: on the quarterdeck. Mr Jarvis, midshipman: on the quarterdeck. Mr Harper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.
+
+>>> make sail
+make sail
+  Forenoon watch (10:32)  Order: make sail.
+
+>>> fill away
+fill away
+  Forenoon watch (10:32)  Order: fill away.
+
+>>> steer S
+steer S
+  Forenoon watch (10:32)  Order not carried out ('steer S'): She is hove to; fill away before giving her a course.
+
+>>> tick 2400
+tick 2400
+  Forenoon watch (10:32)  Man the foresail sheets; let go the clewlines and buntlines.
+  Forenoon watch (10:32)  Man the mainsail sheets; let go the clewlines and buntlines.
+  Forenoon watch (10:32)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:32)  Hauled aft the head sheets; kept the helm a-lee to let her fall off.
+  Forenoon watch (10:32)  Fill away; man the after braces.
+  Forenoon watch (10:32)  Braced the main topsail full.
+  Forenoon watch (10:32)  Let go the brails of the spanker.
+  Forenoon watch (10:32)  Leeway 30° to larboard.
+  Forenoon watch (10:32)  Let go the foresail clewlines and buntlines.
+  Forenoon watch (10:32)  Let go the mainsail clewlines and buntlines.
+  Forenoon watch (10:32)  Steady on SSW (202°).
+* Forenoon watch (10:32)  Filled away on the starboard tack; braced full and steering SSW (202°).
+  Forenoon watch (10:33)  Leeway 16° to larboard.
+* Forenoon watch (10:34)  Set the foresail.
+* Forenoon watch (10:34)  Set the mainsail.
+  Forenoon watch (10:34)  Leeway 11° to larboard.
+* Forenoon watch (10:34)  Set the spanker.
+  Forenoon watch (10:35)  Leeway 7° to larboard.
+  Forenoon watch (10:36)  Leeway 6° to larboard.
+  Forenoon watch, 6 bells (11:00)  6 bells.
+  Forenoon watch (11:00)  Hove the log: three knots.
+Advanced 2400 ticks to Forenoon watch (11:12).
+
+>>> where is the boatswain
+where is the boatswain
+  Forenoon watch (11:12)  Where is the boatswain: Mr Kemp, aboard the Lynx, on the quarterdeck.
+
+>>> send the boat to the Lynx for the boatswain
+send the boat to the Lynx for the boatswain
+  Forenoon watch (11:12)  Order not carried out ('send the boat to the Lynx for the boatswain'): The Lynx is three miles and a half off, beyond a boat's pull (1 mile); close her first.
+
+>>> tick 1800
+tick 1800
+  Forenoon watch, 7 bells (11:30)  7 bells.
+Advanced 1800 ticks to Forenoon watch (11:42).
+
+>>> where is the boatswain
+where is the boatswain
+  Forenoon watch (11:42)  Where is the boatswain: Mr Kemp, aboard the Lynx, on the quarterdeck.

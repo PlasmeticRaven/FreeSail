@@ -1,0 +1,12 @@
+#! --scenario data/scenarios/prize-home.yaml
+## the carpenter into the prize and fetched home
+tick 600
+send the boat to the Deux Frères with the carpenter
+tick 1800
+where is the carpenter
+the boat
+send the boat to the Deux Frères for the carpenter
+tick 1800
+where is the carpenter
+the people
+the prize

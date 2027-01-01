@@ -1,0 +1,40 @@
+RED   514 two sails refused (n=1) | 2 failed, 3 passed in 52.30s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_words_that_are_two_sails_words_send_no_boat_and_name_both
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_said_with_her_distance_the_boat_goes_to_that_one_and_her_line_says_where
+RED   514 her distance picks (n=1) | 1 failed, 4 passed in 37.25s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_said_with_her_distance_the_boat_goes_to_that_one_and_her_line_says_where
+RED   514 where she lies (n=1) | 1 failed, 4 passed in 43.12s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_said_with_her_distance_the_boat_goes_to_that_one_and_her_line_says_where
+RED   514 recall wired (n=1) | 2 failed, 3 passed in 35.47s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_a_boat_pulling_for_a_ship_is_recalled_and_her_people_are_aboard_again
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_alongside_the_other_ship_already_she_is_not_recalled_and_the_answer_says_so
+RED   514 recall: her two stages off the list (n=1) | 1 failed, 4 passed in 37.31s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_a_boat_pulling_for_a_ship_is_recalled_and_her_people_are_aboard_again
+GREEN 514 recall: nobody landed (n=1) | 5 passed in 34.81s
+RED   514 recall: refused once alongside (n=1) | 2 failed, 3 passed in 31.58s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_a_boat_pulling_for_a_ship_is_recalled_and_her_people_are_aboard_again
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_alongside_the_other_ship_already_she_is_not_recalled_and_the_answer_says_so
+RED   514 hail of her boat (n=1) | 1 failed, 4 passed in 38.65s
+       FAILED tests/test_boat_sent_by_the_lookouts_words.py::test_514_a_hail_of_her_own_boat_is_answered_with_what_serves
+RED   530 never told (n=1) | 2 failed in 73.29s (0:01:13)
+       FAILED tests/test_parted_from_her_own.py::test_530_drawing_away_from_a_ship_with_two_of_ours_aboard_the_deck_is_told_once
+       FAILED tests/test_parted_from_her_own.py::test_530_of_one_man_it_is_said_of_him_and_of_nobody_when_all_are_aboard
+RED   530 told every minute (n=1) | 1 failed, 1 passed in 68.60s (0:01:08)
+       FAILED tests/test_parted_from_her_own.py::test_530_drawing_away_from_a_ship_with_two_of_ours_aboard_the_deck_is_told_once
+GREEN 530 never again (n=1) | 2 passed in 60.64s (0:01:00)
+GREEN 530 prisoners counted (n=1) | 2 passed in 73.94s (0:01:13)
+GREEN 530 a prize's people counted (n=1) | 2 passed in 62.27s (0:01:02)
+RED   S-A the form is not read (n=1) | 4 failed in 21.18s
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_one_of_ours_goes_to_the_cabin_a_minute_on_the_way_and_on_deck_again
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_a_visitor_aboard_us_goes_about_our_ship_and_her_man_about_his_own
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_the_refusals_say_what_serves
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_the_sick_the_man_at_a_task_and_the_prisoner_confined_are_not_moved
+RED   S-A the captain moved (n=1) | 1 failed, 3 passed in 26.78s
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_the_refusals_say_what_serves
+RED   S-A the confined moved (n=1) | 1 failed, 3 passed in 30.61s
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_the_sick_the_man_at_a_task_and_the_prisoner_confined_are_not_moved
+RED   S-A the sick moved (n=1) | 1 failed, 3 passed in 27.11s
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_the_sick_the_man_at_a_task_and_the_prisoner_confined_are_not_moved
+GREEN S-A held person moved (no touch) (n=1) | 4 passed in 29.14s
+RED   S-A a visitor goes about his own ship (n=1) | 1 failed, 3 passed in 24.63s
+       FAILED tests/test_director_moves_a_person_aboard.py::test_516_a_visitor_aboard_us_goes_about_our_ship_and_her_man_about_his_own

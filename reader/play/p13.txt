@@ -1,0 +1,21 @@
+#! --scenario reader/play/light.yaml
+## a boat sent by the lookout's words, as the refusal asks for them
+tick 300
+heave to
+tick 300
+send the boat to the merchant brig bearing S by E with Mr Harvey
+send the boat to the merchant brig bearing SSE distant six cables with Mr Harvey
+the boat
+tick 30
+recall the boat
+tick 200
+the boat
+send the boat to the merchant brig deep laden bearing S by E distant three cables with Mr Harvey
+send the boat to the merchant brig abeam with Mr Harvey
+send the boat to the merchant brig distant eight cables with Mr Harvey
+tick 30
+recall the boat
+tick 200
+send the boat to the Nancy with Mr Harvey
+tick 30
+the boat

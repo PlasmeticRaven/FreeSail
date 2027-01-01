@@ -1,0 +1,19 @@
+#! --scenario reader/play/voyage.yaml
+## the ordinals: what the refusal lists as first and second, and what 'the first' then takes; two ships with letters
+SEAT Ned captain of Lynx
+tick 420
+world: aboard the Lynx: a letter from Lord Hood to the captain, on the cabin table: "Off Ushant."
+world: aboard the Lynx: a letter from Mr Veale to the purser, on the cabin table: "Pay me."
+Ned: submit_order text=go to the cabin | submit_order text=my letters
+tick 60
+Ned: submit_order text=read the letter | submit_order text=read the first letter | submit_order text=read the second letter | submit_order text=read the third letter | submit_order text=read the other letter | submit_order text=take the first letter
+tick 60
+Ned: submit_order text=my letters
+go to the cabin
+read the letter
+read the first letter
+read the second letter
+read the third letter
+take the first letter
+my letters
+tick 60
