@@ -527,7 +527,7 @@ def test_a_process_that_died_is_told_apart_from_a_test_that_failed(checkout, mon
     tests it had ended are not run again: `before` and the rest say so themselves."""
     short = _shaky(checkout, monkeypatch)
     assert short.startswith("FREESAIL WINDOWS TESTS: GREEN WITH NOTES\n")
-    assert "where GitHub's is 2.7\n  The game is made for Python 2.7. Under 3.12 " in short
+    assert "where GitHub's is 2.7\n  The game is made for Python 2.7. Test processes " in short
     # test_good, before, dies (the second time), after, last
     assert "Passed: 5 (2 not run on this PC)\nFailed: 0\n" in short
     assert (
@@ -578,7 +578,8 @@ def test_a_test_known_to_want_githubs_python_is_red_for_any_other_reason(checkou
 
 def test_another_python_than_the_games_is_said_with_what_it_has_done():
     said = W.python_note("3.11")
-    assert said.startswith("The game is made for Python 3.11. Under 3.12 test processes have died")
+    assert said.startswith("The game is made for Python 3.11. Test processes have died on ")
+    assert "under more Pythons than one and for no cause yet known" in said and "3.12" not in said
     assert "run again once, and is said" in said
 
 

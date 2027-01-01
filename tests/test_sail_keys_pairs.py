@@ -86,6 +86,25 @@ def _pair(kind: str, near: float, far: float, boat: bool = False) -> tuple[Any, 
     return w, pair
 
 
+def _cutters_alike() -> tuple[Any, list[Any]]:
+    """Two cutters, one a little beyond the other, for whom the lookout has the very same words,
+    quarter, bearing and distance: where any of them differs, a sail said in his words is the one
+    he says so, and there is nothing to refuse."""
+    near = KINDS["cutter"][2]
+    for off, far in ((o, f) for f in (1.04, 1.08, 1.12, 1.16) for o in (0.0, 5.0, -5.0)):
+        w = world_at(49.5, -5.5)
+        w.run(60)
+        lie = ((168.75 + off, near), (168.75, near * far))
+        pair = [_ship(w, "cutter", OTHERS[i], b, c) for i, (b, c) in enumerate(lie)]
+        w.run(120)
+        seen = {i["id"]: i["words"] for i in w.readings["strangers"]["items"]}
+        judged = {str(s.feature.modern): s.judged_m for s in w.lookout.sightings}
+        a, b = (v.id for v in pair)
+        if seen[a] == seen[b] and judged[a] < judged[b]:
+            return w, pair
+    raise AssertionError("the two were never alike")
+
+
 def _ship(w: Any, kind: str, name: str, bearing: float, cables: float) -> Any:
     off = destination(w.position, bearing, cables * units.CABLE)
     at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
@@ -117,8 +136,7 @@ def test_a_pair_of_a_kind_each_ordered_by_her_key_and_never_the_other(kind, boat
     assert all(items[v.id].startswith(f"{made_out} ") for v in (a, b)), items
     for verb, form in (BOAT if boat else DECK).items():
         for v in (a, b):
-            assert _by_her_key(w, form, v) in (v.id, None), (verb, v.name)
-        assert _by_her_key(w, form, a) == a.id, verb  # the nearer is always to be ordered
+            assert _by_her_key(w, form, v) == v.id, (verb, v.name)  # near or far, always hers
 
 
 def test_every_kind_of_ship_is_found_by_her_key_for_every_order():
@@ -187,7 +205,11 @@ def test_an_article_typed_before_a_key_goes_with_it():
 
 @pytest.mark.parametrize("verb", ["chase {}", "make out {}"])
 def test_at_every_door_the_farther_cutter_by_her_key_is_not_the_nearer(verb, monkeypatch):
-    w, (a, b) = _pair("cutter", *KINDS["cutter"][2:])
+    """With no word for the farther of two alike (`lookout.RANKS`), she is refused at each."""
+    from freesail.world import lookout
+
+    w, (a, b) = _cutters_alike()
+    monkeypatch.setattr(lookout, "RANKS", {})
     line = verb.format(sail_keys.key_of(w, b.id))
     d, out = Driver(w), StringIO()
     d.hold()
@@ -226,8 +248,12 @@ def test_a_key_in_the_book_is_judged_in_every_phrase(kind):
 
 
 def test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen(monkeypatch):
-    """The table read short, as it was: the finding is right and the words are not."""
-    w, (a, b) = _pair("cutter", *KINDS["cutter"][2:])
+    """The table read short, as it was: the finding is right and the words are not (and with no
+    word for the farther of two alike, by which she is hers now: `lookout.RANKS`)."""
+    from freesail.world import lookout
+
+    w, (a, b) = _cutters_alike()
+    monkeypatch.setattr(lookout, "RANKS", {})
     monkeypatch.setitem(sails._FINDERS, "give chase", (lambda ship, order: [], sails._chase))
     assert _by_her_key(w, "chase {}", b) is None
     assert _by_her_key(w, "chase {}", a) == a.id

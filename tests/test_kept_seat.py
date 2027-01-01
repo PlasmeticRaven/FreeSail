@@ -121,8 +121,15 @@ def test_the_word_is_the_briefs_last_line_and_new_with_each_brief(s):
     b, _ = s.program()
     again = read_whole(b, b.serve("take_up", {}))
     assert BRIEF in again and WORD.search(again)[1] != s.word
-    words = {kept.new_word() for _ in range(200)}
-    assert len(words) == 200 and all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words)
+    # every word of the right shape, and drawn, not one word given again and again. (That 200
+    # draws never repeat was a claim of chance: of some three and a half million words two of
+    # 200 are the same about once in 175 runs, and were on 1 January 2027; carried fault 562.
+    # That a brief's word differs from the one before it is shown above, of the two briefs.)
+    # (more than 190 of the 200 differ: the door's reader's should on 561d60071, which tried it
+    # green 300 times of 300 with the game's words and red 300 of 300 with a store of twenty, so
+    # that a store of words shrunk is still seen, as the old test saw it)
+    words = [kept.new_word() for _ in range(200)]
+    assert all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words) and len(set(words)) > 190
 
 
 def _at_the_watchers(s: Seated, args: dict[str, Any]) -> None:
@@ -214,7 +221,7 @@ def test_no_word_seats_a_model_past_its_own_consent(tmp_path, bar, gives):
     assert s.h.agent.released and s.h.agent.seatings == 1 and not kept.is_kept(s.h)
     assert "is kept until" not in " ".join(s.desk.lines())
     assert any("station is kept no longer, and is let go" in w for w in s.g.said)
-    assert "stood down by the MCP bridge: the client disconnected" in s.h.agent.released_reason
+    assert s.h.agent.released_reason == "its line was lost"
 
     # and the program after that one, the question not answered, meets the same: what was let
     # go since does not hide the leaving
@@ -360,8 +367,12 @@ def test_the_memory_of_the_flag_never_outranks_consent(tmp_path, bar):
     b, _ = _flagged(s)
     s.word = WORD.search(read_whole(b, b.serve("answer", {"text": "Yes."})))[1]
     b.close()
-    # (with a drill passed, which the officer's station asks of the chat that leaves there)
-    consent.Record(WEIGHTS, "t", "2026-12-31", consent.YES, answer="Yes.", drill="passed").write(
+    # (with a drill passed, which the officer's station asks of the chat that leaves there: the
+    # NEWEST record, by what makes one newest, its date and then the order it was written in.
+    # It is given the date of the latest on file, which the play has just written, and is
+    # written after it. Until 1 January 2027 it held "2026-12-31" as a date no play could pass.)
+    latest = consent.check(WEIGHTS, tmp_path / "consent").date
+    consent.Record(WEIGHTS, "t", latest, consent.YES, answer="Yes.", drill="passed").write(
         tmp_path / "consent"
     )
     BARS[bar][0](s)
@@ -538,6 +549,8 @@ def test_the_word_and_the_doors_closing_are_of_the_game_in_hand(s, tmp_path):
     b, _ = s.program()
     old = _another_game(s, tmp_path)
     before = len(old.agents[OFFICER].transcript)
+    told = b.serve("take_up", {"word": s.word})
+    assert "Your next call asks for the station again" in told and b.phase is None
     told = read_whole(b, b.serve("take_up", {"word": s.word}))
     assert BRIEF in told and M.AS_IT_WAS_WORDS not in told
     assert s.seat.harness is s.g.world.agents[OFFICER]
@@ -730,7 +743,9 @@ def test_after_its_time_the_station_is_let_go_and_the_owner_told(s):
     assert not s.h.agent.released
     s.time_runs_out()
     assert s.h.agent.released and "is kept until" not in s.desk.lines()[0]
-    assert "the client disconnected, and was not back in 30 minutes" in s.h.agent.released_reason
+    assert s.h.agent.released_reason == (
+        "its line was lost, and nobody came back to it within thirty minutes"
+    )
     assert any("nobody came back to the officer of the watch's station" in w for w in s.g.said)
     # whoever comes after it is seated as at any seating, with the brief whole
     b, first = s.program()
@@ -976,10 +991,14 @@ def test_a_door_that_cannot_be_asked_is_as_it_was(tmp_path):
     assert M.TAKE_UP in M.offered_names(launched=False, harbour=False)
 
 
-@pytest.mark.parametrize("mark", ["harbour_mcp", "director_seat"])
-def test_a_session_of_the_harbours_and_a_directors_seat_are_not_kept(s, mark):
-    setattr(s.seat, mark, "theirs")
-    assert not s.desk._keeps(s.seat)
+def test_a_directors_seat_is_not_kept_and_a_session_of_the_harbours_by_its_own_rule(s):
+    """A harbour's session is asked for no word (`test_session_kept.py` has its keeping)."""
+    s.seat.harbour_mcp = "theirs"
+    assert not s.desk._keeps(s.seat) and s.desk._keeps_session(s.seat)
+    s.seat.director_seat = "a seat"
+    assert not s.desk._keeps(s.seat) and not s.desk._keeps_session(s.seat)
+    s.seat.harbour_mcp = ""
+    assert not s.desk._keeps(s.seat) and not s.desk._keeps_session(s.seat)
 
 
 def test_a_consent_conversation_is_not_kept_and_its_words_hold_no_word(tmp_path):

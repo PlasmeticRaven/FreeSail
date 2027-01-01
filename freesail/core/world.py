@@ -675,10 +675,23 @@ class World:
     # in a checkpoint from before
     squadrons: Any = None
     director_seats_made: int = 0
+    # package 148 (carried fault 526): how many times a seat's session was started again by
+    # the director's `seat again:`, so that each start has a number no session before it had
+    # (`world.seats.again`); and the seats ended by their door's drop, the director's to seat
+    # again, by the seat's key. Class defaults for a checkpoint from before.
+    director_seats_again: int = 0
+    director_seats_ended: dict[str, dict[str, Any]] | None = None
     consent_records_dir: Any = None
     # package 67: in a replay, the world orders' outcomes in play by (tick, order), which a
     # seat's consent is read from (`world.seats.hold`); None in play
     replayed_orders: dict[tuple[int, str], str] | None = None
+    # carried faults 591 and 592: the same, each outcome of one order given more than once in
+    # one second kept in its turn, with the words the play answered (`world.seats._played`)
+    replayed_in_turn: dict[tuple[int, str], list[tuple[str, str]]] | None = None
+    # carried fault 519: in a replay, the director's stand-downs that were held back in play
+    # until the station had had its last word, by (tick, order): given again where the save's
+    # own input gives them (`after_last_word`), not where the director said them; None in play
+    replayed_after_last_word: set[tuple[int, str]] | None = None
 
     # -- the current hull (package 84, step 6) ---------------------------------------------
     #
@@ -1546,11 +1559,13 @@ class World:
 
     @property
     def ship_x_km(self) -> float:
-        return self.ship_x / 1000.0
+        """Kilometres east on the weather's plane (`weather_plane`), whatever ship she is."""
+        return self.own.ship_x_km
 
     @property
     def ship_y_km(self) -> float:
-        return self.ship_y / 1000.0
+        """Kilometres north on the weather's plane."""
+        return self.own.ship_y_km
 
     @property
     def position(self) -> Position | None:
@@ -1829,6 +1844,41 @@ class World:
         lx, ly = self._geo_last
         return lx + dx, ly + dy
 
+    def weather_plane(self, pos: Position) -> tuple[float, float] | None:
+        """Where a place on the sphere lies on the plane the weather is kept on, in metres east
+        and north of where the game began (carried fault 574): the one answer, asked for every
+        hull and every far ship. The plane is the frame of the game's first hull, whoever is
+        followed; another hull counts her own easting from where she was made, and read by that
+        she had the weather of the start. None on the endless plane."""
+        pair = self._plane_pair()
+        if pair is None:
+            return None
+        here, (lx, ly) = pair
+        dx, dy = here.offset_to(pos)
+        return lx + dx, ly + dy
+
+    def _plane_pair(self) -> tuple[Position, tuple[float, float]] | None:
+        """What the weather's plane is laid by: a place on the sphere, and the point of the plane
+        it stands for. The first hull's own; in an observed world, whose first hull is the eye
+        alone, the place where the game began, so that no look moves any ship's weather. None on
+        the endless plane, and while the World is being made."""
+        first = self.first_hull
+        here = getattr(first, "_position", None)
+        if here is None:
+            return None
+        if first.scenario.observed:
+            return first.origin, (float(first.scenario.ship_x), float(first.scenario.ship_y))
+        return here, first._geo_last
+
+    def _place_of_weather(self, x_km: float, y_km: float) -> Position | None:
+        """The place on the sphere of a point of the weather's plane: `weather_plane` the other
+        way about, for the coast the weather asks after."""
+        pair = self._plane_pair()
+        if pair is None:
+            return self.place_of_plane(x_km * 1000.0, y_km * 1000.0)  # the World being made
+        here, (lx, ly) = pair
+        return here.advanced(x_km * 1000.0 - lx, y_km * 1000.0 - ly)
+
     def _coast_of_plane(self, x_km: float, y_km: float) -> tuple[float, float] | None:
         """The weather's coast hook (spec M5 §11; W §1.4): for a point of the systems'
         plane, the distance to the nearest coast in kilometres and the bearing toward it
@@ -1837,7 +1887,7 @@ class World:
         distance at the ship is the chart's at her position."""
         if self.chart is None:
             return None
-        pos = self.place_of_plane(x_km * 1000.0, y_km * 1000.0)
+        pos = self._place_of_weather(x_km, y_km)
         if pos is None:
             return None
         found = self.chart.coast_distance(pos)  # the field alone: microseconds, no name
@@ -1853,7 +1903,7 @@ class World:
         where the chart has no field. Read only while a sea breeze blows."""
         if self.chart is None:
             return None
-        pos = self.place_of_plane(x_km * 1000.0, y_km * 1000.0)
+        pos = self._place_of_weather(x_km, y_km)
         if pos is None:
             return None
         from freesail.world.weather import SEA_BREEZE_TREND_KM
@@ -2138,29 +2188,33 @@ class World:
 
     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------
 
+    def weather_of(self, hull: Any) -> Any:
+        """The sky, the weather and the visibility of the place where a hull is (carried faults
+        568 and 574): one answer for every hull, followed or not, awake or asleep. The sky pinned
+        by the scenario (package 33a) is laid over the systems' words; it is the game's, and read
+        from the game's first hull, which keeps the scenario: every other hull's pins none, and a
+        fog was gone for every ship on the sea when the captain went down into his boat. Where
+        the game keeps no systems, the conditions of the hull followed."""
+        if self.systems is None:
+            return (self.hulls.get(self.followed) or self.players).conditions
+        now = self.systems.conditions_at(hull.ship_x_km, hull.ship_y_km, self.clock.ship_time)
+        pinned = {
+            k: str(v)
+            for k, v in (self.first_hull.scenario.sky or {}).items()
+            if k in ("sky", "weather", "visibility") and v is not None
+        }
+        return replace(now, **pinned) if pinned else now
+
     def _observe_weather(self, first: bool = False) -> None:
         """Once a minute: the sky and the weather at the ship from the systems, the glass
         read into the ship's record, the wind's air mass set from the sector (when the
         systems drive the wind)."""
         t = self.clock.ship_time
-        pos = getattr(self, "_position", None)
-        if pos is not None:
-            # where she is, for the climatology's box she is in and the point the next
-            # system is drawn about (package 38); nothing on the plane, and nothing at the
-            # first look, which comes before her position is set (she is at her start,
-            # whose box the systems were seeded from)
-            self.systems.locate(pos.lat_deg, pos.lon_deg, self.ship_x_km, self.ship_y_km)
-        self.conditions = self.systems.conditions_at(self.ship_x_km, self.ship_y_km, t)
-        if self.scenario.sky:
-            # the sky pinned by the scenario (package 33a): laid over the systems' words
-            self.conditions = replace(
-                self.conditions,
-                **{
-                    k: str(v)
-                    for k, v in self.scenario.sky.items()
-                    if k in ("sky", "weather", "visibility") and v is not None
-                },
-            )
+        if getattr(self, "_position", None) is not None:
+            # nothing on the plane, and nothing at the first look, which comes before her
+            # position is set (she is at her start, whose box the systems were seeded from)
+            self._locate_the_weather()
+        self.conditions = self.weather_of(self.own)
         if self.glass is not None:
             # the mercury pumps with the ship's motion (spec M5 §4)
             pumping = self.motion.pumping if self.motion is not None else 1.0
@@ -2171,6 +2225,31 @@ class World:
             self._last_conditions = self.conditions
             if self.glass is not None:
                 self.glass.mark_watch()  # the reference for the first change of the watch
+
+    def _locate_the_weather(self) -> None:
+        """The climatology's box and the point the next system is drawn about (package 38): a
+        ship's place, and never that of whoever is watched, or two minutes' `follow` of a ship a
+        thousand kilometres off would drop the systems about the player's own for good. The
+        player's own ship's; in an observed world, which has none, that of the ship nearest the
+        point they are drawn about now, so that it goes along with her and no ship put into the
+        world far away moves it; with no ship on the sea it stays."""
+        if not self.first_hull.scenario.observed:
+            his = self.players
+            pos = his.position
+            if pos is not None:
+                self.systems.locate(pos.lat_deg, pos.lon_deg, his.ship_x_km, his.ship_y_km)
+            return
+        cx, cy = self.systems.centre_km
+        near = None
+        for v in self.sea_vessels.vessels:
+            plane = None if v.done or v.position is None else self.weather_plane(v.position)
+            if plane is not None:
+                x, y = plane[0] / 1000.0, plane[1] / 1000.0
+                off = math.hypot(x - cx, y - cy)
+                if near is None or off < near[0]:
+                    near = (off, v.position, x, y)
+        if near is not None:
+            self.systems.locate(near[1].lat_deg, near[1].lon_deg, near[2], near[3])
 
     def _say_the_fog(self, now: Any, was: Any) -> None:
         """The fog's sight closing or opening, said a step at a time from the sight the log
@@ -2472,6 +2551,12 @@ class World:
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
         station = not standing and self.is_station(actor)
         if not standing and not station:
+            if actor == "captain":
+                from freesail.world.reports import answer_at_the_prompt
+
+                text = answer_at_the_prompt(self, text)  # "aye", with an officer's question up
+            for held in list((getattr(self, "agents", None) or {}).values()):
+                held.note_who_is_there()  # before the order that may give one of them the deck
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
                 entry["ship"] = self.own.id  # another hull's order (package 84, step 8)
@@ -2570,6 +2655,10 @@ class World:
             held = (self.agents or {}).get(name)
             if held is not None:
                 runner.hands_for(self.ship, given, (name, held.agent.seatings))
+        if not standing and actor != "captain":
+            from freesail.world.reports import leave_used
+
+            leave_used(self, actor, text)  # what the captain's plain yes was for, once
         # the order as the log says it (package 100): a letter's words are its reader's, so
         # an order that writes one is said without them (`free.write`); the journal keeps it
         # whole, for the replay
@@ -2797,16 +2886,13 @@ class World:
             # where the world sails by a script; else the followed hull's wind
             own = self.__dict__["_own"]
             if self.systems is not None and self.weather is None:
-                # the systems' plane is the followed hull's frame
-                pos = self.position
-                plane = None
-                if pos is not None and own._position is not None:
-                    dx, dy = own._position.offset_to(pos)
-                    plane = (own._geo_last[0] + dx, own._geo_last[1] + dy)
-                if plane is not None:
-                    km = (plane[0] / 1000.0, plane[1] / 1000.0)
-                    self.wind.follow(*self.systems.surface_wind_at(*km))
-                self.wind.air_mass = own.wind.air_mass
+                # at her own place on the weather's plane
+                if self.position is not None and own._position is not None:
+                    self.wind.follow(*self.systems.surface_wind_at(self.ship_x_km, self.ship_y_km))
+                # hers, by the minute's weather of her place; not the first hull's, which stands
+                # still while the captain is in his boat
+                if self.conditions is not None:
+                    self.wind.air_mass = self.conditions.air_mass
             elif self.weather is not None:
                 self.wind.follow(*self.weather.at(self.clock.ship_time))
                 self.wind.air_mass = self.weather.air_mass_at(
@@ -2829,11 +2915,11 @@ class World:
             )
 
     def _tick_weather_minute(self) -> None:
-        """The minute's sky and glass, where the world keeps systems; another hull's are
-        the followed hull's at the ship (the brief of package 43: the same visibility the
-        player's lookout has), no line of the weather's in her log."""
+        """The minute's sky and glass, where the world keeps systems; another hull's are those
+        of her own place (`weather_of`). No line of the weather's is in her log, nor comes into it
+        late: a change is an old one when she is followed again."""
         if not self.is_followed:
-            self.conditions = self.__dict__["_own"].conditions
+            self.conditions = self._last_conditions = self.weather_of(self.own)
             return
         if self.systems is not None:
             self._tick_weather()
@@ -3047,9 +3133,11 @@ class World:
             if fishery is not None:
                 for severity, kind, text, data in fishery.tick(self):
                     self.record(severity, kind, text, data=data)
-            if followed and self.director_seats:
+            if followed and (self.director_seats or self.director_seats_ended):
                 # the director's seats kept once a minute whatever sail is about (package
-                # 67: a seat on her own stations or a person's voice, with no other ship)
+                # 67: a seat on her own stations or a person's voice, with no other ship);
+                # and the seats kept in the book, each over once its station is taken or left
+                # again (carried fault 526), though no seat is held
                 from freesail.world.crews import enforce_budgets
 
                 enforce_budgets(self)

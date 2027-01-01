@@ -181,6 +181,21 @@ def _two_like(near_nm: float = 0.4, far_nm: float = 1.2, *first: str) -> tuple[A
     return w, a, b
 
 
+def _on_one_point(near_nm: float, far_nm: float) -> tuple[Any, Any, Any]:
+    """The two laid within one point, and seen there: the lookout's words for them alike but for
+    the distance (a bearing said is hers who bears on it, so a point between them is enough to
+    tell them apart)."""
+    for off in (0.0, 6.0, -6.0, 12.0, -12.0, 18.0, -18.0):  # the nearer draws aft or forward
+        w = world_at(49.5, -5.5)
+        w.run(60)
+        a, b = _brig(w, "Quorra", 168.75 + off, near_nm), _brig(w, "Zuleka", 168.75, far_nm)
+        w.run(120)
+        seen = {i["id"]: (i["relative"], i["bearing"]) for i in w.readings["strangers"]["items"]}
+        if seen[a.id] == seen[b.id]:
+            return w, a, b
+    raise AssertionError("the two never bore on one point")
+
+
 def _given(w: Any, form: str, v: Any) -> tuple[str, str | None]:
     return sail_keys.door_order(w, form.format(sail_keys.key_of(w, v.id)))
 
@@ -271,7 +286,7 @@ def test_the_private_signal_is_made_to_the_keys_own_sail(monkeypatch):
 def test_the_order_carried_out_is_carried_out_on_her(form, kind, whose):
     """The farther brig, whom the words without her distance would not find: the game's own record
     of the order names her."""
-    w, _a, b = _two_like()
+    w, _a, b = _on_one_point(0.7, 2.6)
     assert "distant" in _given(w, form, b)[0]
     e = _at_the_page(w, form.format(sail_keys.key_of(w, b.id)))
     assert e.kind == kind, e.text
@@ -334,13 +349,24 @@ def test_a_sail_that_has_given_a_false_name_is_still_found_by_her_key(another):
     assert _at_the_page(w, "hail the Nancy").kind.startswith("hail.")
 
 
-def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer():
+def test_an_order_by_the_key_of_the_farther_of_two_alike_is_hers_or_nobodys(monkeypatch):
     """Two brigs on one bearing at like distances: the lookout's fullest words for the farther
-    find the nearer. The order is not given to her; it is refused, the log and the journal
-    unmoved, and no name or id is in the words."""
-    w, a, b = _two_like(1.0, 1.5)
+    find the nearer. She is given as "the farther" of them, by every order (carried fault 565: a
+    key never fails for want of words; old: refused, "Two sail in sight answer"). Where no such
+    word is to be had the order is not given to the other: it is refused, the log and the
+    journal unmoved, and no name or id is in the words."""
+    from freesail.world import lookout
+
+    w, a, b = _on_one_point(1.0, 1.5)
+    for verb, form in KEYED.items():
+        for v in (a, b):
+            line, guess = _given(w, form, v)
+            assert guess is None and sails.named(w.ship, line) == [v.id], (verb, line)
+    monkeypatch.setattr(lookout, "RANKS", {})
     log, journal = len(w.log), len(w.journal)
     for verb, form in KEYED.items():
+        if verb == "lay her aboard":
+            continue  # the game itself asks which
         line, guess = _given(w, form, a)
         assert guess is None and sails.named(w.ship, line) == [a.id], verb
         line, guess = _given(w, form, b)
@@ -354,13 +380,28 @@ def test_an_order_that_would_go_to_the_other_is_refused_and_says_two_sail_answer
 
 @pytest.mark.parametrize("words", ["pull for {}", "pull to {}", "pull towards {}", "make for {}"])
 def test_the_boat_is_never_pulled_for_the_other_of_two_alike(words):
-    """The same two brigs from the boat, whose orders are read without the article: the farther by
-    her key is refused, and the oars are pulled for nobody."""
-    w, _a, b = _two_like(1.0, 1.5)
-    assert w.submit("go to the boat").kind == "person.aboard"
-    w.run(90)
-    line, guess = _given(w, words, b)
-    assert guess is not None and guess.startswith("Two sail in sight answer to "), line
+    """The same two brigs from the boat, whose orders are read without the article: she is pulled
+    for the one whose key it is, told apart by how far off the lookout judges each, and alike in
+    every word he has for them as the farther of the two (carried fault 565; old: refused)."""
+    alike = apart = 0
+    for far in (1.05, 1.1, 1.15, 1.2, 1.5):
+        w, *pair = _two_like(1.0, far)
+        assert w.submit("go to the boat").kind == "person.aboard"
+        w.run(90)
+        said = {i["id"]: i["words"] for i in w.own.readings["strangers"]["items"]}
+        judged = {str(s.feature.modern): s.judged_m for s in w.own.lookout.sightings}
+        nearer, farther = sorted(pair, key=lambda v: judged[v.id])
+        line, guess = _given(w, words, nearer)
+        assert guess is None and sails.named(w.ship, line) == [nearer.id], line
+        line, guess = _given(w, words, farther)
+        assert guess is None and sails.named(w.ship, line) == [farther.id], line
+        if said[nearer.id] == said[farther.id]:
+            alike += 1
+        else:
+            apart += 1
+        if alike and apart:
+            return
+    raise AssertionError((alike, apart))
 
 
 def test_the_door_reads_an_order_as_its_giver_gives_it():

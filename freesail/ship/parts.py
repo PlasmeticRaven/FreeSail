@@ -1263,8 +1263,10 @@ def sync_catharpins(ship: Any) -> list[tuple[Spar, float]]:
     `CATHARPIN_GAIN_DEG` beyond the ship file's while swiftered in. A yard braced
     sharper than the limit it is left with (the catharpins eased with the yard sharp
     up) comes in to it, as the shrouds going out bear it in. Returns the yards that
-    came in, each with the angle it came in from, for the log. Idempotent: the strain
-    model calls it every tick, and whatever reads a limit may call it first."""
+    came in so, each with the angle it came in from, for the log: a yard whose limit is
+    what it was, swinging with its brace shot away, is kept within it and is not among
+    them (carried fault 501). Idempotent: the strain model calls it every tick, and
+    whatever reads a limit may call it first."""
     came_in: list[tuple[Spar, float]] = []
     gain = units.deg_to_rad(CATHARPIN_GAIN_DEG)
     for mast in ship.spars.values():
@@ -1274,9 +1276,11 @@ def sync_catharpins(ship: Any) -> list[tuple[Spar, float]]:
             if yard.rigged_brace_limit <= 0.0:
                 continue  # the file gives this yard no limit; nothing to gain or keep
             limit = yard.rigged_brace_limit + (gain if mast.swiftered_in else 0.0)
+            went_out = yard.brace_limit > limit + 1e-9
             yard.brace_limit = limit
             if abs(yard.brace_angle) > limit + 1e-9:
-                came_in.append((yard, yard.brace_angle))
+                if went_out:
+                    came_in.append((yard, yard.brace_angle))
                 yard.brace_angle = math.copysign(limit, yard.brace_angle)
     return came_in
 
@@ -1764,6 +1768,9 @@ class Anchor:
     brought_up: bool = True
     taut: bool = False  # the cable bar-taut (she is riding by it), else slack
     heaving: bool = False  # the cable being hove in at the capstan (weighing, heaving short)
+    # the tack a person ordered her cast on when she was held here for it, at a short stay, and the
+    # scope she was held at (carried fault 617): the same order again is then carried out
+    held_for: tuple[str, float] | None = None
 
     @property
     def weight_kn(self) -> float:

@@ -180,6 +180,9 @@ _CHARGES = {
     "double": Charge.DOUBLE,
     "double shot": Charge.DOUBLE,
     "two round shot": Charge.DOUBLE,
+    "double shotted": Charge.DOUBLE,
+    "double-shotted": Charge.DOUBLE,
+    "double round shot": Charge.DOUBLE,
     "blank": Charge.BLANK,
     "a blank": Charge.BLANK,
     "blank cartridge": Charge.BLANK,
@@ -444,7 +447,7 @@ def _execute(ship: Any, order: Order) -> Result:
     if verb == "engage":
         return _engage(ship, battery, said)
     if verb == "load":
-        return _load(ship, battery, said)
+        return _load(ship, battery, _charge_said(order.verb_phrase, said))
     if verb == "run out the guns":
         return _run_out(ship, battery, True)
     if verb == "run in the guns":
@@ -479,8 +482,8 @@ def check(ship: Any, order: Order) -> None:
     """A standing order's action read whole (`orders.read_whole`): the words after the
     verb that must make sense now, with nothing done."""
     said = " ".join(str(order.object or "").split()).strip(" .")
-    if order.verb == "load" and said:
-        _charge_of(said)
+    if order.verb == "load" and (said or "double" in order.verb_phrase):
+        _charge_of(_charge_said(order.verb_phrase, said))
     elif order.verb == "aim at" and said:
         _aim_of(said)
     elif order.verb == "engage" and said:
@@ -540,11 +543,12 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
     if _names_the_cask(ship, rest):
         return _engage_cask(ship, battery, side)
     target_id, words = _mark(ship, rest)
+    whose = told_apart(ship, target_id)
     changed = []
     if target_id != battery.target:
         battery.target = target_id
         battery.target_words = words
-        changed.append(f"the mark {words}")
+        changed.append(f"the mark {words}{whose}")
     if side is not None and side != battery.engaged:
         battery.engaged = side
         changed.append(f"the {side} battery" if side != "both" else "both batteries")
@@ -569,9 +573,9 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
         if held:
             # not "engaging already" of a battery that is held (the lead's reading of part
             # D at 60af48e, item 1): she has the mark and the side, and her guns are held
-            text = f"She has {words} for her mark {where}, and her guns are held"
+            text = f"She has {words}{whose} for her mark {where}, and her guns are held"
             return "guns.engage", f"{text} {data['held']}: 'fire as they bear' to open.", data
-        return "guns.engage", f"She is engaging {words} {where} already.", data
+        return "guns.engage", f"She is engaging {words}{whose} {where} already.", data
     text = f"Engage {words} to {battery.engaged}: " + ", ".join(changed) + "."
     if battery.engaged == "both":
         text = f"Engage {words} on both sides: " + ", ".join(changed) + "."
@@ -581,6 +585,21 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
         # her for the mark and holds; before, it turned the hold into "as they bear"
         text += f" The guns are held {data['held']}: 'fire as they bear' to open."
     return "guns.engage", text, data
+
+
+def told_apart(ship: Any, target_id: str) -> str:
+    """Which of them the guns are laid on, for the one who gave the order: ' (on the starboard
+    bow, bearing NNE, distant four cables, under French colours)' (carried fault 565: "the mark
+    a frigate" told nobody that it was our own consort). The rules captain's own orders, which
+    nobody reads for an answer, are as they were."""
+    world = world_of(ship)
+    lookout = getattr(world, "lookout", None) if world is not None else None
+    if lookout is None or _by_the_rules(_order_hand(ship)):
+        return ""
+    for i in lookout.strangers(world, float(ship.heading)).get("items") or []:
+        if str(i["id"]) == str(target_id):
+            return f" ({lookout.where_and_whose(i, world)})"
+    return ""
 
 
 def _order_hand(ship: Any) -> str:
@@ -621,7 +640,7 @@ def _held_words(ship: Any, battery: Battery) -> str:
     return "at your order"
 
 
-def _mark(ship: Any, words: str) -> tuple[str, str]:
+def _mark(ship: Any, words: str, given: bool = True) -> tuple[str, str]:
     """The sail the words name among those in sight: 'her' or nothing is the nearest sail
     her captain holds an enemy and may fight (`_enemy_to_engage`), refused in words with
     none; otherwise the sail the lookout's one reader of a sail named by words finds
@@ -632,7 +651,8 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     in words that listed a sixty-four in sight). Of two called by one name the guns are laid on
     the one that is not ours, and a name that only a ship surely ours answers to is refused
     (`Lookout.ours_so_called`). A struck ship is never the mark: named alone,
-    the order is refused, saying so."""
+    the order is refused, saying so. Not `given`, the words are read and no order is
+    (`Lookout.meant`)."""
     from freesail.world import relations as R
 
     world = world_of(ship)
@@ -642,12 +662,22 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     items = list(lookout.strangers(world, float(ship.heading)).get("items") or [])
     if not items:
         raise OrderError("There is no sail in sight to engage.")
+    mark = getattr(battery_of(ship), "target", None)
+
+    def struck(i: dict[str, Any]) -> bool:
+        v = R.ship_of(world, str(i["id"]))
+        return bool(v is not None and R._struck(v))
+
     want = words.lower().strip()
     for lead in ("the ", "a "):
         if want.startswith(lead) and want not in _HER:
             want = want[len(lead) :]
     if not want or words.lower() in _HER:
         pick = _enemy_to_engage(world, items)
+        if pick is None:
+            # the ship the guns are laid on already, whatever colours she shows: "engage the
+            # frigate" had asked which side, and bade him say 'engage her to starboard'
+            pick = next((i for i in items if str(i["id"]) == str(mark) and not struck(i)), None)
         if pick is None:
             seen = ", ".join(_name_of(world, i) for i in items)
             raise OrderError(
@@ -658,17 +688,18 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     ours = lookout.ours_so_called(words, world)
     if ours:
         raise OrderError(ours)
+    which, sail = lookout.meant(words, world, mark, given)
+    if which:
+        raise OrderError(which)  # never one of two that the words answer alike (fault 565)
     by_id = {str(i["id"]): i for i in items}
+    if sail is not None:
+        return str(sail.feature.modern), _name_of(world, by_id[str(sail.feature.modern)])
     named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world, True)]
     named = [i for i in named if str(i["id"]) in by_id]
     if not named:
         from freesail.world.ships import id_hidden
 
         named = [i for i in items if str(i["id"]).lower() == want and not id_hidden(str(i["id"]))]
-
-    def struck(i: dict[str, Any]) -> bool:
-        v = R.ship_of(world, str(i["id"]))
-        return bool(v is not None and R._struck(v))
 
     afloat = [i for i in named if not struck(i)]
     if afloat:
@@ -682,6 +713,21 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
     # the lookout's own refusal (the glass's and the hail's), each stranger with her quarter,
     # her bearing and her distance, so that none is listed in the words that would name her
     raise OrderError(lookout.sail_refusal(words, float(ship.heading), world))
+
+
+def names_nobody(words: str) -> bool:
+    """Whether the words of an order to engage name no sail of their own: "her", or none."""
+    return not words.strip() or words.lower().strip() in _HER
+
+
+def her_is(ship: Any, words: str) -> bool:
+    """Whether "her" is the sail that other words name, as the guns would be laid by each."""
+    if names_nobody(words):
+        return True
+    try:
+        return _mark(ship, "")[0] == _mark(ship, words)[0]
+    except OrderError:
+        return False
 
 
 def _enemy_to_engage(world: Any, items: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -730,6 +776,22 @@ def _name_of(world: Any, item: dict[str, Any]) -> str:
 
 
 # -- the standing intentions ---------------------------------------------------------------
+
+
+def _charge_said(verb_phrase: str, said: str) -> str:
+    """The words of the charge, where the order's own verb names it (package 149): 'double shot
+    the guns' and 'load double' are double shot, and were read as a bare 'load', round shot."""
+    if "double" not in verb_phrase.lower().replace("-", " ").split():
+        return said
+    rest = said.lower().strip()
+    for lead in ("shot the guns", "the guns", "with"):
+        rest = rest.removeprefix(lead).strip()
+    if not rest or _CHARGES.get(rest) in (Charge.ROUND, Charge.DOUBLE):
+        return "double"
+    raise OrderError(
+        f"Double shot is two round shot to a gun: say 'double shot the guns', or 'load with "
+        f"{rest}' for that alone."
+    )
 
 
 def _charge_of(said: str) -> Charge:

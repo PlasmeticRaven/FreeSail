@@ -1080,6 +1080,8 @@ armament:
         24-pounders, two long brass 18-pounders, four 12- and six 4-pounders, all brass, 49 seamen and
         22 soldiers); Salas 1833 p. 98, the weights; Adye 1804 p. 155, the patterns; Falconer 1780 (QUARTERS),
         the crews; the places judgement'
+      # Red, as a navy's are (the owner's V-g80): the San Josef, 'the Spanish national polacre-ship' (James vol. 3).
+      carriages: red
       guns:
       # The San Josef's 4-pounders, three a side either side of the 12s (JUDGEMENT on the places), brass of 1,410 libras (650 kg, 12.8 cwt: Salas), filed at Adye's 4 of 6 ft (12 cwt 1 qr); four men to the pair (Falconer).
       - id: gun.1.starboard
@@ -1274,6 +1276,8 @@ armament:
     spanish navy 1818:
       source: 'Winfield et al. 2023, pp. 1083-1086 (Angel de la Guarda, 1818: 2 x 12-pdr and 8 x 8-pdr,
         bronze); Salas 1833 p. 98, the weights; the places judgement'
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's Angel de la Guarda (Winfield et al. 2023).
+      carriages: red
       guns:
       # Angel de la Guarda's own 8-pounders, four a side (Winfield et al. 2023, pp. 1083-1086), brass of 2,600 libras (1,198 kg, 23.6 cwt: Salas; the long pattern, JUDGEMENT), filed at Adye's 9 of 7 ft (23 cwt), as the Diana's 8s; six men to the pair (Falconer's 9). Each gun's pounds as her navy named it (the owner's decision 9): a Spanish 24-pounder fires 24 Spanish pounds, about 24 1/3 English at the book's libra of 0.4608 kg (Winfield et al. 2023, pp. 41-46); James's English words for her fit are taken as her navy's calibres. Each filed at the Adye pattern of nearest weight, her bronze weight in her report.
       - id: gun.1.starboard
@@ -1436,6 +1440,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.0
+  file: data/ships/boat-launch-24.yaml
 # The jolly boat on deck (JUDGEMENT in the size), manned as a hull on the 16-ft yawl's file (package 82), as the merchant brig's.
 - id: jolly_boat
   kind: jolly boat

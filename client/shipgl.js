@@ -1277,6 +1277,72 @@
     return out;
   }
 
+  // -- the guns and the ports' lids as solid things (the owner's V-g51) -------------------------
+  //
+  // What projection.js gives of them (`gunSolid`, `lidSolid`: triangles in her own axes, each corner
+  // with its normal, and the ropes as lines) laid as the rest of her is. All of it is in this block;
+  // `laid` calls `solidly`, once.
+
+  // what was laid of a solid, by the triangles it was laid from: a gun has hundreds and seldom
+  // moves, so its vertices are kept while it stands, and only its figure's number is written anew
+  var solidsLaid = typeof WeakMap === "function" ? new WeakMap() : null;
+
+  /** The triangles `of` ([x, y, z, its normal's three, ...]) in the ink `ink` as fill vertices of the
+   *  figure numbered `num`, put on the end of `into`: closed all round, so lit as they stand and seen
+   *  from every way; heeled with her; cut at the water where `sea` is 1. */
+  function solidInto(into, of, ink, alpha, sea, num) {
+    var n = (of.length / 6) * FILL_FLOATS, o = into.n, key = [ink, alpha, sea].join(), kept = solidsLaid && solidsLaid.get(of);
+    if (!kept || kept.key !== key) {
+      var b = new Float32Array(n); // a fill vertex's layout is FILL_LAYOUT's
+      for (var i = 0, k = 0; i < of.length; i += 6, k += FILL_FLOATS) {
+        b[k] = of[i];
+        b[k + 1] = of[i + 1];
+        b[k + 2] = of[i + 2];
+        b[k + 3] = ink[0];
+        b[k + 4] = ink[1];
+        b[k + 5] = ink[2];
+        b[k + 6] = alpha;
+        b[k + 11] = sea;
+        b[k + 14] = of[i + 3];
+        b[k + 15] = of[i + 4];
+        b[k + 16] = of[i + 5];
+        b[k + 17] = SOLID;
+      }
+      kept = { key: key, laid: b };
+      if (solidsLaid) solidsLaid.set(of, kept);
+    }
+    if (o + n > into.a.length) {
+      var a = new Float32Array(Math.max(into.a.length * 2, o + n));
+      a.set(into.a.subarray(0, o));
+      into.a = a;
+    }
+    into.a.set(kept.laid, o);
+    for (var j = o + 13; j < o + n; j += FILL_FLOATS) into.a[j] = num;
+    into.n = o + n;
+  }
+
+  /** The figure `f`, drawn by its class as `st` and numbered `num`, laid as the solid it gives: into
+   *  `fill` its triangles, the dark of a gun's bore in its muzzle's edge's colour, and where `fine`
+   *  (her own ship and one near) into `stroke` its ropes. False where it gives none to lay, and its
+   *  plate is laid as any other figure's. */
+  function solidly(f, st, sea, num, fine, fill, stroke) {
+    var solids = f.solid(fine), ink = f.part === "muzzle" ? st.stroke : st.fill;
+    if (!solids) return false;
+    if (!ink) return true; // the stylesheet gives it no colour
+    solids.forEach(function (of) {
+      solidInto(fill, of, ink, ink[3] * st.opacity, sea, num);
+    });
+    (fine && f.ropes ? f.ropes() : []).forEach(function (rope) {
+      var s = styleOf("polyline", "gun rope " + rope.of), c = s.stroke;
+      if (!c) return;
+      for (var i = 0; i + 1 < rope.pts.length; i++) {
+        var a = rope.pts[i], b = rope.pts[i + 1]; // a stroke's layout is SEG_LAYOUT's
+        stroke.push([a[0], a[1], a[2], b[0], b[1], b[2], s.width, c[0], c[1], c[2], c[3] * s.opacity, 0, 0, 0, 0, 0, sea, 0, num, 0, 0, 0]);
+      }
+    });
+    return true;
+  }
+
   /** The figures numbered `idx` of `skeleton` as triangles and segments: {fill, stroke, clear,
    *  rods, rodList}, where `clear` holds the strokes drawn through (their opacity under one) and
    *  `rods` each spar as a round thing for the sun. `opts.noLines` leaves the lines out, and
@@ -1413,6 +1479,7 @@
         outline(ring, false, OUTLINE_LAYER, true);
         return;
       }
+      if (f.solid && solidly(f, st, sea, num, !opts.noLines && opts.guns !== "far", fill, stroke)) return;
       var pts = f.pts;
       if (!pts || pts.length < 2) return;
       var closed = c[0] === "polygon";
@@ -3487,6 +3554,17 @@
   // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
   // captain)
   var ROLL_NAMED_SHARE = 0.3;
+  // A ship rolls at her own pace, as a pendulum does: a wave as long in coming as her own roll or
+  // longer she goes with, and a shorter one she cannot follow (her period over the wave's, its own
+  // or as she meets it, the quicker: all of it followed under the first figure, none over the
+  // second, judgement). What the shorter ones give her goes into swings of her own period, so that
+  // her size is the engine's and her pace her own: before this she shook at each wave's pace,
+  // scaled up to the engine's size, a roll in 0.7 s in a calm for a frigate of 8.2 (the owner, 31
+  // December 2026: "every ship rolls very quickly and constantly, in almost any sea"). Her own
+  // swings come in runs that grow and die away, one every ROLL_RUN_S of the game's clock, each of
+  // a size and a phase by its number and the ship, so that every page and every view finds the
+  // same.
+  var ROLL_FOLLOWS = [1.0, 1.3], ROLL_RUN_S = 40;
 
   /** The seaway for the served sea (`served`, the snapshot's `seaway`) about her on `heading`
    *  (radians true) at `speed` through the water (m/s), or null with no sea to draw: a train is
@@ -3552,7 +3630,7 @@
       return { a: wv.a1 * tr.m, a1: wv.a1, train: wv.train, k: (w * w) / G_MS2, w: w, dh: [Math.cos(rel), Math.sin(rel)], ph: ph < 0 ? ph + 2 * Math.PI : ph };
     });
     var rollS = served.roll_period_s || 8;
-    var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed });
+    var her = responseOf(waves, { turn: 0, rollS: rollS, lengthM: sw.lengthM, speed: sw.speed, seed: 0 });
     var sig = sigOf(her, trains), rollRad = (served.roll_deg * Math.PI) / 180;
     sw.state = { t: t, trains: trains, waves: waves, her: her, rollS: rollS, rollRad: rollRad };
     sw.state.rollScale = sig.roll > 1e-9 ? rollRad / (MOTION_GAIN * sig.roll) : 0;
@@ -3562,10 +3640,11 @@
 
   /** A body's response to each wave (`a1`, `k`, `w`, `dh` in her axes, `train`) at her turn
    *  `body.turn` (its heading less hers), by its roll period, length and speed (m/s): per wave,
-   *  its slope across it to its roll (gain and lag) and its height to its heave, for its train a
-   *  metre high; and each train's share of the roll's and the heave's variance at that height. */
+   *  its slope across it to its roll (gain and lag), as far as she follows it, and its height to
+   *  its heave, for its train a metre high; and each train's share of the roll's and the heave's
+   *  variance at that height, and of the roll of her own (`vo`: what she does not follow). */
   function responseOf(waves, body) {
-    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {};
+    var wn = (2 * Math.PI) / Math.max(body.rollS || 8, 1), turn = body.turn || 0, out = [], vr = {}, vh = {}, vo = {};
     waves.forEach(function (wv) {
       var dx = wv.dh[0], dy = wv.dh[1];
       var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
@@ -3576,9 +3655,12 @@
       var roll = wv.a1 * wv.k * across * gain, heave = wv.a1 * share;
       vr[wv.train] = (vr[wv.train] || 0) + (roll * roll) / 2;
       vh[wv.train] = (vh[wv.train] || 0) + (heave * heave) / 2;
-      out.push({ roll: roll, lag: lag, heave: heave });
+      // (a short wave she overtakes slowly is short still, and does not carry her with it)
+      var quick = Math.max(r, wv.w / wn), past = Math.min(Math.max((quick - ROLL_FOLLOWS[0]) / (ROLL_FOLLOWS[1] - ROLL_FOLLOWS[0]), 0), 1);
+      vo[wv.train] = (vo[wv.train] || 0) + (past * roll * roll) / 2;
+      out.push({ roll: roll * Math.sqrt(1 - past), lag: lag, heave: heave });
     });
-    return { waves: out, vr: vr, vh: vh };
+    return { waves: out, vr: vr, vh: vh, vo: vo, wn: wn, seed: body.seed || 0 };
   }
 
   /** Significant roll and heave by the response `rs` at the trains' heights `trains`. */
@@ -3590,6 +3672,30 @@
       vh += m * m * rs.vh[name];
     });
     return { roll: 2 * Math.sqrt(vr), heave: 2 * Math.sqrt(vh) };
+  }
+
+  /** A number of a ship's own from the key she is served by (`viewer_ships`), ours being 0. */
+  function seedOf(key) {
+    var n = 7;
+    for (var i = 0; i < String(key || "").length; i++) n = (n * 31 + String(key).charCodeAt(i)) % 9973;
+    return n;
+  }
+
+  /** A ship's own swinging at game time `t` (s), at `wn` (radians a second), of variance one:
+   *  runs of ROLL_RUN_S that rise and fall across one another, their squares summing to one, the
+   *  phase of each told from its own middle, so that a period that changes by a little (her
+   *  stores, the water in her) moves it by a little however long the game has run. Each run's size
+   *  (from 0.37 of the mean to 1.52) and phase are of sequences that spread evenly, so that a
+   *  quarter of an hour has already her engine's size and she is never long without a lull. */
+  function ownSwing(t, wn, seed) {
+    var n = Math.floor(t / ROLL_RUN_S), x = 0, v = 0, half = Math.PI / (2 * ROLL_RUN_S);
+    for (var j = n; j <= n + 1; j++) {
+      var u = t - j * ROLL_RUN_S, k = (j % 9973) + seed, big = (k * 0.6180339887) % 1, turn = (k * k * 0.4142135624) % 1;
+      var a = 1.482 * (0.35 + 1.1 * big), th = wn * u + 2 * Math.PI * turn, w = half * u;
+      x += a * Math.cos(w) * Math.sin(th);
+      v += a * (wn * Math.cos(w) * Math.cos(th) - half * Math.sin(w) * Math.sin(th));
+    }
+    return { x: x, v: v };
   }
 
   /** A body's roll (radians, to starboard), heave (m) and roll's rate in the seaway `sw` as it is
@@ -3604,6 +3710,15 @@
       rate -= m * x.roll * Math.cos(th + x.lag) * we;
       heave += m * x.heave * Math.cos(th);
     });
+    var own = 0;
+    Object.keys(rs.vo).forEach(function (name) {
+      own += st.trains[name].m * st.trains[name].m * rs.vo[name];
+    });
+    if (own > 0) {
+      var swing = ownSwing(st.t, rs.wn, rs.seed);
+      roll += Math.sqrt(own) * swing.x;
+      rate += Math.sqrt(own) * swing.v;
+    }
     return { roll: roll * st.rollScale, heave: heave * st.heaveScale, rate: rate * st.rollScale };
   }
 
@@ -3655,10 +3770,11 @@
   }
 
   /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`,
-   *  `heading` (hers less the followed ship's), `rollS`, `lengthM` and `speed`; at her scale. */
+   *  `heading` (hers less the followed ship's), `rollS`, `lengthM`, `speed` and `key` (by which
+   *  no two of a squadron swing in step); at her scale. */
   function ridingAt(sw, o, t) {
     var st = stateAt(sw, t);
-    var rs = responseOf(st.waves, { turn: o.heading || 0, rollS: o.rollS, lengthM: o.lengthM, speed: o.speed });
+    var rs = responseOf(st.waves, { turn: o.heading || 0, rollS: o.rollS, lengthM: o.lengthM, speed: o.speed, seed: seedOf(o.key) });
     return motionAt(sw, rs, o.at, st);
   }
 
@@ -3750,6 +3866,9 @@
       }
       reach = Math.max(reach, half + Math.max(Math.abs(mid[0]), Math.abs(mid[1])));
     });
+    // the marks and the dangers in sight, laid with the land they stand on (package 155, marks.js)
+    var marked = root.ShipMarks ? root.ShipMarks.lay(served, fill, TWO_SIDED) : null;
+    if (marked) top = Math.max(top, marked.top), reach = Math.max(reach, marked.reach);
     var frame = [];
     [-reach, reach].forEach(function (x) {
       [-reach, reach].forEach(function (y) {
@@ -4107,7 +4226,7 @@
     }
     var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
     var flashes = opts.mode ? [] : (opts.flashes || [])
-      .slice()
+      .concat(root.ShipMarks ? root.ShipMarks.glowsOf(opts, heel) : [])
       .sort(function (a, b) { return b.strength - a.strength; })
       .slice(0, MAX_GLOWS)
       .map(function (f) { return { at: heeled(f.at, hc, hs, 0), radius: f.radius, strength: FLASH_K * f.strength, colour: f.colour, glowOnly: !!f.glowOnly }; });
