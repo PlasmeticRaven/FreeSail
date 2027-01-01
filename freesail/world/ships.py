@@ -1022,6 +1022,11 @@ class Vessel:
         from freesail.world.brains import PLAYER_ID
         from freesail.world.hulls import players_id
 
+        # one gone behind the land is steered for where she would be by her last seen course and
+        # way, never by the truth (package 154)
+        reckoned = self.brain.reckoned(target_id, int(world.clock.tick)) if self.brain else None
+        if reckoned is not None:
+            return reckoned
         # the game's first hull is the player's ship until he takes command of another
         # (package 60): after it, a chase of hers steers for her own body, not his new ship
         if target_id == PLAYER_ID and players_id(world) == PLAYER_ID:
@@ -2535,6 +2540,19 @@ class Vessels:
             )
         items.sort(key=lambda s: s["estimate_m"])
         return items
+
+    def shut_in(self, world: Any, pos: Any, eye_m: float, vessel_id: str) -> bool:
+        """Whether the land, and not the horizon or the weather, hides a vessel now from an eye at
+        `pos` (package 154): asked of one who was in sight the minute before."""
+        o = self.get(vessel_id)
+        if o is None or o.done or pos is None:
+            return False
+        conditions = getattr(world, "conditions", None)
+        vis_nm = float(conditions.visibility_nm) if conditions is not None else None
+        nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
+        ground, tide_m = _ground_and_tide(world)
+        seen = sees(eye_m, o, nm, vis_nm, str(world.daylight), pos, ground, tide_m)
+        return seen == SHUT_IN
 
     def spoke(self, a: Vessel, b_id: str) -> None:
         """Two sail within hail of one another, one of them speaking the other (package

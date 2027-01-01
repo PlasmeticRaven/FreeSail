@@ -16,7 +16,17 @@ from typing import Any
 from freesail.world.chart import HEIGHT_TILE_CELLS, HEIGHT_UNIT_M, NIGHT_LAND_NM
 from freesail.world.geo import HORIZON_NM_PER_ROOT_METRE, horizon_nm
 
-__all__ = ["BEYOND", "SHUT_IN", "TOPSAILS", "WHOLE", "Ground", "ground_of", "reach_nm", "sees"]
+__all__ = [
+    "BEYOND",
+    "SHUT_IN",
+    "SHUT_IN_S",
+    "TOPSAILS",
+    "WHOLE",
+    "Ground",
+    "ground_of",
+    "reach_nm",
+    "sees",
+]
 
 # What an eye has of another ship.
 BEYOND = "beyond"  # past the horizon, the weather's sight, the night's mile or her own limit
@@ -27,6 +37,10 @@ SHUT_IN = "shut in"  # within the reach, and the land stands over her masthead
 # Two heights see each other at `HORIZON_NM_PER_ROOT_METRE` times the sum of their roots, so the
 # sea's curve drops d * d / DROP metres in d miles.
 DROP = HORIZON_NM_PER_ROOT_METRE**2
+
+# A ship that goes behind the land is shut in, not lost: whoever had her in sight holds her so for
+# this long (judgement: half an hour, the lookout's own `LOOKOUT_REPEAT_MIN`).
+SHUT_IN_S = 1800
 
 # The heights read: the 3-second layer, whose piece is a whole region's; and its two coarser
 # levels, each cell the greatest height in it, so that a line which clears one clears the ground

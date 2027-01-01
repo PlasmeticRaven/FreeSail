@@ -758,6 +758,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
     "the chart: `World.chart` and `Lookout.chart` are left out and loaded again by region": (
         "freesail.world.chart.Chart",
         "freesail.world.chart.HeightLayer",
+        "freesail.world.sight.Ground",
         "freesail.world.chart.LandHeights",
         "freesail.world.chart.Level",
     ),

@@ -77,6 +77,7 @@ from freesail.world.geo import (
     parse_position,
 )
 from freesail.world.service import free_intent_role
+from freesail.world.sight import SHUT_IN_S
 
 if TYPE_CHECKING:
     from freesail.world.regimes import BerthFigures
@@ -173,6 +174,8 @@ ACTOR_PREFIX = "captain's rule "
 # anchor let go at tick 0 is brought up in a minute or two) have taken effect before he
 # reads where she is (judgement).
 JUDGE_EVERY_S = 60
+# what he keeps of the stranger in hand against her going behind the land (package 154)
+IN_MIND = "in mind"
 JUDGE_FIRST_S = 300
 
 # A whole lateen's practice and its board on the bad hand (package 90, A1c; the lead's ruling of
@@ -2328,6 +2331,64 @@ class Judgement:
     def _unspoken(self, p: Perception) -> list[dict[str, Any]]:
         return [s for s in p.strangers if not self._spoken(s)]
 
+    def _watch_the_land(self, p: Perception) -> None:
+        """The stranger in hand kept in mind (package 154): where she was, her head and her way
+        at each look that has her; and when the land comes between, that it is the land, so that
+        she is shut in and not lost for `sight.SHUT_IN_S`. What becomes of her behind it, whether
+        she is there still or gone over the horizon beyond, he is not told."""
+        sid, held = self._stranger, self._business.get(IN_MIND)
+        if sid is None:
+            self._business.pop(IN_MIND, None)
+            return
+        sid = str(sid)
+        vessels = getattr(self.world, "vessels", None)
+        vessels = getattr(vessels, "sea", vessels)  # a crewed hull's view of the one sea
+        if any(str(s.get("id") or "") == sid for s in p.strangers):
+            body = vessels.get(sid) if vessels is not None else None
+            if body is not None:
+                at = body.position
+                self._business[IN_MIND] = {
+                    "id": sid,
+                    "tick": p.tick,
+                    "at": (at.lat_deg, at.lon_deg),
+                    "heading_deg": float(body.heading_deg),
+                    "speed_kn": float(body.speed_kn),
+                    "shut_in": False,
+                }
+            return
+        if not held or held["id"] != sid:
+            self._business.pop(IN_MIND, None)
+        elif not held["shut_in"] and p.tick - held["tick"] <= 2 * JUDGE_EVERY_S:
+            # the first look without her: why, once
+            pos, eye_m = self._lookouts_eye()
+            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid)
+
+    def _lookouts_eye(self) -> tuple[Any, float]:
+        """Where her lookout looks from: her place and his eye over the water."""
+        vessel, look = getattr(self, "vessel", None), getattr(self.world, "lookout", None)
+        if vessel is not None:
+            return vessel.position, vessel.eye_m
+        return getattr(self.world, "position", None), float(getattr(look, "height_of_eye_m", 0.0))
+
+    def _shut_in(self, sid: Any, tick: int) -> dict[str, Any] | None:
+        """What he has in mind of a ship shut in behind the land, while he looks for her to open;
+        None for one in sight, lost, or never his."""
+        held = self._business.get(IN_MIND)
+        if not held or not held["shut_in"] or held["id"] != str(sid):
+            return None
+        return held if tick - held["tick"] < SHUT_IN_S else None
+
+    def reckoned(self, sid: Any, tick: int) -> tuple[Position, float, float] | None:
+        """Where a ship shut in behind the land would be by her last seen course and way, with
+        that way in metres a second east and north; None for any other."""
+        held = self._shut_in(sid, tick)
+        if held is None:
+            return None
+        ms, rad = units.knots_to_ms(held["speed_kn"]), math.radians(held["heading_deg"])
+        east, north = ms * math.sin(rad), ms * math.cos(rad)
+        since = tick - held["tick"]
+        return Position(*held["at"]).advanced(east * since, north * since), east, north
+
     def _read_trend(self, p: Perception) -> str:
         """The weather's trend (package 45, Part B item 6): "worsening" when the glass is
         falling fast or the wind has risen by a force (`worsening_wind_kn`) within the
@@ -2664,6 +2725,8 @@ class Judgement:
         if name == "stranger lost":
             if self._stranger is None:
                 return not p.strangers
+            if self._shut_in(self._stranger, p.tick) is not None:
+                return False  # behind the land: he stands on, and looks for her to open
             return not any(
                 s.get("id") == self._stranger and not self._spoken(s) for s in p.strangers
             )
@@ -3489,6 +3552,7 @@ class Captain(Judgement):
         events = [world.log[i] for i in range(self._seen_log, len(world.log))]
         self._seen_log = len(world.log)
         p = Perception.read(world)
+        self._watch_the_land(p)
         self._read_trend(p)
         of_a_set = bool(getattr(getattr(world, "vessel", None), "squadron", ""))
         if self._business.get("parted") and self.state == "in company":
@@ -3506,6 +3570,7 @@ class Captain(Judgement):
             self._enter(self._first_state(p))
         self._transitions(p)
         self._work(p, events)
+        self._watch_the_land(p)  # one taken in hand this minute
         if self.state not in ("engaging", "struck"):
             self._rule_of_the_road(p)  # no giving way to an enemy in action (package 70)
         # the signals (package 71): what his people read this minute answered and obeyed,

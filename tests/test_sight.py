@@ -267,3 +267,103 @@ def test_truth_7_1157_the_coarse_levels_answer_as_the_ground_walked_whole():
         shut += got == sight.SHUT_IN
         assert got == want, (a, b, eye, head, tide, most)
     assert shut >= 3
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-1158: a captain whose chase goes behind a head
+# ---------------------------------------------------------------------------
+
+OFF_THE_POINT = (49.90, -5.14)  # open of the Lizard from the west of it
+BEHIND_IT = (49.99, -5.10)
+
+
+def _a_chase(monkeypatch, state="chasing"):
+    """A French brig-sloop to the west of the Lizard with a British schooner in hand, each held
+    where the scene puts her, the far brain alone and the player's ship leagues away."""
+    from freesail.world import crews
+
+    monkeypatch.setattr(crews, "CREWED_CAP", 0)
+    w = _world()
+    ships = []
+    for name, kind, nation in (
+        ("Renard", "brig-sloop", "france"),
+        ("Betsey", "schooner", "britain"),
+    ):
+        w.vessels.serial += 1
+        spec = {
+            "description": kind,
+            "name": name,
+            "nation": nation,
+            "position": Position(49.60, -5.9 if name == "Renard" else -5.0),
+            "goal": "bound for Brest",
+            "intent": "bound for Brest",
+        }
+        ships.append(w.vessels.add(S.vessel_from_spec(w, spec, w.vessels.serial)))
+    his, chase = ships
+    his.brain.state, his.brain.planned = state, True
+    his.brain._stranger = chase.id
+    return w, his, chase
+
+
+def _minutes(w, his, chase, at, n):
+    """`n` of his looks with her at a place, he where he was and both held there."""
+    for _ in range(n):
+        his.position, chase.position = Position(*WEST_OF_THE_LIZARD), Position(*at)
+        chase.heading_deg, chase.speed_kn = 90.0, 6.0
+        w.clock.tick += 60
+        his.brain.tick()
+
+
+@pytest.mark.parametrize("state", ["chasing", "evading"])
+def test_truth_7_1158_a_ship_behind_a_head_is_shut_in_and_not_lost(monkeypatch, state):
+    """For thirty minutes he holds her, chased or run from, and steers for where she would be;
+    opened again within them she is the same ship; after them she is lost."""
+    w, his, chase = _a_chase(monkeypatch, state)
+    _minutes(w, his, chase, OFF_THE_POINT, 2)
+    assert his.brain.state == state and his.brain._stranger == chase.id
+    _minutes(w, his, chase, BEHIND_IT, 10)
+    assert his.brain.state == state and his.brain._stranger == chase.id
+    # where she would be: east of her last place by ten minutes at six knots, not where she is
+    place, east, north = his._target_of(w, chase.id)
+    assert place.lat_deg == pytest.approx(OFF_THE_POINT[0], abs=1e-3)
+    assert place.lon_deg > OFF_THE_POINT[1] and abs(place.lat_deg - BEHIND_IT[0]) > 0.05
+    run = bearing_and_distance(Position(*OFF_THE_POINT), place)[1]
+    assert run == pytest.approx(units.knots_to_ms(6.0) * 600, rel=0.01)
+    assert (east, north) == (pytest.approx(units.knots_to_ms(6.0)), pytest.approx(0.0, abs=1e-6))
+    # she opens: the truth again, and no state left or entered meanwhile
+    entered = len(his.brain.history)
+    _minutes(w, his, chase, OFF_THE_POINT, 1)
+    assert his._target_of(w, chase.id)[0] == chase.position
+    assert his.brain.state == state and len(his.brain.history) == entered
+    # behind it again, and she does not open: held to the thirtieth minute and no longer
+    _minutes(w, his, chase, BEHIND_IT, 29)
+    assert his.brain._stranger == chase.id and his.brain.state == state
+    _minutes(w, his, chase, BEHIND_IT, 1)
+    assert his.brain._stranger is None and his.brain.state == "on passage"
+
+
+def test_a_ship_gone_over_the_horizon_is_lost_as_she_was(monkeypatch):
+    w, his, chase = _a_chase(monkeypatch)
+    _minutes(w, his, chase, OFF_THE_POINT, 2)
+    _minutes(w, his, chase, (49.0, -5.1), 1)
+    assert his.brain._stranger is None and his.brain.state == "on passage"
+
+
+def test_a_commodore_has_not_lost_an_enemy_shut_in_behind_the_land(monkeypatch):
+    """His book's signal for an enemy in sight is rearmed by `enemy lost`: not while she is shut
+    in, and after thirty minutes again."""
+    from freesail.world.squadrons import Squadron
+
+    w, his, chase = _a_chase(monkeypatch)
+    his.position, chase.position = Position(*WEST_OF_THE_LIZARD), Position(*OFF_THE_POINT)
+    sq = SimpleNamespace(commander=his.id)
+    assert not Squadron._enemies_shut_in(sq, w, [chase.id])  # in sight
+    chase.position = Position(*BEHIND_IT)
+    for _ in range(29):
+        w.clock.tick += 60
+        assert Squadron._enemies_shut_in(sq, w, [])
+    w.clock.tick += 60
+    assert not Squadron._enemies_shut_in(sq, w, [])
+    Squadron._enemies_shut_in(sq, w, [chase.id])
+    chase.position = Position(49.0, -5.1)  # over the horizon, no land between
+    assert not Squadron._enemies_shut_in(sq, w, [])
