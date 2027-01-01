@@ -833,6 +833,11 @@ def test_the_side_he_has_taken_of_a_danger_he_keeps_to():
     w.dealings.conn_bearing = math.radians(337.5)  # as he has her: the rock to starboard
     course = math.degrees(w.dealings._clear_of_it(off_the_rock, line, kept))
     assert course == pytest.approx(345.0, abs=1.0)
+    # and two cables from it, by half a cable where no course on that side passes his whole berth
+    passing, line = _from_the_anchorage("cadiz", -349.0, 498.0), math.radians(261.1)
+    w.dealings.conn_bearing = math.radians(322.8)
+    course = math.degrees(w.dealings._clear_of_it(passing, line, math.radians(238.6)))
+    assert 283.0 < course < 352.0
 
 
 def test_a_danger_beyond_the_end_of_her_cast_reaches_back_over_it_and_the_stream_is_allowed_for():

@@ -2640,16 +2640,18 @@ class Dealings:
         by points from two to eight and the side of `kept` first, that gives her a clear run; `kept`
         where none does. In the bight at Gaeta she was steered two points off towards the deeper
         water, which lay beyond the spit, and struck on it (standard case 7). The side he has taken
-        of it he keeps to while he can: off the Diamante at Cádiz he put her from NNW to S by W and
-        back again, and ashore."""
+        of it he keeps to while he can, by half a cable where he has no more: off the Diamante at
+        Cádiz, two cables from it and passing, he put her from NNW to S by W, and ashore."""
         taken = self.conn_bearing
         holds = taken is not None and abs(units.wrap_pi(taken - line)) >= 1.5 * units.POINT
         side = math.copysign(units.POINT, units.wrap_pi((taken if holds else kept) - line))
-        off, sides = range(2, 9), (1, -1)
-        by_turns = [n * k for n in off for k in sides]
-        for points in [n * k for k in sides for n in off] if holds else by_turns:
+        off, close = range(2, 9), (PILOT_CONN_AT_MARK_M,)
+        tries: list[tuple[int, tuple[float, ...]]] = [(n * k, ()) for n in off for k in (1, -1)]
+        if holds:
+            tries = [(n, berth) for berth in ((), close) for n in off] + [(-n, ()) for n in off]
+        for points, berth in tries:
             course = units.wrap_2pi(line + points * side)
-            if self._run_clear(pos, math.degrees(course), PILOT_CASTING_M):
+            if self._run_clear(pos, math.degrees(course), PILOT_CASTING_M, *berth):
                 return course
         return kept
 
