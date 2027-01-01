@@ -21064,3 +21064,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The view's reader's early word on the boats' files: the same lists the builder found; nothing against the game.** In 516's entry.
 - **For the ships session:** nothing new; nudge 933 stands.
 - Next free fault: 595. Next free truth: 7-1204.
+
+#### Nudge 935 (1 January 2027, 05:51 UTC): TWO NAMED (577's MEND; 569); STAGE 13: TWO SHARDS OF SIX GREEN; FAULTS 595 TO 602
+
+- **Stage 13: shards 4 and 1 are read green (2,492 passed and 4 xfailed; 2,539 passed); four still run.**
+- **Package 148's carried fault 577 is named: ca4c137ff315ba5dd622dc57fc1003479b4002b4** (a station a replay has made ahead of its time holds no seat yet). The door's reader and the view's reader. It does not join above stage 13 (its own builder's 119e6d63b, in `seats.py`): a join is named when stage 13 is on the trunk. In 577's entry. The builder's answer on 580: the owner's saves lose nothing at a load; in 580's entry.
+- **Package 134's carried fault 569 is named: 569ca76b0d72524750ca59be8f6f6a74e081494d** (a far captain's glasses kept across the marks of his track); not to merge alone. The chart's reader and player A. Ruled: Falmouth's `in` track mended in the same stage; truth 7-155's seed allowed with the fault behind it numbered. In 569's and 566's entries.
+- **Package 154's f9c2b7f36 is passed by the officer's reader;** a second read by the chart's reader, then stage 14 with 4bf28458b.
+- **Carried faults 595 to 602, numbered:** 595 and 596 (package 148: stations made ahead read as held outside the seats; a budget of half an hour taken as none); 597 to 602 (package 134, the trunk's far captains: the cutter that runs past her commodore; the pilot's hail; no room to wear; a lighthouse as land; the offing; the hand lead).
+- **For the ships session:** nothing new; nudge 933 stands.
+- Next free fault: 603. Next free truth: 7-1204.

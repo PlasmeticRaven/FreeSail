@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 101 | 79 | 51 | 35 | 133 |  | 399 |
+| OPEN | 102 | 86 | 51 | 35 | 133 |  | 407 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 169 | 86 | 51 | 38 | 135 | 115 | 594 |
+| **All** | 170 | 93 | 51 | 38 | 135 | 115 | 602 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -631,6 +631,14 @@
 | 592 | a refused `seat:` replays with another reason (the log's digest differs) | OPEN | package 148 (with 591 if of the same lines) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader, on the trunk) |
 | 593 | a leaving said after the program is started again from the closing's save is written in no game; a new program of the same model has the deck again | OPEN | package 152 (a small hash above a1133bbe6, merged with it) | 8b |  | entry says (numbered by the lead, 1 January; the builder's own open edge) |
 | 594 | a launch that touched and came off lies a cable from the ship for over an hour though ordered alongside | OPEN | package 151 | 8c |  | entry says (numbered by the lead, 1 January; player B; older) |
+| 595 | a station made ahead by a replay is read as held in six places outside the seats (by reading) | OPEN | package 148 (after 580) | 8c |  | entry says (numbered by the lead, 1 January; package 148, by reading) |
+| 596 | `seat: ... for half hours` is taken as a budget of 0 hours and stood down at the first look | OPEN | package 148 (small) | 8c |  | entry says (numbered by the lead, 1 January; package 148) |
+| 597 | a cutter ahead of her station with nothing left to shorten runs past her commodore (truth 7-155's seed) | OPEN | package 134 (with 492's pace rule) | 8b |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 598 | the pilot's hail is not answered by a captain who is beating | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 599 | the helm finds no room to wear and a captain on passage does not notice for up to an hour | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 600 | by night a lighthouse counts as land in sight, so a captain asks the chart for no rock ahead | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 601 | the beating book's offing fires the moment it is loaded and can put her on the tack that stands in | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
+| 602 | a hand lead's cast is taken for the deep-sea cast a captain brought her to for | OPEN | package 134 | 8c |  | entry says (numbered by the lead, 1 January; package 134; the trunk's) |
 
 ## List 1: open, with nobody
 
