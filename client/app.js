@@ -560,7 +560,8 @@
   function fromWords() {
     var stand = standNow() || {};
     if (stand.place === "tops") return "from her " + (stand.mast || "fore").split(".")[0] + " top";
-    return { deck: "from her forecastle", masthead: "from her masthead" }[stand.place] || "from her deck";
+    var said = { deck: "from her forecastle", masthead: "from her masthead", "stern sheets": "from her stern sheets" };
+    return said[stand.place] || "from her deck";
   }
 
   /** Where the player stands to look from, or null where the ship is not seen from it. */

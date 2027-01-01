@@ -159,6 +159,7 @@ FROM = {
     "deck": "from her forecastle",
     "tops": "from her {mast} top",
     "masthead": "from her masthead",
+    "stern sheets": "from her stern sheets",
 }
 
 

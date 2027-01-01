@@ -23,6 +23,8 @@ EYES: dict[str, str] = {
     "tops": "tops",
     "masthead": "masthead",
 }
+# A manned boat has one place to look from, whatever it is called aboard a ship
+IN_A_BOAT = "stern sheets"
 
 
 @dataclass(frozen=True)
@@ -76,10 +78,14 @@ def served(world: Any, stand: Stand | None) -> dict[str, Any] | None:
     """The stand as the views are served it: {place (`EYES`); in the tops `mast`, the foremost lower
     mast whose top stands, and at the masthead `mast` and `eye_m` (the lookout's height above the
     water)}; None where the ship is not seen from it. With every top gone by the board nobody is in
-    one, and he sees her from the quarterdeck."""
+    one, and he sees her from the quarterdeck. In a manned boat it is her stern sheets."""
     place = EYES.get(stand.place) if stand is not None else None
     if place is None:
         return None
+    from freesail.world.movement import is_boat_hull
+
+    if is_boat_hull(world):
+        return {"place": IN_A_BOAT}
     if place == "tops":
         from freesail.world.places import tops_standing
 

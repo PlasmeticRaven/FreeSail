@@ -2729,13 +2729,10 @@
     // under the stroke and lifted along the side lying on the oars; laid in, none is drawn.
     var oars = snapshot && snapshot.oars;
     if (oars && oars.out && oars.number > 0) {
-      var perSide = Math.ceil(oars.number / 2);
-      var span = (hull.length_waterline_m || 8) * 0.55;
       var pulling = oars.manned > 0 && oars.stroke > 0;
       for (var oi = 0; oi < oars.number; oi++) {
         var oarSide = oi % 2 === 0 ? 1 : -1;
-        var slot = Math.floor(oi / 2);
-        var ox = perSide > 1 ? span * (0.5 - slot / (perSide - 1)) : 0;
+        var ox = oarAt(hull, oi, oars.number);
         var hb = profile ? drawnSideAt(hull)(ox, deck) : beam / 2;
         var loom = v(ox, oarSide * (hb - 0.25), deck + 0.05);
         var blade = pulling
@@ -2854,7 +2851,63 @@
    *  `breadth_m`, which §5.2 requires of every profile), else null. */
   function drawnProfile(hull) {
     var p = hull && hull.profile;
-    return p && p.rail_m && p.rail_m.length && p.breadth_m && p.breadth_m.length ? p : null;
+    if (!(p && p.rail_m && p.rail_m.length && p.breadth_m && p.breadth_m.length)) return null;
+    return hull.open ? openProfile(hull, p) : p;
+  }
+
+  /** An open boat's (`hull.open`): her floor as she is drawn, at her boards' height over the water
+   *  (BOAT_BOARDS, the boat astern's own) where her file has it lower. In life it lies below the
+   *  water round her, and here the sea would be drawn inside her. Her mast stands on it. */
+  function openProfile(hull, p) {
+    if (!hull.openDrawn) {
+      var least = BOAT_BOARDS * hull.length_waterline_m, decks = {};
+      Object.keys(p.decks_m || {}).forEach(function (w) {
+        decks[w] = p.decks_m[w].map(function (q) { return [q[0], Math.max(q[1], least)]; });
+      });
+      hull.openDrawn = Object.assign({}, p, { decks_m: decks });
+    }
+    return hull.openDrawn;
+  }
+
+  // a thwart's height, the share of the way from her boards to her rail; its breadth fore and aft
+  // and the stern sheets', shares of her length; how far before his oar a man sits, metres; and
+  // where the hindmost oar, the stern sheets and an eye in them are (judgement)
+  var THWART_RISE = 0.6, THWART_OF_LENGTH = 0.024, SHEETS_OF_LENGTH = 0.07, BEFORE_OAR_M = 0.3;
+  var SHEETS_FROM_STERN = 0.07, EYE_IN_SHEETS_M = 1.2, SHEETS_BESIDE = 0.45;
+
+  /** The middle of a boat's stern sheets along her, metres from amidships. */
+  function sternSheets(hull) {
+    return -hull.length_waterline_m * (0.5 - SHEETS_FROM_STERN);
+  }
+
+  /** The place of a boat's `i`th oar of `n` along her: two and two, the foremost first. */
+  function oarAt(hull, i, n) {
+    var pairs = Math.ceil(n / 2), span = (hull.length_waterline_m || 8) * 0.55;
+    return pairs > 1 ? span * (0.5 - Math.floor(i / 2) / (pairs - 1)) : 0;
+  }
+
+  /** An open boat's thwarts and her stern sheets, each a plank from side to side; [] for a ship. */
+  function thwartFigures(hull) {
+    var p = hull.open && drawnProfile(hull);
+    if (!p) return [];
+    var L = hull.length_waterline_m, n = hull.open.oars || 0, figs = [];
+    function plank(x, fore) {
+      var b = deckAt(p, x), z = b === null ? 0 : b;
+      z += THWART_RISE * (lineAt(p.rail_m, x) - z);
+      function edge(at, sign) {
+        // her side between the water's half-breadth and the rail's, at the plank's height
+        var q = z / lineAt(p.rail_m, at), lo = lineAt(p.breadth_m, at, 1), hi = lineAt(p.breadth_m, at, 2);
+        return v(at, sign * DECK_SHARE * (lo + Math.min(Math.max(q, 0), 1) * (hi - lo)), z);
+      }
+      var a = x - fore / 2, b2 = x + fore / 2;
+      figs.push({
+        kind: "hull", part: "deck", cls: "strip", deck: "thwart", outward: v(0, 0, 1),
+        pts: [edge(a, 1), edge(b2, 1), edge(b2, -1), edge(a, -1)],
+      });
+    }
+    for (var i = 0; i < n; i += 2) plank(oarAt(hull, i, n) + BEFORE_OAR_M, THWART_OF_LENGTH * L);
+    plank(sternSheets(hull), SHEETS_OF_LENGTH * L);
+    return figs;
   }
 
   /** The value at `x` of a line of [x, value, ...] points, x increasing: straight between two
@@ -2967,6 +3020,13 @@
     return figs;
   }
 
+  /** In an open boat the eye is a man's who sits in her stern sheets, to one side or the other of
+   *  her middle line, so that he looks along her sail and not into it. */
+  function sheetsStand(hull, p) {
+    var x = sternSheets(hull), half = lineAt(p.breadth_m, x, 2), on = deckAt(p, x);
+    return { at: [x, 0, (on || 0) + EYE_IN_SHEETS_M], half: half, beside: SHEETS_BESIDE * half };
+  }
+
   /** Where the eye stands in the view from her deck (a pilot; the owner, V-g61: "at head height on
    *  the quarterdeck, approximately where a wheel might be, or slightly abaft the middle of the
    *  ship"): {at: [x, 0, z] in her own axes, `EYE_ABOVE_DECK_M` over the deck there; half: her half
@@ -2976,6 +3036,7 @@
    *  where she has one, to look astern over what hides it from her quarterdeck. */
   function deckStand(graph, poop) {
     var hull = graph.hull, p = drawnProfile(hull), decks = (p && p.decks_m) || {}, x, z;
+    if (hull.open && p) return sheetsStand(hull, p);
     var ends = function (w) {
       var d = decks[w];
       return d && d.length ? [d[0][0], d[d.length - 1][0]] : null;
@@ -3002,6 +3063,7 @@
    *  beside it (`beside`, how far from her middle line); and high enough to look over her bows. */
   function forecastleStand(graph) {
     var hull = graph.hull, p = drawnProfile(hull), decks = (p && p.decks_m) || {};
+    if (hull.open && p) return sheetsStand(hull, p);
     var fc = decks.forecastle, up = decks.upper, L = hull.length_waterline_m;
     var a = up && up.length ? up[0][0] : -L / 2, b = up && up.length ? up[up.length - 1][0] : L / 2;
     var x = fc && fc.length ? (fc[0][0] + fc[fc.length - 1][0]) / 2 : b - FORECASTLE_SHARE * (b - a);
@@ -3897,7 +3959,7 @@
         });
         function edge(x, sign) {
           var z = lineAt(d.pts, x);
-          return v(x, sign * DECK_SHARE * H.hbAt(x, z), z);
+          return v(x, sign * (hull.open ? 1 : DECK_SHARE) * H.hbAt(x, z), z); // a boat's to her plank
         }
         for (var j = 0; j + 1 < xs.length; j++) {
           var xa = xs[j], xb = xs[j + 1];
@@ -3906,6 +3968,8 @@
           figs.push({ kind: "hull", part: "deck", cls: "strip", deck: d.word, pts: plank, sortBias: DECK_BEHIND_M, outward: faceOut(plank, 0) });
         }
       });
+
+    figs.push.apply(figs, thwartFigures(hull));
 
     // the bottom along the low line where it runs from the stern's cut to the stem's
     for (var c = H.bottom[0]; c < H.bottom[1]; c++) {
@@ -4107,7 +4171,9 @@
       if (cap.length > 1) figs.push({ kind: "hull", part: "bulkhead", pts: cap.concat(cap.slice().reverse().map(across)) });
     }
     figs.forEach(function (f) {
-      f.sea = true;
+      // an open boat's boards and thwarts are dry: rolled under the water's level they are still
+      // seen, within her sides, and not the sea in their place
+      f.sea = !(hull.open && f.part === "deck");
     });
     if (FORM_HULLS) FORM_HULLS.set(served, figs);
     return figs;
@@ -4970,6 +5036,7 @@
   // §12.3 (judgement; question 7)
   var FLAG_DROOP_DEG = 15;
   var ENSIGN_STAFF_M = 2.5;
+  var BOAT_STAFF_OF_LENGTH = 0.2; // an open boat's, a share of her length (judgement)
   var ENSIGN_STAFF_RAKE_DEG = 15;
   var JACKSTAFF_M = 1.5;
   var ENSIGN_FLY_OF_BEAM = 0.5;
@@ -5390,7 +5457,8 @@
     if (word === "staff") {
       var t = taffrail(hull);
       var rake = (ENSIGN_STAFF_RAKE_DEG * Math.PI) / 180;
-      return add(t, v(-Math.sin(rake) * ENSIGN_STAFF_M, 0, Math.cos(rake) * ENSIGN_STAFF_M));
+      var long = hull.open ? BOAT_STAFF_OF_LENGTH * hull.length_waterline_m : ENSIGN_STAFF_M;
+      return add(t, v(-Math.sin(rake) * long, 0, Math.cos(rake) * long));
     }
     if (word === "jackstaff") {
       var bs = graph.spars.filter(function (s) {
@@ -5496,6 +5564,10 @@
       var at = flagPlace(graph, hull, spars, flag.place);
       if (!at) return;
       if (flag.place.indexOf("rigging") >= 0) at = v(at[0], weather * at[1], at[2]);
+      if (hull.open && flag.place === "peak" && !peakGaff(graph, spars)) {
+        // a boat's ensign on its staff, shipped at her transom
+        figs.push({ kind: "spar", id: "ensign.staff", cls: "staff", state: "sound", pts: [taffrail(hull), at] });
+      }
       drawFlag(flag, at, flagSize(hull, graph, flag), "flag." + n, (flag.words || flag.name) + ", at the " + flag.place);
     });
     // package 102 (step 3): the signals flying on her own ship (`snapshot.hoists`), each

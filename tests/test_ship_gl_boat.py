@@ -379,3 +379,71 @@ def test_the_view_follows_the_boat_he_is_in_and_draws_her_sail(gl_browser, tmp_p
         pg.close()
     finally:
         game.close()
+
+
+# the boat he is in, from her skeleton: her boards and thwarts, her mast's foot, her ensign's staff
+# and her oars
+OPEN_BOAT = """() => {
+  const S = window.FreeSailApp.state;
+  const F = window.Projection.buildSkeleton(S.ship, S.snapshot).figures;
+  const mid = (pts) => [0, 1, 2].map((k) => pts.reduce((t, p) => t + p[k], 0) / pts.length);
+  const decks = F.filter((f) => f.kind === 'hull' && f.part === 'deck');
+  const of = (cls) => F.filter((f) => f.kind === 'spar' && f.cls === cls).map((f) => f.pts);
+  return {
+    boards: decks.filter((f) => f.deck !== 'thwart').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    thwarts: decks.filter((f) => f.deck === 'thwart').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    mast: of('mast'), staff: of('staff'), oars: of('oar').length, rail: S.ship.hull.profile.rail_m,
+    flag: F.filter((f) => f.kind === 'flag').flatMap((f) => f.pts).map((p) => p[2]),
+  };
+}"""
+
+
+def test_an_open_boat_has_a_floor_thwarts_a_staff_and_her_oars(gl_browser, tmp_path):
+    """The owner's check, its second part: the sea showed inside her, her ensign flew astern of her
+    on nothing, her mast's foot came through her bottom, and from her deck he looked into her lug.
+    Her boards lie over the water, dry however she rolls, with a thwart to each pair of her oars;
+    her mast stands on them; her ensign is on its staff at her transom; and the view from aboard
+    her is from her stern sheets, beside her middle line."""
+    from test_pictures import LiveGame
+
+    def order(line, ticks):
+        game.driver.submit(line)
+        game.driver.tick(ticks)
+
+    game = LiveGame(tmp_path)
+    try:
+        game.driver.hold()
+        for line, ticks in (("heave to", 240), ("go to the launch", 60), ("out oars", 30)):
+            order(line, ticks)
+        for line, ticks in (("give way", 30), ("step the mast", 60)):
+            order(line, ticks)
+        boat = game.world.own.ship
+        number = boat.spec.oars.number
+        pg = open_page(gl_browser, game, "?view=webgl")
+        got = pg.evaluate(OPEN_BOAT)
+        assert got["boards"] and len(got["thwarts"]) == number // 2 + 1  # and her stern sheets
+        assert got["oars"] == number
+        assert not any(f["sea"] for f in got["boards"] + got["thwarts"])
+        floor = {round(f["at"][2], 3) for f in got["boards"]}
+        assert min(floor) > 0.05 and max(floor) < min(z for _x, z in got["rail"])
+        assert all(f["at"][2] > max(floor) for f in got["thwarts"])
+        assert min(p[2] for pts in got["mast"] for p in pts) == pytest.approx(max(floor), abs=0.02)
+        (foot, top), stern = got["staff"][0], got["rail"][0]
+        assert foot[0] == pytest.approx(stern[0], abs=0.15)
+        assert foot[2] == pytest.approx(stern[1], abs=0.05)
+        assert max(got["flag"]) == pytest.approx(top[2], abs=0.05) and min(got["flag"]) > foot[2]
+        pg.click("#btn-view-deck")
+        pg.wait_for_function(
+            "document.getElementById('ship-caption').textContent.includes('from her stern sheets')"
+        )
+        eye = pg.evaluate(
+            """() => { const S = window.FreeSailApp.state, sk =
+              window.Projection.buildSkeleton(S.ship, S.snapshot);
+              return window.ShipGL.placeEye(S.ship, sk, S.snapshot.stand, 0).at; }"""
+        )
+        length = boat.spec.hull.length_waterline_m
+        assert -length / 2 < eye[0] < -length / 4 and 0.05 < abs(eye[1]) < 1.0
+        assert 1.0 < eye[2] < 1.6 and not pg.errors
+        pg.close()
+    finally:
+        game.close()
