@@ -2393,6 +2393,7 @@ class Vessels:
         station's of hers is: her people are discharged. (Moving the director to the World is
         carried fault 607.)"""
         from freesail.agents.agent import DIRECTOR
+        from freesail.core.events import Severity
         from freesail.world.hulls import gone
 
         # (from the second she goes down: she is marked gone at the minute after it, and a
@@ -2403,6 +2404,20 @@ class Vessels:
         director = (crew.__dict__.get("agents") or {}).get(DIRECTOR)
         if director is not None:
             with world.as_hull(crew):
+                # HER BELL, FOR THE DIRECTOR's STAND-BY (the door's reader's must on
+                # abb550de2): nobody strikes the bell of a ship gone, and a director standing
+                # by "until eight bells" (the tool's own default) is woken by the bell's line
+                # in the log of the hull its station is kept in: woken once by her going down,
+                # it was never woken again. The half hours are said in her log still, as
+                # `World._second` says them, while a director is there to hear them.
+                bells = world._bells_struck()
+                if bells is not None:
+                    world.record(
+                        Severity.ROUTINE,
+                        "clock.bell",
+                        f"{units.format_bells(bells).capitalize()}.",
+                        data={"bells": bells},
+                    )
                 director.on_tick()
 
     # -- the followed hull's own vessel (package 84, step 7; the shadow of package 43) -----
