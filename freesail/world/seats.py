@@ -1185,8 +1185,20 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
         )
     seat["admitted"] = world.clock.tick
     seat["samples_at"] = int(samples_at)
+    _at_the_hull_its_door_came_to(world, seat)
     _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
     return seat
+
+
+def _at_the_hull_its_door_came_to(world: Any, seat: dict[str, Any]) -> None:
+    """At its admission a seat of the player's own ship is at the hull its door has come to
+    (both readers' must on 3b2c8e786). A door that names no ship is put at the hull followed
+    when it comes: with the captain in his launch, or in command of another ship since the
+    order, that is not the hull the seat was held on, and the seat looked for its station
+    aboard the first, found none held, and "ended" within the minute while its model went on
+    under no budget. The budget is counted where the model sits."""
+    if seat.get("hull") and _hull_id(world):
+        seat["hull"] = _hull_id(world)
 
 
 def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None, bool]:
@@ -1269,6 +1281,7 @@ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
     if seat is not None:
         seat["admitted"] = world.clock.tick
         seat["samples_at"] = int(entry.get("samples_at") or 0)
+        _at_the_hull_its_door_came_to(world, seat)
         # the director's log as the play wrote it (package 138, its second pass: the
         # admission's line was the door's alone, and a replay's log of the director lacked it)
         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
