@@ -172,6 +172,32 @@ def stations_everywhere(world: Any) -> list[tuple[Any, Any]]:
     return [(hull, h) for hull in hulls for h in _stations_held(hull)]
 
 
+def said_between(world: Any, speaker: str = "") -> dict[str, Any]:
+    """What the line of a word told, a question put or an answer given says of its hearing: the
+    stations held that heard it, and where its speaker stood (carried faults 524 and 537: such a
+    line said neither, and was taken to have been said on the quarterdeck). `speaker`: the
+    station's name; "" for the captain."""
+    from freesail.agents.agent import CAPTAIN, DIRECTOR
+    from freesail.world import knowledge
+
+    if world is None:
+        return {}
+    names = getattr(getattr(world, "stations", None), "names", None)
+    mine = speaker if speaker and (names is None or speaker in names()) else CAPTAIN
+    said = station_spot(world, mine)
+    here, heard = own_hull(world), []
+    for hull, held in stations_everywhere(world):
+        name = held.station.name
+        if own_hull(hull) != here or name in (mine, DIRECTOR):
+            continue
+        senses = getattr(held, "senses", None)
+        if callable(senses) and senses().asleep:
+            continue
+        if within_hearing(said, station_spot_on(hull, name)):
+            heard.append(name)
+    return {"heard_by": heard, **knowledge.said_at(world, spot=said)}
+
+
 def spot_words(world: Any, spot: Spot) -> str:
     """'on the quarterdeck', 'ashore at Plymouth, at the counting house', 'in the boat'."""
     from freesail.world.places import place_words

@@ -4232,10 +4232,13 @@ class Harness:
             )
         if a.deck:
             raise OrderError(f"The {st.name} has the deck already, since {a.deck_stamp}.")
+        from freesail.agents import watches
+
         world = self.world
         for other in list((getattr(world, "agents", None) or {}).values()):
             if other.agent.deck_held_over:  # given elsewhere: no longer another's to have again
                 other.agent.deck_taken_from_it()
+        relieved = watches.relieve_the_others(world, self, by)
         a.deck = True
         a.deck_tick = world.clock.tick
         a.deck_stamp = world.clock.stamp()
@@ -4257,7 +4260,7 @@ class Harness:
         who = f"{st.person}, " if st.person else ""
         return (
             f"{who}you have the deck. The {st.name} has the deck; the captain's standing "
-            "orders are his night orders."
+            "orders are his night orders." + f" {relieved}".rstrip()
         )
 
     def grants(self) -> tuple[Grant, ...]:
@@ -4288,6 +4291,21 @@ class Harness:
             return "The captain's word allows nothing beyond your domain at present."
         return " ".join(parts) + (
             " What he has allowed stands until he takes it back or you leave the station."
+        )
+
+    def relieved_of_the_deck(self, by: str, who: str) -> None:
+        """Another officer has been given the deck (`watches.relieve_the_others`): he has it no
+        more, nor again when he is resumed, and is told who has. His leaves by name stand."""
+        a = self.agent
+        has_it = f"{who}{',' if ',' in who else ''} has the deck"
+        a.deck, a.deck_tick, a.deck_stamp = False, None, ""
+        a.deck_lost, self._deck_was = "", None
+        self.note(f"{has_it}, given by {by}; I am relieved of it.", kind="agent.deck")
+        self.add_word("You are relieved of the deck.", f"the deck, given to {who} by {by}")
+        a.notices.append(
+            f"{has_it} now, and you are relieved of it. You stay at your station, off watch: you "
+            "read, speak, answer and keep your journal, and an order you give is refused until "
+            "you have the deck again, but for what the captain's word allows you by name."
         )
 
     def take_deck(self, by: str = "the captain") -> str:
@@ -4383,6 +4401,9 @@ class Harness:
             what = ": the course is his to alter, by any of its orders"
         # what it ended is said with it: "you may fill away" is the end of "you may heave to"
         rest = change._replace(given=()).words(st.name)
+        from freesail.orders.boat import which_boat_goes
+
+        rest = f"{which_boat_goes(self.world.ship, g.verb)} {rest}".strip()
         return f"The {st.name} may {said}{what}, by {by}'s word. {rest}".strip()
 
     def disallow(
@@ -4452,6 +4473,7 @@ class Harness:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         a.general = True
         a.general_words = " ".join(str(words).split())
+        a.forbidden = []  # his whole authority, given anew
         self.add_word("You may work the ship.", f"a word from {by}")
         a.notices.append(a.general_said())
         said = f" ({a.general_words})" if a.general_words else ""
@@ -4875,8 +4897,17 @@ class Harness:
         if let_go:
             had = full_stop(left)  # no model chose it: said as it was, and not as its doing
         if as_it_held and held is not None:
-            if held["deck"]:
+            from freesail.agents import watches
+
+            # one has it: with the decks of two held over, by an older build, the first back
+            if held["deck"] and watches.has_the_deck(world) is None:
                 a.deck, (a.deck_tick, a.deck_stamp) = True, held["deck"]
+            # and what the captain had said no to (package 153); none in an older checkpoint
+            if noes := getattr(a, "forbidden", None):
+                what = " or ".join(noes)
+                a.notices.append(
+                    f"The captain has said no: you are not to {what} until told otherwise."
+                )
             again = [*(["the deck"] if a.deck else []), *lapsed]
             gone = f" It has again what it held: {'; '.join(again)}." if again else ""
             lapsed = ()
@@ -5324,7 +5355,10 @@ class Harness:
         bare = getattr(a, "question_text", "") or (question or "")
         a.question, a.question_by, a.question_text = None, "", ""
         a.question_reason = ""
+        from freesail.world.hearing import said_between
+
         data: dict[str, Any] = {"question": question, "station": self.station.name}
+        data |= said_between(self.world, self.station.name)
         if asker:
             data["to"] = asker
         self.world.record(
