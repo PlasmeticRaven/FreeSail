@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 91 | 51 | 36 | 137 |  | 426 |
+| OPEN | 111 | 91 | 51 | 36 | 136 |  | 425 |
 | IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
-| MENDED | 61 | 2 |  | 2 | 3 | 100 | 168 |
+| MENDED | 61 | 2 |  | 2 | 4 | 100 | 169 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -566,7 +566,7 @@
 | 527 | ships' companies named by the hull file, not the nation (a British sloop's Captain Salvador) | OPEN | package 153 (the faults of the owner's two long games), its group G (the world's ships and what they say) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 528 | `answer the signal` is outside "you may work the ship" | OPEN | package 153 (the faults of the owner's two long games), its group A (the deck and the captain's leave) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 529 | "she is settling" said once and never taken back when the pumps win | OPEN | package 153 (the faults of the owner's two long games), its group D (the water in a ship) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
-| 530 | a ship makes sail leaving her boatswain and gunner aboard another; nobody is told | OPEN | package 151 (people), after its first group | later |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
+| 530 | a ship makes sail leaving her boatswain and gunner aboard another; nobody is told | MENDED: 7d260769, merged (the twelfth merge, 1499aedb1) | package 151 (people), after its first group | later |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 531 | "four cables" by the lookout is six by the trumpet: a hail refused, the reading not said to be an estimate | OPEN | package 153 (the faults of the owner's two long games), its group I (signals, and what wakes a captain), after the ships session's seven hashes are me | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 532 | `squadron: ... with A, B, C, bound for X` takes A alone and makes B and C the goal | OPEN | package 153 (the faults of the owner's two long games), its group H (the director's tools) | later |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 533 | a French trader says she is bound for Falmouth in wartime | OPEN | package 153 (the faults of the owner's two long games), its group G (the world's ships and what they say) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
