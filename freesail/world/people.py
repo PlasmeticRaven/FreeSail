@@ -2164,7 +2164,44 @@ class People:
             self.messages = left
         if now % PARTED_EVERY_S == 0:
             lines.extend(self._parted_from_her_own())
+        lines.extend(self._going_down_under_him())
         return lines
+
+    def _going_down_under_him(self) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """THE PLAYER's OWN PERSON aboard another ship that is going down (package 151, carried
+        fault 561; the lead's ruling of 1 January 2027, until the owner's rule of who takes to
+        the boats is built): his own ship's deck, which is the one he is told by, says at once
+        that she is going down under him and how he gets off her while she swims. Once a ship.
+        He was told nothing, and was "aboard another ship" when she was gone."""
+        from freesail.world import knowledge
+        from freesail.world.movement import hull_of
+
+        try:
+            player = knowledge.players_person(self.world)
+        except Exception:  # noqa: BLE001  (a world with no player's person)
+            return []
+        if player is None or str(player.home or "") != self.hull_id:
+            return []
+        there = str(player.hull or "")
+        if not there or there == self.hull_id or getattr(player, "dead", False):
+            return []
+        other = hull_of(self.world, there)
+        extra = getattr(getattr(other, "ship", None), "extra", None) or {}
+        if other is None or not extra.get("foundered"):
+            return []
+        if self.__dict__.get("_sinking_told") == there:
+            return []
+        self.__dict__["_sinking_told"] = there
+        her = self._her_name(there)
+        return [
+            (
+                Severity.URGENT,
+                "person.in_a_sinking_ship",
+                f"{her[:1].upper()}{her[1:]} is going down under you. 'come aboard' takes you "
+                "off her and home in your own ship's boat, while she swims.",
+                {"ship": there, "person": player.id},
+            )
+        ]
 
     def _parted_from_her_own(self) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """A word to her deck, once, when she draws beyond a boat's pull of a ship in which
