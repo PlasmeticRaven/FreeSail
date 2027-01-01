@@ -367,3 +367,29 @@ def test_a_commodore_has_not_lost_an_enemy_shut_in_behind_the_land(monkeypatch):
     Squadron._enemies_shut_in(sq, w, [chase.id])
     chase.position = Position(49.0, -5.1)  # over the horizon, no land between
     assert not Squadron._enemies_shut_in(sq, w, [])
+
+
+def test_a_captain_whose_chase_is_shut_in_is_not_turned_to_another_sail():
+    """`give chase` with no sail named, as his book gives it every glass: refused while his chase
+    is behind the land, the helm as it was; a sail named is chased, and so is the nearest once
+    the thirty minutes are out."""
+    w = _world()
+    other = _put(w, "Other", destination(OPEN_WATER, 150.0, 3.0 * units.NAUTICAL_MILE))
+    w.run(60)
+    assert w.lookout.made_out(other.id) is not None
+    w.captain.set_intent("bound for Falmouth")
+    assert w.captain.commands
+    gone = {"at": BEHIND_IT, "heading_deg": 90.0, "speed_kn": 6.0, "shut_in": True}
+    w.captain._stranger = "gone"
+    w.captain._business["in mind"] = gone | {"id": "gone", "tick": w.clock.tick}
+    chases = [e for e in w.log if e.kind == "helm.set"]
+    refused = w.submit("give chase")
+    assert refused.kind == "order.rejected"
+    assert refused.text.endswith(
+        "The chase is shut in behind the land and is not given up yet: to chase another, name "
+        "the sail."
+    )
+    assert [e for e in w.log if e.kind == "helm.set"] == chases
+    assert w.submit("chase the brig").data["id"] == other.id
+    w.captain._business["in mind"]["tick"] -= sight.SHUT_IN_S
+    assert w.submit("give chase").data["id"] == other.id

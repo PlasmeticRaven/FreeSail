@@ -2218,6 +2218,14 @@ def execute(ship: Any, order: Order) -> Result:
         sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
         if sighting is None:
+            # his chase behind the land is his still (package 154): he is not turned to another
+            # sail before he has lost her, and the helm stays as it is
+            cap = getattr(world, "captain", None)
+            if getattr(cap, "commands", False) and cap._shut_in(cap._stranger, world.clock.tick):
+                raise OrderError(
+                    "The chase is shut in behind the land and is not given up yet: to chase "
+                    "another, name the sail."
+                )
             # never a ship of ours, whom the order by her name refuses (the lead's nudge 408)
             sails = [s for s in sails if not lookout.surely_ours(world, lookout._vessel(world, s))]
             if not sails:
