@@ -14,7 +14,7 @@ None of this is yours to read. There is no reading that gives another ship's pos
 
 ## The lookout's words for a sail
 
-A sail is seen from the masthead at the distance the horizon gives for the lookout's height of eye and her masthead's, within the weather's visibility and by day (at night a sail is seen only close aboard, as the land is). From a frigate's topmast head that is about twenty-five miles for another frigate's royals, twenty-three for a brig's, twenty-two for a cutter's. The first line is the hail, a bearing first and notable, so a standing order can act on it and a watcher wakes:
+A sail is seen from the masthead at the distance the horizon gives for the lookout's height of eye and her masthead's, within the weather's visibility and by day (at night a sail is seen only close aboard, as the land is), and with no land standing between, where the chart has the land's heights. From a frigate's topmast head that is about twenty-five miles for another frigate's royals, twenty-three for a brig's, twenty-two for a cutter's. The first line is the hail, a bearing first and notable, so a standing order can act on it and a watcher wakes:
 
 ```
 Sail ho! A sail on the larboard bow, bearing SW by S, distant three leagues.
@@ -29,6 +29,10 @@ The brig on the larboard bow, bearing SSW, is a merchant brig, deep laden, stand
 ```
 
 A ship that shows no colours is said so, and that is all the lookout can say of her nation: "The brig on the larboard bow is a stranger, her colours not made out." A sail that goes over the horizon is lost: "The sail on the larboard quarter is out of sight." The pilot cutter of chapter 14 is one of these vessels and follows the same rules: "a cutter standing out from the land" at four miles, "the Falmouth pilot's cutter" within a mile and a half.
+
+**A headland hides a ship.** A sail that goes behind high land is not lost but shut in: "The brig on the larboard bow is shut in behind the land." The lookout keeps what he had made out of her, and her name if the deck has it, and looks for her to open for half an hour: "The brig opens clear of the land on the larboard bow." Shut in longer than that she is a stranger again. Over low land her masts may show and her hull not: "The brig on the larboard bow shows her topsails over the land", and her colours and her signals are read, but nothing of what is done on her deck. The same land hides you from her. The tide has a part in it, a low neck hiding more at low water than at high, and so has your lookout's height and hers. By night her light is hidden with her. The heights are in the chart for the western Channel and the harbour of Cartagena only; on other coasts land hides no ship yet. Rocks and islets too small for the chart's heights hide nothing anywhere, and neither does the ground a ship herself lies on, a quay's edge say.
+
+A captain who sails by his own judgement does as you would: with his chase gone behind a head he stands on for where she ought to be, and gives her up after the half hour; and a ship running from you does not think herself safe the moment you are hidden. `give chase` with no sail named is refused while such a captain's chase is shut in, so that he is not turned to another: name the sail to chase her.
 
 `the strangers` (also `what sail is in sight`) is every sail in sight, nearest first, each by her bearing, her distance by estimation and what has been made out of her so far; `a sail in sight` is the shorter row of chapter 14, in sight or not with the nearest sail's words. The distance by estimation is the lookout's judgement, a sixth out either way as the land's is, drawn once a sighting and held while she makes no way (chapter 12); the chart in the browser draws each sail at that bearing and that distance from the reckoned position, with a bar of doubt along the bearing that grows with the estimate, and the words beside it. Nothing draws where she truly is.
 

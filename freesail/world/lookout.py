@@ -76,6 +76,7 @@ from freesail.core.events import Severity
 from freesail.world.chart import CHART_EDGE_NM, NIGHT_LAND_NM, Chart, Feature, Sighting
 from freesail.world.geo import Position, estimate_words, name_words
 from freesail.world.ships import id_hidden, name_hidden
+from freesail.world.sight import BEYOND, SHUT_IN, SHUT_IN_S, TOPSAILS, WHOLE
 
 __all__ = [
     "CLOSING_FRACTION",
@@ -124,6 +125,8 @@ EYE_OVER_HIS_FEET_M = 1.65
 # A feature lost and found again within this many minutes is not hailed again
 # (judgement: a headland flickering at the edge of the haze is not a line a minute).
 LOOKOUT_REPEAT_MIN = 30
+# a sail's going behind the land, or opening of it, is not said again within this (package 154)
+LAND_SAID_S = 600
 
 # A look hails at most this many things newly in sight, dangers first, then lights, the
 # land and the marks, nearest first; the rest are in the reading and not the log
@@ -441,10 +444,18 @@ class Lookout:
     # light), so that the lookout says it when she is made out and when her work changes;
     # a plain default, so that a checkpoint from before loads with it
     _glass_said: dict[str, tuple[Any, ...]] = field(default_factory=dict)
+    # the sails shut in behind the land, each with the words she was last said by, and what was
+    # last said of each and the land, with its tick (package 154)
+    _shut_in: dict[str, str] = field(default_factory=dict)
+    _land_said: dict[str, tuple[str, int]] = field(default_factory=dict)
     # practice and resupply (between packages 72 and 73): the cask hove over for a mark is
     # judged from a stream of its own, opened at its first sighting, so that no draw of an
     # existing scenario moves; a plain default, so that a checkpoint from before loads
     _practice_stream: random.Random | None = None
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """A lookout of a checkpoint from before package 154 has no sail shut in."""
+        self.__dict__.update({"_shut_in": {}, "_land_said": {}} | state)
 
     def peg_own_run(self, world: Any) -> tuple[float, float]:
         """Her run through the water to now, pegged by the heading and the way since the
@@ -751,6 +762,8 @@ class Lookout:
             if v is None:
                 continue
             fid = s.feature.id
+            if fid in fresh_ids and fid in self._shut_in:
+                self._forget(fid)  # shut in too long to be known again: hailed as a stranger
             relative = relative_words(math.radians(s.bearing_deg) - heading)
             level, words = v.made_out(s.distance_m)
             said = self._sail_said.get(fid)
@@ -765,23 +778,20 @@ class Lookout:
                     self._made_out_line(v, s, level, words, relative, glass=False, world=world)
                 )
             seen[fid] = f"{_head(self._sail_word(v, level))} {relative}"
-            glass = self._glass_line(world, v, s, level, relative)
-            if glass is not None:
-                out.append(glass)
+            over_land = self._has_of(world, v) == TOPSAILS
+            out.extend(self._by_the_land(world, v, s, level, relative, over_land))
+            if not over_land:  # her deck behind the land: nothing of what is done on it
+                glass = self._glass_line(world, v, s, level, relative)
+                if glass is not None:
+                    out.append(glass)
             out.extend(self._colours_changed(v, fid, level))
             out.extend(self._signals_of(world, v, s, level))
-            out.extend(self._making_ready(world, v, s, level, relative))
+            if not over_land:
+                out.extend(self._making_ready(world, v, s, level, relative))
+        out.extend(self._behind_the_land(world, seen))
         for fid, where in list(self._sails_seen.items()):
-            if fid not in seen:
-                self._sail_said.pop(fid, None)
-                self._sail_known.pop(fid, None)
-                # her name is lost with her (package 95): a sail lost in the night is a
-                # stranger at dawn, until she is closed and made out again
-                getattr(self, "_sail_ident", {}).pop(fid, None)
-                getattr(self, "_colours_said", {}).pop(fid, None)
-                getattr(self, "_colours_nation", {}).pop(fid, None)
-                getattr(self, "_glass_said", {}).pop(fid, None)
-                getattr(self, "_ready_said", {}).pop(fid, None)
+            if fid not in seen and fid not in self._shut_in:
+                self._forget(fid)
                 out.append(
                     (
                         Severity.ROUTINE,
@@ -796,10 +806,103 @@ class Lookout:
         # same (her level and her name are lost with her), so each raising is a sighting
         raised = self.__dict__.setdefault("_sail_raised", {})
         for fid in seen:
-            if fid not in self._sails_seen:
+            if fid not in self._sails_seen and self._shut_in.pop(fid, None) is None:
                 raised.setdefault(fid, []).append(int(world.clock.tick))
         self._sails_seen = seen
         self._identify(world, seen)
+        return out
+
+    # -- a sail and the land (package 154) -----------------------------------------------
+
+    def _has_of(self, world: Any, v: Any) -> str:
+        """What he has of a sail now by the one rule (`sight.sees`): whole, her topsails over the
+        land, shut in behind it, or nothing."""
+        vessels = getattr(world, "vessels", None)
+        vessels = getattr(vessels, "sea", vessels)  # a crewed hull's view of the one sea
+        pos = getattr(world, "position", None)
+        if v is None or getattr(v, "done", False) or not hasattr(vessels, "look_for"):
+            return BEYOND
+        return vessels.look_for(world, pos, self.height_of_eye_m, v)
+
+    def shut_in(self, vessel_id: str) -> bool:
+        """Whether a sail this lookout had in sight is shut in behind the land, and looked for to
+        open (`sight.SHUT_IN_S`)."""
+        return f"sail:{vessel_id}" in self._shut_in
+
+    def _forget(self, fid: str) -> None:
+        """A sail lost, and what the deck had of her with her."""
+        self._sail_said.pop(fid, None)
+        self._sail_known.pop(fid, None)
+        # her name is lost with her (package 95): a sail lost in the night is a
+        # stranger at dawn, until she is closed and made out again
+        getattr(self, "_sail_ident", {}).pop(fid, None)
+        getattr(self, "_colours_said", {}).pop(fid, None)
+        getattr(self, "_colours_nation", {}).pop(fid, None)
+        getattr(self, "_glass_said", {}).pop(fid, None)
+        getattr(self, "_ready_said", {}).pop(fid, None)
+        self._shut_in.pop(fid, None)
+        self._land_said.pop(fid, None)
+
+    def _land_word(self, fid: str, state: str, tick: int) -> bool:
+        """Whether the land's coming between, or her opening of it, is said now: a change from
+        what was last said of her, and not within `LAND_SAID_S` of it, so that a sail at a head's
+        edge is not called by the minute; what is put off is said when the time is out, if it is
+        so still."""
+        said = self._land_said.get(fid)
+        if said is None:
+            if state == WHOLE:
+                return False
+        elif said[0] == state:
+            return False
+        elif tick - said[1] < LAND_SAID_S:
+            return False
+        self._land_said[fid] = (state, tick)
+        return True
+
+    def _by_the_land(
+        self, world: Any, v: Any, s: Sighting, level: int, relative: str, over_land: bool
+    ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """A sail in sight, her topsails alone showing over the land, or opening clear of it."""
+        fid, tick = s.feature.id, int(world.clock.tick)
+        state = TOPSAILS if over_land else WHOLE
+        if over_land and fid not in self._sails_seen and fid not in self._shut_in:
+            self._land_said[fid] = (state, tick)  # raised so: the hail is the word
+            return []
+        if not self._land_word(fid, state, tick):
+            return []
+        who = _head(self._sail_word(v, level))
+        data = self._line_data(s, float(world.ship.heading))
+        if over_land:
+            text = f"{who} {relative} shows her topsails over the land."
+            data |= {"id": v.id, "level": level, "over_land": True}
+            return [(Severity.ROUTINE, "lookout.made_out", text, data)]
+        text = f"{who} opens clear of the land {relative}."
+        data |= {"height_of_eye_m": round(self.height_of_eye_m, 1), "landfall": False}
+        return [(Severity.NOTABLE, "lookout.sighting", text, data | {"opens": True})]
+
+    def _behind_the_land(
+        self, world: Any, seen: dict[str, str]
+    ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """The sails shut in behind the land: one in sight at the last look and hidden by it at
+        this is not lost, and what the deck has of her is kept for `SHUT_IN_S` from the last sight
+        of her. What becomes of her behind it the lookout does not know."""
+        out: list[tuple[Severity, str, str, dict[str, Any]]] = []
+        tick = int(world.clock.tick)
+        for fid, where in self._sails_seen.items():
+            if fid not in seen and fid not in self._shut_in:
+                v = world.vessels.get(fid.removeprefix("sail:"))
+                if self._has_of(world, v) == SHUT_IN:
+                    self._shut_in[fid] = where
+                    getattr(self, "_ready_said", {}).pop(fid, None)  # her guns are not seen
+        for fid, where in list(self._shut_in.items()):
+            if fid in seen:
+                continue
+            if tick - 60 * self._announced.get(fid, 0) >= SHUT_IN_S:
+                self._forget(fid)
+            elif self._land_word(fid, SHUT_IN, tick):
+                data = {"id": fid.removeprefix("sail:"), "words": where, "shut_in": True}
+                text = f"{where} is shut in behind the land."
+                out.append((Severity.ROUTINE, "lookout.sail_lost", text, data))
         return out
 
     # -- her name, once the deck has it (package 95) -------------------------------------
@@ -1206,6 +1309,8 @@ class Lookout:
         if v is None:
             return text, data
         tier, words = glass_words(world, v, s.distance_m)
+        if self._has_of(world, v) == TOPSAILS:
+            return text, data | {"tier": 0}  # her deck behind the land (package 154)
         if tier == 0:
             more = (
                 " At this distance the glass shows nothing of her work."

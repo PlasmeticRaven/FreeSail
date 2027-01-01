@@ -124,6 +124,8 @@ def _sighting(e: Any) -> str | None:
     where = str(d.get("relative") or "").strip()
     tail = f", {where}" if where else ""
     name = str(d.get("name") or "")
+    if d.get("opens"):
+        return _lower_first(e.text).rstrip(".")  # one he had, opening of the land (package 154)
     if seen_as == "sail":
         return f"a sail sighted{tail}"
     if seen_as == "danger":
@@ -144,11 +146,15 @@ def _wind_shift(e: Any) -> str | None:
 
 
 def _made_out(e: Any) -> str | None:
+    if (e.data or {}).get("over_land"):
+        return _lower_first(e.text).rstrip(".")
     return f"the sail made out: {_lower_first(e.text)}"
 
 
 def _sail_lost(e: Any) -> str | None:
     words = str((e.data or {}).get("words") or "the sail")
+    if (e.data or {}).get("shut_in"):
+        return f"{_lower_first(words)} shut in behind the land"
     return f"{_lower_first(words)} lost sight of"
 
 

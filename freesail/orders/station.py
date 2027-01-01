@@ -341,6 +341,8 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     sighting = _sighting_of(world, flag)
     if sighting is None or sighting.estimate_m is None:
         words = f"Keeping station on {flag_name}: she is not in sight from the masthead."
+        if world.lookout is not None and world.lookout.shut_in(flag):
+            words = f"Keeping station on {flag_name}: she is shut in behind the land."
         if by_order or held.get("said") != "lost":
             extra["station"] = dict(
                 spec, flag=flag, called=flag_name, since=held.get("since", tick), said="lost"

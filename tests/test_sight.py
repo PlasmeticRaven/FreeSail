@@ -556,3 +556,155 @@ def test_a_captor_closes_a_struck_ship_by_what_he_has_of_her_and_not_by_the_trut
     at = destination(w.position, 90.0, 50.0)
     cap._business["in mind"] |= {"at": (at.lat_deg, at.lon_deg), "speed_kn": 0.0}
     assert a_minute([], now) == []
+
+
+# ---------------------------------------------------------------------------
+# What the lookout says of a sail and the land
+# ---------------------------------------------------------------------------
+
+
+class _Scene:
+    """The frigate held to the west of the Lizard with a brig held where the scene puts her, the
+    lookout's own look taken minute by minute."""
+
+    def __init__(self):
+        self.w = _world()
+        self.w.conditions = SimpleNamespace(visibility_nm=20.0)
+        self.w._position = Position(*WEST_OF_THE_LIZARD)
+        self.brig = _put(self.w, "Nancy", Position(*OFF_THE_POINT))
+        self.look = self.w.lookout
+        self.lines = []
+
+    def minutes(self, at, n=1, has=None):
+        for _ in range(n):
+            self.w.clock.tick += 60
+            self.brig.position = Position(*at)
+            got = self.look.look(self.w)
+            self.lines += [x for x in got if (x[3] or {}).get("id") in self.ids]
+
+    @property
+    def ids(self):
+        return (self.brig.id, f"sail:{self.brig.id}")
+
+    def said(self):
+        got, self.lines = [(x[1], x[2], x[0].name) for x in self.lines], []
+        return got
+
+
+def test_a_consort_ten_minutes_behind_a_head_is_shut_in_and_opens_as_herself():
+    from freesail.api import sail_keys
+    from freesail.world.reports import _sail_lost, _sighting
+
+    c = _Scene()
+    w, look, fid = c.w, c.look, f"sail:{c.brig.id}"
+    c.minutes(OFF_THE_POINT, 2)
+    (hail,) = [x for x in c.said() if x[0] == "lookout.sighting"]
+    assert hail[1].startswith("Sail ho!")
+    look._sail_ident = {fid: {"name": "the Nancy", "how": "by her pendant", "tick": w.clock.tick}}
+    key, level = sail_keys.key_of(w, c.brig.id), look.made_out(c.brig.id)
+    # behind the head: said once, in its own words; she is in sight of nothing that asks
+    c.minutes(BEHIND_IT, 10)
+    c.said_lines = list(c.lines)
+    ((kind, text, severity),) = c.said()
+    assert (kind, severity) == ("lookout.sail_lost", "ROUTINE")
+    assert text.endswith(" is shut in behind the land.")
+    lost = SimpleNamespace(data=c.said_lines[0][3], text=text)
+    assert lost.data["shut_in"] and _sail_lost(lost).endswith(" shut in behind the land")
+    assert look.made_out(c.brig.id) is None and look.shut_in(c.brig.id)
+    assert w.readings["strangers"]["count"] == 0
+    # she opens: her name, her level and her key as they were, and no second hail
+    c.minutes(OFF_THE_POINT, 1)
+    c.said_lines = list(c.lines)
+    ((kind, text, severity),) = c.said()
+    assert (kind, severity) == ("lookout.sighting", "NOTABLE")
+    assert " opens clear of the land " in text and not text.startswith("Sail ho!")
+    opened = SimpleNamespace(data=c.said_lines[0][3], text=text)
+    assert opened.data["opens"] and " opens clear of the land " in _sighting(opened)
+    assert look.ident_name(fid) == "the Nancy" and look.made_out(c.brig.id) == level
+    assert sail_keys.key_of(w, c.brig.id) == key and not look.shut_in(c.brig.id)
+
+
+def test_a_sail_shut_in_for_half_an_hour_is_a_stranger_when_she_comes_again():
+    from freesail.api import sail_keys
+
+    c = _Scene()
+    fid = f"sail:{c.brig.id}"
+    c.minutes(OFF_THE_POINT, 2)
+    c.look._sail_ident = {fid: {"name": "the Nancy", "how": "by hail", "tick": 0}}
+    key = sail_keys.key_of(c.w, c.brig.id)
+    c.minutes(BEHIND_IT, 29)
+    assert c.look.shut_in(c.brig.id) and len([x for x in c.said() if "land" in x[1]]) == 1
+    c.minutes(OFF_THE_POINT, 1)  # the thirtieth minute: too late
+    assert [x[1][:8] for x in c.said() if x[0] == "lookout.sighting"] == ["Sail ho!"]
+    assert c.look.ident_name(fid) == "" and sail_keys.key_of(c.w, c.brig.id) != key
+    # and let go in silence where she does not come
+    c.minutes(BEHIND_IT, 31)
+    assert len(c.said()) == 1 and not c.look.shut_in(c.brig.id) and fid not in c.look._sail_said
+
+
+def test_a_sail_at_a_heads_edge_is_not_called_by_the_minute():
+    """In and out for half an hour: the land's words of her ten minutes apart at the least, and
+    the last of them true at the end."""
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.said()
+    ticks = []
+    for i in range(30):
+        c.minutes(BEHIND_IT if i % 2 == 0 else OFF_THE_POINT)
+        ticks += [c.w.clock.tick for x in c.said() if "land" in x[1]]
+    assert 2 <= len(ticks) <= 4
+    assert all(b - a >= 600 for a, b in zip(ticks, ticks[1:], strict=False))
+    c.minutes(BEHIND_IT, 11)
+    assert c.look._land_said[f"sail:{c.brig.id}"][0] == sight.SHUT_IN
+
+
+def test_over_the_horizon_she_is_out_of_sight_as_before():
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.said()
+    c.minutes((49.0, -5.1))
+    ((kind, text, _),) = c.said()
+    assert kind == "lookout.sail_lost" and text.endswith(" is out of sight.")
+    assert not c.look.shut_in(c.brig.id)
+
+
+def test_her_topsails_over_the_land_are_said_and_nothing_of_her_deck(monkeypatch):
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.said()
+    monkeypatch.setattr(S.Vessels, "look_for", lambda *a: sight.TOPSAILS)
+    glassed = []
+    monkeypatch.setattr(type(c.look), "_glass_line", lambda *a: glassed.append(1))
+    monkeypatch.setattr(type(c.look), "_making_ready", lambda *a: glassed.append(1) or [])
+    c.minutes(OFF_THE_POINT, 3)
+    ((kind, text, severity),) = c.said()
+    assert (kind, severity) == ("lookout.made_out", "ROUTINE")
+    assert text.endswith(" shows her topsails over the land.")
+    assert not glassed and c.look.made_out(c.brig.id) is not None
+
+
+def test_a_ship_keeping_station_says_her_flag_is_shut_in():
+    from freesail.orders import station
+
+    c = _Scene()
+    c.minutes(OFF_THE_POINT, 2)
+    c.minutes(BEHIND_IT, 1)
+    kind, words, _ = station._work(c.w, {"flag": c.brig.id, "called": "the Nancy"}, True)
+    assert kind == "station.lost" and words.startswith("Keeping station on ")
+    assert words.endswith(": she is shut in behind the land.")
+    c.minutes((49.0, -5.1), 31)
+    _, words, _ = station._work(c.w, {"flag": c.brig.id, "called": "the Nancy"}, True)
+    assert words.endswith(": she is not in sight from the masthead.")
+
+
+def test_a_lookout_of_an_older_checkpoint_has_no_sail_shut_in():
+    import pickle
+
+    look = _Scene().look
+    chart, look.chart = look.chart, None
+    state = dict(look.__dict__)
+    del state["_shut_in"], state["_land_said"]
+    old = type(look).__new__(type(look))
+    old.__setstate__(pickle.loads(pickle.dumps(state)))
+    look.chart = chart
+    assert old._shut_in == {} and old._land_said == {} and not old.shut_in("x")
