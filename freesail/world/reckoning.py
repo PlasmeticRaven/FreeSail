@@ -3268,7 +3268,7 @@ class Navigation:
         lookout = world.lookout
         if lookout is None:
             raise OrderError("No chart of these waters: there is no mark to take a bearing of.")
-        found = lookout.find(name)
+        found = lookout.find(name, judged=True)
         if found is not None:
             return found, None
         transit = self._transit_named(name)
@@ -3687,7 +3687,7 @@ class Navigation:
         from freesail.evolutions.runner import OrderError
 
         lookout = self.world.lookout
-        found = lookout.find(name)
+        found = lookout.find(name, judged=True)
         if found is None:
             if self._transit_named(name) is not None:
                 raise OrderError(
