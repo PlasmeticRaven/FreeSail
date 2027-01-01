@@ -395,6 +395,10 @@ def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
     assert done.kind != "order.rejected" and said in " ".join(
         e.text for e in list(world.log)[-3:]
     ), done.text
+    now = world.agents[OFFICER].agent  # ended there and then, and not first at the seating
+    assert (now.deck_held_over, now.general, "tack ship" in now.leaves_said()) == tuple(
+        x in left for x in ("the deck", "the general authority", "tack ship")
+    )
     again = world.submit(order)  # and there is no more of it to take
     assert again.kind == "order.rejected"
     h = _again(world)
@@ -437,18 +441,41 @@ def _ended_at_the_harbour(tmp_path: Path, monkeypatch) -> Path:
 
 
 def test_a_consent_asked_afresh_is_a_new_seating(w):
-    """A model whose record is gone is asked again in the game opened again; its yes seats it, with
-    nothing of what was held over (the lead, 1 January 2027)."""
-    world = _opened(_closed(w), "the checkpoint")
-    for old in (w.tmp / "consent").glob("*"):
-        old.unlink()
-    desk = remote.Desk(
-        lambda: world, "a game", records_dir=w.tmp / "consent", saves_dir=w.tmp / "saves"
-    )
-    seat = remote.Seat(OFFICER, MODEL, "mcp", world=world, parent=world, key="k", address=OFFICER)
-    record = consent.Record(MODEL, "t", "2027-01-01", consent.YES, answer="Yes.", drill="passed")
-    desk._take_station(seat, record, afresh=True)
-    assert w.held(world.agents[OFFICER]) == (False, False, [])
+    """A model whom the owner asks again in the game opened again: its yes seats it, with nothing
+    of what was held over (the lead, 1 January 2027)."""
+    w.g.driver.replace_world(_opened(_closed(w), "the checkpoint"))
+    w.g.world = w.g.driver.world
+    assert w.h.agent.deck_held_over and w.held()[1]
+    client = GameClient("http://localhost:8000", "officer", http=w.g.http)
+    b = M.Bridge(client, MODEL, wait=0.0, tell_owner=lambda t: None, ask_again=True)
+    b.serve("state", {})
+    assert b.phase == remote.CONSENT
+    b.serve("answer", {"text": "Yes."})
+    for tool, args in (  # the officer's drill, which the question brings again
+        ("library", {"topic": "primer 6", "section": "watches"}),
+        ("journal", {"note": "The drill: a line in the journal."}),
+        ("stand_by", {"until": "eight bells"}),
+    ):
+        told = b.serve(tool, args)
+    assert BRIEF in read_whole(b, told)
+    assert b.phase == remote.STATION and not w.h.agent.released
+    assert w.held() == (False, False, [])
+    assert "The deck went back to the captain then" in w.lines("agent.stationed")[-1]
+
+
+def test_the_deck_is_taken_back_from_the_officer_it_is_held_over_for(w):
+    """In a ship of two officers, `I have the deck` is to the one who would have it again."""
+    world = w.g.world
+    world.submit("I have the deck")
+    second = Harness(world, make_station(world, "second officer", None), Fake([Reply()], loop=True))
+    second.save_fn, second.model_name = lambda *_: None, OTHER_MODEL
+    second.start()
+    second.give_deck()
+    second.door_act("stand_down", "its session ended", "the MCP bridge", note=GAME_CLOSED)
+    assert second.agent.deck_held_over
+    assert world.submit("I have the deck").kind != "order.rejected"
+    assert not second.agent.deck_held_over
+    assert "Nobody is at the second officer's station" in w.lines("agent.deck")[-1]
 
 
 def test_any_other_standing_down_ends_it_as_it_did(w):
