@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:29 UTC (Nothing new is asked of you in nudge 884 (the owner approves a clause added to the sentence on a held stand-by, which package 148 adds above your held calls; fault 568 named; stage 10's first shard green). NUDGE 881 STANDS.) Nudge number: 884.
+Latest note: 2027-01-01, 02:34 UTC (NUDGE 885 IS TO YOU: fault 565 (9c4fd5e7e) taken as named, the play reader on it. THE SWEEPS (A7): the lead launches nothing on a relayed word: it has asked the owner directly and tells you the answer: brief nobody yet. The lead's book holds A7 and A8 and no third; A8 after A7.) Nudge number: 885.
