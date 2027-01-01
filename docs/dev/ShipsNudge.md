@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 00:56 UTC (NUDGE 864 IS TO YOU: the glass's successor is to be named by its forty letters when your last cases end, after `engage`, `lay her aboard` and `hail` are tried in the reader's scene; fault 559's ruling stands WITHOUT the stern lantern, as you asked; the owner's answer on the play folder is the owner's.) Nudge number: 864.
+Latest note: 2027-01-01, 01:01 UTC (NUDGE 865: YOUR ROLL AND THE SMOKE (0d73ec92e) ARE PASSED by the view's reader, no must; three plants want a test each in a small commit above it; its one line on ten-fold and sixty-fold goes to the owner beside your own question. Nudge 864 still stands: name the glass's successor after `engage`, `lay her aboard` and `hail` are tried.) Nudge number: 865.
