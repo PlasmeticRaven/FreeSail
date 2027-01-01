@@ -78,9 +78,9 @@ hull:
     ports_m:
       # At the file's own guns, whose x are kept (Build-Ships.md §5.3), not at the sheet's thirteen ports a side, which stand 9 ft 9 in apart: the note's §8.2, for package 81. The sheet's sill line at each gun's x (measured on six sheets, ±0.05 ft and ±0.15 ft for WL1), and the side at that height from the midship section and the body plan's topsides, with the plank (judgement on measured lines), as the 64's are.
       upper: [[-16.5, 2.51, 4.84], [-13.8, 2.42, 5.13], [-11.0, 2.35, 5.3], [-8.2, 2.28, 5.44], [-5.5, 2.24, 5.52], [-2.8, 2.21, 5.57], [0.0, 2.19, 5.6], [2.8, 2.2, 5.6], [5.5, 2.23, 5.6], [8.2, 2.28, 5.57], [11.0, 2.34, 5.48], [13.8, 2.42, 5.31], [16.5, 2.51, 4.83]]
-      # At the file's pairs 14 to 17, carronades, and 19, long 9-pounders, none on a port of the sheet's six a side (the note's §8.2): the deck at side and the sheet's own height above it, 0.95 ft at a carronade port and 1.55 ft at a gun port (measured); the half-breadth the top-timber line's, with the plank (judgement). Her quarterdeck stands INCORRECT by the owner's ruling (Build-Ships.md §11), and these follow its pairs as they are.
-      quarterdeck: [[-17.5, 4.28, 4.52], [-14.0, 4.15, 4.95], [-10.5, 4.05, 5.21], [-7.0, 3.97, 5.37], [-4.5, 4.11, 5.42]]
-      # At the file's pair 18 and its bow chasers. No sheet draws a port on the forecastle, her guns firing over the rail (judgement): the sill 2 in under the rail, the 64's rule, the half-breadth the side's at that height (judgement).
+      # At the file's pairs 20 to 14, aft to forward: the sheet's own six ports a side (the note's §7.2, measured on six sheets), the long 9-pounders in its four gun ports and a carronade in each of its two wider; and a seventh at -4.0, which no sheet draws, for the foremost carronade (JUDGEMENT: the only stretch of whole bulwark with room for it, its sill a carronade port's 0.95 ft over the deck at side). The half-breadth the top-timber line's, with the plank (judgement).
+      quarterdeck: [[-21.49, 4.47, 3.9], [-18.18, 4.51, 4.42], [-14.9, 4.37, 4.87], [-12.02, 4.08, 5.1], [-9.01, 4.19, 5.31], [-6.35, 4.13, 5.38], [-4.0, 3.92, 5.42]]
+      # At the file's pair 21 and its bow chasers. No sheet draws a port on the forecastle, her guns firing over the rail (judgement): the sill 2 in under the rail, the 64's rule, the half-breadth the side's at that height (judgement).
       forecastle: [[14.0, 4.08, 5.08], [17.5, 4.25, 4.56]]
     # The upper deck's measured on six sheets, 2 ft 11 in by 2 ft 5 1/2 in; the quarterdeck's the sheet's gun ports, its carronade ports 3 ft by 2 ft 11 1/2 in; the forecastle's the quarterdeck's (judgement).
     port_size_m:
@@ -2681,38 +2681,37 @@ crew:
   # The quarter bill beyond the gun crews (spec M7 8a; package 70; docs/design/Design-WorkInAction.md): at quarters every man has a station by it, the gun crews the fit's (each gun's crew above), the sail trimmers here by station (the men who leave the guns for a brace or a sail: Luce 1884 ch. XX, 'Watch, Quarter and Station Bills'), the hands at the helm, the powder beyond the idlers, and the fighting book's priority when sail work wants more hands than the trimmers give; the marines, the carpenter's crew and the surgeon's mates have their stations by their trades. The counts are judgement against the stations above.
   quarter_bill:
     trimmers:
-      # The trimmers: of the forecastlemen, for the head sails and the fore braces (Luce 1884 ch. XX: the forecastlemen 'the best older seamen'); the five counts make the 44 hands the 264 leave when every gun of a side, the chasers and the wheel are manned (judgement).
-      forecastle: 8
+      # The trimmers: of the forecastlemen, for the head sails and the fore braces (Luce 1884 ch. XX: the forecastlemen 'the best older seamen'); the five counts make the 28 hands the 264 leave when every gun of a side, the chasers and the wheel are manned (judgement).
+      forecastle: 5
       # Of the fore topmen, for the fore braces and the topsails aloft.
-      fore_top: 10
+      fore_top: 6
       # Of the main topmen, the largest top, for the main braces.
-      main_top: 12
+      main_top: 8
       # Of the mizzen topmen, for the crossjack braces and the spanker.
-      mizzen_top: 6
+      mizzen_top: 4
       # Of the afterguard, at the main sheet and the after braces; the rest of the afterguard to the quarterdeck carronades.
-      afterguard: 8
+      afterguard: 5
     # Two quartermasters at the wheel (Luce 1884 ch. XX, the quartermasters).
     helm: 2
     # The powder beyond the idlers: none; a frigate's cooks, stewards, servants, the clerk, the cooper, the armourer and the sailmaker's crew pass the cartridges (judgement after Luce 1884 ch. XX, the powder division).
     powder: 0
     # The quarter gunners and the gunner's crew in the filling room, one to every four cannon (Falconer 1780, QUARTER-GUNNER, l.14283-14289); the swivels are not cannon (practice and resupply, between packages 72 and 73).
-    filling: 10
+    filling: 11
     # The fighting book's priority when sail work wants more hands than the trimmers give (spec M7 8a): 'sail before guns' robs the guns (the disengaged battery first) and the log says from where; 'guns before sail' makes the sail work wait short-handed. The player's book and the doctrine may say otherwise.
     priority: sail before guns
     # Twenty topmen and forecastlemen with the muskets of the stand of arms (judgement for a 36-gun frigate of 264).
     small_arms: 20
     # Sixty boarders by the bill: the first and second boarders told off from the guns' crews, with the forty marines (judgement: a frigate's boarding party of a hundred).
     boarders: 60
-# The armament (spec M7 7; package 70): the guns as parts of the graph by their place, in the one fit the class carried in 1805; each with its crew by the quarter bill and the magazine's allowance by kind and calibre. Every figure's source is in tools/gen_ships.py; the weights are from memory and UNVERIFIED against a printed page, and the quarterdeck's guns are INCORRECT against Winfield 1793-1817 p. 143 (eight 9-pounders and six carronades, not two and eight), kept by the owner's ruling pending correction.
+# The armament (spec M7 7; package 70): the guns as parts of the graph by their place, in the one fit the class carried in 1805; each with its crew by the quarter bill and the magazine's allowance by kind and calibre. Every figure's source is in tools/gen_ships.py; the weights are from memory and UNVERIFIED against a printed page.
 armament:
   default: amazon class 1795
   fits:
-    # The class's armament of 1795 as this fit has it: 26 x 18-pounders, 10 x 32-pounder carronades, 4 x 9-pounders. INCORRECT on the quarterdeck, pending correction (the owner, 2026-10-25): Winfield 1793-1817 p. 143 gives it 8 x 9-pounders and 6 x 32-pounder carronades, 44 pieces in all.
+    # The class's armament by its establishment of 16 March 1795: 26 x 18-pounders on the upper deck, 8 x 9-pounders and 6 x 32-pounder carronades on the quarterdeck, 2 x 9-pounders and 2 x 32-pounder carronades on the forecastle, 44 pieces.
     amazon class 1795:
-      source: Winfield, British Warships in the Age of Sail 1793-1817, p. 143, the Amazon class (this
-        fit's quarterdeck is from memory and INCORRECT against it, pending correction); Lavery, Arming
-        and Fitting, the carronade establishment of 1794-5 and the Ordnance's allowance; Douglas 1820,
-        the crews
+      source: Winfield, British Warships in the Age of Sail 1793-1817, p. 143, the Amazon class's establishment
+        of 16 March 1795; the quarterdeck's places her own sheets', ZAZ2561 and ZAZ2565; Lavery, Arming
+        and Fitting, the Ordnance's allowance; Douglas 1820, the crews
       guns:
       # The upper deck's twenty-six long 18-pounders, thirteen a side (Winfield, the Amazon class's establishment; UNVERIFIED from memory): the 9 ft gun of 42 cwt (Blomefield's pattern, from memory), about nine feet apart from 54 ft before midships to 54 ft abaft (judgement; the class's draught has its ports 9 ft 9 in apart, recorded in hull.profile.ports_m's note, not moved), each height the draught's sill at the gun's own x; a crew of ten to the pair, who fight whichever gun bears (Douglas 1820, the exercise; the rule in tools/gen_ships.py gun_crew).
       - id: gun.1.starboard
@@ -3001,15 +3000,15 @@ armament:
         crew: 10
         weight_cwt: 42.0
         deck: upper
-      # The quarterdeck's eight 32-pounder carronades, four a side (from memory; INCORRECT, pending correction: Winfield 1793-1817 p. 143 gives six, with eight long 9-pounders; the carronade establishment of 1794 to 1795, Lavery): 17 cwt each (the Carron Company's, from memory), on the quarterdeck a deck above the guns; five men to the pair, the marines among them.
+      # The quarterdeck's six 32-pounder carronades, three a side (Winfield 1793-1817 p. 143): the foremost in the bulwark before the sixth port, where no sheet draws a port (JUDGEMENT), the others in her sheets' two carronade ports a side; 17 cwt each (the Carron Company's, from memory); five men to the pair, the marines among them.
       - id: gun.14.starboard
         kind: carronade
         pounder: 32
         place: broadside
         number: 14
         side: starboard
-        x_m: -7.0
-        height_m: 3.97
+        x_m: -4.0
+        height_m: 3.92
         crew: 5
         weight_cwt: 17.0
         deck: quarterdeck
@@ -3019,54 +3018,55 @@ armament:
         place: broadside
         number: 14
         side: larboard
-        x_m: -7.0
-        height_m: 3.97
+        x_m: -4.0
+        height_m: 3.92
         crew: 5
         weight_cwt: 17.0
         deck: quarterdeck
+      # The quarterdeck's eight long 9-pounders, four a side (Winfield 1793-1817 p. 143), in her sheets' four gun ports a side (judgement on the ports' size and sill): the 7 ft 6 in gun of 26 cwt (from memory); seven to the pair.
       - id: gun.15.starboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 15
         side: starboard
-        x_m: -10.5
-        height_m: 4.05
-        crew: 5
-        weight_cwt: 17.0
+        x_m: -6.35
+        height_m: 4.13
+        crew: 7
+        weight_cwt: 26.0
         deck: quarterdeck
       - id: gun.15.larboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 15
         side: larboard
-        x_m: -10.5
-        height_m: 4.05
-        crew: 5
-        weight_cwt: 17.0
+        x_m: -6.35
+        height_m: 4.13
+        crew: 7
+        weight_cwt: 26.0
         deck: quarterdeck
       - id: gun.16.starboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 16
         side: starboard
-        x_m: -14.0
-        height_m: 4.15
-        crew: 5
-        weight_cwt: 17.0
+        x_m: -9.01
+        height_m: 4.19
+        crew: 7
+        weight_cwt: 26.0
         deck: quarterdeck
       - id: gun.16.larboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 16
         side: larboard
-        x_m: -14.0
-        height_m: 4.15
-        crew: 5
-        weight_cwt: 17.0
+        x_m: -9.01
+        height_m: 4.19
+        crew: 7
+        weight_cwt: 26.0
         deck: quarterdeck
       - id: gun.17.starboard
         kind: carronade
@@ -3074,8 +3074,8 @@ armament:
         place: broadside
         number: 17
         side: starboard
-        x_m: -17.5
-        height_m: 4.28
+        x_m: -12.02
+        height_m: 4.08
         crew: 5
         weight_cwt: 17.0
         deck: quarterdeck
@@ -3085,43 +3085,41 @@ armament:
         place: broadside
         number: 17
         side: larboard
-        x_m: -17.5
-        height_m: 4.28
+        x_m: -12.02
+        height_m: 4.08
         crew: 5
         weight_cwt: 17.0
         deck: quarterdeck
-      # The forecastle's two 32-pounder carronades, one a side (Winfield 1793-1817 p. 143).
       - id: gun.18.starboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 18
         side: starboard
-        x_m: 14.0
-        height_m: 4.08
-        crew: 5
-        weight_cwt: 17.0
-        deck: forecastle
+        x_m: -14.9
+        height_m: 4.37
+        crew: 7
+        weight_cwt: 26.0
+        deck: quarterdeck
       - id: gun.18.larboard
-        kind: carronade
-        pounder: 32
+        kind: long
+        pounder: 9
         place: broadside
         number: 18
         side: larboard
-        x_m: 14.0
-        height_m: 4.08
-        crew: 5
-        weight_cwt: 17.0
-        deck: forecastle
-      # The quarterdeck's two long 9-pounders, one a side, the foremost quarterdeck ports (from memory; INCORRECT, pending correction: Winfield 1793-1817 p. 143 gives eight): the 7 ft 6 in gun of 26 cwt (from memory); seven to the pair.
+        x_m: -14.9
+        height_m: 4.37
+        crew: 7
+        weight_cwt: 26.0
+        deck: quarterdeck
       - id: gun.19.starboard
         kind: long
         pounder: 9
         place: broadside
         number: 19
         side: starboard
-        x_m: -4.5
-        height_m: 4.11
+        x_m: -18.18
+        height_m: 4.51
         crew: 7
         weight_cwt: 26.0
         deck: quarterdeck
@@ -3131,11 +3129,56 @@ armament:
         place: broadside
         number: 19
         side: larboard
-        x_m: -4.5
-        height_m: 4.11
+        x_m: -18.18
+        height_m: 4.51
         crew: 7
         weight_cwt: 26.0
         deck: quarterdeck
+      - id: gun.20.starboard
+        kind: carronade
+        pounder: 32
+        place: broadside
+        number: 20
+        side: starboard
+        x_m: -21.49
+        height_m: 4.47
+        crew: 5
+        weight_cwt: 17.0
+        deck: quarterdeck
+      - id: gun.20.larboard
+        kind: carronade
+        pounder: 32
+        place: broadside
+        number: 20
+        side: larboard
+        x_m: -21.49
+        height_m: 4.47
+        crew: 5
+        weight_cwt: 17.0
+        deck: quarterdeck
+      # The forecastle's two 32-pounder carronades, one a side (Winfield 1793-1817 p. 143).
+      - id: gun.21.starboard
+        kind: carronade
+        pounder: 32
+        place: broadside
+        number: 21
+        side: starboard
+        x_m: 14.0
+        height_m: 4.08
+        crew: 5
+        weight_cwt: 17.0
+        deck: forecastle
+      - id: gun.21.larboard
+        kind: carronade
+        pounder: 32
+        place: broadside
+        number: 21
+        side: larboard
+        x_m: 14.0
+        height_m: 4.08
+        crew: 5
+        weight_cwt: 17.0
+        deck: forecastle
       # The forecastle's two long 9-pounders as the bow chasers (Winfield gives the forecastle its pair; that they served as chase guns is the frigate's practice, judgement): 26 cwt, seven men each.
       - id: chaser.bow.starboard
         kind: long
@@ -3161,9 +3204,9 @@ armament:
       cartridges:
         long:
           18: 2054
-          9: 316
+          9: 790
         carronade:
-          32: 790
+          32: 632
       # A cartridge's powder in pounds, to the nearest ounce: a long gun a third of its shot's weight, a carronade a twelfth, a swivel a half (Falconer 1780's smaller pieces, l.4827: judgement), the shares this file was filed with and keeps until a package of its own re-measures them (the lead's rule for the eight files before package 75: freesail/ship/charges.py). The Regulations 1806 (1808 printing), Table No. 29, read on the page image (Build-Ships.md §10; its title at OCR l.27498-27502), confirms the third and the twelfth, rounded down to the ounce: it gives the 32-pounder carronade 2 lb 10 oz where the share gives 2 lb 11 oz.
       charges:
         long:
@@ -3172,7 +3215,7 @@ armament:
         carronade:
           32: 2.6875
       # The powder below in barrels of a hundred pounds (Falconer 1780, the French glossary, 'Baril de poudre', l.22563-22564; the English barrel's weight UNVERIFIED), half the filled powder rounded up to the barrel (judgement: the period kept most of its powder in the barrels).
-      powder_barrels: 77
+      powder_barrels: 82
       # The Regulations' allowance for exercise a month: a charge and a round shot for a fourth of the upper deck guns in a ship of one deck, for six months after the guns are received (the Regulations 1806, 1808 printing, the Gunner, Art. XXI, l.13122-13144; the Captain's chapter, l.8842-8879, gives a third); the first six months' figure, the game keeping no commissioning date (judgement).
       exercise_charges: 6
       shot:
@@ -3181,13 +3224,13 @@ armament:
           grape: 156
           chain: 156
         32:
+          round: 480
+          grape: 48
+          chain: 48
+        9:
           round: 600
           grape: 60
           chain: 60
-        9:
-          round: 240
-          grape: 24
-          chain: 24
 # The hold (package 35, spec M5 §23): room for 93 tons of cargo beyond her own stores, 0.1 of the 933 tons burthen (a ship of war's hold is her own stores and ballast: judgement; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 93

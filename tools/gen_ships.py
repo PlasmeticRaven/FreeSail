@@ -4803,21 +4803,23 @@ PRIORITY_NOTE = (
 
 
 def frigate_armament(b, sill):
-    """The Amazon class's armament of 1795 as this fit has it, from memory: on the upper deck
-    twenty-six 18-pounders; on the quarterdeck eight 32-pounder carronades and two
-    9-pounders; on the forecastle two 9-pounders and two 32-pounder carronades; one fit.
-    INCORRECT on the quarterdeck, pending correction. Winfield 1793-1817 p. 143 (the owner's
-    copy, read 2026-10-25) gives the class's establishment of 16.3.1795 as 26 x 18-pounders;
-    QD 8 x 9-pounders + 6 x 32-pounder carronades; Fc 2 x 9-pounders + 2 x 32-pounder
-    carronades: 44 pieces where this fit has 40. The upper deck and the forecastle agree.
-    Kept as it is by the owner's ruling of 2026-10-25 while the new ships are built
-    (docs/dev/TuningNotes.md, "Open, for the lead: the frigate's quarterdeck"). The guns
-    along the upper deck spaced about nine feet (Lavery, the ports of an 18-pounder frigate;
-    judgement for the figure). Each port gun stands on a triple of its deck (Build-Ships.md
-    §5.3): its x the file's own, to the tenth as ever, and its height `sill(deck, x)`, the
-    sill of her profile's port at that x (tools/ships/hull_frigate.py); no calibre, number
-    or x moves. The forecastle 9-pounders are the bow chasers; the quarterdeck pair a
-    broadside pair."""
+    """The Amazon class's armament by its establishment of 16 March 1795 (Winfield 1793-1817
+    p. 143, the owner's copy): on the upper deck twenty-six 18-pounders; on the quarterdeck eight
+    9-pounders and six 32-pounder carronades; on the forecastle two 9-pounders and two
+    32-pounder carronades: 44 pieces, one fit. The guns along the upper deck spaced about nine
+    feet (Lavery, the ports of an 18-pounder frigate; judgement for the figure). Each port gun
+    stands on a triple of its deck (Build-Ships.md §5.3), its height `sill(deck, x)`, the sill of
+    her profile's port at that x (tools/ships/hull_frigate.py).
+
+    The quarterdeck's seven places a side (pairs 14 to 20, from forward aft). Her sheets (ZAZ2561,
+    ZAZ2565 and the four beside them) draw six ports a side, four 2 ft 3 in wide with their sills
+    18 1/2 in over the deck and two 3 ft wide with theirs 11 1/2 in over it: the sizes and the
+    sills of a long gun's port and a carronade's (Steel 1805). The eight 9-pounders are in the
+    four of the first a side, and four of the six carronades in the two of the second. No sheet
+    draws a port for the other carronade a side: it stands foremost, in the whole bulwark between
+    the sixth port and the break of the deck, the only stretch with room for it (judgement; a
+    9-pounder's crew and its recoil want more room than there is by the break, so the short piece
+    is the one put there). The forecastle's 9-pounders are the bow chasers."""
     guns = []
     xs = [round(x, 1) for x in spaced(16.5, -16.5, 13)]
     for i, x in enumerate(xs, start=1):
@@ -4843,28 +4845,51 @@ def frigate_armament(b, sill):
             deck="upper",
             round_to=0.01,
         )
-    for j, x in enumerate(spaced(-7.0, -17.5, 4), start=14):
+    nine = (
+        "long",
+        9,
+        LONG_GUN_CWT[9],
+        "The quarterdeck's eight long 9-pounders, four a side (Winfield 1793-1817 p. 143), in her "
+        "sheets' four gun ports a side (judgement on the ports' size and sill): the 7 ft 6 in gun "
+        "of 26 cwt (from memory); seven to the pair.",
+    )
+    short = (
+        "carronade",
+        32,
+        CARRONADE_CWT[32],
+        "The quarterdeck's six 32-pounder carronades, three a side (Winfield 1793-1817 p. 143): "
+        "the foremost in the bulwark before the sixth port, where no sheet draws a port "
+        "(JUDGEMENT), the others in her sheets' two carronade ports a side; 17 cwt each (the "
+        "Carron Company's, from memory); five men to the pair, the marines among them.",
+    )
+    told = set()
+    for j, (x, piece) in enumerate(
+        (
+            (-4.0, short),
+            (-6.35, nine),
+            (-9.01, nine),
+            (-12.02, short),
+            (-14.9, nine),
+            (-18.18, nine),
+            (-21.49, short),
+        ),
+        start=14,
+    ):
+        kind, pounder, cwt, note = piece
         guns += broadside_pair(
             j,
-            "carronade",
-            32,
-            CARRONADE_CWT[32],
+            kind,
+            pounder,
+            cwt,
             x,
             sill("quarterdeck", x),
-            (
-                "The quarterdeck's eight 32-pounder carronades, four a side (from memory; "
-                "INCORRECT, pending correction: Winfield 1793-1817 p. 143 gives six, with eight "
-                "long 9-pounders; the carronade establishment of 1794 to 1795, Lavery): 17 cwt "
-                "each (the Carron Company's, from memory), on the quarterdeck a deck above the "
-                "guns; five men to the pair, the marines among them."
-                if j == 14
-                else None
-            ),
+            note if kind not in told else None,
             deck="quarterdeck",
             round_to=0.01,
         )
+        told.add(kind)
     guns += broadside_pair(
-        18,
+        21,
         "carronade",
         32,
         CARRONADE_CWT[32],
@@ -4872,19 +4897,6 @@ def frigate_armament(b, sill):
         sill("forecastle", 14.0),
         "The forecastle's two 32-pounder carronades, one a side (Winfield 1793-1817 p. 143).",
         deck="forecastle",
-        round_to=0.01,
-    )
-    guns += broadside_pair(
-        19,
-        "long",
-        9,
-        LONG_GUN_CWT[9],
-        -4.5,
-        sill("quarterdeck", -4.5),
-        "The quarterdeck's two long 9-pounders, one a side, the foremost quarterdeck ports "
-        "(from memory; INCORRECT, pending correction: Winfield 1793-1817 p. 143 gives eight): "
-        "the 7 ft 6 in gun of 26 cwt (from memory); seven to the pair.",
-        deck="quarterdeck",
         round_to=0.01,
     )
     guns += chasers(
@@ -4914,23 +4926,20 @@ def frigate_armament(b, sill):
         "in the one fit the class carried in 1805; each with its crew by the quarter bill and "
         "the magazine's allowance by kind and calibre. Every figure's source is in "
         "tools/gen_ships.py; "
-        "the weights are from memory and UNVERIFIED against a printed page, and the "
-        "quarterdeck's guns are INCORRECT against Winfield 1793-1817 p. 143 (eight 9-pounders "
-        "and six carronades, not two and eight), kept by the owner's ruling pending correction.",
+        "the weights are from memory and UNVERIFIED against a printed page.",
         "amazon class 1795",
         [
             (
                 "amazon class 1795",
                 "Winfield, British Warships in the Age of Sail 1793-1817, p. 143, the Amazon "
-                "class (this fit's quarterdeck is from memory and INCORRECT against it, pending "
-                "correction); Lavery, Arming and Fitting, the carronade establishment of 1794-5 "
-                "and the Ordnance's allowance; Douglas 1820, the crews",
+                "class's establishment of 16 March 1795; the quarterdeck's places her own sheets', "
+                "ZAZ2561 and ZAZ2565; Lavery, Arming and Fitting, the Ordnance's allowance; "
+                "Douglas 1820, the crews",
                 guns,
                 magazine,
-                "The class's armament of 1795 as this fit has it: 26 x 18-pounders, 10 x "
-                "32-pounder carronades, 4 x 9-pounders. INCORRECT on the quarterdeck, pending "
-                "correction (the owner, 2026-10-25): Winfield 1793-1817 p. 143 gives it 8 x "
-                "9-pounders and 6 x 32-pounder carronades, 44 pieces in all.",
+                "The class's armament by its establishment of 16 March 1795: 26 x 18-pounders on "
+                "the upper deck, 8 x 9-pounders and 6 x 32-pounder carronades on the quarterdeck, "
+                "2 x 9-pounders and 2 x 32-pounder carronades on the forecastle, 44 pieces.",
             )
         ],
     )
@@ -4939,18 +4948,18 @@ def frigate_armament(b, sill):
         [
             (
                 "forecastle",
-                8,
+                5,
                 "The trimmers: of the forecastlemen, for the head sails and the fore braces "
                 "(Luce 1884 ch. XX: the forecastlemen 'the best older seamen'); the five "
-                "counts make the 44 hands the 264 leave when every gun of a side, the chasers "
+                "counts make the 28 hands the 264 leave when every gun of a side, the chasers "
                 "and the wheel are manned (judgement).",
             ),
-            ("fore_top", 10, "Of the fore topmen, for the fore braces and the topsails aloft."),
-            ("main_top", 12, "Of the main topmen, the largest top, for the main braces."),
-            ("mizzen_top", 6, "Of the mizzen topmen, for the crossjack braces and the spanker."),
+            ("fore_top", 6, "Of the fore topmen, for the fore braces and the topsails aloft."),
+            ("main_top", 8, "Of the main topmen, the largest top, for the main braces."),
+            ("mizzen_top", 4, "Of the mizzen topmen, for the crossjack braces and the spanker."),
             (
                 "afterguard",
-                8,
+                5,
                 "Of the afterguard, at the main sheet and the after braces; the rest of the "
                 "afterguard to the quarterdeck carronades.",
             ),

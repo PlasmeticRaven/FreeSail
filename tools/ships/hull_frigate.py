@@ -20,13 +20,13 @@ beside the file's 137 ft and 15 ft, and the file's masts and guns keep their pla
 it is recorded and none of it moved (§9.1; the lead's point 6, 2026-10-31).
 
 **Drawn only** (§5.0 principle 8; Build-Ships.md §5.6). Nothing the physics or the gunnery reads
-comes from these lines. A gun's `x_m`, calibre and number are the file's, and the frigate's
-quarterdeck stands INCORRECT by the owner's ruling (Build-Ships.md §11): `PORTS` are triples at the
-file's own guns, the sheet's sill line and side at each gun's x, and `SHEET_PORTS` keeps the sheet's
-own ports for package 81 (§5.0 principle 11). What a rule computes from the file's own keys, the
-drawn displacement and depth, the triples' gaps to the drawn side and Steel's 36 old beside new,
-goes to `REPORT`, the generator's stderr and her tests, never to a note (the lead's notes of
-2026-10-29, item 2).
+comes from these lines. A gun's `x_m`, calibre and number are the file's: `PORTS` are triples at
+the file's own guns, on the upper deck the sheet's sill line and side at each gun's x, on the
+quarterdeck the sheet's own ports, where her guns stand since they were put right to their source
+(the owner's V-g51), and `SHEET_PORTS` keeps the sheet's ports of both decks (§5.0 principle 11).
+What a rule computes from the file's own keys, the drawn displacement and depth, the triples' gaps
+to the drawn side and Steel's 36 old beside new, goes to `REPORT`, the generator's stderr and her
+tests, never to a note (the lead's notes of 2026-10-29, item 2).
 """
 
 from __future__ import annotations
@@ -165,9 +165,11 @@ SHEET_PORTS = {
     ],
 }  # fmt: skip
 
-# The triples at the file's own guns (§8.3; Build-Ships.md §5.3: no gun's x_m moves). `upper`, the
-# sheet's sill line and side at each gun's x; `quarterdeck`, the deck at side and the sheet's own
-# height above it, 0.95 ft for a carronade, 1.55 ft for a long gun; `forecastle`, on no drawn port,
+# The triples at the file's own guns (§8.3; Build-Ships.md §5.3). `upper`, the sheet's sill line and
+# side at each gun's x, which does not move; `quarterdeck`, the sheet's own six ports a side as
+# measured (§7.2, `SHEET_PORTS`), and a seventh, which no sheet draws, in the 3.7 m of whole bulwark
+# between the sixth and the break of the deck (judgement: the one stretch of it with room for a gun;
+# the deck at side there and a carronade port's 0.95 ft above it); `forecastle`, on no drawn port,
 # 2 in under the rail (§7.3, the 64's rule). Every half-breadth is judgement on measured lines.
 PORTS = {
     "upper": [
@@ -177,8 +179,8 @@ PORTS = {
         [16.5, 2.51, 4.83],
     ],
     "quarterdeck": [
-        [-17.5, 4.28, 4.52], [-14.0, 4.15, 4.95], [-10.5, 4.05, 5.21], [-7.0, 3.97, 5.37],
-        [-4.5, 4.11, 5.42],
+        [-21.49, 4.47, 3.9], [-18.18, 4.51, 4.42], [-14.9, 4.37, 4.87], [-12.02, 4.08, 5.1],
+        [-9.01, 4.19, 5.31], [-6.35, 4.13, 5.38], [-4.0, 3.92, 5.42],
     ],
     "forecastle": [
         [14.0, 4.08, 5.08], [17.5, 4.25, 4.56],
@@ -423,14 +425,15 @@ NOTES = {
         "with the plank (judgement on measured lines), as the 64's are."
     ),
     "profile.ports_m.quarterdeck": (
-        "At the file's pairs 14 to 17, carronades, and 19, long 9-pounders, none on a port of the "
-        "sheet's six a side (the note's §8.2): the deck at side and the sheet's own height above "
-        "it, 0.95 ft at a carronade port and 1.55 ft at a gun port (measured); the half-breadth "
-        "the top-timber line's, with the plank (judgement). Her quarterdeck stands INCORRECT by "
-        "the owner's ruling (Build-Ships.md §11), and these follow its pairs as they are."
+        "At the file's pairs 20 to 14, aft to forward: the sheet's own six ports a side (the "
+        "note's §7.2, measured on six sheets), the long 9-pounders in its four gun ports and a carronade "
+        "in each of its two wider; and a seventh at -4.0, which no sheet draws, for the foremost "
+        "carronade (JUDGEMENT: the only stretch of whole bulwark with room for it, its sill a "
+        "carronade port's 0.95 ft over the deck at side). The half-breadth the top-timber line's, "
+        "with the plank (judgement)."
     ),
     "profile.ports_m.forecastle": (
-        "At the file's pair 18 and its bow chasers. No sheet draws a port on the forecastle, her "
+        "At the file's pair 21 and its bow chasers. No sheet draws a port on the forecastle, her "
         "guns firing over the rail (judgement): the sill 2 in under the rail, the 64's rule, the "
         "half-breadth the side's at that height (judgement)."
     ),
