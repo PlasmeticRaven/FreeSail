@@ -20989,3 +20989,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **VERDICT-61 on ff92f0217: NOT YET, for the one must of consent already ruled; all else it tried is right.** It has tried both halves of the mend (with them every scene is as on the trunk, at the API door, the runner and the chat door) and gives them as two small diffs; the consent gate stands before every seating; the owner's own sentences, the exit's lines and the consent brief are unchanged, by program. Four things for the one successor, sent to the builder. In carried fault 551's entry.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 925 (1 January 2027, 05:03 UTC): A SMALL MUST ON PACKAGE 148's LONG LINE
+
+- **The officer's reader's early word on 0baa27271: its two earlier musts are cured; one new must, small, of carried fault 519: the director's `unseat` given twice takes away the station's last word.** A small successor of the tip is asked. In 519's entry.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
