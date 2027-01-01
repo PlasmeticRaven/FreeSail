@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 
+from freesail.core import replay
 from freesail.world import boats as B
 from tests.test_reckoning import at_rest
 
@@ -97,3 +98,23 @@ def test_541_out_of_tow_a_course_is_weighed_against_the_wind_as_it_was():
     fresh = at_rest(49.6, -5.2, ship=FRIGATE)
     e = fresh.submit("steer 240")
     assert "lies too near the wind to be laid" in e.text and "in tow" not in e.text, e.text
+
+
+def test_541_a_world_in_tow_comes_through_the_checkpoint_with_the_tow_and_its_bearing():
+    """A frigate in tow, a course given her, and the world copied by the checkpoint's own
+    pickling (`replay.trial_copy`): the tow is in the copy with its new bearing, and the two
+    worlds are the same fifteen minutes on, her head and the boat's bearing. The register of
+    stores' slow half (`tests/test_extra_stores.py`) does not reach this: it holds the tow's
+    store as wanting a world (no census world tows her with a boat), so a checkpoint of a world
+    in tow is read back by no test but this one."""
+    w = towed_east()
+    assert w.submit("steer 240").kind == "helm.order"
+    w.run(60)
+    copy = replay.trial_copy(w, raising=True)
+    assert B.towing_hull(copy, copy.players) is not None
+    assert _tow_deg(copy) == _tow_deg(w) == 240.0
+    w.run(900)
+    copy.run(900)
+    assert _tow_deg(copy) == _tow_deg(w) == 240.0
+    assert abs(_head(copy) - _head(w)) < 0.01, (_head(copy), _head(w))
+    assert B.towing_hull(copy, copy.players) is not None
