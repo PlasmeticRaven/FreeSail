@@ -2639,12 +2639,16 @@ class Desk:
         back as it ran only when EVERY hold of the desk's has ended and nobody else has set it
         meanwhile (`_clock_back`)."""
         hold, _go, running = self.clock[:3]  # type: ignore[index]
-        if not self._stand_downs:
-            was = bool(running())
-            hold()
-            self._clock_was = (was, self._clock_said())
-        else:
-            hold()  # (held already by the hold before this one; whoever set it since, holds)
+        said = self._clock_said()
+        if not self._stand_downs or self._clock_was is None or self._clock_was[1] != said:
+            # the first of the desk's holds; or one that finds the clock set by somebody else
+            # since the hold before it (the owner saw the game stand and set it going, and a
+            # second hold now stops it): how the clock is NOW is how the owner last left it,
+            # and is what is given back (the door's reader's must on 76f915597: marked at the
+            # first hold alone, the owner's go counted as "somebody has set it since", and the
+            # clock stood at the end with nothing to set it going)
+            self._clock_was = (bool(running()), said)
+        hold()
         self._stand_downs.append(
             {
                 "world": weakref.ref(world_of(world)),
