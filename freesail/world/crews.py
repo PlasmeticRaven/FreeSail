@@ -433,7 +433,8 @@ def far_tick(hull: Any) -> None:
     hull.wind_record.add(hull.wind.effective_speed, hull.wind.direction_from)
     clock = world.clock
     if clock.ship_time.second == 0:
-        hull.conditions = world.weather_of(hull)  # of the place where she is (fault 574)
+        # of the place where she is (fault 574), and no news of it kept for when she wakes
+        hull.conditions = hull._last_conditions = world.weather_of(hull)
         if hull.navigation is not None:
             hull.navigation.reckoning.set_position(v.position, clock.tick, sigma_nm=0.25)
         if hull.lookout is not None:
