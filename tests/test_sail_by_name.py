@@ -659,7 +659,7 @@ def test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond():
         ((("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 1.6)), "sail-1"),
         ((("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 0.55)), ""),
         ((("frigate", "britain", 33.0, 0.4), ("frigate", "france", 35.0, 1.0)), ""),
-        ((("frigate", "britain", 33.0, 0.4), ("brig-sloop", "france", 35.0, 1.6)), "sail-1"),
+        ((("frigate", "britain", 33.0, 0.4), ("brig-sloop", "france", 35.0, 1.6)), ""),
     ],
     ids=(
         "an enemy close by and another far beyond",
@@ -670,8 +670,8 @@ def test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond():
 )
 def test_which_is_asked_unless_one_is_plainly_meant(sails, taken):
     """One near, and every other more than twice as far, is the one meant; but never our friend for
-    an enemy beyond her. Where she alone answers the order is carried, whoever she is, and says so:
-    a captain may have his reasons."""
+    an enemy beyond her, nor where she alone answers (the lead, 1 January 2027: before, she was
+    taken then, and the reply said whose she was)."""
     world = _fight(*sails)
     told = world.submit("engage the frigate on the starboard bow to starboard")
     assert (_mark_of(world) or "") == taken, told.text
@@ -799,7 +799,7 @@ def test_her_with_no_sail_named_is_the_ship_the_guns_are_laid_on():
     for form in PLAIN_FORMS:
         told = world.submit(form)
         assert told.kind == "order.rejected" and "No enemy is made out" in told.text, told.text
-    world.submit("engage the frigate on the starboard bow to starboard")
+    world.submit("engage the British frigate on the starboard bow to starboard")
     assert _mark_of(world) == "sail-1"
     for nation, whose, state in (("britain", "British", "false"), ("france", "French", "shown")):
         _shows(world, "sail-1", nation, whose, state)
@@ -830,14 +830,15 @@ def test_her_with_no_ship_engaged_is_the_chase_or_one_plainly_meant_or_is_asked(
 
 def test_a_stranger_under_a_friends_colours_is_taken_only_where_the_deck_knows_her_an_enemy():
     """The lead's condition (1 January 2027): the only sail near, under British colours and not
-    known either way, is not taken by "her"; she is named, and then she is. Known for an enemy by
+    known either way, is not taken by "her"; named by them, she is. Known for an enemy by
     the hail she is taken under any colours, though she hoists ours; and one that answered the
     private signal is a friend until she fires on us."""
     world = _fight(("frigate", "france", 33.0, 0.40))
     _shows(world, "sail-1", "britain", "British", "false")
     told = world.submit("lay her aboard")
     assert told.kind == "order.rejected" and "name the sail to board her" in told.text, told.text
-    assert _id_of(world, world.submit("lay her aboard: the frigate")) == "sail-1"
+    assert "Only a friend answers" in world.submit("lay her aboard: the frigate").text
+    assert _id_of(world, world.submit("lay her aboard: the British frigate")) == "sail-1"
     for known, taken in (({"enemy": True}, True), ({"enemy": False}, False)):
         world.lookout.__dict__["_chases"] = {}
         world.captain.recognised = {"sail-1": known}
@@ -955,3 +956,102 @@ def test_a_key_of_a_sail_in_sight_never_fails_the_guns_nor_the_boarders():
                 told = world.submit(line)
                 got = _mark_of(world) if "engage" in order else _id_of(world, told)
                 assert got == vid, (a, b, line, told.text)
+
+
+def _bear(world, **degrees):
+    """The bearing each sail is seen on."""
+    from dataclasses import replace
+
+    want = {k.replace("_", "-"): v % 360.0 for k, v in degrees.items()}
+    world.lookout.sightings = [
+        replace(s, bearing_deg=want[s.feature.modern]) if s.feature.modern in want else s
+        for s in world.lookout.sightings
+    ]
+
+
+@pytest.mark.parametrize("scene", ["under our colours", "drawn abeam", "gone astern, a neutral by"])
+def test_an_enemys_line_of_a_minute_ago_is_never_our_friends_now(scene):
+    """Player A's scenes (1 January 2027): the order in the enemy's line of a minute or two ago,
+    she having closed since. Under British colours, or drawn abeam, she answered to no part of it,
+    and our friend, who lay now where she had been, was taken unasked. It is asked which, and both
+    are named."""
+    friend = "denmark" if "neutral" in scene else "britain"
+    world = _fight(("frigate", "france", 33.0, 0.50), ("frigate", friend, 120.0, 0.50))
+    if scene == "under our colours":
+        _shows(world, "sail-1", "britain", "British", "false")
+    _judge(world, sail_1=930.0, sail_2=930.0)
+    world.lookout._keep_lines(world)
+    line = f"{BOW}, bearing {_point(world, 'sail-1')}, distant five cables"
+    was = {s.feature.modern: s.bearing_deg for s in world.lookout.sightings}
+    off = {"under our colours": 2.0, "drawn abeam": 60.0}.get(scene, 150.0)
+    _bear(world, sail_1=was["sail-1"] + off, sail_2=was["sail-1"])
+    _judge(world, sail_1=380.0, sail_2=930.0)
+    for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
+    assert not _mark_of(world) and "laying_aboard" not in world.ship.extra
+
+
+def test_words_that_were_one_enemys_line_are_not_given_to_another_who_has_come_there():
+    """Two enemies: the one he read of has drawn aft, and the other is on that bow now, by the
+    slack of the words alone. It is asked which; by her own line of now she is taken."""
+    world = _fight(("frigate", "france", 33.0, 0.50), ("frigate", "france", 120.0, 0.50))
+    _judge(world, sail_1=930.0, sail_2=930.0)
+    world.lookout._keep_lines(world)
+    line = f"{BOW}, bearing {_point(world, 'sail-1')}, distant five cables"
+    was = {s.feature.modern: s.bearing_deg for s in world.lookout.sightings}
+    _bear(world, sail_1=was["sail-1"] + 90.0, sail_2=was["sail-1"] + 8.0)
+    _judge(world, sail_1=930.0, sail_2=1120.0)
+    told = world.submit(f"engage {line} to starboard")
+    assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
+    now = f"{BOW}, bearing {_point(world, 'sail-2')}, distant six cables"
+    world.submit(f"engage {now} to starboard")
+    assert _mark_of(world) == "sail-2"
+
+
+def test_with_the_guns_on_an_enemy_a_merchant_brig_of_ours_is_not_taken_by_her_place():
+    """Player A's convoy: the guns on the French brig-sloop, `engage the brig on the starboard bow
+    to starboard` laid them on a merchant brig of our own, and they fired."""
+    world = _fight(("brig-sloop", "france", 100.0, 0.30), ("merchant brig", "britain", 33.0, 0.40))
+    world.submit("engage the French brig to starboard")
+    assert _mark_of(world) == "sail-1"
+    for who in ("the brig on the starboard bow", "the merchant brig", "the nearer merchant brig"):
+        for order in (f"engage {who} to starboard", f"lay her aboard: {who}"):
+            told = world.submit(order)
+            assert told.kind == "order.rejected" and _mark_of(world) == "sail-1", told.text
+    assert "say 'the British merchant brig'" in told.text, told.text
+
+
+def test_our_own_consort_is_taken_only_as_ours(monkeypatch):
+    """By her kind, her place, her colours and her bare name the order is not given, and it says
+    whose she is. Called ours she is taken, and the reply says so."""
+    from freesail.world import lookout
+
+    world = _fight(("brig-sloop", "britain", 33.0, 0.40))
+    harpy, ours = world.vessels.get("sail-1"), lookout._ours
+    harpy.name = "Harpy"
+    monkeypatch.setattr(
+        lookout, "_ours", lambda w, v, own: "our own consort" if v is harpy else ours(w, v, own)
+    )
+    for who in ("the brig", "the nearer", "the British brig-sloop", "the Harpy"):
+        for order in (f"engage {who} to starboard", f"lay her aboard: {who}"):
+            told = world.submit(order)
+            assert told.kind == "order.rejected" and "our own consort" in told.text, told.text
+    told = world.submit("engage our consort the Harpy to starboard")
+    assert _mark_of(world) == "sail-1" and "our own consort" in told.text, told.text
+    told = world.submit("lay her aboard: our consort the Harpy")
+    assert _id_of(world, told) == "sail-1" and "our own consort" in told.text, told.text
+
+
+def test_what_is_said_of_a_struck_ship_is_an_order_the_game_takes():
+    """`take possession of her`, which the refusal to board her names."""
+    from freesail.orders.grammar import parse
+    from freesail.orders.vocabulary import load_vocabulary
+
+    world = _fight(("frigate", "france", 33.0, 0.40))
+    world.vessels.get("sail-1").struck = True
+    told = world.submit("lay her aboard: the frigate").text
+    assert "'take possession of her' sends an officer to her." in told
+    order = parse(world.ship, "take possession of her", load_vocabulary())
+    assert order.verb == "take possession of"
+    assert "did you mean" not in world.submit("take possession of her").text

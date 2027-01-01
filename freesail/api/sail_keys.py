@@ -377,7 +377,15 @@ def _calls(world: Any, vessel: Any) -> list[str]:
                 from freesail.world.lookout import RANKS
 
                 last = out[-1].removeprefix("the ")
-                out += [f"the {r} {last}" for r in RANKS if r not in ("nearest", "farthest")]
+                nations, shown = getattr(world, "nations", None), item.get("nation")
+                whose = f"{nations.get(str(shown)).adjective} " if shown and nations else ""
+                ranks = [r for r in RANKS if r not in ("nearest", "farthest")]
+                # and with her colours, by which alone the guns are given a friend (565)
+                out += [f"the {r} {last}" for r in ranks]
+                out += [f"the {r} {whose}{last}" for r in ranks if whose]
+            elif (shown := item.get("nation")) and getattr(world, "nations", None) is not None:
+                whose = world.nations.get(str(shown)).adjective
+                out.append(f"the {whose} {out[-1].removeprefix('the ')}")
     return out
 
 
