@@ -967,14 +967,21 @@ def test_a_checkpoint_either_side_keeps_where_she_is(tmp_path):
     assert "boat_in_tow" not in copy.ship.extra
 
 
-def test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull(tmp_path):
-    """The bilander's 18-ft long-boat has no file: veered astern, her drag is the 25-ft launch's
-    hull's (B-2), as a boat with a file of her own is her own."""
+@pytest.mark.parametrize(
+    "has_file, hers", [(True, "boat-launch-18"), (False, "boat-launch-25")], ids=("now", "before")
+)
+def test_a_boat_astern_drags_by_her_own_hull_and_with_no_file_by_a_stand_ins(has_file, hers):
+    """The bilander's 18-ft long-boat veered astern: her drag is her own hull's. In a game saved
+    before every boat had a file (1 January 2027) she has none, and it is the 25-ft launch's, the
+    nearest to her there was (B-2): a boat filed since is no stand-in for her."""
     w = at_anchor_in(CARRICK_ROAD, ship="data/ships/bilander.yaml")
+    if not has_file:
+        (boat,) = w.ship.spec.boats
+        boat.file = None
     w.submit("veer the boat astern")
     w.run(700)
     (hull,) = w.ship.extra["boat_in_tow"]
-    assert hull.wetted_area == load_ship("data/ships/boat-launch-25.yaml").hull.wetted_area
+    assert hull.wetted_area == load_ship(f"data/ships/{hers}.yaml").hull.wetted_area
 
 
 def test_hoist_out_the_boat_is_understood_and_veer_the_boat_is_still_the_cables():
