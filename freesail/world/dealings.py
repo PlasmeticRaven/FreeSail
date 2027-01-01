@@ -2800,6 +2800,7 @@ class Dealings:
         """Start the boat's evolution (`data/evolutions/send_boat.yaml`) on its errand; `of`, the
         ship each of `people` is of, where a visitor may be among them."""
         from freesail.orders.errors import OrderError
+        from freesail.world.boats import refuse_the_sea
 
         world = self.world
         boat = self.boat_spec()
@@ -2813,6 +2814,7 @@ class Dealings:
             raise OrderError(f"{head} is lost: {why}; a new one is the yard's.")
         if self.boat.away:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
+        refuse_the_sea(world, world.own, boat, errand=True)
         runner = world.ship.extra.get("evolutions")
         if runner is None:
             raise OrderError("There is no one to man the boat: no evolution runner is fitted.")

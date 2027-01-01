@@ -273,11 +273,24 @@ class NeedsKeeper:
         return here == home
 
     def holder_of(self, person: Any) -> tuple[bool, Any]:
-        """(whether the person is stationed, what holds him)."""
-        for p, h in self.stationed():
-            if p is person:
-                return True, h
-        return False, None
+        """(whether the person is stationed, what holds him). In a boat his needs are his ship's
+        and his station is held aboard the boat, where `stationed` has him at the prompt, or not at
+        all: what holds him there is asked of the boat."""
+        found = next(((True, h) for p, h in self.stationed() if p is person), (False, None))
+        if found[1] is not None:
+            return found
+        return next(((True, h) for h in self._held_in_his_boat(person)), found)
+
+    def _held_in_his_boat(self, person: Any) -> list[Any]:
+        """The stations held by this person aboard the boat he is in."""
+        from freesail.agents.harness import _stations_held
+        from freesail.world.movement import hull_of, is_boat_hull
+
+        boat = hull_of(self.world, getattr(person, "hull", None))
+        stations = getattr(boat, "stations", None) if is_boat_hull(boat) else None
+        if stations is None:
+            return []
+        return [h for h in _stations_held(boat) if stations.holder(h.station.name) is person]
 
     # -- the automatic reckoning ---------------------------------------------------------
 

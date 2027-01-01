@@ -650,16 +650,20 @@ class Console(FaultKeeper):
 
         director_mod.listen(self.world, self._on_channel)
 
-    def _follow_log(self) -> None:
+    def _follow_log(self, before: int | None = None) -> None:
         """The log the console prints is the followed hull's (package 84, step 10; 82's
         §11): `follow`, `go to the boat` and `come alongside` move it, and the listener
         moves with it, else the player's orders, refusals and answers go unseen (the
-        owner's finding of 2026-10-31: a visit by boat and a `follow` printed nothing)."""
+        owner's finding of 2026-10-31: a visit by boat and a `follow` printed nothing).
+        Moved by the game in a tick, what the other log said in it is printed as well, as
+        the page shows it (`server.GameDriver._follow_log`)."""
         log = self.world.log
         if log is not self._log:
             self._log.unsubscribe(self._on_event)
             log.subscribe(self._on_event)
             self._log = log
+            for e in log.since(before) if before is not None else ():
+                self._on_event(e)
 
     def _detach(self) -> None:
         self._log.unsubscribe(self._on_event)
@@ -1068,12 +1072,13 @@ class Console(FaultKeeper):
         for k in range(n):
             if self.held_for() is not None:
                 return k
+            before = int(self.world.clock.tick)
             try:
                 self.world.tick()
             except Exception as e:  # noqa: BLE001  (kept, written and said)
                 self._held_by(e)
                 return k
-            self._follow_log()
+            self._follow_log(before)
             if self._alarm is not None:
                 self._ease()
                 return k + 1
