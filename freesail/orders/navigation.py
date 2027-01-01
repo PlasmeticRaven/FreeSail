@@ -893,6 +893,44 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
     )
 
 
+def course_laid_meanwhile(ship: Any, params: dict[str, Any]) -> str | None:
+    """A tack or a wear ordered for a course has waited its turn behind other work, and the turn
+    has come. Where she has come round of herself meanwhile, or been boxed off, so that the helm
+    alone now lays the course, there is nothing to go about for: the helm is given the course, and
+    the words of it returned, for the runner to let the manoeuvre go. None where it is wanted
+    still, and always for a tack or a wear ordered by its name, which carries no course: that is
+    the captain's, and is done whatever she has done since.
+
+    Begun all the same, it took her round onto the tack she had left: a frigate weighed in Carrick
+    Road with a fair wind was steered SE by S, came round to it, and was then worn through west
+    and on to the mud (carried fault 571). A course the helm has been given since, on the tack the
+    manoeuvre was for, is the later order and is left her."""
+    from freesail.orders import handle
+    from freesail.orders.prompt import world_of
+    from freesail.ship.parts import HelmMode
+
+    course_deg = params.get("course_deg")
+    wind = getattr(world_of(ship), "wind", None)
+    if course_deg is None or wind is None:
+        return None
+    course = math.radians(float(course_deg))
+    wind_from = float(wind.direction_from)
+    if _crosses(float(ship.dyn.heading), course, wind_from, sails_wind_from(ship, wind_from)):
+        return None
+    judged = judge_course(ship, course, helm_order=bool(params.get(COURSE_HELM_ORDER)))
+    if judged.branch not in ("helm", "full_and_by"):
+        return None  # casting, or in the wind's eye: as it was
+    if params.get("full_and_by") or judged.branch == "full_and_by":
+        handle(ship, "keep her full and by")
+        return f"she lies by the wind on the {ship.dyn.tack} tack"
+    dyn = ship.dyn
+    if dyn.helm_mode is not HelmMode.HEADING or _crosses(
+        float(dyn.target_heading), course, wind_from
+    ):
+        steer_degrees(ship, units.rad_to_deg(course))
+    return f"she lays {units.format_heading(course)} by the helm"
+
+
 # In a held course's record: it is held after a tack of the helm's ordering missed stays, and she
 # is to be worn round for it (`course_tack_missed`), never put about a second time.
 PENDING_WEAR = "wear"

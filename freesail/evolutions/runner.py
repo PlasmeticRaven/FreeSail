@@ -1637,6 +1637,31 @@ class Runner:
             {"belayed": belayed, "for": "the anchor"},
         )
 
+    def _came_round_meanwhile(self, ship: Ship, inst: Instance) -> bool:
+        """A tack or a wear the helm's judgement ordered for a course, its turn come with the course
+        laid by the helm alone: let go and said so (`navigation.course_laid_meanwhile`; carried
+        fault 571). One ordered by its name is never let go here."""
+        if inst.evo.id not in ("tack", "wear") or inst.params.get("course_deg") is None:
+            return False
+        from freesail.orders.navigation import course_laid_meanwhile
+
+        said = course_laid_meanwhile(ship, inst.params)
+        if said is None:
+            return False
+        self._remove(ship, inst)
+        data = {"evolution": inst.evo.id, "course_deg": inst.params["course_deg"]}
+        ship.note(
+            "notable",
+            "evolution.done_already",
+            f"The {inst.evo.id} is not wanted: {said}.",
+            inst.subject_id,
+            data | {"done_already": True},
+        )
+        # waiting its turn it kept the hands up when the work before it ended (`_box_not_wanted`)
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+        return True
+
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:
         """A tack or a wear ordered for a course, refused when its turn came: the course is held
@@ -1830,6 +1855,8 @@ class Runner:
                 else:
                     self._fail(ship, inst, reason)
                     self._course_held_again(ship, inst)
+                continue
+            if self._came_round_meanwhile(ship, inst):
                 continue
             self._begin(ship, inst)
 
