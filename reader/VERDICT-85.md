@@ -11,7 +11,7 @@ A station the World itself stands down as it works a tick now has its last lines
 | the stand-down | the trunk, by the acts | `a8f518dcb` and the join |
 |---|---|---|
 | a taken captain's (the prize master a model) | a save made after it parts by the transcript | as played, both roads |
-| a taken ship's officer of the watch, on a bell and off it | two lines the other way about | as played |
+| a taken ship's officer of the watch, two games (stood down at 1140 and at 2040, neither a bell) | two lines the other way about | as played |
 | a director's budget of hours spent, ending on a bell; two stations in one second | parted at the hash's base; mended since on the trunk (632) | as played |
 | the same, off a bell | as played | as played |
 | the captain's order; the owner's word between two orders of one second; a leaving, and another after it | as played | as played |
