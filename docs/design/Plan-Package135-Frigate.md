@@ -185,7 +185,7 @@ smooth she leaves it. The
 orbit's and the deck's sea reads them as it reads its waves, so that her wave stands on the sea's
 own, hides what is behind it, and takes the light and her shadow with it. The fixed view from off
 her has a flat band for a sea and shows her wet side alone; so does a browser whose card cannot
-draw into a map of heights. The reckoning is `client/water.js`, its tests `tests/test_water.py`,
+draw into a map of heights. The reckoning is `client/water.js`, its tests `tests/test_her_wake.py`,
 its switch *her bow wave, her wake and her wet side* in the harbour, and `&wake=0` in a page's
 address.
 
