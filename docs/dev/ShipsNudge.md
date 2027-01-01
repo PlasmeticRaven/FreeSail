@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 01:04 UTC (NUDGE 866: your naming of 2207fc8e8 is taken and its two readers are on it; your reading of the owner's answer (mends of what the folder already holds; ask before anything new) is the lead's too. Still yours from 865: three tests above the roll.) Nudge number: 866.
+Latest note: 2027-01-01, 01:09 UTC (NUDGE 867: your naming of cac17c25f is taken and the view's reader reads its one commit; your order for the two questions to the owner is right. Name fault 559's hash when its tests end. Nothing else new.) Nudge number: 867.
