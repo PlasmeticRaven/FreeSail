@@ -2472,6 +2472,8 @@ class World:
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
         station = not standing and self.is_station(actor)
         if not standing and not station:
+            for held in list((getattr(self, "agents", None) or {}).values()):
+                held.note_who_is_there()  # before the order that may give one of them the deck
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
             if not self.is_followed:
                 entry["ship"] = self.own.id  # another hull's order (package 84, step 8)

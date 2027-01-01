@@ -674,10 +674,11 @@ class NeedsKeeper:
         aboard = getattr(p, "aboard", True) and PLACES.get(where, PLACES["deck"]).aboard
         n.turned_in_from = "" if n.asleep else where
         n.asleep = "below"
+        deck = ""
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
-            p.where = self._berth(p)
+            deck = self._to_his_berth(p)
         return (
-            f"You turn in below, {place_words(_place(self.world, p))}. Your next order wakes "
+            f"You turn in below, {place_words(_place(self.world, p))}{deck}. Your next order wakes "
             "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
             "below until you come on deck."
         )
@@ -694,9 +695,9 @@ class NeedsKeeper:
             )
         return ""
 
-    def sleep_below(self, p: Any) -> None:
+    def sleep_below(self, p: Any) -> str:
         """A model's `stand by, asleep below until called` (the harness): below to his
-        berth, asleep."""
+        berth, asleep. Returns whose the deck is where that is to be said (`_to_his_berth`)."""
         n = self.take_in_hand(p)
         self._settle(n)
         where = _place(self.world, p)
@@ -704,7 +705,21 @@ class NeedsKeeper:
         n.turned_in_from = "" if n.asleep else where
         n.asleep = "below"
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
-            p.where = self._berth(p)
+            return self._to_his_berth(p)
+        return ""
+
+    def _to_his_berth(self, p: Any) -> str:
+        """From the deck or aloft to his berth. The captain who turns in has gone below like any
+        other, and the officer has the deck from it (carried fault 513): "; the deck is given to
+        Mr Pearce", or that nobody can take it; "" where there is nothing to say of it."""
+        from freesail.world.movement import _is_her_captain
+        from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
+
+        p.where = self._berth(p)
+        if not _is_her_captain(self.world, p):
+            return ""
+        deck = deck_as_the_captain_goes_below(self.world)
+        return "" if deck == THE_OFFICERS_DECK else f"; {deck}"
 
     def _berth(self, p: Any) -> str:
         """Where he turns in: the cabin for the man who commands (the master of a

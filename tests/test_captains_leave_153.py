@@ -12,6 +12,7 @@ import pytest
 from freesail.agents import tools
 from freesail.agents.agent import OFFICER, Grant
 from freesail.core import replay
+from freesail.world.needs import needs_of
 from tests import test_knowledge
 from tests.test_knowledge import _officer_seated, call, reply, world_at
 
@@ -90,11 +91,68 @@ def test_with_nobody_seated_the_ships_own_officer_has_the_deck_as_before():
     assert w.submit("go below").text == text
 
 
-def test_an_officer_who_cannot_take_the_deck_is_not_given_it_and_the_line_says_so():
+@pytest.mark.parametrize("why", ["sick", "ashore", "paused"])
+def test_an_officer_who_cannot_take_the_deck_is_not_given_it_and_the_line_says_so(why):
     w, h = _seated()
-    w.stations.holder(OFFICER).sick = True
+    officer = w.stations.holder(OFFICER)
+    if why == "sick":
+        officer.sick = True
+    elif why == "ashore":
+        officer.aboard, officer.where, officer.port = False, "shore", "falmouth"
+    else:
+        h.pause("the owner's word")
     text = "The captain went below to his cabin; Mr Pearce cannot take the deck, and nobody has it."
     assert w.submit("go below").text == text and not h.agent.deck
+
+
+def _tired(w):
+    w.needs.take_in_hand(w.people.captain)
+    needs_of(w.people.captain).awake_h = 18.0
+    return w.people.captain
+
+
+@pytest.mark.parametrize("from_where", ["quarterdeck", "tops", "gunroom"])
+def test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other(from_where):
+    """The most ordinary of the ways below gave nobody the deck (the reader on 91e6a641)."""
+    w, h = _seated(*{"tops": ["go aloft"], "gunroom": ["go to the gunroom"]}.get(from_where, []))
+    if from_where == "gunroom":
+        w.submit("I have the deck")
+    captain = _tired(w)
+    e = w.submit("sleep")
+    given = from_where != "gunroom"  # below already, and the deck taken back there
+    line = "; the deck is given to Mr Pearce. Your next order wakes you"
+    assert e.text.startswith("You turn in below, in the") and (line in e.text) is given, e.text
+    assert h.agent.deck is given and captain.needs.asleep
+    w.run(5)
+    w.submit("come on deck")
+    assert h.agent.deck is given  # awake and on deck, he takes nothing back by it
+    if given:
+        assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
+
+
+def test_with_nobody_seated_turning_in_says_what_it_said():
+    w = world_at()
+    _tired(w)
+    assert w.submit("sleep").text.startswith("You turn in below, in the cabin. Your next order")
+
+
+def test_a_model_captain_asleep_below_until_called_gives_the_deck_too():
+    w, h, s, _give = test_knowledge._asks_and_is_answered("the player", False)
+    _tired(w)
+    assert not s.agent.has_deck
+    tools.call(w, h.station.name, "stand_by", {"until": "asleep below until called"})
+    lines = [e.text for e in w.log if "Turned in below" in e.text]
+    assert lines and lines[-1].endswith("asleep until called; the deck is given to Mr Pearce.")
+    assert s.agent.has_deck and w.people.captain.where == "cabin"
+
+
+def test_the_captain_away_in_the_boat_leaves_the_deck_to_the_officer_who_has_the_command():
+    """No going below: the command devolves as he leaves the ship, and the deck goes with it."""
+    w, h = _seated("heave to")
+    w.run(600)
+    assert w.submit("go to the launch").kind == "person.aboard"
+    w.run(3)
+    assert w.people.captain.hull != w.players.id and h.agent.deck
 
 
 def test_a_sleeping_officer_is_not_given_the_deck():
@@ -324,13 +382,18 @@ def test_a_yes_that_could_be_of_more_or_of_less_is_no_leave(asked, between, yes,
         ("say to the captain if I may tack ship, we shall weather the point", "Very well"),
         ("ask the captain can we tack ship in this sea?", "Yes"),
         ("ask the captain can she tack ship?", "Yes"),
-        ("ask the captain should I tack ship?", "Yes"),
+        ("ask the captain can I tack ship?", "Yes"),
         ("say to the captain Mr Harvey asks leave to tack ship", "Very well"),
         ("say to the captain permission to tack ship was refused me", "Very well"),
         # an asking for something else, or for more than a yes can settle
         ("ask the captain shall I ask the master to tack ship?", "Aye"),
         ("ask the captain may I know why we tack ship?", "Aye"),
         ("ask the captain shall I tack ship or stand on?", "Aye"),
+        # the grammar takes any words for a name here, and each is one order to it
+        ("ask the captain may I make the signal to chase or to tack?", "Aye"),
+        ("ask the captain may I send the boat to the brig or the ship?", "Aye"),
+        ("ask the captain may I shape a course for Brest or Ushant?", "Aye"),
+        ("ask the captain may I send for the carpenter or his mate?", "Aye"),
         ("ask the captain may I tack ship when the brig is clear?", "Aye"),
         ("ask the captain if the wind heads us, may I tack ship?", "Aye"),
         ("ask the captain may I tack ship without calling you?", "Aye"),
@@ -393,6 +456,9 @@ def test_a_yes_after_anothers_words_or_words_to_another_is_no_leave(speaker, lin
         ("Not yet, Mr Pearce", True),
         ("No", True),
         ("Aye, but wait", True),
+        ("do not do it", True),
+        ("Never mind, Mr Pearce", True),
+        ("do not set the topgallants", False),
         ("No need to call me", False),
         ("do not wait for me", False),
         ("A fine night", False),
@@ -409,6 +475,101 @@ def test_a_no_or_a_wait_after_his_yes_ends_the_leave_it_gave(then, ends):
     assert _may(w, "tack ship") is not ends
     assert _may(w, "set the royals")  # a leave by name is not ended by it
     assert _leaves(h) == ["set the royals"] + ["tack ship"] * (not ends)
+
+
+ASKS_TO_TACK = "ask the captain may I tack ship?"
+
+
+@pytest.mark.parametrize(
+    ("before", "why"),
+    [
+        (("say to the captain the frigate is about to tack ship",), "asked for none"),
+        (("ask the captain is it too dark to tack ship?",), "asked for none"),
+        (
+            ("ask the captain may I tack ship or stand on?",),
+            "asked for something else, or for more than a yes can settle",
+        ),
+        ((ASKS_TO_TACK, 301), "were said more than five minutes ago"),
+        ((ASKS_TO_TACK, 8 * 3600), "were said more than five minutes ago"),
+        ((ASKS_TO_TACK, "another"), "are not the last that were said"),
+    ],
+)
+def test_a_yes_that_is_no_leave_is_said_to_be_none_to_both(before, why):
+    """The lead's ruling of 1 January 2027: the two of them believed in it, and nothing was said."""
+    w, h = _seated()
+    for x in before:
+        if x == "another":
+            w.world_order('say as the carpenter: "The pumps suck, sir."')
+        elif isinstance(x, int):
+            w.run(x)
+        else:
+            w.submit(x, actor=HIS)
+    h.agent.notices.clear()
+    e = w.submit("tell the officer Very well")
+    assert e.text.endswith(f"No leave is given by that: Mr Pearce's last words to you {why}.")
+    told = f"gives you no leave to tack ship: your last words to the captain {why}."
+    assert any(told in n and "'ask the captain may I tack ship?'" in n for n in h.agent.notices)
+    assert not _leaves(h)
+
+
+@pytest.mark.parametrize(
+    "before",
+    [
+        (),
+        ("say to the captain a fine evening, sir",),
+        ("say to the captain the frigate is about to tack ship", 400),
+        (ASKS_TO_TACK, 400, "another"),
+    ],
+)
+def test_a_yes_to_nothing_of_the_ships_says_nothing_of_leave(before):
+    w, h = _seated()
+    for x in before:
+        if x == "another":
+            w.world_order('say as the carpenter: "The pumps suck, sir."')
+        elif isinstance(x, int):
+            w.run(x)
+        else:
+            w.submit(x, actor=HIS)
+    assert "leave" not in w.submit("tell the officer Very well").text and not _leaves(h)
+
+
+def test_an_asking_waits_five_minutes_for_its_yes():
+    w, h = _seated()
+    w.submit(ASKS_TO_TACK, actor=HIS)
+    w.run(299)
+    assert "this once" in w.submit("tell the officer Aye").text and _leaves(h) == ["tack ship"]
+
+
+def test_the_asking_of_one_who_had_the_station_before_is_not_the_next_ones():
+    w, h = _seated()
+    w.submit(ASKS_TO_TACK, actor=HIS)
+    h.stand_down("the session ended")
+    h.door_act("reseat", "another", "mcp")
+    text = w.submit("tell the officer Aye").text
+    assert "were another's, who had the station before" in text and not _leaves(h)
+
+
+def test_a_station_kept_for_a_model_whose_door_has_gone_is_not_given_the_deck(tmp_path):
+    """And the replay, which has no door to ask, gives it to nobody either."""
+    from freesail.agents import kept
+    from freesail.api.session import ship_factory
+
+    w, h = _seated()
+    kept.keep(h, True)
+    text = "The captain went below to his cabin; Mr Pearce cannot take the deck, and nobody has it."
+    assert w.submit("go below").text == text and not h.agent.deck
+    w.run(5)
+    path = tmp_path / "gone.json"
+    replay.save_to_file(w, path, checkpoint=False)
+    copy, report = replay.load_report(path, ship_factory)
+    assert report.how == "replay" and not copy.agents[OFFICER].agent.deck
+    assert text in [e.text for e in copy.log]
+    # its client is back: the deck is not given behind the captain's back, and is given by a word
+    kept.keep(h, False)
+    w.run(5)
+    assert not h.agent.nobody_there and not h.agent.deck
+    w.submit("come on deck")
+    assert w.submit("go below").text.endswith("the deck is given to Mr Pearce.")
 
 
 def test_an_older_saves_leave_to_send_for_him_is_leave_for_nobody():
@@ -428,8 +589,8 @@ def test_an_older_saves_leave_to_send_for_him_is_leave_for_nobody():
         ("I should like to tack ship", "tack ship"),
         ("may we tack ship, sir?", "tack ship"),
         ("might I tack ship?", "tack ship"),
-        ("can I tack ship?", "tack ship"),
-        ("can we tack ship, sir?", "tack ship"),
+        ("should I tack ship?", "tack ship"),
+        ("whether I should tack ship", "tack ship"),
         ("Sir, shall I tack ship now?", "tack ship"),
         ("permission to tack ship, sir?", "tack ship"),
         ("for leave to tack ship", "tack ship"),
@@ -463,8 +624,11 @@ def test_the_captain_takes_his_yes_back_in_the_next_breath():
     assert not _may(w, "tack ship")
 
 
+@pytest.mark.parametrize("below", ["go below", "sleep"])
 @pytest.mark.parametrize("checkpoint", [True, False])
-def test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened(checkpoint, tmp_path):
+def test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened(
+    checkpoint, below, tmp_path
+):
     from freesail.api.session import ship_factory
 
     w = world_at()
@@ -475,7 +639,9 @@ def test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened(ch
     _officer_seated(w, asks)
     w.run(5)
     assert YES.format("steer west") in w.submit("tell the officer aye").text
-    w.submit("go below")
+    if below == "sleep":
+        _tired(w)  # kept in the save with the order, for the replay of it
+    assert w.submit(below).kind != "order.rejected"
     w.run(5)
     assert _may(w, "steer west")
     path = tmp_path / "yes.json"

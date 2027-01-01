@@ -2810,6 +2810,9 @@ class AgentState:
     general: bool = False
     general_words: str = ""
     deck_lost: str = ""
+    # the station is kept for a model whose door has gone (`kept.is_kept`), as the game knows it:
+    # by an act of its own (`Harness.door_act`, "nobody there"), so that a replay has it too
+    nobody_there: bool = False
     leavings: tuple[Leaving, ...] = ()
     relieved: str = ""
     # the deck's conversation (package 41; spec M6 §11): who put the question the
