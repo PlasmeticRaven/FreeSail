@@ -1,0 +1,7 @@
+== nothing: orders 211; agree: may 10, may not 201; odd 0
+== the deck: orders 211; agree: may 74, may not 137; odd 0
+== the deck and general: orders 211; agree: may 110, may not 101; odd 0
+== general, no deck: orders 211; agree: may 10, may not 201; odd 0
+== a leave by name: orders 211; agree: may 11, may not 200; odd 0
+== deck, captain below: orders 211; agree: may 74, may not 137; odd 0
+== deck and general, captain below: orders 211; agree: may 110, may not 101; odd 0
