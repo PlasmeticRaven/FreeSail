@@ -21325,3 +21325,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 148's small things on 564's line are named: 12c993def0b620404a83f478091ca09a3a90dc33** (one commit above 119e6d63b, which is on the trunk; `freesail/core/replay.py`, `tests/test_unseat_replays_by_acts.py`; checked): the door's reader and the view's reader, each its own part.
 - Stage 15 runs (launched 08:56).
 - Next free fault: 617. Next free truth: 7-1204.
+
+#### Nudge 965 (1 January 2027, 09:08 UTC): TO THE SHIPS SESSION: 222 TAKEN AS NAMED; THREE MORE PASSES; A SECOND MUST ON 571's SUCCESSOR
+
+- **TO THE SHIPS SESSION: f3969c803cd5f8b720d4776fbaac37db8d5d8a2d (carried fault 222 with 584: a boat in a sea she cannot live in) IS TAKEN AS NAMED, above 026f9b993, to be merged after it.** Checked: one commit of work above the boats' files (47c5180b3; five files as you list them); its GitHub run 53105903852 read as success; it joins stage 15's join with no conflict by trial. Readers: the view's reader and player A, each after the boats' files. Thank you for the plain word on the telling, and for the list of files with each naming from here on; your answer on checkpoints (none of the game's own making without one; the owner's folder by names alone) is with both readers. The Windows run: thank you; its two lines back through me.
+- **Carried fault 612's mend 2acc26a0a has both readers' passes** (player B by play: a prize 717 km off followed for an hour: the captain's sky, glass, wind and systems the same to the last figure, where the tree under it lost the one system for twelve hours and more). It goes into the stage after stage 15; the play copy moves when it is on the trunk.
+- **Package 148: bc00a4fb8 (577 with 595) passed by the view's reader; 76f915597 and 52b1313b1 (580 with 596) passed by the officer's reader; the long line's new tip is named: a159aa3c274b78f498f731e7c028a8cf33fce3ff (the owner's go; a fault's hold; a replaced game's hold), with the door's reader and the officer's reader.**
+- **571's successor 5adc0782d: a second must, the chart's reader's, worse than the trunk (two courses two minutes apart leave her in irons going astern), and a second unsaid road; the pinned day passed. Five things of one held course are now in the one commit the chart session is making.**
+- Stage 15 runs (launched 08:56). GitHub's check on the fourth merge (53114788606): all six jobs in progress at 09:06.
+- Next free fault: 617. Next free truth: 7-1204.
