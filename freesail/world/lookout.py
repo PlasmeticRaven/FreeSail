@@ -314,6 +314,10 @@ def lead_words(words: str) -> str:
     return words
 
 
+# What of a hoist is the book's and not the eye's: kept from whoever could not read it
+UNREAD = ("meaning", "numbers", "form")
+
+
 def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     """A log line's data as any client is sent it (fault 93; the lead's nudge 189): a lookout's
     line holds what its words say, as the lookout judged it, and no more. A sighting's line, a
@@ -324,11 +328,11 @@ def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     distance (`estimate`, `estimate_m`). A sail's true bearing stays, as the readings keep it
     (package 37j): she is no mark. The record keeps the truth for the director and a
     developer's tools, so no log's digest moves. A signal seen and not read is sent without its
-    meaning, which the record has beside its flags (carried fault 588). Any other line is sent as
-    it is."""
+    meaning, its numbers and the form of its book (`UNREAD`), which the record has beside what was
+    shown (carried fault 588). Any other line is sent as it is."""
     hoist = data.get("hoist")
     if kind == "signal.seen" and isinstance(hoist, dict) and not data.get("read"):
-        return {**data, "hoist": {k: v for k, v in hoist.items() if k != "meaning"}}
+        return {**data, "hoist": {k: v for k, v in hoist.items() if k not in UNREAD}}
     if not kind.startswith("lookout.") or "seen_as" not in data:
         return data
     sent = {k: v for k, v in data.items() if k != "distance_m"}

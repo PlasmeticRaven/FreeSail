@@ -542,7 +542,8 @@ def test_a_signal_we_cannot_read_is_sent_to_the_page_without_its_meaning():
     assert "a signal we cannot read" in seen.text
     assert seen.data["hoist"]["meaning"] == "to tack"  # the record
     sent = event_dict(seen)["data"]["hoist"]
-    assert "meaning" not in sent and sent["shown"] == "two lights, one over the other"
+    assert not {"meaning", "numbers", "form"} & set(sent)
+    assert sent["shown"] == "two lights, one over the other"
     rows = {row["kind"]: row for row in _signals(w, None)["read"]}
     assert "meaning" not in rows["signal.seen"] and rows["signal.private"]["meaning"]
 

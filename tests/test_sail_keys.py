@@ -235,6 +235,33 @@ def test_a_sail_lost_and_raised_again_comes_with_a_new_key():
     assert sail_keys.key_of(w, v.id) == again
 
 
+def test_a_sail_that_fades_to_her_light_in_one_look_is_not_told_by_the_lights_line():
+    """The door's reader on 588: at a mile by night her sail is lost and her light raised in the
+    same look, and the light's line, and the page's state that second, had the lost sail's key."""
+    from freesail.ui.server import event_dict
+    from tests.test_signal_guns import _company_by_night
+
+    w, consort = _company_by_night(0.9, lantern=True, heaves=False)
+    consort.crew.submit("steer E")  # she stands away from us
+    w.run(60)
+    sail = sail_keys.key_of(w, consort.id)
+    began = len(w.log)
+    for _ in range(1200):
+        w.run(1)
+        if any(e.kind == "lookout.sail_lost" for e in list(w.log)[began:]):
+            break
+    now = int(w.clock.tick)
+    lines = [e for e in list(w.log)[began:] if e.tick == now and e.kind.startswith("lookout.")]
+    (lost,) = [e for e in lines if e.kind == "lookout.sail_lost"]
+    (light,) = [e for e in lines if str(e.data.get("id", "")).startswith("light:")]
+    assert sail_keys.served(w, lost.data, lost.tick)["id"] == sail
+    told = str(sail_keys.served(w, event_dict(light), light.tick))
+    assert sail not in told and str(consort.id) not in told
+    state = sail_keys.served(w, {"id": light.data["id"]})["id"]
+    w.run(60)
+    assert state == f"light:{sail_keys.key_of(w, consort.id)}"  # and she keeps it
+
+
 def test_a_vessels_id_sent_back_is_refused_as_any_unknown_name_and_her_key_is_taken():
     """Test 5: 'chase' given at the page and by a station: her id and her name (not made out)
     are refused word for word as a name nothing answers to, and written in the log as that
