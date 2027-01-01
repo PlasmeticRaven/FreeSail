@@ -142,4 +142,5 @@ def test_a_boat_by_rule_lies_between_her_neighbours_and_the_patterns_are_as_they
         ruled = g.boat_by_rule(row[1], row[3], row[7])
         for k in (4, 5, 8, 9):
             assert ruled[k] == pytest.approx(row[k], rel=0.1), (row[0], k)
-        assert ruled[6] == pytest.approx(row[6], rel=0.01), row[0]  # her weight, by her own share
+        # and her weight, for the box of her length, breadth and draught as filed, is theirs
+        assert ruled[6] / g.ft(ruled[5]) == pytest.approx(row[6] / g.ft(row[5]), rel=0.01), row[0]
