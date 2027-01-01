@@ -1,0 +1,198 @@
+######## ws9 twice
+## near france, far britain, true 1.5, judged 1.21: ['ASKED', 'ASKED']
+## near france, far britain, true 1.9, judged 1.53: ['ASKED', 'ASKED']
+## near france, far britain, true 2.1, judged 1.69: ['ASKED', 'ASKED']
+## near france, far britain, true 2.6, judged 2.10: ['near', 'near']
+## near france, far britain, true 7, judged 5.66: ['near', 'near']
+## near britain, far france, true 1.5, judged 1.21: ['ASKED', 'ASKED']
+## near britain, far france, true 1.9, judged 1.53: ['ASKED', 'ASKED']
+## near britain, far france, true 2.1, judged 1.69: ['ASKED', 'ASKED']
+## near britain, far france, true 2.6, judged 2.10: ['ASKED', 'ASKED']
+## near britain, far france, true 7, judged 5.66: ['near', 'near']
+## near france, far france, true 1.5, judged 1.21: ['ASKED', 'ASKED']
+## near france, far france, true 1.9, judged 1.53: ['ASKED', 'ASKED']
+## near france, far france, true 2.1, judged 1.69: ['ASKED', 'ASKED']
+## near france, far france, true 2.6, judged 2.10: ['near', 'near']
+## near france, far france, true 7, judged 5.66: ['near', 'near']
+######## ws9 false
+## an enemy under British colours, a true friend beside her, another French
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.48]
+       friend | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.47]
+       enemy | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.45]
+   engage the frigate on the starboard bow to starboard -> ASKED | Order not carried out ('engage the frigate on the starboard bow to starboard'): Three sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under French colours; a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is g
+   engage the British frigate to starboard -> ASKED | Order not carried out ('engage the British frigate to starboard'): Two sail answer to 'british frigate': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   engage the French frigate to starboard -> enemy | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant five cables, under French colours), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: the frigate on the starboard bow -> ASKED | Order not carried out ('lay her aboard: the frigate on the starboard bow'): Three sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under French colours; a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is given
+   lay her aboard: the British frigate -> ASKED | Order not carried out ('lay her aboard: the British frigate'): Two sail answer to 'british frigate': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the French frigate -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant five cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (18°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## the ruse and the friend alone
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.48]
+       friend | a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [1.04]
+   engage the frigate on the starboard bow to starboard -> ASKED | Order not carried out ('engage the frigate on the starboard bow to starboard'): Two sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   engage the French frigate to starboard -> refused | Order not carried out ('engage the French frigate to starboard'): Nothing in sight answers to 'french frigate'; the strangers: a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a
+   engage the British frigate to starboard -> ASKED | Order not carried out ('engage the British frigate to starboard'): Two sail answer to 'british frigate': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the frigate on the starboard bow -> ASKED | Order not carried out ('lay her aboard: the frigate on the starboard bow'): Two sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the French frigate -> refused | Order not carried out ('lay her aboard: the French frigate'): Nothing in sight answers to 'french frigate'; the strangers: a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a man
+   lay her aboard: the British frigate -> ASKED | Order not carried out ('lay her aboard: the British frigate'): Two sail answer to 'british frigate': a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   engage her to starboard -> refused | Order not carried out ('engage her to starboard'): There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+## she hoists her own
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.53]
+       friend | a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [1.04]
+   engage the frigate on the starboard bow to starboard -> ASKED | Order not carried out ('engage the frigate on the starboard bow to starboard'): Two sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under French colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   engage the British frigate to starboard -> friend | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant a mile, under British colours), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   engage the French frigate to starboard -> ruse | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant five cables, under French colours). The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate on the starboard bow -> ASKED | Order not carried out ('lay her aboard: the frigate on the starboard bow'): Two sail answer to 'frigate on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant five cables, under French colours; and a frigate, on the starboard bow, bearing NNE, distant a mile, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the British frigate -> friend | To lay her aboard (on the starboard bow, bearing NNE, distant a mile, under British colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (24°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the French frigate -> ruse | To lay her aboard (on the starboard bow, bearing NNE, distant five cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (23°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+######## ws9 unknown
+## the limit: the enemy has closed; her old line fits a second of no colours
+       enemy | a frigate on the starboard bow, bearing NNE, distant two cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.25]
+       dark | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; a stranger, her colours not made out | judged [0.47]
+   engage a frigate on the starboard bow, bearing NNE, distant five cables to starboard -> dark | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant five cables, her colours not made out), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: a frigate on the starboard bow, bearing NNE, distant five cables -> dark | To lay her aboard (on the starboard bow, bearing NNE, distant five cables, her colours not made out): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (19°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## the same, she too far for colours
+       enemy | a frigate on the starboard bow, bearing NNE, distant two miles: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [1.62]
+       dark | a sail on the starboard bow, bearing NNE, distant four miles | judged [4.33]
+   engage a sail on the starboard bow, bearing NNE, distant four miles to starboard -> dark | Engage a sail to starboard: the mark a sail (on the starboard bow, bearing NNE, distant four miles, her colours not made out), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: a sail on the starboard bow, bearing NNE, distant four miles -> dark | To lay her aboard (on the starboard bow, bearing NNE, distant four miles, her colours not made out): Gave chase to a sail on the starboard bow, bearing NNE. Helm ordered: steer NNE (18°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## a speck beyond
+       enemy | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.43]
+       speck | a sail on the starboard bow, bearing NNE, distant three leagues | judged [8.23]
+   engage the sail on the starboard bow to starboard -> enemy | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: the sail on the starboard bow -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the ship to starboard -> enemy | She is engaging a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours) to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the ship -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the frigate to starboard -> enemy | She is engaging a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours) to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage a sail to starboard -> enemy | She is engaging a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours) to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: a sail -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## a friend near, a speck
+       friend | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.43]
+       speck | a sail on the starboard bow, bearing NNE, distant three leagues | judged [8.23]
+   engage the sail on the starboard bow to starboard -> ASKED | Order not carried out ('engage the sail on the starboard bow to starboard'): Two sail answer to 'sail on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant four cables, under British colours; and a sail, on the starboard bow, bearing NNE, distant three leagues, her colours not made out. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the sail on the starboard bow -> ASKED | Order not carried out ('lay her aboard: the sail on the starboard bow'): Two sail answer to 'sail on the starboard bow': a frigate, on the starboard bow, bearing NNE, distant four cables, under British colours; and a sail, on the starboard bow, bearing NNE, distant three leagues, her colours not made out. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   engage the frigate to starboard -> friend | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant four cables, under British colours), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: the frigate -> friend | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under British colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+######## ws9 other
+## the orders not touched
+       friend | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.46]
+       enemy | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.39]
+   engage her to starboard -> enemy | Engage a frigate to starboard: the mark a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours), the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   grapple her -> refused | Order not carried out ('grapple her'): she is a far sail with no company modelled to fight
+   boarders away -> refused | Order not carried out ('boarders away'): She is grappled to nobody: lay her aboard and 'grapple her' before the boarders are called away.
+   lay her aboard: her -> ASKED | Order not carried out ('lay her aboard: her'): Two sail answer to 'her': a frigate, on the starboard bow, bearing NNE, distant four cables, under French colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   lay her aboard: the enemy -> enemy | To lay her aboard (on the starboard bow, bearing NNE, distant four cables, under French colours): Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the enemy to starboard -> enemy | She is engaging a frigate (on the starboard bow, bearing NNE, distant four cables, under French colours) to starboard already. The guns are being cast loose; they are served when it is done.
+   engage the nearest to starboard -> refused | Order not carried out ('engage the nearest to starboard'): Nothing in sight answers to 'nearest'; the strangers: a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-wa
+   lay her aboard: the chase -> ASKED | Order not carried out ('lay her aboard: the chase'): Two sail answer to 'chase': a frigate, on the starboard bow, bearing NNE, distant four cables, under French colours; and a frigate, on the starboard bow, bearing NNE, distant five cables, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+   hail the frigate: what ship? -> refused | Order not carried out ('hail the frigate: what ship?'): She is beyond hail, 4.6 cables off; within four cables she may be spoken by the trumpet.
+   the glass on the frigate -> enemy | The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war. The glass shows her hove to on the larboard tack.
+   make out the frigate -> enemy | The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war.
+   take a bearing of the frigate -> friend | A frigate bore NNE, five cables by estimation.
+   give chase to the frigate -> enemy | Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°).
+   give chase -> enemy | Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°).
+   send the boat to the frigate -> refused | Order not carried out ('send the boat to the frigate'): The frigate has no captain of her own to receive the boat; it is not sent.
+   ease the chase -> refused | Order not carried out ('ease the chase'): There is no such part as the chase in this ship. ('ease' was understood.)
+   fire at the frigate -> refused | Order not carried out ('fire at the frigate'): Aim at what? Say her rigging, her hull, or between wind and water; 'the frigate' is none of them.
+   keep station on the frigate -> refused | Order not carried out ('keep station on the frigate'): 'on the frigate' is no station: say 'keep station two cables astern of the Harpy', 'keep station on the larboard beam of the flagship', or 'keep your station'.
+   when the frigate bears abeam: engage the frigate to starboard -> refused | Order not carried out ('when the frigate bears abeam: engage the frigate to starboard'): 'when the frigate bears abeam engage the frigate to starboard' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+######## gy twice
+## near france, far britain, true 1.5, judged 1.21: ['near', 'near']
+## near france, far britain, true 1.9, judged 1.53: ['near', 'near']
+## near france, far britain, true 2.1, judged 1.69: ['near', 'near']
+## near france, far britain, true 2.6, judged 2.10: ['near', 'near']
+## near france, far britain, true 7, judged 5.66: ['near', 'near']
+## near britain, far france, true 1.5, judged 1.21: ['near', 'near']
+## near britain, far france, true 1.9, judged 1.53: ['near', 'near']
+## near britain, far france, true 2.1, judged 1.69: ['near', 'near']
+## near britain, far france, true 2.6, judged 2.10: ['near', 'near']
+## near britain, far france, true 7, judged 5.66: ['near', 'near']
+## near france, far france, true 1.5, judged 1.21: ['near', 'near']
+## near france, far france, true 1.9, judged 1.53: ['near', 'near']
+## near france, far france, true 2.1, judged 1.69: ['near', 'near']
+## near france, far france, true 2.6, judged 2.10: ['near', 'near']
+## near france, far france, true 7, judged 5.66: ['near', 'near']
+######## gy false
+## an enemy under British colours, a true friend beside her, another French
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.48]
+       friend | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.47]
+       enemy | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.45]
+   engage the frigate on the starboard bow to starboard -> enemy | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   engage the British frigate to starboard -> friend | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   engage the French frigate to starboard -> enemy | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate on the starboard bow -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the British frigate -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (24°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the French frigate -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## the ruse and the friend alone
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.48]
+       friend | a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [1.04]
+   engage the frigate on the starboard bow to starboard -> ruse | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   engage the French frigate to starboard -> ruse | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   engage the British frigate to starboard -> friend | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate on the starboard bow -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the French frigate -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the British frigate -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (23°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage her to starboard -> refused | Order not carried out ('engage her to starboard'): There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+## she hoists her own
+       ruse | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.53]
+       friend | a frigate on the starboard bow, bearing NNE, distant a mile: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [1.04]
+   engage the frigate on the starboard bow to starboard -> ruse | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   engage the British frigate to starboard -> friend | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   engage the French frigate to starboard -> ruse | Engage a frigate to starboard: the mark a frigate. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate on the starboard bow -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE, drawing forward 1 degrees since the last, the course led 68 degrees to starboard of her; E (91°) lies across the wind from her head, by the stern; she gybes for it by the helm. Helm ordered: steer E (91°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the British frigate -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE, the bearing steady. Helm ordered: steer NNE (24°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the French frigate -> ruse | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (23°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+######## gy unknown
+## the limit: the enemy has closed; her old line fits a second of no colours
+       enemy | a frigate on the starboard bow, bearing NNE, distant two cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.25]
+       dark | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; a stranger, her colours not made out | judged [0.47]
+   engage a frigate on the starboard bow, bearing NNE, distant five cables to starboard -> dark | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: a frigate on the starboard bow, bearing NNE, distant five cables -> dark | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (19°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## the same, she too far for colours
+       enemy | a frigate on the starboard bow, bearing NNE, distant two miles: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [1.62]
+       dark | a sail on the starboard bow, bearing NNE, distant four miles | judged [4.33]
+   engage a sail on the starboard bow, bearing NNE, distant four miles to starboard -> dark | Engage a sail to starboard: the mark a sail, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: a sail on the starboard bow, bearing NNE, distant four miles -> dark | To lay her aboard: Gave chase to a sail on the starboard bow, bearing NNE. Helm ordered: steer NNE (18°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## a speck beyond
+       enemy | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.43]
+       speck | a sail on the starboard bow, bearing NNE, distant three leagues | judged [8.23]
+   engage the sail on the starboard bow to starboard -> enemy | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: the sail on the starboard bow -> enemy | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the ship to starboard -> enemy | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the ship -> refused | Order not carried out ('lay her aboard: the ship'): Nothing in sight answers to 'ship'; the strangers: a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war; a sail on the starboard bow, bearing NNE, distant three leagues.
+   engage the frigate to starboard -> enemy | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate -> enemy | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage a sail to starboard -> enemy | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: a sail -> enemy | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+## a friend near, a speck
+       friend | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.43]
+       speck | a sail on the starboard bow, bearing NNE, distant three leagues | judged [8.23]
+   engage the sail on the starboard bow to starboard -> friend | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard: the sail on the starboard bow -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the frigate to starboard -> friend | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   lay her aboard: the frigate -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (22°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+######## gy other
+## the orders not touched
+       friend | a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war | judged [0.46]
+       enemy | a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-war | judged [0.39]
+   engage her to starboard -> enemy | Engage a frigate to starboard: the mark a frigate, the starboard battery, the guns to fire as they bear. The guns are being cast loose; she engages to starboard when they are.
+   lay her aboard -> enemy | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   grapple her -> refused | Order not carried out ('grapple her'): she is a far sail with no company modelled to fight
+   boarders away -> refused | Order not carried out ('boarders away'): She is grappled to nobody: lay her aboard and 'grapple her' before the boarders are called away.
+   lay her aboard: her -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (20°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   lay her aboard: the enemy -> enemy | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   engage the enemy to starboard -> enemy | She is engaging a frigate to starboard already. The guns are being cast loose; they are served when it is done.
+   engage the nearest to starboard -> refused | Order not carried out ('engage the nearest to starboard'): Nothing in sight answers to 'nearest'; the strangers: a frigate on the starboard bow, bearing NNE, distant five cables: lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war; a frigate on the starboard bow, bearing NNE, distant four cables: lying to; French colours, the tricolour; she wears a pendant at the main: a man-of-wa
+   lay her aboard: the chase -> friend | To lay her aboard: Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (20°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)
+   hail the frigate: what ship? -> refused | Order not carried out ('hail the frigate: what ship?'): She is beyond hail, 4.6 cables off; within four cables she may be spoken by the trumpet.
+   the glass on the frigate -> friend | The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war. The glass shows her hove to on the larboard tack.
+   make out the frigate -> friend | The glass aloft makes out the ship on the starboard bow, bearing NNE: a frigate, lying to; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+   take a bearing of the frigate -> friend | A frigate bore NNE, five cables by estimation.
+   give chase to the frigate -> friend | Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (20°).
+   give chase -> enemy | Gave chase to a frigate on the starboard bow, bearing NNE. Helm ordered: steer NNE (21°).
+   send the boat to the frigate -> refused | Order not carried out ('send the boat to the frigate'): The frigate has no captain of her own to receive the boat; it is not sent.
+   ease the chase -> refused | Order not carried out ('ease the chase'): There is no such part as the chase in this ship. ('ease' was understood.)
+   fire at the frigate -> refused | Order not carried out ('fire at the frigate'): Aim at what? Say her rigging, her hull, or between wind and water; 'the frigate' is none of them.
+   keep station on the frigate -> refused | Order not carried out ('keep station on the frigate'): 'on the frigate' is no station: say 'keep station two cables astern of the Harpy', 'keep station on the larboard beam of the flagship', or 'keep your station'.
+   when the frigate bears abeam: engage the frigate to starboard -> refused | Order not carried out ('when the frigate bears abeam: engage the frigate to starboard'): 'when the frigate bears abeam engage the frigate to starboard' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.

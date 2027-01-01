@@ -1,0 +1,35 @@
+## control | 0 red
+## the true distance back | 7 red
+     test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true
+     test_the_kind_and_the_quarter_pick_the_farther_of_two_alike
+     test_the_kind_by_the_words_made_out_picks_her_over_a_nearer_sail
+     test_the_boat_is_never_pulled_for_the_other_of_two_alike[make for {}]
+     test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull for {}]
+     test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull to {}]
+     test_the_boat_is_never_pulled_for_the_other_of_two_alike[pull towards {}]
+## the guns never ask | 5 red
+     test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+     test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+     test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+     test_which_is_asked_unless_one_is_plainly_meant[a friend close by and an enemy beyond]
+     test_which_is_asked_unless_one_is_plainly_meant[two enemies near one another]
+## the boarders never ask | 3 red
+     test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+     test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+     test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+## the friend near is meant (no asking for a friend) | 1 red
+     test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+## the worse case: one friend left is taken | 1 red
+     test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+## a neutral is no friend (surely ours alone) | 2 red
+     test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+     test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+## twice as far is four times | 0 red
+## twice as far is one and a half | 0 red
+## the colours she was made out under | 3 red
+     test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+     test_a_ship_is_named_by_the_colours_she_shows_now
+     test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+## meant: the words as typed | 1 red
+     test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the ship]
+## a struck ship is asked about | 0 red

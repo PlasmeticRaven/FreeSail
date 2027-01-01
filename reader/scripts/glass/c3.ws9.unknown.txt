@@ -1,0 +1,31 @@
+places 300 different pairs of lines 212 search and the order given agree {True: 30}
+   ('board', 'alike', 0) {'ASKED': 19}
+   ('board', 'alike', 120) {'friend': 13, 'ASKED': 6}
+   ('board', 'alike', 180) {'friend': 13, 'ASKED': 6}
+   ('board', 'alike', 300) {'friend': 16, 'ASKED': 3}
+   ('board', 'alike', 60) {'ASKED': 14, 'friend': 5}
+   ('board', 'apart', 0) {'enemy': 281}
+   ('board', 'apart', 120) {'enemy': 222, 'friend': 19, 'refused': 22, 'ASKED': 18}
+   ('board', 'apart', 180) {'enemy': 183, 'friend': 48, 'refused': 35, 'ASKED': 15}
+   ('board', 'apart', 300) {'enemy': 119, 'friend': 98, 'refused': 58, 'ASKED': 6}
+   ('board', 'apart', 60) {'enemy': 256, 'ASKED': 24, 'friend': 1}
+   ('chase', 'alike', 0) {'enemy': 10, 'friend': 9}
+   ('chase', 'alike', 120) {'friend': 17, 'enemy': 2}
+   ('chase', 'alike', 180) {'friend': 16, 'enemy': 3}
+   ('chase', 'alike', 300) {'friend': 18, 'enemy': 1}
+   ('chase', 'alike', 60) {'enemy': 5, 'friend': 14}
+   ('chase', 'apart', 0) {'enemy': 281}
+   ('chase', 'apart', 120) {'enemy': 236, 'friend': 23, 'refused': 22}
+   ('chase', 'apart', 180) {'enemy': 196, 'friend': 50, 'refused': 35}
+   ('chase', 'apart', 300) {'enemy': 122, 'friend': 101, 'refused': 58}
+   ('chase', 'apart', 60) {'enemy': 269, 'friend': 12}
+   ('engage', 'alike', 0) {'ASKED': 19}
+   ('engage', 'alike', 120) {'friend': 13, 'ASKED': 6}
+   ('engage', 'alike', 180) {'friend': 13, 'ASKED': 6}
+   ('engage', 'alike', 300) {'friend': 16, 'ASKED': 3}
+   ('engage', 'alike', 60) {'ASKED': 14, 'friend': 5}
+   ('engage', 'apart', 0) {'enemy': 281}
+   ('engage', 'apart', 120) {'enemy': 224, 'friend': 17, 'refused': 22, 'ASKED': 18}
+   ('engage', 'apart', 180) {'enemy': 185, 'friend': 46, 'refused': 35, 'ASKED': 15}
+   ('engage', 'apart', 300) {'enemy': 118, 'friend': 99, 'refused': 58, 'ASKED': 6}
+   ('engage', 'apart', 60) {'enemy': 256, 'ASKED': 24, 'friend': 1}
