@@ -606,6 +606,9 @@ def _ships_state(ship: Any) -> str:
     return f"the ship {state}, the deck {deck}, {tail}"
 
 
+THE_OFFICERS_DECK = "the deck is the officer of the watch's"
+
+
 def deck_as_the_captain_goes_below(world: Any) -> str:
     """Whose the deck is as the captain leaves it for below, in the words of the log's line; and it
     is given there and then to the officer whose station a model or the player holds, where no
@@ -619,7 +622,7 @@ def deck_as_the_captain_goes_below(world: Any) -> str:
     from freesail.orders.errors import OrderError
     from freesail.world import knowledge
 
-    officers = "the deck is the officer of the watch's"
+    officers = THE_OFFICERS_DECK
     if not getattr(world, "agents", None) and getattr(world, "player_seat", None) is None:
         return officers
     seated = {n: h for n in officer_stations(world) if (h := holder_of(world, n)) is not None}

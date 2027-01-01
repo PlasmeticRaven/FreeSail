@@ -1804,9 +1804,9 @@ class People:
         captain.where = want
         text = "The captain came on deck."
         if below:
-            from freesail.world.reports import deck_as_the_captain_goes_below
+            from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
 
-            deck = "the deck is the officer of the watch's"
+            deck = THE_OFFICERS_DECK
             if from_the_deck:  # and not from the gunroom to the cabin, the deck taken back there
                 deck = deck_as_the_captain_goes_below(self.world)
             text = f"The captain went below to his cabin; {deck}."
