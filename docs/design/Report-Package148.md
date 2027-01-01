@@ -2185,3 +2185,44 @@ Each of the five is a scene of its own (a captor, a visit, a ship woken); whethe
 **A SENTENCE SHOWN TO A MODEL (the director), NEW, for the owner's ruling through the lead:** "The session of the seat at <the station> was started again once already, and none has joined it since: it is not started a second time until one has. The owner may look at why no session has joined (its pane is in the harbour). 'unseat:' gives the seat up." (Beside the sentence for a seat never admitted, which stands as it was.) No other word shown to a model is new or changed; the owner's sentences are untouched.
 
 **Inputs a save may now hold that a build from before refuses in words:** `seat_spent`. (`after_last_word` with `not_given` or `said` is the kind this line already has.)
+
+## 97. Carried fault 577 joined with the trunk, and carried fault 595 in the same hash (the view's reader's VERDICT-54; the lead's rulings of 1 January 2027, 05:57, 06:24 and 06:33 UTC)
+
+**Above the trunk at 3b8de5d7b, nothing of the long line in it:** dfca4ecea (ca4c137ff joined with the trunk; one file met, `freesail/world/seats.py`, both sides kept: the trunk's `unseat_keys` beside the mend's `_there`), 9a11c2f66 and c4eae41e8 (carried fault 595). Named in the message that follows its run; section 98 has what ran.
+
+**The one question, in one place that every module can ask:** `freesail/agents/agent.py`, beside the stations' names: `there(harness)` (the harness, or None for none and for one a replay has made ahead: `Harness.awaited`) and `holds_now(harness)` (there, and not released). `seats._there` now asks it. `awaited` and not `started`: a station made in play and not yet at its first sample was there in play, and only `awaited` keeps that.
+
+**THE TWO FILES OTHER LINES ARE IN, the lines touched and no more:**
+- `freesail/world/boats.py`, `_players_person`: the import line gains `holds_now`; the two lines `held = (getattr(world, "agents", None) or {}).get(CAPTAIN)` / `if held is not None and not held.agent.released:` become one, `if holds_now((getattr(world, "agents", None) or {}).get(CAPTAIN)):`.
+- `freesail/world/knowledge.py`, `players_person`: the same three lines, with `hull` for `world`.
+
+**THE LIST MADE AGAIN BY ONE SEARCH.** Every reader of a World's `agents` (and every asker of `released`) under `freesail/`, some hundred and sixty places, read by an Opus-tier reader of mine against the join's base, by reading only; I verified by reading each place I then changed, and by play the places that have a test below. Its three words:
+
+*Asks the one question now (this hash):*
+
+| place | what it decided with a station made ahead | reached by ordinary play |
+|---|---|---|
+| `agents/seat.py`, `PlayerSeat.__init__` | the player's own seat refused "where a model is": the save would not open by its journal | yes: TEST (the view's reader's must 1) |
+| `world/boats.py`, `_players_person`; `world/knowledge.py`, `players_person` | the man in the boat not the player's; "the owner looks on" | yes: TEST (its must 2) |
+| `world/crews.py`, `_to_full` and `demote` | another ship's own log: the urgent line of a ship with somebody seated | yes, narrowly: TEST |
+| `world/crews.py`, `_stationed` | her rank under the crewed cap | by reading; the view's reader could not make it differ |
+| `world/people.py`, `_at_the_station` | where an officer is said to be ("off watch" for "on the quarterdeck") | yes: TEST (the captain goes to the cabin and sends for the first lieutenant; a model takes that station later: found by my own scenes) |
+| `world/people.py`, `_in_command` | a rules' captain's "in command" | by reading |
+| `agents/watches.py`, `held_officers` | the player seated as an officer not counted (the harness made ahead hid the seat) | by reading; the player's-seat test passes through it |
+| `world/reckoning.py`, `_master_station` and `_players_own` | the player seated as master not given the slate; a routine moving him | by reading; not tried (the view's reader's game of a master after the noon agreed) |
+| `world/stations.py`, `unbind` | the station made ahead STOOD DOWN by an unbinding before its door came, and never seated | by reading; not tried |
+| `world/command.py`, `take_up` | taking command refused, "her captain's station is held" | by reading (the view's reader read it too) |
+| `world/dealings.py`, `pilot_offered` | a pilot's cutter coming off for a consort nobody holds | by reading |
+| `world/captive.py`, two places | the captor's course for port and the parole left to "a model" not yet there | by reading; wants two models aboard an enemy |
+| `orders/stations.py`, `_aboard` | a standing order's refusal naming a station not yet manned | by reading; my scene of it agreed before the mend |
+| `world/books.py`, `_who` | the rank on a sheet | by reading; differs only if the station was bound anew |
+| `agents/tools.py`, `state`; `api/readings.py`, the officer's and the captain's readings | words shown to a station: a station listed before anybody was at it | by reading; no log line |
+| `world/seats.py`, eight places | carried fault 577 (section 93) | yes: eight tests |
+
+*Right as it is, and why:* the readers that already ask `awaited` or `started` or go through one that does (`harness.holder_of`, `_stations_held`, `open_samples`; `orders/stations._held`; `world/orders.held_stations`; `api/readings._station_held`; `agents/director.py`, four; `agents/journal.py`; `world/crews.model_held`; the hearers and the rule of reach in `world/knowledge.py`, `hearing.py`, `hail.py`, `needs.py`, `flags.py`; `movement.harness_of` and its callers in `boats.py`, `hail.py`, `prizes.py`); the harness's own methods, which guard with its start; a station's own tools (the caller is seated); `world/ships.py` `kept_by_a_station` (a later seat aboard her proves play kept her too); `world/movement.py` `go_ashore` (it asks the deck, which nobody made ahead has); the marks on a rules' captain (`seated` is written only by a harness that is seated); and the replay's own machinery in `core/replay.py`, `core/acts.py`, `core/left_out.py`, `core/fault.py`, `core/note_books.py`, which is what makes and seats them.
+
+*Cannot be reached, and why:* the desk (`agents/remote.py`), the REPL's door, the consent conversation, the console, the server and the harbour run on a played World, where no station is made ahead (a game handed over short of a save's end has them taken out, `replay._none_to_come`).
+
+*NOT SETTLED, said so, nothing changed:* `agents/harness.py` `move_to` (it writes a harness over whatever is at that key: a prize master carried into a hull whose later captain is made ahead), `_tell_his_own_ship`, and `world/movement.py` (`station_with_its_person`, `_unbind_visit`, `put_aboard`): each wants a hull's stations made ahead while a man of hers is away under another hull's key. My reader could not say whether a save can hold that, and neither can I without a game of a visiting captain saved and replayed; for the lead to number or not.
+
+**Tests** (`tests/test_stations_made_ahead.py`, ten, each game by the transcript, by the acts, by its checkpoint, and opened by its journal alone): the player sat at the officer's, the master's and the lookout's seat first; the owner in a boat and then a model captain, and an officer; another ship asleep between two stations, by her own log; four games of the captain's ordinary orders and then a model. **Without this hash's mends six are red** (the three seats; the boat and a captain; the sleeping ship; the cabin and the first lieutenant) **and four green** (which agreed before it, as the view's reader found of the officer in the boat).
