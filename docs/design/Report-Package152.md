@@ -624,6 +624,8 @@ index 0cd369fb..5dfca991 100644
 
 **What a save keeps, and where** (for fault 526's note too): `held_over` on the state of the station that was let go (`AgentState`): `identity`, and `deck`, which is the tick and the time the deck was had since, or nothing. The leaves and the general authority are not copied: they stay in their own fields on that station (`general`, `general_words`, `allowances`, `bidden`, `leaves`, `ordered`, `heard_upto`), where any other leaving empties them. Nothing of a budget, a stand-by, a question or a director's seat is kept.
 
+**A second officer given the deck** ends the deck alone (ruled in by the lead, 1 January 2027): a seated officer never lost his leaves by that. A leave by name serves him without the deck, and the general authority waits for it, as the game had it already.
+
 **What is held over is the captain's to take back** (the lead's rule, 1 January 2027, on a reader's finding). As named first, the whole was a copy put by, and his orders about the empty station were refused for want of a holder; the officer then had all of it at its seating. Now each order is heard there as it would be with the officer seated, and ends its own part:
 
 | His order | The answer, with nobody at the station | What the seating names after it |
@@ -638,7 +640,7 @@ index 0cd369fb..5dfca991 100644
 
 The first and the last answer are new and not yet ruled; the others are those of a seated officer. *Old beside new:* all but the second were refused, *There is no officer of the watch at the station now; the game was closed.* And another officer given the deck ended the whole; now it ends the deck alone. To give a leave to an empty station is refused as it was.
 
-**An older fault found on the way, not mended** (carried fault 563; it is in the loader, and on the trunk without this work): a save written inside a stand-down, as the harbour's end writes it, has in its checkpoint not yet the act of that stand-down; the first tick journals it. An order to that station given in the opened game before its first tick stands before the act in the next save, and a replay by the acts answers it as if the station were held: another line in the log. By the checkpoint and the transcript it is right, and by the acts too once a tick has run. The test says so and leaves that one comparison out.
+**Carried fault 563, older than this work, found on the way and mended above it.** A save written inside a stand-down, as the harbour's end writes it, holds the station's new state; the checkpoint beside it did not have that state journaled, and the first tick did it. An order given in the opened game before its first tick stood ahead of it, so a replay by the acts answered it as if the station were still held: another line in the log. Now the state is journaled as the checkpoint is opened (`acts.settle`), where the first tick would have put it. The test of the captain's taking back holds all three roads, at once and a tick after. A checkpoint is still written as it was.
 
 **What each replay does.** By the checkpoint, it is there as it was. By the transcript, the act of the closing is made again and keeps the same things anew, and the act of the seating gives them back. By the acts, both are in the station's journaled state. A test saves such a game after the seating, opens it by all three roads, and finds one log and the same things held.
 

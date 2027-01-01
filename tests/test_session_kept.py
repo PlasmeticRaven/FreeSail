@@ -409,14 +409,12 @@ def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
     deck, general, leaves = Watch.held(None, h)
     assert deck is ("the deck" in left) and general is ("authority" in left)
     assert ("tack ship" in leaves) is ("tack ship" in left)
-    # the same game by every road, saved after it. By the acts alone not where he spoke before
-    # the opened game's first tick: a checkpoint written inside a stand-down has not its act yet,
-    # which the first tick journals, and so after his order (carried fault 563, older than this
-    # rule: an order to a station the bridge stood down was replayed so before it)
+    # the same game by every road, saved after it: also where he spoke before the opened game's
+    # first tick, which a replay by the acts answered out of the station as it was before it was
+    # let go (carried fault 563)
     after = tmp_path / "after.json"
     replay.save_to_file(world, after)
-    early = moment == "at once" and road == "the checkpoint"
-    for other in [r for r in ROADS if not (early and r == "BY_ACTS")]:
+    for other in ROADS:
         copy = _opened(after, other)
         assert copy.log.digest() == world.log.digest(), other
         assert _whole(copy.agents[OFFICER]) == _whole(h), other

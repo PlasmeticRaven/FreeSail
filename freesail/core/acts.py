@@ -622,6 +622,17 @@ def _sync(world: Any) -> None:
             _entry(world, name, kind, encode(changed))
 
 
+def settle(world: Any) -> None:
+    """For the door that opens a checkpoint: every station's state that its last act had not yet
+    journaled, journaled now (`saved` wrote it into the save, and not into the checkpoint beside
+    it, where the save was written inside that act, as a stand-down's is). The first tick did it,
+    and an order given before that tick stood ahead of it: a replay by the acts answered it out of
+    the station as it was before it was let go (carried fault 563)."""
+    for hull in list((getattr(world, "hulls", None) or {}).values()) or [world]:
+        if getattr(hull, "station_acts", None) is not None:
+            _sync(hull)
+
+
 def saved(world: Any) -> list[dict[str, Any]]:
     """The acts as a save holds them: the list, and each station's state where it changed
     since it was last journaled (a save written in the middle of an act, as a stand-down's

@@ -3365,6 +3365,7 @@ def load_report(
                     report.words += heard + movement.in_no_boat_at_load(world)
                     report.words += movement.with_no_captain_at_load(world)
                     report.words += movement.with_a_captain_at_load(world)
+                    acts_mod.settle(world)
                     return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
