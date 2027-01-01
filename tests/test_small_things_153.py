@@ -78,27 +78,25 @@ def test_she_waits_for_her_boat_past_her_time_and_no_longer(away, monkeypatch):
     assert not cap.holds_her_hove_to()
 
 
-# -- 518: an intent changed is told to a seated captain ----------------------------------------
+# -- 518, in part: what the director is told where her captain's station is held ------------------
 
 
-def test_an_intent_changed_is_put_to_the_captain_who_is_seated_and_wakes_him():
+def test_of_an_intent_changed_with_her_captain_seated_it_is_not_said_that_nobody_follows_it():
+    """Nor that it was put to anyone: nothing tells him yet, and he stands by as he did."""
     w, b = _crewed()
     h = _her_captain_seated(b.crew)
     w.run(61)
     assert h.agent.standing_by
-    turns = h.agent.samples if hasattr(h.agent, "samples") else None
+    word = h.agent.word
     said = _ordered(w, 'ship "X": intent the hour has come, bear up at once')
-    assert said.endswith("it is put to whoever holds her captain's station, as orders changed.")
-    assert "the rules-based captain will not follow it" not in said
-    assert "Your orders are changed: the hour has come, bear up at once." in h.agent.word
-    w.run(5)
-    assert not h.agent.word and (turns is None or h.agent.samples > turns)
+    assert said.endswith("'s captain changed: the hour has come, bear up at once.")
+    assert h.agent.word == word and h.agent.standing_by
 
 
 def test_with_nobody_at_her_captains_station_the_answer_is_as_it_was():
     w, _b = _crewed()
     said = _ordered(w, 'ship "X": intent the hour has come, bear up at once')
-    assert "the rules-based captain will not follow it" in said and "it is put to" not in said
+    assert "the rules-based captain will not follow it" in said
 
 
 # -- 523: the commodore makes a signal ----------------------------------------------------------
