@@ -737,13 +737,13 @@ def unseat_keys(world: Any, body: str) -> tuple[list[str], str]:
 
 def _there(h: Any) -> Any:
     """The harness, if it is at its station NOW; None for one a replay has made ahead of its
-    time (`Harness.awaited`, nudge 555). The one question of the seats (carried fault 577):
-    a replay by the transcript makes the stations of the save ahead (her own at its beginning;
-    another ship's when the first door comes aboard her), each to be seated where its door
-    seated it, and in play nobody was there before that. Read as there, it was refused a
-    second seat as "held" by its own model, stood down by an `unseat` given before its door
-    came, named as the owner's by a ship's `unseat`, and spent by the look before its door."""
-    return None if h is None or getattr(h, "awaited", False) else h
+    time: the one question (`agents.agent.there`), as the seats ask it (carried fault 577:
+    read as there, a station made ahead was refused a second seat as "held" by its own model,
+    stood down by an `unseat` given before its door came, named as the owner's by a ship's
+    `unseat`, and spent by the look before its door)."""
+    from freesail.agents.agent import there
+
+    return there(h)
 
 
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
