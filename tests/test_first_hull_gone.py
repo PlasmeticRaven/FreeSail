@@ -317,3 +317,42 @@ def test_583_what_still_took_her_for_afloat_the_readers_audit(monkeypatch):
     assert f"{him.name} takes command of the Fly; the Amazon is lost." in taken.text, taken.text
     assert str(w.players.id) == str(w.followed) == str(fly.id)
     assert "the player's ship" in w.submit("the followed ship").text
+
+
+def test_633_the_second_ship_sunk_under_him_he_is_the_players_person_still():
+    """Carried fault 633 (player B, with the owner's first check): in the boat of a second ship
+    he commands, sunk under him, "the player's person" was taken to be the officer left in the
+    Amazon: `go to the cabin`, typed in the boat, was answered "The captain went below to his
+    cabin". He is who he was, in her boat, and has her."""
+    from freesail.world.water import WaterState
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert w.submit("take command of her").kind != "order.rejected"
+    assert players_person(w) is him
+    w.run(60)
+    hers = w.hulls[str(fly.id)]
+    assert w.submit("go to the boat").kind == "person.aboard"
+    for words in ("out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(60)
+    boat = w.own
+    with w.as_hull(hers):
+        hers.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    for _ in range(40):
+        if str(fly.id) not in w.hulls:
+            break
+        w.run(10)
+    assert str(fly.id) not in w.hulls and w.own is boat
+    assert players_person(w) is him and str(him.hull) == str(boat.id)
+    assert boat_commander(w, boat) == him.name
+    below = w.submit("go to the cabin")
+    assert "went below to his cabin" not in below.text, below.text
+    assert f"{him.name}" in w.submit("who is aboard").text
