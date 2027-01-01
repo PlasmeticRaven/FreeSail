@@ -382,6 +382,34 @@ LEAVES_BY = (
 )
 
 
+def test_a_leaving_after_a_yes_in_a_second_that_breaks_is_kept_as_a_new_one(monkeypatch):
+    """Carried fault 627: the station has one of its model's already, answered with a yes, and the
+    word said after that is made again after the fault with the mark that it is new."""
+    w = frigate_world()
+    h = _held(w, "second officer", every=30)
+    w.run(10)
+    h.door_act("leave", "", "the token")
+    h.door_act("asked", h.model_name, "yes")
+    w.run(19)
+    whole = World._second
+
+    def leaving(self: World) -> None:
+        whole(self)
+        assert "now kept" in h.heard_after_release(WAYS["by the token"], h.model_name)
+        raise Broken(SAID)
+
+    with monkeypatch.context() as m:
+        m.setattr(World, "_second", leaving)
+        tick_breaks(w)
+    assert "could not be made again" not in w.fault.trace
+    saved = json.loads(json.dumps(w.save()))
+    for game in (w, *(replay.replay(saved, ship_factory, road=r) for r in ROADS)):
+        a = game.agents["second officer"].agent
+        assert [(x.tick, x.asked) for x in a.leavings] == [(10, "yes"), (29, "")]
+        assert seating(game, "captain", h.model_name).ask_again
+        assert game.log.digest() == w.log.digest()
+
+
 @pytest.mark.parametrize("at", ["its journal", "the log"])
 @pytest.mark.parametrize("way", LEAVES_BY)
 def test_truth_7_998_one_fault_in_the_leaving_itself_does_not_lose_it(way, at, monkeypatch):
