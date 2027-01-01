@@ -637,7 +637,9 @@ def test_getting_under_way_she_casts_as_a_ship_and_sets_the_settee_after_the_cas
     settee = world.ship.sails[SETTEE]
     assert settee.state is SailState.FURLED
     start = world.clock.tick
-    assert world.submit("get under way").kind == "order.accepted"
+    # on the starboard, which was always taken with no tack named; she takes the larboard here now,
+    # for the more water before her (carried fault 617)
+    assert world.submit("get under way on the starboard tack").kind == "order.accepted"
     states: list[tuple[SailState, int]] = []
     for _ in range(1800):
         world.tick()

@@ -50960,3 +50960,35 @@ hundred metres over ground that rises five fathoms, where on the old track it ro
 seven and a half, 2.3 cables from the mark, where she lay in ten, 2.1 cables from it: three times
 the water she draws, and never aground. It is the book's order on that ground, and no fault of her
 coming sooner; an order given farther off would put her in Berard's fourteen.
+
+## Which tack a ship is cast on (carried fault 617, 1 January 2027)
+
+With no tack named a ship was cast on the starboard, always, whatever land lay there. 617's first
+rule cast her as she lay to the tide, and the chart's reader and player B sent it back together:
+with the wind abaft her beam she sheers over the stream, the bow it is on is chance, and a frigate
+that came clean away from Dover was put ashore; and a person's tack was held for a stern-board she
+would not have made. Now, for a square-rigged ship (`GetUnderWayScript`):
+
+- **the wind four to seven points on one bow** (`cast_enough_points`, `cast_points`): cast as she
+  lies, or held for a person's other tack, as before;
+- **nearer her head than four points, or seven and more from it**, her head paid off already: either
+  tack is open to her. The one named; else the one her course is on; else the one with the more
+  water before her by the chart, close-hauled, to three miles, in one and a half times her draught
+  (`_clear_run_nm`: the chart every ship has, asked from her own anchorage). With the wind on her
+  other quarter her helm brings it across the stern.
+- A person who names a tack that has water for less than a mile, where the other has a mile more,
+  is told how much each has as the work begins, and obeyed.
+
+Ashore within twenty-five minutes of weighing, 12 knots, 12 June, nobody steering after:
+
+| Departures | Number | Trunk | Now |
+|---|---|---|---|
+| A frigate from Dover's road, wind SSW, SW and WSW, seven hours of the day, plain and `and steer S` | 42 | 8 | 0 |
+| A frigate from Dover, Ceuta, Gibraltar, Falmouth and Lisbon, eight winds, 09:00, plain | 40 | 25 | 13 |
+| The brig, the same | 40 | 23 | 14 |
+| The 74, the same | 40 | 24 | 17 |
+
+Of the 162, forty-three are saved that were lost on the trunk, and seven lost that were not, each a
+plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
+Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
+still are large ships in Falmouth's and Lisbon's narrows with no course given.

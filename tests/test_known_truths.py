@@ -21515,7 +21515,23 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
         for e in w.log:
             if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
                 hailed[e.tick] = hailed.get(e.tick, 0) + 1
-    w.run(2 * reports.MESSENGER_S)  # and the last of them sent down
+    # and two alike raised in the one minute, whatever the day brought: two brigs close together
+    # ahead of her, whom the lookout says as he sees them, "two sail sighted"
+    from freesail.world.geo import destination
+    from tests.test_brains import put
+
+    ahead = math.degrees(float(w.ship.dyn.heading))
+    for i in range(2):
+        off = destination(w.position, ahead + 0.5 * i, 4.0 * units.NAUTICAL_MILE)
+        at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+        put(w, "merchant brig", "britain", at, "bound for Falmouth", name=f"Pair {i}")
+    w.run(3 * reports.MESSENGER_S)  # and the last of them sent down
+    hailed = {}
+    for e in w.log:
+        if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
+            hailed[e.tick] = hailed.get(e.tick, 0) + 1
+    hailed = {t: n for t, n in hailed.items() if t + reports.MESSENGER_S <= w.clock.tick}
+    assert max(hailed.values()) >= 2, hailed
     assert len([n for n in hailed.values()]) >= 8, hailed
     sent = {
         e.tick - reports.MESSENGER_S: e

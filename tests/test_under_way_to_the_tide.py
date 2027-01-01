@@ -17,6 +17,7 @@ from functools import cache
 
 import pytest
 
+from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.evolutions.scripts import head_and_after_yards
@@ -41,7 +42,7 @@ def _at_anchor(port, ship, wind, knots=12.0, hour=9):
         7,
         f"data/ships/{ship}.yaml",
         Scenario(
-            start_time=datetime(1805, 6, 12, hour, 0),
+            start_time=datetime(1805, 6, 12, int(hour), round(hour % 1 * 60)),
             wind_from_deg=wind,
             wind_speed_kn=knots,
             gustiness=0.0,
@@ -190,3 +191,86 @@ def test_she_is_not_held_where_she_lies_to_the_tack_ordered_nor_head_to_wind():
         world.submit(order)
         _until(world, "is aweigh", 3000)
         assert not _said(world, "he lies to the tide")
+
+
+PLAIN = "get under way"
+SERVES = "is to be cast on the"
+
+
+@pytest.mark.parametrize(
+    "port, wind, order, hour, tack",
+    [
+        ("dover", 225.0, PLAIN, 9, "starboard"),  # both ashore in eleven minutes by 617 as it was
+        ("dover", 225.0, "get under way and steer S", 9, "starboard"),
+        ("dover", 225.0, PLAIN, 9.5, "starboard"),  # the wind abeam on the larboard by her sheer
+        ("dover", 240.0, "get under way and steer S", 8, "starboard"),
+        ("ceuta", 270.0, PLAIN, 9, "larboard"),  # ashore on the starboard, which was always taken
+        ("ceuta", 315.0, PLAIN, 9, "larboard"),
+        ("gibraltar", 180.0, PLAIN, 9, "larboard"),  # the wind nearly ahead
+    ],
+)
+def test_where_either_tack_is_open_to_her_she_takes_the_one_that_serves(
+    port, wind, order, hour, tack
+):
+    """The chart's reader on 639601535: with the wind near aft she sheers over the tide, and the
+    bow it is on is chance; told off by it, a frigate that came clean away from Dover was put
+    ashore. Nobody having named a tack she takes the one her course is on, or the one with the more
+    water before her by the chart. It was the starboard always, whatever land lay there."""
+    world = _at_anchor(port, "frigate-36", wind, hour=hour)
+    world.submit(order)
+    _until(world, "is aweigh", 2500)
+    world.run(1500)
+    assert not [e for e in world.log if e.kind == "ship.aground"]
+    assert [e.text for e in world.log if e.kind == "ship.under_way"][0].startswith(
+        f"Under way on the {tack} tack"
+    )
+
+
+@pytest.mark.parametrize(
+    "port, wind, tack",
+    [
+        ("dover", 225.0, "larboard"),
+        ("ceuta", 315.0, "starboard"),
+        ("ceuta", 270.0, "starboard"),
+        ("toulon", 225.0, "larboard"),
+        ("toulon", 270.0, "larboard"),
+        ("toulon", 270.0, "starboard"),
+    ],
+)
+def test_ordered_on_a_tack_with_her_head_paid_off_she_is_not_held_and_is_cast_on_it(
+    port, wind, tack
+):
+    """Player B on 639601535: with the wind abaft her beam she was held because she "would drive
+    astern before she cast", which she would not; and a captain who gave each time the order the
+    hands named was sent from one tack to the other. She is cast on the tack he names, her helm
+    bringing the wind across her stern where it is on the other side."""
+    world = _at_anchor(port, "frigate-36", wind)
+    world.submit(f"get under way on the {tack} tack")
+    _until(world, "is aweigh", 2500)
+    _until(world, "She has paid off", 900)
+    sign, off = (1.0 if tack == "starboard" else -1.0), []
+    for _ in range(40):  # and she comes by the wind on that tack, within ten minutes
+        world.run(15)
+        blows, heads = float(world.wind.direction_from), float(world.ship.dyn.heading)
+        off.append(round(sign * math.degrees(units.wrap_pi(blows - heads))))
+        if 0 < off[-1] < 100:
+            break
+    assert 0 < off[-1] < 100, off
+    assert not [e for e in world.log if e.kind == "evolution.failed"]
+    assert not _said(world, "She would not cast")
+
+
+def test_he_is_told_which_tack_has_the_water_as_the_work_begins():
+    """He is obeyed, and not in silence: larboard from Dover's road with the wind at south-west
+    stands her into the land. With a course given, or on the other tack, there is nothing to say."""
+    told = "On the larboard tack, by the wind, she has water for a cable and no more by the chart; "
+    for order, said in (
+        ("get under way on the larboard tack", True),
+        ("get under way on the starboard tack", False),
+        ("get under way on the larboard tack and steer SE", False),
+    ):
+        world = _at_anchor("dover", "frigate-36", 225.0)
+        world.submit(order)
+        world.run(5)
+        lines = [e.text for e in world.log if "by the chart; on the" in e.text]
+        assert lines == ([f"{told}on the starboard for three miles."] if said else []), lines
