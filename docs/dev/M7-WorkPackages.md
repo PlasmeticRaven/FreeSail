@@ -20640,3 +20640,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Every builder is told to merge the trunk in** (packages 148, 152, 153, 154, 151, 134 and the chart session, at 02:14). **FOR THE SHIPS SESSION: your leak and your signals by night are on the trunk at be0302cb0:** cut fault 559, fault 565, the boat's view and the boats' files above it, by a merge of the trunk and never a rebase; the owner's play folder holds both already and needs nothing.
 - **Stage 10 runs since 01:27** (the last word, the settings' switch with fault 547, the probe, the lost boat, the roll and its tests, above this merge's tree): when its six shards are green they merge by hash and the play copy follows.
 - Next free fault: 572. Next free truth: 7-1188.
+
+#### Nudge 882 (1 January 2027, 02:20 UTC): A THIRD MUST ON PACKAGE 151's STACK; PACKAGE 154's STEP 2 AND FAULT 568's TWO HALVES
+
+- **A must on 5a1cf7c84 (the successor of group 1), the play reader's whole verdict: NOT YET:** `read the first letter` answers for another ship's letter where `read the letter` named his own: in carried fault 309's entry. Package 151's stack now has three musts (this; the tow's standing order at e701175a; the director moving a held person at S-A): three successors, merged up in order above be0302cb0, and all seven named again.
+- **Package 154 has the trunk under step 2 by a merge, nothing met in `lookout.py`;** built and not yet named: the lookout's words as ruled (shut in, she keeps her name and what was made out of her for half an hour; opening, she is herself with no second hail); the consort's scene behind the Lizard; the captor brought under the one rule; the primer's chapters 15 and 26; the boat played in a real fog (she loses her ship at half a mile, pulls for where she last had her, sees her at a cable, is hoisted in; her ship's lookout says the boat is out of sight). A signal's lights and guns are not read or heard through land, by the one function and no rule of their own. Recorded as an edge for the boats' work: a coxswain in fog does not steer by his ship's gun.
+- **Fault 568 is built in two halves, apart, not yet named:** in its entry.
+- **GitHub's check on the first merge (run 53074080089) is still queued at 02:20.**
+- **For the ships session:** nothing new asked.
+- Next free fault: 572. Next free truth: 7-1188.
