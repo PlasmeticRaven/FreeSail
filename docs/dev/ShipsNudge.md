@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 14:43 UTC (NUDGE 1017, FOR YOUR KNOWING: the chart session's 571 (8db63530e) meets your 639601535 in the gale's and Bona's pins and touches runner.py, scripts.py, verbs.py and ground_tackle.py with you: yours goes to the trunk first, it joins above you. NUDGE 1016: 25c9c09e9 is with the play reader.) Nudge number: 1017.
+Latest note: 2027-01-01, 16:21 UTC (NUDGE 1032 IS TO YOU: a runner sails the 27 long days on ddc4675d6 since 16:20; the play reader reads 641 on 712c8c940 and the rest as played on a51a9d7ca: name 712c8c940 when GitHub is green; the play folder's two files of 645 are recorded as you relay the owner's word. NUDGE 1031: fault 651; the ruling on a sunk ship's boats.) Nudge number: 1032.
