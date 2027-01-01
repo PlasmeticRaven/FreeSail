@@ -1689,8 +1689,10 @@
      *  topmast 1, topgallant 2, royal 3), as the period rig did it: from the
      *  foremost mast, level k lands on the k-th spar of the head rig (the stem,
      *  the bowsprit end, the jib boom end, the flying jib boom end), or the
-     *  outermost when the rig runs out; from an after mast, level k lands on
-     *  the head of level k-1 of the mast ahead, and level 0 at its foot. */
+     *  outermost when the rig runs out (and where two of them carry a sail each, or have one
+     *  head, the sail that stands farther out is carried one spar farther: `headLanding`); from
+     *  an after mast, level k lands on the head of level k-1 of the mast ahead, and level 0 at
+     *  its foot. */
     var stayFoot = {};
     function mastLevel(spar) {
       var k = 0;
@@ -1721,6 +1723,34 @@
       }, null);
     }
 
+    /** Which spar of the head rig each of the foremost mast's stays lands on, by its number (0 the
+     *  stem): its level's; but, above the lower mast's own, no two that carry a sail on one spar, nor
+     *  two from one head, the one whose sail stands farther out (its file's `x_m`) carried to the
+     *  next beyond. A jib's stay is of the topmast as the fore topmast staysail's is, and both landed
+     *  on the bowsprit's end: one sail lay over the other, and the jib stood up to 8 m abaft its
+     *  place by the ship's file (the frigate's; package 135, the trial). The lower mast's land on the
+     *  stem head, every one (the lead's ruling of 2026-10-31). */
+    var headLanding = (function () {
+      var out = {}, before = [];
+      graph.lines.filter(function (ln) {
+        var sp = ln.class === "stay" && spars[ln.of], mast = sp && lowerMastOf(sp);
+        return mast && MAST_CLASSES[mast.cls] && lowerMasts.indexOf(mast) <= 0 && !hangsAbaft(ln, sp);
+      }).map(function (ln) {
+        var out = (sailsBySpar[ln.id] || []).map(function (s) { return s.x_m || 0; });
+        return { id: ln.id, of: ln.of, level: mastLevel(spars[ln.of]), sail: out.length > 0, x: out.length ? Math.max.apply(null, out) : -Infinity };
+      }).sort(function (p, q) {
+        return p.level - q.level || (p.x < q.x ? -1 : p.x > q.x ? 1 : 0);
+      }).forEach(function (s) {
+        var at = s.level;
+        before.forEach(function (b) {
+          if (s.level > 0 && (b.of === s.of || (b.sail && s.sail))) at = Math.max(at, b.at + 1);
+        });
+        before.push({ of: s.of, sail: s.sail, at: at });
+        out[s.id] = at;
+      });
+      return out;
+    })();
+
     graph.lines.forEach(function (ln) {
       if (ln.class !== "stay") return;
       var sp = spars[ln.of];
@@ -1740,7 +1770,8 @@
         var outer = headRig.map(function (h) {
           return h.tip;
         });
-        land = level === 0 || !outer.length ? stemFoot : outer[Math.min(level - 1, outer.length - 1)];
+        var on = headLanding[ln.id];
+        land = on === 0 || !outer.length ? stemFoot : outer[Math.min(on - 1, outer.length - 1)];
       } else {
         var ahead = lowerMasts[idx - 1];
         var tops = mastChainTops(ahead); // lowest first
