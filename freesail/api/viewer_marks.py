@@ -52,6 +52,7 @@ SHAPES = 64  # the rocks' shapes: too few to tell which rock one is
 WARM_LAT = (
     44.6  # south of this the plain wall is the south's ochre, north of it granite (judgement)
 )
+EARTH_M = 300.0  # the land whose colour a made rise takes lies within this of its place
 HEADS_M = 120.0  # no head of a cluster is drawn farther than this from the place its entry gives
 
 Solid = dict[str, Any]
@@ -62,7 +63,8 @@ _LIGHTS_TO_THEIR_RANGE = False
 
 class Sight(NamedTuple):
     """One thing in sight: the chart's feature (never served), whether its body is seen or its
-    light alone, whether its light is, the tide, its water's highest tide, and the sea's height."""
+    light alone, whether its light is, the tide, its water's highest tide, the height of the sea
+    that is running, and of the eye it is seen from."""
 
     feature: Any
     body: bool
@@ -70,6 +72,7 @@ class Sight(NamedTuple):
     tide_m: float
     high_m: float
     sea_m: float
+    eye_m: float = 0.0
 
 
 def _shape(f: Any) -> int:
@@ -112,7 +115,7 @@ def sighted(world: Any, seen_m: float, eye_m: float) -> tuple[Sight, ...]:
         }
     sea = world.sea.reading().height_m if getattr(world, "sea", None) is not None else 0.0
     return tuple(
-        Sight(f, fid in bodies, fid in lights, tide, _highest_tide(f), sea)
+        Sight(f, fid in bodies, fid in lights, tide, _highest_tide(f), sea, eye_m)
         for fid, f in (bodies | lights).items()
         if fid not in UNDRAWN
     )
@@ -159,14 +162,16 @@ class _Drawn:
         return 0.0
 
     def earth(self, north: float, east: float) -> str:
-        """The colour the land about a place is drawn in: built, or the stand-in's."""
+        """The colour of the land drawn about a place: the built land's where any lies within
+        `EARTH_M`, else the stand-in's."""
         from freesail.api.viewer_coast import BUILT
 
-        for (half, cell, mid, n, _h), kinds in zip(self.rings, self.kinds, strict=True):
-            i, j = int((north - mid[0] + half) // cell), int((east - mid[1] + half) // cell)
-            if 1 <= i < n - 1 and 1 <= j < n - 1:
-                about = kinds[i - 1 : i + 2, j - 1 : j + 2] & 0x7F
-                return "earth" if (about == BUILT).any() else "land"
+        for (_half, cell, mid, n, _h), kinds in zip(self.rings, self.kinds, strict=True):
+            along = (np.arange(n) + 0.5) * cell - 0.5 * n * cell
+            north2, east2 = (along + mid[0] - north) ** 2, (along + mid[1] - east) ** 2
+            near = north2[:, None] + east2[None, :] <= max(EARTH_M, cell) ** 2
+            if (kinds[near] & 0x7F == BUILT).any():
+                return "earth"
         return "land"
 
 
@@ -241,6 +246,16 @@ class Model:
         s |= {"seed": (self.seed + seed) % SHAPES + 1} | ({"wet": _r(wet)} if wet > 0 else {})
         self._put(s, at, turn)
 
+    def hill(self, edge: float, lo: float, top: float) -> None:
+        """Ground raised under a thing, level for `edge` metres about it, from the drawn land at
+        `lo`: uneven, with spurs and hollows, in the colour of the land beside it and lit as that
+        land is, so that it reads as the land it stands for."""
+        rise = top - max(lo, 0.0)
+        s: Solid = {"t": "hill", "c": self.earth, "edge": _r(edge), "reach": _r(edge + 2.4 * rise)}
+        s |= {"z": [_r(max(lo - 0.5, 0.0)), _r(top)], "seed": self.seed}
+        s["n"] = 32 if self.fine else 20
+        self._put(s, (0.0, 0.0), 0.0)
+
     def surf(self, size, at=(0.0, 0.0), turn=0.0, seed=0) -> None:
         """Broken water about a rock: by the sea that is running, and a little at any time."""
         high = 0.25 + 0.5 * min(self.sea, 5.0)
@@ -281,16 +296,7 @@ class Model:
         if self.ground > 0.5:
             # the land is drawn lower there than the thing stands (a stand-in shore, or a knoll less
             # than the grid's cell): a plain rounded rise, as the stand-in raises a headland
-            rise, edge = foot + 0.5 - self.ground, 1.5 * wide
-            slope = [
-                (edge + 1.8 * rise * (1 - k / 6), 0.5 - 0.5 * math.cos(math.pi * k / 6))
-                for k in range(7)
-            ]
-            self.turned(
-                self.earth,
-                [(r, self.ground - 1 + z * (rise + 1)) for r, z in slope] + [(0, foot + 0.5)],
-                20,
-            )
+            self.hill(1.5 * wide, self.ground, foot + 0.5)
             return foot
         # flat above, as broad as what stands on it
         self.crag("rock", (wide * 1.1, wide), min(self.low, 0.0), foot + 0.6, "table", wet=1.0)
@@ -383,9 +389,32 @@ def drawing_of(
         out["turn"] = round(m.turn, 3)
     out["solids"] = m.solids if s.body else []
     if s.burning and m.lights:
-        reach = int(float((f.lit or {}).get("range_nm") or 10.0) * 1852.0)
-        out["lights"] = [q | {"range_m": reach} for q in m.lights]
+        # how bright it looks from here, to a tenth, and never its range, which would name it
+        reach = float((f.lit or {}).get("range_nm") or 10.0) * 1852.0
+        bright = round(min(max(1.0 - far / reach, 0.0), 1.0), 1)
+        out["lights"] = [q | {"bright": bright} for q in m.lights]
+        if not s.body:
+            _as_the_eye_has_it(out, far, s.eye_m)
     return out if out["solids"] or "lights" in out else None
+
+
+def _as_the_eye_has_it(out: dict[str, Any], far: float, eye_m: float) -> None:
+    """A light seen without its tower, put where the eye has it and no nearer to the truth: on its
+    bearing to a tenth of a degree, which two lights in one are told by, and at a distance that is
+    every such light's, beyond any land drawn by night; raised and spread so that it is seen as
+    high and as wide as it is. Its true distance is left out: the eye has none, and two lights
+    placed to the metre gave her own place (the view's reader on a1a73849)."""
+    from freesail.api import viewer_coast
+
+    north, east = out["at"]
+    bearing = math.radians(round(math.degrees(math.atan2(east, north)), 1))
+    away, k = viewer_coast.COAST_REACH_M, viewer_coast.COAST_REACH_M / max(far, 1.0)
+    curve = (1.0 - viewer_coast.REFRACTION) / (2.0 * viewer_coast.EARTH_R_M)
+    out["at"] = [int(round(away * math.cos(bearing))), int(round(away * math.sin(bearing)))]
+    for q in out["lights"]:
+        n, e, z = q["at"]
+        up = (z - curve * far * far - eye_m) * k + eye_m + curve * away * away
+        q["at"] = [round(n * k), round(e * k), round(up)]
 
 
 def marks_view(

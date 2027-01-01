@@ -26,6 +26,8 @@ The first count I sent the lead, 89 dangers that never uncover, was wrong: I had
 
 **A stopgap, by night (carried fault 647).** The view's reader found at a1a73849 that on a dark night a light was drawn shining through a hill: the lookout's rule asks nothing of the land between, and with no moon no land is drawn past a mile to hide the light. So a light is served no farther than land is drawn: a mile, a league under a moon. Beyond that the view shows none, though the lookout calls it and it may stand in the open sea. When `Chart.in_sight` asks the land, `_LIGHTS_TO_THEIR_RANGE` in `viewer_marks.py` is set true and then taken out.
 
+**What a light is served with.** How bright it looks from where she is, to a tenth (its distance against its range, both left out), and its place. Within the drawn land its tower is served too, and the light's place is the tower's, in whole metres, as by day. Seen without its tower, which the stopgap now forbids, it is served on its bearing to a tenth of a degree, because two lights coming in one are told apart by about that, and at 24 km, the same for every such light and beyond all land drawn by night. It is raised so as to be seen at its true height over the horizon. Its distance is left out.
+
 ## 2. How it is built
 
 - `freesail/api/viewer_marks.py` (new): what is in sight, and the serving of it. By day and for the lights it asks `Chart.in_sight`, the lookout's own rule (the lights under the stopgap above); for buildings by night it gives that rule the coast's distance (`land_seen_nm`).
@@ -73,7 +75,7 @@ The dearest single model is held under 6,000 faces by a test. Not measured: a re
 1. Rocks and ledges are not drawn by night, even close aboard, since the lookout sees none; buildings are.
 2. True size: nothing is made larger than it is. A light by night is the exception, a point to the eye at any distance: it is drawn as a small star, larger the nearer she is within its range.
 3. Of a cluster, only the head at the entry's own place is the chart's. The others are drawn close about it, within the entry's extent and never over 120 m from it, because their places are not in the data.
-4. Where the land is drawn lower than a building stands, a plain rounded rise is put under it, as the stand-in raises a headland.
+4. Where the land is drawn lower than a building stands, a rise is made under it: uneven, with spurs and hollows, in the colour of the land about it (the built land's where any lies within 300 m, else the stand-in's, and flat as that is). 92 buildings of the whole chart stand on one, near to; 83 of them where no height is built about them. I kept the rise, and did not carry the mark lower, because the height a mark is seen at is what a pilot knows it by.
 5. A rock of one game is the same rock in every game.
 
 ## 5. For the chart session
@@ -83,6 +85,7 @@ Nothing of the data is changed. What I found wanting or odd:
 - **The top stands below the built ground, or within six metres of it** (height, ground): Mawnan church 60, 74; St Mawes 25, 31; Falmouth church 30, 41; Star Castle 40, 38; the church of Bas 25, 22; the Taureau 15, 10; St Pol de Léon 55, 51; Kingswear 15, 12; Stoke Fleming church 90, 91; the Podadera 90, 91. Each is drawn on the ground at its least height, so its top is above its entry's.
 - **The top stands more than 45 m over the built ground:** the Lizard lights 70, 6; Rame church 110, 5; Maker 130, 69; the Stiff 85, 6; the Galeras 200, 52. The place or the height is off.
 - **The place lies on no built land:** the mill on Peninnis, St Martin's daymark, St Matthew's light, the chapel of St Pol on Bas, Dartmouth castle, Fort Navidad; and the Eddystone and the Longships, which I give a rock of their own.
+- **Rocks that lie under land the coast draws** (head, and the land over it, m, at the datum), so that the lookout has a rock and the picture flat ground. I have not drawn them higher than they are. On built land: le Coq 2, 49; la Pierre Blanche 1, 10. On the stand-in, 6 m but where said: Kimmeridge ledges 1, the Paternosters 5, les Dirouilles 3, the Violet Bank 2, le Grand Jardin 2, the Mixon 0.5, the North Goodwin 2, the Goodwin about Trinity bay 1, the Callipers 2, la Galère 1, the Amfar 1, the Penmarch rocks 2, les Truies 1, the Quiberon ledge 1, la Teignouse 3 (3), the Cardinals 4, le Four of the Croisic 1 (2.8), the Cordouan rocks, the Rota rocks, los Cochinos, las Puercas, the Pulpera, the Gaiola (7.3), the reef of Djidjelli 1, the Pitons bank. The Goodwins as a six-metre shore is the oddest of them.
 - **Two figures that do not agree, height and drying:** the Black Rock of Falmouth 2 and 3; the Wolf 2 and 4.5 (its own words have it covered at high water, and its kind and height have it always standing, so at high water it is drawn a hand's breadth above); the Seven Stones 1 and 2.5; the Crow Rock 2 and 4; the Manacles 3 and 2 and the Porcelli of Milazzo 3 and 2, which may be one head and the rest.
 - **Undrawn for want of a figure:** the New and Old Moles of Genoa, the Old and New Moles of Gibraltar, the mole of Palermo (a direction, and for most a length); the Roche Piguet (its head against the tide).
 - **Standing rocks with no extent,** their breadth therefore judged: Gull rock, Gwineas, Shagstone, Gear, the Brisons, Nut Rock, Great Minalto, Great Mincarlo, la Helle, le Coq, la Parquette, le Mengam, Toulinguet, Ar Men, la Lavandière, la Pierre Blanche, la Vieille, the Blackstone, the Thatcher, Old Harry, the Needles, Ortac, les Etacs, la Corbière, la Conchée, le Grand Jardin, la Teignouse, la Pierre Percée, the Aguillones, the Brothers, the Barrettini.
@@ -108,8 +111,22 @@ Not run: the whole suite; the slow tests of the `test_ship_gl` files and of the 
 
 On a1a73849 itself, after it was named: the slow tests of every `test_ship_gl` file and the seaway, without the pace tests, 102 passed.
 
-What the successor changes is the stopgap by night (section 1), in `viewer_marks.py` alone, with its tests. The trial of a town, 303f5706, lies between the two in the branch's history and is taken back out whole: after it the tree was a1a73849's again, byte for byte.
+The successor answers the view's reader's verdict on it (`reader/VERDICT-68.md`), in two commits that go straight up from a1a73849, without the trial of a town (303f5706, on another line of this branch):
 
-Tried with the painter at the reader's two places, 27 June 1805, 23:30: in Mount's Bay, and 1.8 miles east of the Lizard. With lights served to their range, the Longships and the Lizard's lights are drawn through the land. With the stopgap nothing is drawn.
+1. The must: by night no light beyond the land that is drawn (section 1, the stopgap).
+2. The reader's should by night: no range served with a light, and its place no finer than the eye has it (section 1).
+3. The look: the made rises (section 4, 4), and the rocks that lie under drawn land listed (section 5).
 
-On the successor, fast and slow tests without the pace tests, 205 passed and none failed: the marks, the coast, the payload, the look that changes nothing and the checkpoint rulings (105); the picture, the painter and the scene (100).
+It touches `viewer_marks.py`, `client/marks.js`, their tests, this report and the pictures, and no shared file.
+
+Tried with the painter at the reader's two places, 27 June 1805, 23:30: in Mount's Bay, and 1.8 miles east of the Lizard. With lights served to their range, the Longships and the Lizard's lights are drawn through the land. With the stopgap nothing is drawn. Section 3's costs were not measured again: a made rise is at most 544 faces, where the old one was some 250.
+
+On the successor, Linux, none failed:
+
+| Files | Passed |
+|---|---|
+| The marks, the coast, the payload, the look that changes nothing, the checkpoint rulings; fast and slow, no pace | 107 |
+| The picture, the painter, the scene; fast and slow, no pace | 100 |
+| The other `test_ship_gl` files and the seaway; fast only | 217 |
+
+Not run on it: the slow tests of that last row, the deck's places, the whole suite, pace, the browser plans, Windows.

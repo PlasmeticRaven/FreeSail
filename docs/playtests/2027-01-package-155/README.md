@@ -29,8 +29,10 @@ From the quarterdeck of the same frigate, through the glass (8 times) but where 
 | `deck-03-cordouan.webp` | The Tower of Cordouan, half a mile, on the coast's stand-in |
 | `deck-04-goodwin-light-vessel-night.webp` | The Goodwin floating light's three lights in their triangle, and a far light beyond, to the naked eye (the far light is no longer drawn: fault 647) |
 | `deck-05-lizard-lights-night.webp` | The Lizard's two lights, a mile and a half, under a moon |
-| `deck-06-mill-peninnis.webp` | The mill on Peninnis; its place lies off the drawn land, so a plain rise stands under it |
+| `deck-06-mill-peninnis.webp` | The mill on Peninnis; its place lies off the land as built, so a made rise stands under it, in the land's colour |
 | `deck-07-daymark-st-martins.webp` | St Martin's daymark; the same of its place |
+| `deck-18-needles.webp` | The Needles and the light on its cliff, to the naked eye, the cliff a made rise on the stand-in shore |
+| `deck-19-castle-dover.webp` | Dover castle, on the same |
 | `deck-08-church-roscoff.webp` | Roscoff's church and its belfry of domes |
 | `deck-09-cathedral-palma.webp` | The cathedral of Palma |
 | `deck-10-castle-st-mawes.webp` | St Mawes |

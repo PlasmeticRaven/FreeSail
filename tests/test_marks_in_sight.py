@@ -40,6 +40,7 @@ SOLIDS = {
     "wall": {"pts", "z", "thick", "closed", "teeth"},
     "bar": {"a", "b", "w"},
     "crag": {"size", "z", "form", "n", "seed", "wet"},
+    "hill": {"edge", "reach", "z", "n", "seed"},
     "surf": {"size", "high", "n", "seed"},
 }
 FACES_MOST = 6_000  # the dearest model close to (measured: the abbey mount's town and walls)
@@ -109,6 +110,35 @@ def test_by_night_a_light_is_served_as_far_as_land_is_drawn_and_an_unlit_one_nev
             assert f.id not in _sights(w), (f.id, when)
 
 
+def test_a_light_is_served_with_what_the_eye_has_and_no_more(chart, monkeypatch):
+    """The view's reader on a1a73849: the chart's range was served with each light and its place to
+    the metre, where the lookout says "a light" and a bearing. It is served with how bright it
+    looks, to a tenth. One seen without its tower (when the stopgap comes out) is served on its
+    bearing, as high as it is seen, and at one distance for all such lights, which tells nothing."""
+    f = chart.features["eddystone"]
+    w = _world(chart, f.id, 200.0, 0.8, NIGHT)
+    light = _near(V.coast_view(w), w, f)["lights"][0]
+    assert set(light) == {"at", "bright"} and light["bright"] == 0.9
+    monkeypatch.setattr(M, "_LIGHTS_TO_THEIR_RANGE", True)
+    for nm in (4.0, 9.0):
+        w = _world(chart, f.id, 200.0, nm, NIGHT)
+        bearing, dist = bearing_and_distance(w.position, f.position)
+        marks = [m for m in V.coast_view(w)["marks"] if not m["solids"]]
+        n, e = min((m["at"] for m in marks), key=lambda at: abs(_off(at, bearing)))
+        mark = next(m for m in marks if m["at"] == [n, e])
+        assert math.hypot(n, e) == pytest.approx(V.COAST_REACH_M, abs=1.0)
+        assert abs(_off((n, e), bearing)) < 0.12
+        eye, k = w.lookout.height_of_eye_m, (1.0 - V.REFRACTION) / (2.0 * V.EARTH_R_M)
+        up = (22.0 - k * dist**2 - eye) / dist
+        drawn = (mark["lights"][0]["at"][2] - k * V.COAST_REACH_M**2 - eye) / V.COAST_REACH_M
+        assert drawn == pytest.approx(up, abs=5e-5)  # a twentieth of a pixel, or so
+
+
+def _off(at, bearing: float) -> float:
+    """How far a place from her lies off a bearing, in degrees."""
+    return (math.degrees(math.atan2(at[1], at[0])) - bearing + 180.0) % 360.0 - 180.0
+
+
 @pytest.mark.parametrize(
     ("lat", "lon", "fid"),
     [(50.085, -5.50, "longships-light"), (49.9737, -5.1624, "lizard-lights")],
@@ -161,6 +191,19 @@ def test_by_night_a_building_is_seen_as_far_as_the_land_it_stands_on(chart, monk
     for miles, seen in ((1.0, True), (0.3, False)):
         monkeypatch.setattr(C, "land_seen_nm", lambda *a, _m=miles, **k: _m)
         assert ("pendennis-castle" in _sights(w)) is seen
+
+
+def test_a_made_rise_takes_the_colour_of_the_land_about_it(chart):
+    """The mill on Peninnis stands off the built land's edge and beside it, Dover castle on a shore
+    with no height built: a rise under each, in the one's colour and the other's."""
+    for fid, bearing, colour in (
+        ("peninnis-mill", 170.0, "earth"),
+        ("dover-castle", 160.0, "land"),
+    ):
+        w = _world(chart, fid, bearing, 1.0, DAY, "atlantic-east")
+        mark = _near(V.coast_view(w), w, chart.features[fid])
+        rises = [s for s in mark["solids"] if s["t"] == "hill"]
+        assert [s["c"] for s in rises] == [colour], fid
 
 
 def test_what_is_served_names_nothing(chart):
