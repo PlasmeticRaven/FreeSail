@@ -458,7 +458,7 @@ def test_an_old_fit_and_an_old_bill_read_their_plain_defaults():
     frigate = load_ship(FRIGATE)
     frigate.spec.crew.quarter_bill = copy.copy(frigate.spec.crew.quarter_bill)
     frigate.spec.crew.quarter_bill.filling = None
-    assert filling_of(frigate) == 10  # forty cannon
+    assert filling_of(frigate) == 11  # forty-four cannon (old: 10, for forty: V-g82)
 
 
 # -- the schema -------------------------------------------------------------------------
@@ -546,9 +546,10 @@ TABLE = [
     (
         FRIGATE,
         None,
-        {("long", 18.0): 2054, ("carronade", 32.0): 790, ("long", 9.0): 316},
-        15395.125,
-        77,
+        # her quarterdeck to its source (the owner's V-g82): old 790, 316, 15395.125 and 77
+        {("long", 18.0): 2054, ("carronade", 32.0): 632, ("long", 9.0): 790},
+        16392.5,
+        82,
         6,
     ),
     ("data/ships/brig.yaml", None, {("carronade", 32.0): 1264, ("long", 6.0): 158}, 3713.0, 19, 4),
@@ -559,7 +560,7 @@ TABLE = [
     ("data/ships/merchant-brig.yaml", None, {("long", 6.0): 104}, 208.0, 2, 0),
 ]
 BILL_FILLING = {
-    FRIGATE: 10,
+    FRIGATE: 11,  # old: 10 (V-g82)
     "data/ships/brig.yaml": 4,
     CUTTER: 1,
     PRIVATEER: 1,

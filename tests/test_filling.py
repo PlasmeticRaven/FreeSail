@@ -108,10 +108,10 @@ def test_the_party_at_quarters_by_day_out_of_quarters_and_none_at_night():
     assert fillers(night, night.ship, nq) == 1
     frigate = _world(FRIGATE)
     fq = quarters_of(frigate.ship)
-    assert fillers(frigate, frigate.ship, fq) == 10
+    assert fillers(frigate, frigate.ship, fq) == 11  # old: 10, for forty cannon (V-g82)
     _at_quarters(frigate)
     assert len([s for s in fq.divisions[POWDER] if s.fit and s.at is None]) > 10
-    assert fillers(frigate, frigate.ship, fq) == 10
+    assert fillers(frigate, frigate.ship, fq) == 11  # old: 10, for forty cannon (V-g82)
 
 
 def test_the_fillers_are_read_and_never_moved_and_the_filling_draws_and_says_nothing():
@@ -370,7 +370,7 @@ def test_the_powder_out_is_said_when_the_filling_brings_it_under_the_charges_in_
         fill_tick(w, battery, q)
     assert not _lines(w, "guns.powder_out") and mag.filled_by_gunner == 0
     mag.powder_lb = 11.0  # one cartridge of six pounds, and five over
-    fill_tick(w, battery, q)  # ten men by day: 600 man-seconds, an 18's cartridge is 210
+    fill_tick(w, battery, q)  # eleven men by day: 660 man-seconds, an 18's cartridge is 210
     assert mag.filled_by_gunner == 1 and mag.powder_lb == 5.0
     spent = _lines(w, "guns.powder_out")
     assert [e.text for e in spent] == [
@@ -380,7 +380,7 @@ def test_the_powder_out_is_said_when_the_filling_brings_it_under_the_charges_in_
     assert spent[0].data == {"short": 53, "powder_lb": 5.0}
     assert spent[0].severity is Severity.NOTABLE
     assert mag.describe()[0].endswith("; too little powder below to fill more.")
-    assert mag.describe()[1] == "Powder below: 5 pounds, of 77 barrels established."
+    assert mag.describe()[1] == "Powder below: 5 pounds, of 82 barrels established."  # old: 77
     for _ in range(3):
         fill_tick(w, battery, q)
     assert len(_lines(w, "guns.powder_out")) == 1  # once until powder comes aboard

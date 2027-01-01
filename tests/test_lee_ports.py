@@ -69,9 +69,13 @@ REOPEN_M = ports.PORT_REOPEN_M
 HOLD = round(ports.PORT_HOLD_S / TICK_SECONDS)
 
 
+NEVER = math.inf  # a port no heel brings the sea to: high, where she is narrow
+
+
 def shut_heel(sill: float, half: float) -> float:
-    """§7.1's arithmetic: the heel at which the sill lowered comes to a foot of the water."""
-    return math.degrees(math.asin((sill - SHUT_M) / half))
+    """§7.1's arithmetic: the heel at which the sill lowered comes to a foot of the water; `NEVER`
+    where her half-breadth is too little to lower it so far."""
+    return math.degrees(math.asin((sill - SHUT_M) / half)) if sill - SHUT_M < half else NEVER
 
 
 def open_heel(sill: float, half: float) -> float:
@@ -157,11 +161,15 @@ FRIGATE_TRIPLES = (
     ("upper", 11.00, 2.34, 5.48, 21.8),
     ("upper", 13.80, 2.42, 5.31, 23.5),
     ("upper", 16.50, 2.51, 4.83, 27.2),
-    ("quarterdeck", -17.50, 4.28, 4.52, 61.6),
-    ("quarterdeck", -14.00, 4.15, 4.95, 51.0),
-    ("quarterdeck", -10.50, 4.05, 5.21, 46.0),
-    ("quarterdeck", -7.00, 3.97, 5.37, 43.0),
-    ("quarterdeck", -4.50, 4.11, 5.42, 44.6),
+    # her quarterdeck to its source (the owner's V-g82): the sheet's six ports and the one judged.
+    # Old: -17.50, -14.00, -10.50, -7.00 and -4.50, shut at 61.6, 51.0, 46.0, 43.0 and 44.6
+    ("quarterdeck", -21.49, 4.47, 3.90, NEVER),
+    ("quarterdeck", -18.18, 4.51, 4.42, 72.1),
+    ("quarterdeck", -14.90, 4.37, 4.87, 56.6),
+    ("quarterdeck", -12.02, 4.08, 5.10, 47.8),
+    ("quarterdeck", -9.01, 4.19, 5.31, 47.0),
+    ("quarterdeck", -6.35, 4.13, 5.38, 45.3),
+    ("quarterdeck", -4.00, 3.92, 5.42, 41.8),
     ("forecastle", 14.00, 4.08, 5.08, 48.0),
     ("forecastle", 17.50, 4.25, 4.56, 59.9),
 )
@@ -215,7 +223,7 @@ TRIPLES = {
 # "The lowest shut heels": her lowest with a gun in it, deck by deck, fit by fit
 LOWEST_WITH_A_GUN = (
     (FRIGATE, None, "upper", 19.7),
-    (FRIGATE, None, "quarterdeck", 43.0),
+    (FRIGATE, None, "quarterdeck", 41.8),  # old: 43.0 (V-g82)
     (BRIG, None, "upper", 17.5),
     (MERCHANT_BRIG, None, "upper", 18.2),
     (CUTTER, "carronades", "upper", 14.7),
@@ -250,6 +258,17 @@ def test_each_file_holds_the_triples_the_notes_have(path):
         assert shut_heel(sill, half) == pytest.approx(w_shut, abs=0.05), (deck, x)
 
 
+def test_the_frigates_aftermost_quarterdeck_port_is_shut_by_no_heel():
+    """By the taffrail her half-breadth is less than the port's sill stands over a foot of water, so
+    by the rule's arithmetic no heel shuts it, where the next forward of it shuts (V-g82)."""
+    narrow, next_to_it = FRIGATE_TRIPLES[13:15]
+    assert narrow[4] == NEVER and next_to_it[4] < 90.0
+    for (deck, x, sill, _half, _), shut in ((narrow, False), (next_to_it, True)):
+        battery = the_battery_of_one(FRIGATE, a_gun(x, sill, deck))
+        ports.update(battery, firer_at(89.0), 0)
+        assert (battery._shut != frozenset()) is shut, x
+
+
 @pytest.mark.parametrize("path", [LUGGER, SMACK])
 def test_the_lugger_and_the_smack_have_no_port_and_no_gun_to_shut(path):
     """Package 75, SW-4 (Build-Ships.md §9.1), old beside new: each had no armament, and sails
@@ -264,7 +283,7 @@ def test_the_lugger_and_the_smack_have_no_port_and_no_gun_to_shut(path):
 
 @pytest.mark.parametrize(
     "path,triple",
-    [(path, t) for path in sorted(TRIPLES) for t in TRIPLES[path]],
+    [(path, t) for path in sorted(TRIPLES) for t in TRIPLES[path] if t[4] != NEVER],
     ids=lambda v: v.split("/")[-1].removesuffix(".yaml") if isinstance(v, str) else f"{v[0]}{v[1]}",
 )
 def test_each_triple_shuts_and_reopens_at_the_rules_arithmetic(path, triple):
