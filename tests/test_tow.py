@@ -259,3 +259,21 @@ def test_a_boat_so_lost_in_a_save_is_found_and_brought_in():
     w.hulls.pop(boat)
     assert harpy.submit("the boat alongside").kind == "boat.alongside"
     assert not harpy.dealings.boat.away and boat not in w.hulls
+
+
+def test_a_consorts_boat_lost_is_off_the_sea_at_once_and_her_people_with_her():
+    """The other way a boat leaves the sea (the lead's asking, 1 January 2027): swamped as she
+    tows, by her own ship's view of it, she waited likewise for the next minute's look, a hull on
+    the World's list with nobody to answer for her."""
+    from freesail.world.boats import lose_boat
+
+    w, harpy = _with_a_consort()
+    assert harpy.submit("tow her with the boat to the NE").kind == "boat.towing"
+    boat = harpy.dealings.boat.hull
+    w.run(60)
+    assert boat in w.hulls and w.registry.aboard(boat)
+    assert "swamped" in lose_boat(harpy, harpy, "swamped", "swamped in a heavy sea")
+    assert boat not in w.hulls and not w.registry.aboard(boat)
+    assert harpy.dealings.boat.lost == "swamped" and not harpy.dealings.boat.away
+    w.run(70)  # and the minute's look after finds nothing of her
+    assert boat not in w.hulls and w.vessels.get(boat) is None

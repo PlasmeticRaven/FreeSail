@@ -160,6 +160,16 @@ def _model(bridge: Any) -> threading.Thread:
     return t
 
 
+def _standing_by(port: Any) -> None:
+    """Until the officer stands by: his closing of his turn is a line in the log, written by his
+    own call and not by the test's thread, and he has nothing to write after it."""
+    officer = port.driver.world.agents["officer of the watch"].agent
+    until = time.monotonic() + 20
+    while not officer.standing_by:
+        assert time.monotonic() < until, "the officer never stood by"
+        time.sleep(0.02)
+
+
 @pytest.mark.parametrize("ends", ["saved", "not saved and to be lost"])
 def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_save(
     tmp_path, ends
@@ -179,7 +189,9 @@ def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_
     b = M.Bridge(client, WEIGHTS, wait=30.0, slice_s=0.05, tell_owner=lambda text: None)
     read_whole(b, b.serve("state", {}))
     model = _model(b)
+    _standing_by(port)
     port.driver.tick(60)
+    _standing_by(port)  # again, had anything of that minute opened its turn
     if ends == "saved":
         port.driver.save("mine")
         assert not port.driver.unsaved()
@@ -199,7 +211,170 @@ def test_the_harbour_ends_the_game_at_the_first_asking_and_names_the_last_words_
     assert kept.stem in named and NOTE in kept.read_text(encoding="utf-8")
 
 
+def _officer_at(tmp_path: Any) -> tuple[Any, Any, Any]:
+    """A game begun at the harbour with its clock held, and an officer through the bridge."""
+    port = Port(tmp_path)
+    consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
+        port.records
+    )
+    http = DoorClient(port.app)
+    begun = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    client = GameClient("http://localhost:8000", "officer", http=http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    b.serve("stand_by", UNTIL)
+    port.driver.tick(60)
+    return port, http, b
+
+
+def test_a_station_that_ends_its_turn_after_the_save_is_no_play_not_saved(tmp_path, monkeypatch):
+    """The clock held, the game saved, and the officer then says a word and stands by again: a
+    line or two in the log of the same second, for which the ending was refused. His word is in
+    the save his standing down leaves."""
+    monkeypatch.setattr(S, "LAST_WORDS_WAIT_S", 1.0)
+    port, http, b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    n = len(port.driver.world.log)
+    b.serve("say", {"text": NOTE})
+    b.serve("stand_by", UNTIL)
+    came = {e.kind for e in list(port.driver.world.log)[n:]}
+    assert came and came <= S.NOT_PLAYED
+    ended = http.post("/api/harbour/end", json={})
+    assert ended.status_code == 200, ended.text
+    (kept,) = [p for p in (tmp_path / "saves").glob("*.json") if p.stem != "mine"]
+    assert NOTE in kept.read_text(encoding="utf-8")
+
+
+def test_another_game_begun_over_his_word_is_asked_about(tmp_path):
+    """There no station is asked and nothing is saved: a word he said after the save would be in
+    no file (the officer's reader, VERDICT-53)."""
+    port, http, b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    b.serve("say", {"text": NOTE})
+    b.serve("stand_by", UNTIL)
+    world = port.driver.world
+    asked = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert asked.status_code == 409 and "what has passed since" in asked.json()["detail"]
+    assert port.driver.world is world
+
+
+@pytest.mark.parametrize(
+    "since", ["an order of the player's", "an order of his", "the deck handed over", "a second"]
+)
+def test_what_is_ordered_or_played_after_the_save_is_play_not_saved(tmp_path, since):
+    port, http, b = _officer_at(tmp_path)
+    assert port.driver.submit("you have the deck").kind == "agent.deck"
+    port.driver.save("mine")
+    if since == "an order of the player's":
+        port.driver.submit("set the jib")
+    elif since == "an order of his":
+        b.serve("submit_order", {"text": "set the jib"})
+        b.serve("stand_by", UNTIL)
+    elif since == "the deck handed over":
+        b.serve("hand_over", {"note": "She is yours."})
+        b.serve("stand_by", UNTIL)
+        assert not port.driver.world.agents["officer of the watch"].agent.has_deck
+    else:
+        port.driver.tick(1)
+    refused = http.post("/api/harbour/end", json={})
+    assert refused.status_code == 409 and "what has passed since" in refused.json()["detail"]
+    (seat,) = port.driver.desk.seats.values()
+    assert not seat.released and not seat.last_word
+
+
+def test_the_game_begun_while_the_stations_were_waited_for_is_not_ended_for_it(
+    tmp_path, monkeypatch
+):
+    """The officer's reader (VERDICT-52): End pressed once, a station silent, and another game
+    begun and played meanwhile: when the wait was out the first press ended that one, its play not
+    saved and nothing asked."""
+    monkeypatch.setattr(S, "LAST_WORDS_WAIT_S", 4.0)
+    port, http, _b = _officer_at(tmp_path)
+    port.driver.save("mine")
+    (seat,) = port.driver.desk.seats.values()
+    ended: list[Any] = []
+    press = threading.Thread(
+        target=lambda: ended.append(http.post("/api/harbour/end", json={})), daemon=True
+    )
+    press.start()
+    until = time.monotonic() + 10
+    while not seat.last_word and time.monotonic() < until:
+        time.sleep(0.02)
+    assert seat.last_word and not ended
+    another = DoorClient(port.app)
+    begun = another.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    port.driver.tick(300)
+    world = port.driver.world
+    press.join(30)
+    assert ended[0].status_code == 409
+    assert "the game now in play is another" in ended[0].json()["detail"]
+    assert port.harbour.started and port.driver.world is world and world.clock.tick == 300
+    assert "has not been saved" in port.driver.unsaved()
+
+
 # -- ended by Ctrl-C ---------------------------------------------------------------------------
+
+
+def test_a_terminal_that_is_gone_does_not_keep_the_stations_from_being_saved(s, monkeypatch):
+    """Closed while they were waited for: the farewell's error came before the standing down."""
+
+    class Gone:
+        encoding = "utf-8"
+
+        def write(self, _text: str) -> int:
+            raise OSError(5, "Input/output error")
+
+        def flush(self) -> None:
+            raise OSError(5, "Input/output error")
+
+    monkeypatch.setattr("sys.stdout", Gone())
+    hurry = threading.Event()
+    hurry.set()
+    assert S.last_words(s.g.driver, hurry)
+    assert s.h.agent.released and s.seat.saves
+
+
+def _two_ctrl_cs(s: Any, monkeypatch: Any, takes: float) -> list[Any]:
+    """The server ended by a second Ctrl-C, the game's save taking so many seconds: what a
+    further Ctrl-C would meet as each save is done."""
+    import uvicorn
+
+    monkeypatch.setattr(
+        uvicorn.Server, "handle_exit", lambda server, _sig, _f: setattr(server, "should_exit", True)
+    )
+    saved: list[Any] = []
+
+    def slow(_world: Any, _reason: str) -> str:
+        time.sleep(takes)
+        saved.append(signal.getsignal(signal.SIGINT))
+        return ""
+
+    s.h.save_fn = slow
+    server = SimpleNamespace(should_exit=False)
+    with S._last_words_first(SimpleNamespace(state=SimpleNamespace(driver=s.g.driver))):
+        for _ in range(2):
+            uvicorn.Server.handle_exit(server, signal.SIGINT, None)
+            time.sleep(0.4)
+        assert server.should_exit
+    return saved
+
+
+def test_no_further_signal_breaks_the_save_off(s, monkeypatch):
+    before = signal.getsignal(signal.SIGINT)
+    assert _two_ctrl_cs(s, monkeypatch, 1.5) == [signal.SIG_IGN]
+    assert signal.getsignal(signal.SIGINT) is before
+
+
+def test_a_save_that_never_ends_does_not_keep_the_exit_for_ever(s, monkeypatch, capsys):
+    monkeypatch.setattr(S, "LAST_SAVE_WAIT_S", 0.5)
+    t0 = time.monotonic()
+    assert _two_ctrl_cs(s, monkeypatch, 6.0) == []
+    assert time.monotonic() - t0 < 5
+    assert "is not done, and is left" in capsys.readouterr().out
 
 
 def test_a_second_ctrl_c_does_not_lose_a_save_that_is_slow(s, monkeypatch, capsys):

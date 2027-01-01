@@ -264,14 +264,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             if p not in carrying:
                 carrying.append(p)
     her_people = getattr(target, "people", None)
-    sender = str(getattr(getattr(world, "own", None), "id", "") or "")
     for who in _names(m.group("fetch") or ""):
-        # WHOSE first: one of the SENDER's own people who is aboard her, by his name or his post
-        # (carried fault 411: sent for "the surgeon" or "Mr Kemp", her boat took the other
-        # ship's own); then her company, then her other visitors, as before
-        p = her_people.find_of(who, sender) if hasattr(her_people, "find_of") else None
-        if p is None:
-            p = her_people.find(who) if her_people is not None else None
+        p = her_people.find(who) if her_people is not None else None
         if p is None and her_people is not None and hasattr(her_people, "find_aboard"):
             p = her_people.find_aboard(who)
         if p is None:

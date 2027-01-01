@@ -1594,10 +1594,30 @@ def uncallable_seat(world: Any, text: str) -> str | None:
     the settings' model's name reaches no log. A seat asked through a command-line agent
     (package 148) is refused here where no harbour is beside the World, the owner has not
     enabled such seats, or the agent's program is not found."""
-    from freesail.world.seats import _SEAT
+    from freesail.world.seats import _AGAIN, _SEAT, again_of
 
     doors = _SEAT_DOORS.get(world_of(world))
     order = " ".join(str(text).split())
+    again = _AGAIN.fullmatch(order)
+    if again is not None:
+        # a seat's session started again (carried fault 526): asked of the harbour as the
+        # seat's own order was, and refused where the session it would replace still runs
+        try:
+            key, seat, held, _target = again_of(world, again.group("who").strip().strip('"'))
+        except Exception:  # noqa: BLE001  (the World's own refusal follows, in its words)
+            return None
+        if not seat.get("door"):
+            return None
+        if doors is None:
+            return "a seat through a command-line agent needs a running harbour"
+        asked = getattr(
+            doors, "claude_seat_refusal" if seat["door"] == "claude" else "codex_seat_refusal", None
+        )
+        refused = asked() if asked is not None else "this harbour starts no seat at that door"
+        running = getattr(doors, "seat_session_running", None)
+        if not refused and held and running is not None and running(key):
+            return "the seat's session is running, and no second is started beside it"
+        return refused
     seat_order = _SEAT.fullmatch(order)
     if seat_order is not None and seat_order.group("door"):
         if doors is None:

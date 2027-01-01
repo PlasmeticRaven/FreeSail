@@ -330,7 +330,7 @@ def _carry_out(world: Any, person: Any, verb: str, rest: str) -> tuple[bool, str
         thing = _one(world, person, words) or _one(world, person, rest)
         if thing is None:
             return False, "", "", None, None
-        if TH._keeps(thing, person):
+        if thing.keeper == person.id:
             return False, "", f"{thing.the} is in your keeping already", thing, None
         why = TH.reach_why(world, person, thing)
         if why:
@@ -570,11 +570,7 @@ def _pick(world: Any, person: Any, words: str) -> tuple[Any, list[Any]]:
     near = _in_reach(world, person, found)
     if len(near) == 1:
         return near[0], []
-    # of several, those of this ship alone are named to her deck (carried fault 269)
-    hers = [t for t in found if TH.of_this_ship(world, t)]
-    if not near and len(hers) == 1:
-        return hers[0], []
-    return None, near or hers
+    return None, near or found
 
 
 def _by_ordinal(world: Any, person: Any, word: str, cands: list[Any]) -> Any:
