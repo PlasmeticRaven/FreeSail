@@ -1,0 +1,13 @@
+diff --git a/freesail/world/captains.py b/freesail/world/captains.py
+index 047e64b2b..14d902577 100644
+--- a/freesail/world/captains.py
++++ b/freesail/world/captains.py
+@@ -3926,7 +3926,7 @@ class Captain(Judgement):
+         if state not in ("at anchor", "in port", "in distress"):
+             self._head_sails_straining(p, events)
+             self._lateen_work(p)  # package 90, A1c: nothing on a hull with no whole lateen
+-            self._sweeps(p)  # package 90, A7: nothing on a ship that carries none
++        self._sweeps(p)  # package 90, A7: nothing on a ship that carries none
+         if ABACK_RECOVER and state in ABACK_RECOVER_STATES and self._aback_with_no_way(p, kinds):
+             return  # boxing her off: the state's own work waits for her way
+         if DANGER_AHEAD and state in DANGER_AHEAD_STATES and self._danger_ahead_by_chart(p):
