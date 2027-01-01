@@ -1184,3 +1184,4 @@ boats:
   oars: 4
   crew: 5
   tons: 0.1
+  file: data/ships/boat-punt-12.yaml
