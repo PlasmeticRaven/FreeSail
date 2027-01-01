@@ -6,5 +6,5 @@ w.run(215); t=w.clock.tick; print('>',a,'|',w.submit(a).text[:170]); w.run(gap);
 while not any(e.kind=='evolution.done_already' and e.tick>t for e in w.log) and w.clock.tick<t+900 and not aground(w): w.run(5)
 w.run(180); from freesail import units
 for e in w.log:
-    if e.tick>=t and ('not wanted' in e.text or e.kind in('ship.wore','helm.steady','ship.aground')): print('  ',e.tick,e.kind,e.text[:170])
+    if e.tick>=t and ('tack' in e.text.lower() or 'not wanted' in e.text or e.kind in('ship.wore','helm.steady','ship.aground')): print('  ',e.tick,e.kind,e.text[:170])
 print('   helm is given',units.point_name(w.ship.dyn.target_heading),w.ship.dyn.helm_mode,'her head',units.point_name(w.ship.heading),'goings about waiting',[i.evo.id for i in w.ship.extra['evolutions'].instances if i.evo.id in('tack','wear')])
