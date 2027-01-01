@@ -346,3 +346,57 @@ def test_an_officer_seated_in_an_older_builds_save_is_told_no_and_allowed_by_nam
         assert tools.may_give(w, OFFICER, "tack ship")
         w.submit(word)
         h.stand_down("the session ended")
+
+
+def test_any_words_from_the_masthead_are_no_danger():
+    """The officer's reader, 1 January 2027: "All is well aloft, sir" opened the way past a no for
+    half an hour, and the log gave it as the danger."""
+    w, _h = _seated(*WHOLE)
+    _asks(w, "may I heave to, sir?")
+    w.submit("tell the officer no")
+    _cried(w, "agent.hail", "The lookout, from the masthead: All is well aloft, sir.")
+    assert "no danger is cried, sounded or in sight" in _gives(w, "heave to", danger="breakers")
+
+
+@pytest.mark.parametrize(
+    ("no", "then"),
+    [
+        ("come to an anchor", "let go the best bower"),
+        ("let go the anchor", "come to an anchor"),
+        ("weigh", "get under way"),
+        ("put her about", "tack ship"),
+        ("wear ship", "box haul"),
+        ("heave to", "back the main topsail"),
+        ("back the main topsail", "heave to"),
+        ("heave to", "lie a try"),
+        ("take in the royals", "furl the royals"),
+        ("set the royals", "sheet home the royals"),
+        ("engage the brig", "fire as they bear"),
+    ],
+)
+def test_a_no_to_a_thing_is_a_no_to_it_by_any_name(no, then):
+    """ "May I come to an anchor, sir?", "no", and "let go the best bower" was carried."""
+    w, h = _seated(*WHOLE)
+    w.submit(f"tell the officer do not {no}")
+    assert h.agent.forbidden == [no]
+    assert "the captain has said no to it" in _gives(w, then)
+    # and it is allowed by any name too
+    w.submit(f"tell the officer {then}")
+    assert not h.agent.forbidden
+
+
+@pytest.mark.parametrize(
+    ("no", "then"),
+    [
+        ("tack ship", "wear ship"),
+        ("heave to", "fill away"),
+        ("heave to", "back the fore topsail"),
+        ("take in the royals", "furl the jib"),
+        ("reef the topsails", "take in the topsails"),
+        ("steer west", "bear away two points"),
+    ],
+)
+def test_what_is_another_thing_is_not_forbidden_with_it(no, then):
+    w, _h = _seated(*WHOLE)
+    w.submit(f"tell the officer do not {no}")
+    assert "the captain has said no to it" not in _gives(w, then)

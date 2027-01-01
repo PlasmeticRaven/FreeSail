@@ -1118,7 +1118,9 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
 CRIED_WITHIN_S = 1800  # a cry, or a cast of the lead, is of the danger there for so long
 LAND_NEAR_M, SAIL_NEAR_M = 1852.0, 926.0  # a mile, and five cables
 # lines that wake an officer standing by, and are no danger to go past a captain's no for
-_NO_DANGER = frozenset({"ship.lifting", "evolution.failed"})
+# (a hail of the masthead's is any words a man there says, "All is well aloft" too: what he sights
+# has lines of its own)
+_NO_DANGER = frozenset({"ship.lifting", "evolution.failed", "agent.hail"})
 
 
 def danger_there(world: World, holder: Any) -> str:
