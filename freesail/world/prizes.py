@@ -865,7 +865,7 @@ def _taken_captains_seat(world: Any, master: Any, hull: Any) -> None:
     while name in agents:
         n, name = n + 1, f"captain, taken in the prize {n + 1}"
     agents[name] = agents.pop("captain")
-    taken._kept_as = name
+    taken._kept_as, taken._kept_at = name, int(world.clock.tick)
 
 
 def _put_master(world: Any, master: Any, captor_hull: Any, prize_hull: Any, record: dict) -> None:

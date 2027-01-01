@@ -1088,28 +1088,42 @@ def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
     there from another ship: no door of the seat's put him there (the officer's reader,
     VERDICT-85)."""
     h = _at_its_station(world, key, seat)
-    if h is None:
-        return None
     if seat.get("admitted") is None:
         return None if getattr(h, "visiting", False) else h
-    for taken_from in (getattr(h.world, "agents", None) or {}).values():
-        kept = getattr(taken_from, "_kept_as", "") and taken_from.station.name == h.station.name
-        if kept and int(taken_from.agent.released_tick or 0) >= int(seat["admitted"]):
-            return _there(taken_from)
-    return h
+    return _taken_since(world, key, seat) or h
+
+
+def _taken_since(world: Any, key: str, seat: dict[str, Any]) -> Any:
+    """The harness admitted under the seat whose ship was taken since (`prizes`), or None: the
+    station is another's from then, and the seat is over with it, whoever has the station after
+    (the door's reader, VERDICT-88: started again by the director, its session was counted by
+    nobody, and no budget ended it)."""
+    if seat.get("admitted") is None:
+        return None
+    _ship, station = _where(key, seat)
+    for h in _stations_there(world, key, seat).values():
+        if h._kept_as and h.station.name == station and h.model_name == seat.get("model"):
+            if h._kept_at >= int(seat["admitted"]):
+                return _there(h)
+    return None
+
+
+def _stations_there(world: Any, key: str, seat: dict[str, Any]) -> dict[str, Any]:
+    """The stations of the ship the seat is on, by the names they are kept by."""
+    ship, _station = _where(key, seat)
+    if not ship:
+        return getattr(world, "agents", None) or {}
+    vessels = getattr(world, "vessels", None)
+    vessel = vessels.find(ship) if vessels is not None else None
+    crew = getattr(vessel, "crew", None) if vessel is not None else None
+    return getattr(crew, "agents", None) or {}
 
 
 def _at_its_station(world: Any, key: str, seat: dict[str, Any]) -> Any:
     """The harness at the seat's station now (released or not), or None: on the player's own
     World, or on the other ship's crewed World. One a replay has made ahead of its time is
     not there yet (`_there`)."""
-    ship, station = _where(key, seat)
-    if not ship:
-        return _there((getattr(world, "agents", None) or {}).get(station))
-    vessels = getattr(world, "vessels", None)
-    vessel = vessels.find(ship) if vessels is not None else None
-    crew = getattr(vessel, "crew", None) if vessel is not None else None
-    return _there((getattr(crew, "agents", None) or {}).get(station)) if crew is not None else None
+    return _there(_stations_there(world, key, seat).get(_where(key, seat)[1]))
 
 
 def match(world: Any, ship: str, station: str, model: str) -> str | None:
@@ -1118,7 +1132,8 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
     for key, seat in _seats(world).items():
         where_ship, where_station = _where(key, seat)
         if seat.get("model") == model and where_ship == ship and where_station == station:
-            return key
+            if _taken_since(world, key, seat) is None:  # (else over, and the look will end it)
+                return key
     return None
 
 
@@ -1404,7 +1419,9 @@ def enforce(world: Any) -> None:
             if not here and looked is not None:
                 seat["idle"] = int(seat.get("idle", 0) or 0) + max(0, now - int(looked))
             seat["looked"] = now
-        if not here and seat.get("waits") is not None and seat["waits"] == _leavings(h):
+        gone = _taken_since(world, key, seat) is not None
+        waits = seat.get("waits") is not None and seat["waits"] == _leavings(h)
+        if not here and waits and not gone:
             # held again by the director's `seat again:` with its station released as the drop
             # left it: it WAITS for its session, as a new seat waits for its door. (The look
             # read "admitted, and its station released" as an ending, and ended the seat a
@@ -1426,7 +1443,7 @@ def enforce(world: Any) -> None:
             continue
         if seat.get("admitted") is not None:
             seats.pop(key, None)
-            if _dropped(h, seat):
+            if _dropped(h, seat) and not gone:
                 # the door went, by no word of the model's or of anyone's: the seat is kept
                 # as it stood, the director's to seat again (`again`; carried fault 526), for
                 # as long as the station is as the drop left it (`_book_stands`)
@@ -1467,6 +1484,8 @@ def left_by_a_word(world: Any, key: str, seat: dict[str, Any]) -> str:
     h = holder_of_seat(world, key, seat)
     if h is None or not h.agent.released or h.model_name != seat.get("model"):
         return ""
+    if _taken_since(world, key, seat) is not None:
+        return "its station was released"
     if _dropped(h, seat):
         return ""
     last = (getattr(h.agent, "leavings", None) or ())[-1:]
@@ -1539,7 +1558,9 @@ def _leavings(h: Any) -> int:
 
 def _book_stands(world: Any, key: str, entry: dict[str, Any]) -> bool:
     """Whether a seat kept in the book is still the director's to seat again: its station
-    released, and left by nobody since the drop that ended the seat."""
+    released, and left by nobody since the drop that ended the seat; and her ship not taken."""
+    if _taken_since(world, key, entry) is not None:
+        return False
     h = holder_of_seat(world, key, entry)
     if h is None:
         return True  # (her hull not made, or not yet: nothing has been at the station since)
