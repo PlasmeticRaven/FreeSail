@@ -314,6 +314,51 @@ def test_a_failing_ask_is_asked_again_only_after_a_back_off_and_at_most_a_bound(
         pg.close()
 
 
+COUNTED_ASKS = """(() => {
+  const real = window.fetch;
+  window.__sailAsks = {};
+  window.fetch = function (url) {
+    const u = String(url);
+    if (u.startsWith("/api/sail/")) window.__sailAsks[u] = (window.__sailAsks[u] || 0) + 1;
+    return real.apply(this, arguments);
+  };
+})();"""
+
+# the first ship in sight taken to each range in turn, the page given time to ask and be answered;
+# how often her drawing had been asked for after each
+ASKED_AT = """async (ranges) => {
+  const A = window.FreeSailApp, kept = A.state.snapshot, key = kept.ships[0].key, out = [];
+  for (const range_m of ranges) {
+    const ships = kept.ships.map((s, i) => i ? s : Object.assign({}, s, {range_m}));
+    A.take(Object.assign({}, kept, {ships}));
+    await new Promise((r) => setTimeout(r, 700));
+    out.push(window.__sailAsks["/api/sail/" + key] || 0);
+  }
+  return out;
+}"""
+
+
+def test_a_ships_drawing_is_asked_for_again_once_as_she_comes_near(gl_browser, gl_game):
+    """More of a ship is served within the distance her lines are (her ports of a size of their own:
+    the lead's nudge 991), so the page, which keeps a drawing once it has it, asks for hers again as
+    she comes within it: once, however often she goes off and comes in again."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=900, height=600, init=COUNTED_ASKS)
+    try:
+        pg.wait_for_function("(FreeSailApp.state.snapshot.ships || []).length > 0")
+        pg.wait_for_function("Object.keys(window.__sailAsks).length > 0")
+        pg.wait_for_timeout(700)
+        first = pg.evaluate("FreeSailApp.state.snapshot.ships[0].range_m")
+        was = pg.evaluate(ASKED_AT, [4000])[0]
+        far_and_near = pg.evaluate(ASKED_AT, [4000, 1000, 1000, 4000, 1000])
+        assert far_and_near[0] == was
+        assert far_and_near[1:] == [far_and_near[1]] * 4 and far_and_near[1] <= was + 1
+        # the game's own ship is beyond it when the page opens, so her drawing is asked for twice
+        assert (was, far_and_near[1]) == (1, 2), (was, far_and_near, first)
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
 FILES_SAID = """(() => {
   // every ask of the coast answered with no land and the files' words, each ask counted
   const real = window.fetch;

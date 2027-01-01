@@ -50,6 +50,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
+from freesail.ship.schema import PORT_X_M
 
 # Her roll as an eye with a watch has it, to the half second: to the hundredth it gave back the
 # stability her drawing leaves out (T = 2 pi k / sqrt(g GM), her beam being drawn).
@@ -494,10 +495,27 @@ DRAWN: dict[str, Any] = {
 }
 
 
-def drawing(ship: Any) -> dict[str, Any]:
+def drawing(ship: Any, range_m: float = 0.0) -> dict[str, Any]:
     """Her drawing as a page is served it: `queries.ship_graph` by `DRAWN`, her boats by their
-    part and length alone (a boat's name is her ship's: "the Renard's launch")."""
-    return only(queries.ship_graph(ship), DRAWN)
+    part and length alone (a boat's name is her ship's: "the Renard's launch"). Her ports of a size
+    of their own are told from the rest of their deck's as far as her lines are (`LINES_M`; the
+    lead's nudge 991), and beyond it every port of a deck is of its deck's size."""
+    graph = only(queries.ship_graph(ship), DRAWN)
+    return graph if range_m <= LINES_M else _ports_of_one_size(graph)
+
+
+def _ports_of_one_size(graph: dict[str, Any]) -> dict[str, Any]:
+    """Her drawing with no port told from the rest of its deck's: each that has a size of its own
+    (`port_own_size_m`) at its deck's, and the size not said."""
+    profile = (graph.get("hull") or {}).get("profile") or {}
+    own = profile.pop("port_own_size_m", None) or {}
+    sizes = profile.get("port_size_m") or {}
+    for port in graph.get("ports") or ():
+        if any(abs(x - port["x_m"]) <= PORT_X_M for x, _w, _d in own.get(port["deck"], ())):
+            width, depth = sizes[port["deck"]]
+            port["width_m"] = width
+            port["top_m"] = round(min(port["top_m"], port["sill_m"] + depth), 3)
+    return graph
 
 
 def graph_of(world: Any, key: str, most: int | None = None) -> dict[str, Any] | None:
@@ -511,4 +529,7 @@ def graph_of(world: Any, key: str, most: int | None = None) -> dict[str, Any] | 
     hull = getattr(hers[0], "crew", None)
     awake = hull is not None and getattr(hull, "awake", False)
     ship = hull.ship if awake else _copies(world).ship_of(hers[0])
-    return drawing(ship) if ship is not None else None
+    if ship is None:
+        return None
+    place = hull.position if awake else hers[0].position
+    return drawing(ship, relative_place(world.position, 0.0, place)[1])

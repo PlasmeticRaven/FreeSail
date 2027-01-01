@@ -252,7 +252,10 @@
   var SCENE_EYE_M = root.Scene.SCENE_EYE_M;
   // each one's drawing by her key, asked once; her skeleton and mesh kept while what is served of
   // her is the same; her rounds kept as served, so that each one's smoke is read once
-  var shipsSeen = { graphs: {}, getting: {}, tries: {} };
+  var shipsSeen = { graphs: {}, near: {}, getting: {}, tries: {} };
+  // a little within the bound her lines are served to (1,500 m), so that the game, asked a moment
+  // later, has her within it too
+  var SHIPS_NEAR_M = 1425;
   // what the view draws besides her, the painter's picture's own code (`scene.js`, step 9)
   var scene = root.Scene.make({
     ship: function () {
@@ -290,7 +293,9 @@
   function askGraphs(snap) {
     var now = Date.now();
     (snap.ships || []).forEach(function (s) {
-      if (shipsSeen.graphs[s.key] || shipsSeen.getting[s.key]) return;
+      // asked again once as she comes near, when more of her is served (`viewer_ships.drawing`)
+      var near = s.range_m <= SHIPS_NEAR_M;
+      if (shipsSeen.getting[s.key] || (shipsSeen.graphs[s.key] && (!near || shipsSeen.near[s.key]))) return;
       var tries = shipsSeen.tries[s.key] || (shipsSeen.tries[s.key] = {});
       if (!askable(tries, now)) return;
       shipsSeen.getting[s.key] = true;
@@ -302,6 +307,7 @@
           shipsSeen.getting[s.key] = false;
           if (!graph) return askFailed(tries, Date.now());
           shipsSeen.graphs[s.key] = graph;
+          shipsSeen.near[s.key] = near;
           if (glView.on) drawNext();
         })
         .catch(function () {

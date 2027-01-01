@@ -288,9 +288,9 @@
         if (s.seen === undefined) s.seen = JSON.stringify(s.snap);
         var key = [lines, cloth, guns, S.aback, S.hull, s.seen].join("|");
         var k = shipsKept[s.key];
-        if (!k || k.key !== key) {
+        if (!k || k.key !== key || k.graph !== g) {
           var sk = P.buildSkeleton(g, s.snap);
-          k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, guns: guns, aback: S.aback }) };
+          k = shipsKept[s.key] = { key: key, graph: g, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, guns: guns, aback: S.aback }) };
         }
         var o = { key: s.key, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.snap.lights && s.snap.lights !== "none" ? s.snap.lights : null, served: s, graph: g };
         o.rounds = servedRoundsOf(shipsRounds[s.key] || (shipsRounds[s.key] = {}), s.snap.rounds || []);
