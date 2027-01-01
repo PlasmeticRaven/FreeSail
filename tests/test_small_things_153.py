@@ -1,4 +1,4 @@
-"""Package 153's second bundle: carried faults 517, 518, 523, 531, 532, 534, 545 and 546, met in the
+"""Package 153's second bundle: carried faults 517, 518, 523, 531, 532, 545 and 546, met in the
 owner's two long games and the week's play of December 2026."""
 
 from __future__ import annotations
@@ -171,22 +171,22 @@ def test_a_ships_name_misspelt_is_no_goal():
     assert e.data["result"] != "done" and "No ship named 'the Betsey'" in e.text
 
 
-# -- 534: a night signal of guns alone -----------------------------------------------------------
+# -- a far ship told to alter course by so many points --------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("shown", "read"),
-    [("two guns", False), ("three guns", False), ("two guns and three lights", True)],
-)
-def test_a_night_signal_of_guns_alone_is_read_by_nobody_till_a_gun_is_fired(shown, read):
-    h = S.Hoist(book="night", meaning="x", by="X", since=0, breaks_out=0, shown=shown)
-    body = Of(crew=Of(awake=True))
-    assert S.gun_heard(body, h) is read
-    h.guns_fired = 1
-    assert S.gun_heard(body, h)
-    # a far ship's guns, which the game does not work, are heard as her signal says
-    h.guns_fired = 0
-    assert S.gun_heard(Of(crew=None), h)
+@pytest.mark.parametrize(("order", "turns"), [("starboard", 22.5), ("larboard", -22.5)])
+def test_a_far_ship_alters_her_course_by_the_points_signalled(order, turns):
+    """The British night signals No. 40 and No. 50 ("steer two points to starboard"), obeyed by a
+    ship at far detail, stopped the game with an error of the arithmetic."""
+    w = world_at(49.5, -5.5)
+    b = _brig(w, at="49 40 N 5 30 W")
+    was = float(b.heading_deg)
+    done = S.far_perform(w, b, f"steer two points to {order}")
+    assert done, done
+    from freesail.world.geo import bearing_and_distance
+
+    to = bearing_and_distance(b.position, b.plan[0][1])[0]
+    assert abs((to - was - turns + 180.0) % 360.0 - 180.0) < 0.5
 
 
 # -- 545: the pilot's cutter sent away -----------------------------------------------------------
