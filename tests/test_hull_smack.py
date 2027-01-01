@@ -27,8 +27,10 @@ import yaml
 from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.schema import PROFILE_KEYS, _parse_hull
+from tests.test_boat_files import boats_files_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
+BOATS_FILE = "  file: data/ships/boat-yawl-11.yaml\n"
 SMACK = ROOT / "data" / "ships" / "smack.yaml"
 NOTE = ROOT / "docs" / "design" / "ships-design" / "pages-chapman-pl59.md"
 # The commit before her lines: the file as it stood, its physics to the figure.
@@ -638,6 +640,7 @@ def test_her_file_but_for_her_lines_is_what_it_was_against_git(raw):
         [s for s in d["spars"] if s["id"] == "main.mast"] for d in (before, after)
     )
     assert (was_mast.get("lookout_m"), mast.pop("lookout_m", None)) == (None, 10.1)
+    assert boats_files_taken_out(before, after) == ["boat"]
     assert after == before
     assert list(after) == list(before)
     # and in her text the same three, the bill and the armament between her people and her hold
@@ -658,6 +661,9 @@ def test_her_file_but_for_her_lines_is_what_it_was_against_git(raw):
     for said in LOOKOUT_SAYS:
         assert now.count(said) == 1, said
         now = now.replace(said, "")
+    # and her boat's file, one line
+    assert now.count(BOATS_FILE) == 1
+    now = now.replace(BOATS_FILE, "")
     start = now.index("  # Her lines, drawn only")
     end = now.index("spars:\n", start)
     assert now[:start] + now[end:] == was
