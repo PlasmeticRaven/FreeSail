@@ -2929,7 +2929,19 @@ class World:
         While it goes on the World says so: a save made then finds it half done
         (`core.replay.save_and_say`)."""
         if not self.is_followed:
-            self._second()
+            # whose second this is, said while it runs (carried fault 669: an act made in it
+            # says so, `core.acts.second_of`); the followed hull's again after it
+            d = self.__dict__
+            outer_second = d.get("_second_of")
+            d["_second_of"] = str(getattr(self.own, "id", "") or "")
+            try:
+                self._second()
+                # (a replay by the acts gives here what was made in her second; nothing in play)
+                from freesail.core import acts as acts_mod
+
+                acts_mod.hulls_second_ended(self)
+            finally:
+                d["_second_of"] = outer_second
             return
         if self.fault is not None:
             raise fault_mod.ClockStopped(fault_mod.player_words(self.fault))
@@ -2938,6 +2950,8 @@ class World:
         kept, held, his = self.clock.tick, fault_mod.held_now(self), players_hull_id(self)
         outer, due = _DUE.get(self), []
         self.__dict__["_in_a_second"] = True
+        if outer is None:
+            self.__dict__["_second_of"] = str(getattr(self.own, "id", "") or "")
         _DUE[self] = due
         try:
             self._second()
@@ -2947,6 +2961,7 @@ class World:
         finally:
             if outer is None:
                 self.__dict__.pop("_in_a_second", None)
+                self.__dict__.pop("_second_of", None)
                 _DUE.pop(self, None)
             else:  # a second worked within another: what it asked waits for the outer's end
                 _DUE[self] = outer
