@@ -1846,11 +1846,12 @@ class Lookout:
         self, pool: list[Sighting], said: SailWords, heading: float | None
     ) -> list[Sighting]:
         """Of the sails that answer within the slack, those the lookout would say in these very
-        words, where there are any: the quarter he gives her, the point she bears on, "a sail"
-        one of whom he has made out no more, and "a ship" one he has called a ship. The slack is
-        for a sail that has moved since he said it; before this the nearer took the words of one
-        said exactly (the owner, 28 December: a sail right ahead, and the glass went to the brig
-        on the bow)."""
+        words, where there are any: the quarter he gives her, the point she bears on and how far
+        off he judges her. The slack is for a sail that has moved since he said it; before this
+        the nearer took the words of one said exactly (the owner, 28 December: a sail right ahead,
+        and the glass went to the brig on the bow). "A sail" and "a ship" are any of them, and
+        the nearest: a player says so of the frigate close aboard, and never means by it the
+        speck beyond her."""
         exact = []
         if said.quarter is not None and heading is not None:
             part, side = said.quarter
@@ -1865,10 +1866,9 @@ class Lookout:
         if said.bearing_deg is not None:
             point = units.nearest_point_index(math.radians(said.bearing_deg))
             exact.append(lambda s: units.nearest_point_index(math.radians(s.bearing_deg)) == point)
-        if said.placed and said.any_sail == "sail":
-            exact.append(lambda s: not self._sail_said.get(s.feature.id, 0))
-        elif said.placed and said.any_sail == "ship":
-            exact.append(lambda s: "ship" in _key(self._sail_known.get(s.feature.id, "")).split())
+        if said.distance_m is not None:
+            judged = estimate_words(said.distance_m)
+            exact.append(lambda s: estimate_words(s.judged_m) == judged)
         for answers in exact:
             pool = [s for s in pool if answers(s)] or pool
         return pool
@@ -2075,7 +2075,6 @@ class SailWords:
     bearing_deg: float | None = None
     distance_m: float | None = None
     ward: str | None = None  # 'leeward' or 'windward' of us
-    any_sail: str = ""  # the word that is any sail's, as said: 'sail', 'ship', 'stranger'
 
     @property
     def placed(self) -> bool:
@@ -2130,7 +2129,6 @@ def read_sail_words(words: str) -> SailWords | None:
         bearing_deg=bearing_deg,
         distance_m=distance_m,
         ward=ward,
-        any_sail=left if left in _ANY_SAIL else "",
     )
 
 
