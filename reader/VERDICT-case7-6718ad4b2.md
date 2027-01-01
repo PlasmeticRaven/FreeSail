@@ -1,6 +1,6 @@
 # 6718ad4b2: standard case 7, the pilot takes her out
 
-*Player-reader B, 1 January 2027, 03:43 to 04:33 UTC. Linux, Python 3.11.18. Beside it the trunk at be0302cb0. Cut short by the lead's word, the must being ruled already. Every pilot was got as a player gets one: taken at his hail, and he brought her in. My frigate, 12 knots of wind, 14 and 15 June 1805.*
+*Player-reader B, 1 January 2027, 03:43 to 04:31 UTC. Linux, Python 3.11.18. Beside it the trunk at be0302cb0. Cut short by the lead's word, the must being ruled already. Every pilot was got as a player gets one: taken at his hail, and he brought her in. My frigate, 12 knots of wind, 14 and 15 June 1805.*
 
 ## Verdict: NOT YET. I find the chart's reader's MUST by play, and the captain cannot stop him in time
 
@@ -66,7 +66,7 @@ With the wind from right ahead he was safe each time. What lost her was a wind s
 
 ## 4. The road a player in case 7 really has
 
-**The pilot does not stay.** Brought up, he asks for his boat and is gone: in one game between 11 and 27 minutes after she anchored, in another an hour and a half. So after going ashore and doing business there is no pilot aboard, and `let the pilot take her out` is refused. None can be had at her anchor: `hail the pilot` is refused, the signal "I am in want of a pilot" goes up and nobody comes in the hours I lay there, and the boat cannot be sent for one. "Given to him at her anchor, which is what a player would do" is open only for that short while. The same on the trunk. I think it the case's next fault.
+**The pilot does not stay.** Brought up, he asks for his boat and is gone: in one game within 27 minutes of her anchoring, in another an hour and a half after it. So after going ashore and doing business there is no pilot aboard, and `let the pilot take her out` is refused. None can be had at her anchor: `hail the pilot` is refused, the signal "I am in want of a pilot" goes up and nobody comes in the hours I lay there, and the boat cannot be sent for one. "Given to him at her anchor, which is what a player would do" is open only for that short while. The same on the trunk. I think it the case's next fault.
 
 What a player can do is weigh, and take the pilot who hails her under way:
 
@@ -85,7 +85,7 @@ The same end on both in each game where a pilot brought her to an end: Falmouth 
 
 ## 6. Saves
 
-Made here as she weighs, in the channel, and lying for the wind; and with him bringing her in at Falmouth and Lisbon: by checkpoint, transcript and acts, and played on an hour, each the same as the game played straight through. The trunk's save in Falmouth's entrance, and its save at Lisbon by checkpoint, open here to the same log; from there they go on by these rules (at Lisbon they part, as the yards' rule has it).
+Made here as she weighs, in the channel, and lying for the wind; and with him bringing her in at Falmouth and Lisbon: by checkpoint, transcript and acts, and played on an hour, each the same as the game played straight through. The trunk's own two, with him bringing her in, open here by all three roads to the same log, and go on by these rules: at Falmouth as on the trunk, at Lisbon otherwise, as the yards' rule has it.
 
 ## 7. Edges
 
