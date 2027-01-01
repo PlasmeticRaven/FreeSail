@@ -585,6 +585,15 @@ def _judge_course(
             sign = 1.0 if going_to == "larboard" else -1.0
             by_the_wind = units.wrap_2pi(wind_from + sign * closest)
             return Judgement("in_hand", by_the_wind, words, full_and_by=True, tack=going_to)
+        # on the tack she is leaving: not brought back half round, nor the order lost, as it was
+        # (the helm took it, and the manoeuvre ended on its own course): she goes round, and is
+        # judged for it then
+        doing = "being put about" if in_hand.evo.id == "tack" else "being worn"
+        words = (
+            f"{shown} lies on the tack she is leaving; she is {doing}, and it is given her when "
+            "she has come round"
+        )
+        return Judgement("pending", course, words, helm_order=helm_order, crossing=TILL_ROUND)
 
     if gathering_way(ship):
         # weighed and not yet under way (package 58b, item 4): the course is held while she
@@ -778,16 +787,17 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
     if judged.branch == "full_and_by":
         _, text, data = keep_her_by_the_wind(ship)
         return text, data
-    if judged.branch == "pending" and judged.crossing == "way":
-        # weighed and casting (package 58b, item 4): the helm is the evolution's while she
-        # casts, and the course is held for her, nothing ordered now
+    if judged.branch == "pending" and judged.crossing in ("way", TILL_ROUND):
+        # weighed and casting (package 58b, item 4), or going about or wearing: the helm is the
+        # evolution's till she has done, and the course is held for her, nothing ordered now
         ship.extra[COURSE_PENDING] = {
             "course_deg": round(units.rad_to_deg(judged.course), 3),
             "helm_order": judged.helm_order,
-            "crossing": "way",
+            "crossing": judged.crossing,
             "waited_s": 0.0,
         }
-        return "", {"course_pending": ship.extra[COURSE_PENDING]["course_deg"], "held_for": "way"}
+        held = {"course_pending": ship.extra[COURSE_PENDING]["course_deg"]}
+        return "", held | {"held_for": judged.crossing}
     if judged.branch == "pending":
         # kept full and by on her tack, the course held till she has way (the helm's order
         # clears any intention held before it, and this one is held after it)
@@ -1005,8 +1015,10 @@ def _boxing_off(ship: Any) -> bool:
 # Two courses are one within this (judgement: under the quarter point, the least the card has, and
 # over the whole degree the helm is given).
 SAME_COURSE_RAD = math.radians(1.5)
-# In a held course's record, its `crossing`: held till she has been boxed off on to its tack.
+# In a held course's record, its `crossing`: held till she has been boxed off on to its tack; and
+# till the tack or the wear in hand is done, the course lying on the tack she is leaving.
 TILL_BOXED_OFF = "box_off"
+TILL_ROUND = "round"
 # In a held course's record: it is held after a tack of the helm's ordering missed stays, and she
 # is to be worn round for it (`course_tack_missed`), never put about a second time.
 PENDING_WEAR = "wear"
@@ -1060,6 +1072,8 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
         return
     if not extra.get(HELD_FOR_SAIL_LAST) or params.get(COURSE_NO_HEADWAY):
         return
+    if (extra.get(COURSE_PENDING) or {}).get("crossing") == TILL_ROUND:
+        return  # a later course is held for her, on the tack she has fallen off on
     if has_whole_lateen(ship) or _lugs_all(ship):
         return
     tackle = extra.get("ground_tackle")
@@ -1156,6 +1170,8 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         ready = not gathering_way(ship)
     elif pending.get("crossing") == TILL_BOXED_OFF:
         ready = not _boxing_off(ship) and float(ship.dyn.u) > STEERAGE_WAY_MS
+    elif pending.get("crossing") == TILL_ROUND:
+        ready = manoeuvre_in_hand(ship) is None
     elif pending["crossing"] == "eye":
         if speed > WEAR_FOR_IT_MIN_MS:
             pending["waited_s"] = float(pending.get("waited_s", 0.0)) + dt
@@ -1235,6 +1251,8 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     if held_for_way:
         knots = units.ms_to_knots(float(ship.dyn.u))
         head = f"She has gathered way, {knots:.1f} knots, her sails drawing"
+    elif pending.get("crossing") in (TILL_ROUND, TILL_BOXED_OFF):
+        head = "She has come round" if pending["crossing"] == TILL_ROUND else "She is boxed off"
     ship.note(
         "notable",
         "helm.course_given",

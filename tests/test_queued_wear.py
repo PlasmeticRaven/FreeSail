@@ -148,6 +148,36 @@ def test_a_course_given_while_she_is_wearing_is_the_one_she_keeps():
     assert _steering(w) == 158
 
 
+@pytest.mark.parametrize("first", ["steer SE by S", "steer ENE"])
+def test_a_course_on_the_tack_she_is_leaving_is_given_her_when_she_has_come_round(first):
+    """Being worn or put about for one course, she is given another on the tack she is leaving. It
+    was given to a helm the manoeuvre held: that ended on its own course, and the later was lost."""
+    w = _at_sea(285.0, 4.0)
+    w.run(600)
+    w.submit(first)
+    w.run(45)
+    said = w.submit("steer W by N").text
+    assert "W by N (281°) lies on the tack she is leaving; she is being " in said
+    assert "and it is given her when she has come round" in said
+    w.run(20 * 60)
+    given = [e.text for e in events(w, "helm.course_given")]
+    assert len(given) == 1 and given[0].startswith("She has come round: W by N (281°) lies across")
+    assert _steering(w) == 281 and _heading(w) == pytest.approx(281.0, abs=3.0)
+
+
+def test_a_tack_that_misses_stays_leaves_her_the_later_course():
+    """The course she was being put about for is held again when the tack misses (package 133); but
+    not over one given since, on the tack she has fallen off on."""
+    w = _at_sea(285.0, 4.0)
+    w.run(600)
+    w.submit("steer ENE")
+    w.run(45)
+    w.submit("steer W by N")
+    w.ship.extra[navigation.HELD_FOR_SAIL_LAST] = True
+    navigation.course_tack_missed(w.ship, {"course_deg": 67.5})
+    assert w.ship.extra["course_pending"]["course_deg"] == 281.25
+
+
 @pytest.mark.parametrize(
     ("orders", "steers", "wore", "belayed", "let_go"),
     [
