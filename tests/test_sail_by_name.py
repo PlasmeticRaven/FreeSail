@@ -701,3 +701,30 @@ def test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true(
             assert _id_of(world, told) == "sail-2", (order, said, told.text)
     world.submit(f"engage {words} to starboard")
     assert _mark_of(world) == "sail-2"
+
+
+def test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken():
+    """The play reader's worse case (1 January 2027): two frigates alike, an enemy's and a friend's,
+    at five cables; the order is given in the lookout's line for the enemy, who has closed to two
+    since it was read. She no longer fits the distance said and the friend does, who was taken 17
+    times in 19. It is asked which; and by her colours the friend may still be named."""
+    world = _fight(("frigate", "france", 33.0, 0.18), ("frigate", "britain", 31.0, 0.5))
+    line = (
+        f"the frigate on the starboard bow, bearing {_point(world, 'sail-2')}, distant five cables"
+    )
+    for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
+        told = world.submit(order)
+        assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
+        assert "under French colours" in told.text and "under British colours" in told.text
+    assert not _mark_of(world) and "laying_aboard" not in world.ship.extra
+    told = world.submit("engage the British frigate to starboard")
+    assert _mark_of(world) == "sail-2", told.text
+
+
+@pytest.mark.parametrize("who", ["the ship", "the sail", "the frigate"])
+def test_the_boarders_go_to_the_one_the_question_was_not_asked_of(who):
+    """ "The ship" alone, with no quarter said, was to the chase a sail the lookout calls "a ship":
+    a stranger three miles off, past the frigate at four cables."""
+    world = _fight(("frigate", "france", 33.0, 0.4), ("frigate", "france", 35.0, 3.0))
+    told = world.submit(f"lay her aboard: {who}")
+    assert _id_of(world, told) == "sail-1", told.text

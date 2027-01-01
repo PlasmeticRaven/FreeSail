@@ -1961,15 +1961,25 @@ class Lookout:
         captain may have his reasons. She is too where she is near and every other they answer to
         is more than `FAR_BEYOND` times as far off ("the sail on the bow" is the frigate close
         aboard and no speck beyond her), but never where the deck knows her for ours, or sees
-        colours on her that are not an enemy's: that is the one the guns were laid on."""
+        colours on her that are not an enemy's: that is the one the guns were laid on. Nor is such
+        a one taken where she alone answers to the bearing and the distance said, and another does
+        to all the rest: the words were the enemy's line a minute or two ago, she has closed since,
+        and it is our friend who fits it now (the play reader's case, 17 times in 19)."""
         answer = self._fit_to_fight(words, world)
-        if len(answer) < 2:
+        asked: list[dict[str, Any]] = []
+        if len(answer) == 1 and self._no_enemy(world, answer[0]):
+            loose = self._fit_to_fight(words, world, placed=False)
+            if any(not self._no_enemy(world, i) for i in loose):
+                asked = loose
+        elif len(answer) > 1:
+            near = answer[0]
+            close = [i for i in answer if i["judged_m"] <= FAR_BEYOND * near["judged_m"]]
+            if len(close) > 1:
+                asked = close
+            elif self._no_enemy(world, near):
+                asked = answer
+        if not asked:
             return ""
-        near = answer[0]
-        close = [i for i in answer if i["judged_m"] <= FAR_BEYOND * near["judged_m"]]
-        if len(close) == 1 and not self._no_enemy(world, near):
-            return ""
-        asked = close if len(close) > 1 else answer
         named = [self.told_apart(i, world) for i in asked]
         count = {2: "Two", 3: "Three", 4: "Four"}.get(len(asked), "Several")
         return (
@@ -1978,15 +1988,32 @@ class Lookout:
             "bearing or her distance."
         )
 
-    def _fit_to_fight(self, words: str, world: Any) -> list[dict[str, Any]]:
+    def meant(self, words: str, world: Any) -> str:
+        """The lookout's own words for the one sail an order for the boarders is given of, where
+        `which_of` asks nothing: the nearest that the words answer to; the words as they are where
+        none does, for the order's own refusal."""
+        answer = self._fit_to_fight(words, world)
+        if not answer:
+            return words
+        i = answer[0]
+        kind = str(i.get("known") or "a sail").split(";")[0].split(",")[0]
+        return f"{kind} {i['relative']}, bearing {i['bearing']}, distant {i['estimate']}"
+
+    def _fit_to_fight(self, words: str, world: Any, placed: bool = True) -> list[dict[str, Any]]:
         """The sails in sight the words answer to that have not struck, as `strangers` lists
-        them, the nearest by the lookout's judgement first."""
+        them, the nearest by the lookout's judgement first; not `placed`, to the words but for the
+        bearing and the distance in them."""
         from freesail.world import relations as R
 
         heading = math.radians(_heading_deg(world, self) or 0.0)
         items = {str(i["id"]): i for i in self.strangers(world, heading).get("items") or []}
+        found = self.sails_named(words, world, True)
+        said = None if placed else read_sail_words(words)
+        if said is not None and not self._so_called(words, world, True):
+            sails = [s for s in self.sightings if s.seen_as == "sail"]
+            found = self.narrowed(sails, replace(said, bearing_deg=None, distance_m=None), world)
         out = []
-        for s in self.sails_named(words, world, True):
+        for s in found:
             vid = str(s.feature.modern)
             v = R.ship_of(world, vid)
             if vid in items and not (v is not None and R._struck(v)):

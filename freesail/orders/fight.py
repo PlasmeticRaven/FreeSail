@@ -213,6 +213,8 @@ def execute(ship: Any, order: Order) -> Result:
         asked = lookout.which_of(str(which), world) if which and lookout is not None else ""
         if asked:
             raise OrderError(asked)  # never one of two that the words answer alike (fault 565)
+        if which and lookout is not None and not lookout.ours_so_called(str(which), world):
+            which = lookout.meant(str(which), world)  # and she whom the question was not asked of
         chase = replace(order, verb="give chase", verb_phrase="give chase", object=which)
         kind, text, more = navigation.execute(ship, chase)
         ship.extra["laying_aboard"] = int(world.clock.tick)  # and by no order refused
