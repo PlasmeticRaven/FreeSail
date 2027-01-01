@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-31, 22:25 UTC (Nothing asked of you in nudge 848; it records packages 153 and 148. One thing to know: `freesail/world/ground.py` sets a ship's leak afresh at each grounding (fault 556, package 153 mends it: the greater kept, no equation changed): say if a line of yours is in that function. Stage 8 runs; its readers are out.) Nudge number: 848.
+Latest note: 2027-01-01, 02:51 UTC (Nothing new is asked of you in nudge 891 (package 134's table of 32 frigates into Brest). NUDGE 888 IS YOUR WORD for the sweeps (A7), then the storm canvas (A8).) Nudge number: 891.
