@@ -1,0 +1,99 @@
+"""A hull for every boat (the owner, 1 January 2027: "can we ensure each ship has at least one
+functioning boat hull, preferably making the implementation for any boat to be launched as a hull
+at the same time to avoid a double implementation"): each boat of each ship's list has a file of
+her own, by the ships' tool's rule from her kind and her length where no pattern is she, and is
+manned by the one road there is (`boats.man_boat`). Forty-four boats had none, and ten ships no
+boat that had.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+from test_brains import world_at
+
+from freesail.ship.loader import load_ship
+
+ROOT = Path(__file__).resolve().parents[1]
+SHIPS = ROOT / "data" / "ships"
+CARRIERS = sorted(p.stem for p in SHIPS.glob("*.yaml") if not p.stem.startswith("boat-"))
+BOATS = sorted(p.stem for p in SHIPS.glob("boat-*.yaml"))
+PATTERNS = ("boat-yawl-16", "boat-cutter-23", "boat-launch-25", "boat-cutter-28", "boat-launch-31")
+FINE = ("cutter", "pinnace", "barge")
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+
+def _hers(stem: str) -> dict[str, float]:
+    d = yaml.safe_load((SHIPS / f"{stem}.yaml").read_text("utf-8"))
+    hull, (mast, _yard), (lug,) = d["hull"], d["spars"], d["sails"]
+    return {
+        "length": hull["length_waterline_m"],
+        "draught": hull["draught_m"],
+        "side": hull["deck_height_m"],
+        "weight": hull["displacement_kg"],
+        "mast": mast["height_m"],
+        "lug": lug["area_m2"],
+        "speed": hull["hull_speed_kn"],
+        "oars": d["oars"]["number"],
+    }
+
+
+@pytest.mark.parametrize("ship", CARRIERS)
+def test_every_boat_of_every_ship_is_manned_pulls_away_and_comes_back(ship):
+    """Each in her turn: her people in her, a boat's length and oars as the ship's list has them,
+    pulling at a boat's pace, and hoisted in again."""
+    w = world_at(49.9, -5.6, f"data/ships/{ship}.yaml")
+    w.run(5)
+    own, listed = w.own, w.ship.spec.boats
+    w.ship.dyn.speed = 0.0
+    assert listed
+    for b in listed:
+        told = w.submit(f"go to {b.name}")
+        assert w.own is not own, (b.name, told.text)
+        assert w.ship.spec.oars.number == b.oars, b.name
+        # the patterns serve a boat a foot or four shorter, as the ships' lists have had them
+        long_ft = w.ship.spec.hull.length_waterline_m / 0.3048
+        assert -0.2 <= long_ft - b.length_ft <= 4.1, (b.name, long_ft)
+        for order in ("out oars", "give way", "steer south"):
+            w.submit(order)
+        w.run(60)
+        assert 2.5 < w.ship.dyn.speed * 1.944 < 4.5, b.name
+        w.submit("come alongside")
+        for _ in range(40):
+            if w.own is own:
+                break
+            w.run(15)
+        assert w.own is own, b.name
+
+
+def test_the_files_are_the_boats_the_ships_list_and_no_other():
+    asked = {
+        Path(b.file).stem for s in CARRIERS for b in load_ship(f"data/ships/{s}.yaml").spec.boats
+    }
+    assert set(BOATS) == asked | set(PATTERNS)
+
+
+def test_a_boat_by_rule_lies_between_her_neighbours_and_the_patterns_are_as_they_were():
+    """By kind and length on the lines through the five patterns: in each family every figure
+    grows with the length, and the rule at a pattern's own length is the pattern's within a tenth:
+    the patterns themselves are filed by hand, and the rule writes none of them."""
+    import gen_ships as g
+
+    for fine in (True, False):
+        family = sorted(
+            (s for s in BOATS if (s.split("-")[1] in FINE) is fine),
+            key=lambda s: _hers(s)["length"],
+        )
+        rows = [_hers(s) for s in family]
+        for a, b, name in zip(rows, rows[1:], family[1:], strict=False):
+            for k in ("weight", "mast", "lug", "side", "speed"):
+                assert b[k] >= a[k] * 0.999, (name, k, a[k], b[k])
+            assert b["draught"] >= a["draught"] - 0.101, name  # filed to a tenth of a metre
+    for row in g.BOAT_PATTERNS:
+        ruled = g.boat_by_rule(row[1], row[3], row[7])
+        for k in (4, 5, 6, 8, 9):
+            assert ruled[k] == pytest.approx(row[k], rel=0.1), (row[0], k)

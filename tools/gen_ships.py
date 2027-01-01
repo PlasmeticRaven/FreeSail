@@ -1310,8 +1310,9 @@ class Builder:
         """The `boats:` list (package 35, spec M5 §23) from (id, kind, name, length_ft,
         oars, crew, tons, note[, file]) entries, the note above each boat's line and `note`
         above the section; `file` (package 82, item 4), the boat's own ship file by which
-        she is manned as a hull, written as the last key of her mapping where an entry
-        gives one."""
+        she is manned as a hull, the last key of her mapping: the entry's where it gives one,
+        else the one her kind, her length and her oars have by rule (`boat_file`), so that
+        every boat of every ship can be manned (the owner, 1 January 2027)."""
         self.doc["boats"] = []
         self.boat_notes = {("section",): note}
         for entry in entries:
@@ -1325,8 +1326,8 @@ class Builder:
                 "crew": crew,
                 "tons": tons,
             }
-            if len(entry) > 8 and entry[8]:
-                boat["file"] = entry[8]
+            given = entry[8] if len(entry) > 8 else None
+            boat["file"] = given or boat_file(kind, length, oars)
             self.doc["boats"].append(boat)
             if text:
                 self.boat_notes[("boats", bid)] = text
@@ -10168,6 +10169,103 @@ BOAT_PATTERNS = (
         "as the frigate's cutter; the brig's file.",
     ),
 )
+# The same by rule for a boat of any length (the owner, 1 January 2027: a hull for every boat, by
+# one road): each figure on the line through the patterns of her family above, straight or by a
+# power of the length as said, so that a boat between two of them lies between them. The full boats
+# (the launch, the long-boat, the yawl, the jolly boat, the punt) by the 16-ft yawl and the 25 and
+# 31-ft launches; the fine ones (the cutter, the pinnace, the barge) by the 23 and 28-ft cutters.
+BOAT_FULL, BOAT_FINE = (0, 3, 2), (4, 1)  # rows of BOAT_PATTERNS, by length
+BOAT_FINE_KINDS = ("cutter", "pinnace", "barge")
+# by family: the sources' words for a boat of the kind
+BOAT_KIND_SOURCES = {
+    "launch": "Steel 1805 p. 181 (the launch 'longer, more flat in its bottom, and lower'); Luce "
+    "1866, 'Boats'.",
+    "long-boat": "Falconer 1780, BOAT (the long-boat the largest and strongest a ship carries); "
+    "Steel 1805 p. 181; Luce 1866, 'Boats'.",
+    "cutter": "Steel 1805 p. 181 ('ships' cutters ... shorter, broader, and deeper, in proportion "
+    "... constructed for sailing or rowing'); Luce 1866, 'Boats'.",
+    "pinnace": "Falconer 1780, BOAT and PINNACE; Steel 1805 p. 181; Luce 1866, 'Boats'. Her stern "
+    "is sharp in Steel and is drawn square, as the cutter's.",
+    "barge": "Falconer 1780, BARGE ('longer, slighter, and narrower'); Steel 1805 p. 181; Luce "
+    "1866, 'Boats'. Her stern is sharp in Steel and is drawn square, as the cutter's, and her "
+    "breadth is the rule's.",
+}
+BOAT_SMALL_SOURCES = (
+    "Falconer 1780, YAWL ('a wherry or small ship's boat, usually rowed by four or six oars'); "
+    "Steel 1805 p. 181; Luce 1866, 'Boats'."
+)
+
+
+def boat_by_rule(kind, length_ft, oars):
+    """A `BOAT_PATTERNS` row for a boat of `length_ft` feet: her depth, her draught and her mast
+    on the straight line by length through her family's patterns (least squares), her weight and
+    her lug by the power of the length through them."""
+    rows = [BOAT_PATTERNS[i] for i in (BOAT_FINE if kind in BOAT_FINE_KINDS else BOAT_FULL)]
+
+    def line(xs, ys):
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum(
+            (x - mx) ** 2 for x in xs
+        )
+        return lambda x: my + slope * (x - mx)
+
+    lengths = [row[3] for row in rows]
+    straight = {k: line(lengths, [row[k] for row in rows])(length_ft) for k in (4, 5, 8)}
+    logs = [math.log(x) for x in lengths]
+    power = {
+        k: math.exp(line(logs, [math.log(row[k]) for row in rows])(math.log(length_ft)))
+        for k in (6, 9)
+    }
+    family = (
+        "the 23 and 28-ft cutters"
+        if kind in BOAT_FINE_KINDS
+        else ("the 16-ft yawl and the 25 and 31-ft launches")
+    )
+    words = f"a {length_ft:.0f}-ft {kind} of {oars} oars with a standing lug stepped at will"
+    return (
+        boat_stem(kind, length_ft),
+        kind,
+        words,
+        float(length_ft),
+        round(straight[4], 2),
+        round(straight[5], 2),
+        float(round(power[6], -1)),
+        oars,
+        round(straight[8] * 2.0) / 2.0,
+        float(round(power[9])),
+        f"every ship's {kind} of {length_ft:.0f} ft, her figures on the lines through {family} "
+        "(judgement; `boat_by_rule`)",
+        BOAT_KIND_SOURCES.get(kind, BOAT_SMALL_SOURCES),
+    )
+
+
+def boat_stem(kind, length_ft):
+    return f"boat-{kind.replace(' ', '-')}-{length_ft:.0f}"
+
+
+# the boats by rule that the ships' lists asked for as they were written: stem to (kind, length,
+# oars); `boats_by_rule` writes their files after the last ship's
+BOATS_ASKED = {}
+
+
+def boat_file(kind, length_ft, oars):
+    """The file of a boat by her kind, her length and her oars: a pattern's where one is she, else
+    hers by rule, asked for."""
+    stem = boat_stem(kind, length_ft)
+    if any((row[0], row[7]) == (stem, oars) for row in BOAT_PATTERNS):
+        return f"data/ships/{stem}.yaml"
+    asked = BOATS_ASKED.setdefault(stem, (kind, length_ft, oars))
+    if asked != (kind, length_ft, oars):
+        raise ValueError(f"two boats of one file: {stem} is {asked} and {(kind, length_ft, oars)}")
+    return f"data/ships/{stem}.yaml"
+
+
+def boats_by_rule(out_dir="data/ships"):
+    """The files of every boat the ships' lists have asked for (`boat_file`), by name."""
+    for _stem, asked in sorted(BOATS_ASKED.items()):
+        boat(out_dir, boat_by_rule(*asked))
+
+
 BOAT_CANVAS = (
     8,
     "No. 8 canvas, the lightest Steel's sail-maker uses for small boats' sails "
@@ -10545,4 +10643,5 @@ if __name__ == "__main__":
     sys.modules.setdefault("gen_ships", sys.modules[__name__])
     for name in SHIP_MODULES:
         importlib.import_module(f"ships.{name}").build(out)
+    boats_by_rule(out)  # after every ship, whose lists ask for them
     print(f"written to {out}", file=sys.stderr)

@@ -1436,6 +1436,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.0
+  file: data/ships/boat-launch-24.yaml
 # The jolly boat on deck (JUDGEMENT in the size), manned as a hull on the 16-ft yawl's file (package 82), as the merchant brig's.
 - id: jolly_boat
   kind: jolly boat

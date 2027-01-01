@@ -3234,6 +3234,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.7
+  file: data/ships/boat-barge-32.yaml
 # The pinnace, eight oars (Falconer, PINNACE).
 - id: pinnace
   kind: pinnace
@@ -3242,6 +3243,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.2
+  file: data/ships/boat-pinnace-28.yaml
 # The first cutter, 0.9 of the launch (Luce's rule).
 - id: first_cutter
   kind: cutter
@@ -3259,6 +3261,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The jolly boat, the small boat at the stern davits (judgement in the size).
 - id: jolly_boat
   kind: jolly boat
@@ -3267,3 +3270,4 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-jolly-boat-20.yaml

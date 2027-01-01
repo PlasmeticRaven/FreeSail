@@ -4524,6 +4524,7 @@ boats:
   oars: 10
   crew: 11
   tons: 2.5
+  file: data/ships/boat-launch-33.yaml
 # The captain's barge, a little longer than the launch and narrower (Falconer, BARGE: 'longer, slighter, and narrower').
 - id: barge
   kind: barge
@@ -4532,6 +4533,7 @@ boats:
   oars: 10
   crew: 11
   tons: 2.1
+  file: data/ships/boat-barge-34.yaml
 # The pinnace (Falconer, PINNACE).
 - id: pinnace
   kind: pinnace
@@ -4540,6 +4542,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.4
+  file: data/ships/boat-pinnace-30.yaml
 # The first cutter, 0.9 of the launch (Luce's rule).
 - id: first_cutter
   kind: cutter
@@ -4548,6 +4551,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.1
+  file: data/ships/boat-cutter-30.yaml
 # The second cutter, 0.9 of the first.
 - id: second_cutter
   kind: cutter
@@ -4556,6 +4560,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.8
+  file: data/ships/boat-cutter-27.yaml
 # The jolly boat, the small boat at the stern davits (judgement in the size).
 - id: jolly_boat
   kind: jolly boat
@@ -4564,6 +4569,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.3
+  file: data/ships/boat-jolly-boat-21.yaml
 # Her own figure for an evolution's timing, over its file's (the runner's): lying a-try, the helm a-lee 32 degrees where the evolution's file gives 5, the figure that brings her up from way on in a gale to six points and a third with under 2 knots of way once what it hands is furled, where at 5 she lay eight points off at 3.6 knots; from rest she comes up and falls off between about four and seven points, inside truth 28's bounds, where at 5 she lay steady near five (measured: docs/dev/TuningNotes.md; judgement).
 timing:
   lie_a_try:
