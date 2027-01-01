@@ -7,13 +7,13 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 111 | 91 | 51 | 36 | 134 |  | 423 |
-| IN HAND | 49 | 5 |  | 2 | 2 | 2 | 60 |
+| IN HAND | 50 | 5 |  | 2 | 2 | 2 | 61 |
 | MENDED | 45 | 2 |  | 1 |  | 100 | 148 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 207 | 100 | 51 | 40 | 137 | 115 | 650 |
+| **All** | 208 | 100 | 51 | 40 | 137 | 115 | 651 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -687,6 +687,7 @@
 | 648 | a course given half a minute after a wear has begun takes her clean round and back, where a seaman would right the helm | OPEN | the chart session (after 571) | 8b |  | entry says (numbered 1 January 2027; the chart session) |
 | 649 | the harbour's list of captains shows a stranger to be lying (a false name given at a hail is not listed) | IN HAND | package 148 (the small commit above bb0cf2697) | 8b |  | entry says (numbered 1 January 2027; the door's reader; of bb0cf2697) |
 | 650 | `shape a course for Ushant` as she weighs at Falmouth is refused and she is ashore in 10 to 17 minutes (the trunk's; the owner's standard road) | IN HAND | the chart session (with 571's successor or its Falmouth bundle) | 8b |  | entry says (numbered 1 January 2027; the officer's reader, by play) |
+| 651 | a director's seat on the player's own ship ends when the player's person leaves her hull; the station goes on sampled under no seat and no budget (the trunk's, by reading; the owner's key) | IN HAND | package 148 | 8b |  | entry says (numbered 1 January 2027; found by package 151; not run on the trunk) |
 
 ## List 1: open, with nobody
 
