@@ -80,8 +80,14 @@ By day I compared nothing between the trunk and the hash: that is where the view
 | the picture has a day's pendant among the night signals | green |
 | in fog the answer by a light too | green |
 
-**SHOULD (S4):** a test of each of the three in bold. I played a ship by both
-roads, and the picture: the game is right in each today.
+**SHOULD (S4):** a test of each of the three in bold. I played all three, and the game is right in each:
+a ship with no crew worked aboard, 0.8 of a mile off by night, answers with one light by her captain
+and by the director's order, and the picture has it.
+
+**EDGE (S5), met on the way:** the same ship with no crew worked aboard, at 1.9 miles, does not read our
+night signal, her captain's eye being the older one that knows sails and no lights (by reading,
+`strangers_of`). I had to set the number of crewed ships to none to meet it; with her crew aboard she
+reads and answers. I do not know how often a game has such a ship so near.
 
 ## What ran
 

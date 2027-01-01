@@ -24,7 +24,7 @@ the game refused the seat in words.
 
 ## What I found righted on 9c6ef321e
 
-All seventeen roads of VERDICT-58 but the scenario's, run again: the same as the play by the acts. The
+Every road of VERDICT-58 but the scenario's, run again: the same as the play by the acts. The
 `unseat` written in a scenario still parts, as the builder says.
 
 ## 577 and the builder's second sighting
