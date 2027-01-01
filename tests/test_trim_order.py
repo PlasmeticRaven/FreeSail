@@ -372,3 +372,21 @@ def test_a_trim_that_waits_behind_going_round_is_for_the_wind_she_has_then(cours
     yards = [y for y in world.ship.spars.values() if y.is_yard and not y.sent_down]
     assert all(sign * y.brace_angle >= 0.0 for y in yards)
     assert world.ship.dyn.u > 4.5 * 0.5144  # aback, she made 3.3 knots
+
+
+def test_thrown_aback_she_is_not_braced_for_the_side_the_wind_has_come_to():
+    """Stage 21 (truth 7-779, the bilander with her fore topmast gone): a brace that waited its turn
+    was turned for the other tack though nobody had put her about; thrown aback for a minute, she
+    was braced so, and lay in sternway for three quarters of an hour. It is turned where she has
+    gone about by order as it waited, and nowhere else."""
+    from freesail.evolutions.runner import GOING_ABOUT
+    from freesail.orders.verbs import to_the_wind_now
+
+    ship, _runner = frigate()
+    yard = next(y for y in ship.spars.values() if y.is_yard and not y.wrecked)
+    other = "larboard" if ship.dyn.tack == "starboard" else "starboard"
+    waited = {"mode": "to the wind", "tack": other, "target_deg": -49.0, "target_angle": -0.855}
+    assert to_the_wind_now(ship, waited, yard.id) is waited
+    turned = to_the_wind_now(ship, {**waited, "gone_about": True}, yard.id)
+    assert turned["tack"] == ship.dyn.tack and turned["target_deg"] != -49.0
+    assert "heave_to" not in GOING_ABOUT and {"tack", "wear", "box_off"} <= GOING_ABOUT
