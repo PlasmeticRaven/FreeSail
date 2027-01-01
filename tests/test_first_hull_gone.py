@@ -144,3 +144,47 @@ def test_583_a_save_from_before_it_opens_and_the_load_says_where_he_is(road, tmp
     said = [ln for ln in report.words if "after she had gone down" in ln]
     assert len(said) == 1 and "a ship gone takes nobody aboard" in said[0], report.words
     assert "you were aboard the Amazon in the game as it was played" in said[0]
+
+
+def test_583_a_seated_director_goes_on_after_she_founders_and_comes_through_both_replays(
+    tmp_path, monkeypatch
+):
+    """The lead's condition 2, said plainly: the director's station is kept in her, and goes on
+    being sampled in her second though she is gone (that is what piece (a) leaves; moving it to
+    the World is carried fault 607). Seated before she founders, it acts before and after; the
+    save holds its journal and its acts; by the transcript and by the acts the director's log
+    is the same entry for entry, and the game stands in her launch the same."""
+    from freesail.agents import Harness, SamplingPolicy
+    from freesail.agents import director as D
+    from freesail.agents.agent import DIRECTOR, SESSION_DIRECTOR, STATION_FACTORIES
+    from freesail.agents.fake import director_above_the_game
+    from tests.test_director import FAR_BRIG, NEAR_CUTTER, log_texts
+
+    _founders(monkeypatch, at=SUNK)
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    # (sampled by the clock alone, every 150 seconds: the brief's budget is six samples a day,
+    # and a director woken by every notable line has spent them before she goes down)
+    prices = [f"port falmouth: price of tin {n}" for n in (125, 130)]
+    st = STATION_FACTORIES[DIRECTOR](SamplingPolicy.in_lockstep(150), world=w)
+    script = director_above_the_game([NEAR_CUTTER, FAR_BRIG, *prices])
+    h = Harness(w, st, script, session_kind=SESSION_DIRECTOR, save=lambda w, why: None)
+    h.model_name, h.door = "the fake director", "runner"
+    h.start()
+    w.run(AWAY - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(END - w.clock.tick)
+    want = _stands(w)
+    assert want["first gone"] and want["has her"]
+    d = _saved(w)
+    made = [int(a["tick"]) for a in d["station_acts"] if "world_order" in a]
+    n = len(made)
+    assert n >= 4 and min(made) < SUNK < max(made), made  # before and after her end
+    assert D.budget_of(w).acts == n and DIRECTOR in w.first_hull.agents
+    assert "director" in d["agent_journals"]
+    for road in ROADS:
+        copy, _report = _loaded(d, tmp_path, road)
+        assert _stands(copy) == want, road
+        assert log_texts(copy) == log_texts(w), road
+        assert D.budget_of(copy).acts == n, road

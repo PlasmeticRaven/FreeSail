@@ -2375,6 +2375,26 @@ class Vessels:
                 world.tick()
             mirror(v, crew, minute)
 
+    @staticmethod
+    def _director_in_a_hull_gone(world: Any, crew: Any) -> None:
+        """THE DIRECTOR GOES ON when the game's first hull is gone (carried fault 583, piece (a);
+        the lead's condition 2): its station is kept in her, and a ship gone has no second of
+        her own, so the director's sample is given here, in the place of hers, and no other
+        station's of hers is: her people are discharged. (Moving the director to the World is
+        carried fault 607.)"""
+        from freesail.agents.agent import DIRECTOR
+        from freesail.world.hulls import gone
+
+        # (from the second she goes down: she is marked gone at the minute after it, and a
+        # vessel done has no second of her own in between either)
+        done = bool(getattr(crew.__dict__.get("vessel"), "done", False))
+        if not (gone(crew) or done):
+            return
+        director = (crew.__dict__.get("agents") or {}).get(DIRECTOR)
+        if director is not None:
+            with world.as_hull(crew):
+                director.on_tick()
+
     # -- the followed hull's own vessel (package 84, step 7; the shadow of package 43) -----
 
     def player_shadow(self, world: Any) -> Vessel | None:
