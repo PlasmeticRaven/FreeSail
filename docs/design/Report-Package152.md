@@ -798,3 +798,17 @@ A further `opt_out` or the token is told that its leaving is kept, or kept alrea
 **A word said in the first game after its last save** is neither saved nor lost by this mend: it stays in that game's journal and goes with that game, as it did. Whether the owner is asked first is `Driver.unsaved`'s to say, which is not touched here.
 
 The two sentences of the last kind and "waits no more" are ruled in by the lead (1 January 2027). Tests: `tests/test_game_replaced.py`, new; one line of `tests/test_mcp_server.py` read "was not run" for a held call and reads the new words.
+
+## A prize master's seat, and the one it takes the place of (carried fault 504)
+
+**What was so.** A model has the captain's station of a ship that is taken possession of, and a model of the captor's goes aboard her as prize master. His seat went with him and was entered under her "captain", over the one that was there. The taken model was told nothing and its door waited; its seat was in no list of the game; and the save had neither it nor its transcript, so that a replay by the transcripts, with nobody to seat in her at the beginning, made her a minute late and became another game. By the checkpoint and by the acts the save was whole. (Found in the red of truth 7-901 beside package 149, which only brought possession a minute sooner, into the scene.)
+
+**What is so now** (`freesail/world/prizes.py`, `_taken_captains_seat`). Before the prize master is put aboard, her captain's seat is stood down by the handover, in the words the game has for a prize master whose prize is retaken: *The captain stood down by the handover: taken in the prize. The station is released and may be taken again. The game is saved.* Its model is told so through its door. The seat is kept beside the prize master's, as "captain, taken in the prize", so it is in the game's list and in its save, and every road seats it where it sat.
+
+**Until package 151's step,** in which a taken captain's station is to follow its person, a prisoner, as the owner has approved; its builder finds a line at the place. Nothing is changed where the prize master is no model (476), or for two visitors of one name (446).
+
+**A replay by the acts.** A station that the World itself stands down as it works a tick had its last lines given after that tick, so they stood after lines that the play has after them. The trunk has this for a taken ship's officer of the watch: two lines of her log the other way about. In a replay by the acts such a station now has its acts up to its release given where the World stands it down (`core/replay.py`, `give_to_its_release`), within the World's tick only: what an order does is as it was.
+
+**A game saved before this** opens as it was played: from its checkpoint the taken seat is not there, as it was not; by its acts the seat is let go with no line, since none was said. One of this trunk's, saved past possession and opened here, was tried by both. By the transcripts an older save has nobody to seat, as before, and parts; another build's save does not take that road.
+
+**Tests:** `tests/test_taken_captains_seat.py`.

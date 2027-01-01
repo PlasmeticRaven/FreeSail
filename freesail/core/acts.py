@@ -539,6 +539,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(fn)
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
+            if fn.__name__ == "stand_down" and not self.agent.released:
+                _to_its_release(self)
             return None
         if self._waits_as and fn.__name__ == "start":
             self._take_its_turn()  # at its station, before its first act is written there
@@ -567,6 +569,16 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                     _sync(self.world)  # it went to another hull meanwhile
 
     return acting
+
+
+def _to_its_release(h: Any) -> None:
+    """In a replay by the acts, a station that the World stands down as it works a tick has its
+    acts up to its release given there (`core.replay`); by anything else nothing is done here."""
+    from freesail.world.hulls import world_of
+
+    give_them = world_of(h.world).__dict__.get("_to_its_release")
+    if give_them is not None:
+        give_them(h.station.name, hull_id_of(h.world) or "")
 
 
 def known_kinds() -> frozenset[str]:

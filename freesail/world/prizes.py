@@ -845,11 +845,34 @@ def _fit(vessel: Any) -> int:
     return max(0, _complement(vessel) - int(d.get("killed", 0)) - int(d.get("wounded", 0)))
 
 
+def _taken_captains_seat(world: Any, master: Any, hull: Any) -> None:
+    """Where a model comes into her as prize master, the seat that his takes the place of: stood
+    down by the handover, and kept beside it, so that it is in the game's list and in its save
+    (carried fault 504: his was entered over it, and it was in neither: nobody told its model, and
+    a replay by the transcripts had nobody to seat there and became another game)."""
+    # (until package 151's step: a taken captain's station is to follow its person, a prisoner)
+    from freesail.agents.agent import STOOD_DOWN, there
+    from freesail.world.movement import harness_of
+
+    agents = hull.__dict__.get("agents") or {}
+    comes, taken = harness_of(world, master), there(agents.get("captain"))
+    if comes is None or taken is None or taken is comes[1]:
+        return
+    taken.stand_down("taken in the prize", by="the handover")
+    if not taken.agent.released:  # a game saved before this, by its acts, which have no release
+        taken._release("stood down by the handover: taken in the prize", STOOD_DOWN)
+    n, name = 1, "captain, taken in the prize"
+    while name in agents:
+        n, name = n + 1, f"captain, taken in the prize {n + 1}"
+    agents[name] = agents.pop("captain")
+
+
 def _put_master(world: Any, master: Any, captor_hull: Any, prize_hull: Any, record: dict) -> None:
     """The prize master into her: rehomed to her (he commands her), put aboard her
     quarterdeck, her `captain`'s station bound to him, his harness or seat following."""
     from freesail.world.movement import put_aboard
 
+    _taken_captains_seat(world, master, prize_hull)
     registry = getattr(world, "registry", None)
     record["master"] = master.name
     record["master_home"] = str(getattr(master, "home", "") or captor_hull.id)
