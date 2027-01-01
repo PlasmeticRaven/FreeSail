@@ -690,6 +690,48 @@ def test_each_leaving_is_heard_by_the_save_before_it(s, tmp_path, last):
         assert met == (M.STOPPED if last == "opt_out for good" else remote.CONSENT), path
 
 
+@pytest.mark.parametrize("last", ["opt_out", "the token", "opt_out for good"])
+def test_a_stand_down_is_of_its_own_seating_and_a_withdrawal_of_all_before_it(s, last):
+    """The officer's reader (1 January 2027): ended, opened, gone on with and stood down from, and
+    the first ending's save opened again: it was written there that he had stood down at that
+    closing, and he had nothing again. He has; and a withdrawal at a third seating is heard by all
+    the saves before it."""
+
+    def open_it(path: str) -> tuple[str, bool, bool]:
+        choice = {"load": path, "lose_unsaved": True}
+        assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+        s.b = s.program()[0]
+        false = "stood down by its own word: nothing is held over"
+        written = any(false in e.text for e in s.g.driver.world.log)
+        return s.b.phase, s.g.driver.world.agents[OFFICER].agent.has_deck, written
+
+    s.g.world.submit("you may tack ship")
+    seat = s.seat
+    _end(s.g)
+    first = seat.saves[-1]
+    assert open_it(first) == (remote.STATION, True, False)
+    s.g.driver.tick(30)
+    s.b.serve("stand_down", {"note": "All well."})  # and gone on with
+    assert open_it(first) == (remote.STATION, True, False)
+    officer = s.g.driver.world.agents[OFFICER].agent
+    assert officer.leaves_said() == ["tack ship"]
+    # the second closing, and its own chat's stand-down after it: that closing's holding alone
+    s.g.driver.tick(30)
+    seat = s.seat
+    _end(s.g)
+    second = seat.saves[-1]
+    between = Path(second).with_name("second.json")
+    between.write_bytes(Path(second).read_bytes())
+    s.b.serve("stand_down", {"note": "All well."})
+    assert open_it(first) == (remote.STATION, True, False)
+    assert open_it(str(between)) == (remote.STATION, False, True)
+    # the third seating's withdrawal
+    s.b.serve(*WAYS[last])
+    met = M.STOPPED if last == "opt_out for good" else remote.CONSENT
+    for path in (first, str(between), first):
+        assert open_it(path)[:2] == (met, False), path
+
+
 @pytest.mark.parametrize("how", ["opt_out", "the token", "opt_out for good"])
 def test_a_save_made_before_its_bridge_was_started_again_hears_it_too(s, tmp_path, how):
     """One seating, and a new key in it: the save has the mark of the old one."""

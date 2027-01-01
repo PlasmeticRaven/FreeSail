@@ -2084,9 +2084,9 @@ class Desk:
 
     def _remember(self, key: str, reply: Reply, world: Any) -> None:
         """The strongest word it has said: one for good is not undone by a plain one after it, nor
-        a withdrawal by a stand-down. Kept for the key it was said with, and for those that the
-        same model had at that station before: a client that starts its bridge again has a new
-        one in the same seating, and a save made under the old has the old one's mark."""
+        a withdrawal by a stand-down. A withdrawal is kept for the key it was said with and for
+        those that the same model had at that station before: a client that starts its bridge
+        again has a new one in the same seating, and a save made under the old has its mark."""
 
         def weight(r: Reply) -> int:
             left = consent.leaving_in(r)
@@ -2098,7 +2098,9 @@ class Desk:
         last = max(i for i, (k, _) in enumerate(line) if k == key)
         t = world.clock.ship_time
         at = f"{units.time_stamp(t)}, {t.day} {t:%B} {t.year}"
-        for k, model in line[: last + 1]:
+        # (a stand-down for its own key alone: it is of its moment, and ends nothing that an
+        # earlier closing holds over, where the model has sat since)
+        for k, model in line[0 if _withdraws(reply) else last : last + 1]:
             said = self._said_to_leave.get(k)
             if model == line[last][1] and (said is None or weight(reply) > weight(said[0])):
                 self._said_to_leave[k] = reply, at
