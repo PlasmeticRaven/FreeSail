@@ -107,7 +107,7 @@ what some port showed.
    and the way to the next open, he leaves it. The way foul until she is up to it, he stands on to within half
    a cable. A mark that lies inside her he does not go back to.
 3. **His legs are judged from where she lies,** with the stream that would set her in again before she has way
-   on her; a leg she sags off is good where the way on from it is.
+   on her; a leg she sags off is good where the way on from it is, and **then he holds that board for the mark** and does not put her about for the line she has sagged from: at Bona, the wind at N, he was five hours within five cables of her anchor, and is out in 33 minutes.
 4. **He lies for the tide where his channel wants it** (Setúbal's bar, Paimboeuf, Lisbon's north side), says the
    hour, and weighs for it. What no tide covers he goes round.
 5. **Given her at anchor** he judges whether to weigh, and how, as above.

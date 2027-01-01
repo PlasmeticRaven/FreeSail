@@ -1696,6 +1696,8 @@ class Dealings:
             wanted = self._for_the_stream(wanted)
             lies = self._as_she_will_lie(wanted)
             if lies is not None and not self.conn_inward:
+                if kept_off is None:
+                    lies = self._board_for(pos, mark, lies)
                 lies = self._on_the_clear_tack(pos, lies)
             if lies is not None:
                 wanted, words = lies, f"{words}, as near as she will lie"
@@ -2680,6 +2682,15 @@ class Dealings:
             if self._run_clear(pos, math.degrees(course), PILOT_CASTING_M, *berth):
                 return course
         return kept
+
+    def _board_for(self, pos: Position, mark: Position, lies: float) -> float:
+        """Bound out and not lying his leg, the tack that goes for the mark itself, and not back to
+        the line she has sagged from: that board is the one he judged (`_leg_made`), with its water.
+        At Bona, the wind at N, he had her about every twelve minutes for the line, and after five
+        hours she was five cables from her anchor (standard case 7)."""
+        straight = math.radians(bearing_and_distance(pos, mark)[0])
+        board = self._as_she_will_lie(self._for_the_stream(straight))
+        return lies if board is None else board
 
     def _on_the_clear_tack(self, pos: Position, lies: float) -> float:
         """Bound out as near as she will lie: her course on the other tack where the one nearer

@@ -739,6 +739,17 @@ def test_with_no_way_on_her_she_is_trimmed_close_hauled_and_steered_clear_of_a_s
     assert ordered == gives
 
 
+def test_not_lying_his_leg_he_holds_the_board_he_judged():
+    """Bona, the wind at N and his first mark NE by N: judged good on the larboard tack with water
+    all along it, and he had her put about at twelve minutes for the line she had sagged from, and
+    at every twelve after; at five hours she was five cables from her anchor."""
+    w = _riding("bona", 0.0, 9)
+    berth = w.position
+    w.run(3000)
+    assert not events(w, "ship.tacked") and not events(w, "ship.aground")
+    assert bearing_and_distance(berth, w.position)[1] > units.NAUTICAL_MILE
+
+
 def test_he_reckons_by_the_stream_and_the_wind_which_way_she_may_be_cast():
     """Catania, the wind SSE: 21 degrees on her larboard bow as she lay to a long cable, and 45 at
     a short stay, she was cast so against his word, with no hands to put her about, on to the
