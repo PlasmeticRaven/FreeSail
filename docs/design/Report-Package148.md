@@ -2297,3 +2297,34 @@ A save is its inputs from the game's beginning. A copy of the game that meets a 
 - `harness.move_to` and the two places of `world/movement.py` where a man goes home: nothing changed; the door's reader found no road to them, playing a captain away, home, away again, and another at his station after.
 
 **What ran on eb1faedcf** is in the message that names it and in section 103.
+
+## 103. THE BUNDLE: the long line joined above package 152's line on the trunk, with everything of this package that waits (the lead's word of 1 January 2027, 10:33 UTC; rule 12 of the gates)
+
+**ONE HASH, this line's tip, named in the message that follows its focused tests; above the trunk at 361853dea (stage 15, package 152's line in it).** Forty-seven files against the trunk: `docs/agents/Harness.md`, this report; `freesail/agents/` `agent.py`, `codex.py`, `director.py`, `harness.py`, `remote.py`, `seat.py`, `tools.py`, `watches.py`; `freesail/api/readings.py`; `freesail/core/` `replay.py`, `world.py`; `freesail/orders/stations.py`; `freesail/ui/` `console.py`, `harbour.py`, `server.py`; `freesail/world/` `boats.py`, `books.py`, `captive.py`, `command.py`, `crews.py`, `dealings.py`, `knowledge.py`, `movement.py`, `orders.py`, `people.py`, `reckoning.py`, `seats.py`, `stations.py`; and seventeen files of tests.
+
+**What is in it, each with where it was told:**
+
+| the piece | its own hash | readers so far | this report |
+|---|---|---|---|
+| the long line: `seat again` and the book of seats (carried fault 526), the director's last word (519), the held calls with the owner's sentence and clause, 564's successor | 0baa27271 | both passed | 81 to 92 |
+| its successor: the order said again, the owner's pause and go, a fault's hold, a replaced game's hold, 591 and 592, a spent seat, once since a session joined, the exit in a stand-down | a159aa3c2 | both passed | 96, 100 |
+| carried fault 577 joined with the trunk, and 595 | bc00a4fb8 (in stage 16 by itself) | both passed | 93, 97, 99 |
+| 595's two commits more: the visiting captain, the voice unbound, the visitor's voice | eb1faedcf | the door's reader reading; the visitor's-voice line goes by its word | 102 |
+| carried fault 580 with 596, and its three follow-ups (the console's replay; the director's line; the refusal test for `seat_attended`; the REPL door said) | 00ce9b7da | both passed 52b1313b1; the follow-ups unread | 94, 99, 101 |
+| the small things on 564's line | 12c993def (in stage 16 by itself) | both passed | 95, 99 |
+| **NEW IN THIS HASH: the join with package 152's line, and the readers' shoulds** | this tip | unread | below |
+
+**New in this hash, and unread by anyone:**
+
+1. **The join.** The trunk merged; two files met, both sides kept, nothing chosen between them (`agents/remote.py`, the desk's fields; `ui/harbour.py`, package 152's two methods before `stop_door`).
+2. **One assertion of one test, old beside new** (`test_the_owners_exit_in_a_directors_stand_down_is_told_in_the_owners_exit_words`): old, `by, reason = remote.OWNERS_EXIT` and `reason in released_reason` ("the game was ended"); new, released, `released_reason == "the game was closed"`, `let_go == "game closed"`, and not the director's reason. Package 152 lets a station go at the owner's exit as a game closed; what the test protects is the same.
+3. **The door's reader's should (VERDICT-71):** where a replaced game's hold is let go, its stations are asked no more (`last_word`, `last_word_why` cleared); left marked, the old game's officer was waited for two minutes at the NEW game's exit. Its play as a test; red without the mend.
+4. **The officer's reader's should (b):** a test: started again once, that session joins and drops, the order given at once with the seat still held is done.
+5. **The officer's reader's should (a), MENDED HERE and not in a hash after** (the bundle takes it): a game SAVED WHILE a seated director's order waits, opened without its checkpoint, gave the order where it was said. The desk marks an order it holds back in the save's record (`after_last_word` with `waits`); a replay holds it back and gives nothing; whoever reads a game from a save to be played on closes each order still waiting and tells the director once (`director.waits_no_more`, called beside `seats.left_unattended` in `ui.console`). Test: saved in the wait; replayed by both roads to the play's digest with the seat held; opened by its checkpoint and by its journal alone: the director told, once; played on and saved, it replays to itself by both roads. Two plants caught.
+6. **The crossing scenes as tests** (section 99 and 100 played them): a model asked for its last word that answers with a word to leave (six); a spent seat stood down at its last word whose model then leaves (three); another game begun while a stand-down waits (two); the game ended at the harbour in the wait; a session the harbour started that has its last word and is then stopped.
+
+**A SENTENCE SHOWN TO A MODEL (the director), NEW, for the lead's pass:** "Your order '<the order>' was held for the station's last word when this game was saved. It waits no more, and nothing of it was given: say it again if you still mean it." And in the director's log: "Held when the game was saved, and not given: <the order>". The sentence of 580 in the director's budget line is as the lead passed it ("read from a save" is the word the director's other lines use, so it stands).
+
+**One more row for section 101's table:** `after_last_word` is now written at the HOLDING too (the mark that an order waits), so every game in which a director's `unseat` was held back for a last word holds it from that second, given or not.
+
+**Which of rule 12's three this is, by my judgement:** two readers: it touches the seats, the doors, the saves' road and the clock. The lead has said so.
