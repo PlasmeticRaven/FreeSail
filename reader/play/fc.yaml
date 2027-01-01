@@ -1,0 +1,31 @@
+name: an escort with merchant brigs about her, a privateer brig
+seed: 7
+start: 1805-06-12T10:00
+position: {lat_deg: 49.50, lon_deg: -5.50}
+region: channel-west
+nation: britain
+ship: {file: data/ships/frigate-36.yaml, name: Amazon, heading_deg: 200, speed_kn: 5, glass: true}
+wind: {from_deg: 290, knots: 11, gustiness: 0.0, variability: 0.0}
+papers:
+  chart: {year: 1804}
+  almanac: 1805
+ports: [falmouth, plymouth, brest]
+people:
+  - {role: captain, name: Captain Bowen}
+standing_orders:
+  - data/standing_orders/starter.orders
+ships:
+  - {id: m0, description: merchant brig, name: "Nancy", nation: britain,
+     position: {lat_deg: 49.49179, lon_deg: -5.50223}, goal: "in company with the ship", intent: "bound for Falmouth", colours: shown, heading_deg: 200, under_the_orders_of: the ship}
+  - {id: m1, description: merchant brig, name: "Two Brothers", nation: britain,
+     position: {lat_deg: 49.49250, lon_deg: -5.51376}, goal: "in company with the ship", intent: "bound for Falmouth", colours: shown, heading_deg: 200, under_the_orders_of: the ship}
+  - {id: m2, description: merchant brig, name: "Providence", nation: britain,
+     position: {lat_deg: 49.48523, lon_deg: -5.49599}, goal: "in company with the ship", intent: "bound for Falmouth", colours: shown, heading_deg: 200, under_the_orders_of: the ship}
+  - {id: renard, description: brig-sloop, name: "Renard", nation: france,
+     position: {lat_deg: 49.47793, lon_deg: -5.51807}, goal: "cruising off the Lizard within 10 miles", intent: "cruise for prizes off the Lizard within 10 miles", colours: shown, heading_deg: 20}
+
+orders:
+  - beat to quarters
+  - cast loose the guns
+  - clear for action
+  - set plain sail

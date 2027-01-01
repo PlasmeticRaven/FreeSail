@@ -1,0 +1,22 @@
+#! --scenario reader/play/fi.yaml
+## a chase as the light goes, a friend on the same bow
+tick 120
+what is in sight
+give chase to the frigate
+give chase to the French frigate
+engage the frigate to starboard
+engage the French frigate to starboard
+hold your fire
+tick 1200
+what is in sight
+give chase to the frigate
+engage the frigate to starboard
+engage the frigate to larboard
+engage her to starboard
+tick 1500
+what is in sight
+give chase to the sail
+engage the ship to starboard
+engage the sail to starboard
+lay her aboard
+hail the ship: What ship is that?

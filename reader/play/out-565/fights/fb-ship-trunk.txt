@@ -1,0 +1,11 @@
+== fb | ship | {'orders': 9, 'asked': 0, 'friend': 6, 'foe': 2, 'refused': 0, 'unnamed': 0, 'fight orders': 4, 'GUNS OR BOARDERS ON A FRIEND': 2, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase to the ship | took Medusa(britain) | Gave chase to a frigate on the larboard bow, bearing S. Helm ordered: steer S (180°).
+     | 120 | the glass on the ship | took Medusa(britain) | The glass aloft makes out the ship right ahead, bearing S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war. The glass shows her under way on the starboard tack, with the wind abeam.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 660 | the glass on the ship | took Medusa(britain) | The glass aloft makes out the ship on the larboard bow, bearing SSE: a frigate, standing to the south-eastward (SE by S), under reefed topsails; British colours, the red ensign; she wears a pendant at the main: a man-of-war. The glass shows her under way on the starboard tack, with the wind on the quarter, shortening sail, hands aloft reefing.
+     | 780 | give chase to the ship | took Medusa(britain) | Gave chase to a frigate on the larboard bow, bearing SSE, drawing forward 27 degrees since the last, the course led 70 degrees to larboard of her; E by N (83°) lies across the wind from her head, by the stern; she gybes for it by the helm. Helm ordered: steer E by N (83°).
+     | 1140 | engage the ship to starboard | took Gloire(france) | Engage a frigate to starboard: the mark a frigate, the starboard battery.
+     | 1380 | engage the ship to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     | 1620 | engage the ship to larboard | took Medusa(britain) | Engage a frigate to larboard: the mark a frigate, the larboard battery.
+     | 1860 | engage the ship to larboard | took Medusa(britain) | She is engaging a frigate to larboard already.
+     end: Medusa[britain] 6.6 cables, told on the starboard bow ESE seven cables britain ; Gloire[france] 18.3 cables, told on the larboard quarter NW by N two miles france ; Sibylle[france] 50.2 cables, told on the starboard quarter SW three miles britain

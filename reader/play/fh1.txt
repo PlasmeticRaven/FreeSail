@@ -1,0 +1,17 @@
+#! --scenario reader/play/fh.yaml
+## an enemy under her own colours, a true friend beside her: he knows her for an enemy, lays the guns on her, then would board her
+tick 360
+what is in sight
+engage the frigate on the starboard bow to starboard
+lay her aboard
+lay the enemy aboard
+stand by to board
+board and carry her
+lay her aboard: the frigate on the starboard bow
+lay her aboard: the frigate
+tick 120
+what is in sight
+lay her aboard
+tick 240
+what is in sight
+grapple her

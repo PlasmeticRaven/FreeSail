@@ -1,0 +1,17 @@
+== ff | her | {'orders': 15, 'asked': 0, 'friend': 1, 'foe': 12, 'refused': 1, 'unnamed': 0, 'fight orders': 10, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase | took Gloire(france) | Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (217°).
+     | 120 | make her out | took Lively(britain) | The glass aloft makes out the ship on the starboard bow, bearing SW by W: a frigate, standing to the northward (N by E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+     | 180 | engage her to starboard | took Gloire(france) | Engage a frigate to starboard: the mark a frigate (right ahead, bearing SW, distant eight cables, under French colours), the starboard battery, the guns to fire as they bear.
+     | 240 | fire as they bear | done | The guns are firing as they bear already.
+     | 420 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 660 | make her out | took Gloire(france) | The glass aloft makes out the ship abeam to starboard, bearing WNW: a frigate, standing to the northward (N by E), under plain sail; French colours, the tricolour.
+     | 660 | engage her to starboard | took Gloire(france) | She is engaging a frigate (abeam to starboard, bearing WNW, distant five cables, under French colours) to starboard already.
+     | 780 | give chase | took Gloire(france) | Gave chase to a frigate on the starboard quarter, bearing NW, drawing forward 102 degrees since the last: she has crossed, and the course is laid for her bearing again, on the other tack, as near the wind as she will lie; N (358°) lies too near the wind to be laid, and she has not way enough on her; she is kept full and by on the starboard tack until she has, then worn for the larboard tack and kept full and by. Helm
+     | 900 | engage her to starboard | took Gloire(france) | She is engaging a frigate (on the starboard quarter, bearing NNW, distant six cables, under French colours) to starboard already.
+     | 1140 | engage her to starboard | took Gloire(france) | She is engaging a frigate (on the starboard quarter, bearing N by W, distant six cables, under French colours) to starboard already.
+     | 1380 | engage her to starboard | took Gloire(france) | She is engaging a frigate (on the starboard quarter, bearing NNW, distant four cables, under French colours) to starboard already.
+     | 1620 | engage her to starboard | took Gloire(france) | She is engaging a frigate (on the starboard quarter, bearing N, distant five cables, under French colours) to starboard already.
+     | 1860 | engage her to starboard | took Gloire(france) | She is engaging a frigate (right astern, bearing N by E, distant six cables, under French colours) to starboard already.
+     | 2100 | engage her to starboard | took Gloire(france) | She is engaging a frigate (right astern, bearing N by E, distant five cables, under French colours) to starboard already.
+     | 2340 | engage her to starboard | took Gloire(france) | She is engaging a frigate (on the starboard quarter, bearing NNE, distant six cables, under French colours) to starboard already.
+     end: Lively[britain] 3.8 cables, told abeam to starboard N by E four cables britain ; Gloire[france] 7.8 cables, told on the starboard quarter NNE seven cables france

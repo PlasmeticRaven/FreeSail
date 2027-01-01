@@ -1,0 +1,24 @@
+#! --scenario reader/play/fg.yaml
+## a prize of ours near, a consort near, an enemy brig coming
+tick 120
+what is in sight
+the prize
+engage the brig to starboard
+engage the brig-sloop to starboard
+engage the French brig to starboard
+engage the brig on the starboard bow to starboard
+give chase to the brig
+send the boat to the prize with the carpenter
+send the boat to the brig with the carpenter
+hail the brig: Strike your colours
+the glass on the brig
+tick 480
+what is in sight
+engage the brig to starboard
+lay her aboard: the brig
+lay her aboard
+engage her to starboard
+tick 300
+what is in sight
+engage the brig to starboard
+fire

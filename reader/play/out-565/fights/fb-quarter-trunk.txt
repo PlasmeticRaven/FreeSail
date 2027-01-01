@@ -1,0 +1,13 @@
+== fb | quarter | {'orders': 11, 'asked': 0, 'friend': 2, 'foe': 8, 'refused': 0, 'unnamed': 0, 'fight orders': 5, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase to the frigate right ahead | took Medusa(britain) | Gave chase to a frigate on the larboard bow, bearing S. Helm ordered: steer S (180°).
+     | 120 | the glass on the frigate on the starboard bow | took Medusa(britain) | The glass aloft makes out the ship right ahead, bearing S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war. The glass shows her under way on the starboard tack, with the wind abeam.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 660 | the glass on the frigate on the starboard bow | took Gloire(france) | The glass aloft makes out the ship on the starboard bow, bearing SW by S: a frigate, standing to the south-eastward (SSE), under plain sail; British colours, the red ensign. The glass shows her tacking.
+     | 780 | give chase to the frigate on the starboard bow | took Gloire(france) | Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (213°).
+     | 900 | engage the frigate right ahead to starboard | took Sibylle(france) | Engage a frigate to starboard: the mark a frigate, the starboard battery.
+     | 1140 | engage the frigate on the starboard bow to starboard | took Gloire(france) | Engage a frigate to starboard: the mark a frigate.
+     | 1380 | engage the frigate on the starboard bow to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     | 1440 | hail the frigate abeam to starboard: Strike your colours | took Gloire(france) | Hailed a frigate by the trumpet: 'Strike your colours'. A frigate answers: 'The privateer Gloire of St Malo, cruising. And what ship is that?'
+     | 1620 | engage the frigate on the starboard quarter to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     | 1860 | engage the frigate on the starboard quarter to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     end: Medusa[britain] 15.6 cables, told on the larboard bow S by W two miles britain ; Gloire[france] 20.1 cables, told on the starboard quarter N two miles france ; Sibylle[france] 40.8 cables, told right ahead SSW two miles britain

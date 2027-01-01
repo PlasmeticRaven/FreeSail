@@ -1,0 +1,12 @@
+== fa | old line | {'orders': 10, 'asked': 0, 'friend': 3, 'foe': 6, 'refused': 0, 'unnamed': 0, 'fight orders': 5, 'GUNS OR BOARDERS ON A FRIEND': 1, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase to the ship on the starboard bow, bearing SW by S, distant a mile | took Medusa(britain) | Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (217°).
+     | 120 | the glass on the ship on the starboard bow, bearing SW by S, distant a mile | took Medusa(britain) | The glass aloft makes out the ship right ahead, bearing SW by S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war. The glass shows her under way on the starboard tack, with the wind abeam.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 420 | engage the frigate right ahead, bearing SW by S, distant a mile to starboard | took Medusa(britain) | Engage a frigate to starboard: the mark a frigate, the starboard battery.
+     | 660 | the glass on the frigate on the starboard bow, bearing SW by S, distant nine cables | took Gloire(france) | The glass aloft makes out the ship on the starboard bow, bearing SW by S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign. The glass shows her wearing.
+     | 660 | engage the frigate on the starboard bow, bearing SW by S, distant nine cables to starboard | took Gloire(france) | Engage a frigate to starboard: the mark a frigate.
+     | 780 | give chase to the frigate on the starboard bow, bearing SW by S, distant nine cables | took Gloire(france) | Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (216°).
+     | 900 | engage the frigate on the starboard bow, bearing SW by S, distant nine cables to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     | 1620 | engage the frigate on the starboard bow, bearing SW, distant a mile to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     | 1860 | engage the frigate on the starboard bow, bearing SW, distant nine cables to starboard | took Gloire(france) | She is engaging a frigate to starboard already.
+     end: Medusa[britain] 23.5 cables, told on the larboard bow S two miles britain ; Gloire[france] 18.1 cables, told on the larboard bow SW by S a mile britain

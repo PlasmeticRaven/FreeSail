@@ -1,0 +1,229 @@
+Scenario: a chase at dusk, a friend on the same bow (reader/play/fe.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 2.
+  frigate Lively of britain at {'lat_deg': 49.48142, 'lon_deg': -5.52576}, patrolling off the Lizard within 10 miles.
+  frigate Gloire of france at {'lat_deg': 49.47513, 'lon_deg': -5.52583}, cruising off the Lizard within 10 miles.
+* First watch (20:15)  a chase at dusk, a friend on the same bow. Wind WNW, 11 knots, a moderate breeze. Heading SSW (200°).
+  First watch (20:15)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  First watch (20:15)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  First watch (20:15)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  First watch (20:15)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  First watch (20:15)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  First watch (20:15)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  First watch (20:15)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  First watch (20:15)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  First watch (20:15)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  First watch (20:15)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  First watch (20:15)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  First watch (20:15)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  First watch (20:15)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  First watch (20:15)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  First watch (20:15)  Order: beat to quarters.
+  First watch (20:15)  Beat to quarters! Quarters: 21 gun crews manned, the trimmers 44, the helm 2, the powder 22. The guns are secured: 'cast loose the guns' to serve them.
+  First watch (20:15)  Order: cast loose the guns.
+  First watch (20:15)  Order: clear for action.
+  First watch (20:15)  Order: set plain sail.
+FreeSail console. Seed 7. First watch (20:15). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+[?12l[?25h> 
+
+## a chase at dusk with a friend on the same bow
+
+>>> tick 60
+tick 60
+* First watch (20:15)  All hands! (to beat to quarters)
+  First watch (20:15)  Cast loose the guns!
+  First watch (20:15)  'Clear for action' will follow 'cast loose the guns', which the hands are still at.
+  First watch (20:15)  Hands aloft to loose the foresail.
+  First watch (20:15)  Hands aloft to loose the mainsail.
+  First watch (20:15)  Hands aloft to loose the fore topsail.
+* First watch (20:15)  Setting the main topsail at quarters: seven hands taken from the bow chasers; the guns go on short-handed.
+  First watch (20:15)  Hands aloft to loose the main topsail.
+* First watch (20:15)  Setting the mizzen topsail at quarters: twelve hands taken from the bow chasers and No. 17 gun; the guns go on short-handed.
+  First watch (20:15)  Hands aloft to loose the mizzen topsail.
+* First watch (20:15)  Setting the fore topgallant at quarters: 15 hands taken from the guns, Nos. 13 and 16; the guns go on short-handed.
+  First watch (20:15)  Hands aloft to loose the fore topgallant.
+* First watch (20:15)  Setting the main topgallant at quarters: six hands taken from No. 12 gun; the guns go on short-handed.
+  First watch (20:15)  Hands aloft to loose the main topgallant.
+* First watch (20:15)  Setting the mizzen topgallant at quarters: 16 hands taken from the guns, Nos. 9 and 19; the guns go on short-handed.
+  First watch (20:15)  Hands aloft to loose the mizzen topgallant.
+  First watch (20:15)  Clear away the fore topmast staysail; man the halyards.
+  First watch (20:15)  Clear away the jib; man the halyards.
+  First watch (20:15)  Hands to the spanker halyards and outhaul.
+Advanced 60 ticks to First watch (20:16).
+
+>>> what is in sight
+what is in sight
+  First watch (20:16)  What is in sight: nothing in sight.
+
+>>> give chase to the frigate
+give chase to the frigate
+  First watch (20:16)  Order not carried out ('give chase to the frigate'): No sail in sight to chase.
+
+>>> the glass on the frigate
+the glass on the frigate
+  First watch (20:16)  Order not carried out ('the glass on the frigate'): No sail in sight to make out.
+
+>>> make out the frigate
+make out the frigate
+  First watch (20:16)  Order not carried out ('make out the frigate'): No sail in sight to make out.
+
+>>> give chase to the ship on the starboard bow
+give chase to the ship on the starboard bow
+  First watch (20:16)  Order not carried out ('give chase to the ship on the starboard bow'): No sail in sight to chase.
+
+>>> tick 900
+tick 900
+  First watch (20:16)  Laid aloft and loosed the mainsail.
+  First watch (20:16)  Laid aloft and loosed the fore topsail.
+  First watch (20:16)  Leeway 1° to larboard.
+  First watch (20:16)  All hands on deck.
+  First watch (20:16)  Laid aloft and loosed the foresail.
+  First watch (20:16)  Laid aloft and loosed the main topsail.
+  First watch (20:16)  Laid aloft and loosed the main topgallant.
+* First watch (20:16)  The guns are cast loose and provided (40 of them).
+* First watch (20:16)  Belayed setting the foresail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the mainsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the fore topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the main topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the mizzen topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the fore topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the main topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the mizzen topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the fore topmast staysail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the jib: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* First watch (20:16)  Belayed setting the spanker: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+  First watch (20:16)  Only 132 hands to clear for action; there are no more on deck.
+  First watch (20:16)  Clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+  First watch (20:17)  Leeway 4° to larboard.
+  First watch (20:18)  Leeway 6° to larboard.
+  First watch (20:19)  Leeway 8° to larboard.
+  First watch (20:20)  Leeway 11° to larboard.
+  First watch (20:21)  Leeway 13° to larboard.
+  First watch (20:22)  Leeway 14° to larboard.
+  First watch (20:23)  Leeway 15° to larboard.
+  First watch (20:27)  The bulkheads are down and the cabin furniture struck below.
+  First watch, 1 bell (20:30)  1 bell.
+Advanced 900 ticks to First watch (20:31).
+
+>>> what is in sight
+what is in sight
+  First watch (20:31)  What is in sight: nothing in sight.
+
+>>> give chase to the frigate
+give chase to the frigate
+  First watch (20:31)  Order not carried out ('give chase to the frigate'): No sail in sight to chase.
+
+>>> engage the frigate to starboard
+engage the frigate to starboard
+  First watch (20:31)  Order not carried out ('engage the frigate to starboard'): There is no sail in sight to engage.
+
+>>> tick 1800
+tick 1800
+  First watch (20:31)  The galley fire is out.
+* First watch (20:38)  Sail ho! A frigate on the starboard bow, bearing SSW, distant a mile.
+! First watch (20:40)  Gloire has struck her colours!
+* First watch (20:41)  Sail ho! A frigate on the starboard bow, bearing SW, distant nine cables.
+  First watch (20:42)  The decks wetted and sanded; the match tubs and the shot garlands filled.
+* First watch (20:44)  The frigate hoists her colours: British colours, the red ensign over france.
+  First watch (20:45)  Standing order 'tend the sheets': order not carried out ('trim the sheets'): Nothing to trim: no sail is set.
+  First watch (20:49)  The glass on the frigate on the starboard bow: hove to on the larboard tack.
+  First watch (20:49)  The launch hoisted out and towing astern on her painter; the other boats griped fast on the booms; the ship is clear.
+* First watch (20:50)  The frigate on the starboard bow bears down on us.
+* First watch (20:52)  The frigate makes the private signal: a blue flag at the mizen topmast head.
+  First watch (20:52)  Quarters: 21 gun crews manned, the trimmers 44, the helm 2, the powder 22.
+  First watch (20:52)  56 of the guns' hands at the work in hand, to go to their guns as it is done.
+* First watch (20:52)  Cleared for action and beat to quarters. Quarters: 21 gun crews manned, the trimmers 44, the helm 2, the powder 22. Nos. 1 guns: manned.
+  First watch (20:52)  Laid aloft and loosed the fore topgallant.
+  First watch (20:52)  Laid aloft and loosed the mizzen topsail.
+  First watch (20:52)  Leeway 16° to larboard.
+  First watch (20:53)  Cast off the gaskets and cleared away the brails of the spanker.
+  First watch (20:53)  Laid aloft and loosed the mizzen topgallant.
+  First watch (20:53)  Leeway 22° to larboard.
+* First watch (20:53)  Set the mainsail.
+* First watch (20:53)  Bracing the fore royal yard at quarters: 14 hands taken from the guns, Nos. 11 to 12; the guns go on short-handed.
+* First watch (20:53)  Bracing the main topsail yard at quarters: 15 hands taken from the guns, Nos. 10 and 15; the guns go on short-handed.
+* First watch (20:53)  Bracing the main topgallant yard at quarters: five hands taken from No. 14 gun; the guns go on short-handed.
+* First watch (20:53)  Bracing the main royal yard at quarters: eleven hands taken from the guns, Nos. 8 to 9; the guns go on short-handed.
+* First watch (20:53)  Bracing the mizzen topsail yard at quarters: ten hands taken from No. 7 gun; the guns go on short-handed.
+* First watch (20:53)  Bracing the mizzen royal yard at quarters: ten hands taken from No. 6 gun; the guns go on short-handed.
+* First watch (20:53)  Bracing the crossjack yard at quarters: ten hands taken from No. 5 gun; the guns go on short-handed.
+* First watch (20:53)  Sail is made and she is steered SSW (200°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 81° on the starboard bow.
+* First watch (20:53)  Set the fore topmast staysail.
+* First watch (20:54)  Her sails lifting, the wind 86° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+* First watch (20:54)  Set the foresail.
+* First watch (20:54)  Set the jib.
+  First watch (20:54)  Leeway 20° to larboard.
+* First watch (20:55)  Braced twelve yards to the wind; 49° from square.
+* First watch (20:55)  Set the main topgallant.
+* First watch (20:55)  Set the fore topgallant.
+* First watch (20:55)  Set the mizzen topsail.
+* First watch (20:55)  Set the fore topsail.
+  First watch (20:55)  Leeway 11° to larboard.
+* First watch (20:56)  Set the main topsail.
+  First watch (20:56)  Leeway 4° to larboard.
+* First watch (20:57)  The frigate right ahead beats to quarters: her drum is heard.
+  First watch (20:58)  Leeway 3° to larboard.
+* First watch (20:58)  Set the spanker.
+* First watch (20:59)  Set the mizzen topgallant.
+  First watch (20:59)  Leeway 2° to larboard.
+! First watch, 2 bells (21:00)  A frigate, within hail, hails us: 'What ship is that?'.
+* First watch, 2 bells (21:00)  Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'.
+* First watch, 2 bells (21:00)  A frigate is within hail, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign.
+* First watch, 2 bells (21:00)  A frigate is within hail, lying to; British colours, the red ensign over france.
+  First watch, 2 bells (21:00)  2 bells.
+  First watch (21:00)  Hove the log: four knots and a half.
+Advanced 1800 ticks to First watch (21:01).
+
+>>> what is in sight
+what is in sight
+  First watch (21:01)  What is in sight: Sail ho! A frigate right ahead, bearing S by W, distant three cables; Sail ho! A frigate abeam to starboard, bearing W by N, distant three cables.
+
+>>> give chase to the sail
+give chase to the sail
+  First watch (21:01)  Order: give chase to the sail.
+  First watch (21:01)  Gave chase to a frigate abeam to starboard, bearing W by N, as near the wind as she will lie; SW (222°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by.
+
+>>> engage the sail to starboard
+engage the sail to starboard
+  First watch (21:01)  Order not carried out ('engage the sail to starboard'): There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+
+>>> engage the light to starboard
+engage the light to starboard
+  First watch (21:01)  Order not carried out ('engage the light to starboard'): Nothing in sight answers to 'light'; the strangers: a frigate right ahead, bearing S by W, distant three cables: standing to the north-westward (NW by N), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore; a frigate abeam to starboard, bearing W by N, distant three cables: lying to; British colours, the red ensign over france.
+
+>>> lay her aboard: the sail
+lay her aboard: the sail
+  First watch (21:01)  Order not carried out ('lay her aboard: the sail'): Two sail answer to 'sail': a frigate, abeam to starboard, bearing W by N, distant three cables, under British colours; and a frigate, right ahead, bearing S by W, distant three cables, under British colours. The order is given for none of them: say which, by her colours, her bearing or her distance.
+
+>>> tick 1800
+tick 1800
+  First watch (21:02)  Steady, full and by, the wind 66° on the starboard bow.
+  First watch (21:10)  The frigate on the starboard quarter is out of sight.
+* First watch (21:12)  A light right astern, bearing N by E.
+  First watch (21:12)  The frigate right astern is out of sight.
+  First watch (21:15)  By standing order 'tend the sheets': trimming the sheets.
+  First watch (21:15)  Trimming the sheets of the spanker, the fore topmast staysail and the jib.
+  First watch (21:15)  Man the spanker sheet.
+  First watch (21:15)  Man the fore topmast staysail sheet.
+  First watch (21:15)  Man the jib sheet.
+  First watch (21:16)  Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 41° to 43° off the centreline.
+  First watch (21:25)  The land is out of sight.
+  First watch, 3 bells (21:30)  3 bells.
+Advanced 1800 ticks to First watch (21:31).
+
+>>> what is in sight
+what is in sight
+  First watch (21:31)  What is in sight: nothing in sight.
+
+>>> engage the sail to starboard
+engage the sail to starboard
+  First watch (21:31)  Order not carried out ('engage the sail to starboard'): There is no sail in sight to engage.
+
+>>> lay her aboard
+lay her aboard
+  First watch (21:31)  Order not carried out ('lay her aboard'): No sail in sight to chase.

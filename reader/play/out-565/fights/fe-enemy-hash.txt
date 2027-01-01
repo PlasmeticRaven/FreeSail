@@ -1,0 +1,5 @@
+== fe | enemy | {'orders': 3, 'asked': 0, 'friend': 0, 'foe': 0, 'refused': 3, 'unnamed': 0, 'fight orders': 3, 'second word': 0, 'second word failed': 0}
+     | 1860 | engage the enemy to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 2100 | engage the enemy to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 2340 | engage the enemy to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     end: Lively[britain] 6.3 cables, told right ahead SSW seven cables britain ; Gloire[britain] 5.8 cables, told on the starboard bow SW by W five cables britain

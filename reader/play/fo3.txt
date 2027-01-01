@@ -1,0 +1,12 @@
+#! --scenario reader/play/ff.yaml
+## the same, the friend no consort and the enemy under British colours; leave given in the captain's words
+SEAT Ned officer
+tick 360
+tell the officer of the watch to engage the frigate
+Ned: submit_order text=engage the frigate | submit_order text=engage the frigate to starboard | submit_order text=engage the frigate on the starboard bow to starboard
+tick 60
+you have the deck
+Ned: submit_order text=engage the frigate to starboard
+tick 60
+Ned: submit_order text=lay her aboard
+tick 60

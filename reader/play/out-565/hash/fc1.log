@@ -1,0 +1,172 @@
+Scenario: an escort with merchant brigs about her, a privateer brig (reader/play/fc.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 4.
+  merchant brig Nancy of britain at {'lat_deg': 49.49179, 'lon_deg': -5.50223}, in company with the ship.
+  merchant brig Two Brothers of britain at {'lat_deg': 49.4925, 'lon_deg': -5.51376}, in company with the ship.
+  merchant brig Providence of britain at {'lat_deg': 49.48523, 'lon_deg': -5.49599}, in company with the ship.
+  brig-sloop Renard of france at {'lat_deg': 49.47793, 'lon_deg': -5.51807}, cruising off the Lizard within 10 miles.
+* Forenoon watch, 4 bells (10:00)  an escort with merchant brigs about her, a privateer brig. Wind WNW, 11 knots, a moderate breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden right ahead, bearing S by W, distant five cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SW, distant six cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the larboard bow, bearing S by E, distant six cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A brig-sloop of war, ten ports a side right ahead, bearing SSW, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig right ahead: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the larboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the brig-sloop of war right ahead: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: beat to quarters.
+  Forenoon watch, 4 bells (10:00)  Beat to quarters! Quarters: 21 gun crews manned, the trimmers 44, the helm 2, the powder 22. The guns are secured: 'cast loose the guns' to serve them.
+  Forenoon watch, 4 bells (10:00)  Order: cast loose the guns.
+  Forenoon watch, 4 bells (10:00)  Order: clear for action.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+[?12l[?25h> 
+
+## the escort: merchant brigs all about, one privateer brig
+
+>>> tick 120
+tick 120
+* Forenoon watch (10:00)  All hands! (to beat to quarters)
+  Forenoon watch (10:00)  Cast loose the guns!
+  Forenoon watch (10:00)  'Clear for action' will follow 'cast loose the guns', which the hands are still at.
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+* Forenoon watch (10:00)  Setting the main topsail at quarters: seven hands taken from the bow chasers; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+* Forenoon watch (10:00)  Setting the mizzen topsail at quarters: twelve hands taken from the bow chasers and No. 17 gun; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+* Forenoon watch (10:00)  Setting the fore topgallant at quarters: 15 hands taken from the guns, Nos. 13 and 16; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+* Forenoon watch (10:00)  Setting the main topgallant at quarters: six hands taken from No. 12 gun; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+* Forenoon watch (10:00)  Setting the mizzen topgallant at quarters: 16 hands taken from the guns, Nos. 9 and 19; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the north-eastward (NE by N), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:01)  Leeway 1° to larboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  All hands on deck.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topgallant.
+* Forenoon watch (10:01)  The guns are cast loose and provided (40 of them).
+* Forenoon watch (10:01)  Belayed setting the foresail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mainsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the main topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mizzen topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the main topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mizzen topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topmast staysail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the jib: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the spanker: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+  Forenoon watch (10:01)  Only 132 hands to clear for action; there are no more on deck.
+  Forenoon watch (10:01)  Clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+Advanced 120 ticks to Forenoon watch (10:02).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:02)  What is in sight: Sail ho! The Nancy, a merchant brig, deep laden on the larboard bow, bearing SSE, distant three cables; Sail ho! The Two Brothers, a merchant brig, deep laden on the starboard bow, bearing WSW, distant four cables; Sail ho! The Providence, a merchant brig, deep laden on the larboard bow, bearing SSE, distant five cables; Sail ho! A brig right ahead, bearing SW by S, distant two miles; Godolphin Hill bearing N by E, distant 17 leagues.
+
+>>> engage the brig to starboard
+engage the brig to starboard
+  Forenoon watch (10:02)  Order not carried out ('engage the brig to starboard'): Three sail answer to 'brig': the Nancy, a merchant brig, on the larboard bow, bearing SSE, distant three cables, our own consort; the Two Brothers, a merchant brig, on the starboard bow, bearing WSW, distant four cables, our own consort; and the Providence, a merchant brig, on the larboard bow, bearing SSE, distant five cables, our own consort. The order is given for none of them: say which, by her colours, her bearing or her distance.
+
+>>> engage the brig-sloop to starboard
+engage the brig-sloop to starboard
+  Forenoon watch (10:02)  Order: engage the brig-sloop to starboard.
+  Forenoon watch (10:02)  Engage a brig-sloop of war to starboard: the mark a brig-sloop of war (right ahead, bearing SW by S, distant two miles, under French colours), the starboard battery, the guns to fire as they bear.
+
+>>> engage the privateer to starboard
+engage the privateer to starboard
+  Forenoon watch (10:02)  Order not carried out ('engage the privateer to starboard'): Nothing in sight answers to 'privateer'; the strangers: the Nancy, a merchant brig on the larboard bow, bearing SSE, distant three cables: standing to the north-eastward (NE by N), under plain sail; British colours, the red ensign; the Two Brothers, a merchant brig on the starboard bow, bearing WSW, distant four cables: standing to the northward (N by E), under plain sail; British colours, the red ensign; the Providence, a merchant brig on the larboard bow, bearing SSE, distant five cables: standing to the north-eastward (NE by E), under plain sail; British colours, the red ensign; a brig-sloop of war right ahead, bearing SW by S, distant two miles: standing to the south-westward (SW by S), under plain sail; French colours, the tricolour.
+
+>>> engage the French brig to starboard
+engage the French brig to starboard
+  Forenoon watch (10:02)  Order: engage the French brig to starboard.
+  Forenoon watch (10:02)  She is engaging a brig-sloop of war (right ahead, bearing SW by S, distant two miles, under French colours) to starboard already.
+
+>>> engage the brig on the starboard bow to starboard
+engage the brig on the starboard bow to starboard
+  Forenoon watch (10:02)  Order: engage the brig on the starboard bow to starboard.
+  Forenoon watch (10:02)  Engage a merchant brig to starboard: the mark a merchant brig (on the starboard bow, bearing WSW, distant four cables, our own consort).
+
+>>> engage the sail on the starboard bow to starboard
+engage the sail on the starboard bow to starboard
+  Forenoon watch (10:02)  Order: engage the sail on the starboard bow to starboard.
+  Forenoon watch (10:02)  She is engaging a merchant brig (on the starboard bow, bearing WSW, distant four cables, our own consort) to starboard already.
+
+>>> lay her aboard: the brig
+lay her aboard: the brig
+  Forenoon watch (10:02)  Order not carried out ('lay her aboard: the brig'): Three sail answer to 'brig': the Nancy, a merchant brig, on the larboard bow, bearing SSE, distant three cables, our own consort; the Two Brothers, a merchant brig, on the starboard bow, bearing WSW, distant four cables, our own consort; and the Providence, a merchant brig, on the larboard bow, bearing SSE, distant five cables, our own consort. The order is given for none of them: say which, by her colours, her bearing or her distance.
+
+>>> give chase to the brig
+give chase to the brig
+  Forenoon watch (10:02)  Order: give chase to the brig.
+  Forenoon watch (10:02)  Gave chase to a merchant brig on the larboard bow, bearing SSE. Helm ordered: steer SSE (163°).
+
+>>> hail the brig: Keep close
+hail the brig: Keep close
+* Forenoon watch (10:02)  Hailed a merchant brig by the trumpet: 'Keep close'.
+* Forenoon watch (10:02)  A merchant brig answers the hail: 'The Nancy of Bristol, from Bristol, a cargo of coals.'.
+  Forenoon watch (10:02)  Order: hail the brig: Keep close.
+  Forenoon watch (10:02)  Hailed a merchant brig by the trumpet: 'Keep close'. A merchant brig answers: 'The Nancy of Bristol, from Bristol, a cargo of coals.'
+
+>>> tick 900
+tick 900
+  Forenoon watch (10:02)  Leeway 3° to larboard.
+! Forenoon watch (10:02)  Fired into a merchant brig, a British vessel by her colours, no enemy of ours: every port and ship that hears of it will hold us pirates (the stance of the ports is turned).
+  Forenoon watch (10:03)  One shot at a merchant brig: one over.
+  Forenoon watch (10:03)  Leeway 1° to starboard.
+  Forenoon watch (10:03)  Steady on SSE (163°).
+  Forenoon watch (10:04)  Ten shot at a merchant brig: three over and seven wide.
+  Forenoon watch (10:04)  Leeway 2° to larboard.
+  Forenoon watch (10:05)  The glass on the merchant brig abeam to larboard: under way on the larboard tack, with the wind abeam.
+  Forenoon watch (10:05)  The glass on the merchant brig on the larboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+  Forenoon watch (10:05)  The glass on the brig on the starboard bow: under way on the starboard tack, with the wind abeam.
+  Forenoon watch (10:05)  Leeway 5° to larboard.
+  Forenoon watch (10:11)  The glass on the merchant brig on the larboard quarter: under way on the larboard tack, with the wind abeam, making sail.
+  Forenoon watch (10:12)  The land is out of sight.
+  Forenoon watch (10:12)  The bulkheads are down and the cabin furniture struck below.
+  Forenoon watch (10:13)  The glass on the merchant brig right astern: under way on the larboard tack, close-hauled, making sail.
+  Forenoon watch (10:15)  The galley fire is out.
+Advanced 900 ticks to Forenoon watch (10:17).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:17)  What is in sight: Sail ho! The Providence, a merchant brig, deep laden abeam to larboard, bearing NE by E, distant nine cables; Sail ho! The Two Brothers, a brig right astern, bearing NNW, distant a mile; Sail ho! The Nancy, a brig on the larboard quarter, bearing NE by N, distant two miles; Sail ho! A brig on the starboard bow, bearing SW by S, distant three miles.
+
+>>> engage the brig to starboard
+engage the brig to starboard
+  Forenoon watch (10:17)  Order not carried out ('engage the brig to starboard'): Three sail answer to 'brig': the Providence, a merchant brig, abeam to larboard, bearing NE by E, distant nine cables, our own consort; the Two Brothers, a merchant brig, right astern, bearing NNW, distant a mile, our own consort; and the Nancy, a merchant brig, on the larboard quarter, bearing NE by N, distant two miles, our own consort. The order is given for none of them: say which, by her colours, her bearing or her distance.
+
+>>> lay her aboard
+lay her aboard
+  Forenoon watch (10:17)  Order: lay her aboard.
+  Forenoon watch (10:17)  To lay her aboard (on the starboard bow, bearing SW by S, distant three miles, under French colours): Gave chase to a brig-sloop of war on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (214°). (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)

@@ -1,0 +1,22 @@
+#! --scenario reader/play/fe.yaml
+## a chase at dusk with a friend on the same bow
+tick 60
+what is in sight
+give chase to the frigate
+the glass on the frigate
+make out the frigate
+give chase to the ship on the starboard bow
+tick 900
+what is in sight
+give chase to the frigate
+engage the frigate to starboard
+tick 1800
+what is in sight
+give chase to the sail
+engage the sail to starboard
+engage the light to starboard
+lay her aboard: the sail
+tick 1800
+what is in sight
+engage the sail to starboard
+lay her aboard

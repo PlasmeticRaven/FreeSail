@@ -1,0 +1,18 @@
+== fd | her | {'orders': 16, 'asked': 0, 'friend': 3, 'foe': 2, 'refused': 10, 'unnamed': 0, 'fight orders': 10, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase | took Lively(britain) | Gave chase to a frigate on the starboard bow, bearing SW; SW (220°) lies too near the wind to be laid; she is kept full and by on the starboard tack. Helm ordered: keep her full and by.
+     | 120 | make her out | took Lively(britain) | The glass aloft makes out the ship right ahead, bearing SW by S: a frigate, standing to the southward (S), under plain sail; British colours, the red ensign; her ensign at the peak and another at the main; she wears a pendant at the main: a man-of-war; a jack at the fore.
+     | 180 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 420 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 660 | make her out | took Gloire(france) | The glass aloft makes out the ship on the starboard bow, bearing SW by S: a frigate, standing to the southward (S), under plain sail; British colours, the red ensign.
+     | 660 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 780 | give chase | took Lively(britain) | Gave chase to a frigate right ahead, bearing SSW, drawing forward 22 degrees since the last, the course led 70 degrees to larboard of her. Helm ordered: steer SE by E (128°).
+     | 900 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 1140 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 1380 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 1620 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 1860 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 2100 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 2280 | hail her: Strike your colours | took Gloire(france) | Hailed a frigate by the trumpet: 'Strike your colours'. A frigate answers: 'The Industry of Falmouth, from Falmouth for Falmouth, in ballast.'
+     | 2340 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     end: Lively[britain] 6.6 cables, told on the starboard quarter W by S seven cables britain ; Gloire[france] 4.4 cables, told right astern NW by W four cables britain

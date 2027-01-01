@@ -1,0 +1,19 @@
+#! --scenario reader/play/fa.yaml
+## a seated officer of the watch, a stand-in, told to engage by the captain
+SEAT Ned officer
+tick 360
+what is in sight
+tell the officer of the watch to engage the frigate when she bears
+Ned: submit_order text=engage the frigate to starboard | submit_order text=what is in sight
+tick 60
+captain: the officer of the watch may engage
+the officer of the watch has the guns
+allow the officer of the watch to engage
+Ned: submit_order text=engage the frigate to starboard
+tick 60
+the deck to the officer of the watch
+Ned: submit_order text=engage the frigate to starboard | submit_order text=give chase to the frigate | submit_order text=lay her aboard
+tick 60
+Ned: submit_order text=engage the frigate on the starboard bow to starboard
+tick 120
+what is in sight

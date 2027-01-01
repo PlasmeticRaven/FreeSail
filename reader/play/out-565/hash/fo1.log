@@ -1,0 +1,168 @@
+Scenario: a consort in company, one enemy frigate beyond her (reader/play/fa.yaml).
+She starts at 49° 30' N, 5° 30' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 2.
+  frigate Medusa of britain at {'lat_deg': 49.49317, 'lon_deg': -5.50736}, in company with the ship.
+  frigate Gloire of france at {'lat_deg': 49.47764, 'lon_deg': -5.52236}, cruising off the Lizard within 10 miles.
+* Forenoon watch, 4 bells (10:00)  a consort in company, one enemy frigate beyond her. Wind WNW, 11 knots, a moderate breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  Sail ho! A frigate on the starboard bow, bearing SW by S, distant five cables.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A ship on the starboard bow, bearing SW by S, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Godolphin Hill bearing N by E, distant 17 leagues.
+* Forenoon watch, 4 bells (10:00)  The Lizard lights bearing NNE, distant ten leagues.
+  Forenoon watch, 4 bells (10:00)  The glass on the frigate on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  The glass on the ship on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "night routine": at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'night routine' entered in the book: at sunset then take in the studdingsails; take in the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "morning sail": at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Standing order 'morning sail' entered in the book: at sunrise, if the true wind is under 20 knots then set the royals.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Standing order 'shorten sail for weather' entered in the book: when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Standing order 'keep her full' entered in the book: when the apparent wind is forward of 55 degrees then bear away one point.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'trim on a shift' entered in the book: when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Standing order 'tend the sheets' entered in the book: every glass, if the manoeuvre in hand is not hove to then trim the sheets.
+  Forenoon watch, 4 bells (10:00)  Order: standing order "heavy weather": when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Standing order 'heavy weather' entered in the book: when the true wind exceeds 40 knots for 5 minutes then close reef the topsails; send down the topgallant masts; set the storm staysails.
+  Forenoon watch, 4 bells (10:00)  Order: beat to quarters.
+  Forenoon watch, 4 bells (10:00)  Beat to quarters! Quarters: 21 gun crews manned, the trimmers 44, the helm 2, the powder 22. The guns are secured: 'cast loose the guns' to serve them.
+  Forenoon watch, 4 bells (10:00)  Order: cast loose the guns.
+  Forenoon watch, 4 bells (10:00)  Order: clear for action.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book holds 7 standing orders; 'standing orders' lists them.
+
+## a seated officer of the watch, a stand-in, told to engage by the captain
+
+>>> SEAT Ned officer
+  Forenoon watch, 4 bells (10:00)  The officer of the watch takes the station (the stand-in Ned, through the local runner); sampled every 1 minutes and on notable and urgent events, in lockstep.
+   <Ned is told, reason> the start
+
+>>> tick 360
+* Forenoon watch (10:00)  All hands! (to beat to quarters)
+  Forenoon watch (10:00)  Cast loose the guns!
+  Forenoon watch (10:00)  'Clear for action' will follow 'cast loose the guns', which the hands are still at.
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+* Forenoon watch (10:00)  Setting the main topsail at quarters: seven hands taken from the bow chasers; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+* Forenoon watch (10:00)  Setting the mizzen topsail at quarters: twelve hands taken from the bow chasers and No. 17 gun; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+* Forenoon watch (10:00)  Setting the fore topgallant at quarters: 15 hands taken from the guns, Nos. 13 and 16; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+* Forenoon watch (10:00)  Setting the main topgallant at quarters: six hands taken from No. 12 gun; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+* Forenoon watch (10:00)  Setting the mizzen topgallant at quarters: 16 hands taken from the guns, Nos. 9 and 19; the guns go on short-handed.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the spanker halyards and outhaul.
+   <Ned is told, reason> a notable event: All hands! (to beat to quarters)
+* Forenoon watch (10:01)  The ship shifts her colours: British colours, the red ensign.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:01)  Leeway 1° to larboard.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  All hands on deck.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topgallant.
+* Forenoon watch (10:01)  The guns are cast loose and provided (40 of them).
+* Forenoon watch (10:01)  Belayed setting the foresail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mainsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the main topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mizzen topsail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the main topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the mizzen topgallant: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the fore topmast staysail: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the jib: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+* Forenoon watch (10:01)  Belayed setting the spanker: clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+  Forenoon watch (10:01)  Only 132 hands to clear for action; there are no more on deck.
+  Forenoon watch (10:01)  Clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+   <Ned is told, reason> a notable event: The guns are cast loose and provided (40 of them).
+  Forenoon watch (10:02)  The ship on the starboard bow, bearing SW by S, is a frigate, standing to the northward (N), under plain sail; British colours, the red ensign.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:02)  Leeway 3° to larboard.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:03)  Leeway 6° to larboard.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:04)  Leeway 9° to larboard.
+  Forenoon watch (10:05)  The glass on the frigate right ahead: under way on the starboard tack, with the wind on the quarter, shortening sail, taking in sail, hands aloft reefing.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:05)  Leeway 13° to larboard.
+   <Ned is told, reason> the interval
+Advanced 360 ticks to Forenoon watch (10:06).
+
+>>> what is in sight
+  Forenoon watch (10:06)  What is in sight: Sail ho! The Medusa, a frigate right ahead, bearing SSW, distant six cables; Sail ho! A frigate on the starboard bow, bearing SW, distant a mile; Godolphin Hill bearing N by E, distant 17 leagues.
+
+>>> tell the officer of the watch to engage the frigate when she bears
+  Forenoon watch (10:06)  Order: tell the officer of the watch to engage the frigate when she bears.
+* Forenoon watch (10:06)  The captain to the officer of the watch: engage the frigate when she bears. The officer of the watch may engage the frigate, by the captain's word.
+
+>>> Ned: submit_order text=engage the frigate to starboard | submit_order text=what is in sight
+
+>>> tick 60
+   <Ned is told, reason> a word from the captain
+  Forenoon watch (10:06)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'. 'engage the frigate to starboard' not carried out.
+  Forenoon watch (10:06)  What is in sight: Sail ho! The Medusa, a frigate right ahead, bearing SSW, distant six cables; Sail ho! A frigate on the starboard bow, bearing SW, distant a mile; Godolphin Hill bearing N by E, distant 17 leagues.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'.
+   <Ned's tool> What is in sight: Sail ho! The Medusa, a frigate right ahead, bearing SSW, distant six cables; Sail ho! A frigate on the starboard bow, bearing SW, distant a mile; Godolphin Hill bearing N by E, distant 17 leagues.
+  Forenoon watch (10:06)  Leeway 15° to larboard.
+  Forenoon watch (10:07)  The glass on the frigate on the starboard bow: wearing.
+* Forenoon watch (10:07)  The frigate on the starboard bow bears down on us.
+   <Ned is told, reason> the interval
+Advanced 60 ticks to Forenoon watch (10:07).
+
+>>> captain: the officer of the watch may engage
+  Forenoon watch (10:07)  Order not carried out ('captain: the officer of the watch may engage'): That is an order to the world, not to the ship: the weather, the other sail, a message, a port and the people ashore are the scenario's and the director's to order, journaled at the driver's mark; the captain orders his ship, sends the boat and reads what the lookout sees.
+
+>>> the officer of the watch has the guns
+  Forenoon watch (10:07)  Order not carried out ('the officer of the watch has the guns'): 'the officer of the watch' is a question and takes nothing after it; 'has the guns' was not understood.
+
+>>> allow the officer of the watch to engage
+  Forenoon watch (10:07)  Order not carried out ('allow the officer of the watch to engage'): Say how much set and which way: 'allow one knot of set to the east'; or 'allow no set'; or 'allow the tide by the book', to hand the tide back to the master.
+
+>>> Ned: submit_order text=engage the frigate to starboard
+
+>>> tick 60
+  Forenoon watch (10:07)  Leeway 17° to larboard.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:08)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'. 'engage the frigate to starboard' not carried out.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'.
+Advanced 60 ticks to Forenoon watch (10:08).
+
+>>> the deck to the officer of the watch
+  Forenoon watch (10:08)  Order not carried out ('the deck to the officer of the watch'): 'the deck to the officer of the watch' is not an order this ship understands; did you mean 'i have the deck' or 'you have the deck'? An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+
+>>> Ned: submit_order text=engage the frigate to starboard | submit_order text=give chase to the frigate | submit_order text=lay her aboard
+
+>>> tick 60
+   <Ned is told, reason> the interval
+  Forenoon watch (10:09)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'. 'engage the frigate to starboard' not carried out.
+  Forenoon watch (10:09)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may give chase to the frigate'; ask him with 'ask the captain ...'. 'give chase to the frigate' not carried out.
+  Forenoon watch (10:09)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may lay her aboard'; ask him with 'ask the captain ...'. 'lay her aboard' not carried out.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate to starboard'; ask him with 'ask the captain ...'.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may give chase to the frigate'; ask him with 'ask the captain ...'.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may lay her aboard'; ask him with 'ask the captain ...'.
+Advanced 60 ticks to Forenoon watch (10:09).
+
+>>> Ned: submit_order text=engage the frigate on the starboard bow to starboard
+
+>>> tick 120
+  Forenoon watch (10:10)  The glass on the frigate right ahead: under way, running before it, shortening sail, hands aloft reefing.
+   <Ned is told, reason> the interval
+  Forenoon watch (10:10)  The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate on the starboard bow to starboard'; ask him with 'ask the captain ...'. 'engage the frigate on the starboard bow to starboard' not carried out.
+   <Ned's tool> The officer of the watch has not the deck: the captain gives it with 'you have the deck', or this alone with 'you may engage the frigate on the starboard bow to starboard'; ask him with 'ask the captain ...'.
+   <Ned is told, reason> the interval
+Advanced 120 ticks to Forenoon watch (10:11).
+
+>>> what is in sight
+  Forenoon watch (10:11)  What is in sight: Sail ho! The Medusa, a frigate right ahead, bearing S, distant eight cables; Sail ho! A frigate on the starboard bow, bearing SW by S, distant nine cables; Godolphin Hill bearing N by E, distant 17 leagues.

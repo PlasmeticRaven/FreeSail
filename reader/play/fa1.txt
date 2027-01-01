@@ -1,0 +1,30 @@
+#! --scenario reader/play/fa.yaml
+## a captain's own words, one enemy and a consort
+tick 60
+what is in sight
+the glass on the frigate
+clear for action
+give chase to the frigate
+tick 240
+what is in sight
+engage the frigate
+engage the frigate on the larboard bow
+engage the French frigate
+engage the enemy
+engage her
+load the guns
+tick 180
+what is in sight
+engage the Gloire
+engage the enemy frigate
+hail the frigate: What ship is that?
+lay her aboard
+tick 120
+fire as they bear
+tick 300
+what is in sight
+engage the frigate to starboard
+engage the frigate to larboard
+the guns
+tick 300
+what is in sight

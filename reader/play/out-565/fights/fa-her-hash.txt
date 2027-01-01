@@ -1,0 +1,10 @@
+== fa | her | {'orders': 8, 'asked': 0, 'friend': 2, 'foe': 2, 'refused': 3, 'unnamed': 0, 'fight orders': 3, 'second word': 0, 'second word failed': 0}
+     | 60 | give chase | took Gloire(france) | Gave chase to a ship on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (213°).
+     | 120 | make her out | took Medusa(britain) | The glass aloft makes out the ship right ahead, bearing SW by S: a frigate, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+     | 240 | fire as they bear | done | Fire as they bear: each gun as it is loaded and bears. No mark is engaged: say 'engage her to starboard' to lay the guns.
+     | 420 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 660 | make her out | took Medusa(britain) | The glass aloft makes out the ship right ahead, bearing S: a frigate, standing to the south-eastward (SE by E), under reefed topsails; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+     | 660 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     | 780 | give chase | took Gloire(france) | Gave chase to a frigate on the starboard bow, bearing SW by S, drawing forward 3 degrees since the last, the course led 3 degrees to larboard of her. Helm ordered: steer SW by S (214°).
+     | 900 | engage her to starboard | refused | There is no enemy in sight to engage: name the sail to engage her ('engage the brig to starboard'); in sight: a frigate, a frigate.
+     end: Medusa[britain] 21.8 cables, told on the larboard bow S two miles britain ; Gloire[france] 35.4 cables, told right ahead SW by S three miles britain

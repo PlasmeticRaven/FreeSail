@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/ui/console.py", line 1549, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/ui/console.py", line 1486, in main
+    world, scenario_file = start_world(args)
+                           ^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/ui/console.py", line 1292, in start_world
+    return make_scenario_world(sf, seed=args.seed, ship=args.ship), sf
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/world/scenarios.py", line 1014, in make_scenario_world
+    return make_world(use_seed, ship_file, sc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/api/session.py", line 66, in make_world
+    world = World(seed=seed, scenario=scenario, ship=make_ship(ship_path, scenario))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/core/world.py", line 1274, in __init__
+    self.vessels.add(vessel_from_spec(self, dict(spec), self.vessels.serial))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/world/ships.py", line 2031, in vessel_from_spec
+    vessel.brain = FarCaptain(world, vessel, words, given=given)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/world/brains.py", line 403, in __init__
+    given if given is not None else read_intent(world, self.intent_words, free)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/268865888708/scratchpad/trunk/freesail/world/captains.py", line 1088, in read_intent
+    raise ValueError(
+ValueError: 'keep company with the ship' is no intent a captain knows: say 'trade <cargo> from <A> to <B>', 'keep the station off <place> within <n> miles', 'carry this letter to <place>', 'run home to <place>', 'bound for <place>' or 'convoy the trade from <A> to <B>'.
+
+[[the console has ended]]

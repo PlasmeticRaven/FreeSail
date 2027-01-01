@@ -1,0 +1,17 @@
+#! --scenario reader/play/fc.yaml
+## the escort: merchant brigs all about, one privateer brig
+tick 120
+what is in sight
+engage the brig to starboard
+engage the brig-sloop to starboard
+engage the privateer to starboard
+engage the French brig to starboard
+engage the brig on the starboard bow to starboard
+engage the sail on the starboard bow to starboard
+lay her aboard: the brig
+give chase to the brig
+hail the brig: Keep close
+tick 900
+what is in sight
+engage the brig to starboard
+lay her aboard
