@@ -1155,7 +1155,7 @@ _ASKS_LEAVE = re.compile(
     r"^(?:(?:aye|yes|sir|captain|mr \w+|please|pray|then|now|so|and|but|well|excuse me|"
     r"(?:i )?beg (?:your )?pardon) )*"
     r"(?:(?P<alone>(?:if|whether) (?:i|we) (?:may|might|shall|should)|whether to)|"
-    r"(?:may|might|shall|can) (?:i|we)|"
+    r"(?:may|might|shall|should) (?:i|we)|"
     r"(?:with|by) your " + _LEAVE + r" (?:sir )?(?:i|we) (?:shall|will|ll|would|may)|"
     r"(?:have (?:i|we)|do (?:i|we) have) (?:your )?" + _LEAVE + r" to|"
     r"(?:(?:may i |(?:i|we) (?:would |should |must )?)?"
@@ -1195,8 +1195,27 @@ _ON_SECOND_THOUGHTS = re.compile(
 )
 
 
-def thinks_better(words: str) -> bool:
-    return _ON_SECOND_THOUGHTS.search(_norm(words)) is not None
+# ...and a forbidding that names no order, where the leave was made by a word that named none
+_FORBIDS_IT = re.compile(
+    r"^(?:(?:but|and|aye|yes|sir|mr \w+) )*(?:do not|don t|never)\b(?! (?:wait|fear|trouble)\b)"
+)
+
+
+@_remembered
+def thinks_better(ship: Any, vocab: Any, words: str) -> bool:
+    """Whether his word takes back a leave given by a plain yes: "No, wait", "do not do it", "never
+    mind"; not "do not set the royals", which is of the royals."""
+    said = _norm(words)
+    if _ON_SECOND_THOUGHTS.search(said) is not None:
+        return True
+    return _FORBIDS_IT.match(said) is not None and not _names_an_order(ship, vocab, said)
+
+
+@_remembered
+def asks_any(words: str) -> bool:
+    """Whether a station's words to the captain ask leave for something, be it one order or not."""
+    found = [_ASKS_LEAVE.match(_norm(c)) for c in re.split(r"[.;:!?]+|,(?!\d)", words.lower())]
+    return any(m is not None and not m["shall"] for m in found)
 
 
 @_remembered

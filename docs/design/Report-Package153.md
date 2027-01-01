@@ -39,22 +39,33 @@ Branch `claude/pkg-153-two-long-games`, from the trunk at ce3d50fe. The brief is
 
 | The officer's words | A plain yes |
 |---|---|
-| "may I", "might I", "shall I", and "can I" (or "we"; the last by the lead's word of 1 January, in the hash of group B), at the head of a clause and the order next after | leave |
+| "may I", "might I", "shall I", "should I" (or "we"), at the head of a clause and the order next after | leave |
 | "leave to", "permission to", alone or after "I ask", "I beg", "I request", "for", "have I your" | leave |
 | "with your leave I shall ...", "I shall ..., with your leave" | leave |
 | "if I may", "whether I may", "whether to", "whether I should", the whole of what is asked | leave |
 | "I should like to ...", "I would like to ..." | leave |
 | The same with a courtesy or a reason after: "sir", "at once", "as she is stiff enough" | leave |
 | A report, a warning, a regret, a plan ("I propose to"), "I shall" with no leave asked | none |
-| A question of fact: "is it", "must I", "do you mean to", "will she", "can she", "can we ... in this sea" | none |
-| "should I ...?", which asks advice | none |
+| A question of fact: "is it", "must I", "do you mean to", "will she" | none |
+| "can I ...?", "can we ...?", which ask as often whether it can be done (the officer's reader; the lead's ruling) | none |
 | The order in a clause beside the asking: "shall I call you before we tack ship?" | none |
 | Two askings, two orders, an "or", or a time or case: "if", "when", "before", "unless" | none |
 | Any other words after the order: "without calling you", "soon", "already" | none |
 
 By a model captain's `answer` the same question is asked, by the same function, and the tests hold both doors. Words that are not taken for a plain yes, and give nothing: "By all means", "Yes, once", "Aye, at once", "You may".
 
-**"Aye", and then "No, wait"** (the lead's ruling of 1 January 2027). A captain's "no", "wait", "not yet", "hold" or "stop" to that officer, before the order is given, ends the leave that a plain yes gave, and the line says so: "The captain's word to tack ship is taken back." (`thinks_better` in `freesail/world/leave.py`). "No need to call me" and "do not wait for me" end nothing. A leave by name ("you may set the royals") is ended as it was, by "belay that" or by forbidding the thing.
+**How long an asking waits** (the lead's ruling of 1 January 2027). On 91e6a641 "Very well" was leave for an asking eight hours old, and for one made by the officer who had the station before. It counts now from this seating only, and for five minutes of the game's time (`ASKING_LASTS_S` in `freesail/world/reports.py`), and while it is the last thing said aboard, as before.
+
+**A yes that is no leave is said to be none, to both.** Where the officer's last words to the captain named an order and the yes gives nothing, the captain's own line ends, and the officer's next brief has:
+
+| To | The words |
+|---|---|
+| The captain | "The captain to the officer of the watch: Very well. No leave is given by that: Mr Pearce's last words to you asked for none." |
+| The officer | "The captain's yes gives you no leave to tack ship: your last words to the captain asked for none. Ask for it plainly: 'ask the captain may I tack ship?'." |
+
+The clause at the end is one of: "asked for none"; "asked for something else, or for more than a yes can settle"; "were said more than five minutes ago"; "were another's, who had the station before"; "are not the last that were said". Nothing is said where the officer's words named no order, where a report is more than five minutes old, or where others have spoken since and the asking is as old. A model captain's `answer` has had its own words for this since carried fault 296, and keeps them.
+
+**"Aye", and then "No, wait"** (the lead's ruling of 1 January 2027). A captain's "no", "wait", "not yet", "hold" or "stop" to that officer, before the order is given, ends the leave that a plain yes gave, and the line says so: "The captain's word to tack ship is taken back." (`thinks_better` in `freesail/world/leave.py`). "Do not do it" and "never mind" end it too, a "do not" or a "never" with no order after it; "do not set the royals" is of the royals, and does not. "No need to call me" and "do not wait for me" end nothing. A leave by name ("you may set the royals") is ended as it was, by "belay that" or by forbidding the thing.
 
 Seen on the way and not built: "may I take two reefs in the topsails?" and "may I make more sail?" are no orders of the grammar as they stand, and a yes to them gives nothing.
 
@@ -87,6 +98,27 @@ No number, flag, light, gun or meaning is changed or added. The other books are 
 | A plain yes | nothing, or "That is no leave to tack ship: ..." | "The captain's yes is taken for leave to the officer of the watch to tack ship, this once." |
 | "Send for him", nobody named | "The officer of the watch may send for him, by the captain's word." | "Whom is to be sent for is not said: 'send for Mr ...' names him." |
 | "You may send for him", nobody named | "The officer of the watch may send for (him), by the captain's word." | refused: "Nobody has been named that 'him' could be: say whom the officer of the watch may send for ('you may send for the carpenter')." |
+
+### Every road by which the captain leaves the deck
+
+The officer's reader found on 91e6a641 that a captain who turns in gave nobody the deck. Every place in the game that sets where a person is was then read, and the ways of a captain of the ship tried:
+
+| The road | What is so now |
+|---|---|
+| `go below`, a book drafted (`People.captain_moves`) | the deck is given, as on 91e6a641 |
+| The gunroom, the sick berth, the cockpit, the hold and the other places below (`movement.go`) | the same |
+| `sleep` by the player (`NeedsKeeper.turn_in`) | **given now**: old, "You turn in below, in the cabin. Your next order ..."; new, "You turn in below, in the cabin; the deck is given to Mr Pearce. Your next order ..." |
+| A model captain's `asleep below until called` (`NeedsKeeper.sleep_below`) | **given now**: "... Turned in below, in the cabin, asleep until called; the deck is given to Mr Pearce." |
+| From one place below to another, and turning in from below | no going from the deck: nothing is given |
+| Aloft | no going below: the captain sees the deck from there |
+| Into a boat, ashore, aboard another ship | no going below: the command devolves as the captain leaves the ship, and the deck goes with it, as it did |
+| Hurt or sick and carried below | the same: the command devolves |
+| Asleep on the deck where the captain stood | no going below; not changed |
+| A commander who is her master, below to work a sight | it happens to a rules captain alone, who comes up of himself when it is done; a player's is not moved for it |
+
+**Waking** gives nothing back, as coming on deck does not: called up, rested, or by the captain's own order, the officer has the deck until `I have the deck`. With nobody seated every line is as it was. A game played on an older build and replayed by its acts parts at the turning in, as it does at `go below`.
+
+**A station kept for a model whose door has gone** (package 152) is as a paused one: not given the deck on the captain's going below, and the line says "Mr Pearce cannot take the deck, and nobody has it." When the client is back it is not given behind the captain's back: it is as with an officer who is seated while the captain is below, who today is given nothing by it and has the deck by the captain's word, or the next time the captain goes below. What says whether a door has gone is package 152's own `kept.is_kept`, and nothing of that package is changed. Only the desk knows it, and a replay has none; so it is put into the game as an act from outside the loop ("nobody there", `Harness.note_who_is_there`), when the answer changes: one act as the door goes and one as it is back. It is asked before an order of the captain's and at each tick, and asking writes nothing. Measured: ten hours of the frigate with the officer's client gone for nine of them, saved without a checkpoint: two acts; the transcript 21 entries and 3,449 characters before, 23 and 3,688 after; the whole save 71,453 bytes before and 72,259 after; the log's digest the same.
 
 ### What an older save does
 

@@ -27,6 +27,8 @@ from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import CLIENT, DAY_SUN, HARNESS, _sun, chromium, open_page  # noqa: E402
 from test_ship_gl_depth import _sails_set  # noqa: E402
 
+from freesail.api import viewer_sea  # noqa: E402
+
 ENCOUNTER = "data/scenarios/encounter.yaml"
 
 TWO_FRAMES = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
@@ -94,6 +96,77 @@ def test_a_point_of_a_ship_in_sight_holds_its_place_in_the_world_as_she_heels(gl
     for g in got:
         assert all(abs(a - b) < 1e-9 for a, b in zip(g["p"], want, strict=True)), g
         assert all(abs(a - b) < 1e-9 for a, b in zip(g["dir"], got[0]["dir"], strict=True))
+
+
+# the page's own scene of the first ship in sight firing a gun and showing a night signal, both
+# ships rolling in the served sea `p.sea`, at each of `p.at`'s seconds after: what she makes, as
+# the view puts it in the world with our heel and roll upon it, and where it is of her own
+SMOKING = """async (p) => {
+  const A = window.FreeSailApp, G = window.ShipGL, P = window.Projection;
+  const snap = JSON.parse(JSON.stringify(A.state.snapshot)), t = snap.tick, s = snap.ships[0];
+  const graph = await (await fetch('/api/sail/' + s.key)).json();
+  const gun = graph.guns.filter((g) => g.side === 'larboard')[0].id;
+  s.snap.rounds = [{gun: gun, tick: t, moment: 0, signal: false, smoke: 1}];
+  s.snap.night_signals = [{shown: p.shown, since: t, breaks_out: t}];
+  snap.rounds = []; snap.night_signals = [];
+  snap.seaway = Object.assign({}, p.sea, {tick: t});
+  const sw = {on: true, flash: true, smoke: true, light: true, cloth: false, aback: true,
+              hull: 'flat', sea: true, ships: true};
+  const scene = window.Scene.make({ship: () => A.state.ship, sw: sw, graphs: {[s.key]: graph},
+                                   wall: () => 0});
+  const sk = P.buildSkeleton(A.state.ship, snap);
+  return p.at.map((dt) => {
+    const made = scene.compose(snap, sk, t + dt, {live: true, heaving: true});
+    const o = made.others[0], h = made.heel, c = Math.cos(h), n = Math.sin(h);
+    const world = (q) => [q[0], q[1] * c + q[2] * n, -q[1] * n + q[2] * c];
+    const from = o.rounds[0].smokeFrom, show = G.nightShow(p.shown);
+    const flash = P.effects(graph, s.snap, o.rounds, t + dt, {}).figures
+      .filter((f) => f.cls === 'flash')[0];
+    return {
+      flash: made.flashes.length ? [world(made.flashes[0].at), flash.at] : null,
+      ours: made.sea.roll, hers: o.heel - s.heel,
+      o: {heel: o.heel, heading: o.heading, at: o.at},
+      smoke: [world(made.smoke.rounds[0].muzzle), from.muzzle],
+      lamp: [world(made.night.lamps[0]), G.signalLampsOf(o.skeleton, show, dt)[0]],
+    };
+  });
+}"""
+
+
+def test_another_ships_smoke_and_signals_stay_with_her_and_are_not_carried_by_our_roll(
+    gl_browser, gl_game
+):
+    """Carried fault 333; the owner, 31 December 2026: "smoke still tracks the roll of the player,
+    not the ship that fired it, for ships other than the player's." Both ships rolling, each at
+    her own swing: her gun's smoke and her signal's lantern are where her own heel and roll put
+    them, whatever ours are. Half a mile off, six degrees of ours lifted them fifty metres."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=1000, height=700)
+    try:
+        pg.wait_for_function("(FreeSailApp.state.snapshot.ships || []).length > 0")
+        at = [0.1, 1.5, 3.0, 4.5, 6.0, 8.0, 11.0]
+        served = {"sea_m": 1.0, "sea_from": 0.4, "sea_period_s": 4.0, "swell_m": 1.0}
+        served |= {"swell_from": 2.0, "swell_period_s": 9.0, "roll_deg": 14.0, "heave_m": 0.4}
+        sea = viewer_sea.SeaCarry(1805).at(1000, served | {"roll_period_s": 8.2}, (0.0, 1.0))
+        shown = "two lights at the mizzen peak"
+        got = pg.evaluate(SMOKING, {"at": at, "sea": dict(sea), "shown": shown})
+        assert got[0]["flash"], "her gun's flash is drawn at its moment"
+        assert max(abs(g["ours"]) for g in got) > 0.05 and max(abs(g["hers"]) for g in got) > 0.05
+        for g in got:
+            o = g["o"]
+            c, s = math.cos(o["heel"]), math.sin(o["heel"])
+            ct, st = math.cos(o["heading"]), math.sin(o["heading"])
+            for name in ("smoke", "lamp", "flash") if g["flash"] else ("smoke", "lamp"):
+                put, own = g[name]
+                q = [own[0], own[1] * c + own[2] * s, -own[1] * s + own[2] * c]
+                want = [
+                    q[0] * ct - q[1] * st + o["at"][0],
+                    q[0] * st + q[1] * ct + o["at"][1],
+                    q[2] + o["at"][2],
+                ]
+                assert all(abs(a - b) < 1e-6 for a, b in zip(put, want, strict=True)), (name, g)
+        assert not pg.errors
+    finally:
+        pg.close()
 
 
 DRAWN = """(d) => {

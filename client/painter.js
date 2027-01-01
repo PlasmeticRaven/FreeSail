@@ -551,7 +551,7 @@
     var gc = document.createElement("canvas");
     gc.width = w * ss;
     gc.height = hv * ss;
-    var heel = snap.ship.heel + (made.sea ? made.sea.roll : 0);
+    var heel = made.heel;
     var how = {
       mesh: mesh,
       pxRatio: ss,
@@ -684,6 +684,7 @@
         bounds: drawn.bounds,
         band_px: CAPTION_BAND_PX,
         roll: made.sea ? made.sea.roll : null,
+        heel: heel, // as she is drawn, her roll in it
         ss: ss,
         shadow_px: PICTURE_SHADOW_PX,
         total_ms: ms,

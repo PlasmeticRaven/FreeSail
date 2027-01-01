@@ -304,6 +304,9 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # What `answer` returns when no question was pending (package 30b, playtest 10's finding 3:
 # "Heard, though nothing was asked" was read as the answer refused and lost). The words
 # reached the log, and the result says so.
+# Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
+# stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
+OWNERS_EXIT = ("the owner", "the game was ended")
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
 # The calls that ran before a stand-by in the same reply are named in one line of the
@@ -1644,6 +1647,7 @@ class Harness:
 
     def _tick_step(self) -> None:
         world = self.world
+        self.note_who_is_there()
         if self._start_at is not None:
             if self.due_to_start():
                 self.start()
@@ -3885,7 +3889,22 @@ class Harness:
             self.stand_down(reason, by=by)
         elif act == "cut_off":
             self._cut_off(reason, by)
+        elif act == NOBODY_THERE:
+            self.agent.nobody_there = bool(reason)
         return None
+
+    def note_who_is_there(self) -> None:
+        """Whether the door of the model that holds the station has gone, and the station is kept
+        for it (package 152), made known to the game as it changes: a captain who goes below gives
+        the deck to nobody who is not there (package 153, carried fault 513). The desk alone knows
+        it, and no replay has a desk; so it is an act from outside the loop."""
+        if isinstance(self.model, Playback) or getattr(self, "driven", False):
+            return
+        if not self.started or self.agent.released or self._start_at is not None:
+            return
+        gone = kept_mod.is_kept(self)
+        if gone != self.agent.nobody_there:
+            self.door_act(NOBODY_THERE, "its door has gone" if gone else "", "the desk")
 
     def _cut_off(self, words: str, by: str) -> None:
         """No reply was to be had for the open turn (package 37i, item 1; the review of
@@ -4729,11 +4748,12 @@ class Harness:
             if lapsed
             else ""
         )
+        had = "was" if left == f"stood down by {': '.join(OWNERS_EXIT)}" else "had"
         world.record(
             Severity.NOTABLE,
             "agent.stationed",
             f"The {self.station.name} takes the station again{at}{relieving}: the "
-            f"{ordinal_words(a.seatings)} seating; it had {full_stop(left)}{gone}",
+            f"{ordinal_words(a.seatings)} seating; it {had} {full_stop(left)}{gone}",
             actor=self.actor,
             data={
                 "station": self.station.name,
@@ -4744,7 +4764,7 @@ class Harness:
             }
             | ({"lapsed": list(lapsed)} if lapsed else {}),
         )
-        whose = f"the station, held by {before}, had" if relieved else "I had"
+        whose = f"the station, held by {before}, {had}" if relieved else f"I {had}"
         self.note(
             f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
             kind="agent.stationed",
@@ -5006,7 +5026,7 @@ class Harness:
         rested = keeper.too_rested(person)
         if rested:
             return rested
-        keeper.sleep_below(person)
+        deck = keeper.sleep_below(person)
         a.state = STANDING_BY
         a.stand_by = sb
         a.last_heard_tick = world.clock.tick
@@ -5015,7 +5035,7 @@ class Harness:
         world.record(
             Severity.ROUTINE,
             "agent.stood_by",
-            f"{self.mark} Turned in below, {where}, asleep until called.",
+            f"{self.mark} Turned in below, {where}, asleep until called{deck}.",
             actor=self.actor,
             data=sb.to_dict(),
         )
@@ -5471,8 +5491,9 @@ class Harness:
         if self.agent.released:
             return
         said = full_stop(f"{by}: {reason}")  # one full stop after a reason ending in one
+        was = "was " if (by, reason) == OWNERS_EXIT else ""
         text = (
-            f"The {self.station.name} stood down by {said} The station is released and "
+            f"The {self.station.name} {was}stood down by {said} The station is released and "
             "may be taken again. The game is saved."
         )
         try:
@@ -5940,6 +5961,8 @@ CUT_OFF_KIND = "agent.cut_off"
 
 # The acts from outside the loop that are made on a released station (`door_act`).
 ACTS_ON_A_RELEASED_STATION = ("reseat", "asked", "left_after")
+# The act by which the game knows that a kept station's door has gone, or is back.
+NOBODY_THERE = "nobody there"
 
 # The bell a station with the deck is bound by (package 37g, item 4).
 EIGHT_BELLS = "eight bells"
