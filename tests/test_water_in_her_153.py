@@ -170,3 +170,20 @@ def test_the_caulking_is_not_said_to_be_the_plugging_of_shot_holes():
     w.submit("plug the shot holes")
     w.run(60)
     assert [runner._doing(i) for i in runner.instances] == ["plugging the shot holes"]
+
+
+@pytest.mark.parametrize(
+    ("z_m", "verb", "caulks"),
+    [
+        (1.5, "stop the leak", True),
+        (-0.3, "stop the leak", False),
+        (1.5, "plug the shot holes", False),
+    ],
+)
+def test_a_hole_that_lets_in_no_water_waits_for_a_leak_that_does(z_m, verb, caulks):
+    w = _world(sail=False)
+    w.water.start_seam(20.0, "a seam started in the bow")
+    _hole(w, z_m)
+    w.submit(verb)
+    w.run(60)
+    assert bool(caulking_in_hand(w.ship)) is caulks
