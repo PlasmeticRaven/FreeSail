@@ -1573,15 +1573,17 @@ _OF_A_SAIL = frozenset({"engage", "lay her aboard"})
 _WHERE_SHE_IS = ("quarter", "bearing_deg", "distance_m", "ward", "rank")
 
 
-def _the_same_sail_said_more_fully(ship: Any, order: Any, told: Any) -> bool:
-    """Whether an order of the guns or the boarders is the one told, with more said of it: the side,
-    her colours, where she lies. "Engage the frigate" is answered by "to which side?", and the
-    officer told it had no leave to say (carried fault 587). All that the captain said stays said:
-    another kind, side or place is another order, and so is one that leaves any of them out."""
+def _the_same_sail(ship: Any, order: Any, told: Any, by: str = "") -> bool:
+    """Whether an order of the guns or the boarders is the one told, the sail or the side said
+    otherwise. "Engage the frigate" is answered by "to which side?", and the officer told it had no
+    leave to say (carried fault 587). A side that the captain gave is kept. The sail is the same
+    where all that was said of her is said again, with more or with nothing more; or where the
+    officer's words have one sail in sight alone, and she is one that the captain's may mean
+    (carried fault 662, by the lead's ruling: "the nearer", told "the nearer frigate"; either of the
+    two that "her" may mean, told to lay her aboard, and no third)."""
     from freesail.orders import OrderError, gunnery
-    from freesail.world.lookout import read_sail_words
 
-    if order.verb not in _OF_A_SAIL or not told.object:
+    if order.verb not in _OF_A_SAIL:
         return False
     try:
         (side, more), (side_told, whom) = (
@@ -1592,23 +1594,50 @@ def _the_same_sail_said_more_fully(ship: Any, order: Any, told: Any) -> bool:
     if side_told is not None and side != side_told:
         return False
     if gunnery.names_nobody(more):
-        return order.verb == "engage" and gunnery.her_is(ship, whom)
+        return order.verb == "engage" and bool(told.object) and gunnery.her_is(ship, whom)
+    if "our" in _norm(more).split() and "our" not in _norm(whom).split():
+        return False  # one of our own is never what "the frigate" left open
+    return _said_more_fully(more, whom) or _one_he_may_mean(ship, order.verb, more, whom, by)
+
+
+def _said_more_fully(more: str, whom: str) -> bool:
+    """Whether all that was said of a sail stays said: another kind or place is another sail, and
+    so may one be that leaves any of them out."""
+    from freesail.orders import gunnery
+    from freesail.world.lookout import read_sail_words
+
     his, hers = read_sail_words(more), read_sail_words(whom)
     if his is None or hers is None or gunnery.names_nobody(whom):
         return False
-    if "our" in _norm(more).split() and "our" not in _norm(whom).split():
-        return False  # one of our own is never what "the frigate" left open
     if any(getattr(hers, k, None) not in (None, getattr(his, k, None)) for k in _WHERE_SHE_IS):
         return False
     kind = frozenset(hers.kind or _norm(whom).removeprefix("the ").split())
     return kind <= frozenset(his.kind) | frozenset(_norm(more).split())
 
 
+def _one_he_may_mean(ship: Any, verb: str, more: str, whom: str, by: str) -> bool:
+    """Whether the officer's words have one sail alone, and she is one that the captain's words may
+    mean as the sails lie now; "the nearer" is the nearer of those he was asked of. "Her" is
+    asked about for the boarders, and never for the guns, which have a rule of their own for her."""
+    from freesail.combat.guns import battery_of
+    from freesail.orders import gunnery
+    from freesail.orders.prompt import world_of
+
+    world = world_of(ship)
+    lookout = getattr(world, "lookout", None)
+    if lookout is None or (gunnery.names_nobody(whom) and verb == "engage"):
+        return False
+    mark = getattr(battery_of(ship), "target", None)
+    his = lookout.may_be_meant(more, world, mark, by)
+    said = "" if gunnery.names_nobody(whom) else whom
+    return len(his) == 1 and his <= lookout.may_be_meant(said, world, mark)
+
+
 @_remembered
-def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
+def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any, by: str = "") -> bool:
     """Whether an order is one that stands by the captain's word: the same order, of the same thing
     or of things each told ("set the royals" of "set the topgallants and royals"), and of none
-    taken out of it since."""
+    taken out of it since. `by` is whose order it is, as `World.submit` has it, where known."""
     if order is None:
         # a signal, a standing order: his own words for it, and as he went on
         said = f"{_folded(_plain(text))} "
@@ -1628,7 +1657,7 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
             continue
         if _one_thing(ship, order, told) or _begins(ship, text, order, told_text, told, rest):
             return True
-        if not rest and _the_same_sail_said_more_fully(ship, order, told):
+        if not rest and _the_same_sail(ship, order, told, by):
             return True
         if told.verb == "fire" and not told.object and not rest:
             return True  # "you may fire", and he sends a shot across her bows

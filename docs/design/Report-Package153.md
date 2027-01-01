@@ -304,7 +304,21 @@ Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sent
 
 **Found with it.** `tell the officer of the watch to lay her aboard: the brig` was cut at the colon and kept as leave to "lay her aboard", so that the officer was refused the very words he was told. The sail is the order's now. "Lay her aboard: the wind is fair for it" is read as it was.
 
-**Not settled.** Two answers are still refused: "engage the nearer to starboard", which leaves out what the captain called her ("the nearer frigate" is taken); and a sail named by an officer told only `lay her aboard`. The second is asked about on the line of carried fault 565, which is not on the trunk ("Two sail may be meant by 'her'"): whether the officer may then choose is the lead's to say.
+**What it left, numbered 662 and ruled by the lead on 1 January 2027.** The officer's words are taken also where one sail alone answers to them and she is one that the captain's words may mean: "engage the nearer to starboard", told "engage the nearer frigate"; and, told only `lay her aboard`, either of the two that "her" may mean and no third. What the captain's words may mean is asked of the lookout's own rule (`Lookout.may_be_meant`, over `_meant` and `_hers_to_fight`, which `her_to_fight` asks too), and it is read only: no question is put by it. Three things go with it.
+
+- A side that the captain gave is still kept.
+- A friend among those that may be meant is nobody's choice but the captain's: told "engage the brig", with a French brig-sloop and a British merchant brig about, the officer may not name the merchant.
+- "The nearer" is the nearer of those the officer was asked of. The question bids him say "the nearer or the farther", and means of the two; with no question put to that officer it is the nearest sail of all.
+
+Three cases of `tests/test_engage_answered_153.py` change by the ruling, and want a reader other than the builder:
+
+| Told | The officer's order | Old | New |
+|---|---|---|---|
+| engage the French brig | engage the brig on the starboard bow to starboard | no | yes, she is that French brig |
+| engage the brig | engage the nearer to starboard | no | yes, the nearest sail is the French brig-sloop |
+| engage the brig on the starboard bow | engage the brig abeam to starboard | no | the case is "astern" now, and no: "abeam" is read as no place, and the brig it finds is that one |
+
+What they protect, that the leave is for no other sail, is held by the cases that stand and by the new ones: the nearer where the captain named another, a friend, a third, and words that choose neither.
 
 **Tests.** `tests/test_engage_answered_153.py`, 25 cases. Eight plants, each red: no mend; "her" anyone; another side; another place; another kind; one of ours; the colon; any words after the colon. No test of the trunk is changed. Nothing in the primer becomes untrue.
 

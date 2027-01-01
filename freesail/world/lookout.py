@@ -2166,12 +2166,12 @@ class Lookout:
         ]
         return sorted([mark, *also], key=lambda i: i["judged_m"]) if also else []
 
-    def _question(self, world: Any, words: str = "") -> dict[str, Any] | None:
-        """The question last asked of whoever gives the order in hand, while it is open (the
-        minutes a line is kept, `LINES_KEPT`), or None; answered, it is closed but to the words
+    def _question(self, world: Any, words: str = "", by: str = "") -> dict[str, Any] | None:
+        """The question last asked of whoever gives the order in hand (or of `by`), while it is open
+        (the minutes a line is kept, `LINES_KEPT`), or None; answered, it is closed but to the words
         that answered it, said again."""
         open_ = self.__dict__.get("_asked")
-        if not open_ or open_["by"] != _asker(world):
+        if not open_ or open_["by"] != (by or _asker(world)):
             return None
         if "answered" in open_ and open_["answered"] != quoted_words(words):
             return None
@@ -2367,14 +2367,37 @@ class Lookout:
         return next(mine, None) if vid else None
 
     def her_to_fight(self, world: Any, engaged: Any = None) -> tuple[str, Sighting | None]:
-        """ "Her", where an order for the boarders names no sail, as `meant` answers: the ship the
-        guns are laid on (`engaged`, her id), unless another may be meant as well (`_rivals`), when
-        it is asked; with none, the chase in hand; with none, the rule
-        for words that answer to every sail in sight: the nearest, if she is an enemy and every
-        other is more than `FAR_BEYOND` times as far off, and else it is asked which; none where
-        no enemy is made out. Never one that has struck, nor, but for the ship engaged, one known
-        for a friend (`_no_enemy`). The helm went over for the
-        nearest stranger, a friend, with the guns on the enemy (carried fault 565)."""
+        """ "Her", where an order for the boarders names no sail, as `meant` answers: the question
+        where more than one may be meant (`_hers_to_fight`), else the sail herself, or none."""
+        hers = self._hers_to_fight(world, engaged)
+        if len(hers) > 1:
+            return self._ask(hers, "may be meant by 'her'", world), None
+        return "", self.sail_of(hers[0]["id"]) if hers else None
+
+    def may_be_meant(self, words: str, world: Any, engaged: Any = None, by: str = "") -> set[str]:
+        """The ids of the sails that an order for the guns or the boarders may mean by these words,
+        or by "her" where there are none: the one it would take, or those it would ask of but for
+        the friends among them, who are nobody's choice but the captain's. Words of the one it was
+        asked of (`by`, as `World.submit` has it) are read as the answer they will be taken for. The
+        words are only read: nothing is asked and no question is kept."""
+        if words:
+            question = self._question(world, words, by) if by else None
+            rule, sails = self._meant(words, world, engaged, question)
+            sails = [] if rule == A_FRIEND else sails
+        else:
+            sails = self._hers_to_fight(world, engaged)
+        if len(sails) > 1:
+            sails = [i for i in sails if not self._no_enemy(world, i)]
+        return {str(i["id"]) for i in sails if not self._known_ours(world, i)}
+
+    def _hers_to_fight(self, world: Any, engaged: Any = None) -> list[dict[str, Any]]:
+        """Those that "her" may be: the ship the guns are laid on (`engaged`, her id), and any other
+        that may be meant as well (`_rivals`); with none engaged, the chase in hand; with none, the
+        rule for words that answer to every sail in sight: the nearest, if she is an enemy and every
+        other is more than `FAR_BEYOND` times as far off, and else all those as near; none where no
+        enemy is made out. Never one that has struck, nor, but for the ship engaged, one known for a
+        friend (`_no_enemy`). The helm went over for the nearest stranger, a friend, with the guns
+        on the enemy (carried fault 565)."""
         from freesail.world import relations as R
 
         def unstruck(s: Sighting | None) -> bool:
@@ -2386,9 +2409,7 @@ class Lookout:
             afloat = self._fit_to_fight("the sail", world)
             mark = next((i for i in afloat if str(i["id"]) == str(engaged)), None)
             rivals = self._rivals(mark, afloat, world) if mark is not None else []
-            if rivals:
-                return self._ask(rivals, "may be meant by 'her'", world), None
-            return "", sail
+            return rivals or [mark or {"id": str(engaged)}]
         heading = math.radians(_heading_deg(world, self) or 0.0)
         found, in_hand = [], []
         chased = getattr(self, "_chases", None) or {}
@@ -2403,16 +2424,14 @@ class Lookout:
             if not self._no_enemy(world, i):
                 found.append(i)
         if in_hand:
-            return "", max(in_hand, key=lambda i: chased[i["sail"].feature.id][0])["sail"]
+            return [max(in_hand, key=lambda i: chased[i["sail"].feature.id][0])]
         found.sort(key=lambda i: i["judged_m"])
         if not any(self._an_enemy(world, i) for i in found):
-            return "", None
+            return []
         close = [i for i in found if i["judged_m"] <= FAR_BEYOND * found[0]["judged_m"]]
         if len(close) == 1 and not self._an_enemy(world, close[0]):
             close = found
-        if len(close) > 1:
-            return self._ask(close, "may be meant by 'her'", world), None
-        return "", found[0]["sail"]
+        return close
 
     def _fit_to_fight(
         self, words: str, world: Any, placed: bool = True, bare: SailWords | None = None

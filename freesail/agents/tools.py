@@ -1323,7 +1323,8 @@ def told_order(world: World, station: str, text: str) -> bool:
         order = imperative.parse(ship, text, vocab)
     except OrderError:
         order = None  # a signal, a standing order: asked of the same list, by its words
-    if leave.covers(ship, vocab, reports.leaves_of(ship, harness.agent), text, order):
+    stands = reports.leaves_of(ship, harness.agent)
+    if leave.covers(ship, vocab, stands, text, order, f"the {station}"):
         return True
     return (
         order is not None
