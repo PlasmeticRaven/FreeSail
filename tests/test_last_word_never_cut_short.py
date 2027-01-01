@@ -430,8 +430,10 @@ def test_the_owners_exit_in_a_directors_stand_down_is_told_in_the_owners_exit_wo
     assert u.desk.last_words_awaited() == []
     assert u.desk.ask_last_word() == 0  # never a second time
     assert u.desk.stand_down_asked() == 1
-    by, reason = remote.OWNERS_EXIT
-    assert u.h.agent.released and reason in u.h.agent.released_reason
+    # let go because the game was closed (package 152's words for it, and what it held is
+    # held over for the same model), and not for the director's reason
+    assert u.h.agent.released and u.h.agent.released_reason == "the game was closed"
+    assert u.h.agent.let_go == "game closed" and REASON not in u.h.agent.released_reason
     assert NOTE in [e.text for e in u.h.journal.entries][-2]
     # the director's order that waited is not given: the game is ending
     u.desk.tend_stand_downs()
@@ -510,3 +512,247 @@ def test_an_order_given_after_the_owner_ran_the_game_on_replays_held_where_it_wa
     assert (given["tick"], given["said"]) == (said + 60, said)
     driver.tick(120)
     _the_play_again(w, u)
+
+
+# ---------------------------------------------------------------------------
+# 6. Where this line meets package 152's (a word to leave; a game replaced or ended)
+# ---------------------------------------------------------------------------
+
+from test_mcp_server import frigate_world  # noqa: E402
+
+from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
+from freesail.ui import server  # noqa: E402
+
+
+def _leaves(u: Under, how: str) -> str:
+    u.b.wait = 0.0
+    if how == "plain":
+        return u.b.serve("stand_down", {"note": "I go of my own word."})
+    if how == "for good":
+        return u.b.serve("opt_out", {"reason": "Not this game again.", "final": True})
+    return u.b.serve("say", {"text": OPT_OUT_TOKEN})
+
+
+@pytest.mark.parametrize("how", ["plain", "for good", "the token"])
+@pytest.mark.parametrize("when", ["told", "not yet told"])
+def test_a_model_asked_for_its_last_word_that_answers_with_a_word_to_leave(tmp_path, how, when):
+    """Its leaving is its own, at once, and never the director's; the desk's wait ends with it;
+    the director's order is then given, finds its seat, gives it up and stands nobody down."""
+    u = Under(tmp_path)
+    w = u.g.world
+    u.g.driver.tick(60)
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    if when == "told":
+        assert u.held().startswith(TOLD.replace("{reason}", REASON))
+    said = _leaves(u, how)
+    assert "by the director" not in said and u.h.agent.released
+    left = u.h.agent.leavings[-1]
+    assert "the director" not in u.h.agent.released_reason and left.by != "the director"
+    assert u.h.agent.no_return is (how == "for good")
+    assert KEY in director_seats(w) and len(u.desk._stand_downs) == 1
+    u.desk.tend_stand_downs()
+    assert KEY not in director_seats(w) and u.desk._stand_downs == []
+    assert [bool(e.get("not_given")) for e in _after(w.inputs)] == [False]
+    assert "the director" not in u.h.agent.released_reason
+    u.g.driver.tick(120)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries] == u.seat_log(), road
+
+
+@pytest.mark.parametrize("how", ["for good", "the token", "plain"])
+def test_a_spent_seat_stood_down_at_its_last_word_whose_model_then_leaves(tmp_path, how):
+    """Nothing is refused. A withdrawal after the stand-down is kept as the model's own, in the
+    trunk's own words for a station already released; a plain stand-down finds nothing to
+    stand down from."""
+    u = Under(tmp_path, budget="2 samples")
+    u.b.wait = 0.0
+    u.b.serve("say", {"text": "A word."})
+    u.b.serve("stand_by", UNTIL)
+    u.desk.tend_stand_downs()
+    u.b.wait = 30.0
+    why = "the director's budget of 2 samples is spent"
+    _has_its_last_word(u, why)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and u.h.agent.leavings[-1].by == "the director"
+    said = _leaves(u, how)
+    if how == "plain":
+        assert said.startswith(f"The station is released: stood down by the director: {why}")
+        assert u.h.agent.leavings[-1].by == "the director" and not u.h.agent.no_return
+    else:
+        assert said.startswith("The station was already released; your leaving is now kept as")
+        assert u.h.agent.leavings[-1].by != "the director"
+        assert u.h.agent.no_return is (how == "for good")
+    assert u.h.agent.released_reason == f"stood down by the director: {why}"
+
+
+@pytest.mark.parametrize("when", ["told", "not yet told"])
+def test_another_game_begun_while_a_directors_stand_down_waits(tmp_path, when):
+    """Nothing of the waiting order is given or written in either game; the old game's station
+    and seat are as they stood; the hold is over at once; and the model's next call is
+    answered in package 152's words, with the ways to leave."""
+    u = Under(tmp_path)
+    old, h = u.g.world, u.h
+    u.g.driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    if when == "told":
+        assert u.held().startswith(TOLD.replace("{reason}", REASON))
+    new = frigate_world(seed=11)
+    u.g.driver.replace_world(new)
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == [] and not u.g.driver.running
+    assert not h.agent.released and KEY in director_seats(old)
+    assert _after(old.inputs) == [] and not new.inputs
+    u.b.wait = 0.0
+    # the NEW game's exit does not wait for the old game's officer (the door's reader's
+    # should, VERDICT-71: left marked as asked, it was waited for two minutes)
+    assert u.desk.last_words_awaited() == []
+    assert u.desk.ask_last_word() == 0 and u.desk.last_words_awaited() == []
+    told = u.b.serve("stand_by", UNTIL)
+    assert told.startswith("Your call to stand_by was not run: the game holds no station")
+    assert "stand_down or opt_out" in told and OPT_OUT_TOKEN in told
+
+
+def test_the_game_ended_at_the_harbour_while_a_directors_stand_down_waits(tmp_path, monkeypatch):
+    """The owner's exit road: the station is let go as a game closed (package 152's rule), what
+    it held is held over for the same model, and the director's order is kept in the old game
+    as held and not given."""
+    monkeypatch.setattr(server, "LAST_WORDS_WAIT_S", 0.3)
+    u = Under(tmp_path)
+    old, h = u.g.world, u.h
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    r = u.g.http.post("/api/harbour/end", json={"lose_unsaved": True})
+    assert r.status_code == 200, r.text
+    assert h.agent.released and h.agent.released_reason == "the game was closed"
+    assert h.agent.let_go == "game closed" and h.agent.held_over
+    assert KEY in director_seats(old)
+    assert [e.get("not_given") for e in _after(old.inputs)] == [True]
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == []
+    u.b.wait = 0.0
+    told = u.b.serve("stand_by", UNTIL)
+    assert "the game its station was in has been ended, and no game is in play" in told
+
+
+from test_claude_door import started  # noqa: E402, F401
+from test_director_door import Ended, directed_harbour  # noqa: E402, F401
+
+from freesail.agents.remote import STATION  # noqa: E402
+
+
+def test_a_session_the_harbour_started_has_its_last_word_and_is_then_stopped(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """A director's seat through a command-line agent, its session started by the harbour (a
+    stand-in): the director's order is held back; the session is told, writes, and is told it
+    is stood down; the order is given; and only then does the harbour stop the session, by
+    its own road for a session it started (package 152's)."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    d.tend()
+    b.call("stand_by", UNTIL)
+    desk = d.s.g.driver.desk
+    why = "the watch is relieved"
+    with d.s.g.driver.lock:
+        said = D.direct(d.world, f"unseat: watcher, {why}", by="the director")
+    assert said == D.LAST_WORD_FIRST_WORDS
+    for _ in range(3):
+        d.tend()
+        desk.tend_stand_downs()
+    assert first.running and not ended.done.is_set() and director_seats(d.world)
+    b.wait = 20.0
+    assert TOLD.replace("{reason}", why) in b.call("stand_by", UNTIL)
+    b.call("journal", {"note": NOTE})
+    assert DONE.replace("{reason}", why) in b.call("stand_by", UNTIL)
+    assert first.running and director_seats(d.world)  # not yet: the desk gives the order
+    desk.tend_stand_downs()
+    watcher = d.world.agents["watcher"]
+    assert not director_seats(d.world) and watcher.agent.released
+    assert watcher.agent.released_reason == f"stood down by the director: {why}"
+    assert NOTE in [e.text for e in watcher.journal.entries][-2]
+    d.tend()
+    ended.stopped()  # and only now is its session stopped
+    assert not first.running
+
+
+# ---------------------------------------------------------------------------
+# 7. A game saved while a director's order waits (the officer's reader's should, VERDICT-68)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("opened", ["by its checkpoint", "by its journal alone"])
+def test_a_game_saved_while_a_seated_directors_order_waits_opens_with_nothing_given(
+    tmp_path, opened
+):
+    """A seated director's order is that station's act, and a replay gives an act where it was
+    said unless the save says it was held. Saved in the wait, the save had no word of it: opened
+    without its checkpoint, the order was given where it was said, the station released and the
+    seat gone. The save now says which orders wait; a replay holds them back; and a game read
+    from such a save tells the director, once, that its order waits no more."""
+    import argparse
+
+    from test_directors_last_word import _waiting
+
+    from freesail.ui import console
+
+    u = Under(tmp_path)
+    w, driver = u.g.world, u.g.driver
+    seat_director(
+        w, Fake([reply("", call("world_order", text=ORDER))], loop=False, when_done=Reply())
+    )
+    for _ in range(6):
+        if u.desk._stand_downs:
+            break
+        driver.tick(EVERY)
+    said = w.clock.tick
+    assert len(u.desk._stand_downs) == 1 and not u.h.agent.released
+    assert _waiting(w.inputs) == [
+        {"tick": said, "after_last_word": ORDER, "waits": True, "by": _waiting(w.inputs)[0]["by"]}
+    ]
+    assert _after(w.inputs) == []
+    path = tmp_path / "saved" / "in-the-wait.json"
+    path.parent.mkdir()
+    with driver.lock:
+        replay.save_to_file(w, path)
+        data = json.loads(json.dumps(w.save()))
+    # a replay of it, by either road: held back where it was said, and nothing given
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert KEY in director_seats(copy) and not copy.agents[OFFICER].agent.released, road
+    # opened to be played on: the director is told, once
+    if opened == "by its journal alone":
+        alone = tmp_path / "alone"
+        alone.mkdir()
+        (alone / path.name).write_bytes(path.read_bytes())
+        path = alone / path.name
+    args = argparse.Namespace(load=str(path), until=None, replay_anyway=False, scenario=None)
+    back, _scenario = console.start_world(args)
+    assert back.load_report.how == ("checkpoint" if opened == "by its checkpoint" else "replay")
+    assert KEY in director_seats(back) and not back.agents[OFFICER].agent.released
+    (closed,) = _after(back.inputs)
+    assert closed["not_given"] and closed["at_load"] and closed["said"] == said
+    log = [e.text for e in D.log_of(back).entries]
+    assert log[-1] == f"Held when the game was saved, and not given: {ORDER}"
+    told = D.WAITS_NO_MORE_WORDS.format(order=ORDER)
+    assert D.seated(back).agent.notices[-1] == told
+    assert D.waits_no_more(back) == []  # told once
+    # and that game, played on and saved, replays to itself by both roads
+    back.run(120)
+    again = json.loads(json.dumps(back.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(again)), ship_factory, road=road)
+        assert copy.log.digest() == back.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries] == [
+            e.text for e in D.log_of(back).entries
+        ], road

@@ -2896,6 +2896,15 @@ class Desk:
                 "until": time.monotonic() + DIRECTORS_LAST_WORD_WAIT_S,
             }
         )
+        inputs = getattr(world, "inputs", None)
+        if order and inputs is not None:
+            # the save says which orders wait (the officer's reader's should, VERDICT-68: a
+            # game SAVED in the wait and opened without its checkpoint gave the order where
+            # it was said, the station released and the seat gone). Nothing is given by this
+            # mark; a replay holds the order back by it, and a game read from a save with an
+            # order still waiting tells the director (`director.waits_no_more`)
+            mark = {"tick": world.clock.tick, "after_last_word": order, "waits": True}
+            inputs.append(mark | ({"by": by} if by else {}))
         self.changed()
 
     @staticmethod
@@ -3001,6 +3010,11 @@ class Desk:
                     # hold is over at once (it waited out its two minutes, and a hold of the
                     # new game's that ended meanwhile did not give the clock back till then)
                     self._stand_downs.remove(waits)
+                    for x in waits["seats"]:
+                        # and its stations are asked no more: left marked, the old game's
+                        # officer was waited for at the NEW game's exit, two minutes (the
+                        # door's reader's should, VERDICT-71)
+                        x.last_word = x.last_word_why = ""
                     self._clock_back()
                     continue
                 if left and time.monotonic() < waits["until"]:

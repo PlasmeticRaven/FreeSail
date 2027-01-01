@@ -1240,6 +1240,8 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
     text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
     if not text or not str(text).lstrip().lower().startswith("unseat"):
         return []
+    if entry.get("waits") or entry.get("not_given"):
+        return []  # an order held back, or never given: it stands nobody down
     from freesail.world import orders as world_orders
     from freesail.world import seats
 
@@ -1356,6 +1358,13 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.agents import director as director_mod
 
         world.inputs.append(dict(entry))
+        if entry.get("waits"):
+            return  # the mark of an order held back: given, or not, by the entry that follows
+        if entry.get("at_load"):
+            # it was still waiting when the game was saved, and the game was read again: the
+            # director told so, here as there
+            director_mod.told_it_waits_no_more(world, entry)
+            return
         if entry.get("not_given"):
             return  # held back in play and never given: its seat was gone when its turn came
         director_mod.direct(

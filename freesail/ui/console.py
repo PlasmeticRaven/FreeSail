@@ -1027,6 +1027,9 @@ class Console(FaultKeeper):
         from freesail.world import seats as seats_mod
 
         seats_mod.left_unattended(world)
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         self._let_go_of_fault()
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
@@ -1290,6 +1293,11 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
         from freesail.world import seats as seats_mod
 
         seats_mod.left_unattended(world)
+        # and no desk holds an order that was waiting for a station's last word when it was
+        # saved: the director is told that it waits no more
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         return world, None
     if getattr(args, "scenario", None):
         from freesail.world.scenarios import load_scenario, make_scenario_world

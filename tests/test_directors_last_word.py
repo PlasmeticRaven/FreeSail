@@ -141,7 +141,12 @@ def _note_then_stood_down(h: Any) -> bool:
 
 
 def _after(inputs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [e for e in inputs if "after_last_word" in e]
+    """The orders given after a last word, or let go (the mark that one WAITS is `_waiting`)."""
+    return [e for e in inputs if "after_last_word" in e and not e.get("waits")]
+
+
+def _waiting(inputs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [e for e in inputs if "after_last_word" in e and e.get("waits")]
 
 
 def test_the_owners_sentences_are_as_the_owner_gave_them():

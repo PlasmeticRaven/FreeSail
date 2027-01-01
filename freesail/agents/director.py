@@ -2272,6 +2272,58 @@ QUESTION_BOUND_S = A_GLASS_S
 TALK_S = 600
 
 
+# What the director is told of an order of its own that was waiting for a station's last
+# word when the game was saved, when that game is read again (nothing waits in a game just
+# read: no desk holds it).
+WAITS_NO_MORE_WORDS = (
+    "Your order '{order}' was held for the station's last word when this game was saved. It "
+    "waits no more, and nothing of it was given: say it again if you still mean it."
+)
+
+
+def waits_no_more(world: Any) -> list[str]:
+    """A game has been read from a save: every order of the director's that was still waiting
+    for a station's last word when it was saved (the desk's mark, with no entry after it that
+    gave it or let it go) waits no more. Each is closed in the save's own record, so that it
+    is told once, and the director is told (`told_it_waits_no_more`). The orders so closed.
+    Called by whoever reads a game from a save to be played on, as `seats.left_unattended`."""
+    inputs = getattr(world, "inputs", None) or []
+    still: dict[tuple[int, str], dict[str, Any]] = {}
+    for e in inputs:
+        if "after_last_word" not in e:
+            continue
+        at = (int(e.get("said", e.get("tick")) or 0), str(e["after_last_word"]))
+        if e.get("waits"):
+            still[at] = e
+        else:
+            still.pop(at, None)
+    out = []
+    for (said, order), mark in still.items():
+        entry = {"tick": world.clock.tick, "after_last_word": order, "not_given": True}
+        entry |= {"at_load": True, "said": said}
+        entry |= {"by": mark["by"]} if mark.get("by") else {}
+        inputs.append(entry)
+        told_it_waits_no_more(world, entry)
+        out.append(order)
+    return out
+
+
+def told_it_waits_no_more(world: Any, entry: dict[str, Any]) -> None:
+    """The director's log and the seated director's next sample say that the order waits no
+    more; a replay says it again in its place (`core.replay`)."""
+    order = str(entry.get("after_last_word") or "")
+    log_of(world).append(
+        director_hull(world),
+        f"Held when the game was saved, and not given: {order}",
+        kind="director.unperformed",
+        by=str(entry.get("by") or ""),
+    )
+    held = seated(world)
+    notices = getattr(getattr(held, "agent", None), "notices", None)
+    if isinstance(notices, list):
+        notices.append(WAITS_NO_MORE_WORDS.format(order=order))
+
+
 def seated(world: Any) -> Any:
     """The director's station held now (a model's harness or the player's seat), or None."""
     from freesail.agents.harness import holder_of

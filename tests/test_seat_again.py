@@ -480,6 +480,37 @@ def test_a_session_ended_of_itself_is_started_again_by_the_directors_order(
     assert not ended.done.is_set()  # no stop was run for a session that had ended
 
 
+def test_the_order_given_at_once_after_a_session_joined_and_dropped_is_done(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """The officer's reader's should (VERDICT-68): started again once; that session JOINS, and
+    drops; the order is given at once, before the minute's look, with the seat still held: it
+    is done, for a session has joined since the last start."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    first.proc.kill()
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    with d.s.g.driver.lock:
+        d.world.run(120)
+    d.tend()
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    _a_fresh_session_takes_the_station_again(d, ended, first)
+    (second,) = [x for x in d.harbour.doors.values() if x.running]
+    second.proc.kill()
+    second.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    assert "own/watcher" in director_seats(d.world)  # the look has not been: still held
+    again = d.world.director_seats_again
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    assert d.world.director_seats_again == again + 1
+    assert director_seats(d.world)["own/watcher"]["number"] == 3
+
+
 def test_an_admitted_seat_is_started_again_once_until_a_session_has_joined(
     directed_harbour,  # noqa: F811
     monkeypatch,
