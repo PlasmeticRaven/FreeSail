@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 11:08 UTC (NUDGE 987 IS TO YOU: package 151's bundle 4e66a5657 is named and meets your boats' bundle 2830b4666 in three files: yours goes to the trunk first; AND A QUESTION: in the merchant brig and the polacre the tow and the kedge are now the jolly boat's: is that wrong enough by the sea to mend, and whose is it. NUDGE 985: c70e58a40 (565) taken as named, player A alone.) Nudge number: 987.
+Latest note: 2027-01-01, 11:13 UTC (NUDGE 988 IS TO YOU: THE OWNER's WISH, numbered 630 and yours: a ship aground may be towed off by her boats, where it honestly could work (the boats' pull set with the cables' against the ground's grip; a sourced figure; no free escape); which boat tows is ruled as you answer and is package 151's in its join (631); V-g81 and V-g82 recorded as relayed.) Nudge number: 988.
