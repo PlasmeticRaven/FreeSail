@@ -2857,9 +2857,10 @@ class World:
 
     def _tick_weather_minute(self) -> None:
         """The minute's sky and glass, where the world keeps systems; another hull's are those
-        of her own place (`weather_of`), and no line of the weather's is in her log."""
+        of her own place (`weather_of`). No line of the weather's is in her log, nor comes into it
+        late: a change is an old one when she is followed again."""
         if not self.is_followed:
-            self.conditions = self.weather_of(self.own)
+            self.conditions = self._last_conditions = self.weather_of(self.own)
             return
         if self.systems is not None:
             self._tick_weather()

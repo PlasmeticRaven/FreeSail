@@ -182,7 +182,7 @@ def test_one_rain_aboard_in_the_boat_for_the_ship_beside_her_and_with_the_brig_f
     assert w.own is ship and _rain(w.conditions)
     w.follow("Betsey")
     w.run(60)
-    assert w.own is brig.crew and _rain(w.conditions)
+    assert w.own is brig.crew and _rain(w.conditions) and _rain(ship.conditions)
 
 
 def test_a_consort_has_the_weather_of_her_own_place_and_not_ours(far_from_the_start):
@@ -289,3 +289,39 @@ def test_a_game_begun_in_the_rain_has_none_of_it_nine_hours_on():
     assert w.conditions.visibility_nm > 3.0
     assert ship.lookout.made_out(brig.id) is not None
     assert w.own.lookout.made_out(brig.id) is not None
+
+
+def test_a_ship_taken_command_of_after_a_passage_has_the_weather_of_her_place(far_from_the_start):
+    from freesail.world import command, knowledge
+    from freesail.world.movement import put_aboard
+
+    w = far_from_the_start
+    brig = w.vessels.find("Betsey")
+    w.follow("Betsey")
+    w.follow("the ship")
+    person = knowledge.players_person(w)
+    command.give(w, brig, person, by="the test")
+    put_aboard(w, person, brig.crew, "quarterdeck", by="the boat")
+    command.take_up(w, person, brig.crew)
+    w.run(600)
+    assert w.own is brig.crew is w.players and w.first_hull is not w.own
+    assert _rain(w.conditions)
+    assert w.wind.base_direction == pytest.approx(units.deg_to_rad(90.0))
+
+
+def test_rain_that_came_while_he_was_away_is_not_said_to_set_in_as_he_comes_aboard(in_a_fog):
+    w = in_a_fog
+    w.scenario.sky = None
+    w.run(60)
+    ship = w.own
+    w.submit("go to the launch")
+    w.run(60)
+    ship.scenario.sky = {"sky": "dark and gloomy", "weather": "rain", "visibility": "a mile"}
+    w.run(1200)
+    assert w.own is not ship and ship.conditions.weather == "rain"
+    before = len(ship.log)
+    w.submit("come alongside")
+    w.run(600)
+    assert w.own is ship
+    came = [e.text for e in list(ship.log)[before:] if e.kind in ("weather.change", "weather.sky")]
+    assert came == []
