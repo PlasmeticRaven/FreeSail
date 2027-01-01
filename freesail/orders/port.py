@@ -240,6 +240,35 @@ def _no_such_ship(world: Any, name: str) -> None:
     )
 
 
+def _another_goes(world: Any, ports: Any, phrase: str) -> None:
+    """`send the cutter ashore` where it is the launch that goes, for one boat stands for all in
+    the errands of the script (the owner, 5 December 2026): the log says so, and how the one
+    named is had. It was said nowhere, and the launch came back from it."""
+    from freesail.core.events import Severity
+    from freesail.world import boats
+
+    m = re.match(r"send (?:the|a) (.+?)(?: ashore\b.*| (?:to|for|with)\b.*)?$", phrase.lower())
+    goes = ports.boat_spec()
+    if m is None or m[1] in ("boat", "boats") or goes is None:
+        return
+    named = boats.boat_named(world.own, m[1])
+    if named is goes:
+        return
+    name = f"{goes.name[:1].upper()}{goes.name[1:]}"
+    how = (
+        f"She carries no {m[1]}."
+        if named is None
+        else f"'go to {named.name}' takes {named.name} out manned."
+        if getattr(named, "file", None)
+        else ""
+    )
+    world.record(
+        Severity.ROUTINE,
+        "boat.stands",
+        f"{name} goes: she stands for all her boats in an errand. {how}".strip(),
+    )
+
+
 def _boat_to_ship(
     world: Any, phrase: str, rest: str
 ) -> tuple[Any, list[Any], list[Any], dict[str, Any]] | None:
@@ -650,12 +679,14 @@ def execute(ship: Any, order: Order) -> Result:
                 text, data = ports.send_hands_home(target, carrying, fetching, said=said)
             else:
                 text, data = ports.send_boat_to(target, carrying, fetching, said=said)
+            _another_goes(world_of(ship), ports, phrase)
             return (
                 "evolution.started",
                 text,
                 {"verb": verb, "level": 1, "subjects": ["the boat"]} | data,
             )
         text, data = ports.send_boat(words)
+        _another_goes(world_of(ship), ports, phrase)
         return (
             "evolution.started",
             text,

@@ -92,6 +92,45 @@ def _at_quarters(ship: Any) -> None:
         raise OrderError("The company is not at quarters: 'beat to quarters' first.")
 
 
+# the words of `lay her aboard` that name no sail: the ship engaged, or as `her_to_fight` has it
+HER = ("her", "him", "the enemy", "the chase", "the mark")
+
+
+def whom_to_board(ship: Any, world: Any, words: str | None, given: bool = True) -> Any:
+    """The sail in sight herself that `lay her aboard` is given of, as the guns find theirs, never
+    one of two that could be meant alike, for it is asked which (carried fault 565): by the words
+    that name her (`Lookout.meant`), or with none the ship the guns are laid on, and with no ship
+    engaged `Lookout.her_to_fight`'s rule. None where no lookout is kept, where words name none
+    that may be fought, or a ship of ours by her name: the chase then answers for them. Not
+    `given`, the words are read and no order is (`Lookout.meant`)."""
+    from freesail.combat.guns import battery_of
+
+    lookout = getattr(world, "lookout", None)
+    if lookout is None:
+        return None
+    said = " ".join(str(words or "").lower().split())
+    mark = getattr(battery_of(ship), "target", None)
+    if said and said not in HER:
+        if lookout.ours_so_called(said, world):
+            return None
+        asked, sail = lookout.meant(said, world, mark, given)
+        if sail is None and not asked and lookout.sails_named(said, world, True):
+            asked = (
+                "She has struck her colours, and is not to be boarded: 'take possession of her' "
+                "sends an officer to her."
+            )
+    else:
+        asked, sail = lookout.her_to_fight(world, None if said == "the chase" else mark)
+        if sail is None and not asked and any(s.seen_as == "sail" for s in lookout.sightings):
+            asked = (
+                "No enemy is made out to lay aboard: name the sail to board her ('lay her aboard: "
+                "the brig')."
+            )
+    if asked:
+        raise OrderError(asked)
+    return sail
+
+
 def execute(ship: Any, order: Order) -> Result:
     from freesail.combat import boarding
     from freesail.combat.small_arms import kit_of, marines_of, musketry_of, small_arms_count
@@ -206,14 +245,15 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "lay her aboard":
         from freesail.orders import navigation
 
-        # the chase in hand is kept, else the nearest stranger: the mark engaged is she in
-        # an action (the lookout's name for her is no mark of his to find by)
         which = order.object or None
+        sail = whom_to_board(ship, world, which)  # she herself, and never words for her again
         chase = replace(order, verb="give chase", verb_phrase="give chase", object=which)
-        kind, text, more = navigation.execute(ship, chase)
+        kind, text, more = navigation.execute(ship, chase, sail)
         ship.extra["laying_aboard"] = int(world.clock.tick)  # and by no order refused
+        from freesail.orders.gunnery import told_apart
+
         text = (
-            "To lay her aboard: "
+            f"To lay her aboard{told_apart(ship, str(more.get('id') or ''))}: "
             + text
             + " (The helm closes her to pistol shot and under; 'grapple her' within thirty metres.)"
         )

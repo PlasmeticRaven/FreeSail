@@ -228,11 +228,10 @@ def ship_drawing(world: Any) -> dict[str, Any] | None:
     2026-11-12, note 6: the page drew his first ship's rig with the state of the one he was
     aboard): her graph (`queries.ship_graph`); or her name and the words that say why she is
     not drawn as she stands (`undrawn`): a hull asleep (her sails as her ship is rigged, not
-    as they are set; the words say she is not seen closely enough), a boat under oars, a
-    hull with no spars standing; None where the world has no ship file (the point ship, an
-    observer's view)."""
-    from freesail.world.boats import is_boat
-
+    as they are set; the words say she is not seen closely enough), a hull with no spars
+    standing; None where the world has no ship file (the point ship, an observer's view). A
+    manned boat is a hull as any other, her mast and her lug in her file, and is drawn as one
+    (the owner, 1 January 2027: in his boat the view was blank, under sail and under oars)."""
     hull = getattr(world, "own", None)
     ship = getattr(world, "ship", None)
     if ship is None or not hasattr(ship, "spars"):
@@ -240,8 +239,6 @@ def ship_drawing(world: Any) -> dict[str, Any] | None:
     name = str(getattr(ship, "name", "") or "")
     if hull is not None and getattr(hull, "awake", True) is False:
         undrawn = "she is not seen closely enough to draw her sails as they are set"
-    elif is_boat(world):
-        undrawn = "a boat under oars, with no rig to draw"
     elif not ship.spars:
         undrawn = "no spar of hers is standing; there is nothing aloft to draw"
     else:
@@ -312,6 +309,10 @@ class Driver(FaultKeeper):
         self.eased: dict[str, Any] | None = None
         self.desk: Any = None  # the agent API's stations (`agent_routes`), when mounted
         self.running = False
+        # how often anybody but the desk has set the clock (the owner's hold and go, a count
+        # of ticks run by hand, another game taken up): a hold of the desk's that ends gives
+        # the clock back as it ran only where nobody has said anything since (`Desk._hold_for`)
+        self.clock_said = 0
         self.lock = threading.RLock()
         # the folders the server reads and writes files in (package 115, part A); the app
         # gives its own (`create_app`: the saves place, the player's scenarios place)
@@ -481,16 +482,20 @@ class Driver(FaultKeeper):
             self._follow_log()
             self.emit_snapshot()
 
-    def _follow_log(self) -> None:
+    def _follow_log(self, before: int | None = None) -> None:
         """The log the pages show is the followed hull's (package 84, step 10; 82's §11):
         `follow`, `go to the boat` and `come alongside` move it, and the listener moves
         with it, else the player's orders, refusals and answers never reach the pages (the
-        owner's finding of 2026-10-31, at the console first)."""
+        owner's finding of 2026-10-31, at the console first). Moved by the game in a tick (his
+        boat lost under him, or hoisted in), what the other log said in it, since the tick
+        `before`, is shown as well: that he was lost with her, and who commands now."""
         log = self.world.log
         if log is not self._log:
             self._log.unsubscribe(self._on_event)
             log.subscribe(self._on_event)
             self._log = log
+            for e in log.since(before) if before is not None else ():
+                self._on_event(e)
 
     def held_for(self) -> str | None:
         """In lockstep, the station whose door has the floor, which the clock waits for."""
@@ -538,13 +543,15 @@ class Driver(FaultKeeper):
 
     # -- commands -----------------------------------------------------------
 
-    def hold(self) -> None:
+    def hold(self, by_desk: bool = False) -> None:
         with self.lock:
+            self.clock_said += 0 if by_desk else 1
             self.running = False
             self.emit_snapshot()
 
-    def go(self) -> None:
+    def go(self, by_desk: bool = False) -> None:
         with self.lock:
+            self.clock_said += 0 if by_desk else 1
             if self._stopped():
                 self._say_fault()  # a tick was left part-way: the clock goes on no more
                 return
@@ -668,6 +675,7 @@ class Driver(FaultKeeper):
     def tick(self, n: int) -> None:
         """Advance n ticks now, then hold."""
         with self.lock:
+            self.clock_said += 1
             self.running = False
             if self._stopped():
                 self._say_fault()
@@ -1038,12 +1046,13 @@ class Driver(FaultKeeper):
         for _ in range(n):
             if self.held_for() is not None:
                 break  # lockstep: the World waits for the door that has the floor
+            before = int(self.world.clock.tick)
             try:
                 self.world.tick()
             except Exception as e:  # noqa: BLE001  (kept, written and said)
                 self._held_by(e)
                 break
-            self._follow_log()
+            self._follow_log(before)
             self._ticks_since_snapshot += 1
             if self._alarm is not None:
                 self._station_heard()  # the alarm's easing says it; a station's is past
@@ -1075,6 +1084,12 @@ class Driver(FaultKeeper):
         return owed
 
     # -- the clock held by a fault (`core.fault`; `console.FaultKeeper`) ----------------
+
+    def _held_by(self, error: BaseException) -> None:
+        """As the console's; and counted among those who have set the clock (`clock_said`): a
+        hold of the desk's that ends does not set going a clock that a fault has stopped."""
+        self.clock_said += 1
+        super()._held_by(error)
 
     def _fault_folder(self) -> Path:
         return self.places.saves
@@ -1129,6 +1144,7 @@ class Driver(FaultKeeper):
         API's seats of the old game are left to the desk, which seats anew in a game it
         did not seat them in (`remote.Desk.station`); the doors ask again."""
         with self.lock:
+            self.clock_said += 1
             self.running = False
             old = self.world
             if self._on_event in self._log._subscribers:
@@ -1657,6 +1673,15 @@ def create_app(
         driver.lock, lambda: driver.world, changed=driver.emit_snapshot, **options
     )
     driver.desk = router.desk  # type: ignore[attr-defined]
+    # the director's stand-down gives a station its last word with the clock held (carried
+    # fault 519): the desk holds this driver's clock, and is tended by it
+    router.desk.clock = (  # type: ignore[attr-defined]
+        lambda: driver.hold(by_desk=True),
+        lambda: driver.go(by_desk=True),
+        lambda: bool(driver.running),
+        lambda: int(driver.clock_said),
+    )
+    driver.on_tend(router.desk.tend_stand_downs)  # type: ignore[attr-defined]
     app.include_router(router)
     app.include_router(shelf_routes(driver.lock, lambda: driver.world))  # package 33d
     app.include_router(mark_routes(driver))  # package 37n: the chart's pencil
@@ -1693,6 +1718,7 @@ def create_app(
     driver.places = Places(saves_dir or SAVES_DIR, harbour.scenarios_place)
     harbour.places = driver.places
     app.state.harbour = harbour
+    driver.desk.no_game = harbour.no_game  # type: ignore[attr-defined]
     # the address the game was started to answer at, fixed for the life of the server:
     # the harbour reads it where a door is only for a game served to this machine alone
     harbour.served_hosts = tuple(h for h in hosts if h)
@@ -2165,10 +2191,37 @@ def last_words(driver: Any, hurry: threading.Event | None = None) -> bool:
     return True
 
 
+def keep_what_is_unsaved(driver: Any) -> str:
+    """The owner's Ctrl-C where no station was asked, whose standing down saves the game: what has
+    been played since the last save is saved first, as the game saves itself (`own_save_path`, and
+    never over another game's), and the console says where. It ended without a word, where the
+    page's own ending asks first; nineteen minutes of play went (carried fault 605). The save's
+    path, or "" for nothing played, nothing unsaved, or a disk that would not take it (said)."""
+    folder = getattr(getattr(driver, "desk", None), "saves_dir", None)
+    if folder is None:
+        return ""
+    from freesail.agents.remote import _save_in
+
+    with driver.lock:
+        if not driver.world.clock.tick or driver.unsaved(stations_saved=True) is None:
+            return ""
+        driver.hold()
+        try:
+            path = _save_in(folder, say_to_terminal, driver.world, "the owner's exit from the game")
+        except OSError as e:
+            say_to_terminal(f"FreeSail: the game could not be saved to {folder} ({e}).")
+            return ""
+        if not Path(path).exists():
+            return ""
+        driver._mark_kept("saved")
+        return path
+
+
 @contextlib.contextmanager
 def _last_words_first(app: FastAPI) -> Iterator[None]:
-    """While the server runs: the first Ctrl-C gives the stations their last word (`last_words`)
-    and then ends the server as it always did; a second ends it at once, the game's save as the
+    """While the server runs: the first Ctrl-C gives the stations their last word (`last_words`),
+    or with none to ask saves what is not saved (`keep_what_is_unsaved`), and then ends the server
+    as it always did; a second ends it at once, the game's save as the
     stations are stood down excepted, which is waited for (VERDICT-50 of the door's reader: a save
     of some seconds was lost to a second Ctrl-C). The runner's own handling is put back after."""
     import uvicorn
@@ -2191,9 +2244,10 @@ def _last_words_first(app: FastAPI) -> Iterator[None]:
         def then_end() -> None:
             # beside the event loop, which goes on answering the stations meanwhile
             try:
-                last_words(driver, hurry)
+                if not last_words(driver, hurry):
+                    keep_what_is_unsaved(driver)
             except Exception as e:  # noqa: BLE001  (the exit hangs on nothing of the stations')
-                say_to_terminal(f"FreeSail: the stations could not be told of the exit ({e}).")
+                say_to_terminal(f"FreeSail: the exit's own work could not all be done ({e}).")
             finally:
                 if not server.should_exit:
                     handle(server, sig, frame)

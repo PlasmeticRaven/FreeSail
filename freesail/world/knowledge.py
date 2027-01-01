@@ -141,13 +141,15 @@ class Senses:
     """What a person perceives where he is: the set of his senses (`tokens`), his spot as
     66 has it (`spot`: ("aboard", hull, place), ("ashore", port, place), ("boat", hull)),
     his place's id aboard (`place`, "" elsewhere), the person himself (None for a station
-    bound to nobody) and whether he is asleep."""
+    bound to nobody), whether he is asleep, and the manned boat he is in by her name (`boat`,
+    "" in any other hull), which has no quarterdeck for him to be on."""
 
     tokens: frozenset[str]
     spot: tuple[str, ...] = ()
     place: str = ""
     person: Any = None
     asleep: bool = False
+    boat: str = ""
 
     @property
     def everything(self) -> bool:
@@ -164,6 +166,8 @@ class Senses:
             return "ashore"
         if self.spot and self.spot[0] in BOATS:
             return BOAT_WORDS[self.spot[0]]
+        if self.boat:
+            return f"in {self.boat}"
         if self.place:
             return place_words(self.place)
         return "aboard"
@@ -210,10 +214,20 @@ def senses_of(world: Any, person: Any) -> Senses:
         return Senses(frozenset({ASLEEP}), spot, place, person, asleep=True)
     if spot and spot[0] == "aboard" and len(spot) == 3:
         place = str(spot[2])
-        return Senses(senses_of_place(place), spot, place, person)
+        return Senses(
+            senses_of_place(place), spot, place, person, boat=_boat_called(world, spot[1])
+        )
     if spot and spot[0] == "ashore":
         return Senses(frozenset({ASHORE}), spot, "", person)
     return Senses(senses_of_place(spot[0] if spot else "boat"), spot, "", person)
+
+
+def _boat_called(world: Any, hull_id: str) -> str:
+    """The name of the manned boat a hull is ("the Amazon's launch"); "" for a ship."""
+    from freesail.world.movement import hull_name, hull_of, is_boat_hull
+
+    hull = hull_of(world, hull_id)
+    return hull_name(hull) if is_boat_hull(hull) else ""
 
 
 def station_senses(world: Any, station: str, person: Any = None) -> Senses:
@@ -579,6 +593,18 @@ def _is_captain(world: Any, person: Any) -> bool:
         return False
 
 
+_GIVES_A_WORD = re.compile(r"^(?:say|tell|ask)\b", re.I)
+
+
+def gives_a_word(e: Any) -> bool:
+    """Whether a line is that of the order by which somebody spoke ("Order: tell the master ...").
+    It holds the words whole, and was read on deck wherever they were said (carried fault 524: by
+    this line, and by the word's own, an officer on deck was shown the talk in the cabin)."""
+    if not str(getattr(e, "kind", "") or "").startswith("order."):
+        return False
+    return _GIVES_A_WORD.match(str((getattr(e, "data", None) or {}).get("order") or "")) is not None
+
+
 def reaches(world: Any, senses: Senses, e: Any) -> bool:
     """Whether a line of the log reaches a person with these senses (the design's §4),
     for every kind but the words (66's kinds, whose hearing the harness applies). A line
@@ -589,6 +615,8 @@ def reaches(world: Any, senses: Senses, e: Any) -> bool:
     if senses.everything:
         return True
     kind = str(getattr(e, "kind", "") or "")
+    if gives_a_word(e):
+        return False  # its words are the word's own line's, for whoever heard it
     cls = reach_of(kind)
     data = getattr(e, "data", None) or {}
     if cls == "reader":
@@ -969,10 +997,9 @@ def players_person(world: Any) -> Any:
     hull = player_hull(root)
     if hull is None:
         return None
-    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.agent import CAPTAIN, holds_now
 
-    held = (getattr(hull, "agents", None) or {}).get(CAPTAIN)
-    if held is not None and not held.agent.released:
+    if holds_now((getattr(hull, "agents", None) or {}).get(CAPTAIN)):
         return None  # a model holds her captain's station: the owner looks on
     as_hull = getattr(root, "as_hull", None)
     try:
@@ -1202,6 +1229,27 @@ def hears(world: Any, senses: Senses, e: Any, station: str = "captain") -> bool:
     return within_hearing(said, senses.spot)
 
 
+def was_heard(e: Any, station: str, since: int = 0) -> bool:
+    """Whether a station heard a line's words as they were said, for the log read back afterwards
+    (`tools.read_log`; carried fault 524: it gave an officer every word of the captain's private
+    talk). By what the line says of its hearers, and never by where anybody stands now. True for a
+    line that is no word between people, and for one from before such lines named their hearers.
+    `since`: when the station was last taken; what was said before that on the open deck is read
+    as it was."""
+    kind = str(getattr(e, "kind", "") or "")
+    data = getattr(e, "data", None) or {}
+    actor = str(getattr(e, "actor", "") or "").split(" (", 1)[0].removeprefix("the ")
+    if gives_a_word(e):
+        return actor == station
+    if kind not in WORD_KINDS or "heard_by" not in data:
+        return True
+    parties = (data.get("speaker"), data.get("station"), data.get("to"), actor)
+    if station in parties or station in (data.get("heard_by") or ()):
+        return True
+    said = data.get(SAID_AT) or ()
+    return e.tick < since and len(said) == 3 and said[0] == "aboard" and said[2] in HAIL_DECK
+
+
 def _station_listed(world: Any, station: str) -> bool:
     """Whether a word's named hearers (`heard_by`) can name this station: the stations held
     are what every writer of the list walks (`hearing.stations_everywhere`, `_stations_held`:
@@ -1302,9 +1350,10 @@ def _heard_where_said(world: Any, kind: str, data: dict[str, Any], spot: Any) ->
         if data.get("hail"):
             # a hail carries over her own deck, and no further (`orders.stations`)
             return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in HAIL_DECK
-        if said[:1] == ("aboard",) and said[2:3] == ("masthead",):
-            # the masthead's hail: her open deck and the masthead, of her hull only
-            near = earshot("quarterdeck") | {"masthead"}
+        aloft = ("masthead", "tops") if kind == "person.spoke" else ("masthead",)
+        if said[:1] == ("aboard",) and said[2:3] and said[2] in aloft:
+            # a hail from aloft: her open deck and where he is, of her hull only
+            near = earshot("quarterdeck") | earshot(said[2]) | {said[2]}
             return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in near
         return within_hearing(said, spot)
     # a line written before the speaker's side was (a save's): read by what it says of him

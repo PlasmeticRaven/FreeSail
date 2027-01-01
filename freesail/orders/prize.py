@@ -202,7 +202,12 @@ def sail_words(verb: str, words: str) -> str:
     return _prisoners_from(words)[1] if verb == "take the prisoners aboard" else words
 
 
-def _boat_ready(world: Any) -> None:
+def _boat_ready(world: Any, mark: Any = None) -> None:
+    """Her boat to hand for what crosses to the `mark`, and a sea she can live in
+    (`boats.refuse_the_sea`, as every boat put on the water is asked); nothing is asked of the
+    sea where the two lie grappled, for her people step over the rail."""
+    from freesail.world.boats import refuse_the_sea
+
     dealings = getattr(world, "dealings", None)
     boat = getattr(dealings, "boat", None)
     if boat is None:
@@ -212,6 +217,8 @@ def _boat_ready(world: Any) -> None:
     if getattr(boat, "away", False):
         name = str(getattr(boat, "boat_name", "the boat") or "the boat")
         raise OrderError(f"{name[:1].upper()}{name[1:]} is away; wait for her.")
+    if str((world.ship.extra or {}).get("grappled_to") or "") != str(getattr(mark, "id", "")):
+        refuse_the_sea(world, world.own, dealings.boat_spec(), errand=True)
 
 
 def as_said(text: str | None, words: str) -> str:
@@ -266,7 +273,7 @@ def execute(ship: Any, order: Order) -> Result:
                 f"The {_called(world, mark, words)} lies {d:.1f} miles off, beyond a boat's pull "
                 f"({BOAT_BETWEEN_NM:g} mile); close her first."
             )
-        _boat_ready(world)
+        _boat_ready(world, mark)
         rec = P.possess(world, own, mark, by="taken possession of", said=False)
         return (
             "prize.taken",
@@ -279,7 +286,7 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "take the prisoners aboard":
         n, rest = _prisoners_from(words)
         prize = _our_prize(world, rest, verb)
-        _boat_ready(world)
+        _boat_ready(world, prize)
         took = P.take_prisoners_aboard(world, own, prize, n, said=False)
         if took == 0:
             raise OrderError(
@@ -297,7 +304,7 @@ def execute(ship: Any, order: Order) -> Result:
             raise OrderError(f"The {_called(world, prize, words)} is no prize of ours.")
         if _distance_nm(world, prize) > BOAT_BETWEEN_NM:
             raise OrderError(f"The {prize.name} lies beyond a boat's pull; close her first.")
-        _boat_ready(world)
+        _boat_ready(world, prize)
         how = "burnt" if verb == "burn the prize" else "scuttled"
         text = P.burn(world, own, prize, how=how, said=False)
         return "prize.burnt", text, {"verb": verb, "level": 1, "prize": str(prize.id), "how": how}
