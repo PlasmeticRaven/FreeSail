@@ -200,9 +200,33 @@ def _first_hull_given_up(world: Any) -> None:
         pass
 
 
+def _carriages_given(world: Any) -> None:
+    """Each set of guns of a ship, saved before a set said how its carriages are finished (the
+    owner's V-g80, 1 January 2027), is given what her file says of it now, by its name. It is how
+    they are drawn and nothing else, so there is nothing to tell."""
+    from freesail.ship.loader import load_spec
+
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        fits = dict(getattr(getattr(spec, "armament", None), "fits", None) or {})
+        sets = [*fits.values(), getattr(ship, "fit_spec", None)]
+        without = [f for f in sets if f is not None and getattr(f, "carriages", None) is None]
+        if not without:
+            continue
+        try:
+            filed = load_spec(spec.source).armament
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        for f in without:
+            now = filed.fits.get(f.name) if filed is not None else None
+            if now is not None and now.carriages is not None:
+                f.carriages = now.carriages
+
+
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
     _scenarios_given(world)
+    _carriages_given(world)
     _captains_given(world)
     _business_given(world)
     _boats_given(world)

@@ -778,6 +778,9 @@ class Harness:
     # replay: our officer, who goes into a prize with his seat, before the next who has our watch
     # (`restore`; the lead's nudges 529 and 530)
     _waits_as: str = ""
+    # the name a taken captain's is kept by in her `agents`, beside the prize master's, who has the
+    # station (`prizes._taken_captains_seat`; carried fault 504); "" for every other
+    _kept_as: str = ""
     # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
@@ -1190,6 +1193,8 @@ class Harness:
         if cap is None:
             return
         a = self.agent
+        if self._kept_as and a.released:
+            return  # let go, and a prize master has her since: it says nothing of who has her
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
         told = cap.her_captain_is_back()
