@@ -1238,7 +1238,7 @@ def test_a_captain_the_game_holds_is_spoken_for_from_where_he_stands(ships):
     )
     assert done.startswith("Done: Mr Bradley spoke on the quarterdeck") and "an answer" not in done
     assert [e.text for e in heard] == [
-        "Mr Bradley, the master, on the quarterdeck: Good day to you."
+        "Mr Bradley, the master of the Nancy, on the quarterdeck: Good day to you."
     ]
     assert w.submit("send the boat to the Nancy with Mr Bradley").kind == "order.accepted"
     until(lambda: man.where == "boat")

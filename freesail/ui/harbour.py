@@ -607,6 +607,29 @@ JOB_REFUSED_WORDS = (
 REPORT_WAIT_S = 90.0
 
 
+# A door's program started so that it HEARS the harbour's Ctrl-C (carried fault 640). A process
+# whose own Ctrl-C is ignored hands that on to every program it starts: so does any job a
+# shell starts in the background, and so would a harbour started that way. Its doors then
+# never heard the stop, were ended when the stop's wait ran out, and went without their last
+# line (a station's "released the station" among them). Where the harbour's own Ctrl-C is
+# ignored, the door's program is started through one line that takes the default back and
+# becomes the program (the same process, the same number); elsewhere it is started as it was.
+_HEARS_CTRL_C = (
+    "import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); "
+    "os.execvp(sys.argv[1], sys.argv[1:])"
+)
+
+
+def _hearing_ctrl_c(argv: list[str]) -> list[str]:
+    if sys.platform.startswith("win"):
+        return argv
+    try:
+        ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
+    except (ValueError, OSError):
+        ignored = False
+    return [sys.executable, "-c", _HEARS_CTRL_C, *argv] if ignored else argv
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -679,7 +702,7 @@ class Door:
                 self._job = _Job()
         try:
             self.proc = subprocess.Popen(
-                self.argv,
+                _hearing_ctrl_c(self.argv),
                 cwd=str(cwd),
                 stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -2010,7 +2033,20 @@ class Harbour:
     def _captains(world: Any) -> list[str]:
         """The other ships on the sea with a captain of their own (an intent or a free
         intent: a brain), by name: those whose captain's station a model's door may ask for
-        (the doors' `--ship`)."""
+        (the doors' `--ship`).
+
+        ONLY THOSE WHOSE NAME THE PLAYER's DECK HAS (`lookout.name_had`; carried fault 636):
+        the harbour's page draws a row for each, and it named an enemy under false colours
+        whom the lookout had only as "a frigate". Before the game's first second nothing has
+        been looked at and no ship is yet in anybody's company, so there a ship of the
+        player's own nation is listed (the tender a scenario gives is seated before the clock
+        runs), and no other. A ship not known by name is seated by the director's own order,
+        or by a door that names her by hand: the game admits or refuses that as it did."""
+        from freesail.world.lookout import name_had
+
+        deck = str(getattr(getattr(world, "own", None), "id", "") or "")
+        ours = str(getattr(getattr(world, "scenario", None), "nation", "") or "")
+        opening = int(getattr(getattr(world, "clock", None), "tick", 0) or 0) == 0
         out: list[str] = []
         vessels = getattr(getattr(world, "vessels", None), "vessels", None) or []
         own = getattr(getattr(world, "vessel", None), "id", None)
@@ -2020,7 +2056,10 @@ class Harbour:
             if own is not None and getattr(v, "id", None) == own:
                 continue
             name = str(getattr(v, "name", "") or "")
-            if name and name not in out:
+            known = name_had(world, v, deck) or (
+                opening and bool(ours) and str(getattr(v, "nation", "") or "") == ours
+            )
+            if name and name not in out and known:
                 out.append(name)
         return out
 

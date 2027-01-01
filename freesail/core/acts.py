@@ -55,6 +55,7 @@ import dataclasses
 import functools
 import importlib
 import re
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -117,6 +118,22 @@ def acting_station(world: Any) -> str:
     """The station acting now ("" when none is)."""
     f = _frames(world)
     return f[-1].station if f else ""
+
+
+# A replay by the acts, while it runs on this thread: what gives a station's acts INSIDE the
+# World's tick (`core.replay.run`); nothing in play.
+_IN_THE_TICK = threading.local()
+
+
+def stood_down_in_the_tick(hull: Any, station: str) -> None:
+    """The World has stood a station down inside its own tick (the minute's keeping of the
+    director's seats, `world.seats.enforce`). In play the station's lines were written there
+    and then. A replay by the acts gives a station's acts between two ticks, so they came
+    after whatever else that tick wrote (carried fault 632: a seat of hours that ends on a
+    bell: the bell, and then the stand-down). Here the replay gives them where they came."""
+    give = getattr(_IN_THE_TICK, "give", None)
+    if give is not None:
+        give(hull, station)
 
 
 def hull_id_of(world: Any) -> str:

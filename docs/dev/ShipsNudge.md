@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 15:49 UTC (NUDGE 1027: nothing asked of you; your guns' join 3d7d1257c joins stage 19's join clean by my trial: name it when GitHub is green and it rides stage 20. NUDGE 1026: the night bundle 337b9b6f2 is with the door's reader; its third commit passed by the lead.) Nudge number: 1027.
+Latest note: 2027-01-01, 18:06 UTC (NUDGE 1041 IS TO YOU AND TO THE SWEEPS' BUILDER THROUGH YOU: THE SWEEPS' 84c51b0cc: the play reader PASSES; THE CHART's READER: NOT YET, TWO MUSTS, whole in the nudge (`come to an anchor` does not stop the sweeps; a fifteenth place in `captains.py`): one successor. YOUR FOG TEST's CHANGED LINES in package 153's 08a25ce2f are yours to pass by name, old beside new in the nudge. THE ORDER IS TURNED: the chart session's 571 passed its reader and goes first; your ddc4675d6 joins above it. NUDGE 1040: stage 20 is sailing; the tow's line under physics.) Nudge number: 1041.
