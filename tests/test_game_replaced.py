@@ -20,6 +20,7 @@ from test_mcp_server import WEIGHTS, Game, frigate_world  # noqa: E402
 from freesail.agents import consent, remote  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
+from freesail.agents.fake import Fake  # noqa: E402
 from freesail.agents.model import Reply, ToolCall  # noqa: E402
 from freesail.agents.remote import DeskError, GameClient, GameError  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
@@ -669,3 +670,24 @@ def test_the_old_games_door_may_still_go(s):
     s.b.close()
     with pytest.raises(DeskError):
         s.desk.turns(OFFICER, key="not a key")
+
+
+def test_the_mark_is_of_the_door_that_has_the_key_now(tmp_path):
+    """A second program that was given the brief again has a key of its own, and the first has the
+    station no more; and one seated there by no door has none."""
+    s = Seated(tmp_path)
+    b, _ = s.program()
+    assert BRIEF in read_whole(b, b.serve("take_up", {"word": "not the word"}))
+    path = tmp_path / "mine.json"
+    replay.save_to_file(s.g.world, path)
+    g = _started_again(s, tmp_path, path, "BY_TRANSCRIPT")
+    b.game.http = g.http
+    officer = g.driver.world.agents[OFFICER]
+    told: list[str] = []
+    s.b.tell_owner = told.append
+    _said_as_it_left("opt_out", {}, s.b.serve("opt_out", {}), told, RESTARTED)
+    assert not officer.agent.released
+    assert b.serve("opt_out", {"reason": "Enough."}) == _heard("opt_out", "")
+    assert officer.agent.released and officer.door_seal
+    officer.reseat(Fake([Reply()], loop=True), identity="another", door="runner")
+    assert officer.door_seal == ""
