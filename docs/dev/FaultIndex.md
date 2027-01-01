@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 112 | 91 | 51 | 36 | 136 |  | 426 |
-| IN HAND | 49 | 5 |  | 1 | 2 | 2 | 59 |
-| MENDED | 55 | 2 |  | 2 | 1 | 100 | 160 |
+| OPEN | 111 | 91 | 51 | 36 | 135 |  | 424 |
+| IN HAND | 47 | 5 |  | 1 | 2 | 2 | 57 |
+| MENDED | 58 | 2 |  | 2 | 2 | 100 | 164 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -570,7 +570,7 @@
 | 531 | "four cables" by the lookout is six by the trumpet: a hail refused, the reading not said to be an estimate | OPEN | package 153 (the faults of the owner's two long games), its group I (signals, and what wakes a captain), after the ships session's seven hashes are me | 8b |  | entry says (numbered by the lead, 31 December; the reader of the stations' road, the frigate cruise) |
 | 532 | `squadron: ... with A, B, C, bound for X` takes A alone and makes B and C the goal | OPEN | package 153 (the faults of the owner's two long games), its group H (the director's tools) | later |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
 | 533 | a French trader says she is bound for Falmouth in wartime | OPEN | package 153 (the faults of the owner's two long games), its group G (the world's ships and what they say) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the director's road, the Rochefort game) |
-| 534 | a night signal of guns alone is read though no gun was fired | OPEN | package 153 (the faults of the owner's two long games), its group I (signals), after the ships session's 98e3c772a is merged | later |  | entry says (numbered by the lead, 31 December; the ships session) |
+| 534 | a night signal of guns alone is read though no gun was fired | MENDED: be78ec4c, merged (the tenth merge, 3961c1a3f) | package 153 (the faults of the owner's two long games), its group I (signals), after the ships session's 98e3c772a is merged | later |  | entry says (numbered by the lead, 31 December; the ships session) |
 | 535 | a rules captain stove on rock never orders the leak stopped: she can founder at the pumps | OPEN | package 153 (the faults of the owner's two long games), its group D (the water in a ship) | 8b |  | entry says (numbered by the lead, 31 December; the drafter, from the ships session's note) |
 | 536 | "say to <person> ... him, ..." is taken for a hail to a ship and lost | OPEN | package 153 (the faults of the owner's two long games), its group C (what a typed address means) | 8b |  | entry says (numbered by the lead, 31 December; the readers of the player's roads of both games) |
 | 537 | a word between two stations beside the captain is not shown to the captain (taken as said on the quarterdeck) | MENDED: d73cbf4a, merged (the ninth merge, 91a074bc2) | package 153 (the faults of the owner's two long games), its group B (who hears a word, and where it was said) | 8b |  | entry says (numbered by the lead, 31 December; the reader of the player's road of the Rochefort game) |
@@ -618,7 +618,7 @@
 | 579 | a boxing off waits four to six minutes behind the catting and fishing of the anchor | OPEN | the chart session (its own hash, after 571) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, beside 571) |
 | 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
 | 581 | the pilot judges a berth by the chart's water and not by its rocks (she swings on to one) | OPEN | the chart session (with 579 or apart) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, with case 7's naming) |
-| 582 | a signal by guns of which none was fired is read by the other ship as four guns | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader, VERDICT-50, both trees) |
+| 582 | a signal by guns of which none was fired is read by the other ship as four guns | MENDED: be78ec4c, merged (the tenth merge, 3961c1a3f) | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader, VERDICT-50, both trees) |
 | 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | OPEN | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
 | 584 | a boat whose ship is gone: nobody in her commands her, nobody is told, and she can never be swamped | OPEN | package 151 (P1); the ships session (P2) | 8b |  | entry says (numbered by the lead, 1 January; package 151 and player A) |
 | 585 | `pull for the quay` takes the ground short of the shore mark at most ports (11 of 54 reach the quay) | OPEN | package 151 (P3); the chart session for landing places | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 54 ports) |
@@ -681,11 +681,11 @@
 | 642 | on GitHub's Windows a sleeping player's guess leaves one byte of the saved state different with a Fly and with none (one case of one test, once) | OPEN | the ships session (to try on Windows) | 8b |  | entry says (numbered 1 January 2027; GitHub's daily whole suite) |
 | 643 | a consent question already put at a second station stays open after a yes at the first | OPEN | nobody (beside the owner's question on what a leaving reaches) | 8b |  | entry says (numbered 1 January 2027; the door's reader; the trunk's) |
 | 644 | a chat that has left says `opt_out` again, for good, after another chat of its model took that station: the call is not taken and nothing is written | OPEN | nobody (the owner's question first) | 8b |  | entry says (numbered 1 January 2027; the officer's reader; the trunk's) |
-| 645 | the page takes her speed for knots and her leeway for degrees: the land slides at half her speed and leaps | IN HAND | the ships session (built, not named; the lead reads it) | 8b |  | entry says (numbered 1 January 2027; the view's builder and the ships session; the trunk's) |
+| 645 | the page takes her speed for knots and her leeway for degrees: the land slides at half her speed and leaps | MENDED: 15e1f132, merged (the tenth merge, 3961c1a3f) | the ships session (built, not named; the lead reads it) | 8b |  | entry says (numbered 1 January 2027; the view's builder and the ships session; the trunk's) |
 | 646 | nine tests of `tests/test_checkpoint_rulings.py` red on Python 3.13 (as told; not run by the lead) | OPEN | nobody (with the Python question) | beside the gates |  | entry says (numbered 1 January 2027; the view's builder) |
 | 647 | a light is seen through the land: `Chart.in_sight` asks nothing of the land between (the Longships through the Land's End) | OPEN | package 154 (the second step of sight across land; the owner's word first) | 8b |  | entry says (numbered 1 January 2027; the view's reader; the trunk's) |
 | 648 | a course given half a minute after a wear has begun takes her clean round and back, where a seaman would right the helm | OPEN | the chart session (after 571) | 8b |  | entry says (numbered 1 January 2027; the chart session) |
-| 649 | the harbour's list of captains shows a stranger to be lying (a false name given at a hail is not listed) | IN HAND | package 148 (the small commit above bb0cf2697) | 8b |  | entry says (numbered 1 January 2027; the door's reader; of bb0cf2697) |
+| 649 | the harbour's list of captains shows a stranger to be lying (a false name given at a hail is not listed) | MENDED: f09c2142, merged (the tenth merge, 3961c1a3f) | package 148 (the small commit above bb0cf2697) | 8b |  | entry says (numbered 1 January 2027; the door's reader; of bb0cf2697) |
 | 650 | `shape a course for Ushant` as she weighs at Falmouth is refused and she is ashore in 10 to 17 minutes (the trunk's; the owner's standard road) | IN HAND | the chart session (with 571's successor or its Falmouth bundle) | 8b |  | entry says (numbered 1 January 2027; the officer's reader, by play) |
 | 651 | a director's seat on the player's own ship ends when the player's person leaves her hull; the station goes on sampled under no seat and no budget (the trunk's, by reading; the owner's key) | IN HAND | package 148 | 8b |  | entry says (numbered 1 January 2027; found by package 151; not run on the trunk) |
 | 652 | a sentence laid among a station's notices at its stand-down is never read to its model (a death's, by reading; the trunk's) | IN HAND | package 148 (a question first; nothing built until the owner has its findings) | 8b |  | entry says (numbered 1 January 2027; found by package 151) |

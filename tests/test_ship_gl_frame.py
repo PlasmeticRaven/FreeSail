@@ -1021,10 +1021,11 @@ FETCHES_KEPT = """(() => {
     return given.apply(this, arguments);
   };
 })();"""
-# her snapshot taken again ten seconds on, at six knots through the water on her heading
+# her snapshot taken again ten seconds on, at three metres a second through the water, a tenth of
+# a radian to leeward of her heading
 TEN_SECONDS_ON = """() => {
   const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
-  s.tick += 10; s.ship.speed_through_water = 6; s.ship.leeway = 0;
+  s.tick += 10; s.ship.speed_through_water = 3; s.ship.leeway = 0.1;
   A.take(s);
 }"""
 
@@ -1032,8 +1033,16 @@ TEN_SECONDS_ON = """() => {
 def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_browser, gl_game):
     """Step 7: off Falmouth the page asks the game for the coast in sight and hands it to the
     view, turned by her heading and placed where it was read; as she runs, it is carried by her
-    own way through the water as served (ten seconds at six knots: 30.9 m astern), never by her
-    run over the ground. With `&coast=0` nothing is asked and none is drawn."""
+    own way through the water as served, in metres a second and in radians (ten seconds at three:
+    30 m, along the way she makes good), never by her run over the ground. It was taken for knots
+    and degrees: half her speed, and next to none of her leeway, and the land leapt to its place
+    at each reading. With `&coast=0` nothing is asked and none is drawn."""
+    from freesail.api import queries
+
+    dyn = gl_game.world.ship.dyn
+    served = queries.snapshot(gl_game.world)["ship"]
+    assert served["speed_through_water"] == pytest.approx(math.hypot(dyn.u, dyn.v))
+    assert served["leeway"] == pytest.approx(math.atan2(dyn.v, dyn.u), abs=0.02)
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         pg.wait_for_function("() => window.FreeSailApp.coastDrawn() !== null", timeout=60_000)
@@ -1046,8 +1055,9 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
         assert drawn["at"] == pytest.approx([0.0, 0.0], abs=1e-6)
         pg.evaluate(TEN_SECONDS_ON)
         carried = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
-        assert carried["at"] == pytest.approx([-10 * 6 * 1852 / 3600, 0.0], abs=1e-6)
-        # held to the ground, an anchor down, the six knots are the stream's: the land stands
+        run = [-30 * math.cos(0.1), -30 * math.sin(0.1)]
+        assert carried["at"] == pytest.approx(run, abs=1e-6)
+        # held to the ground, an anchor down, the way is the stream's: the land stands
         pg.evaluate(TEN_SECONDS_ON.replace("A.take(s)", "s.ship.held = true; A.take(s)"))
         stood = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
         assert stood["at"] == pytest.approx(carried["at"], abs=1e-6)

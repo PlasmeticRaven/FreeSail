@@ -620,14 +620,28 @@ _HEARS_CTRL_C = (
 )
 
 
-def _hearing_ctrl_c(argv: list[str]) -> list[str]:
-    if sys.platform.startswith("win"):
+def _hearing_ctrl_c(
+    argv: list[str], env: dict[str, str] | None = None, cwd: Any = None
+) -> list[str]:
+    if sys.platform.startswith("win") or not argv:
         return argv
     try:
         ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
     except (ValueError, OSError):
         ignored = False
-    return [sys.executable, "-c", _HEARS_CTRL_C, *argv] if ignored else argv
+    if not ignored:
+        return argv
+    # A program that is not there is started as it was, so that the start is refused in
+    # words as it was (the door's reader's finding: through the line above it "started" and
+    # ended with a traceback of that line's own). Found as the start itself would find it:
+    # a bare name on the path the program is given, a path from where it is started.
+    prog = str(argv[0])
+    if os.sep in prog or (os.altsep and os.altsep in prog):
+        there = os.path.join(str(cwd), prog) if cwd is not None else prog
+        found = os.path.isfile(there) and os.access(there, os.X_OK)
+    else:
+        found = shutil.which(prog, path=os.pathsep.join(os.get_exec_path(env))) is not None
+    return [sys.executable, "-c", _HEARS_CTRL_C, *argv] if found else argv
 
 
 class Door:
@@ -702,7 +716,7 @@ class Door:
                 self._job = _Job()
         try:
             self.proc = subprocess.Popen(
-                _hearing_ctrl_c(self.argv),
+                _hearing_ctrl_c(self.argv, env, cwd),
                 cwd=str(cwd),
                 stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -2035,18 +2049,36 @@ class Harbour:
         intent: a brain), by name: those whose captain's station a model's door may ask for
         (the doors' `--ship`).
 
-        ONLY THOSE WHOSE NAME THE PLAYER's DECK HAS (`lookout.name_had`; carried fault 636):
-        the harbour's page draws a row for each, and it named an enemy under false colours
-        whom the lookout had only as "a frigate". Before the game's first second nothing has
-        been looked at and no ship is yet in anybody's company, so there a ship of the
-        player's own nation is listed (the tender a scenario gives is seated before the clock
-        runs), and no other. A ship not known by name is seated by the director's own order,
-        or by a door that names her by hand: the game admits or refuses that as it did."""
-        from freesail.world.lookout import name_had
+        ONLY THOSE WHOSE NAME THE PLAYER's DECK HAS FOR CERTAIN (`lookout.name_sure`; carried
+        faults 636 and 649): the harbour's page draws a row for each, and it named an enemy
+        under false colours whom the lookout had only as "a frigate". For certain, and not by
+        her own word: a ship under the player's orders or of the player's own company, a
+        prize, a friend who answered the private signal right. A NAME HAILED ACROSS THE WATER
+        LISTS NOBODY (649): an honest stranger hailed was listed by her name and a liar, who
+        gives a name that is not hers, was not, so the list told the one from the other where
+        the deck cannot. AT THE OPENING the rule is the same, with one thing more (the door's
+        reader's should: the clock stands at tick 0 until the player starts it, and the page
+        may be read at leisure, so nothing is listed there by her nation): a ship whom an
+        order of the scenario's, due and not yet given because the clock has not run, puts
+        under the player's ship's orders is hers already (the tender a scenario gives is
+        seated before the clock runs). A ship not listed is seated by the director's own
+        order, or by a door that names her by hand: the game admits or refuses that as it
+        did."""
+        from freesail.world.lookout import name_sure
 
         deck = str(getattr(getattr(world, "own", None), "id", "") or "")
-        ours = str(getattr(getattr(world, "scenario", None), "nation", "") or "")
-        opening = int(getattr(getattr(world, "clock", None), "tick", 0) or 0) == 0
+        tick = int(getattr(getattr(world, "clock", None), "tick", 0) or 0)
+        due = [
+            " ".join(str(text).lower().split())
+            for at, text in (getattr(world, "_scenario_orders", None) or [])[
+                int(getattr(world, "_scenario_order_i", 0) or 0) :
+            ]
+            if int(at) <= tick
+        ]
+
+        def ordered(name: str) -> bool:
+            return f'ship "{name.lower()}": under the orders of the ship' in due
+
         out: list[str] = []
         vessels = getattr(getattr(world, "vessels", None), "vessels", None) or []
         own = getattr(getattr(world, "vessel", None), "id", None)
@@ -2056,10 +2088,7 @@ class Harbour:
             if own is not None and getattr(v, "id", None) == own:
                 continue
             name = str(getattr(v, "name", "") or "")
-            known = name_had(world, v, deck) or (
-                opening and bool(ours) and str(getattr(v, "nation", "") or "") == ours
-            )
-            if name and name not in out and known:
+            if name and name not in out and (name_sure(world, v, deck) or ordered(name)):
                 out.append(name)
         return out
 

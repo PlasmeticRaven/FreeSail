@@ -102,7 +102,7 @@
     function seawayNow(snap) {
       var ship = snap && snap.ship;
       if (!ship || typeof ship.heading !== "number" || !root.ShipGL) return null;
-      var speed = ((ship.speed_through_water || 0) * 1852) / 3600;
+      var speed = ship.speed_through_water || 0; // metres a second, as served
       if (seaView.served !== snap.seaway || seaView.heading !== ship.heading || seaView.speed !== speed) {
         seaView.served = snap.seaway;
         seaView.heading = ship.heading;
