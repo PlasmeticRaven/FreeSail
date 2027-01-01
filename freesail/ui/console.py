@@ -1278,6 +1278,11 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
         world.load_report = report  # type: ignore[attr-defined]
+        # no session is at any station of a game just read: a seat's hours stand still until
+        # one takes its station again (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
         return world, None
     if getattr(args, "scenario", None):
         from freesail.world.scenarios import load_scenario, make_scenario_world

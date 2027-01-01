@@ -343,6 +343,11 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     unit = "hours" if m.group("unit").lower().startswith("hour") else "samples"
     within = _within_s(m.group("within"))
     played = _played(world, " ".join(str(body).split()))
+    if int(n) <= 0 and played != "done":
+        # a number that is none of whole samples or hours ("half hours": carried fault 596):
+        # it was taken, held as a budget of 0, and its station stood down at the first look.
+        # A save that held such a seat in play replays as it was played.
+        raise _error(f"'{m.group('n')}' is no budget; say a number of samples or hours.")
     if played != "done":
         # a seat at the captain of a hull adversarial to a human (package 74, item 6; the
         # design's §6): refused in words before any consent record is read, as the desk's
@@ -1157,8 +1162,63 @@ def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None,
     if seat is None:
         return None, False
     if seat.get("admitted") is not None:
+        if seat.get("unattended") is not None:
+            # a session is at the station again (carried fault 580): the time since the load
+            # was none of a session's, and a replay is told so where the play was
+            inputs = getattr(world, "inputs", None)
+            if inputs is not None:
+                inputs.append({"tick": world.clock.tick, "seat_attended": key})
+            attended_again(world, key)
         return seat, True
     return admit(world, key, samples_at), False
+
+
+def left_unattended(world: Any) -> list[str]:
+    """The game has been read from a save (carried fault 580; the lead's ruling of 1 January
+    2027: a seat is never ended by hours no session ran). A save holds a station as it stood,
+    held and not released, and no session: the session that sat there ended with the game that
+    was closed. Every seat of HOURS admitted, its station held so, is marked from this second:
+    its hours stand still until a session takes the station again (`taken`). Before this the
+    game's clock ran the hours on with nobody there, and the minute's look stood the station
+    down as spent. Kept as an input, as the admission is, so that a replay counts the same;
+    called by whoever reads a game from a save to be played on (`ui.console`). The keys marked.
+    A seat of samples is spent only by a session's samples, and needs none of it."""
+    keys = [
+        key
+        for key, seat in _seats(world).items()
+        if seat.get("unit") == "hours"
+        and seat.get("admitted") is not None
+        and seat.get("unattended") is None
+        and (h := holder_of_seat(world, key, seat)) is not None
+        and not h.agent.released
+    ]
+    if keys:
+        inputs = getattr(world, "inputs", None)
+        if inputs is not None:
+            inputs.append({"tick": world.clock.tick, "seats_unattended": list(keys)})
+        unattended_again(world, keys)
+    return keys
+
+
+def unattended_again(world: Any, keys: Any) -> None:
+    """A replay gives the mark of a load again (`core.replay`), as it was."""
+    seats = _seats(world)
+    for key in keys or ():
+        seat = seats.get(str(key))
+        if seat is not None and seat.get("unattended") is None:
+            seat["unattended"] = int(world.clock.tick)
+
+
+def attended_again(world: Any, key: str) -> None:
+    """A session at the station again after a load: the seconds since the mark are idle, with
+    the time its station stood released (`_run_s`); a replay gives it again as it was."""
+    seat = _seats(world).get(str(key))
+    since = seat.pop("unattended", None) if seat is not None else None
+    if seat is None or since is None:
+        return
+    now = int(world.clock.tick)
+    seat["idle"] = int(seat.get("idle", 0) or 0) + max(0, now - int(since))
+    seat["looked"] = now
 
 
 def admitted_again(world: Any, entry: dict[str, Any]) -> None:
@@ -1173,6 +1233,10 @@ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
 
 
+# What a seat keeps of its waiting, which is none of a seat kept in the book (`ended_seats`)
+_OF_THE_WAIT = ("waits", "looked", "idle", "unattended")
+
+
 def _run_s(world: Any, seat: dict[str, Any]) -> int:
     """The seconds a session of the seat has run: the clock since its admission, less the time
     its station stood released while the seat was held (`idle`, kept by the minute's look: a
@@ -1180,7 +1244,12 @@ def _run_s(world: Any, seat: dict[str, Any]) -> int:
     edge and the lead's ruling of 1 January 2027: a seat's hours are the hours a session of it
     has run)."""
     since = int(seat.get("admitted", seat.get("tick", 0)))
-    return max(0, int(world.clock.tick) - since - int(seat.get("idle", 0) or 0))
+    now = int(world.clock.tick)
+    if seat.get("unattended") is not None:
+        # read from a save and no session at the station since: the hours stand where they
+        # stood at the load (carried fault 580; `left_unattended`)
+        now = min(now, int(seat["unattended"]))
+    return max(0, now - since - int(seat.get("idle", 0) or 0))
 
 
 def _spent(world: Any, seat: dict[str, Any], h: Any) -> bool:
@@ -1325,7 +1394,7 @@ def enforce(world: Any) -> None:
                 used = _used(world, seat, h)
                 whole = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
                 if used < whole:  # (a seat spent as it dropped is over: nothing to offer)
-                    kept = {k: v for k, v in seat.items() if k not in ("waits", "looked", "idle")}
+                    kept = {k: v for k, v in seat.items() if k not in _OF_THE_WAIT}
                     kept.update(used=used, ended=now, leavings=_leavings(h))
                     ended_seats(world)[key] = kept
             _log(world, f"The seat ends: {seat_words(world, key, seat)}; its station was released.")
