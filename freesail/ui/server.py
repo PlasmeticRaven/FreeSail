@@ -312,6 +312,10 @@ class Driver(FaultKeeper):
         self.eased: dict[str, Any] | None = None
         self.desk: Any = None  # the agent API's stations (`agent_routes`), when mounted
         self.running = False
+        # how often anybody but the desk has set the clock (the owner's hold and go, a count
+        # of ticks run by hand, another game taken up): a hold of the desk's that ends gives
+        # the clock back as it ran only where nobody has said anything since (`Desk._hold_for`)
+        self.clock_said = 0
         self.lock = threading.RLock()
         # the folders the server reads and writes files in (package 115, part A); the app
         # gives its own (`create_app`: the saves place, the player's scenarios place)
@@ -538,13 +542,15 @@ class Driver(FaultKeeper):
 
     # -- commands -----------------------------------------------------------
 
-    def hold(self) -> None:
+    def hold(self, by_desk: bool = False) -> None:
         with self.lock:
+            self.clock_said += 0 if by_desk else 1
             self.running = False
             self.emit_snapshot()
 
-    def go(self) -> None:
+    def go(self, by_desk: bool = False) -> None:
         with self.lock:
+            self.clock_said += 0 if by_desk else 1
             if self._stopped():
                 self._say_fault()  # a tick was left part-way: the clock goes on no more
                 return
@@ -668,6 +674,7 @@ class Driver(FaultKeeper):
     def tick(self, n: int) -> None:
         """Advance n ticks now, then hold."""
         with self.lock:
+            self.clock_said += 1
             self.running = False
             if self._stopped():
                 self._say_fault()
@@ -1129,6 +1136,7 @@ class Driver(FaultKeeper):
         API's seats of the old game are left to the desk, which seats anew in a game it
         did not seat them in (`remote.Desk.station`); the doors ask again."""
         with self.lock:
+            self.clock_said += 1
             self.running = False
             old = self.world
             if self._on_event in self._log._subscribers:
@@ -1659,7 +1667,12 @@ def create_app(
     driver.desk = router.desk  # type: ignore[attr-defined]
     # the director's stand-down gives a station its last word with the clock held (carried
     # fault 519): the desk holds this driver's clock, and is tended by it
-    router.desk.clock = (driver.hold, driver.go, lambda: bool(driver.running))  # type: ignore[attr-defined]
+    router.desk.clock = (  # type: ignore[attr-defined]
+        lambda: driver.hold(by_desk=True),
+        lambda: driver.go(by_desk=True),
+        lambda: bool(driver.running),
+        lambda: int(driver.clock_said),
+    )
     driver.on_tend(router.desk.tend_stand_downs)  # type: ignore[attr-defined]
     app.include_router(router)
     app.include_router(shelf_routes(driver.lock, lambda: driver.world))  # package 33d

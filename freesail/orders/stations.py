@@ -467,7 +467,11 @@ def _aboard(ship: Any) -> tuple[str, ...]:
     bound = list(stations.names()) if stations is not None else list(STATIONS_ABOARD)
     # nor the director's (package 68, R-20): above the game, nobody aboard tells or asks it
     names = [n for n in bound if n not in ("captain", DIRECTOR)]
-    for name in list(extra.get("agents") or {}) + list(extra.get("agent_journals") or {}):
+    from freesail.agents.agent import there
+
+    # (a station a replay has made ahead of its time is not manned yet: `there`)
+    manned = [n for n, h in (extra.get("agents") or {}).items() if there(h) is not None]
+    for name in manned + list(extra.get("agent_journals") or {}):
         if name not in names and name not in ("captain", DIRECTOR):
             names.append(name)
     return tuple(names)

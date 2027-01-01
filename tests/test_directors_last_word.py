@@ -283,18 +283,29 @@ def test_a_seat_whose_budget_is_spent_is_told_so_and_has_its_last_word_before_th
     assert TOLD.replace("{reason}", why) in u.held()
     u.b.serve("journal", {"note": NOTE})
     assert DONE.replace("{reason}", why) in u.held()
+    assert not u.h.agent.released
+    tick = w.clock.tick
     u.desk.tend_stand_downs()
-    assert driver.running and not u.h.agent.released  # the minute's look stands it down
+    # told "nothing more is asked of you", and stood down THEN, in that second, by the desk,
+    # not at the next minute's look (the officer's reader's should of VERDICT-61, ruled in:
+    # with the clock held it was given turns after it had been told so)
+    assert u.h.agent.released and KEY not in director_seats(w) and w.clock.tick == tick
+    assert u.h.agent.released_reason == f"stood down by the director: {why}"
+    assert driver.running  # the clock goes on as it ran
     driver.hold()
     u.desk.tend_stand_downs()
-    assert u.desk._stand_downs == [] and not driver.running  # and it is not asked twice
+    assert u.desk._stand_downs == []  # and it is not asked twice
+    assert _after(w.inputs) == []  # no order was held back
+    assert [e for e in w.inputs if "seat_spent" in e] == [{"tick": tick, "seat_spent": KEY}]
+    assert any(t.startswith("The seat stood down:") and why in t for t in u.seat_log())
     driver.tick(120)
-    assert u.h.agent.released and KEY not in director_seats(w)
-    assert u.h.agent.released_reason == f"stood down by the director: {why}"
-    assert _after(w.inputs) == []  # no order was held back: the game's own look did it
-    copy = replay.replay(json.loads(json.dumps(w.save())), ship_factory)
-    assert copy.log.digest() == w.log.digest()
-    assert _note_then_stood_down(copy.agents[OFFICER]) and _note_then_stood_down(u.h)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries] == u.seat_log(), road
+        assert _note_then_stood_down(copy.agents[OFFICER]), road
+    assert _note_then_stood_down(u.h)
 
 
 def test_an_unseat_given_as_an_input_replays_by_its_acts_to_the_log_of_the_play(tmp_path):
