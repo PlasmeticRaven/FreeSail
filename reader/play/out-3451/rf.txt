@@ -1,0 +1,10 @@
+  > send the boat ashore -> Order: send the boat ashore.
+  > send the boat to the Juno with ten hands -> Order not carried out ('send the boat to the Juno with ten hands'): The launch is away already.
+    {'Amazon': 254, 'Amazon (books of the ship)': 10, 'Juno': 264} | our list: ["Ten hands of the Amazon's are in her watches, on their own ship's books."] dict_keys(['the ship'])
+  > send the boat to the Juno with twenty hands -> Order not carried out ('send the boat to the Juno with twenty hands'): The launch is away already.
+    {'Amazon': 234, 'Amazon (books of the ship)': 30, 'Juno': 264} | our list: ["Thirty hands of the Amazon's are in her watches, on their own ship's books."] dict_keys(['the ship'])
+  > send the boat to the Juno with 250 hands -> Order not carried out ('send the boat to the Juno with 250 hands'): Only 152 hands of ours are fit and at no work to lend; the boat is not sent.
+  > send the boat to the Juno with ten hands -> Order: send the boat to the Juno with ten hands.
+    {'Amazon': 224, 'Amazon (books of the ship)': 30, 'Juno': 264, 'Juno (books of the ship)': 10} ["Thirty hands of the Amazon's are in her watches, on their own ship's books."]
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+    {'Amazon': 234, 'Amazon (books of the ship)': 30, 'Juno': 264} ["Thirty hands of the Amazon's are in her watches, on their own ship's books."]
