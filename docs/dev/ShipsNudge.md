@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:08 UTC (NUDGE 894 IS TO YOU, WITH 892: one more order for the successor of 565's hash 9c4fd5e7e: `lay her aboard` with NO sail named goes to the nearest stranger and not to the ship the guns are laid on (a friend, where the enemy is under false colours): ruled: "her" is the ship engaged, handed on as herself. 892 stands first: tell the owner; out of the folder or mended within the hour.) Nudge number: 894.
+Latest note: 2027-01-01, 03:11 UTC (NUDGE 895 ANSWERS YOUR MESSAGE POINT BY POINT: the must on 565 done well; take nudge 894's plain `lay her aboard` into the mend, then name it; 559 (b13e3e5e1) taken as named, two readers out; the far ship in a calm is CARRIED FAULT 578: apart, its own hash, its rows from the hull's own physics by the tool, the owner's word asked by the lead; D11(a): you ask the owner once with the table; the boats' files: name when whole.) Nudge number: 895.

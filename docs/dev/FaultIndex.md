@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 85 | 78 | 51 | 35 | 134 |  | 383 |
+| OPEN | 86 | 78 | 51 | 35 | 134 |  | 384 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 152 | 85 | 51 | 38 | 136 | 115 | 577 |
+| **All** | 153 | 85 | 51 | 38 | 136 | 115 | 578 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -614,6 +614,7 @@
 | 575 | a far captain looks by the followed hull's visibility, not by the weather of her own place | OPEN | package 154 (a measure first, after step 2) | 8b |  | entry says (numbered by the lead, 1 January; package 154's builder, asked for a ruling) |
 | 576 | an `unseat` by the director's own tool, or written in a scenario, replays by its acts in the wrong order | OPEN | package 148 (with the successor of 564's hash) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on both trees) |
 | 577 | two seats of one model in one other ship part in a replay by the transcript at the second seat | OPEN | package 148 (a trial first) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
+| 578 | a far ship in a calm makes three to five knots (her polar below 8 knots of wind holds the speed of 8) | OPEN | the ships' line (its own hash, apart from the sweeps; the owner's word asked) | 8b |  | entry says (numbered by the lead, 1 January; the ships' engine session, relayed) |
 
 ## List 1: open, with nobody
 
