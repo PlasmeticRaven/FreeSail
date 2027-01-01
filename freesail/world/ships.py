@@ -95,7 +95,8 @@ __all__ = [
 # a brig at six knots moves a cable in a minute, which is the sighting's precision; spec
 # M5 §30, the roll-up's cadence).
 VESSEL_TICK_S = 60
-# She has steerage way in the lightest air that moves her (judgement).
+# The least way she is reckoned to have when a meeting with a ship under way is worked out
+# (judgement). It is no floor under what she makes: in no wind she makes none (package 90, A7).
 VESSEL_MIN_SPEED_KN = 1.0
 # The wind a ship that carries sweeps pulls her way in, at the most: a light air (Beaufort's).
 SWEEPING_WIND_KN = 3.0
@@ -662,6 +663,13 @@ class Polar:
         if off < self.angles_deg[0]:
             return 0.0
         rows = [self._at_angle(r, off) for r in self.speeds_kn]
+        least = self.winds_kn[0]
+        if wind_kn < least:
+            # in less wind than the table is drawn for she goes as the wind does, to nothing in
+            # none (package 90, A7): the sails' thrust goes as the wind squared and the hull's
+            # resistance as her way squared, and `_balanced_speed_ms` at 0.5 to 6 knots of wind
+            # agrees to a tenth of a knot for every ship's file
+            return rows[0] * max(0.0, wind_kn) / least
         return _interp(self.winds_kn, rows, wind_kn)
 
     def _at_angle(self, row: tuple[float, ...], off: float) -> float:
@@ -672,6 +680,7 @@ class Polar:
         times the cosine of the angle greatest (a cutter with a knot and a half of way
         at the closest angle makes more to windward a point and a half freer; truth 70's
         Brest pilot found it, beating out of the Goulet at a knot and a half)."""
+        wind_kn = max(wind_kn, self.winds_kn[0])  # the same angle in every lighter wind
         best, best_vmg = float(self.closest_deg), -1.0
         for a in self.angles_deg:
             if a >= 90:
@@ -1058,7 +1067,7 @@ class Vessel:
         cap = getattr(self, "pace_cap_kn", None)
         if cap is not None:
             kn = min(kn, float(cap))  # package 72: the set's pace, the slowest member's
-        return max(VESSEL_MIN_SPEED_KN, kn) if off >= self.polar.closest_deg else kn
+        return kn
 
     def _sweeping(self, wind_kn: float) -> bool:
         """Whether she is pulled by her own sweeps in this wind (package 90, A7)."""
