@@ -238,11 +238,21 @@ My table of step 0 did not have them.
 | `boats.py`, `tick_boat` (`_mark_position`) | the coxswain pulls for a ship by where she truly is, fog, night or land | **built.** He looks for her once a minute by the one function, or by night for her light. While he has not her in sight he pulls for where she was last seen, takes her up again if she shows, and come there without sight of her: "The mark (...) is lost sight of; lying on the oars.", the game's own line of before. At the order he is taken to know where she lies. A quay and a position pricked are pulled for by the compass, as before |
 | `lookout.py`, `GLASS_NIGHT_NM` | a night's mile of its own | **made one:** it is `chart.NIGHT_LAND_NM` |
 | `sea.py`, `Sea.horizon_nm` | the horizon's sum written out again | **made one:** it asks `geo.horizon_nm`; the guard has `sea.py` by name |
-| `captive.py`, `cartel_minute` | a cartel steers for the ship that holds her persons by the truth | **proposed: left,** as no question of sight. She comes by an agreement between the two sides, and goes where she is told the ship lies. A cartel that had to find a ship at sea by eye would often never come, and the person would stay a prisoner |
-| `captains.py`, `_take_possession` | a captor judges his distance from a struck ship by the truth | **proposed: brought under.** In sight, by his lookout's estimate; shut in, by her reckoned place; lost in the weather, he stands on for that place. Nothing in the books changes |
+| `captive.py`, `cartel_minute` | a cartel steers for the ship that holds her persons by the truth | **left, by the lead's ruling:** no question of sight. She comes by an agreement between the two sides, and goes where she is told the ship lies. A cartel that had to find a ship at sea by eye would often never come, and the person would stay a prisoner |
+| `captains.py`, `_take_possession` | a captor judges his distance from a struck ship by the truth | **built, by the lead's ruling** (`Captain._take_possession`, `Judgement._where_he_has_her`). In sight, by his lookout's estimate; shut in, he steers for her reckoned place; lost in the weather or the night, for where he last had her. Come there without her, he does nothing by her true place. Nothing in the books changes, and no new words are said |
 
 - **A gap of this step's own, found while reading for these:** the ruling that the land hides a ship's light by night was not yet built: a light within three miles was seen through a head. It is asked now, with a test.
 - **The reader's plant not caught,** twilight taken for day, has its row in the test.
+
+## 1c. The boat played in a fog (tried, once fault 568 was mended)
+
+The launch half a mile from her ship, a fog of a cable come down, the captain in her gives `come alongside`:
+
+- her lookout says "The frigate right astern is out of sight.";
+- she pulls for where the ship was when the order was given, has her in sight again at a cable, and is hoisted in ten minutes after;
+- **her ship's deck is told,** by the line the game has: her lookout loses the boat as he would any sail ("The boat on the starboard quarter is out of sight."). Before fault 568's second half was mended, he went on seeing her.
+
+What the ship can do to bring her in: **by night a light shown** (`hoist the lights`) counts, since the one function asks for it out to three miles; whether the boat then steers by it is not tried in play. **A gun in fog** is heard by the boat's lookout as a sound, and the coxswain does not steer by a sound: the game does not do that today, and it is not built here.
 
 ## 2. A fault of this step, found and mended
 

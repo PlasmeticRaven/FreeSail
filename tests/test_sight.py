@@ -508,3 +508,51 @@ def test_a_boat_pulls_for_where_her_ship_was_last_seen_and_not_for_the_truth(mon
     assert lines[0].startswith("The mark (") and lines[0].endswith(
         "is lost sight of; lying on the oars."
     )
+
+
+@pytest.mark.parametrize("behind_land", [True, False])
+def test_a_captor_closes_a_struck_ship_by_what_he_has_of_her_and_not_by_the_truth(
+    monkeypatch, behind_land
+):
+    """In sight, by his lookout's estimate; shut in, for where she would be; lost in the weather,
+    for where he last had her: her true place, to the south of him, is never steered for."""
+    from freesail.world import relations
+    from freesail.world.captains import Perception
+
+    w = _world()
+    prize = _put(w, "Prize", destination(OPEN_WATER, 180.0, 3.0 * units.NAUTICAL_MILE))
+    w.run(60)
+    cap, given = w.captain, []
+    cap.set_intent("bound for Falmouth")
+    cap.state, cap._stranger = "taking possession", prize.id
+    monkeypatch.setattr(relations, "still", lambda *a, **k: True)
+    monkeypatch.setattr(cap, "give", lambda order, why="": given.append(order))
+
+    def a_minute(strangers, tick):
+        given.clear()
+        cap._business.pop("steered_tick", None)
+        p = Perception.read(w)
+        p.strangers, p.tick, p.manoeuvre = strangers, tick, ""
+        cap._take_possession(p)
+        return list(given)
+
+    now, item = w.clock.tick, {"id": prize.id, "known": "a sail"}
+    assert a_minute([item | {"estimate_m": 5000.0}], now) == ["give chase"]
+    assert a_minute([item | {"estimate_m": 300.0}], now) == ["heave to"]  # by the eye, not truth
+    # last seen two miles to the east, standing north at six knots, ten minutes since
+    at = destination(w.position, 90.0, 2.0 * units.NAUTICAL_MILE)
+    cap._business["in mind"] = {
+        "id": prize.id,
+        "tick": now - 600,
+        "at": (at.lat_deg, at.lon_deg),
+        "heading_deg": 0.0,
+        "speed_kn": 6.0,
+        "shut_in": behind_land,
+    }
+    (order,) = a_minute([], now)
+    wanted = math.degrees(math.atan2(2.0, 1.0)) if behind_land else 90.0
+    assert order.startswith("steer ") and abs(float(order.split()[1]) - wanted) <= 1.0
+    # come to the place, and she is not there: nothing by her true place
+    at = destination(w.position, 90.0, 50.0)
+    cap._business["in mind"] |= {"at": (at.lat_deg, at.lon_deg), "speed_kn": 0.0}
+    assert a_minute([], now) == []

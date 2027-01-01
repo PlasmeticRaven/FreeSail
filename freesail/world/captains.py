@@ -2389,6 +2389,15 @@ class Judgement:
         since = tick - held["tick"]
         return Position(*held["at"]).advanced(east * since, north * since), east, north
 
+    def _where_he_has_her(self, sid: Any, tick: int) -> Position | None:
+        """Where he takes a ship out of sight to be: reckoned on while the land shuts her in, and
+        where he last saw her when the weather or the night has her; None for one not his."""
+        reckoned = self.reckoned(sid, tick)
+        if reckoned is not None:
+            return reckoned[0]
+        held = self._business.get(IN_MIND)
+        return Position(*held["at"]) if held and held["id"] == str(sid) else None
+
     def _read_trend(self, p: Perception) -> str:
         """The weather's trend (package 45, Part B item 6): "worsening" when the glass is
         falling fast or the wind has risen by a force (`worsening_wind_kn`) within the
@@ -6189,9 +6198,20 @@ class Captain(Judgement):
         here = getattr(self.world, "position", None)
         if here is None or v.position is None:
             return
-        _, distance = bearing_and_distance(here, v.position)
         last_tick = int(self._business.get("steered_tick", -(10**9)))
-        if distance / units.NAUTICAL_MILE > BOAT_BETWEEN_NM * 0.8:
+        boats_pull_m = BOAT_BETWEEN_NM * 0.8 * units.NAUTICAL_MILE
+        seen = [s for s in p.strangers if str(s.get("id") or "") == str(mark)]
+        if seen and seen[0].get("estimate_m") is not None:
+            distance = float(seen[0]["estimate_m"])
+        else:
+            # not in sight (package 154): he stands for where she would be behind the land, or
+            # where he last had her in the weather, and does nothing by her true place
+            bearing, off = bearing_and_distance(here, self._where_he_has_her(mark, p.tick) or here)
+            if off > boats_pull_m and p.tick - last_tick >= 180:
+                self._business["steered_tick"] = p.tick
+                self.give(f"steer {bearing:.0f}")
+            return
+        if distance > boats_pull_m:
             if p.tick - last_tick >= 180:
                 self._business["steered_tick"] = p.tick
                 self.give(self._chase_order(p), why="to take possession of her")
