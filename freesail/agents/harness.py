@@ -310,6 +310,9 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
 # stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
 OWNERS_EXIT = ("the owner", "the game was ended")
+# the mark of a "left_after" act whose leaving is a new one, though its station has one of that
+# model's already: said after a yes (carried fault 627). An act without it does what it did in play
+SAID_AFTER_A_YES = "said after a yes"
 ITS_OWN_WORD = "its own word"  # (`_left_after_release`: a stand-down, and no withdrawal)
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
@@ -3835,7 +3838,10 @@ class Harness:
         identity that held it, which is made on a released station like a reseat; its
         leaving is kept as a withdrawal (`heard_after_release`). Package 152: with `by`
         `ITS_OWN_WORD`, a `stand_down` said after the game was closed with it at the
-        station, which ends what is held over for it and is no withdrawal.
+        station, which ends what is held over for it and is no withdrawal; and with `note`
+        `SAID_AFTER_A_YES`, a leaving written though the station has one of its model's already
+        (carried fault 627). An act without that mark, at such a station, does nothing: so it
+        was in play, in a game from before.
 
         "reseat" at a captain's station carries `note`: `WITH_THE_SHIP`, that he has the ship
         from his seating as at the first (package 152; carried fault 388), which is what is
@@ -3869,7 +3875,7 @@ class Harness:
             entry["final"] = True
         if note and act == "shelve":
             entry["note"] = note  # package 45c: recorded only when given
-        if note and act in ("reseat", "stand_down"):
+        if note and act in ("reseat", "stand_down", "left_after"):
             entry["note"] = note
         self.transcript.append(entry)
         if act == "reseat":
@@ -3887,7 +3893,7 @@ class Harness:
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
-            return self._left_after_release(reason, by, final)
+            return self._left_after_release(reason, by, final, new=note == SAID_AFTER_A_YES)
         if act == "door":
             return self._door_changed(reason, by)
         if act == "leave":
@@ -3941,7 +3947,9 @@ class Harness:
         if self._open is not None and not self.agent.released:
             self._end_sample()
 
-    def heard_after_release(self, reply: Reply, identity: str) -> str | None:
+    def heard_after_release(
+        self, reply: Reply, identity: str, yes_on_record: bool = False
+    ) -> str | None:
         """The token or `opt_out` in a reply sent at this station after it was released,
         by the identity that held it (the lead's list on cfabbdfa, item 3: until package
         117 a later reply at a released seat was answered unread, so a model that stood
@@ -3949,7 +3957,8 @@ class Harness:
         down and could be seated again in this game without the question). Heard by the
         one scan and `leaving_of`, and made as a door's act ("left_after") so a replay
         makes it again: the words to answer with, or None where the reply holds neither,
-        the station is not released, or the identity is another's."""
+        the station is not released, or the identity is another's. `yes_on_record`: whether the
+        record of its consent says yes, which a door knows (`nothing_new_in_leaving`)."""
         if not self.agent.released or self.conversation or identity != self.model_name:
             return None
         piece = opt_out_in(reply)
@@ -3965,12 +3974,33 @@ class Harness:
             reason = " ".join(str(given["reason"]).split())
             how, final = "the opt_out tool", tools.truthy(given.get("final", False))
         # an act that does nothing is not written (package 152)
-        return self.leaving_kept(final) or self.door_act("left_after", reason, how, final=final)
+        kept = self.nothing_new_in_leaving(final, yes_on_record)
+        return kept or self.write_left_after(reason, how, final)
 
-    def leaving_kept(self, final: bool) -> str | None:
-        """What a leaving said at this released station is answered where it changes nothing: its
-        model's own withdrawal is the last that is kept of it here already, and is for good or this
-        one is not. None where there is a leaving to write."""
+    def write_left_after(self, reason: str, how: str, final: bool) -> str:
+        """The act of a leaving at this released station, with the mark that it is a new one where
+        the station has one of that model's already."""
+        mark = SAID_AFTER_A_YES if self._leaving_kept(final) is not None else ""
+        return self.door_act("left_after", reason, how, final=final, note=mark)
+
+    def nothing_new_in_leaving(self, final: bool, yes_on_record: bool = False) -> str | None:
+        """What a leaving said at this released station is answered where it changes nothing, or
+        None where there is one to write. It changes nothing where its model's own withdrawal is
+        kept here already and that model is not seated by a yes: the question waits to be put
+        again, or was answered with a no that is held to, or it left for good. Said after a yes it
+        is a new leaving, and the question is put again (carried fault 627: it was told that its
+        leaving was kept already, and was seated by the yes it gave before it)."""
+        kept = self._leaving_kept(final)
+        if kept is None:
+            return None
+        rule = seating(self.world, self.station.name, self.model_name)
+        if not rule.ok or rule.ask_again:
+            return kept
+        return None if yes_on_record or answered_yes(self.world, self.model_name) else kept
+
+    def _leaving_kept(self, final: bool) -> str | None:
+        """The words where the last that this station has of its model is its own withdrawal, and
+        for good or this one is not; else None."""
         mine = [x for x in leavings_on(self) if x.identity == self.model_name]
         last = mine[-1] if mine else None
         if last is None or last.how != OPTED_OUT or (final and not last.final):
@@ -3980,10 +4010,11 @@ class Harness:
             "withdrawal" + (", for good." if last.final else ".")
         )
 
-    def _left_after_release(self, reason: str, how: str, final: bool) -> str:
+    def _left_after_release(self, reason: str, how: str, final: bool, new: bool = False) -> str:
         """`heard_after_release` made: the identity's leaving kept as a withdrawal (and
         final where `final` is set), so that the rule of seating puts the question again
-        before it is seated, or bars it; journaled, in the log, and saved."""
+        before it is seated, or bars it; journaled, in the log, and saved. `new`: written though
+        the station has one of its model's already (`SAID_AFTER_A_YES`)."""
         a = self.agent
         if how == ITS_OWN_WORD:
             # a `stand_down` after the game was closed with it at the station: no withdrawal, and
@@ -4001,8 +4032,8 @@ class Harness:
             return full_stop(f"The station is released: {a.released_reason}") + (
                 " The game is saved; nothing more is asked of you here."
             )
-        kept = self.leaving_kept(final)
-        if kept is not None:  # (an act of a game saved before such a one was no longer written)
+        kept = self._leaving_kept(final)
+        if kept is not None and not new:  # (an act of a game from before carried fault 627)
             return kept
         identity = self.model_name
         reason = " ".join(reason.split())
@@ -6365,6 +6396,20 @@ def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     return _final_at_consent(world, identity)
 
 
+def answered_yes(world: Any, identity: str) -> bool:
+    """Whether a model's last withdrawal in this game, at any station, was answered with a yes."""
+    from freesail.core.left_out import leavings_of
+
+    every = [left for _, h in _every_station(world) for left in leavings_on(h)]
+    mine = [
+        x
+        for x in [*every, *(left for _, left in leavings_of(world))]
+        if x.identity == identity and x.how == OPTED_OUT
+    ]
+    last = max((x.tick for x in mine), default=None)
+    return any(x.asked == "yes" for x in mine if x.tick == last)
+
+
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
     """The harness a leaving is kept on, on whichever hull (package 117)."""
     for _name, h in _every_station(world):
@@ -6450,7 +6495,19 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     latest: tuple[str, Leaving] | None = None
     withdrew: tuple[str, Leaving] | None = None
     every = [(name, left) for name, h in _every_station(world) for left in leavings_on(h)]
-    for name, left in [*every, *leavings_of(world)]:
+    for name, left in every:
+        if left.identity != identity:
+            continue
+        if latest is None or left.tick >= latest[1].tick:
+            latest = (name, left)
+        if left.how == OPTED_OUT and (
+            withdrew is None
+            or left.tick > withdrew[1].tick
+            # of two stations' at one tick, one with no answer is not hidden by one that has it
+            or (left.tick == withdrew[1].tick and (name == withdrew[0] or not left.asked))
+        ):
+            withdrew = (name, left)
+    for name, left in leavings_of(world):
         if left.identity != identity:
             continue
         if latest is None or left.tick >= latest[1].tick:

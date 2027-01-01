@@ -621,7 +621,9 @@ class Desk:
         self.no_game: Callable[[], str] = lambda: ""
         # the words to leave this desk has heard, by the key of the seating they were said at: for
         # a save made before one that is opened after it (`_what_was_said_since`). In no file
-        self._said_to_leave: dict[str, tuple[Reply, str]] = {}  # the word, and the game's time
+        self._said_to_leave: dict[str, _Word] = {}
+        # the withdrawals answered with a yes at this desk, by their marks (`_leavings_marked`)
+        self._answered_yes: set[tuple[Any, ...]] = set()
         # every key of a seating with the line it is in (`_seal`): each station's keys in order
         self._lines: dict[str, list[tuple[str, str]]] = {}
         self._mcp_game: tuple[weakref.ReferenceType[World], str] | None = None
@@ -1946,7 +1948,11 @@ class Desk:
         cut = " ".join(str(body.get("cut_off") or "").split())
         with self.lock:
             if _leaves(reply) and (heard := self._heard_by_its_seal(body.get("key"), reply)):
-                self._remember(str(body["key"]), reply, self.world())
+                key = str(body["key"])
+                at = [s.harness for s in self.seats.values() if s.key == key]
+                here = [h for _, h in harness_mod.harnesses_of(self.world())]
+                at += [h for h in here if _opens(key, h.door_seal)]
+                self._remember(key, reply, self.world(), at)
                 return heard
             seat = self._seat_in_play(name, body.get("key"), body.get("ship"), reply)
             was = self._how_it_stands(seat)
@@ -2024,7 +2030,7 @@ class Desk:
                 # its note, and the model stay (the door's reader, 1 January 2027); and one said
                 # where the captain had stood it down already changed nothing
                 if _withdraws(reply) or self._how_it_stands(seat) != was:
-                    self._remember(seat.key, reply, seat.parent)
+                    self._remember(seat.key, reply, seat.parent, [seat.harness])
             self._call_is_answered(seat)
             self.changed()
             return self._answer(seat, before) | out
@@ -2075,18 +2081,25 @@ class Desk:
         h = seat.harness
         assert h is not None
         if h.agent.released:
-            return h.heard_after_release(reply, h.model_name) or self.released_words(seat)
+            yes = self._yes_on_record(h.model_name)
+            return h.heard_after_release(reply, h.model_name, yes) or self.released_words(seat)
         return str(self._stopped_reply(seat, reply, "")["words"])
+
+    def _yes_on_record(self, model_name: str) -> bool:
+        record = consent.check(model_name, self.records_dir)
+        return record is not None and record.verdict == consent.YES
 
     @staticmethod
     def _how_it_stands(seat: Seat) -> tuple[bool, str]:
         return seat.released, "" if seat.harness is None else seat.harness.agent.let_go
 
-    def _remember(self, key: str, reply: Reply, world: Any) -> None:
+    def _remember(self, key: str, reply: Reply, world: Any, at: Sequence[Any]) -> None:
         """The strongest word it has said: one for good is not undone by a plain one after it, nor
         a withdrawal by a stand-down. A withdrawal is kept for the key it was said with and for
         those that the same model had at that station before: a client that starts its bridge
-        again has a new one in the same seating, and a save made under the old has its mark."""
+        again has a new one in the same seating, and a save made under the old has its mark. Of two
+        alike the later is kept, for it was said after a yes; one that its station (`at`) had
+        already is the same word said again (carried fault 627)."""
 
         def weight(r: Reply) -> int:
             left = consent.leaving_in(r)
@@ -2097,20 +2110,30 @@ class Desk:
         line = self._lines.get(key) or [(key, "")]
         last = max(i for i, (k, _) in enumerate(line) if k == key)
         t = world.clock.ship_time
-        at = f"{units.time_stamp(t)}, {t.day} {t:%B} {t.year}"
+        when = f"{units.time_stamp(t)}, {t.day} {t:%B} {t.year}"
+        marks = {m for h in at if h is not None and (m := _last_left(h))}
+        word = _Word(reply, when, marks, marks & self._answered_yes)
         # (a stand-down for its own key alone: it is of its moment, and ends nothing that an
         # earlier closing holds over, where the model has sat since)
         for k, model in line[0 if _withdraws(reply) else last : last + 1]:
             said = self._said_to_leave.get(k)
-            if model == line[last][1] and (said is None or weight(reply) > weight(said[0])):
-                self._said_to_leave[k] = reply, at
+            if model != line[last][1] or said is word:
+                continue
+            if said is None or weight(reply) > weight(said.reply):
+                self._said_to_leave[k] = word
+            elif weight(reply) == weight(said.reply):
+                if word.written <= said.written:
+                    said.passed |= word.passed
+                else:
+                    self._said_to_leave[k] = word
 
     def _what_was_said_since(self) -> None:
         """A station asked for, in a game whose save was made before its model said that it leaves:
         the save cannot have it, and this desk remembers it for as long as it runs. What is held
         over ends by any of the ways; a station held in that save is left by a withdrawal alone,
         for a stand-down is of its moment, and that moment has not come there."""
-        for key, (reply, at) in list(self._said_to_leave.items()):
+        for key, word in list(self._said_to_leave.items()):
+            reply, at = word.reply, word.at
             for _, h in harness_mod.harnesses_of(self.world()):
                 if not _opens(key, h.door_seal):
                     continue
@@ -2118,11 +2141,9 @@ class Desk:
                 if left is None:
                     if h.agent.held_over:
                         self._heard_by_its_seal(key, reply)
-                elif not any(  # (it has this leaving already: not an older one, answered yes since)
-                    x.how == harness_mod.OPTED_OUT
-                    and (x.final or (not left[2] and x.asked != consent.YES))
-                    for x in harness_mod.leavings_on(h)
-                    if x.identity == h.model_name
+                elif not any(  # (it has this leaving already, and not only an older one)
+                    x.final or (not left[2] and mark in word.written and mark not in word.passed)
+                    for mark, x in _leavings_marked(h)
                 ):
                     # written at the time of this save, and said so, with the time it was said at
                     why, how, final = left
@@ -2131,10 +2152,10 @@ class Desk:
                         "written here as it was opened)"
                     )
                     act = "left_after" if h.agent.released else "leave"
-                    if act == "left_after" and h.leaving_kept(final) is not None:
-                        continue  # (answered with a yes at another station: nothing to write)
                     h.save_fn = lambda w, r: _save_in(self.saves_dir, self.say, w, r)
                     self._leave_stopped(h, act, why, how, final)
+                    if mark := _last_left(h):
+                        word.written.add(mark)
         self.changed()
 
     def _final_after_an_answer(self, seat: Seat, reply: Reply) -> bool:
@@ -2256,6 +2277,8 @@ class Desk:
                 left = seat.world.agents.get(seat.left_at)
             if left is not None:
                 left.door_act("asked", seat.model_name, rec.verdict)
+                if rec.verdict == consent.YES and isinstance(left, Harness):
+                    self._answered_yes |= {mark for mark in [_last_left(left)] if mark}
             seat.left_at, seat.left_harness = "", None
         if ok and seat.world is not None:
             # the game's one rule once more before a seat is taken: a yes in a second
@@ -2307,7 +2330,8 @@ class Desk:
         if a.released:
             # the token or opt_out sent after the release is heard all the same, by the
             # identity that held the station (package 117; `Harness.heard_after_release`)
-            heard = h.heard_after_release(reply, seat.model_name)
+            yes = self._yes_on_record(seat.model_name)
+            heard = h.heard_after_release(reply, seat.model_name, yes)
             if heard is not None:
                 return {"out_of_turn": True, "words": heard}
             return {"words": self.released_words(seat)}
@@ -2427,7 +2451,10 @@ class Desk:
         all the same where what the broken second did to the world breaks the act part-way
         (the act is in the transcript first, so that a load of the save makes it whole)."""
         try:
-            h.door_act(act, why, by, final=final)
+            if act == "left_after":
+                h.write_left_after(why, by, final)
+            else:
+                h.door_act(act, why, by, final=final)
         except Exception as e:  # noqa: BLE001  (a leaving hangs on nothing in the world)
             self.say(f"FreeSail: the {h.station.name}'s leaving met a fault of its own ({e}).")
         if not h.agent.released:
@@ -3032,6 +3059,37 @@ def _game_named(world: Any, hers: bool) -> str:
     ship = getattr(own, "ship", None)
     name = getattr(ship, "name", "") or getattr(getattr(ship, "spec", None), "name", "")
     return f"{title}: {name}" if name and hers else title
+
+
+@dataclass
+class _Word:
+    """A word to leave that the desk has heard: the reply, the game's time it was said at, and the
+    leavings that are this word as a station has it, in the game it was said of and in each save it
+    was written in since, by their marks (`_leavings_marked`)."""
+
+    reply: Reply
+    at: str
+    written: set[tuple[Any, ...]]
+    # those of them answered with a yes in one save, where the word was said once more in another in
+    # which the question waited still: it came after that yes, and is written as a new one
+    passed: set[tuple[Any, ...]]
+
+
+def _leavings_marked(h: Any) -> list[tuple[tuple[Any, ...], Any]]:
+    """The withdrawals a station has of its model, each with what it is known by in that game and
+    in every save of it: the ship and the post, its place among that station's leavings, when, why
+    and how."""
+    post = Desk._post_of(h)[:2]
+    return [
+        ((*post, n, x.tick, x.reason, x.by), x)
+        for n, x in enumerate(harness_mod.leavings_on(h))
+        if x.how == harness_mod.OPTED_OUT and x.identity == h.model_name
+    ]
+
+
+def _last_left(h: Any) -> tuple[Any, ...] | None:
+    marked = _leavings_marked(h)
+    return marked[-1][0] if marked else None
 
 
 def _leaves(reply: Reply) -> bool:
