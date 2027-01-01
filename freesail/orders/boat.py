@@ -348,8 +348,9 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
     if verb == "tow her with the boat":
         if boats.is_boat(hull):
             raise OrderError("You are in the boat; the tow is ordered from the ship.")
-        text = boats.tow_with_boat(world, hull, rest)
-        return "boat.towing", text, {"bearing": rest or "ahead"}
+        boat, to = _tow_said(phrase, rest)
+        text = boats.tow_with_boat(world, hull, to, boat)
+        return "boat.towing", text, {"bearing": to or "ahead"}
     if verb in BOAT_PLACE:
         if boats.is_boat(hull):
             raise OrderError(
@@ -366,6 +367,21 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
         text = boats.come_alongside(world, manned)
         return "boat.alongside", f"The boat recalled: {text[:1].lower()}{text[1:]}", {}
     raise OrderError(f"'{verb}' is no order about the boat.")
+
+
+_TOW_WITH = re.compile(
+    r"\bwith (?:the |her )?(?P<boat>.+?)(?:\s+(?P<to>to\b.*|(?:right |straight )?ahead))?$"
+)
+
+
+def _tow_said(phrase: str, rest: str) -> tuple[str, str]:
+    """The boat named in `tow her with the long-boat to the N`, "" for "the boat", and where to:
+    the verb's own forms take some boats' names and the rest of the words others."""
+    found = _TOW_WITH.search(" ".join(f"{phrase} {rest}".lower().split()).strip(" ."))
+    if found is None:
+        return "", rest
+    boat = found["boat"]
+    return "" if boat in ("boat", "boats") else boat, found["to"] or ""
 
 
 def _boat_said(phrase: str) -> str:
@@ -406,6 +422,10 @@ def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
 
     not_hers = _not_her_boat(hull, said)
     if not_hers:
+        named = boats.boat_named(hull, said)
+        if verb == "veer the boat astern" and getattr(named, "file", None):
+            # she can be had all the same: by him who goes in her
+            not_hers = f"{not_hers[:-1]}, and 'go to {named.name}' takes her out manned."
         raise OrderError(not_hers)
     evo, refusal = BOAT_PLACE[verb]
     runner = runner_of(hull.ship)
