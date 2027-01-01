@@ -82,11 +82,14 @@ hull:
       quarterdeck: [[-21.49, 4.47, 3.9], [-18.18, 4.51, 4.42], [-14.9, 4.37, 4.87], [-12.02, 4.08, 5.1], [-9.01, 4.19, 5.31], [-6.35, 4.13, 5.38], [-4.0, 3.92, 5.42]]
       # At the file's pair 21 and its bow chasers. No sheet draws a port on the forecastle, her guns firing over the rail (judgement): the sill 2 in under the rail, the 64's rule, the half-breadth the side's at that height (judgement).
       forecastle: [[14.0, 4.08, 5.08], [17.5, 4.25, 4.56]]
-    # The upper deck's measured on six sheets, 2 ft 11 in by 2 ft 5 1/2 in; the quarterdeck's the sheet's gun ports, its carronade ports 3 ft by 2 ft 11 1/2 in; the forecastle's the quarterdeck's (judgement).
+    # The upper deck's measured on six sheets, 2 ft 11 in by 2 ft 5 1/2 in; the quarterdeck's the sheet's gun ports; the forecastle's the quarterdeck's (judgement).
     port_size_m:
       upper: [0.88, 0.75]
       quarterdeck: [0.69, 0.71]
       forecastle: [0.69, 0.71]
+    # The quarterdeck's carronade ports, 3 ft by 2 ft 11 1/2 in (measured on six sheets), and the foremost, which no sheet draws, the same (JUDGEMENT).
+    port_own_size_m:
+      quarterdeck: [[-21.49, 0.91, 0.9], [-12.02, 0.91, 0.9], [-4.0, 0.91, 0.9]]
     # The knee of the head's fore edge, a thin line on the two draughts only, from its foot on K to its top (measured on ZAZ2587, ±0.3 ft; ZAZ2559 alike).
     head_m: [[19.31, -5.41], [19.94, -5.05], [20.23, -4.77], [20.42, -4.49], [20.62, -4.21], [20.79, -3.92], [20.94, -3.64], [21.07, -3.36], [21.22, -3.08], [21.35, -2.8], [21.47, -2.52], [21.59, -2.24], [21.7, -1.96], [21.86, -1.68], [22.02, -1.39], [22.18, -1.11], [22.35, -0.83], [22.52, -0.55], [22.73, -0.27], [22.95, 0.01], [23.18, 0.3], [23.46, 0.58], [23.73, 0.86], [24.03, 1.15], [24.39, 1.43], [24.81, 1.77], [25.21, 2.06], [25.54, 2.34], [25.78, 2.62], [26.0, 2.9], [26.15, 3.19], [26.25, 3.47], [26.33, 3.75], [26.43, 4.03], [26.52, 4.31], [26.58, 4.59], [26.65, 4.87], [26.66, 5.15]]
     # The main breadth by station: the upper of the two dashed heights of breadth on the sheer plans, at the plan's main half-breadth with the plank (measured; the heights ±0.3 ft forward of station Q, where the lines cross).
@@ -148,6 +151,7 @@ hull:
       decks_m: judged
       ports_m: judged
       port_size_m: judged
+      port_own_size_m: judged
       head_m: sourced
       breadth_line_m: sourced
       sections_m: judged

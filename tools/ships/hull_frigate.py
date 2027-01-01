@@ -190,6 +190,9 @@ PORTS = {
 # §7.1, §7.2, §8.3: the upper deck's measured on six sheets; the quarterdeck's the sheet's gun ports
 # (its carronade ports 0.91 by 0.90); the forecastle's the quarterdeck's (judgement).
 PORT_SIZE = {"upper": [0.88, 0.75], "quarterdeck": [0.69, 0.71], "forecastle": [0.69, 0.71]}
+# The quarterdeck's three carronade ports a side (§7.2): the sheet's two, 3 ft by 2 ft 11 1/2 in,
+# and the judged seventh the same.
+PORT_OWN_SIZE = {"quarterdeck": [[-21.49, 0.91, 0.9], [-12.02, 0.91, 0.9], [-4.0, 0.91, 0.9]]}
 
 # -- §8.4, the shape keys ------------------------------------------------------------------------
 
@@ -330,6 +333,7 @@ MARKS = {
     "decks_m": "judged",
     "ports_m": "judged",
     "port_size_m": "judged",
+    "port_own_size_m": "judged",
     "head_m": "sourced",
     "breadth_line_m": "sourced",
     "sections_m": "judged",
@@ -439,8 +443,11 @@ NOTES = {
     ),
     "profile.port_size_m": (
         "The upper deck's measured on six sheets, 2 ft 11 in by 2 ft 5 1/2 in; the quarterdeck's "
-        "the sheet's gun ports, its carronade ports 3 ft by 2 ft 11 1/2 in; the forecastle's the "
-        "quarterdeck's (judgement)."
+        "the sheet's gun ports; the forecastle's the quarterdeck's (judgement)."
+    ),
+    "profile.port_own_size_m": (
+        "The quarterdeck's carronade ports, 3 ft by 2 ft 11 1/2 in (measured on six sheets), and "
+        "the foremost, which no sheet draws, the same (JUDGEMENT)."
     ),
     "profile.head_m": (
         "The knee of the head's fore edge, a thin line on the two draughts only, from its foot on "
@@ -524,6 +531,7 @@ def add_her_lines(hull: dict, notes: dict) -> None:
         decks=DECKS,
         ports=PORTS,
         port_size=PORT_SIZE,
+        port_own_size=PORT_OWN_SIZE,
         head=HEAD,
         breadth_line=BREADTH_LINE,
         sections=[[x, z, hb] for x, points in SECTIONS.items() for z, hb in points],

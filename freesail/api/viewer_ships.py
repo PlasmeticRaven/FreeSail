@@ -462,6 +462,7 @@ DRAWN: dict[str, Any] = {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")
                 + ("head_top_m", "head_spar_m", "section_m", "decks_m", "ports_m", "port_size_m")
+                + ("port_own_size_m",)
             ),
             "form": {
                 "head": None,

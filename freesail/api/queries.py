@@ -573,10 +573,10 @@ def _profile_entry(p: HullProfile) -> dict[str, Any]:
     give is left out, as it is out of the file."""
     out: dict[str, Any] = {}
     for key in PROFILE_KEYS:
-        value = getattr(p, key)
+        value = getattr(p, key, None)
         if not value:
             continue
-        if key in ("decks_m", "ports_m"):
+        if key in ("decks_m", "ports_m", "port_own_size_m"):
             out[key] = {word: [list(pt) for pt in pts] for word, pts in value}
         elif key == "port_size_m":
             out[key] = {word: list(size) for word, size in value}

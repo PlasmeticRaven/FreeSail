@@ -208,6 +208,17 @@ def _sizes(profile: Any) -> dict[str, tuple[float, float]]:
     return {w: (float(s[0]), float(s[1])) for w, s in (profile.port_size_m or ())}
 
 
+def port_size(profile: Any, deck: str, x: float) -> tuple[float, float] | None:
+    """The width and depth of the port of `deck` at `x`: its own where her file gives it one
+    (`port_own_size_m`, a carronade's wide port beside the long guns'), else its deck's; None for
+    a deck with no size."""
+    for word, pts in getattr(profile, "port_own_size_m", None) or ():
+        for at, width, depth in pts if word == deck else ():
+            if abs(float(at) - x) <= TRIPLE_TOLERANCE_M + 1e-9:
+                return float(width), float(depth)
+    return _sizes(profile).get(deck)
+
+
 def _decks(profile: Any) -> dict[str, Sequence[Sequence[float]]]:
     return {w: pts for w, pts in (profile.decks_m or ())}
 
@@ -219,7 +230,7 @@ def _rail_half_breadth(profile: Any, x: float) -> float:
 def is_port(profile: Any, deck: str, triple: Sequence[float]) -> bool:
     """Whether a triple of `deck` is a port (the side stands the port's depth above its sill,
     less PORT_FIT_M) rather than a gun's place over the rail (§2.2)."""
-    size = _sizes(profile).get(deck)
+    size = port_size(profile, deck, float(triple[0]))
     if size is None:
         return False
     return rail_at(profile, triple[0]) - float(triple[1]) >= size[1] - PORT_FIT_M
@@ -285,6 +296,7 @@ def place(profile: Any, gun: Any) -> Placing:
             deck=deck,
         )
     triple = (float(t[0]), float(t[1]), float(t[2]))
+    size = port_size(profile, deck, triple[0]) or size
     rail = rail_at(profile, triple[0])
     deck_z = _deck_z(profile, deck, triple[0])
     train = 0.0 if gun.place == "broadside" else CHASE_TRAIN_DEG
@@ -377,16 +389,13 @@ def ports(profile: Any, placings: Iterable[Placing], sides: Mapping[str, str | N
         if p.how == "port" and p.triple is not None and p.deck is not None:
             side = sides.get(p.gun_id) or "both"
             by_triple.setdefault((p.deck, p.triple[0]), {})[side] = p.gun_id
-    sizes = _sizes(profile)
     out: list[Port] = []
     for deck, triples in profile.ports_m or ():
-        size = sizes.get(deck)
-        if size is None:
-            continue
         for t in triples:
-            if not is_port(profile, deck, t):
-                continue
             x = float(t[0])
+            size = port_size(profile, deck, x)
+            if size is None or not is_port(profile, deck, t):
+                continue
             top = port_top(profile, deck, x, float(t[1]), size[0], size[1])
             out.append(
                 Port(

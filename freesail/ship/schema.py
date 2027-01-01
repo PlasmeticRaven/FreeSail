@@ -389,6 +389,7 @@ PROFILE_KEYS = (
     "decks_m",  # {deck: [[x, z], ...]}: each deck at side, over its extent
     "ports_m",  # {deck: [[x, sill_z, half_breadth], ...]}: one side's ports, by deck
     "port_size_m",  # {deck: [width, depth]}
+    "port_own_size_m",  # {deck: [[x, width, depth], ...]}: its ports of another size than that
     # The shape keys (stage 0H; Build-Ships.md §3.5, §5.1), every one optional and drawn only:
     # read by `freesail.ship.form`, the server and the generator's checks, never by the physics,
     # the guns or the lee ports (§5.0 principle 8).
@@ -403,8 +404,10 @@ PROFILE_KEYS = (
     "form",  # {fullness, stern, head}: the ends under water, the stern and the head (`HullForm`)
     "marks",  # {line: word}: each line's rung of evidence, one of MARK_WORDS
 )
-# The keys stage 0H added, left out of a profile's pickle while it holds none of them.
+# The keys stage 0H added, and the ports of their own size (1 January 2027), left out of a
+# profile's pickle while it holds none of them.
 SHAPE_KEYS = PROFILE_KEYS[PROFILE_KEYS.index("head_m") :]
+_PROFILE_LEFT_OUT_WHILE_NONE = ("port_own_size_m", *SHAPE_KEYS)
 # The form's words (stage 0H; Build-Ships.md §5.1, §5.2): its sub-keys; the stern's keys, in the
 # order the generator writes them, and its types; the head's words, what stands on the knee; and
 # the ladder of evidence's one word a line (§5.0 principles 3 and 4): sourced (S), stand-in (S†),
@@ -594,6 +597,9 @@ class HullProfile:
     decks_m: tuple[tuple[str, tuple[tuple[float, float], ...]], ...] = ()
     ports_m: tuple[tuple[str, tuple[tuple[float, float, float], ...]], ...] = ()
     port_size_m: tuple[tuple[str, tuple[float, float]], ...] = ()
+    # a deck's ports that are not of its size (a carronade's port beside the long guns' on one
+    # quarterdeck): each port's x with its own width and depth; the rest have the deck's
+    port_own_size_m: tuple[tuple[str, tuple[tuple[float, float, float], ...]], ...] = ()
     # Stage 0H (Build-Ships.md §3.5, §5.1): the shape keys, drawn only (SHAPE_KEYS). Plain class
     # defaults, left out of the pickle while empty (`__getstate__`), so that a profile pickled
     # before them loads and reads the defaults; the marks are (line, word) pairs in the file's
@@ -610,10 +616,10 @@ class HullProfile:
     marks: tuple[tuple[str, str], ...] = ()
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, the shape keys only where the file gives them (stage
-        0H), so that a profile without them is pickled as before them."""
+        """Its state for the checkpoint, the shape keys (stage 0H) and the ports of their own size
+        only where the file gives them, so that a profile without them is pickled as before them."""
         state = dict(self.__dict__)
-        for key in SHAPE_KEYS:
+        for key in _PROFILE_LEFT_OUT_WHILE_NONE:
             if not state.get(key):
                 state.pop(key, None)
         return state
@@ -2003,6 +2009,7 @@ _PROFILE_LINES: dict[str, tuple[int, str, int | None, tuple[int, ...]]] = {
     "section_m": (2, "z, half_breadth", None, (1,)),
     "decks_m": (2, "x, z", 0, ()),
     "ports_m": (3, "x, sill_z, half_breadth", 0, (2,)),
+    "port_own_size_m": (3, "x, width, depth", 0, ()),
     # the shape keys' points (stage 0H; Build-Ships.md §5.1, §5.2): `sections_m` runs station by
     # station, its x never decreasing and its z rising within a station (`_profile_sections`)
     "head_m": (2, "x, z", 1, ()),
@@ -2014,12 +2021,14 @@ _PROFILE_LINES: dict[str, tuple[int, str, int | None, tuple[int, ...]]] = {
     "floor_m": (3, "x, z, hb", 0, (2,)),
     "rabbet_m": (3, "x, z, half_siding", 0, (2,)),
 }
-_PROFILE_BY_DECK = ("decks_m", "ports_m", "port_size_m")
+_PROFILE_BY_DECK = ("decks_m", "ports_m", "port_size_m", "port_own_size_m")
 # four: a tier of galleries and a band of lights (stage 0H)
 _NUMBER_WORDS = {2: "two", 3: "three", 4: "four"}
 # A deck read at the rail's own height is at it and not above it, whatever the last bit of an
 # interpolation says.
 _PROFILE_EPS_M = 1e-9
+# A port is named by its x where its own size is given: to the centimetre, as a file has it.
+PORT_X_M = 0.01
 
 
 def _deck_name(word: str) -> str:
@@ -2058,6 +2067,8 @@ def _parse_profile(raw: Any, source: str) -> HullProfile:
     deck_lines = dict(decks)
     ports = _profile_by_deck(raw.get("ports_m"), "ports_m", deck_lines, source)
     sizes = _profile_by_deck(raw.get("port_size_m"), "port_size_m", deck_lines, source)
+    own = _profile_by_deck(raw.get("port_own_size_m"), "port_own_size_m", deck_lines, source)
+    _own_sizes_stand(own, ports, source)
     form = (
         _parse_form(raw["form"], lines.get("stern_m", ()), source)
         if raw.get("form") is not None
@@ -2075,6 +2086,7 @@ def _parse_profile(raw: Any, source: str) -> HullProfile:
         decks_m=decks,
         ports_m=ports,
         port_size_m=sizes,
+        port_own_size_m=own,
         head_m=lines.get("head_m", ()),
         head_top_m=lines.get("head_top_m", ()),
         head_spar_m=lines.get("head_spar_m", ()),
@@ -2154,6 +2166,24 @@ def _profile_line(raw: Any, key: str, what: str, source: str) -> tuple[tuple[flo
                     f"{list(p)!r}; a {word} is more than nothing."
                 )
     return pts
+
+
+def _own_sizes_stand(own: Any, ports: Any, source: str) -> None:
+    """Each port given a size of its own is a port of its deck, by its x to the centimetre, and
+    has some width and depth."""
+    triples = dict(ports)
+    for word, pts in own:
+        for x, width, depth in pts:
+            if not any(abs(t[0] - x) <= PORT_X_M for t in triples.get(word, ())):
+                raise ShipFileError(
+                    f"{source}: the profile's port_own_size_m sizes a port of the "
+                    f"{_deck_name(word)} at x {x:g}, where its ports_m has none."
+                )
+            if not (width > 0.0 and depth > 0.0):
+                raise ShipFileError(
+                    f"{source}: the profile's port of the {_deck_name(word)} at x {x:g} is "
+                    f"{width:g} by {depth:g} m; say a width and a depth, each more than nothing."
+                )
 
 
 def _profile_sections(pts: tuple[tuple[float, ...], ...], source: str) -> None:

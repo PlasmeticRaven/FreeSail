@@ -3346,6 +3346,28 @@
     return pts[pts.length - 1][1];
   }
 
+  /** A deck's ports that its painted strake runs by: those of the deck's own size, a port of its own
+   *  (`port_own_size_m`: a carronade's, wider and lower than the long guns' beside it) left out, so
+   *  that the strake runs true along their sills; from the deck's first port to its last, where one of
+   *  those is such a port at the nearest other's height over the deck. */
+  function portsOfItsSize(profile, word) {
+    var ports = profile.ports_m[word], own = (profile.port_own_size_m || {})[word];
+    if (!own || !ports || !ports.length) return ports;
+    var its = ports.filter(function (p) {
+      return !own.some(function (o) { return Math.abs(o[0] - p[0]) < 0.02; });
+    });
+    if (!its.length) return ports;
+    // the strake still runs from her first port of that deck to her last
+    var a = ports[0], b = ports[ports.length - 1];
+    function at(p) {
+      var near = its.reduce(function (m, q) { return Math.abs(q[0] - p[0]) < Math.abs(m[0] - p[0]) ? q : m; }), deck = (profile.decks_m || {})[word];
+      return [p[0], deck ? lineAt(deck, p[0]) + near[1] - lineAt(deck, near[0]) : near[1], p[2]];
+    }
+    if (its.indexOf(a) < 0) its.unshift(at(a));
+    if (its.indexOf(b) < 0) its.push(at(b));
+    return its;
+  }
+
   /** Whether a deck's ports are cut in the side, so that its strake is drawn as a band: each
    *  port's middle below the rail at its x. Not where the guns fire over the rail, as the 64's
    *  forecastle and roundhouse carronades do, their middles 0.3 m above it; a port cut in the
@@ -3486,7 +3508,7 @@
     var portRuns = [];
     if (PORT_BANDS) {
       Object.keys(profile.ports_m || {}).forEach(function (word) {
-        var ports = profile.ports_m[word];
+        var ports = portsOfItsSize(profile, word);
         var size = (profile.port_size_m || {})[word];
         if (!ports || !ports.length || !size) return;
         if (portsInSide(profile, ports, size)) portRuns.push({ deck: word, ports: ports, x0: ports[0][0] - size[0] / 2, x1: ports[ports.length - 1][0] + size[0] / 2, depth: size[1] });
@@ -4028,7 +4050,7 @@
     });
     if (PORT_BANDS) {
       Object.keys(profile.ports_m || {}).forEach(function (word) {
-        var ports = profile.ports_m[word];
+        var ports = portsOfItsSize(profile, word);
         var size = (profile.port_size_m || {})[word];
         if (!ports || !ports.length || !size || !portsInSide(profile, ports, size)) return;
         bands.push({
@@ -5781,9 +5803,11 @@
       kept.ropes = { stood: stood, lines: lines };
       if (!H) return lines;
       // her widest port's half, where a gun's own deck is not served: no bolt stands in an opening
-      var sizes = (drawnProfile(hull) || {}).port_size_m || {}, portHalf = 0;
+      var P0 = drawnProfile(hull) || {}, sizes = P0.port_size_m || {}, owns = P0.port_own_size_m || {}, portHalf = 0;
       Object.keys(sizes).forEach(function (w) {
-        if (!gun.deck || w === gun.deck) portHalf = Math.max(portHalf, sizes[w][0] / 2);
+        if (gun.deck && w !== gun.deck) return;
+        var own = (owns[w] || []).filter(function (o) { return Math.abs(o[0] - gun.x_m) < 0.02; })[0];
+        portHalf = Math.max(portHalf, (own ? own[1] : sizes[w][0]) / 2);
       });
       var own = dot(sub(v(breech.at[0], breech.at[1], 0), v(m.at[0], m.at[1], 0)), d), was = back(H);
       var inn = runIn(), home = dot(sub(v(inn[0], inn[1], 0), v(m.at[0], m.at[1], 0)), d);

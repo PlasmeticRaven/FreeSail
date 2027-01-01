@@ -76,7 +76,7 @@ DRAWN = frozenset(
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m
-    hull.profile.decks_m hull.profile.ports_m hull.profile.port_size_m
+    hull.profile.decks_m hull.profile.ports_m hull.profile.port_size_m hull.profile.port_own_size_m
     hull.profile.form.head hull.profile.form.stern.type hull.profile.form.stern.knuckle_z_m
     hull.profile.form.stern.transom_hb_m hull.profile.form.stern.round_up_m
     hull.profile.form.stern.lights_m hull.profile.form.stern.galleries_m
@@ -92,7 +92,8 @@ DRAWN = frozenset(
     ports ports.deck ports.x_m ports.sill_m ports.width_m ports.top_m ports.guns
     boats.id boats.towed boats.length_m""".split()
 )
-WITHIN = ("roles", "guns", "decks_m", "ports_m", "port_size_m", "drawing", "dressed")
+WITHIN = ("roles", "guns", "decks_m", "ports_m", "port_size_m", "port_own_size_m")
+WITHIN += ("drawing", "dressed")
 
 
 def paths(value: Any, at: str = "") -> set[str]:
