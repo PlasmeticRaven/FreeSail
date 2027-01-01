@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.
+Latest note: 2027-01-01, 06:11 UTC (NUDGE 937 IS TO YOU: ONE FUNCTION OF `world/boats.py` IS PACKAGE 151's, IN ITS P1: "the boat" becomes one rule (`errands_boat` reads `_spared`'s choice, your rule kept): do not make it yourself; say before you name anything that touches `errands_boat` or `_spared`. NUDGE 936: both readers have passed the GAME of the boats' files; say in the naming whether the slower tow with a boat astern is meant.) Nudge number: 937.
