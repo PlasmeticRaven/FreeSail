@@ -242,3 +242,71 @@ The check of `617a80b77f8077606a1f2fea798d7bbc5e8d6e0a`, the hash I meant to nam
 - **The judgements** are in the tuning notes, "Package 90, step A7": the wind and the way at which sweeps are refused, the times to get them out and in, and the men to a sweep in each of the ten ships.
 - **Not built:** pulling one side alone to turn her. It wants new physics.
 - **A far ship still sails in a flat calm** on this hash, and outruns a ship at her sweeps. Fault 578 mends that, in a hash of its own.
+
+## The successor: the readers' four musts (2027-01-01, 14:05 UTC)
+
+**Not named yet: GitHub's check of it is running.** `ecb050b784a634b8b35f5ea7959d9d434dde0f3c` on `claude/pkg-90-sweeps`, in the place of `d2733a6c5484c4dca057f9be72621f22418b9292`, for the play reader and the chart's reader on the delta. It has the trunk's stage 17 in it. The commits above it touch this report only.
+
+### The four, and what a player has now
+
+1. **An old save opened names your own ship and no other.** "... the Harpy has hers now ('out sweeps')." Nothing is said where she gained none. Every ship near is given hers all the same. The ship is found by `_players_ship`, the boats' line's own helper.
+2. **A course given with `sweep her`, or standing before it, is hers when the sweeps pull.** Given while they are being got out, she says so: "SE by S (150°) is held till her sweeps pull, and given her then: there is too little wind to lay it by." A later word to the helm takes its place. With no course at all in a flat calm she is steadied as her head lies. She is not boxed off while they pull.
+3. **A chase in a calm is steered for where she bears,** by you and by an enemy's captain.
+4. **A captain lays the sweeps in at anchor, in port and in distress.**
+
+### One answer, in one place
+
+`scripts.steered_anywhere` says whether she goes where she is steered whatever the wind. **Fourteen places judged a course, or acted, by the wind, and one of them had asked about her sweeps.** All fourteen ask now:
+
+| | Who asks | How many |
+|---|---|---|
+| The helm | `steer`, the points orders and a course shaped (this one asked already); `put her about` | 2 |
+| The orders that find a course | the chase; the station kept | 2 |
+| The pilot | the course he cons her on; what she makes good along a line; whether a leg can be sailed | 3 |
+| A captain by the rules | the engaging helm; his verdict that a leg must be beaten; his boxing her off | 3 |
+| What a manoeuvre ends on | a tack or a wear; a fill away; getting under way | 3 |
+| The helmsman | his boxing her off | 1 |
+
+They ask how near the wind she may be *steered* (`closest_she_is_steered`), and no more how near she *lies*. A test holds the station and the pilot to it, and holds every other module to the one place. What trims her sails for a course, and how a manoeuvre turns her, still go by the wind she has.
+
+### The same scenes, old beside new
+
+| Scene | Old | New |
+|---|---|---|
+| Brig and xebec in a flat calm, 32 runs of each order: the course with `sweep her`, just before it, a minute before it | 10 of 32 off their course in each | none |
+| The brig off the Manacles, `sweep her` and `steer 150` in either order | ashore (the reader's) | a mile and three quarters clear in an hour |
+| A privateer xebec three miles from a becalmed merchant brig, the last air from the south-west | a third of a mile off in an hour and a half | alongside |
+| A captain's brig at anchor with the sweeps pulling | pulled for twenty minutes, till I stopped it | laid in within two minutes |
+| 24 captains bound for Falmouth from two places near it, in two and a half knots of wind from the four quarters, ten hours each | none aground; 17 of them "beating" at the end, at their sweeps | none aground; none beating |
+
+### What rode with them
+
+- **Another ship's sweeps are counted to the view within 1,500 metres,** as a boat's oars are. The lookout still says of a sail further off that she is pulled by them.
+- **When it blows too fresh the men lie on the sweeps, and it is said,** by the same 17 knots at which `give way` is refused. `out sweeps` given again in such a wind is refused, and takes no more hands from the deck.
+- **A player who pulls at anchor or hove to is told once.** They are left pulling, for he may be hauling up to his anchor.
+- **"laying the sweeps in" and "getting the sweeps out"** in a captain's log and in a refusal, where it was "ining" and "outing".
+- **The tartan privateer's source** is the *Naval Chronicle* XVII of 1807, p. 274, of an action of 1804. The volume was right and the year was the action's. Marshall has her too (Supplement I, p. 384).
+
+### A word of mine put right
+
+I wrote above that all hands are called where the watch is too few. They are called only where it cannot man half of the sweeps. Where it can man half or more she pulls what it can man, and nobody is called from below: the cutter six of her eight in the forenoon, the lugger fourteen of eighteen, the privateer schooner ten of twelve.
+
+### What ran
+
+| Tests | On | Result |
+|---|---|---|
+| GitHub's fast tests, whole, on Linux | the named hash | running |
+| The new tests, on the old code | `d2733a6c5` | 27 of 30 fail there; the 3 that pass are two orders that were right before, and the scene of another ship's sweeps served |
+| The sweeps' tests and the register of stores', with slow | the hash | 144 passed |
+| The nineteen files nearest the change, fast | `0c561411d`, the same without stage 17 | 2,533 passed, 60 slow ones left out |
+| The files stage 17 added or changed, fast | the hash | 1,643 passed |
+| Lint and format | the named hash | clean |
+
+**Not run on this hash:** the known truths whole with the slow ones, and the slow tests of files this does not touch. **No pin moved** but two of the sweeps' own tests: the scene of another ship's sweeps served is brought within 1,500 metres, and the line of the load is read for one ship.
+
+### For the list, not built
+
+- A captain's ship that got out fewer sweeps than she has, her watch being at the sails, is not filled up afterwards.
+- The braces wait for hands over and over in a light air, a line for each.
+- A far ship at her sweeps goes straight to windward in three knots of wind at her calm's pace, a little faster than one sailed near.
+- A small ship whose watch mans half her sweeps or more calls nobody from below for the rest.
