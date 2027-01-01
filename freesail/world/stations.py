@@ -305,7 +305,10 @@ class Stations:
         if not quiet:
             self._input("unbind", key, why=why)
         reason = f"the {key}'s station is unbound: {why}"
-        held = (getattr(world, "agents", None) or {}).get(key)
+        from freesail.agents.agent import there
+
+        # (one a replay has made ahead of its time is not there to be stood down: `there`)
+        held = there((getattr(world, "agents", None) or {}).get(key))
         if held is not None and not held.agent.released:
             held.stand_down(reason, by="the ship")
         seat = getattr(world, "player_seat", None)

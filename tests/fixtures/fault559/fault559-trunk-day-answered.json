@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "sail_salt": "fb4d0ff9a85913cddc190aa59f977c3c",
+  "engine": "0.0.1",
+  "build": {
+    "name": "m8a",
+    "rules": "8f8d713e9676356d"
+  },
+  "builds": [
+    {
+      "name": "m8a",
+      "rules": "8f8d713e9676356d"
+    }
+  ],
+  "seed": 7,
+  "scenario": {
+    "name": "Open water",
+    "start_time": "1805-06-12T10:00:00",
+    "wind_from_deg": 270.0,
+    "wind_speed_kn": 12.0,
+    "gustiness": 0.0,
+    "variability": 0.0,
+    "ship_x": 0.0,
+    "ship_y": 0.0,
+    "ship_heading_deg": 0.0,
+    "ship_speed_kn": 0.0,
+    "ship_name": null,
+    "latitude_deg": 50.0,
+    "position": {
+      "lat_deg": 49.5,
+      "lon_deg": -5.5
+    },
+    "region": "channel-west",
+    "chart": null,
+    "weather": [],
+    "systems": [],
+    "climatology": false,
+    "background": {},
+    "glass": false,
+    "air_mass": "neutral",
+    "sea": null,
+    "instrument": "octant",
+    "current": null,
+    "sky": null,
+    "chronometer": null,
+    "epitome": null,
+    "nation": "britain",
+    "people": [],
+    "papers": {},
+    "cargo": {},
+    "ports": null,
+    "ships": [],
+    "world_orders": [],
+    "intent": "",
+    "books": [],
+    "director": {}
+  },
+  "ship_ref": {
+    "type": "file",
+    "path": "data/ships/frigate-36.yaml"
+  },
+  "end_tick": 1620,
+  "journal": [
+    [
+      1020,
+      "captain",
+      "answer the signal"
+    ]
+  ],
+  "inputs": [
+    {
+      "tick": 0,
+      "actor": "captain",
+      "order": "heave to"
+    },
+    {
+      "tick": 120,
+      "world_order": "ship: a brig-sloop \"Harpy\" of Britain at 49 31 N 5 30 W, bound for Falmouth",
+      "source": "the harness"
+    },
+    {
+      "tick": 120,
+      "world_order": "ship \"Harpy\": under the orders of the ship",
+      "source": "the harness"
+    },
+    {
+      "tick": 420,
+      "world_order": "ship \"Harpy\": order make the signal to tack",
+      "source": "the harness"
+    },
+    {
+      "tick": 1020,
+      "actor": "captain",
+      "order": "answer the signal"
+    }
+  ],
+  "standing_orders": [],
+  "agents": [],
+  "agent_journals": {},
+  "world_orders": [
+    {
+      "tick": 120,
+      "source": "the harness",
+      "order": "ship: a brig-sloop \"Harpy\" of Britain at 49 31 N 5 30 W, bound for Falmouth",
+      "result": "done",
+      "words": "a brig-sloop of war, ten ports a side 'Harpy' of Britain put on the sea, bound for Falmouth (her plan crosses the land on the leg to Falmouth)"
+    },
+    {
+      "tick": 120,
+      "source": "the harness",
+      "order": "ship \"Harpy\": under the orders of the ship",
+      "result": "done",
+      "words": "Harpy under the orders of the ship: she answers the ship's signals with the pendant and performs them, and nobody else's"
+    },
+    {
+      "tick": 420,
+      "source": "the harness",
+      "order": "ship \"Harpy\": order make the signal to tack",
+      "result": "done",
+      "words": "Harpy's captain gave it as his own, at far detail (By the captain: making the signal to tack): The signal made: No. 53, tack together (up in a minute); she has no captain of her own beyond her goal, and the order stands until the next ('fill away', 'shape a course for <a place>')"
+    }
+  ],
+  "world_order_door": 2,
+  "world_order_door_from": 0,
+  "wakes_below_from": 0,
+  "chart_marks": [],
+  "station_acts": [],
+  "stations": {
+    "bound": [],
+    "unbound": []
+  },
+  "director": {},
+  "hulls": [],
+  "first_ship_foundered": null,
+  "his_moves": [],
+  "followed_body": "at her truth",
+  "replies_placed": 1,
+  "log_end": {
+    "lines": 16,
+    "digest": "04da3fe6fc0fc39c4634fbae46c1bdff4b4b12d27f188c4d4db3ea19fd03e406"
+  },
+  "log_marks": [
+    [
+      10,
+      480,
+      "7cf8782b12a23006"
+    ]
+  ],
+  "log_ticks": [
+    [
+      600,
+      11,
+      "4b5b3e5e33e2f2bb"
+    ],
+    [
+      1200,
+      15,
+      "023631e68b103834"
+    ]
+  ],
+  "system": {
+    "kind": "Windows",
+    "python": "3.11"
+  },
+  "player_in": "the ship"
+}

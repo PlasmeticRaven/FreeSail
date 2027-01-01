@@ -315,7 +315,11 @@ OVERRIDES = {
     # what the launch sets
     "model_reasoning_effort": "medium",
 }
-SERVER = {"required": True, "default_tools_approval_mode": "approve"}
+SERVER = {
+    "required": True,
+    "default_tools_approval_mode": "approve",
+    "omit_tools_from": ["code_mode"],
+}
 WAIT_S, TOOL_TIMEOUT_S = 14400, 14430
 
 
@@ -536,11 +540,12 @@ def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_p
     assert g.harness.door == "mcp" and not g.harness.agent.released
     assert g.http.post(path + "/stop", json={}).status_code == 200
     assert not door.running and g.harness.agent.released
-    released = [e.text for e in g.world.log if "session ended" in e.text]
+    released = [e.text for e in g.world.log if e.kind == "agent.stopped"]
+    assert [t for t in released if t.startswith("The owner stopped the watcher's session")]
     assert released and not [t for t in released if "codex" in t.lower()], released
 
 
-def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(seated):
+def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(seated, monkeypatch):
     """What the owner values in the door, the second half: with the owner's switch set, a
     director's `seat: ... via codex` makes the harbour start a session for the seat at its
     next tending, here a stub; the bridge that session would start, given the arguments
@@ -570,8 +575,15 @@ def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(s
     assert "watcher" in brief.lower()
     assert "Admitted under the director's seat: 20 samples" in bridge.game.last["words"]
     assert "admitted" in director_seats(g.world)["own/watcher"]
-    assert director.direct(g.world, "unseat: watcher, the watch is relieved").startswith("Done")
-    assert g.harness.agent.released
+    # (held for the station's last word, carried fault 519: the two minutes are made none here,
+    # and the desk gives the order at its tending)
+    from freesail.agents import remote
+
+    monkeypatch.setattr(remote, "DIRECTORS_LAST_WORD_WAIT_S", 0.0)
+    held = director.direct(g.world, "unseat: watcher, the watch is relieved")
+    assert held == director.LAST_WORD_FIRST_WORDS and not g.harness.agent.released
+    g.driver.desk.tend_stand_downs()
+    assert g.harness.agent.released and "own/watcher" not in director_seats(g.world)
 
 
 # ---------------------------------------------------------------------------
@@ -853,7 +865,7 @@ def test_truth_7_987_a_seat_a_save_holds_starts_no_session_and_is_said_to_be_uns
     assert h.seat_doors["own/watcher"] == (None, 1)
     assert [n for n in told() if "starts no session" in n] == [line]
     # given again in the game as it runs: served
-    assert director.direct(world, "unseat: watcher").startswith("Done")
+    assert director.direct(world, "unseat: watcher, it is given again").startswith("Done")
     assert director.direct(world, order).startswith("Done")
     h.tend_seats()
     (again,) = [d for d in s.doors() if d.running]
@@ -937,6 +949,7 @@ def test_no_name_of_a_maker_stands_in_what_the_door_writes_into_a_log_or_tells_a
 
     told = {
         "the seat's opening": codex.SEAT_PROMPT + codex.ASK_OWNER_WORDS,
+        "the owner's words on a held stand-by": codex.HELD_STAND_BY_WORDS,
         "the director's brief": director.SEAT_AND_CHANNEL_BRIEF,
         "the launched bridge's instructions": M.LAUNCHED_INSTRUCTIONS,
         "a seat the save holds": harbour_mod._AS_SAVED_WORDS,
@@ -2253,13 +2266,23 @@ def test_a_directors_seat_for_a_model_that_left_for_good_starts_no_session(seate
 
     s = seated(enabled=True)
     s.grant()
+    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
+    # a seat held before the model left for good (the order is itself refused after, below)
+    assert director.direct(s.g.world, order).startswith("Done")
     harness_mod.record_final_at_consent(
         s.g.world, "watcher", MODEL, "the opt_out tool", "Not this game."
     )
-    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
-    assert director.direct(s.g.world, order).startswith("Done")
     s.harbour.tend_seats()
     s.harbour.tend_seats()
     assert s.doors() == []
     ((door, _number),) = s.harbour.seat_doors.values()
     assert door is None  # refused, and remembered so
+    # and since the officer's reader's must (1 January 2027) the director's order for such a
+    # model is refused where it is given, in the words of the game's one rule of seating: no
+    # seat is held, so nothing is there to start
+    assert director.direct(s.g.world, "unseat: watcher, it left for good").startswith("Done")
+    refused = director.direct(s.g.world, order)
+    assert "left for good" in refused and not refused.startswith("Done")
+    assert not director_seats(s.g.world)
+    s.harbour.tend_seats()
+    assert s.doors() == []

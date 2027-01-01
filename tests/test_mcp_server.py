@@ -483,7 +483,12 @@ def test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat(
     assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
 
     # Replacing a reservation between polls starts a new child even at the same station.
-    assert director.direct(g.world, "unseat: watcher").startswith("Done")
+    # (the director's stand-down says why, and is held for the station's last word: carried
+    # fault 519. The two minutes are made none here, and the desk gives the order at its tending)
+    monkeypatch.setattr(remote, "DIRECTORS_LAST_WORD_WAIT_S", 0.0)
+    held = director.direct(g.world, "unseat: watcher, the seat is to be given again")
+    assert held == director.LAST_WORD_FIRST_WORDS and not g.harness.agent.released
+    g.driver.desk.tend_stand_downs()
     assert g.harness.agent.released
     assert director.direct(g.world, order).startswith("Done")
     harbour.tend_seats()
@@ -1604,8 +1609,8 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     """The review's 5.4: the bridge asked for its station once in its life, so after a
     restart of the game every call failed the same way until the client was restarted.
     When the game answers that it holds no station for this door, the bridge forgets the
-    seating and asks again through the ordinary gate; the brief comes first and the call
-    is not run. A call that was leaving has nothing left to leave."""
+    seating and says so, and the call is not run; the next asks again through the ordinary
+    gate, and the brief comes first. A call that was leaving has nothing left to leave."""
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
     b = g.bridge()
@@ -1616,11 +1621,17 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     g2 = Game(tmp_path)
     b.game.http = g2.http
     got = b.call("readings", {})
-    assert got.startswith(
+    assert got == (
         "Your call to readings was not run: the game holds no station for this door any more "
-        "(it was restarted, or another game was started in its place). The bridge has asked "
-        "for the station again, and the harness's brief comes first. Read it, then call again."
+        "(it was restarted, or another game was started in its place). Your next call asks for "
+        "the station again, and the brief comes first. If you want none, call stand_down or "
+        "opt_out before it, or put the token FREESAIL-OPT-OUT in any call: then none is asked for "
+        "in this session."
     )
+    assert not g2.world.agents and not b.game.key  # told first, and seated by its next call
+    got = b.call("readings", {})
+    assert got.startswith("Your call to readings was not run. A game has been begun: ")
+    assert "The harness's brief comes first. Read it, then call again." in got
     assert "This is a message from the harness of FreeSail" in got
     assert "watcher" in g2.world.agents and b.phase == M.STATION
     assert b.game.key and b.game.key != first_key  # a new seating, with its own key
@@ -1630,14 +1641,14 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     ) in b.told_owner
     assert "true_wind_speed" in json.loads(b.call("readings", {}))  # and the next call runs
     assert g2.world.agents["watcher"].agent.samples == 1
-    # a leaving call after a restart has nothing to leave, and asks for no station
+    # a leaving call after a restart is heard, releases nothing, and asks for no station
     g3 = Game(tmp_path)
     b.game.http = g3.http
     left = b.call("opt_out", {"reason": "enough"})
     assert left == (
-        "No station is held in this session: the game holds no station for this door any more "
-        "(it was restarted, or another game was started in its place), so there was nothing to "
-        "leave."
+        "You have left: none is asked for again in this session. It is written in no game's "
+        "record, for the game holds no station for this door any more (it was restarted, or "
+        "another game was started in its place); the owner is told of it here."
     )
     assert g3.world.agents == {} and b.phase == M.STOPPED
 
@@ -2397,8 +2408,9 @@ def test_a_withdrawal_beside_a_held_call_is_not_lost_when_the_game_was_started_a
     with 404, as a game started again does) while a call is held (the reader's second
     finding: the way out was answered "the game did not take the call" and dropped, and
     the held call seated the model again). The withdrawal takes its turn after the held
-    call, which the game answers at once; the held call asks for the station again, as
-    before this mend, and the withdrawal then leaves that seating: asked once, and left."""
+    call, which the game answers at once; the held call is told that the game is over and asks
+    for nothing (since 1 January 2027; until then it asked for the station again, and the
+    withdrawal left that seating), and the withdrawal is heard: none is asked for."""
     from freesail.agents.remote import GameError
 
     g = Game(tmp_path)
@@ -2434,9 +2446,13 @@ def test_a_withdrawal_beside_a_held_call_is_not_lost_when_the_game_was_started_a
         ended = held.let_go()
     leaving.join(BARRIER_S)
     assert not leaving.is_alive(), "the withdrawal never returned"
-    assert ended.startswith("Your call to stand_by was not run: the game holds no station")
-    assert got["r"].startswith("The station is released: left the game, giving no reason.")
-    assert g.harness.agent.released and stops(g.harness)[-1] == "leave"
+    assert ended.startswith("Your call to stand_by waits no more: the game holds no station")
+    assert "Your next call asks for the station again" in ended
+    assert got["r"].startswith("You have left: none is asked for again in this session.")
+    assert "said that it leaves, when its game was already over" in b.told_owner[-1]
+    # and nothing seats it again: no seating was asked for, and no later call of it asks
+    assert b.call("state", {}) == got["r"] and b.phase == M.STOPPED and not b.game.key
+    assert g.harness.agent.seatings == 1
 
 
 @pytest.mark.parametrize("opened", [False, True], ids=["out of turn", "as the turn opens"])
@@ -3902,12 +3918,13 @@ TOO_SOON = "Your call to {name} was not run: it was sent before you could have r
 
 def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypatch):
     """Found by an independent read of this change before its gate, each tried here. The
-    brief given again after the game's restart is a giving, though nothing else of the
-    bridge's has changed. Every result of the consent conversation is one. A giving is
-    still on its way until its answer is sent: a call that arrives meanwhile was sent
-    before it, whether the giving is a call's or a part's. And a call refused as sent
-    too soon, then cut by the client, is not passed over in silence: the next call is
-    handed the refusal, so that the model knows its call was not run."""
+    notice given after the game's restart is a giving, though nothing else of the
+    bridge's has changed; and so is the brief, which the next call is given. Every result
+    of the consent conversation is one. A giving is still on its way until its answer is
+    sent: a call that arrives meanwhile was sent before it, whether the giving is a call's
+    or a part's. And a call refused as sent too soon, then cut by the client, is not passed
+    over in silence: the next call is handed the refusal, so that the model knows its call
+    was not run."""
     # the conversation's words: an answer sent beside a call that was given them is not run
     (tmp_path / "talk").mkdir()
     g = Game(tmp_path / "talk")
@@ -3928,7 +3945,7 @@ def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypat
     b.game.http = g2.http
     mark = b.given()
     got = b.call("readings", {}, sent_at=mark)
-    assert "The bridge has asked for the station again" in got and b.given() != mark
+    assert "Your next call asks for the station again" in got and b.given() != mark
     late = b.call("submit_order", {"text": "steer north"}, sent_at=mark)
     assert late.startswith(TOO_SOON.format(name="submit_order"))
     # a call's giving on its way: an order that arrives before the answer is sent
@@ -3936,7 +3953,8 @@ def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypat
     b.game.http = g3.http
     cid = b.begin_call()
     got = b.call("readings", {}, call_id=cid, sent_at=b.given())
-    assert "The bridge has asked for the station again" in got
+    assert got.startswith("Your call to readings was not run. A game has been begun: ")
+    assert "The harness's brief comes first. Read it, then call again." in got
     arrived = b.given()  # (the brief is made, and its answer not yet sent)
     b.delivered(cid)
     late = b.call("submit_order", {"text": "steer north"}, sent_at=arrived)

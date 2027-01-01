@@ -1,0 +1,85 @@
+{
+ "digest": "04da3fe6fc0fc39c4634fbae46c1bdff4b4b12d27f188c4d4db3ea19fd03e406",
+ "lines": [
+  [
+   0,
+   "world.start",
+   "Open water. Wind W, 12 knots, a moderate breeze. Heading N (0\u00b0)."
+  ],
+  [
+   0,
+   "lookout.sighting",
+   "Godolphin Hill bearing N by E, distant 17 leagues."
+  ],
+  [
+   0,
+   "lookout.sighting",
+   "The Lizard lights bearing NNE, distant ten leagues."
+  ],
+  [
+   0,
+   "order.rejected",
+   "Order not carried out ('heave to'): No sail is set on the mainsail to lay aback."
+  ],
+  [
+   120,
+   "world.order",
+   "World order (the harness): a brig-sloop of war, ten ports a side 'Harpy' of Britain put on the sea, bound for Falmouth (her plan crosses the land on the leg to Falmouth)."
+  ],
+  [
+   120,
+   "world.order",
+   "World order (the harness): Harpy under the orders of the ship: she answers the ship's signals with the pendant and performs them, and nobody else's."
+  ],
+  [
+   180,
+   "lookout.sighting",
+   "Sail ho! A brig-sloop of war, ten ports a side on the starboard bow, bearing N, distant a mile."
+  ],
+  [
+   180,
+   "lookout.glass",
+   "The glass on the brig-sloop of war on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail."
+  ],
+  [
+   420,
+   "world.order",
+   "World order (the harness): Harpy's captain gave it as his own, at far detail (By the captain: making the signal to tack): The signal made: No. 53, tack together (up in a minute); she has no captain of her own beyond her goal, and the order stands until the next ('fill away', 'shape a course for <a place>')."
+  ],
+  [
+   480,
+   "signal.seen",
+   "The brig makes a signal: two flags at the main."
+  ],
+  [
+   540,
+   "signal.read",
+   "The brig's signal is No. 53, tack together."
+  ],
+  [
+   1020,
+   "order.accepted",
+   "Order: answer the signal."
+  ],
+  [
+   1020,
+   "signal.ordered",
+   "Bend on the signal: the answering pendant (to the signal read, tack together)."
+  ],
+  [
+   1021,
+   "evolution.started",
+   "Bend on the signal: the answering pendant."
+  ],
+  [
+   1090,
+   "signal.made",
+   "The signal is up: the answering pendant."
+  ],
+  [
+   1500,
+   "lookout.lost",
+   "The land is out of sight."
+  ]
+ ]
+}

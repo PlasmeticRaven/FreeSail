@@ -38,6 +38,7 @@ import dataclasses
 import functools
 import re
 import threading
+import unicodedata
 from collections.abc import Iterator
 from typing import Any, NamedTuple
 
@@ -77,6 +78,7 @@ class Change(NamedTuple):
     ended: tuple[str, ...]
     less: tuple[tuple[str, str], ...] = ()
     unread: bool = False  # it ran on past `_MOST_WORDS`, and the rest was not read for orders
+    note: str = ""  # what else is to be said to him of it there and then
 
     def words(self, station: str) -> str:
         """The line that tells it, "" where it changed nothing. True whoever has the deck: an
@@ -90,6 +92,8 @@ class Change(NamedTuple):
             out.append(f"The captain's word to {text} holds no longer for {part}.")
         if self.unread:
             out.append(f"What came after the first {_MOST_WORDS} words was not read for orders.")
+        if self.note:
+            out.append(self.note)
         return " ".join(out)
 
 
@@ -366,6 +370,61 @@ _SENTENCES = re.compile(r"((?:(?<!\bst)(?<!\bno)\.(?!\d)|[;:!?])+)")
 _APOSTROPHE = re.compile(r"'(?=(?:t|ll|ve|re|d|s|m|clock)\b)|(?<!\w)'|'(?!\w)")
 
 
+# The order put the other way about, at the head of its clause: "the flying jib can be taken in". Of
+# the plain doings of a sail and no more; "cannot be" is none of it, and what is about the clause
+# ("... when I give the word") bears on the order as it would on "take in the flying jib"
+_DONE = {
+    "taken in": "take in",
+    "set": "set",
+    "furled": "furl",
+    "clewed up": "clew up",
+    "hauled down": "haul down",
+    "struck": "strike",
+    "shaken out": "shake out",
+    "loosed": "loose",
+    "sheeted home": "sheet home",
+}
+_MAY_BE_DONE = re.compile(
+    r"(?P<head>(?:^|[,;:.!]|\b(?:and|then)\b)\s*(?:(?:aye|yes|very well|sir|now|mr \w+)[\s,]+)*)"
+    r"(?P<thing>(?:the|our|her) (?!sun\b|moon\b|land\b)[\w'-]+(?: [\w'-]+){0,3}?)"
+    r" (?:can|may|are to|is to|had better) (?:now )?be (?P<done>" + "|".join(_DONE) + r")\b",
+    re.I,
+)
+# ...and an order said by its name alone: "soundings with the lead, if you like"
+_SOUNDINGS = re.compile(
+    r"(?P<head>(?:^|[,;:.!])\s*(?:(?:aye|yes|very well|and|sir|mr \w+)[\s,]+)*)"
+    r"soundings(?: (?:with|by) the lead)?"
+    r"(?=\s*(?:$|[,;:.!]|(?:if you (?:please|like|will|can)|please|sir|at once|now)\b))",
+    re.I,
+)
+
+
+# "lay her aboard: the brig", as the order itself is written: the sail is the order's, and was cut
+# from it at the colon, so that the officer had no leave for the very words he was told
+_WHOM_TO_BOARD = re.compile(
+    r"\b(aboard|alongside):\s+(?=(?:the|our)\s)(?![^.;:!?]*\b(?:is|are|was|has|have|will|serves)\b)",
+    re.I,
+)
+
+
+def _as_orders(words: str) -> str:
+    """His words with the orders put the other way about, or by a name, as the grammar has them."""
+    words = _MAY_BE_DONE.sub(
+        lambda m: f"{m['head']}{_DONE[m['done'].lower()]} {m['thing']}",
+        words.replace("\u2019", "'"),
+    )
+    words = _WHOM_TO_BOARD.sub(r"\1 ", words)
+    return _SOUNDINGS.sub(lambda m: f"{m['head']}heave the lead", words)
+
+
+def _folded(text: str) -> str:
+    """Without its accents: "the Espi\u00e8gle" and "the Espiegle" are one ship."""
+    if text.isascii():
+        return text
+    parts = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in parts if not unicodedata.combining(c))
+
+
 def _norm(text: str) -> str:
     said = str(text or "").lower().replace("\u2019", "'")
     said = _APOSTROPHE.sub(" ", re.sub(r"(?<!\d)[.,]|[.,](?!\d)|[;:!?\"]+", " ", said))
@@ -466,7 +525,10 @@ def _reader(ship: Any, vocab: Any) -> Any:
 
     def up_to(words: list[str], n: int) -> tuple[str, Any, int] | None:
         whole = " ".join(words[:n])
-        for text in dict.fromkeys((_AFTER.sub("", whole).strip(), whole)):
+        short = _AFTER.sub("", whole).strip()
+        if short.endswith((" for", " with", " to", " of")):
+            short = whole  # "send the boat to the Plover for Mr Lacey", and the man is of the order
+        for text in dict.fromkeys((short, whole)):
             order = parse(text) if text else None
             if order is not None:
                 return text, order, len(text.split())
@@ -566,7 +628,7 @@ def _orders_in(ship: Any, vocab: Any, words: str) -> list[Heard | None]:
         return [whole]
     read = _reader(ship, vocab)
     out: list[Heard | None] = []
-    words = re.sub(r"[\"\u201c\u201d]", ", ", str(words or ""))
+    words = re.sub(r"[\"\u201c\u201d]", ", ", _as_orders(str(words or "")))
     words = _NOT_THIS.sub(r"\1 ", words)
     said = [*_SENTENCES.split(words.lower().replace("\u2019", "'")), ""]
     after = [*said[2::2], ""]
@@ -1004,7 +1066,7 @@ def _one_thing(ship: Any, a: Any, b: Any) -> bool:
     one that names none is of any ("let go the anchor", of the best bower)."""
     from freesail.orders.stations import thing_named
 
-    if (a.object or "") != (b.object or ""):
+    if _folded(a.object or "") != _folded(b.object or ""):
         return False
     keys = [thing_named(ship, o.verb, o.verb_phrase, o.object or "") for o in (a, b)]
     return None in keys or keys[0][0] == keys[1][0]
@@ -1084,6 +1146,236 @@ class Leave(NamedTuple):
     less: tuple[str, ...] = ()
     rest: str = ""
     grant: Any = None
+    once: bool = False  # by his plain yes to what was asked (`PLAIN_YES`): for one giving of it
+
+
+# A captain's plain yes, whole: these words and no other (the lead's ruling on carried fault 520,
+# which narrows that of 23 December in 296). It is leave only for the one order that the officer
+# has just asked leave for, and once (`reports._his_yes`)
+PLAIN_YES = re.compile(
+    r"^(?:(?:aye|yes|make it so|very well|do so|carry on|if you please|please|sir|mr \w+) ?)+$"
+)
+# An asking for leave, at the head of its clause and with the order next after it (the lead's ruling
+# of 1 January 2027, which narrows that of 31 December: "Yes" to "is it too dark to tack ship?" and
+# "Very well" to "the frigate is about to tack ship" were leave). Where the words are not surely
+# one of these, a yes is no leave.
+_LEAVE = r"(?:leave|permission)"
+_ASKS_LEAVE = re.compile(
+    r"^(?:(?:aye|yes|sir|captain|mr \w+|please|pray|then|now|so|and|but|well|excuse me|"
+    r"(?:i )?beg (?:your )?pardon) )*"
+    r"(?:(?P<alone>(?:if|whether) (?:i|we) (?:may|might|shall|should)|whether to)|"
+    r"(?:may|might|shall|should) (?:i|we)|"
+    r"(?:with|by) your " + _LEAVE + r" (?:sir )?(?:i|we) (?:shall|will|ll|would|may)|"
+    r"(?:have (?:i|we)|do (?:i|we) have) (?:your )?" + _LEAVE + r" to|"
+    r"(?:(?:may i |(?:i|we) (?:would |should |must )?)?"
+    r"(?:ask|asking|beg|begging|request|requesting|crave|craving|like) )?"
+    r"(?:for )?(?:your |the captain s )?" + _LEAVE + r" to|"
+    r"(?:i|we) (?:should|would) like to|"
+    r"(?P<shall>(?:i|we) (?:shall|will|ll)))"
+    r"(?: (?:now|please|just|then))* "
+)
+_BY_YOUR_LEAVE = re.compile(r" (?:with|by) your " + _LEAVE + r"$")
+# What may stand after the order in its clause, or as a clause after it: courtesy, and his reason
+_COURTESY = re.compile(
+    r"^(?:(?:sir|captain|mr \w+|please|if you please|now|at once|directly|again|myself|then|"
+    r"(?:with|by) your " + _LEAVE + r") ?)*$"
+)
+_HIS_REASON = re.compile(r"^(?:as|for|because|since) ")
+# A choice, or a time or a case that the asking hangs on: a yes does not say which
+_ON_TERMS = re.compile(
+    r"\b(?:or|if|whether|when|whenever|(?<!at )once|unless|until|till|before|after|while|should|"
+    r"provided|supposing|in case|as soon as|as long as)\b"
+)
+_SEND_FOR_WHOM = ("him", "her", "them")
+
+
+def is_plain_yes(words: str) -> bool:
+    said = _norm(words)
+    named = re.sub(r"\b(?:if you please|please|sir|mr \w+)\b", "", said).strip()
+    return bool(named) and PLAIN_YES.match(said) is not None
+
+
+# A captain's "no" or "wait" after his plain yes, which ends the leave it gave (the lead's ruling of
+# 1 January 2027): at the head of his words, or a "wait" and a "not yet" anywhere in them
+_ON_SECOND_THOUGHTS = re.compile(
+    r"^(?:(?:but|and|aye|yes|sir|mr \w+|stay|on second thoughts?) )*"
+    r"(?:no|nay|not now|hold|avast|stop)\b(?! (?:need|matter|doubt|objection|fear)\b)"
+    r"|(?<!\bnot )(?<!\bt )\bwait\b|\bnot (?:just )?yet\b"
+)
+
+
+# ...and a forbidding that names no order, where the leave was made by a word that named none
+_FORBIDS_IT = re.compile(
+    r"^(?:(?:but|and|aye|yes|sir|mr \w+) )*(?:do not|don t|never)\b(?! (?:wait|fear|trouble)\b)"
+)
+
+
+@_remembered
+def thinks_better(ship: Any, vocab: Any, words: str) -> bool:
+    """Whether his word takes back a leave given by a plain yes: "No, wait", "do not do it", "never
+    mind"; not "do not set the royals", which is of the royals."""
+    said = _norm(words)
+    if _ON_SECOND_THOUGHTS.search(said) is not None:
+        return True
+    return _FORBIDS_IT.match(said) is not None and not _names_an_order(ship, vocab, said)
+
+
+# A captain's whole "no" to what he was asked: the clause at the head of his words, and nothing
+# in it but the no
+_NO = (
+    r"(?:no|nay|never|not now|not (?:just )?yet|not on any account|on no account|by no means|"
+    r"certainly not|wait|hold on|hold hard|avast|stop|(?:do not|don t)(?: do)?(?: (?:it|so|that))?|"
+    r"you (?:may|must|shall) not|i think not|i forbid it)"
+)
+_COURTEOUS = (
+    r"(?:but|and|sir|mr \w+|please|if you please|thank you|i am afraid|stay|on second thoughts?)"
+)
+_PLAIN_NO = re.compile(rf"^(?:{_COURTEOUS} )*{_NO}(?: (?:{_NO}|{_COURTEOUS}))*$")
+# ...and a forbidding that names the order, and hangs on nothing
+_FORBIDS_THIS = re.compile(
+    r"^(?:(?:but|and|aye|no|sir|mr \w+) )*(?:do not|don t|never|i forbid you to|"
+    r"you (?:may|must|shall) not|you are not to) (?P<order>.+?)(?: (?:now|yet|please|sir|mr \w+))*$"
+)
+
+
+def is_plain_no(words: str) -> bool:
+    return (
+        _PLAIN_NO.match(_norm(re.split(r"[.,;:!?]", str(words).strip(), maxsplit=1)[0])) is not None
+    )
+
+
+@_remembered
+def forbidden_in(ship: Any, vocab: Any, words: str) -> list[str]:
+    """The orders his words forbid outright: "do not tack ship"; not one with a time or a case."""
+    found = []
+    for clause in re.split(r"[.;:!?]+|,(?!\d)", str(words).lower()):
+        said = _FORBIDS_THIS.match(_norm(clause))
+        if said is not None and _read(ship, vocab, said["order"]) is not None:
+            if _ON_TERMS.search(said["order"]) is None:
+                found.append(said["order"])
+    return found
+
+
+@_remembered
+def orders_asked(ship: Any, vocab: Any, words: str) -> list[str]:
+    """Every order that an asking names, where a yes would not say which: a no is to them all."""
+    if not asks_any(words):
+        return []
+    parts = re.split(r"[.;:!?,]+|\b(?:or|and|then)\b", str(words).lower())
+    return list(dict.fromkeys(x for x in (named_in(ship, vocab, p) for p in parts) if x))
+
+
+# Orders by several names that do one thing to the ship, or are ways of doing it: a no to one is a
+# no to all (the officer's reader, 1 January 2027: "may I come to an anchor?", "no", and "let go the
+# best bower" went). What is apart is not here: to tack and to wear, a course by one order of the
+# helm and by another, to reef and to take in, to clear for action and to beat to quarters
+_ONE_BY_ANY_NAME = (
+    frozenset({"come to an anchor", "let go the anchor"}),
+    frozenset({"weigh", "get under way"}),
+    frozenset({"tack ship", "put her about"}),
+    frozenset({"wear ship", "wear short round", "box haul"}),
+    frozenset({"heave to", "lie a try"}),
+    frozenset({"strike the colours", "haul down the colours"}),
+    _GUNS | {"engage"},
+)
+# ...and those where it is one thing only of the same sail or spar
+_ONE_OF_THE_SAME = (
+    frozenset({"take in", "furl"}),
+    frozenset({"set", "sheet home"}),
+    frozenset({"cut away", "cut away the mast"}),
+)
+
+
+def _heaves_to(ship: Any, order: Any, text: str) -> bool:
+    """The main topsail to the mast is the heaving to of her."""
+    return order.verb == "back" and any(p.startswith("main.topsail") for p in _parts(ship, text))
+
+
+@_remembered
+def calls_the_captain(ship: Any, vocab: Any, text: str) -> bool:
+    """Whether an order is the calling of the captain, by any of its names."""
+    order = _read(ship, vocab, text)
+    return order is not None and order.verb == "call the captain"
+
+
+@_remembered
+def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
+    """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
+    told, order = _read(ship, vocab, no), _read(ship, vocab, text)
+    if told is None or order is None:
+        return f"{_folded(_plain(text))} ".startswith(f"{_folded(_plain(no))} ")
+    verbs = {
+        "heave to" if _heaves_to(ship, o, t) else o.verb for o, t in ((told, no), (order, text))
+    }
+    of_one = bool(_gear(ship, text) & _gear(ship, no))
+    if order.verb == "make all sail" and told.verb in ("set", "sheet home"):
+        return True  # it sets every sail she has, and that one with them
+    if len(verbs) == 2 or (len(verbs) == 1 and told.verb != order.verb):
+        return any(verbs <= g for g in _ONE_BY_ANY_NAME) or (
+            of_one and any(verbs <= g for g in _ONE_OF_THE_SAME)
+        )
+    if not _same(_on_the_tack_told(order, told), told):
+        return False
+    return _one_thing(ship, order, told) or of_one
+
+
+@_remembered
+def asks_any(words: str) -> bool:
+    """Whether a station's words to the captain ask leave for something, be it one order or not."""
+    found = [_ASKS_LEAVE.match(_norm(c)) for c in re.split(r"[.;:!?]+|,(?!\d)", words.lower())]
+    return any(m is not None and not m["shall"] for m in found)
+
+
+@_remembered
+def the_one_asked(ship: Any, vocab: Any, words: str) -> str:
+    """The order that a station's words to the captain ask leave for: an asking (`_ASKS_LEAVE`) with
+    the order next after it, no second order, no "no", no wait and no terms; "" otherwise, and so
+    for a report, a warning or a question of fact, whatever order it names."""
+    words = re.sub(r"^\s*if (?=(?:i|we) )", "whether ", words, flags=re.I)
+    words = re.sub(r"\b(your (?:leave|permission)),?( sir)?,", r"\1\2", words, flags=re.I)
+    words = re.sub(r"\b((?:may|might|shall) (?:i|we)),? sir,", r"\1", words, flags=re.I)
+    if barred(re.sub(r"\bno\.? ?(?=\d)", "number ", words, flags=re.I)):  # "signal No. 16"
+        return ""
+    read, asked = _reader(ship, vocab), ""
+    sentences = [
+        [c for c in map(_norm, re.split(r",(?!\d)", x)) if c]
+        for x in _SENTENCES.split(words.lower())[::2]
+    ]
+    clauses = [(c, n) for n, sentence in enumerate(sentences) for c in sentence]
+    for i, (clause, n) in enumerate(clauses):
+        asks = _ASKS_LEAVE.match(clause)
+        if asks is None:
+            if _ON_TERMS.search(clause) is not None or _names_an_order(ship, vocab, clause):
+                return ""
+            continue
+        rest = clause[asks.end() :]
+        if asks["shall"]:  # "I shall tack ship, with your leave"
+            leave = _BY_YOUR_LEAVE.search(rest)
+            after = clauses[i + 1][0] if i + 1 < len(clauses) else ""
+            if leave is None and _BY_YOUR_LEAVE.search(f" {after}") is None:
+                return ""
+        run = rest.split()
+        found = read(run, [len(run)])
+        order, taken = (found[0], found[2]) if found is not None else ("", 0)
+        own = _by_its_words(ship, vocab, run, [1, len(run)])
+        if own is not None and own[0] == 0 and own[2] > taken:
+            order, taken = own[1], own[2]  # "make the signal to chase", and not "make the signal"
+        if not taken or (taken == 1 and len(run) > 1):
+            return ""
+        left = " ".join(run[taken:])
+        others = [c for c, m in clauses[i + 1 :] if m == n or asks["alone"]]
+        if asked or _ON_TERMS.search(rest) is not None:
+            return ""
+        if not all(_COURTESY.match(x) or _HIS_REASON.match(x) for x in (left, *others)):
+            return ""
+        if _HIS_REASON.match(left) and _names_an_order(ship, vocab, left):
+            return ""
+        asked = order
+    return asked
+
+
+def _names_an_order(ship: Any, vocab: Any, clause: str) -> bool:
+    return bool(named_in(ship, vocab, clause))
 
 
 @_remembered
@@ -1129,7 +1421,10 @@ def hear(
             i, text, less = x.n, x.text, x.less
             told = _read(ship, vocab, text)
             if told is None or later is None:  # one of them read by its words, and not the grammar
-                if heard.gives or not f"{_plain(text)} ".startswith(f"{_plain(heard.text)} "):
+                same = f"{_plain(text)} ".startswith(f"{_plain(heard.text)} ") or (
+                    told is None and later is None and _one_signal(ship, text, heard.text)
+                )
+                if heard.gives or not same:
                     kept.append(x)
                 continue
             gone: frozenset[str] = frozenset()
@@ -1186,6 +1481,8 @@ def names_no_other(ship: Any, vocab: Any, given: Leave, order: Any) -> bool:
     told = _read(ship, vocab, given.text)
     if told is None or told.verb != order.verb:
         return True
+    if told.verb == "send for" and told.object in _SEND_FOR_WHOM:
+        return False  # of an older save: "him", and nobody named, was leave for anybody
     asked, of, less = _gear(ship, order.text), _gear(ship, told.text), frozenset(given.less)
     return not asked & less and (not asked or not of or asked <= of)
 
@@ -1214,6 +1511,28 @@ def is_of(ship: Any, vocab: Any, text: str, orders: Any) -> bool:
     )
 
 
+def _one_signal(ship: Any, text: str, told: str) -> bool:
+    """Whether two orders make one signal, by its words or by its number (carried fault 520: No. 314
+    was refused where "requirement of assistance" was told). What the one told says besides, a ship
+    or a bearing, the other says too."""
+    from freesail.orders import signals
+
+    a, b = (
+        _once(("signal", id(ship), t), lambda t=t: _signal(signals, ship, t)) for t in (text, told)
+    )
+    if a is None or b is None or a[:2] != b[:2]:
+        return False
+    # (`words` are what the book made nothing of: "for the Archer")
+    return all(a[2].get(k) == v for k, v in b[2].items() if k != "words")
+
+
+def _signal(signals: Any, ship: Any, text: str) -> Any:
+    try:
+        return signals.signal_meant(ship, text)
+    except Exception:  # noqa: BLE001  (a world with no books, a sail alone)
+        return None
+
+
 def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: str) -> bool:
     """Whether an order is how the one told begins, or is said on after it in his own words, where
     the grammar takes any words for the name of a place or a thing ("take a bearing of the light
@@ -1225,10 +1544,48 @@ def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: s
     said, asked = f"{told_text} {rest} ", f"{_norm(text)} "
     if order.object and told.object:  # "a course to", of "a course for"
         said, asked = f"{told.object} {rest} ", f"{order.object} "
+    said, asked = _folded(said), _folded(asked)
     if not said.startswith(asked):
         return False
     keys = [thing_named(ship, o.verb, o.verb_phrase, o.object or "") for o in (order, told)]
     return None in keys or keys[0][0] == keys[1][0]
+
+
+# the orders that lay the guns or the boarders on a sail, and may ask in their turn which sail is
+# meant, or to which side
+_OF_A_SAIL = frozenset({"engage", "lay her aboard"})
+_WHERE_SHE_IS = ("quarter", "bearing_deg", "distance_m", "ward", "rank")
+
+
+def _the_same_sail_said_more_fully(ship: Any, order: Any, told: Any) -> bool:
+    """Whether an order of the guns or the boarders is the one told, with more said of it: the side,
+    her colours, where she lies. "Engage the frigate" is answered by "to which side?", and the
+    officer told it had no leave to say (carried fault 587). All that the captain said stays said:
+    another kind, side or place is another order, and so is one that leaves any of them out."""
+    from freesail.orders import OrderError, gunnery
+    from freesail.world.lookout import read_sail_words
+
+    if order.verb not in _OF_A_SAIL or not told.object:
+        return False
+    try:
+        (side, more), (side_told, whom) = (
+            gunnery._side_of(str(o.object or "")) for o in (order, told)
+        )
+    except OrderError:
+        return False
+    if side_told is not None and side != side_told:
+        return False
+    if gunnery.names_nobody(more):
+        return order.verb == "engage" and gunnery.her_is(ship, whom)
+    his, hers = read_sail_words(more), read_sail_words(whom)
+    if his is None or hers is None or gunnery.names_nobody(whom):
+        return False
+    if "our" in _norm(more).split() and "our" not in _norm(whom).split():
+        return False  # one of our own is never what "the frigate" left open
+    if any(getattr(hers, k, None) not in (None, getattr(his, k, None)) for k in _WHERE_SHE_IS):
+        return False
+    kind = frozenset(hers.kind or _norm(whom).removeprefix("the ").split())
+    return kind <= frozenset(his.kind) | frozenset(_norm(more).split())
 
 
 @_remembered
@@ -1238,14 +1595,16 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
     taken out of it since."""
     if order is None:
         # a signal, a standing order: his own words for it, and as he went on
-        said = f"{_plain(text)} "
+        said = f"{_folded(_plain(text))} "
         return any(
-            said.startswith(f"{_plain(x[1])} ") and f"{_plain(f'{x[1]} {x[3]}')} ".startswith(said)
+            said.startswith(f"{_folded(_plain(x[1]))} ")
+            and f"{_folded(_plain(f'{x[1]} {x[3]}'))} ".startswith(said)
+            or _one_signal(ship, text, x[1])
             for x in stands or ()
             if _read(ship, vocab, x[1]) is None
         )
     asked, told_of = _gear(ship, text), frozenset()
-    for _, told_text, less, rest, _ in stands or ():
+    for _, told_text, less, rest, *_ in stands or ():
         told = _read(ship, vocab, told_text)
         if told is None or not _same(_on_the_tack_told(order, told), told):
             continue
@@ -1253,6 +1612,10 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
             continue
         if _one_thing(ship, order, told) or _begins(ship, text, order, told_text, told, rest):
             return True
+        if not rest and _the_same_sail_said_more_fully(ship, order, told):
+            return True
+        if told.verb == "fire" and not told.object and not rest:
+            return True  # "you may fire", and he sends a shot across her bows
         if order.object and told.object:
             told_of |= _gear(ship, told_text) - frozenset(less)
     return bool(asked) and asked <= told_of

@@ -1067,6 +1067,11 @@ class Weather:
         if math.hypot(x_km - cx, y_km - cy) >= CENTRE_STEP_KM:
             self._centre = (x_km, y_km)
 
+    @property
+    def centre_km(self) -> tuple[float, float]:
+        """The point of the plane the next system is drawn about."""
+        return self._centre
+
     def _apply_blend(self, when: datetime) -> None:
         """The background and the gradient on their way from the box she left to the box
         she is in: a straight line over `BOX_BLEND_H` hours from the crossing."""
