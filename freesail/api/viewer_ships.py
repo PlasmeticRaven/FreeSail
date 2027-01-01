@@ -183,6 +183,7 @@ SEEN: dict[str, Any] = {
     "dressed": None,
     "lights": None,
     "night_signals": dict.fromkeys(("shown", "since", "breaks_out")),
+    "sweeps": dict.fromkeys(("number", "out", "manned", "stroke")),  # package 90, A7
 }
 
 
@@ -243,6 +244,9 @@ def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[st
     action = queries._action_entries(hull, ship)
     for k in ("guns", "rounds", "damage"):
         out[k] = action[k]
+    sweeps = queries.sweeps_block(ship)
+    if sweeps is not None:
+        out["sweeps"] = sweeps
     return _seen(world, ship, out, range_m, made_out)
 
 
@@ -307,6 +311,11 @@ class _Copies:
             out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
             out["rounds"] = []
             out["damage"] = {"holes": []}
+            sweeps = queries.sweeps_block(ship)
+            if sweeps is not None:
+                pulled = bool(getattr(vessel, "at_sweeps", False))
+                n = sweeps["number"] if pulled else 0
+                out["sweeps"] = {**sweeps, "out": pulled, "manned": n, "stroke": float(pulled)}
             return _seen(world, ship, out, range_m, made_out)
         finally:
             ship.extra.pop("signals", None)

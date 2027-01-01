@@ -26,7 +26,7 @@ from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
 from freesail.evolutions.scripts import lateens_shifting
-from freesail.physics.oars import oars_of
+from freesail.physics.oars import SWEEPS, oars_of, sweeps_carried
 from freesail.physics.sails import SAIL_CLASSES
 from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
@@ -202,6 +202,23 @@ def _sail_state(s: Sail) -> str:
     return "wrecked" if s.wrecked else s.state.value
 
 
+def sweeps_block(ship: Any) -> dict[str, Any] | None:
+    """A ship's own sweeps for the views, in the shape of a boat's oars, with the men to each:
+    half of them a side. None for a ship that carries none as she is fitted, and for a boat."""
+    carried = sweeps_carried(ship)
+    if not carried:
+        return None
+    sweeps = ship.extra.get(SWEEPS)
+    return {
+        "number": carried,
+        "out": bool(sweeps is not None and sweeps.out),
+        "manned": int(sweeps.manned) if sweeps is not None else 0,
+        "stroke": float(sweeps.stroke) if sweeps is not None else 0.0,
+        "hours": round(float(sweeps.hours), 2) if sweeps is not None else 0.0,
+        "men_each": int(ship.spec.sweeps.men_each),
+    }
+
+
 def knowledge_block(world: World) -> dict[str, Any]:
     """The player's knowledge where he stands (package 65, step 4; decision 59; the
     design's §11): `place` (his place in words, or "everything" for the owner's eye and
@@ -343,6 +360,9 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
             "stroke": float(oars.stroke),
             "hours": round(float(oars.hours), 2),
         }
+    sweeps = sweeps_block(ship)  # package 90, A7: a ship's own, never a boat's oars
+    if sweeps is not None:
+        out["sweeps"] = sweeps
     served = served_boats(ship)
     if served:
         # package 90, the lead's nudge 88, item 1: whether each boat is in tow now

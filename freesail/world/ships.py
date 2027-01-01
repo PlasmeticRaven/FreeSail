@@ -97,6 +97,11 @@ __all__ = [
 VESSEL_TICK_S = 60
 # She has steerage way in the lightest air that moves her (judgement).
 VESSEL_MIN_SPEED_KN = 1.0
+# The wind a ship that carries sweeps pulls her way in, at the most: a light air (Beaufort's).
+SWEEPING_WIND_KN = 3.0
+# How long the men at a far ship's sweeps have been at them, for her pace: the watch relieves them
+# every four hours, and this is the middle of it (judgement).
+SWEEPING_HOURS = 2.0
 # Within this a sail's rig is made out ("a brig"): the angle subtended by her masts is
 # what the glass measures in a chase (Luce 1866 ch. XXXIII, 'Chasing'), and three masts
 # or two are told from the tops at four miles by day (judgement on the eye's power from a
@@ -749,6 +754,35 @@ def _balanced_speed_ms(ship: Any, off_wind_deg: float, wind_kn: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@functools.lru_cache(maxsize=64)
+def sweeps_kn_of(ship_file: str, fit: str = "") -> float:
+    """What a ship's own sweeps give her in a calm, all manned, her men `SWEEPING_HOURS` at them:
+    the boats' law (`physics/oars.py`) against the hull's resistance. Nought for a ship that
+    carries none as she is fitted."""
+    from freesail.physics.hull import resistance
+    from freesail.physics.oars import oar_thrust, sweeps_of
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+
+    spec = load_spec(ship_file)
+    if spec.sweeps is None:
+        return 0.0
+    ship = Ship(spec, fit=fit or None)
+    sweeps = sweeps_of(ship)
+    if sweeps is None:
+        return 0.0
+    sweeps.out, sweeps.manned, sweeps.stroke = True, sweeps.number, 1.0
+    sweeps.hours = SWEEPING_HOURS
+    lo, hi = 0.0, ship.hull.hull_speed
+    for _ in range(14):
+        u = 0.5 * (lo + hi)
+        if oar_thrust(sweeps, u) + resistance(ship.hull, u) > 0.0:
+            lo = u
+        else:
+            hi = u
+    return round(units.ms_to_knots(0.5 * (lo + hi)), 2)
+
+
 @functools.lru_cache(maxsize=32)
 def polar_of(ship_file: str) -> Polar:
     """The polar drawn once from a ship file (spec M5 §25): plain sail, the yards and
@@ -810,6 +844,7 @@ class Vessel:
     sailing_factor: float = 1.0  # a dull sailer or a smart one, drawn once
     sail_state: str = "under plain sail"
     tack: float = 0.0  # the tack she is beating on: +1 starboard, -1 larboard, 0 none
+    at_sweeps: bool = False  # pulled by her own sweeps now (package 90, A7), for who sees her
     detail: str = "far"
     letter: Any = None  # a Message she carries for the ship (`carry a letter`)
     hailed: bool = False  # within hail once: the line said
@@ -1018,10 +1053,17 @@ class Vessel:
         kn = self.polar.speed_kn(off, wind_kn) * self.sailing_factor
         if self.sail_state == "under reefed topsails":
             kn *= REEFED_FACTOR
+        if self._sweeping(wind_kn):
+            kn = max(kn, sweeps_kn_of(self.ship_file, str(getattr(self, "fit", "") or "")))
         cap = getattr(self, "pace_cap_kn", None)
         if cap is not None:
             kn = min(kn, float(cap))  # package 72: the set's pace, the slowest member's
         return max(VESSEL_MIN_SPEED_KN, kn) if off >= self.polar.closest_deg else kn
+
+    def _sweeping(self, wind_kn: float) -> bool:
+        """Whether she is pulled by her own sweeps in this wind (package 90, A7)."""
+        fit = str(getattr(self, "fit", "") or "")
+        return wind_kn <= SWEEPING_WIND_KN and sweeps_kn_of(self.ship_file, fit) > 0.0
 
     def _intercept(self, world: Any, target: Position) -> Position:
         """Where to steer for a ship under way: her position run on at her way over the
@@ -1065,8 +1107,8 @@ class Vessel:
         """The course she steers for a mark: the bearing when she can lay it at her
         beating angle or freer, else by the wind at that angle on the tack that points
         nearer, held until she can lay it."""
-        if self.pace_override_kn is not None:
-            return bearing_deg  # a boat pulls straight for her mark
+        if self.pace_override_kn is not None or self._sweeping(wind_kn):
+            return bearing_deg  # a boat pulls straight for her mark, and a ship at her sweeps
         beat = self.polar.beat_deg(wind_kn)
         theta = units.rad_to_deg(units.wrap_pi(math.radians(bearing_deg - wind_from_deg)))
         if abs(theta) >= beat:
@@ -1099,6 +1141,7 @@ class Vessel:
         wind_from, wind_ms = self._wind_at(world)
         wind_kn = units.ms_to_knots(wind_ms)
         self.sail_state = self._state_for(wind_kn, kind == "lie_to", kind == "anchor")
+        self.at_sweeps = kind not in ("lie_to", "anchor") and self._sweeping(wind_kn)
         if kind == "anchor":
             # at anchor (package 43, the brain's states): she rides head to wind, no way,
             # no drift, until her captain weighs
@@ -1414,7 +1457,8 @@ class Vessel:
         if self.sail_state in ("lying to", "at anchor"):
             return self.sail_state
         point = units.point_name(math.radians(self.heading_deg))
-        return f"standing to the {_ward(self.heading_deg)} ({point}), {self.sail_state}"
+        pulled = ", pulled by her sweeps" if self.at_sweeps else ""
+        return f"standing to the {_ward(self.heading_deg)} ({point}), {self.sail_state}{pulled}"
 
     def colours_words(self) -> str:
         """Her colours as a lookout reads them (package 71): the nation SHOWN, which under

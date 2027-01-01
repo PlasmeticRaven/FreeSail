@@ -539,6 +539,8 @@ def mirror(vessel: Any, crew: CrewedWorld, minute: bool) -> None:
         vessel.speed_kn = units.ms_to_knots(float(getattr(dyn, "speed", 0.0) or 0.0))
     if minute:
         vessel.sail_state = _sail_state_of(crew)
+        sweeps = crew.ship.extra.get("sweeps")
+        vessel.at_sweeps = sweeps is not None and sweeps.pulling  # package 90, A7
         state = crew.captain.state or vessel.state
         brain = vessel.brain
         if brain is not None and state and (not brain.history or brain.history[-1][1] != state):

@@ -643,6 +643,19 @@ RELAY_TURN_LEAST_S = 600  # ten minutes for the tide's turn (a course shaped at 
 # switch, for the bisection of what it moved (the tuning notes, package 88): off, she lies
 # aback with no way until something else pays her off, as before.
 ABACK_RECOVER = True
+# The states in which a captain becalmed has his ship pulled by her sweeps (`Captain._sweeps`): he
+# is bound somewhere, or after an enemy or from one.
+SWEEPING_STATES = frozenset(
+    {
+        "on passage",
+        "beating",
+        "running for shelter",
+        "investigating a stranger",
+        "chasing",
+        "evading",
+        "engaging",
+    }
+)
 ABACK_RECOVER_STATES = frozenset(
     {
         "on passage",
@@ -3913,6 +3926,7 @@ class Captain(Judgement):
         if state not in ("at anchor", "in port", "in distress"):
             self._head_sails_straining(p, events)
             self._lateen_work(p)  # package 90, A1c: nothing on a hull with no whole lateen
+            self._sweeps(p)  # package 90, A7: nothing on a ship that carries none
         if ABACK_RECOVER and state in ABACK_RECOVER_STATES and self._aback_with_no_way(p, kinds):
             return  # boxing her off: the state's own work waits for her way
         if DANGER_AHEAD and state in DANGER_AHEAD_STATES and self._danger_ahead_by_chart(p):
@@ -3964,6 +3978,26 @@ class Captain(Judgement):
             self._business["brought_up"] = True
         if "ship.under_way" in kinds or "ship.aweigh" in kinds:
             self._business.pop("brought_up", None)
+
+    def _sweeps(self, p: Perception) -> None:
+        """Becalmed with somewhere to go, a ship that carries sweeps is pulled by them, in the wind
+        a far one is (`ships.SWEEPING_WIND_KN`); they are laid in when a breeze comes or he wants
+        them no more (package 90, A7)."""
+        from freesail.physics.oars import SWEEPS, sweeps_carried
+        from freesail.world.ships import SWEEPING_WIND_KN
+
+        ship = self.world.ship
+        if not sweeps_carried(ship) or any("sweeps" in w for w in p.work_in_hand):
+            return
+        sweeps = ship.extra.get(SWEEPS)
+        out = sweeps is not None and sweeps.out
+        wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
+        if wanted and p.wind_kn <= SWEEPING_WIND_KN:
+            if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
+                self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
+                self.give("give way", why="becalmed: to pull her with the sweeps")
+        elif out and (not wanted or p.wind_kn >= SWEEPING_WIND_KN + 2.0):
+            self.give("in sweeps", why="she has a breeze" if wanted else "they are not wanted")
 
     def _aback_with_no_way(self, p: Perception, kinds: set[str]) -> bool:
         """The recovery when aback with no way (package 88, item 1; package 86's finding, the
