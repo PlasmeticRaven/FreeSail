@@ -539,6 +539,7 @@ def _without_the_drawing(doc: dict) -> dict:
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
     for fit in doc["armament"]["fits"].values():
+        fit.pop("carriages", None)  # the colour of a set's carriages (the owner's V-g80)
         for gun in fit["guns"]:
             gun.pop("height_m", None)
             gun.pop("deck", None)

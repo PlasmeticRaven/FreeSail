@@ -874,11 +874,12 @@ def _user() -> str:
 
 
 def python_note(theirs: str) -> str:
-    """The line for a PC whose Python is not the game's (the lead, 2026-12-26, on what the
-    owner's PC did: "have died", since it is not yet certain that the Python is the cause)."""
+    """The line for a PC whose Python is not the game's. It blames no Python for the processes that
+    died on the owner's PC: they died there under 3.11 too, and the cause is not known."""
     return (
-        f"The game is made for Python {theirs}. Under 3.12 test processes have died on the "
-        "owner's PC; one that dies is run again once, and is said."
+        f"The game is made for Python {theirs}. Test processes have died on the owner's PC, under "
+        "more Pythons than one and for no cause yet known; one that dies is run again once, and "
+        "is said."
     )
 
 

@@ -328,8 +328,9 @@
   function coastRun(snap) {
     var C = coastSeen, s = snap.ship || {};
     if (C.tick !== null && snap.tick > C.tick && typeof s.heading === "number" && !s.held) {
-      var v = ((s.speed_through_water || 0) * 1852) / 3600, dt = snap.tick - C.tick;
-      var course = s.heading + U.rad(s.leeway || 0);
+      // served in metres a second and in radians, as the whole snapshot is
+      var v = s.speed_through_water || 0, dt = snap.tick - C.tick;
+      var course = s.heading + (s.leeway || 0);
       C.run = [C.run[0] + v * dt * Math.cos(course), C.run[1] + v * dt * Math.sin(course)];
     }
     if (C.tick === null || snap.tick !== C.tick) {

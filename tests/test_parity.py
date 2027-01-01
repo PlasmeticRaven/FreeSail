@@ -132,6 +132,9 @@ SNAPSHOT_BLOCKS = {
     "damage": "the reading `damage` (the shot holes by side and place); the `ship_view` picture",
     "flags": "the reading `colours`; the `ship_view` picture",
     # package 102 (step 3): the signals flying on her own ship, flag by flag at their places
+    # the paint of her guns' carriages (the owner's V-g80): seen, and said in no words (the lead's
+    # nudge 983)
+    "carriages": "the `ship_view` picture",
     "hoists": "the reading `signals`; the `ship_view` picture",
     # package 102 (step 4): her flags hung while she is dressed
     "dressed": "the reading `flags`; the `ship_view` picture",
