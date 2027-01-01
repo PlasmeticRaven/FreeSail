@@ -1,0 +1,3 @@
+import sys; K,O=sys.argv[1:3]; exec(open(K+'/round.py').read().split("if __name__=='__main__':")[0].replace("dict(at='1805-06-15T00:00',from_deg=inw,knots=kn),dict(at='1805-06-15T02:00',from_deg=outw,knots=kn)","dict(at='1805-06-14T09:20',from_deg=inw,knots=kn),dict(at='1805-06-14T09:25',from_deg=outw,knots=kn)")); from freesail.core import replay
+w=world('falmouth',225,0,'',start='1805-06-14T08:00'); come_in(w,'falmouth'); say(w,'come to an anchor'); w.run(5400-w.clock.tick); say(w,'let the pilot take her out'); 
+for t in (5700,6300,6910,7100): w.run(t-w.clock.tick); replay.save_to_file(w,f'{O}/stop-{t}.json'); where(w,str(t))
