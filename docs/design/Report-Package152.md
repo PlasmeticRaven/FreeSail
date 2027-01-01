@@ -679,9 +679,18 @@ At the owner's exit each station held through the bridge is told of it, may writ
 | The log, at the next seating | *...: the second seating; it was stood down by the owner: the game was ended.*, and what lapsed | *...: the second seating; the game was closed. It has again what it held: the deck; tack ship.* |
 | Its journal then | *Seated again, the second seating; I was stood down by the owner: the game was ended.* | *Seated again, the second seating; the game was closed.* |
 
+*Why the old is not true any more:* it says that the station is released and may be taken again, as one that is open to all alike; it is kept for its model, with what it held. The exit's own sentences are as they were: `LAST_WORD_WORDS`, `LAST_WORD_HOW` and `LAST_WORD_DONE` were read out of both trees by a program and are equal to the byte (24bb47386 and ff92f0217), and `ui/server.py`, which has the terminal's, differs by one line of code and no words.
+
 An act written before the join has no word of how, and is replayed in its old words, which the code keeps for it.
 
 **A chat client's model after the harbour's *End the game*:** it has its last word, and its station is stood down. It did not choose to leave, so its next call is told that the game was ended, and once a game is begun it asks for its station again in the same chat. If the owner opens the save that the ending wrote, it has the deck and its leaves as they were (a test of the two together). One that left by its own word, or was stood down by the captain, is told that it is released, as ever. A paused station is passed over by the last word, as before.
+
+Four things of that seating, played at ff92f0217:
+
+- **Is the model told first?** If it calls while no game is in play, yes: that its next call, once a game is begun, asks for the station again. If its first call comes after the next game is begun, no: it is told with the brief, as it is seated. That call is not run, and the brief has the ways out. The notice before names no way out.
+- **Can it decline?** Before the seating, by `stand_down`, `opt_out` or the token as its next call, in either case: it is not seated, and no later call of that session asks. That is kept in the session and in no game. After the seating, as ever, and kept in the game. The ordinary gate is passed first: a no on record, or a yes that has to be asked again, is met there.
+- **Is the owner told?** Yes: at the bridge's window and the game's terminal as it is seated, and in the log, which names what it has again.
+- **One stood down by name** (*stand down the officer of the watch*, before the exit) does not come back: it is told that it is released by the captain's order, and is not seated.
 
 **A seat of a game that is over** is not asked for a last word. With the two together, the end of a second game would have waited two minutes for a model of the first that had not been heard of since.
 
