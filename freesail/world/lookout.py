@@ -1118,6 +1118,8 @@ class Lookout:
         own = S.own_id(world)
         who = self._sail_word(v, level).removeprefix("the ")
         who = f"the {who}" if who != "sail" else "the sail"
+        if s.seen_as == "light":
+            who = "the light"  # no sail is in sight, and the strangers' list says none
         seen = S.read_flying(
             reader,
             books,
@@ -1130,6 +1132,7 @@ class Lookout:
             tick,
             own,
             S.held_books(world),
+            self._where(world, s),
         )
         S.note_seen(reader, seen, tick)
         out = []
@@ -1142,6 +1145,14 @@ class Lookout:
             if due is not None:
                 out.append(due)
         return out
+
+    def _where(self, world: Any, s: Sighting) -> str:
+        """Where a sighting is, from her head and by compass: 'abeam to starboard, bearing E'."""
+        point = units.point_name(math.radians(s.bearing_deg))
+        heading = _heading_deg(world, self)
+        if heading is None:
+            return f"bearing {point}"
+        return f"{relative_words(math.radians(s.bearing_deg - heading))}, bearing {point}"
 
     def _glass_line(
         self, world: Any, v: Any, s: Sighting, level: int, relative: str
