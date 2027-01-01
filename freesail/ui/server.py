@@ -1083,6 +1083,12 @@ class Driver(FaultKeeper):
 
     # -- the clock held by a fault (`core.fault`; `console.FaultKeeper`) ----------------
 
+    def _held_by(self, error: BaseException) -> None:
+        """As the console's; and counted among those who have set the clock (`clock_said`): a
+        hold of the desk's that ends does not set going a clock that a fault has stopped."""
+        self.clock_said += 1
+        super()._held_by(error)
+
     def _fault_folder(self) -> Path:
         return self.places.saves
 

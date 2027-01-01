@@ -200,6 +200,121 @@ def test_a_hold_that_ends_gives_the_clock_back_as_the_owner_last_left_it(
     driver.hold()
 
 
+def _a_second_hold(u: Under, how: str) -> Any:
+    """Another hold of the desk's while the first stands: the order said again in other words,
+    or another station's (a stand-in, which this returns to be ended by the test)."""
+    if how == "the order again":
+        assert u.direct(OTHER_WORDS) == D.LAST_WORD_FIRST_WORDS
+        return None
+    other = SimpleNamespace(released=False, last_word="asked", kept_until=None, director_seat="")
+    with u.desk.lock:
+        u.desk._hold_for(u.g.world, [other])  # type: ignore[list-item]
+    return other
+
+
+@pytest.mark.parametrize("second", ["the order again", "another station's hold"])
+@pytest.mark.parametrize("owner, runs_after", [("goes on", True), ("pauses", False)])
+def test_the_owners_word_between_two_holds_is_what_the_clock_is_given_back_as(
+    tmp_path, second, owner, runs_after
+):
+    """The door's reader's must on 76f915597. The clock runs; the director's order holds it; the
+    owner sees the game stand and sets it going (or pauses it, which changes nothing to see);
+    a second hold comes and stops it again; the last word is done and every hold ends. The
+    clock is as the owner last left it: going, where the owner set it going. (Marked at the
+    first hold alone, it stood, and nothing set it going.)"""
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS and not driver.running
+    if owner == "goes on":
+        driver.go()
+        assert driver.running
+    else:
+        driver.hold()
+    other = _a_second_hold(u, second)
+    assert not driver.running
+    _has_its_last_word(u)
+    if other is not None:
+        other.last_word = "done"
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and u.desk._stand_downs == []
+    assert driver.running is runs_after
+    driver.hold()
+
+
+def test_three_holds_and_the_owners_go_before_the_last(tmp_path):
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    first = _a_second_hold(u, "another station's hold")
+    driver.hold()  # the owner pauses; and then thinks better of it
+    driver.go()
+    third = _a_second_hold(u, "another station's hold")
+    assert not driver.running and len(u.desk._stand_downs) == 3
+    _has_its_last_word(u)
+    first.last_word = "done"
+    u.desk.tend_stand_downs()
+    assert len(u.desk._stand_downs) == 1 and not driver.running  # one hold still stands
+    third.last_word = "done"
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == [] and driver.running
+    driver.hold()
+
+
+@pytest.mark.parametrize("owner, runs_after", [("goes on", True), ("pauses", False)])
+def test_a_hold_ends_while_another_stands_and_the_owner_sets_the_clock_between(
+    tmp_path, owner, runs_after
+):
+    """The first hold ends with the second still standing: nothing is set going. The owner then
+    sets the clock, and the second ends: the clock is as the owner set it, whichever way."""
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    other = _a_second_hold(u, "another station's hold")
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and len(u.desk._stand_downs) == 1 and not driver.running
+    if owner == "goes on":
+        driver.go()  # the owner's own word, over a hold that still stands: the owner's to give
+    else:
+        driver.hold()
+    other.last_word = "done"
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == [] and driver.running is runs_after
+    driver.hold()
+
+
+def test_a_fault_that_stops_the_clock_in_the_wait_keeps_it_stopped(tmp_path):
+    """A fault between two ticks holds the clock while the last word is awaited: the desk's
+    hold, ending, does not set going a clock that a fault has stopped, nor let the fault go."""
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    with driver.lock:
+        driver._held_by(RuntimeError("a round of the driver's own raised"))
+    assert driver.fault is not None and not driver.running
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and u.desk._stand_downs == []
+    assert not driver.running and driver.fault is not None
+
+
+def test_a_save_in_the_wait_sets_no_clock(tmp_path):
+    u = Under(tmp_path)
+    driver = u.g.driver
+    driver.go()
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    saved = driver.save("in the wait")
+    assert saved.kind == "driver.saved" and not driver.running
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and driver.running  # it ran, nobody set it, and it runs again
+    driver.hold()
+
+
 def test_the_clock_stood_before_the_hold_and_stands_after_it(tmp_path):
     u = Under(tmp_path)
     assert not u.g.driver.running
