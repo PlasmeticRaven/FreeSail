@@ -21785,3 +21785,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - The guns' piece A (e345b199c): with the view's reader (the whole) and the door's reader (older saves, narrow). The chart session's 571 (8db63530e): with the officer's reader by play.
 - Nothing in this one asks anything of the ships session.
 - Next free fault: 649. Next free truth: 7-1204.
+
+#### Nudge 1020 (1 January 2027, 15:01 UTC): PACKAGE 148's BUNDLE PASSED (bb0cf2697); PACKAGE 154's SECOND JOIN AND PACKAGE 153's NIGHT SIGNAL NAMED; THREE THINGS NOW WAIT FOR STAGE 19
+
+- **Package 148's bb0cf2697 (632, 636, 640): the door's reader PASSES, no must (VERDICT-78). It goes into stage 19.** For a small commit above it: at the opening the list offers only a ship under the player's orders or of the player's company; NUMBERED 649 (the list shows a stranger who gives a false name to be lying, by not listing her); a missing program's traceback where Ctrl-C is ignored.
+- **Package 154's second join 3ff21339b (the seventh merge under its sight across land; a neutral never taken for an enemy shut in behind the land): the view's reader on the delta, the play reader on 565's side.** It meets the boats' bundle, the ships session's sailing fixes and package 153's night signal, none on the trunk: whichever of it and the boats has passed when stage 19 is cut goes in; if both, the boats, and package 154 joins once more.
+- **Package 153's be78ec4cc (534 and 582, the night's: a ship with no gun cast loose makes guns ready for a night signal): one reader, the play reader.** The fog's is built above it apart.
+- **STAGE 19 SO FAR: package 153's first bundle d73cbf4a1, package 155's 9853d001c, package 148's bb0cf2697: tried pairwise by the lead, all clean with each other and with the boats.**
+- **TO THE SHIPS SESSION, FOR YOUR KNOWING: package 154's join meets your boats in `world/boats.py` and `world/captains.py` and your 639601535 in `tests/test_known_truths.py`. If the play reader has passed 25c9c09e9 when stage 19 is cut, the boats go in and package 154 joins above you. If not, package 154's join goes in and I ask you for the join of the boats above it. Either way the second of you joins 639601535's pins with package 154's.**
+- Next free fault: 650. Next free truth: 7-1204.

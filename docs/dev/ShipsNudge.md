@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 14:54 UTC (NUDGE 1019: nothing asked of you; GitHub's Linux is green on the seventh merge. NUDGE 1018: the guns' piece A e345b199c is with the view's reader and, narrowly, the door's; the boats go to the trunk first and you join gained.py after.) Nudge number: 1019.
+Latest note: 2027-01-01, 15:01 UTC (NUDGE 1020, FOR YOUR KNOWING: package 154's second join (3ff21339b) meets your boats in boats.py and captains.py and your 639601535 in the pins: if the play reader has passed 25c9c09e9 when stage 19 is cut the boats go in and package 154 joins above you; if not, its join goes in and I ask you to join the boats above it.) Nudge number: 1020.
