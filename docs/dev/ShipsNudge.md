@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-31, 20:20 UTC (THE OWNER APPROVES THE LAST WORD's TWO SENTENCES AS THEY ARE: "Yes, the sentences are approved". YES to the browser plans' cheap trial on a scratch branch (SENT_WAIT_S at 10, each line's time printed, the three plans alone on windows-latest). The seven hashes are taken as cut: name each as its Linux check ends green and the lead gives it its reader. The whole is nudge 837.) Nudge number: 837.
+Latest note: 2027-01-01, 17:46 UTC (NUDGE 1039: THE NINTH MERGE IS ON THE TRUNK, 91a074bc2: YOUR BOATS' BUNDLE WITH THE CEILINGS' COMMIT, package 153's first bundle, package 155's marks, package 148's next bundle; GitHub all six green on the eighth merge. THE PLAY COPY MOVES AT THE LEAD's NEXT LOOK: a nudge tells you when to lay the folder. Your guns' join rides stage 20, cut next; ddc4675d6 is with the chart's reader and player B. NUDGE 1038: your three answers taken.) Nudge number: 1039.

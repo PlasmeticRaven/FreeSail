@@ -55,6 +55,7 @@ import dataclasses
 import functools
 import importlib
 import re
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -117,6 +118,22 @@ def acting_station(world: Any) -> str:
     """The station acting now ("" when none is)."""
     f = _frames(world)
     return f[-1].station if f else ""
+
+
+# A replay by the acts, while it runs on this thread: what gives a station's acts INSIDE the
+# World's tick (`core.replay.run`); nothing in play.
+_IN_THE_TICK = threading.local()
+
+
+def stood_down_in_the_tick(hull: Any, station: str) -> None:
+    """The World has stood a station down inside its own tick (the minute's keeping of the
+    director's seats, `world.seats.enforce`). In play the station's lines were written there
+    and then. A replay by the acts gives a station's acts between two ticks, so they came
+    after whatever else that tick wrote (carried fault 632: a seat of hours that ends on a
+    bell: the bell, and then the stand-down). Here the replay gives them where they came."""
+    give = getattr(_IN_THE_TICK, "give", None)
+    if give is not None:
+        give(hull, station)
 
 
 def hull_id_of(world: Any) -> str:
@@ -539,6 +556,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(fn)
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
+            if fn.__name__ == "stand_down" and not self.agent.released:
+                _to_its_release(self)
             return None
         if self._waits_as and fn.__name__ == "start":
             self._take_its_turn()  # at its station, before its first act is written there
@@ -550,9 +569,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
             return fn(self, *args, **kwargs)
         world = self.world
         frames = _frames(world)
-        if frames is None or self.conversation or world.agents.get(self.station.name) is not self:
+        # (a taken captain's, kept beside the prize master's, acts under the name it is kept by:
+        # its model may leave yet, and that was in no act)
+        name = self._kept_as or self.station.name
+        if frames is None or self.conversation or world.agents.get(name) is not self:
             return fn(self, *args, **kwargs)
-        frames.append(_Frame(self.station.name, True))
+        frames.append(_Frame(name, True))
         try:
             if self._acts_last is None:
                 _seated(world, self)
@@ -567,6 +589,16 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                     _sync(self.world)  # it went to another hull meanwhile
 
     return acting
+
+
+def _to_its_release(h: Any) -> None:
+    """In a replay by the acts, a station that the World stands down as it works a tick has its
+    acts up to its release given there (`core.replay`); by anything else nothing is done here."""
+    from freesail.world.hulls import world_of
+
+    give_them = world_of(h.world).__dict__.get("_to_its_release")
+    if give_them is not None:
+        give_them(h.station.name, hull_id_of(h.world) or "")
 
 
 def known_kinds() -> frozenset[str]:
@@ -620,6 +652,17 @@ def _sync(world: Any) -> None:
         if changed:
             h._acts_last = now
             _entry(world, name, kind, encode(changed))
+
+
+def settle(world: Any) -> None:
+    """For the door that opens a checkpoint: every station's state that its last act had not yet
+    journaled, journaled now (`saved` wrote it into the save, and not into the checkpoint beside
+    it, where the save was written inside that act, as a stand-down's is). The first tick did it,
+    and an order given before that tick stood ahead of it: a replay by the acts answered it out of
+    the station as it was before it was let go (carried fault 563)."""
+    for hull in list((getattr(world, "hulls", None) or {}).values()) or [world]:
+        if getattr(hull, "station_acts", None) is not None:
+            _sync(hull)
 
 
 def saved(world: Any) -> list[dict[str, Any]]:
@@ -720,8 +763,8 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
 def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
     """The leave of a station that was left, or taken by another, in an act of a build that kept it
     otherwise: ended here as there (`AgentState.end_leave`)."""
-    if "agent.leaves" in encoded:
-        return
+    if "agent.leaves" in encoded or "agent.held_over" in encoded:
+        return  # (held over as the game was closed, and had again or ended: as the act has it)
     left = encoded.get("agent.state") == "released"
     if left or getattr(h.agent, "seatings", 0) != seatings:
         h.agent.end_leave()

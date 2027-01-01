@@ -58,7 +58,7 @@ SERVED = frozenset(
     snap.sails.shifting snap.sails.sheet_side
     snap.spars.id snap.spars.class snap.spars.state snap.spars.brace_angle snap.spars.rigged_out
     snap.lines snap.lines.id snap.lines.class snap.lines.state snap.lines.hauled
-    snap.guns snap.guns.id snap.guns.state snap.guns.shut snap.guns.train_deg
+    snap.guns snap.guns.id snap.guns.state snap.guns.shut snap.guns.train_deg snap.carriages
     snap.rounds snap.rounds.gun snap.rounds.tick snap.rounds.moment snap.rounds.smoke
     snap.damage.holes snap.damage.holes.side snap.damage.holes.x_m snap.damage.holes.z_m
     snap.damage.holes.diameter_m snap.damage.holes.plugged
@@ -68,10 +68,11 @@ SERVED = frozenset(
     snap.hoists.flags.words snap.hoists.flags.drawing
     snap.dressed snap.lights
     snap.night_signals snap.night_signals.shown snap.night_signals.since
-    snap.night_signals.breaks_out""".split()
+    snap.night_signals.breaks_out
+    snap.oars.number snap.oars.out snap.oars.manned snap.oars.stroke""".split()
 )
 DRAWN = frozenset(
-    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations
+    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m

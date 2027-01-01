@@ -35,8 +35,10 @@
   --rope-busy: #c2782e;
   --port: #15110d;
   --lid: #5f4c3a;
-  --iron: #26231f;
+  --iron: #3d3b38;
   --carriage: #7a5c3c;
+  --carriage-red: #8c3f2c;
+  --gun-rope: #93835f;
   --hole: #0d0b09;
   --plug: #a58a5e;
   --flash: #ffd36a;
@@ -247,7 +249,13 @@ main {
 .ship-view .gun { stroke-width: 0.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .gun.barrel { fill: var(--iron); stroke: var(--iron); }
 .ship-view .gun.carriage { fill: var(--carriage); stroke: var(--hull-far); }
+/* the owner's V-g80: a set of guns a navy supplied is red-carriaged, every other plain wood
+   (`carriages` of the fit in her file, freesail/ship/schema.py) */
+.ship-view .gun.carriage.red { fill: var(--carriage-red); }
 .ship-view .gun.muzzle { fill: var(--iron); stroke: var(--port); }
+/* a gun's breeching and its side tackles, in the WebGL view: a pixel a rope of three centimetres */
+.ship-view .gun.rope { fill: none; stroke: var(--gun-rope); stroke-width: 0.8px; }
+.ship-view .gun.rope.breeching { stroke-width: 1.5px; }
 /* package 135: a lower mast's top, planked as a deck, its rim painted as the masts are */
 .ship-view .top { stroke-width: 0.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .top.platform { fill: var(--deck); stroke: var(--deck); }

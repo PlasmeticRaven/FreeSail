@@ -202,6 +202,21 @@ def _sail_state(s: Sail) -> str:
     return "wrecked" if s.wrecked else s.state.value
 
 
+def oars_block(ship: Any) -> dict[str, Any] | None:
+    """A boat's oars for the views: how many, out or laid in, the men at them, their stroke, and
+    the hours they have pulled; None for a ship."""
+    oars = oars_of(ship)
+    if oars is None:
+        return None
+    return {
+        "number": int(oars.number),
+        "out": bool(oars.out),
+        "manned": int(oars.manned),
+        "stroke": float(oars.stroke),
+        "hours": round(float(oars.hours), 2),
+    }
+
+
 def knowledge_block(world: World) -> dict[str, Any]:
     """The player's knowledge where he stands (package 65, step 4; decision 59; the
     design's §11): `place` (his place in words, or "everything" for the owner's eye and
@@ -334,15 +349,9 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
     }
     out["wind"]["apparent_angle"] = r["apparent_wind_angle"]
     out["wind"]["apparent_speed"] = r["apparent_wind_speed"]
-    oars = oars_of(ship)  # package 82: a boat's oars, drawn from her thwarts by the view
+    oars = oars_block(ship)  # package 82: a boat's oars, drawn from her thwarts by the view
     if oars is not None:
-        out["oars"] = {
-            "number": int(oars.number),
-            "out": bool(oars.out),
-            "manned": int(oars.manned),
-            "stroke": float(oars.stroke),
-            "hours": round(float(oars.hours), 2),
-        }
+        out["oars"] = oars
     served = served_boats(ship)
     if served:
         # package 90, the lead's nudge 88, item 1: whether each boat is in tow now
@@ -417,6 +426,8 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
     damage report gives them; the flags that fly. Read from the state the readings `the guns`
     and `the damage` read (the battery's shut ports, the damage keeper's holes) and the colours'
     locker, where the ship keeps them, and never made: a snapshot writes nothing of the world."""
+    from freesail.world import signals
+
     extra = ship.extra if isinstance(getattr(ship, "extra", None), dict) else {}
     battery = extra.get("battery")
     shut = getattr(battery, "_shut", ()) if battery is not None else ()
@@ -433,8 +444,12 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
     ]
     return {
         "guns": viewer_guns.snapshot_guns(
-            ship.guns.values(), shut, getattr(battery, "fired_tick", None)
+            ship.guns.values(),
+            shut,
+            getattr(battery, "fired_tick", None),
+            signals.signal_guns_out(ship, int(world.clock.tick)),
         ),
+        **viewer_guns.carriages(ship),
         # package 135 (step 4): her rounds of the last half minute, each at its moment
         "rounds": viewer_guns.snapshot_rounds(battery, int(world.clock.tick)),
         "damage": {"holes": holes},
@@ -633,6 +648,10 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
     profile = getattr(h, "profile", None)
     if profile is not None:
         hull["profile"] = _profile_entry(profile)
+        if ship.spec.oars is not None:
+            # an open boat (package 82's hulls): her floor lies lower than the water round her,
+            # and the view draws her boards, and a thwart to each pair of her oars
+            hull["open"] = {"oars": int(ship.spec.oars.number)}
         hull["stations"] = [_station_entry(s) for s in drawn_stations(h)]
     # package 81 (Design-ViewerAction.md §7): each gun placed by the one rule, or why not, and
     # each port of the hull with the guns that stand in it; its charge the fit's (package 75,

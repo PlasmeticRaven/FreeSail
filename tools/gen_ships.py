@@ -1145,6 +1145,55 @@ LOOKOUTS = {
 }
 
 
+# The sets of guns a navy supplied, by file and fit, and what says so (the owner's V-g80: a set from
+# "the Admiralty", read as any state's navy, is red-carriaged; every other, and a set not here, has
+# plain wood). It is the set's and not the ship's: a prize keeps the carriages she was taken with.
+# The sets left out, and the doubtful, are in docs/design/Report-Ships-Guns.md.
+NAVY_SUPPLIED = {
+    "brig": {"diligence class 1796": "the Navy's Diligence class (Winfield)"},
+    "corvette-20": {
+        "danish 1807": "the Danish navy's, as her papers of 1807 have her (Roos 1957 p. 94)",
+        "as captured 1809": "a navy's ship's, as she was taken (Winfield et al. 2023 p. 930, who "
+        "names no source for it)",
+        "carronadas de a 30 1810": "the Spanish navy's own plan of her (BVD 1037832)",
+        "1817": "the Spanish navy's, her armament of 1817 (Winfield et al. 2023 p. 930)",
+    },
+    "cutter": {"carronades": "the Admiralty's fit of 1805 (Winfield)"},
+    "frigate-36": {"amazon class 1795": "the Navy's Amazon class (Winfield p. 143)"},
+    "polacre-of-war": {
+        "spanish navy 1800": "the San Josef, 'the Spanish national polacre-ship' (James vol. 3)",
+        "spanish navy 1818": "the Spanish navy's Angel de la Guarda (Winfield et al. 2023)",
+    },
+    "razee-44": {
+        "as razeed 1795": "the Navy's establishment of her as a frigate (Winfield p. 99)",
+        "as carried 1796": "the Navy's, as Pellew had her at the Virginie (James vol. 1 p. 361)",
+    },
+    "seventy-four": {
+        "arrogant class 1793": "the Navy's establishment (James vol. 1, Abstract No. 1)",
+        "arrogant class 1795": "the Admiralty Order of 19 November 1794 (James vol. 1)",
+        "as the bellona 1812": "the Navy's, the Bellona's at Chatham (Lavery 1985 p. 22)",
+    },
+    "sixty-four": {
+        "ardent class 1784": "the Navy's Ardent class as built (Winfield p. 99)",
+        "ardent class 1794": "the Navy's Ardent class from 1794 (Winfield p. 99)",
+    },
+    "smack": {"culloden 1746": "the Navy's smack Culloden (Charnock 1802 vol. III p. 274)"},
+    "three-decker": {
+        "concepcion 1797": "the Spanish navy's establishment of 112 (Winfield et al. 2023 p. 407)",
+        "concepcion 1809": "the Spanish navy's, as altered at Ferrol (Winfield et al. 2023 p. 407)",
+    },
+    "topsail-schooner": {
+        "musquidobit 1813": "the Navy's arming of H.M. schooner Musquidobit (Winfield p. 335)",
+    },
+    "xebec": {
+        "cazador 1759": "the Spanish navy's Cazador class (Winfield et al. 2023)",
+        "regulation 1752": "the Spanish navy's Regulation of 1752 (Winfield et al. 2023)",
+        "regulation 1752, of 18": "the Spanish navy's Regulation of 1752 (Winfield et al. 2023)",
+        "africa 1799": "the Spanish navy's xebec África (James 1837 vol. II p. 365)",
+    },
+}
+
+
 class Builder:
     def __init__(self, name, rig, era_notes, hull, hull_notes=None):
         self.doc = {
@@ -1310,8 +1359,9 @@ class Builder:
         """The `boats:` list (package 35, spec M5 §23) from (id, kind, name, length_ft,
         oars, crew, tons, note[, file]) entries, the note above each boat's line and `note`
         above the section; `file` (package 82, item 4), the boat's own ship file by which
-        she is manned as a hull, written as the last key of her mapping where an entry
-        gives one."""
+        she is manned as a hull, the last key of her mapping: the entry's where it gives one,
+        else the one her kind, her length and her oars have by rule (`boat_file`), so that
+        every boat of every ship can be manned (the owner, 1 January 2027)."""
         self.doc["boats"] = []
         self.boat_notes = {("section",): note}
         for entry in entries:
@@ -1325,8 +1375,8 @@ class Builder:
                 "crew": crew,
                 "tons": tons,
             }
-            if len(entry) > 8 and entry[8]:
-                boat["file"] = entry[8]
+            given = entry[8] if len(entry) > 8 else None
+            boat["file"] = given or boat_file(kind, length, oars)
             self.doc["boats"].append(boat)
             if text:
                 self.boat_notes[("boats", bid)] = text
@@ -1632,8 +1682,20 @@ class Builder:
         spars[mast]["lookout_m"] = round(height_m, 2)
         self.notes[mast] = f"{self.notes[mast]} Her lookout stands at {words}."
 
+    def carriages(self, stem):
+        """Each set of hers that a navy supplied (`NAVY_SUPPLIED`) told to be red-carriaged, after
+        its source, with what says so noted above."""
+        fits = (self.doc.get("armament") or {}).get("fits") or {}
+        for name, why in NAVY_SUPPLIED.get(stem, {}).items():
+            source = {"source": fits[name].pop("source"), "carriages": "red"}
+            fits[name] = {**source, **fits[name]}
+            self.armament_notes[("fit", name, "carriages")] = (
+                f"Red, as a navy's are (the owner's V-g80): {why}."
+            )
+
     def dump(self, path, header):
         self.lookout(os.path.splitext(os.path.basename(path))[0])
+        self.carriages(os.path.splitext(os.path.basename(path))[0])
         self.whole_ship_groups()
         self.rate_spars()
         text = yaml.safe_dump(self.doc, sort_keys=False, allow_unicode=True, width=100)
@@ -1703,9 +1765,10 @@ class Builder:
                 ):
                     # the magazine's keys (practice and resupply, between packages 72 and 73)
                     note = armament_notes.get(("magazine", fit_name, m.group(1)))
-                elif m := re.match(r"^      (marines|trimmers):", line):
+                elif m := re.match(r"^      (marines|trimmers|carriages):", line):
                     # a fit's own bill figures (package 75: B1's marines by fit; Phase 5's
-                    # trimmers by fit, the lead's ruling 13), `schema.FIT_OWN_BILL`
+                    # trimmers by fit, the lead's ruling 13), `schema.FIT_OWN_BILL`; and its
+                    # carriages (V-g80)
                     note = armament_notes.get(("fit", fit_name, m.group(1)))
                 if note:
                     out.append(" " * (len(line) - len(line.lstrip())) + "# " + note)
@@ -10114,7 +10177,7 @@ BOAT_PATTERNS = (
         17.0,
         160.0,
         "the frigate's first cutter (28 ft); her second cutter (25 ft) is the same pattern "
-        "smaller and is recorded so, no file",
+        "smaller, filed by `boat_by_rule`",
         "Steel 1805 p. 181 ('ships' cutters ... shorter, broader, and deeper, in proportion ... "
         "clincher built, and constructed for sailing or rowing'); Luce 1866 'Boats' (the first "
         "cutter 0.9 of the launch); the frigate's file (Luce's rule, 0.9 x 31).",
@@ -10150,7 +10213,7 @@ BOAT_PATTERNS = (
         16.0,
         160.0,
         "the brig's launch (25 ft); the merchant brig's long-boat (20 ft) and the schooners' "
-        "long-boats (20 ft) are the pattern smaller and recorded so, no file",
+        "long-boats (20 ft) are the pattern smaller, filed by `boat_by_rule`",
         "as the frigate's launch; the brig's file (Luce's rule, 2.6 root(95)).",
     ),
     (
@@ -10168,6 +10231,112 @@ BOAT_PATTERNS = (
         "as the frigate's cutter; the brig's file.",
     ),
 )
+# The same by rule for a boat of any length (the owner, 1 January 2027: a hull for every boat, by
+# one road): each figure on the line through the patterns of her family above, so that a boat
+# between two of them lies between them, and her weight by her own shape. The full boats
+# (the launch, the long-boat, the yawl, the jolly boat, the punt) by the 16-ft yawl and the 25 and
+# 31-ft launches; the fine ones (the cutter, the pinnace, the barge) by the 23 and 28-ft cutters.
+BOAT_FULL, BOAT_FINE = (0, 3, 2), (4, 1)  # rows of BOAT_PATTERNS, by length
+BOAT_FINE_KINDS = ("cutter", "pinnace", "barge")
+# by family: the sources' words for a boat of the kind
+BOAT_KIND_SOURCES = {
+    "launch": "Steel 1805 p. 181 (the launch 'longer, more flat in its bottom, and lower'); Luce "
+    "1866, 'Boats'.",
+    "long-boat": "Falconer 1780, BOAT (the long-boat the largest and strongest a ship carries); "
+    "Steel 1805 p. 181; Luce 1866, 'Boats'.",
+    "cutter": "Steel 1805 p. 181 ('ships' cutters ... shorter, broader, and deeper, in proportion "
+    "... constructed for sailing or rowing'); Luce 1866, 'Boats'.",
+    "pinnace": "Falconer 1780, BOAT and PINNACE; Steel 1805 p. 181; Luce 1866, 'Boats'. Her stern "
+    "is sharp in Steel and is drawn square, as the cutter's.",
+    "barge": "Falconer 1780, BARGE ('longer, slighter, and narrower'); Steel 1805 p. 181; Luce "
+    "1866, 'Boats'. Her stern is sharp in Steel and is drawn square, as the cutter's, and her "
+    "breadth is the rule's.",
+}
+BOAT_SMALL_SOURCES = (
+    "Falconer 1780, YAWL ('a wherry or small ship's boat, usually rowed by four or six oars'); "
+    "Steel 1805 p. 181; Luce 1866, 'Boats'."
+)
+
+
+def boat_by_rule(kind, length_ft, oars):
+    """A `BOAT_PATTERNS` row for a boat of `length_ft` feet: her depth, her draught and her mast
+    on the straight line by length through her family's patterns (least squares), her lug by the
+    power of the length through them; and her weight by the share of the box of her length, breadth
+    and draught, as filed, that theirs are of their own: on the line between the two she lies
+    between, and past the last the last's, so that she weighs what her drawn hull floats."""
+    rows = [BOAT_PATTERNS[i] for i in (BOAT_FINE if kind in BOAT_FINE_KINDS else BOAT_FULL)]
+
+    def line(xs, ys):
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum(
+            (x - mx) ** 2 for x in xs
+        )
+        return lambda x: my + slope * (x - mx)
+
+    lengths = [row[3] for row in rows]
+    straight = {k: line(lengths, [row[k] for row in rows])(length_ft) for k in (4, 5, 8)}
+    logs = [math.log(x) for x in lengths]
+    lug = math.exp(line(logs, [math.log(row[9]) for row in rows])(math.log(length_ft)))
+
+    def box(feet, draught_ft):  # in kilogrammes of salt water, by the figures a file has
+        return ft(feet) * ft(feet * BOAT_BREADTH_OF_LENGTH) * ft(draught_ft) * 1025.0
+
+    shares = [(row[3], row[6] / box(row[3], row[5])) for row in rows]
+    share = shares[0][1] if length_ft <= shares[0][0] else shares[-1][1]
+    for (x0, y0), (x1, y1) in zip(shares, shares[1:], strict=False):
+        if x0 <= length_ft <= x1:
+            share = y0 + (y1 - y0) * (length_ft - x0) / (x1 - x0)
+    weight = share * box(length_ft, round(straight[5], 2))
+    family = (
+        "the 23 and 28-ft cutters"
+        if kind in BOAT_FINE_KINDS
+        else ("the 16-ft yawl and the 25 and 31-ft launches")
+    )
+    words = f"a {length_ft:.0f}-ft {kind} of {oars} oars with a standing lug stepped at will"
+    return (
+        boat_stem(kind, length_ft),
+        kind,
+        words,
+        float(length_ft),
+        round(straight[4], 2),
+        round(straight[5], 2),
+        float(round(weight, -1)),
+        oars,
+        round(straight[8] * 2.0) / 2.0,
+        float(round(lug)),
+        f"every ship's {kind} of {length_ft:.0f} ft, her figures on the lines through {family} "
+        "(judgement; `boat_by_rule`)",
+        BOAT_KIND_SOURCES.get(kind, BOAT_SMALL_SOURCES),
+    )
+
+
+def boat_stem(kind, length_ft):
+    return f"boat-{kind.replace(' ', '-')}-{length_ft:.0f}"
+
+
+# the boats by rule that the ships' lists asked for as they were written: stem to (kind, length,
+# oars); `boats_by_rule` writes their files after the last ship's
+BOATS_ASKED = {}
+
+
+def boat_file(kind, length_ft, oars):
+    """The file of a boat by her kind, her length and her oars: a pattern's where one is she, else
+    hers by rule, asked for."""
+    stem = boat_stem(kind, length_ft)
+    if any((row[0], row[7]) == (stem, oars) for row in BOAT_PATTERNS):
+        return f"data/ships/{stem}.yaml"
+    asked = BOATS_ASKED.setdefault(stem, (kind, length_ft, oars))
+    if asked != (kind, length_ft, oars):
+        raise ValueError(f"two boats of one file: {stem} is {asked} and {(kind, length_ft, oars)}")
+    return f"data/ships/{stem}.yaml"
+
+
+def boats_by_rule(out_dir="data/ships"):
+    """The files of every boat the ships' lists have asked for (`boat_file`), by name."""
+    for _stem, asked in sorted(BOATS_ASKED.items()):
+        boat(out_dir, boat_by_rule(*asked))
+
+
 BOAT_CANVAS = (
     8,
     "No. 8 canvas, the lightest Steel's sail-maker uses for small boats' sails "
@@ -10182,7 +10351,7 @@ def boat_profile(hull, lwl, beam, draught, gunwale):
     physics (§5.0 principle 8). An open boat: her sheer rising to the stem head (Steel 1805,
     the boats' sheer "about a fifth of the depth at the stem"; judgement), a transom stern
     (the square stern of the yawl, the cutter and the launch: Steel 1805 p. 181; the pinnace
-    and the barge are the sharp-sterned ones, not filed), no head, her side flared a little,
+    and the barge are the sharp-sterned ones, drawn square too), no head, her side flared a little,
     her floor rising. Returns the notes for each line, keyed as the ships' profile notes are."""
     half = 0.5 * beam
     x_aft, x_fore = -0.5 * lwl, 0.5 * lwl
@@ -10287,7 +10456,7 @@ def boat_profile(hull, lwl, beam, draught, gunwale):
         "what a man stands on): " + judged,
         "profile.form.fullness": "The default rule (1, 1).",
         "profile.form.stern": "A square transom (Steel 1805 p. 181: the yawl, the cutter and "
-        "the launch square-sterned; the pinnace and the barge sharp, and not filed): "
+        "the launch square-sterned; the pinnace and the barge sharp, and drawn square too): "
         "its knuckle and half-breadths judgement.",
         "profile.form.head": "No head on a boat (rule).",
         "profile.marks": "Every line judged by rule from her principal dimensions, the form's "
@@ -10545,4 +10714,5 @@ if __name__ == "__main__":
     sys.modules.setdefault("gen_ships", sys.modules[__name__])
     for name in SHIP_MODULES:
         importlib.import_module(f"ships.{name}").build(out)
+    boats_by_rule(out)  # after every ship, whose lists ask for them
     print(f"written to {out}", file=sys.stderr)

@@ -164,9 +164,11 @@ from freesail.agents.agent import (
     CAPTAIN,
     CAPTAIN_BRIEF,
     DIRECTOR,
+    GAME_CLOSED,
     GENERAL_KEPT_BACK_WORDS,
     GENERAL_WITHIN_WORDS,
     LEAVING_WORDS,
+    LINE_LOST,
     LOOKOUT,
     LOOKOUT_BRIEF,
     MASTER,
@@ -179,6 +181,7 @@ from freesail.agents.agent import (
     PERSON_WORDS,
     READS_PER_TURN,
     RELEASED,
+    SESSION_STOPPED,
     SESSION_TEST,
     SHELF_LIFE_TURNS,
     STANDING_BY,
@@ -304,6 +307,13 @@ ALWAYS_RUN_TOOLS = ("opt_out", "stand_down", "hand_over", "stand_by")
 # What `answer` returns when no question was pending (package 30b, playtest 10's finding 3:
 # "Heard, though nothing was asked" was read as the answer refused and lost). The words
 # reached the log, and the result says so.
+# Whose hand, and why, where the owner closes the game with the station held (`remote.Desk.
+# stand_down_asked`): no doing of the model's, and said so ("was stood down by the owner: ...")
+OWNERS_EXIT = ("the owner", "the game was ended")
+# the mark of a "left_after" act whose leaving is a new one, though its station has one of that
+# model's already: said after a yes (carried fault 627). An act without it does what it did in play
+SAID_AFTER_A_YES = "said after a yes"
+ITS_OWN_WORD = "its own word"  # (`_left_after_release`: a stand-down, and no withdrawal)
 ANSWER_UNASKED = "Heard; your words are in the log, though no question was put."
 
 # The calls that ran before a stand-by in the same reply are named in one line of the
@@ -407,6 +417,10 @@ WELFARE_UNATTENDED_REAL_S = 600
 # game still, in which her rules' captain was not told, and did her business
 WITH_THE_SHIP = "with the ship"
 HER_CAPTAIN_TOLD = "her rules' captain told"
+# What the act of any other station seated again carries (package 152, 31 December 2026): that the
+# line says the deck is gone, or that its model has again what it held as the game was closed. An
+# act with neither is of a game from before, and its line is as it was
+GONE_SAID, AS_IT_HELD = "what is gone said", "as it held"
 
 # Routine lines a sample carries at most, the most recent kept; notable and urgent lines
 # are all kept (judgement: a glass at sea is some tens of routine lines, and `read_log`
@@ -764,6 +778,9 @@ class Harness:
     # replay: our officer, who goes into a prize with his seat, before the next who has our watch
     # (`restore`; the lead's nudges 529 and 530)
     _waits_as: str = ""
+    # the name a taken captain's is kept by in her `agents`, beside the prize master's, who has the
+    # station (`prizes._taken_captains_seat`; carried fault 504); "" for every other
+    _kept_as: str = ""
     # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
@@ -783,6 +800,10 @@ class Harness:
     # replay seats it at its place and nowhere else (`core.replay`); class defaults
     _start_seq: int | None = None
     _start_placed = False
+    # Package 152 (carried fault 593): a digest of the key that the door of this seating holds, and
+    # its salt ("salt:digest"; `remote._sealed`), never the key: by it a game opened again from a
+    # save knows that door's word to leave. "" where none has it. No act and in no log.
+    door_seal: str = ""
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -1172,6 +1193,8 @@ class Harness:
         if cap is None:
             return
         a = self.agent
+        if self._kept_as and a.released:
+            return  # let go, and a prize master has her since: it says nothing of who has her
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
         told = cap.her_captain_is_back()
@@ -1200,7 +1223,9 @@ class Harness:
         if post.name != CAPTAIN or cap is None:
             return
         others = [h for h in (getattr(hers, "agents", None) or {}).values() if h is not self]
-        if any(h._is_captains and not h.agent.released for h in others):
+        # (one a replay has made ahead of its time is not there yet, and has her from nobody:
+        # carried fault 595, the door's reader's play of VERDICT-70)
+        if any(h._is_captains and not h.awaited and not h.agent.released for h in others):
             return  # taken while he is away, and another has her: the marks are his who has her
         # and that other may be aboard another ship himself: let go, one marks nothing while a model
         # still has her station from there (the officer's reader on f6bc02c7: held by nobody, her
@@ -1644,6 +1669,7 @@ class Harness:
 
     def _tick_step(self) -> None:
         world = self.world
+        self.note_who_is_there()
         if self._start_at is not None:
             if self.due_to_start():
                 self.start()
@@ -3817,14 +3843,21 @@ class Harness:
         Package 117 adds "left_after" (`reason` the reason, `by` how, `final` as with
         "leave"): the token or `opt_out` sent at a station already released, by the
         identity that held it, which is made on a released station like a reseat; its
-        leaving is kept as a withdrawal (`heard_after_release`).
+        leaving is kept as a withdrawal (`heard_after_release`). Package 152: with `by`
+        `ITS_OWN_WORD`, a `stand_down` said after the game was closed with it at the
+        station, which ends what is held over for it and is no withdrawal; and with `note`
+        `SAID_AFTER_A_YES`, a leaving written though the station has one of its model's already
+        (carried fault 627). An act without that mark, at such a station, does nothing: so it
+        was in play, in a game from before.
 
         "reseat" at a captain's station carries `note`: `WITH_THE_SHIP`, that he has the ship
         from his seating as at the first (package 152; carried fault 388), which is what is
         written now; or `HER_CAPTAIN_TOLD`, of a game played before that, whose captain seated
         again had her only from his first order. An entry with neither is of an older game, in
         which her rules' captain was not told that he was there and went on as if nobody were.
-        Each is replayed as it was played."""
+        Each is replayed as it was played. At any other station it carries `GONE_SAID` or
+        `AS_IT_HELD`; and "stand_down" how the station was let go where no model chose it
+        (`agent.LINE_LOST` and its fellows), which is the log's words for it."""
         if self.agent.released and act not in ACTS_ON_A_RELEASED_STATION:
             return None
         world = self.world
@@ -3849,18 +3882,25 @@ class Harness:
             entry["final"] = True
         if note and act == "shelve":
             entry["note"] = note  # package 45c: recorded only when given
-        if note and act == "reseat":
+        if note and act in ("reseat", "stand_down", "left_after"):
             entry["note"] = note
         self.transcript.append(entry)
         if act == "reseat":
             # a released station seated again (package 37; 37g: by the same identity or
             # another): `reason` is the identity, `by` the door's key; the model is the
             # caller's to set
-            return self._reseat_now(reason, by, told=bool(note), ship=note == WITH_THE_SHIP)
+            return self._reseat_now(
+                reason,
+                by,
+                told=note in (WITH_THE_SHIP, HER_CAPTAIN_TOLD),
+                ship=note == WITH_THE_SHIP,
+                said=note in (GONE_SAID, AS_IT_HELD, WITH_THE_SHIP),
+                as_it_held=note == AS_IT_HELD,
+            )
         if act == "asked":
             return self._asked(reason, by)
         if act == "left_after":
-            return self._left_after_release(reason, by, final)
+            return self._left_after_release(reason, by, final, new=note == SAID_AFTER_A_YES)
         if act == "door":
             return self._door_changed(reason, by)
         if act == "leave":
@@ -3882,10 +3922,25 @@ class Harness:
         elif act == "stand_down_note":
             return tools.call(world, self.station.name, "stand_down", {"note": reason})
         elif act == "stand_down":
-            self.stand_down(reason, by=by)
+            self.stand_down(reason, by=by, how=note)
         elif act == "cut_off":
             self._cut_off(reason, by)
+        elif act == NOBODY_THERE:
+            self.agent.nobody_there = bool(reason)
         return None
+
+    def note_who_is_there(self) -> None:
+        """Whether the door of the model that holds the station has gone, and the station is kept
+        for it (package 152), made known to the game as it changes: a captain who goes below gives
+        the deck to nobody who is not there (package 153, carried fault 513). The desk alone knows
+        it, and no replay has a desk; so it is an act from outside the loop."""
+        if isinstance(self.model, Playback) or getattr(self, "driven", False):
+            return
+        if not self.started or self.agent.released or self._start_at is not None:
+            return
+        gone = kept_mod.is_kept(self)
+        if gone != self.agent.nobody_there:
+            self.door_act(NOBODY_THERE, "its door has gone" if gone else "", "the desk")
 
     def _cut_off(self, words: str, by: str) -> None:
         """No reply was to be had for the open turn (package 37i, item 1; the review of
@@ -3899,7 +3954,9 @@ class Harness:
         if self._open is not None and not self.agent.released:
             self._end_sample()
 
-    def heard_after_release(self, reply: Reply, identity: str) -> str | None:
+    def heard_after_release(
+        self, reply: Reply, identity: str, yes_on_record: bool = False, after_yes: bool = False
+    ) -> str | None:
         """The token or `opt_out` in a reply sent at this station after it was released,
         by the identity that held it (the lead's list on cfabbdfa, item 3: until package
         117 a later reply at a released seat was answered unread, so a model that stood
@@ -3907,12 +3964,16 @@ class Harness:
         down and could be seated again in this game without the question). Heard by the
         one scan and `leaving_of`, and made as a door's act ("left_after") so a replay
         makes it again: the words to answer with, or None where the reply holds neither,
-        the station is not released, or the identity is another's."""
+        the station is not released, or the identity is another's. `yes_on_record`: whether the
+        record of its consent says yes, and `after_yes` whether it has said yes since to a question
+        whose conversation is not over, which a door knows (`nothing_new_in_leaving`)."""
         if not self.agent.released or self.conversation or identity != self.model_name:
             return None
         piece = opt_out_in(reply)
         out = next((c for c in reply.calls if c.name == "opt_out"), None)
         if piece is None and out is None:
+            if self.agent.held_over and any(c.name == "stand_down" for c in reply.calls):
+                return self.door_act("left_after", "", ITS_OWN_WORD)
             return None
         if piece is not None:
             reason, how, final = leaving_of(reply, piece)
@@ -3920,21 +3981,71 @@ class Harness:
             given = tools.opt_out_args(out.args)
             reason = " ".join(str(given["reason"]).split())
             how, final = "the opt_out tool", tools.truthy(given.get("final", False))
-        return self.door_act("left_after", reason, how, final=final)
+        # an act that does nothing is not written (package 152)
+        kept = self.nothing_new_in_leaving(final, yes_on_record, after_yes)
+        return kept or self.write_left_after(reason, how, final)
 
-    def _left_after_release(self, reason: str, how: str, final: bool) -> str:
+    def write_left_after(self, reason: str, how: str, final: bool) -> str:
+        """The act of a leaving at this released station, with the mark that it is a new one where
+        the station has one of that model's already."""
+        mark = SAID_AFTER_A_YES if self._leaving_kept(final) is not None else ""
+        return self.door_act("left_after", reason, how, final=final, note=mark)
+
+    def nothing_new_in_leaving(
+        self, final: bool, yes_on_record: bool = False, after_yes: bool = False
+    ) -> str | None:
+        """What a leaving said at this released station is answered where it changes nothing, or
+        None where there is one to write. It changes nothing where its model's own withdrawal is
+        kept here already and that model is not seated by a yes: the question waits to be put
+        again, or was answered with a no that is held to, or it left for good. Said after a yes it
+        is a new leaving, and the question is put again (carried fault 627: it was told that its
+        leaving was kept already, and was seated by the yes it gave before it)."""
+        kept = self._leaving_kept(final)
+        if kept is None or after_yes:
+            return None
+        rule = seating(self.world, self.station.name, self.model_name)
+        if not rule.ok or rule.ask_again:
+            return kept
+        return None if yes_on_record or answered_yes(self.world, self.model_name) else kept
+
+    def _leaving_kept(self, final: bool) -> str | None:
+        """The words where the last that this station has of its model is its own withdrawal, and
+        for good or this one is not; else None."""
+        mine = [x for x in leavings_on(self) if x.identity == self.model_name]
+        last = mine[-1] if mine else None
+        if last is None or last.how != OPTED_OUT or (final and not last.final):
+            return None
+        return (
+            "The station is released, and your leaving is already kept as your own "
+            "withdrawal" + (", for good." if last.final else ".")
+        )
+
+    def _left_after_release(self, reason: str, how: str, final: bool, new: bool = False) -> str:
         """`heard_after_release` made: the identity's leaving kept as a withdrawal (and
         final where `final` is set), so that the rule of seating puts the question again
-        before it is seated, or bars it; journaled, in the log, and saved."""
+        before it is seated, or bars it; journaled, in the log, and saved. `new`: written though
+        the station has one of its model's already (`SAID_AFTER_A_YES`)."""
         a = self.agent
-        identity = self.model_name
-        mine = [x for x in leavings_on(self) if x.identity == identity]
-        last = mine[-1] if mine else None
-        if last is not None and last.how == OPTED_OUT and (last.final or not final):
-            return (
-                "The station is released, and your leaving is already kept as your own "
-                "withdrawal" + (", for good." if last.final else ".")
+        if how == ITS_OWN_WORD:
+            # a `stand_down` after the game was closed with it at the station: no withdrawal, and
+            # its own choice now, so that nothing is kept for it (package 152)
+            a.end_held_over()
+            a.let_go, a.released_reason = "", f"stood down by the {self.station.name}: {how}"
+            text = (
+                f"The {self.station.name}'s model, its station let go as the game was closed, has "
+                f"stood down by {how}: nothing is held over for it."
             )
+            try:
+                self._said_as_it_left("Stood down.", "agent.stopped", text, {"how": how})
+            finally:  # as in `leave`
+                self._save(f"the {self.station.name}'s model stood down after the closing")
+            return full_stop(f"The station is released: {a.released_reason}") + (
+                " The game is saved; nothing more is asked of you here."
+            )
+        kept = self._leaving_kept(final)
+        if kept is not None and not new:  # (an act of a game from before carried fault 627)
+            return kept
+        identity = self.model_name
         reason = " ".join(reason.split())
         why = f": {reason}" if reason else ", giving no reason"
         said = full_stop(f"{how}{why}")
@@ -3976,6 +4087,7 @@ class Harness:
             )
             if final:
                 a.no_return = True
+            a.end_held_over()  # it has left by its own word since: nothing is kept for it
             self._save(f"the {self.station.name}'s model opted out after its release")
         return (
             "The station was already released; your leaving is now kept as your own "
@@ -4125,7 +4237,13 @@ class Harness:
             )
         if a.deck:
             raise OrderError(f"The {st.name} has the deck already, since {a.deck_stamp}.")
+        from freesail.agents import watches
+
         world = self.world
+        for other in list((getattr(world, "agents", None) or {}).values()):
+            if other.agent.deck_held_over:  # given elsewhere: no longer another's to have again
+                other.agent.deck_taken_from_it()
+        relieved = watches.relieve_the_others(world, self, by)
         a.deck = True
         a.deck_tick = world.clock.tick
         a.deck_stamp = world.clock.stamp()
@@ -4147,7 +4265,7 @@ class Harness:
         who = f"{st.person}, " if st.person else ""
         return (
             f"{who}you have the deck. The {st.name} has the deck; the captain's standing "
-            "orders are his night orders."
+            "orders are his night orders." + f" {relieved}".rstrip()
         )
 
     def grants(self) -> tuple[Grant, ...]:
@@ -4180,6 +4298,21 @@ class Harness:
             " What he has allowed stands until he takes it back or you leave the station."
         )
 
+    def relieved_of_the_deck(self, by: str, who: str) -> None:
+        """Another officer has been given the deck (`watches.relieve_the_others`): he has it no
+        more, nor again when he is resumed, and is told who has. His leaves by name stand."""
+        a = self.agent
+        has_it = f"{who}{',' if ',' in who else ''} has the deck"
+        a.deck, a.deck_tick, a.deck_stamp = False, None, ""
+        a.deck_lost, self._deck_was = "", None
+        self.note(f"{has_it}, given by {by}; I am relieved of it.", kind="agent.deck")
+        self.add_word("You are relieved of the deck.", f"the deck, given to {who} by {by}")
+        a.notices.append(
+            f"{has_it} now, and you are relieved of it. You stay at your station, off watch: you "
+            "read, speak, answer and keep your journal, and an order you give is refused until "
+            "you have the deck again, but for what the captain's word allows you by name."
+        )
+
     def take_deck(self, by: str = "the captain") -> str:
         """`I have the deck`: the captain takes the deck and no more (package 37g, item
         11; the owner's ruling of 2026-10-05). The officer stays seated with the authority
@@ -4191,6 +4324,16 @@ class Harness:
         By = f"{by[0].upper()}{by[1:]}"
         if not st.has_authority or not self._wants_deck:
             raise OrderError(f"The {st.name} has no deck to give back.")
+        if a.released and a.held_over:
+            # nobody is there, and the deck is held over for the model that was
+            if not a.deck_held_over:
+                raise OrderError(f"The {st.name} has not the deck; it is the captain's already.")
+            a.deck_taken_from_it()
+            self.note(f"{By} took the deck while nobody was at the station.", kind="agent.deck")
+            return (
+                f"{By} has the deck. Nobody is at the {st.name}'s station, and it does not come "
+                "back with the model that held it."
+            )
         if a.released:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         if not a.deck and a.deck_lost:
@@ -4263,6 +4406,9 @@ class Harness:
             what = ": the course is his to alter, by any of its orders"
         # what it ended is said with it: "you may fill away" is the end of "you may heave to"
         rest = change._replace(given=()).words(st.name)
+        from freesail.orders.boat import which_boat_goes
+
+        rest = f"{which_boat_goes(self.world.ship, g.verb)} {rest}".strip()
         return f"The {st.name} may {said}{what}, by {by}'s word. {rest}".strip()
 
     def disallow(
@@ -4332,6 +4478,7 @@ class Harness:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         a.general = True
         a.general_words = " ".join(str(words).split())
+        a.forbidden = []  # his whole authority, given anew
         self.add_word("You may work the ship.", f"a word from {by}")
         a.notices.append(a.general_said())
         said = f" ({a.general_words})" if a.general_words else ""
@@ -4585,6 +4732,7 @@ class Harness:
         door: str = "",
         save: SaveFn | None = None,
         door_note: str | None = None,
+        afresh: bool = False,
     ) -> str:
         """A released station taken again (package 37; as often as it is asked back,
         package 37b; and since package 37g by the same identity or by another: the
@@ -4607,10 +4755,7 @@ class Harness:
         if not decided.ok:
             raise OrderError(decided.why)
         if decided.ask_again:
-            raise OrderError(
-                f"{identity} left this game by its own word, and the consent question is "
-                f"put again before an instance of it is seated: {decided.asked_why}"
-            )
+            raise OrderError(asked_first_words(identity, decided))
         self.model = model
         if save is not None:
             self.save_fn = save
@@ -4622,7 +4767,8 @@ class Harness:
         from freesail.world.movement import own_post
 
         captains = not self.conversation and own_post(self)[1].name == CAPTAIN
-        self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else "")
+        kept = AS_IT_HELD if self._has_again(identity) and not afresh else GONE_SAID
+        self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else kept)
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
@@ -4668,7 +4814,22 @@ class Harness:
                     note = (e.stamp, e.by, e.text)
         self._handed_on = note
 
-    def _reseat_now(self, identity: str, by: str, told: bool = False, ship: bool = False) -> None:
+    def _has_again(self, identity: str) -> bool:
+        """Whether this model, seated here now, has what is still held over from the closing of
+        the game: it was its own, and nobody has sat here since. What the captain has taken back
+        meanwhile is not in it."""
+        held = self.agent.held_over
+        return bool(held and identity and held["identity"] == identity and not self.conversation)
+
+    def _reseat_now(
+        self,
+        identity: str,
+        by: str,
+        told: bool = False,
+        ship: bool = False,
+        said: bool = False,
+        as_it_held: bool = False,
+    ) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
@@ -4694,9 +4855,14 @@ class Harness:
         a.deck = False
         a.deck_tick, a.deck_stamp = None, ""
         a.deck_lost, self._deck_was = "", None
+        self.door_seal = ""  # another door's, or none's, until the desk has given it a key
+        let_go, had_deck, held = a.let_go, a.had_deck, a.held_over
+        stands = a.word_stands() if held else ()
+        a.let_go, a.had_deck, a.held_over = "", False, None
         # what the captain's word allowed lapsed when the station was left (package 37g)
-        a.end_leave()
-        a.general, a.general_words = False, ""
+        if not as_it_held:
+            a.end_leave()
+            a.general, a.general_words = False, ""
         a.nudged_for = None
         a.repeat_text, a.repeat_digest, a.repeat_count = None, None, 0
         a.empty_count = 0
@@ -4719,18 +4885,50 @@ class Harness:
             at = f" (through {through})" if by else ""
         before = was or "the holder before it"
         relieving = f", relieving {before}" if relieved else ""
-        lapsed, self._lapsed = self._lapsed, ()
+        # (the harness's own, in a checkpoint from before; the agent's is in its acts too)
+        lapsed, self._lapsed, a.lapsed = a.lapsed or self._lapsed, (), ()
+        if held:
+            lapsed = stands
         # the grants that lapsed with the leaving, said (package 67; R-34)
         gone = (
             f" What the captain's word allowed lapsed with it: {'; '.join(lapsed)}."
             if lapsed
             else ""
         )
+        if said:  # the general authority before the leaves (the lead, 31 December 2026)
+            lapsed = tuple(sorted(lapsed, key=lambda x: not x.startswith("the general authority")))
+        was = "was" if left == f"stood down by {': '.join(OWNERS_EXIT)}" else "had"
+        had = f"it {was} {full_stop(left)}"
+        if let_go:
+            had = full_stop(left)  # no model chose it: said as it was, and not as its doing
+        if as_it_held and held is not None:
+            from freesail.agents import watches
+
+            # one has it: with the decks of two held over, by an older build, the first back
+            if held["deck"] and watches.has_the_deck(world) is None:
+                a.deck, (a.deck_tick, a.deck_stamp) = True, held["deck"]
+            # and what the captain had said no to (package 153); none in an older checkpoint
+            if noes := getattr(a, "forbidden", None):
+                what = " or ".join(noes)
+                a.notices.append(
+                    f"The captain has said no: you are not to {what} until told otherwise."
+                )
+            again = [*(["the deck"] if a.deck else []), *lapsed]
+            gone = f" It has again what it held: {'; '.join(again)}." if again else ""
+            lapsed = ()
+            had_deck = False
+        if said and had_deck and not ship and not as_it_held:
+            when = "when the line was lost" if let_go == LINE_LOST else "then"
+            gone = f" The deck went back to the captain {when}" + (
+                f", and what the captain's word allowed lapsed with it: {'; '.join(lapsed)}."
+                if lapsed
+                else "."
+            )
         world.record(
             Severity.NOTABLE,
             "agent.stationed",
             f"The {self.station.name} takes the station again{at}{relieving}: the "
-            f"{ordinal_words(a.seatings)} seating; it had {full_stop(left)}{gone}",
+            f"{ordinal_words(a.seatings)} seating; {had}{gone}",
             actor=self.actor,
             data={
                 "station": self.station.name,
@@ -4741,9 +4939,11 @@ class Harness:
             }
             | ({"lapsed": list(lapsed)} if lapsed else {}),
         )
-        whose = f"the station, held by {before}, had" if relieved else "I had"
+        whose = f"the station, held by {before}, {was} " if relieved else f"I {was} "
+        if let_go:
+            whose = ""
         self.note(
-            f"Seated again, the {ordinal_words(a.seatings)} seating; {whose} {full_stop(left)}",
+            f"Seated again, the {ordinal_words(a.seatings)} seating; {whose}{full_stop(left)}",
             kind="agent.stationed",
         )
         if ship and self._is_captains:  # (home, and not still a visitor aboard another)
@@ -5003,7 +5203,7 @@ class Harness:
         rested = keeper.too_rested(person)
         if rested:
             return rested
-        keeper.sleep_below(person)
+        deck = keeper.sleep_below(person)
         a.state = STANDING_BY
         a.stand_by = sb
         a.last_heard_tick = world.clock.tick
@@ -5012,7 +5212,7 @@ class Harness:
         world.record(
             Severity.ROUTINE,
             "agent.stood_by",
-            f"{self.mark} Turned in below, {where}, asleep until called.",
+            f"{self.mark} Turned in below, {where}, asleep until called{deck}.",
             actor=self.actor,
             data=sb.to_dict(),
         )
@@ -5160,7 +5360,10 @@ class Harness:
         bare = getattr(a, "question_text", "") or (question or "")
         a.question, a.question_by, a.question_text = None, "", ""
         a.question_reason = ""
+        from freesail.world.hearing import said_between
+
         data: dict[str, Any] = {"question": question, "station": self.station.name}
+        data |= said_between(self.world, self.station.name)
         if asker:
             data["to"] = asker
         self.world.record(
@@ -5412,6 +5615,17 @@ class Harness:
 
     def request_stand_down(self, reason: str, by: str = "the captain") -> str:
         """`stand down the <station>`: carried out after the order is journaled."""
+        a = self.agent
+        if a.released and a.held_over:
+            # nobody is there: what is held over for the model that was is ended by the same word
+            held = [*(["the deck"] if a.deck_held_over else []), *a.word_stands()]
+            a.end_held_over()
+            a.had_deck, a.lapsed, self._lapsed = False, (), ()
+            self.note(f"Stood down by {by} while nobody was at the station.", kind="agent.stopped")
+            return (
+                f"The {self.station.name}'s station is stood down with nobody at it. What was "
+                f"held over for its model is ended{': ' + '; '.join(held) if held else ''}."
+            )
         if self.agent.released:
             raise OrderError(
                 f"The {self.station.name}'s station is released already; "
@@ -5456,17 +5670,23 @@ class Harness:
         )
 
     @acts.frame
-    def stand_down(self, reason: str, by: str = "the captain") -> None:
+    def stand_down(self, reason: str, by: str = "the captain", how: str = "") -> None:
         """Journal `agent.stopped` with the reason, release the station, save. The save
         comes last so that the file holds the exit: the journal entry, the log line and
         the released station (package 28; the owner reads the journal in the save). The
         line says which of the three ways of stopping this is (package 37g): a
-        stand-down, after which the station may be taken again."""
+        stand-down, after which the station may be taken again. `how` where no model and no
+        captain chose it (`agent.LINE_LOST` and its fellows): said as what happened, and in no
+        word of a leaving."""
         if self.agent.released:
             return
+        if how:
+            self._let_go(reason, by, how)
+            return
         said = full_stop(f"{by}: {reason}")  # one full stop after a reason ending in one
+        was = "was " if (by, reason) == OWNERS_EXIT else ""
         text = (
-            f"The {self.station.name} stood down by {said} The station is released and "
+            f"The {self.station.name} {was}stood down by {said} The station is released and "
             "may be taken again. The game is saved."
         )
         try:
@@ -5475,6 +5695,35 @@ class Harness:
         finally:  # as in `leave`
             self._release(f"stood down by {by}: {reason}", STOOD_DOWN, by=by)
             self._save(f"the {self.station.name} stood down: {reason}")
+
+    def _let_go(self, reason: str, by: str, how: str) -> None:
+        name, a = self.station.name, self.agent
+        why = f", and {reason}" if reason else ""
+        text, note, left = {
+            LINE_LOST: (
+                f"The {name}'s line was lost{why}; the station is open. The game is saved.",
+                f"My line was lost{why}.",
+                f"its line was lost{why}",
+            ),
+            SESSION_STOPPED: (
+                f"The owner stopped the {name}'s session; the station is open. The game is saved.",
+                "The owner stopped my session.",
+                "the owner stopped its session",
+            ),
+            GAME_CLOSED: (
+                f"The game was closed with the {name} at the station.",
+                "The game was closed.",
+                "the game was closed",
+            ),
+        }[how]
+        kept = self.model_name if how == GAME_CLOSED else ""
+        try:
+            data = {"reason": reason, "by": by, "leaving": "stand down", "how": how}
+            self._said_as_it_left(note, "agent.stopped", text, data)
+        finally:  # as in `leave`
+            self._release(left, STOOD_DOWN, by=by, kept_for=kept)
+            a.let_go = how
+            self._save(f"the {name}'s station let go: {left}")
 
     @acts.frame
     def leave(self, reason: str, how: str = "the token", final: bool = False) -> None:
@@ -5538,6 +5787,7 @@ class Harness:
         by: str = "",
         final: bool = False,
         gave: str | None = None,
+        kept_for: str = "",
     ) -> None:
         a = self.agent
         a.state = RELEASED
@@ -5552,17 +5802,18 @@ class Harness:
         # the deck goes back with the station, and what the captain's word allowed lapses
         # (package 37g, items 17 and 18: a grant ends when the officer is stood down or
         # leaves)
+        a.had_deck, a.let_go = a.deck, ""
         a.deck = False
         a.deck_lost, self._deck_was = "", None
         # which lapsed, for the reseat's line to say (package 67; R-34: a forced reseat
         # lapsed the captain's grants without telling the player)
-        general = f"the general authority ({a.general_words})" if a.general_words else ""
-        stood = [x[1] for x in getattr(a, "leaves", None) or () if x[4] is None]
-        self._lapsed = (*(g.said() for g in a.grants), *stood) + (
-            (general or "the general authority",) if getattr(a, "general", False) else ()
-        )
-        a.end_leave()
-        a.general, a.general_words = False, ""
+        self._lapsed = a.lapsed = a.word_stands()
+        a.held_over = None
+        if kept_for:
+            a.hold_over(kept_for)
+        else:
+            a.end_leave()
+            a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
         if self._is_captains:
             from freesail.world.movement import comes_up_by_himself
@@ -5681,6 +5932,7 @@ class Harness:
                 "ident": self.ident,
             }
             | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
+            | ({"door_seal": self.door_seal} if self.door_seal else {})
             | (
                 {"made_after_inputs": self._made_after_inputs}
                 if self._made_after_inputs is not None
@@ -5934,6 +6186,8 @@ CUT_OFF_KIND = "agent.cut_off"
 
 # The acts from outside the loop that are made on a released station (`door_act`).
 ACTS_ON_A_RELEASED_STATION = ("reseat", "asked", "left_after")
+# The act by which the game knows that a kept station's door has gone, or is back.
+NOBODY_THERE = "nobody there"
 
 # The bell a station with the deck is bound by (package 37g, item 4).
 EIGHT_BELLS = "eight bells"
@@ -6183,6 +6437,60 @@ def barred(world: Any, identity: str) -> tuple[str, Leaving] | None:
     return _final_at_consent(world, identity)
 
 
+def asked_first_words(identity: str, decided: Seating) -> str:
+    return (
+        f"{identity} left this game by its own word, and the consent question is "
+        f"put again before an instance of it is seated: {decided.asked_why}"
+    )
+
+
+def unanswered(world: Any, identity: str) -> dict[int, int]:
+    """The stations a model has left by its own word with no answer since to the question put again,
+    each with how many such leavings it has of it: what an answer given now is for."""
+    from freesail.world.hulls import world_of
+
+    out = {}
+    for _, h in _every_station(world):
+        mine = [x for x in leavings_on(h) if x.identity == identity and x.how == OPTED_OUT]
+        if mine and not mine[-1].asked:
+            out[id(h)] = len(mine)
+    for kept in getattr(world_of(world), "leavings_kept", None) or []:
+        left = Leaving(**kept["leaving"])
+        if left.identity == identity and left.how == OPTED_OUT and not left.asked:
+            out[id(kept)] = 1
+    return out
+
+
+def answer_leavings(world: Any, identity: str, verdict: str, said: dict[int, int]) -> list[Any]:
+    """One answer is for every leaving said before it (`unanswered`, as it was when it came), at
+    whichever stations: it is written beside each that the question would else be put again for
+    (carried faults 627 and 634: of two stations left, one had it, and a yes met an error and a no
+    was not held to). Returns the stations."""
+    written: list[Any] = []
+    while (rule := seating(world, "", identity)).ask_again:
+        h = rule.left_harness
+        n = id(h.kept if isinstance(h, _KeptLeaving) else h)
+        if h is None or n not in said or said[n] != unanswered(world, identity).get(n):
+            break  # it was said after the answer
+        h.door_act("asked", identity, verdict)
+        written.append(h)
+    return written
+
+
+def answered_yes(world: Any, identity: str) -> bool:
+    """Whether a model's last withdrawal in this game, at any station, was answered with a yes."""
+    from freesail.core.left_out import leavings_of
+
+    every = [left for _, h in _every_station(world) for left in leavings_on(h)]
+    mine = [
+        x
+        for x in [*every, *(left for _, left in leavings_of(world))]
+        if x.identity == identity and x.how == OPTED_OUT
+    ]
+    last = max((x.tick for x in mine), default=None)
+    return any(x.asked == "yes" for x in mine if x.tick == last)
+
+
 def _harness_of_leaving(world: Any, left: Leaving) -> Any:
     """The harness a leaving is kept on, on whichever hull (package 117)."""
     for _name, h in _every_station(world):
@@ -6268,7 +6576,19 @@ def seating(world: Any, station: str, identity: str) -> Seating:
     latest: tuple[str, Leaving] | None = None
     withdrew: tuple[str, Leaving] | None = None
     every = [(name, left) for name, h in _every_station(world) for left in leavings_on(h)]
-    for name, left in [*every, *leavings_of(world)]:
+    for name, left in every:
+        if left.identity != identity:
+            continue
+        if latest is None or left.tick >= latest[1].tick:
+            latest = (name, left)
+        if left.how == OPTED_OUT and (
+            withdrew is None
+            or left.tick > withdrew[1].tick
+            # of two stations' at one tick, one with no answer is not hidden by one that has it
+            or (left.tick == withdrew[1].tick and (name == withdrew[0] or not left.asked))
+        ):
+            withdrew = (name, left)
+    for name, left in leavings_of(world):
         if left.identity != identity:
             continue
         if latest is None or left.tick >= latest[1].tick:
@@ -6381,8 +6701,9 @@ def _with_leave(line: str, change: Any, station: str) -> str:
 
 def _answer_as_leave(world: Any, held: Any, question: str, text: str) -> str:
     """The captain's answer to a station is his word like any other (the lead's nudge 468): "Yes,
-    tack ship" is leave, and the log says so. A yes alone names no order and is none, which is said
-    to him and to the one who asked, with the words that give it."""
+    tack ship" is leave, and the log says so. A yes alone is leave for the one order he was asked
+    for, once (`reports._he_was_asked`); one that is no leave is said to be none, to him and to the
+    one who asked, with the words that give it."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave, reports
 

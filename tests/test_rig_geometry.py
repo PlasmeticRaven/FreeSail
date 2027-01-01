@@ -316,6 +316,19 @@ def test_easing_the_catharpins_brings_a_sharp_yard_in_and_says_so():
     ]
 
 
+def test_a_yard_swinging_past_its_limit_is_not_said_to_be_brought_in_by_the_shrouds():
+    """Carried fault 501: with its brace shot away the yard swings, and is kept within its limit
+    each second; the log laid that to lower shrouds which had not stirred, each second."""
+    w = world(FRIGATE)
+    yard = w.ship.spars["main.yard"]
+    ticks(w, 2)
+    for _ in range(5):
+        yard.brace_angle = yard.brace_limit + 0.3
+        ticks(w, 1)
+        assert yard.brace_angle <= yard.brace_limit + 1e-9
+    assert not [t for t in log_texts(w, "yard.braced") if "lower shrouds" in t]
+
+
 def test_every_lower_mast_and_the_refusals():
     ship, runner = bare(FRIGATE)
     _, _, data = orders.handle(ship, "swifter in the catharpins")

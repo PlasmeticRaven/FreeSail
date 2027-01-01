@@ -929,17 +929,18 @@ def test_the_plain_view_chosen_in_the_harbour_is_what_the_page_opens_in(
 
 
 def test_with_no_rig_to_draw_neither_view_keeps_the_last_ship(gl_browser, gl_game):
-    """The player gone down into a boat under oars, the page is told she has no rig to draw: the
-    canvas, its caption, its buttons and its hint are put away with the plain drawing. Old: the last
-    picture of the ship stood under the boat's name, with the ship's caption over it. Followed back
-    to the ship, she is drawn again."""
+    """The drivers following a hull that is not drawn as she stands (one asleep; a manned boat was
+    another until 1 January 2027, and is drawn now), the page is told why: the canvas, its
+    caption, its buttons and its hint are put away with the plain drawing. Old: the last picture of
+    the ship stood under the other's name, with the ship's caption over it. Followed back to the
+    ship, she is drawn again."""
     pg = open_page(gl_browser, gl_game)
     seen = """() => ['ship-gl', 'ship-caption', 'ship-orbit-words', 'btn-view-eye', 'btn-view-lock',
       'btn-view-deck'].filter(id => !document.getElementById(id).hidden)"""
     follow = """(undrawn) => {
       const A = window.FreeSailApp, given = window.fetch;
       if (undrawn) window.fetch = (u, o) => String(u).endsWith('/api/ship')
-        ? Promise.resolve(new Response(JSON.stringify({name: "the launch", undrawn: undrawn})))
+        ? Promise.resolve(new Response(JSON.stringify({name: "the Raven", undrawn: undrawn})))
         : given(u, o);
       A.state.shipFor = 'another';  // as the drivers follow another hull
       A.take(A.state.snapshot);
@@ -947,8 +948,8 @@ def test_with_no_rig_to_draw_neither_view_keeps_the_last_ship(gl_browser, gl_gam
     }"""
     try:
         assert pg.evaluate(seen)[:2] == ["ship-gl", "ship-caption"]
-        pg.evaluate(follow, "a boat under oars, with no rig to draw")
-        pg.wait_for_function("document.getElementById('ship-name').textContent.includes('oars')")
+        pg.evaluate(follow, "she is not seen closely enough to draw her sails as they are set")
+        pg.wait_for_function("document.getElementById('ship-name').textContent.includes('closely')")
         assert pg.evaluate(seen) == []
         assert pg.evaluate("document.getElementById('ship-view').childElementCount") == 0
         pg.evaluate(follow, None)
@@ -1014,10 +1015,11 @@ FETCHES_KEPT = """(() => {
     return given.apply(this, arguments);
   };
 })();"""
-# her snapshot taken again ten seconds on, at six knots through the water on her heading
+# her snapshot taken again ten seconds on, at three metres a second through the water, a tenth of
+# a radian to leeward of her heading
 TEN_SECONDS_ON = """() => {
   const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
-  s.tick += 10; s.ship.speed_through_water = 6; s.ship.leeway = 0;
+  s.tick += 10; s.ship.speed_through_water = 3; s.ship.leeway = 0.1;
   A.take(s);
 }"""
 
@@ -1025,8 +1027,16 @@ TEN_SECONDS_ON = """() => {
 def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_browser, gl_game):
     """Step 7: off Falmouth the page asks the game for the coast in sight and hands it to the
     view, turned by her heading and placed where it was read; as she runs, it is carried by her
-    own way through the water as served (ten seconds at six knots: 30.9 m astern), never by her
-    run over the ground. With `&coast=0` nothing is asked and none is drawn."""
+    own way through the water as served, in metres a second and in radians (ten seconds at three:
+    30 m, along the way she makes good), never by her run over the ground. It was taken for knots
+    and degrees: half her speed, and next to none of her leeway, and the land leapt to its place
+    at each reading. With `&coast=0` nothing is asked and none is drawn."""
+    from freesail.api import queries
+
+    dyn = gl_game.world.ship.dyn
+    served = queries.snapshot(gl_game.world)["ship"]
+    assert served["speed_through_water"] == pytest.approx(math.hypot(dyn.u, dyn.v))
+    assert served["leeway"] == pytest.approx(math.atan2(dyn.v, dyn.u), abs=0.02)
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         pg.wait_for_function("() => window.FreeSailApp.coastDrawn() !== null", timeout=60_000)
@@ -1039,8 +1049,9 @@ def test_the_coast_is_drawn_where_it_was_read_and_carried_by_her_own_way(gl_brow
         assert drawn["at"] == pytest.approx([0.0, 0.0], abs=1e-6)
         pg.evaluate(TEN_SECONDS_ON)
         carried = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
-        assert carried["at"] == pytest.approx([-10 * 6 * 1852 / 3600, 0.0], abs=1e-6)
-        # held to the ground, an anchor down, the six knots are the stream's: the land stands
+        run = [-30 * math.cos(0.1), -30 * math.sin(0.1)]
+        assert carried["at"] == pytest.approx(run, abs=1e-6)
+        # held to the ground, an anchor down, the way is the stream's: the land stands
         pg.evaluate(TEN_SECONDS_ON.replace("A.take(s)", "s.ship.held = true; A.take(s)"))
         stood = pg.evaluate("() => window.__coast[window.__coast.length - 1]")
         assert stood["at"] == pytest.approx(carried["at"], abs=1e-6)

@@ -67,11 +67,33 @@ TOPS = {
 # seen from afar, and until carried fault 356 her lookout's eye too (76163b37)
 RIG = {
     "bilander": (18.26, "main.mast"),
+    "boat-barge-32": (2.12, ""),
+    "boat-barge-34": (2.14, ""),
+    "boat-cutter-18": (1.98, ""),
     "boat-cutter-23": (2.03, ""),
+    "boat-cutter-25": (2.05, ""),
+    "boat-cutter-27": (2.07, ""),
     "boat-cutter-28": (2.08, ""),
+    "boat-cutter-30": (2.1, ""),
+    "boat-jolly-boat-18": (1.93, ""),
+    "boat-jolly-boat-20": (1.96, ""),
+    "boat-jolly-boat-21": (1.98, ""),
+    "boat-launch-18": (1.93, ""),
+    "boat-launch-19": (1.94, ""),
+    "boat-launch-20": (1.96, ""),
+    "boat-launch-24": (2.03, ""),
     "boat-launch-25": (2.08, ""),
+    "boat-launch-28": (2.1, ""),
     "boat-launch-31": (2.13, ""),
+    "boat-launch-33": (2.19, ""),
+    "boat-long-boat-20": (1.96, ""),
+    "boat-long-boat-22": (2.0, ""),
+    "boat-pinnace-28": (2.08, ""),
+    "boat-pinnace-30": (2.1, ""),
+    "boat-punt-12": (1.8199999999999998, ""),
+    "boat-yawl-11": (1.8, ""),
     "boat-yawl-16": (1.88, ""),
+    "boat-yawl-18": (1.93, ""),
     "brig": (24.1, "main.mast"),
     "coastguard-tartane": (17.29, "main.mast"),
     "corvette-20": (29.03, "main.mast"),
@@ -135,6 +157,69 @@ def test_the_page_is_told_where_the_player_stands():
 
 
 @needs_node
+def test_in_his_boat_he_looks_out_from_her_stern_sheets_and_her_oars_are_seen_from_the_ship():
+    """A manned boat has no quarterdeck nor forecastle: whatever his place is called, he looks out
+    from her stern sheets, and says so. Left in her coxswain's charge she is a boat to the ship's
+    deck, with her oars as an eye has them, and not the hours her men have pulled, nor any oars of
+    a ship's."""
+    from freesail.api import viewer_ships
+    from freesail.ui import painter
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(SHIPS.parent / "scenarios" / "lesson-falmouth.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(600)
+    w.submit("heave to")
+    w.run(240)
+    ship = w.own
+    w.submit("go to the launch")
+    w.run(30)
+    for place in ("quarterdeck", "deck", "masthead"):
+        stand = stands.served(w, stands.Stand("", place))
+        assert stand == {"place": "stern sheets"}
+        assert painter._from(stand) == "from her stern sheets"
+    w.submit("out oars")
+    w.submit("give way")
+    w.run(5)
+    number = w.own.ship.spec.oars.number
+    seen = viewer_ships._awake_snap(w, w.own, 200.0, 3)
+    assert seen["oars"] == {"number": number, "out": True, "manned": number, "stroke": 1.0}
+    assert "oars" not in viewer_ships._awake_snap(w, ship, 200.0, 3)
+    # as far as her lines are made out and no farther, by day or by night
+    near = viewer_ships.LINES_M
+    assert "oars" in viewer_ships._awake_snap(w, w.own, near, 3)
+    assert "oars" not in viewer_ships._awake_snap(w, w.own, near + 1.0, 3)
+
+
+def test_back_from_his_boat_he_looks_out_from_the_quarterdeck_again():
+    """Carried fault 611: back aboard he was "on the quarterdeck" in the page's words, and the
+    deck's view was from her forecastle, and so it stayed until he was ordered somewhere."""
+    from freesail.world import knowledge
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(SHIPS.parent / "scenarios" / "lesson-falmouth.yaml"))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.run(600)
+    w.submit("heave to")
+    w.run(240)
+    ship, person = w.own, knowledge.players_person(w)
+    assert stands.served(w, stands.players(w)) == {"place": "quarterdeck"}
+    w.submit("go to the launch")
+    w.run(30)
+    assert w.own is not ship
+    assert stands.served(w, stands.players(w)) == {"place": "stern sheets"}
+    told = w.submit("come alongside")
+    w.run(600)
+    assert w.own is ship, told.text
+    assert knowledge.senses_of(w, person).words() == "on the quarterdeck"
+    assert stands.served(w, stands.players(w)) == {"place": "quarterdeck"}
+    w.submit("go to the galley")  # the forecastle's view is had from the galley, as it was
+    w.run(120)
+    assert stands.served(w, stands.players(w)) == {"place": "deck"}
+
+
 def test_a_top_goes_over_the_side_with_its_mast_and_the_eye_with_it():
     """The fore mast gone, the foremost top that stands is the main, in the stand, the words and the
     eye; with none standing nobody is aloft. Old (my own first form): an eye left in the air where

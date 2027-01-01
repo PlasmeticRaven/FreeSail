@@ -348,8 +348,26 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
     if verb == "tow her with the boat":
         if boats.is_boat(hull):
             raise OrderError("You are in the boat; the tow is ordered from the ship.")
-        text = boats.tow_with_boat(world, hull, rest)
-        return "boat.towing", text, {"bearing": rest or "ahead"}
+        boat, to = _tow_said(phrase, rest)
+        if boats.towing_hull(world, hull) is not None:
+            # towing already (carried fault 541): the order turns the boat, and is not refused
+            # as "manned and away already", which left nothing to turn her by
+            if boat and boats.boat_named(hull, boat) is not boats.state_boat(hull):
+                raise OrderError(
+                    f"{_towing_name(hull)} is towing her already; 'the boat alongside' ends the "
+                    "tow, and another can be given it."
+                )
+            bearing = _tow_bearing_said(to)
+            if bearing is None:
+                now = units.format_heading(float(hull.ship.extra["tow"]["bearing_rad"]))
+                raise OrderError(
+                    f"{_towing_name(hull)} is towing her already, to the {now}; say 'tow her "
+                    "with the boat to the NE' or give the helm a course to turn her, 'the boat "
+                    "alongside' to end the tow."
+                )
+            return "boat.towing", tow_to(world, hull, bearing), {"bearing": to, "turned": True}
+        text = boats.tow_with_boat(world, hull, to, boat)
+        return "boat.towing", text, {"bearing": to or "ahead"}
     if verb in BOAT_PLACE:
         if boats.is_boat(hull):
             raise OrderError(
@@ -361,11 +379,107 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
             text = boats.end_tow(world, hull)
             return "boat.alongside", text, {"tow": True}
         manned = boats.manned_hull(world, hull)
+        errand = getattr(getattr(hull, "dealings", None), "boat", None)
+        if manned is None and getattr(errand, "away", False) and errand.errand == "to_ship":
+            # the boat away on an errand to another ship, called back (carried fault 514)
+            return "boat.returning", hull.dealings.recall_boat(), {"recalled": True}
+        if manned is None and getattr(errand, "away", False):
+            # away ashore or with the kedge: she is said where she is, and is not called back
+            # (player A's verdict on the stack: "No boat of hers is away", when she was)
+            said = errand.words()
+            raise OrderError(
+                f"{said[:1].upper()}{said[1:]}: she is not recalled from that, and "
+                "comes back when it is done."
+            )
         if manned is None:
             raise OrderError("No boat of hers is away as a vessel to bring alongside.")
         text = boats.come_alongside(world, manned)
         return "boat.alongside", f"The boat recalled: {text[:1].lower()}{text[1:]}", {}
     raise OrderError(f"'{verb}' is no order about the boat.")
+
+
+def _tow_bearing_said(rest: str) -> float | None:
+    """The bearing in the words after `tow her with the boat` (radians true), None for none or
+    for right ahead; refused in `world.boats.tow_with_boat`'s own words where it is no bearing."""
+    import math
+
+    low = " ".join(rest.lower().split()).removeprefix("to the ").removeprefix("to ").strip(" .")
+    if not low or low in ("ahead", "right ahead", "straight ahead"):
+        return None
+    point = units.parse_compass_point(low)
+    if point is None:
+        m = re.fullmatch(r"(\d{1,3})(?:\s*degrees)?(?:\s*true)?", low)
+        if m is None:
+            raise OrderError(
+                f"'{rest}' is not a bearing to tow her on; say 'tow her with the boat to "
+                "the NE', a bearing in degrees, or nothing for right ahead."
+            )
+        point = math.radians(float(m.group(1)) % 360.0)
+    return float(point)
+
+
+def _towing_name(hull: Any) -> str:
+    from freesail.world import boats
+
+    boat = boats.state_boat(hull)
+    name = str(getattr(boat, "name", "") or "the boat")
+    return f"{name[:1].upper()}{name[1:]}"
+
+
+def in_tow(ship: Any) -> Any:
+    """The ship's hull where her boat is towing her (`ship.extra["tow"]`, `world.boats`), else
+    None: asked by the helm, whose course is then the boat's bearing (carried fault 541)."""
+    from freesail.world import boats
+
+    if not (getattr(ship, "extra", None) or {}).get("tow"):
+        return None
+    world = world_of(ship)
+    hull = getattr(world, "own", None)
+    if hull is None or getattr(hull, "ship", None) is not ship:
+        return None
+    return hull if boats.towing_hull(world, hull) is not None else None
+
+
+def tow_to(world: Any, hull: Any, bearing: float) -> str:
+    """The towing boat told a new bearing, and the ship's helm after her (carried fault 541): by
+    `tow her with the boat to <bearing>` given again, or by a course given the helm while she is
+    in tow. The boat's mark, the integrator's and the helm's are the three `tow_with_boat` wrote
+    at the first; her station is kept by her own tick. The words, for the caller's line."""
+    from freesail.ship.parts import HelmMode
+    from freesail.world import boats
+
+    boat = boats.towing_hull(world, hull)
+    bearing = units.wrap_2pi(float(bearing))
+    oars = oars_of(boat.ship)
+    oars.pulling_for = {**(oars.pulling_for or {}), "bearing_rad": bearing}
+    # the tow's own record, `world.boats`'s, told the bearing: no new store in her `extra`
+    hull.ship.extra["tow"]["bearing_rad"] = bearing
+    said = f"to the {units.format_heading(bearing)}"
+    hull.dealings.boat.phase = f"towing ahead {said}"
+    dyn = hull.ship.dyn
+    dyn.target_heading = bearing
+    dyn.steady = False
+    if hasattr(dyn, "helm_mode"):
+        dyn.helm_mode = HelmMode.HEADING
+    return (
+        f"{_towing_name(hull)} is hailed on the tow-line: she pulls {said} now, and the "
+        "ship's head will follow her."
+    )
+
+
+_TOW_WITH = re.compile(
+    r"\bwith (?:the |her )?(?P<boat>.+?)(?:\s+(?P<to>to\b.*|(?:right |straight )?ahead))?$"
+)
+
+
+def _tow_said(phrase: str, rest: str) -> tuple[str, str]:
+    """The boat named in `tow her with the long-boat to the N`, "" for "the boat", and where to:
+    the verb's own forms take some boats' names and the rest of the words others."""
+    found = _TOW_WITH.search(" ".join(f"{phrase} {rest}".lower().split()).strip(" ."))
+    if found is None:
+        return "", rest
+    boat = found["boat"]
+    return "" if boat in ("boat", "boats") else boat, found["to"] or ""
 
 
 def _boat_said(phrase: str) -> str:
@@ -397,6 +511,18 @@ def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
     return f"{other} stays griped on the booms; {mine.name} stands for all her boats here."
 
 
+def which_boat_goes(ship: Any, verb: str) -> str:
+    """For the leave to move a boat, and the refusal for want of it: which of her boats it is, for
+    "the cutter" is no leave for the cutter where the launch stands for all (carried fault 521); ""
+    for an order of no boat, and for a ship with one boat or none."""
+    from freesail.world import boats
+
+    if verb not in BOAT_PLACE or len(getattr(getattr(ship, "spec", None), "boats", None) or ()) < 2:
+        return ""
+    mine = boats.errands_boat(ship)
+    return f"The boat is {mine.name}: she stands for all her boats here." if mine else ""
+
+
 def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
     """`veer the boat astern` or `hoist in the boat` (or by her name, `_boat_said`): refused at
     once in `world.boats`'s words, or where the name is not her boat's (`_not_her_boat`), else
@@ -406,6 +532,10 @@ def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
 
     not_hers = _not_her_boat(hull, said)
     if not_hers:
+        named = boats.boat_named(hull, said)
+        if verb == "veer the boat astern" and getattr(named, "file", None):
+            # she can be had all the same: by him who goes in her
+            not_hers = f"{not_hers[:-1]}, and 'go to {named.name}' takes her out manned."
         raise OrderError(not_hers)
     evo, refusal = BOAT_PLACE[verb]
     runner = runner_of(hull.ship)
