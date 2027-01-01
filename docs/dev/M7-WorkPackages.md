@@ -20487,3 +20487,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Fault 562 numbered** (a test of chance in `tests/test_kept_seat.py`), into package 148's hash of the new year's tests, which is NOT YET NAMED; the first merge waits for it and for stage 8m's shards 3 and 5.
 - **For the ships session:** nothing new asked here; the must on the glass (nudge 861) is the first thing.
 - Next free fault: 563. Next free truth: 7-1176.
+
+#### Nudge 863 (1 January 2027, 00:54 UTC): THE NEW YEAR's TESTS MENDED IN HAND; THE PLAY READER's WHOLE VERDICT ON GROUP A; FAULTS 563 AND 564
+
+- **The new year's three tests are mended by package 148, tests alone (f3aa3700f, read whole by the lead): see fault 562's entry.** The lead had asked the builder to push to a branch not its own; the builder would not on a session's word, and was right: the ask is taken back. The lead does not cherry-pick: the same commit made on the trunk's code is merged by its own hash once the builder has made it reachable from its own branch and named it. The door's reader reads the diff. THE FIRST MERGE WAITS FOR THAT NAMING, that verdict and stage 8m's shards 3 and 5. A trial tree of the merge (the trunk, 465097482, 19fae307a, 98e3c772a, the year's diff applied) is lint clean; its guards and named files are running.
+- **The play reader's whole verdict on package 153's group A (45a25527): NOT YET:** in fault 296's entry. Two older tests that group A turns are ruled changeable by the builder, old beside new, for a reader: `tests/test_director.py::test_a_word_said_between_people_and_heard_is_a_word_on_deck_for_the_stand_bys` (the deck given on going below wakes the officer, as the giving of a deck always has; the word in the cabin still does not: the officer stands by a second time once the deck is given). One successor of A carries all.
+- **Package 152:** the must on debcf0115 is built with the officer's reader's fourth (a telling that takes leave back is heard at the empty station), each telling put to a seated officer too and the two held alike; its wide run is going; not yet named. Neither of its roads can take a spent seat past `_take_station`.
+- **Faults 563 and 564 numbered** (a save written inside a stand-down; an `unseat` given as an input replayed by its acts).
+- **For the ships session:** nothing new asked; nudge 861's must on the glass is the first thing.
+- Next free fault: 565. Next free truth: 7-1176.

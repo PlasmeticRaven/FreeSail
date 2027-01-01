@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 70 | 78 | 51 | 35 | 134 |  | 368 |
+| OPEN | 72 | 78 | 51 | 35 | 134 |  | 370 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 137 | 85 | 51 | 38 | 136 | 115 | 562 |
+| **All** | 139 | 85 | 51 | 38 | 136 | 115 | 564 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -599,6 +599,8 @@
 | 560 | on Windows a console's window closed ends the program at once: nothing saved, no last word | OPEN | the ships session (after its seven) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, tried on the owner's system) |
 | 561 | one of ours aboard another ship when she founders: nothing said, "aboard another ship" for good, a boat said to fetch him | OPEN | package 151 (after group 1's successor; with S-D) | 8b |  | entry says (numbered by the lead, 31 December; the play reader, played) |
 | 562 | a test of chance: two hundred random seating words asserted all different (`tests/test_kept_seat.py`) | OPEN | package 148 (with the new year's tests) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, met once) |
+| 563 | a save written inside a stand-down: an order in the opened game's first second replays by the acts with another line | OPEN | package 152 (with its join after the last word) | 8b |  | entry says (numbered by the lead, 1 January; package 152's builder, tried on the trunk) |
+| 564 | an `unseat` given as an input replays by its acts with two lines reversed (the owner's `world: unseat:` too) | OPEN | package 148 (apart if it parts cleanly, else with 519) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, tried on the code before its change) |
 
 ## List 1: open, with nobody
 
