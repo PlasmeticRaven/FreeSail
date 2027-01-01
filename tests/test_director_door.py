@@ -36,6 +36,11 @@ session opening with the consent conversation; a no on record stays a refusal.
    server's variable does; the refusal says both ways and which wants a restart; and a seated
    director is told when either door's switch is turned.
 
+7. **A session ended of itself with its seat given again, and the grace** (carried fault 548,
+   the door's reader's; its section below): a stale session that no longer runs has its launch
+   given up; and a session stopped while another seat waits for its station is given no time
+   to end of itself.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -1126,3 +1131,74 @@ def test_the_first_doors_card_has_the_tick_and_its_words_say_no_restart_is_neede
     words = (root / "client" / "harbour-words.js").read_text(encoding="utf-8")
     (line,) = [x for x in words.splitlines() if "doors.codex.director_seats" in x]
     assert "no restart is needed" in line and "is read only when the server starts" in line
+
+
+# ---------------------------------------------------------------------------
+# 7. A session ended of itself with its seat given again, and the grace (carried fault 548)
+# ---------------------------------------------------------------------------
+
+
+def test_a_session_ended_of_itself_whose_seat_is_given_again_before_a_tending_is_let_go(
+    directed_harbour, monkeypatch
+):
+    """The door's reader's VERDICT-49: the harbour handed a stale session to its stop only while
+    its process RAN. Where the process had ended of itself and the seat was given up and given
+    again before the next tending, nobody gave the launch up: the second seat waited for ever,
+    the director was told nothing and the player's own session was refused at that station.
+    The reader's branch: such a session's launch is given up where it is found stale."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    launch = first.harbour_mcp
+    first.proc.kill()  # the session's program ends of itself, and no tending sees it
+    first.proc.wait(timeout=LINE_WAIT_S)
+    ended.unseat()
+    assert d.order().data.get("result") == "done"  # given again: seat 2, the same station
+    desk = d.s.g.driver.desk
+    assert desk.harbour_mcp_held(launch)
+    d.s.seen_at.unlink(missing_ok=True)
+    d.tend()  # the stale session is found: not running, so nothing stops it; it is let go here
+    assert not desk.harbour_mcp_held(launch)
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second is not first and second.seat_number == 2
+    assert not any("No door was started" in t for t in d.told), d.told
+    assert not ended.done.is_set()  # and no stop was run for a session that had ended
+
+
+@pytest.mark.parametrize("given_again", [True, False], ids=["another seat waits", "nobody waits"])
+def test_a_session_is_given_no_time_to_end_of_itself_where_another_seat_waits_for_its_station(
+    directed_harbour, monkeypatch, given_again
+):
+    """The harbour gives a session whose station the game has released some seconds to end of
+    itself before it is stopped. Where the seat has been given again at that station, the time
+    only kept the new seat's start back (the reader measured the director told twenty seconds
+    late). No such time is given there; with nobody waiting it is given as it was."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)  # the grace made a fifth of a second
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    d.tend()
+    waits: list[Any] = []
+    real = first.proc.wait
+
+    def wait(timeout: Any = None) -> Any:
+        waits.append(timeout)
+        return real(timeout=timeout)
+
+    monkeypatch.setattr(first.proc, "wait", wait)
+    ended.unseat()  # the station is stood down and released: the stop would give it the grace
+    if given_again:
+        assert d.order().data.get("result") == "done"
+    d.tend()
+    ended.stopped()
+    grace = harbour_mod.SEAT_DOOR_GRACE_S
+    assert (grace in waits) is (not given_again), waits
+    assert not first.running
