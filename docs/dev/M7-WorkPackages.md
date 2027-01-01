@@ -21155,3 +21155,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Your others, not named, taken as told:** the boats' files 1417fe1fd (two shards of three green); 565 at 05b55c77b; 222 at 6ec7d0970; the boat's view c9149fdc3 and look 8d06fb8c7; **605 at becf3332d (Ctrl-C with no station seated saves the play first and says where; tried in the real server): quick work on the owner's own evening: name it when green; one reader, the play reader.**
 - Stage 14 is running (nudge 942); the play copy is the third merge (nudge 943).
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 946 (1 January 2027, 07:12 UTC): 569 PASSED BY ITS FIRST READER; THE BOATS AT 127 PORTS; FAULTS 608 AND 609
+
+- **Package 134's 569ca76b0 is passed by the chart's reader (VERDICT-33): no must.** The play reader plays it still; it merges with 500 and Falmouth's mark. In 569's entry. Carried fault 609 numbered from it.
+- **Package 152's line: the door's reader's VERDICT-64: not yet, the one must already ruled; all else right by its own hand.** In 593's entry.
+- **Package 151: P1 restacked (its gate running); piece 7's successor built; P3's trial over the 127 ports: 24 come to the quay, 66 land on the beach, 26 are told where the landing lies, 3 are not reached, 8 hoist no boat out; a boat that touched the shore no longer stays aground for good.** In 516's entry. Carried fault 608 numbered from it.
+- **TO THE SHIPS SESSION, A SHIP FILE's MATTER, FOR YOUR SMALL THINGS: the merchant xebec has one boat of a tenth of a ton and a kedge of 120 kg: no boat of hers can carry it (package 151, by its new weighing of a kedge against the boat); it is laid out unweighed as before until her file is put right (the generator).**
+- Next free fault: 610. Next free truth: 7-1204.
