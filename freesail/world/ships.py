@@ -963,7 +963,7 @@ class Vessel:
             # her place on the systems' plane by the world's one frame (package 37d: from
             # the player's own position and her offset from it, not by one jump from the
             # scenario's origin, which drifts from the ship's plane with the miles run)
-            plane = world.plane_of(self.position) if hasattr(world, "plane_of") else None
+            plane = world.weather_plane(self.position) if hasattr(world, "weather_plane") else None
             if plane is not None:
                 x_km, y_km = plane[0] / 1000.0, plane[1] / 1000.0
             else:

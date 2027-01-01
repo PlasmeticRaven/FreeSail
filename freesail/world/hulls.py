@@ -386,13 +386,25 @@ class Hull:
             return float(dyn.y)
         return float(getattr(self.ship, "y", 0.0))
 
+    def _on_the_weathers_plane_km(self) -> tuple[float, float]:
+        """Her place on the weather's plane (`World.weather_plane`; carried fault 574): her own
+        easting and northing for the game's first hull, whose frame it is, and for a hull on the
+        endless plane."""
+        world = getattr(self, "world", None)
+        first, pos = getattr(world, "first_hull", self), getattr(self, "_position", None)
+        if first is not self and pos is not None:
+            plane = world.weather_plane(pos)
+            if plane is not None:
+                return plane[0] / 1000.0, plane[1] / 1000.0
+        return self.ship_x / 1000.0, self.ship_y / 1000.0
+
     @property
     def ship_x_km(self) -> float:
-        return self.ship_x / 1000.0
+        return self._on_the_weathers_plane_km()[0]
 
     @property
     def ship_y_km(self) -> float:
-        return self.ship_y / 1000.0
+        return self._on_the_weathers_plane_km()[1]
 
     @property
     def position(self) -> Any:

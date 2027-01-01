@@ -1,10 +1,13 @@
-"""Carried fault 568: a sky pinned by the scenario is the game's, whichever hull is followed.
+"""Carried faults 568 and 574: every hull has the weather of the place where she is, whoever is
+followed, wherever the game began, pinned or the systems' own.
 
 It was read from the followed hull's own scenario, which pins none: the captain gone down into his
 boat in a fog of a cable, the weather was fine, and every far captain saw to the horizon.
 """
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pytest
 
@@ -110,3 +113,179 @@ def test_the_pin_outlives_the_ship_the_game_began_with(in_a_fog):
     assert w.first_hull is first and w.own is not first
     now = w.conditions
     assert {"sky": now.sky, "weather": now.weather, "visibility": now.visibility} == FOG
+
+
+# ---------------------------------------------------------------------------
+# Carried fault 574: far from where the game began
+# ---------------------------------------------------------------------------
+
+
+def _rain_east_of(w, km: float) -> None:
+    """A weather of two places: rain and a mile's sight over `km` east of the start, fine short of
+    it; the wind easterly there and westerly here."""
+    field = w.systems
+
+    def conditions_at(x_km, y_km, when=None):
+        fine = replace(CONDITIONS, weather="fine", visibility="the horizon")
+        return replace(CONDITIONS, weather="rain", visibility="a mile") if x_km > km else fine
+
+    CONDITIONS = field.conditions_at(0.0, 0.0)
+    field.conditions_at = conditions_at
+    field.surface_wind_at = lambda x, y, when=None: (units.deg_to_rad(90 if x > km else 270), 6.0)
+
+
+def _carried_east(w, km: float) -> None:
+    """The first hull and the brig by her `km` to the eastward, as if sailed there: her easting on
+    the plane and her place on the sphere moved together."""
+    hull = w.first_hull
+    brig = w.vessels.find("Betsey")
+    hull.ship.dyn.x += km * 1000.0
+    hull._position = hull._position.advanced(km * 1000.0, 0.0)
+    hull._geo_last = (hull.ship_x, hull.ship_y)
+    brig.position = destination(hull._position, 90.0, 3.0 * units.NAUTICAL_MILE)
+    if brig.crew is not None:
+        brig.crew._position = brig.position
+
+
+@pytest.fixture
+def far_from_the_start(in_a_fog):
+    w = in_a_fog
+    w.scenario.sky = None
+    _rain_east_of(w, 300.0)
+    _carried_east(w, 350.0)
+    w.run(60)
+    return w
+
+
+def _rain(conditions) -> bool:
+    return (conditions.weather, conditions.visibility) == ("rain", "a mile")
+
+
+def test_one_rain_aboard_in_the_boat_for_the_ship_beside_her_and_with_the_brig_followed(
+    far_from_the_start,
+):
+    w = far_from_the_start
+    ship, brig = w.first_hull, w.vessels.find("Betsey")
+    assert _rain(w.conditions)
+    east = pytest.approx(units.deg_to_rad(90.0))
+    assert w.wind.base_direction == east
+    w.submit("go to the launch")
+    w.run(60)
+    assert w.own is not ship and w.own.ship_x / 1000.0 < 1.0  # counted from where she was made
+    assert w.ship_x_km == pytest.approx(ship.ship_x_km, abs=0.5) and w.ship_x_km > 349.0
+    assert _rain(w.conditions) and _rain(ship.conditions)
+    assert w.wind.base_direction == east
+    assert brig._wind_at(w)[0] == pytest.approx(90.0)  # a far ship's wind, hers and not the start's
+    assert not [s for s in ship.lookout.sightings if s.seen_as == "sail" and s.distance_m > 2000.0]
+    w.submit("come alongside")
+    w.run(600)
+    assert w.own is ship and _rain(w.conditions)
+    w.follow("Betsey")
+    w.run(60)
+    assert w.own is brig.crew and _rain(w.conditions)
+
+
+def test_a_consort_has_the_weather_of_her_own_place_and_not_ours(far_from_the_start):
+    """The brig sixty miles to the westward, short of the rain: fine aboard her and rain aboard
+    us, whichever of the two is followed."""
+    w = far_from_the_start
+    ship, brig = w.first_hull, w.vessels.find("Betsey")
+    w.follow("Betsey")
+    w.follow("the ship")
+    for name in ("the ship", "Betsey"):
+        w.follow(name)
+        brig.position = destination(ship.position, 270.0, 60.0 * units.NAUTICAL_MILE)
+        brig.crew._position = brig.position
+        w.run(60)
+        assert _rain(ship.conditions), name
+        assert (brig.crew.conditions.weather, brig.crew.conditions.visibility) == (
+            "fine",
+            "the horizon",
+        ), name
+
+
+def test_the_coast_the_weather_asks_after_is_the_coast_of_the_place(far_from_the_start):
+    """A sea breeze asks how far the coast is from a point of the weather's plane: the same answer
+    whoever is followed."""
+    w = far_from_the_start
+    at = (w.ship_x_km - 300.0, w.ship_y_km + 20.0)
+    aboard = w._coast_of_plane(*at)
+    w.submit("go to the launch")
+    w.run(1)
+    assert aboard is not None and w._coast_of_plane(*at)[0] == pytest.approx(aboard[0], abs=0.5)
+
+
+def test_the_boat_has_her_ships_weather_after_a_run_really_sailed():
+    """Fifty kilometres and more under plain sail, no easting set by hand, in the systems' own
+    weather: the glass's pressure and the wind in the boat are those of the ship beside her."""
+    w = world_at(49.5, -5.5, climatology=True)
+    w.submit("set plain sail")
+    for _ in range(12):
+        w.run(1800)
+        run_km = (w.ship_x_km**2 + w.ship_y_km**2) ** 0.5
+        if run_km > 50.0:
+            break
+    assert run_km > 50.0
+    w.submit("heave to")
+    w.run(600)
+    ship = w.own
+    there = w.systems.pressure_at(0.0, 0.0)
+    aboard = w.conditions.pressure_hpa
+    assert abs(aboard - there) > 0.2  # the start's weather is not hers any more
+    w.submit("go to the launch")
+    w.run(60)
+    assert w.own is not ship
+    here = w.systems.pressure_at(ship.ship_x / 1000.0, ship.ship_y / 1000.0)
+    assert w.conditions.pressure_hpa == pytest.approx(here, abs=0.02)
+    assert ship.conditions.pressure_hpa == pytest.approx(here, abs=0.02)
+    assert w.wind.base_speed == pytest.approx(ship.wind.base_speed, abs=0.05)
+    assert w.wind.base_direction == pytest.approx(ship.wind.base_direction, abs=0.01)
+
+
+def test_a_game_begun_in_the_rain_has_none_of_it_nine_hours_on():
+    """The scene the second reader played: a low that lies over the start; nine hours to the
+    eastward, clearer weather, the ship hove to and a brig some miles off. The captain goes down
+    into the boat: it read the rain of the start, and his ship lost the brig."""
+    w = world_at(
+        49.5,
+        -5.5,
+        systems=[
+            {
+                "name": "the low",
+                "kind": "low",
+                "radius_km": 500,
+                "fronts": {"warm_deg": 120, "cold_deg": 250},
+                "track": [
+                    {"at": f"1805-06-{day}T00:00", "x_km": 0, "y_km": 100, "hpa": 1003}
+                    for day in (10, 18)
+                ],
+            }
+        ],
+        background={"hpa": 1015, "gradient_hpa_per_100km": 0.6, "high_toward_deg": 180},
+    )
+    w.submit("set plain sail")
+    w.submit("steer east")
+    w.run(9 * 3600)
+    assert w.ship_x_km > 50.0
+    w.vessels.serial += 1
+    spec = {
+        "description": "merchant brig",
+        "name": "Betsey",
+        "nation": "britain",
+        "position": destination(w.position, 90.0, 2.5 * units.NAUTICAL_MILE),
+        "goal": "bound for Falmouth",
+    }
+    brig = w.vessels.add(vessel_from_spec(w, spec, w.vessels.serial))
+    w.submit("heave to")
+    w.run(1200)
+    ship, now = w.own, w.conditions
+    start = w.systems.conditions_at(0.0, 0.0, w.clock.ship_time)
+    assert start.visibility == "a mile" and now.visibility_nm > 3.0
+    assert ship.lookout.made_out(brig.id) is not None
+    w.submit("go to the boat")
+    w.run(1200)
+    assert w.own is not ship
+    assert ship.conditions.visibility == w.conditions.visibility
+    assert w.conditions.visibility_nm > 3.0
+    assert ship.lookout.made_out(brig.id) is not None
+    assert w.own.lookout.made_out(brig.id) is not None
