@@ -1,0 +1,20 @@
+## control | 0 red
+## turn_in gives nothing | 4 red
+     test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened[False-sleep]
+     test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened[True-sleep]
+     test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other[quarterdeck]
+     test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other[tops]
+## sleep_below gives nothing | 1 red
+     test_a_model_captain_asleep_below_until_called_gives_the_deck_too
+## the line says it though nobody is seated | 1 red
+     test_with_nobody_seated_turning_in_says_what_it_said
+## given, and the line silent | 3 red
+     test_a_model_captain_asleep_below_until_called_gives_the_deck_too
+     test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other[quarterdeck]
+     test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other[tops]
+## a visitor or any man turning in gives it | 0 red
+## turning in from below gives it too | 1 red
+     test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other[gunroom]
+## the model line drops the deck | 1 red
+     test_a_model_captain_asleep_below_until_called_gives_the_deck_too
+## given twice: an officer who has it is given it again | 0 red

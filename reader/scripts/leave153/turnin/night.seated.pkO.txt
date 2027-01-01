@@ -1,0 +1,39 @@
+   World order (the director): a brig-sloop of war, ten ports a side 'Espion' of France put on the sea, bound for Falmouth, her captain's intent bound for Falmouth.
+     captain | steer north west -> Helm ordered: steer NW (315°).
+     captain | if the wind shifts two points, call the captain -> Order not carried out ('if the wind shifts two points, call the captain'): 'if the wind shifts two points' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+     captain | you may take in the topgallants -> The officer of the watch may take in (topgallants), by the captain's word.
+     captain | tell the officer call me if a sail is seen -> The captain to the officer of the watch: call me if a sail is seen
+     captain | heave the log every hour -> Order: heave the log every hour.
+     captain | take in the topgallants -> Order: take in the topgallants.
+  == at the turning in: tick 207 deck - captain quarterdeck awake heading 274; leaves ['take in the topgallants']; kept orders 0; sail 1
+     captain | sleep -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck.
+  == asleep: tick 809 deck - captain cabin asleep heading 316; leaves ['take in the topgallants']; kept orders 0; sail 1
+  saved
+  == a sail near: tick 939 deck - captain cabin asleep heading 315; leaves ['take in the topgallants']; kept orders 0; sail 1
+     the officer of the wat | set the topgallants -> Order: set the topgallants.
+     the officer of the wat | call the captain: a sail on the starboard bow -> Mr Pearce sends for the captain: a sail on the starboard bow.
+  == called: tick 1013 deck - captain quarterdeck awake heading 315; leaves ['take in the topgallants']; kept orders 0; sail 1
+      said: ['Mr Pearce sends for the captain: a sail on the starboard bow.']
+     captain | come on deck -> Order not carried out ('come on deck'): You are on the quarterdeck already.
+     captain | I have the deck -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already.
+     captain | the standing orders -> There are no standing orders in the book.
+     the officer of the wat | set the royals -> Order: set the royals.
+  == on deck: tick 1141 deck - captain quarterdeck awake heading 315; leaves ['take in the topgallants']; kept orders 0; sail 0
+     captain | sleep -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck.
+  == two minutes asleep, turned in again: tick 1743 deck - captain cabin asleep heading 315; leaves ['take in the topgallants']; kept orders 0; sail 0
+     log 197 Order not carried out ('if the wind shifts two points, call the captain'): 'if the wind shifts two points' is not an order this ship understands. An order begins with a verb such as set, take in, furl
+     log 199 The officer of the watch may take in (topgallants), by the captain's word.
+     log 200 [officer of the watch] A word from the captain; the officer of the watch is sampled again.
+     log 201 The captain to the officer of the watch: call me if a sail is seen
+     log 202 [officer of the watch] A word from the captain; the officer of the watch is sampled again.
+     log 211 Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+     log 211 Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+     log 211 Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+     log 600 Eight bells. The starboard watch relieved the deck.
+     log 941 Order: call the captain: a sail on the starboard bow.
+     log 941 Mr Pearce sends for the captain: a sail on the starboard bow.
+     log 1013 Order not carried out ('come on deck'): You are on the quarterdeck already.
+     log 1015 Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already.
+     log 1099 Swayed up the fore royal's yard from the deck with the sail bent.
+     log 1099 Swayed up the main royal's yard from the deck with the sail bent.
+     log 1099 Swayed up the mizzen royal's yard from the deck with the sail bent.

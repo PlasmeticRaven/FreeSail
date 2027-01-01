@@ -1,0 +1,31 @@
+## on the own deck ours
+   read the letter -> ONCO ('read the letter'): 'the letter' names two letters: the first, a sealed letter for Rochefort, on the table in the cabin; the second, a letter from the consul to the captain, in the hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the other'.
+   read the first letter -> By the captain, on the quarterdeck: read the first letter, as said; NC (the letter for Rochefort is on the table in the cabin).
+   read the second letter -> By the captain, on the quarterdeck: read the second letter, as said; NC (the letter from the consul to the captain is in the hold).
+   go to the boat -> The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+## in the boat
+   read the letter -> ONCO ('read the letter'): 'the letter' names two letters: the first, a sealed letter for Rochefort, on the table in the Amazon's cabin; the second, a letter from the consul to the captain, in the Amazon's hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second', 'the other'.
+   read the first letter -> By Captain Bowen, on the deck: read the first letter, as said; NC (the letter for Rochefort is on the table in the Amazon's cabin).
+   read the second letter -> By Captain Bowen, on the deck: read the second letter, as said; NC (the letter from the consul to the captain is in the Amazon's hold).
+   open the last letter -> By Captain Bowen, on the deck: opened the last letter, as said; NC (the letter from the consul to the captain is in the Amazon's hold).
+   read the third letter -> ONCO ('read the third letter'): Nothing of that name is known: there is no third letter that you know of. You keep nothing, and nothing lies here.
+   there True
+## visiting
+   read the letter -> ONCO ('read the letter'): 'the letter' names four letters: the first, a sealed letter for Lisbon, on the table in the cabin; the second, a sealed letter for Rochefort, on the table in the frigate's cabin; the third, a letter from the bishop to the captain, in the hold, beginning "HERS-B."; the fourth, a letter from the consul to the captain, in the frigate's hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second'.
+   read the first -> By Captain Bowen, on the quarterdeck: read the first, as said; NC (the letter for Lisbon is on the table in the cabin).
+   read the letter -> ONCO ('read the letter'): 'the letter' names four letters: the first, a sealed letter for Lisbon, on the table in the cabin; the second, a sealed letter for Rochefort, on the table in the frigate's cabin; the third, a letter from the bishop to the captain, in the hold, beginning "HERS-B."; the fourth, a letter from the consul to the captain, in the frigate's hold, beginning "OURS-C.". Say which: by its writer or what it is ('the letter from ...'), or 'the first', 'the second'.
+   read the first letter -> By Captain Bowen, on the quarterdeck: read the first letter, as said; NC (the letter for Lisbon is on the table in the cabin).
+   read the second letter -> By Captain Bowen, on the quarterdeck: read the second letter, as said; NC (the letter for Rochefort is on the table in the frigate's cabin).
+   read the third letter -> By Captain Bowen, on the quarterdeck: read the third letter, as said; NC (the letter from the bishop to the captain is in the hold).
+   read the last letter -> By Captain Bowen, on the quarterdeck: read the last letter, as said; NC (the letter from the consul to the captain is in the frigate's hold).
+   give the third letter to the surgeon -> By Captain Bowen, on the quarterdeck: gave the third letter to the surgeon, as said; NC (the letter from the bishop to the captain is in the hold).
+   go to the cabin -> Captain Bowen went below to the cabin.
+## in the cabin of the ship visited
+   read the letter -> By Captain Bowen, in the cabin: read the letter, as said; NC (the letter for Lisbon is sealed; it is read only by breaking its seal ('open the letter'), which shows).
+   read the first letter -> ONCO ('read the first letter'): Nothing of that name is known: there is no first letter that you know of. You have lying here: a sealed letter for Lisbon on the table.
+   take the letter -> By Captain Bowen, in the cabin: took the letter; the letter for Lisbon is in Captain Bowen's keeping.
+   read the letter -> By Captain Bowen, in the cabin: read the letter, as said; NC (the letter for Lisbon is sealed; it is read only by breaking its seal ('open the letter'), which shows).
+   read the other letter -> ONCO ('read the other letter'): Nothing of that name is known: there is no other letter that you know of. You have in your keeping: a sealed letter for Lisbon.
+   read the first letter -> ONCO ('read the first letter'): Nothing of that name is known: there is no first letter that you know of. You have in your keeping: a sealed letter for Lisbon.
+   the people -> The people: Captain Pope: on the quarterdeck. Mr Newton, first lieutenant: on the quarterdeck. Mr Hart, second lieutenant: on the quarterdeck. Mr Lloyd, third lieutenant: on the quarterdeck. Mr Pope, master: on the quarterdeck. Mr Walker, boatswain: on the deck. Mr Freeman, gunner: on the deck. Mr Fisher, carpenter: on the deck. Mr Hunt, purser: in the gunroom. Mr Watkins, surgeon: in the gunroom. Mr Tucker, sailmaker: in the sail room. Mr Ball, master-at-arms: on the deck. Mr Prosser, master's mate: on the quarter
+   [('', ''), ('', ''), ('', ''), ('captain', 'the ship')]

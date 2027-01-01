@@ -1,0 +1,151 @@
+## turn in from the deck | seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   I have the deck                                -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already. [deck: - | captain quarterdeck]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## turn in | seated
+   turn in                                        -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   I have the deck                                -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already. [deck: - | captain cabin]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## turn in from aloft | seated
+   go aloft                                       -> Captain Bowen went aloft into the tops. [deck: - | captain tops]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## from the cabin | seated
+   go below                                       -> The captain went below to his cabin; the deck is the officer of the watch's. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   I have the deck                                -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already. [deck: - | captain quarterdeck]
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## from the cabin, deck taken back below | seated
+   go below                                       -> The captain went below to his cabin; the deck is the officer of the watch's. [deck: - | captain cabin]
+   I have the deck                                -> Order not carried out ('I have the deck'): The officer of the watch has not the deck; it is the captain's already. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## from the gunroom | seated
+   go to the gunroom                              -> Captain Bowen went below to the gunroom. [deck: - | captain gunroom]
+   sleep                                          -> You turn in below, in the gunroom. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain gunroom asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## sleep on deck | seated
+   sleep on deck                                  -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   wake                                           -> Order not carried out ('wake'): 'wake' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul. [deck: - | captain cabin]
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## the officer has it already | seated
+   you have the deck                              -> Mr Pearce, you have the deck. The officer of the watch has the deck; the captain's standing orders are his night orders. [deck: officer | captain quarterdeck]
+          log: Order: you have the deck.
+          log: [officer of the watch] The deck, given by the captain; the officer of the watch is sampled again.
+          log: [officer of the watch] The officer of the watch stands by until a glass; the standing orders hold the deck.
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: officer | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: officer | captain quarterdeck]
+          log: Order: come on deck.
+   told of a deck given below: 2 time(s) 2 of 6 turns
+## boat | seated
+   go to the boat                                 -> The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in. [deck: officer | captain quarterdeck]
+   (60 s pass)                                    ->  [deck: officer | captain quarterdeck]
+   come aboard                                    -> The Amazon's launch hoisted in; her people aboard. [deck: officer | captain deck]
+          log: The command devolves on Mr Pearce, the captain in the Amazon's launch.
+          log: [officer of the watch] The deck, given by the command devolving on him; the officer of the watch is sampled again.
+          log: [officer of the watch] The officer of the watch stands by until a glass; the standing orders hold the deck.
+   (300 s pass)                                   ->  [deck: officer | captain deck]
+          log: [officer of the watch] The officer of the watch stands by until a glass; the standing orders hold the deck.
+          log: [officer of the watch] The officer of the watch stands by until a glass; the standing orders hold the deck.
+   told of a deck given below: 2 time(s) 2 of 10 turns
+## asleep, rested | seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   (30000 s pass)                                 ->  [deck: - | captain quarterdeck]
+          log: Eight bells. The larboard watch relieved the deck.
+          log: Mr Harvey came on deck, the day's work done.
+          log: Eight bells. The starboard watch relieved the deck.
+          log: Four bells. The larboard watch relieved the deck.
+   told of a deck given below: 1 time(s) 1 of 44 turns
+## sleep and another order from below | seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   set the royals                                 -> Order: set the royals. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   told of a deck given below: 1 time(s) 1 of 4 turns
+## turn in from the deck | nobody seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   I have the deck                                -> Order not carried out ('I have the deck'): There is no officer of the watch at the station; a model's door seats one first (docs/agents/Harness.md), and then the captain gives the deck. [deck: - | captain quarterdeck]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+## turn in | nobody seated
+   turn in                                        -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   I have the deck                                -> Order not carried out ('I have the deck'): There is no officer of the watch at the station; a model's door seats one first (docs/agents/Harness.md), and then the captain gives the deck. [deck: - | captain cabin]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+## turn in from aloft | nobody seated
+   go aloft                                       -> Captain Bowen went aloft into the tops. [deck: - | captain tops]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+## from the cabin | nobody seated
+   go below                                       -> The captain went below to his cabin; the deck is the officer of the watch's. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+   I have the deck                                -> Order not carried out ('I have the deck'): There is no officer of the watch at the station; a model's door seats one first (docs/agents/Harness.md), and then the captain gives the deck. [deck: - | captain quarterdeck]
+## from the cabin, deck taken back below | nobody seated
+   go below                                       -> The captain went below to his cabin; the deck is the officer of the watch's. [deck: - | captain cabin]
+   I have the deck                                -> Order not carried out ('I have the deck'): There is no officer of the watch at the station; a model's door seats one first (docs/agents/Harness.md), and then the captain gives the deck. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+## from the gunroom | nobody seated
+   go to the gunroom                              -> Captain Bowen went below to the gunroom. [deck: - | captain gunroom]
+   sleep                                          -> You turn in below, in the gunroom. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain gunroom asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+## sleep on deck | nobody seated
+   sleep on deck                                  -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   wake                                           -> Order not carried out ('wake'): 'wake' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul. [deck: - | captain cabin]
+## the officer has it already | nobody seated
+   you have the deck                              -> Order not carried out ('you have the deck'): There is no officer of the watch at the station; a model's door seats one first (docs/agents/Harness.md), and then the captain gives the deck. [deck: - | captain quarterdeck]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   come on deck                                   -> The captain came on deck. [deck: - | captain quarterdeck]
+          log: Order: come on deck.
+## boat | nobody seated
+   go to the boat                                 -> The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in. [deck: - | captain quarterdeck]
+   (60 s pass)                                    ->  [deck: - | captain quarterdeck]
+   come aboard                                    -> The Amazon's launch hoisted in; her people aboard. [deck: - | captain deck]
+          log: The command devolves on Mr Pearce, the captain in the Amazon's launch.
+   (300 s pass)                                   ->  [deck: - | captain deck]
+## asleep, rested | nobody seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   (30000 s pass)                                 ->  [deck: - | captain quarterdeck]
+          log: Eight bells. The larboard watch relieved the deck.
+          log: Mr Harvey came on deck, the day's work done.
+          log: Eight bells. The starboard watch relieved the deck.
+          log: Four bells. The larboard watch relieved the deck.
+## sleep and another order from below | nobody seated
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+   set the royals                                 -> Order: set the royals. [deck: - | captain cabin]
+   sleep                                          -> You turn in below, in the cabin. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: - | captain cabin asleep]
+## wounded and carried below | seated
+   (wounded) True
+   (130 s pass)                                   ->  [deck: officer | captain cockpit]
+          log: The command devolves on Mr Pearce, the captain below wounded.
+          log: [officer of the watch] The deck, given by the command devolving on him; the officer of the watch is sampled again.
+          log: [officer of the watch] The officer of the watch stands by until a glass; the standing orders hold the deck.
+   sleep                                          -> You turn in below, in the cockpit. Your next order wakes you, and so does an urgent line; you wake of yourself when you are rested. You stay below until you come on deck. [deck: officer | captain cockpit asleep]
+   come on deck                                   -> The captain came on deck. [deck: officer | captain quarterdeck]
+          log: Order: come on deck.
+   I have the deck                                -> The captain has the deck. The officer of the watch stays at the station, off watch. [deck: - | captain quarterdeck]
+          log: Order: I have the deck.
+          log: [officer of the watch] The deck, taken by the captain; the officer of the watch is sampled again.
+   told of a deck given below: 3 time(s) 3 of 8 turns
+## wounded and carried below | nobody seated
+   (wounded) True
+   (130 s pass)                                   ->  [deck: - | captain cockpit]
+          log: The command devolves on Mr Pearce, the captain below wounded.
