@@ -188,7 +188,7 @@ class PlayerSeat:
                 "seated where a model is."
             )
         if held is not None:
-            held.agent.held_over = None  # another has sat here since: no model's as it held it
+            held.agent.end_held_over()  # another has sat here since: no model's as it held it
         old = getattr(world, "player_seat", None)
         if old is not None and not old.agent.released:
             raise OrderError(f"The player is seated already, at the {old.station.name}'s station.")

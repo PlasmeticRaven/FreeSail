@@ -615,13 +615,28 @@ index 0cd369fb..5dfca991 100644
 
 ### B. The game closed, and opened again
 
-- **Two endings are the game's closing:** the server ended (Ctrl-C), and the harbour's own *end the game* (`Harbour.end`), after which the harbour goes on. The second was missed at debcf011: it stops each session as the owner's Stop does, so the station was written down as stopped by the owner and held nothing over. Found on reading the last word's hash, tried, and mended above it. A station kept for a session that had ended before is let go in the same way, and is in the save.
+- **Two endings are the game's closing:** the server ended (Ctrl-C), and the harbour's own *end the game* (`Harbour.end`), after which the harbour goes on. The second was missed at debcf011: it stops each session as the owner's Stop does, so the station was written down as stopped by the owner and held nothing over. Found on reading the last word's hash, tried, and mended above it. A station kept for a session that had ended before is let go in the same way, and that writes a save; so what was played since the last save is in it.
 - As the game closes, a session's station is let go with an act that says so (`stand_down` with the note `game closed`), and what it held is kept with it.
 - **The same model, the next to sit there, has it again.** The act of its seating carries `as it held`.
-- **It ends** where another model or the player sits there first, where the station is let go in any other way after, and where another officer of the ship has the deck when the deck was held.
+- **All of it ends** where another model or the player sits there first, where the station is let go in any other way after, and where the model is asked for its consent afresh (its record gone, or the owner asks again): that is a new seating.
+- **The captain takes any of it back before that, with nobody there** (below).
 - **"The same model" is the name the seating records already** (`Harness.model_name`, the name its consent record has), whole and exact. The save holds it once more beside what was held. No new name is written in a log line, and none in a file of the repository.
 
-**What a save keeps, and where** (for fault 526's note too): `held_over` on the state of the station that was let go (`AgentState`): `identity`, and `held` with `deck`, `deck_tick`, `deck_stamp`, `general`, `general_words`, `allowances`, `bidden`, `leaves`, `ordered` and `heard_upto`. Nothing of a budget, a stand-by, a question or a director's seat is in it.
+**What a save keeps, and where** (for fault 526's note too): `held_over` on the state of the station that was let go (`AgentState`): `identity`, and `deck`, which is the tick and the time the deck was had since, or nothing. The leaves and the general authority are not copied: they stay in their own fields on that station (`general`, `general_words`, `allowances`, `bidden`, `leaves`, `ordered`, `heard_upto`), where any other leaving empties them. Nothing of a budget, a stand-by, a question or a director's seat is kept.
+
+**What is held over is the captain's to take back** (the lead's rule, 1 January 2027, on a reader's finding). As named first, the whole was a copy put by, and his orders about the empty station were refused for want of a holder; the officer then had all of it at its seating. Now each order is heard there as it would be with the officer seated, and ends its own part:
+
+| His order | The answer, with nobody at the station | What the seating names after it |
+|---|---|---|
+| *I have the deck* | *The captain has the deck. Nobody is at the officer of the watch's station, and it does not come back with the model that held it.* | the general authority; tack ship |
+| the deck given to another officer | that officer's own, as ever | the general authority; tack ship |
+| *you may not tack ship* | *The officer of the watch may not tack ship; the captain's word is taken back.* | the deck; the general authority |
+| *you may not work the ship* | *The officer of the watch has no longer the captain's general authority to work the ship; his word is taken back. What he allowed by name stands: tack ship.* | the deck; tack ship |
+| *stand down the officer of the watch* | *The officer of the watch's station is stood down with nobody at it. What was held over for its model is ended: the deck; tack ship; the general authority.* | nothing |
+
+The first and the last answer are new and not yet ruled; the others are those of a seated officer. *Old beside new:* all but the second were refused, *There is no officer of the watch at the station now; the game was closed.* And another officer given the deck ended the whole; now it ends the deck alone. To give a leave to an empty station is refused as it was.
+
+**An older fault found on the way, not mended** (it is in the loader, and on the trunk without this work): a save written inside a stand-down, as the harbour's end writes it, has in its checkpoint not yet the act of that stand-down; the first tick journals it. An order to that station given in the opened game before its first tick stands before the act in the next save, and a replay by the acts answers it as if the station were held: another line in the log. By the checkpoint and the transcript it is right, and by the acts too once a tick has run. The test says so and leaves that one comparison out.
 
 **What each replay does.** By the checkpoint, it is there as it was. By the transcript, the act of the closing is made again and keeps the same things anew, and the act of the seating gives them back. By the acts, both are in the station's journaled state. A test saves such a game after the seating, opens it by all three roads, and finds one log and the same things held.
 
@@ -653,7 +668,18 @@ Asked by the lead: a station stood down there, seated again, has not the deck. I
 
 ### Tests
 
-`tests/test_session_kept.py`, new. `test_kept_seat.py`'s own test that a harbour session is not kept is changed: what it held was the exclusion this mends; a director's seat is still held to it. Two of its tests, and one of `test_outside_door.py` (that the line written at a Stop names no program), read the old words and read the new.
+`tests/test_session_kept.py`, new. `test_kept_seat.py`'s own test that a harbour session is not kept is changed: what it held was the exclusion this mends; a director's seat is still held to it. **Which test closes the game by which road:**
+
+| Test | How the game is closed |
+|---|---|
+| `test_a_real_session_that_ends`, "with the game" and "by itself, then with the game" | `Harbour.close`, as the server ends, with a stand-in program |
+| the same, the two "at the harbour" | `POST /api/harbour/end`, the page's own *end the game* |
+| `test_the_captain_takes_back_...`, "the harbour's end" | `Harbour.end`, and the save that it wrote |
+| the same, "the closing", and every other test of a game opened again | the desk's own calls that the harbour makes as the server ends, then a save |
+
+Each of the four orders is tried after both closings, in a game opened by each of the three roads, at once and after a tick, saved again and opened by all three.
+
+Two of its tests, and one of `test_outside_door.py` (that the line written at a Stop names no program), read the old words and read the new.
 
 ### Under a director's seat (faults 526 and 547, package 148's)
 
@@ -678,5 +704,7 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 - **A session the harbour started** is told that the game no longer holds its seat, as at a restart. The harbour stops it.
 - **The API's door and the runner** are told *Another game has been begun in place of the one this door's station was in. The officer of the watch's station of that game is over with it, and this game holds none for this door.* and end by it.
 - **A door's going, the owner's word to a seat and the library** are answered as before: an old game's station is still let go.
+
+**A word said in the first game after its last save** is neither saved nor lost by this mend: it stays in that game's journal and goes with that game, as it did. Whether the owner is asked first is `Driver.unsaved`'s to say, which is not touched here.
 
 The two sentences of the last kind and "waits no more" are mine and not yet ruled. Tests: `tests/test_game_replaced.py`, new; one line of `tests/test_mcp_server.py` read "was not run" for a held call and reads the new words.

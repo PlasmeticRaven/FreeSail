@@ -720,8 +720,8 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
 def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
     """The leave of a station that was left, or taken by another, in an act of a build that kept it
     otherwise: ended here as there (`AgentState.end_leave`)."""
-    if "agent.leaves" in encoded:
-        return
+    if "agent.leaves" in encoded or "agent.held_over" in encoded:
+        return  # (held over as the game was closed, and had again or ended: as the act has it)
     left = encoded.get("agent.state") == "released"
     if left or getattr(h.agent, "seatings", 0) != seatings:
         h.agent.end_leave()

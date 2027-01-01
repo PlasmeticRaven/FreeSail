@@ -4142,6 +4142,9 @@ class Harness:
         if a.deck:
             raise OrderError(f"The {st.name} has the deck already, since {a.deck_stamp}.")
         world = self.world
+        for other in list((getattr(world, "agents", None) or {}).values()):
+            if other.agent.deck_held_over:  # given elsewhere: no longer another's to have again
+                other.agent.deck_taken_from_it()
         a.deck = True
         a.deck_tick = world.clock.tick
         a.deck_stamp = world.clock.stamp()
@@ -4207,6 +4210,16 @@ class Harness:
         By = f"{by[0].upper()}{by[1:]}"
         if not st.has_authority or not self._wants_deck:
             raise OrderError(f"The {st.name} has no deck to give back.")
+        if a.released and a.held_over:
+            # nobody is there, and the deck is held over for the model that was
+            if not a.deck_held_over:
+                raise OrderError(f"The {st.name} has not the deck; it is the captain's already.")
+            a.deck_taken_from_it()
+            self.note(f"{By} took the deck while nobody was at the station.", kind="agent.deck")
+            return (
+                f"{By} has the deck. Nobody is at the {st.name}'s station, and it does not come "
+                "back with the model that held it."
+            )
         if a.released:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         if not a.deck and a.deck_lost:
@@ -4601,6 +4614,7 @@ class Harness:
         door: str = "",
         save: SaveFn | None = None,
         door_note: str | None = None,
+        afresh: bool = False,
     ) -> str:
         """A released station taken again (package 37; as often as it is asked back,
         package 37b; and since package 37g by the same identity or by another: the
@@ -4638,7 +4652,7 @@ class Harness:
         from freesail.world.movement import own_post
 
         captains = not self.conversation and own_post(self)[1].name == CAPTAIN
-        kept = AS_IT_HELD if self._has_again(identity) else GONE_SAID
+        kept = AS_IT_HELD if self._has_again(identity) and not afresh else GONE_SAID
         self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else kept)
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
@@ -4686,15 +4700,11 @@ class Harness:
         self._handed_on = note
 
     def _has_again(self, identity: str) -> bool:
-        """Whether this model, seated here now, has what the station held as the game was closed:
-        it was its own, nobody has sat here since, and the deck, if it had it, is no other
-        station's now."""
+        """Whether this model, seated here now, has what is still held over from the closing of
+        the game: it was its own, and nobody has sat here since. What the captain has taken back
+        meanwhile is not in it."""
         held = self.agent.held_over
-        if not held or not identity or held["identity"] != identity or self.conversation:
-            return False
-        others = (h for h in (getattr(self.world, "agents", None) or {}).values() if h is not self)
-        elsewhere = any(h.agent.has_deck and not h._is_captains for h in others)
-        return not (held["held"]["deck"] and elsewhere)
+        return bool(held and identity and held["identity"] == identity and not self.conversation)
 
     def _reseat_now(
         self,
@@ -4731,10 +4741,12 @@ class Harness:
         a.deck_tick, a.deck_stamp = None, ""
         a.deck_lost, self._deck_was = "", None
         let_go, had_deck, held = a.let_go, a.had_deck, a.held_over
+        stands = a.word_stands() if held else ()
         a.let_go, a.had_deck, a.held_over = "", False, None
         # what the captain's word allowed lapsed when the station was left (package 37g)
-        a.end_leave()
-        a.general, a.general_words = False, ""
+        if not as_it_held:
+            a.end_leave()
+            a.general, a.general_words = False, ""
         a.nudged_for = None
         a.repeat_text, a.repeat_digest, a.repeat_count = None, None, 0
         a.empty_count = 0
@@ -4759,6 +4771,8 @@ class Harness:
         relieving = f", relieving {before}" if relieved else ""
         # (the harness's own, in a checkpoint from before; the agent's is in its acts too)
         lapsed, self._lapsed, a.lapsed = a.lapsed or self._lapsed, (), ()
+        if held:
+            lapsed = stands
         # the grants that lapsed with the leaving, said (package 67; R-34)
         gone = (
             f" What the captain's word allowed lapsed with it: {'; '.join(lapsed)}."
@@ -4771,11 +4785,13 @@ class Harness:
         if let_go:
             had = full_stop(left)  # no model chose it: said as it was, and not as its doing
         if as_it_held and held is not None:
-            a.hold_again(held)
+            if held["deck"]:
+                a.deck, (a.deck_tick, a.deck_stamp) = True, held["deck"]
             again = [*(["the deck"] if a.deck else []), *lapsed]
             gone = f" It has again what it held: {'; '.join(again)}." if again else ""
             lapsed = ()
-        elif said and had_deck and not ship:
+            had_deck = False
+        if said and had_deck and not ship and not as_it_held:
             when = "when the line was lost" if let_go == LINE_LOST else "then"
             gone = f" The deck went back to the captain {when}" + (
                 f", and what the captain's word allowed lapsed with it: {'; '.join(lapsed)}."
@@ -5470,6 +5486,17 @@ class Harness:
 
     def request_stand_down(self, reason: str, by: str = "the captain") -> str:
         """`stand down the <station>`: carried out after the order is journaled."""
+        a = self.agent
+        if a.released and a.held_over:
+            # nobody is there: what is held over for the model that was is ended by the same word
+            held = [*(["the deck"] if a.deck_held_over else []), *a.word_stands()]
+            a.end_held_over()
+            a.had_deck, a.lapsed, self._lapsed = False, (), ()
+            self.note(f"Stood down by {by} while nobody was at the station.", kind="agent.stopped")
+            return (
+                f"The {self.station.name}'s station is stood down with nobody at it. What was "
+                f"held over for its model is ended{': ' + '; '.join(held) if held else ''}."
+            )
         if self.agent.released:
             raise OrderError(
                 f"The {self.station.name}'s station is released already; "
@@ -5559,13 +5586,13 @@ class Harness:
                 "the game was closed",
             ),
         }[how]
-        held = a.held_now(self.model_name) if how == GAME_CLOSED and self.model_name else None
+        kept = self.model_name if how == GAME_CLOSED else ""
         try:
             data = {"reason": reason, "by": by, "leaving": "stand down", "how": how}
             self._said_as_it_left(note, "agent.stopped", text, data)
         finally:  # as in `leave`
-            self._release(left, STOOD_DOWN, by=by)
-            a.let_go, a.held_over = how, held
+            self._release(left, STOOD_DOWN, by=by, kept_for=kept)
+            a.let_go = how
             self._save(f"the {name}'s station let go: {left}")
 
     @acts.frame
@@ -5630,6 +5657,7 @@ class Harness:
         by: str = "",
         final: bool = False,
         gave: str | None = None,
+        kept_for: str = "",
     ) -> None:
         a = self.agent
         a.state = RELEASED
@@ -5649,13 +5677,13 @@ class Harness:
         a.deck_lost, self._deck_was = "", None
         # which lapsed, for the reseat's line to say (package 67; R-34: a forced reseat
         # lapsed the captain's grants without telling the player)
-        general = f"the general authority ({a.general_words})" if a.general_words else ""
-        stood = [x[1] for x in getattr(a, "leaves", None) or () if x[4] is None]
-        self._lapsed = a.lapsed = (*(g.said() for g in a.grants), *stood) + (
-            (general or "the general authority",) if getattr(a, "general", False) else ()
-        )
-        a.end_leave()
-        a.general, a.general_words = False, ""
+        self._lapsed = a.lapsed = a.word_stands()
+        a.held_over = None
+        if kept_for:
+            a.hold_over(kept_for)
+        else:
+            a.end_leave()
+            a.general, a.general_words = False, ""
         self._sync_captain()  # the captain's station released: the rules hold her (40)
         if self._is_captains:
             from freesail.world.movement import comes_up_by_himself

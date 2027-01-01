@@ -1231,7 +1231,9 @@ class Desk:
             return int(SEAT_BUDGET_SHARE * seat.context_tokens)
         return seat.context_tokens
 
-    def _take_station(self, seat: Seat, record: consent.Record) -> None:
+    def _take_station(self, seat: Seat, record: consent.Record, afresh: bool = False) -> None:
+        """The station taken. `afresh` where its model has just been asked for its consent: that
+        is a new seating, and has nothing again of what was held over."""
         world = seat.world
         note = (self._note(seat, record) + self._seat_note(seat)).strip()
         model = RemoteModel(lambda: self._turn_is_open(seat))
@@ -1252,6 +1254,7 @@ class Desk:
                 door=seat.door,
                 save=self._saver(seat),
                 door_note=note,
+                afresh=afresh,
             )
             h = existing
         elif existing is not None:
@@ -2092,7 +2095,7 @@ class Desk:
                     Turn(DATA, {"reason": "no station is taken", "notices": [gone]})
                 )
         if ok and not (stopped := self.stopped_words()):
-            self._take_station(seat, rec)
+            self._take_station(seat, rec, afresh=True)
             self._file(seat)
         else:
             if ok:

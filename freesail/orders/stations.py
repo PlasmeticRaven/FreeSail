@@ -1444,6 +1444,10 @@ def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat
         held = _held(agents, name, seat)
         if held is not None and getattr(held.agent, "deck", False):
             return name
+    for name in officers:  # nobody has it: one whose deck is held over, with nobody there
+        held = _held(agents, name, seat)
+        if held is not None and getattr(held.agent, "deck_held_over", False):
+            return name
     return OFFICER
 
 

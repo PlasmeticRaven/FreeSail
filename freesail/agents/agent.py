@@ -40,7 +40,6 @@ from the harness and not part of the game.
 
 from __future__ import annotations
 
-import copy
 import dataclasses
 from dataclasses import dataclass, field
 from enum import Enum
@@ -2750,11 +2749,6 @@ class Leaving:
 # and with it the words of the log. An act without one is any other standing down, or one of a
 # game from before (package 152, 31 December 2026)
 LINE_LOST, SESSION_STOPPED, GAME_CLOSED = "line lost", "session stopped", "game closed"
-# What a station holds by the captain's word (`AgentState.held_now`)
-HELD_BY_HIS_WORD = (
-    *("deck", "deck_tick", "deck_stamp", "general", "general_words"),
-    *("allowances", "bidden", "leaves", "ordered", "heard_upto"),
-)
 
 
 @dataclass
@@ -2852,8 +2846,9 @@ class AgentState:
     hails_heard: list[str] = field(default_factory=list)
     # package 152, carried fault 388: how the station was let go where no model chose it
     # (`LINE_LOST`, `SESSION_STOPPED`, `GAME_CLOSED`), "" for every other way; whether it had the
-    # deck then, and what lapsed with it; and what it held as the game was closed, with whose it
-    # was: that model's again if it is the next to sit here (`held_now`, `hold_again`)
+    # deck then, and what lapsed with it. And where the game was closed, whose it was and the deck
+    # it had (`hold_over`): the leaves and the general authority stay above as they were, so that
+    # the captain takes them back by his own orders, with nobody at the station as with somebody
     let_go: str = ""
     had_deck: bool = False
     lapsed: tuple[str, ...] = ()  # what the captain's word had allowed then, in its words
@@ -2900,19 +2895,38 @@ class AgentState:
         """The orders that stand by the captain's word, in their own words."""
         return [x[1] for x in self.leaves or ()]
 
-    def held_now(self, identity: str) -> dict[str, Any]:
-        """What the station holds by the captain's word, to be given back whole."""
-        out = {name: copy.deepcopy(getattr(self, name)) for name in HELD_BY_HIS_WORD}
-        if "grants" in self.__dict__:  # a checkpoint's from before package 37g
-            out["grants"] = self.__dict__["grants"]
-        return {"identity": identity, "held": out}
+    def hold_over(self, identity: str) -> None:
+        """The game closed with the station held: what the captain's word allows stays as it is, on
+        the station that is let go, and the deck beside it, for the model that held it."""
+        self.held_over = {
+            "identity": identity,
+            "deck": [self.deck_tick, self.deck_stamp] if self.had_deck else None,
+        }
 
-    def hold_again(self, held: dict[str, Any]) -> None:
-        for name, value in held["held"].items():
-            if name == "grants":
-                self.__dict__[name] = value
-            else:
-                setattr(self, name, copy.deepcopy(value))
+    @property
+    def deck_held_over(self) -> bool:
+        return bool(self.held_over and self.held_over["deck"])
+
+    def deck_taken_from_it(self) -> None:
+        """The captain has taken the deck, or given it to another, while nobody is at the station
+        that it was held over for."""
+        if self.held_over:
+            self.held_over, self.had_deck = {**self.held_over, "deck": None}, False
+
+    def word_stands(self) -> tuple[str, ...]:
+        """What the captain's word allows now, each in its own words."""
+        stood = [x[1] for x in self.leaves or () if x[4] is None]
+        general = f"the general authority ({self.general_words})" if self.general_words else ""
+        return (*(g.said() for g in self.grants), *stood) + (
+            (general or "the general authority",) if self.general else ()
+        )
+
+    def end_held_over(self) -> None:
+        """Nothing is held over any more: no model has again what was."""
+        if self.held_over:
+            self.held_over = None
+            self.end_leave()
+            self.general, self.general_words = False, ""
 
     def end_leave(self) -> None:
         """What the captain allowed or told this holder ends with his holding of the station, by

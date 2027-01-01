@@ -235,7 +235,7 @@ def test_a_real_session_that_ends(tmp_path, monkeypatch, ends):
         s.harbour.close()
         if ends != "stopped by the owner":
             assert h.agent.released and h.agent.let_go == GAME_CLOSED
-            assert h.agent.held_over["held"]["deck"]
+            assert h.agent.deck_held_over
     finally:
         s.close()
 
@@ -263,6 +263,13 @@ def _opened(path: Path, road: str) -> Any:
     return replay.replay(data, ship_factory, road=getattr(replay, road))
 
 
+def _whole(h: Any) -> tuple[Any, ...]:
+    """Every part of what the captain's word gives a station."""
+    a = h.agent
+    deck = a.deck, a.deck_tick, a.deck_stamp
+    return (*deck, a.general, a.general_words, a.bidden, a.leaves, a.ordered, a.heard_upto)
+
+
 ROADS = ("the checkpoint", "BY_TRANSCRIPT", "BY_ACTS")
 
 
@@ -277,12 +284,12 @@ def _again(world: Any, model: str = MODEL) -> Any:
 def test_a_game_opened_again_gives_the_same_model_what_it_held(w, road):
     # an order he is told to carry out is the captain's word for it too
     w.g.world.submit("tell the officer to shorten sail")
-    was, whole = w.held(), w.h.agent.held_now(MODEL)
-    assert "shorten sail" in was[2] and whole["held"]["ordered"] and whole["held"]["bidden"]
+    was, whole = w.held(), _whole(w.h)
+    assert "shorten sail" in was[2] and w.h.agent.ordered and w.h.agent.bidden
     world = _opened(_closed(w), road)
     assert world.agents[OFFICER].agent.released and world.log.digest() == w.g.world.log.digest()
     h = _again(world)
-    assert w.held(h) == was and h.agent.held_now(MODEL) == whole
+    assert w.held(h) == was and _whole(h) == whole
     line = [e.text for e in world.log if "takes the station again" in e.text][-1]
     assert line.endswith(
         "the second seating; the game was closed. It has again what it held: the deck; the "
@@ -322,7 +329,8 @@ def test_anyone_else_ends_it(w, road, who):
 
 @pytest.mark.parametrize("has", [True, False])
 def test_another_officer_with_the_deck_ends_it(w, has):
-    """The deck given elsewhere between: all of it has ended. One who has it not ends nothing."""
+    """The deck given elsewhere between is no longer his to have again; what he was allowed is, and
+    the line names that alone. One who has not the deck ends nothing."""
     world = w.g.world
     was = w.held()
     _closed(w)
@@ -333,8 +341,114 @@ def test_another_officer_with_the_deck_ends_it(w, has):
         second.give_deck()
     assert second.agent.has_deck is has
     h = _again(world)
-    assert w.held(h) == ((False, False, []) if has else was)
+    assert w.held(h) == ((False, *was[1:]) if has else was)
     assert second.agent.has_deck is has
+    line = [e.text for e in world.log if "takes the station again" in e.text][-1]
+    assert ("again what it held: the deck; " in line) is not has
+    if has:
+        assert line.endswith("It has again what it held: the general authority; tack ship.")
+
+
+TAKEN_BACK = {
+    "I have the deck": (
+        "The captain has the deck. Nobody is at the officer of the watch's station, and it does "
+        "not come back with the model that held it.",
+        "the general authority; tack ship",
+    ),
+    "you may not tack ship": (
+        "The officer of the watch may not tack ship; the captain's word is taken back.",
+        "the deck; the general authority",
+    ),
+    "you may not work the ship": (
+        "The officer of the watch has no longer the captain's general authority to work the ship; "
+        "his word is taken back. What he allowed by name stands: tack ship.",
+        "the deck; tack ship",
+    ),
+    "stand down the officer of the watch": (
+        "The officer of the watch's station is stood down with nobody at it. What was held over "
+        "for its model is ended: the deck; tack ship; the general authority.",
+        "",
+    ),
+}
+
+
+@pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize("closing", ["the closing", "the harbour's end"])
+@pytest.mark.parametrize("moment", ["at once", "a tick after"])
+@pytest.mark.parametrize("order", TAKEN_BACK)
+def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
+    tmp_path, monkeypatch, order, moment, closing, road
+):
+    """The lead's rule, on a reader's finding (1 January 2027): what is held over is the captain's
+    to take back at any moment, as if the officer were there. His orders were refused for want of
+    a holder, and the officer had all of it at his seating."""
+    path = tmp_path / "closed.json"
+    if closing == "the closing":
+        path = _closed(Watch(tmp_path))
+    else:
+        path = _ended_at_the_harbour(tmp_path, monkeypatch)
+    world = _opened(path, road)
+    if moment == "a tick after":
+        world.tick()
+    said, left = TAKEN_BACK[order]
+    done = world.submit(order)
+    assert done.kind != "order.rejected" and said in " ".join(
+        e.text for e in list(world.log)[-3:]
+    ), done.text
+    again = world.submit(order)  # and there is no more of it to take
+    assert again.kind == "order.rejected"
+    h = _again(world)
+    line = [e.text for e in world.log if "takes the station again" in e.text][-1]
+    assert line.endswith(
+        f"the game was closed. It has again what it held: {left}." if left else "was closed."
+    ), line
+    deck, general, leaves = Watch.held(None, h)
+    assert deck is ("the deck" in left) and general is ("authority" in left)
+    assert ("tack ship" in leaves) is ("tack ship" in left)
+    # the same game by every road, saved after it. By the acts alone not where he spoke before
+    # the opened game's first tick: a checkpoint written inside a stand-down has not its act yet,
+    # which the first tick journals, and so after his order (older than this rule: an order to a
+    # station the bridge stood down was replayed so before it)
+    after = tmp_path / "after.json"
+    replay.save_to_file(world, after)
+    early = moment == "at once" and road == "the checkpoint"
+    for other in [r for r in ROADS if not (early and r == "BY_ACTS")]:
+        copy = _opened(after, other)
+        assert copy.log.digest() == world.log.digest(), other
+        assert _whole(copy.agents[OFFICER]) == _whole(h), other
+
+
+def _ended_at_the_harbour(tmp_path: Path, monkeypatch) -> Path:
+    """The same watch in a real harbour's session, and the save its own end of the game left."""
+    _yes(tmp_path)
+    s = Started(tmp_path, monkeypatch, [first_report(), WAIT])
+    try:
+        assert s.start(station="officer").status_code == 200 and s.admitted.wait(20)
+        client = GameClient("http://localhost:8000", "officer", http=s.g.http)
+        b = M.Bridge(client, MODEL, wait=0, tell_owner=lambda t: None, harbour_mcp=s.launch())
+        read_whole(b, b.serve("get_brief", {}))
+        for said in ("you have the deck", "you may work the ship", "you may tack ship"):
+            s.g.world.submit(said)
+        seat = s.g.driver.desk.seat_at(OFFICER)
+        assert s.harbour.end(lose_unsaved=True)["lines"][0] == "The game is ended."
+        return Path(seat.saves[-1])
+    finally:
+        s.close()
+
+
+def test_a_consent_asked_afresh_is_a_new_seating(w):
+    """A model whose record is gone is asked again in the game opened again; its yes seats it, with
+    nothing of what was held over (the lead, 1 January 2027)."""
+    world = _opened(_closed(w), "the checkpoint")
+    for old in (w.tmp / "consent").glob("*"):
+        old.unlink()
+    desk = remote.Desk(
+        lambda: world, "a game", records_dir=w.tmp / "consent", saves_dir=w.tmp / "saves"
+    )
+    seat = remote.Seat(OFFICER, MODEL, "mcp", world=world, parent=world, key="k", address=OFFICER)
+    record = consent.Record(MODEL, "t", "2027-01-01", consent.YES, answer="Yes.", drill="passed")
+    desk._take_station(seat, record, afresh=True)
+    assert w.held(world.agents[OFFICER]) == (False, False, [])
 
 
 def test_any_other_standing_down_ends_it_as_it_did(w):
