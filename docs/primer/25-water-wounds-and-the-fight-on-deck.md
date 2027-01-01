@@ -148,7 +148,9 @@ two in five (history's lesson), and her people fire back by their own book. Her 
 
 ## The fight on deck
 
-    lay her aboard          the helm closes her to pistol shot and under
+    lay her aboard          the helm closes her to pistol shot and under: the ship your guns
+                            are laid on, else the chase in hand, or the one you name; where
+                            it is not plain which, you are asked
     grapple her             within thirty metres: the grapnels fast, the two ships locked
                             together and drifting as one
     boarders away           the bill's boarders (a frigate's sixty) with the marines over

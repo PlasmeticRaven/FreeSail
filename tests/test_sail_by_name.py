@@ -826,3 +826,22 @@ def test_her_with_no_ship_engaged_is_the_chase_or_one_plainly_meant_or_is_asked(
     assert world.submit("lay her aboard").kind == "order.rejected"
     world.captain.recognised = {"sail-1": {"enemy": True}}
     assert _id_of(world, world.submit("lay her aboard")) == "sail-1"
+
+
+def test_a_stranger_under_a_friends_colours_is_taken_only_where_the_deck_knows_her_an_enemy():
+    """The lead's condition (1 January 2027): the only sail near, under British colours and not
+    known either way, is not taken by "her"; she is named, and then she is. Known for an enemy by
+    the hail she is taken under any colours, though she hoists ours; and one that answered the
+    private signal is a friend until she fires on us."""
+    world = _fight(("frigate", "france", 33.0, 0.40))
+    _shows(world, "sail-1", "britain", "British", "false")
+    told = world.submit("lay her aboard")
+    assert told.kind == "order.rejected" and "name the sail to board her" in told.text, told.text
+    assert _id_of(world, world.submit("lay her aboard: the frigate")) == "sail-1"
+    for known, taken in (({"enemy": True}, True), ({"enemy": False}, False)):
+        world.lookout.__dict__["_chases"] = {}
+        world.captain.recognised = {"sail-1": known}
+        told = world.submit("lay her aboard")
+        assert (told.kind != "order.rejected") is taken, (known, told.text)
+    world.captain._fired_on_by = lambda sid: sid == "sail-1"
+    assert _id_of(world, world.submit("lay her aboard")) == "sail-1"
