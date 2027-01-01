@@ -1,0 +1,227 @@
+Scenario: Her boats (reader/play/b-polacre-of-war.yaml).
+She starts at 50° 07' N, 5° 01' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Nancy of britain at {'lat_deg': 50.126, 'lon_deg': -5.02}, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  Her boats. Wind W, 6 knots, a light breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing NNW, distant two miles: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+* Forenoon watch, 4 bells (10:00)  St Anthony's Head bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing NW by N, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## polacre-of-war: errands by her boats, and a second asked for while one is away
+
+>>> tick 600
+tick 600
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the mainsail; the watch is setting the jib and the main topsail.
+  Forenoon watch (10:00)  Hands to the foresail sheet and tack.
+  Forenoon watch (10:00)  Only nine hands to the mizen; the rest are setting the jib, the main topsail and the foresail.
+  Forenoon watch (10:00)  Hands to the mizen sheet and tack.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the main topsail', which the hands are still at.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+* Forenoon watch (10:01)  Set the jib.
+  Forenoon watch (10:01)  Only six hands to the mizen topsail; the rest are setting the main topsail, the foresail and the mizen.
+  Forenoon watch (10:01)  Hands aloft to loose the mizen topsail.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the foresail.
+  Forenoon watch (10:02)  Cast off the gaskets and cleared away the brails of the mizen.
+* Forenoon watch (10:02)  Set the foresail.
+* Forenoon watch (10:03)  Set the mizen.
+  Forenoon watch (10:03)  Leeway 24° to larboard.
+* Forenoon watch (10:04)  Set the main topsail.
+  Forenoon watch (10:04)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:04)  Braced the main topsail aback; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:04)  Eased the foresail sheet and hauled aft the mizen sheet to lie to.
+  Forenoon watch (10:04)  Hands to the after braces; heave to.
+  Forenoon watch (10:04)  Leeway 20° to larboard.
+  Forenoon watch (10:04)  Laid aloft and loosed the mizen topsail.
+  Forenoon watch (10:05)  Leeway 22° to larboard.
+  Forenoon watch (10:05)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:06)  Leeway 28° to larboard.
+* Forenoon watch (10:07)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+* Forenoon watch (10:07)  Set the mainsail.
+* Forenoon watch (10:09)  She has come up, her head three points and a half from the wind: out of her lie. 'Fill away' fills her, and she stands on.
+Advanced 600 ticks to Forenoon watch (10:10).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:10)  What is in sight: the Black Rock showing bearing NNW, distant two miles: a danger; Sail ho! A merchant brig, deep laden on the larboard quarter, bearing E by S, distant three cables; the land about St Anthony's Head on the starboard quarter, bearing NNE, distant a mile; St Anthony's Head bearing N by E, distant a mile; Pendennis Point bearing NW by N, distant two miles; Rosemullion Head bearing W by S, distant two miles; Falmouth bearing NW, distant three miles; Trefusis Point bearing NNW, distant three miles; and 37 more in sight.
+
+>>> go to the long-boat
+go to the long-boat
+  Forenoon watch (10:10)  Order not carried out ('go to the long-boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> pull for the merchant brig
+pull for the merchant brig
+  Forenoon watch (10:10)  Order not carried out ('pull for the merchant brig'): 'pull for the' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+* Forenoon watch (10:11)  Set the mizen topsail.
+Advanced 300 ticks to Forenoon watch (10:15).
+
+>>> come alongside the merchant brig
+come alongside the merchant brig
+  Forenoon watch (10:15)  Order not carried out ('come alongside the merchant brig'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:20).
+
+>>> where am I
+where am I
+  Forenoon watch (10:20)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> who is aboard
+who is aboard
+  Forenoon watch (10:20)  The people: Captain Lorente: on the quarterdeck. Mr Pardo, first lieutenant: on the quarterdeck. Mr Cuevas, master: on the quarterdeck. Esteban Villar, boy: on the quarterdeck. Sergeant Reyes, sergeant of marines: on the deck.
+
+>>> the speed
+the speed
+  Forenoon watch (10:20)  The speed: 1 knots.
+
+>>> go to the boat
+go to the boat
+* Forenoon watch (10:20)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Captain Lorente.
+  Forenoon watch (10:20)  Captain Lorente went down into the Bess's jolly boat.
+
+>>> come alongside
+come alongside
+* Forenoon watch (10:20)  Captain Lorente has left her: she is in her coxswain's charge.
+
+>>> tick 1200
+tick 1200
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 1200 ticks to Forenoon watch (10:40).
+
+>>> where am I
+where am I
+  Forenoon watch (10:40)  Where am i: aboard the Bess, on the deck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:40)  The boat: the long-boat at the booms.
+
+## the script's errand, and another boat asked for meanwhile
+
+>>> send the boat to the merchant brig with the boatswain
+send the boat to the merchant brig with the boatswain
+  Forenoon watch (10:40)  Order not carried out ('send the boat to the merchant brig with the boatswain'): Nobody aboard answers to 'the boatswain'; the boat is not sent. The people: Captain Lorente, Mr Pardo, Mr Cuevas, Esteban Villar, Sergeant Reyes.
+
+>>> the boat
+the boat
+  Forenoon watch (10:40)  The boat: the long-boat at the booms.
+
+>>> go to the jolly boat
+go to the jolly boat
+* Forenoon watch (10:40)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Captain Lorente.
+  Forenoon watch (10:40)  Captain Lorente went down into the Bess's jolly boat.
+
+>>> go to the long-boat
+go to the long-boat
+  Forenoon watch (10:40)  Order not carried out ('go to the long-boat'): You are in the Bess's jolly boat already.
+
+>>> tow her with the boat
+tow her with the boat
+  Forenoon watch (10:40)  Order not carried out ('tow her with the boat'): You are in the boat; the tow is ordered from the ship.
+
+>>> veer the jolly boat astern
+veer the jolly boat astern
+  Forenoon watch (10:40)  Order not carried out ('veer the jolly boat astern'): You are in the boat; she is veered astern or hoisted in from the ship.
+
+>>> cut the jolly boat adrift
+cut the jolly boat adrift
+  Forenoon watch (10:40)  Order not carried out ('cut the jolly boat adrift'): You are in the boat; she is cut adrift from the ship, not from her.
+
+>>> tick 900
+tick 900
+* Forenoon watch (10:41)  Sail ho! A polacre of war, five ports a side and chase guns in her bow on the starboard quarter, bearing W by S, distant a cable.
+* Forenoon watch (10:41)  Sail ho! A brig on the larboard bow, bearing SE, distant two miles.
+  Forenoon watch (10:41)  The glass on the polacre of war on the starboard quarter: hove to on the starboard tack, mainsail aback.
+  Forenoon watch (10:41)  The glass on the brig on the larboard bow: under way on the starboard tack, with the wind on the quarter.
+Advanced 900 ticks to Forenoon watch (10:55).
+
+>>> the boat
+the boat
+  Forenoon watch (10:55)  The boat: the jolly boat manned and away as a hull of her own, Captain Lorente in her.
+
+>>> where is the boatswain
+where is the boatswain
+  Forenoon watch (10:55)  Order not carried out ('where is the boatswain'): Nobody aboard answers to 'the boatswain', and the chart has no mark of that name; 'the people' lists the people.
+
+>>> tick 900
+tick 900
+Advanced 900 ticks to Forenoon watch (11:10).
+
+>>> go to the jolly boat
+go to the jolly boat
+  Forenoon watch (11:10)  Order not carried out ('go to the jolly boat'): You are in the Bess's jolly boat already.
+
+>>> where am I
+where am I
+  Forenoon watch (11:10)  Where am i: in the Bess's jolly boat, the oars in.
+
+>>> send the boat to the merchant brig
+send the boat to the merchant brig
+  Forenoon watch (11:10)  Order not carried out ('send the boat to the merchant brig'): She is under way; bring her to an anchor in Falmouth's roads before the boat goes ashore.
+
+>>> come alongside
+come alongside
+  Forenoon watch (11:10)  Order: come alongside.
+  Forenoon watch (11:10)  Pulling for the Bess, two cables off; alongside, she is hoisted in.
+
+>>> tick 200
+tick 200
+  Forenoon watch (11:10)  Leeway 8° to larboard.
+  Forenoon watch (11:11)  Leeway nil.
+Advanced 200 ticks to Forenoon watch (11:13).
+
+>>> the boat
+the boat
+  Forenoon watch (11:13)  The boat: the jolly boat manned and away as a hull of her own, Captain Lorente in her.
+
+>>> send the boat ashore
+send the boat ashore
+  Forenoon watch (11:13)  Order not carried out ('send the boat ashore'): She is under way; bring her to an anchor in Falmouth's roads before the boat goes ashore.
+
+>>> tick 300
+tick 300
+* Forenoon watch (11:14)  Captain Lorente has left her: she is in her coxswain's charge.
+* Forenoon watch (11:14)  The captain has the command again; Mr Pardo gives it back.
+  Forenoon watch (11:15)  The boat on the starboard bow is out of sight.
+Advanced 300 ticks to Forenoon watch (11:18).
+
+>>> go to the jolly boat
+go to the jolly boat
+* Forenoon watch (11:18)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Captain Lorente.
+  Forenoon watch (11:18)  Captain Lorente went down into the Bess's jolly boat.
+
+>>> tick 6000
+tick 6000
+* Forenoon watch (11:19)  Sail ho! A polacre of war, five ports a side and chase guns in her bow on the starboard bow, bearing WSW, distant a cable.
+* Forenoon watch (11:19)  Sail ho! A brig on the larboard bow, bearing SE, distant three miles.
+  Forenoon watch (11:19)  The glass on the polacre of war on the starboard bow: hove to on the starboard tack, mainsail aback.
+* Afternoon watch, 8 bells (12:00)  Noon. Latitude by observation 50° 06' N; the reckoning was 50° 07' N: the account kept. Longitude by account 5° 02' W. The day's work carried the master's tide by the directions and the epitome.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch (12:00)  Only two hands to heave the log; there are no more on deck.
+  Afternoon watch (12:00)  Hove the log: no way.
+  Afternoon watch, 1 bell (12:30)  the master came on deck, the day's work done.
+Advanced 6000 ticks to Afternoon watch (12:58).
+
+>>> the boat
+the boat
+  Afternoon watch (12:58)  The boat: the jolly boat manned and away as a hull of her own, Captain Lorente in her.

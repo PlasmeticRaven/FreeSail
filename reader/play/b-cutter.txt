@@ -1,0 +1,48 @@
+#! --scenario reader/play/b-cutter.yaml
+## cutter: each boat by her name, out, away, back
+tick 600
+the boats
+go to the boat
+where am I
+come alongside
+tick 60
+the boat
+go to the boat
+where am I
+give way
+pull for SE
+tick 300
+the speed
+where am I
+return to the ship
+tick 420
+come alongside
+tick 300
+where am I
+the boat
+go to the punt
+where am I
+give way
+pull for SE
+tick 300
+the speed
+where am I
+return to the ship
+tick 420
+come alongside
+tick 300
+where am I
+the boat
+## a second boat while one is out
+go to the boat
+go to the punt
+pull for SE
+tick 60
+go to the punt
+come alongside
+tick 200
+tow the boat astern
+go to the punt
+hoist in the boat
+tick 400
+the boat

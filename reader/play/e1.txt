@@ -1,0 +1,26 @@
+#! --scenario reader/play/b-merchant-brig.yaml
+## the long-boat astern on her painter, and the jolly boat manned; then both home
+tick 600
+tow the boat astern
+tick 400
+the boat
+go to the boat
+the boat
+come alongside
+tick 60
+the boat
+tick 400
+the boat
+hoist in the long-boat
+hoist in the boat
+tick 400
+the boat
+send the boat to the Nancy with the mate
+the boat
+go to the long-boat
+go to the jolly boat
+tow her with the boat
+veer the long-boat astern
+send the jolly boat to the Nancy
+tick 2400
+the boat

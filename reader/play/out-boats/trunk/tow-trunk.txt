@@ -1,0 +1,21 @@
+bilander             REFUSED Order not carried out ('tow her with the boat to the NE'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', '
+brig                  121 men    413 t | the launch | kn at 10,20,40,90 min [0.6, 0.98, 1.02, 0.93] | head 45 | boat.alongside | The boat: the launch at the booms.
+coastguard-tartane     34 men    142 t | the boat | kn at 10,20,40,90 min [0.85, 1.04, 1.02, 0.94] | head 45 | boat.alongside | The boat: the boat at the booms.
+corvette-20          REFUSED Order not carried out ('tow her with the boat to the NE'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'sen
+cutter                 30 men    106 t | the boat | kn at 10,20,40,90 min [1.07, 1.18, 1.14, 1.06] | head 45 | boat.alongside | The boat: the boat at the booms.
+frigate-36            264 men   1270 t | the launch | kn at 10,20,40,90 min [0.14, 0.46, 0.74, 0.73] | head 45 | boat.alongside | The boat: the launch at the booms.
+hermaphrodite-brig   REFUSED Order not carried out ('tow her with the boat to the NE'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', '
+lugger                 30 men    101 t | the boat | kn at 10,20,40,90 min [1.07, 1.16, 1.12, 1.04] | head 45 | boat.alongside | The boat: the boat at the booms.
+merchant-brig          16 men    413 t | the jolly boat | kn at 10,20,40,90 min [0.24, 0.58, 0.71, 0.65] | head 45 | boat.alongside | The boat: the long-boat at the booms.
+merchant-xebec         18 men    360 t | the boat | kn at 10,20,40,90 min [0.13, 0.54, 0.67, 0.61] | head 45 | boat.alongside | The boat: the boat at the booms.
+polacre-of-war         71 men    279 t | the jolly boat | kn at 10,20,40,90 min [0.36, 0.73, 0.79, 0.72] | head 45 | boat.alongside | The boat: the long-boat at the booms.
+polacre                16 men    322 t | the jolly boat | kn at 10,20,40,90 min [0.3, 0.68, 0.77, 0.71] | head 45 | boat.alongside | The boat: the long-boat at the booms.
+privateer-schooner   REFUSED Order not carried out ('tow her with the boat to the NE'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', '
+razee-44             REFUSED Order not carried out ('tow her with the boat to the NE'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'sen
+seventy-four         REFUSED Order not carried out ('tow her with the boat to the NE'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'sen
+sixty-four           REFUSED Order not carried out ('tow her with the boat to the NE'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'sen
+smack                REFUSED Order not carried out ('tow her with the boat to the NE'): The boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send 
+tartane                10 men    142 t | the boat | kn at 10,20,40,90 min [0.85, 1.04, 1.02, 0.94] | head 45 | boat.alongside | The boat: the boat at the booms.
+three-decker         REFUSED Order not carried out ('tow her with the boat to the NE'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'sen
+topsail-schooner     REFUSED Order not carried out ('tow her with the boat to the NE'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', '
+xebec                 113 men    360 t | the launch | kn at 10,20,40,90 min [0.5, 0.93, 0.95, 0.87] | head 45 | boat.alongside | The boat: the launch at the booms.

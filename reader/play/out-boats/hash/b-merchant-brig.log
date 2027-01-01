@@ -1,0 +1,300 @@
+Scenario: Her boats (reader/play/b-merchant-brig.yaml).
+She starts at 50° 07' N, 5° 01' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Nancy of britain at {'lat_deg': 50.126, 'lon_deg': -5.02}, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  Her boats. Wind W, 6 knots, a light breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing NNW, distant two miles: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+* Forenoon watch, 4 bells (10:00)  St Anthony's Head bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing NW by N, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## merchant-brig: each boat by her name, out, away, back
+
+>>> tick 600
+tick 600
+  Forenoon watch (10:00)  Only five hands to the foresail; there are no more on deck.
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topsail; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the main topsail; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the main topgallant; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topmast staysail; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the jib; the watch is setting the foresail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the spanker; the watch is setting the foresail.
+* Forenoon watch (10:00)  Belayed setting the mainsail, the fore topgallant and the main topgallant: she is to heave to, and it is not wanted to lie to under.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which waits for hands.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:02)  Laid aloft and loosed the foresail.
+* Forenoon watch (10:05)  Set the foresail.
+  Forenoon watch (10:05)  Only five hands to the fore topsail; there are no more on deck.
+  Forenoon watch (10:05)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:06)  Leeway 14° to larboard.
+  Forenoon watch (10:07)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:07)  Leeway 16° to larboard.
+  Forenoon watch (10:08)  Leeway 17° to larboard.
+Advanced 600 ticks to Forenoon watch (10:10).
+
+>>> the boats
+the boats
+  Forenoon watch (10:10)  The boats: the long-boat (20 ft, 6 oars, 7 hands), the jolly boat (13 ft, 4 oars, 5 hands).
+
+>>> go to the boat
+go to the boat
+* Forenoon watch (10:10)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Travers.
+  Forenoon watch (10:10)  Mr Travers went down into the Bess's jolly boat.
+
+>>> where am I
+where am I
+  Forenoon watch (10:10)  Where am i: in the Bess's jolly boat, the oars in.
+
+>>> come alongside
+come alongside
+* Forenoon watch (10:10)  Mr Travers has left her: she is in her coxswain's charge.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Forenoon watch (10:11).
+
+>>> the boat
+the boat
+  Forenoon watch (10:11)  The boat: the long-boat at the booms.
+
+>>> go to the long-boat
+go to the long-boat
+* Forenoon watch (10:11)  The long-boat hoisted out and manned: her coxswain and 6 oarsmen in her, lying off the lee quarter by Mr Travers.
+  Forenoon watch (10:11)  Mr Travers went down into the Bess's long-boat.
+
+>>> where am I
+where am I
+  Forenoon watch (10:11)  Where am i: in the Bess's long-boat, the oars in.
+
+>>> give way
+give way
+  Forenoon watch (10:11)  Order: give way.
+  Forenoon watch (10:11)  Out oars; give way together: the full stroke.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:11)  Order: pull for SE.
+  Forenoon watch (10:11)  Pulling SE (135°): the oars out, giving way.
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:11)  Leeway 1° to starboard.
+* Forenoon watch (10:12)  Sail ho! A merchant brig, deep laden right astern, bearing NW, distant a cable.
+* Forenoon watch (10:12)  Sail ho! A merchant brig, deep laden right ahead, bearing SE by E, distant three cables.
+  Forenoon watch (10:12)  The glass on the merchant brig right astern: under way on the starboard tack, with the wind abeam, making sail, making sail; setting the fore topsail.
+  Forenoon watch (10:12)  The glass on the merchant brig right ahead: under way on the starboard tack, with the wind on the quarter; trimming the spanker.
+  Forenoon watch (10:12)  Leeway nil.
+Advanced 300 ticks to Forenoon watch (10:16).
+
+>>> the speed
+the speed
+  Forenoon watch (10:16)  The speed: 4 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:16)  Where am i: in the Bess's long-boat, 6 oars out, giving way together.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (10:16)  Order: return to the ship.
+  Forenoon watch (10:16)  Pulling for the Bess, three cables off; alongside, she is hoisted in.
+
+>>> tick 420
+tick 420
+  Forenoon watch (10:16)  Leeway 2° to larboard.
+  Forenoon watch (10:17)  Leeway nil.
+* Forenoon watch (10:20)  Mr Travers has left her: she is in her coxswain's charge.
+* Forenoon watch (10:20)  The captain has the command again; Mr Ray gives it back.
+  Forenoon watch (10:21)  The boat abeam to larboard is out of sight.
+* Forenoon watch (10:21)  Set the fore topmast staysail.
+  Forenoon watch (10:21)  Clear away the jib; man the halyards.
+* Forenoon watch (10:23)  Sail ho! The Falmouth pilot's cutter on the starboard quarter, bearing NNW, distant six cables.
+  Forenoon watch (10:23)  The glass on the Falmouth pilot's cutter on the starboard quarter: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Forenoon watch (10:23)  The Falmouth pilot's cutter on the starboard quarter bears down on us.
+Advanced 420 ticks to Forenoon watch (10:23).
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:23)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+* Forenoon watch (10:23)  Set the jib.
+  Forenoon watch (10:23)  Only seven hands to the spanker; there are no more on deck.
+  Forenoon watch (10:23)  Hands to the spanker halyards and outhaul.
+  Forenoon watch (10:24)  Cast off the gaskets and cleared away the brails of the spanker.
+* Forenoon watch (10:27)  Set the spanker.
+  Forenoon watch (10:27)  Only six hands to heave to; there are no more on deck.
+  Forenoon watch (10:27)  Hauled up the courses; eased off the spanker sheet.
+  Forenoon watch (10:27)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:27)  Hands to the after braces; heave to.
+Advanced 300 ticks to Forenoon watch (10:28).
+
+>>> where am I
+where am I
+  Forenoon watch (10:28)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:28)  The boat: the long-boat at the booms.
+
+>>> go to the jolly boat
+go to the jolly boat
+* Forenoon watch (10:28)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Travers.
+  Forenoon watch (10:28)  Mr Travers went down into the Bess's jolly boat.
+
+>>> where am I
+where am I
+  Forenoon watch (10:28)  Where am i: in the Bess's jolly boat, the oars in.
+
+>>> give way
+give way
+  Forenoon watch (10:28)  Order: give way.
+  Forenoon watch (10:28)  Out oars; give way together: the full stroke.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:28)  Order: pull for SE.
+  Forenoon watch (10:28)  Pulling SE (135°): the oars out, giving way.
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:28)  Leeway 1° to starboard.
+* Forenoon watch (10:29)  Sail ho! A merchant brig, deep laden right astern, bearing NW by N, distant a cable.
+* Forenoon watch (10:29)  Sail ho! The Falmouth pilot's cutter on the larboard quarter, bearing NW by N, distant five cables.
+* Forenoon watch (10:29)  Sail ho! A merchant brig, deep laden right ahead, bearing SE by S, distant a mile.
+  Forenoon watch (10:29)  The glass on the merchant brig right astern: heaving to.
+  Forenoon watch (10:29)  The glass on the Falmouth pilot's cutter on the larboard quarter: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Forenoon watch (10:29)  The Falmouth pilot's cutter on the larboard quarter bears down on us.
+  Forenoon watch (10:29)  The glass on the merchant brig right ahead: under way on the starboard tack, with the wind on the quarter.
+  Forenoon watch (10:29)  Leeway nil.
+Advanced 300 ticks to Forenoon watch (10:33).
+
+>>> the speed
+the speed
+  Forenoon watch (10:33)  The speed: 4 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:33)  Where am i: in the Bess's jolly boat, 4 oars out, giving way together.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (10:33)  Order: return to the ship.
+  Forenoon watch (10:33)  Pulling for the Bess, three cables off; alongside, she is hoisted in.
+
+>>> tick 420
+tick 420
+  Forenoon watch (10:33)  Leeway 2° to starboard.
+  Forenoon watch (10:34)  The glass on the merchant brig right ahead: hove to on the starboard tack, main topsail aback.
+  Forenoon watch (10:34)  Leeway nil.
+  Forenoon watch (10:35)  The glass on the Falmouth pilot's cutter on the starboard bow: under way on the starboard tack, with the wind abeam, under plain sail.
+* Forenoon watch (10:37)  Mr Travers has left her: she is in her coxswain's charge.
+* Forenoon watch (10:37)  The captain has the command again; Mr Ray gives it back.
+  Forenoon watch (10:38)  The boat abeam to larboard is out of sight.
+  Forenoon watch (10:38)  Leeway 21° to larboard.
+Advanced 420 ticks to Forenoon watch (10:40).
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:40)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:41)  The glass on the Falmouth pilot's cutter on the starboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+* Forenoon watch (10:41)  The cutter hailed again: a pilot for Falmouth, if you will take him. Unanswered, she will bear away for the outer road.
+Advanced 300 ticks to Forenoon watch (10:45).
+
+>>> where am I
+where am I
+  Forenoon watch (10:45)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:45)  The boat: the long-boat at the booms.
+
+## a second boat while one is out
+
+>>> go to the boat
+go to the boat
+* Forenoon watch (10:45)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Travers.
+  Forenoon watch (10:45)  Mr Travers went down into the Bess's jolly boat.
+
+>>> go to the jolly boat
+go to the jolly boat
+  Forenoon watch (10:45)  Order not carried out ('go to the jolly boat'): You are in the Bess's jolly boat already.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:45)  Order: pull for SE.
+  Forenoon watch (10:45)  Pulling SE (135°): the oars out, giving way.
+
+>>> tick 60
+tick 60
+  Forenoon watch (10:45)  Leeway 1° to starboard.
+* Forenoon watch (10:46)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing NW by W, distant a cable.
+* Forenoon watch (10:46)  Sail ho! The Falmouth pilot's cutter on the larboard quarter, bearing NNW, distant a cable.
+* Forenoon watch (10:46)  Sail ho! A brig right ahead, bearing SE by S, distant two miles.
+  Forenoon watch (10:46)  The glass on the merchant brig on the starboard quarter: hove to on the starboard tack, main topsail aback.
+  Forenoon watch (10:46)  The glass on the Falmouth pilot's cutter on the larboard quarter: under way on the starboard tack, with the wind on the quarter, under plain sail.
+* Forenoon watch (10:46)  The Falmouth pilot's cutter on the larboard quarter bears down on us.
+Advanced 60 ticks to Forenoon watch (10:46).
+
+>>> go to the jolly boat
+go to the jolly boat
+  Forenoon watch (10:46)  Order not carried out ('go to the jolly boat'): You are in the Bess's jolly boat already.
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:46)  Order: come alongside.
+  Forenoon watch (10:46)  Pulling for the Bess, a cable off; alongside, she is hoisted in.
+
+>>> tick 200
+tick 200
+  Forenoon watch (10:46)  Leeway 6° to larboard.
+* Forenoon watch (10:46)  Mr Travers has left her: she is in her coxswain's charge.
+* Forenoon watch (10:46)  The captain has the command again; Mr Ray gives it back.
+  Forenoon watch (10:47)  The boat abeam to larboard is out of sight.
+Advanced 200 ticks to Forenoon watch (10:49).
+
+>>> tow the boat astern
+tow the boat astern
+  Forenoon watch (10:49)  Order: tow the boat astern.
+
+>>> go to the jolly boat
+go to the jolly boat
+* Forenoon watch (10:49)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by Mr Travers.
+  Forenoon watch (10:49)  Mr Travers went down into the Bess's jolly boat.
+
+>>> hoist in the boat
+hoist in the boat
+  Forenoon watch (10:49)  Order not carried out ('hoist in the boat'): You are in the boat; she is veered astern or hoisted in from the ship.
+
+>>> tick 400
+tick 400
+* Forenoon watch (10:50)  Sail ho! A merchant brig, deep laden on the starboard bow, bearing SW by S, distant a cable.
+* Forenoon watch (10:50)  Sail ho! The Falmouth pilot's cutter right astern, bearing NNW, distant a cable.
+* Forenoon watch (10:50)  Sail ho! A brig on the larboard bow, bearing SE by S, distant two miles.
+  Forenoon watch (10:50)  The glass on the merchant brig on the starboard bow: hove to on the starboard tack, main topsail aback.
+  Forenoon watch (10:50)  The glass on the Falmouth pilot's cutter right astern: under way on the starboard tack, close-hauled, under plain sail.
+  Forenoon watch (10:55)  The glass on the Falmouth pilot's cutter on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+Advanced 400 ticks to Forenoon watch (10:56).
+
+>>> the boat
+the boat
+  Forenoon watch (10:56)  The boat: the jolly boat manned and away as a hull of her own, Mr Travers in her.

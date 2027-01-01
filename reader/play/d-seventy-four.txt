@@ -1,0 +1,40 @@
+#! --scenario reader/play/b-seventy-four.yaml
+## seventy-four: errands by her boats, and a second asked for while one is away
+tick 600
+what is in sight
+go to the launch
+pull for the merchant brig
+tick 300
+come alongside the merchant brig
+tick 300
+where am I
+who is aboard
+the speed
+go to the boat
+come alongside
+tick 1200
+where am I
+the boat
+## the script's errand, and another boat asked for meanwhile
+send the boat to the merchant brig with the boatswain
+the boat
+go to the small cutter
+go to the launch
+tow her with the boat
+veer the small cutter astern
+cut the small cutter adrift
+tick 900
+the boat
+where is the boatswain
+tick 900
+go to the small cutter
+where am I
+send the boat to the merchant brig
+come alongside
+tick 200
+the boat
+send the boat ashore
+tick 300
+go to the small cutter
+tick 6000
+the boat

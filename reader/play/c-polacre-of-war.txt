@@ -1,0 +1,26 @@
+#! --scenario reader/play/c-polacre-of-war.yaml
+## polacre-of-war: a calm, towed by the boat
+tick 60
+the speed
+tow her with the boat to the NE
+the boat
+tick 600
+the speed
+the heading
+tick 900
+the speed
+where am I
+the people
+steer SE
+tick 900
+the heading
+the speed
+the boat
+tow her with the jolly boat to the N
+cast off the tow
+the boat alongside
+tick 300
+the boat
+tow her with the boat
+tick 300
+the speed

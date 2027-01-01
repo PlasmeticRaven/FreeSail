@@ -1,0 +1,153 @@
+Scenario: Her boats (reader/play/c-merchant-brig.yaml).
+She starts at 50° 07' N, 5° 01' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Nancy of britain at {'lat_deg': 50.126, 'lon_deg': -5.02}, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  Her boats. Wind W, 0 knots, calm. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing NNW, distant two miles: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+* Forenoon watch, 4 bells (10:00)  St Anthony's Head bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing NW by N, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## merchant-brig: a calm, towed by the boat
+
+>>> tick 60
+tick 60
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+Advanced 60 ticks to Forenoon watch (10:01).
+
+>>> the speed
+the speed
+  Forenoon watch (10:01)  The speed: 0 knots.
+
+>>> tow her with the boat to the NE
+tow her with the boat to the NE
+* Forenoon watch (10:01)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by for the tow.
+* Forenoon watch (10:01)  The jolly boat hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls to the NE (45°) with 4 oars, and the ship's head will follow her.
+  Forenoon watch (10:01)  Order: tow her with the boat to the NE.
+  Forenoon watch (10:01)  The jolly boat hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls to the NE (45°) with 4 oars, and the ship's head will follow her.
+
+>>> the boat
+the boat
+  Forenoon watch (10:01)  The boat: the jolly boat ahead on the tow-line, towing ahead to the NE (45°).
+
+>>> tick 600
+tick 600
+* Forenoon watch (10:02)  Sail ho! A boat on the larboard quarter, bearing NE by E, distant a cable.
+* Forenoon watch (10:10)  Light and variable airs.
+  Forenoon watch (10:10)  Steady on NE (45°).
+Advanced 600 ticks to Forenoon watch (10:11).
+
+>>> the speed
+the speed
+  Forenoon watch (10:11)  The speed: 0 knots.
+
+>>> the heading
+the heading
+  Forenoon watch (10:11)  The heading: NE (43°).
+
+>>> tick 900
+tick 900
+Advanced 900 ticks to Forenoon watch (10:26).
+
+>>> the speed
+the speed
+  Forenoon watch (10:26)  The speed: 1 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:26)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the people
+the people
+  Forenoon watch (10:26)  The people: Mr Travers, master: on the quarterdeck. Mr Ray, mate: on the quarterdeck. Mr Paul, second mate: on the deck. Mr West, boatswain: on the deck. Mr Wells, carpenter: on the deck. Andw. Hammond, boy: on the quarterdeck.
+
+>>> steer SE
+steer SE
+  Forenoon watch (10:26)  Order: steer SE.
+  Forenoon watch (10:26)  Helm ordered: steer SE (135°).
+
+>>> tick 900
+tick 900
+  Forenoon watch (10:26)  Leeway 1° to larboard.
+  Forenoon watch (10:27)  Leeway 7° to larboard.
+  Forenoon watch (10:28)  Leeway 10° to larboard.
+  Forenoon watch, 5 bells (10:30)  5 bells.
+  Forenoon watch (10:31)  Leeway 9° to larboard.
+  Forenoon watch (10:32)  Leeway 7° to larboard.
+  Forenoon watch (10:33)  Leeway 6° to larboard.
+Advanced 900 ticks to Forenoon watch (10:41).
+
+>>> the heading
+the heading
+  Forenoon watch (10:41)  The heading: ESE (109°).
+
+>>> the speed
+the speed
+  Forenoon watch (10:41)  The speed: 1 knots.
+
+>>> the boat
+the boat
+  Forenoon watch (10:41)  The boat: the jolly boat ahead on the tow-line, towing ahead to the NE (45°).
+
+>>> tow her with the jolly boat to the N
+tow her with the jolly boat to the N
+  Forenoon watch (10:41)  Order not carried out ('tow her with the jolly boat to the N'): 'with the jolly boat to the n' is not a bearing to tow her on; say 'tow her with the boat to the NE', a bearing in degrees, or nothing for right ahead.
+
+>>> cast off the tow
+cast off the tow
+  Forenoon watch (10:41)  Order not carried out ('cast off the tow'): There is no such part as the tow in this ship. ('let go' was understood.)
+
+>>> the boat alongside
+the boat alongside
+* Forenoon watch (10:41)  The tow ended, the line cast off; the Bess's jolly boat drops alongside. Her way is left to die.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: Her boats: the Bess's jolly boat at full detail. Wind W, 0 knots, calm. Heading SSW (200°).
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: The Black Rock showing bearing NNW, distant two miles: a danger.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: St Anthony's Head bearing N by E, distant two miles.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: Pendennis Point bearing NW by N, distant two miles.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: Falmouth bearing NW, distant four miles.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:01: The tow-line made fast; giving way to the NE (45°), the Bess astern on the line.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:02: Sail ho! A merchant brig, deep laden on the larboard quarter, bearing SW by W, distant a cable.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:02: Sail ho! A merchant brig, deep laden on the larboard bow, bearing N by E, distant two cables.
+  Forenoon watch (10:41)  The Bess's jolly boat, 10:11: Light and variable airs.
+* Forenoon watch (10:41)  The Bess's jolly boat alongside and hoisted in; her people aboard, 11 lines of her log entered.
+  Forenoon watch (10:41)  Order: the boat alongside.
+  Forenoon watch (10:41)  The Bess's jolly boat hoisted in; her people aboard.
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:42)  The boat on the larboard bow is out of sight.
+  Forenoon watch (10:45)  Steady on SE (135°).
+Advanced 300 ticks to Forenoon watch (10:46).
+
+>>> the boat
+the boat
+  Forenoon watch (10:46)  The boat: the long-boat at the booms.
+
+>>> tow her with the boat
+tow her with the boat
+* Forenoon watch (10:46)  The jolly boat hoisted out and manned: her coxswain and 4 oarsmen in her, lying off the lee quarter by for the tow.
+* Forenoon watch (10:46)  The jolly boat hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls ahead with 4 oars, and the ship's head will follow her.
+  Forenoon watch (10:46)  Order: tow her with the boat.
+  Forenoon watch (10:46)  The jolly boat hoisted out and manned for the tow, the hawser's bight to her stern-sheets; she pulls ahead with 4 oars, and the ship's head will follow her.
+
+>>> tick 300
+tick 300
+  Forenoon watch (10:46)  Steady on SE (135°).
+  Forenoon watch (10:48)  Leeway nil.
+Advanced 300 ticks to Forenoon watch (10:51).
+
+>>> the speed
+the speed
+  Forenoon watch (10:51)  The speed: 1 knots.

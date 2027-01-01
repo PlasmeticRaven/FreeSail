@@ -1,0 +1,34 @@
+#! --scenario reader/play/g-frigate-36.yaml
+## frigate-36 at anchor: a visit, an errand and a landing by the pinnace
+tick 60
+go to the pinnace
+come alongside the Raven
+tick 600
+where am I
+who is aboard
+the boat
+go to the boat
+come alongside
+tick 700
+where am I
+the boat
+send the pinnace ashore
+the boat
+tick 5400
+the boat
+send the boat to the Raven with Mr Pearce
+tick 1800
+where is Mr Pearce
+send the boat to the Raven for Mr Pearce
+tick 2400
+where is Mr Pearce
+go to the pinnace
+pull for the quay
+tick 3000
+where am I
+go ashore
+where am I
+return to the ship
+tick 3000
+where am I
+the boat

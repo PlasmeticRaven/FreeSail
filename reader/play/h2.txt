@@ -1,0 +1,22 @@
+#! --scenario reader/play/c-merchant-brig.yaml
+## five of her sixteen in the boat: can the ship be worked meanwhile?
+tick 60
+the watch
+set the mainsail
+tick 400
+the sails
+take in all sail
+tick 300
+tow her with the boat to the NE
+the watch
+the hands
+set the mainsail
+set the main topsail
+tick 600
+the sails
+the watch
+the boat alongside
+tick 30
+the watch
+tick 600
+the sails

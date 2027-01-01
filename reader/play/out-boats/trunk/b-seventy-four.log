@@ -1,0 +1,406 @@
+Scenario: Her boats (reader/play/b-seventy-four.yaml).
+She starts at 50° 07' N, 5° 01' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Nancy of britain at {'lat_deg': 50.126, 'lon_deg': -5.02}, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  Her boats. Wind W, 6 knots, a light breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing NNW, distant two miles: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+* Forenoon watch, 4 bells (10:00)  St Anthony's Head bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing NW by N, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: heave to.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## seventy-four: each boat by her name, out, away, back
+
+>>> tick 600
+tick 600
+  Forenoon watch (10:00)  Hands aloft to loose the foresail.
+  Forenoon watch (10:00)  Hands aloft to loose the mainsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the main topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topsail.
+  Forenoon watch (10:00)  Hands aloft to loose the fore topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the main topgallant.
+  Forenoon watch (10:00)  Hands aloft to loose the mizzen topgallant.
+  Forenoon watch (10:00)  Clear away the fore topmast staysail; man the halyards.
+  Forenoon watch (10:00)  Clear away the jib; man the halyards.
+  Forenoon watch (10:00)  Hands to the mizzen course sheet and tack.
+  Forenoon watch (10:00)  'Heave to' will follow 'set the fore topsail', which the hands are still at.
+  Forenoon watch (10:00)  Cast off the gaskets and cleared away the brails of the mizzen course.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topgallant.
+* Forenoon watch (10:01)  Set the fore topmast staysail.
+* Forenoon watch (10:01)  Set the jib.
+* Forenoon watch (10:01)  Set the mizzen course.
+  Forenoon watch (10:01)  Laid aloft and loosed the foresail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mainsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the mizzen topsail.
+  Forenoon watch (10:01)  Laid aloft and loosed the fore topgallant.
+  Forenoon watch (10:01)  Laid aloft and loosed the main topgallant.
+* Forenoon watch (10:03)  Set the foresail.
+* Forenoon watch (10:03)  Set the mainsail.
+* Forenoon watch (10:03)  Set the mizzen topgallant.
+* Forenoon watch (10:04)  Set the fore topsail.
+* Forenoon watch (10:04)  Set the main topsail.
+* Forenoon watch (10:04)  Set the mizzen topsail.
+* Forenoon watch (10:04)  Set the fore topgallant.
+* Forenoon watch (10:04)  Set the main topgallant.
+  Forenoon watch (10:04)  Hauled up the courses; brailed up the mizzen course.
+  Forenoon watch (10:04)  Clewed up the fore topgallant.
+  Forenoon watch (10:04)  Braced the main topsail aback; braced up the other yards; hauled aft the head sheets; helm a-lee.
+  Forenoon watch (10:04)  Hands to the after braces; heave to.
+* Forenoon watch (10:05)  Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+Advanced 600 ticks to Forenoon watch (10:10).
+
+>>> the boats
+the boats
+  Forenoon watch (10:10)  The boats: the launch (31 ft, 10 oars, 11 hands), the barge (32 ft, 10 oars, 11 hands), the pinnace (28 ft, 8 oars, 9 hands), the first cutter (25 ft, 8 oars, 9 hands), the second cutter (25 ft, 8 oars, 9 hands), the small cutter (18 ft, 6 oars, 7 hands).
+
+>>> go to the boat
+go to the boat
+  Forenoon watch (10:10)  Order not carried out ('go to the boat'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (10:10)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:10)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Forenoon watch (10:11).
+
+>>> the boat
+the boat
+  Forenoon watch (10:11)  The boat: the launch at the booms.
+
+>>> go to the launch
+go to the launch
+  Forenoon watch (10:11)  Order not carried out ('go to the launch'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (10:11)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> give way
+give way
+  Forenoon watch (10:11)  Order not carried out ('give way'): 'give way' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:11)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:16).
+
+>>> the speed
+the speed
+  Forenoon watch (10:16)  The speed: 0 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:16)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (10:16)  Order not carried out ('return to the ship'): You are aboard already, on the quarterdeck.
+
+>>> tick 420
+tick 420
+Advanced 420 ticks to Forenoon watch (10:23).
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:23)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:28).
+
+>>> where am I
+where am I
+  Forenoon watch (10:28)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:28)  The boat: the launch at the booms.
+
+>>> go to the barge
+go to the barge
+  Forenoon watch (10:28)  Order not carried out ('go to the barge'): The barge has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (10:28)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> give way
+give way
+  Forenoon watch (10:28)  Order not carried out ('give way'): 'give way' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:28)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 300 ticks to Forenoon watch (10:33).
+
+>>> the speed
+the speed
+  Forenoon watch (10:33)  The speed: 1 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:33)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (10:33)  Order not carried out ('return to the ship'): You are aboard already, on the quarterdeck.
+
+>>> tick 420
+tick 420
+Advanced 420 ticks to Forenoon watch (10:40).
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:40)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:45).
+
+>>> where am I
+where am I
+  Forenoon watch (10:45)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:45)  The boat: the launch at the booms.
+
+>>> go to the pinnace
+go to the pinnace
+  Forenoon watch (10:45)  Order not carried out ('go to the pinnace'): The pinnace has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (10:45)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> give way
+give way
+  Forenoon watch (10:45)  Order not carried out ('give way'): 'give way' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (10:45)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:50).
+
+>>> the speed
+the speed
+  Forenoon watch (10:50)  The speed: 1 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (10:50)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (10:50)  Order not carried out ('return to the ship'): You are aboard already, on the quarterdeck.
+
+>>> tick 420
+tick 420
+Advanced 420 ticks to Forenoon watch (10:57).
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:57)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+  Forenoon watch, 6 bells (11:00)  6 bells.
+  Forenoon watch (11:00)  Hove the log: half a knot.
+Advanced 300 ticks to Forenoon watch (11:02).
+
+>>> where am I
+where am I
+  Forenoon watch (11:02)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (11:02)  The boat: the launch at the booms.
+
+>>> go to the first cutter
+go to the first cutter
+  Forenoon watch (11:02)  Order not carried out ('go to the first cutter'): The first cutter has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (11:02)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> give way
+give way
+  Forenoon watch (11:02)  Order not carried out ('give way'): 'give way' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (11:02)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (11:07).
+
+>>> the speed
+the speed
+  Forenoon watch (11:07)  The speed: 0 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (11:07)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (11:07)  Order not carried out ('return to the ship'): You are aboard already, on the quarterdeck.
+
+>>> tick 420
+tick 420
+* Forenoon watch (11:10)  Nare Point bearing SW by W, steady and closing: distant two miles.
+Advanced 420 ticks to Forenoon watch (11:14).
+
+>>> come alongside
+come alongside
+  Forenoon watch (11:14)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (11:19).
+
+>>> where am I
+where am I
+  Forenoon watch (11:19)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (11:19)  The boat: the launch at the booms.
+
+>>> go to the small cutter
+go to the small cutter
+  Forenoon watch (11:19)  Order not carried out ('go to the small cutter'): The small cutter has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (11:19)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> give way
+give way
+  Forenoon watch (11:19)  Order not carried out ('give way'): 'give way' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (11:19)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (11:24).
+
+>>> the speed
+the speed
+  Forenoon watch (11:24)  The speed: 0 knots.
+
+>>> where am I
+where am I
+  Forenoon watch (11:24)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> return to the ship
+return to the ship
+  Forenoon watch (11:24)  Order not carried out ('return to the ship'): You are aboard already, on the quarterdeck.
+
+>>> tick 420
+tick 420
+  Forenoon watch, 7 bells (11:30)  7 bells.
+Advanced 420 ticks to Forenoon watch (11:31).
+
+>>> come alongside
+come alongside
+  Forenoon watch (11:31)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (11:36).
+
+>>> where am I
+where am I
+  Forenoon watch (11:36)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (11:36)  The boat: the launch at the booms.
+
+## a second boat while one is out
+
+>>> go to the boat
+go to the boat
+  Forenoon watch (11:36)  Order not carried out ('go to the boat'): The launch has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> go to the small cutter
+go to the small cutter
+  Forenoon watch (11:36)  Order not carried out ('go to the small cutter'): The small cutter has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> pull for SE
+pull for SE
+  Forenoon watch (11:36)  Order not carried out ('pull for SE'): 'pull for' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 60
+tick 60
+Advanced 60 ticks to Forenoon watch (11:37).
+
+>>> go to the small cutter
+go to the small cutter
+  Forenoon watch (11:37)  Order not carried out ('go to the small cutter'): The small cutter has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> come alongside
+come alongside
+  Forenoon watch (11:37)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 200
+tick 200
+Advanced 200 ticks to Forenoon watch (11:40).
+
+>>> tow the boat astern
+tow the boat astern
+  Forenoon watch (11:40)  Order: tow the boat astern.
+
+>>> go to the small cutter
+go to the small cutter
+  Forenoon watch (11:40)  Order not carried out ('go to the small cutter'): The small cutter has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> hoist in the boat
+hoist in the boat
+  Forenoon watch (11:40)  Order not carried out ('hoist in the boat'): The hands are veering the launch astern; belay that first.
+
+>>> tick 400
+tick 400
+  Forenoon watch (11:40)  Hoist out the launch and veer her astern on her painter.
+  Forenoon watch (11:46)  The launch veered astern on her painter.
+Advanced 400 ticks to Forenoon watch (11:47).
+
+>>> the boat
+the boat
+  Forenoon watch (11:47)  The boat: the launch towing astern on her painter.

@@ -1,0 +1,40 @@
+#! --scenario reader/play/b-bilander.yaml
+## bilander: errands by her boats, and a second asked for while one is away
+tick 600
+what is in sight
+go to the long-boat
+pull for the merchant brig
+tick 300
+come alongside the merchant brig
+tick 300
+where am I
+who is aboard
+the speed
+go to the boat
+come alongside
+tick 1200
+where am I
+the boat
+## the script's errand, and another boat asked for meanwhile
+send the boat to the merchant brig with the mate
+the boat
+go to the long-boat
+go to the long-boat
+tow her with the boat
+veer the long-boat astern
+cut the long-boat adrift
+tick 900
+the boat
+where is the mate
+tick 900
+go to the long-boat
+where am I
+send the boat to the merchant brig
+come alongside
+tick 200
+the boat
+send the boat ashore
+tick 300
+go to the long-boat
+tick 6000
+the boat

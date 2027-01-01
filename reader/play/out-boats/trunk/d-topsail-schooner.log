@@ -1,0 +1,209 @@
+Scenario: Her boats (reader/play/b-topsail-schooner.yaml).
+She starts at 50° 07' N, 5° 01' W, on the chart of channel-west.
+She carries a glass.
+The master takes the noon sight with an octant.
+She is of britain.
+The ports: falmouth, plymouth, brest.
+Other sail on the sea at the start: 1.
+  merchant brig Nancy of britain at {'lat_deg': 50.126, 'lon_deg': -5.02}, in company with the ship.
+* Forenoon watch, 4 bells (10:00)  Her boats. Wind W, 6 knots, a light breeze. Heading SSW (200°).
+* Forenoon watch, 4 bells (10:00)  The Black Rock showing bearing NNW, distant two miles: a danger.
+* Forenoon watch, 4 bells (10:00)  Sail ho! A merchant brig, deep laden on the starboard quarter, bearing N, distant four cables.
+* Forenoon watch, 4 bells (10:00)  The land about St Anthony's Head right astern, bearing NNE, distant a mile.
+* Forenoon watch, 4 bells (10:00)  St Anthony's Head bearing N by E, distant a mile.
+* Forenoon watch, 4 bells (10:00)  Pendennis Point bearing NW by N, distant two miles.
+* Forenoon watch, 4 bells (10:00)  Rosemullion Head bearing WSW, distant two miles.
+  Forenoon watch, 4 bells (10:00)  The glass on the merchant brig on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+  Forenoon watch, 4 bells (10:00)  Order: set plain sail.
+  Forenoon watch, 4 bells (10:00)  Order not carried out ('heave to'): No head sail is set to haul to windward, nor a topsail to lay aback.
+FreeSail console. Seed 7. Forenoon watch, 4 bells (10:00). Type 'help' for driver commands, 'go' to start the clock.
+The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).
+[?12l[?25h> 
+
+## topsail-schooner: errands by her boats, and a second asked for while one is away
+
+>>> tick 600
+tick 600
+  Forenoon watch (10:00)  Hands to the foresail halyards and outhaul.
+  Forenoon watch (10:00)  Hands to the mainsail halyards and outhaul.
+* Forenoon watch (10:00)  Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore topgallant; the watch is setting the foresail and the mainsail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the fore staysail; the watch is setting the foresail and the mainsail.
+  Forenoon watch (10:00)  Not hands enough on deck to set the jib; the watch is setting the foresail and the mainsail.
+  Forenoon watch (10:00)  Cast off the gaskets and cleared away the brails of the foresail.
+* Forenoon watch (10:01)  A merchant brig, deep laden is within hail, standing to the southward (SSE), under plain sail; British colours, the red ensign.
+  Forenoon watch (10:01)  Cast off the gaskets and cleared away the brails of the mainsail.
+* Forenoon watch (10:02)  Set the foresail.
+  Forenoon watch (10:02)  Only ten hands to the fore topsail; the rest are setting the mainsail.
+  Forenoon watch (10:02)  Hands aloft to loose the fore topsail.
+* Forenoon watch (10:03)  Her sails aback; she had no way on to lose.
+* Forenoon watch (10:04)  Set the mainsail.
+  Forenoon watch (10:04)  Clear away the fore staysail; man the halyards.
+  Forenoon watch (10:04)  Only five hands to the jib; the rest are setting the fore topsail and the fore staysail.
+  Forenoon watch (10:04)  Clear away the jib; man the halyards.
+  Forenoon watch (10:04)  Laid aloft and loosed the fore topsail.
+* Forenoon watch (10:05)  Set the fore staysail.
+  Forenoon watch (10:05)  Only six hands to the fore topgallant; the rest are setting the fore topsail and the jib.
+  Forenoon watch (10:05)  Hands aloft to loose the fore topgallant.
+* Forenoon watch (10:07)  Set the jib.
+* Forenoon watch (10:08)  Set the fore topsail.
+* Forenoon watch (10:08)  Fore topsail taken aback.
+  Forenoon watch (10:08)  Laid aloft and loosed the fore topgallant.
+Advanced 600 ticks to Forenoon watch (10:10).
+
+>>> what is in sight
+what is in sight
+  Forenoon watch (10:10)  What is in sight: the Black Rock showing bearing NNW, distant two miles: a danger; Sail ho! A merchant brig, deep laden abeam to larboard, bearing SE by E, distant three cables; the land about St Anthony's Head on the starboard quarter, bearing NNE, distant a mile; St Anthony's Head bearing N by E, distant a mile; Pendennis Point bearing NW by N, distant two miles; Rosemullion Head bearing WSW, distant two miles; Falmouth bearing NW, distant three miles; Trefusis Point bearing NNW, distant three miles; and 31 more in sight.
+
+>>> go to the long-boat
+go to the long-boat
+  Forenoon watch (10:10)  Order not carried out ('go to the long-boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> pull for the merchant brig
+pull for the merchant brig
+  Forenoon watch (10:10)  Order not carried out ('pull for the merchant brig'): 'pull for the' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+
+>>> tick 300
+tick 300
+* Forenoon watch (10:14)  Set the fore topgallant.
+* Forenoon watch (10:14)  Fore topgallant taken aback.
+Advanced 300 ticks to Forenoon watch (10:15).
+
+>>> come alongside the merchant brig
+come alongside the merchant brig
+  Forenoon watch (10:15)  Order not carried out ('come alongside the merchant brig'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (10:20).
+
+>>> where am I
+where am I
+  Forenoon watch (10:20)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> who is aboard
+who is aboard
+  Forenoon watch (10:20)  The people: Mr Travers, master: on the quarterdeck. Mr Ray, mate: on the quarterdeck. Mr Paul, boatswain: on the deck. Ebenr. Schley, boy: on the quarterdeck.
+
+>>> the speed
+the speed
+  Forenoon watch (10:20)  The speed: 0 knots.
+
+>>> go to the boat
+go to the boat
+  Forenoon watch (10:20)  Order not carried out ('go to the boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> come alongside
+come alongside
+  Forenoon watch (10:20)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 1200
+tick 1200
+  Forenoon watch, 5 bells (10:30)  5 bells.
+Advanced 1200 ticks to Forenoon watch (10:40).
+
+>>> where am I
+where am I
+  Forenoon watch (10:40)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> the boat
+the boat
+  Forenoon watch (10:40)  The boat: the long-boat at the booms.
+
+## the script's errand, and another boat asked for meanwhile
+
+>>> send the boat to the merchant brig with the mate
+send the boat to the merchant brig with the mate
+  Forenoon watch (10:40)  Order not carried out ('send the boat to the merchant brig with the mate'): The merchant brig is a mile and a half off, beyond a boat's pull (1 mile); close her first.
+
+>>> the boat
+the boat
+  Forenoon watch (10:40)  The boat: the long-boat at the booms.
+
+>>> go to the yawl
+go to the yawl
+  Forenoon watch (10:40)  Order not carried out ('go to the yawl'): The yawl has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> go to the long-boat
+go to the long-boat
+  Forenoon watch (10:40)  Order not carried out ('go to the long-boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> tow her with the boat
+tow her with the boat
+  Forenoon watch (10:40)  Order not carried out ('tow her with the boat'): The long-boat has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> veer the yawl astern
+veer the yawl astern
+  Forenoon watch (10:40)  Order not carried out ('veer the yawl astern'): The yawl stays griped on the booms; the long-boat stands for all her boats here.
+
+>>> cut the yawl adrift
+cut the yawl adrift
+  Forenoon watch (10:40)  Order not carried out ('cut the yawl adrift'): The yawl stays griped on the booms; the long-boat stands for all her boats here.
+
+>>> tick 900
+tick 900
+Advanced 900 ticks to Forenoon watch (10:55).
+
+>>> the boat
+the boat
+  Forenoon watch (10:55)  The boat: the long-boat at the booms.
+
+>>> where is the mate
+where is the mate
+  Forenoon watch (10:55)  Where is the mate: Mr Ray, on the quarterdeck.
+
+>>> tick 900
+tick 900
+  Forenoon watch, 6 bells (11:00)  6 bells.
+Advanced 900 ticks to Forenoon watch (11:10).
+
+>>> go to the yawl
+go to the yawl
+  Forenoon watch (11:10)  Order not carried out ('go to the yawl'): The yawl has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> where am I
+where am I
+  Forenoon watch (11:10)  Where am i: aboard the Bess, on the quarterdeck.
+
+>>> send the boat to the merchant brig
+send the boat to the merchant brig
+  Forenoon watch (11:10)  Order not carried out ('send the boat to the merchant brig'): The merchant brig is three miles off, beyond a boat's pull (1 mile); close her first.
+
+>>> come alongside
+come alongside
+  Forenoon watch (11:10)  Order not carried out ('come alongside'): No boat of hers is away as a vessel to bring alongside.
+
+>>> tick 200
+tick 200
+Advanced 200 ticks to Forenoon watch (11:13).
+
+>>> the boat
+the boat
+  Forenoon watch (11:13)  The boat: the long-boat at the booms.
+
+>>> send the boat ashore
+send the boat ashore
+  Forenoon watch (11:13)  Order not carried out ('send the boat ashore'): She is under way; bring her to an anchor in Falmouth's roads before the boat goes ashore.
+
+>>> tick 300
+tick 300
+Advanced 300 ticks to Forenoon watch (11:18).
+
+>>> go to the yawl
+go to the yawl
+  Forenoon watch (11:18)  Order not carried out ('go to the yawl'): The yawl has no file of her own to be a vessel by: her errands are the script's ('send the boat ashore', 'send the boat to the <ship>').
+
+>>> tick 6000
+tick 6000
+  Forenoon watch, 7 bells (11:30)  7 bells.
+  Afternoon watch, 8 bells (12:00)  Mr Travers works the day's work where he stands.
+* Afternoon watch, 8 bells (12:00)  Noon. Latitude by observation 50° 08' N; the reckoning was 50° 07' N: the account moved a cable to the N by E. Course made good since the departure W by S, a mile. Longitude by account 5° 03' W. The day's work carried the master's tide by the directions and the epitome.
+  Afternoon watch, 8 bells (12:00)  Eight bells. The larboard watch relieved the deck.
+  Afternoon watch, 8 bells (12:00)  8 bells.
+  Afternoon watch (12:00)  Hove the log: no way.
+  Afternoon watch, 1 bell (12:30)  1 bell.
+Advanced 6000 ticks to Afternoon watch (12:58).
+
+>>> the boat
+the boat
+  Afternoon watch (12:58)  The boat: the long-boat at the booms.
