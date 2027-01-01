@@ -1,0 +1,24 @@
+read strangers
+tick 600
+make her out
+make the signal: enemy in sight bearing S
+tick 900
+make the private signal
+world: ship: a cutter "Nimble" of Britain at 49 20 N 5 20 W, trading Falmouth to the Lizard
+world: ship: a merchant brig "Far" of Britain at 48 50 N 4 50 W, trading Falmouth to the Lizard
+tick 1800
+chase the lugger
+tick 1800
+make the night signal: tack
+read sail_in_sight
+tick 1800
+clear for action
+heave to
+tick 600
+send the boat to the Colossus with Mr Pearce
+go to the boat
+tick 900
+chase the nearest sail
+tick 1800
+read strangers
+tick 1500

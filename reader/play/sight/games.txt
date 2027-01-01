@@ -1,0 +1,20 @@
+dusk-clear|busy-sea.yaml|busy.txt|
+dawn-clear|busy-sea.yaml|busy.txt|--start 1805-06-12T01:30
+day-haze|busy-sea.yaml|busy.txt|--start 1805-06-12T10:00 --sky 'hazy,fine,a few miles'
+fog-day|busy-sea.yaml|busy.txt|--start 1805-06-12T10:00 --sky 'thick,fog,a cable'
+rain-dusk|busy-sea.yaml|busy.txt|--start 1805-06-12T19:00 --sky 'overcast,rain,a few miles'
+fog-night|busy-sea.yaml|busy.txt|--start 1805-06-12T22:00 --sky 'thick,fog,a mile'
+first-action|data/scenarios/first-action.yaml|asis.txt|
+encounter|data/scenarios/encounter.yaml|asis.txt|
+encounter-night|data/scenarios/encounter.yaml|asis.txt|--start 1805-06-12T21:00
+squadron|data/scenarios/squadron.yaml|asis.txt|
+convoy-six|data/scenarios/convoy-six.yaml|asis.txt|
+convoy-six-dusk|data/scenarios/convoy-six.yaml|asis.txt|--start 1805-06-12T19:30
+blockade|data/scenarios/blockade.yaml|plain.txt|
+observed|data/scenarios/the-channel-observed.yaml|plain.txt|
+passage-thick|data/scenarios/gate-5b-passage-thick.yaml|plain.txt|
+directed|data/scenarios/directed-passage.yaml|plain.txt|
+chase2-day|busy-sea.yaml|chase.txt|--start 1805-06-12T08:00
+boat2-dusk|busy-sea.yaml|boat.txt|--start 1805-06-12T20:00
+chase2-dusk|busy-sea.yaml|chase.txt|--start 1805-06-12T19:30
+boat2-day|busy-sea.yaml|boat.txt|--start 1805-06-12T10:00

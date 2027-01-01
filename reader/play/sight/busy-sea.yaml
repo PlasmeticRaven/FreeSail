@@ -1,0 +1,120 @@
+name: Sight, a busy sea
+seed: 11
+start: 1805-06-12T18:00
+position:
+  lat_deg: 49.45
+  lon_deg: -5.6
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/frigate-36.yaml
+  heading_deg: 150
+  speed_kn: 6
+  glass: true
+papers:
+  chart:
+    year: 1804
+  almanac: 1805
+ports:
+- falmouth
+- plymouth
+- brest
+standing_orders:
+- data/standing_orders/starter.orders
+ships:
+- id: colossus
+  description: seventy-four
+  name: Colossus
+  nation: britain
+  position: 49 26.6 N 5 36.9 W
+  goal: patrolling off the Lizard within 20 miles
+  intent: keep the station off the Lizard within 20 miles
+  colours: shown
+  heading_deg: 150
+  squadron: home
+  lights: stern lantern
+- id: sparrow
+  description: cutter
+  name: Sparrow
+  nation: britain
+  position: 49 26.3 N 5 36.9 W
+  goal: patrolling off the Lizard within 20 miles
+  intent: keep the station off the Lizard within 20 miles
+  colours: shown
+  heading_deg: 150
+  squadron: home
+- id: nancy
+  description: merchant brig
+  name: Nancy
+  nation: britain
+  position: 49 23.0 N 5 33.0 W
+  goal: bound for Falmouth
+  intent: bound for Falmouth
+  colours: shown
+  lights: stern lantern
+- id: mary
+  description: smack
+  name: Mary
+  nation: britain
+  position: 49 27.5 N 5 30.0 W
+  goal: bound for Falmouth
+  colours: shown
+- id: renard
+  description: privateer lugger
+  name: Renard
+  nation: france
+  position: 49 20.0 N 5 24.0 W
+  goal: cruising off the Lizard within 20 miles
+  intent: cruise for prizes off the Lizard within 20 miles
+  colours: British
+- id: victorieuse
+  description: three-decker
+  name: Victorieuse
+  nation: france
+  position: 49 12.5 N 5 40.0 W
+  goal: bound for Brest
+  intent: bound for Brest
+  colours: shown
+  lights: stern lantern
+- id: furet
+  description: schooner
+  name: Furet
+  nation: france
+  position: 49 15.0 N 5 50.0 W
+  goal: bound for Brest
+  colours: none
+squadrons:
+- id: home
+  name: the home squadron
+  kind: squadron
+  commander: the ship
+  members:
+  - colossus
+  - sparrow
+  formation: line ahead
+  interval_cables: 2
+orders:
+- set plain sail
+weather:
+  systems:
+  - name: the low
+    kind: low
+    radius_km: 900
+    track:
+    - at: 1805-06-10T00:00
+      x_km: 0
+      y_km: 700
+      hpa: 994
+    - at: 1805-06-15T00:00
+      x_km: 0
+      y_km: 700
+      hpa: 994
+  climatology: false
+  background:
+    hpa: 1015
+    gradient_hpa_per_100km: 0.6
+    high_toward_deg: 180
+  sky:
+    sky: clear
+    weather: fine
+    visibility: the horizon

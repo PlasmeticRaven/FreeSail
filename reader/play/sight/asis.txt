@@ -1,0 +1,9 @@
+tick 600
+read strangers
+make her out
+tick 3000
+chase the nearest sail
+make the signal: enemy in sight bearing NE
+tick 1800
+engage the enemy
+tick 1800

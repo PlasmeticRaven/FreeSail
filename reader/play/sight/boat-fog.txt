@@ -1,0 +1,8 @@
+heave to
+tick 600
+go to the boat
+tick 120
+read visibility
+read in_sight
+go aboard
+tick 60

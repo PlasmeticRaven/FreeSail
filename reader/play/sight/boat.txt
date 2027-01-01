@@ -1,0 +1,11 @@
+heave to
+tick 900
+go to the boat
+pull for the Colossus
+tick 1200
+read in_sight
+make her out
+go aboard
+tick 1800
+fill and stand on
+tick 600
