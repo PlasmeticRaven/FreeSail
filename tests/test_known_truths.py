@@ -24027,8 +24027,31 @@ _MUSTERED_BEFORE_119 = {
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
 # builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
 # xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
-# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers. The
+# twenty-two boats' by rule (1 January 2027: a hull for every boat), the oarsmen watched by turns.
 _MUSTERED_AFTER_119 = {
+    "boat-barge-32.yaml": (5, 5),
+    "boat-barge-34.yaml": (5, 5),
+    "boat-cutter-18.yaml": (3, 3),
+    "boat-cutter-25.yaml": (4, 4),
+    "boat-cutter-27.yaml": (4, 4),
+    "boat-cutter-30.yaml": (5, 5),
+    "boat-jolly-boat-18.yaml": (3, 3),
+    "boat-jolly-boat-20.yaml": (3, 3),
+    "boat-jolly-boat-21.yaml": (3, 3),
+    "boat-launch-18.yaml": (3, 3),
+    "boat-launch-19.yaml": (3, 3),
+    "boat-launch-20.yaml": (3, 3),
+    "boat-launch-24.yaml": (4, 4),
+    "boat-launch-28.yaml": (4, 4),
+    "boat-launch-33.yaml": (5, 5),
+    "boat-long-boat-20.yaml": (3, 3),
+    "boat-long-boat-22.yaml": (3, 3),
+    "boat-pinnace-28.yaml": (4, 4),
+    "boat-pinnace-30.yaml": (5, 5),
+    "boat-punt-12.yaml": (2, 2),
+    "boat-yawl-11.yaml": (1, 1),
+    "boat-yawl-18.yaml": (3, 3),
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
     "merchant-xebec.yaml": (8, 7),
