@@ -39,14 +39,14 @@ Branch `claude/pkg-153-two-long-games`, from the trunk at ce3d50fe. The brief is
 
 | The officer's words | A plain yes |
 |---|---|
-| "may I", "might I", "shall I" (or "we"), at the head of a clause and the order next after | leave |
+| "may I", "might I", "shall I", and "can I" (or "we"; the last by the lead's word of 1 January, in the hash of group B), at the head of a clause and the order next after | leave |
 | "leave to", "permission to", alone or after "I ask", "I beg", "I request", "for", "have I your" | leave |
 | "with your leave I shall ...", "I shall ..., with your leave" | leave |
 | "if I may", "whether I may", "whether to", "whether I should", the whole of what is asked | leave |
 | "I should like to ...", "I would like to ..." | leave |
 | The same with a courtesy or a reason after: "sir", "at once", "as she is stiff enough" | leave |
 | A report, a warning, a regret, a plan ("I propose to"), "I shall" with no leave asked | none |
-| A question of fact: "is it", "must I", "do you mean to", "will she", "can I", "can we" | none |
+| A question of fact: "is it", "must I", "do you mean to", "will she", "can she", "can we ... in this sea" | none |
 | "should I ...?", which asks advice | none |
 | The order in a clause beside the asking: "shall I call you before we tack ship?" | none |
 | Two askings, two orders, an "or", or a time or case: "if", "when", "before", "unless" | none |
