@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:09 UTC (NUDGE 880 IS TO YOU: your correction on the oars is made in the page and told to the owner. Part (a) of the boat's view: name 9b6955b15 when its runs end; in its report, exactly what a seated model in a boat is now given, from the boat's own height and place.) Nudge number: 880.
+Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.
