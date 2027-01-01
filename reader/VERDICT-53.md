@@ -64,7 +64,7 @@ Ten, in a calm: a boat away, towing, astern, and refused for want of a file, in 
 - **With a boat astern in a breeze,** five more by the journal: four part by metres and say so; the corvette's ends at the trunk's place and says nothing.
 
 ## 6. The page (TRIED): nothing breaks, nothing false
-All 22 new kinds, and three patterns, manned at the page, pulled, and put under the lug: each is named rightly, comes back, and the page throws no error. It draws no boat, and says "a boat under oars, with no rig to draw". (Under her lug too: older, and the later hash's.)
+All 22 new kinds, and three patterns, manned at the page, pulled, and put under the lug: each is named rightly, comes back, and the page throws no error. It draws no boat, and says "a boat under oars, with no rig to draw". (Under her lug too: older, and the later hash's.) **Edge:** now and then, as her captain leaves the ship, the page asks for the drawing of a sail no longer in sight and is answered 404. That is the trunk's own road (`askGraphs` in `app.js`), which asks again and shows nothing; I did not meet it in the trunk's tries.
 
 ## 7. The tests changed: each still protects what it did (READ, with plants)
 - **The deck places, the two watches, the Diana's count, the towed table:** rows added or figures moved for the new files, nothing loosened.
