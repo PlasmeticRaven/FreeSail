@@ -126,7 +126,7 @@
     function ridden(sw, others, t, heaving) {
       return others.map(function (o) {
         var s = o.served || {};
-        var r = root.ShipGL.ridingAt(sw, { at: o.at, heading: o.heading, rollS: s.roll_period_s, lengthM: s.length_m, speed: 0 }, t);
+        var r = root.ShipGL.ridingAt(sw, { at: o.at, heading: o.heading, rollS: s.roll_period_s, lengthM: s.length_m, speed: 0, key: o.key }, t);
         return Object.assign({}, o, { heel: (o.heel || 0) + r.roll, at: [o.at[0], o.at[1], heaving ? r.heave : o.at[2] || 0] });
       });
     }
@@ -207,13 +207,14 @@
 
     /** Her night signals at `t`: their lanterns, rockets' and fires' flashes and fires' smoke, in
      *  her own axes; `alive` while any of them is yet to come or still burning or smoking. `live`:
-     *  the view's own draw, which lets go what is no longer served. */
-    function nightIn(snap, skeleton, t, live, others) {
+     *  the view's own draw, which lets go what is no longer served. `heel`: hers as she is drawn,
+     *  her roll in it, and `others` as they are drawn, each with her own. */
+    function nightIn(snap, skeleton, t, live, others, heel) {
       var out = { lamps: [], flashes: [], rounds: [], alive: false, unread: [], signals: 0 };
       nightOf(null, snap.night_signals || [], skeleton, snap.wind, t, 0, out);
       // each ship in sight's (step 6), as she shows them, into her own axes
       (others || []).forEach(function (o) {
-        nightOf(o, o.served.snap.night_signals || [], o.skeleton, o.served.snap.wind, t, snap.ship.heel, out);
+        nightOf(o, o.served.snap.night_signals || [], o.skeleton, o.served.snap.wind, t, heel, out);
       });
       if (live) {
         Object.keys(nightKept).forEach(function (id) {
@@ -343,20 +344,21 @@
       return out;
     }
 
-    /** The ships in sight's flashes alive at `t`, in her own axes. The pilot's. */
-    function othersFlashes(snap, others, t) {
+    /** The ships in sight's flashes alive at `t`, in her own axes, her heel `heel`. The pilot's. */
+    function othersFlashes(others, t, heel) {
       var out = [];
       others.forEach(function (o) {
-        out = out.concat(flashesFor(o, t, snap.ship.heel));
+        out = out.concat(flashesFor(o, t, heel));
       });
       return out;
     }
 
-    /** The ships in sight's rounds whose smoke may be alive, in her own axes. The pilot's. */
-    function othersRounds(snap, others) {
+    /** The ships in sight's rounds whose smoke may be alive, in her own axes, her heel `heel`. The
+     *  pilot's. */
+    function othersRounds(others, heel) {
       var out = [];
       others.forEach(function (o) {
-        out = out.concat(roundsFor(o, snap.ship.heel));
+        out = out.concat(roundsFor(o, heel));
       });
       return out;
     }
@@ -372,23 +374,27 @@
      *  and the picture (`painter.js`): her rounds, their flashes and smoke, the ships in sight
      *  with theirs, the night signals', and the seaway with each ship in sight riding it
      *  (`heaving`: her heave as her height, in the orbit's sea). `live`: the view's own draw,
-     *  which lets go of night signals no longer served. */
+     *  which lets go of night signals no longer served. `heel`: hers as she is to be drawn, her
+     *  roll in it. The seaway comes first: what another ship makes is put where she is, by her
+     *  heel and her roll, and taken into our axes by ours, or it is carried about by our roll
+     *  (carried fault 333; the owner, 31 December 2026: "smoke still tracks the roll of the
+     *  player, not the ship that fired it"). */
     function compose(snap, skeleton, t, opts) {
       opts = opts || {};
       var rounds = S.flash || S.smoke ? servedRounds(snap) : [];
       var flashes = S.flash ? flashesOf(snap, rounds, t) : [];
       var smoke = S.smoke ? smokeIn(snap, rounds, t) : null;
       var others = S.ships ? shipsIn(snap, t) : [];
+      var sw = S.sea ? seawayNow(snap) : null;
+      var sea = sw ? root.ShipGL.seawayAt(sw, t) : null, heel = snap.ship.heel + (sea ? sea.roll : 0);
+      if (sw && others.length) others = ridden(sw, others, t, !!opts.heaving);
       var theirs = [].concat.apply([], others.map(function (o) { return o.rounds; }));
-      if (S.flash && theirs.length) flashes = flashes.concat(othersFlashes(snap, others, t));
-      if (S.smoke && theirs.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(othersRounds(snap, others)), t: t, drift: airDrift(snap) };
-      var night = nightIn(snap, skeleton, t, !!opts.live, others);
+      if (S.flash && theirs.length) flashes = flashes.concat(othersFlashes(others, t, heel));
+      if (S.smoke && theirs.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(othersRounds(others, heel)), t: t, drift: airDrift(snap) };
+      var night = nightIn(snap, skeleton, t, !!opts.live, others, heel);
       if (night.flashes.length) flashes = flashes.concat(night.flashes);
       if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
-      var sw = S.sea ? seawayNow(snap) : null;
-      var sea = sw ? root.ShipGL.seawayAt(sw, t) : null;
-      if (sw && others.length) others = ridden(sw, others, t, !!opts.heaving);
-      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea };
+      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel };
     }
 
     /** Her night signals alive at `t`, each one's whole show (its lanterns, its rockets' stars

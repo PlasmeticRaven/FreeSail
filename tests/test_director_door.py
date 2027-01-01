@@ -31,6 +31,16 @@ session opening with the consent conversation; a no on record stays a refusal.
    ends by any ordinary road leaves its station free again; and a session started for one
    seat is never admitted under another given at the same station.
 
+6. **The first door's switch on its card** (the owner's wish of 31 December 2026; its section
+   below): the tick on that door's card turns the director's seats through it on as the
+   server's variable does; the refusal says both ways and which wants a restart; and a seated
+   director is told when either door's switch is turned.
+
+7. **A session ended of itself with its seat given again, and the grace** (carried fault 548,
+   the door's reader's; its section below): a stale session that no longer runs has its launch
+   given up; and a session stopped while another seat waits for its station is given no time
+   to end of itself.
+
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
 """
@@ -1010,3 +1020,185 @@ def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
     assert len(d.harbour.doors) == doors
     assert any(seats.NO_YES_WORDS.format(model=ASKED) in t for t in d.told), d.told
     assert d.records() == [name]
+
+
+# ---------------------------------------------------------------------------
+# 6. The first door's switch on its card (the owner's wish of 31 December 2026)
+# ---------------------------------------------------------------------------
+
+from test_outside_door import MODEL as FIRST_MODEL  # noqa: E402
+from test_outside_door import seated  # noqa: E402, F401
+
+from freesail.agents import codex  # noqa: E402
+
+FIRST_ORDER = f"seat: {FIRST_MODEL} as watcher for 20 samples via codex"
+
+
+def _tick(s: Any, door: str, on: Any) -> None:
+    """The owner's tick on a door's card, kept in the harbour's settings file."""
+    config = settings_mod.load_settings(s.harbour.settings_path)
+    config["doors"][door]["director_seats"] = on
+    settings_mod.save_settings(config, s.harbour.settings_path)
+
+
+def test_the_first_doors_seats_are_turned_on_by_the_tick_on_its_card_as_by_the_variable(
+    seated,  # noqa: F811
+):
+    """Only the server's variable turned them on, and the refusal said neither that nor that the
+    variable wants the server started again. Off by default; on by the tick alone, read at once;
+    on by the variable alone, as before; off again when the tick is taken off."""
+    s = seated(enabled=False)
+    s.grant()
+    world = s.g.world
+    assert settings_mod.DEFAULTS["doors"]["codex"]["director_seats"] is False
+    said = D.uncallable_seat(world, FIRST_ORDER)
+    assert said == codex.SEATS_OFF_WORDS
+    assert (
+        "the tick box on that door's card in the harbour's settings, which is read at once" in said
+    )
+    assert "which is read only when the server is started" in said
+    assert "codex" not in said.lower()  # it names no maker (truth 7-982)
+    _tick(s, "codex", True)
+    assert D.uncallable_seat(world, FIRST_ORDER) is None
+    assert s.harbour.codex_seat_refusal() is None
+    done = D.direct(world, FIRST_ORDER)
+    assert done.startswith("Done") and "MCP seat 1 held" in done
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    assert door.kind == "codex" and door.by == "the director" and door.seat_number == 1
+    _tick(s, "codex", False)
+    assert s.harbour.codex_seat_refusal() == codex.SEATS_OFF_WORDS
+    s.enable()  # the variable alone, as before the tick was built
+    assert s.harbour.codex_seat_refusal() is None
+
+
+@pytest.mark.parametrize("written", ['"on"', "1", '"true"', "yes please", "null"])
+def test_a_tick_that_is_not_plainly_on_leaves_the_first_doors_seats_off(
+    seated,  # noqa: F811
+    written,
+):
+    s = seated(enabled=False)
+    _tick(s, "codex", True)
+    assert s.harbour.codex_seat_refusal() is None
+    path = s.harbour.settings_path
+    text = path.read_text(encoding="utf-8")
+    assert text.count("director_seats: true") == 1
+    path.write_text(text.replace("director_seats: true", f"director_seats: {written}"), "utf-8")
+    assert s.harbour.codex_seat_refusal() == codex.SEATS_OFF_WORDS
+
+
+def test_a_seated_director_is_told_when_the_owner_turns_a_doors_switch(
+    seated,  # noqa: F811
+    monkeypatch,
+):
+    """Kept from the page, as the owner turns it: the director's brief speaks of a door only from
+    its next saying, so one seated before the switch was turned is told by a notice, once for
+    each turning and for the door that turned; settings kept with no switch turned tell nothing."""
+    s = seated(enabled=False)
+    s.grant()
+    told: list[str] = []
+    monkeypatch.setattr(s.harbour, "_tell_director", lambda world, text: told.append(text) or True)
+
+    def keep(door: str, on: bool) -> None:
+        config = settings_mod.load_settings(s.harbour.settings_path)
+        config["doors"][door]["director_seats"] = on
+        r = s.g.http.post("/api/harbour/settings", json={"settings": config})
+        assert r.status_code == 200, r.text
+
+    keep("codex", False)
+    assert told == []
+    keep("codex", True)
+    assert told == [
+        harbour_mod._SWITCHED_ON_WORDS.format(door="its first command-line agent", via="codex")
+    ]
+    assert "add 'via codex' to a seat order" in told[0]
+    keep("codex", True)
+    assert len(told) == 1
+    keep("codex", False)
+    assert told[1] == harbour_mod._SWITCHED_OFF_WORDS.format(
+        door="its first command-line agent", via="codex"
+    )
+    # the second door's switch turns nothing on here: its program is not found, so no seat
+    # would be started, and the director is not told that it may ask
+    keep("claude", True)
+    assert len(told) == 2
+
+
+def test_the_first_doors_card_has_the_tick_and_its_words_say_no_restart_is_needed():
+    root = Path(__file__).resolve().parents[1]
+    card = (root / "client" / "harbour.html").read_text(encoding="utf-8")
+    assert 'data-set="doors.codex.director_seats" type="checkbox"' in card
+    words = (root / "client" / "harbour-words.js").read_text(encoding="utf-8")
+    (line,) = [x for x in words.splitlines() if "doors.codex.director_seats" in x]
+    assert "no restart is needed" in line and "is read only when the server starts" in line
+
+
+# ---------------------------------------------------------------------------
+# 7. A session ended of itself with its seat given again, and the grace (carried fault 548)
+# ---------------------------------------------------------------------------
+
+
+def test_a_session_ended_of_itself_whose_seat_is_given_again_before_a_tending_is_let_go(
+    directed_harbour, monkeypatch
+):
+    """The door's reader's VERDICT-49: the harbour handed a stale session to its stop only while
+    its process RAN. Where the process had ended of itself and the seat was given up and given
+    again before the next tending, nobody gave the launch up: the second seat waited for ever,
+    the director was told nothing and the player's own session was refused at that station.
+    The reader's branch: such a session's launch is given up where it is found stale."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    launch = first.harbour_mcp
+    first.proc.kill()  # the session's program ends of itself, and no tending sees it
+    first.proc.wait(timeout=LINE_WAIT_S)
+    ended.unseat()
+    assert d.order().data.get("result") == "done"  # given again: seat 2, the same station
+    desk = d.s.g.driver.desk
+    assert desk.harbour_mcp_held(launch)
+    d.s.seen_at.unlink(missing_ok=True)
+    d.tend()  # the stale session is found: not running, so nothing stops it; it is let go here
+    assert not desk.harbour_mcp_held(launch)
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second is not first and second.seat_number == 2
+    assert not any("No door was started" in t for t in d.told), d.told
+    assert not ended.done.is_set()  # and no stop was run for a session that had ended
+
+
+@pytest.mark.parametrize("given_again", [True, False], ids=["another seat waits", "nobody waits"])
+def test_a_session_is_given_no_time_to_end_of_itself_where_another_seat_waits_for_its_station(
+    directed_harbour, monkeypatch, given_again
+):
+    """The harbour gives a session whose station the game has released some seconds to end of
+    itself before it is stopped. Where the seat has been given again at that station, the time
+    only kept the new seat's start back (the reader measured the director told twenty seconds
+    late). No such time is given there; with nobody waiting it is given as it was."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)  # the grace made a fifth of a second
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    d.tend()
+    waits: list[Any] = []
+    real = first.proc.wait
+
+    def wait(timeout: Any = None) -> Any:
+        waits.append(timeout)
+        return real(timeout=timeout)
+
+    monkeypatch.setattr(first.proc, "wait", wait)
+    ended.unseat()  # the station is stood down and released: the stop would give it the grace
+    if given_again:
+        assert d.order().data.get("result") == "done"
+    d.tend()
+    ended.stopped()
+    grace = harbour_mod.SEAT_DOOR_GRACE_S
+    assert (grace in waits) is (not given_again), waits
+    assert not first.running

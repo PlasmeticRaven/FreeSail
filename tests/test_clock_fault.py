@@ -583,12 +583,17 @@ def _comes_home(w: World) -> tuple[Harness, Any]:
 
 
 def _hoisted_in(w: World) -> tuple[Harness, Any]:
-    """An officer in our launch: till she is alongside and hoisted in."""
+    """An officer in our launch: till she is alongside and hoisted in. She pulls off first, so that
+    she comes alongside in a second of the clock's: lying alongside she is hoisted in by the
+    order, and there is no second in which he is moved."""
     assert w.submit("go to the launch").kind != "order.rejected"
     boat = w.own
     w.run(10)
     h = _held(boat, "officer of the watch", every=30)
+    w.submit("pull to the north")
+    w.run(90)
     w.submit("come alongside")
+    assert boat.id in w.hulls
     return h, lambda: boat.id not in w.hulls
 
 
