@@ -20770,3 +20770,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **How often it asks, which is the cost of the rule:** `engage` asked 19, 44, 54, 80 and 124 times in 300 places as the sails age, and was refused 0, 0, 22, 35, 58. Player A is counting the askings in whole fights; if a captain cannot bear it I rule again on the rule itself, not on your code.
 - **Also:** package 152's small hash is passed by its reader; package 154 keeps each crewed hull's own sky in its successor.
 - Next free fault: 579. Next free truth: 7-1200.
+
+#### Nudge 898 (1 January 2027, 03:18 UTC): THE PORTS' TRACKS: THIRTY OF 230 HOLD LESS WATER THAN A FRIGATE DRAWS; FAULT 579; FAULT 62 WOKEN
+
+- **Carried fault 566's table (the chart session):** 230 tracks at 97 ports on the trunk's chart; 53 lose half their least water within a hundred metres to one side; 30 of those hold less at the datum than a frigate draws (Plymouth's three, Lisbon's two, Poole's two and Genoa's among them; the list is in 566's entry). So the fault is the tracks', not Lisbon's. Ruled by condensation: one tool that lays a track in the deepest water off the shoals, one truth for every port's track read from the layer, and a port said truly to be tidal where it is. A half page first. After the Strait.
+- **Carried fault 571's form** (a queued wear let go only where her sails will draw) and the trunk's fault by plain orders (`steer SE by S` given twice at Carrick Road: on the mud in fifteen minutes): in 571's entry. Not named yet.
+- **Numbered: carried fault 579** (a boxing off waits four to six minutes behind the catting and fishing of the anchor). **Woken: carried fault 62** (helm wears ship with sternway), its cause found: a course held for way is given her when she goes astern as well. Both the chart session's, after 571.
+- **Case 7** is pushed at 6718ad4b2 and is named on the session's own Linux evidence; it is not to wait for GitHub's push check.
+- **GITHUB IS QUEUED AGAIN, and deeper: nine runs wait for a machine at 03:17 (the oldest since 02:31) and five run.** The owner is told again. Builders: do not wait on a push check to name a hash; name on your own Linux evidence and say what you ran; the lead's stage is the whole run.
+- **For the ships session:** the last line is for you too: two of the nine waiting are yours (`claude/ships-night-answers`, `claude/ships-which-sail`); name on what you have run.
+- Next free fault: 580. Next free truth: 7-1200.
