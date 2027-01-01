@@ -25863,3 +25863,38 @@ def test_truth_7_1190_a_xebecs_captain_pulls_down_on_a_brig_becalmed():
     assert best_of_the_brig < 0.5
     seen = [e.text for e in world.log if e.kind == "lookout.made_out"]
     assert any("pulled by her sweeps" in t for t in seen), seen
+
+
+def test_truth_7_1191_a_xebec_draws_away_from_a_brig_of_fewer_sweeps_and_fewer_men(tmp_path):
+    """Package 90, A7 (truth 7-1191; the xebec's design, X5): **in one calm a xebec at her sweeps
+    draws away from a brig at hers, "having more sweeps and more men"** (James 1837 vol. III p. 149,
+    the hired brig *Pasley*, of 54 men and boys, and a Spanish xebec of 22 guns, 21 July 1801). The
+    brig has our brig's hull, the *Pasley*'s 54 people and twelve sweeps to the xebec's sixteen
+    (James gives no count: a judgement). It is the sweeps and the men that decide it and not the
+    kind of ship: our own brig, with the sixteen her sheet has ports for (ZAZ4491) and her 121
+    people, keeps up with the xebec and a little more, and that is held here too."""
+    from rig_fixtures import write_ship
+
+    def knots(sweeps: int, people: int) -> float:
+        doc = yaml.safe_load(Path("data/ships/brig.yaml").read_text(encoding="utf-8"))
+        doc["sweeps"] = dict(number=sweeps, men_each=3, thrust_n=50, power_w=60, tiring_h=3.0)
+        for fit in doc["armament"]["fits"].values():
+            fit["sweeps"] = sweeps
+        world = _flat_calm(str(write_ship(doc, tmp_path, f"brig-of-{sweeps}")))
+        company = world.ship.extra["crew"].sailors
+        for sailor in company[people:]:
+            sailor.hurt, sailor.fit = "sick", False
+        return pulled(world)
+
+    def pulled(world) -> float:
+        world.submit("call all hands")
+        world.run(120)
+        world.submit("sweep her")
+        world.run(1800)
+        assert world.ship.extra["sweeps"].pulling
+        return units.ms_to_knots(world.ship.dyn.u)
+
+    xebec = pulled(_flat_calm("data/ships/xebec.yaml"))
+    pasley, ours = knots(12, 54), knots(16, 121)
+    assert xebec - pasley > 0.1, (xebec, pasley)
+    assert 0.0 < ours - xebec < 0.3, (ours, xebec)

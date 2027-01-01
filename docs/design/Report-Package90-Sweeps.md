@@ -73,7 +73,7 @@ Then A8, a hash of its own.
 3. **The frigate:** none to row with, the sources being divided?
 4. **The four with no source:** none, and her file saying that it is not known?
 
-**X5's second half needs a word from the lead.** It asks that a xebec at her sweeps draws away from a brig at hers. With three men to a sweep on both, our brig is a tenth of a knot the faster, for she has the same sixteen. James's brig was not ours: the *Pasley* was hired, with 54 men and boys. So I hold that truth with the brig manned as the *Pasley* was, "more sweeps and more men" being the whole of James's reason, and I take no man from the brig's sweeps to make it true.
+**X5's second half is not true of our own brig, and the lead should know it.** It asks that a xebec at her sweeps draws away from a brig at hers. With sixteen sweeps of three men on both, our brig makes 2.39 knots to the xebec's 2.25 after half an hour. Giving her only the *Pasley*'s 54 people does not change it: 42 of them man fourteen sweeps, and she keeps level. James's reason is "more sweeps and more men", so truth 7-1191 holds the two ships on that: a brig of twelve sweeps and 54 people is left behind, and our own is not. I take no sweep and no man from our brig to make the sentence true of her.
 
 ### What was built
 
