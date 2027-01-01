@@ -101,7 +101,20 @@ The docstring of `_answer_as_leave` in `freesail/agents/harness.py` said that a 
 
 Tests: `tests/test_who_hears_153.py`, truths 7-1159 to 7-1163.
 
-**What the same rule changed in a test.** `_say_as` in `tests/test_mends_120.py` looked for the line in the player's log alone; it looks in the log of each crewed hull now, since the brig's mate is written in the brig's. Nothing the truths 7-705 to 7-709 hold is changed: who is shown the words, and who is not, is asked as it was. `test_a_visitor_who_has_no_station_is_not_said_to_be_nobody_aboard` in `tests/test_a_captains_notes.py` held that `say to Mr Murray welcome aboard` is refused with "has no station here"; 323 gives the word to the visitor, and the test holds that, and that the visitor is still not said to be nobody aboard. Both want a reader other than the builder.
+**What the same rule changed in a test.** `_say_as` in `tests/test_mends_120.py` looked for the line in the player's log alone; it looks in the log of each crewed hull now, since the brig's mate is written in the brig's. Nothing the truths 7-705 to 7-709 hold is changed: who is shown the words, and who is not, is asked as it was. What it protected: that the word is written once, with where it was said, and shown to those within hearing alone. Old and new, its last line:
+
+| Old | New |
+|---|---|
+| `return [e for e in w.log if e.kind == "person.spoke" and words in e.text][-1]` | `logs = [hull.log for hull in (w, *(v.crew for v in w.vessels.vessels if v.crew is not None))]`, and the same search over `logs` |
+
+**A test that fails by the mend, NOT changed, for the lead's word.** `test_a_visitor_who_has_no_station_is_not_said_to_be_nobody_aboard` in `tests/test_a_captains_notes.py` (fault 384) holds that `say to Mr Murray welcome aboard`, of a visitor nobody holds, is refused with "has no station here". Fault 323 asks that such a visitor can be spoken to, and the word is now said to the visitor: "The captain, on the quarterdeck, to Mr Bradley, the master (on the quarterdeck): welcome aboard". Proposed, for whoever rules: in place of its last line,
+
+```
+assert "Nobody aboard" not in said and "no station here" not in said, said
+assert f"to {mate.name}" in said and said.endswith("welcome aboard"), said
+```
+
+What it protected, that a visitor is never said to be nobody aboard, is held still.
 
 **The primer.** Chapter 19: "what is said is a log line everyone reads" was untrue from this hash on, and is now "What is said is a line of the log for those who heard it: a station that reads the log back finds the words it heard, said or was told, and none that were said out of its hearing."; and the hail of the deck is said to be "that of any station gone aloft" too. Chapter 20: three sentences on words put in the mouth of a person aboard another ship, aloft, or hailing. Chapter 26: a visitor nobody plays is found and spoken to by post and ship.
 
