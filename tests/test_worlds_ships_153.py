@@ -3,8 +3,12 @@ the owner's two long games of December 2026)."""
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
+from freesail.api.session import ship_factory
+from freesail.core import replay
 from freesail.crew.muster import name_lists
 from tests.test_knowledge import world_at
 
@@ -83,3 +87,54 @@ def test_a_man_of_war_hailed_names_the_service_of_her_nation_at_the_date(nation,
     assert "King" not in answer_by_table(w, x, "what cargo?") or nation == "Britain"
     # every nation that has a navy's word has a service's
     assert set(_table()["navy"]) <= set(_table()["service"])
+
+
+def _puts_to_sea(w, name: str) -> None:
+    order = f'ship: a corvette "{name}" of Britain at 49 30.3 N 5 30 W, bound for Falmouth'
+    assert w.world_order(order, "t").data["result"] == "done"
+    w.world_order(f'ship "{name}": intent bound for Falmouth', "t")
+    w.run(61)
+
+
+def _play(w) -> None:
+    w.submit("heave to")
+    _puts_to_sea(w, "X")
+    hers = w.vessels.find("X").crew.people.captain.name
+    w.world_order(f"say as {hers}: Is it you, Mr Pearce?", "t")
+    w.run(5)
+
+
+def _captain_of_x(w) -> str:
+    return w.vessels.find("X").crew.people.captain.name
+
+
+def test_truth_7_1174_a_an_older_game_keeps_the_people_it_was_played_with():
+    """Truth 7-1174 (a): a save from before the rule is replayed with the names of her type's file,
+    which its log and its orders have; a ship put on the sea after it has her nation's."""
+    w = world_at({"lat_deg": 49.5, "lon_deg": -5.5})
+    w.nations_names_from = 10**9  # played under a build before
+    _play(w)
+    was = _captain_of_x(w)
+    assert was.endswith(tuple(f" {n.split()[-1]}" for n in name_lists()["spanish"][1])), was
+    data = json.loads(json.dumps(w.save()))
+    assert data.pop("nations_names_from") is not None  # which that build did not write
+    again = replay.replay(data, ship_factory)
+    assert _captain_of_x(again) == was
+    assert [e.text for e in again.log] == [e.text for e in w.log]
+    # ...and the game that goes on from it, and its own save
+    _puts_to_sea(again, "Y")
+    third = replay.replay(json.loads(json.dumps(again.save())), ship_factory)
+    for game in (again, third):
+        y = game.vessels.find("Y").crew.people.captain.name
+        assert y.endswith(tuple(f" {n.split()[-1]}" for n in name_lists()["english"][1])), y
+        assert _captain_of_x(game) == was
+
+
+def test_a_game_of_this_build_replays_with_its_own_names():
+    w = world_at({"lat_deg": 49.5, "lon_deg": -5.5})
+    _play(w)
+    data = json.loads(json.dumps(w.save()))
+    assert data["nations_names_from"] == 0
+    again = replay.replay(data, ship_factory)
+    assert _captain_of_x(again) == _captain_of_x(w)
+    assert [e.text for e in again.log] == [e.text for e in w.log]

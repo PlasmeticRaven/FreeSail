@@ -449,7 +449,7 @@ The primer: chapter 11 (`steer <course>` and `full and by` while she fills away)
 
 ## Group G: the world's ships and what they say (527, 533)
 
-**527.** A ship put on the sea is manned with her nation's names where the nation has a list; else with her file's. The scenario's own ship keeps her file's. A checkpoint keeps the people it has; a replay of an older save names a foreign ship's company anew.
+**527.** A ship put on the sea is manned with her nation's names where the nation has a list; else with her file's. The scenario's own ship keeps her file's. A checkpoint keeps the people it has, and a ship that slept wakes with her own. A replay of an older save named a foreign ship's company anew, so that its log and its orders ("say as Captain Salvador") were of people not in it: the save has a mark now, the tick from which the rule holds (`World.nations_names_from`, as `wakes_below_from` is), and one without it is replayed with the names it was played with. A ship first met after that save has her nation's.
 
 **533.** Her answer to a hail takes her voyage from her captain's intent, where its ports are known, and from the goal she was put on the sea with where not.
 

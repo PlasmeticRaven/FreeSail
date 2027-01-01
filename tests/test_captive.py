@@ -180,7 +180,7 @@ def test_the_parole_asked_by_doctrine_in_the_captors_words_and_given_in_the_capt
     w, enemy = _struck_to_a_crewed_frigate()
     w.run(120)
     asked = _kinds(enemy.log, "prize.parole_asked")
-    assert len(asked) == 1 and asked[0].text.startswith("Captain Pope, in the cabin: Votre parole")
+    assert len(asked) == 1 and asked[0].text.startswith("Captain Goff, in the cabin: Votre parole")
     assert "Captain Bowen, your sword is returned you" in asked[0].text
     pris = P.prisoners_of(enemy.ship)
     assert pris.parole["Captain Bowen"] == "asked"

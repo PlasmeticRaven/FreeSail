@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from freesail.agents import tools
+from freesail.agents import kept, tools
 from freesail.agents.agent import OFFICER
 from freesail.core import replay
 from tests.test_clock_fault import _held
@@ -193,9 +193,13 @@ def test_an_older_save_with_two_holders_opens_with_the_one_last_given_it(last, t
     assert "you are relieved of it" in other.agent.notices[-1]
 
 
-def test_as_the_captain_goes_below_a_paused_officer_is_passed_over_for_the_next():
+@pytest.mark.parametrize("cannot", ["paused", "its model's door gone"])
+def test_as_the_captain_goes_below_an_officer_who_cannot_is_passed_over_for_the_next(cannot):
     w, first, _second = _two()
-    first.pause("the owner's word")
+    if cannot == "paused":
+        first.pause("the owner's word")
+    else:
+        kept.keep(first, True)
     assert "the deck is given to Mr Pascoe" in w.submit("go below").text
     assert _has_it(w) == [SECOND]
 

@@ -76,7 +76,9 @@ def _crew_of_her_nation(world: World) -> Any:
     from dataclasses import replace
 
     crew = world.ship.spec.crew
-    vessel = getattr(world, "vessel", None)
+    vessel, parent = getattr(world, "vessel", None), getattr(world, "parent", None)
+    if int(world.clock.tick) < int(getattr(parent, "nations_names_from", 0) or 0):
+        return crew  # a game played before the rule: her people are those its log names
     names = world.nations.names_list(str(vessel.nation)) if vessel is not None else ""
     return replace(crew, names=names) if names and names != crew.names else crew
 
