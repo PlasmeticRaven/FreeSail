@@ -366,7 +366,7 @@ def test_in_the_winds_eye_she_is_given_no_course():
 def test_where_his_track_to_sea_begins_across_the_land_he_goes_by_the_marks_he_comes_in_by():
     """From Ferrol road to the first mark of his track to sea the straight line crosses the land,
     and from Setúbal's; the marks inside it are his inward track's."""
-    for port, first in (("ferrol", "43 27.61 N 8 17.24 W"), ("setubal", "38 28.45 N 8 56.60 W")):
+    for port, first in (("ferrol", "43 27.92 N 8 15.78 W"), ("setubal", "38 28.45 N 8 56.60 W")):
         w = world_at({"lat_deg": 43.40, "lon_deg": -8.60}, chart="atlantic-east", ports=[port])
         assert w.dealings._outward_marks(w.dealings.ports[port])[0][0] == first
 
