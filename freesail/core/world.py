@@ -1927,6 +1927,12 @@ class World:
             from freesail.world.crews import mirror
 
             mirror(body, self.own, self.clock.ship_time.second == 0)
+        first = self.__dict__["_own"]
+        if self.own is not first:
+            # the director's sample where the game's first hull is gone and has no second of
+            # her own (carried fault 583, piece (a)): asked here, before the gates below,
+            # which a sea with no other sail and no crewed ship does not pass
+            self.vessels._director_in_a_hull_gone(self, first)
         if self._position is None or not any(v is not own for v in self.vessels.vessels):
             return
         if getattr(self.vessels, "crewed_ids", ()):
