@@ -922,8 +922,11 @@ def stationed_always(world: Any) -> bool:
 def _stationed(vessel: Any) -> bool:
     """Whether a person is stationed on her hull (a model's or the player's seat at one of
     her stations: `hull.agents`), the second rank of the cap's order (the design's 2.6)."""
+    from freesail.agents.agent import there
+
     hull = getattr(vessel, "crew", None)
-    return bool(getattr(hull, "agents", None)) if hull is not None else False
+    agents = (getattr(hull, "agents", None) or {}) if hull is not None else {}
+    return any(there(h) is not None for h in agents.values())
 
 
 def model_held(vessel: Any) -> bool:

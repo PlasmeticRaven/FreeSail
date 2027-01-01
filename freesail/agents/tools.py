@@ -484,6 +484,8 @@ def state(world: World, station: str) -> str:
     for agent in world.agents.values():
         if agent.station.name == DIRECTOR and station != DIRECTOR:
             continue  # a director you can see is not a director (spec M7b §6; package 50)
+        if getattr(agent, "awaited", False):
+            continue  # made ahead by a replay: nobody is there yet (`agent.there`)
         lines.append(f"The {agent.station.name}: {agent.agent.words()}.")
     return "\n".join(lines)
 

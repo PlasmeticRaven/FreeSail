@@ -178,3 +178,25 @@ def test_another_ships_own_log_while_she_sleeps_between_two_stations(play):
     assert crew.shape != "full"
     p.come("lookout", "X", ANOTHER)
     p.the_same_by_all_three_roads()
+
+
+@pytest.mark.parametrize(
+    "orders, station",
+    [
+        (("send for the first lieutenant",), "officer"),
+        (("send for the master",), "master"),
+        (("every glass then tell the surgeon all is well",), "master"),
+        (("go to the cabin", "send for the first lieutenant", "go to the quarterdeck"), "officer"),
+    ],
+)
+def test_the_captains_ordinary_orders_and_then_a_model_at_a_station(play, orders, station):
+    """Orders whose answers say where an officer is, or which stations may be told: given
+    before anybody is at the station, and a model comes to it ten minutes on."""
+    p = play()
+    for words in orders:
+        p.order(words)
+        p.d.tick(120)
+    p.d.tick(600)
+    p.come(station)
+    p.d.tick(60)
+    p.the_same_by_all_three_roads()
