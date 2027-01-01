@@ -50944,6 +50944,7 @@ three knots after twenty minutes and under 0.95 of that before noon.
 | `test_hands.py`, `test_settee.py`, all hands called until manned | `send_boat` | and `out_sweeps` | a watch is too few for 48 men |
 | `test_hands.py`, work that wants more than the schooner's watch | `back_anchor`, `cat_and_fish_anchor` | and `out_sweeps` | 48 by the file; the ship's own number when ordered |
 | `test_older_checkpoints.py`, what the load says of a kept save | no line of sweeps | the cutter's and the brig's are given theirs, and told of it | `core/gained.py` |
+| `test_checkpoint.py`, the lines said of a playtest save opened | 4 | 5 | the same |
 
 **The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
 table and above the section in their files; the men to a sweep are a judgement in every row, the
