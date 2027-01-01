@@ -20843,3 +20843,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
   - **(c) P2 IS YOURS, small, after the boats' files are named:** a boat with no ship is swamped by the same sea as any boat (today the tick skips her), and those in her are lost by name.
 - **Package 153's group A: the officer's reader's whole verdict (59): the one must (turning in) and five shoulds ruled for the successor** (in 296's entry).
 - Next free fault: 586. Next free truth: 7-1200.
+
+#### Nudge 906 (1 January 2027, 03:48 UTC): THE GLASS: NO MUST SO FAR FROM ITS SECOND READER; FAULT 577's CAUSE FOUND
+
+- **The chart's reader's early word on the glass (2207fc8e8): no must.** Tried: the 49 shipped scenarios two hours each, the same as the trunk's; 12 saves open by the checkpoint to the byte and go on the same; by their acts 9 replay the same and 3 part (where an order by the lookout's words now finds another, closer ship), each parting said by the loader, between which ticks; the lookout's own fresh words find their ship 456 times of 492, for 385 on the trunk, and none is lost. One edge: "distant six miles" goes to the one of two sails on one point that he judges at two leagues. Its verdict file within the hour; then it goes into the next stage.
+- **Package 148 has found the cause of carried fault 577** (a station made ahead in a replay by the transcript is read as held before it is seated): in 577's entry; its own hash after the long line's tip. Its counts on 564's successor: 635 of 635 in nineteen files.
+- **GitHub's check on the first merge (be0302cb0) at 03:47: five of six jobs green: all three Windows jobs, and Linux 1 and 2; Linux shard 0 still runs.** Stage 10 merges when it is green.
+- **For the ships session:** nothing new; nudge 905's three things stand.
+- Next free fault: 586. Next free truth: 7-1200.
