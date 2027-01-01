@@ -718,10 +718,11 @@ def _unbind_voice(world: Any, name: str, why: str) -> None:
 def _there(h: Any) -> Any:
     """The harness, if it is at its station NOW; None for one a replay has made ahead of its
     time (`Harness.awaited`, nudge 555). The one question of the seats (carried fault 577):
-    a replay by the transcript makes every station of the save at its beginning, each to be
-    seated where its door seated it, and in play nobody was there before that. Read as there,
-    it was refused a second seat as "held" by its own model, and stood down by an `unseat`
-    given before its door came."""
+    a replay by the transcript makes the stations of the save ahead (her own at its beginning;
+    another ship's when the first door comes aboard her), each to be seated where its door
+    seated it, and in play nobody was there before that. Read as there, it was refused a
+    second seat as "held" by its own model, stood down by an `unseat` given before its door
+    came, named as the owner's by a ship's `unseat`, and spent by the look before its door."""
     return None if h is None or getattr(h, "awaited", False) else h
 
 

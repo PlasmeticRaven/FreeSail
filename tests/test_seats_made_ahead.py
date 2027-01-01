@@ -1,7 +1,8 @@
 """Carried fault 577: a station a replay has made ahead of its time holds no seat yet.
 
-A replay by the transcript makes every station of the save at its beginning, each to be seated
-at the place its door seated it (package 138). Until then nobody is there, as nobody was in
+A replay by the transcript makes the stations of the save ahead (the player's ship's at its
+beginning; another ship's when the first door comes aboard her), each to be seated at the place
+its door seated it (package 138). Until then nobody is there, as nobody was in
 play: the deck's readers have asked so since nudge 555 (`Harness.awaited`). The seats did not:
 they asked only "is a harness there, and not released", and took the station made ahead for a
 model holding it. Two scenes parted by the transcript, and were right by the acts (which make
@@ -12,6 +13,10 @@ no station ahead):
 - **A seat nobody has filled, given up, and the seat's own model seated at that station by hand
   in the same second** (package 148's, by the test of 564's successor): the replay's `unseat`
   found the station made ahead and stood it down before its door came.
+
+Two more places in the seats asked the same, each with its scene here: the minute's look (a
+seat of hours spent before its door came) and a ship's `unseat` (a station named as the owner's
+before anybody was at it).
 
 No program of any maker is started and no model asked: the stations are doors of the tests'.
 """
