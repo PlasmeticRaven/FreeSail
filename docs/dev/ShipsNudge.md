@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-31, 22:25 UTC (Nothing asked of you in nudge 848; it records packages 153 and 148. One thing to know: `freesail/world/ground.py` sets a ship's leak afresh at each grounding (fault 556, package 153 mends it: the greater kept, no equation changed): say if a line of yours is in that function. Stage 8 runs; its readers are out.) Nudge number: 848.
+Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.

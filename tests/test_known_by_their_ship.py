@@ -262,7 +262,10 @@ def test_out_of_his_ship_in_her_boat_a_captain_still_knows_the_letters_left_in_h
     assert went.kind != "order.rejected", went.text
     said = w.submit("read the letter").text
     assert "there is no letter that you know of" not in said, said
-    assert "names two letters" in said and said.split("): ", 1)[1] == on_deck, said
+    assert "names two letters" in said, said
+    # the same two as on his own deck, each place now said with his ship, whose deck he is off
+    assert "for Rochefort" in said and "from the consul" in said, said
+    assert "'s cabin" in said and "'s hold" in said and "in the cabin" in on_deck, (said, on_deck)
 
 
 def test_on_a_visit_to_another_ship_a_captain_still_knows_the_letters_left_in_his_own():
@@ -279,7 +282,10 @@ def test_on_a_visit_to_another_ship_a_captain_still_knows_the_letters_left_in_hi
     assert str(knowledge.players_person(w).hull) == nancy, "he never came aboard the Nancy"
     said = w.submit("read the letter").text
     assert "there is no letter that you know of" not in said, said
-    assert "names two letters" in said and said.split("): ", 1)[1] == on_deck, said
+    assert "names two letters" in said, said
+    # the same two as on his own deck, each place now said with his ship, whose deck he is off
+    assert "for Rochefort" in said and "from the consul" in said, said
+    assert "'s cabin" in said and "'s hold" in said and "in the cabin" in on_deck, (said, on_deck)
 
 
 def test_what_a_man_keeps_goes_with_him_when_he_changes_his_ship():
@@ -378,3 +384,117 @@ def test_the_doubt_of_a_thing_given_to_a_man_asks_which_ships_man():
     assert "would cross between the ship and Brest" in (
         WO._doubt_thing_moved(w, letter, ours) or ""
     )
+
+
+# ---------------------------------------------------------------------------
+# the second successor: the list and the count are one list; a move is finished by the ship a
+# man is IN; a place aboard is said with its ship
+# ---------------------------------------------------------------------------
+
+OUR_TWO = (
+    'aboard: a letter for Rochefort, on the cabin table, sealed: "R."',
+    'aboard: a letter from the consul to the captain, in the hold: "C."',
+)
+HER_TWO = (
+    'aboard the Nancy: a letter for Lisbon, on the cabin table, sealed: "L."',
+    'aboard the Nancy: a letter from the agent to the master, in the hold: "A."',
+)
+OURS_BY_NAME = ("for Rochefort", "from the consul")
+HERS_BY_NAME = ("for Lisbon", "from the agent")
+
+
+def _two_letters_in_each(first: str):
+    """Two letters lying in each ship, in nobody's hand; `first` says whose were made first."""
+    w = T._made()
+    for words in (*OUR_TWO, *HER_TWO) if first == "ours" else (*HER_TWO, *OUR_TWO):
+        assert w.world_order(words).data.get("result") == "done", words
+    return w
+
+
+def _named_in(text: str) -> tuple[list[str], list[str]]:
+    return [n for n in OURS_BY_NAME if n in text], [n for n in HERS_BY_NAME if n in text]
+
+
+@pytest.mark.parametrize("first", ["ours", "hers"])
+def test_the_first_and_the_second_are_counted_in_the_list_he_was_shown(first):
+    """The play reader's must on 5a1cf7c8. On our own deck `read the letter` names OUR two, "the
+    first" and "the second"; and `the first letter`, `the second letter`, for read, open, take
+    and give, are each the letter that list named so, whichever ship's letters were made first.
+    The count ran over every ship's: with hers made first, "the first letter" was the Nancy's."""
+    w = _two_letters_in_each(first)
+    shown = w.submit("read the letter").text
+    assert _named_in(shown) == (list(OURS_BY_NAME), []), shown
+    order = sorted(OURS_BY_NAME, key=shown.index)  # as the list named them
+    lt = w.people.find("the first lieutenant").name
+    for nth, name in zip(("first", "second"), order, strict=True):
+        for said_as in (
+            f"read the {nth} letter",
+            f"open the {nth} letter",
+            f"take the {nth} letter",
+            f"give the {nth} letter to {lt}",
+        ):
+            answer = w.submit(said_as).text
+            ours, hers = _named_in(answer)
+            assert ours == [name] and hers == [], (first, said_as, answer)
+
+
+@pytest.mark.parametrize("first", ["ours", "hers"])
+def test_in_his_boat_the_count_is_of_his_own_ships_list_still(first):
+    w = _two_letters_in_each(first)
+    assert w.submit("go to the boat").kind != "order.rejected"
+    shown = w.submit("read the letter").text
+    assert _named_in(shown) == (list(OURS_BY_NAME), []), shown
+    order = sorted(OURS_BY_NAME, key=shown.index)
+    for nth, name in zip(("first", "second"), order, strict=True):
+        answer = w.submit(f"read the {nth} letter").text
+        assert _named_in(answer) == ([name], []), (first, nth, answer)
+
+
+def test_on_a_visit_the_list_says_whose_cabin_and_the_count_is_of_that_list():
+    """Aboard the Nancy, our captain is told of his own two and of hers, each place said with
+    its ship where it is not the deck he stands on (two letters lay "on the table in the cabin",
+    in two cabins: the play reader's should); and `the first letter` is the first of THAT
+    list."""
+    from freesail.world import knowledge
+
+    w = _two_letters_in_each("hers")
+    assert w.submit("send the boat to the Nancy with the captain").kind != "order.rejected"
+    nancy = str(w.vessels.find("Nancy").id)
+    for _ in range(80):
+        if str(knowledge.players_person(w).hull) == nancy:
+            break
+        w.run(60)
+    assert str(knowledge.players_person(w).hull) == nancy
+    shown = w.submit("read the letter").text
+    named = sorted(OURS_BY_NAME + HERS_BY_NAME, key=lambda n: shown.find(n))
+    assert all(n in shown for n in named), shown
+    assert "on the table in the cabin" in shown, shown  # hers, where he stands
+    assert "'s cabin" in shown and "'s hold" in shown, shown  # ours, said with our ship
+    first = w.submit("read the first letter").text
+    assert [n for n in OURS_BY_NAME + HERS_BY_NAME if n in first] == [named[0]], (shown, first)
+
+
+@pytest.mark.parametrize("how", ["foundered", "her voyage over"])
+def test_a_man_of_a_ship_that_is_gone_comes_when_he_is_sent_for(how):
+    """The door's reader's must. The Nancy's mate aboard us and the Nancy gone. The captain, in
+    his cabin, sends for him: he COMES, a minute on, and `where is` says so; sent for again he
+    is "in the cabin already", not "sent for already". A move was finished by the list of his
+    own ship's people, and she was gone: he was answered and never came, for good."""
+    w, hull, mate = _mate_aboard_us()
+    if how == "foundered":
+        with w.as_hull(hull):
+            hull.water._founder(WaterState(), w.clock.tick)
+        w.run(70)
+    else:
+        assert w.vessels.find("Nancy").put_out()
+        w.run(130)
+    assert str(hull.id) not in w.hulls and mate.hull == w.players.id
+    assert w.submit("go to the cabin").kind != "order.rejected"
+    w.run(90)
+    sent = w.submit(f"send for {mate.name}")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(90)
+    assert mate.where == "cabin" and mate.pending is None, (mate.where, mate.pending)
+    assert "in the cabin" in w.submit(f"where is {mate.name}").text
+    again = w.submit(f"send for {mate.name}").text
+    assert "sent for already" not in again and "in the cabin already" in again, again

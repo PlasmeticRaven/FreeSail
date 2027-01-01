@@ -3060,6 +3060,15 @@ def _drop_course_pending(ship: Ship) -> None:
         extra.pop("course_pending", None)
 
 
+def _a_routines_order(ship: Ship) -> bool:
+    """Whether the order in hand is a standing order's firing and nobody's own word (its actor,
+    kept on the ship while its handler runs: `core.world.ORDER_ACTOR`)."""
+    from freesail.core.world import ORDER_ACTOR
+
+    actor = str((getattr(ship, "extra", None) or {}).get(ORDER_ACTOR) or "")
+    return actor.lower().startswith("standing order")
+
+
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     dyn = ship.dyn
     mods = order.modifiers
@@ -3157,6 +3166,17 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         from freesail.orders.navigation import judge_course
 
         towed = boat_orders.in_tow(ship)
+        if towed is not None and _a_routines_order(ship):
+            # ...but only by the word of whoever commands her. A ROUTINE of the standing orders
+            # that trims the helm for her sails ("keep her full": bear away a point when the
+            # wind draws ahead) has nothing to keep full while her boat tows her, and is not
+            # carried out: it turned the boat off the bearing she had been ordered, on a tow
+            # toward the wind, which is what a tow is for (player A's must on e701175a)
+            now = units.format_heading(float(ship.extra["tow"]["bearing_rad"]))
+            raise OrderError(
+                f"She is in tow of her boat, to the {now}: the helm follows the boat, and a "
+                "standing order does not turn her. A course given by whoever commands her does."
+            )
         if towed is not None:
             # in tow of her boat a course is the boat's bearing, as the tow's own order gives
             # it, and is not weighed against the wind: the boat pulls where she is told

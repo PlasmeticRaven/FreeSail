@@ -781,6 +781,24 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
     return seat
 
 
+def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None, bool]:
+    """A door has taken the station of this seat: THE ONE RULE of what that does to the seat's
+    budget (carried fault 547; package 152's keeping of a station calls it too). A FIRST taking
+    admits (`admit`): the budget is counted from here. A station TAKEN AGAIN UNDER THE SEAT IT
+    HAD (the door went and came again, or the game was saved and read again) is counted on
+    from where it stood: no second admission, nothing written into the save, no seat of the
+    voyage counted. Until this rule a seat that was not a command-line door's was admitted
+    anew at every taking, and its samples or its hours began whole again: the owner's key
+    spent past the budget the director gave. Returns the seat (None where there is none) and
+    whether it was taken again."""
+    seat = _seats(world).get(key)
+    if seat is None:
+        return None, False
+    if seat.get("admitted") is not None:
+        return seat, True
+    return admit(world, key, samples_at), False
+
+
 def admitted_again(world: Any, entry: dict[str, Any]) -> None:
     """A replay gives the admission again (`core.replay`), as it was."""
     key = str(entry.get("seat") or "")

@@ -110,6 +110,10 @@ def test_514_a_boat_pulling_for_a_ship_is_recalled_and_her_people_are_aboard_aga
     assert e.kind == "boat.returning", e.text
     assert e.text.startswith("The launch recalled from her errand to the Juno: she pulls back")
     assert "pulling back to the ship" in w.readings.words("boat")
+    # nobody is to be landed or fetched any more: the lists are the boat's record, and a save
+    # made now holds them (player A's plant, which no test caught)
+    boat = w.dealings.boat
+    assert (boat.landing, boat.landing_of, boat.fetching, boat.fetching_of) == ((), (), (), ())
     again = w.submit("call the boat back")
     assert again.kind == "order.rejected" and "is recalled and is pulling back" in again.text
     since = len(w.log)
@@ -160,3 +164,23 @@ def test_514_a_hail_of_her_own_boat_is_answered_with_what_serves():
         ) in e.text, e.text
     deck = w.submit("hail the deck there")
     assert "A hail is the lookout's, from the masthead, unless it names a sail" in deck.text
+
+
+def test_514_a_boat_gone_for_the_shore_is_said_where_she_is_and_is_not_recalled():
+    """At anchor in Carrick Road with the boat sent ashore, `recall the boat` said "No boat of
+    hers is away" while `the boat` said she was (player A's verdict on the stack). She is said
+    where she is, and that she is not called back from it; she goes on."""
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD)
+    assert w.submit("send the boat ashore").kind != "order.rejected"
+    w.run(120)
+    where = w.readings.words("boat")
+    assert where.startswith("the launch away "), where
+    e = w.submit("recall the boat")
+    assert e.kind == "order.rejected", e.text
+    assert (
+        f"The {where[4:]}: she is not recalled from that, and comes back when it is done." in e.text
+    ), e.text
+    assert "No boat of hers is away" not in e.text
+    assert w.dealings.boat.away and w.readings.words("boat") == where

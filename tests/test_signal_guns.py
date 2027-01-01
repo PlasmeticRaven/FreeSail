@@ -474,3 +474,67 @@ def test_a_signal_in_fog_is_heard_by_the_guns_fired_and_by_no_others(how, loose)
     else:
         assert h.guns_fired == 0 and len(unfired) == 1
         assert heard() == []
+
+
+@pytest.mark.parametrize("load, fired", [("BLANK", 4), ("ROUND", 0)])
+def test_a_signals_gun_is_fired_from_a_blank_cartridge_and_never_from_shot(load, fired):
+    """The owner, 27 December 2026: "every gun cast loose is loaded, and if I fire a gun, it is
+    loaded right away, so no gun can ever be not loaded". A blank cartridge is powder alone, which
+    is what a signal's gun is fired with; a gun with shot in it fires none, as before."""
+    w = _frigate(22)
+    w.run(5)
+    for g in w.ship.guns.values():
+        g.cast_loose, g.loaded = True, G.Charge[load]
+    before = _loads(w)
+    w.submit("make the signal to tack")  # four guns and two lights, one over the other
+    w.run(150)
+    h = next(h for h in S.player_locker(w).flying if h.book == "night")
+    assert h.guns_fired == fired
+    assert _loads(w) == before
+    assert len([e for e in w.log if e.kind == "signal.unfired"]) == (0 if fired else 1)
+
+
+@pytest.mark.parametrize(
+    "miles, lantern, read",
+    [(0.5, True, True), (1.9, True, True), (1.9, False, False), (3.6, True, False)],
+    ids=(
+        "within her hull's loom",
+        "by her lantern alone",
+        "no light shown",
+        "past a light's reach",
+    ),
+)
+def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read):
+    """The owner's cruise of 27 December 2026: by night, beyond a mile, a ship is made out by her
+    lantern alone, a light and no sail, and the lookout read signals from a sail alone: a consort's
+    captain standing by for "a signal seen" slept on at a mile and a third. Her signal is read as
+    far as her light carries, and not where she shows none."""
+    from freesail import units
+    from freesail.world.geo import destination
+    from tests.test_brains import put
+    from tests.test_known_truths import CUTTER, _sea_at
+
+    w = _sea_at(
+        49.5,
+        -5.5,
+        CUTTER,
+        datetime(1805, 6, 12, 23, 0),
+        climatology=True,
+        sky={"weather": "clear", "visibility": "the horizon"},
+        crewed={"cap": 1},
+    )
+    off = destination(w.position, 90.0, miles * units.NAUTICAL_MILE)
+    at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
+    words = "bound for Falmouth"
+    consort = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
+    w.run(60)
+    assert consort.crew is not None
+    w.submit("heave to")
+    consort.crew.submit("heave to")
+    if lantern:
+        w.submit("hoist the stern lantern")
+    began = len(consort.crew.log)
+    w.submit("make the signal to tack")
+    w.run(420)
+    kinds = [e.kind for e in consort.crew.log[began:] if e.kind in ("signal.seen", "signal.read")]
+    assert kinds == (["signal.seen", "signal.read"] if read else [])

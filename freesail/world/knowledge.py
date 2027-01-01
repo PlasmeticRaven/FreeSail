@@ -296,6 +296,8 @@ REACH: dict[str, str] = {
     "company.taken_off": "aboard",
     "company.went": "aboard",
     "company.asked": "aboard",
+    "company.lost": "aboard",
+    "company.gone": "aboard",
     "ground.kedge_home": "deck",
     "ground.master": "deck",
     "spar.carried_away": "wakes",
