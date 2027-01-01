@@ -38,8 +38,8 @@ session opening with the consent conversation; a no on record stays a refusal.
 
 7. **A session ended of itself with its seat given again, and the grace** (carried fault 548,
    the door's reader's; its section below): a stale session that no longer runs has its launch
-   given up; and a session stopped while another seat waits for its station is given no time
-   to end of itself.
+   given up; a session stopped while another seat waits for its station is given no time
+   to end of itself; and the new seat's session is not started while the old one still runs.
 
 No program of any maker is started by any test here: the door's program is the stand-in of
 `tests/test_claude_door.py`, a script of the tests' own.
@@ -280,7 +280,8 @@ def test_the_doors_own_switch_is_off_until_the_owner_sets_it_and_says_so(directe
     assert not d.harbour.doors
     (told,) = d.told
     assert "No door was started for your seat" in told and "has not enabled" in told
-    assert "The seat is still held. Unseat it before trying again." in told
+    assert "The seat is still held. 'seat again: watcher' has a fresh session started" in told
+    assert told.endswith("'unseat:' gives the seat up.")
 
 
 def test_a_switch_that_is_no_yes_or_no_is_refused_by_the_settings(tmp_path):
@@ -868,7 +869,8 @@ def test_a_no_put_on_record_after_the_order_starts_no_session(directed_harbour):
     (told,) = d.told
     assert "No door was started for your seat" in told
     assert seats.NO_YES_WORDS.format(model=ASKED) in told
-    assert "The seat is still held. Unseat it before trying again." in told
+    assert "The seat is still held. 'seat again: watcher' has a fresh session started" in told
+    assert told.endswith("'unseat:' gives the seat up.")
 
 
 def test_a_yes_whose_drill_was_not_passed_is_not_told_as_ended_without_a_yes():
@@ -1109,14 +1111,16 @@ def test_a_seated_director_is_told_when_the_owner_turns_a_doors_switch(
     assert told == []
     keep("codex", True)
     assert told == [
-        harbour_mod._SWITCHED_ON_WORDS.format(door="its first command-line agent", via="codex")
+        harbour_mod._SWITCHED_ON_WORDS.format(
+            door="the harbour's first command-line agent", via="codex"
+        )
     ]
     assert "add 'via codex' to a seat order" in told[0]
     keep("codex", True)
     assert len(told) == 1
     keep("codex", False)
     assert told[1] == harbour_mod._SWITCHED_OFF_WORDS.format(
-        door="its first command-line agent", via="codex"
+        door="the harbour's first command-line agent", via="codex"
     )
     # the second door's switch turns nothing on here: its program is not found, so no seat
     # would be started, and the director is not told that it may ask
@@ -1202,3 +1206,36 @@ def test_a_session_is_given_no_time_to_end_of_itself_where_another_seat_waits_fo
     grace = harbour_mod.SEAT_DOOR_GRACE_S
     assert (grace in waits) is (not given_again), waits
     assert not first.running
+
+
+def test_a_seat_given_again_at_a_station_waits_for_the_old_session_to_end_before_its_own_starts(
+    directed_harbour, monkeypatch
+):
+    """The view's reader's plant that no test caught: with the wait taken out of the tending,
+    the second seat's session was started while the first still ran, and every test passed.
+    Here the first session's stop is held back by the test: the second seat is held, the
+    harbour tends as often as it likes, and no second session is started and no failure told;
+    the stop let go and ended, the next tending starts it."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    asked = d.s.hold_the_stop()
+    ended.unseat()
+    assert d.order().data.get("result") == "done"  # seat 2, at the same station
+    d.s.seen_at.unlink(missing_ok=True)
+    told = len(d.told)
+    d.tend()
+    assert asked.wait(LINE_WAIT_S)  # the first session's stop is asked, and held
+    for _ in range(5):
+        d.tend()
+    assert first.running and list(d.harbour.doors.values()) == [first]
+    assert d.told[told:] == [] and not d.s.seen_at.exists()
+    d.s.stops[-1].set()  # the stop let go
+    ended.stopped()
+    assert not first.running
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second is not first and second.seat_number == 2
+    assert not any("No door was started" in t for t in d.told), d.told

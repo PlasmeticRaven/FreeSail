@@ -661,6 +661,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.agents.remote.Desk",
         "freesail.agents.remote.GameClient",
         "freesail.agents.remote.Seat",
+        "freesail.agents.remote._Word",
         "freesail.ui.console.Console",
         "freesail.ui.console.Console.run_interactive.<locals>.OrdersCompleter",
         "freesail.ui.console.FaultKeeper",

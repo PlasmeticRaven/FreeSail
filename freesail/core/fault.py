@@ -414,7 +414,8 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
             h._acts_last = state
         for act, reason, by, final in lefts:
             if act == "leave" and h.agent.released:
-                act = "left_after"
+                h.write_left_after(reason, by, final)
+                continue
             h.door_act(act, reason, by, final=final)
     except Exception:
         # not held again, whatever comes; and what it left by is kept on the game too, of the last

@@ -18,6 +18,7 @@ from test_kept_seat import BRIEF, OFFICER, Seated, read_whole  # noqa: E402
 from test_mcp_server import WEIGHTS, Game, frigate_world  # noqa: E402
 
 from freesail.agents import consent, remote  # noqa: E402
+from freesail.agents import harness as harness_mod  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
 from freesail.agents.fake import Fake  # noqa: E402
@@ -764,6 +765,258 @@ def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path,
         GameClient("http://localhost:8000", at, http=s.g.http).station(WEIGHTS, "mcp")
     gone = {n for n, h in s.g.driver.world.agents.items() if h.agent.released}
     assert gone == {OFFICER if who == "the officer" else "captain"}
+
+
+def _asked_for(g: Game, at: str, yes: bool = True) -> M.Bridge:
+    """A station asked for by a new program of the model, which says yes where it is asked."""
+    client = GameClient("http://localhost:8000", at, http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    for tool, args in (
+        ("answer", {"text": "Yes." if yes else "No."}),
+        ("library", {"topic": "primer 6", "section": "watches"}),
+        ("journal", {"note": "The drill: a line in the journal."}),
+        ("stand_by", {"until": "eight bells"}),
+    ):
+        if b.phase == remote.CONSENT:
+            b.serve(tool, args)
+    return b
+
+
+def _met(g: Game, at: str) -> str:
+    """How a new program of the model is met at a station, and no answer given."""
+    client = GameClient("http://localhost:8000", at, http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    return b.phase
+
+
+def _written(h) -> list[str]:
+    return [e["door"] for e in h.transcript if e.get("door") in ("leave", "left_after")]
+
+
+AGAIN_KEPT = "now kept as your own withdrawal: the consent question is put again before"
+KEPT = "already kept as your own withdrawal."
+
+
+@pytest.mark.parametrize("how", ["opt_out", "the token"])
+def test_a_leaving_that_is_kept_already_is_not_written_again(s, how):
+    """The door's reader (1 January 2027): a leaving answered with a yes at another station was
+    written at each asking after it, as an act that did nothing; and so was one said again with
+    the question waiting. One for good, said after the plain one, is a new leaving."""
+    s.b.serve(*WAYS[how])
+    first = _written(s.h)
+    assert KEPT in s.b.serve(*WAYS[how]) and _written(s.h) == first
+    assert _asked_for(s.g, "captain").phase == remote.STATION
+    assert [x.asked for x in s.h.agent.leavings] == [consent.YES]
+    for _ in range(2):
+        GameClient("http://localhost:8000", "captain", http=s.g.http).station(WEIGHTS, "mcp")
+    assert _written(s.h) == first and len(s.h.agent.leavings) == 1
+    assert "for good" in s.b.serve(*WAYS["opt_out for good"])
+    assert _written(s.h) == [*first, "left_after"] and s.h.agent.leavings[-1].final
+    assert "withdrawal, for good." in s.b.serve(*WAYS["opt_out for good"])
+    with pytest.raises(GameError, match="for good"):
+        GameClient("http://localhost:8000", "captain", http=s.g.http).station(WEIGHTS, "mcp")
+    assert _written(s.h) == [*first, "left_after"]
+
+
+@pytest.mark.parametrize("how", ["opt_out", "the token"])
+@pytest.mark.parametrize("clock", ["the same tick", "a minute on"])
+@pytest.mark.parametrize("then", ["stands down", "leaves too", "is there still"])
+def test_a_leaving_said_after_a_yes_is_a_new_one(s, tmp_path, then, clock, how):
+    """Carried fault 627: left plainly, seated at another station by its yes, and its first chat
+    says again that it leaves. It was told that its leaving was kept already, nothing was written,
+    and the yes before that word seated it at both stations. It is asked, once, and its save says
+    so by every road."""
+    s.b.serve(*WAYS[how])
+    captain = _asked_for(s.g, "captain")
+    assert captain.phase == remote.STATION
+    if clock == "a minute on":
+        s.g.driver.tick(60)
+    if then == "stands down":
+        captain.serve("stand_down", {"note": "All well."})
+    elif then == "leaves too":  # and is asked of that one, and says yes, and stands down
+        captain.serve(*WAYS["opt_out"])
+        _asked_for(s.g, "captain").serve("stand_down", {"note": "All well."})
+    if clock == "a minute on":
+        s.g.driver.tick(60)
+    first = _written(s.h)
+    assert AGAIN_KEPT in s.b.serve(*WAYS[how])
+    assert KEPT in s.b.serve(*WAYS[how])
+    assert _written(s.h) == [*first, "left_after"]
+    assert [x.asked for x in s.h.agent.leavings] == [consent.YES, ""]
+    path = tmp_path / "after.json"
+    replay.save_to_file(s.g.world, path)
+    for road in ("the checkpoint", "BY_TRANSCRIPT", "BY_ACTS"):
+        if road == "the checkpoint":
+            w, report = replay.load_report(path, ship_factory)
+            assert report.how == "checkpoint", report.words
+        else:
+            w = replay.replay(replay.load_file(path), ship_factory, road=getattr(replay, road))
+        assert w.agents[OFFICER].agent.leavings == s.h.agent.leavings, road
+        assert all(harness_mod.seating(w, at, WEIGHTS).ask_again for at in ("captain", OFFICER))
+        assert w.log.digest() == s.g.world.log.digest(), road
+    at = OFFICER if then == "is there still" else "captain"
+    assert _met(s.g, at) == remote.CONSENT
+    assert _asked_for(s.g, at).phase == remote.STATION
+    for _ in range(2):  # answered: not put again, and not written again
+        GameClient("http://localhost:8000", at, http=s.g.http).station(WEIGHTS, "mcp")
+    assert harness_mod.seating(s.g.world, "captain", WEIGHTS).ask_again is False
+    assert len(s.h.agent.leavings) == 2
+
+
+def test_a_leaving_said_again_after_a_no_puts_no_question(s):
+    """A no is held to: the same word once more changes nothing, and nobody is asked for it."""
+    s.b.serve(*WAYS["opt_out"])
+    assert _asked_for(s.g, "captain", yes=False).phase != remote.STATION
+    first = _written(s.h)
+    assert KEPT in s.b.serve(*WAYS["opt_out"])
+    assert _written(s.h) == first and [x.asked for x in s.h.agent.leavings] == [consent.NO]
+    assert not harness_mod.seating(s.g.world, "captain", WEIGHTS).ask_again
+
+
+DRILL = (
+    ("library", {"topic": "primer 6", "section": "watches"}),
+    ("journal", {"note": "The drill: a line in the journal."}),
+    ("stand_by", {"until": "eight bells"}),
+)
+
+
+@pytest.mark.parametrize("answer", ["Yes.", "No."])
+@pytest.mark.parametrize("when", ["at one tick", "a minute apart", "with the question open"])
+@pytest.mark.parametrize("first", ["the officer's", "the captain's"])
+def test_one_answer_is_for_every_leaving_said_before_it(s, tmp_path, first, when, answer):
+    """The door's reader (carried faults 627 and 634): a model of two stations left both, and was
+    asked once. Its yes met an error, its no was not held to: the answer was written beside one."""
+    captain = _asked_for(s.g, "captain")
+    assert captain.phase == remote.STATION
+    chats = [s.b, captain] if first == "the officer's" else [captain, s.b]
+    at = (OFFICER, "captain") if first == "the officer's" else ("captain", OFFICER)
+    chats[0].serve(*WAYS["opt_out"])
+    if when == "at one tick":
+        chats[1].serve(*WAYS["opt_out"])
+    elif when == "a minute apart":
+        s.g.driver.tick(60)
+        chats[1].serve(*WAYS["opt_out"])
+    client = GameClient("http://localhost:8000", at[0], http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    assert b.phase == remote.CONSENT
+    if when == "with the question open":
+        s.g.driver.tick(60)
+        chats[1].serve(*WAYS["opt_out"])
+    b.serve("answer", {"text": answer})
+    for call in DRILL:
+        if b.phase == remote.CONSENT:
+            b.serve(*call)
+    assert (b.phase == remote.STATION) is (answer == "Yes.")
+    for name in (at[1], at[0], at[1]):  # not asked again, at either
+        assert not harness_mod.seating(s.g.world, name, WEIGHTS).ask_again
+        if answer == "No.":
+            assert _met(s.g, name) not in (remote.CONSENT, remote.STATION)
+    if answer == "Yes.":
+        assert _met(s.g, at[1]) == remote.STATION
+    path = tmp_path / "answered.json"
+    replay.save_to_file(s.g.world, path)
+    for road in ("BY_TRANSCRIPT", "BY_ACTS"):
+        w = replay.replay(replay.load_file(path), ship_factory, road=getattr(replay, road))
+        assert w.log.digest() == s.g.world.log.digest(), road
+        for name in at:
+            assert w.agents[name].agent.leavings == s.g.world.agents[name].agent.leavings, road
+
+
+@pytest.mark.parametrize("where", ["the station it left", "another that it holds"])
+def test_a_leaving_said_while_the_drill_goes_on_is_after_the_yes(s, where):
+    """The yes is said and the drill is not over, and another chat of the model's says that it
+    leaves: that word is after the yes, which seats nobody, and the model is told so and asked."""
+    captain = _asked_for(s.g, "captain")
+    other = s.b if where == "the station it left" else captain
+    s.b.serve(*WAYS["opt_out"])
+    client = GameClient("http://localhost:8000", OFFICER, http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None, ask_again=True)
+    b.serve("state", {})
+    b.serve("answer", {"text": "Yes."})
+    assert b.phase == remote.CONSENT  # the drill
+    said = other.serve(*WAYS["opt_out"])
+    if where == "the station it left":
+        assert AGAIN_KEPT in said and KEPT in other.serve(*WAYS["opt_out"])
+    for call in DRILL:
+        told = b.serve(*call)
+    assert b.phase == M.STOPPED and s.h.agent.released
+    assert "left this game by its own word, and the consent question is put again" in told
+    assert _met(s.g, OFFICER) == remote.CONSENT
+    assert _asked_for(s.g, OFFICER).phase == remote.STATION
+    assert not harness_mod.seating(s.g.world, OFFICER, WEIGHTS).ask_again
+
+
+def test_a_leaving_after_a_yes_that_the_owner_asked_for_is_a_new_one(s):
+    """Answered with a no, which is kept beside the leaving; then the owner asks again, and it is
+    a yes, on record and beside no leaving. What is said after it is a new leaving all the same."""
+    s.b.serve(*WAYS["opt_out"])
+    _asked_for(s.g, "captain", yes=False)
+    client = GameClient("http://localhost:8000", "captain", http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None, ask_again=True)
+    b.serve("state", {})
+    assert b.phase == remote.CONSENT
+    b.serve("answer", {"text": "Yes."})
+    assert _asked_for(s.g, "captain").phase == remote.STATION
+    assert [x.asked for x in s.h.agent.leavings] == [consent.NO]
+    assert AGAIN_KEPT in s.b.serve(*WAYS["opt_out"])
+    assert harness_mod.seating(s.g.world, "captain", WEIGHTS).ask_again
+
+
+@pytest.mark.parametrize("how", ["opt_out", "the token"])
+def test_a_save_between_the_yes_and_the_second_leaving_hears_it(s, tmp_path, how):
+    """The desk tells the two apart: the save has the first, answered with a yes, and not the
+    second; opened after it, the model is asked there, once."""
+    (tmp_path / "saves").mkdir(exist_ok=True)
+    s.b.serve(*WAYS[how])
+    waiting = tmp_path / "saves" / "waiting.json"
+    replay.save_to_file(s.g.world, waiting)
+    _asked_for(s.g, "captain").serve("stand_down", {"note": "All well."})
+    between = tmp_path / "saves" / "between.json"
+    replay.save_to_file(s.g.world, between)
+
+    def opened(path: Path):
+        choice = {"load": str(path), "lose_unsaved": True}
+        assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
+        return s.g.driver.world.agents[OFFICER]
+
+    h = opened(between)  # nothing said since: its yes stands, and nothing is written
+    assert _met(s.g, "captain") == remote.STATION and len(h.agent.leavings) == 1
+    opened(waiting)  # said again where the question waits still: after the other save's yes
+    assert KEPT in s.b.serve(*WAYS[how]).replace(AGAIN, "")
+    for path in (between, waiting, between):
+        h = opened(path)
+        assert _met(s.g, "captain") == remote.CONSENT, path
+        assert _asked_for(s.g, "captain").phase == remote.STATION
+        n = len(h.agent.leavings)
+        for _ in range(2):
+            GameClient("http://localhost:8000", "captain", http=s.g.http).station(WEIGHTS, "mcp")
+        assert len(h.agent.leavings) == n
+
+
+@pytest.mark.parametrize("road", ["the checkpoint", "BY_TRANSCRIPT", "BY_ACTS"])
+def test_a_save_with_an_act_that_did_nothing_is_opened_as_it_was_played(s, tmp_path, road):
+    """A game from before carried fault 627: the second word is in the save as an act without the
+    mark, which did nothing. It does nothing still, and the yes seats its model, as it did; said
+    once more in the opened game, it is heard."""
+    s.b.serve(*WAYS["opt_out"])
+    _asked_for(s.g, "captain").serve("stand_down", {"note": "All well."})
+    said = s.h.door_act("left_after", "Enough.", "the opt_out tool")
+    assert KEPT in said and "note" not in s.h.transcript[-1]
+    s.g.driver.tick(60)
+    path = tmp_path / "older.json"
+    replay.save_to_file(s.g.world, path)
+    digest, leavings = s.g.world.log.digest(), s.h.agent.leavings
+    g = _started_again(s, tmp_path, path, road)
+    h = g.driver.world.agents[OFFICER]
+    assert len(leavings) == 1 and h.agent.leavings == leavings
+    assert g.driver.world.log.digest() == digest
+    assert _met(g, "captain") == remote.STATION
+    s.b.serve(*WAYS["opt_out"])
+    assert [x.asked for x in h.agent.leavings] == [consent.YES, ""]
+    assert harness_mod.seating(g.driver.world, OFFICER, WEIGHTS).ask_again
 
 
 def test_a_leaving_is_not_laid_to_the_model_that_was_there_before(s, tmp_path):
