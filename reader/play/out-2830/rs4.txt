@@ -1,0 +1,70 @@
+== smack-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+        words : ["The checkpoint was written by another build (m8a, rules 43148b6cac0bfc41) and is read by this one (m8a, rules 7c961253c1c51262): the game goes on from where it was saved, under this build's rules.", "This game was saved before every boat of a ship could be taken as a vessel: every boat of the Bess can be now ('the boats' lists them)."]
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== smack-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== merchant-brig-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== merchant-brig-errand: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+     by transcript tick 840 same
+     by acts tick 840 same
+== merchant-brig-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+     by transcript tick 840 same
+     by acts tick 840 same
+== merchant-brig-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262).", "The log shown is the Bess's jolly boat's, the ship followed at the save's end."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== corvette-20-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== corvette-20-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== frigate-36-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== frigate-36-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+     by transcript tick 840 same
+     by acts tick 840 same
+== frigate-36-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262).", "The log shown is the Bess's launch's, the ship followed at the save's end."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== seventy-four-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 7c961253c1c51262)."]
+     by transcript tick 840 same
+     by acts tick 840 same
