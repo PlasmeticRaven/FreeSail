@@ -43,3 +43,14 @@ From the quarterdeck of the same frigate, through the glass (8 times) but where 
 form of its own, close to, on a plain piece of ground. They are posed, and their heights on that
 ground are cut down where the true height is a hill's. The rocks' sheet has the tide four metres from
 its highest, so that the weed stands high on rocks of the tideless sea too, which in the game it does not.
+
+## The trial of a town (not in the named hash)
+
+Falmouth alone, for the owner to say yes or no to towns by looking: 320 plain houses along the slope.
+The entry gives one place; where each house stands, and how many, is judgement and no survey.
+
+| Picture | What it shows |
+|---|---|
+| `town-1-falmouth.webp` | To the naked eye, half a mile off |
+| `town-2-falmouth-glass.webp` | Through the glass, eight cables |
+| `town-3-falmouth-from-the-roads.webp` | Through the glass from the eastward, a mile and two cables |
