@@ -1699,7 +1699,11 @@ class Harness:
             # the human's answer, or the driver's ten real minutes (`check_unattended`)
             return
         if a.standing_by:
-            ended = self._waiting_reason() if a.word is not None else self._stand_by_ended(new)
+            ended = (
+                self._waiting_reason()
+                if a.word is not None
+                else self._stand_by_ended(new + self._the_bell_in_a_boat())
+            )
             if ended is None:
                 return
             self._resume_from_stand_by(ended)
@@ -1801,6 +1805,30 @@ class Harness:
                 if e.actor != self.actor and p.samples_kind(e.kind):
                     return f"a line of the station's: {e.text}"
         return None
+
+    def _the_bell_in_a_boat(self) -> list[Event]:
+        """A BOAT STRIKES NO BELL (package 82), and a stand-by "until eight bells" is ended by
+        the bell's line in the log of the station's hull: a model stationed in a boat was never
+        woken (carried fault 657). The half hour is the clock's, which a man in a boat knows as
+        well as one aboard: the bell his stand-by waits for is given to the stand-by here, for
+        this tick, in no log and in no sample; the wake's words are the stand-by's own."""
+        world = self.world
+        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+            return []
+        bells = world.clock.bells_struck()
+        if bells is None or self.__dict__.get("_boat_bell_tick") == world.clock.tick:
+            return []  # (once a tick, as a line of the log is new once)
+        self.__dict__["_boat_bell_tick"] = world.clock.tick
+        return [
+            Event(
+                world.clock.tick,
+                world.clock.ship_time,
+                Severity.ROUTINE,
+                "clock.bell",
+                "",
+                data={"bells": bells},
+            )
+        ]
 
     def _stand_by_ended(self, new: list[Event]) -> str | None:
         sb = self.agent.stand_by
