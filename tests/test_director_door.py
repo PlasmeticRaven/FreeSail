@@ -966,7 +966,7 @@ HEARD = {
 
 @pytest.mark.parametrize("said", list(HEARD))
 def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
-    directed_harbour, said
+    directed_harbour, monkeypatch, said
 ):
     """The second reader's word on 3233e813: with the conversation closed before anything was
     taken, a no and a leaving were dropped with the yes: no record, nothing barred, and with the
@@ -979,6 +979,7 @@ def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
     from freesail.agents.remote import NO_ANSWER_TAKEN_WORDS
 
     d = directed_harbour()
+    ended = Ended(d, monkeypatch)
     assert d.order().data.get("result") == "done"
     d.tend()
     assert d.s.admitted.wait(LINE_WAIT_S)
@@ -998,10 +999,13 @@ def test_a_no_and_a_leaving_are_heard_in_a_conversation_whose_seat_was_given_up(
     assert "watcher" not in d.world.agents and b.phase != STATION and "admitted" not in d.seat()
     # seat 2 does not ask that model again: no session is started for it
     doors = len(d.harbour.doors)
-    d.tend()
-    first = list(d.harbour.doors.values())[0]
-    first.proc.wait(timeout=LINE_WAIT_S)
-    d.tend()
+    d.tend()  # seat 1's session is stale: it is handed to its stop, on a thread of its own
+    # Seat 2's start waits for that stop AND for the launch's giving up at the desk, which comes
+    # after it on the same thread. The test waited for the session's process to end and then
+    # tended a counted three times; the process's end is not the launch given up, and on a slow
+    # runner all three tendings came before it (carried fault 505: red in every case on GitHub's
+    # Windows and in one on its Linux). It waits on the thing itself now, and tends once.
+    ended.stopped()
     d.tend()
     assert len(d.harbour.doors) == doors
     assert any(seats.NO_YES_WORDS.format(model=ASKED) in t for t in d.told), d.told

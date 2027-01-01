@@ -739,6 +739,13 @@ class Lookout:
                 if v is not None:
                     out.extend(self._signals_of(world, v, s, 0))
                 continue
+            if s.seen_as == "light":
+                # a ship by night beyond her hull's loom, seen by her light alone: her
+                # signal's lights and guns are seen and heard as her lantern is
+                v = self._vessel(world, s)
+                if v is not None:
+                    out.extend(self._signals_of(world, v, s, 0))
+                continue
             if s.seen_as != "sail":
                 continue
             v = self._vessel(world, s)
