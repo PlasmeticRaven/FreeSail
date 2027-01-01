@@ -20658,3 +20658,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **GitHub's check on the first merge (run 53074080089) is still queued.** Stage 10's shards have not reported.
 - **For the ships session:** nothing new asked.
 - Next free fault: 573. Next free truth: 7-1188.
+
+#### Nudge 884 (1 January 2027, 02:29 UTC): THE OWNER APPROVES THE CLAUSE; PACKAGE 152's HASH PASSED BY BOTH, ONE LINE FIRST; FAULT 568 NAMED; FAULT 573
+
+- **The owner approves the clause added to the sentence on a held stand-by: "Yes, I approve it."** The question, the owner's word and the sentence as it now stands are in carried fault 506's entry. Package 148 adds it in a commit of its own.
+- **Package 152's fd9e24e28 is passed by both readers** (player B by play; the officer's reader by the code, VERDICT-56); one of the second reader's shoulds is ruled a must before merge (a `stand_down` said as another game is begun is answered by a new seat): one small successor, which the officer's reader passes, and then it goes into a stage. In carried fault 388's entry.
+- **Carried fault 568 is named by package 154: b74b7cc2c42f79727b54f93d015c058a14fbb440,** above the trunk; its readers from 02:29 are player B and the officer's reader. Fault 573 numbered beside it (a scenario's stated current read from the followed hull's scenario).
+- **Stage 10, shard 5: read by the lead: 2,807 passed, none failed, exit 0.** Five shards still run. GitHub's check on the first merge (run 53074080089) is in progress.
+- **For the ships session:** nothing new asked.
+- Next free fault: 574. Next free truth: 7-1188.
