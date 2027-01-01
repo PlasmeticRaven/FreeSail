@@ -737,30 +737,31 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
 # ---------------------------------------------------------------------------
 
 # Every committed ship with a boat: her errands' boat (one stands for all, the largest), the hull
-# she is towed by (her own file, or the stand-in nearest her kind and length, B-2), and the most
-# way she is hoisted out and towed with (that hull's hull speed, B-4), in knots
+# she is towed by (her own file: since 1 January 2027 every boat has one, and eleven of these rows
+# were a stand-in's nearest her kind and length, B-2), and the most way she is hoisted out and
+# towed with (that hull's hull speed, B-4), in knots
 TOWED_BY = {
-    "bilander": ("long_boat", "boat-launch-25", 6.7),
+    "bilander": ("long_boat", "boat-launch-18", 5.7),
     "brig": ("launch", "boat-launch-25", 6.7),
     "coastguard-tartane": ("boat", "boat-yawl-16", 5.4),  # her own yawl's file (package 90)
-    "corvette-20": ("launch", "boat-launch-25", 6.7),
+    "corvette-20": ("launch", "boat-launch-28", 7.1),
     "cutter": ("boat", "boat-yawl-16", 5.4),
     "frigate-36": ("launch", "boat-launch-31", 7.5),
-    "hermaphrodite-brig": ("long_boat", "boat-launch-25", 6.7),
+    "hermaphrodite-brig": ("long_boat", "boat-long-boat-22", 6.3),
     "lugger": ("boat", "boat-yawl-16", 5.4),
-    "merchant-brig": ("long_boat", "boat-launch-25", 6.7),
+    "merchant-brig": ("long_boat", "boat-launch-20", 6.0),
     # package 90, the xebec's builder: her trader's yawl on its own file, as the tartane's
     "merchant-xebec": ("boat", "boat-yawl-16", 5.4),
-    "polacre": ("long_boat", "boat-launch-25", 6.7),  # her 19-ft launch (package 90)
-    "polacre-of-war": ("long_boat", "boat-launch-25", 6.7),  # her 24-ft launch (package 90)
-    "privateer-schooner": ("long_boat", "boat-launch-25", 6.7),
-    "razee-44": ("launch", "boat-launch-31", 7.5),
+    "polacre": ("long_boat", "boat-launch-19", 5.8),  # her 19-ft launch (package 90)
+    "polacre-of-war": ("long_boat", "boat-launch-24", 6.6),  # her 24-ft launch (package 90)
+    "privateer-schooner": ("long_boat", "boat-long-boat-20", 6.0),
+    "razee-44": ("launch", "boat-launch-33", 7.7),
     "seventy-four": ("launch", "boat-launch-31", 7.5),
-    "sixty-four": ("launch", "boat-launch-31", 7.5),
-    "smack": ("boat", "boat-yawl-16", 5.4),
+    "sixty-four": ("launch", "boat-launch-33", 7.7),
+    "smack": ("boat", "boat-yawl-11", 4.4),
     "tartane": ("boat", "boat-yawl-16", 5.4),  # her own yawl's file (package 90)
     "three-decker": ("launch", "boat-launch-31", 7.5),
-    "topsail-schooner": ("long_boat", "boat-launch-25", 6.7),
+    "topsail-schooner": ("long_boat", "boat-long-boat-20", 6.0),
     # package 90, the xebec's builder: the King's and the privateer's launch on its own file
     "xebec": ("launch", "boat-launch-25", 6.7),
 }
@@ -768,14 +769,15 @@ TOWED_BY = {
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
 def test_every_ship_starts_with_her_boat_aboard_and_is_towed_by_her_own_hull_or_a_stand_in(path):
-    """B-1: her boat starts griped on the booms (no committed file starts one in tow). B-2: a boat
-    with no file of her own (eleven of the fifteen ships) is towed by the committed boat file
-    nearest her kind and length, the shorter of two as near (the corvette's 28-ft launch on the
-    25-ft launch's file). B-4: she is hoisted out and towed with up to that hull's hull speed,
+    """B-1: her boat starts griped on the booms (no committed file starts one in tow). B-2: she is
+    towed by her own file, which every boat has (the owner, 1 January 2027; old: eleven had none,
+    and were towed by the committed boat file nearest their kind and length, the shorter of two as
+    near, the corvette's 28-ft launch on the 25-ft launch's file, as a boat of a game saved before
+    it is still). B-4: she is hoisted out and towed with up to that hull's hull speed,
     the speed past which `_towed_too_fast` says she sheers: 6.7 knots for the brig's launch, 7.5
     for the frigate's, 5.4 for the cutter's and the lugger's yawl (and her two files' boat, on
     the same yawl's file). The polacre's two (package 90, her builder): her 19-ft and 24-ft
-    launches on the 25-ft launch's file, 6.7 knots (old: no row of hers). The xebec's (package 90,
+    launches, 5.8 and 6.6 knots (old: on the 25-ft launch's file, 6.7). The xebec's (package 90,
     her builder): her launch on the 25-ft launch's own file, 6.7 knots, and her trader's yawl on
     the yawl's, 5.4 (old: no rows)."""
     ship = load_ship(path)

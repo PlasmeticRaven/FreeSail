@@ -10115,7 +10115,7 @@ BOAT_PATTERNS = (
         17.0,
         160.0,
         "the frigate's first cutter (28 ft); her second cutter (25 ft) is the same pattern "
-        "smaller and is recorded so, no file",
+        "smaller, filed by `boat_by_rule`",
         "Steel 1805 p. 181 ('ships' cutters ... shorter, broader, and deeper, in proportion ... "
         "clincher built, and constructed for sailing or rowing'); Luce 1866 'Boats' (the first "
         "cutter 0.9 of the launch); the frigate's file (Luce's rule, 0.9 x 31).",
@@ -10151,7 +10151,7 @@ BOAT_PATTERNS = (
         16.0,
         160.0,
         "the brig's launch (25 ft); the merchant brig's long-boat (20 ft) and the schooners' "
-        "long-boats (20 ft) are the pattern smaller and recorded so, no file",
+        "long-boats (20 ft) are the pattern smaller, filed by `boat_by_rule`",
         "as the frigate's launch; the brig's file (Luce's rule, 2.6 root(95)).",
     ),
     (
@@ -10280,7 +10280,7 @@ def boat_profile(hull, lwl, beam, draught, gunwale):
     physics (§5.0 principle 8). An open boat: her sheer rising to the stem head (Steel 1805,
     the boats' sheer "about a fifth of the depth at the stem"; judgement), a transom stern
     (the square stern of the yawl, the cutter and the launch: Steel 1805 p. 181; the pinnace
-    and the barge are the sharp-sterned ones, not filed), no head, her side flared a little,
+    and the barge are the sharp-sterned ones, drawn square too), no head, her side flared a little,
     her floor rising. Returns the notes for each line, keyed as the ships' profile notes are."""
     half = 0.5 * beam
     x_aft, x_fore = -0.5 * lwl, 0.5 * lwl
@@ -10385,7 +10385,7 @@ def boat_profile(hull, lwl, beam, draught, gunwale):
         "what a man stands on): " + judged,
         "profile.form.fullness": "The default rule (1, 1).",
         "profile.form.stern": "A square transom (Steel 1805 p. 181: the yawl, the cutter and "
-        "the launch square-sterned; the pinnace and the barge sharp, and not filed): "
+        "the launch square-sterned; the pinnace and the barge sharp, and drawn square too): "
         "its knuckle and half-breadths judgement.",
         "profile.form.head": "No head on a boat (rule).",
         "profile.marks": "Every line judged by rule from her principal dimensions, the form's "

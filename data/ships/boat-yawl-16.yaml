@@ -66,7 +66,7 @@ hull:
     form:
       # The default rule (1, 1).
       fullness: [1.0, 1.0]
-      # A square transom (Steel 1805 p. 181: the yawl, the cutter and the launch square-sterned; the pinnace and the barge sharp, and not filed): its knuckle and half-breadths judgement.
+      # A square transom (Steel 1805 p. 181: the yawl, the cutter and the launch square-sterned; the pinnace and the barge sharp, and drawn square too): its knuckle and half-breadths judgement.
       stern:
         type: square
         knuckle_z_m: -0.14
