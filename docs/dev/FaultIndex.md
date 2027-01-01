@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 92 | 51 | 35 | 135 |  | 424 |
+| OPEN | 114 | 93 | 51 | 35 | 135 |  | 428 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 179 | 99 | 51 | 38 | 137 | 115 | 619 |
+| **All** | 182 | 100 | 51 | 38 | 137 | 115 | 623 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -656,6 +656,10 @@
 | 617 | weighed on the tack the tide has not cast her on, she makes a stern-board towards the land and strikes (Ceuta) | OPEN | the ships session (after 613) | 8b |  | entry says (numbered by the lead, 1 January; the ships session; the trunk's) |
 | 618 | trim sails ordered with a course she must be worn for braces her for the tack she has left (aback at Gaeta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
 | 619 | the hail, the boat sent and the boat pulled tell where a hidden ship is and steer for her | OPEN | package 154 (step 3) | 8c |  | entry says (numbered by the lead, 1 January; player B; older than step 2) |
+| 620 | a boat away on an errand when the sea gets up is neither warned nor lost, where a crewed boat is lost in ten minutes | OPEN | the ships session with package 151 (when errands' boats are hulls) | 8c |  | entry says (numbered by the lead, 1 January; the play reader; by judgement (d) of 222) |
+| 621 | `tell Mr Pearce you may work the ship` gives nothing and says nothing | OPEN | package 153 (after group B) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
+| 622 | "aye", "yes" and "very well, Mr Pearce" at the prompt are refused as no sail order with the officer's question hanging | OPEN | package 153 (after group B) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
+| 623 | the captain below takes the deck back and turns in: nobody awake has the deck, and no line says so | OPEN | package 153 (group B if small, else first after) | 8b |  | entry says (numbered by the lead, 1 January; player B; the trunk's) |
 
 ## List 1: open, with nobody
 
