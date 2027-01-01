@@ -1140,16 +1140,43 @@ class Leave(NamedTuple):
     once: bool = False  # by his plain yes to what was asked (`PLAIN_YES`): for one giving of it
 
 
-# A captain's plain yes, whole: these words and no other (the lead's ruling of 31 December 2026 on
-# carried fault 520, which narrows that of 23 December in 296). It is leave only for the one order
-# that the officer has just named to him, and once (`reports._his_yes`)
+# A captain's plain yes, whole: these words and no other (the lead's ruling on carried fault 520,
+# which narrows that of 23 December in 296). It is leave only for the one order that the officer
+# has just asked leave for, and once (`reports._his_yes`)
 PLAIN_YES = re.compile(
     r"^(?:(?:aye|yes|make it so|very well|do so|carry on|if you please|please|sir|mr \w+) ?)+$"
 )
-# Before the order in the officer's words, where it is asked for and is no talk of a thing: then
-# the words after it, which the grammar would take for any, are of it ("may I send the boat to ...")
-_HE_ASKS_TO = re.compile(r"\b(?:(?:may|shall|should|can|might) (?:i|we)|to)$")
-_IF_I_MAY = re.compile(r"\b(?:if|whether) (?:i|we) (?:may|might|can|could|shall|should)\b", re.I)
+# An asking for leave, at the head of its clause and with the order next after it (the lead's ruling
+# of 1 January 2027, which narrows that of 31 December: "Yes" to "is it too dark to tack ship?" and
+# "Very well" to "the frigate is about to tack ship" were leave). Where the words are not surely
+# one of these, a yes is no leave.
+_LEAVE = r"(?:leave|permission)"
+_ASKS_LEAVE = re.compile(
+    r"^(?:(?:aye|yes|sir|captain|mr \w+|please|pray|then|now|so|and|but|well|excuse me|"
+    r"(?:i )?beg (?:your )?pardon) )*"
+    r"(?:(?P<alone>(?:if|whether) (?:i|we) (?:may|might|shall|should)|whether to)|"
+    r"(?:may|might|shall) (?:i|we)|"
+    r"(?:with|by) your " + _LEAVE + r" (?:sir )?(?:i|we) (?:shall|will|ll|would|may)|"
+    r"(?:have (?:i|we)|do (?:i|we) have) (?:your )?" + _LEAVE + r" to|"
+    r"(?:(?:may i |(?:i|we) (?:would |should |must )?)?"
+    r"(?:ask|asking|beg|begging|request|requesting|crave|craving|like) )?"
+    r"(?:for )?(?:your |the captain s )?" + _LEAVE + r" to|"
+    r"(?:i|we) (?:should|would) like to|"
+    r"(?P<shall>(?:i|we) (?:shall|will|ll)))"
+    r"(?: (?:now|please|just|then))* "
+)
+_BY_YOUR_LEAVE = re.compile(r" (?:with|by) your " + _LEAVE + r"$")
+# What may stand after the order in its clause, or as a clause after it: courtesy, and his reason
+_COURTESY = re.compile(
+    r"^(?:(?:sir|captain|mr \w+|please|if you please|now|at once|directly|again|myself|then|"
+    r"(?:with|by) your " + _LEAVE + r") ?)*$"
+)
+_HIS_REASON = re.compile(r"^(?:as|for|because|since) ")
+# A choice, or a time or a case that the asking hangs on: a yes does not say which
+_ON_TERMS = re.compile(
+    r"\b(?:or|if|whether|when|whenever|(?<!at )once|unless|until|till|before|after|while|should|"
+    r"provided|supposing|in case|as soon as|as long as)\b"
+)
 _SEND_FOR_WHOM = ("him", "her", "them")
 
 
@@ -1159,32 +1186,69 @@ def is_plain_yes(words: str) -> bool:
     return bool(named) and PLAIN_YES.match(said) is not None
 
 
+# A captain's "no" or "wait" after his plain yes, which ends the leave it gave (the lead's ruling of
+# 1 January 2027): at the head of his words, or a "wait" and a "not yet" anywhere in them
+_ON_SECOND_THOUGHTS = re.compile(
+    r"^(?:(?:but|and|aye|yes|sir|mr \w+|stay|on second thoughts?) )*"
+    r"(?:no|nay|not now|hold|avast|stop)\b(?! (?:need|matter|doubt|objection|fear)\b)"
+    r"|(?<!\bnot )(?<!\bt )\bwait\b|\bnot (?:just )?yet\b"
+)
+
+
+def thinks_better(words: str) -> bool:
+    return _ON_SECOND_THOUGHTS.search(_norm(words)) is not None
+
+
 @_remembered
-def the_one_named(ship: Any, vocab: Any, words: str) -> str:
-    """The order named in a station's words to the captain, where they name exactly one and hold no
-    "no" and no wait; "" otherwise."""
-    words = _IF_I_MAY.sub("may I", words)
-    if barred(words):
+def the_one_asked(ship: Any, vocab: Any, words: str) -> str:
+    """The order that a station's words to the captain ask leave for: an asking (`_ASKS_LEAVE`) with
+    the order next after it, no second order, no "no", no wait and no terms; "" otherwise, and so
+    for a report, a warning or a question of fact, whatever order it names."""
+    words = re.sub(r"^\s*if (?=(?:i|we) )", "whether ", words, flags=re.I)
+    words = re.sub(r"\b(your (?:leave|permission)),?( sir)?,", r"\1\2", words, flags=re.I)
+    words = re.sub(r"\b((?:may|might|shall) (?:i|we)),? sir,", r"\1", words, flags=re.I)
+    if barred(re.sub(r"\bno\.? ?(?=\d)", "number ", words, flags=re.I)):  # "signal No. 16"
         return ""
-    read, found = _reader(ship, vocab), []
-    for sentence in _SENTENCES.split(_as_orders(words).lower())[::2]:
-        run = _norm(sentence).split()
-        at = 0
-        while at < len(run):
-            one = read(run[at:], [len(run) - at])
-            asks = _HE_ASKS_TO.search(" ".join(run[:at])) is not None
-            whole = one is not None and (one[2] > 1 or at + 1 == len(run))
-            if whole and (asks or read.strict(one[0])):
-                found.append(one[0])
-                at += one[2]
-                continue
-            own = _by_its_words(ship, vocab, run[at:], [1, len(run) - at])
-            if own is not None and own[0] == 0:
-                found.append(own[1])
-                at += own[2]
-                continue
-            at += 1
-    return found[0] if len(set(found)) == 1 else ""
+    read, asked = _reader(ship, vocab), ""
+    sentences = [
+        [c for c in map(_norm, re.split(r",(?!\d)", x)) if c]
+        for x in _SENTENCES.split(words.lower())[::2]
+    ]
+    clauses = [(c, n) for n, sentence in enumerate(sentences) for c in sentence]
+    for i, (clause, n) in enumerate(clauses):
+        asks = _ASKS_LEAVE.match(clause)
+        if asks is None:
+            if _ON_TERMS.search(clause) is not None or _names_an_order(ship, vocab, clause):
+                return ""
+            continue
+        rest = clause[asks.end() :]
+        if asks["shall"]:  # "I shall tack ship, with your leave"
+            leave = _BY_YOUR_LEAVE.search(rest)
+            after = clauses[i + 1][0] if i + 1 < len(clauses) else ""
+            if leave is None and _BY_YOUR_LEAVE.search(f" {after}") is None:
+                return ""
+        run = rest.split()
+        found = read(run, [len(run)])
+        order, taken = (found[0], found[2]) if found is not None else ("", 0)
+        own = _by_its_words(ship, vocab, run, [1, len(run)])
+        if own is not None and own[0] == 0 and own[2] > taken:
+            order, taken = own[1], own[2]  # "make the signal to chase", and not "make the signal"
+        if not taken or (taken == 1 and len(run) > 1):
+            return ""
+        left = " ".join(run[taken:])
+        others = [c for c, m in clauses[i + 1 :] if m == n or asks["alone"]]
+        if asked or _ON_TERMS.search(rest) is not None:
+            return ""
+        if not all(_COURTESY.match(x) or _HIS_REASON.match(x) for x in (left, *others)):
+            return ""
+        if _HIS_REASON.match(left) and _names_an_order(ship, vocab, left):
+            return ""
+        asked = order
+    return asked
+
+
+def _names_an_order(ship: Any, vocab: Any, clause: str) -> bool:
+    return bool(named_in(ship, vocab, clause))
 
 
 @_remembered

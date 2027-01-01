@@ -1089,8 +1089,9 @@ def test_a_word_said_between_people_and_heard_is_a_word_on_deck_for_the_stand_by
     the cabin does not; a person's words heard in the galley do."""
     from freesail.agents.agent import master
 
-    def stood(w: World) -> Harness:
-        oh = seat_officer(w, [call("stand_by", until="a word on deck"), "Heard."])
+    def stood(w: World, times: int = 1) -> Harness:
+        waits = [call("stand_by", until="a word on deck")] * times
+        oh = seat_officer(w, [*waits, "Heard."])
         mh = Harness(
             w,
             master(SamplingPolicy.in_lockstep(EVERY, "notable", "urgent"), world=w),
@@ -1109,8 +1110,10 @@ def test_a_word_said_between_people_and_heard_is_a_word_on_deck_for_the_stand_by
     w.run(2)
     assert not oh.agent.standing_by
     w = world_at(49.5, -5.5)
-    oh = stood(w)
+    oh = stood(w, times=2)  # the captain's going below gives him the deck, which wakes him (513)
     w.submit("go below")
+    w.run(60)
+    assert oh.agent.deck and oh.agent.standing_by  # and he stands by again
     w.submit("tell the master we make for Falmouth")
     w.run(2)
     assert oh.agent.standing_by  # said in the cabin: not heard on deck

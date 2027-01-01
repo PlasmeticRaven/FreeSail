@@ -10,8 +10,9 @@ from __future__ import annotations
 import pytest
 
 from freesail.agents import tools
-from freesail.agents.agent import OFFICER
+from freesail.agents.agent import OFFICER, Grant
 from freesail.core import replay
+from tests import test_knowledge
 from tests.test_knowledge import _officer_seated, call, reply, world_at
 
 HIS = "the officer of the watch"
@@ -94,6 +95,30 @@ def test_an_officer_who_cannot_take_the_deck_is_not_given_it_and_the_line_says_s
     w.stations.holder(OFFICER).sick = True
     text = "The captain went below to his cabin; Mr Pearce cannot take the deck, and nobody has it."
     assert w.submit("go below").text == text and not h.agent.deck
+
+
+def test_a_sleeping_officer_is_not_given_the_deck():
+    w, h = _seated()
+    w.stations.holder(OFFICER).needs.asleep = "turned in"
+    text = "The captain went below to his cabin; Mr Pearce cannot take the deck, and nobody has it."
+    assert w.submit("go below").text == text and not h.agent.deck
+
+
+@pytest.mark.parametrize(
+    ("first", "then"),
+    [
+        ("go below", "go to the gunroom"),
+        ("go to the gunroom", "go below"),
+        ("go to the gunroom", "go to the sick berth"),
+    ],
+)
+def test_the_deck_taken_back_below_is_not_given_again_by_going_from_place_to_place(first, then):
+    w, h = _seated(first)
+    assert h.agent.deck
+    w.submit("I have the deck")
+    assert not h.agent.deck
+    e = w.submit(then)
+    assert e.kind != "order.rejected" and "given" not in e.text and not h.agent.deck
 
 
 # -- 542: what stands before the comma --------------------------------------------------------
@@ -211,7 +236,7 @@ def test_him_and_her_are_the_last_named_between_the_two_and_nobody_when_none_was
     assert not _may(w, "send for Mr Bailey")
 
 
-# -- 520: the captain's plain yes (the lead's ruling, 31 December 2026) --------------------------
+# -- 520: the captain's plain yes (the lead's ruling, narrowed on 1 January 2027) ----------------
 
 YES = "The captain's yes is taken for leave to the officer of the watch to {}, this once."
 
@@ -221,12 +246,12 @@ YES = "The captain's yes is taken for leave to the officer of the watch to {}, t
     ("asked", "order"),
     [
         ("ask the captain may I steer north-east by east?", "steer north-east by east"),
-        ("say to the captain I propose to set the royals, sir.", "set the royals"),
+        ("say to the captain with your leave, sir, I shall set the royals.", "set the royals"),
     ],
 )
 def test_truth_7_1154_a_plain_yes_is_leave_for_the_one_order_asked_and_once(yes, asked, order):
     """Truth 7-1154: a captain's plain yes is leave for the one order that the officer's last words
-    named, once, and the log says which."""
+    to him ask leave for, once, and the log says which."""
     w, h = _seated()
     assert w.submit(asked, actor=HIS).kind == "agent.told"
     e = w.submit(f"tell the officer {yes}")
@@ -278,6 +303,151 @@ def test_a_yes_that_could_be_of_more_or_of_less_is_no_leave(asked, between, yes,
     w.submit(f"tell the officer {yes}")
     assert not _leaves(h) and not _may(w, order)
     assert tools.judge(w, OFFICER, order)[1]  # refused still, with its reason
+
+
+@pytest.mark.parametrize(
+    ("asked", "yes"),
+    [
+        # the nine that the reader of group A played, each leave on 45a25527 and none on the trunk
+        ("ask the captain shall I call you before we tack ship?", "Yes"),
+        ("ask the captain is it too dark to tack ship?", "Yes"),
+        ("ask the captain is it dangerous to set the royals?", "Yes"),
+        ("ask the captain must I wait to tack ship?", "Yes"),
+        ("ask the captain do you mean to tack ship yourself, sir?", "Yes"),
+        ("say to the captain it would be a mistake to tack ship", "Aye"),
+        ("say to the captain the frigate is about to tack ship", "Very well"),
+        ("say to the captain I have ordered the watch to take in the royals", "Very well"),
+        ("say to the captain I should be sorry to cut away the mainmast", "Very well"),
+        # a plan, a statement, a fact, another's asking, a leave that was
+        ("say to the captain I propose to set the royals, sir.", "Very well"),
+        ("say to the captain I shall tack ship", "Very well"),
+        ("say to the captain if I may tack ship, we shall weather the point", "Very well"),
+        ("ask the captain can we tack ship in this sea?", "Yes"),
+        ("say to the captain Mr Harvey asks leave to tack ship", "Very well"),
+        ("say to the captain permission to tack ship was refused me", "Very well"),
+        # an asking for something else, or for more than a yes can settle
+        ("ask the captain shall I ask the master to tack ship?", "Aye"),
+        ("ask the captain may I know why we tack ship?", "Aye"),
+        ("ask the captain shall I tack ship or stand on?", "Aye"),
+        ("ask the captain may I tack ship when the brig is clear?", "Aye"),
+        ("ask the captain if the wind heads us, may I tack ship?", "Aye"),
+        ("ask the captain may I tack ship without calling you?", "Aye"),
+        ("ask the captain may I tack ship? May I set the royals?", "Aye"),
+    ],
+)
+def test_a_yes_to_what_asks_no_leave_for_the_order_is_none(asked, yes):
+    w, h = _seated()
+    assert w.submit(asked, actor=HIS).kind == "agent.told"
+    w.submit(f"tell the officer {yes}")
+    assert not _leaves(h)
+    for order in ("tack ship", "set the royals", "take in the royals", "cut away the mainmast"):
+        assert not _may(w, order)
+
+
+@pytest.mark.parametrize(
+    ("asked", "leave"),
+    [
+        ("ask the captain whether it is too dark to tack ship", False),
+        ("ask the captain is it dangerous to tack ship?", False),
+        ("ask the captain shall I call you before we tack ship?", False),
+        ("ask the captain must I wait to tack ship?", False),
+        ("ask the captain do you mean to tack ship yourself, sir?", False),
+        ("ask the captain may I tack ship?", True),
+    ],
+)
+@pytest.mark.parametrize("who", ["the player", "a model"])
+def test_a_model_captains_answer_yes_is_read_as_the_word_is(asked, leave, who, monkeypatch):
+    """The same by the other door: a model at the captain's station gives its `answer`."""
+    monkeypatch.setattr(test_knowledge, "ASKED", asked)
+    w, h, s, _give = test_knowledge._asks_and_is_answered(who, False)
+    result = str(tools.call(w, h.station.name, "answer", {"text": "Yes"}))
+    assert tools.told_order(w, s.station.name, "tack ship") is leave
+    assert ("this once" in result) is leave, result
+
+
+@pytest.mark.parametrize(
+    ("speaker", "line"),
+    [
+        ("the carpenter", "May I tack ship, sir?"),
+        ("the officer to another", "tell the master may I tack ship?"),
+    ],
+)
+def test_a_yes_after_anothers_words_or_words_to_another_is_no_leave(speaker, line):
+    w, h = _seated()
+    if speaker == "the carpenter":
+        w.world_order(f'say as the carpenter: "{line}"')
+        assert "May I tack ship" in w.log[-2].text + w.log[-1].text
+    else:
+        w.submit(line, actor=HIS)
+    w.submit("tell the officer Aye")
+    assert not _leaves(h) and not _may(w, "tack ship")
+
+
+@pytest.mark.parametrize(
+    ("then", "ends"),
+    [
+        ("No, wait", True),
+        ("wait", True),
+        ("Not yet, Mr Pearce", True),
+        ("No", True),
+        ("Aye, but wait", True),
+        ("No need to call me", False),
+        ("do not wait for me", False),
+        ("A fine night", False),
+    ],
+)
+def test_a_no_or_a_wait_after_his_yes_ends_the_leave_it_gave(then, ends):
+    """The lead's ruling of 1 January 2027: only "belay that" or the order forbidden ended it."""
+    w, h = _seated("tell the officer set the royals")
+    w.submit("ask the captain may I tack ship?", actor=HIS)
+    w.submit("tell the officer Aye")
+    assert _may(w, "tack ship")
+    text = w.submit(f"tell the officer {then}").text
+    assert ("The captain's word to tack ship is taken back." in text) is ends
+    assert _may(w, "tack ship") is not ends
+    assert _may(w, "set the royals")  # a leave by name is not ended by it
+    assert _leaves(h) == ["set the royals"] + ["tack ship"] * (not ends)
+
+
+def test_an_older_saves_leave_to_send_for_him_is_leave_for_nobody():
+    """Kept by an older build that took "him" for anybody, and opened by the checkpoint."""
+    for grant in (None, Grant("send for", "him")):
+        w, h = _seated()
+        h.agent.leaves = [(0, "send for him", (), "", grant)]
+        h.agent.bidden, h.agent.heard_upto = ["you may send for him"], 1
+        for order in ("send for Mr Harvey", "send for Mr Ward"):
+            assert not _may(w, order) and "may not send for" in tools.judge(w, OFFICER, order)[1]
+
+
+@pytest.mark.parametrize(
+    ("asking", "order"),
+    [
+        ("may I tack ship?", "tack ship"),
+        ("I should like to tack ship", "tack ship"),
+        ("may we tack ship, sir?", "tack ship"),
+        ("might I tack ship?", "tack ship"),
+        ("Sir, shall I tack ship now?", "tack ship"),
+        ("permission to tack ship, sir?", "tack ship"),
+        ("for leave to tack ship", "tack ship"),
+        ("I beg your leave to tack ship", "tack ship"),
+        ("have I your leave to tack ship?", "tack ship"),
+        ("if I may tack ship", "tack ship"),
+        ("whether I may tack ship", "tack ship"),
+        ("whether to tack ship", "tack ship"),
+        ("with your leave I shall tack ship", "tack ship"),
+        ("I shall tack ship, with your leave", "tack ship"),
+        ("the wind is freeing, sir, may I set the royals?", "set the royals"),
+        ("the wind is freeing. May I set the royals, as she is stiff enough?", "set the royals"),
+        ("shall I take in the royals at once?", "take in the royals"),
+        ("may I make the signal No. 16?", "make the signal No. 16"),
+        ("may I send the boat to the brig?", "send the boat to the brig"),
+    ],
+)
+def test_a_yes_to_an_asking_for_leave_is_leave_however_it_is_asked(asking, order):
+    w, h = _seated()
+    w.submit(f"ask the captain {asking}", actor=HIS)
+    assert "this once" in w.submit("tell the officer Yes").text
+    assert len(_leaves(h)) == 1 and _may(w, order)
 
 
 def test_the_captain_takes_his_yes_back_in_the_next_breath():

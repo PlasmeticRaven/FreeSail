@@ -1363,8 +1363,15 @@ def keep_captains_word(
     asked = _he_was_asked(ship, agent, words, speaker)
     if asked:
         return _his_yes(ship, agent, words, asked)
+    back = [x for x in _kept(agent) if x.once] if leave.thinks_better(words) else []
+    if back:  # "Aye", and then "No, wait"
+        _keep(agent, [x for x in _kept(agent) if not x.once])
+        agent.ordered = [n for n in agent.ordered if n not in {x.n for x in back}]
     meant = whom_he_means(ship, agent, words)
     change = _his_word(ship, agent, meant)
+    if back:
+        ended = (*change.ended, *(x.text for x in back if x.text not in change.ended))
+        change = change._replace(ended=ended)
     if not any(_FOR_HIM.search(x) for x in change.given):
         return change
     # nobody has been named, and "him" is nobody
@@ -1424,9 +1431,9 @@ def _said_in(e: Any) -> str:
 
 
 def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | None) -> str:
-    """The one order that a captain's plain yes is leave for (the lead's ruling of 31 December
-    2026): named, and no other with it, by the last words said within the ship, which are this
-    station's to him. "" where his words are more than a yes, or any of that is not so."""
+    """The one order that a captain's plain yes is leave for (the lead's ruling of 1 January 2027):
+    the one that the last words said within the ship, which are this station's to him, ask leave
+    for. "" where his words are more than a yes, or any of that is not so."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave
 
@@ -1442,7 +1449,7 @@ def _he_was_asked(ship: Any, agent: Any, words: str, speaker: dict[str, str] | N
     data = (last.data if last is not None else None) or {}
     if not mine or data.get("speaker") != mine or data.get("station") != "captain":
         return ""
-    return leave.the_one_named(ship, load_vocabulary(), _said_in(last))
+    return leave.the_one_asked(ship, load_vocabulary(), _said_in(last))
 
 
 def _his_yes(ship: Any, agent: Any, words: str, order: str) -> Any:
