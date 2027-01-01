@@ -200,3 +200,86 @@ def test_the_captains_ordinary_orders_and_then_a_model_at_a_station(play, orders
     p.come(station)
     p.d.tick(60)
     p.the_same_by_all_three_roads()
+
+
+@pytest.mark.parametrize("first_door", ["never came", "came"])
+def test_a_voice_given_up_and_seated_again_is_not_stood_down_before_its_door(play, first_door):
+    """`Stations.unbind` stands down whoever holds the station unbound. A person's voice seated
+    by the director; the seat given up, which unbinds the voice; the same person seated again,
+    and the door comes. By the transcript the voice's station made ahead for that later door
+    was STOOD DOWN by the unbinding ("stood down by the ship: the ... station is unbound"),
+    and was never seated. (The door's reader's plant at that line was green: no test held it.)"""
+    p = play()
+    p.world('person: make "Mr Veale", a merchant of fifty, ashore at Falmouth')
+    seat = f"seat: {MODEL} as Mr Veale for 5 samples"
+    p.world(seat)
+    p.d.tick(60)
+    if first_door == "came":
+        p.come("mr veale")
+        p.d.tick(60)
+    p.world("unseat: Mr Veale, enough")
+    p.d.tick(60)
+    p.world(seat)
+    p.d.tick(60)
+    p.come("mr veale")
+    p.d.tick(60)
+    assert not p.w.agents["mr veale"].agent.released
+    p.the_same_by_all_three_roads()
+
+
+# ---------------------------------------------------------------------------
+# A visiting captain who stands down aboard another ship (the door's reader's play, VERDICT-70)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("gap", [900, 0])
+@pytest.mark.parametrize("then", ["captain", "officer of the watch"])
+def test_a_captain_stands_down_aboard_another_ship_and_another_model_comes_to_his(gap, then):
+    """A brig's captain, a model's, goes aboard the frigate by his boat and stands down there:
+    his own ship is told, and her rules' captain commands her. Fifteen minutes on (or at once)
+    another model takes her captain's station, or her officer's. By the transcript the replay
+    found the second captain made ahead, took her for held, and did not say that her rules'
+    captain commands her: both logs parted, and nobody commanded her until the second came."""
+    import test_visitor_ashore as V
+
+    from freesail.agents import Fake, Harness, SamplingPolicy, call
+    from freesail.agents.agent import STATION_FACTORIES
+    from freesail.agents.agent import captain as captain_station
+    from freesail.agents.model import Reply
+
+    w, lynx = V.at_falmouth()
+    policy = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    bells = Reply(calls=[call("stand_by", until="eight bells")])
+    sent: list[int] = []
+
+    def comes(last: Any, turns: Any) -> Reply:
+        if sent:
+            return bells
+        sent.append(1)
+        return Reply(
+            calls=[call("submit_order", text="send the boat to the frigate with the captain")]
+        )
+
+    h = Harness(lynx, captain_station(policy, world=lynx), Fake([comes], loop=True))
+    h.start()
+    V._run_until(w, lambda: h.visiting and not lynx.dealings.boat.away, 2.0)
+    h.door_act("stand_down", "to rest", "its own word")
+    w.run(gap)
+    make = captain_station if then == "captain" else STATION_FACTORIES[then]
+    second = Harness(lynx, make(policy, world=lynx), Fake([lambda a, b: bells], loop=True))
+    second.model_name = "another"
+    second.start()
+    w.run(600)
+    assert any("the rules-based captain commands her" in e.text for e in lynx.log.all())
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        hers = copy.hulls[lynx.id]
+        assert copy.log.digest() == w.log.digest(), road
+        assert [(e.tick, e.text) for e in hers.log.all()] == [
+            (e.tick, e.text) for e in lynx.log.all()
+        ], road
+        assert (hers.captain.seated, hers.captain.stand_in) == (
+            lynx.captain.seated,
+            lynx.captain.stand_in,
+        ), road
