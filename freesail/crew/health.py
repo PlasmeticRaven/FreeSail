@@ -120,6 +120,9 @@ LIGHT_WOUNDS = (
     "burnt by a cartridge",
     "a cut across the face",
 )
+# A death by the sea, as `Sailor.hurt_how` has it
+DROWNED = "drowned: "
+
 GRAVE_WOUNDS = (
     "a splinter in the thigh",
     "a musket ball in the shoulder",
@@ -345,6 +348,20 @@ class Health:
         if st is not None:
             st.persons_told[person.id] = "hit"
 
+    def drowned(self, person: Any, words: str) -> None:
+        """One of this ship's persons lost with a boat (carried fault 222's successor): a death as
+        any is, by the one road they all take, `_station_killed`, and his sailor marked as a man
+        killed is. The sea drowned people by a road of its own, which told no holder, stood no
+        station down and passed no command (the play reader, 1 January 2027)."""
+        crew, sid = self.crew, getattr(person, "sailor_id", None)
+        sailor = crew.by_id.get(sid) if crew is not None and sid else None
+        if sailor is None:
+            sailor = Sailor("", person.name, None, None, None, 0.0, 0.0)  # type: ignore[arg-type]
+        sailor.hurt, sailor.wound, sailor.fit, sailor.at = "killed", "", False, None
+        sailor.hurt_how, sailor.hurt_until = f"{DROWNED}{words}", None
+        sailor.hurt_tick = int(self.world.clock.tick)
+        self._station_killed(person, sailor)
+
     def _station_killed(self, person: Any, sailor: Sailor) -> None:
         """A holder killed ends his station as a death does (spec M7 §16a): the model told
         in words, the journal written, the station stood down with the reason; the
@@ -355,31 +372,34 @@ class Health:
         stationed, holder = keeper.holder_of(person) if keeper is not None else (False, None)
         was_captain = self._is_captain(person)
         person.dead = True  # after the lookups: a dead man holds no station and no command
-        # "is dead of thirst" for the needs' ends, "is killed: a splinter" for a shot
-        said = f"is dead {how}" if how.startswith("of ") else f"is killed: {how}"
+        # "dead of thirst" for the needs' ends, "killed: a splinter" for a shot, and "drowned: the
+        # launch swamped in a very heavy sea" for the sea
+        died = f"dead {how}" if how.startswith("of ") else f"killed: {how}"
+        died = how if how.startswith(DROWNED) else died
         world.record(
             Severity.URGENT,
             "person.killed",
-            f"{person.name} {said}.",
+            f"{person.name} is {died}.",
             data={"person": person.name, "sailor": sailor.id, "how": how},
         )
         if stationed and holder is not None and hasattr(holder, "stand_down"):
             agent = getattr(holder, "agent", None)
             if agent is not None:
                 agent.notices.append(
-                    f"You are {'dead ' + how if how.startswith('of ') else 'killed: ' + how}. "
+                    f"You are {died}. "
                     "Your person is dead and the station ends with him; the deck passes by "
                     "the bill."
                 )
             try:
-                holder.stand_down(f"killed: {how}", by="the world")
+                why = how if how.startswith(DROWNED) else f"killed: {how}"
+                holder.stand_down(why, by="the world")
             except Exception:  # noqa: BLE001  (a station already released)
                 pass
         elif stationed and holder is None and keeper is not None:
             keeper._tell(
                 person,
                 None,
-                f"You are {'dead ' + how if how.startswith('of ') else 'killed: ' + how}. "
+                f"You are {died}. "
                 "Your person is dead; the deck passes by the bill, and the scenario goes on "
                 "under whoever commands.",
                 Severity.URGENT,

@@ -108,6 +108,10 @@ LOST_STATES_LARGE = frozenset({"very heavy"})
 # judgement: of the accounts of boats swamped in James, Luce and the Naval Chronicle none says how
 # long): a pull of half a mile, and time for her ship to run down to her.
 LIVES_MIN = 10
+# How far she pulls home within them: four cables. A frigate's launch, her ship hove to, made good
+# 2.8 to 3.4 knots: in from four cables in 450 to 480 seconds, from five on one side only, and from
+# six on neither (measured, 1 January 2027)
+PULLS_HOME_M = 4 * 185.2
 # The yard's time to find a ship a new boat (hours; judgement: two days), and the chandlers'
 # price for one (pounds; judgement).
 NEW_BOAT_HOURS = 48.0
@@ -741,12 +745,20 @@ def _sea_takes_her(world: Any, hull: Any, ship_hull: Any) -> bool:
         hull.__dict__["sea_since"] = tick
         said = f"{name} is in more sea than she can live in ({sea}): "
         said += f"swamped in some {LIVES_MIN} minutes"
-        home = "'come alongside' has her hoisted in" if ship_hull is not None else ""
+        home = ""
+        if ship_hull is not None:
+            off = _bearing_distance(hull, ship_hull)[1] or 0.0
+            home = "'Come alongside' has her hoisted in. "
+            if off > PULLS_HOME_M:
+                home = (
+                    f"The {hull_name_of(ship_hull).removeprefix('the ')} is {distance_words(off)} "
+                    "off, farther than she pulls in the time: pull for her all the same ('come "
+                    "alongside'), but she must run down to you. "
+                )
         hull.record(
             Severity.URGENT,
             "boat.sea",
-            f"{said}, if it holds. {_cap(home + ', and a' if home else 'a')} port's own water is "
-            "out of it.",
+            f"{said}, if it holds. {home}A port's own water is out of it.",
             data={"sea": sea, "minutes": LIVES_MIN},
         )
         if ship_hull is not None:
@@ -1581,23 +1593,27 @@ def _spec_of(ship_hull: Any, hull: Any) -> Any:
 # ---------------------------------------------------------------------------
 
 
-def _lost_with_her(world: Any, hull: Any, how: str, words: str, ship_hull: Any) -> list[str]:
-    """A manned boat lost with all in her, and their names: each dead as a man overboard is, whoever
-    looked from her back to her ship (or, she gone, to the game's first), her vessel off the sea and
-    her hull released."""
-    from freesail.world.crews import release_done
-
-    root, lost = _root(world), []
+def _in_her(world: Any, hull: Any) -> list[Any]:
+    """The persons in a manned boat; her own crew are her file's, and gone with her."""
     registry = getattr(world, "registry", None)
-    for p in list(registry.aboard(str(hull.id))) if registry is not None else []:
-        if str(getattr(p, "home", "") or "") == str(hull.id):
-            continue  # her own crew are her file's: gone with her
-        p.dead = True
-        p.hull = None
-        p.where = "lost"
-        lost.append(p.name)
+    aboard = list(registry.aboard(str(hull.id))) if registry is not None else []
+    return [p for p in aboard if str(getattr(p, "home", "") or "") != str(hull.id)]
+
+
+def _looked_from_her(world: Any, hull: Any, ship_hull: Any) -> None:
+    """Whoever looked from a lost boat back to her ship or, she gone, to the game's first."""
+    root = _root(world)
     if getattr(root, "followed", None) == hull.id:
         root.follow_him(str((ship_hull or root.__dict__["_own"]).id), body=False)
+
+
+def _lost_with_her(world: Any, hull: Any, how: str, words: str, ship_hull: Any) -> list[str]:
+    """A manned boat lost with all in her, and their names: each dead by the one road every death
+    takes (`crew.health.Health.drowned`), her vessel off the sea and her hull released."""
+    from freesail.world.crews import release_done
+
+    root, people = _root(world), _in_her(world, hull)
+    lost = [p.name for p in people]
     named = f", {', '.join(lost)} with them" if lost and ship_hull is None else ""
     hull.record(
         Severity.URGENT,
@@ -1605,6 +1621,14 @@ def _lost_with_her(world: Any, hull: Any, how: str, words: str, ship_hull: Any) 
         f"{_cap(hull_name_of(hull))} {words or how}; her people lost into the water{named}.",
         data={"how": how, "lost": lost},
     )
+    for p in people:
+        home = (getattr(root, "hulls", None) or {}).get(str(getattr(p, "home", "") or ""))
+        health = getattr(home if home is not None else hull, "health", None)
+        if health is not None:
+            health.drowned(p, f"{hull_name_of(hull)} {words or how}")
+        p.dead = True
+        p.hull = None
+        p.where = "lost"
     vessel = getattr(hull, "vessel", None)
     if vessel is not None:
         vessel.done = True
@@ -1616,6 +1640,7 @@ def lose_her_alone(world: Any, hull: Any, how: str, words: str = "") -> list[str
     """A manned boat whose ship is gone lost by the sea (the lead's plan of 1 January 2027 for the
     owner's four checks, P2): all in her with her, by name in her own log, there being no ship's
     log to say it in, and no ship whose boat she is to be marked the poorer."""
+    _looked_from_her(world, hull, None)
     return _lost_with_her(world, hull, how, words, None)
 
 
@@ -1631,7 +1656,9 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
     state = dealings.boat
     hull = manned_hull(world, ship_hull)
     name = state.boat_name or "the boat"
-    lost = _lost_with_her(world, hull, how, words, ship_hull) if hull is not None else []
+    lost = [p.name for p in _in_her(world, hull)] if hull is not None else []
+    if hull is not None:
+        _looked_from_her(world, hull, ship_hull)
     saved = ""
     if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
         # a load of a transfer in her or told off for her (package 60), or a person she
@@ -1653,6 +1680,8 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
     ship_hull.record(
         Severity.URGENT, "boat.lost", text, data={"how": how, "lost": lost, "boat": state.boat_id}
     )
+    if hull is not None:
+        _lost_with_her(world, hull, how, words, ship_hull)
     return text
 
 
