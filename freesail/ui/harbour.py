@@ -2010,7 +2010,20 @@ class Harbour:
     def _captains(world: Any) -> list[str]:
         """The other ships on the sea with a captain of their own (an intent or a free
         intent: a brain), by name: those whose captain's station a model's door may ask for
-        (the doors' `--ship`)."""
+        (the doors' `--ship`).
+
+        ONLY THOSE WHOSE NAME THE PLAYER's DECK HAS (`lookout.name_had`; carried fault 636):
+        the harbour's page draws a row for each, and it named an enemy under false colours
+        whom the lookout had only as "a frigate". Before the game's first second nothing has
+        been looked at and no ship is yet in anybody's company, so there a ship of the
+        player's own nation is listed (the tender a scenario gives is seated before the clock
+        runs), and no other. A ship not known by name is seated by the director's own order,
+        or by a door that names her by hand: the game admits or refuses that as it did."""
+        from freesail.world.lookout import name_had
+
+        deck = str(getattr(getattr(world, "own", None), "id", "") or "")
+        ours = str(getattr(getattr(world, "scenario", None), "nation", "") or "")
+        opening = int(getattr(getattr(world, "clock", None), "tick", 0) or 0) == 0
         out: list[str] = []
         vessels = getattr(getattr(world, "vessels", None), "vessels", None) or []
         own = getattr(getattr(world, "vessel", None), "id", None)
@@ -2020,7 +2033,10 @@ class Harbour:
             if own is not None and getattr(v, "id", None) == own:
                 continue
             name = str(getattr(v, "name", "") or "")
-            if name and name not in out:
+            known = name_had(world, v, deck) or (
+                opening and bool(ours) and str(getattr(v, "nation", "") or "") == ours
+            )
+            if name and name not in out and known:
                 out.append(name)
         return out
 
