@@ -4248,7 +4248,17 @@ def _doubt_thing_moved(world: Any, thing: Any, where: dict[str, Any]) -> str | N
     if where.get("keeper"):
         people = getattr(world, "people", None)
         everyone = getattr(people, "everyone", None) or people.all  # any hull's (step 2)
-        to = next((p for p in everyone if p.id == where["keeper"]), None)
+        # the man meant, by his id AND his ship where the words gave it (`things._keeps`'s
+        # question; the second reader of 5793781f: the first "captain" of any ship was taken)
+        home = str(where.get("keeper_home") or "")
+        to = next(
+            (
+                p
+                for p in everyone
+                if p.id == where["keeper"] and (not home or str(p.home or "") == home)
+            ),
+            None,
+        )
         if to is None:
             return None
         if to.aboard or to.where in ("boat", "cutter"):

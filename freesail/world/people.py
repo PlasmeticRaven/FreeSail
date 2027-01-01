@@ -701,7 +701,10 @@ class Registry:
         stands after the move. With `row`, his muster row moves with him (package 60's moves:
         the take-up, the transfer, a boat's company joining); the prize master's road (74's)
         keeps his row in his captor's muster, as its counts are pinned."""
+        from freesail.world.things import _keeps
+
         old_home = str(getattr(person, "home", "") or "")
+        his = [t for t in self.things if _keeps(t, person)]
         self.remove(person)
         taken = {p.id for p in self.company(hull_id)}
         if person.id in taken:
@@ -710,6 +713,11 @@ class Registry:
             person.id = _unused(f"{person.id}:{person.home}", taken)
         person.home = hull_id
         self.company(hull_id).append(person)
+        for t in his:
+            # what he keeps goes with him: it is kept by his id AND his ship, and both are new
+            # (a prize master with a letter, the player taking command of another ship with his
+            # orders: kept by nobody in his new ship, he could not read, open or give them)
+            t.keeper, t.keeper_home = person.id, str(hull_id)
         if row:
             self._row_follows(person, old_home, hull_id, commands=commands)
 
@@ -1395,7 +1403,7 @@ class People:
 
         for t in getattr(self, "things", None) or []:
             if _keeps(t, person):  # his, by his ship: not another ship's man of his post (309)
-                t.keeper = ""
+                t.keeper = t.keeper_home = ""
                 if person.port:
                     t.place, t.port, t.ashore_at, t.spot = "shore", person.port, "quay", ""
                 else:

@@ -571,7 +571,7 @@ def _pick(world: Any, person: Any, words: str) -> tuple[Any, list[Any]]:
     if len(near) == 1:
         return near[0], []
     # of several, those of this ship alone are named to her deck (carried fault 269)
-    hers = [t for t in found if TH.of_this_ship(world, t)]
+    hers = [t for t in found if TH.of_this_ship(world, t, person)]
     if not near and len(hers) == 1:
         return hers[0], []
     return None, near or hers
