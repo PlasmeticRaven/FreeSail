@@ -928,6 +928,8 @@ def _her_errand(world: Any, vessel: Any, other_world: Any) -> str:
     goal = str(getattr(vessel, "goal", "") or "")
     if intent is None or not getattr(intent, "destination", ""):
         return goal
+    if intent.kind in ("station", "fish"):
+        return goal  # the place of a station or of a fishing ground is no port she is bound for
     ports = getattr(getattr(world, "ports", None), "ports", None) or {}
     features = getattr(getattr(world, "chart", None), "features", None) or {}
 

@@ -63,6 +63,20 @@ def test_truth_7_1175_a_trader_hailed_says_the_voyage_her_captain_is_on():
 
 
 @pytest.mark.parametrize(
+    "intent",
+    ["cruise for prizes off the Lizard within 10 miles", "keep the station off the Lizard"],
+)
+def test_one_on_a_station_is_bound_for_no_port_of_that_name(intent):
+    """The place of a station is no port: she said "For The lizard", and a privateer under false
+    colours gave her cruising ground away."""
+    w, x = _met("merchant brig", "Britain", intent)
+    assert x.crew.captain.intent.destination == "lizard-point"
+    for asked in ("where bound?", "what ship is that?"):
+        said = w.submit(f"hail her: {asked}").text
+        assert "For The" not in said and "for The" not in said, said
+
+
+@pytest.mark.parametrize(
     ("nation", "date", "says"),
     [
         ("Britain", (1805, 6, 10), "On the King's service; that is my business."),

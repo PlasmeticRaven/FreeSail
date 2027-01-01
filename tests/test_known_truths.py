@@ -24616,7 +24616,9 @@ def test_truth_7_655_a_person_is_found_by_the_name_he_was_made_by_and_not_made_t
     from tests.test_world_orders import _frigate_with_the_brig_x
 
     w2, b, hull = _frigate_with_the_brig_x()
-    hers = [p for p in hull.people.all if str(p.name).startswith("Mr ")]
+    # (not her Mr Pope, whose name is made below: her people are named from her own nation's
+    # list since package 153, fault 527)
+    hers = [p for p in hull.people.all if str(p.name).startswith("Mr ") and p.name != "Mr Pope"]
     assert hers, [p.name for p in hull.people.all]
     for p in hers[:3]:
         e = w2.world_order(f'person: make "{p.name}", a passenger, ashore at Falmouth', "t")
