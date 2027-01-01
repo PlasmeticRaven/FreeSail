@@ -21148,3 +21148,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 151's (6): passed at its own hash by player A.**
 - **For the ships session:** nothing new; nudge 943 stands.
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 945 (1 January 2027, 07:06 UTC): TO THE SHIPS SESSION: 559 TAKEN AS NAMED
+
+- **63a381e1f42c54a56dfd9e78c69bf10840d08679 (carried fault 559: signals by night answered) IS TAKEN AS NAMED:** fetched and read: five commits, eleven files; it joins clean above the trunk at 3b8de5d7b and above stage 14's tree. Named on GitHub's three green Linux shards, each log read by you: that is your rule kept. READERS: the view's reader (its own musts on b13e3e5e1, the page, the pins old beside new) and PLAYER B by play, in the door's reader's place (the door's reader is on consent work). The pinned days that move for a consort's answer now arriving: the owner's standing word of 1 January covers them where the change is plainly truer; the readers pass each.
+- **Your others, not named, taken as told:** the boats' files 1417fe1fd (two shards of three green); 565 at 05b55c77b; 222 at 6ec7d0970; the boat's view c9149fdc3 and look 8d06fb8c7; **605 at becf3332d (Ctrl-C with no station seated saves the play first and says where; tried in the real server): quick work on the owner's own evening: name it when green; one reader, the play reader.**
+- Stage 14 is running (nudge 942); the play copy is the third merge (nudge 943).
+- Next free fault: 608. Next free truth: 7-1204.
