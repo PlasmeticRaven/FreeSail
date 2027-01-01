@@ -76,13 +76,35 @@ def test_the_door_gone_and_come_again_within_the_minute_counts_on_in_samples(tmp
     assert "Admitted under" not in again["words"]
     brief = next(t["content"] for t in again["turns"] if t["role"] == "operator")
     # the brief is made before the taking's own sample: four are used as it is written
-    assert "counted from the seat's first admission (4 of 10 samples used so far)" in brief
+    assert "counted on from where the seat stood (4 of 10 samples used so far)" in brief
     assert "counted from now" not in brief
     assert g.world.director_seats_made == 1  # no seat of the voyage counted for it
     # and the budget is spent when ITS samples are, not ten more: five stand-bys on
     _stand_by(g, again["key"], 6)
     assert officer.agent.released and KEY not in director_seats(g.world)
     assert officer.agent.samples <= 10
+
+
+def test_a_seat_already_spent_is_stood_down_at_its_taking_again_and_not_a_minute_later(tmp_path):
+    """Player B's edge on bcb5446c8: a seat whose budget was spent, its door dropped and come
+    again before the game's next look (once a minute of the game's clock), had one sample more
+    at each taking: 13 of 10 after three such at one stopped tick. The look is made at the
+    taking again, and the clock here never moves."""
+    g, a = _seated(tmp_path, "3 samples")
+    officer = g.world.agents["officer of the watch"]
+    key = a["key"]
+    for _ in range(4):  # the clock stands: nothing but the takings themselves gives a sample
+        if KEY not in director_seats(g.world):
+            break
+        r = g.http.post(
+            "/api/agents/officer/release", json={"reason": "the door closed", "key": key}
+        )
+        assert r.status_code == 200, r.text
+        key = _door(g, "officer", WEIGHTS)["key"]
+    assert KEY not in director_seats(g.world) and officer.agent.released
+    assert officer.agent.samples <= 3 + 1  # the taking that found it spent, and none after it
+    assert "the director's budget of 3 samples is spent" in officer.agent.released_reason
+    assert g.world.clock.tick == 0
 
 
 def test_the_door_gone_and_come_again_counts_on_in_hours(tmp_path):

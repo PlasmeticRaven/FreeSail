@@ -941,6 +941,7 @@ def test_no_name_of_a_maker_stands_in_what_the_door_writes_into_a_log_or_tells_a
 
     told = {
         "the seat's opening": codex.SEAT_PROMPT + codex.ASK_OWNER_WORDS,
+        "the owner's words on a held stand-by": codex.HELD_STAND_BY_WORDS,
         "the director's brief": director.SEAT_AND_CHANNEL_BRIEF,
         "the launched bridge's instructions": M.LAUNCHED_INSTRUCTIONS,
         "a seat the save holds": harbour_mod._AS_SAVED_WORDS,

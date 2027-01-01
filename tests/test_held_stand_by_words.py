@@ -1,0 +1,99 @@
+"""The owner's words on a stand-by held as one call, said at the first command-line door alone.
+
+At that door the game's tools are kept on direct calls (fault 506; `tests/test_held_call_reached.
+py` shows what ends a held call), so a stand-by is one call with no turn of the model's in it.
+The owner approved, on 31 December 2026, three sentences that tell the model so before it stands
+by ("I do approve the Codex-door sentence."). They are the owner's, written out here in this
+test's own copy so that no edit of the constant passes unseen:
+
+1. the door's opening words carry them whole, once, in either launch, and the constant is they;
+2. no other door's opening says them, nor the invitation both command-line doors share;
+3. "four hours at the longest" is the ceiling this door's bridge is started with;
+4. the one clause no other test plays, what the call returns with at the ceiling: behind the
+   stand-in bridge with the ceiling made short, it returns saying it is still waiting, the
+   station still held, and the next call, a leaving here, is the model's own and is run;
+5. "it ends at what you stood by for", shown of a call that is held as the held calls' own
+   cases are shown (their scaffold, imported and not changed): the clock comes to the hour
+   stood by for, and the held call returns with the turn open.
+
+No program of any maker is started, and no model asked.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("mcp")
+pytest.importorskip("fastapi")
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from test_held_call_reached import Held  # noqa: E402
+from test_kept_seat import Seated  # noqa: E402
+
+from freesail.agents import claude_cli, codex  # noqa: E402
+from freesail.agents import mcp_server as M  # noqa: E402
+
+THE_OWNERS_WORDS = (
+    "At this door a stand-by is one call, held until it ends: while it is held nothing of the "
+    "game reaches you and you can send nothing, your ways out among them. It ends at what you "
+    "stood by for, and before that at a word said to you, an urgent event, your station stood "
+    "down from outside, or the clock stopped by a fault; and after four hours at the longest. "
+    "Every choice you have, leaving among them, is yours again the moment it returns; so stand "
+    "by for no longer than you are content to be out of reach."
+)
+FIRST = "At this door a stand-by is one call"
+
+
+def _openings(tmp_path: Path) -> tuple[list[str], list[str]]:
+    common = ("agent", tmp_path, "http://localhost:8000", "watcher", "", "a-model-of-the-tests")
+    return codex.seat_command(*common, harbour_mcp="a-launch-key"), codex.seat_command(
+        *common, 1, "a-game-key"
+    )
+
+
+def test_the_first_doors_opening_carries_the_owners_words_whole_in_either_launch(tmp_path):
+    assert codex.HELD_STAND_BY_WORDS == " " + THE_OWNERS_WORDS
+    for argv in _openings(tmp_path):
+        opening = argv[-1]
+        assert THE_OWNERS_WORDS in opening and opening.count(FIRST) == 1
+        # after the invitation and its freedoms, which come first (truth 7-980)
+        assert opening.index("free to decline") < opening.index(FIRST)
+        assert opening.startswith(codex.SEAT_PROMPT + codex.HELD_STAND_BY_WORDS)
+
+
+def test_no_other_doors_opening_says_them_nor_the_invitation_the_two_doors_share():
+    assert FIRST not in codex.SEAT_PROMPT and FIRST not in codex.ASK_OWNER_WORDS
+    for words in (claude_cli.seat_words(), claude_cli.seat_words("a-launch-key")):
+        assert FIRST not in words and "held until it ends" not in words
+    assert FIRST not in M.LAUNCHED_INSTRUCTIONS
+
+
+def test_the_four_hours_are_the_ceiling_this_doors_bridge_is_started_with(tmp_path):
+    assert M.WAIT_CEILING_MAX_S == 4 * 3600
+    for argv in _openings(tmp_path):
+        assert any(f"--wait={M.WAIT_CEILING_MAX_S:g}" in item for item in argv[:-1])
+
+
+def test_at_the_ceiling_the_call_returns_with_the_station_held_and_the_next_call_the_models_own(
+    tmp_path,
+):
+    s = Seated(tmp_path)
+    s.b.wait = 0.3  # the ceiling, made short: nothing of the game ends this call
+    got = s.b.serve("stand_by", {"until": "eight bells"})
+    assert "Still waiting: this call waited" in got and "no turn opened" in got
+    assert "calling stand_by again continues the same wait" in got
+    assert not s.h.agent.released and s.h.agent.standing_by
+    s.b.serve("stand_down", {"note": "All well."})  # leaving among them
+    assert s.h.agent.released
+
+
+def test_what_it_stood_by_for_ends_the_call_that_is_held(tmp_path):
+    x = Held(tmp_path)  # standing by until eight bells, the bridge seen inside the held wait
+    x.g.driver.tick(4 * 3600)  # the morning watch runs out: eight bells
+    assert x.ended(15), "the call was held on"
+    assert x.got[0].startswith("Your turn is open"), x.got[0][:300]
+    assert not x.h.agent.released and not x.h.agent.standing_by
