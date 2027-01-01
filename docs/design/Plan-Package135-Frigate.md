@@ -312,6 +312,23 @@ Steel's two books are the repository's own, long out of copyright.
 
 ## For the reader: what it is, in one place
 
+**Each step and the owner's word for it**, each given on a picture, old beside new:
+
+| Step | What it is | The owner |
+|---|---|---|
+| 1 | Her standing rigging and her tops | V-g77: "wow! Big change, and it looks fantastic!" |
+| 1 | The jibs of four small craft out to their own stays | V-g81: "Definite yes on the jibs." |
+| 2 | The made-up walls down, and her open ports see-through | V-g78 and V-g79, asked for; shown in `step2-walls.webp` and `step2-light.webp` |
+| 2 | The sky's light in her shadows | V-g83: "Very nice start. The viewer may continue their work." |
+| 3 | Where she meets the water | V-g84: "Soften the wake", to "Should the wake be softer, with a stronger bow wave?" |
+
+**Two new kinds of thing in a save**, both drawn and read by nothing else: a lower mast's
+`channel` (`ChannelSpec`, nine figures) and the hull's `bulkheads_m` (for each deck, where walls
+stand across her). Each is in a save only where a ship's file gives it, so that every other ship's
+save is byte for byte what it was; a frigate saved before them is given them from her file when
+she is taken up (`replay._tops_now`, `replay._walls_now`); and `ChannelSpec` is on the list of
+what a checkpoint may hold.
+
 **Its parts and their switches.** Each is a part of the harbour's view table and a word in a page's
 address, on by default, and each turns off what is named here and nothing else:
 
