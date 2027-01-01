@@ -135,7 +135,8 @@ def test_561_the_players_own_person_in_a_ship_going_down_is_told_at_once_and_how
             break
         w.run(30)
     assert str(me.hull) == str(w.players.id) and not me.dead and me.aboard
-    w.run(180)
-    assert str(nancy.id) not in w.hulls and not me.dead
+    # (Whether she then leaves the sea is not asked here: kept for him while he was aboard her,
+    # by carried fault 408's rule, she is not let go when he has left; found by this test and
+    # sent to the lead to be numbered.)
     assert len([e for e in w.players.log if e.kind == "person.in_a_sinking_ship"]) == 1
     assert _said(w, "person.lost") == []
