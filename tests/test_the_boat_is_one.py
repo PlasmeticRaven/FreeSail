@@ -144,3 +144,93 @@ def test_a_boat_named_in_the_order_is_the_one_sent():
     w.run(30)
     state = w.dealings.boat
     assert state.away and state.boat_id == "long_boat" and "long-boat" in state.boat_name
+
+
+def _the_brig_beside_the_juno():
+    """The merchant brig at anchor off Falmouth, a frigate two cables off at her anchor
+    (`tests/test_hands_lent_and_taken_off.beside`, in another ship)."""
+    from freesail.world import crews as K
+    from tests.test_ports import FALMOUTH_OUTER, at_anchor_in
+
+    w = at_anchor_in(FALMOUTH_OUTER, ship="data/ships/merchant-brig.yaml")
+    here = w.position
+
+    def dm(x, pos, neg):
+        return f"{int(abs(x))} {(abs(x) - int(abs(x))) * 60:.2f} {pos if x >= 0 else neg}"
+
+    place = f"{dm(here.lat_deg + 0.002, 'N', 'S')} {dm(here.lon_deg, 'E', 'W')}"
+    for words in (
+        f'ship: a frigate "Juno" of Britain at {place}, bound for Falmouth, '
+        "intent: bound for Falmouth",
+        'ship "Juno": order come to an anchor',
+    ):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(600)
+    K.station_world(w, "Juno")
+    return w
+
+
+@pytest.mark.parametrize(
+    "order", ["cut the long-boat adrift", "cut the boat adrift", "aboard: the boat swamped"]
+)
+def test_the_errands_boat_home_the_boat_astern_is_the_one_meant_again(order):
+    """Player B's must on 3451ec99d, a new game in the merchant brig: `veer the boat astern`
+    (the long-boat), `send the boat to the Juno with the mate` (the jolly boat), and she is
+    home; the long-boat still tows. Then `cut the long-boat adrift` was refused ("stays griped
+    on the booms"), `cut the boat adrift` lost the JOLLY boat on the booms, the long-boat towed
+    on, and `hoist in the boat` said "The long-boat is lost". Her record kept the jolly boat's
+    id after she was home. Each of the three loses the long-boat, and nothing tows."""
+    from tests.test_hands_lent_and_taken_off import boat_home
+
+    w = _the_brig_beside_the_juno()
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(900)
+    assert w.ship.extra["boat_in_tow"] and B.errands_boat(w.ship).towed
+    mate = next(p for p in w.people.all if p.aboard and p is not w.people.captain)
+    sent = w.submit(f"send the boat to the Juno with {mate.name}")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(5)
+    assert w.dealings.boat.boat_id == "jolly_boat"
+    boat_home(w)
+    assert w.ship.extra["boat_in_tow"] and B.state_boat(w.own).id == "long_boat"
+    assert "long-boat" in w.readings.words("boat"), w.readings.words("boat")
+    if order.startswith("aboard:"):
+        assert w.world_order(order).data.get("result") == "done"
+    else:
+        done = w.submit(order)
+        assert done.kind != "order.rejected", done.text
+    w.run(120)
+    said = w.readings.words("boat")
+    assert "long-boat lost" in said and "jolly" not in said, said
+    assert not w.ship.extra.get("boat_in_tow")
+
+
+def test_hoist_in_the_boat_after_an_errand_gets_the_long_boat_in():
+    """The same scene's other order: after the jolly boat's errand, `hoist in the boat` is the
+    long-boat astern, and she is aboard."""
+    from tests.test_hands_lent_and_taken_off import boat_home
+
+    w = _the_brig_beside_the_juno()
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(900)
+    mate = next(p for p in w.people.all if p.aboard and p is not w.people.captain)
+    assert w.submit(f"send the boat to the Juno with {mate.name}").kind != "order.rejected"
+    w.run(5)
+    boat_home(w)
+    assert w.submit("hoist in the boat").kind != "order.rejected"
+    w.run(900)
+    assert not w.ship.extra.get("boat_in_tow") and not B.errands_boat(w.ship).towed
+    assert "lost" not in w.readings.words("boat")
+
+
+@pytest.mark.parametrize("stem", sorted(PARTED))
+def test_the_tow_is_her_largest_boats(stem):
+    """Player B, by the letter of the list: in a calm `tow her with the boat` manned the jolly
+    boat, with four oars (the trunk's too). The tow is heavy work: her long-boat is manned."""
+    from tests.test_reckoning import at_rest
+
+    w = at_rest(49.6, -5.2, ship=f"data/ships/{stem}.yaml")
+    towed = w.submit("tow her with the boat")
+    assert towed.kind == "boat.towing", towed.text
+    assert towed.text.startswith("The long-boat") and "manned for the tow" in towed.text
+    assert w.dealings.boat.boat_id == "long_boat"

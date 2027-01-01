@@ -495,7 +495,11 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
             "She is aground: the tide floats her or the kedge hauls her off; the boat cannot."
         )
     sea = getattr(world, "sea", None)
-    spec = boat_named(ship_hull, "")
+    # THE TOW IS HEAVY WORK, AND HER LARGEST BOAT'S (carried fault 631; Luce 1866, 'Towing':
+    # "the heaviest boats should always be nearest the tow"; player B on 3451ec99d: in a calm
+    # the merchant brig's jolly boat was manned for it, with four oars)
+    heavy = errands_boat(ship_hull.ship)
+    spec = heavy if getattr(heavy, "file", None) else boat_named(ship_hull, "")
     if sea is not None and spec is not None and getattr(spec, "file", None):
         try:
             state = str(sea.reading().state)
@@ -508,7 +512,9 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
             raise OrderError(
                 f"{_cap(spec.name)} cannot work in this sea ({sea_words}); wait for it to go down."
             )
-    hull, _text = man_boat(world, ship_hull, "", by="for the tow")
+    hull, _text = man_boat(
+        world, ship_hull, spec.name if spec is not None else "", by="for the tow"
+    )
     oars = _oars(hull)
     oars.out, oars.manned, oars.stroke = True, oars.number, FULL_STROKE
     oars.pulling_for = {
