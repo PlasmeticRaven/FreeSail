@@ -2830,6 +2830,7 @@ class Desk:
             offered = h.tool_names
         out: dict[str, Any] = {
             "station": seat.station,
+            "game": _game_named(seat.parent),
             "model_name": seat.model_name,
             "door": seat.door,
             "phase": seat.phase,
@@ -2891,6 +2892,16 @@ def _read_to(stream: list[Turn]) -> int:
     """How far a seat's model has shown that it has read: to its last reply, or the brief it was
     sent since. What lies past it may have reached nobody."""
     return 1 + max((i for i, t in enumerate(stream) if t.role in (MODEL, OPERATOR)), default=-1)
+
+
+def _game_named(world: Any) -> str:
+    """The game as the harbour's page names it to the owner (*In play*): its scenario, and the
+    player's ship."""
+    own = getattr(world, "own", world)
+    title = getattr(getattr(world, "scenario", None), "name", "") or "A ship on open water"
+    ship = getattr(own, "ship", None)
+    name = getattr(ship, "name", "") or getattr(getattr(ship, "spec", None), "name", "")
+    return f"{title}: {name}" if name else title
 
 
 def _leaves(reply: Reply) -> bool:

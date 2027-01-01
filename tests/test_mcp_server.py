@@ -1625,7 +1625,8 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     )
     assert not g2.world.agents and not b.game.key  # told first, and seated by its next call
     got = b.call("readings", {})
-    assert got.startswith("Your call to readings was not run: the harness's brief comes first.")
+    assert got.startswith("Your call to readings was not run. A game has been begun: ")
+    assert "The harness's brief comes first. Read it, then call again." in got
     assert "This is a message from the harness of FreeSail" in got
     assert "watcher" in g2.world.agents and b.phase == M.STATION
     assert b.game.key and b.game.key != first_key  # a new seating, with its own key
@@ -3947,7 +3948,8 @@ def test_what_else_is_a_giving_and_a_giving_still_on_its_way(tmp_path, monkeypat
     b.game.http = g3.http
     cid = b.begin_call()
     got = b.call("readings", {}, call_id=cid, sent_at=b.given())
-    assert got.startswith("Your call to readings was not run: the harness's brief comes first.")
+    assert got.startswith("Your call to readings was not run. A game has been begun: ")
+    assert "The harness's brief comes first. Read it, then call again." in got
     arrived = b.given()  # (the brief is made, and its answer not yet sent)
     b.delivered(cid)
     late = b.call("submit_order", {"text": "steer north"}, sent_at=arrived)

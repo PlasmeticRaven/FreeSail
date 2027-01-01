@@ -940,6 +940,7 @@ class Bridge:
         self._reconnected = ""
         # its game is over, in words, until it has a station again; and the key it had there
         self._game_over, self._old_key = "", ""
+        self._begun = ""  # and the game it has a station in since, said before its brief
         # the word of the brief this model was last given, which ends it; whether the game has
         # asked this program for it, and whether the model has been asked (package 152)
         self._word = ""
@@ -1441,6 +1442,7 @@ class Bridge:
                 return e.words
             return f"The game could not be reached, so nothing was run. {e.words}"
         self.ask_again = False
+        self._begun = f" A game has been begun: {a.get('game')}." if self._game_over else ""
         self._game_over = ""
         self.phase = str(a.get("phase"))
         self._take(a)
@@ -2152,8 +2154,12 @@ class Bridge:
             self.briefed = True
             return None
         self.briefed = True
+        begun, self._begun = self._begun, ""
         return (
-            f"Your call to {name} was not run: the harness's brief comes first. Read it, then "
+            f"Your call to {name} was not run.{begun} The harness's brief comes first. Read it, "
+            f"then call again.\n\n{self.brief_text()}"
+            if begun
+            else f"Your call to {name} was not run: the harness's brief comes first. Read it, then "
             f"call again.\n\n{self.brief_text()}"
         )
 

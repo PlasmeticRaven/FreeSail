@@ -108,7 +108,8 @@ def test_no_call_is_run_in_the_game_that_is_over(s, name, args):
     was = old.log.digest(), len(h.transcript), len(h.journal.entries)
     assert s.b.serve(name, args) == _notice(name) and not s.g.driver.world.agents
     said = read_whole(s.b, s.b.serve(name, args))
-    assert f"Your call to {name} was not run: the harness's brief comes first." in said
+    begun = "A game has been begun: Open water: Amazon. The harness's brief comes first."
+    assert f"Your call to {name} was not run. {begun}" in said
     assert BRIEF in said
     assert (old.log.digest(), len(h.transcript), len(h.journal.entries)) == was
     # and the next is run in the new one, and says nothing more of it
@@ -315,12 +316,12 @@ def test_a_game_ended_at_the_harbour_is_said_ended_and_seats_nobody(s, held):
     for _ in range(2):
         assert s.b.serve("readings", {}) == NO_GAME
     assert not s.g.driver.world.agents and s.b.phase != M.STOPPED
-    # a game begun, the next call has the station and its brief
-    begun = s.g.http.post(
-        "/api/harbour/start", json={"scenario": "data/scenarios/first-passage.yaml"}
-    )
-    assert begun.status_code == 200, begun.text
-    assert BRIEF in read_whole(s.b, s.b.serve("readings", {}))
+    # a game begun, the next call is told of it and by its name, and has the station and its brief
+    _begin(s.g)
+    page = s.g.http.get("/api/harbour/state").json()["game"]
+    said = read_whole(s.b, s.b.serve("readings", {}))
+    assert f"was not run. A game has been begun: {page['title']}: {page['ship']}. The harn" in said
+    assert BRIEF in said
     assert OFFICER in s.g.driver.world.agents
 
 
@@ -468,6 +469,30 @@ def test_a_word_to_leave_is_written_in_the_game_it_was_said_of(tmp_path, door, r
         s.b.serve("readings", {})
     assert not asked and OFFICER not in s.g.driver.world.agents
     _opened_after(s.g, seat, how)
+
+
+@pytest.mark.parametrize("door", ["mcp", "api", "runner"])
+def test_a_stand_down_with_no_note_is_a_word_to_leave_there(tmp_path, door):
+    """An officer with the deck is asked for a note first, where there is a watch to hand over: in
+    a game that is over there is none. And `hand_over` is no leaving: its model is told as one that
+    stayed (the door's reader)."""
+    s = Seated(tmp_path)
+    seat = s.seat
+    client = (
+        s.b.game if door == "mcp" else GameClient("http://localhost:8000", OFFICER, http=s.g.http)
+    )
+    if door != "mcp":
+        seat.door, client.key = door, seat.key
+    s.g.world.submit("tell the officer: look to windward")
+    s.g.driver.tick(1)
+    assert seat.harness.open_sample is not None and seat.harness.agent.has_deck
+    _another_game(s.g)
+    with pytest.raises(GameError):
+        client.reply(Reply(calls=(ToolCall("hand_over", {"note": "All well."}),)))
+    assert not seat.released
+    a = client.reply(Reply(calls=(ToolCall("stand_down", {}),)))
+    assert a["released"] and a["words"] == _heard("stand_down", "")
+    assert not s.g.driver.world.agents and seat.saves
 
 
 @pytest.mark.parametrize("how", WAYS)
