@@ -1169,6 +1169,7 @@ armament:
           chain: 20
         0.5:
           round: 160
+      sweeps: 12
     # A letter of marque's fit: Lynx's six guns, six long 6-pounders, and four swivels (judgement).
     letter of marque:
       source: Chapelle, The Baltimore Clipper, 1930, pp. 81-82 (Lynx, 6 guns and 40 men, April 1813),
@@ -1304,6 +1305,7 @@ armament:
           chain: 24
         0.5:
           round: 160
+      sweeps: 12
 # The hold (package 35, spec M5 §23): room for 112 tons of cargo beyond her own stores, 0.5 of the 224 tons burthen (a sharp Baltimore hull stows about half her tonnage: judgement; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 112
@@ -1330,6 +1332,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.6
+  file: data/ships/boat-long-boat-20.yaml
 # The yawl, four oars (Falconer, YAWL).
 - id: yawl
   kind: yawl
@@ -1338,3 +1341,11 @@ boats:
   oars: 4
   crew: 5
   tons: 0.1
+  file: data/ships/boat-yawl-16.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Sweeps 'very common' in the Baltimore clippers and popular with privateersmen (Chapelle 1930 p. 13); the Grecian's twelve, six a side. The Lynx's own draught shows none (JUDGEMENT).
+sweeps:
+  number: 12
+  men_each: 2
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

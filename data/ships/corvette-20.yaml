@@ -56,7 +56,7 @@ hull:
     max_angle_deg: 35
     rate_deg_s: 3.0
     span_m: 3.9
-  # Her side, deck and ports (Dia-D §3; Build-Ships.md §5.1): x forward of the middle of her line, z above it and square to it, metres; every point measured on her own plan (BVD 1037832, PB-021, the larger image at 96.1 px a pie: Pages §6.2), the corrected frame taking out the sheet's bow and the level datum the first reading took (Pages §3.3, §4.1, §8). Not drawn and with no key, so said here (Dia-D §3.3, §13): her hawse holes, at (16.72, 2.40) and (16.92, 2.40), re-referenced for the datum (computed, Pages §6.2); the chains' deadeyes at the rail, the viewer drawing her shrouds to it; the small square openings between her ports, read as sweep ports (JUDGEMENT), with no sweeps filed, since no source says she rowed; and her paint by the 1809 drawing, a light band along the ports and dark lids (eye).
+  # Her side, deck and ports (Dia-D §3; Build-Ships.md §5.1): x forward of the middle of her line, z above it and square to it, metres; every point measured on her own plan (BVD 1037832, PB-021, the larger image at 96.1 px a pie: Pages §6.2), the corrected frame taking out the sheet's bow and the level datum the first reading took (Pages §3.3, §4.1, §8). Not drawn and with no key, so said here (Dia-D §3.3, §13): her hawse holes, at (16.72, 2.40) and (16.92, 2.40), re-referenced for the datum (computed, Pages §6.2); the chains' deadeyes at the rail, the viewer drawing her shrouds to it; the small square openings between her ports, read as sweep ports (JUDGEMENT; her sweeps are filed by them, though no source says she rowed); and her paint by the 1809 drawing, a light band along the ports and dark lids (eye).
   profile:
     # The top of her side from the taffrail's top, the stern's last point, then the bulwark rail's upper edge to the stem head, traced (Pages §5.2, §5.5). The solid side is the rail (JUDGEMENT); the bulwark rail's after end, (-18.82, 3.52), stands abaft her upright upper stern at its height, the stern's reading not closing, and is not a point of it; the hammock rail above it, 3.17 m at the middle to 3.99 m at the stern and 4.10 m at the bow, has no key.
     rail_m: [[-18.63, 4.03], [-18.0, 3.43], [-17.0, 3.33], [-16.0, 3.23], [-15.0, 3.13], [-14.36, 3.08], [-13.1, 2.99], [-11.86, 2.91], [-10.6, 2.84], [-9.36, 2.79], [-8.11, 2.75], [-6.88, 2.71], [-5.63, 2.68], [-4.37, 2.66], [-3.12, 2.64], [-1.87, 2.63], [-0.62, 2.62], [0.63, 2.62], [1.89, 2.63], [3.13, 2.64], [4.36, 2.65], [5.61, 2.68], [6.87, 2.72], [8.12, 2.76], [9.37, 2.81], [10.62, 2.89], [11.87, 2.97], [13.12, 3.06], [14.38, 3.19], [15.63, 3.34], [16.0, 3.39], [17.0, 3.54], [17.3, 3.59]]
@@ -2706,6 +2706,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.5
+  file: data/ships/boat-launch-28.yaml
 # The cutter, 0.9 of the launch (Luce's rule).
 - id: cutter
   kind: cutter
@@ -2714,6 +2715,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The jolly boat, the small boat at the stern davits (judgement in the size).
 - id: jolly_boat
   kind: jolly boat
@@ -2722,6 +2724,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-jolly-boat-18.yaml
 # The armament (spec M7 7; package 70): her four fits by their dates (Dia-D §5.1), the default the plan's own; the guns as parts of the graph by their place, each on its port (package 81's checklist), with its crew by the period's sources (D31 (c)) and the magazine's allowance by kind and calibre. Every figure's source is in tools/ships/diana.py.
 armament:
   default: carronadas de a 30 1810
@@ -2978,6 +2981,7 @@ armament:
           round: 960
           grape: 96
           chain: 96
+      sweeps: 14
     # Twenty 24-pounder carronades, 'as captured' (Winfield p. 930; the book names no source for it).
     as captured 1809:
       source: Winfield et al. 2023, p. 930, her entry (VesselReferences-2026-11-Spanish.md §5, §17)
@@ -3220,6 +3224,7 @@ armament:
           round: 1200
           grape: 120
           chain: 120
+      sweeps: 14
     # The plan's own fit, the one her lines are drawn for, and her default (Dia-D §5.1): twenty 30-pounder carronades, ten a side.
     carronadas de a 30 1810:
       source: The Spanish navy's plan of her, 'the corvette of war la Diana, of 20 carronades of 30' (BVD
@@ -3463,6 +3468,7 @@ armament:
           round: 1200
           grape: 120
           chain: 120
+      sweeps: 14
     # Her armament of 1817 (Winfield p. 930): twelve long 12-pounders, eight 30-pounder carronades and four 3-pounder obuses, the obús carried as a carronade.
     '1817':
       source: Winfield et al. 2023, p. 930
@@ -3765,3 +3771,11 @@ armament:
           round: 480
           grape: 48
           chain: 48
+      sweeps: 14
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. A small square opening between each pair of ports on her own plan, seven or eight a side, read as sweep ports (JUDGEMENT); ships of her force at their sweeps, the Cyane and the Renard (James 1837 vols. IV and V). No account has her row.
+sweeps:
+  number: 14
+  men_each: 3
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

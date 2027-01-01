@@ -20198,10 +20198,11 @@ def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
 def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     """Package 109, step 4 (the owner's note 6): the ship's view is served from the hull the
     drivers follow (`ui.server.ship_drawing`, the hello and `/api/ship`): the frigate's own
-    drawing on her deck; in her launch, "a boat under oars, with no rig to draw"; aboard the
-    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk
-    the page kept the drawing of the hello's ship throughout; seen in the browser by the
-    plan `boat-and-visitor`)."""
+    drawing on her deck; in her launch, the launch's, with the one sail she has (until 1 January
+    2027 "a boat under oars, with no rig to draw", and nothing drawn); aboard the
+    merchant brig X as a visitor, the X's drawing and name, not the frigate's (on the trunk the
+    page kept the drawing of the hello's ship throughout; seen in the browser by the plan
+    `boat-and-visitor`)."""
     pytest.importorskip("fastapi")
     from freesail.ui.server import ship_drawing
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -20221,7 +20222,8 @@ def test_truth_7_544_the_ships_view_is_drawn_from_the_hull_he_is_in_or_aboard():
     w.submit("go to the boat")
     w.run(30)
     boat = ship_drawing(w)
-    assert boat is not None and boat["undrawn"] == "a boat under oars, with no rig to draw"
+    assert boat is not None and "undrawn" not in boat
+    assert "launch" in boat["name"] and [s["id"] for s in boat["sails"]] == ["lug"]
     w.submit("set plain sail")
     w.submit("come alongside the X")
     w.run(1800)
@@ -24025,8 +24027,10 @@ def test_truth_7_468_a_ship_in_commission_is_not_laid_up_and_the_door_answers_in
 
 def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_is_marked():
     """One table of the world-order forms, kept by the channel and read by the director:
-    43 forms, each with a reach of the five and a harm; twenty-seven of them can reach the
-    player's own ship, ten his person, three his prompt."""
+    44 forms, each with a reach of the five and a harm; twenty-eight of them can reach the
+    player's own ship, ten his person, three his prompt. (43 and twenty-seven until carried
+    fault 526 gave the director `seat again:`, a form of its own in the table, `seat.again`,
+    which reaches the player's ship or another as `seat:` does.)"""
     from freesail.agents import director as D
     from freesail.world import orders as WO
 
@@ -24035,12 +24039,15 @@ def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_i
     assert all(f.reach and set(f.reach) <= set(WO.REACHES) for f in forms)
     assert [f.key for f in forms if f.harm == WO.HARM_BY_THE_THING] == ["aboard.found"]
     count = {r: sum(1 for f in forms if r in f.reach) for r in WO.REACHES}
-    assert len(forms) == 43, len(forms)
+    assert len(forms) == 44, len(forms)
     assert (count[WO.PLAYERS_SHIP], count[WO.PLAYERS_PERSON], count[WO.PLAYERS_PROMPT]) == (
-        27,
+        28,
         10,
         3,
     ), count
+    again = next(f for f in forms if f.key == "seat.again")
+    assert again.channel == "seat" and again.reach == (WO.PLAYERS_SHIP, WO.ANOTHER_SHIP)
+    assert again.harm == WO.HARM_NONE
 
 
 # -- package 119 (the owner's word of 2026-11-19): the merchant brig's watches five and five ----
@@ -24080,8 +24087,31 @@ _MUSTERED_BEFORE_119 = {
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
 # builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
 # xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
-# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers. The
+# twenty-two boats' by rule (1 January 2027: a hull for every boat), the oarsmen watched by turns.
 _MUSTERED_AFTER_119 = {
+    "boat-barge-32.yaml": (5, 5),
+    "boat-barge-34.yaml": (5, 5),
+    "boat-cutter-18.yaml": (3, 3),
+    "boat-cutter-25.yaml": (4, 4),
+    "boat-cutter-27.yaml": (4, 4),
+    "boat-cutter-30.yaml": (5, 5),
+    "boat-jolly-boat-18.yaml": (3, 3),
+    "boat-jolly-boat-20.yaml": (3, 3),
+    "boat-jolly-boat-21.yaml": (3, 3),
+    "boat-launch-18.yaml": (3, 3),
+    "boat-launch-19.yaml": (3, 3),
+    "boat-launch-20.yaml": (3, 3),
+    "boat-launch-24.yaml": (4, 4),
+    "boat-launch-28.yaml": (4, 4),
+    "boat-launch-33.yaml": (5, 5),
+    "boat-long-boat-20.yaml": (3, 3),
+    "boat-long-boat-22.yaml": (3, 3),
+    "boat-pinnace-28.yaml": (4, 4),
+    "boat-pinnace-30.yaml": (5, 5),
+    "boat-punt-12.yaml": (2, 2),
+    "boat-yawl-11.yaml": (1, 1),
+    "boat-yawl-18.yaml": (3, 3),
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
     "merchant-xebec.yaml": (8, 7),
@@ -25812,3 +25842,142 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def _flat_calm(path: str):
+    """The ship of a file at ten in the forenoon, in no wind."""
+    at_ten = datetime(1801, 7, 21, 10, 0)
+    sc = Scenario(wind_speed_kn=0.0, gustiness=0.0, variability=0.0, start_time=at_ten)
+    return make_world(7, path, sc)
+
+
+def test_truth_7_1188_a_xebec_at_her_sweeps_in_a_calm_makes_two_to_three_knots_and_her_men_tire():
+    """Package 90, A7 (truth 7-1188; the xebec's design, X5): **in a flat calm the xebec, her
+    sixteen sweeps pulled by three men to each, makes two to three knots while her men are fresh,
+    and falls off as they tire; she is never pulled as fast as the best galley, a league and a half
+    in the first hour** (Forfait 1788 p. 126). Her watch is not relieved from ten to noon, and at
+    noon the watch coming on deck takes the sweeps, and she gathers way again. Before A7 the sweeps
+    were refused, and she lay at her drift, under a tenth of a knot. A band, and no digest."""
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.run(600)
+    assert abs(units.ms_to_knots(world.ship.dyn.u)) < 0.3
+    world.submit("sweep her")
+    world.run(1200)
+    fresh = units.ms_to_knots(world.ship.dyn.u)
+    best = fresh
+    for _ in range(9):
+        world.run(540)
+        best = max(best, units.ms_to_knots(world.ship.dyn.u))
+    tired = units.ms_to_knots(world.ship.dyn.u)
+    assert world.clock.ship_time < datetime(1801, 7, 21, 12, 0)
+    assert 2.0 <= fresh <= 3.0, fresh
+    assert best < 4.5, best
+    assert 1.2 <= tired <= 0.95 * fresh, (fresh, tired)
+    world.run(1500)
+    assert world.clock.ship_time > datetime(1801, 7, 21, 12, 15)
+    assert units.ms_to_knots(world.ship.dyn.u) > tired
+
+
+def test_truth_7_1189_a_ship_at_her_sweeps_strikes_her_bells_and_is_no_boat():
+    """Package 90, A7 (truth 7-1189; the xebec's design, X5): **with her sweeps out and pulled she
+    is a ship still: her bells are struck, her watch relieved, she has no boat's oars, and her
+    people are at the sweeps by her own company's count**. `oars:` in a file makes a hull a boat, so
+    that her sweeps are kept under a name of their own."""
+    from freesail.physics.oars import oars_of
+    from freesail.world.movement import is_boat_hull
+
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.submit("sweep her")
+    world.run(2 * 3600 + 60)
+    ship = world.ship
+    kinds = [e.kind for e in world.log]
+    assert kinds.count("clock.bell") == 4 and "watch.relieved" in kinds
+    assert ship.extra["sweeps"].pulling
+    assert oars_of(ship) is None and not is_boat_hull(ship)
+    assert sum(s.at == "sweeps" for s in ship.extra["crew"].sailors) == 48
+
+
+def test_truth_7_1190_a_xebecs_captain_pulls_down_on_a_brig_becalmed():
+    """Package 90, A7 (truth 7-1190), by the captains' own rules: **a privateer xebec two miles and
+    a half from a King's brig, in an air that gives neither way, gets her sweeps out by her
+    captain's order and closes her by half a mile and more in half an hour, and the brig's lookout
+    says that she is pulled by her sweeps.** The brig, carrying none, makes under half a knot. The
+    xebec that the *Pasley* fought in a calm used hers the other way, to leave her (James 1837 vol.
+    III p. 149: "taking advantage of the calm which had followed the heavy firing, pulled away with
+    her sweeps"). Before A7 the xebec lay where she was."""
+    ships = [
+        {
+            "id": "xebec",
+            "description": "privateer xebec",
+            "name": "Esperanza",
+            "nation": "spain",
+            "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+            "goal": "cruising off the Lizard within 40 miles",
+            "intent": "cruise for prizes off the Lizard within 40 miles",
+            "colours": "shown",
+        }
+    ]
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        ship_heading_deg=90.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=1.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=ships,
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    xebec = world.vessels.get("xebec")
+    from freesail.world.geo import bearing_and_distance
+
+    before = bearing_and_distance(world.position, xebec.position)[1]
+    best_of_the_brig = 0.0
+    for _ in range(30):
+        world.run(60)
+        best_of_the_brig = max(best_of_the_brig, units.ms_to_knots(world.ship.dyn.speed))
+    after = bearing_and_distance(world.position, xebec.position)[1]
+    assert xebec.at_sweeps and xebec.crew.ship.extra["sweeps"].pulling
+    assert before - after > 0.5 * units.NAUTICAL_MILE, (before, after)
+    assert best_of_the_brig < 0.5
+    seen = [e.text for e in world.log if e.kind == "lookout.made_out"]
+    assert any("pulled by her sweeps" in t for t in seen), seen
+
+
+def test_truth_7_1191_a_xebec_draws_away_from_a_brig_of_fewer_sweeps_and_fewer_men(tmp_path):
+    """Package 90, A7 (truth 7-1191; the xebec's design, X5): **in one calm a xebec at her sweeps
+    draws away from a brig at hers, "having more sweeps and more men"** (James 1837 vol. III p. 149,
+    the hired brig *Pasley*, of 54 men and boys, and a Spanish xebec of 22 guns, 21 July 1801). The
+    brig has our brig's hull, the *Pasley*'s 54 people and twelve sweeps to the xebec's sixteen
+    (James gives no count: a judgement). It is the sweeps and the men that decide it and not the
+    kind of ship: our own brig, with the sixteen her sheet has ports for (ZAZ4491) and her 121
+    people, keeps up with the xebec and a little more, and that is held here too."""
+    from rig_fixtures import write_ship
+
+    def knots(sweeps: int, people: int) -> float:
+        doc = yaml.safe_load(Path("data/ships/brig.yaml").read_text(encoding="utf-8"))
+        doc["sweeps"] = dict(number=sweeps, men_each=3, thrust_n=50, power_w=60, tiring_h=3.0)
+        for fit in doc["armament"]["fits"].values():
+            fit["sweeps"] = sweeps
+        world = _flat_calm(str(write_ship(doc, tmp_path, f"brig-of-{sweeps}")))
+        company = world.ship.extra["crew"].sailors
+        for sailor in company[people:]:
+            sailor.hurt, sailor.fit = "sick", False
+        return pulled(world)
+
+    def pulled(world) -> float:
+        world.submit("call all hands")
+        world.run(120)
+        world.submit("sweep her")
+        world.run(1800)
+        assert world.ship.extra["sweeps"].pulling
+        return units.ms_to_knots(world.ship.dyn.u)
+
+    xebec = pulled(_flat_calm("data/ships/xebec.yaml"))
+    pasley, ours = knots(12, 54), knots(16, 121)
+    assert xebec - pasley > 0.1, (xebec, pasley)
+    assert 0.0 < ours - xebec < 0.3, (ours, xebec)

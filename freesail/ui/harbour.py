@@ -297,18 +297,38 @@ BEGIN_ALL_THE_SAME_WORDS = "Begin the other all the same, or save this one first
 # What a seated director is told when the owner turns its seats through a command-line door on
 # or off (the harbour's words to the director).
 _SWITCHED_ON_WORDS = (
-    "The owner has turned on your seats through {door}: add 'via {via}' to a seat order, after "
-    "the budget and before any 'within'. The same grant and the same budgets apply, and such a "
-    "seat costs the owner too."
+    "Your seats through {door} are on now, by the owner's settings: add 'via {via}' to a seat "
+    "order, after the budget and before any 'within'. The same grant and the same budgets "
+    "apply, and such a seat costs the owner too."
 )
 _SWITCHED_OFF_WORDS = (
-    "The owner has turned off your seats through {door}: a seat asked 'via {via}' is refused "
-    "until they are on again. Seats already held are as they were."
+    "Your seats through {door} are off now, by the owner's settings: a seat asked 'via {via}' "
+    "is refused until they are on again. Seats already held are as they were."
+)
+# The order that has a held seat's session started again, as the director is told of it
+# wherever a seat is held with no session (carried fault 526; the owner's leave).
+_AGAIN_WORDS = (
+    "'{order}' has a fresh session started for this same seat: no seat of the voyage is "
+    "counted, and its budget is counted on from where it stood ({used})."
+)
+_UNSEAT_WORDS = " 'unseat:' gives the seat up."
+# What the director is told in the place of that order where the seat's station was left by a
+# word (the model's own, the captain's, the owner's): the seat ends with it.
+_LEFT_BY_A_WORD_WORDS = (
+    "The seat's station was left by a word and not by its session's drop ({how}): the seat "
+    "ends with that, and is not started again."
+)
+# What the director is told when the owner stops the session of one of its seats from the
+# harbour's page: the owner's word, and not a drop the director may undo.
+_OWNER_STOPPED_WORDS = (
+    "The owner has stopped the session of your seat {where} from the harbour. That is the "
+    "owner's word: the station is stood down by the owner, the seat ends with it, and it is "
+    "not yours to start again. A new seat within the grant is 'seat:'."
 )
 _AS_SAVED_WORDS = (
     "The director's seat ({where}) was held through a command-line agent's session when "
     "this game was saved. A game read from a save starts no session: the seat is shown as "
-    "it was, and it is unseated until it is given again ('unseat:', then 'seat:')."
+    "it was, and it is unseated until it is given again. {again}" + _UNSEAT_WORDS
 )
 
 
@@ -1558,6 +1578,7 @@ class Harbour:
             if Harbour._fits is not None:
                 return Harbour._fits
             from freesail.ship.loader import load_spec
+            from freesail.ship.schema import sweeps_options
 
             out: dict[str, dict[str, Any]] = {}
             for p in sorted(SHIPS_DIR.glob("*.yaml")):
@@ -1566,10 +1587,12 @@ class Harbour:
                 names: list[str] = []
                 default = ""
                 with contextlib.suppress(Exception):  # a file that does not load has none
-                    armament = load_spec(_rel(p)).armament
+                    spec = load_spec(_rel(p))
+                    armament = spec.armament
                     if armament is not None:
                         names = [str(n) for n in armament.fits]
                         default = str(armament.default or "")
+                        names += sweeps_options(spec)
                 out[_rel(p)] = {"fits": names, "default": default}
             Harbour._fits = out
         return Harbour._fits
@@ -2557,6 +2580,7 @@ class Harbour:
         session started for it: the director is told so, in words."""
         if not self.started:
             return
+        from freesail.world import seats as seats_mod
         from freesail.world.orders import director_seats
 
         d = self.driver
@@ -2589,7 +2613,8 @@ class Harbour:
                             world,
                             f"The session started for MCP seat {door.seat_number} ended"
                             f"{_exit_code_words(door.proc.returncode)}. "
-                            "Its status and output are in the harbour.",
+                            "Its status and output are in the harbour. "
+                            + self._again_words(world, key),
                         )
                     continue
                 self.seat_doors.pop(key)
@@ -2615,6 +2640,11 @@ class Harbour:
                     continue
                 kind = seat.get("door", "api")
                 number = seat.get("number")
+                if seats_mod.left_by_a_word(world, key, seat):
+                    # its station was left by a word, and the minute's keeping of the seats
+                    # has not yet ended it (the clock may be held): no door is started for it
+                    self.seat_doors[key] = None, number
+                    continue
                 station, ship = self._seat_station(world, key, seat)
                 model = str(seat.get("model") or "")
                 where = f"{model} at {station}{' of ' + ship if ship else ''}"
@@ -2636,7 +2666,10 @@ class Harbour:
                         # save had it, unseated, until it is given again
                         # marked once the director has been told: a director whose
                         # door has not come back yet is told at a later tending
-                        if self._tell_director(world, _AS_SAVED_WORDS.format(where=where)):
+                        words = _AS_SAVED_WORDS.format(
+                            where=where, again=self._again_words(world, key)
+                        )
+                        if self._tell_director(world, words):
                             self.seat_doors[key] = None, number
                         continue
                     # The desk addresses other ships by their canonical id for these seats.
@@ -2671,7 +2704,7 @@ class Harbour:
                         e = HarbourError(f"The door could not be started ({e}).")
                     self.seat_doors[key] = None, number
                     recovery = (
-                        "The seat is still held. Unseat it before trying again."
+                        "The seat is still held. " + self._again_words(world, key) + _UNSEAT_WORDS
                         if kind in AGENT_KINDS
                         else "The seat is held as a record; a door started by hand for it is "
                         "admitted under its budget."
@@ -2726,7 +2759,12 @@ class Harbour:
         owner turns it; nothing is told of how a door stood when the game began."""
         if not self.started:
             return
-        words = {"codex": "its first command-line agent", "claude": "its second command-line agent"}
+        # (whose door, said: the harbour's. And "on now, by the owner's settings", since the
+        # tick is one way of it and the program's path newly set is another: player B's edges)
+        words = {
+            "codex": "the harbour's first command-line agent",
+            "claude": "the harbour's second command-line agent",
+        }
         for kind, on in self.seat_switches().items():
             if before.get(kind) == on:
                 continue
@@ -2812,8 +2850,35 @@ class Harbour:
         for key in self.seats_as_saved(world):
             station, ship = self._seat_station(world, key, seats[key])
             where = f"{seats[key].get('model')} at {station}{' of ' + ship if ship else ''}"
-            out.append(_AS_SAVED_WORDS.format(where=where))
+            again = self._again_words(world, key)
+            out.append(_AS_SAVED_WORDS.format(where=where, again=again))
         return out
+
+    @staticmethod
+    def _again_words(world: Any, key: str) -> str:
+        """`_AGAIN_WORDS` for a seat held: its own order and what it has used."""
+        from freesail.world import seats as seats_mod
+        from freesail.world.orders import director_seats
+
+        seat = director_seats(world).get(key)
+        if seat is None:
+            return ""
+        how = seats_mod.left_by_a_word(world, key, seat)
+        if how:
+            # never offered for a station left by a word: said truly, and nothing to order
+            return _LEFT_BY_A_WORD_WORDS.format(how=how)
+        return _AGAIN_WORDS.format(
+            order=seats_mod.again_order(world, key, seat),
+            used=seats_mod.used_words(world, key, seat),
+        )
+
+    def seat_session_running(self, key: str) -> bool:
+        """Whether a session started for this seat runs now, or is being started (its
+        readiness asked): `seat again:` starts no second beside it (`director.
+        uncallable_seat`)."""
+        ident, _number = self.seat_doors.get(key, (None, None))
+        door = self.doors.get(ident or "")
+        return bool(door is not None and door.running) or key in self._seat_checks
 
     def _stop_seat_door(self, door: Door) -> None:
         """A seat's door whose seat is gone: one whose station the game has released ends
@@ -2886,8 +2951,15 @@ class Harbour:
             if desk is not None and (launch := getattr(door, "harbour_mcp", "")):
                 desk.harbour_mcp_stops(launch, closing=True)
 
-    def stop_door(self, ident: str) -> dict[str, Any]:
+    def stop_door(self, ident: str, by_owner: bool = False) -> dict[str, Any]:
+        """A door stopped. `by_owner`: from the harbour's page, by the owner's own hand. The
+        session of a director's seat stopped so is the owner's word, as a standing down by the
+        owner is (the lead's ruling of 1 January 2027 on carried fault 526): its station is
+        stood down BY THE OWNER before its session is closed, so that the seat that ends
+        with it is not kept for the director to start again, and the director is told."""
         door = self.door(ident)
+        if by_owner and door.seat and door.by == "the director":
+            self._owner_stops(door)
         if door.watch is not None:
             # a session that reports itself: the game is closed to it first, as at a
             # refusal, and not when its process has gone
@@ -2899,6 +2971,22 @@ class Harbour:
         door.stop()
         self._release(door)
         return self.door_state(door)
+
+    def _owner_stops(self, door: Door) -> None:
+        desk = self.driver.desk
+        if desk is None:
+            return
+        with self.driver.lock:
+            world = self.driver.world
+            seat = (
+                desk.harbour_mcp_seat(door.harbour_mcp)
+                if door.harbour_mcp
+                else desk.seat_of_door(door.station, door.ship, door.seat)
+            )
+            if seat is not None:
+                desk.owner_stops(seat)
+            where = f"at {door.station}{' of ' + door.ship if door.ship else ''}"
+            self._tell_director(world, _OWNER_STOPPED_WORDS.format(where=where))
 
     def door_state(self, door: Door) -> dict[str, Any]:
         out = door.state()
@@ -3532,7 +3620,7 @@ def harbour_routes(h: Harbour) -> APIRouter:
 
     @router.post("/api/harbour/doors/{ident}/stop")
     def api_door_stop(ident: str) -> JSONResponse:
-        return call(h.stop_door, ident)
+        return call(h.stop_door, ident, True)
 
     @router.get("/api/harbour/scenario")
     def api_scenario(path: str) -> JSONResponse:

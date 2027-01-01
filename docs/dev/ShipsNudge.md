@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 10:36 UTC (NUDGE 980 IS TO YOU: your laid pins 0b432fdbe are on a Linux runner (launched 10:35); your next bundle 617, 618 and 625 as one hash, one reader: yes; the tack that waits behind the log is 571's rule and the chart session's: do not build it. NUDGE 979: the fifth merge is on the trunk, 361853dea; stage 16 runs with the boat's view.) Nudge number: 980.
+Latest note: 2027-01-01, 14:30 UTC (NUDGE 1015 IS TO YOU: 639601535 is taken as named and is with the chart's reader (what moves, by name) and player B (by play). NUDGE 1014: the fog's guns are with package 153, your test's changed lines come to you; 645 and 642's step want no reader but the lead.) Nudge number: 1015.

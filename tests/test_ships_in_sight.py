@@ -51,6 +51,7 @@ def _with_a_cutter(cables: float, bearing_deg: float = 180.0, name: str = "Renar
 # field: `roles`, `ports` and the decks are followed no further.
 SERVED = frozenset(
     """key made_out at range_m heading heel roll_period_s length_m name
+    snap.sweeps.number snap.sweeps.out snap.sweeps.manned snap.sweeps.stroke
     snap.ship.heading snap.ship.heel snap.ship.tack
     snap.wind.apparent_angle snap.wind.apparent_speed snap.wind.mean_speed
     snap.sails.id snap.sails.class snap.sails.state snap.sails.reefs snap.sails.backed
@@ -68,10 +69,11 @@ SERVED = frozenset(
     snap.hoists.flags.words snap.hoists.flags.drawing
     snap.dressed snap.lights
     snap.night_signals snap.night_signals.shown snap.night_signals.since
-    snap.night_signals.breaks_out""".split()
+    snap.night_signals.breaks_out
+    snap.oars.number snap.oars.out snap.oars.manned snap.oars.stroke""".split()
 )
 DRAWN = frozenset(
-    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations
+    """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m

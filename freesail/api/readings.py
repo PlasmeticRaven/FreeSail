@@ -3629,7 +3629,9 @@ NO_OFFICER_WORDS = "no officer of the watch is stationed; the captain has the de
 
 
 def _officer_of_the_watch(world: Any, _: str | None) -> dict[str, Any] | None:
-    harness = (getattr(world, "agents", None) or {}).get("officer of the watch")
+    from freesail.agents.agent import there
+
+    harness = there((getattr(world, "agents", None) or {}).get("officer of the watch"))
     if harness is None:
         # the player's seat at the station (package 40; `agents.seat`)
         seat = getattr(world, "player_seat", None)
@@ -3722,9 +3724,9 @@ def _captain_reading(world: Any, _: str | None) -> dict[str, Any] | None:
     captain = getattr(world, "captain", None)
     if captain is None:
         return None
-    from freesail.agents.agent import door_words
+    from freesail.agents.agent import door_words, there
 
-    harness = (getattr(world, "agents", None) or {}).get("captain")
+    harness = there((getattr(world, "agents", None) or {}).get("captain"))
     held = harness is not None and not harness.agent.released
     words = captain.words()
     station = "nobody at the captain's station"

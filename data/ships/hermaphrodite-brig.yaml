@@ -1849,6 +1849,7 @@ armament:
           round: 80
           grape: 12
           chain: 8
+      sweeps: 22
 # The hold (package 35, spec M5 §23): room for 164 tons of cargo beyond her own stores, 0.5 of the 328 tons burthen (328 tons, Winfield 1793-1817 pp. 335-336; a trader's share, her hold 'cleared away underneath the deck, except the water and provision casks' for prize goods (Cobb 1841 p. 40): a privateer built to fill, where a ship of war's share would leave a fifth of it (judgement); Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 164
@@ -1875,6 +1876,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.7
+  file: data/ships/boat-long-boat-22.yaml
 # The yawl at the stern (judgement: Reed's modern model shows a boat there, Winfield pp. 335-336's photograph, for the eye only; Falconer, YAWL), as the privateer schooner's.
 - id: yawl
   kind: yawl
@@ -1883,3 +1885,11 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-yawl-18.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Eleven small ports a side on her own lines (ZAZ6177, measured); the Pictou's 22 sweeps, eleven oar-ports a side (Chapelle 1930). No account has her sweep.
+sweeps:
+  number: 22
+  men_each: 3
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

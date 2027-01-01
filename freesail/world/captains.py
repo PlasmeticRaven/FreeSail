@@ -397,11 +397,15 @@ def helm_in_action(
     beam law, 'as near the wind as she will lie' for the clamp, 'to keep the weather
     gage' or 'to take it'), and never a course across the eye: when the beam law wants
     the other tack the course is the close-hauled course on this one and the word says
-    'the mark through the eye', for the doctrine's `through_the_eye` to answer."""
+    'the mark through the eye', for the doctrine's `through_the_eye` to answer. `closest_deg`
+    under nought is a ship steered anywhere (`scripts.closest_she_is_steered`), pulled by her
+    sweeps in a calm: the beam law alone, for she has no gage to keep nor eye to cross."""
     sign = 1.0 if side == "starboard" else -1.0
     off = max(35.0, min(125.0, 90.0 + 55.0 * (1.0 - ratio)))
     course = (bearing_deg - sign * off) % 360.0
     word = ""
+    if closest_deg < 0.0:
+        return course, word
     point = units.rad_to_deg(units.POINT)
     edge = float(closest_deg) + ENGAGING_WIND_MARGIN_POINTS * point
     head_side = 1.0 if _signed_off(heading_deg, wind_from_deg) >= 0.0 else -1.0
@@ -643,6 +647,19 @@ RELAY_TURN_LEAST_S = 600  # ten minutes for the tide's turn (a course shaped at 
 # switch, for the bisection of what it moved (the tuning notes, package 88): off, she lies
 # aback with no way until something else pays her off, as before.
 ABACK_RECOVER = True
+# The states in which a captain becalmed has his ship pulled by her sweeps (`Captain._sweeps`): he
+# is bound somewhere, or after an enemy or from one.
+SWEEPING_STATES = frozenset(
+    {
+        "on passage",
+        "beating",
+        "running for shelter",
+        "investigating a stranger",
+        "chasing",
+        "evading",
+        "engaging",
+    }
+)
 ABACK_RECOVER_STATES = frozenset(
     {
         "on passage",
@@ -2729,7 +2746,9 @@ class Judgement:
         heading = b.get("course_heading_deg")
         closest = b.get("course_closest_deg")
         before = b.get("course_verdict")
-        if heading is None or closest is None or p.wind_from_deg is None:
+        if self._steered_anywhere():
+            verdict = "laid"  # at her sweeps in a calm (package 90, A7)
+        elif heading is None or closest is None or p.wind_from_deg is None:
             verdict = "not laid" if b.get("course_not_laid") else "laid"
         else:
             th = self.doctrine.threshold if self.doctrine else (lambda _k, d=None: d)
@@ -2759,6 +2778,11 @@ class Judgement:
         return p.tick - since >= float(th("beating_dwell_minutes", 10)) * 60.0
 
     # the hooks each body gives (the near body's are `Captain`'s own methods)
+
+    def _steered_anywhere(self) -> bool:
+        """Whether she goes where she is steered whatever the wind (`scripts.steered_anywhere`);
+        a far body's legs are its plan's, and ask nothing of the wind here."""
+        return False
 
     def _enter(self, state: str) -> None:  # pragma: no cover - the bodies' own
         raise NotImplementedError
@@ -3913,6 +3937,10 @@ class Captain(Judgement):
         if state not in ("at anchor", "in port", "in distress"):
             self._head_sails_straining(p, events)
             self._lateen_work(p)  # package 90, A1c: nothing on a hull with no whole lateen
+        # package 90, A7: nothing on a ship that carries none; in every state, for they are laid in
+        # where he wants them no more. Not asked at anchor, they pulled her round her anchor for as
+        # long as she lay there (the chart's reader, 1 January 2027)
+        self._sweeps(p)
         if ABACK_RECOVER and state in ABACK_RECOVER_STATES and self._aback_with_no_way(p, kinds):
             return  # boxing her off: the state's own work waits for her way
         if DANGER_AHEAD and state in DANGER_AHEAD_STATES and self._danger_ahead_by_chart(p):
@@ -3965,6 +3993,32 @@ class Captain(Judgement):
         if "ship.under_way" in kinds or "ship.aweigh" in kinds:
             self._business.pop("brought_up", None)
 
+    def _steered_anywhere(self) -> bool:
+        from freesail.evolutions.scripts import steered_anywhere
+
+        ship = self.world.ship
+        return hasattr(ship, "sails") and steered_anywhere(ship)
+
+    def _sweeps(self, p: Perception) -> None:
+        """Becalmed with somewhere to go, a ship that carries sweeps is pulled by them, in the wind
+        a far one is (`ships.SWEEPING_WIND_KN`); they are laid in when a breeze comes or he wants
+        them no more (package 90, A7)."""
+        from freesail.physics.oars import SWEEPS, sweeps_carried
+        from freesail.world.ships import SWEEPING_WIND_KN
+
+        ship = self.world.ship
+        if not sweeps_carried(ship) or any("sweeps" in w for w in p.work_in_hand):
+            return
+        sweeps = ship.extra.get(SWEEPS)
+        out = sweeps is not None and sweeps.out
+        wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
+        if wanted and p.wind_kn <= SWEEPING_WIND_KN:
+            if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
+                self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
+                self.give("give way", why="becalmed: to pull her with the sweeps")
+        elif out and (not wanted or p.wind_kn >= SWEEPING_WIND_KN + 2.0):
+            self.give("in sweeps", why="she has a breeze" if wanted else "they are not wanted")
+
     def _aback_with_no_way(self, p: Perception, kinds: set[str]) -> bool:
         """The recovery when aback with no way (package 88, item 1; package 86's finding, the
         convoy's stall: the commodore's brig came out of a short-handed tack with no way on
@@ -4002,7 +4056,7 @@ class Captain(Judgement):
             b.pop("had_way", None)  # from the anchor or the ground she gathers way first
         elif p.headway:
             b["had_way"] = True
-        if p.headway or p.manoeuvre != "none" or not b.get("had_way"):
+        if p.headway or p.manoeuvre != "none" or not b.get("had_way") or self._steered_anywhere():
             b.pop("no_way_since", None)
             if p.headway and not p.square_none_drawing and "after_sail_in" in b:
                 self._course_resumed(b.pop("after_sail_in"))
@@ -5421,9 +5475,9 @@ class Captain(Judgement):
         ratio = rng / max(wanted, 1.0)
         if p.wind_from_deg is None:
             return
-        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.evolutions.scripts import closest_she_is_steered
 
-        closest = units.rad_to_deg(close_hauled_true_angle(self.world.ship))
+        closest = units.rad_to_deg(closest_she_is_steered(self.world.ship))
         if HELM_IN_ACTION:
             course, word = helm_in_action(
                 p.heading_deg, p.wind_from_deg, closest, bearing, side, ratio, habit["side"]

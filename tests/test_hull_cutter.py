@@ -25,6 +25,8 @@ import yaml
 from freesail.ship import form as drawn
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import deck_at, interp, ports_of, rail_at
+from tests.test_boat_files import boats_files_taken_out
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 CUTTER = ROOT / "data" / "ships" / "cutter.yaml"
@@ -437,6 +439,9 @@ def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
     if done.returncode != 0:
         pytest.skip(f"the base commit {BASE} cannot be read here")
     filed = yaml.safe_load(done.stdout.decode("utf-8"))
+    # package 90, step A7, old beside new: her eight sweeps, in either armed fit, out here only
+    doc = copy.deepcopy(doc)
+    assert sweeps_taken_out(doc) == (8, {"carronades": 8, "long guns": 8})
     hull = {key: v for key, v in doc["hull"].items() if key != "profile"}
     # package 90, A3, old beside new: her helm, the one key it writes, taken out here only
     assert (filed["hull"].get("helm"), hull.pop("helm", None)) == HELM_A3
@@ -464,7 +469,8 @@ def test_a_diff_of_her_physics_keys_against_git_shows_none(doc):
     }
     # package 135 (carried fault 356), old beside new: what her lookout stands on, one key of her
     # mast's, which the lookout and the view from the masthead read alone, taken out here only
-    now = {**doc, "spars": copy.deepcopy(doc["spars"])}
+    now = {**doc, "spars": copy.deepcopy(doc["spars"]), "boats": copy.deepcopy(doc["boats"])}
+    assert boats_files_taken_out(filed, now) == ["punt"]
     (was_mast,), (mast,) = ([s for s in d["spars"] if s["id"] == "main.mast"] for d in (filed, now))
     assert (was_mast.get("lookout_m"), mast.pop("lookout_m", None)) == (None, 16.1)
     for section in filed:

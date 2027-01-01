@@ -452,12 +452,14 @@ def test_at_quarters_every_crew_of_every_fit_is_manned(fit):
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 116), its crew line asked
+    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 118), its crew line asked
     of her watch on deck alone by night, through the muster's own request (`crew.hands`): her
     watches are 71 and 70 (46 and 45 seamen with 25 soldiers each, package 119's rule for the odd
     hands), and the request takes any idle hand on deck, its stations ranked first; so every one
-    of the 88 numbered evolutions is manned whole by either watch, none calls all hands for too
-    few and none waits; the other 28 are all hands' work by their files. Old: 115 and 87 before
+    of the 90 numbered evolutions is manned whole by either watch, none calls all hands for too
+    few and none waits; the other 28 are all hands' work by their files. Old: 116 and 88 before
+    package 90's step A7 (`out_sweeps`, three men to each of her fourteen; `in_sweeps`, none but
+    the men at them); 115 and 87 before
     package 136's reply to the private signal (`answer_private_signal`, numbered, no hand of
     the bill, so manned whole by either watch); 113, 85 and 28, before the boat's two
     (`veer_boat_astern` and `hoist_in_boat`, numbered, eleven hands each: the owner's B-1 to
@@ -468,8 +470,9 @@ def test_every_evolutions_want_against_her_watches_is_listed():
     request makes up the twelve from the watch's other hands."""
     spec = load_spec(HER)
     evos = load_directory()
-    # 115 before package 136's reply; 113 before the boat's two; 110 before A1a and A5-A6
-    assert len(evos) == 116
+    # 116 before A7's sweeps; 115 before package 136's reply; 113 before the boat's two; 110
+    # before A1a and A5-A6
+    assert len(evos) == 118
     by = {}
     for watch in (Watch.STARBOARD, Watch.LARBOARD):
         crew = muster(spec.crew, Rng(7).stream("muster"))
@@ -489,8 +492,8 @@ def test_every_evolutions_want_against_her_watches_is_listed():
             by.setdefault(said, set()).add(name)
     assert by["starboard"] == 71 and by["larboard"] == 70
     assert set(by) == {"starboard", "larboard", "all hands", hands.ENOUGH}
-    # 87 before package 136's reply; 85 before the boat's two
-    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 88
+    # 88 before A7's sweeps; 87 before package 136's reply; 85 before the boat's two
+    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 90
     assert "answer_private_signal" in by[hands.ENOUGH]
     assert {"veer_boat_astern", "hoist_in_boat"} <= by[hands.ENOUGH]
     assert {"tack", "wear", "weigh_anchor", "clear_for_action"} <= by["all hands"]
@@ -568,7 +571,8 @@ def test_her_reading_names_her_once_and_her_class_with_one_article():
 def test_no_committed_ships_reading_holds_a_doubled_article():
     """Every committed file's class words, as the ship reading serves them (the lead's nudge 78).
     Old: nineteen files; twenty since the Concepción's (package 90, her builder); twenty-four
-    with the polacre's two; twenty-six with the xebec's two (package 90, each by her builder)."""
+    with the polacre's two; twenty-six with the xebec's two (package 90, each by her builder);
+    forty-eight with the files of the twenty-two boats that had none."""
     from freesail.api.readings import ship_class_words
 
     doubled = re.compile(r"\b(a|an|the)\s+(a|an|the)\b", re.IGNORECASE)
@@ -577,7 +581,7 @@ def test_no_committed_ships_reading_holds_a_doubled_article():
     # 22 with both; 24 with the polacre's two (package 90, her builder: "a polacre, a Spanish
     # trader of the Mediterranean" and "a polacre of war, the Spanish navy's, the same hull as
     # the trader"); 26 with the xebec's two (package 90, her builder)
-    assert len(files) == 26
+    assert len(files) == 48
     for path in files:
         spec = load_spec(path)
         words = ship_class_words(spec, spec.name)

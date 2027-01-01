@@ -483,7 +483,12 @@ def test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat(
     assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
 
     # Replacing a reservation between polls starts a new child even at the same station.
-    assert director.direct(g.world, "unseat: watcher").startswith("Done")
+    # (the director's stand-down says why, and is held for the station's last word: carried
+    # fault 519. The two minutes are made none here, and the desk gives the order at its tending)
+    monkeypatch.setattr(remote, "DIRECTORS_LAST_WORD_WAIT_S", 0.0)
+    held = director.direct(g.world, "unseat: watcher, the seat is to be given again")
+    assert held == director.LAST_WORD_FIRST_WORDS and not g.harness.agent.released
+    g.driver.desk.tend_stand_downs()
     assert g.harness.agent.released
     assert director.direct(g.world, order).startswith("Done")
     harbour.tend_seats()
