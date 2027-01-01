@@ -118,6 +118,34 @@ def _boats_given(world: Any) -> None:
                 script.ports = getattr(hull, "dealings", None)
 
 
+def _boats_hulls_given(world: Any) -> list[str]:
+    """Each boat of a ship saved before every boat had a file to be a hull by (1 January 2027) is
+    given the one her ship's file gives her now, where the file has her still, of the same kind and
+    length; the ships whose boats gained one. Her orders were refused for as long as the game was
+    played ("has no file of her own"), and ten classes could not tow in a calm."""
+    from freesail.ship.loader import load_spec
+
+    gained = []
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        without = [b for b in getattr(spec, "boats", None) or () if not getattr(b, "file", None)]
+        if not without:
+            continue
+        try:
+            filed = {(b.id, b.kind, b.length_ft): b.file for b in load_spec(spec.source).boats}
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        for b in without:
+            b.file = filed.get((b.id, b.kind, b.length_ft))
+        if any(b.file for b in without):
+            gained.append(str(ship.name))
+    return gained
+
+
+def _and(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
+
+
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
     _scenarios_given(world)
@@ -131,8 +159,13 @@ def give_what_is_missing(world: Any) -> list[str]:
             setattr(ship, g.attribute, g.given())
         if lacking:
             names = [f"the {s.name}" for s in lacking]
-            ships = names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
             said.append(
-                g.words.format(ships=f"{ships} {'carries' if len(names) == 1 else 'carry'}")
+                g.words.format(ships=f"{_and(names)} {'carries' if len(names) == 1 else 'carry'}")
             )
+    if gained := _boats_hulls_given(world):
+        ships = _and([f"the {n}" for n in gained])
+        said.append(
+            "This game was saved before every boat of a ship could be taken as a vessel: every "
+            f"boat of {ships} can be now ('the boats' lists them)."
+        )
     return said

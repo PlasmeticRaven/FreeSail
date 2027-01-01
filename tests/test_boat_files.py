@@ -156,3 +156,38 @@ def test_a_boat_by_rule_lies_between_her_neighbours_and_the_patterns_are_as_they
             assert ruled[k] == pytest.approx(row[k], rel=0.1), (row[0], k)
         # and her weight, for the box of her length, breadth and draught as filed, is theirs
         assert ruled[6] / g.ft(ruled[5]) == pytest.approx(row[6] / g.ft(row[5]), rel=0.01), row[0]
+
+
+SAVES = ROOT / "tests" / "fixtures" / "saves"
+
+
+@pytest.mark.parametrize(
+    "save",
+    [
+        "m5c-cutter-tick34091",
+        "m5c-b-harpy-tick602100",
+        "pre-ruling-13-razee-as-razeed-1795",
+    ],
+)
+def test_a_game_saved_before_them_has_them_when_it_is_opened_and_says_so(save):
+    """Player A: a checkpoint of before refused `go to the jolly boat`, "has no file of her own",
+    for as long as the game was played, and the owner's long games open by the checkpoint. Kept
+    saves of three ships, written by older builds: each boat is manned from the opened game."""
+    from freesail.core import replay
+    from freesail.world import boats
+
+    path = SAVES / f"{save}.checkpoint"
+    header, world = replay.read_checkpoint(path)
+    listed = [b.name for b in world.ship.spec.boats]
+    (said,) = [w for w in header["given"] if "could be taken as a vessel" in w]
+    assert f"every boat of the {world.ship.name} can be now" in said, said
+    for name in listed:
+        _header, world = replay.read_checkpoint(path)
+        world.ship.dyn.u = world.ship.dyn.v = 0.0  # hove to, for a boat is not hoisted out of way
+        hull, told = boats.man_boat(world, world.own, name)
+        assert boats.is_boat(hull) and hull.ship.spec.oars.number > 0, told
+    # and one saved now has nothing to be given, nor is anything said
+    w = world_at(49.9, -5.6, "data/ships/cutter.yaml")
+    from freesail.core.gained import give_what_is_missing
+
+    assert not [t for t in give_what_is_missing(w) if "could be taken" in t]
