@@ -1678,10 +1678,9 @@ def _lug_set(hull: Any) -> bool:
 def _players_person(world: Any, person: Any) -> bool:
     """Whether the person is the player's: the followed hull's captain at the prompt (no
     seat), or the seat's person."""
-    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.agent import CAPTAIN, holds_now
 
-    held = (getattr(world, "agents", None) or {}).get(CAPTAIN)
-    if held is not None and not held.agent.released:
+    if holds_now((getattr(world, "agents", None) or {}).get(CAPTAIN)):
         return False  # a model holds her captain's station: his boat, not the player's
     seat = getattr(world, "player_seat", None)
     if seat is not None and not seat.agent.released:
