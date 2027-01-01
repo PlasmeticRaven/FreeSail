@@ -1001,6 +1001,11 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     from freesail.world import leave, reports
 
     commands = reports.in_command(world, station)  # decision 63: the command devolved
+    if not commands and not domain.is_captains:
+        no = reports.said_no_to(ship, harness.agent, text)
+        if no and not (danger and _opens_on_danger(domain, ship, text, vocab)):
+            how = _how_allowed(world, harness, text)
+            return text, f"{who} may not {text}: the captain has said no to it.{how}", ""
     sentence = stations.recognises(text, ship)
     if sentence is not None:
         if commands and sentence not in stations.CONVERSATION_VERBS:
@@ -1093,6 +1098,17 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     elif opens:
         said += DANGER_ROUTE
     return text, said, ""
+
+
+def _opens_on_danger(domain: Any, ship: Any, text: str, vocab: Any) -> bool:
+    """Whether the officer's own word to avoid a danger opens this order, whatever the no."""
+    from freesail.orders import grammar as imperative
+
+    try:
+        order = imperative.parse(ship, text, vocab)
+    except OrderError:
+        return False
+    return bool(domain.opens_on_danger(order.verb, vocab.verbs[order.verb].object))
 
 
 def _which_boat(ship: Any, order: Any) -> str:
@@ -1259,6 +1275,10 @@ def may_give(world: World, station: str, text: str) -> bool:
     try:
         holder = _holder(world, station)
     except KeyError:
+        return False
+    from freesail.world.reports import said_no_to
+
+    if said_no_to(world.ship, holder.agent, text):
         return False
     if told_order(world, station, text):
         return True

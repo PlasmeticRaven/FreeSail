@@ -1211,6 +1211,62 @@ def thinks_better(ship: Any, vocab: Any, words: str) -> bool:
     return _FORBIDS_IT.match(said) is not None and not _names_an_order(ship, vocab, said)
 
 
+# A captain's whole "no" to what he was asked: the clause at the head of his words, and nothing
+# in it but the no
+_NO = (
+    r"(?:no|nay|never|not now|not (?:just )?yet|not on any account|on no account|by no means|"
+    r"certainly not|wait|hold on|hold hard|avast|stop|(?:do not|don t)(?: do)?(?: (?:it|so|that))?|"
+    r"you (?:may|must|shall) not|i think not|i forbid it)"
+)
+_COURTEOUS = (
+    r"(?:but|and|sir|mr \w+|please|if you please|thank you|i am afraid|stay|on second thoughts?)"
+)
+_PLAIN_NO = re.compile(rf"^(?:{_COURTEOUS} )*{_NO}(?: (?:{_NO}|{_COURTEOUS}))*$")
+# ...and a forbidding that names the order, and hangs on nothing
+_FORBIDS_THIS = re.compile(
+    r"^(?:(?:but|and|aye|no|sir|mr \w+) )*(?:do not|don t|never|i forbid you to|"
+    r"you (?:may|must|shall) not|you are not to) (?P<order>.+?)(?: (?:now|yet|please|sir|mr \w+))*$"
+)
+
+
+def is_plain_no(words: str) -> bool:
+    return (
+        _PLAIN_NO.match(_norm(re.split(r"[.,;:!?]", str(words).strip(), maxsplit=1)[0])) is not None
+    )
+
+
+@_remembered
+def forbidden_in(ship: Any, vocab: Any, words: str) -> list[str]:
+    """The orders his words forbid outright: "do not tack ship"; not one with a time or a case."""
+    found = []
+    for clause in re.split(r"[.;:!?]+|,(?!\d)", str(words).lower()):
+        said = _FORBIDS_THIS.match(_norm(clause))
+        if said is not None and _read(ship, vocab, said["order"]) is not None:
+            if _ON_TERMS.search(said["order"]) is None:
+                found.append(said["order"])
+    return found
+
+
+@_remembered
+def orders_asked(ship: Any, vocab: Any, words: str) -> list[str]:
+    """Every order that an asking names, where a yes would not say which: a no is to them all."""
+    if not asks_any(words):
+        return []
+    parts = re.split(r"[.;:!?,]+|\b(?:or|and|then)\b", str(words).lower())
+    return list(dict.fromkeys(x for x in (named_in(ship, vocab, p) for p in parts) if x))
+
+
+@_remembered
+def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
+    """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
+    told, order = _read(ship, vocab, no), _read(ship, vocab, text)
+    if told is None or order is None:
+        return f"{_folded(_plain(text))} ".startswith(f"{_folded(_plain(no))} ")
+    if not _same(_on_the_tack_told(order, told), told):
+        return False
+    return _one_thing(ship, order, told) or bool(_gear(ship, text) & _gear(ship, no))
+
+
 @_remembered
 def asks_any(words: str) -> bool:
     """Whether a station's words to the captain ask leave for something, be it one order or not."""

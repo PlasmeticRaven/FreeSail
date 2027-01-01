@@ -225,3 +225,30 @@ Eighteen plants on fe356978b, and the tests of this group run on each. Seventeen
 | cc6e5d389 with the look taken out | 480, 507, 493, 483, 474 | 487 |
 
 The line is one in a hundred slower at most, less than one round differs from the next, and the look is not where it goes. The look is made each tick and for each station, and writes only on a change. To be told of the change and not look would want a word from `kept.keep`, which is package 152's.
+
+### A captain's "no" (player B's reading of group A; the lead's rulings of 1 January 2027, 09:00)
+
+**What was wrong.** "May I tack ship, sir?", "no", and the officer's order to tack went, where the officer had the general authority or a leave by name; nobody was told. It is older than this package. Under the general authority `tell the officer do not tack ship` changed nothing either, and `you may not tack ship` was refused as an order ("was not allowed to tack ship"): the builder's finding, the same hole, and mended by the same rule. And of this package's own: a no to one question took back the yes to another; and a yes to an officer who might do the thing already was said to be leave "this once".
+
+**What it does now.**
+
+| The captain's word | What comes of it |
+|---|---|
+| "No" (or "not yet", "wait", "do not do it") to an asking, within its five minutes | the thing asked is forbidden that officer until the captain says otherwise, whatever authority or leave stands; a yes given to that thing is ended |
+| the same, to a choice ("may I tack ship or wear ship?") | every order named in it is forbidden |
+| the same, to a question that asks no leave ("is the wind backing?") | nothing |
+| the same, to no question ("No, wait", after the officer's report) | the last yes is ended, and not the one before |
+| "do not tack ship", "you may not tack ship" | forbidden, as by a no to the asking |
+| "do not tack ship before eight bells" | as it was: it ends the leave that stands, and forbids nothing more |
+| "you may tack ship", "tack ship" told to the officer, a yes to a new asking, `you may work the ship` | what was forbidden is so no longer |
+| "yes" to an officer who may do it already | nothing is said of leave |
+
+**What is said of it**, all new, and only where the officer might have given the order as things stood: to the captain and in the log, "The officer of the watch is not to tack ship until the captain says otherwise."; in the officer's next brief, "The captain has said no: you are not to tack ship until told otherwise."; to the order, "The officer of the watch may not tack ship: the captain has said no to it. The captain allows it with 'you may tack ship'; ...". After a yes that lifts it: "The officer of the watch may tack ship again, by the captain's word."
+
+**The officer's own word of danger is open still.** With a danger given as the reason, the helm, heaving to and letting go an anchor go past a no, as they go past the want of leave. The lead's ruling does not speak of it.
+
+**What a save gains.** One list on the station, `forbidden`, empty but after a no; an older save has none and opens as it did. A game of an older build replayed by its acts parts where such a no was said.
+
+**Not in this package's groups:** `tell Mr Pearce you may work the ship` gives nothing and says nothing; "aye" and "yes" at the prompt with a question hanging are refused as no sail order; the captain who takes the deck back below and turns in leaves it with nobody awake, unsaid.
+
+Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sentences that a no is obeyed and what it takes back; nothing there was untrue before but by its silence.

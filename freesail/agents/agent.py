@@ -2792,6 +2792,9 @@ class AgentState:
     leaves: list[Any] | None = None
     ordered: list[int] = field(default_factory=list)
     heard_upto: int = 0
+    # the orders the captain has said no to (`world.reports._forbid`), each until he says otherwise,
+    # whatever authority or leave stands
+    forbidden: list[str] = field(default_factory=list)
     allowances: dict[str, str] = field(default_factory=dict)
     seatings: int = 1  # the first; counted for the log's words, never a limit (37b)
     # whether his last waking below was a call's, which carried him up; as every waking did in a
@@ -2893,6 +2896,7 @@ class AgentState:
         self.__dict__.pop("grants", None)
         self.allowances = {}
         self.bidden, self.leaves, self.ordered, self.heard_upto = [], [], [], 0
+        self.forbidden = []
 
     @property
     def has_deck(self) -> bool:

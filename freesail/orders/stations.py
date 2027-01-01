@@ -1499,13 +1499,15 @@ def _deck(
         if not any(g.verb == grant.verb for g in agent.grants()):
             # leave he gave by telling him, and not by name, is ended by the same words
             change = reports.keep_captains_word(ship, held, f"you may not {rest}")
-            if not (change.ended or change.less) and not grant.words:
+            if not (change.ended or change.less or change.note) and not grant.words:
                 # "you may not set": whatever he had told him to set
                 change = reports.disallow_by_name(ship, held, grant, rest) or change
-            if change.ended or change.less:
+            if change.ended or change.less or change.note:
                 return "agent.deck", agent.told_no(rest, change), data
         return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
-    if held.has_deck or not agent.station.has_authority:
+    if (held.has_deck or not agent.station.has_authority) and not reports.said_no_to(
+        ship, held, rest
+    ):
         _not_his_already(agent, grant, rest)
     return (
         "agent.deck",

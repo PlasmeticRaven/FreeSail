@@ -4354,6 +4354,7 @@ class Harness:
             raise OrderError(f"There is no {st.name} at the station now; {a.released_reason}.")
         a.general = True
         a.general_words = " ".join(str(words).split())
+        a.forbidden = []  # his whole authority, given anew
         self.add_word("You may work the ship.", f"a word from {by}")
         a.notices.append(a.general_said())
         said = f" ({a.general_words})" if a.general_words else ""
