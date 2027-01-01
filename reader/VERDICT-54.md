@@ -76,11 +76,12 @@ say more only if it turns red.
 **EDGE:** one brief's word differing from the next, and a "wrong word" written by hand, are chances of
 one in three and a half million. They hold nothing.
 
-## The hash that merges
+## The hash that merges: 561d60071dc656fc880f29cef72e9627477ce8af, PASS
 
-The trunk-parented commit (561d60071) is not on the remote yet, so I have not compared it. This
-verdict stands for it if `git show <hash> -- tests | git patch-id` begins `714b9d4989abd80d`, which is
-this diff's.
+Checked: its diff is the same as f3aa3700f's (one patch-id for both, 714b9d4989abd80d); it changes only
+the two test files; both files at it are byte for byte the ones I ran. Its only parent is the trunk's
+acef3aefd, and the trunk's game, tests, tools and client have not changed from that commit to 8f8a5b2be.
+So what ran above ran on the very tree that merges, but for the lead's own pages.
 
 ## Not checked
 
