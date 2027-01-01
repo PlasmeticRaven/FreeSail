@@ -14156,6 +14156,7 @@ class GetUnderWayScript(_AnchorScript):
     fore_and_aft = False  # a class default, for a checkpoint from an earlier build
     main_eased = False  # the same: her main sheet eased off as she pays off
     lugger = False  # the same (package 68): her dipping lugs got under way as a lugger's
+    aft_waits = False  # the same: her after yards and sail not yet filled (carried fault 613)
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -14651,20 +14652,28 @@ class GetUnderWayScript(_AnchorScript):
                         draw_sheets(ship, fore_aft, _lee_name(self.sign), abs(rel))
                     # the head yards braced round for the tack (and the after yards with
                     # them, if she has cast the other way from the one they were braced for)
+                    # the after yards braced in till the sails on them lift, edge to the wind, and
+                    # her after sail not set, till she has way (`_fill_aft_when_she_has_way`)
+                    drivers = after_gaff_sails_all(ship)
+                    self.aft_waits = not self.fore_and_aft and bool(after or drivers)
+                    if not self.aft_waits:
+                        _set_fore_and_aft(ship, drivers, self.tack)
+                    lifted = after if self.aft_waits else []
+                    edge = max(0.0, 0.5 * math.pi - abs(rel))
                     self.swing = YardSwing(
                         head + after,
-                        [self.sign * y.brace_limit for y in head + after],
+                        [
+                            self.sign * (min(edge, y.brace_limit) if y in lifted else y.brace_limit)
+                            for y in head + after
+                        ],
                         self.timing_value("brace_s", 60.0),
                     )
-                    drivers = after_gaff_sails_all(ship)
-                    _set_fore_and_aft(ship, drivers, self.tack)
                     # her whole lateens hoisted on the lee side where her cast hoisted nothing
                     lateens = _cast_lateens(ship) if self.fore_and_aft else []
                     _set_fore_and_aft(ship, lateens, self.tack)
                     self._steer_out(wind)
                     self.phase = "under_way"
                     self.phase_t = 0.0
-                    driver = driver_words(ship, [sl for sl in drivers if sl.is_set])
                     # the topsail yard braced round only where she has one (package 90, A2), and
                     # works her braces (A2's second pass: `braces_worked`)
                     worked = head and braces_worked(ship)
@@ -14689,12 +14698,43 @@ class GetUnderWayScript(_AnchorScript):
                         f"{how}; right the helm{', draw the jib' if _jib(ship) else ''}"
                         f"{hoist}{main}{brace}."
                         if self.fore_and_aft
-                        else f"{how}; right the helm, brace round the {rounded}yards"
-                        + (f", set {driver}." if driver else ".")
+                        else f"{how}; right the helm, brace round the {rounded}yards."
                     )
                 return
-            if self.anchor_phase == "done" and (self.swing is None or self.swing.done):
+            if self.aft_waits:
+                self._fill_aft_when_she_has_way()
+            round_ = self.swing is None or self.swing.done
+            if self.anchor_phase == "done" and round_ and not self.aft_waits:
                 self.finish()
+
+    def _fill_aft_when_she_has_way(self) -> None:
+        """Her after yards braced up and her after sail set once her head yards are round and she
+        goes ahead at `after_way_kn`, the helm having hold of her; after `after_wait_s` all the
+        same. Filled at once, the two topsails abaft and the spanker had the better of the fore:
+        a ship that had lain to the tide, the wind abeam, and so had "paid off" before her anchor
+        was up, came round head to wind with her helm hard up, and drove ashore sternmost (carried
+        fault 613, at Dover and Ceuta)."""
+        ship = self.ship
+        round_ = self.swing is None or self.swing.done
+        way = units.knots_to_ms(self.timing_value("after_way_kn", 2.0))
+        late = self.phase_t >= self.timing_value("after_wait_s", 600.0)
+        if not late and not (round_ and float(ship.dyn.u) >= way):
+            return
+        self.aft_waits = False
+        _head, after = head_and_after_yards(ship)
+        self.swing = YardSwing(
+            after,
+            [self.sign * y.brace_limit for y in after],
+            self.timing_value("brace_s", 60.0),
+        )
+        drivers = after_gaff_sails_all(ship)
+        _set_fore_and_aft(ship, drivers, self.tack)
+        driver = driver_words(ship, [sl for sl in drivers if sl.is_set])
+        work = f"brace up the {class_word(ship, told_of(ship, after))}yards" if after else ""
+        work = ", ".join(filter(None, [work, f"set {driver}" if driver else ""]))
+        if work:
+            said = f"{work[0].upper()}{work[1:]}" if late else f"She has way on her; {work}"
+            self.note(f"{said}.")
 
     def _steer_out(self, wind: Wind) -> None:
         """The course steered once she has cast: the pilot's, unless it lies closer to the
