@@ -394,6 +394,9 @@ class Instance:
     # hands called to man it, until it is manned (`Runner._take_hands`; the lead's ruling 10)
     held_up: bool = False
     short_logged: bool = False
+    # gone short at quarters for its hands being kept at the guns (`guns before sail`), said so, and
+    # said again if the work then fails (`_guns_keep_them`)
+    guns_kept: bool = False
     # the precondition that failed says what was ordered is done already (package 37f)
     done_already: bool = False
     wait_line: str = ""  # the line it said when it first had to wait for hands
@@ -1965,8 +1968,14 @@ class Runner:
 
     def _fail(self, ship: Ship, inst: Instance, reason: str) -> None:
         left = self._lateens_handed_on(ship, inst)
+        # the cause and the cure beside the failure: a frigate with every gun manned left 28 hands for
+        # the yards, and was told only that she would not come to
+        kept = getattr(inst, "guns_kept", False) and _guns_keep_them(ship)
+        cure = (
+            "Her hands are at the guns: 'sail before guns' gives them to the sails." if kept else ""
+        )
         self._remove(ship, inst)
-        self._note(ship, inst, inst.evo.on_fail, reason=reason, left=left)
+        self._note(ship, inst, inst.evo.on_fail, reason=reason, left=left, cure=cure)
         key = inst.params.get("log_group")
         if key:
             self._group_done(ship, inst, key)
@@ -2904,6 +2913,10 @@ class Runner:
         inst.short_logged = True
         others = self._other_work(inst)
         rest = f"the rest are {others}" if others else "there are no more on deck"
+        if _guns_keep_them(ship):
+            inst.guns_kept = True
+            at = f"{others} or at the guns" if others else "at the guns"
+            rest = f"the rest are {at}: 'sail before guns' gives them to the sails"
         n = got.got
         men = "hand" if n == 1 else "hands"
         text = f"Only {number_words(n)} {men} to {self._target(inst)}; {rest}."
@@ -3226,6 +3239,7 @@ class Runner:
         outcome: registry.Outcome,
         reason: str = "",
         left: str = "",
+        cure: str = "",
     ) -> None:
         reason = reason.rstrip(".")  # the templates end "{reason}." themselves
         template = outcome.log
@@ -3240,6 +3254,8 @@ class Runner:
             # the lateens a manoeuvre given up left in hand, named (`_lateens_handed_on`)
             text = f"{text.rstrip('.')}; {left}."
             data["lateens_left"] = left
+        if cure:
+            text = f"{text} {cure}"
         if inst.script is not None:
             data.update(inst.script.data())
         severity = outcome.severity
@@ -3504,6 +3520,15 @@ def _at_quarters(ship: Ship) -> bool:
     """Whether the ship is at quarters (the drum beaten and the hands at the guns)."""
     quarters = (getattr(ship, "extra", None) or {}).get("quarters")
     return bool(quarters is not None and getattr(quarters, "at_quarters", False))
+
+
+def _guns_keep_them(ship: Ship) -> bool:
+    """Whether, at quarters, sail work goes short because the fighting book keeps the gun crews at
+    their guns (`guns before sail`), with hands there that `sail before guns` would give it."""
+    quarters = (getattr(ship, "extra", None) or {}).get("quarters")
+    if not _at_quarters(ship) or getattr(quarters, "priority", "") != "guns before sail":
+        return False
+    return any(gc.hands for gc in getattr(quarters, "crews", {}).values())
 
 
 def _record(ship: Ship, note: Any) -> None:

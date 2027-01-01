@@ -565,7 +565,13 @@ def test_truth_7_736_b_a_tack_at_quarters_robs_her_upper_works_and_upper_deck_an
     guns_first, robbed2, short2, factor2 = tack(True, "guns before sail")
     assert not robbed2
     assert [(s.data["hands_got"], s.data["hands_wanted"]) for s in short2] == [(240, 398)]
-    assert short2[0].text == "Only 240 hands to tack ship; there are no more on deck."
+    # old: "Only 240 hands to tack ship; there are no more on deck." They are at her guns, kept
+    # there by the priority ordered, and the line says so and what would give them to the sails
+    # (the frigate's 28, who could not wear her: 1 January 2027)
+    assert short2[0].text == (
+        "Only 240 hands to tack ship; the rest are at the guns: 'sail before guns' gives them to "
+        "the sails."
+    )
     assert factor2 == pytest.approx(398 / 240, abs=1e-3)
     assert guns_first == 452
 
