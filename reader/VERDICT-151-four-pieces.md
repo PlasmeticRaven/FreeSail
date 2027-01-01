@@ -31,7 +31,7 @@
 ## (3) 514: PASS
 
 - **Recalled on each errand** (played on (7), which holds it). With a man, for a man, and with a load of a loan: she comes back with whoever is in her, the men told off stand down, the count whole. Ashore with a man, ashore for nobody, and with the kedge: refused, "she is not recalled from that, and comes back when it is done", and she does.
-- **Two frigates in sight:** `the frigate` is refused and both are named; each by the lookout's whole words goes to her own, and the line says where she lies. `hail the boat` says what serves. On the trunk none of this is so.
+- **Two frigates in sight:** `the frigate` is refused and both are named; each by the lookout's whole words goes to her own, and the line says where she lies. `hail the boat` says what serves. On the trunk `the frigate` is taken with two in sight and the line does not say which.
 
 **SHOULD: "the nearest frigate" sends the boat to the quay.** `send the boat to the nearest frigate with Mr Pearce`: taken, and six minutes later "The launch away for the quay at Brixham with Mr Pearce, for the prices and what news there is." He is gone most of an hour. The same for `the other frigate` and for a ship no longer on the sea. The trunk does the same; but this piece is the one that now answers "say which", and these are the words a captain will say. Any words after "send the boat to" that name no sail and no shore want a refusal.
 
