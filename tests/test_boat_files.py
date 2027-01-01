@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 import yaml
-from test_brains import world_at
 
 from freesail.ship.loader import load_ship
+from tests.test_brains import world_at
 
 ROOT = Path(__file__).resolve().parents[1]
 SHIPS = ROOT / "data" / "ships"
@@ -40,6 +40,18 @@ def _hers(stem: str) -> dict[str, float]:
         "speed": hull["hull_speed_kn"],
         "oars": d["oars"]["number"],
     }
+
+
+def boats_files_taken_out(old, new):
+    """Old beside new, for the tests that hold a ship's file to what git had: each of her boats
+    that had no file of its own has one now, one key and no other, the file there; the keys taken
+    out of `new`, and whose they were."""
+    given = []
+    for was, now in zip(old["boats"], new["boats"], strict=True):
+        if "file" not in was:
+            assert (ROOT / now.pop("file")).is_file(), now["id"]
+            given.append(now["id"])
+    return given
 
 
 @pytest.mark.parametrize("ship", CARRIERS)
