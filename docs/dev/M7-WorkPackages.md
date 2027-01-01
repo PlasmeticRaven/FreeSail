@@ -20915,3 +20915,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Stage 11 (`claude/trial-10`): shards 2 and 4 read green (2,619 and 2,503 passed); four are out.** GitHub's check on the second merge is still queued.
 - **For the ships session:** nothing new; nudges 912 and 913 stand.
 - Next free fault: 589. Next free truth: 7-1204.
+
+#### Nudge 915 (1 January 2027, 04:18 UTC): A RULING ON PACKAGE 152's JOIN: A MODEL IS TOLD BEFORE IT IS SEATED AGAIN
+
+- **The builder's four answers on its own rule are in carried fault 551's entry.** One of them is a not yet: a model whose game was closed or replaced under it, whose first call comes after the next game is begun, is seated by that call and told in the same answer. **RULED: on every such road its FIRST call after is answered by a notice alone, naming its ways out; only its NEXT call asks for the station.** A small successor of ff92f0217. Told to the owner.
+- **For the ships session:** nothing new; nudges 912 and 913 stand.
+- Next free fault: 589. Next free truth: 7-1204.
