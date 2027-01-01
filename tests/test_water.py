@@ -84,6 +84,13 @@ def test_the_road_is_the_same_however_often_it_is_drawn_and_ages_while_she_lies_
     for (let t = step; t <= 40 + 1e-9; t += step) { const h = 0.02 * Math.floor(t / 10);
       W.follow(tr, t, [3 * Math.cos(h), 3 * Math.sin(h)]); }
     return W.road(tr, 0, [3, 0], 0).filter(p => p[2] >= 20 && p[2] < 100); };
+  // the metres run by then are the water's own: a piece of the road keeps its figure as she goes on
+  const on = W.track(); W.follow(on, 0, [3, 0]);
+  for (let t = 1; t <= 30; t++) W.follow(on, t, [3, 0]);
+  const mark = (p) => [Math.round(p[0] + on.at[0]), Math.round(p[5] * 1000) / 1000];
+  const early = W.road(on, 0, [3, 0], 0).map(mark);
+  for (let t = 31; t <= 45; t++) W.follow(on, t, [3, 0]);
+  const late = W.road(on, 0, [3, 0], 0).map(mark);
   const tr = W.track(); W.follow(tr, 0, [3, 0]);
   const was = W.road(tr, 0, [3, 0], 0)[5];
   for (let t = 1; t <= 50; t++) W.follow(tr, t, [0, 0]);
@@ -92,7 +99,7 @@ def test_the_road_is_the_same_however_often_it_is_drawn_and_ages_while_she_lies_
   const kept = tr.t; W.follow(tr, 20, [0, 3]);
   const back = tr.points[0].slice(0, 2); W.follow(tr, 500, [3, 0]);
   const leapt = tr.points[0].slice(0, 2);
-  return {often: at(0.1), seldom: at(5), was, now, kept, back, leapt};
+  return {often: at(0.1), seldom: at(5), was, now, kept, back, leapt, early, late};
 """,
     )
     often = np.array([p[:2] for p in got["often"]])
@@ -100,6 +107,9 @@ def test_the_road_is_the_same_however_often_it_is_drawn_and_ages_while_she_lies_
         assert np.min(np.hypot(*(often - p[:2]).T)) < 3.0
     assert got["now"][:2] == pytest.approx(got["was"][:2])
     assert got["now"][4] == pytest.approx(got["was"][4] + 50, abs=1e-6)
+    early, late = dict(map(tuple, got["early"][2:])), dict(map(tuple, got["late"][2:]))
+    same = early.keys() & late.keys()
+    assert len(same) > 40 and all(early[x] == pytest.approx(late[x], abs=0.01) for x in same)
     assert got["kept"] == 50, "a hair's step back of the page's clock begins nothing again"
     assert got["back"] == pytest.approx([0, -5]) and got["leapt"] == pytest.approx([-5, 0])
 
@@ -149,7 +159,7 @@ def test_the_water_meets_her_farther_out_on_the_lee_bow(tmp_path):
     # the deep water's own law, the seaway's: four times as long for twice the way
     assert got["waves"][1] == pytest.approx(2 * math.pi * 16 / 9.81)
     assert got["waves"][2] == pytest.approx(4 * got["waves"][1])
-    assert got["bow"][:2] == [0, 0] and got["bow"][2] < got["bow"][3] < got["bow"][4] <= 1.6
+    assert got["bow"][:2] == [0, 0] and got["bow"][2] < got["bow"][3] < got["bow"][4] <= 1.8
 
 
 SEA = """(a) => {
@@ -168,7 +178,7 @@ SEA = """(a) => {
       haze: 30000, finish: true, preserve: true});
     return r ? cv.toDataURL() : String(G.failed(cv));
   };
-  return [null, 0, 4.1].map(shot);  // none of it, lying still, and at eight knots
+  return (a.ways || [null, 0, 4.1]).map(shot);  // none of it, lying still, and at eight knots
 }"""
 
 
@@ -185,23 +195,47 @@ def water_page():
         yield pg
 
 
-def _seen(page, eye: list[float], look: list[float]) -> list[np.ndarray]:
+def _seen(page, eye: list[float], look: list[float], ways=None) -> list[np.ndarray]:
     from test_ship_gl import DAY_SUN, decode
 
     data = _guns(_sails_set(FRIGATE, False), "secured")
-    got = page.evaluate(SEA, {**data, "sun": DAY_SUN, "eye": eye, "look": look})
+    got = page.evaluate(SEA, {**data, "sun": DAY_SUN, "eye": eye, "look": look, "ways": ways})
     return [decode(u)[..., :3] for u in got]
 
 
-def test_no_way_on_raises_nothing_and_way_on_leaves_white_water_astern(water_page):
+def test_no_way_on_raises_nothing_and_way_on_leaves_a_road_astern(water_page):
     """The sea astern of her, seen from over her taffrail: lying still, what it was with none of
-    this, to the last pixel; at eight knots, white on the road and nowhere else."""
+    this, to the last pixel; at eight knots, streaks of white on the road, not white all over (the
+    owner's V-g84, "Soften the wake"), and nothing beside it."""
     none, still, going = _seen(water_page, [-30.0, 0.0, 12.0], [-70.0, 0.0, 0.0])
     assert np.array_equal(none, still)
     brighter = going.mean(axis=2) - none.mean(axis=2)
-    road, beside = brighter[230:330, 290:350], brighter[230:330, :60]
-    assert road.mean() > 15 and np.percentile(road, 90) > 40
+    road, beside = brighter[200:400, 260:380], brighter[200:400, :60]
+    streaks = (road > 20).mean()
+    assert 0.03 < streaks < 0.4 and np.percentile(road, 99) > 35, streaks
     assert abs(beside.mean()) < 4
+
+
+def test_her_foam_goes_by_her_speed(water_page):
+    """Next to nothing at three knots, clear at eight, strong at eleven (V-g84): what is white of
+    the sea off her larboard side and astern, seen from over her quarter."""
+    eye, look = [-45.0, -40.0, 34.0], [-12.0, -6.0, 0.0]
+    knots = [None, 3 * 0.5144, 8 * 0.5144, 11 * 0.5144]
+    none, *going = (p.mean(axis=2) for p in _seen(water_page, eye, look, knots))
+    white = [int((p - none > 25).sum()) for p in going]
+    assert white[0] < 60 and white[1] > 1200 and white[2] > 1.5 * white[1], white
+
+
+def test_no_hair_line_is_drawn_where_her_wave_passes_through_the_seas_level(water_page):
+    """Looked at along the water off her larboard quarter, at eleven knots and clear of her foam:
+    the sea's shade goes smoothly from pixel to pixel (measured 2.0 at the most). Her wave's slopes,
+    once left out where its height is nought, drew its contour there as a line of bare sea (7.0)."""
+    eye, look = [-18.0, -50.0, 6.0], [-20.0, -26.0, 0.0]
+    none, going = (p.mean(axis=2) for p in _seen(water_page, eye, look, [None, 11 * 0.5144]))
+    hers = (going - none)[210:390, 20:620]
+    bend = np.abs(hers[:, 4:] - 2 * hers[:, 2:-2] + hers[:, :-4])
+    assert np.abs(hers).max() > 3.0, "her waves are there"
+    assert bend.max() < 4.0, bend.max()
 
 
 def test_her_bow_wave_and_her_wet_side(water_page):

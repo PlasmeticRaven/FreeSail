@@ -149,24 +149,32 @@ place**: her road is kept in metres about herself, from wherever the page began 
 test holds that a snapshot with no place in it is drawn the same.
 
 1. **The bow wave.** A crest thrown from her stem that stands farther off her side as it goes aft,
-   and breaks on its outer face while it is young; behind it the hollow and the next crest along
-   her, as far apart as waves are that keep pace with her (2 pi v^2 / g: 4 m at five knots, 11 at
-   eight, 20 at eleven). It grows as the square of her way, and is nothing when she lies still. It
-   stands higher on the side she presses on, by her heel and her leeway. The water meets her where
-   it truly reaches, heeled and up her flare, and not along the line she would have upright.
-2. **The wake.** The churned road astern, white at her counter and breaking up into a lace of foam
-   as it ages, smoother and paler than the sea beside it; the waves that follow her square across
-   it; and its two arms, at the angle every ship's have in deep water. It lies along the way she has
-   really come: it bends when she turns, and lies to windward as she makes leeway. The foam lies
-   still in the water as she goes by it, and it ages though she stops.
+   and breaks on its outer face while it is young, with a strip of broken water along her side
+   behind it; then the hollow and the next crest along her, as far apart as waves are that keep pace
+   with her (2 pi v^2 / g: 4 m at five knots, 11 at eight, 20 at eleven). It grows as the square of
+   her way, and is nothing when she lies still. It stands higher on the side she presses on, by her
+   heel and her leeway. The water meets her where it truly reaches, heeled and up her flare, and not
+   along the line she would have upright.
+2. **The wake**, softened by the owner's word (V-g84: "Soften the wake"). A slick, narrower than she
+   is and with no straight side to it, where the small waves are beaten flat; broken and bubbling at
+   her counter, and for a while in patches along its edges; then smooth, with streaks of foam lying
+   along it. The waves that follow her cross it, and its two arms stand at the angle every ship's
+   have in deep water. It lies along the way she has really come: it bends when she turns, and lies
+   to windward as she makes leeway. Foam and streaks lie still in the water as she goes by them, and
+   they age though she stops.
+   **All the white goes by her speed**: next to none at three knots, clear at eight, strong at
+   eleven; and the brightest of it is at her bow.
 3. **The wet side.** Darker as high as the water has lately come, by the sea's height, her roll and
    her bow wave, and giving back a little of the sky at a glancing angle. It shows least of the
    three, since her lowest strakes are near black already.
 
-![Where she meets the water, before and after](pictures/package135-frigate/step3-water.webp)
+![The wake as first shown and as softened, and her at three knots and at eleven](pictures/package135-frigate/step3-softer.webp)
+
+(`step3-water.webp`, beside it, has her as she is on the trunk against the first drawing.)
 
 **How it is drawn.** Her road and the water along her side are drawn, five times a second, into
-two small maps seen from over her: how high she raises the water, and how much she churns it. The
+two small maps seen from over her: how high she raises the water, how much foam is on it, and how
+smooth she leaves it. The
 orbit's and the deck's sea reads them as it reads its waves, so that her wave stands on the sea's
 own, hides what is behind it, and takes the light and her shadow with it. The fixed view from off
 her has a flat band for a sea and shows her wet side alone; so does a browser whose card cannot
@@ -174,11 +182,12 @@ draw into a map of heights. The reckoning is `client/water.js`, its tests `tests
 its switch *her bow wave, her wake and her wet side* in the harbour, and `&wake=0` in a page's
 address.
 
-**What is judged by eye, and easily moved:** the height of the bow wave (three quarters of the
-height water is thrown to by her way, v^2 / 2g), how fast the foam ages (half gone in the first
-ten seconds or so, the smooth road for a minute and more), and how high she is wet. No picture was
-used for any of it; the waves' lengths and the wake's angle are the deep water's own law, which
-the seaway already goes by.
+**What is judged by eye, and easily moved:** the height of the bow wave (nineteen twentieths of the
+height water is thrown to by her way, v^2 / 2g, and 1.8 m at the most), the speeds at which the foam
+begins and is full (2.5 and 11 knots), how fast it ages (the boil in three seconds or so, the edges
+in fifteen, the streaks in forty, the slick in two minutes), and how high she is wet. No picture was
+used for any of it; the waves' lengths and the wake's angle are the deep water's own law, which the
+seaway already goes by.
 
 **What is left out:** the other ships in sight raise no water yet (theirs would need two maps each,
 and the way each of them makes); spray; and water on deck.
@@ -188,6 +197,15 @@ and the way each of them makes); spray; and water on deck.
 Her fittings, hatches, ladders, cabin windows and bulkheads come after her guns are right. Two
 choices above are made for them: step 2's sky maps light a room through its windows as they light
 a waist, and every new part is a plain shape in a list of its own, as a hatch or a ladder will be.
+
+## For package 155, which draws marks and rocks in the same scene
+
+A seam in `client/shipgl.js` that spares both: hand a mark to `ShipGL.render` as the coast is handed
+(`opts.coast`, drawn with the ships in sight as one more of `view.others`, {parts, heel, turn, at}),
+with its mesh made by `laidStanding` (which would have to be let out of the file) from
+{faces: [{pts, n, cls}], ropes: []}, as a mast's coat or a deck's beam is here; its colours are then the stylesheet's `.rigging.<cls>`. It takes the sun, her shadow, the
+haze and the earth's curve so, and the flat light of the sky that other ships have: the sky's maps
+and the water's are hers alone, and neither needs touching.
 
 ## What holds throughout
 

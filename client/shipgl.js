@@ -156,12 +156,12 @@
   var SHADOW_UNIT = 1; // the texture unit the map is read from
   // where she meets the water (package 135, the trial's step 3; `opts.water`, `Water.about`'s): two
   // maps of the water about her, seen from over her, in her own axes: how high she raises it, metres,
-  // and how much it is churned, 0 to 1. The one about her hull is NEAR_PX texels for NEAR_M metres
+  // how much foam is on it, 0 to 1, and how smooth she leaves it. The one about her hull is NEAR_PX texels for NEAR_M metres
   // past her ends and her sides; the other, FAR_PX, holds the whole of her road
-  var NEAR_UNIT = 3, FAR_UNIT = 4, NEAR_PX = [640, 288], NEAR_M = [26, 14, 13], FAR_PX = [512, 512];
+  var NEAR_UNIT = 3, FAR_UNIT = 4, NEAR_PX = [640, 288], NEAR_M = [26, 14, 13], FAR_PX = [1024, 512];
   // the road's reach to each side: the arms of her wake spread from her bows and her stern by the
   // half angle of every ship's in deep water, whose sine is a third
-  var ARM = Math.tan(Math.asin(1 / 3)), ARM_MOST_M = 90;
+  var ARM = Math.tan(Math.asin(1 / 3)), ARM_MOST_M = 100;
   // the sky's light by what of the sky a place can see (package 135, the trial's step 2; the owner's
   // V-g50: a face out of the sun takes one flat colour and loses its shape). Her shapes are drawn
   // into a map of SKY_TILE depths from each of SKY_FROM, the ways to six quarters of the sky in her
@@ -2123,19 +2123,24 @@
     "precision highp float;",
     "uniform vec4 uHull; uniform float uTexel; uniform vec2 uBow; out vec4 outHers;",
     "float bowOf(float v) { return min(uBow.x * v * v, uBow.y); }",
-    "float foamy(float v) { return smoothstep(0.7, 4.2, v); }",
+    // next to nothing at three knots, clear at eight, strong at eleven (the owner's V-g84)
+    "float foamy(float v) { return smoothstep(1.3, 5.7, v); }",
+    // a pattern in the plane, each cell its own height, `round` cells to its coming round
+    "float cells(vec2 g, int round) { vec2 i = floor(g); vec2 f = g - i; f = f * f * (3.0 - 2.0 * f); float s[4];",
+    "  for (int k = 0; k < 4; k++) { ivec2 c = ivec2(i) + ivec2(k & 1, k >> 1); uint h = uint(c.x & (round - 1)) * 374761393u + uint(c.y & 1023) * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; s[k] = float((h ^ (h >> 16)) & 65535u) / 65535.0; }",
+    "  return mix(mix(s[0], s[1], f.x), mix(s[2], s[3], f.x), f.y); }",
   ].join("\n");
   // the road: a strip along the way she has come (x, y in her axes; metres astern of her middle,
   // metres to starboard of the road; her way there, the seconds since)
   var ROAD_VS = [
     "#version 300 es",
-    "in vec2 aXY; in vec2 aSQ; in vec2 aVA; uniform vec4 uBox; out vec2 vSQ; out vec2 vVA;",
+    "in vec2 aXY; in vec2 aSQ; in vec3 aVA; uniform vec4 uBox; out vec2 vSQ; out vec3 vVA;",
     "void main() { vSQ = aSQ; vVA = aVA; gl_Position = vec4((aXY - uBox.xy) * uBox.zw * 2.0 - 1.0, 0.0, 1.0); }",
   ].join("\n");
   var ROAD_FS = [
     "#version 300 es",
     HER_WAVE,
-    "in vec2 vSQ; in vec2 vVA;",
+    "in vec2 vSQ; in vec3 vVA;",
     // one arm of a wake at `x` metres astern of what raised it, `q` from the road: the crests at its
     // edge, which lie at 54.7 degrees to the road and stand still to her, the wave there two thirds
     // of the one that keeps pace with her
@@ -2149,15 +2154,26 @@
     // the waves that follow her square across the road, between the arms
     "  if (xs > 0.0) h += 0.3 * hb * pow(1.0 + xs / lam, -0.6) * (1.0 - exp(-xs / 4.0)) * cos(k0 * xs) * (1.0 - smoothstep(0.6, 1.0, q / (uHull.z + " + ARM.toFixed(5) + " * xs)));",
     // the first crests of her bow's arm break, and no others
-    "  float e = (q - " + ARM.toFixed(5) + " * xb - 0.3) / (0.5 + 0.1 * lam); float young = xb > 0.0 ? exp(-e * e) * exp(-xb / (1.6 * lam)) * smoothstep(0.3 * lam, lam, xb) : 0.0;",
-    "  float crest = 0.9 * foamy(vVA.x) * lean * young * smoothstep(0.1, 0.9, cos(1.5 * k0 * (0.57735 * q - 0.8165 * xb)));",
-    "  h *= old * smoothstep(2.5, 6.0, 0.667 * lam / uTexel);",
-    // the churned water she leaves, as wide as her run and widening, white at first and then a
-    // smooth streaked road; and the line of foam at each edge of it
-    "  float c = 0.0; if (xs > 0.0) { float since = max(vVA.y + uHull.y / v, 0.0); float w = 0.6 * uHull.z + 0.06 * pow(xs, 0.8);",
-    "    c = (0.34 * exp(-since / 6.0) + 0.42 * exp(-since / 75.0)) * (1.0 - smoothstep(0.72 * w, 1.1 * w, q));",
-    "    float r = (q - w) / (0.45 + 0.008 * xs); c += 0.26 * exp(-since / 28.0) * exp(-r * r); c *= foamy(vVA.x) * smoothstep(0.0, 1.5, xs); }",
-    "  outHers = vec4(h, c + crest, 0.0, 1.0); }",
+    "  float e = (q - " + ARM.toFixed(5) + " * xb - 0.3) / (0.5 + 0.1 * lam); float young = xb > 0.0 ? exp(-e * e) * exp(-xb / (0.45 * lam + 5.0)) * smoothstep(0.3 * lam, lam, xb) : 0.0;",
+    "  float crest = 1.25 * foamy(vVA.x) * lean * young * smoothstep(0.1, 0.9, cos(1.5 * k0 * (0.57735 * q - 0.8165 * xb)));",
+    "  h *= old * smoothstep(2.5, 6.0, 0.667 * lam / uTexel) * smoothstep(1.4, 5.0, lam);",
+    // the road she leaves (the owner's V-g84): a slick, narrow and with no straight side to it,
+    // broken and bubbling at her counter and for a while along its edges, and then smooth, with
+    // streaks of foam lying along it. The patterns go by the metres she had run, so that they lie
+    // still in the water
+    "  float c = 0.0; float slick = 0.0; if (xs > 0.0) { float since = max(vVA.y + uHull.y / v, 0.0); float u = vVA.z; float o = vSQ.y;",
+    "    float side = sign(o) * 20.0 + 40.0; float bite = cells(vec2(u / 4.0, side), 128) + 0.6 * cells(vec2(u, side + 7.0), 512) - 0.8;",
+    "    float w = 0.4 * uHull.z + 0.055 * pow(xs, 0.8); float edge = w * (1.0 + 0.34 * bite); float inn = 1.0 - smoothstep(0.7 * edge, 1.12 * edge, q);",
+    "    slick = inn * (1.0 - 0.35 * cells(vec2(u / 8.0, o / 2.5 + 90.0), 64)) * exp(-since / 110.0) * smoothstep(0.5, 2.4, vVA.x);",
+    // the boil under her counter
+    "    c = 1.15 * inn * exp(-since / 3.4) * smoothstep(0.12, 0.8, cells(vec2(u, o + 300.0), 512));",
+    // the bubbling edges, in patches
+    "    float r = (q - 0.86 * edge) / (0.34 + 0.05 * w); c += 0.75 * exp(-r * r) * exp(-since / 15.0) * smoothstep(0.2, 0.85, cells(vec2(u / 2.0, side + 30.0), 256));",
+    // and the streaks, each a metre or so across and some tens of metres long
+    "    float s = cells(vec2(u / 16.0, o * 0.95 + 200.0), 32) * 0.7 + 0.3 * cells(vec2(u / 4.0, o * 1.7 + 500.0), 128);",
+    "    c += 0.72 * inn * smoothstep(0.44, 0.78, s) * (1.0 - exp(-since / 2.0)) * exp(-since / 36.0);",
+    "    c = min(c, 0.82) * foamy(vVA.x) * smoothstep(0.0, 1.0, xs); }",
+    "  outHers = vec4(h, c + crest, slick, 1.0); }",
   ].join("\n");
   // the water along her side: her half-breadths where it meets her, from her after end to her fore
   // end, her starboard side's and then her larboard's
@@ -2171,9 +2187,11 @@
     HER_WAVE,
     "in vec2 vP; uniform float uHb[66]; uniform float uWayV;",
     "void main() { float v = max(uWayV, 0.3); float lam = 0.640456 * v * v; float a = uHull.x - vP.x; float y = abs(vP.y);",
-    "  float f = clamp((vP.x + uHull.y) / (uHull.x + uHull.y), 0.0, 1.0) * 32.0; int i = int(min(floor(f), 31.0)); f -= float(i); i += vP.y < 0.0 ? 33 : 0;",
-    "  float hb = mix(uHb[i], uHb[i + 1], f); float turn = (uHb[i + 1] - uHb[i]) * 32.0 / (uHull.x + uHull.y);",
-    // off her side as it lies there, not straight across: her bows are full
+    "  float f = clamp((vP.x + uHull.y) / (uHull.x + uHull.y), 0.0, 1.0) * 32.0; int i = int(min(floor(f), 31.0)); f -= float(i); int at = vP.y < 0.0 ? 33 : 0; ivec4 k = clamp(ivec4(i - 1, i, i + 1, i + 2), 0, 32) + at; i += at;",
+    "  float hb = mix(uHb[i], uHb[i + 1], f); float turn = mix(uHb[k.z] - uHb[k.x], uHb[k.w] - uHb[k.y], f) * 16.0 / (uHull.x + uHull.y) * (1.0 - smoothstep(0.3, 0.5, a / (uHull.x + uHull.y)));",
+    // off her side as it lies there, not straight across, round her bows, which are full (her side's
+    // slope taken smoothly from station to station; and not aft, where her run is fine and the crest
+    // stands well off her)
     "  float d = max(y - hb, 0.0) * inversesqrt(1.0 + turn * turn);",
     "  float past = max(-a, 0.0) + max(-uHull.y - vP.x, 0.0); d = length(vec2(d, past));",
     "  float H = bowOf(uWayV) * (1.0 + uHull.w * sign(vP.y) * smoothstep(0.0, 0.5, y)); float u = max(a, 0.0) / lam;",
@@ -2185,10 +2203,11 @@
     // and the heap under her counter
     "  float b = -uHull.y - vP.x; h += 0.5 * bowOf(uWayV) * cos(6.28319 * (b / lam - 0.12)) * exp(-abs(b) / (0.6 * lam + 1.0)) * exp(-max(y - 0.5 * uHull.z, 0.0));",
     // the foam: where the crest breaks outward, and the strip it leaves along her
-    "  float c = 0.0; if (a > -0.5) { float lean = H / max(bowOf(uWayV), 1e-4); float n = (d - off - 0.3 - 0.05 * max(a, 0.0)) / (0.5 + 0.09 * max(a, 0.0));",
-    "    c = 0.95 * lean * exp(-n * n) * exp(-max(a, 0.0) / (1.1 * lam + 3.0));",
-    "    if (b < 0.0) c += 0.55 * lean * (1.0 - smoothstep(0.1 + 0.016 * a, 0.5 + 0.042 * a, d)) * smoothstep(-0.3, 3.0, a) * exp(-a / 70.0); }",
-    "  outHers = vec4(h, c * foamy(uWayV), 0.0, 1.0); }",
+    "  float c = 0.0; if (a > -0.5) { float lean = H / max(bowOf(uWayV), 1e-4); float n = (d - off - 0.45 - 0.06 * max(a, 0.0)) / (0.85 + 0.13 * max(a, 0.0));",
+    "    c = 2.0 * lean * exp(-n * n) * exp(-max(a, 0.0) / (0.8 * lam + 11.0)) * (1.0 - smoothstep(0.55, 0.95, a / (uHull.x + uHull.y)));",
+    "    if (b < 0.0) c += 1.15 * lean * (1.0 - smoothstep(0.2 + 0.022 * a, 0.9 + 0.055 * a, d)) * smoothstep(-0.3, 2.0, a) * exp(-a / 60.0); }",
+    // (waves of a metre or so, when she hardly moves, are ripples and not hers alone)
+    "  outHers = vec4(h * smoothstep(1.4, 5.0, lam), c * foamy(uWayV), 0.0, 1.0); }",
   ].join("\n");
 
   var ORBIT_SEA_VS = [
@@ -2214,8 +2233,8 @@
     // what she raises and churns (`waterPass`): the map about her hull, or that of her road
     "uniform float uHersOn; uniform highp sampler2D uNear; uniform highp sampler2D uFar; uniform vec4 uNearBox; uniform vec4 uFarBox;",
     "uniform vec4 uStill;",
-    "vec2 hers(vec2 p) { vec2 q = (p - uNearBox.xy) * uNearBox.zw; if (all(greaterThan(q, vec2(0.01))) && all(lessThan(q, vec2(0.99)))) return textureLod(uNear, q, 0.0).rg;",
-    "  q = (p - uFarBox.xy) * uFarBox.zw; if (all(greaterThan(q, vec2(0.004))) && all(lessThan(q, vec2(0.996)))) return textureLod(uFar, q, 0.0).rg; return vec2(0.0); }",
+    "vec3 hers(vec2 p) { vec2 q = (p - uNearBox.xy) * uNearBox.zw; if (all(greaterThan(q, vec2(0.01))) && all(lessThan(q, vec2(0.99)))) return textureLod(uNear, q, 0.0).rgb;",
+    "  q = (p - uFarBox.xy) * uFarBox.zw; if (all(greaterThan(q, vec2(0.004))) && all(lessThan(q, vec2(0.996)))) return textureLod(uFar, q, 0.0).rgb; return vec3(0.0); }",
     // a pattern that lies still in the water as she goes by it (`uStill`: her heading's cosine and
     // sine and the metres she has made north and east), in cells of 1 / `per` metres
     "float fleck(vec2 w, float per) { vec2 g = w * per; vec2 i = floor(g); vec2 f = g - i; f = f * f * (3.0 - 2.0 * f); int m = int(64.0 * per) - 1; float s[4];",
@@ -2250,7 +2269,7 @@
     "    if (uLit > 0.5 && uSun.z > -0.01) { float g = dot(dir, uSun);",
     "      sky += uSunCol * (0.25 * pow(max(g, 0.0), 300.0) + smoothstep(uSunDisc.x, uSunDisc.y, g)); }",
     "    outColour = vec4(min(sky, vec3(1.0)), 1.0); gl_FragDepth = 0.99999; return; }",
-    "  float t = -uEyeW.z / dir.z; vec3 at = uEyeW + t * dir; vec3 n = vec3(0.0, 0.0, 1.0); float foam = 0.0; float churned = 0.0;",
+    "  float t = -uEyeW.z / dir.z; vec3 at = uEyeW + t * dir; vec3 n = vec3(0.0, 0.0, 1.0); float foam = 0.0; float churned = 0.0; float slick = 0.0;",
     // the seaway: from the flat water, SEA_MARCH steps along the ray toward where it meets the
     // waves' height; the water's normal there, and its whitecaps on the crests
     "  if (uWaveN > 0 || uHersOn > 0.5) { float fp = 0.0;",
@@ -2258,11 +2277,13 @@
     "      t = max((uEyeW.z - heightAt(p, fp) - (uHersOn > 0.5 ? hers(p).x : 0.0)) / -dir.z, 0.0); }",
     "    at = uEyeW + t * dir; fp = t * uPxAng / max(-dir.z, 0.05); vec3 hw = waveAt(at.xy, fp);",
     "    if (uWaveN > 0) foam = uFoam * smoothstep(" + WHITECAP_ABOVE.toFixed(2) + " * uWaveHigh, uWaveHigh, hw.x);",
-    "    if (uHersOn > 0.5) { vec2 h = hers(at.xy); float e = max(0.16, 0.5 * fp);",
-    "      if (abs(h.x) + h.y > 0.001) { vec2 up = vec2(hers(at.xy + vec2(e, 0.0)).x - hers(at.xy - vec2(e, 0.0)).x, hers(at.xy + vec2(0.0, e)).x - hers(at.xy - vec2(0.0, e)).x) / (2.0 * e);",
-    "        float c = clamp(h.y, 0.0, 0.88);",
-    // the small waves are beaten flat where she has churned the water
-    "        hw.yz = hw.yz * (1.0 - 0.55 * smoothstep(0.04, 0.3, c)) + up;",
+    "    if (uHersOn > 0.5) { vec3 h = hers(at.xy); float e = max(0.16, 0.5 * fp);",
+    // (nothing at all outside the maps; within them her wave has its slope where its height passes
+    // through nought, too)
+    "      if (h != vec3(0.0)) { vec2 up = vec2(hers(at.xy + vec2(e, 0.0)).x - hers(at.xy - vec2(e, 0.0)).x, hers(at.xy + vec2(0.0, e)).x - hers(at.xy - vec2(0.0, e)).x) / (2.0 * e);",
+    "        float c = clamp(h.y, 0.0, 0.76); slick = clamp(h.z, 0.0, 1.0);",
+    // the small waves are beaten flat where she has gone
+    "        hw.yz = hw.yz * (1.0 - 0.62 * max(slick, smoothstep(0.04, 0.3, c))) + up;",
     "        vec2 w = vec2(uStill.x * at.x - uStill.y * at.y, uStill.y * at.x + uStill.x * at.y) + uStill.zw;",
     // the foam: patches some metres across, and in them a lace of lines, the finer the nearer it is
     // seen, closing to white where the water is most churned
@@ -2270,16 +2291,16 @@
     "        float lace = 0.45 * (1.0 - abs(2.0 * fleck(bent, 1.0) - 1.0)) + 0.35 * (1.0 - abs(2.0 * fleck(bent, 2.0) - 1.0))",
     "          + (fine > 0.0 ? mix(0.1, 0.24 * (1.0 - abs(2.0 * fleck(bent + 0.3 * fleck(w, 2.0), 4.0) - 1.0)) + 0.14 * fleck(w, 8.0) - 0.06, fine) : 0.1);",
     "        float s = 0.35 * fleck(w, 0.25) + 0.65 * lace;",
-    "        float cut = 1.0 - c; float by = mix(smoothstep(cut - 0.06, cut + 0.34, s), c * c, smoothstep(0.5, 3.0, fp));",
-    "        churned = c; foam = max(foam, by * (0.6 + 0.4 * c)); } }",
+    "        float cut = 1.0 - c; float by = mix(smoothstep(cut - 0.06, cut + 0.4, s), c * c, smoothstep(0.5, 3.0, fp));",
+    "        churned = c; foam = max(foam, by * (0.5 + 0.6 * c)); } }",
     "    n = normalize(vec3(-hw.y, -hw.z, 1.0)); }",
     "  float c = max(dot(-dir, n), 0.0);",
     // in her shadow, the water's own colour lit by less, and no glitter
     "  float sl = uLit > 0.5 && uSun.z > 0.0 ? sunlit(at, n) : 1.0;",
     // the churned water is full of air, and paler and greener for it
-    "  vec3 deep = mix(uSea, uSea * vec3(1.08, 1.17, 1.13) + 0.16 * uSky * uSea, 0.8 * smoothstep(0.05, 0.7, churned));",
+    "  vec3 deep = mix(uSea, uSea * vec3(1.08, 1.17, 1.13) + 0.16 * uSky * uSea, max(0.8 * smoothstep(0.05, 0.7, churned), 0.17 * slick));",
     "  vec3 col = mix(deep * (1.0 - " + SEA_SHADE.toFixed(2) + " * (1.0 - sl)), uSky, 0.02 + 0.98 * pow(1.0 - c, 5.0));",
-    "  col = mix(col, (uSky * 1.15 + 0.1) * (uHersOn > 0.5 ? 1.0 - 0.3 * (1.0 - sl) : 1.0), foam);",
+    "  col = mix(col, (uSky * 1.15 + 0.1) * (uHersOn > 0.5 ? 1.0 - 0.17 * (1.0 - sl) : 1.0), foam);",
     // the glitter on a soft shoulder to white, not cut off at it
     "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c, n))) * step(0.0, uSun.z) * sl;",
     "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
@@ -3597,19 +3618,20 @@
     })));
   }
 
-  /** The road (`Water.road`'s) as a strip for the water's maps: [x, y, astern, off, way, age] a
-   *  corner, three abreast, each side as far out as her wake's arms have spread, and no farther in
-   *  on the hollow of a turn than where its own spokes would cross. */
+  /** The road (`Water.road`'s) as a strip for the water's maps: [x, y, astern, off, way, age, run]
+   *  a corner, three abreast, ARM_MOST_M to each side of it all along (the card lays what is between
+   *  two rows straight, and a strip that widened showed a crease at every row), and no farther in on
+   *  the hollow of a turn than where its own spokes would cross. */
   function roadStrip(w) {
     var R = w.road, out = [], rows = R.map(function (p, i) {
       var a = R[Math.max(i - 1, 0)], b = R[Math.min(i + 1, R.length - 1)], tx = a[0] - b[0], ty = a[1] - b[1], l = Math.hypot(tx, ty) || 1;
-      var n = [-ty / l, tx / l], wide = Math.min(w.line.half * 1.4 + 6 + ARM * Math.max(p[2] + w.line.fore, 0), ARM_MOST_M);
+      var n = [-ty / l, tx / l], wide = ARM_MOST_M;
       // how sharply the road bends here, over thirty metres of it: to starboard more than nought
       var c = R[Math.max(i - 3, 0)], d = R[Math.min(i + 3, R.length - 1)], m = [(c[0] + d[0]) / 2 - p[0], (c[1] + d[1]) / 2 - p[1]], half = Math.hypot(c[0] - d[0], c[1] - d[1]) / 2;
       var sag = m[0] * n[0] + m[1] * n[1], turn = Math.abs(sag) > 1e-3 ? (half * half) / (2 * Math.abs(sag)) : Infinity;
       return [-1, 0, 1].map(function (side) {
         var q = side * (side * sag > 0 ? Math.min(wide, 0.85 * turn) : wide);
-        return [p[0] + n[0] * q, p[1] + n[1] * q, p[2], q, p[3], p[4]];
+        return [p[0] + n[0] * q, p[1] + n[1] * q, p[2], q, p[3], p[4], p[5]];
       });
     });
     for (var i = 0; i + 1 < rows.length; i++) {
@@ -3647,7 +3669,7 @@
       ["aXY", "aSQ", "aVA"].forEach(function (name, i) {
         var loc = gl.getAttribLocation(c.road, name);
         gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 24, 8 * i);
+        gl.vertexAttribPointer(loc, i < 2 ? 2 : 3, gl.FLOAT, false, 28, 8 * i);
       });
     }
     var W = c.water, strip = roadStrip(w), line = w.line, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
@@ -3672,7 +3694,7 @@
       gl.viewport(0, 0, m.px[0], m.px[1]);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      [[c.road, W.roadVao, strip.data.length / 6], [c.side, c.sideVao, 6]].forEach(function (q) {
+      [[c.road, W.roadVao, strip.data.length / 7], [c.side, c.sideVao, 6]].forEach(function (q) {
         gl.useProgram(q[0]);
         gl.uniform4fv(gl.getUniformLocation(q[0], "uBox"), m.box);
         gl.uniform4f(gl.getUniformLocation(q[0], "uHull"), line.fore, line.aft, line.half, w.lean);

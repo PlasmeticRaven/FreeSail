@@ -11,7 +11,8 @@
  *   begun again after a leap of the clock, as if she had come straight on by the way she has now.
  * - `road(track, heading, way, ahead)`: that road in her own axes (x forward, y to starboard), from
  *   `ahead` metres before her middle to its end: each [x, y, metres astern of her middle, metres a
- *   second she made there, seconds since her middle was there].
+ *   second she made there, seconds since her middle was there, the metres she had run by then, which
+ *   are the water's own and do not change as she goes on].
  * - `lineOf(hull)`: her waterline: its two ends, its half-breadths between them, its greatest.
  * - `about(track, graph, snap, t, sea)`: all that `ShipGL` is given of it for one picture.
  * - `bowWave(speed)`: the height of her bow wave; `waveM(speed)`: the length of the waves that keep
@@ -28,11 +29,13 @@
   // which the road between is not known, and is begun again, as it is where the clock goes back by
   // more than the page's own easing of it (judgement, all four)
   var ROAD_M = 340, POINT_M = 5, LEAP_S = 60, BACK_S = 2;
+  // the metres of her run over which the patterns laid along the road come round
+  var RUN_M = 512;
   // the half-breadths of her waterline told to the card, from end to end
   var BREADTHS = 33;
   // how high her bow wave stands, as a share of v^2 / 2g, the height water is thrown to by the
   // whole of her way: a frigate's full bow (judgement), and the most it is drawn
-  var BOW_SHARE = 0.75, BOW_MOST_M = 1.6;
+  var BOW_SHARE = 0.95, BOW_MOST_M = 1.8;
   // the least way that raises anything worth drawing, m/s
   var LEAST_MS = 0.25;
 
@@ -49,7 +52,7 @@
 
   var tracks = 0; // each road a number of its own
   function track() {
-    return { id: ++tracks, t: null, at: [0, 0], points: [] };
+    return { id: ++tracks, t: null, at: [0, 0], run: 0, points: [] };
   }
 
   /** Her road as it would be had she come straight on by `way`. */
@@ -57,9 +60,10 @@
     var v = Math.hypot(way[0], way[1]);
     tr.t = t;
     tr.at = [0, 0];
+    tr.run = 0;
     tr.points = [];
     if (v < LEAST_MS) return tr;
-    for (var s = POINT_M; s <= ROAD_M; s += POINT_M) tr.points.push([(-way[0] / v) * s, (-way[1] / v) * s, v, t - s / v]);
+    for (var s = POINT_M; s <= ROAD_M; s += POINT_M) tr.points.push([(-way[0] / v) * s, (-way[1] / v) * s, v, t - s / v, -s]);
     return tr;
   }
 
@@ -70,14 +74,15 @@
     tr.t = t;
     if (v * dt < 1e-6) return tr;
     tr.at = [from[0] + way[0] * dt, from[1] + way[1] * dt];
+    tr.run += v * dt;
     var last = tr.points[0] || from, gone = Math.hypot(tr.at[0] - last[0], tr.at[1] - last[1]);
-    if (!tr.points.length) tr.points.unshift([from[0], from[1], v, t - dt]);
+    if (!tr.points.length) tr.points.unshift([from[0], from[1], v, t - dt, tr.run - v * dt]);
     if (gone >= POINT_M) {
       // the clock may run many metres between two pictures: a point for every few of them
       var n = Math.floor(gone / POINT_M);
       for (var i = 1; i <= n; i++) {
         var f = (i * POINT_M) / gone;
-        tr.points.unshift([last[0] + (tr.at[0] - last[0]) * f, last[1] + (tr.at[1] - last[1]) * f, v, t - (1 - f) * Math.min(dt, gone / v)]);
+        tr.points.unshift([last[0] + (tr.at[0] - last[0]) * f, last[1] + (tr.at[1] - last[1]) * f, v, t - (1 - f) * Math.min(dt, gone / v), tr.run - (1 - f) * gone]);
       }
     }
     for (var k = 0, s = 0, p = tr.at; k < tr.points.length; k++) {
@@ -93,19 +98,21 @@
 
   function road(tr, heading, way, ahead) {
     var c = Math.cos(heading), s = Math.sin(heading), v = Math.hypot(way[0], way[1]), out = [];
-    function put(p, astern, speed, age) {
+    // told from the last whole RUN_M of them, over which the card's patterns come round
+    var base = Math.floor(tr.run / RUN_M) * RUN_M;
+    function put(p, astern, speed, age, run) {
       var n = p[0] - tr.at[0], e = p[1] - tr.at[1];
-      out.push([n * c + e * s, -n * s + e * c, astern, speed, age]);
+      out.push([n * c + e * s, -n * s + e * c, astern, speed, age, run - base]);
     }
     var on = v > 1e-6 ? [way[0] / v, way[1] / v] : [c, s];
-    put([tr.at[0] + on[0] * ahead, tr.at[1] + on[1] * ahead], -ahead, v, v > 1e-6 ? -ahead / v : 0);
-    put(tr.at, 0, v, 0);
+    put([tr.at[0] + on[0] * ahead, tr.at[1] + on[1] * ahead], -ahead, v, v > 1e-6 ? -ahead / v : 0, tr.run + ahead);
+    put(tr.at, 0, v, 0, tr.run);
     var astern = 0, last = tr.at;
     tr.points.forEach(function (p) {
       var d = Math.hypot(p[0] - last[0], p[1] - last[1]);
       if (d < 0.5) return;
       astern += d;
-      put(p, astern, p[2], tr.t - p[3]);
+      put(p, astern, p[2], tr.t - p[3], p[4]);
       last = p;
     });
     return out;
