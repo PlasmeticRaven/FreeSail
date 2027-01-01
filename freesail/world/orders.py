@@ -2222,6 +2222,7 @@ _MOVE = re.compile(
     r"(?:\s+(?P<ship>the\s+[\w' -]+?|\"[^\"]+\"))?"
     r"(?:\s+as\s+(?:the\s+|a\s+|an\s+)?(?P<station>.+?))?|goes\s+ashore"
     r"|goes\s+aboard\s+(?P<to>the\s+[\w' -]+?|\"[^\"]+\")(?:\s+by\s+the\s+boat)?"
+    r"|(?P<within>(?:goes|comes)\s+on\s+deck|(?:goes\s+|comes\s+)?to\s+the\s+[\w ]+?)"
     r"|leaves\s+the\s+ship\s+at\s+(?P<port>.+?))\s*$",
     re.I,
 )
@@ -2563,6 +2564,83 @@ def _person_anywhere(world: Any, name: str) -> Any:
     return by_surname[0] if len(by_surname) == 1 else None
 
 
+def _no_held_person(world: Any, person: Any, how: str = "goes by his own word") -> None:
+    """THE ONE CHECK of the two forms by which the director's hand walks a person about: `goes
+    to the <place>` and `goes aboard ... by the boat`. Is this MAN (and not a man of his name)
+    the person of a station somebody holds, in ANY ship? A model's own person is its body in the
+    world, and is walked about by nobody but that model and his ship's own orders (the door's
+    reader's must on 32885671: a stand-in seated as the Lynx's officer of the watch was put in
+    her hold by the director, "done"). The rule of reach (`_touch`) looks a name up among the
+    giving ship's people alone; this asks over every ship, for the man. NOT asked of `comes
+    aboard the <ship>`: that is the director's own placing of a person, by which a held station
+    is carried to another ship and home again, and it stands as it was (`tests/
+    test_between_hulls.py`, `tests/test_captain_away.py`, which a first cut of this check
+    broke)."""
+    hulls = [world, *(getattr(world, "hulls", None) or {}).values()]
+    for hull in {id(h): h for h in hulls}.values():
+        stations = getattr(hull, "stations", None)
+        try:
+            held = held_stations(hull)
+        except Exception:  # noqa: BLE001  (a hull with no muster binds nobody)
+            continue
+        for st, _who, holder in held:
+            try:
+                him = stations.holder(st) if stations is not None else None
+            except Exception:  # noqa: BLE001
+                him = None
+            if him is person:
+                raise WorldOrderError(
+                    f"{person.name} holds the {st}'s station ({holder}); the director moves no "
+                    f"held person: his holder {how}"
+                )
+
+
+def _ship_of_words(world: Any, person: Any) -> str:
+    """'the Lynx': the ship a person is of, for telling two of one name apart."""
+    from freesail.world.movement import hull_name, hull_of
+
+    home = str(getattr(person, "home", "") or "")
+    hull = hull_of(world, home)
+    if hull is not None:
+        return f"the {hull_name(hull).removeprefix('the ')}"
+    return str(world.people._her_name(home))
+
+
+def _the_man(world: Any, name: str) -> Any:
+    """One man by his name among every ship's people, for a form that moves him where he
+    stands: `"Mr Newton"`, or `"Mr Newton of the Lynx"` where two ships each have a man of that
+    name. TWO OF ONE NAME ARE ASKED ABOUT, never the first found (the door's reader on
+    32885671, made general by the lead's ruling); None for nobody."""
+    from freesail.world.people import bears_the_name
+
+    registry = getattr(world, "registry", None)
+    everyone = [p for p in (registry.persons() if registry is not None else [])]
+    said = " ".join(str(name).split())
+    m = re.match(r"^(?P<who>.+?)\s+of\s+(?:the\s+)?(?P<ship>[\w' -]+)$", said, re.I)
+    if m is not None:
+        ship = m.group("ship").strip().lower()
+        hers = [
+            p
+            for p in everyone
+            if bears_the_name(p, m.group("who"))
+            and _ship_of_words(world, p).removeprefix("the ").lower() == ship
+        ]
+        if len(hers) == 1:
+            return hers[0]
+    named = [p for p in everyone if bears_the_name(p, said)]
+    if len(named) > 1:
+        each = ", ".join(f"{p.name} of {_ship_of_words(world, p)}" for p in named)
+        raise WorldOrderError(
+            f"{len(named)} men answer to '{said}': {each}. Say which, with his ship, as "
+            f"'{named[0].name} of {_ship_of_words(world, named[0])}'"
+        )
+    if named:
+        return named[0]
+    return (
+        world.people.find(said) or world.people.find_aboard(said) or _person_anywhere(world, said)
+    )
+
+
 def _goes_aboard_by_the_boat(world: Any, name: str, to_words: str) -> tuple[str, dict[str, Any]]:
     """`person: "<name>" goes aboard the <ship> by the boat` (package 82; the design's
     §2): a person of any hull's company put aboard another by his ship's boat, the boat's
@@ -2592,12 +2670,7 @@ def _goes_aboard_by_the_boat(world: Any, name: str, to_words: str) -> tuple[str,
         )
     if str(target.id) == str(here.id):
         raise WorldOrderError(f"{person.name} is aboard the {hull_name(target)} already")
-    for st, who, holder in held_stations_everywhere(world):
-        if who == person.name:
-            raise WorldOrderError(
-                f"{person.name} holds the {st}'s station ({holder}); the director moves no held "
-                "person: his holder goes aboard by his own word"
-            )
+    _no_held_person(world, person, "goes aboard by his own word")
     dealings = getattr(here, "dealings", None)
     if dealings is None:
         raise WorldOrderError(f"the {hull_name(here)} has no boat to send")
@@ -2672,6 +2745,8 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     from freesail.world.places import place_words
 
     name = " ".join(str(m.group("name") or m.group("bare") or "").split()).strip('"')
+    if m.groupdict().get("within"):
+        return _goes_within(world, name, m.group("within"))
     if m.groupdict().get("to"):
         # by his own ship's boat: he is taken out of her, and her boat with him
         _touch(world, "person.move", hull=world, persons=[world.people.find(name)])
@@ -2796,6 +2871,55 @@ def _move_person(world: Any, m: re.Match[str]) -> tuple[str, dict[str, Any]]:
     return f"{person.name} {verb} {port.name}", data
 
 
+def _goes_within(world: Any, name: str, words: str) -> tuple[str, dict[str, Any]]:
+    """`person: "<name>" goes on deck`, `... goes to the <place>` (package 151, carried fault
+    516, step S-A: the director was refused `"Don Esteban Arteche" goes on deck` and a man to
+    the cabin, and no refusal named a road that works): one of this ship's company, or a visitor
+    aboard her, goes to a place aboard as one sent for goes, a minute on the way
+    (`People.goes_to`). The captain is moved by his own orders, and a held station's person by
+    his holder's."""
+    from freesail.orders.errors import OrderError
+    from freesail.world.places import PLACES
+
+    low = " ".join(words.lower().split())
+    if low.endswith("on deck"):
+        place = "quarterdeck"
+    else:
+        said = low.split("to the ", 1)[1].strip()
+        place = next(
+            (
+                p.id
+                for p in PLACES.values()
+                if said in (p.id.replace("_", " "), p.name.removeprefix("the ").lower())
+            ),
+            "",
+        )
+    aboard = [p for p in PLACES if p not in ("boat", "shore", "cutter")]
+    if place not in aboard:
+        raise WorldOrderError(
+            f"'{words}' names no place aboard; the places are "
+            f"{', '.join(PLACES[p].name for p in aboard)}. Ashore and into another ship he "
+            "goes by 'goes ashore' and 'goes aboard the <ship> by the boat'."
+        )
+    from freesail.world.movement import hull_of
+
+    person = _the_man(world, name)
+    if person is None:
+        raise WorldOrderError(f"Nobody named {name} is among the people of any ship.")
+    # in whatever ship he stands, he goes about HER (a visitor aboard us about ours, one of
+    # another ship's people about his own)
+    target = hull_of(world, str(getattr(person, "hull", "") or "")) or world
+    if str(getattr(target, "id", "")) == str(getattr(getattr(world, "own", None), "id", "")):
+        target = world
+    _touch(world, "person.move", hull=target, persons=[person])
+    _no_held_person(world, person)
+    try:
+        words_done, data = target.people.goes_to(person, place)
+    except OrderError as e:
+        raise WorldOrderError(str(e)) from None
+    return _on_hull_words(world, target, words_done, data)
+
+
 def _person(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     from freesail.world.people import Person
     from freesail.world.places import PLACES
@@ -2815,7 +2939,9 @@ def _person(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             'A person order is \'person: make "<name>", <who he is, his age, where he is, his '
             "history>', 'person: \"<name>\" comes aboard [as <station>]', 'person: \"<name>\" "
             "goes ashore', 'person: \"<name>\" leaves the ship at <port>', 'person: <role> "
-            '"<name>" aboard in the <place>\' or \'person: <role> "<name>" ashore at <port>\'.'
+            '"<name>" aboard in the <place>\' or \'person: <role> "<name>" ashore at <port>\'. '
+            "One aboard goes about the ship by 'person: \"<name>\" goes on deck' or '... goes to "
+            "the <place>'; the captain's own word for it is 'send for <him>'."
         )
     role = m.group("role").strip().lower()
     name = m.group("name").strip()
@@ -3379,7 +3505,10 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
         who = "the player at his seat" if h is seat else "a model"
         out.append((name, holder.name if holder is not None else "", who))
         held.add(name)
-    if CAPTAIN not in held and (seat is None or seat.agent.released):
+    if CAPTAIN not in held and (seat is None or seat.agent.released) and _players_own(world):
+        # ...of the ONE ship the player is in (package 151, carried fault 164): asked of every
+        # hull, every captain nobody held was "held by the player at the prompt", and the
+        # director was refused his voice ("say as Captain Hudson", in the middle of a rescue)
         people = getattr(world, "people", None)
         try:
             cap = people.captain if people is not None else None
@@ -3387,6 +3516,26 @@ def held_stations(world: Any) -> list[tuple[str, str, str]]:
             cap = None
         out.append((CAPTAIN, cap.name if cap is not None else "", "the player at the prompt"))
     return out
+
+
+def _players_own(world: Any) -> bool:
+    """Whether this hull is the one the player is in: the game's `players`. A World asked
+    with no hulls of its own to tell apart (a ship that sails alone) is the player's."""
+    from freesail.world.hulls import world_of
+
+    try:
+        root = world_of(world)
+    except Exception:  # noqa: BLE001  (a bare world in a test)
+        return True
+    players = getattr(root, "players", None)
+    if players is None:
+        return True
+    mine = getattr(world, "own", world)
+    return (
+        mine is players
+        or world is players
+        or str(getattr(mine, "id", "")) == str(getattr(players, "id", ""))
+    )
 
 
 def held_stations_everywhere(world: Any) -> list[tuple[str, str, str]]:
@@ -4246,7 +4395,17 @@ def _doubt_thing_moved(world: Any, thing: Any, where: dict[str, Any]) -> str | N
     if where.get("keeper"):
         people = getattr(world, "people", None)
         everyone = getattr(people, "everyone", None) or people.all  # any hull's (step 2)
-        to = next((p for p in everyone if p.id == where["keeper"]), None)
+        # the man meant, by his id AND his ship where the words gave it (`things._keeps`'s
+        # question; the second reader of 5793781f: the first "captain" of any ship was taken)
+        home = str(where.get("keeper_home") or "")
+        to = next(
+            (
+                p
+                for p in everyone
+                if p.id == where["keeper"] and (not home or str(p.home or "") == home)
+            ),
+            None,
+        )
         if to is None:
             return None
         if to.aboard or to.where in ("boat", "cutter"):
@@ -6081,16 +6240,19 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "person.move",
         "person",
         'person: "<name>" <comes aboard[ the <ship>][ as <station>] | goes ashore | goes '
-        "aboard the <ship> by the boat | leaves the ship at <port>>",
+        "aboard the <ship> by the boat | leaves the ship at <port> | goes on deck | goes to "
+        "the <place>>",
         (
             'person: "Mr Fox" comes aboard as master',
             'person: "Mr Fox" goes ashore',
             'person: "Mr Fox" leaves the ship at Falmouth',
             'person: "Mr Veale" goes aboard the Medusa by the boat',
+            'person: "Mr Fox" goes on deck',
         ),
         "a person moved, or bound to a station; where no boat could carry him, doubted; a "
         "held station's person, refused; aboard another ship by his ship's boat, where she "
-        "lies within a boat's pull, his station following him as a visitor's",
+        "lies within a boat's pull, his station following him as a visitor's; about his own "
+        "ship, to a place aboard, a minute on the way as one sent for",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,

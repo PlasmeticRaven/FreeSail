@@ -265,6 +265,8 @@ With none of these the order is refused: "The officer of the watch may not heave
 
 What it protects, that the deck taken back below is not given away by going from one place below to another, is in a test of its own, unchanged. The case wants a reader other than the builder.
 
+**With a station held over** (package 152: the game closed and opened again, and the same model seated): the no is held over with the leave, a no said while nobody is there is kept too, and the model is told of it in its first sample. Were it not, closing the game would have been a way round a captain's no. A word that gives leave again lifts nothing while nobody is there to be told it, as package 152 has it of leave.
+
 **What a save gains.** One list on the station, `forbidden`, empty but after a no; an older save has none and opens as it did. A game of an older build replayed by its acts parts where such a no was said.
 
 **The other older things player B found** are carried faults 621 and 622, in this bundle, below.

@@ -14,7 +14,8 @@
       sight bearing NW              qualifiers read from the words; `No. 16` by number
     make the telegraphic signal:    Popham's free sentence, a hoist a word (a well-built book
       England expects ...           with a dictionary; refused in words otherwise)
-    answer the signal               the answering pendant to the last signal read
+    answer the signal               the answering pendant to the last signal read (by night
+                                    her night book's light)
     repeat the signal               the last signal read, made again (the repeating ship)
     haul down the signal            the hoists flying come down
     hoist the lights                a stern lantern (or `hoist the top lights`) by night
@@ -990,6 +991,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
         f"{line.rstrip('.')} ({hoist.words()}, the {_adjective(world)} {entry.book} book; a "
         f"minute to run it up{_to_his_ship(world, his)})."
     )
+    text += _nothing_to_see(light, locker, hoist)
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
 
@@ -1129,8 +1131,11 @@ def _answer(world: Any, locker: Any, tick: int) -> Result:
     if last["key"] in locker.answered:
         return ("signal.answered", "That signal is answered already.", {"level": 1})
     locker.answered.add(last["key"])
-    hoist = S.make_answer(locker, books, S.own_id(world), tick, str(last["by"]))
-    line = _start_hoist(world, locker, hoist, 1, "the answering pendant")
+    light = S.light_now(world)
+    hoist = S.make_answer(locker, books, S.own_id(world), tick, str(last["by"]), light=light)
+    # by day the work is called by its flag, as it always was: a day saved then replays to the word
+    words = hoist.words() if S.shows_light(hoist.shown) else "the answering pendant"
+    line = _start_hoist(world, locker, hoist, 1, words)
     about = (
         f"the signal read, {_lower(last['hoist'].meaning)}"
         if last.get("kind") == "signal.read"
@@ -1138,6 +1143,19 @@ def _answer(world: Any, locker: Any, tick: int) -> Result:
     )
     text = f"{line.rstrip('.')} (to {about})."
     return "signal.ordered", text, {"verb": "answer the signal", "level": 1, "to": last["by"]}
+
+
+def _nothing_to_see(light: str, locker: Any, hoist: Any) -> str:
+    """What the order's reply adds where a signal by night is of guns alone and her own stern is
+    dark (carried fault 559); else ""."""
+    from freesail.world import signals as S
+
+    if light != "night" or locker.lights != "none" or S.shows_light(hoist.shown):
+        return ""
+    return (
+        " No light goes with it, and she shows none: a ship more than a mile off will not "
+        "see it; 'hoist the stern lantern' shows her."
+    )
 
 
 def _repeat(world: Any, locker: Any, tick: int) -> Result:
@@ -1167,7 +1185,7 @@ def _repeat(world: Any, locker: Any, tick: int) -> Result:
     line = _start_hoist(world, locker, copy, 1, copy.words())
     return (
         "signal.ordered",
-        f"{line.rstrip('.')} (repeated).",
+        f"{line.rstrip('.')} (repeated).{_nothing_to_see(S.light_now(world), locker, copy)}",
         {"verb": "repeat the signal", "level": 1},
     )
 
