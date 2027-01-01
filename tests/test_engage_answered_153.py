@@ -1,0 +1,92 @@
+"""Package 153, carried fault 587: an officer told to engage, who is asked to which side or which
+ship, can answer by the same leave; and the leave is for that sail and no other."""
+
+from __future__ import annotations
+
+import pytest
+
+from freesail.agents import tools
+from freesail.agents.agent import OFFICER
+from freesail.combat.guns import battery_of
+from tests.test_knowledge import _officer_seated
+from tests.test_sail_by_name import sails_about
+
+TELL = "tell the officer of the watch to "
+# the brig-sloop Raven, French, on the starboard bow; the Swift, British, astern; a merchant brig
+THE_BRIG = "engage the brig-sloop on the starboard bow"
+
+
+def _told(*lines: str):
+    w = sails_about()
+    h = _officer_seated(w)
+    w.run(5)
+    for line in lines:
+        e = w.submit(line)
+        assert e.kind != "order.rejected", e.text
+    return w, h
+
+
+def _gives(w, order: str) -> str:
+    return str(tools.call(w, OFFICER, "submit_order", {"text": order}))
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "engage the brig-sloop on the starboard bow to starboard",
+        "engage the French brig-sloop on the starboard bow to starboard",
+        "engage her to starboard",  # as the question puts it, she being the nearest enemy
+    ],
+)
+def test_the_officer_told_to_engage_answers_the_question_his_order_raises(answer):
+    """He is asked "to which side?", in the words of the order he was told to give, and his answer
+    was refused: "has not the deck"."""
+    w, h = _told("beat to quarters", "clear for action")
+    w.run(900)
+    e = w.submit(TELL + THE_BRIG)
+    assert e.kind != "order.rejected", e.text
+    assert not h.agent.has_deck
+    asked = _gives(w, THE_BRIG)
+    assert "to which side? Say 'engage her to starboard'" in asked, asked
+    taken = _gives(w, answer)
+    assert "has not the deck" not in taken, taken
+    battery = battery_of(w.ship)
+    assert (battery.target, battery.engaged) == ("raven", "starboard")
+
+
+@pytest.mark.parametrize(
+    "told, order, may",
+    [
+        ("engage the brig", "engage the brig to larboard", True),
+        ("engage the brig", "engage the brig bearing NE, distant three cables, to larboard", True),
+        ("engage the brig to starboard", "engage the French brig to starboard", True),
+        ("lay her aboard: the brig", "lay her aboard: the French brig", True),
+        ("lay her aboard: the brig", "lay her aboard: the brig", True),
+        ("lay her aboard: the wind is fair for it", "lay her aboard", True),
+        ("engage the French brig", "engage the French brig-sloop on both sides", True),
+        # another side, another sail, another place than the captain's
+        ("engage the brig to starboard", "engage the brig to larboard", False),
+        ("engage the brig to starboard", "engage the French brig", False),
+        ("engage the brig", "engage the frigate to starboard", False),
+        ("engage the French brig", "engage the British brig to starboard", False),
+        ("engage the French brig", "engage the brig on the starboard bow to starboard", False),
+        ("engage the brig on the starboard bow", "engage the brig abeam to starboard", False),
+        ("engage the brig bearing NE", "engage the brig bearing SW to starboard", False),
+        ("engage the merchant brig", "engage her to starboard", False),  # she is no enemy
+        ("engage the brig", "engage the nearer to starboard", False),
+        ("engage the brig", "engage the Nancy to starboard", False),
+        ("engage the brig", "engage our consort the brig to starboard", False),
+        ("lay her aboard: the French brig", "lay her aboard: the merchant brig", False),
+        # another order
+        ("engage the brig", "lay her aboard: the brig", False),
+        ("engage the brig", "fire", False),
+    ],
+)
+def test_the_leave_is_for_that_sail_with_more_said_of_her_and_for_no_other(told, order, may):
+    w, _h = _told(TELL + told)
+    assert tools.told_order(w, OFFICER, order) is may
+
+
+def test_a_leave_taken_back_answers_no_question():
+    w, _h = _told(TELL + THE_BRIG, TELL + "do not engage the brig-sloop on the starboard bow")
+    assert not tools.told_order(w, OFFICER, THE_BRIG + " to starboard")

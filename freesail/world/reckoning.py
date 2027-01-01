@@ -3268,7 +3268,7 @@ class Navigation:
         lookout = world.lookout
         if lookout is None:
             raise OrderError("No chart of these waters: there is no mark to take a bearing of.")
-        found = lookout.find(name)
+        found = lookout.find(name, judged=True)
         if found is not None:
             return found, None
         transit = self._transit_named(name)
@@ -3687,7 +3687,7 @@ class Navigation:
         from freesail.evolutions.runner import OrderError
 
         lookout = self.world.lookout
-        found = lookout.find(name)
+        found = lookout.find(name, judged=True)
         if found is None:
             if self._transit_named(name) is not None:
                 raise OrderError(
@@ -3941,7 +3941,9 @@ class Navigation:
         """Who holds the master's station now, a model's harness or the player's seat,
         able to give a figure (not released, not paused); None otherwise."""
         world = self.world
-        held = (getattr(world, "agents", None) or {}).get("master")
+        from freesail.agents.agent import there
+
+        held = there((getattr(world, "agents", None) or {}).get("master"))
         if held is None:
             seat = getattr(world, "player_seat", None)
             if seat is not None and seat.station.name == "master":
@@ -4246,6 +4248,8 @@ class Navigation:
                 agent = getattr(harness, "agent", None)
                 if agent is None or getattr(agent, "released", False) or stations is None:
                     continue
+                if getattr(harness, "awaited", False) is True:
+                    continue  # made ahead by a replay: nobody is there yet (`agent.there`)
                 try:
                     held = stations.holder(name)
                 except Exception:  # noqa: BLE001  (a station bound to nobody)

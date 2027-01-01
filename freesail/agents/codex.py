@@ -44,6 +44,26 @@ SEAT_PROMPT = (
     "and may be given again. This session ends when the game stands the station down, "
     "when you leave, or when the seat is refused."
 )
+# THE OWNER'S WORDS, approved as written on 31 December 2026 ("I do approve the Codex-door
+# sentence"), and not to be reworded by anyone but the owner. The clause of the last word ("a
+# last word asked of you before the game is ended or your station stood down,") was put to the
+# owner on 1 January 2027 and approved ("Yes, I approve it."): true since the owner's exit and
+# the director's stand-down each give a station its last word by the call it holds. At this
+# door the game's tools
+# are kept on direct calls (fault 506), so a stand-by is ONE call held until it ends, with no
+# turn of the model's in between: the model is told so before it stands by, what ends the
+# call, the longest it is held (the bridge's ceiling at this door, `WAIT_CEILING_MAX_S`), and
+# that its choices are its own again when it returns. Said at this door alone: at no other
+# door is a stand-by held so.
+HELD_STAND_BY_WORDS = (
+    " At this door a stand-by is one call, held until it ends: while it is held nothing of "
+    "the game reaches you and you can send nothing, your ways out among them. It ends at what "
+    "you stood by for, and before that at a word said to you, an urgent event, your station "
+    "stood down from outside, a last word asked of you before the game is ended or your "
+    "station stood down, or the clock stopped by a fault; and after four hours at the "
+    "longest. Every choice you have, leaving among them, is yours again the moment it "
+    "returns; so stand by for no longer than you are content to be out of reach."
+)
 # Added where the harbour relays the owner's answers (a seat the player started): there the
 # bridge lists `ask_owner`. A director's seat is given only to a model whose consent is on
 # record already, has no such tool, and is not told of one.
@@ -217,6 +237,9 @@ def seat_command(
         "mcp_servers.freesail.args": _as_toml(bridge_args),
         "mcp_servers.freesail.required": "true",
         "mcp_servers.freesail.tool_timeout_sec": f"{tool_timeout:g}",
+        # Keep the game on direct MCP calls. A code cell can yield repeatedly
+        # to the seat even while the bridge is still waiting for one event.
+        "mcp_servers.freesail.omit_tools_from": _as_toml(["code_mode"]),
         "mcp_servers.freesail.default_tools_approval_mode": '"approve"',
     }
     argv = [cli, "exec", *CONFINING_FLAGS]
@@ -232,4 +255,4 @@ def seat_command(
             # the program would take such a value as a literal string and say nothing
             raise ValueError(f"the setting {key} of this launch does not read as written") from None
         argv.extend(("-c", f"{key}={value}"))
-    return [*argv, SEAT_PROMPT + (ASK_OWNER_WORDS if harbour_mcp else "")]
+    return [*argv, SEAT_PROMPT + HELD_STAND_BY_WORDS + (ASK_OWNER_WORDS if harbour_mcp else "")]

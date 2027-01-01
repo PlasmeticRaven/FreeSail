@@ -650,16 +650,20 @@ class Console(FaultKeeper):
 
         director_mod.listen(self.world, self._on_channel)
 
-    def _follow_log(self) -> None:
+    def _follow_log(self, before: int | None = None) -> None:
         """The log the console prints is the followed hull's (package 84, step 10; 82's
         §11): `follow`, `go to the boat` and `come alongside` move it, and the listener
         moves with it, else the player's orders, refusals and answers go unseen (the
-        owner's finding of 2026-10-31: a visit by boat and a `follow` printed nothing)."""
+        owner's finding of 2026-10-31: a visit by boat and a `follow` printed nothing).
+        Moved by the game in a tick, what the other log said in it is printed as well, as
+        the page shows it (`server.GameDriver._follow_log`)."""
         log = self.world.log
         if log is not self._log:
             self._log.unsubscribe(self._on_event)
             log.subscribe(self._on_event)
             self._log = log
+            for e in log.since(before) if before is not None else ():
+                self._on_event(e)
 
     def _detach(self) -> None:
         self._log.unsubscribe(self._on_event)
@@ -1020,6 +1024,16 @@ class Console(FaultKeeper):
         self._detach()
         self._view = RollupView()
         self.world = world
+        # the console's own `replay FILE` is a reading of a save to be played on too (the
+        # officer's reader's should of VERDICT-69: `start_world` was not the one reading, and
+        # a seat of hours read this way was spent by an hour with nobody there): no session
+        # is at any station of a game just read (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         self._let_go_of_fault()
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
@@ -1068,12 +1082,13 @@ class Console(FaultKeeper):
         for k in range(n):
             if self.held_for() is not None:
                 return k
+            before = int(self.world.clock.tick)
             try:
                 self.world.tick()
             except Exception as e:  # noqa: BLE001  (kept, written and said)
                 self._held_by(e)
                 return k
-            self._follow_log()
+            self._follow_log(before)
             if self._alarm is not None:
                 self._ease()
                 return k + 1
@@ -1278,6 +1293,16 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
         world.load_report = report  # type: ignore[attr-defined]
+        # no session is at any station of a game just read: a seat's hours stand still until
+        # one takes its station again (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
+        # and no desk holds an order that was waiting for a station's last word when it was
+        # saved: the director is told that it waits no more
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         return world, None
     if getattr(args, "scenario", None):
         from freesail.world.scenarios import load_scenario, make_scenario_world

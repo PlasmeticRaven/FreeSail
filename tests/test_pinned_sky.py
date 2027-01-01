@@ -514,3 +514,47 @@ def test_an_observers_weather_is_drawn_about_the_ships(tmp_path):
     brig.done = cutter.done = "gone"
     w._observe_weather()
     assert w.systems.centre_km == kept
+
+
+def _far_ship(w) -> None:
+    w.vessels.serial += 1
+    spec = {
+        "description": "merchant brig",
+        "name": "Far",
+        "nation": "britain",
+        "position": destination(w.position, 250.0, 1_100_000.0),
+        "goal": "bound for Falmouth",
+        "intent": "bound for Falmouth",
+    }
+    w.vessels.add(vessel_from_spec(w, spec, w.vessels.serial))
+
+
+@pytest.mark.parametrize("observed", [False, True], ids=["a player's game", "an observed world"])
+def test_to_follow_a_ship_far_off_moves_nobodys_weather(tmp_path, observed):
+    """Beside a world where she was not followed: two minutes' watch of a ship 1,100 km off had
+    dropped the systems about our own, for good."""
+
+    def systems(w) -> list:
+        return [(s.kind, s.x_km, s.y_km, s.anomaly_hpa) for s in w.systems.systems]
+
+    worlds = []
+    for _ in range(2):
+        w = _an_observed_sea(tmp_path) if observed else world_at(49.5, -5.5, climatology=True)
+        _far_ship(w)
+        w.run(60)
+        worlds.append(w)
+    still, watched = worlds
+    here = still.vessels.vessels[0].position if observed else still.position
+    assert len(systems(still)) > 1
+    for name, seconds in (("Far", 120), ("nobody" if observed else "the ship", 1800)):
+        watched.follow(name)
+        for w in worlds:
+            w.run(seconds)
+        assert systems(watched) == systems(still), name
+        winds = []
+        for w in worlds:
+            x, y = w.weather_plane(here)
+            winds.append(w.systems.surface_wind_at(x / 1000.0, y / 1000.0))
+        assert winds[0] == pytest.approx(winds[1], abs=1e-9), name
+    if not observed:
+        assert watched.conditions == still.conditions

@@ -59,6 +59,19 @@ def _chase(ship: Any, order: Order, to: str = "chase") -> list[str]:
     return [str(s.feature.modern)] if s is not None else []
 
 
+def _board(ship: Any, order: Order) -> list[str]:
+    """`lay her aboard`: the sail the boarders' order finds, and the chase's where it leaves her to
+    the chase."""
+    from freesail.orders import fight
+    from freesail.orders import navigation as N
+
+    words = _said(order)
+    if not words or words.lower() in fight.HER:
+        return []  # "her": no sail is named by words
+    s = fight.whom_to_board(ship, N._world_with_lookout(ship), words, given=False)
+    return [str(s.feature.modern)] if s is not None else _chase(ship, order)
+
+
 def _make_out(ship: Any, order: Order) -> list[str]:
     return _chase(ship, order, "make out")
 
@@ -137,7 +150,7 @@ def _engage(ship: Any, order: Order) -> list[str]:
     _side, rest = G._side_of(said)
     if G._names_the_cask(ship, rest.strip()):
         return []
-    return [G._mark(ship, rest.strip())[0]]
+    return [G._mark(ship, rest.strip(), given=False)[0]]
 
 
 def _prize(ship: Any, order: Order) -> list[str]:
@@ -260,7 +273,7 @@ def _command_words(ship: Any, order: Order) -> list[str]:
 # verb -> (the words of it that name a sail, the order's own finding of her)
 _FINDERS: dict[str, tuple[Callable[..., list[str]], Callable[..., list[str]]]] = {
     "give chase": (_chase_words, _chase),
-    "lay her aboard": (_chase_words, _chase),
+    "lay her aboard": (_chase_words, _board),
     "make her out": (_chase_words, _make_out),
     "the glass on": (_whole, _glass),
     "take a bearing of": (_whole, _mark),

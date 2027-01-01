@@ -50,6 +50,7 @@ from freesail.agents.agent import (
     door_words,
     make_bound,
     station_name,
+    there,
 )
 from freesail.agents.harness import Harness, _with_leave
 from freesail.agents.journal import Journal, holders_journal
@@ -181,7 +182,7 @@ class PlayerSeat:
     def __init__(self, world: World, station: str = OFFICER, door: str = "console"):
         world = seat_world(world)
         name, make = seat_station(world, station)
-        held = world.agents.get(name)
+        held = there(world.agents.get(name))  # (one a replay has made ahead is not there yet)
         if held is not None and not held.agent.released:
             raise OrderError(
                 f"The station of the {name} is {held.agent.words()}; the player is not "
@@ -306,6 +307,7 @@ class PlayerSeat:
     give_deck = Harness.give_deck
     add_word = Harness.add_word  # the word and its reason (package 65, step 2)
     take_deck = Harness.take_deck
+    relieved_of_the_deck = Harness.relieved_of_the_deck
     allow = Harness.allow
     disallow = Harness.disallow
     allow_general = Harness.allow_general

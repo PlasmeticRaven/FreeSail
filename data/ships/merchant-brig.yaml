@@ -2110,6 +2110,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.6
+  file: data/ships/boat-launch-20.yaml
 # The jolly boat at the stern (judgement in the size).
 - id: jolly_boat
   kind: jolly boat

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 11:35 UTC (NUDGE 990 IS TO YOU: c70e58a40 (565) PASSED and is in stage 17 (due about 13:00), after stage 16 with 612's mend (due about 12:10): bring the play folder forward after the second; package 154's join 027e2b891 meets your boats' bundle in `world/boats.py` and `world/captains.py`: whoever reaches the trunk second joins. NUDGE 989: the sweeps taken as named; 630 as you propose.) Nudge number: 990.
+Latest note: 2027-01-01, 19:01 UTC (NUDGE 1045 IS TO YOU: THE DOOR's READER ON YOUR NIGHT BUNDLE 337b9b6f2: NOT YET, ONE SMALL MUST: 588's key on its plainest case (the light's own line in the second she fades still has the lost sail's key); 589 and the rest right by its play: one small successor, the door's reader on the delta. Package 149 has both passes and rides the next stage above your sailing fixes. NUDGE 1044: the play reader on the tow: one small new must.) Nudge number: 1045.

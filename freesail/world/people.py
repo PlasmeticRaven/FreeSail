@@ -58,6 +58,8 @@ world in which nobody speaks as him or asks him is as it was.
 from __future__ import annotations
 
 import functools
+import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -1388,6 +1390,19 @@ class People:
                 continue
             if bare in _bare_names(p) or _words(p.surname) == bare:
                 return p
+        # "the carpenter of the Archer", who is aboard here (carried fault 323)
+        of = re.match(r"(?P<what>.+?) of (?:the )?(?P<ship>.+)$", key)
+        if of is None:
+            return None
+        from freesail.world.movement import bare_name, hull_of
+
+        what = of["what"].removeprefix("mr ")
+        for p in self.visitors():
+            her = hull_of(self.world, str(p.home))
+            if her is None or _words(bare_name(her)) != of["ship"]:
+                continue
+            if ROLE_WORDS.get(what, what) == _words(p.role) or what in _bare_names(p):
+                return p
         return None
 
     def find_of(self, words: str, home_id: str) -> Person | None:
@@ -1611,7 +1626,14 @@ class People:
         nobody holds the station. The deck is the harness's to keep (`World.agents`);
         this reads it and changes nothing. The officer as a person who moves about the
         ship is Milestone 6's."""
-        agents = getattr(self.world, "agents", None) or {}
+        from freesail.agents.agent import there
+
+        # (a station a replay has made ahead of its time is not there yet: `there`)
+        agents = {
+            n: h
+            for n, h in (getattr(self.world, "agents", None) or {}).items()
+            if there(h) is not None
+        }
         harness = agents.get("officer of the watch")
         if harness is None or harness.agent.released or harness.station.person != p.name:
             # package 53: an officer of the watch's kind under another name (the second
@@ -1647,8 +1669,10 @@ class People:
         captain sails her by an intent, in which case the person the station is bound to
         commands. Then he is in command, wherever he stands. A scenario with a book and
         no intent says nothing: the book sails her, as it always did."""
+        from freesail.agents.agent import there
+
         agents = getattr(self.world, "agents", None) or {}
-        harness = agents.get("captain")
+        harness = there(agents.get("captain"))
         if harness is None or harness.agent.released:
             cap = getattr(self.world, "captain", None)
             if cap is None or not cap.commands:
@@ -2380,6 +2404,9 @@ def bears_the_name(person: Any, words: str) -> bool:
 
 def _words(text: str) -> str:
     t = str(text).lower().replace("’", "'").replace("-", " ")
+    if not t.isascii():  # "Dona Ines" is Doña Inés
+        t = unicodedata.normalize("NFKD", t)
+        t = "".join(c for c in t if not unicodedata.combining(c))
     t = "".join(c if c.isalnum() or c in " '" else " " for c in t)
     t = " ".join(t.split())
     for lead in ("for the ", "for ", "the "):
