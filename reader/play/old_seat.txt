@@ -1,0 +1,6 @@
+#! --scenario reader/play/b-frigate-36.yaml
+SEAT Ned officer
+tick 300
+Ned: submit_order text=trim sails
+tick 300
+save seated

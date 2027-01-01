@@ -1,0 +1,129 @@
+== smack-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+        words : ["The checkpoint was written by another build (m8a, rules 43148b6cac0bfc41) and is read by this one (m8a, rules ae598b1cf6feb8a2): the game goes on from where it was saved, under this build's rules.", "This game was saved before every boat of a ship could be taken as a vessel: every boat of the Bess and the Nancy can be now ('the boats' lists them)."]
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== smack-errand: checkpoint, same; twenty minutes on PARTS ([45, 'aadcfb5d6a6b7b78'], [46, '6f33682c3ef70f77']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:07), tick 470, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== smack-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('tow her with the boat to the NE'): The boat ha
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== smack-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== bilander-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== bilander-errand: checkpoint, same; twenty minutes on PARTS ([57, '9d0173d41b561eee'], [58, '1e96f1491fa3e094']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:08), tick 494, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== bilander-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('tow her with the boat to the NE'): The long-bo
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:09), tick 540, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== bilander-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== merchant-brig-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== merchant-brig-errand: checkpoint, same; twenty minutes on PARTS ([65, '735479eb7384e596'], [66, 'a051ea1dee1c0cf3']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:07), tick 464, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== merchant-brig-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== merchant-brig-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "The log shown is the Bess's jolly boat's, the ship followed at the save's end."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== topsail-schooner-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== topsail-schooner-errand: checkpoint, same; twenty minutes on PARTS ([43, '963accf78581d5a4'], [44, 'ed0b78164a4c0859']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:05), tick 335, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== topsail-schooner-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('tow her with the boat to the NE'): The long-bo
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:09), tick 540, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== topsail-schooner-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== corvette-20-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== corvette-20-errand: checkpoint, same; twenty minutes on PARTS ([66, '4e4a37699fee667b'], [67, '27009afdab99b81f']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:09), tick 580, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== corvette-20-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('tow her with the boat to the NE'): The launch 
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", "Its replay parted from the game as it was played between Forenoon watch (10:09), tick 540, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== corvette-20-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: Order not carried out ('pull for SE'): 'pull for' is the boat's order:
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2).", 'Its replay parted from the game as it was played at Forenoon watch (10:10), tick 600: in the game as it was played you were with the Bess, and in the replay you were not. You are kept where the save has you, and what you ordered there is given there. From there the game is another from the same beginning.']
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== frigate-36-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules ae598b1cf6feb8a2)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== frigate-36-errand: checkpoint, same; twenty minutes on PARTS ([60, '2fddaab7df4661c6'], [61, '5ff92162ec1736b5']); the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True

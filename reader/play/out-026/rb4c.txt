@@ -1,0 +1,19 @@
+== polacre-of-war-in: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+        words : ["The checkpoint was written by another build (m8a, rules 43148b6cac0bfc41) and is read by this one (m8a, rules 08e7c4e39aabe870): the game goes on from where it was saved, under this build's rules.", "This game was saved before every boat of a ship could be taken as a vessel: every boat of the Bess and the Nancy can be now ('the boats' lists them)."]
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 08e7c4e39aabe870)."]
+     by transcript tick 840 same
+     by acts tick 840 same
+== polacre-of-war-tow: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 PARTS
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 08e7c4e39aabe870).", "Its replay parted from the game as it was played between Forenoon watch (10:09), tick 540, and Forenoon watch (10:10), tick 600. From there the Bess's log is another game's from the same beginning.", "The save keeps a log of the Bess's jolly boat, crewed as a ship of her own in the game as it was played; its replay never crewed her: the game is not the one played."]
+     by transcript tick 840 PARTS
+     by acts tick 840 PARTS
+== polacre-of-war-captain: checkpoint, same; twenty minutes on same; the line 1 time(s); said there: taken
+    saved here and opened again: the line 0 | tick True True
+    without its checkpoint: replay tick 840 same
+        bare words : ["It was written by another build, and is replayed from its orders under this one's rules (written by m8a, rules 43148b6cac0bfc41; this is m8a, rules 08e7c4e39aabe870).", "The log shown is the Bess's jolly boat's, the ship followed at the save's end."]
+     by transcript tick 840 same
+     by acts tick 840 same
