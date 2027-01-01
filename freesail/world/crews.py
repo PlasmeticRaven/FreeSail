@@ -744,6 +744,31 @@ def demote(world: World, vessel: Any) -> None:
     world.sea_vessels.crewed_ids = _crew_ids(world)
 
 
+def _stations_end_with_her(world: World, crew: Any) -> None:
+    """The stations held aboard the game's first hull when she is gone end with her, as a
+    station ends with a death: the holder told in words, the station stood down by the world
+    with the reason. All but the director's, which is of no ship and goes on
+    (`Vessels._director_in_a_hull_gone`). Her hull is kept and has no second of her own, so a
+    station left held in her was never sampled again and never told (carried fault 583)."""
+    from freesail.agents.agent import DIRECTOR
+
+    name = str(getattr(getattr(crew, "ship", None), "name", "") or "ship")
+    sank = bool((getattr(getattr(crew, "ship", None), "extra", None) or {}).get("foundered"))
+    how = "has gone down" if sank else "is gone from the sea"
+    with world.as_hull(crew):
+        for station, holder in list((crew.__dict__.get("agents") or {}).items()):
+            agent = getattr(holder, "agent", None)
+            if station == DIRECTOR or agent is None or getattr(agent, "released", False):
+                continue
+            agent.notices.append(
+                f"The {name} {how}. Your station was aboard her, and ends with her."
+            )
+            try:
+                holder.stand_down(f"the {name} {how}", by="the world")
+            except Exception:  # noqa: BLE001  (a station already released)
+                pass
+
+
 def release_done(world: World) -> None:
     """A vessel gone from the sea (`done`) gives up her World (package 84, step 5): her
     persons and the things they keep out of the one registry, as the drop did before."""
@@ -771,6 +796,7 @@ def release_done(world: World) -> None:
                 if people is not None and hasattr(people, "discharge"):
                     people.discharge()
                 crew.__dict__[GONE] = True
+                _stations_end_with_her(world, crew)
             continue
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
         people = getattr(crew, "people", None)
