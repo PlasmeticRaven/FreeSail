@@ -182,6 +182,101 @@ def test_no_wave_jumps_between_snapshots(gl_harness, served_run, which):
     assert not gl_harness.errors
 
 
+# a ship's roll in the served sea with its trains and her motion as given, `turn` her heading
+# from the wind sea's: over so many seconds, five looks a second, her heavier swings (the engine's
+# measure) and the time of a whole roll; `key` another ship of the period and length asked
+ROLLING = """([served, sea, swell, motion, turn, key, seconds]) => {
+  const G = window.ShipGL, s = JSON.parse(JSON.stringify(served)), M = s.motion;
+  for (const [name, [m, period]] of [["sea", sea], ["swell", swell]]) {
+    const t = s.trains[name];
+    t.m = t.m_to = m; t.period_s = t.period_to = period; t.from = t.from_to = s.trains.sea.from;
+  }
+  M.roll_deg = M.roll_deg_to = motion[0]; M.roll_period_s = M.roll_period_s_to = motion[1];
+  const h = s.trains.sea.from + turn, sw = G.seawayOf(s, h, 2), n = seconds * 5;
+  let was = null, crossed = 0, square = 0;
+  for (let i = 0; i < n; i++) {
+    const t = s.tick + i / 5;
+    const o = key && {at: [300, 100], heading: 0, rollS: motion[1], lengthM: s.length_m,
+      speed: 2, key};
+    const r = (o ? G.ridingAt(sw, o, t) : G.seawayAt(sw, t)).roll * 180 / Math.PI;
+    if (was !== null && was * r < 0) crossed++;
+    was = r; square += r * r;
+  }
+  return {size: 1.27 * 2 * Math.sqrt(square / n), period: 2 * seconds / crossed};
+}"""
+BEAM, BOW, QUARTER = math.pi / 2, 0.2 * math.pi, 0.8 * math.pi
+SHORT_SEAS = {
+    "a calm": ((0.05, 1.5), (0.3, 3.4)),
+    "a wind sea of a metre": ((1.0, 4.0), (0.0, 6.0)),
+}
+
+
+@pytest.mark.parametrize("turn", [BEAM, BOW, QUARTER], ids=["beam", "bow", "quarter"])
+@pytest.mark.parametrize("own", [9.8, 8.2, 7.1, 4.4], ids=["a 74", "frigate", "brig", "cutter"])
+def test_in_a_short_sea_a_ship_rolls_at_her_own_pace_and_the_engines_size(
+    gl_harness, served_run, own, turn
+):
+    """The owner, 31 December 2026: "every ship rolls very quickly and constantly, in almost any
+    sea", and in a calm "as if at high time compression, even at 1x". Her roll was a swing for
+    each wave at that wave's pace, scaled up to the engine's size: a frigate's of 8.2 seconds went
+    over and back in 0.7 to 4. Her period and her heavier swings are the engine's now, each
+    within a tenth, for our ship and for one in sight."""
+    for name, (sea, swell) in SHORT_SEAS.items():
+        for key in (None, "sail-9e0f69dc"):
+            args = [served_run[-1], sea, swell, [3.0, own], turn, key, 3600]
+            got = gl_harness.evaluate(ROLLING, args)
+            assert got["period"] == pytest.approx(own, rel=0.1), (name, key, got)
+            if key is None or turn == BEAM:
+                assert got["size"] == pytest.approx(3.0, rel=0.1), (name, key, got)
+    assert not gl_harness.errors
+
+
+@pytest.mark.parametrize("own", [8.2, 4.4], ids=["frigate", "cutter"])
+def test_with_a_long_swell_she_goes_as_one_sees_it_go_under_her(gl_harness, served_run, own):
+    """A swell of twelve seconds, longer than her own roll: she goes with it, and is not drawn
+    swinging against the water under her; and in a gale the frigate's roll is near her own."""
+    args = [served_run[-1], (0.0, 4.0), (2.0, 12.0), [3.0, own], BEAM, None, 3600]
+    got = gl_harness.evaluate(ROLLING, args)
+    assert 10.5 < got["period"] < 13.0 and got["size"] == pytest.approx(3.0, rel=0.1), got
+    if own == 8.2:
+        args[1:4] = [(5.0, 8.9), (0.0, 9.0), [22.0, own]]
+        got = gl_harness.evaluate(ROLLING, args)
+        assert got["period"] == pytest.approx(own, rel=0.1), got
+        assert got["size"] == pytest.approx(22.0, rel=0.1), got
+
+
+SWINGS = """([sea, at, periods, keys]) => {
+  const G = window.ShipGL, out = {};
+  for (const T of periods) for (const key of keys) {
+    const s = JSON.parse(JSON.stringify(sea));
+    s.tick = at; s.motion.roll_deg = s.motion.roll_deg_to = 3;
+    s.motion.roll_period_s = s.motion.roll_period_s_to = T;
+    const sw = G.seawayOf(s, 0, 0);
+    const o = {at: [0, 0], heading: 0, rollS: T, lengthM: s.length_m, speed: 0, key};
+    out[T + " " + key] = [...Array(600).keys()].map(i =>
+      (key ? G.ridingAt(sw, o, at + i / 5) : G.seawayAt(sw, at + i / 5)).roll * 180 / Math.PI);
+  }
+  return out;
+}"""
+
+
+def test_her_swings_are_smooth_her_own_and_the_same_on_every_page(gl_harness, served_run):
+    """Eleven days into a game: no two ships alike swing in step; a period told anew a thousandth
+    longer moves her by little and does not start her swing afresh; and nothing jumps from one
+    look to the next, a fifth of a second on."""
+    keys = [None, "sail-9e0f69dc", "sail-41b07ace"]
+    args = [served_run[-1], 950_000, [8.2, 8.2082], keys]
+    got = gl_harness.evaluate(SWINGS, args)
+    assert got == gl_harness.evaluate(SWINGS, args)
+    ours, one, other = (got[f"8.2 {'null' if k is None else k}"] for k in keys)
+    for a, b in ((ours, one), (ours, other), (one, other)):
+        assert max(abs(x - y) for x, y in zip(a, b, strict=True)) > 1.0
+    after = got["8.2082 null"]
+    assert max(abs(x - y) for x, y in zip(ours, after, strict=True)) < 0.15
+    for a in (ours, one, other):
+        assert max(abs(x - y) for x, y in zip(a, a[1:], strict=False)) < 0.9
+
+
 NAMED = """([sea, side, which, starts]) => {
   const G = window.ShipGL, sw = G.seawayOf(sea, 0, 0);
   return starts.map(t => ({t, r: G.nextRoll(sw, t, side, which), period: sw.rollS}));
