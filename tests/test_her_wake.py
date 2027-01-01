@@ -268,9 +268,12 @@ def test_every_ships_waterline_can_be_had_and_only_the_frigate_is_given_the_wate
         graph=data["graph"],
         snap=data["snap"],
     )
-    line = got["line"]
-    least = (4, 0.4) if path.startswith("boat-") else (8, 1.5)
-    assert line["fore"] - line["aft"] > least[0] and least[1] < line["half"] < 9
+    # by her own size, an 11-foot yawl's as a three-decker's: over the 48 files it is 0.89 to 0.98
+    # of her length along the rail, and its breadth 0.82 to 1.02 of her filed breadth
+    line, hull = got["line"], data["graph"]["hull"]
+    rail = hull["profile"]["rail_m"]
+    assert 0.85 < (line["fore"] - line["aft"]) / (rail[-1][0] - rail[0][0]) < 1.0
+    assert 0.78 < 2 * line["half"] / hull["beam_m"] < 1.05
     assert got["opened"] == (path == FRIGATE)
 
 
