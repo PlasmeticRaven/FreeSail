@@ -256,3 +256,64 @@ def test_583_a_models_station_aboard_her_is_told_and_stood_down_when_she_is_gone
     ), stopped
     told = [n for n in model.h.agent.notices] + [str(t.content) for t in model.h.turns]
     assert any("The Amazon has gone down. Your station was aboard her" in x for x in told), told
+
+
+@pytest.mark.parametrize("sail", ["a merchant brig", "a fishing smack"])
+def test_583_she_goes_with_another_sail_near_as_with_none(sail, monkeypatch):
+    """The reader's first finding on the audit: the sea's list drops a vessel done every second
+    where any sail is near, and the release, which walks that list once a minute, never saw
+    her: no mark, nobody told, and the launch hoisted in to her as before."""
+    _founders(monkeypatch, at=SUNK)
+    w = hove_to_world()
+    here = w.position
+
+    def dm(x, pos, neg):
+        return f"{int(abs(x))} {(abs(x) - int(abs(x))) * 60:.2f} {pos if x >= 0 else neg}"
+
+    place = f"{dm(here.lat_deg + 0.01, 'N', 'S')} {dm(here.lon_deg, 'E', 'W')}"
+    made = w.world_order(f'ship: {sail} "X" of Britain at {place}, bound for Falmouth')
+    assert made.data.get("result") == "done", made.text
+    w.run(AWAY - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(END - w.clock.tick)
+    got = _stands(w)
+    assert got["first gone"] and got["her ship"] and len(got["told"]) == 1, got
+
+
+def test_583_what_still_took_her_for_afloat_the_readers_audit(monkeypatch):
+    """The reader's audit of every place that asks for her, the ones a player meets: his ship
+    gone down behind him at Falmouth with the Fly, given him, at anchor near. `pull for the
+    Amazon` was accepted and pulled for the spot for ever; `follow "the ship"` followed a ship
+    gone and ticked her again; and taking command of the Fly was refused ("The Amazon has
+    nobody to leave her to; ... lay her up") or left a rescued officer in command of her."""
+    from freesail.world.water import WaterState
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    first = w.first_hull
+    assert w.submit("go to the boat").kind == "person.aboard"
+    for words in ("out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(60)
+    with w.as_hull(first):
+        first.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    w.run(120)
+    assert gone(first) and B.ship_of(w, w.own) is None
+    refused = w.submit("pull for the Amazon")
+    assert refused.kind == "order.rejected", refused.text
+    with pytest.raises(ValueError, match="the Amazon is gone from the sea"):
+        w.follow("the ship")
+    assert "a boat of no ship now" in w.submit("the followed ship").text
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert str(him.hull) == str(fly.id)
+    taken = w.submit("take command of her")
+    assert taken.kind != "order.rejected", taken.text
+    assert f"{him.name} takes command of the Fly; the Amazon is lost." in taken.text, taken.text
+    assert str(w.players.id) == str(w.followed) == str(fly.id)
+    assert "the player's ship" in w.submit("the followed ship").text

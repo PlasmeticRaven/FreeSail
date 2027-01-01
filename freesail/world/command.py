@@ -244,11 +244,21 @@ def take_up(
             f"Her captain's station is held; the {_name(hull)} has a captain who is not yours "
             "to displace."
         )
-    for h in (old, hull):
+    from freesail.world.hulls import gone
+
+    # HIS LATE SHIP GONE FROM THE SEA (carried fault 583; the reader's audit, S3): there is no
+    # ship to leave to an officer or to lay up, and she asks nothing of him ("The Amazon has
+    # nobody to leave her to; bring her to an anchor in a road and lay her up" was said of a
+    # ship gone down, or an officer rescued out of her was left in command of her)
+    lost = gone(old)
+    for h in (hull,) if lost else (old, hull):
         in_a_set = _in_a_set(root, h)
         if in_a_set:
             raise CommandError(in_a_set)
-    how, left_to, port = _settlement(root, old, how, officer)
+    if lost:
+        how, left_to, port, intent = "lost", None, None, ""
+    else:
+        how, left_to, port = _settlement(root, old, how, officer)
     if intent and how == LAID_UP:
         raise CommandError("A ship laid up sails for nothing; leave her to an officer to sail her.")
     if intent and getattr(old, "at_anchor", False):
@@ -301,7 +311,7 @@ def take_up(
     # (`crews.switch`; the lead's review of 1eb18434: that hull alone, not any hull without one)
     left = list(root.__dict__.get(HULLS_LEFT) or [])
     old_vessel = getattr(old, "vessel", None)
-    for hid in (str(old.id), str(getattr(old_vessel, "id", "") or "")):
+    for hid in () if lost else (str(old.id), str(getattr(old_vessel, "id", "") or "")):
         if hid and hid not in left:
             left.append(hid)
     root.__dict__[HULLS_LEFT] = left
@@ -310,7 +320,10 @@ def take_up(
     given.pop(str(hull.id), None)
 
     # the old ship settled (§4)
-    old_line = _settle(root, old, how, left_to, port, intent, person, hull)
+    if lost:
+        old_line = "is lost"
+    else:
+        old_line = _settle(root, old, how, left_to, port, intent, person, hull)
     _boats_home(root, hull, person)
     text = f"{person.name} takes command of the {_name(hull)}; the {_name(old)} {old_line}."
     data = {
@@ -321,12 +334,13 @@ def take_up(
         "officer": getattr(left_to, "name", "") if left_to is not None else "",
         "by": by,
     }
-    old.record(
-        Severity.NOTABLE,
-        TAKEN_UP,
-        f"{person.name} leaves the {_name(old)} for the {_name(hull)}; she {old_line}.",
-        data=dict(data),
-    )
+    if not lost:
+        old.record(
+            Severity.NOTABLE,
+            TAKEN_UP,
+            f"{person.name} leaves the {_name(old)} for the {_name(hull)}; she {old_line}.",
+            data=dict(data),
+        )
     if said:
         # the order's own reply is her line where an order gave it (`orders.command`)
         hull.record(Severity.NOTABLE, TAKEN_UP, text, data=dict(data))

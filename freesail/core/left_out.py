@@ -237,7 +237,7 @@ def where_he_went(world: Any, at: int) -> None:
     gone = [m for m in moves if (int(m["tick"]), int(m["after_inputs"])) <= (tick, at)]
     hulls = world.__dict__.get("hulls") or {}
     hull = hulls.get(str(gone[-1]["ship"])) if gone else None
-    if hull is not None:
+    if hull is not None and not _gone_from_the_sea(hull):
         view = str(gone[-1].get("view") or "")
         _put_in(world, hull, at, view if view in hulls else "")
 
@@ -337,7 +337,16 @@ def _his_own(world: Any) -> Any:
 
     hulls = world.__dict__.get("hulls") or {}
     home = str(getattr(the_player(world), "home", "") or "")
-    return hulls.get(home) or world.players
+    own = hulls.get(home) or world.players
+    # his own ship gone from the sea and kept (carried fault 583): he is put where the game
+    # has him, the hull followed, and never aboard a ship gone down
+    return world.own if _gone_from_the_sea(own) else own
+
+
+def _gone_from_the_sea(hull: Any) -> bool:
+    from freesail.world.hulls import gone
+
+    return gone(hull)
 
 
 def _put_in(world: Any, hull: Any, at: int | None, view: str = "") -> None:

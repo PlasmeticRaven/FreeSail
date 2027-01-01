@@ -2470,6 +2470,10 @@ def _not_there_words(
     if not boat:
         return said
     ours, held = getattr(first, "stations", None), getattr(first, "agents", None) or {}
+    from freesail.world.hulls import gone as gone_from_the_sea
+
+    if gone_from_the_sea(first):
+        ours = None  # no station is offered aboard a ship gone from the sea
     free = [
         s
         for s in stations

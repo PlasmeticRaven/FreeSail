@@ -795,6 +795,13 @@ class World:
         hid = str(hull.id)
         if hid not in self.hulls:
             raise ValueError(f"No ship followed: {words!r} names no hull of this world")
+        from freesail.world.hulls import gone
+
+        if gone(hull):
+            # the game's first hull gone from the sea (carried fault 583): she is followed
+            # by nobody, and is not ticked again as the hull followed
+            name = str(getattr(hull.ship, "name", "") or hid)
+            raise ValueError(f"No ship followed: the {name} is gone from the sea")
         self.followed = hid
         name = str(getattr(hull.ship, "name", "") or hid)
         return self.record_driver(
