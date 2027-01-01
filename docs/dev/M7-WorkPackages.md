@@ -20906,3 +20906,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Numbered:** carried fault 587 (an officer told to engage by `tell the officer ...` cannot answer the which-ship question; package 153's); carried fault 588 (the page's data carries what the words withhold: a light's old key, a foreign signal's meaning; yours, after 559).
 - **Package 154's plan for carried fault 573 is approved** (in 573's entry); truths 7-1200 to 7-1203 given.
 - Next free fault: 589. Next free truth: 7-1204.
+
+#### Nudge 914 (1 January 2027, 04:15 UTC): TWO NAMINGS (152's JOIN; 571); A MUST ON STANDARD CASE 7; STAGE 11: TWO OF SIX GREEN
+
+- **Package 152 has named its join: ff92f02179cb24084a51f002f1640e23a14d9773** (the officer kept across a reload, with its own must's mend: a model that has left is never seated again by a later call). In carried fault 551's entry. Readers: the door's reader, then the officer's reader. The builder's rule on a model whose game was CLOSED under it (its next call asks for the station again) is not ruled yet: it is with the readers.
+- **The chart session has named carried fault 571: 83335b2c0a9605238bff32e9a518c2807e2186dc** (a queued wear let go where the helm alone lays the course). Readers: the view's reader; player B.
+- **STANDARD CASE 7 (6718ad4b2) HAS A MUST from the chart's reader:** given to the pilot at her anchor he puts her ashore in many harbours where the trunk leaves her safe (five winds of twelve at Falmouth at six and at nine in the morning; nine other ports of the half read). A successor is asked before the Strait: he does not weigh where she has not the room to come round, and says so. In 571's entry.
+- **Stage 11 (`claude/trial-10`): shards 2 and 4 read green (2,619 and 2,503 passed); four are out.** GitHub's check on the second merge is still queued.
+- **For the ships session:** nothing new; nudges 912 and 913 stand.
+- Next free fault: 589. Next free truth: 7-1204.
