@@ -1192,7 +1192,9 @@ INPUT_KINDS = frozenset(
         "director_brief",
         "seat_admitted",
         "seat_again",
+        "seat_attended",
         "seat_door",
+        "seats_unattended",
         "player_word",
         "binding",
         "line",
@@ -1335,6 +1337,22 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         admitted_again(world, entry["seat_admitted"])
+        return
+    if "seats_unattended" in entry:
+        # the game was read from a save here, and its seats of hours had no session at their
+        # stations (carried fault 580): the hours stand still from here, in a replay as in the
+        # play, until a session takes the station again
+        from freesail.world.seats import unattended_again
+
+        world.inputs.append(dict(entry))
+        unattended_again(world, entry["seats_unattended"])
+        return
+    if "seat_attended" in entry:
+        # a session took the station again, and the seat's hours run on (carried fault 580)
+        from freesail.world.seats import attended_again
+
+        world.inputs.append(dict(entry))
+        attended_again(world, str(entry["seat_attended"]))
         return
     if "seat_door" in entry:
         # a director's seat held through the second command-line door (package 148; carried
