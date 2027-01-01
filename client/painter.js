@@ -293,6 +293,7 @@
   // picture's own, whose canvas is new and its shaders still to be made ready: in 60 pictures, on a
   // quiet machine and a loaded one, the first took from a twentieth to two fifths of it (157 to
   // 1,018 ms after 1,117 to 4,993). The next ones are reckoned at the dearest before them.
+  // (Of whole drawings; those about the ships alone take less.)
   var TELL_FIRST = 0.4;
 
   /** What becomes of each ship who has any of her outline within the frame: {seen, hidden (by the
@@ -496,13 +497,15 @@
   // for how much of the horizon they hide (judgement: under it what they hide is not worth a word)
   var CLOTH_ASKED = 0.4, HORIZON_PX = 12;
 
-  /** The share of the horizon in the picture `a` that her own hull, gear and sails hide, held
-   *  beside `b`, the same with none of her: of the columns `w` wide, those where most of what is
-   *  within HORIZON_PX of the level is hers; null where the horizon is out of the frame. */
-  function horizonHidden(a, b, cam, w, h) {
+  /** The share of the horizon in the picture that her own hull, gear and sails hide, held beside the
+   *  same with none of her, each drawn with none of the `others`: of the columns `w` wide, those
+   *  where most of what is within HORIZON_PX of the level is hers; null where the horizon is out of
+   *  the frame. */
+  function horizonHidden(drawnWith, others, cam, w, h) {
     var level = Math.round(h / 2 + ((cam.F[2] / Math.hypot(cam.F[0], cam.F[1])) / Math.tan(cam.fov / 2)) * (h / 2));
     if (level < HORIZON_PX || level >= h - HORIZON_PX) return null;
-    var hid = 0;
+    var strip = [0, level - HORIZON_PX, w, level + HORIZON_PX + 1], hid = 0;
+    var a = drawnWith(others.length ? [] : others, false, false, strip), b = drawnWith([], true, false, strip);
     for (var x = 0; x < w; x++) {
       var n = 0;
       for (var y = level - HORIZON_PX; y <= level + HORIZON_PX; y++) if (differ(a, b, 4 * (y * w + x)) >= THING_LEVELS) n++;
@@ -685,14 +688,26 @@
         costs.push(Date.now() - began);
         return data;
       }
+      // no drawing of the telling is looked at but about the ships, so no more of the frame is drawn:
+      // with the sky's light in her shadows a whole one from her deck costs twice what it did, and on
+      // a slow machine the time ran out before the last ships were told of
+      var about = made.others.reduce(function (all, o) {
+        var b = boxOf(o, cam, w, hv);
+        if (!b) return all;
+        b = [b[0] - APART_PX, b[1] - APART_PX, b[2] + APART_PX, b[3] + APART_PX];
+        return all ? [Math.min(all[0], b[0]), Math.min(all[1], b[1]), Math.max(all[2], b[2]), Math.max(all[3], b[3])] : b;
+      }, null);
       var asDrawn = read(), shore = null;
-      function drawnWith(others, bare, noLand) {
+      /** The picture's pixels with the ships `others` in it, drawn within `part` of the frame (or
+       *  about the ships), and not to be looked at beyond it. */
+      function drawnWith(others, bare, noLand, part) {
         if (!bare && others === made.others) return asDrawn;
-        var empty = bare && !others.length;
+        var empty = bare && !others.length && !part;
         if (empty && shore && !how.coast) return shore; // the sea with the land and without, in one
         began = Date.now();
         // the far plane held, or what is near would flicker at its edges as the farthest is taken out
         var but = { others: others, far: drawn.farPlane, mesh: bare ? G.meshOf({ figures: [] }, { hull: ALL_ON.hull }) : mesh };
+        but.only = (part || about).map(function (v, i) { return ss * Math.max(0, Math.min(v, i % 2 ? hv : w)); });
         if (bare) Object.assign(but, { cloth: null, lanterns: null });
         if (noLand) but.coast = null;
         G.render(gc, skeleton, rad, heel, Object.assign({}, how, but));
@@ -709,7 +724,7 @@
       var says = deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
       // beside the sea with nothing of hers; and with no other ship drawn, that one close aboard is
       // not taken for her own canvas
-      if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith(made.others.length ? [] : made.others), drawnWith([], true), cam, w, hv);
+      if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith, made.others, cam, w, hv);
       return Object.assign(says, { costs: costs });
     }
 

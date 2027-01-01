@@ -3218,6 +3218,11 @@
     gl.clearColor(sky ? sky[0] : 0, sky ? sky[1] : 0, sky ? sky[2] : 0, sky ? 1 : 0);
     gl.clearDepth(1);
     gl.depthMask(true);
+    // a drawing of a part of the frame alone (`opts.only`), the same pixels there as in the whole
+    if (view.only && !view.fbo) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(view.only[0], H - view.only[3], view.only[2] - view.only[0], view.only[3] - view.only[1]);
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -3513,6 +3518,7 @@
     gl.bindVertexArray(null);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
@@ -4846,7 +4852,9 @@
    * and light with her own. Step 5, the pilot's: `cloth` ({t, wall, angle, speed}: the game's
    * clock and the page's in seconds, and the apparent wind's angle and speed) draws her flags as
    * cloth in that wind, carried on by the game's time since the last draw (`clothOf`), in place
-   * of the flags laid flat, which the mesh then leaves out. The record of what was drawn:
+   * of the flags laid flat, which the mesh then leaves out. `only` ([left, top, right, bottom] in the
+   * canvas's pixels) draws that part of the frame alone, to the same pixels as the whole's, and
+   * leaves the rest of the canvas as it was. The record of what was drawn:
    * {bounds, box, near, far, mesh, light, shadow, orbit ({tilt, zoom} as kept within their
    * limits), ms (with the cloth's work and steps), flags (the flags drawn as cloth)}; null where
    * the canvas gives no WebGL2 context.
@@ -4990,6 +4998,7 @@
     v.sky = light ? light.skyRgb : styleOf("rect", "sky").fill ? styleOf("rect", "sky").fill.slice(0, 3) : [0.85, 0.9, 0.95];
     v.hull = skeleton.hull;
     v.pxRatio = opts.pxRatio || 1;
+    v.only = opts.mode ? null : opts.only || null;
     v.light = light;
     v.shadow = shadow;
     v.sea = sea;

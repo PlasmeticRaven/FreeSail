@@ -254,6 +254,12 @@ hers alone, and neither needs touching.
   (1.57), which showed that the painter made the view's programs anew for every picture, two
   thirds of its time. It now keeps its canvas, and a test holds that a picture is the same to the
   last pixel whatever was drawn before it.
+- **Telling a model which ships are in its picture takes less time than before the trial.** It is
+  done by drawing her view again without each ship, and each such drawing had come to cost twice
+  what it did: on GitHub's machine the time allowed ran out, and ships were left untold. Only what
+  is looked at is drawn now, about the ships and along the horizon, to the same pixels. By software,
+  a 74 and a cutter behind her: 3.0 s before the trial, 5.5 with it, 2.8 now; five brigs in a
+  cluster: 2.0, 5.0 and 1.6 s. Held by a test that draws each part beside the whole.
 - **Saves:** her channels and the walls under her decks are kept in a save and given to an older
   one; a checkpoint holds only the kinds of thing on a list, and her channel is now on it
   (`freesail/core/checkpoint_names.py`; without it a frigate's checkpoint was refused).

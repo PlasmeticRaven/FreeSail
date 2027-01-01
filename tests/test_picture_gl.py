@@ -1252,6 +1252,80 @@ def test_the_tool_asks_the_picture_from_where_the_station_stands():
     assert len(kept.asked) == asked
 
 
+# each drawing of a part of the frame (`only`) made twice: whole, and then over a canvas all magenta
+# by itself. Within its part the two are to be one, and beyond it the magenta is to stand
+PARTS_JS = """() => {
+  const G = window.ShipGL, render = G.render, paint = window.FreeSailPainter.paint;
+  let parts = [];
+  const read = (gl, w, h) => {
+    const got = new Uint8Array(4 * w * h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, got);
+    return got;
+  };
+  G.render = function (c, sk, facing, heel, o) {
+    if (!o.only) return render.apply(this, arguments);
+    const gl = c.__shipgl.gl, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    render.call(this, c, sk, facing, heel, Object.assign({}, o, {only: null}));
+    const whole = read(gl, w, h);
+    gl.clearColor(1, 0, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const made = render.apply(this, arguments), part = read(gl, w, h);
+    let within = 0, off = 0, beyond = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = 4 * ((h - 1 - y) * w + x);
+      if (x >= o.only[0] && x < o.only[2] && y >= o.only[1] && y < o.only[3]) {
+        within++;
+        for (let k = 0; k < 4; k++) off = Math.max(off, Math.abs(part[i + k] - whole[i + k]));
+      } else if (part[i] !== 255 || part[i + 1] !== 0 || part[i + 2] !== 255) beyond++;
+    }
+    parts.push({of: w * h, within, off, beyond, wide: o.only[2] - o.only[0] === w});
+    return made;
+  };
+  window.FreeSailPainter.paint = async (req) => {
+    parts = [];
+    const got = await paint(req);
+    const gl = got.record && got.record.gl;
+    if (gl && gl.in_frame) gl.in_frame.parts = parts;
+    return got;
+  };
+}"""
+
+
+class _Parted(Chromium):
+    """The painter's own browser, each part of a frame that it draws held beside the whole."""
+
+    def _serve(self, page: Any) -> None:
+        page.evaluate(PARTS_JS)
+        super()._serve(page)
+
+
+@pytest.mark.parametrize("aloft", [False, True], ids=["from her deck", "past her own topsail"])
+def test_the_telling_draws_what_it_looks_at_alone_and_as_the_whole_picture_has_it(looker, aloft):
+    """GitHub's check on the frigate's trial: with the sky's light in her shadows a drawing from her
+    deck costs twice what it did, and the time for the telling ran out with ships untold. Each of
+    its drawings is of what is looked at alone: about the ships, or a strip along the horizon."""
+    w = _sees("frigate-36.yaml", [("merchant brig", 0.0 if aloft else 40.0, 900)])
+    aim = {}
+    if aloft:
+        w.submit("set plain sail")
+        w.run(700)
+        aim = {"stand": {"place": "tops", "mast": "fore.mast"}}
+    facing = "0" if aloft else "40"
+    plain, _ = _from_her_deck(looker, w, facing, **aim)
+    p = Painter(canvas=_Parted(), wait_s=60.0, gl=True, orbit=ORBIT)
+    try:
+        framed, _ = _from_her_deck(p, w, facing, **aim)
+    finally:
+        p.close()
+    parts = framed.pop("parts")
+    assert len(parts) >= 2 and all(d["off"] == 0 and d["beyond"] == 0 for d in parts), parts
+    assert all(0 < d["within"] < d["of"] / 4 for d in parts), parts
+    assert sum(d["wide"] for d in parts) == (2 if aloft else 0), parts  # the horizon's
+    # and nothing beyond a part is looked at: magenta there tells no other tale
+    assert framed | {"costs": 0} == plain | {"costs": 0}
+
+
 def test_the_telling_of_who_is_in_it_never_costs_the_picture(looker, monkeypatch):
     """The lead's ruling (nudge 541): with twelve ships in a cluster a picture took 8.5 seconds of
     the painter's ten, for 3.7 before. The telling has its share; past it the picture comes without,
