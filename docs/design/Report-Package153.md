@@ -109,7 +109,7 @@ The officer's reader found on 91e6a641 that a captain who turns in gave nobody t
 | The gunroom, the sick berth, the cockpit, the hold and the other places below (`movement.go`) | the same |
 | `sleep` by the player (`NeedsKeeper.turn_in`) | **given now**: old, "You turn in below, in the cabin. Your next order ..."; new, "You turn in below, in the cabin; the deck is given to Mr Pearce. Your next order ..." |
 | A model captain's `asleep below until called` (`NeedsKeeper.sleep_below`) | **given now**: "... Turned in below, in the cabin, asleep until called; the deck is given to Mr Pearce." |
-| From one place below to another, and turning in from below | no going from the deck: nothing is given |
+| From one place below to another, and turning in from below | no going from the deck: nothing is given; but turning in gives the deck from below too since group B (carried fault 623) |
 | Aloft | no going below: the captain sees the deck from there |
 | Into a boat, ashore, aboard another ship | no going below: the command devolves as the captain leaves the ship, and the deck goes with it, as it did |
 | Hurt or sick and carried below | the same: the command devolves |
@@ -269,6 +269,6 @@ What it protects, that the deck taken back below is not given away by going from
 
 **Not in this package's groups:** `tell Mr Pearce you may work the ship` gives nothing and says nothing; "aye" and "yes" at the prompt with a question hanging are refused as no sail order. They are carried faults 621 and 622.
 
-**Each mend taken out, one at a time:** seventeen plants on the no, and five on the danger, the trim and 623. Twenty turned a test red at once. Two did not and have a test now, red with the plant in: that "No, wait" after a report ends the last yes alone; and that a forbidding with a time in it ("do not shape a course for Brest before noon") forbids nothing. A third was found as the tests were written, the model captain's sleeping below with the deck taken back, and has its own.
+**Each mend taken out, one at a time:** twenty-one plants, seventeen on the no and four on the danger, the trim and 623. Eighteen turned a test red at once. Three did not, and each has a test now that is red with the plant in: that "No, wait" after a report ends the last yes alone; that a forbidding with a time in it ("do not shape a course for Brest before noon") forbids nothing; and that a model captain's sleeping below gives the deck where it was taken back.
 
 Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sentences that a no is obeyed and what it takes back; nothing there was untrue before but by its silence.
