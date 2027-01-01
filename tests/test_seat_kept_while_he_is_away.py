@@ -344,3 +344,62 @@ def test_a_seat_of_samples_spent_on_the_minute_while_he_is_away_replays_by_both_
         assert not director_seats(copy) and not copy.director_seats_ended, road
         if road == replay.BY_ACTS:
             assert copy.save()["station_acts"] == data["station_acts"], road
+
+
+def test_the_looks_hook_gives_nothing_in_a_second_with_no_release(tmp_path):
+    """The officer's reader's should on 658's mend, by its scene: seated for an hour, its session
+    ended and the seat kept; the captain in his launch; `seat again:` and its door; he comes
+    alongside and is aboard again in a second that is a whole minute, and his officer, standing
+    by until a notable event, is woken by it. In play that turn came after the minute's look.
+    The look's hook gave it before the look in a replay by the acts, and the launch's log and
+    the officer's turn stood the other way about. The hook gives only in a second that holds
+    the station's release."""
+    from test_replies_placed import call
+
+    from freesail.agents.harness import all_agents
+    from freesail.agents.model import Reply
+
+    idle = call("stand_by", until="a notable event")
+    g, ship, _ = _seated(tmp_path, "")
+    w = g.world
+
+    def run(seconds: int) -> None:
+        for _ in range(seconds // 20):
+            g.driver.tick(20)
+            for _name, h, _w in all_agents(w):
+                if h.open_sample is not None and not h.agent.released:
+                    h.deliver(Reply(calls=(idle,)))
+
+    def door() -> GameClient:
+        client = GameClient("http://localhost:8000", "officer", http=g.http)
+        client.station(WEIGHTS, "api")
+        return client
+
+    _ordered(g, "1 hours")
+    first = door()
+    run(120)
+    first.release("its session ended")
+    run(120)
+    _into_the_launch(g, ship)
+    run(120)
+    with g.driver.lock:
+        e = w.world_order("seat again: officer", "the director")
+    assert e.data["result"] == "done", e.text
+    door()
+    run(300)
+    g.driver.submit("come alongside")
+    run(600)
+    g.driver.submit("come aboard")
+    run(120)
+    assert w.own is ship and KEY in director_seats(w)
+    # the scene is the one meant: his officer was woken in a whole minute's second, with the
+    # launch's own line in it
+    woken = [x.tick for x in w.log.all() if x.kind == "agent.resumed" and x.tick % 60 == 0]
+    assert any(x.tick in woken and x.kind == "boat.log" for x in w.log.all()), woken
+    data = json.loads(json.dumps(w.save()))
+    played = [(x.tick, x.kind, x.text) for x in w.log.all()]
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert [(x.tick, x.kind, x.text) for x in copy.log.all()] == played, road
+        assert copy.log.digest() == w.log.digest(), road
+        assert _log_words(copy) == _log_words(w), road

@@ -969,8 +969,16 @@ def replay(
     def give_before_the_look(hull: Any, name: str) -> None:
         # a station of a hull that is not the one followed, about to be looked at by the
         # minute's keeping of the seats (`acts.given_before_the_look`): its acts of this tick
-        # that are not of its release, given now, where the play had them (carried fault 658)
+        # that are not of its release, given now, where the play had them (carried fault 658).
+        # ONLY WHERE THE STATION WAS RELEASED IN THIS SECOND: that is the look's own
+        # stand-down (or a release the look then read), and what came before it in the
+        # record came before the look. In any other second the station's acts may have come
+        # after the look (the captain aboard again in a whole minute's second, his officer
+        # woken by it), and given here they stood before lines they followed in the play
+        # (the officer's reader's should on 261b5c7b2).
         hid = acts_mod.hull_id_of(hull)
+        due: list[int] = []
+        released = False
         k = j
         while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
             act = station_acts[k]
@@ -981,10 +989,15 @@ def replay(
                 and int(act.get("after_inputs") or 0) <= i
             ):
                 if _of_its_release(act):
+                    released = True
                     break
-                acts_mod.give(world, act, driven_station, old_notes, k)
-                given.add(k)
+                due.append(k)
             k += 1
+        if not released:
+            return
+        for k in due:
+            acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+            given.add(k)
 
     def run(stop: int, going_on: bool = False) -> None:
         before = getattr(acts_mod._IN_THE_TICK, "give", None)
