@@ -6,11 +6,11 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 94 | 78 | 51 | 35 | 134 |  | 392 |
+| OPEN | 93 | 78 | 51 | 35 | 134 |  | 391 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
-| MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
+| MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
 | **All** | 161 | 85 | 51 | 38 | 136 | 115 | 586 |
@@ -258,7 +258,7 @@
 | 219 | hands aloft tire at deck's rate | OPEN: its measure goes to the owner before it merges | ships session | later |  | entry says |
 | 220 | storm canvas set at anchor | OPEN | nobody (standing orders) | later |  | entry says |
 | 221 | prize in company cast away | IN HAND: its must mended in 854cb795, which is in stage 5 (by package 134's builder, 26 December 11:05; the row said "one must" till then) | package 134 | 8b |  | plan's row |
-| 222 | manned boat is never swamped | OPEN: answered by the owner, 23 December (form B); to be built | package 150, queued | later |  | entry says |
+| 222 | manned boat is never swamped | OPEN: answered by the owner, 23 December (form B); to be built | the ships session (taken from package 150's queue, 1 January: found again by it; its test lets the sea do it) | later |  | entry says |
 | 223 | station's own save misses its checkpoint | MENDED: 2c508488, merged | package 138 | none given |  | git log |
 | 224 | checkpoints hold full machine paths | OPEN | package 138 | later |  | entry says |
 | 225 | model's final leaving read by others | OPEN | nobody (package 139's ground) | later |  | entry says |
@@ -622,7 +622,7 @@
 | 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | OPEN | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
 | 584 | a boat whose ship is gone: nobody in her commands her, nobody is told, and she can never be swamped | OPEN | package 151 (P1); the ships session (P2) | 8b |  | entry says (numbered by the lead, 1 January; package 151 and player A) |
 | 585 | `pull for the quay` takes the ground short of the shore mark at most ports (11 of 54 reach the quay) | OPEN | package 151 (P3); the chart session for landing places | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 54 ports) |
-| 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | OPEN | the ships session (one hash: refused in such a sea; warned and then swamped; a boat with no ship the same) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, by P2's own test) |
+| 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | MOVED: into 222, the same fault, answered by the owner on 23 December | the ships session | 8b |  | numbered in error by the lead, 1 January, and corrected the same hour |
 
 ## List 1: open, with nobody
 
