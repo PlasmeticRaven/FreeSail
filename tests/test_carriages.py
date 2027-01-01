@@ -1,7 +1,8 @@
 """The colour of a set of guns' carriages (the owner's V-g80, 1 January 2027): a set a navy supplied
 is red-carriaged, every other has plain wood. It is the set's own word, `carriages` of a fit in her
 file, written by the generator from `NAVY_SUPPLIED`; it goes with the guns whoever holds the ship,
-it is drawn and read by nothing else, and a stranger's is not told before her colours are made out.
+it is drawn and read by nothing else, and a stranger's is seen by how near she is (the lead's nudge
+983), and said in no words.
 """
 
 from __future__ import annotations
@@ -106,17 +107,50 @@ def test_her_own_snapshot_says_it_beside_her_guns_and_a_private_ships_says_nothi
     assert "carriages" not in queries.snapshot(make_world(7, "data/ships/privateer-schooner.yaml"))
 
 
-def test_a_strangers_carriages_are_told_with_her_colours_and_no_sooner():
-    """What her flags wait for, her carriages wait for: until the lookout has made out her colours,
-    a cutter of the Admiralty's fit is served nothing that would tell her from a privateer's."""
+@pytest.mark.parametrize("awake", [True, False])
+def test_a_strangers_carriages_are_seen_by_how_near_she_is_and_not_by_her_colours(awake):
+    """The lead's nudge 983: a stranger a cable off with no colours made out shows her carriages;
+    one whose colours are made out four miles off does not. The bound is her lines' and her oars'.
+    Of a ship awake and of a far one's copy alike."""
     w, v = _with_a_cutter(6.0)
     w.run(60)
-    ship = v.crew.ship
-    assert ship.fit_spec.carriages == "red"
-    for level in (0, 1):
-        snap = viewer_ships._awake_snap(w, v.crew, 900.0, level)
-        assert "carriages" not in snap and snap["flags"] == []
-    assert viewer_ships._awake_snap(w, v.crew, 900.0, 2)["carriages"] == "red"
+    near, far = 185.0, 4 * 1852.0
+    assert near < viewer_ships.LINES_M < far
+
+    def seen(range_m: float, made_out: int) -> dict:
+        if awake:
+            return viewer_ships._awake_snap(w, v.crew, range_m, made_out)
+        return viewer_ships._copies(w).snap(w, v, range_m, made_out)
+
+    close = seen(near, 0)
+    assert close["carriages"] == "red" and close["flags"] == []
+    off = seen(far, viewer_ships.COLOURS_MADE_OUT)
+    assert "carriages" not in off and off["lines"] == []
+    assert "carriages" in seen(viewer_ships.LINES_M, 0)
+    assert "carriages" not in seen(viewer_ships.LINES_M + 1.0, 3)
+
+
+def test_nothing_in_words_is_drawn_from_the_paint():
+    """It is a colour in a drawing: the one module that serves the drawing reads it of a fit, and
+    the load that gives it to an old save; no reading, hail, order, log line or brain does. And
+    what the lookout and the log say of a stranger a cable off has no word of it."""
+    readers = {
+        path.relative_to(ROOT / "freesail").as_posix()
+        for path in (ROOT / "freesail").rglob("*.py")
+        if ".carriages" in (text := path.read_text(encoding="utf-8")) or '"carriages"' in text
+    }
+    assert readers == {
+        "api/queries.py",  # puts it beside her guns in the snapshot, by `viewer_guns.carriages`
+        "api/viewer_guns.py",
+        "api/viewer_ships.py",
+        "core/gained.py",
+        "ship/schema.py",
+    }
+    w, v = _with_a_cutter(1.0)
+    w.run(300)
+    assert viewer_ships._awake_snap(w, v.crew, 185.0, 1)["carriages"] == "red"
+    said = [e.text for e in w.log] + [str(w.readings["strangers"])]
+    assert said and not [line for line in said if "carriage" in line.lower()]
 
 
 def test_a_prize_keeps_the_carriages_she_was_taken_with():
