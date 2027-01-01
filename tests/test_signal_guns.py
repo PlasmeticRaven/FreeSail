@@ -699,3 +699,42 @@ def test_each_nations_night_answer_is_by_lights_alone():
     lit = ("four guns and two lights, one over the other", "a rocket", "one false fire")
     dark = ("four guns", "the answering pendant", "")
     assert all(map(S.shows_light, lit)) and not any(map(S.shows_light, dark))
+
+
+@pytest.mark.parametrize("near", [True, False], ids=["sailed whole", "sailed by her plan"])
+@pytest.mark.parametrize(
+    "miles, read", [(0.6, True), (1.4, True), (2.5, True), (3.6, False)], ids=str
+)
+def test_a_consort_reads_a_night_signal_as_far_however_she_is_sailed(near, miles, read):
+    """Carried fault 589: past the cap of ships sailed whole a consort read no signal by night
+    beyond a mile, and stood on at 1.4 and 2.5 miles while the others hove to."""
+    w, consort = _company_by_night(miles, lantern=False, heaves=False, near=near)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.run(120)
+    began = len(w.log)
+    w.submit("make the signal to heave to")
+    w.run(1500)
+    answered = _said(w.log, began, "signal.answered")
+    assert bool(answered) == read, answered
+    way = consort.crew.ship.dyn.u / 0.5144 if near else consort.speed_kn
+    assert (abs(way) < 1.5) == read, way
+
+
+def test_a_strangers_answering_light_is_not_what_answer_the_signal_answers():
+    """Seen last, it was: her light answering another was answered, and the signal made to us was
+    left. With nothing else seen there is nothing to answer."""
+    w, consort = _company_by_night(0.8, lantern=False)
+    hers, strange = S.vessel_locker(consort), S.load_books("basic")
+    told = S.make_answer(hers, strange, consort.id, int(w.clock.tick), "her", light="night")
+    w.run(420)
+    assert _said(w.log, 0, "signal.seen") and told.book == "answer"
+    nothing = w.submit("answer the signal")
+    assert nothing.kind == "order.rejected" and "No signal has been seen" in nothing.text
+    consort.crew.submit("make the signal to tack")
+    w.run(600)
+    (read,) = [x for x in S.player_locker(w).log if x["kind"] == "signal.read"]
+    S.make_answer(hers, strange, consort.id, int(w.clock.tick), "her", light="night")
+    w.run(300)
+    assert S.player_locker(w).log[-1]["book"] == "answer"
+    done = w.submit("answer the signal")
+    assert done.kind == "signal.ordered" and read["hoist"].meaning.lower() in done.text.lower()
