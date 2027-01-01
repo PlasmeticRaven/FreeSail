@@ -217,6 +217,9 @@ def seat_command(
         "mcp_servers.freesail.args": _as_toml(bridge_args),
         "mcp_servers.freesail.required": "true",
         "mcp_servers.freesail.tool_timeout_sec": f"{tool_timeout:g}",
+        # Keep the game on direct MCP calls. A code cell can yield repeatedly
+        # to the seat even while the bridge is still waiting for one event.
+        "mcp_servers.freesail.omit_tools_from": _as_toml(["code_mode"]),
         "mcp_servers.freesail.default_tools_approval_mode": '"approve"',
     }
     argv = [cli, "exec", *CONFINING_FLAGS]
