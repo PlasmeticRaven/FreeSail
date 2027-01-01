@@ -23996,8 +23996,10 @@ def test_truth_7_468_a_ship_in_commission_is_not_laid_up_and_the_door_answers_in
 
 def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_is_marked():
     """One table of the world-order forms, kept by the channel and read by the director:
-    43 forms, each with a reach of the five and a harm; twenty-seven of them can reach the
-    player's own ship, ten his person, three his prompt."""
+    44 forms, each with a reach of the five and a harm; twenty-eight of them can reach the
+    player's own ship, ten his person, three his prompt. (43 and twenty-seven until carried
+    fault 526 gave the director `seat again:`, a form of its own in the table, `seat.again`,
+    which reaches the player's ship or another as `seat:` does.)"""
     from freesail.agents import director as D
     from freesail.world import orders as WO
 
@@ -24006,12 +24008,15 @@ def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_i
     assert all(f.reach and set(f.reach) <= set(WO.REACHES) for f in forms)
     assert [f.key for f in forms if f.harm == WO.HARM_BY_THE_THING] == ["aboard.found"]
     count = {r: sum(1 for f in forms if r in f.reach) for r in WO.REACHES}
-    assert len(forms) == 43, len(forms)
+    assert len(forms) == 44, len(forms)
     assert (count[WO.PLAYERS_SHIP], count[WO.PLAYERS_PERSON], count[WO.PLAYERS_PROMPT]) == (
-        27,
+        28,
         10,
         3,
     ), count
+    again = next(f for f in forms if f.key == "seat.again")
+    assert again.channel == "seat" and again.reach == (WO.PLAYERS_SHIP, WO.ANOTHER_SHIP)
+    assert again.harm == WO.HARM_NONE
 
 
 # -- package 119 (the owner's word of 2026-11-19): the merchant brig's watches five and five ----
@@ -24051,8 +24056,31 @@ _MUSTERED_BEFORE_119 = {
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
 # builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
 # xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
-# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers. The
+# twenty-two boats' by rule (1 January 2027: a hull for every boat), the oarsmen watched by turns.
 _MUSTERED_AFTER_119 = {
+    "boat-barge-32.yaml": (5, 5),
+    "boat-barge-34.yaml": (5, 5),
+    "boat-cutter-18.yaml": (3, 3),
+    "boat-cutter-25.yaml": (4, 4),
+    "boat-cutter-27.yaml": (4, 4),
+    "boat-cutter-30.yaml": (5, 5),
+    "boat-jolly-boat-18.yaml": (3, 3),
+    "boat-jolly-boat-20.yaml": (3, 3),
+    "boat-jolly-boat-21.yaml": (3, 3),
+    "boat-launch-18.yaml": (3, 3),
+    "boat-launch-19.yaml": (3, 3),
+    "boat-launch-20.yaml": (3, 3),
+    "boat-launch-24.yaml": (4, 4),
+    "boat-launch-28.yaml": (4, 4),
+    "boat-launch-33.yaml": (5, 5),
+    "boat-long-boat-20.yaml": (3, 3),
+    "boat-long-boat-22.yaml": (3, 3),
+    "boat-pinnace-28.yaml": (4, 4),
+    "boat-pinnace-30.yaml": (5, 5),
+    "boat-punt-12.yaml": (2, 2),
+    "boat-yawl-11.yaml": (1, 1),
+    "boat-yawl-18.yaml": (3, 3),
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
     "merchant-xebec.yaml": (8, 7),

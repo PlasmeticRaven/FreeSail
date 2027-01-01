@@ -751,6 +751,20 @@ def replay(
         )
         for o in data.get("world_orders") or []
     }
+    # the same order given more than once in one second (the clock held, as it is when an
+    # owner or a chat director orders) may be done and then refused: each outcome in its turn,
+    # with its words (carried faults 591 and 592; `world.seats._played`)
+    world.replayed_in_turn = {}
+    for o in data.get("world_orders") or []:
+        at = (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split()))
+        world.replayed_in_turn.setdefault(at, []).append(
+            (str(o.get("result") or ""), str(o.get("words") or ""))
+        )
+    world.replayed_after_last_word = {
+        (int(e.get("said", e.get("tick")) or 0), " ".join(str(e["after_last_word"]).split()))
+        for e in data.get("inputs") or []
+        if "after_last_word" in e
+    }
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -927,7 +941,35 @@ def replay(
                     m.ship,
                 )
 
+    def give_in_the_tick(hull: Any, name: str) -> None:
+        # a station the World stands down inside its own tick (`acts.stood_down_in_the_tick`):
+        # its acts of this tick, to its release, given now and kept in their own place in
+        # the record
+        hid = acts_mod.hull_id_of(hull)
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            if (
+                k not in given
+                and act.get("station") == name
+                and str(act.get("ship") or "") == hid
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                acts_mod.give(world, act, driven_station, old_notes, k)
+                given.add(k)
+                if (act.get("state") or {}).get("agent.state") == "released":
+                    break
+            k += 1
+
     def run(stop: int, going_on: bool = False) -> None:
+        before = getattr(acts_mod._IN_THE_TICK, "give", None)
+        acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
+        try:
+            _run(stop, going_on)
+        finally:
+            acts_mod._IN_THE_TICK.give = before
+
+    def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
         nonlocal i
         if going_on:
@@ -954,10 +996,11 @@ def replay(
                     give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
                 for name in _unseated_by(world, inputs[i]) if station_acts else ():
                     # and a station stood down by an `unseat` given as an input (the owner's
-                    # own, the director's at the console): what it wrote and said as it was
-                    # stood down comes where it came, before the order's own line; its release
-                    # is the order's to make, whose words say whom it stood down (carried
-                    # fault 564: the two lines came the other way round, and the log was another)
+                    # own, the director's at the console, one held back for a last word):
+                    # what it wrote and said as it was stood down comes where it came,
+                    # before the order's own line; its release is the order's to make, whose
+                    # words say whom it stood down (found by carried fault 519's by-acts
+                    # replay: the two lines came the other way round, and the log was another)
                     give_acts(within=(i + 1, name), to_its_release=True)
                 try:
                     _give(world, inputs[i], i)
@@ -1200,6 +1243,7 @@ def restore_hull(world: World, block: dict[str, Any]) -> Any:
 # The kinds of input this build gives again, one to a branch of `_give`: a new one is put here too
 INPUT_KINDS = frozenset(
     {
+        "after_last_word",
         "order",
         "ship_opened",
         "crewed_settings",
@@ -1207,7 +1251,11 @@ INPUT_KINDS = frozenset(
         "director_order",
         "director_brief",
         "seat_admitted",
+        "seat_again",
+        "seat_attended",
         "seat_door",
+        "seats_unattended",
+        "seat_spent",
         "player_word",
         "binding",
         "line",
@@ -1220,6 +1268,8 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
     text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
     if not text or not str(text).lstrip().lower().startswith("unseat"):
         return []
+    if entry.get("waits") or entry.get("not_given"):
+        return []  # an order held back, or never given: it stands nobody down
     from freesail.world import orders as world_orders
     from freesail.world import seats
 
@@ -1329,6 +1379,29 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         world.inputs.append(dict(entry))
         set_brief(world, entry["director_brief"], source=str(entry.get("source", "")), quiet=True)
         return
+    if "after_last_word" in entry:
+        # the director's stand-down of a station, held back in play until the station had had
+        # its last word (carried fault 519) and given then, the clock held, by the desk: given
+        # again here, in its place among the inputs, through the director's door as it was
+        from freesail.agents import director as director_mod
+
+        world.inputs.append(dict(entry))
+        if entry.get("waits"):
+            return  # the mark of an order held back: given, or not, by the entry that follows
+        if entry.get("at_load"):
+            # it was still waiting when the game was saved, and the game was read again: the
+            # director told so, here as there
+            director_mod.told_it_waits_no_more(world, entry)
+            return
+        if entry.get("not_given"):
+            return  # held back in play and never given: its seat was gone when its turn came
+        director_mod.direct(
+            world,
+            str(entry["after_last_word"]),
+            by=str(entry.get("by") or ""),
+            road=director_mod.REPLAY,
+        )
+        return
     if "seat_admitted" in entry:
         # a door admitted under a director's seat (package 67): its budget counted from the
         # same point again
@@ -1337,11 +1410,41 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         world.inputs.append(dict(entry))
         admitted_again(world, entry["seat_admitted"])
         return
+    if "seats_unattended" in entry:
+        # the game was read from a save here, and its seats of hours had no session at their
+        # stations (carried fault 580): the hours stand still from here, in a replay as in the
+        # play, until a session takes the station again
+        from freesail.world.seats import unattended_again
+
+        world.inputs.append(dict(entry))
+        unattended_again(world, entry["seats_unattended"])
+        return
+    if "seat_attended" in entry:
+        # a session took the station again, and the seat's hours run on (carried fault 580)
+        from freesail.world.seats import attended_again
+
+        world.inputs.append(dict(entry))
+        attended_again(world, str(entry["seat_attended"]))
+        return
+    if "seat_spent" in entry:
+        # a seat whose budget was spent, ended by the desk when its station had had its last
+        # word, and not by the minute's look: ended here again, in its place among the inputs
+        from freesail.world.seats import stand_down_spent
+
+        world.inputs.append(dict(entry))
+        stand_down_spent(world, str(entry["seat_spent"]), replayed=True)
+        return
     if "seat_door" in entry:
         # a director's seat held through the second command-line door (package 148; carried
         # fault 261): the order given again holds the seat with its door and number, and this
         # entry is kept in its place among the inputs. Nothing is started by it: a replay
         # starts no session. Its kind is what a build from before refuses the save by
+        world.inputs.append(dict(entry))
+        return
+    if "seat_again" in entry:
+        # a seat's session started again by the director's `seat again:` (carried fault 526): the
+        # order given again does it, and this entry is kept in its place among the inputs.
+        # Nothing is started by it. Its kind is what a build from before refuses the save by
         world.inputs.append(dict(entry))
         return
     if "player_word" in entry:

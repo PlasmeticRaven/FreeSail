@@ -35,6 +35,8 @@ What is served (`coast_view`), each ring a square grid about her, finer near and
 - the kinds: 0 nothing drawn (the sea, or the cell the finer ring has); 1 land with its height
   built (package 147's layers); 2 ground between the tides, read from the depth tiles where it
   stands above the tide now; 3 a stand-in, where the chart has land and no layer is built.
+- `marks`: the marks and the dangers in sight, each as plain solids at its place from her, with no
+  name (package 155, `viewer_marks`); left out where none is in sight.
 - `tick`: the tick it was read at, so that the page can carry it by her own way until it asks
   again.
 
@@ -74,7 +76,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from freesail.api import sail_keys
+from freesail.api import sail_keys, viewer_marks
 
 # (the square's half side, the cell, the layer, samples a side within a cell): judgement, as
 # the pilot's 3" piece at 5 miles and the plan's "about a degree a cell"
@@ -458,11 +460,13 @@ def _hidden_m(dist: np.ndarray, eye_m: float = EYE_M) -> np.ndarray:
 
 class Ground(NamedTuple):
     """What a ship's grids are held to: the latitude whose degree of longitude they take, and how
-    far, in metres north and east, their origin lies short of the chart's."""
+    far, in metres north and east, their origin lies short of the chart's; and the marks and the
+    dangers in sight on that ground (package 155, `viewer_marks.sighted`)."""
 
     lat_deg: float
     north_m: float = 0.0
     east_m: float = 0.0
+    sights: tuple[Any, ...] = ()
 
 
 def _drawn(world: Any, what: str) -> float:
@@ -530,6 +534,8 @@ def what_is_asked(world: Any) -> tuple[Any, ...] | None:
     daylight = str(getattr(world, "daylight", "day") or "day")
     moonlit = bool(getattr(look, "moonlit", False))
     seen_nm = land_seen_nm(min(COAST_REACH_M, _visibility_m(world)) / 1852.0, daylight, moonlit)
+    eye_m = float(getattr(look, "height_of_eye_m", EYE_M) or EYE_M)
+    sights = viewer_marks.sighted(world, seen_nm * 1852.0, eye_m)
     return (
         chart,
         float(pos.lat_deg),
@@ -537,8 +543,8 @@ def what_is_asked(world: Any) -> tuple[Any, ...] | None:
         tide,
         seen_nm * 1852.0,
         world.clock.tick,
-        _ground(world, float(pos.lat_deg)),
-        float(getattr(look, "height_of_eye_m", EYE_M) or EYE_M),
+        _ground(world, float(pos.lat_deg))._replace(sights=sights),
+        eye_m,
     )
 
 
@@ -642,6 +648,9 @@ def coast_from(
             }
         )
     out: dict[str, Any] = {"tick": int(tick), "rings": rings}
+    marks = viewer_marks.marks_view(ground.sights, lat0, lon0, kx, M_PER_DEG, rings)
+    if marks:
+        out["marks"] = marks
     files = _unread_said(chart, asked)
     if files:
         out["files"] = files  # said once by the page (nudge 293)

@@ -675,10 +675,23 @@ class World:
     # in a checkpoint from before
     squadrons: Any = None
     director_seats_made: int = 0
+    # package 148 (carried fault 526): how many times a seat's session was started again by
+    # the director's `seat again:`, so that each start has a number no session before it had
+    # (`world.seats.again`); and the seats ended by their door's drop, the director's to seat
+    # again, by the seat's key. Class defaults for a checkpoint from before.
+    director_seats_again: int = 0
+    director_seats_ended: dict[str, dict[str, Any]] | None = None
     consent_records_dir: Any = None
     # package 67: in a replay, the world orders' outcomes in play by (tick, order), which a
     # seat's consent is read from (`world.seats.hold`); None in play
     replayed_orders: dict[tuple[int, str], str] | None = None
+    # carried faults 591 and 592: the same, each outcome of one order given more than once in
+    # one second kept in its turn, with the words the play answered (`world.seats._played`)
+    replayed_in_turn: dict[tuple[int, str], list[tuple[str, str]]] | None = None
+    # carried fault 519: in a replay, the director's stand-downs that were held back in play
+    # until the station had had its last word, by (tick, order): given again where the save's
+    # own input gives them (`after_last_word`), not where the director said them; None in play
+    replayed_after_last_word: set[tuple[int, str]] | None = None
 
     # -- the current hull (package 84, step 6) ---------------------------------------------
     #
@@ -2538,6 +2551,10 @@ class World:
         # them again at their ticks (spec M4 §11; `freesail.agents.harness`)
         station = not standing and self.is_station(actor)
         if not standing and not station:
+            if actor == "captain":
+                from freesail.world.reports import answer_at_the_prompt
+
+                text = answer_at_the_prompt(self, text)  # "aye", with an officer's question up
             for held in list((getattr(self, "agents", None) or {}).values()):
                 held.note_who_is_there()  # before the order that may give one of them the deck
             entry: dict[str, Any] = {"tick": self.clock.tick, "actor": actor, "order": text}
@@ -3116,9 +3133,11 @@ class World:
             if fishery is not None:
                 for severity, kind, text, data in fishery.tick(self):
                     self.record(severity, kind, text, data=data)
-            if followed and self.director_seats:
+            if followed and (self.director_seats or self.director_seats_ended):
                 # the director's seats kept once a minute whatever sail is about (package
-                # 67: a seat on her own stations or a person's voice, with no other ship)
+                # 67: a seat on her own stations or a person's voice, with no other ship);
+                # and the seats kept in the book, each over once its station is taken or left
+                # again (carried fault 526), though no seat is held
                 from freesail.world.crews import enforce_budgets
 
                 enforce_budgets(self)

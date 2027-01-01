@@ -142,12 +142,10 @@ def test_an_unseat_of_a_seat_nobody_has_filled_replays_to_the_play_by_both_roads
         _takes_the_station(g, MODEL if by_hand == "the seat's own model" else ANOTHER)
         assert w.clock.tick == 100  # in the same second as the order
     g.driver.tick(120)
-    # (by the acts, which is this fault's road, in every case. By the TRANSCRIPT the case of
-    # the seat's own model parts, on the trunk as here and by nothing of this mend: that road
-    # seats the model's door before the order of the same second, and the order then stands it
-    # down. Found by this test and told to the lead; not asserted either way here.)
-    both = by_hand != "the seat's own model"
-    _the_same_by_both_roads(w, () if both else (replay.BY_ACTS,))
+    # (By the TRANSCRIPT the case of the seat's own model parted until carried fault 577's mend:
+    # that road found the station made ahead for the model's door and stood it down. Both roads
+    # in every case now; `tests/test_seats_made_ahead.py` has the scene for itself.)
+    _the_same_by_both_roads(w)
 
 
 def test_an_unseat_by_the_directors_own_tool_replays_to_the_play_by_both_roads(tmp_path):
@@ -156,6 +154,11 @@ def test_an_unseat_by_the_directors_own_tool_replays_to_the_play_by_both_roads(t
     order's line in a replay by the acts. The door's reader's mend (VERDICT-58)."""
     g, officer = _an_officer_under_a_seat(tmp_path)
     w = g.world
+    # (On this branch the director's stand-down of a station a bridge holds is HELD BACK for the
+    # station's last word, carried fault 519, and given as an input of its own: that road is
+    # `tests/test_directors_last_word.py`'s. The act's own road is what this test plays, so the
+    # desk is given no clock to hold, as at a console: the order is then given at once.)
+    g.driver.desk.clock = None
     D.set_brief(w, "quiet-passage", source="the test")
     order = "unseat: officer, he has seen enough"
     seat_director(w, Fake([reply("", call("world_order", text=order))], when_done=Reply()))
@@ -181,6 +184,11 @@ def test_the_same_officer_unseated_twice_in_one_turn_replays_to_the_play_by_both
     seated by the owner."""
     g, officer = _an_officer_under_a_seat(tmp_path)
     w = g.world
+    # (On this line the director's stand-down of a station a bridge holds is held back for its
+    # last word, and an order said again waits with the first: `tests/
+    # test_last_word_never_cut_short.py` plays that. The acts' own road is what this test
+    # plays, so the desk is given no clock to hold, as at a console.)
+    g.driver.desk.clock = None
     D.set_brief(w, "quiet-passage", source="the test")
     order = call("world_order", text="unseat: officer, he has seen enough")
     seat_director(w, Fake([reply("", order, order)], when_done=Reply()))
