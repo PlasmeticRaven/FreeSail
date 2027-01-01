@@ -586,21 +586,27 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -
         raise OrderError("She is at anchor; weigh first, and the boat can tow her.")
     ground = getattr(ship_hull, "ground", None) if aground else None
     if ground is not None:
+        # what was found is said and no more: there may be deep water close by, over ground that
+        # she cannot be drawn across (the play reader: twenty metres from a cutter, on the ebb)
+        state = ground.world.tide_state
+        ebbs = state is not None and not state.rising
+        over = "the tide is not making: the boat cannot draw her over the ground she lies on"
         if not low:
             if ground.to_deep_water() is None:
-                state = ground.world.tide_state
                 raise OrderError(
-                    "She is aground, and there is no better water about her than where she lies: "
-                    "nothing the boat can tow her into. Wait for the tide, or lay out the kedge."
-                    if state is not None and state.rising
-                    else "She is aground and the tide is not making, and there is no water about "
-                    "her now that would float her: nothing the boat can tow her into. Wait for the "
-                    "flood, or lay out the kedge."
+                    f"She is aground, and {over}. Wait for the flood, or lay out the kedge."
+                    if ebbs
+                    else "She is aground, and her people find no better water that the boat can "
+                    "draw her into from where she lies. Wait for the tide, or lay out the kedge."
                 )
         elif ground.water_to(bearing) is None:
             raise OrderError(
-                f"She is aground, and there is no water for her {said}: the boat would pull her "
-                "harder on. Say 'tow her with the boat' and her people find the deepest."
+                f"She is aground, and {over}, {said} or any other way. Wait for the flood, or lay "
+                "out the kedge."
+                if ebbs and ground.to_deep_water() is None
+                else f"She is aground, and there is no way for her {said} from where she lies: the "
+                "boat would pull her harder on. Say 'tow her with the boat' and her people find "
+                "the best water."
             )
     spec = boat_named(ship_hull, words)
     if spec is None and words:
@@ -712,7 +718,8 @@ def _point_her(world: Any, hull: Any, ship_hull: Any, mark: dict[str, Any], pull
     mark["no_farther"] = now
     bearing = float(mark.get("bearing_rad", 0.0))
     against = ground.sets_against(pull_kn, bearing)
-    why = f"{against} sets against her" if against else "there is no better water about her"
+    none = "there is no better water that she can be drawn into"
+    why = f"{against} sets against her" if against else none
     if found is not None and not found[1] and not against:
         why = "the stream or the next bank would have her on the ground again"
     state = ground.world.tide_state

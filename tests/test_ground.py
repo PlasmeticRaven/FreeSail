@@ -519,7 +519,7 @@ def _lying_on(lat, lon_w, hour, wind_from=0.0, knots=0.0, ship=FRIGATE, heading=
     return w
 
 
-NO_BETTER = "there is no better water about her than where she lies"
+NO_BETTER = "her people find no better water that the boat can draw her into"
 
 
 @pytest.mark.parametrize(
@@ -564,6 +564,23 @@ def test_on_a_level_bank_she_is_not_refused_for_the_last_figure_of_a_sum():
     told = w.submit("tow her with the boat")
     assert told.kind == "order.rejected" and "the tide is not making" in told.text, told.text
     assert NO_BETTER not in told.text
+
+
+def test_on_the_ebb_the_refusal_says_what_was_found_and_not_that_there_is_no_water():
+    """The play reader on 0e22967ce: twenty metres from a cutter aground on the ebb there were four
+    metres more than she draws, and she was told that no water about her would float her. Nor is
+    the boat said to have nothing to draw her into by a bearing named."""
+    w = _lying_on(50.15409, 5.04701, 20, ship=CUTTER)
+    assert not w.tide_state.rising
+    ground, draught = w.ground, float(w.ship.hull.spec.draught_m)
+    a = math.radians(67.5)
+    off = w.position.advanced(20.0 * math.sin(a), 20.0 * math.cos(a))
+    assert ground._by_the_chart(off) + w.tide_height_m > draught + 3.0
+    for order in ("tow her with the boat", "tow her with the boat to the ENE"):
+        told = w.submit(order)
+        assert told.kind == "order.rejected", told.text
+        assert "the boat cannot draw her over the ground she lies on" in told.text
+        assert "no water" not in told.text and "no better water" not in told.text
 
 
 def test_she_is_not_drawn_off_to_be_set_on_again_and_it_is_said_once():
