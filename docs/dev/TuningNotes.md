@@ -50902,3 +50902,32 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## Package 90, step A7: a ship's own sweeps (1 January 2027)
+
+No equation is changed and no figure of a ship's file. A sweep is an oar of `physics/oars.py` with the
+pull and the power of its `men_each` men; the xebec's sixteen of three are her file's since her builder.
+
+**What the xebec makes** (flat calm, sails in, the men not relieved): 2.34 knots after ten minutes,
+2.09 at one hour, 1.87 at two, 1.71 at three, 1.58 at four. Truth 7-1188 holds it as a band, two to
+three knots after twenty minutes and under 0.95 of that before noon.
+
+**The figures judged, and why:**
+
+| Where | Figure | Reason |
+|---|---|---|
+| `sweep_scripts.OUTRUN_KN` | 4.5 kn | the best-manned galley's league and a half in the first hour (Forfait 1788 p. 126): with more way than that on her, sweeps are no help |
+| `sweep_scripts.TOO_MUCH_WIND_KN` | 17 kn | a fresh breeze: the sea is too broken to keep them in the water; the period's accounts have them in calms and light airs |
+| `sweep_scripts.LIGHT_AIR_KN`, `ships.SWEEPING_WIND_KN` | 3 kn | Beaufort's light air, at the most: the wind a captain gets them out in, and a course is steered whatever the wind |
+| `ships.SWEEPING_HOURS` | 2 h | a far ship's men are relieved every four hours; the middle of it |
+| `out_sweeps.yaml`, `in_sweeps.yaml` | 180 s, 90 s | cast loose, run out and manned; laid in and lashed |
+| `sweep_scripts.STATIONS` | marines, waisters, afterguard, forecastle | the soldiers first (the xebec's design §6), the men who know the ropes last |
+
+**The pins moved, old beside new:**
+
+| Test | Old | New | Why |
+|---|---|---|---|
+| `test_sweeps.py`, each form of the two orders | refused: "Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes." | carried out | they are worked now |
+| `test_sweeps.py`, the xebec among the committed ships | the same refusal | the sweeps got out | the same |
+| `test_agents.py`, the library's evolutions | 116 | 118 | `out_sweeps.yaml`, `in_sweeps.yaml` |
+| `test_held_work.py`, `SHIP_WORK_FILES` | 27 | 29 | the same two works |
