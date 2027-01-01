@@ -71,6 +71,7 @@ __all__ = [
     "burn",
     "far_minute",
     "fill_far_prize",
+    "man_her_hull",
     "is_prize",
     "minute",
     "party_leader",
@@ -426,13 +427,33 @@ def prize_crew_size(captor_fit: int, prize_complement: int, doctrine: Any) -> in
 # -- the muster swapped ---------------------------------------------------------------------
 
 
+def crew_now(vessel: Any, record: dict[str, Any], world: Any = None) -> int:
+    """How many work a prize NOW: the men in her muster where she has a hull (her prize crew,
+    hands lent her since, fewer by those brought off), else the number put in her at the
+    taking (`record["crew"]`, which said "a prize crew of eight" with eighteen in her, and
+    with nobody)."""
+    hull = getattr(vessel, "crew", None)
+    if hull is None and world is not None:
+        from freesail.world.movement import hull_of
+
+        hull = hull_of(world, str(getattr(vessel, "id", "") or ""))
+    crew = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+    if crew is None:
+        return int(record.get("crew", 0) or 0)
+    return len(list(getattr(crew, "sailors", ()) or ()))
+
+
 def _draw_prize_crew(captor_hull: Any, n: int, party: list[Sailor] | None) -> list[Sailor]:
     """The men put aboard her: the party on her deck first (the boarders, whole and at no
     work), then the captor's fit seamen at no work by id, never a post, a marine or an idler
     (`musters.draw`, shared with package 60's transfer)."""
-    from freesail.world.musters import draw
+    from freesail.world.musters import draw, keep_books, others_aboard
 
-    return draw(captor_hull, n, party)
+    # never another ship's men in her watches, and each carries his captor's books into the
+    # prize and out of her (`Sailor.books`): a prize's crew is counted by them
+    men = draw(captor_hull, n, party, taken=others_aboard(captor_hull))
+    keep_books(men, str(getattr(captor_hull, "id", "")))
+    return men
 
 
 def _confine_people(hull: Any, tick: int) -> dict[str, str]:
@@ -938,6 +959,58 @@ def _lines(world: Any, captor: Any, prize: Any, record: dict[str, Any], said: bo
             f"confined below. Her colours over ours. She is {goal}.",
             data=data,
         )
+
+
+def man_her_hull(world: Any, prize: Any, prize_hull: Any) -> None:
+    """A PRIZE TAKEN AS A FAR RECORD IS MANNED WHEN SHE IS MADE A HULL (player A's must C on
+    4e66a5657: the shipped `prize-home`, two minutes in). Her captor's men "go over on the
+    record, kept on his hull for her hull when the cap makes it", and nothing made it so: made
+    a hull she had her file's whole company for a crew, sixteen men on no books, her own
+    captain commanding her, our eight in no ship's muster, and her prize master aboard us
+    still. The men kept for her are her crew, on their captor's books; her own people are her
+    prisoners below; her prize master goes into her. The near prize's swap, done late."""
+    from freesail.world.movement import hull_of
+    from freesail.world.musters import keep_books
+
+    record = record_of(prize)
+    extra = prize_hull.ship.extra
+    if not record or not is_prize(prize) or extra.get("prisoners") is not None:
+        return
+    captor_hull = hull_of(world, str(record.get("captor") or ""))
+    kept = (captor_hull.ship.extra.get("prize_crews") or {}) if captor_hull is not None else {}
+    men = kept.pop(str(prize.id), None)
+    if not men:
+        return
+    tick = int(world.clock.tick)
+    keep_books(men, str(captor_hull.id))
+    old_crew = extra.get("crew")
+    took = captor_hull.ship.extra.get("crew")
+    issued = took.next_number() if took is not None else 0
+    new_crew = Crew(ship_name=str(prize.name), sailors=list(men), issued=issued)
+    _watches(new_crew.sailors)
+    for s in old_crew.sailors if old_crew is not None else []:
+        s.at = None
+        s.quarters = ""
+    remuster(prize_hull, new_crew)
+    if old_crew is not None:
+        nation_was = str(record.get("nation_was") or prize.nation)
+        extra["prisoners"] = Prisoners(crew=old_crew, nation=nation_was, since=tick, parole={})
+        extra["prisoners"].parole = _confine_people(prize_hull, tick)
+    record["crew"] = len(men)
+    record["prisoners"] = (
+        prisoners_of(prize_hull.ship).count if prisoners_of(prize_hull.ship) else 0
+    )
+    registry = getattr(world, "registry", None)
+    master = next(
+        (
+            p
+            for p in (registry.aboard(str(captor_hull.id)) if registry is not None else ())
+            if p.id == record.get("master_id") and str(p.home) == str(captor_hull.id)
+        ),
+        None,
+    )
+    if master is not None:
+        _put_master(world, master, captor_hull, prize_hull, record)
 
 
 def fill_far_prize(hull: Any, record: dict[str, Any], nation_was: str, tick: int) -> None:
