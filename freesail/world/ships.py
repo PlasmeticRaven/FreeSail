@@ -2545,14 +2545,24 @@ class Vessels:
         """Whether the land, and not the horizon or the weather, hides a vessel now from an eye at
         `pos` (package 154): asked of one who was in sight the minute before."""
         o = self.get(vessel_id)
-        if o is None or o.done or pos is None:
-            return False
+        return o is not None and not o.done and self.look_for(world, pos, eye_m, o) == SHUT_IN
+
+    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any) -> str:
+        """What an eye at `pos` has of one vessel now, by `sight.sees`: of herself, or by night of
+        the light she shows."""
+        from freesail.world.signals import LIGHT_SEEN_NM
+
+        if pos is None or o.position is None:
+            return BEYOND
         conditions = getattr(world, "conditions", None)
         vis_nm = float(conditions.visibility_nm) if conditions is not None else None
         nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
         ground, tide_m = _ground_and_tide(world)
-        seen = sees(eye_m, o, nm, vis_nm, str(world.daylight), pos, ground, tide_m)
-        return seen == SHUT_IN
+        daylight = str(world.daylight)
+        seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m)
+        if seen == BEYOND and daylight == "night" and _lights_of(o):
+            seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m, LIGHT_SEEN_NM)
+        return seen
 
     def spoke(self, a: Vessel, b_id: str) -> None:
         """Two sail within hail of one another, one of them speaking the other (package
@@ -2763,7 +2773,14 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif daylight == "night" and nm <= min(vis_nm, LIGHT_SEEN_NM) and _lights_of(v):
+            elif (
+                daylight == "night"
+                and _lights_of(v)
+                and sees(
+                    height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m, LIGHT_SEEN_NM
+                )
+                not in (BEYOND, SHUT_IN)
+            ):
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(

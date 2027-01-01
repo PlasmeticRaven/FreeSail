@@ -229,6 +229,21 @@ Not built yet: the lookout's words and the consort's scene, which wait for the n
 - **The should, taken:** the guard against a second copy now refuses both names, `horizon_nm` and `HORIZON_NM_PER_ROOT_METRE`, in any file but `geo.py`, `sight.py` and `chart.py`: called, read, brought in under another name, or named in a string for `getattr`. Four such copies are tried. `sea.py` has a function of its own by the same name, the sea's horizon under one eye with the figure written out; nothing in the game was found that calls it, only its tests, and it is left.
 - **The edge, chosen:** a visibility that is no number shows nobody. The two old copies differed there: the lookout saw nobody, and the far captain saw all. One of them had to change, and nobody is the answer that claims nothing. The weather gives no such visibility, by the reader's reading.
 
+## 1b. From step 1's second reader: five places more that judge by their own rule
+
+My table of step 0 did not have them.
+
+| Place | What it does | Now |
+|---|---|---|
+| `boats.py`, `tick_boat` (`_mark_position`) | the coxswain pulls for a ship by where she truly is, fog, night or land | **built.** He looks for her once a minute by the one function, or by night for her light. While he has not her in sight he pulls for where she was last seen, takes her up again if she shows, and come there without sight of her: "The mark (...) is lost sight of; lying on the oars.", the game's own line of before. At the order he is taken to know where she lies. A quay and a position pricked are pulled for by the compass, as before |
+| `lookout.py`, `GLASS_NIGHT_NM` | a night's mile of its own | **made one:** it is `chart.NIGHT_LAND_NM` |
+| `sea.py`, `Sea.horizon_nm` | the horizon's sum written out again | **made one:** it asks `geo.horizon_nm`; the guard has `sea.py` by name |
+| `captive.py`, `cartel_minute` | a cartel steers for the ship that holds her persons by the truth | **proposed: left,** as no question of sight. She comes by an agreement between the two sides, and goes where she is told the ship lies. A cartel that had to find a ship at sea by eye would often never come, and the person would stay a prisoner |
+| `captains.py`, `_take_possession` | a captor judges his distance from a struck ship by the truth | **proposed: brought under.** In sight, by his lookout's estimate; shut in, by her reckoned place; lost in the weather, he stands on for that place. Nothing in the books changes |
+
+- **A gap of this step's own, found while reading for these:** the ruling that the land hides a ship's light by night was not yet built: a light within three miles was seen through a head. It is asked now, with a test.
+- **The reader's plant not caught,** twilight taken for day, has its row in the test.
+
 ## 2. A fault of this step, found and mended
 
 Two ships at one and the same place divided by a distance of nought, and the game stopped with an error. Fifteen thousand random lines had not met it; the test that saves every shipped scenario did, since one of them starts two ships at one place. Mended, with a test that fails without the mend.

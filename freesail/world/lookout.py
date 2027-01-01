@@ -2667,7 +2667,7 @@ GLASS_WORDS_NM = 0.4
 # rigging (judgement: the drift-boats' lights of the Act of 1868 in Holdsworth 1874 are
 # later than the period, and a lantern at the nets was the fishermen's own custom); a
 # King's ship cruising or a merchantman shows none.
-GLASS_NIGHT_NM = 1.0
+GLASS_NIGHT_NM = NIGHT_LAND_NM  # one mile by night for the glass and for the eye (`sight`)
 # A sail making ready to fight, as this ship's people see and hear it (package 136, the lead's
 # item 3 of 11 December, 14:28; `Lookout._making_ready`): her drum heard within the mile, the
 # fog book's own reach for a drum (`signals.BELL_HEARD_NM`); her standing towards us said within

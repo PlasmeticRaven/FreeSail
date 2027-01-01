@@ -81,16 +81,22 @@ def sees(
     here: Any = None,
     ground: Ground | None = None,
     tide_m: float = 0.0,
+    light_nm: float | None = None,
 ) -> str:
     """What an eye at `eye_m` has of a ship `distance_nm` off: `BEYOND`, `WHOLE`, `TOPSAILS` or
     `SHUT_IN`. `body` gives her masthead (`height_m`), her deck (`deck_m`), a limit of her own
     (`seen_within_nm`) and her `position`. The reach is asked first (`reach_nm`); then, with a
     place to look from (`here`) and the chart's `ground`, whether land stands between, the
     ground lowered by the tide's height over the chart's datum. Land with no height built hides
-    nothing."""
+    nothing. With `light_nm` it is her light that is looked for, by night, as far as a light
+    carries and the weather lets it: the land shuts it in as it does her."""
     head = body.height_m
+    if light_nm is not None:
+        reach = light_nm if visibility_nm is None else min(float(visibility_nm), light_nm)
+    else:
+        reach = reach_nm(eye_m, head, visibility_nm, daylight, body.seen_within_nm)
     # asked so that a visibility which is no number (the weather never gives one) shows nobody
-    if not distance_nm <= reach_nm(eye_m, head, visibility_nm, daylight, body.seen_within_nm):
+    if not distance_nm <= reach:
         return BEYOND
     if ground is None or here is None:
         return WHOLE

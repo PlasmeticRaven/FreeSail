@@ -65,11 +65,15 @@ def _put(world, name: str, pos: Position):
         ("day", 1.5, 2.0),  # a boat in thick weather
         ("night", 99.0, None),  # the night's mile
         ("night", 0.5, None),  # the weather under it
+        ("dusk", 99.0, None),  # the twilight is not day: a mile, as by night
     ],
 )
 def test_every_looker_has_one_answer_at_the_reachs_edge(light, visibility_nm, boat_nm):
-    w = _world(10 if light == "day" else 23)
-    assert (w.daylight == "day") == (light == "day")
+    w = _world({"day": 10, "dusk": 20, "night": 23}[light])
+    if light == "dusk":
+        while w.daylight == "day":
+            w.run(600)
+    assert w.daylight == {"dusk": "twilight"}.get(light, light)
     w.conditions = SimpleNamespace(visibility_nm=visibility_nm)
     looker = _put(w, "Looker", OPEN_WATER)
     other = _put(w, "Other", OPEN_WATER)
@@ -79,7 +83,7 @@ def test_every_looker_has_one_answer_at_the_reachs_edge(light, visibility_nm, bo
         2.08 * (math.sqrt(looker.eye_m) + math.sqrt(other.height_m)),
         visibility_nm,
         boat_nm if boat_nm is not None else math.inf,
-        1.0 if light == "night" else math.inf,
+        1.0 if light != "day" else math.inf,
     )
     for miles, seen in ((edge - 0.02, True), (edge + 0.02, False)):
         other.position = destination(OPEN_WATER, 90.0, miles * units.NAUTICAL_MILE)
@@ -137,14 +141,15 @@ def _names_the_horizon(source: str) -> bool:
 
 def test_the_horizon_of_two_heights_is_worked_out_in_one_place():
     """No looker keeps a sum of its own again: the horizon's rule and its constant are named by
-    `geo.py`, which has them; by `sight.py`; and by the chart for its marks, land and lights
+    `geo.py`, which has them; by `sight.py`; by the sea for an eye in its trough, which nothing
+    reads yet; and by the chart for its marks, land and lights
     (package 78a's second step)."""
     named = {
         path.relative_to(ROOT).as_posix()
         for path in sorted((ROOT / "freesail").rglob("*.py"))
         if _names_the_horizon(path.read_text(encoding="utf-8"))
     }
-    assert named == {f"freesail/world/{x}.py" for x in ("chart", "geo", "sight")}
+    assert named == {f"freesail/world/{x}.py" for x in ("chart", "geo", "sea", "sight")}
 
 
 @pytest.mark.parametrize(
@@ -216,6 +221,24 @@ def test_the_two_lookers_both_lose_her_behind_the_head():
             for s in w.vessels.in_sight(looker.position, looker.eye_m, 20.0, "day", viewer=looker)
         ]
         assert (other.id in far, other.id in near) == (seen, seen)
+
+
+def test_a_light_behind_the_head_is_not_seen_by_night():
+    """A ship beyond the night's mile is seen by her light within three: not through the land."""
+    w = _world(23)
+    w.conditions = SimpleNamespace(visibility_nm=20.0)
+    looker = _put(w, "Looker", Position(49.97, -5.24))  # close west of the Lizard
+    other = _put(w, "Other", Position(49.97, -5.275))
+    other.signals = SimpleNamespace(lights="a lantern", flying=[])
+
+    def seen(at):
+        other.position = Position(*at)
+        found = w.vessels.in_sight(looker.position, looker.eye_m, 20.0, w.daylight, viewer=looker)
+        return [s.seen_as for s in found if s.feature.modern == other.id]
+
+    assert w.daylight == "night" and seen((49.97, -5.275)) == ["light"]
+    nm = bearing_and_distance(looker.position, Position(49.97, -5.17))[1] / units.NAUTICAL_MILE
+    assert 1.0 < nm < 3.0 and seen((49.97, -5.17)) == []
 
 
 def test_her_topsails_show_over_low_land_and_the_tide_decides():
@@ -441,3 +464,47 @@ def test_a_captain_whose_chase_is_shut_in_is_not_turned_to_another_sail():
     assert w.submit("chase the brig").data["id"] == other.id
     w.captain._business["in mind"]["tick"] -= sight.SHUT_IN_S
     assert w.submit("give chase").data["id"] == other.id
+
+
+@pytest.mark.parametrize("lost", [sight.BEYOND, sight.SHUT_IN])
+def test_a_boat_pulls_for_where_her_ship_was_last_seen_and_not_for_the_truth(monkeypatch, lost):
+    """Her ship lost in the weather or behind the land: the coxswain pulls for where he last had
+    her, takes her up again if she shows, and comes to the place and lies on his oars if not."""
+    from freesail.physics.oars import oars_of
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    w.submit("go to the launch")
+    w.submit("give way")
+    w.run(600)
+    w.submit("come alongside")
+    w.run(60)
+    oars, ship = oars_of(w.own.ship), w.hulls[oars_of(w.own.ship).pulling_for["hull"]]
+    assert oars.pulling_for["in_sight"]
+    answer = {"is": lost}
+    monkeypatch.setattr(S.Vessels, "look_for", lambda *a: answer["is"])
+    w.run(60)
+    last = Position(*oars.pulling_for["last_seen"])
+    assert not oars.pulling_for["in_sight"]
+    off = bearing_and_distance(w.own.position, last)[1]
+    w.run(120)
+    assert Position(*oars.pulling_for["last_seen"]) == last  # not moved with the ship
+    assert bearing_and_distance(w.own.position, last)[1] < off
+    answer["is"] = sight.WHOLE
+    w.run(60)
+    there = oars.pulling_for["last_seen"]
+    assert there == (ship.position.lat_deg, ship.position.lon_deg)
+    answer["is"] = lost
+    ship_moved = destination(ship.position, 90.0, 2000.0)
+    monkeypatch.setattr(
+        type(ship), "position", property(lambda h: ship_moved if h is ship else h._position)
+    )
+    for _ in range(40):
+        w.run(60)
+        if not oars.pulling_for:
+            break
+    lines = [e.text for e in w.log if e.kind == "boat.mark"]
+    assert not oars.pulling_for and len(lines) == 1
+    assert lines[0].startswith("The mark (") and lines[0].endswith(
+        "is lost sight of; lying on the oars."
+    )

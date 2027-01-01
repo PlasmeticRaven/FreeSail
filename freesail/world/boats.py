@@ -38,7 +38,8 @@ from freesail.core.events import Severity
 from freesail.orders.errors import OrderError
 from freesail.physics.hull import WAY_ON_KN
 from freesail.physics.oars import FULL as FULL_STROKE
-from freesail.world.geo import distance_words
+from freesail.world.geo import Position, distance_words
+from freesail.world.sight import BEYOND, SHUT_IN
 
 __all__ = [
     "ALONGSIDE_M",
@@ -92,6 +93,9 @@ STERNWAY_HOIST_OUT_KN = WAY_ON_KN
 # Within this of a port's shore (metres), the boat is at the quay (a cable: the shore's spot
 # is a point of the chart, and the boat takes the ground or lies off the steps; judgement).
 QUAY_M = 200.0
+# Within this of where the ship she pulls for was last seen, the boat is come to the place (a
+# boat's length or so; judgement).
+LAST_SEEN_M = 25.0
 # The sea's states a boat is swamped in when she is away under oars or sail (the design's
 # §5.3; judgement): beyond "moderate" for a boat under twenty feet, beyond "short" for a
 # launch or a cutter (`world.sea.SEA_STATE_WORDS`: smooth, moderate, short, heavy, very heavy).
@@ -667,8 +671,19 @@ def tick_boat(world: Any) -> None:
         )
         oars.stroke = 0.0
         return
+    seen = _keeps_her_in_sight(world, hull, oars.pulling_for, target, minute)
+    if not seen:
+        target = Position(*oars.pulling_for["last_seen"])
     bearing, distance = _bearing_to(hull, target)
-    if mark.get("alongside") and ship_hull is not None and distance <= ALONGSIDE_M:
+    if not seen and distance <= LAST_SEEN_M:
+        # come to where the ship was last seen, and not in sight from there
+        oars.pulling_for = {}
+        hull.record(
+            Severity.ROUTINE, "boat.mark", f"The mark ({name}) is lost sight of; lying on the oars."
+        )
+        oars.stroke = 0.0
+        return
+    if seen and mark.get("alongside") and ship_hull is not None and distance <= ALONGSIDE_M:
         other = (getattr(world, "hulls", None) or {}).get(str(mark.get("hull") or ""))
         if mark.get("board") and other is not None and other is not ship_hull:
             board_from_boat(world, hull, other)  # another ship: aboard her as visitors
@@ -686,6 +701,28 @@ def tick_boat(world: Any) -> None:
         )
         return
     _steer(hull, bearing)
+
+
+def _keeps_her_in_sight(
+    world: Any, hull: Any, kept: dict[str, Any], target: Any, minute: bool
+) -> bool:
+    """Whether the coxswain has the ship he pulls for in sight (package 154), looked for once a
+    minute by the one rule (`sight.sees`) from where he sits; and where she was last seen kept on
+    his mark. A quay or a position pricked is pulled for by the compass, and is no question of
+    sight. At the order he knows where she lies."""
+    hid, vid = kept.get("hull"), kept.get("vessel")
+    if not hid and not vid:
+        return True
+    other = (getattr(world, "hulls", None) or {}).get(str(hid)) if hid else None
+    body = getattr(other, "vessel", None) if hid else world.vessels.get(str(vid))
+    if "last_seen" in kept and minute and body is not None:
+        eye_m = float(getattr(getattr(hull, "vessel", None), "eye_m", 2.0) or 2.0)
+        seen = world.vessels.look_for(world, hull.position, eye_m, body)
+        kept["in_sight"] = seen not in (BEYOND, SHUT_IN)
+    if kept.get("in_sight", True):
+        kept["last_seen"] = (target.lat_deg, target.lon_deg)
+        return True
+    return False
 
 
 def _tend_sheet(hull: Any) -> None:
@@ -726,8 +763,6 @@ def _steer(hull: Any, bearing_rad: float) -> None:
 def _mark_position(world: Any, hull: Any, mark: dict[str, Any]) -> tuple[Any, str]:
     """(the position of the coxswain's mark, its name): her ship, another hull, a port's
     quay, a far vessel by her id, or a position pricked."""
-    from freesail.world.geo import Position
-
     hid = mark.get("hull")
     if hid:
         other = (getattr(world, "hulls", None) or {}).get(str(hid))
