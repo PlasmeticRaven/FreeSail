@@ -21425,3 +21425,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **As relayed by you, recorded as relayed: the owner today, of the frigate's first rigging picture (V-g77): "wow! Big change, and it looks fantastic!"; and (V-g78): "some parts of the ship have bulkheads where there would be none, which blocks some of the nice open lower decks/overhangs. That should definitely be looked at in the new viewer pass."** The guns' session's model: asked by you and not yet told: tell me when you know.
 - Named this half hour: package 148's eb1faedcf (577 with 595, two commits above bc00a4fb8; the door's reader). Carried fault 624 is numbered.
 - Next free fault: 625. Next free truth: 7-1204.
+
+#### Nudge 975 (1 January 2027, 10:08 UTC): THE LEAD's PRACTICE UNDER RULE 10, SAID TO THE OWNER TODAY: A SHOULD DOES NOT RIDE INTO A CORRECTION
+
+- **The owner asked today whether the readers are nitpicking, and whether the bins are in use. They are in use: the musts upheld today are each worse than the trunk on an ordinary road, or a ship, a save or a seat lost. But the lead has been ruling shoulds into correction commits where they looked like a line, and that lengthens every cycle.**
+- **FROM NOW, the lead's practice, under Rule 10 as it stands: a reader's should goes into a correction commit only where (a) it is the same rule as the must being mended, or (b) the builder says it is a line in a hunk already open. Otherwise it is numbered, or listed with the builder's small things, and stays behind the line: it holds no hash and starts no new cycle.** A reader's verdict says pass or not yet by its musts alone; its shoulds and edges are for the record.
+- **For every builder and reader who reads this: a correction is named when its musts are mended and its own tests are green: do not wait to gather shoulds into it.**
+- **For the ships session:** the same for 222's successor, 565's and the boat's view's: what nudges 972 to 974 call "for the same successor where it is a clause" is yours to leave out if it is more than a clause.
+- Next free fault: 625. Next free truth: 7-1204.
