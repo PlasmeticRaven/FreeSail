@@ -482,6 +482,21 @@ def _may_take_hands(world: Any, target: Any, take: tuple[Any, ...], her: str) ->
     )
 
 
+def _of_our_side(world: Any, target: Any, said: str) -> None:
+    """A loan of hands is to a ship of our own side: refused to any other, in words."""
+    from freesail.world.boats import _called_hull
+
+    vessel = getattr(target, "vessel", None)
+    own = getattr(world, "own", None)
+    nation = str(getattr(vessel, "nation", "") or "")
+    mine = str(getattr(getattr(own, "vessel", None), "nation", "") or _own_nation(world))
+    if not nation or nation != mine:
+        raise OrderError(
+            f"The {_called_hull(world, world, target, said)} is not of our side: no hands of "
+            "ours are lent to her. The boat is not sent."
+        )
+
+
 def _take_words(take: tuple[Any, ...]) -> str:
     from freesail.world.dealings import _take_words as words
 
@@ -582,6 +597,7 @@ def execute(ship: Any, order: Order) -> Result:
                 _may_take_hands(w, target, hands["take"], _called_hull(w, w, target, said))
                 text, data = ports.take_off(target, kind, n, people, carrying, fetching, said=said)
             elif hands.get("lend"):
+                _of_our_side(world_of(ship), target, said)
                 text, data = ports.lend_hands(target, hands["lend"], carrying, fetching, said=said)
             elif hands.get("home"):
                 text, data = ports.send_hands_home(target, carrying, fetching, said=said)

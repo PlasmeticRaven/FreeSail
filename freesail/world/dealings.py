@@ -3763,12 +3763,12 @@ class Dealings:
                         p.to_dict(),
                     )
                 )
-            still = self.boat.take
+            still, her_name = self.boat.take, self.boat.to_name
             self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
             for severity, kind, text, data in lines:
                 self._record(severity, kind, text, data)
             if still and still[1] != 0 and target is not None:
-                self._take_again(target, still)
+                self._take_again(target, still, her_name)
 
     # -- hands lent, taken off and sent home (package 151, S-B; carried fault 516) -----------
 
@@ -3925,6 +3925,8 @@ class Dealings:
                 gone = {x.id for x in men}
                 left = [i for i in theirs.hands_of.get(str(self.hull_id), []) if i not in gone]
                 theirs.hands_of[str(self.hull_id)] = left
+                if not left:
+                    theirs.hands_of.pop(str(self.hull_id), None)
             self.boat.hands = tuple(men)
         left_n = n if n < 0 else max(0, n - len(men))
         self.boat.take = (kind, left_n, people)
@@ -3938,7 +3940,7 @@ class Dealings:
                 data={"ship": str(self.hull_id), "hands": len(men), "persons": len(came)},
             )
 
-    def _take_again(self, target: Any, still: tuple[Any, ...]) -> None:
+    def _take_again(self, target: Any, still: tuple[Any, ...], her_name: str = "") -> None:
         """The boat home with a load and more to come: away again for the next, while she has
         any left and lies within a pull; else it is said why she is not."""
         from freesail.orders.errors import OrderError
@@ -3958,7 +3960,7 @@ class Dealings:
         if not left or getattr(getattr(target, "vessel", None), "done", False):
             return
         try:
-            self.send_boat_to(target, [], [], said=self.boat.to_name, take=(kind, n, people))
+            self.send_boat_to(target, [], [], said=her_name, take=(kind, n, people))
         except OrderError as e:
             self._record(
                 Severity.NOTABLE,

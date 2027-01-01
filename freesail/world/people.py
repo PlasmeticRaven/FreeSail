@@ -1660,7 +1660,28 @@ class People:
             # whoever is aboard her and not of her company (package 151, step 1: a visitor who
             # held no station was in no list of his host's, and nobody could find him)
             out.append(f"{self.visitor_words(p)}: {place_words(p.where)}.")
+        out.extend(self._hands_of_others())
         return out
+
+    def _hands_of_others(self) -> list[str]:
+        """Another ship's HANDS in her watches, lent to her or taken off their ship (package
+        151, S-B): "Twenty hands of the Juno's are in her watches, on their own ship's books."
+        One line a ship; none where she has none."""
+        from freesail.world.dealings import _count_words
+        from freesail.world.movement import hull_of
+
+        dealings = getattr(hull_of(self.world, self.hull_id), "dealings", None)
+        lines = []
+        for theirs in getattr(dealings, "hands_of", None) or {}:
+            n = len(dealings.hands_here_of(theirs))
+            if n:
+                her = self._her_name(theirs)
+                verb = "is" if n == 1 else "are"
+                lines.append(
+                    f"{_count_words(n, 'hand').capitalize()} of {her}'s {verb} in her watches, "
+                    "on their own ship's books."
+                )
+        return lines
 
     def _a_boat(self) -> Any:
         """This hull where she is a ship's boat manned as a hull of her own; None for a ship."""
