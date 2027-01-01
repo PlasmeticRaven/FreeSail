@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 20:59 UTC (NUDGE 1053 IS TO YOU: the night bundle's dc3c85045 is taken and with the door's reader on its one commit's delta; your order is agreed (the night bundle before package 154's join); the owner has approved, direct to the lead, two sentences told to a model (the reason "the <ship> has gone down" in the existing release line; "Your orders are changed: <the new orders>."). NUDGE 1052: 663 passes; 578 with its reader.) Nudge number: 1053.
+Latest note: 2027-01-01, 21:05 UTC (NUDGE 1054 IS TO YOU: THE PLAY COPY `claude/trial-5` MOVED AT 21:05 UTC to 9783f4763 (the tenth merge and its records): lay the owner's play folder from it, with the owner; 645's two files and the guns' join are in it now, so nothing need be kept in by hand unless something else has been put there since: say if so. NUDGE 1053: the owner's approval of two sentences; the night bundle taken.) Nudge number: 1054.
