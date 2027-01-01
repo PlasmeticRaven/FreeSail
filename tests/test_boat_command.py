@@ -529,7 +529,16 @@ def test_truth_7_1133_the_player_seated_as_an_officer_commands_the_launch_and_co
 # 0335b5bf (Linux, Python 3.11), which this piece must not move; a band of five hundredths of a
 # millionth of a degree (a few millimetres): the second she lost moved her four and a half times
 # that in latitude and seven in longitude.
-TOW_BOAT_ON_THE_TRUNK = (49.51093970101372, -5.502651837933627)
+#
+# THE PIN MOVED, OLD BESIDE NEW (package 151, on player B's must on 3451ec99d: the tow is her
+# LARGEST boat's, and the Nancy's standing order "tow her with the boat" mans her long-boat now
+# where it manned her jolly boat). OLD, the jolly boat, from the trunk at 0335b5bf:
+#     (49.51093970101372, -5.502651837933627)
+# NEW, the long-boat in the same scene, manned at the same tick (425), read twice on Linux,
+# Python 3.11 at the commit that moved it. The test says which boat she is, so that the pin is
+# of one boat; the second she keeps is asserted as it was (no "manned_tick", and the same game
+# by both roads of the replay).
+TOW_BOAT_ON_THE_TRUNK = (49.51097713672143, -5.502713054417939)
 TOW_BAND_DEG = 5e-8
 TOW = 'ship "Nancy": order standing order "tow": every 5 minutes then tow her with the boat'
 
@@ -551,6 +560,7 @@ def test_truth_7_1137_a_consorts_boat_manned_by_her_own_standing_order_keeps_her
     boat = boat_of(w, v)
     assert boat is not None and "manned_tick" not in boat.__dict__
     assert [e.tick for e in v.crew.log if e.kind == "boat.manned"] == [425]
+    assert boat.ship.name == "the Nancy's long-boat"
     lat, lon = boat.position.lat_deg, boat.position.lon_deg
     assert abs(lat - TOW_BOAT_ON_THE_TRUNK[0]) < TOW_BAND_DEG, lat
     assert abs(lon - TOW_BOAT_ON_THE_TRUNK[1]) < TOW_BAND_DEG, lon
