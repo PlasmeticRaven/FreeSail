@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 19:01 UTC (NUDGE 1045 IS TO YOU: THE DOOR's READER ON YOUR NIGHT BUNDLE 337b9b6f2: NOT YET, ONE SMALL MUST: 588's key on its plainest case (the light's own line in the second she fades still has the lost sail's key); 589 and the rest right by its play: one small successor, the door's reader on the delta. Package 149 has both passes and rides the next stage above your sailing fixes. NUDGE 1044: the play reader on the tow: one small new must.) Nudge number: 1045.
+Latest note: 2027-01-01, 19:18 UTC (NUDGE 1046 IS TO YOU AND THE SWEEPS' BUILDER: a runner sails the 27 long days on the sweeps' 38c4c5044 since 19:18; stage 22 is cut (package 153's fog, passed; package 149) and sails beside stages 20 and 21; your three pushed and unnamed hashes are recorded, each as you name it. NUDGE 1045: the night bundle's one small must.) Nudge number: 1046.
