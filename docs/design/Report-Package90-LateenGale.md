@@ -15,6 +15,19 @@ On `claude/pkg-90-lateen-gale`. The newest section is the last.
 
 A captain by the rules took the King's xebec through a gale and out of it with nothing new in his book.
 
+### What playing her roughly found
+
+My first trials gave each order at its proper time, and she did well in all of them. Then I let the wind wander and gave orders at random, and in fourteen games of 24 she lay going astern for many minutes. Each fault is mended where it arose and has a test:
+
+- **Two orders five minutes apart left her with no sail set.** A shift waited only for a sail still drawing. It waits now for any whose new sail is still to be set.
+- **Her last sail was brailed up with the foresail.** It is left to her.
+- **Her mizen was left standing** when the foresail's turn came, where she had fallen off her course while the mainsail was off her. The course is read now, and not her head.
+- **Her sheets were left flat,** in three ways: on a sail whose own shift waited, on a sail the shift had just set, and while the watch was still at a haul begun before.
+- **`set plain sail` while she was shortening set both mizens on one yard.** The later order calls off the shifts that have not begun, either way about, and `reduce sail` shortens her as well.
+- **The mizen brailed up for a shift was set again** though it had been ordered in meanwhile. It stays in.
+
+In 72 such games now, four have sternway for more than a minute, and no yard has two sails.
+
 ### For a reader's eye
 
 - **The lateen's row is not tuned, though the plan has it in this step.** I tuned it, and took it out. Sailed near, the xebec already loses more of her best before the wind than the brig does: she keeps 0.71 of it in 15 knots and the brig 0.77, and 0.78 to 0.87 in 25. Only the far ships' table has it the other way (0.771 to 0.723). A row that puts the table right changes the near ship, who is right, and moves the polacre's and the tartane's heaving to and lying to: fifteen tests at the least, of 52 tried. The figures are in the notes. **If you want the table mended, its place is in how the table is reckoned, and that is a hash of its own.** Truth 7-1198 now holds X3 of the ship as sailed.
@@ -23,4 +36,5 @@ A captain by the rules took the King's xebec through a gale and out of it with n
 ### Left as found
 
 - **The tartane** reefs her great lateen and is not a ship of lateens alone. Her road ends with `reef the mainsail`, and `shift the mainsail for the bouffette` is taken when it is asked for. Nothing offers it to her.
+- **The trader left with her great mainsail between two small sails** gripes up under it until the next `reduce sail`, which shifts it.
 - **The trader under plain sail on a course 60 or 70 degrees off** goes astern before any of this begins, her few hands not having her sheets in.

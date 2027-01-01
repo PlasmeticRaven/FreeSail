@@ -9080,6 +9080,12 @@ class ShiftScript(_SailWork):
             wind = verbs.point_wind(self.ship, verbs.THE_COURSE, sign)
         wanted = yard_trim.wanted_sheet_angle(sail.curve_class, wind)
         yard_trim.set_sheet_angle(self.ship, sail, wanted)
+        # and the watch's from now: not taken for a sheet other hands have put where it stands
+        hull = self.ship.extra.get("hull")
+        kept = hull.extra.get("hauled_for_helm") if hull is not None else None
+        if kept is not None:
+            kept["left"].pop(sail.id, None)
+            kept["others"] = [sid for sid in kept["others"] if sid != sail.id]
 
     def _wind_abaft_her_course(self) -> bool:
         """The wind on her quarter or aft by the course she is steered, and not by her head: while

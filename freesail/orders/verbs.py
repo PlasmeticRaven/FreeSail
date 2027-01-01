@@ -859,15 +859,21 @@ def _countermand_the_shifts(ship: Ship, sails: list[Sail], verb: str) -> list[di
     return ship.extra["evolutions"].belay(ship, waiting) if waiting else []
 
 
-def call_off_shifts_to_larger(ship: Ship) -> list[dict[str, Any]]:
-    """`shorten sail` given while small lateens wait their turn to be shifted for the large ones:
-    those shifts belayed (package 90, A8)."""
+def shifts_to_larger(ship: Ship) -> list[Any]:
+    """The work on hand that shifts a small lateen for a large one, begun or waiting."""
     larger = []
     for inst in scripts.lateen_shifts(ship):
         target = scripts._sail_named(ship, inst.params.get("for"))
-        if inst.waiting and target is not None and target.area_m2 > inst.subject.area_m2:
+        if target is not None and target.area_m2 > inst.subject.area_m2:
             larger.append(inst)
-    return ship.extra["evolutions"].belay(ship, larger) if larger else []
+    return larger
+
+
+def call_off_shifts_to_larger(ship: Ship) -> list[dict[str, Any]]:
+    """`shorten sail` given while small lateens wait their turn to be shifted for the large ones:
+    those shifts belayed (package 90, A8)."""
+    waiting = [i for i in shifts_to_larger(ship) if i.waiting]
+    return ship.extra["evolutions"].belay(ship, waiting) if waiting else []
 
 
 def _left_in_by_their_shifts(ship: Ship, sails: list[Sail]) -> None:

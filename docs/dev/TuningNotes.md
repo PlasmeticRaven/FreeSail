@@ -50948,6 +50948,27 @@ three at once as the hands served, and no sail on her for eighteen minutes.
 | xebec on a course 60 to 100 degrees off | 20, 35 kn | 8 | none | 3.5 to 7.3 kn |
 | the same, held to her course | 20, 30, 38 kn, 70 and 90 off | 6 | 7 to 14 minutes each | |
 
+**Played roughly.** The xebec and the trader, three hours each: the wind wandering from 12 to 42 knots
+in gusts of three tenths, and every one to twenty-five minutes an order taken at random from
+`reduce sail` (three times as often as another), `set plain sail`, `take in the mizen`, `take in the
+mainsail`, `shift the lateens for the small lateens`, `set the storm canvas` and `shift the foresail
+for the small foresail`; four games in ten on a course 70 to 135 degrees off.
+
+| | Games | With sternway for more than a minute | Without a sail for more than a minute |
+|---|---|---|---|
+| as first built | 24 | 14, the longest 25 minutes | 2 |
+| as it is, the same games | 24 | 3 | 2 |
+| as it is, other games | 48 | 1 | 2 |
+
+Those without a sail were ordered to shift or take in the only one they had. Of the four with
+sternway two are of those; one is the trader under her foresail alone for 70 seconds; one is the
+trader with her great mainsail standing between two small sails, her hands at nothing, until the next
+order.
+
+**The beam ends, in 35 knots and gusts of three tenths on a course 70 degrees off,** an hour and a
+quarter, three seeds: left under her large suit 8, 3 and 5 times, and heeled to 51 degrees; her suit
+shifted for the small one 1, 0 and 0, and to 41.
+
 **Pins moved,** all of ships of whole lateens:
 
 | Test | Old | New |

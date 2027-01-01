@@ -890,6 +890,47 @@ def test_plain_sail_given_while_she_shortens_calls_off_the_shifts_that_wait():
     assert said and "shifting the small foresail" in said[0], said
     _keeps_her_way(world, 1800)
     assert _up(world) == ["fore.small_lateen", "main.lateen", "mizzen.small_lateen"]
+    assert world.submit("reduce sail").kind == "order.accepted"
+    _keeps_her_way(world, 1800)
+    assert _up(world) == SMALL
+
+
+@pytest.mark.slow
+def test_called_off_with_her_great_mainsail_up_she_is_shortened_by_the_same_order():
+    """Her large mainsail set again and the others waiting to follow, `reduce sail`: they are called
+    off, and the mainsail is shifted for the small one. Only called off, it was left up between two
+    small sails, and she griped up with it."""
+    world = _full_and_by_under_plain_sail(HER, 20.0)
+    world.submit("shift the lateens for the small lateens")
+    _till_her_sail_work_is_done(world, 6000)
+    world.submit("set plain sail")
+    while not world.ship.sails["main.lateen"].is_set:
+        _keeps_her_way(world, 1)
+    _keeps_her_way(world, 60)
+    world.submit("reduce sail")
+    _keeps_her_way(world, 4500)
+    # the foresail's shift was begun, and ends; the next order brings it down again
+    assert _up(world) == ["fore.lateen", "main.small_lateen", "mizzen.small_lateen"]
+    world.submit("reduce sail")
+    _keeps_her_way(world, 2400)
+    assert _up(world) == SMALL
+
+
+def test_a_sheet_the_shift_has_hauled_is_the_watchs_to_tend_again():
+    """Set for a wind on the beam and then kept full and by, the new sail's sheet is hauled in with
+    the others: taken for a sheet other hands had eased, it was left, and she lay in irons under one
+    sail wide and two flat."""
+    world = _full_and_by_under_plain_sail(HER, 20.0, 0.0)
+    world.submit("steer 90")
+    world.submit("trim sails")
+    world.submit("shift the mizen for the small mizen")
+    world.run(1500)
+    assert world.ship.sails["mizzen.small_lateen"].is_set
+    world.submit("steer full and by")
+    world.run(600)
+    angles = [units.rad_to_deg(sl.sheet_angle) for sl in world.ship.sails.values() if sl.is_set]
+    assert len(angles) == 3 and max(angles) - min(angles) < 5.0, angles
+    assert world.ship.extra["hull"].extra["hauled_for_helm"]["others"] == []
 
 
 def test_a_mizen_brailed_for_the_shift_and_then_taken_in_by_order_stays_in():
