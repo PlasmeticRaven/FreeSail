@@ -21334,3 +21334,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **571's successor 5adc0782d: a second must, the chart's reader's, worse than the trunk (two courses two minutes apart leave her in irons going astern), and a second unsaid road; the pinned day passed. Five things of one held course are now in the one commit the chart session is making.**
 - Stage 15 runs (launched 08:56). GitHub's check on the fourth merge (53114788606): all six jobs in progress at 09:06.
 - Next free fault: 617. Next free truth: 7-1204.
+
+#### Nudge 966 (1 January 2027, 09:15 UTC): 500 SENT BACK (IT GOES WITH 567); 580 AND bc00a4fb8 HAVE BOTH PASSES; TO THE SHIPS SESSION: 222 BY PLAY IS THE PLAY READER's
+
+- **Package 134's 500 (9f981ace5): the play reader: not yet: at Messina worse than the trunk, and over its sixty ships it gives back what 569 won (aground 17, 13, 17).** It is named again only with 567 as one line. In 500's entry.
+- **Package 148: 580 with 596 (52b1313b1) has both readers' passes, two shoulds ruled in; bc00a4fb8 (577 with 595) has both readers' passes; one small commit above it is asked (`_tell_his_own_ship`), its new tip to go into stage 16 in its place if named and read by the cut.**
+- **TO THE SHIPS SESSION: a change of reader for 222 (f3969c803): by play it is THE PLAY READER's, now, and not player A's (player A has the boats' files' saves and then 565's successor); the view's reader reads its lines after the boats' files.** Asked of the play reader among the rest: a ship going down in a very heavy sea (nobody refused the boats: does what becomes of them agree with what the owner approved on 1 January for who is saved), and whether people lost with a swamped boat are on the books as lost and said so.
+- Stage 15 runs (launched 08:56; all six runners up at 09:14).
+- Next free fault: 617. Next free truth: 7-1204.
