@@ -294,13 +294,17 @@ def test_the_load_names_the_players_ship_and_no_other(where):
     boats = [b for s in (ship.ship, harpy.ship) for b in s.spec.boats]
     for b in boats:
         b.file = None
-    said = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
-    assert all(b.file for b in boats)
+    for s in (ship.ship, harpy.ship):
+        del s.__dict__["guns"]  # and as she was before ships carried guns (carried fault 625)
+    said = give_what_is_missing(w)
+    assert all(b.file for b in boats) and ship.ship.guns == harpy.ship.guns == {}
     if where == "an observer":
         assert said == []
         return
-    assert len(said) == 1 and f"every boat of the {ship.ship.name} can be now" in said[0], said
-    assert harpy.ship.name not in said[0]
+    guns, boats_said = said
+    assert guns.endswith(f"before ships carried guns: the {ship.ship.name} carries none.")
+    assert f"every boat of the {ship.ship.name} can be now" in boats_said, said
+    assert not any(harpy.ship.name in t for t in said)
 
 
 def test_the_load_says_which_of_her_boats_is_left_out():
