@@ -1871,6 +1871,9 @@ class People:
         the same words where he cannot come. The captain goes by his own orders."""
         from freesail.orders.errors import OrderError
 
+        if getattr(p, "dead", False):
+            # a dead man walks nowhere (the door's reader's should on 32885671)
+            raise OrderError(f"{p.name} is {self._state_words(p)}; he goes nowhere.")
         if p is self.captain:
             raise OrderError(
                 f"{p.name} commands her and goes by his own orders ('go below', 'come on deck')."
