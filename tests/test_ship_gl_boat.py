@@ -390,7 +390,8 @@ OPEN_BOAT = """() => {
   const decks = F.filter((f) => f.kind === 'hull' && f.part === 'deck');
   const of = (cls) => F.filter((f) => f.kind === 'spar' && f.cls === cls).map((f) => f.pts);
   return {
-    boards: decks.filter((f) => f.deck !== 'thwart').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    boards: decks.filter((f) => f.deck === 'upper').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
+    lining: decks.filter((f) => f.deck === 'lining').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
     thwarts: decks.filter((f) => f.deck === 'thwart').map((f) => ({sea: !!f.sea, at: mid(f.pts)})),
     mast: of('mast'), staff: of('staff'), oars: of('oar').length, rail: S.ship.hull.profile.rail_m,
     flag: F.filter((f) => f.kind === 'flag').flatMap((f) => f.pts).map((p) => p[2]),
@@ -423,7 +424,8 @@ def test_an_open_boat_has_a_floor_thwarts_a_staff_and_her_oars(gl_browser, tmp_p
         got = pg.evaluate(OPEN_BOAT)
         assert got["boards"] and len(got["thwarts"]) == number // 2 + 1  # and her stern sheets
         assert got["oars"] == number
-        assert not any(f["sea"] for f in got["boards"] + got["thwarts"])
+        assert not any(f["sea"] for f in got["boards"] + got["thwarts"] + got["lining"])
+        assert {f["at"][1] > 0 for f in got["lining"]} == {True, False}  # both her sides within
         floor = {round(f["at"][2], 3) for f in got["boards"]}
         assert min(floor) > 0.05 and max(floor) < min(z for _x, z in got["rail"])
         assert all(f["at"][2] > max(floor) for f in got["thwarts"])

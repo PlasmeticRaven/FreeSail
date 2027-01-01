@@ -2871,8 +2871,9 @@
 
   // a thwart's height, the share of the way from her boards to her rail; its breadth fore and aft
   // and the stern sheets', shares of her length; how far before his oar a man sits, metres; and
-  // where the hindmost oar, the stern sheets and an eye in them are (judgement)
-  var THWART_RISE = 0.6, THWART_OF_LENGTH = 0.024, SHEETS_OF_LENGTH = 0.07, BEFORE_OAR_M = 0.3;
+  // where the hindmost oar, the stern sheets and an eye in them are
+  // (judgement); and how thick her side is
+  var LINING_M = 0.02, THWART_RISE = 0.6, THWART_OF_LENGTH = 0.024, SHEETS_OF_LENGTH = 0.07, BEFORE_OAR_M = 0.3;
   var SHEETS_FROM_STERN = 0.07, EYE_IN_SHEETS_M = 1.2, SHEETS_BESIDE = 0.45;
 
   /** The middle of a boat's stern sheets along her, metres from amidships. */
@@ -2886,11 +2887,30 @@
     return pairs > 1 ? span * (0.5 - Math.floor(i / 2) / (pairs - 1)) : 0;
   }
 
-  /** An open boat's thwarts and her stern sheets, each a plank from side to side; [] for a ship. */
-  function thwartFigures(hull) {
+  /** An open boat's inside over her boards: her thwarts and her stern sheets, each a plank from
+   *  side to side, and the inner face of her sides from her boards to her rail, `hbAt(x, z)` the
+   *  drawn side's half-breadth; [] for a ship. */
+  function thwartFigures(hull, hbAt) {
     var p = hull.open && drawnProfile(hull);
     if (!p) return [];
     var L = hull.length_waterline_m, n = hull.open.oars || 0, figs = [];
+    var floor = (p.decks_m || {}).upper || [];
+    var xs = floor.length < 2 ? [] : p.rail_m.concat(p.breadth_m, floor)
+      .map(function (q) { return Math.min(Math.max(q[0], floor[0][0]), floor[floor.length - 1][0]); })
+      .sort(function (a, b) { return a - b; });
+    for (var k = 0; k + 1 < xs.length; k++) {
+      if (xs[k + 1] - xs[k] < 1e-6) continue;
+      [1, -1].forEach(function (sign) {
+        var side = function (x, top) {
+          var z = top ? lineAt(p.rail_m, x) : lineAt(floor, x);
+          return v(x, sign * Math.max(hbAt(x, z) - LINING_M, 0), z);
+        };
+        figs.push({
+          kind: "hull", part: "deck", cls: "strip", deck: "lining", outward: v(0, -sign, 0),
+          pts: [side(xs[k]), side(xs[k + 1]), side(xs[k + 1], true), side(xs[k], true)],
+        });
+      });
+    }
     function plank(x, fore) {
       var b = deckAt(p, x), z = b === null ? 0 : b;
       z += THWART_RISE * (lineAt(p.rail_m, x) - z);
@@ -3969,7 +3989,7 @@
         }
       });
 
-    figs.push.apply(figs, thwartFigures(hull));
+    figs.push.apply(figs, thwartFigures(hull, H.hbAt));
 
     // the bottom along the low line where it runs from the stern's cut to the stem's
     for (var c = H.bottom[0]; c < H.bottom[1]; c++) {
