@@ -63,7 +63,7 @@ The reader's four, in Carrick Road with a fair northerly, a minute apart while t
 |---|---|---|
 | `steer SE by S`, `steer SSE` | 146°; "she lays SSE (158°)" | **158°**, one wear; the wear for SE by S belayed |
 | `wear ship`, `steer SE by S` | 67°; "she lays SE by S (146°)" | **146°**; worn by name, then "she lays SE by S (146°) by the helm" |
-| `steer SE by S`, `steer SW`, `steer SE by S` | 225°; "she lays SE by S (146°)", twice | **146°**; the first wear belayed, the second let go: "she lays SE by S (146°)" |
+| `steer SE by S`, `steer SW`, `steer SE by S` | 225°; "she lays SE by S (146°)", twice | **146°**; the first wear belayed, and she is worn for the second, from SW across her stern |
 | `steer SE by S`, `steer SW` | 225°; "she lays SE by S (146°)" | **225°**; "Belayed the wear for SE by S (146°), not begun: she is to steer SW (225°)." |
 
 What counts as a later order: a course by the compass or in points, `keep her full and by`, a word to the wheel, a course shaped, a chase's, a

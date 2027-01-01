@@ -216,7 +216,8 @@ def test_a_tack_that_misses_stays_leaves_her_the_later_course():
     [
         (["steer SE by S", "steer SSE"], 158, 1, ["SSE (158°)"], []),
         (["wear ship", "steer SE by S"], 146, 1, [], [NOT_WANTED]),
-        (["steer SE by S", "steer SW", "steer SE by S"], 146, 0, ["SW (225°)"], [NOT_WANTED]),
+        # (from SW it lies across her stern, and the second wear is wanted)
+        (["steer SE by S", "steer SW", "steer SE by S"], 146, 1, ["SW (225°)"], []),
         (["steer SE by S", "steer SW"], 225, 0, ["SW (225°)"], []),
     ],
 )
