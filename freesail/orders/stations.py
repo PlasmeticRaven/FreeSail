@@ -1295,7 +1295,8 @@ def _keep_word(
     gate 5c's playtests, G17: the words were refused and lost): kept in the station's
     journal and passed to whoever takes it next, in its first sample; the log says so,
     under the speaker's own mark (package 68, R-13: "The captain to the captain" was
-    printed whoever spoke)."""
+    printed whoever spoke). What it takes back of what is held over there for the model that was
+    is ended, and said (package 152: `reports.take_back_held_over`)."""
     from freesail.agents.journal import WORD_KEPT_KIND, journal_of
     from freesail.orders.prompt import world_of
 
@@ -1307,6 +1308,13 @@ def _keep_word(
     if world is None or journals is None:
         raise OrderError(f"There is no {station} at the station; nobody has been stationed there.")
     journal = journal_of(world, station)  # the person's (package 45c)
+    ended = ""
+    last = (getattr(world, "agents", None) or {}).get(station)
+    if last is not None and last.agent.released:
+        from freesail.world import reports
+
+        ended = reports.take_back_held_over(ship, last.agent, words, speaker)
+        ended = f". {ended}" if ended else ""
     if speaker is not None:
         if speaker["station"] == station:
             raise OrderError(f"The {station} tells itself nothing; tell another station.")
@@ -1319,7 +1327,7 @@ def _keep_word(
         return (
             "agent.told",
             f"{who}, {speaker['place']}, to the {station}: {words} (nobody holds the "
-            "station; the words are kept in its journal for whoever takes it)",
+            f"station; the words are kept in its journal for whoever takes it){ended}",
             {"station": station, "words": words, "kept": True, "speaker": speaker["station"]},
         )
     journal.append(
@@ -1328,7 +1336,7 @@ def _keep_word(
     return (
         "agent.told",
         f"The captain to the {station}: {words} (nobody holds the station; the words are kept "
-        "in its journal for whoever takes it)",
+        f"in its journal for whoever takes it){ended}",
         {"station": station, "words": words, "kept": True},
     )
 
@@ -1447,6 +1455,12 @@ def _deck(
             if change.ended or change.less:
                 return "agent.deck", agent.told_no(rest, change), data
         return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
+    if held.released and (bounded := reports.bound_held_over(ship, held, grant, rest)):
+        # nobody is there, and the leave held over for the model that was takes his bound
+        data = {"station": target, "allowed": grant.verb, "words": grant.words}
+        agent.note(f"{bounded} Nobody was at the station.", kind="agent.deck")
+        said = f"Nobody is at the {target}'s station. {bounded}"
+        return "agent.deck", said, data | {"thing": grant.thing}
     if held.has_deck or not agent.station.has_authority:
         _not_his_already(agent, grant, rest)
     return (
@@ -1480,6 +1494,10 @@ def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat
     for name in officers:
         held = _held(agents, name, seat)
         if held is not None and getattr(held.agent, "deck", False):
+            return name
+    for name in officers:  # nobody has it: one whose deck is held over, with nobody there
+        held = _held(agents, name, seat)
+        if held is not None and getattr(held.agent, "deck_held_over", False):
             return name
     return OFFICER
 
