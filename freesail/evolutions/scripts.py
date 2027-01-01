@@ -2376,6 +2376,9 @@ LATEENS_SHIFTED_WORDS = "shifting her lateens round their masts in stays, she is
 # ruling, package 90, A1c), and the tack says nothing of her lateens after it. A tack saved before
 # it has none, and reads as it did.
 STAYS_WARNED = "stays_warned"
+# The tack a person ordered her cast on, and was told she does not lie to (carried fault 617),
+# with the cable she was held at: the same order again there is carried out as it is
+HELD_FOR_THE_TACK = "held_for_the_tack"
 
 
 def tack_wind_kn(ship: Ship) -> float | None:
@@ -14365,6 +14368,8 @@ class GetUnderWayScript(_AnchorScript):
             return
         if self.phase == "loose":
             if self.phase_t >= self.timing_value("loose_s", 240.0) * factor:
+                if not self.fore_and_aft and self._held_for_the_tack(wind):
+                    return
                 tops = _plain_sail_topsails(ship)
                 for sl in tops:
                     if sl.state in (SailState.LOOSED, SailState.FURLED, SailState.IN_THE_GEAR):
@@ -14706,6 +14711,38 @@ class GetUnderWayScript(_AnchorScript):
             round_ = self.swing is None or self.swing.done
             if self.anchor_phase == "done" and round_ and not self.aft_waits:
                 self.finish()
+
+    def _held_for_the_tack(self, wind: Wind) -> bool:
+        """At a short stay, her sails loosed and not yet set: whether she is held there, lying to
+        the tide with the wind `cast_enough_points` or more on the bow that is the other tack's
+        (carried fault 617). Weighed for the tack wanted she makes a long stern-board, towards
+        whatever is astern of her, and pays off on the other after all. With a tack ordered by a
+        person the hands say how she lies and which order casts her so, and wait; the same order
+        again (`again`, `orders.ground_tackle`) does it all the same. For a book, a rule, a pilot,
+        none of whom has a second word to give, or with no tack ordered, she is cast as she lies,
+        and it is said."""
+        rel = units.wrap_pi(float(wind.direction_from) - float(self.ship.dyn.heading))
+        side = "starboard" if rel > 0 else "larboard"
+        if side == self.tack or units.rad_to_points(abs(rel)) < self.timing_value(
+            "cast_enough_points", 4.0
+        ):
+            return False
+        lies = f"she lies to the tide with the wind {_points_off_words(abs(rel))} on the {side} bow"
+        if self.params.get("again"):
+            return False
+        if self.params.get("by_hand"):
+            self.anchor.heaving = False
+            self.ship.extra[HELD_FOR_THE_TACK] = (self.tack, self.anchor.scope_m)
+            self.fail(
+                f"{lies}, and would drive astern before she cast on the {self.tack}; she is held "
+                f"at a short stay. 'Get under way on the {side} tack' casts her as she lies; the "
+                f"same order given again casts her for the {self.tack} all the same"
+            )
+            return True
+        self.tack = side
+        self.sign = 1.0 if side == "starboard" else -1.0
+        self.note(f"{_cap(lies)}, and is cast on that tack.")
+        return False
 
     def _fill_aft_when_she_has_way(self) -> None:
         """Her after yards braced up and her after sail set once her head yards are round and she

@@ -116,3 +116,74 @@ def test_in_a_light_air_they_are_filled_after_ten_minutes_all_the_same():
     done = _until(world, "Brace up the after yards, set the spanker.", 900)
     assert done - cast in range(595, 606)
     _until(world, "Under way on the starboard tack", 120)
+
+
+# -- a tack the tide has not cast her on (carried fault 617) -----------------------------
+
+OTHER = "get under way on the starboard tack and steer NNE"
+LIES = "he lies to the tide with the wind six points on the larboard bow"
+
+
+def _said(world, words):
+    return [e for e in world.log if words in e.text]
+
+
+def _has_water(world, minutes=40):
+    world.run(minutes * 60)
+    assert not world.ground.aground, world.log[-1].text
+    return True
+
+
+def test_a_tack_she_does_not_lie_to_is_told_and_she_is_held_at_a_short_stay():
+    """Ceuta, the wind at north and the stream holding her head to the east: weighed for the
+    starboard tack she made a stern-board of five minutes and struck 350 metres off, having paid
+    off on the larboard after all."""
+    world = _at_anchor("ceuta", "frigate-36", 0.0)
+    world.submit(OTHER)
+    _until(world, LIES, 2000)
+    (held,) = [e for e in world.log if e.kind == "evolution.failed"]
+    assert "she is held at a short stay" in held.text
+    assert "'Get under way on the larboard tack' casts her as she lies" in held.text
+    assert "the same order given again casts her for the starboard all the same" in held.text
+    # left there she neither drags nor swings ashore, and no anchor is aweigh
+    assert _has_water(world) and not _said(world, "is aweigh") and not _said(world, "drag")
+    # and the order the line names takes her out
+    world.submit("get under way on the larboard tack and steer NNE")
+    assert _has_water(world) and _said(world, "Under way on the larboard tack")
+
+
+def test_the_same_order_given_again_is_carried_out():
+    world = _at_anchor("ceuta", "frigate-36", 0.0)
+    world.submit(OTHER)
+    _until(world, LIES, 2000)
+    world.submit(OTHER)
+    _until(world, "is aweigh", 1200)
+    assert len([e for e in world.log if e.kind == "evolution.failed"]) == 1
+    _until(world, "She would not cast on the starboard tack", 900)  # as she was told
+
+
+@pytest.mark.parametrize(
+    "order, actor",
+    [
+        (OTHER, "standing order 'weigh'"),
+        (OTHER, "standing order 'the pilot'"),
+        (OTHER, "captain's rule 'in port'"),
+        ("get under way and steer NNE", "captain"),
+    ],
+)
+def test_a_book_a_pilot_a_rule_and_no_tack_are_cast_as_she_lies(order, actor):
+    """None of them has a second word to give, and a ship held for one would lie there for good."""
+    world = _at_anchor("ceuta", "frigate-36", 0.0)
+    world.submit(order, actor=actor)
+    _until(world, f"{LIES}, and is cast on that tack.", 2000)
+    assert _has_water(world) and _said(world, "Under way on the larboard tack")
+    assert not [e for e in world.log if e.kind == "evolution.failed"]
+
+
+def test_she_is_not_held_where_she_lies_to_the_tack_ordered_nor_head_to_wind():
+    """The tack she lies to; and no stream to speak of, the wind ahead: as they were."""
+    for port, wind, order in (("ceuta", 0.0, LARBOARD), ("falmouth", 225.0, STARBOARD)):
+        world = _at_anchor(port, "frigate-36", wind)
+        world.submit(order)
+        _until(world, "is aweigh", 3000)
+        assert not _said(world, "he lies to the tide")

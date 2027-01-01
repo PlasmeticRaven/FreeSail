@@ -210,6 +210,22 @@ def _refuse_unless_carried(ship: Any, name: str | None) -> None:
     raise OrderError(f"she carries {what}; her anchors are {tackle.names_words()}")
 
 
+def _tack_by_hand(ship: Any, tack: str) -> dict[str, Any]:
+    """What a tack to cast on carries where a person names it, and no book, rule or pilot: that
+    one did (`by_hand`), and `again` where the hands hold her at a short stay for that very order
+    (`GetUnderWayScript._held_for_the_tack`, carried fault 617)."""
+    from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
+    from freesail.evolutions.scripts import HELD_FOR_THE_TACK
+
+    extra = getattr(ship, "extra", None) or {}
+    if str(extra.get(ORDER_ACTOR) or "captain").startswith(RULE_ACTOR_PREFIXES):
+        return {}
+    held, scope = extra.pop(HELD_FOR_THE_TACK, None) or ("", 0.0)
+    riding = ground_tackle(ship).riding_by()
+    there = riding is not None and abs(riding.scope_m - scope) < 1.0
+    return {"by_hand": True} | ({"again": True} if held == tack and there else {})
+
+
 def execute(ship: Any, order: Order) -> Result:
     """Carry out a ground-tackle order. The verb is the vocabulary's key."""
     verb = order.verb
@@ -329,6 +345,7 @@ def execute(ship: Any, order: Order) -> Result:
         m = _TACK_RE.search(low)
         if m:
             params["tack"] = "larboard" if m.group(1) == "port" else m.group(1)
+            params |= _tack_by_hand(ship, params["tack"])
             low = low[: m.start()] + " " + low[m.end() :]
         c = _COURSE_RE.search(low)
         if c:
