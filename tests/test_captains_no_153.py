@@ -400,3 +400,17 @@ def test_what_is_another_thing_is_not_forbidden_with_it(no, then):
     w, _h = _seated(*WHOLE)
     w.submit(f"tell the officer do not {no}")
     assert "the captain has said no to it" not in _gives(w, then)
+
+
+@pytest.mark.parametrize("no", ["no", "do not call the captain"])
+def test_to_call_the_captain_is_never_forbidden(no):
+    """The officer's reader, 1 January 2027: "May I call the captain?", "no", and he could not be
+    called, whatever the danger."""
+    w, h = _seated(*WHOLE)
+    _asks(w, "may I call the captain, sir?")
+    told = w.submit(f"tell the officer {no}").text
+    assert not h.agent.forbidden and "is not to" not in told
+    w.submit("go below")
+    w.run(60)
+    said = _gives(w, "call the captain: breakers ahead")
+    assert "sends for the captain: breakers ahead" in said, said

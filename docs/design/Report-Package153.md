@@ -357,6 +357,8 @@ With it, the reader's should: where an older closing held the deck over for two 
 
 Judged apart, each asked and answered by itself: to tack and to wear; a course by `steer`, by points, or by `shape a course`; to reef and to take in; to clear for action and to beat to quarters; `make all sail` and one sail of it; `give chase` and `engage`; `lay her aboard` and `grapple her`; to back any other topsail. So a no to "may I set the royals?" does not stop `make all sail`, which sets them: it is another order, and the captain may say no to it.
 
+To call the captain is never forbidden: "May I call the captain?", "no", had shut it whatever the danger (the same reader's should).
+
 ## What is in the bundle, and what ran
 
 By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622, 623 and 572 are one hash. What ran on it is told to the lead with its name.

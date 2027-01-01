@@ -1831,6 +1831,8 @@ def _forbid(ship: Any, agent: Any, orders: Any) -> str:
     the general authority, or by name, "no" forbade nothing and nobody was told."""
     from freesail.agents import tools
 
+    # to call the captain is never shut: with breakers ahead, he would sleep on by his own word
+    orders = [x for x in orders if not re.search(r"\bcall the captain\b", x.lower())]
     name = str(agent.station.name)
     his = [x for x in orders if tools.may_give(_hull_of(ship), name, x)]
     agent.forbidden = [*(x for x in _forbidden(agent) if x not in orders), *orders]
