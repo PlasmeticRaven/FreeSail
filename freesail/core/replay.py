@@ -2800,7 +2800,17 @@ def _parting_words(
             ship = _the(name) if name else "another ship"
             if hull is not None:
                 ship = _ship_name(world, str(f["ship"]), hull)
-            if hull is not None:
+            from freesail.world.hulls import gone as gone_from_the_sea
+
+            if hull is not None and gone_from_the_sea(hull):
+                # the game's first hull, kept and gone (carried fault 583): a save of a build
+                # from before it may have him aboard her after she sank
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, after she had gone "
+                    "down: she is gone in this one, and a ship gone takes nobody aboard. What "
+                    "you ordered there is given to the boat or the ship you are in instead"
+                )
+            elif hull is not None:
                 f["why"] = (
                     f"in the game as it was played you were with {ship}, and in the replay you "
                     "were not. You are kept where the save has you, and what you "

@@ -1,0 +1,146 @@
+"""The game's first hull that founders GOES, and the game goes on in the boat (package 151;
+carried fault 583; the owner's first check of 1 January 2027; the lead's ruling, piece (a)).
+
+She was "never given up": her captain in her launch was told nothing, pulled back, and was
+hoisted in to a ship gone down, who then made sail. Now she is marked gone by ONE question
+(`world.hulls.gone`), her people discharged as any ship's are, her boat a boat of no ship
+(carried fault 584), and whoever asks for her by her id is told there is none
+(`movement.hull_of`). Her OBJECT is kept, in `World.hulls` and out of sight: it holds the sea's
+list, the save's first block and the director's station (taking it out is carried fault 607).
+
+Her end is the game's own (`Water._founder`), at a tick, in the game and in each replay of it
+(`tests/test_ship_lost_in_the_replay._founders`), so that the three roads meet it.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from freesail.core import replay
+from freesail.world import boats as B
+from freesail.world.hulls import gone
+from freesail.world.knowledge import players_person
+from freesail.world.movement import boat_commander, hull_of
+from tests.test_clock_fault import ROADS
+from tests.test_crews import hove_to_world
+from tests.test_ship_lost_in_the_replay import _founders, _loaded, _saved
+
+AWAY, SUNK, END = 80, 200, 600
+
+
+def _in_her_launch(m):
+    """The captain goes to the boat and pulls away; his ship goes down behind him."""
+    w = hove_to_world()
+    _founders(m, at=SUNK)
+    w.run(AWAY - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(END - w.clock.tick)
+    return w
+
+
+def _stands(w) -> dict:
+    """Where the game stands after her end, in states and in the words said of it."""
+    first, him = w.first_hull, players_person(w)
+    boat = w.own
+    return {
+        "first gone": gone(first),
+        "first kept": w.hulls.get(str(first.id)) is first,
+        "by her id": hull_of(w, str(first.id)) is None,
+        "followed": str(w.followed),
+        "he is in": str(him.hull) if him is not None else None,
+        "is a boat": B.is_boat(boat),
+        "her ship": B.ship_of(w, boat) is None,
+        "has her": boat_commander(w, boat) if B.is_boat(boat) else "",
+        "told": [e.text for e in boat.log if e.kind == "boat.ship_gone"],
+        "as an enemy": [e.text for h in w.hulls.values() for e in h.log if "enemy_sunk" in e.kind],
+        "tick": int(w.clock.tick),
+    }
+
+
+def test_583_his_ship_founders_behind_him_and_the_captain_has_her_launch(monkeypatch):
+    w = _in_her_launch(monkeypatch)
+    got = _stands(w)
+    him = players_person(w)
+    assert got["first gone"] and got["first kept"] and got["by her id"]
+    assert got["is a boat"] and got["her ship"] and got["has her"] == him.name
+    assert got["he is in"] == got["followed"] == str(w.own.id)
+    assert len(got["told"]) == 1 and got["told"][0].startswith(
+        "The Amazon has gone down. This is the Amazon's launch, a boat of no ship now"
+    ), got["told"]
+    assert f"{him.name} has her" in got["told"][0]
+    assert got["as an enemy"] == []  # carried fault 628: his own ship is no stranger's
+    # the orders that meant his ship say she is gone, and the boat is his to take anywhere
+    refused = w.submit("come alongside")
+    assert refused.kind == "order.rejected" and "The Amazon is gone" in refused.text, refused.text
+    assert "Helm ordered" in w.submit("steer east").text
+    here = w.own.position
+    w.run(120)
+    assert w.own.position != here and str(w.first_hull.id) in w.hulls
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_583_the_three_roads_come_to_the_one_game_in_her_launch(road, tmp_path, monkeypatch):
+    """Saved in her launch four hundred seconds after she went down; read back by the checkpoint
+    and replayed by the transcript and by the acts, her end the replay's own at the same tick:
+    the same boat, the same man has her, told once in the same words."""
+    w = _in_her_launch(monkeypatch)
+    want = _stands(w)
+    assert want["first gone"] and want["has her"]
+    copy, report = _loaded(_saved(w), tmp_path, road)
+    assert _stands(copy) == want
+    assert not any("went down in the replay" in ln for ln in report.words), report.words
+
+
+def test_583_a_checkpoint_in_her_launch_reads_back_the_same(tmp_path, monkeypatch):
+    w = _in_her_launch(monkeypatch)
+    copy = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "gone.ckpt"))[1]
+    assert _stands(copy) == _stands(w)
+    copy.run(60)
+    assert gone(copy.first_hull) and B.ship_of(copy, copy.own) is None
+
+
+def _an_older_game(m):
+    """A game as a build from before it played it: she foundered and "never went", and the
+    captain in her launch came alongside and was hoisted in. The save."""
+    import pytest as _pytest
+
+    from freesail.world import crews, hulls
+
+    _founders(m, at=SUNK)
+    with _pytest.MonkeyPatch.context() as old:
+        old.setattr(hulls, "gone", lambda hull: False)
+        release = crews.release_done
+
+        def never_marked(world):
+            first = world.__dict__.get("_own")
+            first.__dict__[hulls.GONE] = True  # (so that this build's branch does nothing)
+            try:
+                release(world)
+            finally:
+                first.__dict__.pop(hulls.GONE, None)
+
+        old.setattr(crews, "release_done", never_marked)
+        w = hove_to_world()
+        w.run(AWAY - w.clock.tick)
+        for words in ("go to the boat", "out oars", "give way", "steer north"):
+            assert w.submit(words).kind != "order.rejected", words
+        w.run(2 * SUNK - w.clock.tick)
+        assert "she is hoisted in" in w.submit("come alongside").text
+        w.run(1200)
+        assert str(w.followed) == str(w.first_hull.id) and len(w.hulls) == 1  # hoisted in
+        return _saved(w)
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_583_a_save_from_before_it_opens_and_the_load_says_where_he_is(road, tmp_path, monkeypatch):
+    """The lead's condition 4: an older save in which she had foundered and the captain was
+    hoisted in to her again. It is not refused: the replay loses her at the same tick, he is
+    left in her launch where this game has him, and the load says so in its own words, once."""
+    d = _an_older_game(monkeypatch)
+    got, report = _loaded(d, tmp_path, road)
+    assert gone(got.first_hull) and B.is_boat(got.own) and B.ship_of(got, got.own) is None
+    assert str(players_person(got).hull) == str(got.followed) == str(got.own.id)
+    said = [ln for ln in report.words if "after she had gone down" in ln]
+    assert len(said) == 1 and "a ship gone takes nobody aboard" in said[0], report.words
+    assert "you were aboard the Amazon in the game as it was played" in said[0]

@@ -756,8 +756,21 @@ def release_done(world: World) -> None:
         if crew is None or not v.done:
             continue
         if first is not None and crew is first:
-            # the game's first hull is never given up (package 60, the design's §4.2): she
-            # keeps the sea and the save's first block; her body done, her hull stays
+            # THE GAME'S FIRST HULL GOES LIKE ANY OTHER, BUT HER OBJECT IS KEPT (carried fault
+            # 583; the lead's ruling of 1 January 2027, piece (a)): she holds the sea's list
+            # and the save's first block and the director's station, so she is not dropped
+            # from `World.hulls`; she is MARKED gone (`hulls.gone`), once, her people
+            # discharged as any ship's are and her boat a boat of no ship, and everything
+            # that asks whether she is afloat is told no. (Before: she was never given up,
+            # and a captain in her launch pulled back and was hoisted in to a ship gone down.)
+            from freesail.world.hulls import GONE, gone
+
+            if not gone(crew):
+                master_ours_again(world, v)
+                people = getattr(crew, "people", None)
+                if people is not None and hasattr(people, "discharge"):
+                    people.discharge()
+                crew.__dict__[GONE] = True
             continue
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
         people = getattr(crew, "people", None)

@@ -118,7 +118,13 @@ def is_boat(hull: Any) -> bool:
 def ship_of(world: Any, boat_hull: Any) -> Any:
     """The hull of the ship a boat belongs to; None for a hull that is no ship's boat."""
     sid = boat_hull.__dict__.get("boat_of") if hasattr(boat_hull, "__dict__") else None
-    return (getattr(world, "hulls", None) or {}).get(str(sid)) if sid else None
+    ship = (getattr(world, "hulls", None) or {}).get(str(sid)) if sid else None
+    if ship is not None:
+        from freesail.world.hulls import gone
+
+        if gone(ship):
+            return None  # the game's first hull gone from the sea: a boat of no ship
+    return ship
 
 
 def manned_hull(world: Any, ship_hull: Any) -> Any:
