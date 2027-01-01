@@ -1092,7 +1092,9 @@ COMMAND_LINE_SEAT_BRIEF = (
     "fresh session of that agent for the seat, and gives it the game's bridge as a tool server. "
     "The same grant and the same budgets apply, and such a seat costs the owner too. It is "
     "given only to a model whose consent is on record already; a session that cannot join "
-    "is told to you, and the seat is then yours to unseat before you try again. The "
+    "is told to you, and the seat is then yours to unseat before you try again. "
+    "A seat whose session is gone, by a reload or a drop, is started again by 'seat again: "
+    "<its station>', with no seat of the voyage counted. The "
     "owner's grant allows {at_once} model seats at a time and {voyage} over this voyage, "
     "for these models, each by its exact name: {models}."
 )
@@ -1164,7 +1166,9 @@ SECOND_COMMAND_LINE_SEAT_BRIEF = (
     "consent conversation, and then that it is admitted or that it is not; if the model asks "
     "the owner something, the seat waits for the owner. A model whose record is a no is "
     "refused. A session that cannot join is told to you, and the seat is then yours to unseat "
-    "before you try again. The owner's grant allows {at_once} model seats at a time and "
+    "before you try again. A seat whose session is gone, by a reload or a drop, is started "
+    "again by 'seat again: <its station>', with no seat of the voyage counted. The owner's "
+    "grant allows {at_once} model seats at a time and "
     "{voyage} over this voyage, for these models, each by its exact name: {models}."
 )
 
@@ -1574,6 +1578,33 @@ _SEAT_DOORS: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
 _SEAT_MODEL = re.compile(r"^seat:\s*(?P<model>.+?)\s+as\s+", re.I)
 
 
+# The desk that gives a station its last word before the director stands it down (carried
+# fault 519), by the World it serves: `ask(world, order, by)` returns the words for the
+# director where it has held the order back and will give it itself, else None. A World with
+# none (the console, a replay) stands the station down at the order, as before.
+_LAST_WORDS: weakref.WeakKeyDictionary[Any, Any] = weakref.WeakKeyDictionary()
+
+# What the director is told of an `unseat` with no reason (the station is told the reason).
+UNSEAT_WANTS_REASON = (
+    "an unseat wants its reason, which the station is told as it is stood down: say 'unseat: "
+    "<the station or the ship>, <the reason>'"
+)
+# What the director is told where its order is held back for the station's last word.
+LAST_WORD_FIRST_WORDS = (
+    "Held for the station's last word: it is told that you are standing it down, and why, and "
+    "may write in its journal first. The clock is held meanwhile. The order is given when it "
+    "has had its last word, two minutes at most, and you are told then what it did."
+)
+
+
+def set_last_words(world: Any, ask: Any) -> None:
+    """The desk's asking of a last word for this World's stations (None takes it away)."""
+    if ask is None:
+        _LAST_WORDS.pop(world_of(world), None)
+    else:
+        _LAST_WORDS[world_of(world)] = ask
+
+
 def set_seat_doors(world: Any, doors: Any) -> None:
     """The harbour that starts the seats' doors for this World (None takes it away)."""
     if doors is None:
@@ -1594,10 +1625,30 @@ def uncallable_seat(world: Any, text: str) -> str | None:
     the settings' model's name reaches no log. A seat asked through a command-line agent
     (package 148) is refused here where no harbour is beside the World, the owner has not
     enabled such seats, or the agent's program is not found."""
-    from freesail.world.seats import _SEAT
+    from freesail.world.seats import _AGAIN, _SEAT, again_of
 
     doors = _SEAT_DOORS.get(world_of(world))
     order = " ".join(str(text).split())
+    again = _AGAIN.fullmatch(order)
+    if again is not None:
+        # a seat's session started again (carried fault 526): asked of the harbour as the
+        # seat's own order was, and refused where the session it would replace still runs
+        try:
+            key, seat, held, _target = again_of(world, again.group("who").strip().strip('"'))
+        except Exception:  # noqa: BLE001  (the World's own refusal follows, in its words)
+            return None
+        if not seat.get("door"):
+            return None
+        if doors is None:
+            return "a seat through a command-line agent needs a running harbour"
+        asked = getattr(
+            doors, "claude_seat_refusal" if seat["door"] == "claude" else "codex_seat_refusal", None
+        )
+        refused = asked() if asked is not None else "this harbour starts no seat at that door"
+        running = getattr(doors, "seat_session_running", None)
+        if not refused and held and running is not None and running(key):
+            return "the seat's session is running, and no second is started beside it"
+        return refused
     seat_order = _SEAT.fullmatch(order)
     if seat_order is not None and seat_order.group("door"):
         if doors is None:
@@ -1731,6 +1782,15 @@ def _read(
             or world_orders.answers_a_hail(world, order.text, QUESTION_BOUND_S)
         )
     )
+    if order.channel == "unseat" and not _replaying(world):
+        # the director's stand-down says why (carried fault 519): the station is told it. (A
+        # replay repeats what the save holds, and the owner's own `world: unseat:` is not
+        # this door's.)
+        from freesail.world.seats import _UNSEAT
+
+        m = _UNSEAT.match(order.text)
+        if m is not None and not (m.group("note") or "").strip():
+            return _stopped(MALFORMED, UNSEAT_WANTS_REASON, order, free=free)
     uncallable = None
     if order.channel == "seat" and not _replaying(world):
         uncallable = uncallable_seat(world, order.text)
@@ -1913,6 +1973,21 @@ def direct(world: Any, text: str, by: str = "", road: str = ACT) -> str:
             f"Doubted, not performed: {doubted}. {world_orders.REENTER_WORDS} (Enter the "
             f"order as '{order.text} [reason: ...]'.)"
         )
+    if order.channel == "unseat":
+        # the station's last word first (carried fault 519): where the desk can tell it, the
+        # order is held back, and given by the desk when the station has had its word; a
+        # replay gives it where the save's own input does, not where the director said it
+        if _replaying(world):
+            held = getattr(world_of(world), "replayed_after_last_word", None) or ()
+            if road == ACT and (int(world.clock.tick), text) in held:
+                return LAST_WORD_FIRST_WORDS
+        else:
+            ask = _LAST_WORDS.get(world_of(world))
+            if ask is not None and ask(world, text, by):
+                inputs = getattr(world, "inputs", None)
+                if road == INPUT and inputs and inputs[-1].get("director_order") == text:
+                    inputs.pop()  # nothing given yet: the desk's own input gives it
+                return LAST_WORD_FIRST_WORDS
     if road == ACT:
         e = world.world_order(order.text, source=SOURCE)
     else:
@@ -2195,6 +2270,58 @@ QUESTION_BOUND_S = A_GLASS_S
 # at five knots two ships on passing courses lie within the trumpet's four cables, eight cables of
 # her way, some ten minutes, so that one meeting is one talk).
 TALK_S = 600
+
+
+# What the director is told of an order of its own that was waiting for a station's last
+# word when the game was saved, when that game is read again (nothing waits in a game just
+# read: no desk holds it).
+WAITS_NO_MORE_WORDS = (
+    "Your order '{order}' was held for the station's last word when this game was saved. It "
+    "waits no more, and nothing of it was given: say it again if you still mean it."
+)
+
+
+def waits_no_more(world: Any) -> list[str]:
+    """A game has been read from a save: every order of the director's that was still waiting
+    for a station's last word when it was saved (the desk's mark, with no entry after it that
+    gave it or let it go) waits no more. Each is closed in the save's own record, so that it
+    is told once, and the director is told (`told_it_waits_no_more`). The orders so closed.
+    Called by whoever reads a game from a save to be played on, as `seats.left_unattended`."""
+    inputs = getattr(world, "inputs", None) or []
+    still: dict[tuple[int, str], dict[str, Any]] = {}
+    for e in inputs:
+        if "after_last_word" not in e:
+            continue
+        at = (int(e.get("said", e.get("tick")) or 0), str(e["after_last_word"]))
+        if e.get("waits"):
+            still[at] = e
+        else:
+            still.pop(at, None)
+    out = []
+    for (said, order), mark in still.items():
+        entry = {"tick": world.clock.tick, "after_last_word": order, "not_given": True}
+        entry |= {"at_load": True, "said": said}
+        entry |= {"by": mark["by"]} if mark.get("by") else {}
+        inputs.append(entry)
+        told_it_waits_no_more(world, entry)
+        out.append(order)
+    return out
+
+
+def told_it_waits_no_more(world: Any, entry: dict[str, Any]) -> None:
+    """The director's log and the seated director's next sample say that the order waits no
+    more; a replay says it again in its place (`core.replay`)."""
+    order = str(entry.get("after_last_word") or "")
+    log_of(world).append(
+        director_hull(world),
+        f"Held when the game was saved, and not given: {order}",
+        kind="director.unperformed",
+        by=str(entry.get("by") or ""),
+    )
+    held = seated(world)
+    notices = getattr(getattr(held, "agent", None), "notices", None)
+    if isinstance(notices, list):
+        notices.append(WAITS_NO_MORE_WORDS.format(order=order))
 
 
 def seated(world: Any) -> Any:

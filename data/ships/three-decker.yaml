@@ -5536,6 +5536,7 @@ boats:
   oars: 10
   crew: 11
   tons: 2.1
+  file: data/ships/boat-launch-31.yaml
 # A second launch of the same, a first rate's (Con-D §7, JUDGEMENT).
 - id: second_launch
   kind: launch
@@ -5544,6 +5545,7 @@ boats:
   oars: 10
   crew: 11
   tons: 2.1
+  file: data/ships/boat-launch-31.yaml
 # The barge of 32 ft, the 74's (judgement for hers).
 - id: barge
   kind: barge
@@ -5552,6 +5554,7 @@ boats:
   oars: 10
   crew: 11
   tons: 1.7
+  file: data/ships/boat-barge-32.yaml
 # The pinnace of 28 ft, the 74's.
 - id: pinnace
   kind: pinnace
@@ -5560,6 +5563,7 @@ boats:
   oars: 8
   crew: 9
   tons: 1.2
+  file: data/ships/boat-pinnace-28.yaml
 # The first of two cutters of 25 ft.
 - id: first_cutter
   kind: cutter
@@ -5568,6 +5572,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The second cutter of 25 ft.
 - id: second_cutter
   kind: cutter
@@ -5576,6 +5581,7 @@ boats:
   oars: 8
   crew: 9
   tons: 0.6
+  file: data/ships/boat-cutter-25.yaml
 # The small cutter of 18 ft, the boat at the stern davits (judgement in the place).
 - id: small_cutter
   kind: cutter
@@ -5584,3 +5590,4 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-cutter-18.yaml

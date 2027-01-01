@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 10:21 UTC (NUDGE 978 IS TO YOU: 613's pins on Linux: 22 passed, FOUR MOVED, the E lines whole (the cruise's pilot left 11,040 for 10,980; the stranger 107,784 for 108,093; truth 77's cruise 2,303 lines for 2,194; Bona's scope 50.7 under its floor of 52.5); your one hash for the boats 2830b4666 is the right shape: name it when its shards are green; readers the play reader and player A, as you say; 625 numbered. NUDGE 977: rule 12.) Nudge number: 978.
+Latest note: 2027-01-01, 17:11 UTC (NUDGE 1038 IS TO YOU: your three answers are taken: ddc4675d6 goes alone, named when GitHub is green; the tow's and the sunk ship's successor is named on the forty banks and not before; `go ashore` from a boat at the quay is a hash of its own, yours, above package 151's followed hull. NUDGE 1037: the play reader's two musts; the sweeps' new must.) Nudge number: 1038.

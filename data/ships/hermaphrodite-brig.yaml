@@ -1875,6 +1875,7 @@ boats:
   oars: 6
   crew: 7
   tons: 0.7
+  file: data/ships/boat-long-boat-22.yaml
 # The yawl at the stern (judgement: Reed's modern model shows a boat there, Winfield pp. 335-336's photograph, for the eye only; Falconer, YAWL), as the privateer schooner's.
 - id: yawl
   kind: yawl
@@ -1883,3 +1884,4 @@ boats:
   oars: 6
   crew: 7
   tons: 0.2
+  file: data/ships/boat-yawl-18.yaml
