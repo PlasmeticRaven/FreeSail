@@ -749,10 +749,12 @@ def demote(world: World, vessel: Any) -> None:
 
 def _stations_end_with_her(world: World, crew: Any) -> None:
     """The stations held aboard the game's first hull when she is gone end with her, as a
-    station ends with a death: the holder told in words, the station stood down by the world
-    with the reason. All but the director's, which is of no ship and goes on
-    (`Vessels._director_in_a_hull_gone`). Her hull is kept and has no second of her own, so a
-    station left held in her was never sampled again and never told (carried fault 583)."""
+    station ends with a death: the station stood down by the world with the reason, which
+    the release's line says at every door ("The station is released: stood down by the world:
+    the <ship> has gone down." or "... is gone from the sea."). All but the director's, which
+    is of no ship and goes on (`Vessels._director_in_a_hull_gone`). Her hull is kept and has
+    no second of her own, so a station left held in her was never sampled again and never told
+    (carried fault 583)."""
     from freesail.agents.agent import DIRECTOR
 
     name = str(getattr(getattr(crew, "ship", None), "name", "") or "ship")
@@ -763,9 +765,9 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
             agent = getattr(holder, "agent", None)
             if station == DIRECTOR or agent is None or getattr(agent, "released", False):
                 continue
-            agent.notices.append(
-                f"The {name} {how}. Your station was aboard her, and ends with her."
-            )
+            # (No sentence is put among its notices: a released station is not sampled again,
+            # and notices are read at a sample, so it was never read. What a model is told is
+            # the release's own line at its door, which gives this reason.)
             try:
                 holder.stand_down(f"the {name} {how}", by="the world")
             except Exception:  # noqa: BLE001  (a station already released)
