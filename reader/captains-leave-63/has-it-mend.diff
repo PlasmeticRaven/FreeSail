@@ -1,0 +1,15 @@
+diff --git a/freesail/world/reports.py b/freesail/world/reports.py
+index 703c52019..20173077e 100644
+--- a/freesail/world/reports.py
++++ b/freesail/world/reports.py
+@@ -1536,6 +1536,10 @@ def _no_leave_by_a_yes(ship: Any, agent: Any, words: str, speaker: Any) -> str:
+     ):
+         return ""  # his yes is to something else that was said, or a while after a report
+     name = agent.station.name
++    from freesail.agents.tools import judge
++
++    if not judge(_hull_of(ship), name, order)[1]:
++        return ""  # he may give it already, by his authority or a leave that stands
+     who = str(getattr(agent.station, "person", "") or f"the {name}")
+     agent.notices.append(
+         f"The captain's yes gives you no leave to {order}: your last words to the captain {why}. "
