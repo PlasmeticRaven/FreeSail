@@ -1,0 +1,1 @@
+Scripts of reading 43 (carried fault 630 at a51a9d7ca). SCRATCH holds b1 (that tree). fig45: grip and boats, ship by ship. off45 judge: the two judgements and the wind; off45 field: places and hours. str45: the stream turned about.
