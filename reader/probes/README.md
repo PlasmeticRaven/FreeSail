@@ -45,5 +45,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p46` | verdict 45: the drawn roll beside the engine's | `roll.py`, five ships in eleven seas, both trees; `scan.py`, wind seas from 0.6 to 3 m and the words for each; `page.py`, the page at anchor, in no sea and in a swell |
 | `p47` | the note on the roll's period | `period.py`, the drawn period and size of swings, four ships, four seas, both trees; `lull.py`, groups and lulls; `live.py`, the page at 1x, 10x and 60x by the wall's clock |
 | `p48` | verdict 46: the browser probe | `late.py` with `late.yaml` and `one.yaml`, a plan of one line played by either probe |
+| `p49` | verdict 47: the roll at her own pace, and fault 333 | `bar.py`, pace and size, four ships, thirteen seas; `views.py`, each view at 1x in the calm; `heave.py`, her rise and fall; `rolls.py`, the guns' named roll; `hers.py`, another ship's smoke, flash and lanterns; `same.py`, two pages, a save, and 1x to 60x; `model.py`, the model's picture beside the page |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
