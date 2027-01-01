@@ -1,0 +1,21 @@
+goto /harbour
+wait 6
+press begin
+wait 2
+show #b-save
+click #btn-b-save
+wait 15
+show #b-words
+goto /
+wait 3
+where am I
+go
+speed 60
+wait 12
+where am I
+shot reopened
+goto /harbour
+press settings
+wait 2
+shot settings
+show main

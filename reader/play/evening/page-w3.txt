@@ -1,0 +1,35 @@
+goto /harbour
+wait 6
+press game
+pick #s-scenario = The naval cruise
+show #s-says
+click #btn-start
+wait 6
+show #start-words
+click #btn-start-sure
+wait 14
+goto /
+wait 3
+shot n1
+the port
+tick 600
+wait 12
+go to the boat
+wait 4
+where am I
+shot nboat
+give way
+pull for the quay
+go
+speed 30
+wait 20
+where am I
+in sight
+come aboard
+wait 25
+where am I
+hold
+the boat
+send the boat ashore
+save evening two
+send the boat ashore for the purser

@@ -1,0 +1,15 @@
+--scenario data/scenarios/tender.yaml
+tick 300
+world: aboard: the boat stove
+tick 60
+send the boat ashore
+send the boat to the Raven with Mr Pearce
+tick 600
+where is Mr Pearce
+the boat
+tick 1200
+the boat
+hoist out the boat
+go to the boat
+cut the boat adrift
+send the boat ashore with Mr Ward

@@ -1,0 +1,19 @@
+--scenario data/scenarios/merchant-passage.yaml
+set the foresail and the jib
+set plain sail
+weigh anchor
+tick 7200
+where am I
+state
+tick 14400
+state
+tick 14400
+state
+tick 14400
+state
+save @SAVES@/d1.json
+tick 14400
+state
+tick 14400
+state
+muster

@@ -1,0 +1,5 @@
+goto /
+wait 4
+tick 120
+wait 5
+where am I

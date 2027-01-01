@@ -1,0 +1,16 @@
+--scenario data/scenarios/tender.yaml
+tick 300
+send the boat to the Raven with Mr Pearce
+tick 900
+where is Mr Pearce
+send the boat to the Raven for Mr Pearce
+tick 200
+world: aboard: the boat swamped
+tick 600
+where is Mr Pearce
+send the boat to the Raven for Mr Pearce
+muster
+the people
+hail the Raven
+tick 600
+state

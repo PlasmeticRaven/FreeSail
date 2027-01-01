@@ -1,0 +1,14 @@
+--scenario data/scenarios/naval-cruise.yaml
+tick 21600
+state
+tick 21600
+state
+tick 21600
+state
+save @SAVES@/d2.json
+tick 21600
+state
+muster
+chase the brig
+tick 7200
+state

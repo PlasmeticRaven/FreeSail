@@ -1,0 +1,13 @@
+goto /harbour
+wait 14
+press begin
+wait 1
+click #btn-b-save
+wait 14
+goto /
+wait 4
+where am I
+speed 30
+go
+wait 15
+where am I

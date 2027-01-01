@@ -1,0 +1,23 @@
+--scenario data/scenarios/tender.yaml
+tick 300
+send the boat to the Raven with Mr Pearce and Mr Ward
+tick 200
+where is Mr Pearce
+world: aboard: the boat swamped
+tick 10
+the boat
+where is Mr Pearce
+where is the first lieutenant
+muster
+the people
+the butcher's bill
+send for Mr Pearce
+tell Mr Pearce to come aft
+go to the boat
+save @SAVES@/b3.json
+replay @SAVES@/b3.json
+where is Mr Pearce
+muster
+tick 1200
+demand a boat of the yard
+the log

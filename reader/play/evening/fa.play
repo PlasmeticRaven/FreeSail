@@ -1,0 +1,29 @@
+--scenario data/scenarios/first-action.yaml
+beat to quarters
+tick 300
+the enemy
+the range
+chase the cutter
+tick 900
+the enemy
+cast loose the guns
+engage her to starboard
+tick 600
+fire as they bear
+tick 900
+the damage
+the bill
+the enemy
+tick 1200
+the enemy
+the bill
+take possession of her
+tick 1200
+muster
+the people
+the bill
+state
+save @SAVES@/fa.json
+replay @SAVES@/fa.json
+muster
+tick 600

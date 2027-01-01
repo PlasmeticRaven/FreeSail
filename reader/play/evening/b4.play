@@ -1,0 +1,19 @@
+--scenario data/scenarios/tender.yaml
+tick 300
+go to the boat
+pull for the cutter
+tick 120
+follow "the Amazon"
+where am I
+world: aboard: the boat swamped
+tick 60
+where am I
+the people
+muster
+the boat
+weigh anchor
+tick 300
+save @SAVES@/b4.json
+replay @SAVES@/b4.json
+where am I
+tick 300

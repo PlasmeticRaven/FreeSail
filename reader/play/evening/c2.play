@@ -1,0 +1,16 @@
+--scenario data/scenarios/encounter.yaml
+chase the brig
+tick 1800
+hail the brig
+tick 1800
+state
+hail the brig
+hail her: what ship are you
+tick 300
+the strangers
+heave to
+go to the boat
+pull for the brig
+come alongside the brig
+tick 1800
+where am I

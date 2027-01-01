@@ -1,0 +1,36 @@
+goto /harbour
+wait 6
+press settings
+click [data-set="view.new_view"]
+shot set1
+press save
+wait 2
+show #tab-settings .words
+goto /
+wait 5
+shot plain
+goto /harbour
+press settings
+click [data-set="view.new_view"]
+press save
+wait 2
+press game
+pick #s-from = a saved game
+wait 1
+pick #s-load-pick = evening two
+show #s-load-says
+click #btn-start
+wait 10
+show #start-words
+click #btn-start-sure
+wait 20
+goto /
+wait 4
+shot boat2
+where am I
+go
+speed 30
+wait 30
+where am I
+the boat
+hold

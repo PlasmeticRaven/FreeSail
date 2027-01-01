@@ -1,0 +1,15 @@
+--scenario data/scenarios/merchant-passage.yaml
+tick 300
+set the jib and the foresail
+weigh anchor
+tick 1200
+steer south
+take in the fore topsail
+tick 1800
+the boat
+the manifest
+tick 7200
+where am I
+the boat
+the manifest
+state

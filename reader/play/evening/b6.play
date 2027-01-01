@@ -1,0 +1,24 @@
+--scenario data/scenarios/tender.yaml
+tick 300
+go to the boat
+come alongside the Raven
+tick 120
+where am I
+tick 120
+where am I
+the lookout
+tick 120
+the lookout
+tick 120
+the lookout
+tick 300
+where am I
+the lookout
+tick 600
+where am I
+the lookout
+come alongside
+tick 900
+where am I
+the log
+log

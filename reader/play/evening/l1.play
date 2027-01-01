@@ -1,0 +1,26 @@
+--scenario data/scenarios/leak.yaml
+the well
+the pumps
+tick 2400
+the well
+the leaks
+man the pumps
+tick 1800
+the well
+stop the leak
+tick 3600
+the well
+the leaks
+spell the pumps
+tick 3600
+the well
+the leaks
+the pumps
+stop the leak
+tick 7200
+the well
+secure the pumps
+tick 3600
+the well
+the leaks
+where am I

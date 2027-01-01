@@ -1,0 +1,24 @@
+--scenario reader/play/evening/night.yaml
+tick 600
+the lights
+the signals
+the lookout
+state
+hoist the lights
+tick 300
+the signal book
+make the signal to tack in succession
+tick 900
+make the signal to make more sail
+tick 900
+make the signal: enemy in sight bearing NW
+tick 900
+show the private signal
+tick 600
+make the signal to heave to
+tick 1200
+haul down the signal
+show no lights
+tick 600
+the signals
+where am I

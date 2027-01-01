@@ -1,0 +1,25 @@
+--scenario data/scenarios/encounter.yaml
+tick 120
+in sight
+close the brig
+tick 900
+in sight
+hail the brig
+tick 900
+hail the Two Brothers: what ship is that
+chase the cutter
+tick 1800
+in sight
+the chase
+tick 1800
+close the cutter
+tick 900
+hail the cutter
+tick 600
+in sight
+what is the cutter
+break off the chase
+tick 300
+shape a course for Falmouth
+tick 3600
+where am I

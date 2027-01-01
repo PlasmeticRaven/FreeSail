@@ -3,7 +3,7 @@ import sys; K=sys.argv[1]; exec(open(K+'/where.py').read())
 from freesail.world import knowledge; from freesail.world.geo import destination
 d=dict(systems=[dict(name='the low',kind='low',radius_km=500,fronts=dict(warm_deg=120,cold_deg=250),track=[dict(at='1805-06-10T00:00',x_km=0,y_km=100,hpa=1003),dict(at='1805-06-18T00:00',x_km=0,y_km=100,hpa=1003)])],climatology=False,background=dict(hpa=1015,gradient_hpa_per_100km=0.6,high_toward_deg=180))
 # she begins sixty-odd kilometres south of Falmouth and sails up to it, for a command is given only where the ship lies at a port
-w=game(K+'/../sight/busy-sea.yaml',weather=d,start='1805-06-12T03:30',ships=[],squadrons=[],position=dict(lat_deg=49.50,lon_deg=-5.08)); first=w.own; w.submit('steer north')
+w=game(K+'/../sight/busy-sea.yaml',weather=d,start='1805-06-12T03:30',ships=[],squadrons=[],position=dict(lat_deg=49.50,lon_deg=float(sys.argv[2]) if len(sys.argv)>2 else -5.08)); first=w.own; w.submit('steer north')
 while w.position.lat_deg<50.12 and w.clock.tick<16*3600: w.run(300)
 def W(o): e=w.world_order(o,source=knowledge.OWNER_SOURCE); print('  world:',e.text[:200]); w.run(30); return e
 W('ship: a merchant brig "Fly" of Britain at 50 09.9 N 5 02.3 W, bound for Falmouth, intent: bound for Falmouth')

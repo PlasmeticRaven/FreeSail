@@ -1,0 +1,64 @@
+goto /harbour
+wait 12
+shot harbour
+show #tab-begin, main
+press game
+pick #s-scenario = tender
+show #s-says
+click #btn-start
+wait 8
+show #start-words
+goto /
+wait 4
+shot ship1
+help
+what can I do
+in sight
+set the topsails
+weigh anchor
+go
+speed 60
+wait 20
+steer east
+wait 15
+where am I
+set plain sail
+wait 10
+shot ship2
+heave to
+wait 15
+go to the boat
+wait 5
+shot boat
+give way
+pull for NE
+wait 10
+come aboard
+wait 20
+where am I
+fill away
+wait 5
+save evening one
+goto /harbour
+show #in-play-line
+click #in-play summary
+click #btn-end
+wait 4
+show #end-words
+shot ended
+click #btn-end-sure
+wait 4
+goto /harbour
+show main
+shot harbour2
+click #btn-b-save
+wait 12
+goto /
+wait 4
+where am I
+the boat
+go
+speed 60
+wait 15
+shot ship3
+where am I

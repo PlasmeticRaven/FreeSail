@@ -1,0 +1,41 @@
+--scenario data/scenarios/tender.yaml
+muster
+the people
+the boat
+heave to
+go to the boat
+pull for the Raven
+tick 300
+where am I
+come alongside
+tick 900
+where am I
+the boat
+send the boat to the Raven with Mr Mason
+send the boat to the Raven with the first lieutenant
+tick 600
+the boat
+where is the first lieutenant
+muster
+go to the boat
+tick 1800
+the boat
+where is the first lieutenant
+send the boat to the Raven for the first lieutenant
+tick 2400
+where is the first lieutenant
+go to the boat
+tick 60
+world: aboard: the boat swamped
+tick 60
+where am I
+the boat
+muster
+the people
+the log
+cut the boat adrift
+go to the boat
+send the boat to the Raven with the first lieutenant
+demand a boat of the yard
+tick 600
+state

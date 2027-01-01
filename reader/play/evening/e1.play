@@ -1,0 +1,25 @@
+--scenario data/scenarios/naval-cruise.yaml
+where am I
+the port
+the boats
+set the topsails
+weigh anchor
+tick 900
+set plain sail
+steer south
+tick 1800
+where am I
+what can I do
+tick 3600
+sail in sight
+the lookout
+tick 3600
+muster
+the people
+shape a course for Ushant
+tick 3600
+where am I
+the log
+tick 7200
+the lookout
+where am I
