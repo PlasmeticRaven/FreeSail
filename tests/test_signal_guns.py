@@ -594,7 +594,7 @@ def test_a_day_with_a_signal_answered_saved_before_replays_to_its_own_log(tmp_pa
     be0302cb0 by its own save call: a brig signals to tack, the frigate answers."""
     from freesail.core import replay
 
-    at = Path(__file__).parent / "fixtures" / "saves" / "fault559-trunk-day-answered.json"
+    at = Path(__file__).parent / "fixtures" / "fault559" / "fault559-trunk-day-answered.json"
     play = json.loads(at.with_suffix(".log.json").read_text("utf-8"))
     assert any(text == "The signal is up: the answering pendant." for _t, _k, text in play["lines"])
     save = tmp_path / at.name
