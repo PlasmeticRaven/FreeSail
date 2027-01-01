@@ -38,28 +38,42 @@ Then A8, a hash of its own.
 
 ### The table: who carries sweeps, and by what source
 
-*Read* is a source in `docs/references`, read at its own line for this table; *measured* is a page of `docs/design/ships-design`. Counts are both sides together. The men to a sweep are a judgement in every row: no source read gives them for one of our ships. The nearest is James V (l. 11751): the gun-brig *Brevdrageren* was lent "two additional sweeps and 10 men", which may be five to a sweep or a relief with them.
+**Complete since 03:36 UTC**; the first draft of 03:24 had five rows open, and the later sources changed the picks for the lugger, the *Diana*, the topsail schooner and the men to a sweep. Counts are both sides together.
+
+*Read*: read at its own line for this table. *Measured*: a page of `docs/design/ships-design`. NC is the *Naval Chronicle*; the books that are not in `docs/references` were read in the Internet Archive's texts, and nothing of them is copied here but the words quoted.
 
 | Ship | What the sources say | My pick |
 |---|---|---|
-| **xebec** | Willaumez, a sweep port between each pair of guns; James III p. 149 (read): a Spanish xebec of 22 guns "pulled away with her sweeps" and "having more sweeps and more men out-pulled the British brig" | **16 of 3 men, as she has** |
-| **brig** | her own sheet, eight sweep ports a side (ZAZ4491, measured); James (read): the *Speedy*, *Seagull*, *Wizard*, *Scorpion*, *Rambler* ("a pull of 20 hours at the sweeps"), brigs of the Navy all | **16 of 3** |
-| **cutter** | her own sheet, four sweep ports a side (ZAZ6381 and 6382, measured); James V (read): the cutter *Entreprenante* "manned her starboard sweeps, and, getting round, brought her larboard guns to bear" | **8 of 2**, both fits |
-| **privateer schooner** | Chapelle p. 13 (read): the use of sweeps in the Baltimore clippers "very common", the oar-ports between the gun-ports, "popular with American privateersmen"; the *Grecian* twelve, six a side; the *Flying Fish* ported for them; James IV (read): the schooner *Pitt* "upwards of 50 hours at their sweeps". Against: her own draught, the *Lynx*'s, shows none | **12 of 2**, both fits |
-| **topsail schooner** | the same hull as a trader; Chapelle, the same page: "of course they would only be used in small vessels with large crews" | **12 of 2 on her two armed fits, none unarmed** |
-| **hermaphrodite brig** (*Prince de Neufchatel*) | eleven small ports a side (ZAZ6177, measured); Chapelle (read), the *Pictou*: 22 sweeps, 11 oar-ports a side. Against: no account has her sweep, and she lay becalmed on 10 October 1814 | **22 of 3, if the owner's word covers her** (D11(a) says none) |
-| **lugger** | James III (read): a chasse-marée, which is what she is, "by the aid of her sweeps, nearing the shore very fast" in a dead calm. Her sheet (ZAZ6306, measured) cuts no port; eight uprights stand on the waist rail each side, 3.2 ft apart, which may be tholes | **12 of 2 for the privateer; 6 of 2 for the coaster** |
-| **corvette** (the *Diana*) | a small square opening between each pair of ports on her own plan, seven or eight a side, read as sweep ports by judgement; James (read): the *Cyane*, of her size, "manned her sweeps", and the ship-sloop *Renard* plied them from eight to eight. Against: no source says the *Diana* rowed, and her design files none for that | **14 of 4** |
-| **frigate** | Steel 1805, ROW PORTS (read): cut "through the sides of frigates, sloops, and small vessels". Against: none is noted on her own class's sheets (ZAZ2587, 2559), and the one frigate James has at it, the *Galatea*, got "sweeps out of the head" to turn her | **none**, and I am least sure of this one |
-| **razee, 64, 74, three-decker** | Steel's definition stops at frigates; no account found | **none** |
-| **merchant brig, bilander, merchant xebec** | 16, 9 and 18 people; Chapelle's "large crews". The merchant brig is drawn on the *Harpy*'s hull, so the eight ports on that sheet are a sloop of war's and not hers | **none** |
-| **smack, the two tartanes, the two polacres** | still being looked for, in French, Spanish and English sources | open |
+| **xebec** | Willaumez: a sweep port between each pair of guns. James III p. 149 (read): a Spanish xebec "having more sweeps and more men out-pulled the British brig" | **16 of 3, as she has** |
+| **brig** | Her own sheet: eight sweep ports a side (ZAZ4491, measured). James (read): the brigs *Speedy*, *Seagull*, *Wizard*, *Scorpion*, *Rambler*. Smyth, SWEEPS (read): "Brigs of 386 tons have been swept at 3 knots or more" | **16 of 3** |
+| **cutter** | Her own sheet: four sweep ports a side (ZAZ6381, measured). James V (read): the *Entreprenante* "manned her starboard sweeps" | **8 of 2**, both fits |
+| **lugger** | NC XV, 1806 (read): the French lugger privateer *Princesse Caroline*, "six brass four-pounder guns ... rowing eighteen oars ... thirty-eight men". NC XVI, 1806 (read): one of 26 men "capable of rowing twenty sweeps". James III (read): a chasse-marée, a coaster, "by the aid of her sweeps, nearing the shore very fast" | **18 of 1**, armed and unarmed |
+| **privateer schooner** | Chapelle p. 13 (read): sweeps in the Baltimore clippers "very common", and "popular with American privateersmen"; the *Grecian* twelve. Her own draught, the *Lynx*'s, shows none | **12 of 2**, both fits |
+| **topsail schooner** | The same hull as a trader. Chapelle, the same page: "only be used in small vessels with large crews" | **none**; the privateer's file is the one that has them |
+| **hermaphrodite brig** (*Prince de Neufchatel*) | Eleven small ports a side (ZAZ6177, measured). Chapelle (read): the *Pictou*, 22 sweeps, 11 oar-ports a side. Against: she lay becalmed on 10 October 1814 and no account has her sweep | **22 of 3, if the owner's word covers her** (D11(a) says none) |
+| **corvette** (the *Diana*) | A small square opening between each pair of ports on her own plan, seven or eight a side, read as sweep ports by judgement. Hutchinson 1777 (read), of a 22-gun privateer ship: "we rowed with eleven oars on each side". NC XII, 1804 (read): the ship-sloop *Bittern*, "at the sweeps ... for thirty-six hours ... swept the Ship 60 miles without an air of wind". James (read): the *Renard*, the *Cyane*. Against: no source says that the *Diana* rowed, and her design files none for that | **14 of 3** |
+| **polacre of war** | James IV p. 185 (read): in a calm the brig and the xebec "assisted by their sweeps and boats, hauled off", and the third, a Spanish polacre privateer of 14 guns and 72 men, "endeavoured to do the same". That is almost our file's force. No count | **12 of 3**, one between each pair of her seven ports a side |
+| **guarda-costa tartane** | NC XVII, 1804 (read): a tartan privateer, "4 long guns, having about 74 men, rowing 24 oars". Marshall (read): the guarda-costa *La Vigilante*, one gun, "rowing 30 oars", her rig not said | **24 of 1** |
+| **frigate** | Divided. For: Steel names frigates with row ports; Röding 1794 (read) has "on frigates, privateers and others fitted for war" oars of 30 to 45 feet, to turn her and to chase or escape in a calm; Captain Tremlett, 1813 (NC XXIX, read), says frigates are furnished with sweeps, too short. Against: Willaumez, AVIRON (read), gives a great frigate two very long ones to turn her with, "very rarely used", and lets only small frigates and below row; the *Galatea*, her very class of ship, got hers "out of the head" to turn. None is noted on her own class's sheets | **none to row with.** I am least sure of this one |
+| **razee, 64, 74, three-decker** | Willaumez, the same: a ship of the line has the two to turn her, forty feet long in a 74 | **none to row with** |
+| **merchant xebec** | 18 people. Röding, PINKE (read): the trading pink, rigged as a xebec, being "only for trade ... carries no oars". The *Diccionario marítimo* of 1831 (read) contradicts it: the *pingue* "usa de vela y remo" | **none** |
+| **merchant brig** | 16 people. Some merchant ships had them (NC XII, 1804, read: an American's crew "at the sweeps"); no brig and no count found. She is drawn on a sloop of war's hull, and the ports on that sheet are the sloop's | **none** |
+| **smack, bilander, trading tartane, trading polacre** | **No source found either way**, in James, the *Naval Chronicle*, Falconer, Steel, Röding, Smyth and Holdsworth | **none filed, and said as not known** |
 
-**What the lead or the owner has to settle is in four rows:** the *Prince de Neufchatel* (D11), the *Diana* (her design said none for want of an account), the frigate, and whether a trader's unarmed fit carries them. The rest I would file as they stand.
+**The men to a sweep** run from one to five in the sources: one in the luggers and the tartan by their own companies; five in the schooner *Governor Tompkins*, "ten sweeps on each side, and five men to each sweep", with 115 men (Devoe 1862, read); five, or a relief with them, in the gun-brig *Brevdrageren* (James V). I keep the xebec's three for a man-of-war, two where the company is thirty or forty, one where the source gives one.
 
-**What the picks would make in a calm,** by the boats' law and no new figure, men fresh and after three hours: brig 2.4 and 1.9 knots; cutter 2.3 and 1.7; privateer schooner 1.9 and 1.4; *Prince de Neufchatel* 2.6 and 2.1; the lugger as a privateer 2.6 and 2.0; the *Diana* 2.3 and 1.7; the xebec 2.3 and 1.7.
+**The law agrees with the two period speeds found, and nothing was tuned to them.** Our brig with five men to each of her sixteen sweeps makes 2.99 knots fresh, beside Smyth's "3 knots or more". The *Bittern*'s 60 miles in 36 hours is 1.7 knots; the *Diana* as picked makes 2.1 fresh and 1.5 at three hours.
 
-**X5's second half needs a word.** It asks that a xebec at her sweeps draws away from a brig at hers. With three men to a sweep on both, the brig is a tenth of a knot the faster, for she has the same sixteen. James's brig was not ours: the *Pasley* was hired, with 54 men and boys. So I hold that truth with the brig manned as the *Pasley* was, "more sweeps and more men" being the whole of James's reason, and I do not take a man from the brig's sweeps to make it true.
+**What the picks make in a calm,** men fresh and after three hours: brig 2.5 and 1.9 knots; cutter 2.4 and 1.7; lugger 2.4 and 1.8; privateer schooner 2.0 and 1.4; *Prince de Neufchatel* 2.7 and 2.1; *Diana* 2.1 and 1.5; polacre of war 2.5 and 1.8; guarda-costa 2.5 and 1.9; xebec 2.4 and 1.7.
+
+**Four things want the owner's word:**
+
+1. **The *Prince de Neufchatel*:** sweeps, against D11(a)?
+2. **The *Diana*:** sweeps on the openings of her own plan and the practice of ships like her, though no account has her rowing?
+3. **The frigate:** none to row with, the sources being divided?
+4. **The four with no source:** none, and her file saying that it is not known?
+
+**X5's second half needs a word from the lead.** It asks that a xebec at her sweeps draws away from a brig at hers. With three men to a sweep on both, our brig is a tenth of a knot the faster, for she has the same sixteen. James's brig was not ours: the *Pasley* was hired, with 54 men and boys. So I hold that truth with the brig manned as the *Pasley* was, "more sweeps and more men" being the whole of James's reason, and I take no man from the brig's sweeps to make it true.
 
 ### What was built
 
