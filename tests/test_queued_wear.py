@@ -256,6 +256,43 @@ def test_the_same_course_again_belays_nothing_and_nor_does_an_order_refused():
     assert len(_goings_about(w)) == 1 and not _belayed(w)
 
 
+def test_a_going_about_is_in_hand_or_not_begun_and_never_neither():
+    """What a later course belays is all that `manoeuvre_in_hand` does not hand it to."""
+    w = _at_sea(285.0, 4.0)
+    w.submit("steer SE by S")
+    (wear,) = _goings_about(w)
+    for phase, waiting in (("bear_away", False), ("ready", False), ("ready", True)):
+        wear.script.phase, wear.waiting = phase, waiting
+        begun = phase == "bear_away"
+        assert (navigation.manoeuvre_in_hand(w.ship) is wear) == begun
+        assert (wear in navigation.goings_about_waiting(w.ship)) != begun
+
+
+def test_a_course_shaped_that_the_helm_lays_is_steered():
+    """A course shaped goes by one door with a chase's and a station's (`give_judged_course`)."""
+    w = _at_sea(285.0, 4.0)
+    judged = navigation.judge_course(w.ship, math.radians(270.0), helm_order=False)
+    assert judged.branch == "helm"
+    navigation.give_judged_course(w.ship, judged, math.radians(270.0))
+    assert _steering(w) == 270
+
+
+def test_held_till_she_is_boxed_off_a_course_is_given_when_she_has_way():
+    w = _at_sea(285.0, 4.0)
+    w.ship.extra[navigation.COURSE_PENDING] = {
+        "course_deg": 270.0,
+        "helm_order": True,
+        "crossing": navigation.TILL_BOXED_OFF,
+        "waited_s": 0.0,
+    }
+    way, w.ship.dyn.u = w.ship.dyn.u, -0.5
+    navigation.keep_course_pending(w.ship, 1.0)
+    assert navigation.COURSE_PENDING in w.ship.extra
+    w.ship.dyn.u = way
+    navigation.keep_course_pending(w.ship, 1.0)
+    assert navigation.COURSE_PENDING not in w.ship.extra and _steering(w) == 270
+
+
 def test_by_the_wind_on_the_tack_it_was_for_she_is_not_put_about_again():
     """A course too near the wind is kept full and by for, on the tack that points nearer it: lying
     so already, there is nothing to go about for."""
