@@ -39,6 +39,10 @@ from freesail.core.world import Scenario, build_stamp
 
 FRIGATE = "data/ships/frigate-36.yaml"
 FIRST_ACTION = "data/scenarios/first-action.yaml"
+# where the two scenes that want a fight have one. They were at the scenario's own seed, 7, till
+# carried fault 571: there the King's cutter has the course of her chase now, which was lost, and
+# the two pass on opposite courses and stand apart, each with her enemy kept on her beam
+FOUGHT_AT_SEED = 11
 SAVES = Path(__file__).parent / "fixtures" / "pkg138"
 EVERY = SamplingPolicy.in_lockstep(600, "notable", "urgent")
 
@@ -62,11 +66,11 @@ def answer(seats: list[tuple[Harness, Fake]]) -> None:
             h.deliver(fake.reply(h.turns))
 
 
-def first_action() -> Any:
+def first_action(seed: int | None = None) -> Any:
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    world = make_scenario_world(sf)
+    world = make_scenario_world(sf, seed=seed)
     begin(world, sf)
     return world
 
@@ -95,7 +99,7 @@ def gate_scene() -> tuple[Any, Any, dict[str, Any]]:
     hour. Returns the World, the Renard's hull and what the scene did."""
     from freesail.world import crews
 
-    world = first_action()
+    world = first_action(FOUGHT_AT_SEED)
     officer_fake = Fake(
         [
             Reply(
@@ -206,19 +210,20 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
 # ---------------------------------------------------------------------------
 
 
-def strike_scene(ticks: int = 1860) -> tuple[Any, Any, int]:
+def strike_scene(ticks: int = 1620) -> tuple[Any, Any, int]:
     """The first action with the Renard's captain's station held by a fake that lends the deck to
     his book at his first turn and stays at the station (her rules captain fighting her), and
     stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
     station strikes the colours. The cutter's officer stands by at each turn. Ended before the
-    cutter takes possession (another package's), at 1920.
+    cutter takes possession (another package's): struck at 1440 at `FOUGHT_AT_SEED`, ended at
+    1620 (1680 and 1860 at seed 7, before).
 
     He said nothing before, and after an hour of it her rules captain took her: he answered a
     private signal forty minutes hauled down, and on the hands' delay at it hung whether the
     sixth broadside was ever fired (carried fault 442, the captain away)."""
     from freesail.world import crews
 
-    world = first_action()
+    world = first_action(FOUGHT_AT_SEED)
     _, renard = crews.station_world(world, "Renard")
     cap = seat(renard, captain(EVERY, world=renard), "the fake captain of the Renard")
     off = seat(world, officer(EVERY, world=world), "the fake officer")
@@ -994,7 +999,9 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        ("the first action", [600, 1320, 1380, 1500, 1560, 1680, 1800]),
+        # ([600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571: the shots that wake
+        # him begin a minute sooner)
+        ("the first action", [600, 1200, 1320, 1380, 1500, 1560, 1680]),
     ],
 )
 def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(

@@ -2198,6 +2198,11 @@ class CourseToSteer:
             return by_the_wind, True
         off = self.off(wind_from, sign)
         said = units.format_heading(self.course)
+        if off < 0.5 * POINT - math.pi:
+            # dead before the wind, within half a point, lies on either tack: with the wind at N,
+            # S was "on the other tack now", and lost
+            self.not_laid = ""
+            return self.course, False
         if off < 0.0:
             self.not_laid = f"{said} lies on the other tack now"
             return by_the_wind, True

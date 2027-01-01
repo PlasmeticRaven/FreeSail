@@ -3053,29 +3053,30 @@ def manoeuvre_for_course(ship: Ship, evolution: str, params: dict[str, Any]) -> 
     return _ship_evolution(ship, order, vocab, params)
 
 
-def _drop_course_pending(ship: Ship) -> None:
-    """Let go the course held for want of way (`navigation.keep_course_pending`)."""
-    extra = getattr(ship, "extra", None)
-    if isinstance(extra, dict):
-        extra.pop("course_pending", None)
-
-
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     """An order to the helm. One the captain gives (`judge`) is the last she has: what waits its
     turn to go about for a course given before it is belayed once it is taken
-    (`navigation.belay_for_a_later_course`; carried fault 571)."""
-    if not judge:
-        return _put_the_helm(ship, order, judge)
-    from freesail.orders.navigation import belay_for_a_later_course, goings_about_waiting
+    (`navigation.belay_for_a_later_course`; carried fault 571). Not so a point by a rule, to
+    keep her sails full or clear of a sail: it is no course of his (`navigation.point_by_rule`)."""
+    from freesail.orders import navigation
 
-    waited = goings_about_waiting(ship)
+    by_rule = navigation.point_by_rule(ship, order)
+    if not judge or (by_rule and navigation.manoeuvre_in_hand(ship) is not None):
+        return _put_the_helm(ship, order, False)
+    waited = [] if by_rule else navigation.goings_about_waiting(ship)
     kind, text, data = _put_the_helm(ship, order, judge)
+    given = data.get("course", data.get("target_heading"))
     if waited:
-        belay_for_a_later_course(ship, waited, data.get("course", data.get("target_heading")))
+        navigation.belay_for_a_later_course(ship, waited, given)
+    if given is not None and order.verb not in HELM_VERBS and not by_rule:
+        text += navigation.hold_behind_one_by_name(ship, given, True, data.get("judged", ""))
     return kind, text, data
 
 
 def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
+    from freesail.orders.navigation import last_course_given, let_go_held_course
+    from freesail.orders.prompt import world_of
+
     dyn = ship.dyn
     mods = order.modifiers
     verb = order.verb
@@ -3106,8 +3107,8 @@ def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
     if "heading" in mods or verb == "keep her full" or verb in HELM_VERBS:
         # a course, full and by, or a word to the wheel: whatever course was held for want
         # of way is given up for it (package 37m; an order reckoned in points from her
-        # course leaves it)
-        _drop_course_pending(ship)
+        # course leaves it: she bears away to get the way)
+        let_go_held_course(ship)
 
     if verb == "keep her full":
         dyn.helm_mode = HelmMode.FULL_AND_BY
@@ -3124,6 +3125,12 @@ def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
     base = dyn.target_heading if dyn.helm_mode is HelmMode.HEADING else dyn.heading
     # Toward the wind is toward the side the wind is on.
     windward = 1.0 if dyn.tack == "starboard" else -1.0
+    given = last_course_given(ship) if judge and "heading" not in mods else None
+    if given is not None:
+        # going about or wearing: reckoned from the course she was last given, whose place it takes
+        base = given
+        wind = getattr(world_of(ship), "wind", None)
+        windward = 1.0 if units.wrap_pi(float(wind.direction_from) - base) > 0.0 else -1.0
 
     if verb == "steer":
         if "heading" in mods and "points" in mods:
@@ -3167,10 +3174,12 @@ def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
     # put about or worn for that tack and kept full and by; in the wind's eye, steered as
     # given and warned; and the line says which
     judged = None
+    if given is not None:
+        let_go_held_course(ship)
     if judge:
         from freesail.orders.navigation import judge_course
 
-        judged = judge_course(ship, target, helm_order=True, points="heading" not in mods)
+        judged = judge_course(ship, target, helm_order=True)
         if judged.branch == "helm":
             judged = None
     shown = units.format_heading(target)
@@ -4025,7 +4034,9 @@ def _ship_evolution(
     _settle_call(ship, call, True)
     if canvas[0]:
         text = canvas[0]  # the reefs and the heave-to behind them, in one line
-    _drop_course_pending(ship)  # a manoeuvre ordered gives up a course held for want of way
+    from freesail.orders.navigation import manoeuvre_ordered
+
+    manoeuvre_ordered(ship, evo)  # gives up a course held for her, or one she waits to go for
     if stays_kn is not None:
         _warn_lateen_in_stays(ship, stays_kn, params)  # package 90, A1c
     if order.verb_phrase.split()[0] in ("gybe", "jibe"):

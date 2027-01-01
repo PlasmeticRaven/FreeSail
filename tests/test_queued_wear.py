@@ -13,12 +13,14 @@ from datetime import datetime
 
 import pytest
 
+from freesail import units
 from freesail.api.session import ship_factory
 from freesail.core import replay as replay_mod
+from freesail.evolutions.scripts import CourseToSteer
 from freesail.orders import navigation
 from freesail.orders.navigation import course_laid_meanwhile
 from freesail.ship.parts import HelmMode
-from tests.test_ports import at_anchor_in, events, world_at
+from tests.test_ports import SCHOONER, at_anchor_in, events, world_at
 
 CARRICK_ROAD = {"lat_deg": 50.1631, "lon_deg": -5.0345}
 BELAYED = "Belayed the wear for SE by S (146°), not begun: she is to steer {}."
@@ -256,6 +258,204 @@ def test_the_same_course_again_belays_nothing_and_nor_does_an_order_refused():
     assert len(_goings_about(w)) == 1 and not _belayed(w)
 
 
+@pytest.mark.parametrize(
+    ("order", "steers"),
+    [
+        ("shape a course for Ushant", 160),  # lost to W by N (the view's reader)
+        ("bear away two points", 259),  # from W by N, the course she was last given
+        ("steer two points to larboard", 259),
+        ("steer ten points to larboard", 169),  # on the tack she is going to
+        ("steer S", 180),  # dead before the wind, on neither tack
+        ("keep her full and by", None),
+        ("helm a-weather", None),
+        ("heave to", None),
+        ("lie a-try", None),
+        ("scud", None),
+        ("tack ship", None),
+        ("wear ship", None),
+        ("box her off", None),
+        ("let go the anchor", None),
+        ("come to an anchor", None),
+    ],
+)
+def test_by_whatever_door_it_comes_a_later_order_has_her_and_not_the_held_course(order, steers):
+    """Worn for SE by S, and W by N held for her till she has come round: every order that gives her
+    another course or ends her sailing lets it go."""
+    w = _at_sea(285.0, 4.0)
+    w.run(600)
+    for earlier, seconds in (("steer SE by S", 45), ("steer W by N", 30)):
+        w.submit(earlier)
+        w.run(seconds)
+    assert w.ship.extra[navigation.COURSE_PENDING]["course_deg"] == pytest.approx(281.25)
+    assert w.submit(order).kind != "order.rejected"
+    held = w.ship.extra.get(navigation.COURSE_PENDING) or {}
+    assert held.get("course_deg") != pytest.approx(281.25)
+    w.run(1500)
+    assert not [e for e in events(w, "helm.course_given") if "W by N (281°)" in e.text]
+    assert steers is None or _steering(w) == pytest.approx(steers, abs=1.0)
+
+
+def test_points_are_from_the_course_held_whatever_side_the_wind_has_come_to():
+    """Her head through the wind's wake and the wear not done, she is on the new tack; away from
+    W by N is to the southward still."""
+    w = _at_sea(285.0, 4.0)
+    w.run(600)
+    w.submit("steer SE by S")
+    w.run(45)
+    w.submit("steer W by N")
+    while w.ship.dyn.tack == "starboard":
+        w.run(5)
+    assert navigation.manoeuvre_in_hand(w.ship) is not None
+    w.submit("bear away two points")
+    assert w.ship.extra[navigation.COURSE_PENDING]["course_deg"] == pytest.approx(258.75)
+
+
+def test_come_round_she_gathers_way_before_she_is_put_about_for_the_course_held():
+    """`steer NW`, and NE two minutes after: worn for it in the second the tack was done, with no
+    way on her, she was in irons and going astern three quarters of an hour on."""
+    w = _at_sea(75.0, 4.0)
+    w.run(600)
+    w.submit("steer NW")
+    w.run(120)
+    w.submit("steer NE")
+    while not events(w, "helm.course_given"):
+        w.run(1)
+    assert w.ship.dyn.u >= units.knots_to_ms(navigation.PENDING_STAY_KN)
+    w.run(1500)
+    assert not [e for e in w.log if "Could not" in e.text]
+    assert w.ship.dyn.tack == "larboard" and w.ship.dyn.u > 1.5
+    assert _heading(w) == pytest.approx(68.0, abs=8.0)
+
+
+def test_a_tack_for_a_course_given_up_ends_by_the_wind_and_she_gathers_way_for_the_later():
+    """Put about for W by N, and SE by S held: brought to W by N all the same she lay aback, and
+    with no way on her the later course was never given."""
+    w = _at_sea(75.0, 4.0)
+    w.run(600)
+    w.submit("steer W by N")
+    w.run(45)
+    w.submit("steer SE by S")
+    w.run(1500)
+    assert "full and by" in events(w, "ship.tacked")[0].text and not events(w, "ship.aback")
+    assert len(events(w, "ship.wore")) == 1 and _steering(w) == 146
+
+
+def test_a_course_the_helm_lays_waits_for_no_way_when_she_has_come_round():
+    w = _at_sea(285.0, 4.0)
+    w.ship.dyn.u = 0.0
+    held = {"course_deg": 260.0, "helm_order": True, "crossing": navigation.TILL_ROUND}
+    w.ship.extra[navigation.COURSE_PENDING] = held | {"waited_s": 0.0}
+    w.run(1)
+    assert _steering(w) == 260 and navigation.COURSE_PENDING not in w.ship.extra
+
+
+@pytest.mark.parametrize("then", ["steer SE by S", "shape a course for Ushant"])
+def test_a_course_given_while_a_wear_by_name_waits_is_hers_when_that_is_done(then):
+    """The schooner put about for NE, `wear ship` ordered behind it, and a course: she came round
+    to the course, and the wear took her off it for good."""
+    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, SCHOONER, heading=285.0, wind=0.0, speed=4.0)
+    w.submit("set plain sail")
+    w.run(1200)
+    w.submit("steer NE")
+    w.run(45)
+    w.submit("wear ship")
+    w.run(45)
+    answer = w.submit(then)
+    assert "given her again when she has gone about by the order that waits" in answer.text
+    course = w.ship.extra[navigation.COURSE_PENDING]["course_deg"]
+    w.run(1500)
+    assert len(events(w, "ship.wore")) == 1
+    assert _steering(w) == pytest.approx(course, abs=1.0)
+
+
+@pytest.mark.parametrize(
+    "book", ['standing order "keep her full"', "captain's rule beating (the rule of the road)"]
+)
+def test_a_point_by_a_rule_is_no_course_of_the_captains(book):
+    """The starter book's "keep her full" fires in every tack, the wind forward of 55 degrees, and
+    the rules captain bears away two points to keep clear of a sail. Neither belays a wear of his,
+    or lets go a course held for her, and she ends her tack by the wind and not a point off it."""
+    w = _weighed("steer SE by S")
+    w.submit("bear away one point", actor=book)
+    assert len(_goings_about(w)) == 1 and not _belayed(w)
+    ends = []
+    for keeps_her_full in (False, True):
+        w = _at_sea(285.0, 4.0)
+        w.run(600)
+        w.submit("tack ship")
+        for _ in range(12):
+            w.run(10)
+            if keeps_her_full and navigation.manoeuvre_in_hand(w.ship) is not None:
+                w.submit("bear away one point", actor=book)
+        assert navigation.manoeuvre_in_hand(w.ship) is not None
+        w.submit("steer W by N")
+        w.submit("bear away one point", actor=book)
+        assert w.ship.extra[navigation.COURSE_PENDING]["course_deg"] == pytest.approx(281.25)
+        w.submit("tack ship")  # lets it go
+        while not events(w, "ship.tacked"):
+            w.run(5)
+        ends.append(_heading(w))
+    assert ends[1] == pytest.approx(ends[0], abs=1.0)
+
+
+@pytest.mark.parametrize(
+    ("wind", "first", "then", "steers", "tack"),
+    [
+        (0.0, "steer SE", "steer S", 180, None),
+        (0.0, "steer ENE", "steer S", 180, None),
+        (0.0, "wear ship", "steer S", 180, None),
+        (0.0, "tack ship", "steer S", 180, None),
+        (270.0, "steer NE", "steer E", 90, None),
+        (0.0, "steer SE", "steer S by W", 191, "starboard"),  # a point off, to its own side
+        (0.0, "steer SE", "steer S by E", 169, "larboard"),
+    ],
+)
+def test_a_course_dead_before_the_wind_is_hers_on_either_tack(wind, first, then, steers, tack):
+    """Given as she went round from the starboard tack to the larboard, the wind standing exactly
+    astern of it, the course was "on the other tack now" and she was left full and by on ENE."""
+    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=wind - 75.0, wind=wind, speed=5.0)
+    w.submit("set plain sail")
+    w.run(600)
+    assert w.ship.dyn.tack == "starboard"
+    w.submit(first)
+    w.run(30)
+    w.submit(then)
+    w.run(2400)
+    assert _steering(w) == steers and _heading(w) == pytest.approx(steers, abs=3.0)
+    assert not [e for e in w.log if "on the other tack now" in e.text]
+    assert tack is None or w.ship.dyn.tack == tack
+
+
+def test_a_course_within_half_a_point_of_dead_astern_lies_on_either_tack_and_a_point_off_on_one():
+    ship, wind_from = _at_sea(285.0, 4.0).ship, 0.0
+    for course, tacks in ((180.0, (1, -1)), (184.0, (1, -1)), (191.25, (1,)), (168.75, (-1,))):
+        steer = CourseToSteer({"course_deg": course})
+        for sign in (1, -1):  # starboard, larboard
+            heading, full_and_by = steer.heading(ship, wind_from, sign)
+            hers = heading == pytest.approx(math.radians(course)) and not full_and_by
+            assert hers is (sign in tacks) is not bool(steer.not_laid), (course, sign)
+
+
+@pytest.mark.parametrize(
+    ("order", "why"),
+    [
+        ("let go the best bower", "she is to come to her anchor"),
+        ("heave to", "she is to be hove to"),
+        ("lie a-try", "she is to lie a-try"),
+        ("scud", "she is to run before it"),
+    ],
+)
+def test_her_sailing_ended_she_is_not_put_about_for_a_course_that_waited(order, why):
+    """A brig in a gale, a tack for a course shaped waiting its turn, was ordered to lie a-try: the
+    tack's turn came first, the helm was given the course, refused it, and the game stopped."""
+    w = _weighed("steer SE by S")
+    assert [i.waiting for i in _goings_about(w)] == [True]
+    w.submit(order)
+    w.run(5)
+    assert _belayed(w) == [f"Belayed the wear for SE by S (146°), not begun: {why}."]
+    assert not _goings_about(w)
+
+
 def test_a_going_about_is_in_hand_or_not_begun_and_never_neither():
     """What a later course belays is all that `manoeuvre_in_hand` does not hand it to."""
     w = _at_sea(285.0, 4.0)
@@ -273,8 +473,10 @@ def test_a_course_shaped_that_the_helm_lays_is_steered():
     w = _at_sea(285.0, 4.0)
     judged = navigation.judge_course(w.ship, math.radians(270.0), helm_order=False)
     assert judged.branch == "helm"
+    held = {"course_deg": 200.0, "helm_order": True, "crossing": navigation.TILL_ROUND}
+    w.ship.extra[navigation.COURSE_PENDING] = held | {"waited_s": 0.0}
     navigation.give_judged_course(w.ship, judged, math.radians(270.0))
-    assert _steering(w) == 270
+    assert _steering(w) == 270 and navigation.COURSE_PENDING not in w.ship.extra
 
 
 def test_held_till_she_is_boxed_off_a_course_is_given_when_she_has_way():
