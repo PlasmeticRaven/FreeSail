@@ -231,7 +231,7 @@ The check of `617a80b77f8077606a1f2fea798d7bbc5e8d6e0a`, the hash I meant to nam
 - **The known truths whole on the named hash.** They ran on `3a67e924`. After that came the sweeps given to old saves, the three mends above and two merges of the trunk.
 - **The slow tests of files I did not change,** past the nearest.
 - **The whole suite.** That is the stage's run.
-- **The named hash joined with the trunk as it now stands.** While the check ran the trunk took its stage 15. The two join without a conflict (tried at `c0c4922e8`), and lint and format are clean on the join. I did not merge it in, for that would be a new hash and a new check. Some tests of the join are running here, and I add their count below when they end.
+- **The named hash joined with the trunk as it now stands.** While the check ran the trunk took its stage 15. The two join without a conflict (tried at `c0c4922e8`), and lint and format are clean on the join. I did not merge it in, for that would be a new hash and a new check. On the join these passed, 2,268 and none failed, with 155 slow ones left out: the sweeps', the register of stores', the catalogue's, the polacre's, `test_orders`, `test_in_world`, and the thirteen test files that stage 15 added or changed.
 
 ### Truth numbers
 
