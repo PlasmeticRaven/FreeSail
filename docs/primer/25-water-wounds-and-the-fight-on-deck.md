@@ -50,7 +50,8 @@ they lived.
                             (from between decks, the water about the men), forty from
                             the hold; a shot plug from the store each
     stop the leak           the same crew to the ground's leak or a started seam: three
-                            hours of caulking
+                            hours of caulking, which an order to plug a hole that
+                            lets in water breaks off
     fother a sail           a sail from the sail room thrummed and hauled under the hole:
                             less water by a third while she makes under six knots
     rig preventer braces    before an action: the preventers of the lower and topsail

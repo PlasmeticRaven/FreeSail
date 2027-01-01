@@ -229,6 +229,11 @@ class PlugShotHoleScript(PhasedScript):
     def holds(self) -> set[str]:
         return {"the carpenter"}
 
+    def work(self) -> str | None:
+        """The caulking by its own name: she was said to be plugging shot holes with none in her,
+        in her log and by an enemy's glass."""
+        return "stop the leak" if self.caulking else None
+
     def _leaks_to_caulk(self) -> bool:
         water = getattr(_world(self.ship), "water", None)
         if water is None:

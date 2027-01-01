@@ -153,3 +153,20 @@ def test_in_action_the_guns_hands_are_not_sent_to_a_seam_the_pumps_can_hold(gain
     w.captain.state = "on passage"
     w.captain._stop_the_leak(w.water, w.clock.tick, False)
     assert given == ["stop the leak"]
+
+
+def test_the_caulking_is_not_said_to_be_the_plugging_of_shot_holes():
+    """A ship with a seam started and no hole was said to be plugging shot holes, in her log and by
+    an enemy's glass."""
+    w = _world(sail=False)
+    w.water.start_seam(2.0, "a seam started in the bow")
+    w.submit("stop the leak")
+    w.run(300)
+    (work,) = caulking_in_hand(w.ship)
+    runner = w.ship.extra["evolutions"]
+    assert runner._doing(work) == "stopping the leak"
+    assert "stopping the leak" in w.submit("belay stopping the leak").text
+    _hole(w, -0.3)
+    w.submit("plug the shot holes")
+    w.run(60)
+    assert [runner._doing(i) for i in runner.instances] == ["plugging the shot holes"]

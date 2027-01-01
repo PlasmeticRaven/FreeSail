@@ -7658,24 +7658,33 @@ class FillAwayScript(Script):
         by_the_wind = units.wrap_2pi(wind.direction_from - self.sign * ch)
         if self.course is None:
             return by_the_wind
+        self.not_laid = self.not_to_be_laid(
+            self.ship, self.course, self.sign, wind.direction_from, ch
+        )
+        return by_the_wind if self.not_laid else self.course
+
+    @staticmethod
+    def not_to_be_laid(
+        ship: Ship, course: float, sign: float, wind_from: float, close_hauled: float | None = None
+    ) -> str:
+        """Why a course cannot be given her as she fills on the tack `sign`, in the words of the
+        line of her filling; "" where it can. Asked also by the order that gives one while she
+        fills (`orders.verbs`), which promised it to her whatever it was."""
+        ch = close_hauled_true_angle(ship) if close_hauled is None else close_hauled
         # the wind's bearing on her bow when she is on the course, on this tack's side
-        off = self.sign * units.wrap_pi(wind.direction_from - self.course)
-        said = units.format_heading(self.course)
-        tack = _tack_name(self.sign)
+        off = sign * units.wrap_pi(wind_from - course)
+        said, tack = units.format_heading(course), _tack_name(sign)
         if off < 0.0:
-            self.not_laid = (
+            return (
                 f"{said} lies on the other tack; she is kept full and by on the {tack} "
                 f"tack: tack or wear for it"
             )
-            return by_the_wind
         if off < ch + 0.5 * POINT:
-            self.not_laid = (
+            return (
                 f"{said} lies too near the wind to be laid; she is kept full and by on "
                 f"the {tack} tack"
             )
-            return by_the_wind
-        self.not_laid = ""
-        return self.course
+        return ""
 
     def tick(self, dt: float, wind: Wind, factor: float) -> None:
         self.t += dt

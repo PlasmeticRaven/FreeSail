@@ -48,6 +48,16 @@ def test_truth_7_1171_a_course_given_as_she_fills_is_the_course_she_fills_to():
     assert said.startswith("She is filling away; she has") and "when her sails are full" in said
     off = units.wrap_pi(w.ship.dyn.target_heading - units.deg_to_rad(course))
     assert abs(units.rad_to_deg(off)) < 1.0
+    # one on the other tack, or too near the wind, is not promised her: the order says what the
+    # line of her filling will
+    for bearing, why in ((110.0, "lies on the other tack"), (-20.0, "lies too near the wind")):
+        w = _hove_to()
+        wind, tack = w.wind.direction_from, 1.0 if w.ship.dyn.tack == "starboard" else -1.0
+        course = round(units.rad_to_deg(units.wrap_2pi(wind + tack * units.deg_to_rad(bearing))))
+        said = _filled(w, f"steer {course}")
+        assert why in said and "when her sails are full" not in said, said
+        (full,) = [e for e in w.log if e.kind == "ship.filled_away"]
+        assert full.data["not_laid"] in said and full.data["course_ordered"] is False
     # points want a course to be reckoned from, and the refusal says what to say
     w = _hove_to()
     assert "say the course itself" in _filled(w, "come up one point")

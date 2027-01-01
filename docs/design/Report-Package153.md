@@ -470,6 +470,20 @@ The doubt's growth, the leeway and the stream are left alone. An older save keep
 - Her captain, by the rules, no longer counts the caulking as work in hand that a hole or a spar waits for.
 - In action the captain sends nobody to a seam or a ground's leak unless the water gains on the pumps: it is four of the guns' hands for hours. 535 was for a ship with no enemy by, or one losing to the water, and both are as they were.
 
+The play reader's scenes, sailed again on three trees: a seam of two tons an hour or a soft touch first, then holes of twelve centimetres half a metre under water.
+
+| The scene | Before the bundle (d33026f59) | The bundle as read (fcca51ccc) | Mended |
+|---|---|---|---|
+| `first-action.yaml`, one hole in the Renard as she engages | plugged in 21 minutes, afloat at four hours | founders in 36 minutes | plugged in 24 minutes, afloat at four hours |
+| a cutter, one hole | 16 minutes, afloat | founders in 2 h 18 | 16 minutes, afloat |
+| a frigate, six holes | 124 minutes, afloat | founders in 3 h 24 | 125 minutes, afloat |
+| a topsail schooner, one hole | 19 minutes, afloat | founders in 2 h 50 | 19 minutes, afloat |
+| a corvette, four holes | 86 minutes, afloat | founders in 2 h 53 | 86 minutes, afloat |
+
+In the Renard the plugging is ordered in the same second as before the bundle; the men who do it work a little slower.
+
+**The caulking has its own name** (the same reader). It was told as "plugging the shot holes" of a ship with none, in her log and by an enemy's glass: it is "stopping the leak" now (`PlugShotHoleScript.work`), and `belay stopping the leak` belays it.
+
 An older game replayed by its orders, with a hole that came while the carpenter was caulking by the player's order, plugs it sooner than it was played.
 
 **529.** When the water has fallen to four fifths of the settling mark: "She is no longer settling: the water has fallen below the orlop, with ... feet in the well." (`ship.settling_no_more`, a new kind of line, read everywhere aboard), and the warning may be given again.
@@ -482,7 +496,7 @@ The primer: chapter 25, after "the log says she is settling", has "and when the 
 
 ## Group F: the ship's own orders (522, 538, 539)
 
-**522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say.
+**522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say. A course that she cannot be given as she fills, on the other tack or too near the wind, was promised her all the same ("she has S (180°) when her sails are full"; the play reader). The answer says now why not, in the words that the line of her filling has (`FillAwayScript.not_to_be_laid`, which both ask): "She is filling away; E (90°) lies on the other tack; she is kept full and by on the starboard tack: tack or wear for it."
 
 **538 is the trunk's now.** Package 148's mend of 565 (`Lookout._none_of_ours`), merged from the trunk, gives no chase of a ship of ours called by her kind, and refuses it with the words that would be hers where no stranger answers. Mine did the first and not the second, and is taken out; truth 7-1172's test holds theirs.
 
@@ -559,6 +573,8 @@ By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group 
 | Old | New |
 |---|---|
 | "'land ho' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', ...)." | "'land ho' is no signal of the britain numerary book. The nearest in it: No. 11, 'land in sight'; ... Say the meaning, or the number ('make the signal No. ...')." |
+
+The number is said only where it makes that signal as it is given. A commodore with a convoy has a bare number read in the convoy's book first, where No. 11 is "the convoy to anchor": there the nearest are said by their meanings alone, "Say the meaning." (the play reader, who was offered No. 11 for "land in sight").
 
 **An older save** replayed by its orders may take as said to a person a line it refused as a hail, and as a hail a name in small letters it refused. A checkpoint is not touched by it.
 

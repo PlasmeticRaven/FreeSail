@@ -3073,13 +3073,23 @@ def _filling_away(ship: Ship) -> Any:
 
 def _course_as_she_fills(ship: Ship, inst: Any, order: Order) -> Result:
     """`steer SE` or `full and by` given to a ship that is filling away: the course she has when she
-    is full, as `fill away and steer SE` gives it (`FillAwayScript.course`)."""
+    is full, as `fill away and steer SE` gives it (`FillAwayScript.course`); or why she cannot have
+    it, where it lies on the other tack or too near the wind."""
+    from freesail.evolutions.scripts import FillAwayScript, estimated_wind_from
+
     mods = order.modifiers
     if order.verb == "keep her full":
         course, words = None, "she is kept full and by when her sails are full"
     elif "heading" in mods and "points" not in mods:
         course = units.wrap_2pi(mods["heading"])
-        words = f"she has {units.format_heading(course)} when her sails are full"
+        # as the filling will judge it, on the tack she is on and by the wind she has now
+        script = inst.script
+        on = script.sign if script is not None and script.signed else None
+        sign = on or (1.0 if ship.dyn.tack == "starboard" else -1.0)
+        words = (
+            FillAwayScript.not_to_be_laid(ship, course, sign, estimated_wind_from(ship))
+            or f"she has {units.format_heading(course)} when her sails are full"
+        )
     else:
         raise OrderError(
             "She is filling away, and has no course yet to reckon points from: say the course "
