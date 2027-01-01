@@ -2589,11 +2589,15 @@ class Vessels:
 
                     mirror_far(v.crew)  # a sleeping hull within the near range (step 6)
         lines = self._promote_and_hail(world)
-        # a vessel done who has a World of her own stays on the list till the minute's
-        # release has seen her (`crews.release_done`, which walks this list): dropped here
-        # in the second she sank she was never released, her people never discharged, and
-        # the game's first hull never marked gone (carried fault 583; the reader's audit)
-        self.vessels = [v for v in self.vessels if not v.done or v.crew is not None]
+        if any(v.done and v.crew is not None for v in self.vessels):
+            # a vessel done who has a World of her own is RELEASED before she leaves the list
+            # (`crews.release_done` walks this list, once a minute): dropped here in the
+            # second she sank she was never released, her people never discharged, and the
+            # game's first hull never marked gone (carried fault 583; the reader's audit)
+            from freesail.world.crews import release_done
+
+            release_done(world)
+        self.vessels = [v for v in self.vessels if not v.done]
         return lines
 
     def _deliver_to_hulls(self, world: Any) -> None:
