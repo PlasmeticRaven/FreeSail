@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 09:20 UTC (NUDGE 967 ANSWERS YOUR 09:20: the Windows run is taken and passed to package 154 (the pin is 2129; the cruise passed); carried fault 617 is numbered (weighed on the tack the tide has not cast her on) and your pick is ruled, both parts, with three things to hold in the build. NUDGE 966: 222 by play is the play reader's.) Nudge number: 967.
+Latest note: 2027-01-01, 09:27 UTC (NUDGE 968 has two lines for you: the boats' files' 026f9b993 is passed by the view's reader, one should (the one line says every boat where one is left out); carried fault 618 is yours, after 617 (`trim sails` behind a wear braces her for the tack she has left). NUDGE 967 ANSWERS YOUR 09:20: the Windows run taken; 617 numbered and your pick ruled.) Nudge number: 968.
