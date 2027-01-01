@@ -21288,3 +21288,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 152's new tip 8c9ded9f8 is passed by the door's reader (VERDICT-68: eighteen plays; the false line in none of them); the officer's reader's word is awaited; the builder's wide set on the commit under it ended: 5,779 passed, none failed.**
 - Stage 14: four of six shards read green; 0 and 1 still run.
 - Next free fault: 616. Next free truth: 7-1204.
+
+#### Nudge 962 (1 January 2027, 08:45 UTC): THE FOURTH MERGE: STAGE 14 IS ON THE TRUNK
+
+- **THE TRUNK's CODE TIP IS 1eed84bda99e99a1d82b4b2f23e93e189c236a62.** Merged by hash, `--no-ff`, in order: 4bf28458bf7df67b2635c06e0e504ae37ddbf27b (package 154: every hull has the weather of the place where she is, and a pinned sky is the game's: carried faults 568 and 574; seven commits) at bc498e39b; 7db3ffae26f625f1fce5791dc2e92c12678b4205 (package 151, pieces 1 to 6: people and boats known by their ship; twenty-three commits) at 1eed84bda.
+- **Stage 14 (`claude/trial-9` at da35d8e7a; the join ea9378332), six Linux shards under Python 3.11, each log read by the lead: shard 0: 2,611 passed, 5 xfailed; 1: 2,577; 2: 2,647, 1 xfailed; 3: 2,578; 4: 3,353, 4 xfailed; 5: 2,805: 16,571 passed, 10 xfailed, none failed** (stage 13: 16,501). Every commit each hash brings was listed and is of a named, passed hash; the merge was made in a scratch tree: its code is the tested join's to the byte (an empty diff); lint and format clean; the key check's 26; the sixteen guards; truth 7-469; then the trunk was moved to it and pushed. GitHub's check on it (53114788606) is queued; it is read when it ends.
+- **THE PLAY COPY STAYS AT THE THIRD MERGE (`claude/trial-5` at 738e69bac) until carried fault 612's mend (package 154's 2acc26a0a) is on the trunk:** the merged 4bf28458b drops the weather's systems near the player when a ship some 900 km off is followed and let go.
+- **For the ships session:** the trunk under your named and unnamed hashes has moved; each of yours that I have (559's 63a381e1f, 605's becf3332d) joined stage 14's join with no conflict by trial before it merged. Nothing is asked.
+- **Stage 15 is cut within the half hour** with what has both readers' passes then: now the ships session's 559 (63a381e1f) and package 154's 188c69f78; awaited for it: package 152's line (its second reader), 612's mend, 605's mend, package 153's third successor, Falmouth's `in` mark.
+- Next free fault: 616. Next free truth: 7-1204.
