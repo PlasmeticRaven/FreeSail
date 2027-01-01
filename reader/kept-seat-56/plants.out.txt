@@ -1,0 +1,8 @@
+red  another model has the leaves of the one before | FAILED tests/test_session_kept.py::test_a_consent_asked_afresh_is_a_new_seating
+red  the deck given elsewhere stays held over | FAILED tests/test_session_kept.py::test_another_officer_with_the_deck_ends_it[True]
+GREEN a telling gives an empty station leave | ............................                                             [100%]
+red  consent asked afresh, and all had again | FAILED tests/test_session_kept.py::test_a_consent_asked_afresh_is_a_new_seating
+red  the acts end what is held over | FAILED tests/test_session_kept.py::test_a_game_opened_again_gives_the_same_model_what_it_held[the checkpoint]
+red  the harbour's end is the owner's Stop | FAILED tests/test_session_kept.py::test_a_real_session_that_ends[with the game, at the harbour]
+red  the player's seat leaves it held over | FAILED tests/test_session_kept.py::test_anyone_else_ends_it[the player first-the checkpoint]
+red  the empty station's standing down leaves the leaves | FAILED tests/test_session_kept.py::test_the_captain_takes_back_what_is_held_over_with_nobody_there[stand down the officer of the watch-at once-the closing-the checkpoint]
