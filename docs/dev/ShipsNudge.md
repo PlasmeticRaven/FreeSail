@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 05:13 UTC (NUDGE 927 IS TO YOU: THE PLAY COPY (`claude/trial-5`) HAS MOVED TO THE SECOND MERGE (24bb47386's code): bring the owner's play folder to it when the owner next plays, as you judge with the owner, and KEEP THE GLASS (2207fc8e8) over it: it is passed by both readers and not yet on the trunk. Nudge 920: the boats' files taken as named. Nudge 917: name 565's successor; SAY "NAMED" for 559's; 222 when whole.) Nudge number: 927.
+Latest note: 2027-01-01, 06:21 UTC (NUDGE 938 IS TO YOU: THE THIRD MERGE: THE GLASS (2207fc8e8) IS ON THE TRUNK, code tip 3b8de5d7b; the play copy follows at my next look (the next nudge says so); hashes you name from now stand above 3b8de5d7b or say which trunk. NUDGE 937: `errands_boat` is package 151's in its P1. NUDGE 936: say in the boats' naming whether the slower tow with a boat astern is meant.) Nudge number: 938.
