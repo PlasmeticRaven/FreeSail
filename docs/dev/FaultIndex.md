@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 103 | 91 | 51 | 36 | 133 |  | 414 |
+| OPEN | 112 | 91 | 51 | 36 | 136 |  | 426 |
 | IN HAND | 49 | 5 |  | 1 | 2 | 2 | 59 |
 | MENDED | 55 | 2 |  | 2 | 1 | 100 | 160 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 209 | 100 | 51 | 40 | 137 | 115 | 652 |
+| **All** | 218 | 100 | 51 | 40 | 140 | 115 | 664 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -689,6 +689,18 @@
 | 650 | `shape a course for Ushant` as she weighs at Falmouth is refused and she is ashore in 10 to 17 minutes (the trunk's; the owner's standard road) | IN HAND | the chart session (with 571's successor or its Falmouth bundle) | 8b |  | entry says (numbered 1 January 2027; the officer's reader, by play) |
 | 651 | a director's seat on the player's own ship ends when the player's person leaves her hull; the station goes on sampled under no seat and no budget (the trunk's, by reading; the owner's key) | IN HAND | package 148 | 8b |  | entry says (numbered 1 January 2027; found by package 151; not run on the trunk) |
 | 652 | a sentence laid among a station's notices at its stand-down is never read to its model (a death's, by reading; the trunk's) | IN HAND | package 148 (a question first; nothing built until the owner has its findings) | 8b |  | entry says (numbered 1 January 2027; found by package 151) |
+| 653 | a close-hauled course shaped in the middle of a wear hangs the wear for fifteen minutes, and no helm order is taken meanwhile | OPEN | the chart session (with 571's next) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 654 | after a missed tack the yards stand square until she is steady or the glass turns | OPEN | package 134 (a later bundle) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 655 | the chart's danger ahead orders `put her about` with an anchor in hand | OPEN | package 134 (an edge) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 656 | another build's save opened by its journal while the captain is in a boat leaves his ship's stations driven by the replay for good: never sampled, and no stand-down touches them | OPEN | package 151 (after its second bundle) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 657 | a boat strikes no bell: a model stationed in a boat who stands by until eight bells is never woken | OPEN | package 151 (with 656) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 658 | a director's seat of samples whose last sample falls on the minute, on a ship that is not the one followed, parts by the acts: the director's log says the seat ended a minute late where the play said the budget was spent | OPEN | package 148 | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 659 | a launch lying by a ship under bare poles is drawn within her hull, eight metres from her middle | OPEN | the ships session (the view) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 660 | a `seat:` ordered while the captain is in his launch is held on the launch under the key own/master, the ship's own master's key, and the ship's own master can be given no seat while it stands | OPEN | package 148 (later) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 661 | `keep the fog signals` fires no gun and never did: the half hour's gun is a sound others hear, and nobody is told of guns for it | OPEN | package 153 (after its second bundle) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 662 | an officer told to engage is refused the answer `engage the nearer to starboard`, and one told only `lay her aboard` may not name a sail of its own choosing | OPEN | package 153 | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 663 | as she gets under way, the water before her on each tack is asked from the ship's true place and the true tide, never from her own account: a ship anchored in thick weather off a shore she has not made out is told how it lies | OPEN | the ships session (its next sailing hash) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | OPEN | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
