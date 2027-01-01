@@ -48,7 +48,7 @@ Seven scenes, eight ways of saying her, forty minutes each, an `engage` every fo
 | by her colours, "her", "the enemy" | 90 | 0 | 0 | 0 |
 
 - **The first asking he would bear, and thank them for it.** The question names each sail rightly, and answered in its own words she was
-  taken 74 times in 79; the other five were one moment when the two lay alike in quarter, point, distance and colours.
+  taken 74 times in 79 (the other five askings of the 84 are the same question over again); those five were one moment when the two lay alike in quarter, point, distance and colours.
 - **The repeated asking he would not. SHOULD:** of 84 askings 60 came with the guns ALREADY on the enemy. "The frigate", said again of
   the ship he is fighting, is asked about every time; in `fd` and `ff` ten times in forty minutes, the friend two miles off
   and the enemy at five cables. The answer is then "She is engaging a frigate ... already." Where the mark in hand answers the
@@ -82,7 +82,14 @@ Seven scenes, eight ways of saying her, forty minutes each, an `engage` every fo
 
 ## Plants and tests
 
-STILL RUNNING when this was pushed; to be filled in.
+- **Plants** (`plant565.py`, against `tests/test_sail_by_name.py`): nine of eleven RED: the guns never ask; the boarders never ask; a friend
+  near is taken; the friend who fits the old line; "twice as far" made 20 and made 1.05; the colours she was first made out under; the
+  reply names none; the true distance. GREEN, held by no test: a struck ship counted among those asked about; a ship of ours not
+  known for ours (her British colours still save her).
+- No test held either must.
+- **Tests on the hash** (`--slow`): the twelve files nearest the change (sail by name, sail keys' orders and pairs, fights, far action, boarding,
+  hails, prizes, friend and foe, standing by, the lookout, squadrons): still running when this was sent, some hundred passed
+  and none failed. `test_sail_by_name.py` itself was whole under two of the plants.
 
 ## Not played
 

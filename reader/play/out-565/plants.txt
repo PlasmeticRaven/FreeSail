@@ -1,0 +1,64 @@
+RED   guns never ask | 5 failed, 26 passed in 99.71s (0:01:39)
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+       FAILED tests/test_sail_by_name.py::test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[two enemies near one another]
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[a friend close by and an enemy beyond]
+       FAILED tests/test_sail_by_name.py::test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+RED   boarders never ask | 3 failed, 28 passed in 94.31s (0:01:34)
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+       FAILED tests/test_sail_by_name.py::test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+       FAILED tests/test_sail_by_name.py::test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+RED   a friend near is taken | 1 failed, 30 passed in 94.13s (0:01:34)
+       FAILED tests/test_sail_by_name.py::test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+RED   the friend who fits the old line | 1 failed, 30 passed in 96.86s (0:01:36)
+       FAILED tests/test_sail_by_name.py::test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+RED   far beyond is 20 | 4 failed, 27 passed in 107.79s (0:01:47)
+       FAILED tests/test_sail_by_name.py::test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+       FAILED tests/test_sail_by_name.py::test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the ship]
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the sail]
+RED   far beyond is 1.05 | 2 failed, 29 passed in 96.87s (0:01:36)
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[two enemies near one another]
+RED   colours first made out | 27 failed, 4 passed in 87.87s (0:01:27)
+       FAILED tests/test_sail_by_name.py::test_the_kind_by_the_words_made_out_picks_her_over_a_nearer_sail
+       FAILED tests/test_sail_by_name.py::test_the_kind_and_the_quarter_pick_the_farther_of_two_alike
+       FAILED tests/test_sail_by_name.py::test_the_quarter_and_the_bearing_name_a_sail_with_no_kind_said
+       FAILED tests/test_sail_by_name.py::test_the_bearing_and_the_distance_pick_the_far_sail_on_the_same_bearing
+       FAILED tests/test_sail_by_name.py::test_two_sails_answering_alike_give_the_closer_and_none_is_refused_with_the_strangers
+       FAILED tests/test_sail_by_name.py::test_the_boat_is_sent_to_a_sail_named_as_the_lookout_names_her_and_the_refusal_says_how
+       FAILED tests/test_sail_by_name.py::test_a_sail_hailed_and_answered_is_named_in_the_rows_and_forgotten_when_lost
+       FAILED tests/test_sail_by_name.py::test_a_liar_is_named_by_the_name_she_gives
+       FAILED tests/test_sail_by_name.py::test_a_consort_is_named_by_her_pendant_and_a_friend_by_the_private_signal
+       FAILED tests/test_sail_by_name.py::test_a_sail_named_reaches_the_next_sample_of_a_station_standing_by
+       FAILED tests/test_sail_by_name.py::test_a_sail_said_in_the_lookouts_own_words_is_not_lost_to_a_nearer
+       FAILED tests/test_sail_by_name.py::test_the_sail_and_the_ship_are_the_one_close_by_and_never_a_speck_beyond_her
+       FAILED tests/test_sail_by_name.py::test_the_guns_the_boarders_and_the_hail_go_to_the_one_close_by[the sail]
+       FAILED tests/test_sail_by_name.py::test_the_guns_the_boarders_and_the_hail_go_to_the_one_close_by[the ship]
+       FAILED tests/test_sail_by_name.py::test_two_alike_are_told_apart_by_the_point_and_the_distance_the_lookout_gave
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+       FAILED tests/test_sail_by_name.py::test_a_ship_is_named_by_the_colours_she_shows_now
+       FAILED tests/test_sail_by_name.py::test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[an enemy close by and another far beyond]
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[two enemies near one another]
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[a friend close by and an enemy beyond]
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[a friend, and no other frigate]
+       FAILED tests/test_sail_by_name.py::test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true
+       FAILED tests/test_sail_by_name.py::test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the ship]
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the sail]
+       FAILED tests/test_sail_by_name.py::test_the_boarders_go_to_the_one_the_question_was_not_asked_of[the frigate]
+RED   the reply names none | 3 failed, 28 passed in 97.05s (0:01:37)
+       FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[an enemy close by and another far beyond]
+       FAILED tests/test_sail_by_name.py::test_which_is_asked_unless_one_is_plainly_meant[a friend, and no other frigate]
+RED   true distance | 3 failed, 28 passed in 97.01s (0:01:37)
+       FAILED tests/test_sail_by_name.py::test_the_kind_by_the_words_made_out_picks_her_over_a_nearer_sail
+       FAILED tests/test_sail_by_name.py::test_the_kind_and_the_quarter_pick_the_farther_of_two_alike
+       FAILED tests/test_sail_by_name.py::test_every_order_goes_by_the_distance_the_lookout_judges_and_never_the_true
+GREEN struck are counted | 31 passed in 98.37s (0:01:38)
+GREEN ours not known | 31 passed in 97.87s (0:01:37)
+FAILED tests/test_sail_by_name.py::test_the_guns_and_the_boarders_are_never_given_one_of_two_alike_but_asked_which
+FAILED tests/test_sail_by_name.py::test_a_ship_is_named_by_the_colours_she_shows_now
+FAILED tests/test_sail_by_name.py::test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken
+3 failed, 28 passed in 95.78s (0:01:35)
