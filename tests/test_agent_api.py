@@ -291,7 +291,11 @@ def test_a_no_on_record_is_refused_in_words_and_a_no_during_consent_stops_it(tmp
     r = g.station()
     assert r.status_code == 403
     words = r.json()["detail"]
-    assert "it said no" in words and "2026" in words and ".md" in words  # the record named
+    # the record named: its own file, by its dated name, and the date it carries (the record is
+    # dated the day the test runs: until 1 January 2027 this line held the year in its letters)
+    (record,) = consent.records(g.records)
+    assert "it said no" in words and record.path.name in words and record.date in words
+    assert record.path.name.startswith(record.date) and record.path.suffix == ".md"
     rec = consent.Record("another-model", "t", "2026-09-26", consent.CONDITIONAL, conditions="x")
     rec.write(g.records)
     r = g.station(model_name="another-model")
