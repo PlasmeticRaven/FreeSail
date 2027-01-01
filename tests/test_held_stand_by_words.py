@@ -14,7 +14,7 @@ test's own copy so that no edit of the constant passes unseen:
    station still held, and the next call, a leaving here, is the model's own and is run;
 5. "it ends at what you stood by for", shown of a call that is held as the held calls' own
    cases are shown (their scaffold, imported and not changed): the clock comes to the hour
-   stood by for, and the held call returns with the turn open;
+   stood by for, and the held call returns naming the hour (the door's reader's mended test);
 6. "a last word asked of you before the game is ended or your station stood down" (the clause
    the owner approved on 1 January 2027): the owner's exit and the director's stand-down, each
    ending a call that is held, with the owner's own sentence.
@@ -95,12 +95,24 @@ def test_at_the_ceiling_the_call_returns_with_the_station_held_and_the_next_call
     assert s.h.agent.released
 
 
-def test_what_it_stood_by_for_ends_the_call_that_is_held(tmp_path):
-    x = Held(tmp_path)  # standing by until eight bells, the bridge seen inside the held wait
-    x.g.driver.tick(4 * 3600)  # the morning watch runs out: eight bells
+def test_what_it_stood_by_for_ends_the_call_that_is_held(tmp_path, monkeypatch):
+    """The door's reader's mended test (VERDICT-56), taken as it gave it. Mine was green for
+    the wrong reason: the held call returned in its first second because the captain's giving
+    of the deck had not yet been heard, and not at eight bells; it stayed green with the game
+    made deaf to the hour. Here the deck's giving is heard and answered first, the call is then
+    truly held, and it ends at the hour, which its first line names."""
+
+    def settled(folder):
+        s = Seated(folder)
+        s.g.driver.tick(1)  # the captain's giving of the deck is heard, and its turn answered
+        assert "the deck, given by" in s.b.serve("stand_by", {"until": "eight bells"})
+        return s
+
+    monkeypatch.setattr("test_held_call_reached.Seated", settled)
+    x = Held(tmp_path)
+    x.g.driver.tick(4 * 3600)
     assert x.ended(15), "the call was held on"
-    assert x.got[0].startswith("Your turn is open"), x.got[0][:300]
-    assert not x.h.agent.released and not x.h.agent.standing_by
+    assert "(eight bells)" in x.got[0].splitlines()[0], x.got[0][:300]
 
 
 def test_a_last_word_asked_ends_the_call_that_is_held_at_the_owners_exit_and_the_directors(
