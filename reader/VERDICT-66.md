@@ -14,6 +14,6 @@ One commit above 4ac3894f (package 154 with 616). 1 January 2027, Python 3.11.18
 
 **Edge:** the sun by the plane is some minutes out far from the start (at 30 W about five in a hundred), as it was for a ship that sailed there.
 
-**Tests:** `test_one_water`, the sights, the sun and the crews: 31 passed and none red so far, still running. **Not checked:** `first_hull_gone`, which nothing calls yet; a browser.
+**Tests:** `test_one_water`, the sights, the sun and the crews: 104 passed, none red. **Not checked:** `first_hull_gone`, which nothing calls yet; a browser.
 
 Probes: `reader/probes/p67/`.

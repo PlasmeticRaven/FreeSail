@@ -9,7 +9,7 @@ One commit above 2acc26a0. 1 January 2027, Python 3.11.18, Linux.
 - **She sank, or struck, while followed (TRIED, by my hand on the water and the flag):** saved in the same minute, and after. The checkpoint's game is the played one's in every step; 2acc26a0 stops in all three. The journal's parts where I sank her, as it must, since no order did it, and it says so.
 - **Two crewed and followed one after the other; let go before the save:** the same.
 - **A player's own games,** the squadron and Falmouth's lesson, saved in the middle of a wear, now bound twice over (as the world and as her own hull): the same log and the same snapshot ten minutes on, by both roads.
-- **Tests:** the observer's, the checkpoints', the older saves' and the follow's: 39 passed and none red so far, still running.
+- **Tests:** the observer's, the checkpoints', the older saves' and the follow's: 102 passed, none red.
 
 `_rebind` for every other save is the door's reader's.
 
