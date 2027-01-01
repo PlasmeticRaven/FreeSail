@@ -50902,3 +50902,20 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## Standard case 7: the pilot takes her out (1 January 2027)
+
+Nine figures of his, all in `freesail/world/ports.py` and all judgement. The report is
+`docs/design/Report-StandardCase7.md`.
+
+| Figure | Value | What it is for |
+|---|---|---|
+| `PILOT_CONN_AT_MARK_M` | half a cable | how near he stands to a mark that opens the way on, the way being foul short of it |
+| `PILOT_CASTING_M` | four cables | what she runs off by the wind while she gathers way; and the water he wants ahead to bring her up in |
+| `PILOT_STRIKES_M` | 0.5 m | with less than this under her he puts her about from a shoal; and his tide's allowance on a leg |
+| `PILOT_LOOKS_OUT_NM` | 5 miles | how far along a way out he asks whether it is open |
+| `PILOT_LEAVE_AGAINST_KN` | half a knot | the stream he will weigh against when the wind is before the beam |
+| `PILOT_LEAVE_AGAINST_FREE_KN` | a knot and a half | the same with the wind abeam or abaft it |
+| `PILOT_NO_WAY_KN` | a knot ahead | with less she does not steer, and he gives her the wind abeam first |
+| `PILOT_STEERS_KN` | two knots | with this she steers, and has his course |
+| `PILOT_BOX_OFF_S` | 120 s | going astern so long he has her boxed off, as the helm's own line says (`scripts.BOX_OFF_AFTER_S`) |

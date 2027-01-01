@@ -297,6 +297,15 @@ PILOT_TRIM_FIRST_S = 60
 PILOT_JUDGE_WAY_KN = 4.0  # her way through the water as he reckons a leg (judgement)
 PILOT_WEIGH_AHEAD_S = 1800  # he judges the stream for her under way in half an hour (judgement)
 PILOT_COMMITTED_S = 2700  # weighed for the slack, he does not bring her up again so soon
+PILOT_CONN_AT_MARK_M = 0.5 * units.CABLE  # up to a mark, the way on foul short of it (judgement)
+PILOT_CASTING_M = 4.0 * units.CABLE  # run off by the wind while she gathers way (judgement)
+PILOT_STRIKES_M = 0.5  # with less than this under her he puts her about from a shoal (judgement)
+PILOT_LOOKS_OUT_NM = 5.0  # how far along a way out he asks whether it is open (judgement)
+PILOT_LEAVE_AGAINST_KN = 0.5  # the stream he will weigh against, bound out by the wind (judgement)
+PILOT_LEAVE_AGAINST_FREE_KN = 1.5  # and with the wind abeam or abaft it (judgement)
+PILOT_NO_WAY_KN = 1.0  # ahead through the water: with less she does not steer (judgement)
+PILOT_STEERS_KN = 2.0  # and kept full and by from there, with this she does (judgement)
+PILOT_BOX_OFF_S = 120  # going astern so long, he has her boxed off (as `scripts.BOX_OFF_AFTER_S`)
 PILOT_WAIT_WEIGH_S = 2700  # a weighing not come in three quarters of an hour is given up
 PILOT_WAIT_REFUSED_S = 1800  # his weigh refused, he asks again in half an hour
 

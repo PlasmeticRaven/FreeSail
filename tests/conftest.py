@@ -1051,6 +1051,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_sea.py::test_windage_under_bare_poles_is_measured_and_recorded",
         "test_server.py::test_snapshot_reflects_state_changes[frigate-36]",
         "test_sights.py::test_observe_the_sun_by_order_at_noon_and_refused_before_and_after",
+        # standard case 7 played whole by a player's orders: ten hours at Falmouth, three ways out
+        "test_standard_case_7.py::test_standard_case_7_whole_by_a_players_orders",
         "test_standing.py::test_every_never_queues_more_than_one",
         "test_standing.py::test_firing_is_deterministic",
         "test_standing.py::test_strike_takes_an_order_out_of_the_book_and_belay_keeps_it",
