@@ -10,7 +10,7 @@
  *
  * The solids (x north and y east of the thing's place, before its turn):
  *   turned  a profile [[radius, z], ...] about an upright axis, in `n` sides
- *   box     `size` [along x, along y] and `z` [foot, top], turned by `turn`
+ *   block   `size` [along x, along y] and `z` [foot, top], turned by `turn`
  *   gable   a pitched roof over `size`, `z` [eaves, ridge], its ridge along x; `hip` its ends sloped
  *   prism   a plan `pts` between `z` [foot, top], its foot spread by `batter` metres
  *   wall    a wall along `pts` (`closed` or not), `thick`, `teeth` its merlons
@@ -29,7 +29,7 @@
     glass: [0.3, 0.37, 0.42], dark: [0.14, 0.13, 0.13], gilt: [0.82, 0.65, 0.28], red: [0.62, 0.2, 0.15],
     canvas: [0.86, 0.82, 0.71], grass: [0.47, 0.5, 0.33], black: [0.25, 0.245, 0.24], rock: [0.45, 0.42, 0.38],
     redrock: [0.56, 0.4, 0.32], chalk: [0.92, 0.91, 0.86], sand: [0.78, 0.7, 0.53], weed: [0.21, 0.2, 0.14],
-    foam: [0.93, 0.95, 0.96], land: [0.66, 0.65, 0.6],
+    foam: [0.93, 0.95, 0.96], land: [0.66, 0.65, 0.6], earth: [0.6, 0.56, 0.44],
   };
   var TAU = 2 * Math.PI;
 
@@ -105,7 +105,7 @@
           }
         }
       },
-      box: function (s, col) {
+      block: function (s, col) {
         var P = placed(s), x = s.size[0] / 2, y = s.size[1] / 2, lo = s.z[0], hi = s.z[1];
         var c = [[-x, -y], [x, -y], [x, y], [-x, y]];
         for (var i = 0; i < 4; i++) {
@@ -140,13 +140,13 @@
           var a = s.pts[i], b = s.pts[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
           if (len < 0.01) continue;
           var turn = Math.atan2(dy, dx), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-          LAY.box({ at: mid, size: [len + w * 0.9, w], z: s.z, turn: turn }, col);
+          LAY.block({ at: mid, size: [len + w * 0.9, w], z: s.z, turn: turn }, col);
           if (!s.teeth) continue;
           // the merlons, half the wall's run, no wider than a man and a half
           var count = Math.max(2, Math.round(len / (2 * s.teeth)));
           for (var k = 0; k < count; k++) {
             var f = (k + 0.5) / count;
-            LAY.box({ at: [a[0] + dx * f, a[1] + dy * f], size: [len / count / 2, w], z: [s.z[1], s.z[1] + 0.8 * s.teeth], turn: turn }, col);
+            LAY.block({ at: [a[0] + dx * f, a[1] + dy * f], size: [len / count / 2, w], z: [s.z[1], s.z[1] + 0.8 * s.teeth], turn: turn }, col);
           }
         }
       },
@@ -202,7 +202,7 @@
       function stone(q, w, e) {
         var z = (q[2] + w[2] + e[2]) / 3;
         // weed below the tide's line; above it the stone, bed upon bed a little paler or darker
-        return z < wet ? shade(weed, 0.85 + 0.4 * rnd()) : shade(col, beds[Math.floor(((z - lo) / tall) * 7.99)] * (0.88 + 0.22 * rnd()));
+        return z < wet ? shade(weed, 0.85 + 0.4 * rnd()) : shade(col, beds[Math.max(0, Math.min(7, Math.floor((8 * (z - lo)) / tall)))] * (0.88 + 0.22 * rnd()));
       }
       function face(q, w, e) { tri(q, w, e, stone(q, w, e)); }
       for (k = 0; k + 1 < m; k++) {
@@ -221,7 +221,8 @@
       for (i = 0; i < n; i++) face(rings[m - 1][i], rings[m - 1][(i + 1) % n], summit);
     }
 
-    /** Broken water about a rock: short crests, here and not there, the higher the more sea. */
+    /** Broken water about a rock: short crests, here and not there, the higher the more
+     *  sea; lit from above whichever way they face, as foam is. */
     function surf(s, col) {
       var P = placed(s), rnd = run((s.seed || 1) + 977), a = s.size[0], b = s.size[1], high = s.high, n = s.n || 18;
       for (var i = 0; i < n; i++) {
@@ -229,11 +230,11 @@
         var t0 = ((i + 0.3 * rnd()) / n) * TAU, t1 = t0 + ((0.8 + 0.7 * rnd()) / n) * TAU;
         var r0 = 0.94 + 0.1 * rnd(), wide = (0.6 + 1.3 * rnd()) * (0.7 + high), h = high * (0.35 + 0.65 * rnd());
         var p = function (t, out, z) { return P((a * r0 + out) * Math.cos(t), (b * r0 + out) * Math.sin(t), z); };
-        var tm = (t0 + t1) / 2, c = shade(col, 0.9 + 0.12 * rnd());
-        tri(p(t0, 0, 0.03), p(tm, wide * 0.45, h), p(tm, wide * -0.3, 0.03), c);
-        tri(p(tm, wide * -0.3, 0.03), p(tm, wide * 0.45, h), p(t1, 0, 0.03), c);
-        tri(p(t0, 0, 0.03), p(tm, wide, 0.03), p(tm, wide * 0.45, h), c);
-        tri(p(tm, wide, 0.03), p(t1, 0, 0.03), p(tm, wide * 0.45, h), c);
+        var up = [0, 0, 1], tm = (t0 + t1) / 2, c = shade(col, 0.9 + 0.12 * rnd());
+        tri(p(t0, 0, 0.03), p(tm, wide * 0.45, h), p(tm, wide * -0.3, 0.03), c, up);
+        tri(p(tm, wide * -0.3, 0.03), p(tm, wide * 0.45, h), p(t1, 0, 0.03), c, up);
+        tri(p(t0, 0, 0.03), p(tm, wide, 0.03), p(tm, wide * 0.45, h), c, up);
+        tri(p(tm, wide, 0.03), p(t1, 0, 0.03), p(tm, wide * 0.45, h), c, up);
       }
     }
 
@@ -282,6 +283,8 @@
     var coast = opts.coast, out = [];
     if (!coast || !coast.served || !coast.served.marks) return out;
     var t = opts.cloth && typeof opts.cloth.t === "number" ? opts.cloth.t : coast.served.tick;
+    // the glass spreads two lights apart and brings them nearer, and a flame stays all but a point
+    var glass = opts.deck && opts.deck.glass ? Math.pow(root.ShipGL.GLASS_POWERS[opts.deck.glass - 1], -0.75) : 1;
     var frame = { heading: coast.turn, at: [coast.at[0], coast.at[1], -(opts.heave || 0)] };
     coast.served.marks.forEach(function (mark) {
       (mark.lights || []).forEach(function (q) {
@@ -296,7 +299,7 @@
         var close = Math.min(1, Math.max(0, 1 - far / (q.range_m || 20000)));
         out.push({
           at: root.ShipGL.intoHers(p, frame, heel),
-          radius: far * (LIGHT_RAD[0] + (LIGHT_RAD[1] - LIGHT_RAD[0]) * close * close),
+          radius: glass * far * (LIGHT_RAD[0] + (LIGHT_RAD[1] - LIGHT_RAD[0]) * close * close),
           strength: shown * (LIGHT_LEAST + (1 - LIGHT_LEAST) * Math.sqrt(close)),
           colour: q.fire ? FIRE : LAMP,
           glowOnly: true,

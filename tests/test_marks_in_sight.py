@@ -1,0 +1,262 @@
+"""Package 155 (docs/dev/briefs/Brief-Package155-MarksAndDangers.md): the marks and the dangers in
+sight, served with the coast (`freesail/api/viewer_marks.py`, `viewer_models.py`; the key `marks` of
+`GET /api/coast`) and laid by the page (`client/marks.js`).
+
+- **What is in sight is the lookout's own rule:** a light not built in 1805 never; by night a light
+  alone; no rock by night, nor one the tide covers.
+- **Nothing is told that the eye does not tell:** no name, id, kind or degree in what is served.
+- **True place and height:** each at its bearing and distance from her, its top at its entry's.
+- **Every entry has a model** that the page can lay, within a count of faces.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from freesail.api import viewer_coast as V
+from freesail.api import viewer_marks as M
+from freesail.api import viewer_models as models
+from freesail.api.session import make_world
+from freesail.core.world import Scenario
+from freesail.world.chart import load_chart
+from freesail.world.geo import bearing_and_distance, destination
+
+ROOT = Path(__file__).resolve().parents[1]
+NODE = shutil.which("node")
+DAY, NIGHT = datetime(1805, 6, 14, 11, 0), datetime(1805, 6, 14, 23, 30)
+SOLIDS = {
+    "turned": {"profile", "n"},
+    "block": {"size", "z"},
+    "gable": {"size", "z", "ends", "hip"},
+    "prism": {"pts", "z", "batter", "top"},
+    "wall": {"pts", "z", "thick", "closed", "teeth"},
+    "bar": {"a", "b", "w"},
+    "crag": {"size", "z", "form", "n", "seed", "wet"},
+    "surf": {"size", "high", "n", "seed"},
+}
+FACES_MOST = 6_000  # the dearest model close to (measured: the abbey mount's town and walls)
+
+
+@pytest.fixture(scope="module")
+def chart():
+    return load_chart("atlantic-east")
+
+
+def _world(chart, fid: str, bearing: float, nm: float, when: datetime, region="channel-west"):
+    """Her `nm` miles from a feature, on that bearing from it."""
+    at = destination(chart.features[fid].position, bearing, nm * 1852.0)
+    place = {"lat_deg": at.lat_deg, "lon_deg": at.lon_deg}
+    sc = Scenario(wind_speed_kn=12.0, region=region, position=place, start_time=when)
+    return make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), sc)
+
+
+def _sights(w) -> dict[str, M.Sight]:
+    return {s.feature.id: s for s in V.what_is_asked(w)[6].sights}
+
+
+def _near(served: dict, w, f) -> dict:
+    """The thing served where `f` truly lies from her, to 3 m in the mile and the metre."""
+    bearing, dist = bearing_and_distance(w.position, f.position)
+    n, e = dist * math.cos(math.radians(bearing)), dist * math.sin(math.radians(bearing))
+    got = [
+        m
+        for m in served.get("marks", [])
+        if math.hypot(m["at"][0] - n, m["at"][1] - e) <= 1.0 + dist * 3.0 / 1852.0
+    ]
+    assert len(got) == 1, (f.id, n, e, [m["at"] for m in served.get("marks", [])])
+    return got[0]
+
+
+def _drawn(chart):
+    return [f for f in chart.features.values() if M._drawn_kind(f) and f.id not in M.UNDRAWN]
+
+
+def test_by_day_the_eddystone_is_served_at_her_true_place_and_height(chart):
+    w, f = _world(chart, "eddystone", 200.0, 1.0, DAY), chart.features["eddystone"]
+    mark = _near(V.coast_view(w), w, f)
+    assert "lights" not in mark  # it burns by night
+    glass = [s for s in mark["solids"] if s["c"] == "glass"]
+    lo, hi = glass[0]["profile"][0][1], glass[0]["profile"][-1][1]
+    assert (lo + hi) / 2 == pytest.approx(f.height_m, abs=0.1)  # the lantern's middle
+
+
+def test_by_night_a_light_is_served_alone_and_a_light_not_yet_lit_never(chart):
+    """The Wolf had no light in 1805 and the Eddystone had: by night from a place between, the
+    one is served as a light without a tower, past the mile at which land is seen."""
+    w = _world(chart, "eddystone", 200.0, 4.0, NIGHT)
+    assert w.daylight == "night"
+    mark = _near(V.coast_view(w), w, chart.features["eddystone"])
+    assert mark["solids"] == [] and len(mark["lights"]) == 1
+    assert mark["lights"][0]["at"][2] == pytest.approx(22.0, abs=0.1)
+    unlit = [f for f in chart.features.values() if f.kind == "light" and not f.lit_in(1805)]
+    assert len(unlit) > 50
+    for f in unlit[::15]:
+        for when in (DAY, NIGHT):
+            w = _world(chart, f.id, 180.0, 0.5, when, "atlantic-east")
+            assert f.id not in _sights(w), (f.id, when)
+
+
+def test_a_rock_is_served_by_day_while_the_tide_leaves_it_and_never_by_night(chart):
+    """The Black Rock of Falmouth dries 3 m: served with its head so much above the water as the
+    tide leaves it, and not at all once covered; the Bishop, always above water, not by night."""
+    f = chart.features["black-rock-falmouth"]
+    w = _world(chart, f.id, 180.0, 0.4, DAY)
+    pos, when = w.position, w.clock.ship_time
+    for tide, seen in ((0.5, True), (2.2, True), (3.4, False)):
+        got = [s for s in chart.in_sight(pos, 20.0, 10.0, "day", when, tide_m=tide)]
+        assert (f.id in {s.feature.id for s in got}) is seen
+        if seen:
+            drawn = M.drawing_of(
+                M.Sight(f, True, False, tide, 5.0, 1.0), 700.0, 0.0, lambda n, e: 0
+            )
+            heads = [s["z"][1] for s in drawn["solids"] if s["t"] == "crag"]
+            assert max(heads) == pytest.approx(f.dries_m - tide, abs=0.01)
+    assert "bishop-rock" in _sights(_world(chart, "bishop-rock", 230.0, 0.5, DAY))
+    dark = _sights(_world(chart, "bishop-rock", 230.0, 0.5, NIGHT))
+    assert not [s for s in dark.values() if s.feature.kind in M.DANGERS_OF]
+
+
+def test_by_night_a_building_is_seen_as_far_as_the_land_it_stands_on(chart, monkeypatch):
+    """One rule for both, `chart.land_seen_nm`: with that function giving another figure, the
+    castle is served within it and not beyond."""
+    from freesail.world import chart as C
+
+    w = _world(chart, "pendennis-castle", 130.0, 0.5, NIGHT)
+    for miles, seen in ((1.0, True), (0.3, False)):
+        monkeypatch.setattr(C, "land_seen_nm", lambda *a, _m=miles, **k: _m)
+        assert ("pendennis-castle" in _sights(w)) is seen
+
+
+def test_what_is_served_names_nothing(chart):
+    """The payload: the keys of the page's own vocabulary and no other, no word of the chart's, no
+    number finer than a tenth of a metre (a rock's head a hundredth) but a turn's."""
+    w = _world(chart, "pendennis-castle", 130.0, 0.5, DAY)
+    served = V.coast_view(w)
+    assert len(served["marks"]) >= 5
+    for mark in served["marks"]:
+        assert set(mark) <= {"at", "turn", "solids", "lights"}
+        assert all(isinstance(x, int) for x in mark["at"])
+        for s in mark["solids"]:
+            assert set(s) <= SOLIDS[s["t"]] | {"t", "c", "at", "turn"}, s
+            if "seed" in s:
+                assert 1 <= s["seed"] <= M.SHAPES
+    text = json.dumps(served["marks"])
+    assert not re.search(r'"(lat|lon|deg|box|name|id|kind|south|north|west|east)', text)
+    words = set(re.findall(r'"([a-z]+)"', text))
+    for f in chart.features.values():
+        assert f'"{f.id}"' not in text and f.name not in text
+    assert not words & (M.STRUCTURES | M.DANGERS_OF - {"rock"}), words  # a stone's colour is `rock`
+
+
+def test_the_tables_name_only_the_charts_entries_of_their_kinds(chart):
+    kinds = ((M.LIGHTS, {"light"}), (M.DANGERS, M.DANGERS_OF), (M.BUILDINGS, M.STRUCTURES))
+    for table, of in (*kinds, (M.UNDRAWN, M.STRUCTURES)):
+        for fid in table:
+            assert chart.features[fid].kind in of, fid
+    for f in _drawn(chart):
+        assert f.kind in models.PLAIN, f.kind
+        if f.kind == "light":
+            assert not (f.id in M.LIGHTS and not f.lit_in(1805)), f.id
+
+
+def _tops(mark: dict) -> float:
+    top = 0.0
+    for s in mark["solids"]:
+        if s["t"] == "turned":
+            top = max(top, *(z for _r, z in s["profile"]))
+        elif s["t"] == "bar":
+            top = max(top, s["a"][2], s["b"][2])
+        elif "z" in s:
+            top = max(top, s["z"][1])
+    return top
+
+
+def test_every_models_top_stands_where_its_entry_puts_it(chart):
+    """On ground that leaves it room, each building's top is its entry's height, a light's lantern
+    is, and a rock's head: above it only what stands on a top (a cupola, a staff, battlements)."""
+    for f in _drawn(chart):
+        if f.kind == "light" and not f.lit_in(1805):
+            continue
+        burning = f.kind == "light"
+        danger = f.kind in M.DANGERS_OF
+        if danger and f.covered(0.0):
+            continue
+        ground = 0.0 if danger or f.kind == "island" else max(f.height - 12.0, 0.0)
+        s = M.Sight(f, True, burning, 0.0, 0.0, 1.0)
+        mark = M.drawing_of(s, 3000.0, 0.0, lambda n, e, g=ground: g)
+        assert mark and mark["solids"], f.id
+        if burning:
+            high = max(q["at"][2] for q in mark["lights"])
+            if f.id != "st-vincent-convent-light":  # the lamp is in the tower, under its roof
+                assert high == pytest.approx(max(f.height, high), abs=0.06), f.id
+            assert high >= f.height - 2.3, f.id
+        elif danger or f.kind == "island":
+            rocks = [q["z"][1] for q in mark["solids"] if q["t"] == "crag"]
+            if f.id != "la-conchee" and rocks:  # a fort upon its rock
+                head = models.head_now(s)[0] if danger else f.height
+                assert max(rocks) == pytest.approx(head, abs=0.011), f.id
+        else:
+            assert _tops(mark) >= f.height - 0.3, (f.id, _tops(mark), f.height)
+
+
+LAY = """
+const root = {}; global.window = root;
+(0, eval)(require("fs").readFileSync(process.argv[1] + "/marks.js", "utf8"));
+const out = [], marks = JSON.parse(require("fs").readFileSync(0, "utf8"));
+for (const m of marks) {
+  let n = 0, bad = 0, top = 0;
+  const fill = { push: (v) => {
+    n++; top = Math.max(top, v[2]);
+    if (v.length !== 18 || v.some((x) => !Number.isFinite(x))) bad++;
+  } };
+  const got = root.ShipMarks.lay({ marks: [m] }, fill, 1);
+  out.push({ faces: n / 3, bad, top, said: got });
+}
+const t = (q) => [0, 15, 30, 45].map((s) => root.ShipMarks.shownAt(q, s));
+process.stdout.write(JSON.stringify({ laid: out, turning: t({ every: 60 }), steady: t({}) }));
+"""
+
+
+@pytest.mark.skipif(not NODE, reason="Node is not installed")
+def test_the_page_lays_every_model_within_its_count_of_faces(chart):
+    marks, ids = [], []
+    for f in _drawn(chart):
+        if f.kind == "light" and not f.lit_in(1805):
+            continue
+        if f.covered(-1.0):
+            continue
+        s, ground = M.Sight(f, True, f.kind == "light", -1.0, 4.0, 2.0), max(f.height - 15, 0)
+        marks.append(M.drawing_of(s, 800.0, 300.0, lambda n, e, g=ground: g))
+        ids.append(f.id)
+    got = subprocess.run(
+        [NODE, "-e", LAY, str(ROOT / "client")],
+        input=json.dumps(marks),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    out = json.loads(got.stdout)
+    for fid, laid in zip(ids, out["laid"], strict=True):
+        assert laid["bad"] == 0 and 0 < laid["faces"] <= FACES_MOST, (fid, laid)
+        assert laid["said"]["tris"] == laid["faces"]
+    # a light that turns once in a minute is gone and comes; one that is fixed is as it was
+    assert out["turning"][0] == pytest.approx(0.0) and out["turning"][2] == pytest.approx(1.0)
+    assert out["steady"] == [1, 1, 1, 1]
+
+
+def test_the_sides_of_a_look_change_nothing(chart):
+    """Asked twice, the same; and asking moves nothing of the World's."""
+    w = _world(chart, "st-mawes-castle", 240.0, 0.5, DAY)
+    before = w.digest() if hasattr(w, "digest") else None
+    assert V.coast_view(w) == V.coast_view(w)
+    if before is not None:
+        assert w.digest() == before

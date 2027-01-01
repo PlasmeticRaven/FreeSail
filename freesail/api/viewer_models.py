@@ -166,6 +166,8 @@ def several(
         m.lantern(m.top, 1.5, at)
         m.light(m.top, at, fire)
     mid = (sum(p[0] for p in places) / len(places), sum(p[1] for p in places) / len(places))
+    if math.dist(places[0], places[1]) < 20.0:  # the towers stand together: the house by them
+        mid = (mid[0], mid[1] + 3.0 * r + 3.5)
     m.house((14, 7), z, max(z, m.ground) + 4.5, mid, wall=c, roof=_roof(m))
 
 
@@ -726,7 +728,7 @@ def abbey_mount(m: Any, s: Any) -> None:
     the church on its summit and the square tower."""
     z, top = min(m.low, 0.0), m.top
     m.crag("granite", (130, 105), z, 0.58 * top, "cone", n=26)
-    m.turned("granite", [(150, z), (150, 8), (146, 8), (146, 5)], 22)
+    m.turned("granite", [(150, z), (150, 8), (146, 8), (146, 5), (0, 5)], 22)
     for i in range(14):
         a = 0.3 + i * 0.21
         m.house(
@@ -746,7 +748,7 @@ def fallen(m: Any, s: Any) -> None:
     """La Higuera: a round tower lying whole on the sand where it fell."""
     z = max(m.ground, 0.2)
     m.turn = 0.7
-    r, n = 2.5, 10
+    r, n = 2.5, 16
     for i in range(n):
         a, b = TAU * i / n, TAU * (i + 1) / n
         mid = (a + b) / 2
@@ -1393,12 +1395,13 @@ def island_mount(m: Any, s: Any) -> None:
     tower crowning it, the few houses of the harbour at its foot."""
     z, top = min(m.low, 0.0), m.top
     crown = max(top - 17.0, 0.0)
-    if m.ground < crown:
+    if m.ground < 10.0:  # the isle is not drawn: its rock
         m.crag("granite", (150, 115), z, crown + 2, "cone", n=26)
     g = max(m.ground, crown) - 2
-    m.box("granite", (38, 17), g - 6, g + 11)
+    foot = min(m.low, g - 6)
+    m.box("granite", (38, 17), foot, g + 11)
     m.wall("granite", _oblong(38, 17), g + 11, g + 12, 0.6, 1.4)
-    m.box("granite", (16, 22), g - 6, g + 9, (-17, 3))
+    m.box("granite", (16, 22), foot, g + 9, (-17, 3))
     m.gable("slate", (17, 23), g + 9, g + 12, (-17, 3), ends="granite")
     m.square("granite", 6.5, 6.2, g, top - 1.2, (3, 0))
     m.wall("granite", _oblong(6.2, 6.2, (3, 0)), top - 1.2, top - 0.2, 0.5, 1.2)
@@ -1731,7 +1734,7 @@ def head_now(s: Any) -> tuple[float, float]:
     if dries is None:
         main = high if high > 0.0 else -s.tide_m
         return max(main, 0.15), max(0.45 * main, 0.0)
-    if high > float(f.dries_m):
+    if high > max(float(f.dries_m), 0.0):
         return high, max(dries, 0.0)
     return max(dries, 0.15), max(0.8 * dries - 0.1, 0.0)
 
@@ -1759,7 +1762,10 @@ def rocks(
     extent = float(f.extent_m or 0.0)
     w = wide or (min(0.5 * extent, 2.2 * main + 9.0) if extent and n == 1 else 0.9 * main + 4.0)
     covers = max(s.high_m - s.tide_m, 0.0)  # the tide has so much yet to rise here
-    wet = min(covers + 0.3, main * (0.4 if f.height_m and f.height_m > 2 else 1.0))
+    wet = min(
+        covers + 0.3,
+        main * (1.0 if f.covered(s.high_m) or (f.dries_m or 0.0) > (f.height_m or 0.0) else 0.4),
+    )
     turn = 0.37 * (m.seed % 17)
     m.crag(c, (w * long, 0.72 * w * lean), 0.0, main, form, turn=turn, wet=wet)
     m.surf((w * long + 0.5, 0.72 * w * lean + 0.5), turn=turn)
@@ -2260,7 +2266,7 @@ DANGERS: dict[str, tuple[Any, dict[str, Any]]] = {
         rocks,
         {"n": 3, "form": "table", "wide": 48.0, "spread": 120.0, "ratio": 0.8},
     ),
-    "paganetto-rocks": (rocks, {"n": 4, "form": "dome", "wide": 2.5}),
+    "paganetto-rocks": (rocks, {"n": 4, "form": "dome", "wide": 1.0}),
     "mezzo-passo-rocks": (rocks, {"n": 2, "form": "low", "c": "black", "wide": 4.0}),
     "barrettini": (rocks, {"n": 4, "form": "table", "wide": 55.0, "c": "granite"}),
     "the-monks-maddalena": (rocks, {"n": 6, "form": "low"}),

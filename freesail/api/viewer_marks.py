@@ -131,11 +131,13 @@ class _Drawn:
     so many metres north and east of her."""
 
     def __init__(self, rings: list[dict[str, Any]]) -> None:
-        self.rings = []
+        self.rings: list[tuple[Any, ...]] = []
+        self.kinds: list[np.ndarray] = []
         for r in rings:
             n = r["n"]
             dm = np.frombuffer(base64.b64decode(r["heights_dm"]), "<u2").reshape(n, n)
             self.rings.append((r["half_m"], r["cell_m"], r["mid_m"], n, dm / 10.0))
+            self.kinds.append(np.frombuffer(base64.b64decode(r["kinds"]), np.uint8).reshape(n, n))
 
     def at(self, north: float, east: float) -> float:
         """The drawn height, between the middles of the cells about it, by the finest ring that
@@ -149,6 +151,17 @@ class _Drawn:
             low = h[a, b] * (1 - v) + h[a, b + 1] * v
             return float(low * (1 - u) + (h[a + 1, b] * (1 - v) + h[a + 1, b + 1] * v) * u)
         return 0.0
+
+    def earth(self, north: float, east: float) -> str:
+        """The colour the land about a place is drawn in: built, or the stand-in's."""
+        from freesail.api.viewer_coast import BUILT
+
+        for (half, cell, mid, n, _h), kinds in zip(self.rings, self.kinds, strict=True):
+            i, j = int((north - mid[0] + half) // cell), int((east - mid[1] + half) // cell)
+            if 1 <= i < n - 1 and 1 <= j < n - 1:
+                about = kinds[i - 1 : i + 2, j - 1 : j + 2] & 0x7F
+                return "earth" if (about == BUILT).any() else "land"
+        return "land"
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +180,7 @@ class Model:
         self.lights: list[dict[str, Any]] = []
         self.fine = far <= FINE_M
         self.seed = _shape(f)
+        self.earth = "land"
         self.stone = "ochre" if f.lat_deg < WARM_LAT else "granite"
 
     # -- the page's solids -------------------------------------------------------
@@ -183,7 +197,7 @@ class Model:
         self.turned(c, [(side0 * k, z0), (side1 * k, z1), (0.0, z1)], 4, at, math.pi / 4)
 
     def box(self, c: str, size, z0: float, z1: float, at=(0.0, 0.0), turn: float = 0.0) -> None:
-        s: Solid = {"t": "box", "c": c, "size": [_r(size[0]), _r(size[1])], "z": [_r(z0), _r(z1)]}
+        s: Solid = {"t": "block", "c": c, "size": [_r(size[0]), _r(size[1])], "z": [_r(z0), _r(z1)]}
         self._put(s, at, turn)
 
     def gable(
@@ -258,16 +272,16 @@ class Model:
                 return 0.5 * knoll
             return min(self.low, self.ground) - 0.5
         foot = self.top - most
-        if self.ground > 0.5 and foot - self.ground > 10.0:
-            # the coast is a low stand-in there and the thing stands on a hill or a cliff: a plain
-            # rounded rise under it, as the stand-in raises a headland
-            rise, edge = foot + 0.5 - self.ground, 1.2 * wide
+        if self.ground > 0.5:
+            # the land is drawn lower there than the thing stands (a stand-in shore, or a knoll less
+            # than the grid's cell): a plain rounded rise, as the stand-in raises a headland
+            rise, edge = foot + 0.5 - self.ground, 1.5 * wide
             slope = [
                 (edge + 1.8 * rise * (1 - k / 6), 0.5 - 0.5 * math.cos(math.pi * k / 6))
                 for k in range(7)
             ]
             self.turned(
-                "land",
+                self.earth,
                 [(r, self.ground - 1 + z * (rise + 1)) for r, z in slope] + [(0, foot + 0.5)],
                 20,
             )
@@ -346,14 +360,17 @@ def plain(f: Any) -> bool:
     return f.id not in LIGHTS and f.id not in BUILDINGS and f.id not in DANGERS
 
 
-def drawing_of(s: Sight, north: float, east: float, ground: Any) -> dict[str, Any] | None:
+def drawing_of(
+    s: Sight, north: float, east: float, ground: Any, earth: str = "land"
+) -> dict[str, Any] | None:
     """One thing in sight as it is served, its place so far north and east of her; `ground(n, e)`
-    how high land is drawn at a place from her."""
+    how high land is drawn at a place from her, and `earth` the colour it is drawn in."""
     f = s.feature
     far = math.hypot(north, east)
     here = ground(north, east)
     about = [ground(north + a, east + b) for a, b in ((-15, 0), (15, 0), (0, -15), (0, 15))]
     m = Model(f, float(f.height), here, min(here, *about), far, s.sea_m)
+    m.earth = earth
     viewer_models.compose(m, s)
     out: dict[str, Any] = {"at": [int(round(north)), int(round(east))]}
     if m.turn:
@@ -381,7 +398,7 @@ def marks_view(
     out = []
     for s in sights:
         n, e = (s.feature.lat_deg - lat0) * ky, (s.feature.lon_deg - lon0) * kx
-        got = drawing_of(s, n, e, drawn.at)
+        got = drawing_of(s, n, e, drawn.at, drawn.earth(n, e))
         if got is not None:
             out.append(got)
     out.sort(key=lambda g: (math.hypot(*g["at"]), g["at"]))
