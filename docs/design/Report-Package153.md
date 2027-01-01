@@ -372,7 +372,9 @@ No test of the trunk is changed: `test_a_signal_of_guns_alone_repeated_from_a_da
 
 ### The fog follows the night
 
-By the ships session's answer of 1 January 2027, put by the lead: "a ship that must signal by guns makes guns ready for it". A fog signal from secured guns has them made ready by the same rule. Its guns are its whole words, so none is fired at its old second: the pattern goes whole from the tick they are ready. Guns made ready stay so while the signal they were made ready for flies, and another signal made meanwhile takes them, if they are enough.
+By the ships session's answer of 1 January 2027, put by the lead: "a ship that must signal by guns makes guns ready for it". A fog signal from secured guns has them made ready by the same rule. Its guns are its whole words, so none is fired at its old second: the pattern goes whole from the tick they are ready. Guns made ready stay so while the signal they were made ready for flies, and another signal made meanwhile takes them, with as many more as it wants.
+
+**The play reader's three, on the night's hash, mended here in the same function.** (1) With an enemy in sight by the lookout (a sail made out of a nation at war with hers), or at quarters, no shot is drawn for a signal: "No gun fired for the signal (four guns): her guns are loaded with shot." Empty guns are made ready as ever. (2) Of two signals ordered together, the second took the guns whose shot the first was six minutes drawing for empty ones, said "two minutes" and fired first: it waits for them now, and says nothing of its own. (3) A gun made ready and loaded with shot since fires no signal.
 
 What is not built, and why. `keep the fog signals` fires no gun and never did: the half hour's gun is a sound that others hear while she keeps them (`ships._sound_of`), and nobody is told of guns for it. It is of the same kind as 582, and is left for a number. And "no hands to spare" is no case here: the game has no reading of hands to spare for a gun outside quarters.
 

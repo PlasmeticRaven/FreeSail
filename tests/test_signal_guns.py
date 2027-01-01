@@ -858,3 +858,78 @@ def test_guns_made_ready_stay_so_while_her_signal_flies_and_serve_the_next():
     w.submit(order)
     w.run(2)
     assert len(_said(w.log, ours, "signal.guns")) == 2
+
+
+ALTER = "make the signal to alter the course to starboard"  # four guns, and no light
+
+
+@pytest.mark.parametrize("why", ("an enemy in sight", "at quarters"))
+def test_no_shot_is_drawn_for_a_signal_with_an_enemy_by(why):
+    """The play reader, 1 January 2027: a ship with her guns secured and shot in them drew it from
+    four, the lee side first, whatever enemy was near."""
+    w, consort, hers, ours = _by_night_in_company(loaded=G.Charge.ROUND)
+    if why == "at quarters":
+        w.submit("beat to quarters")
+        w.run(5)
+        assert S._keeps_her_shot(w)
+    else:
+        assert not S._keeps_her_shot(w)
+        v = consort  # she shows an enemy's colours, and is made out under them
+        v.nation = "france"
+        colours = S.vessel_locker(v).colours
+        colours.nation, colours.adjective = "france", "French"
+        w.run(60)
+        assert S._keeps_her_shot(w)
+    w.submit(ALTER)
+    w.run(300)
+    assert not _said(w.log, ours, "signal.guns")
+    (told,) = _said(w.log, ours, "signal.unfired")
+    assert told.endswith("her guns are loaded with shot.")
+    assert all(g.loaded is G.Charge.ROUND for g in w.ship.guns.values())
+    assert not _read_by(consort, hers)
+
+
+def test_a_second_signal_waits_for_the_shot_the_first_is_drawing():
+    """Two ordered together: the second said "in about two minutes" of guns whose shot was six
+    minutes drawing, and fired first."""
+    w, _consort, _hers, ours = _by_night_in_company(loaded=G.Charge.ROUND)
+    w.submit(ALTER)
+    w.run(5)
+    w.submit(ALTER)
+    w.run(5)
+    one, two = [h for h in S.player_locker(w).flying if h.book == "night"]
+    assert two.made_ready == one.made_ready and two.ready_at == one.ready_at
+    assert len(_said(w.log, ours, "signal.guns")) == 1
+    w.run(one.ready_at - int(w.clock.tick) - 1)
+    assert one.guns_fired == two.guns_fired == 0
+    w.run(60)
+    assert one.guns_fired == two.guns_fired == 4
+
+
+def test_a_gun_made_ready_and_loaded_with_shot_since_fires_no_signal():
+    w, consort, hers, ours = _by_night_in_company()
+    w.submit(ALTER)
+    w.run(5)
+    for g in w.ship.guns.values():
+        g.cast_loose, g.loaded = True, G.Charge.ROUND
+    w.run(300)
+    (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
+    assert h.made_ready and h.guns_fired == 0 and not _read_by(consort, hers)
+    (told,) = _said(w.log, ours, "signal.unfired")
+    assert told.endswith("every gun of hers cast loose is loaded.")
+
+
+def test_a_signal_of_more_guns_has_the_rest_made_ready_beside_those_she_has():
+    w = _frigate(22)
+    w.run(5)
+    tick = int(w.clock.tick)
+    for shown in ("two guns", "five guns slow"):
+        h = S.Hoist(book="night", meaning="x", by="the ship", since=tick, breaks_out=tick)
+        h.shown = shown
+        S.player_locker(w).flying.append(h)
+    w.run(2)
+    one, two = S.player_locker(w).flying
+    assert (len(one.made_ready), len(two.made_ready)) == (2, 5)
+    assert two.made_ready[:2] == one.made_ready
+    told = [e.text for e in w.log if e.kind == "signal.guns"]
+    assert told[1].startswith("Three more guns are made ready for the signal (five guns slow):")
