@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import math
 
+import pytest
+
 from freesail.world import boats as B
 from tests.test_reckoning import at_rest
 
@@ -97,3 +99,75 @@ def test_541_out_of_tow_a_course_is_weighed_against_the_wind_as_it_was():
     fresh = at_rest(49.6, -5.2, ship=FRIGATE)
     e = fresh.submit("steer 240")
     assert "lies too near the wind to be laid" in e.text and "in tow" not in e.text, e.text
+
+
+def _convoys_frigate_in_a_light_air():
+    """The `convoy` scenario's frigate with the shipped starter book in force, its wind lowered
+    to three knots from the NE (player A's scene), all sail coming in."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/convoy.yaml")
+    sf.scenario.wind_speed_kn = 3.0
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    assert round(math.degrees(w.wind.direction_from)) == 45 and w.wind.speed < 2.0
+    for order in ("take in all sail", "furl everything"):
+        w.submit(order)
+    w.run(600)
+    return w
+
+
+@pytest.mark.parametrize(("said", "deg"), [("NE", 45.0), ("NNE", 22.5), ("N", 0.0)])
+def test_541_a_standing_orders_helm_routine_does_not_turn_the_towing_boat(said, deg):
+    """Player A's must on e701175a. The starter book every new player has is in force: its
+    routine "keep her full" bears away a point when the apparent wind draws ahead, which a tow
+    toward the wind does at once. She is towed to the NE, the NNE and the N in a light NE air,
+    an hour each: the boat pulls the bearing ORDERED still, the routine's order is not carried
+    out and says why, once. It was given to the boat, as every helm order in tow was, and she
+    pulled a point off for the rest of the hour."""
+    w = _convoys_frigate_in_a_light_air()
+    e = w.submit(f"tow her with the boat to the {said}")
+    assert e.kind == "boat.towing", e.text
+    since = len(w.log)
+    w.run(3600)
+    assert _tow_deg(w) == deg, w.readings.words("boat")
+    assert f"towing ahead to the {said} " in w.readings.words("boat") + " "
+    routine = [x for x in w.log[since:] if "keep her full" in x.text]
+    assert len(routine) == 1 and routine[0].kind == "order.rejected", [x.text for x in routine]
+    assert "She is in tow of her boat" in routine[0].text
+    assert "a standing order does not turn her" in routine[0].text, routine[0].text
+    assert not [x for x in w.log[since:] if x.kind == "helm.order"]
+
+
+def test_541_with_the_starter_book_in_force_her_commanders_own_course_still_turns_the_boat():
+    """...and whoever commands her turns the boat as before: the player's `steer N`, and the
+    order given again."""
+    w = _convoys_frigate_in_a_light_air()
+    assert w.submit("tow her with the boat to the NE").kind == "boat.towing"
+    w.run(900)
+    e = w.submit("steer N")
+    assert e.kind == "helm.order" and "She is in tow" in e.text, e.text
+    w.run(1800)
+    assert _tow_deg(w) == 0.0
+    again = w.submit("tow her with the boat to the NNE")
+    assert again.kind == "boat.towing" and _tow_deg(w) == 22.5, again.text
+
+
+def test_541_a_consorts_captain_turns_his_own_boat_by_his_own_word():
+    """A consort whose captain the rules play, in tow of her own boat by his order: the tow's
+    order given again as his own turns HER boat, as ours is turned. (She lies hove to in this
+    scene, and a course by the helm is refused a ship hove to, in tow or not: one line, not
+    built.)"""
+    from tests import test_boat_command as T
+
+    w = T._made()
+    nancy = w.vessels.find("Nancy").crew
+    out = w.world_order('ship "Nancy": order tow her with the boat to the E')
+    assert out.data.get("result") == "done", out.text
+    w.run(120)
+    assert round(math.degrees(float(nancy.ship.extra["tow"]["bearing_rad"]))) == 90
+    out = w.world_order('ship "Nancy": order tow her with the boat to the N')
+    assert out.data.get("result") == "done", out.text
+    w.run(5)
+    assert round(math.degrees(float(nancy.ship.extra["tow"]["bearing_rad"])) % 360.0) == 0
+    assert B.towing_hull(w, nancy) is not None
