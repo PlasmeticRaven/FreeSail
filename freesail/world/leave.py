@@ -1292,6 +1292,13 @@ def _heaves_to(ship: Any, order: Any, text: str) -> bool:
 
 
 @_remembered
+def calls_the_captain(ship: Any, vocab: Any, text: str) -> bool:
+    """Whether an order is the calling of the captain, by any of its names."""
+    order = _read(ship, vocab, text)
+    return order is not None and order.verb == "call the captain"
+
+
+@_remembered
 def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
     """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
     told, order = _read(ship, vocab, no), _read(ship, vocab, text)
@@ -1301,6 +1308,8 @@ def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
         "heave to" if _heaves_to(ship, o, t) else o.verb for o, t in ((told, no), (order, text))
     }
     of_one = bool(_gear(ship, text) & _gear(ship, no))
+    if order.verb == "make all sail" and told.verb in ("set", "sheet home"):
+        return True  # it sets every sail she has, and that one with them
     if len(verbs) == 2 or (len(verbs) == 1 and told.verb != order.verb):
         return any(verbs <= g for g in _ONE_BY_ANY_NAME) or (
             of_one and any(verbs <= g for g in _ONE_OF_THE_SAME)

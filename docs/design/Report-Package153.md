@@ -357,9 +357,9 @@ With it, the reader's should: where an older closing held the deck over for two 
 | strike the colours; haul down the colours | |
 | take in and furl; set and sheet home; cut away and cut away the mast | of the same sail or spar |
 
-Judged apart, each asked and answered by itself: to tack and to wear; a course by `steer`, by points, or by `shape a course`; to reef and to take in; to clear for action and to beat to quarters; `make all sail` and one sail of it; `give chase` and `engage`; `lay her aboard` and `grapple her`; to back any other topsail. So a no to "may I set the royals?" does not stop `make all sail`, which sets them: it is another order, and the captain may say no to it.
+Judged apart, each asked and answered by itself: to tack and to wear; a course by `steer`, by points, or by `shape a course`; to reef and to take in; to clear for action and to beat to quarters; `give chase` and `engage`; `lay her aboard` and `grapple her`; to back any other topsail. A no to setting a sail is a no to `make all sail`, which sets it with the rest (the same reader's ruling, and the lead's: the builder had judged them apart); a no to `make all sail` leaves each sail by itself free, and `set plain sail` is another thing. Leave for either ends the no.
 
-To call the captain is never forbidden: "May I call the captain?", "no", had shut it whatever the danger (the same reader's should).
+To call the captain is never forbidden: "May I call the captain?", "no", had shut it whatever the danger (the same reader's should), and "May I send for the captain?" did so still: the order's verb is asked now and not its words.
 
 ## What is in the bundle, and what ran
 

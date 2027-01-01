@@ -1830,9 +1830,11 @@ def _forbid(ship: Any, agent: Any, orders: Any) -> str:
     said of it to them both, where the officer might have given one of them as things stood: with
     the general authority, or by name, "no" forbade nothing and nobody was told."""
     from freesail.agents import tools
+    from freesail.orders.vocabulary import load_vocabulary
+    from freesail.world import leave
 
     # to call the captain is never shut: with breakers ahead, he would sleep on by his own word
-    orders = [x for x in orders if not re.search(r"\bcall the captain\b", x.lower())]
+    orders = [x for x in orders if not leave.calls_the_captain(ship, load_vocabulary(), x)]
     name = str(agent.station.name)
     his = [x for x in orders if tools.may_give(_hull_of(ship), name, x)]
     agent.forbidden = [*(x for x in _forbidden(agent) if x not in orders), *orders]
@@ -1866,8 +1868,10 @@ def _allow_again(ship: Any, agent: Any, given: Any) -> bool:
     vocab, stands = load_vocabulary(), _forbidden(agent)
     if not stands or not given:
         return False
+    # a no is ended by leave for an order that it would shut: that to the royals by `make all sail`,
+    # and that to making all sail not by the jib
     agent.forbidden = [
-        x for x in stands if not any(leave.is_forbidden(ship, vocab, g, x) for g in given)
+        x for x in stands if not any(leave.is_forbidden(ship, vocab, x, g) for g in given)
     ]
     return len(agent.forbidden) < len(stands)
 
