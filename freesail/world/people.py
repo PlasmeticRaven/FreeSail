@@ -1970,7 +1970,13 @@ class People:
         if not self._built:
             return []
         lines: list[tuple[Severity, str, str, dict[str, Any]]] = []
-        for p in self.people:
+        # a move of a man is finished by the ship he is IN, and not only by the ship he is OF
+        # (the door's reader's must on 32885671): one aboard her whose own ship is no more was
+        # told he was sent for and never came, and every later word for him was refused as "on
+        # his way already": the rescue of carried fault 508 left him where he stood
+        hulls = getattr(self.world, "hulls", None) or {}
+        left = [p for p in self.visitors() if hulls and str(p.home or "") not in hulls]
+        for p in [*self.people, *left]:
             if p.mirror is None and p.occupied_until is not None and now >= p.occupied_until:
                 was = p.occupied_with
                 p.occupied_until = None
