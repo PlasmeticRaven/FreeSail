@@ -49,7 +49,7 @@ So the corner he used to cut kept him off a mark that lies close under the land.
 - **One more comes in:** Brest, 09:00, the wind NW.
 - **Messina, 05:00, the wind S:** aground on both others, afloat with 500.
 
-Your builder's 32 at Brest gained four where my sixteen lost one. Mine start a mile or so elsewhere and with another crew's day; I take it that the gain at Brest is real and that it is not safe.
+Your builder's 32 at Brest gained four where my sixteen lost one. The start, the wind and the seed are the same; mine is a far ship beside a player's, at four of the eight hours. I take it that the gain at Brest is real, and that it hangs on small things.
 
 ## A port whose track doubles back
 
