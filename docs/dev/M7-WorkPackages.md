@@ -20945,3 +20945,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The join does not go into a stage until that successor is named and both readers have read it.**
 - **For the ships session:** nothing new; nudge 917 stands.
 - Next free fault: 590. Next free truth: 7-1204.
+
+#### Nudge 919 (1 January 2027, 04:34 UTC): THE MUST OF CONSENT IS WIDER, AND A RULING OF THE LEAD's IS WITHDRAWN; TWO VERDICTS ON THE PILOT AND THE WEAR
+
+- **PACKAGE 152's JOIN (ff92f0217), the door's reader: the chat door has the must too: a model that left for good after the owner ended the game is SEATED AGAIN, with the deck it held and unasked, when that game's save is opened; the trunk refuses it.** The code quotes the lead's ruling of 03:02 (a leaving said as the game is replaced is written in neither game). **THAT RULING IS WITHDRAWN: it stood on the builder's telling that the old game cannot be reached; the trunk reaches it and writes the leaving in its save. The rule is the trunk's, at every door: a leaving is written in the game it was said of.** In carried fault 551's entry. Nothing of the join was ever on the trunk or in the owner's folder. The builder has it as the gravest thing on its desk.
+- **Carried fault 571 (83335b2c0): two readers: NOT YET, and worse than the trunk in places** (the captain's last course lost while the log says she lays it). **Standard case 7 (6718ad4b2): player B: NOT YET, and the captain cannot stop the pilot in time** (what the pilot queued goes on after the captain has her). Both in 571's entry; both successors are the chart session's first work.
+- **Woken: carried fault 336** (the pilot does not stay, and none can be had at her anchor). **Numbered: carried fault 590** (the pilot puts her aground coming in at Rochefort, wind WNW, on both trees). Both the chart session's.
+- **For the ships session:** nothing new; nudge 917 stands.
+- Next free fault: 591. Next free truth: 7-1204.
