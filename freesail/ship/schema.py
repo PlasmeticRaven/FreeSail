@@ -637,10 +637,10 @@ class HullSpec:
     # Package 90, stage 0: what she steers by, one of `HELM_KINDS`; a file that says nothing
     # steers by a wheel. Read by the helm's words since A3 (`evolutions.scripts.helm_words`).
     helm: str = HELM_WHEEL
-    # Package 135 (the frigate's trial): the walls across her as her plan has them, by the deck they
-    # stand on, each its x. A file that gives them, if only an empty list, has her open under her
-    # raised decks but for these, as she is drawn; one that says nothing is drawn walled where a deck
-    # ends over another. Drawn only.
+    # Package 135 (the frigate's trial): the walls across her as her plan has them, by the deck
+    # they stand on, each its x. A file that gives them, if only an empty list, has her open under
+    # her raised decks but for these, as she is drawn; one that says nothing is drawn walled where a
+    # deck ends over another. Drawn only.
     bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
@@ -2019,16 +2019,16 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
 
 
 def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
-    """The hull's `bulkheads_m` (package 135): {deck: [x, ...]}, aft to forward, each deck one of her
-    profile's and each x within it; None where the file says nothing."""
+    """The hull's `bulkheads_m` (package 135): {deck: [x, ...]}, aft to forward, each deck one of
+    her profile's and each x within it; None where the file says nothing."""
     raw = h.get("bulkheads_m")
     if raw is None:
         return None
     decks = (h.get("profile") or {}).get("decks_m") or {}
     if not isinstance(raw, dict) or not set(raw) <= set(decks):
         raise ShipFileError(
-            f"{source}: the hull's bulkheads_m is {raw!r}; give each deck of her profile that has a "
-            "wall across it, and where they stand: {upper: [-12.4]}."
+            f"{source}: the hull's bulkheads_m is {raw!r}; give each deck of her profile that has "
+            "a wall across it, and where they stand: {upper: [-12.4]}."
         )
     out = []
     for deck, at in raw.items():

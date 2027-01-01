@@ -53,6 +53,10 @@ hull:
     max_angle_deg: 35
     rate_deg_s: 3.0
     span_m: 4.6
+  # The wall across her before the captain's rooms, between her second and third ports from aft (ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only.
+  bulkheads_m:
+    upper:
+    - -12.4
   # Her side, decks and ports, drawn only (Build-Ships.md §5.1, §5.7): the Amazon class's own lines, ZAZ2587 and ZAZ2559 (RMG, read and cited, Crown copyright), each a check on the other, with the frames ZAZ2588 and ZAZ2560 and the inboard profiles ZAZ2589 and ZAZ2561; docs/design/ships-design/pages-zaz2587.md gives every figure with its mark. x forward of the middle of WL1, z above WL1 at each station, metres. WL1, the top green line, is taken as the load line: judgement, no sheet labels it. Plainly, recorded, not moved (§5.0 principles 5 and 8; the lead, 2026-10-31): she is drawn at the sheet's length and depth (the note's §4.3, §9.1), beside the length and draught above, and the masts and guns keep their places on her, the sheet's being the note's §5.8 and §7. Steel's 36, her stand-in until these were read, stands beside them as a check, old beside new (the note's §9.2).
   profile:
     # The top of the side from the upper of the two horns the draughts draw at the taffrail (their names judgement), along the quarterdeck's rail, the scroll down to the waist, the waist rail, the scroll up to the forecastle and its rail to the stem head: measured on ZAZ2589, checked on ZAZ2561, ZAZ2588 and ZAZ2560 and the draughts (±0.05 ft, and ±0.15 ft for WL1's own fit; the waist's top ±0.15 ft, the inboard sheets' heavy line there taken for the rail by judgement, the note's §3.3).
@@ -160,10 +164,6 @@ hull:
       form.stern.galleries_m: sourced
       form.stern.lights_m: judged
       form.head: judged
-  # The wall across her before the captain's rooms, between her second and third ports from aft (ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only.
-  bulkheads_m:
-    upper:
-    - -12.4
 spars:
 # fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.1 ft below the cap: a third of the topmast's 47.3 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel 24 ft long with 12 deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
 - id: fore.mast

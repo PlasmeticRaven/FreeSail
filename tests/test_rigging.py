@@ -23,7 +23,7 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
-from test_ship_gl_depth import CLIENT, SHIPS, _sails_set, _state
+from test_ship_gl_depth import CLIENT, SHIPS, VIEW_SCRIPTS, _sails_set, _state
 
 from freesail.core import replay
 from freesail.ship.loader import load_ship, load_spec, ship_from_dict
@@ -246,14 +246,7 @@ def rig_page():
         pg = browser.new_page()
         pg.set_content("<html><body></body></html>")
         pg.add_style_tag(path=str(CLIENT / "style.css"))
-        for name in (
-            "units.js",
-            "projection.js",
-            "shipview.js",
-            "rigging.js",
-            "inside.js",
-            "shipgl.js",
-        ):
+        for name in VIEW_SCRIPTS:
             pg.add_script_tag(path=str(CLIENT / name))
         yield pg
 

@@ -26,6 +26,7 @@ from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 from test_ship_gl import CLIENT, HARNESS, chromium, held_game, open_page  # noqa: E402
+from test_ship_gl_depth import VIEW_SCRIPTS  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -41,7 +42,7 @@ def gl_harness(gl_browser):
     errors: list[str] = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.set_content(HARNESS)
-    for name in ("units.js", "projection.js", "shipview.js", "shipgl.js"):
+    for name in VIEW_SCRIPTS:
         pg.add_script_tag(path=str(CLIENT / name))
     pg.errors = errors  # type: ignore[attr-defined]
     yield pg

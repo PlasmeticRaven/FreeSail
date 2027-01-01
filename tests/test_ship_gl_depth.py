@@ -58,6 +58,15 @@ from freesail.ship.parts import SailState  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "client"
+# the view's scripts as the page loads them, for every harness of a page of its own
+VIEW_SCRIPTS = (
+    "units.js",
+    "projection.js",
+    "shipview.js",
+    "rigging.js",
+    "inside.js",
+    "shipgl.js",
+)
 SHIPS = ROOT / "data" / "ships"
 
 W, H = 960, 600  # the checker's page, as V-d drew it
@@ -319,14 +328,7 @@ def depth_page():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_content(PAGE)
         page.add_style_tag(path=str(CLIENT / "style.css"))
-        for name in (
-            "units.js",
-            "projection.js",
-            "shipview.js",
-            "rigging.js",
-            "inside.js",
-            "shipgl.js",
-        ):
+        for name in VIEW_SCRIPTS:
             page.add_script_tag(path=str(CLIENT / name))
         if not page.evaluate("() => window.ShipGL.available()"):
             browser.close()

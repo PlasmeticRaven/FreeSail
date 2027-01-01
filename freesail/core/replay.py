@@ -1700,8 +1700,8 @@ def _rig_word_now(vessel: Any) -> None:
 
 
 def _walls_now(spec: Any) -> None:
-    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them now,
-    for a ship saved before them: she is drawn by them and by nothing else."""
+    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them
+    now, for a ship saved before them: she is drawn by them, and nothing else reads them."""
     from freesail.ship.loader import load_spec
 
     hull = getattr(spec, "hull", None)

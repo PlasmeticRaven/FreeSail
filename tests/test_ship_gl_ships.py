@@ -25,7 +25,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not 
 
 from test_pictures import LiveGame  # noqa: E402
 from test_ship_gl import CLIENT, DAY_SUN, HARNESS, _sun, chromium, open_page  # noqa: E402
-from test_ship_gl_depth import _sails_set  # noqa: E402
+from test_ship_gl_depth import VIEW_SCRIPTS, _sails_set  # noqa: E402
 
 from freesail.api import viewer_sea  # noqa: E402
 
@@ -59,14 +59,7 @@ def gl_harness(gl_browser):
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.set_content(HARNESS)
     pg.add_style_tag(path=str(CLIENT / "style.css"))
-    for name in (
-        "units.js",
-        "projection.js",
-        "shipview.js",
-        "rigging.js",
-        "inside.js",
-        "shipgl.js",
-    ):
+    for name in VIEW_SCRIPTS:
         pg.add_script_tag(path=str(CLIENT / name))
     if not pg.evaluate("() => window.ShipGL.available()"):
         pytest.skip("this Chromium gives no WebGL2")
