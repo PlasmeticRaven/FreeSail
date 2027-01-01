@@ -1,0 +1,27 @@
+diff --git a/freesail/agents/remote.py b/freesail/agents/remote.py
+index 8454a5932..4dd0b1817 100644
+--- a/freesail/agents/remote.py
++++ b/freesail/agents/remote.py
+@@ -2625,10 +2625,20 @@ class Desk:
+             return False
+         with self.lock:
+             keys, why = seats_mod.unseat_keys(world, order)
++            # a station asked already has its last word still: the order said again waits for it
++            # as the first does, and does not stand it down meanwhile
++            waiting = [
++                x
++                for waits in self._stand_downs
++                for x in waits["seats"]
++                if x.director_seat in keys
++                and not x.released
++                and x.last_word in ("asked", "given")
++            ]
+             asked = self._ask_for_the_director(world, keys, why) if keys and why else []
+             if asked:
+-                self._hold_for(world, asked, order, by)
+-        return bool(asked)
++                self._hold_for(world, [*asked, *waiting], order, by)
++        return bool(asked or waiting)
+ 
+     def tend_stand_downs(self) -> None:
+         """Called by the driver's clock every tenth of a second, running or not, off the

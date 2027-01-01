@@ -1,0 +1,77 @@
+diff --git a/freesail/core/replay.py b/freesail/core/replay.py
+index 21b68f958..50c6e7991 100644
+--- a/freesail/core/replay.py
++++ b/freesail/core/replay.py
+@@ -751,6 +751,12 @@ def replay(
+         )
+         for o in data.get("world_orders") or []
+     }
++    # the same order twice in one second (the clock held) may be done and then refused: each
++    # outcome in its turn (`world.seats._played`)
++    world.replayed_in_turn = {}
++    for o in data.get("world_orders") or []:
++        at = (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split()))
++        world.replayed_in_turn.setdefault(at, []).append(str(o.get("result") or ""))
+     world.replayed_after_last_word = {
+         (int(e.get("tick") or 0), " ".join(str(e["after_last_word"]).split()))
+         for e in data.get("inputs") or []
+diff --git a/freesail/core/world.py b/freesail/core/world.py
+index f7cd820e9..4e8e5ad98 100644
+--- a/freesail/core/world.py
++++ b/freesail/core/world.py
+@@ -685,6 +685,7 @@ class World:
+     # package 67: in a replay, the world orders' outcomes in play by (tick, order), which a
+     # seat's consent is read from (`world.seats.hold`); None in play
+     replayed_orders: dict[tuple[int, str], str] | None = None
++    replayed_in_turn: dict[tuple[int, str], list[str]] | None = None
+     # carried fault 519: in a replay, the director's stand-downs that were held back in play
+     # until the station had had its last word, by (tick, order): given again where the save's
+     # own input gives them (`after_last_word`), not where the director said them; None in play
+diff --git a/freesail/world/seats.py b/freesail/world/seats.py
+index 451ac36fb..40e944700 100644
+--- a/freesail/world/seats.py
++++ b/freesail/world/seats.py
+@@ -342,9 +342,7 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+         raise _error(f"'{m.group('n')}' is no budget; say a number of samples or hours.")
+     unit = "hours" if m.group("unit").lower().startswith("hour") else "samples"
+     within = _within_s(m.group("within"))
+-    played = (getattr(world, "replayed_orders", None) or {}).get(
+-        (int(world.clock.tick), " ".join(str(body).split()))
+-    )
++    played = _played(world, " ".join(str(body).split()))
+     if played != "done":
+         # a seat at the captain of a hull adversarial to a human (package 74, item 6; the
+         # design's §6): refused in words before any consent record is read, as the desk's
+@@ -485,6 +483,23 @@ def _free_or_refuse(world: Any, target: dict[str, Any]) -> None:
+         )
+ 
+ 
++def _played(world: Any, order: str) -> str | None:
++    """In a replay, this order's outcome in play; the same order given more than once in one
++    second has each its own, in their turn. None in play."""
++    from freesail.world.hulls import world_of
++
++    at = (int(world.clock.tick), order)
++    told = (getattr(world, "replayed_in_turn", None) or {}).get(at)
++    if not told:
++        return (getattr(world, "replayed_orders", None) or {}).get(at)
++    before = sum(
++        1
++        for o in reversed(getattr(world_of(world), "world_orders", None) or [])
++        if (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split())) == at
++    )
++    return told[min(before, len(told) - 1)]
++
++
+ def _fresh_number(world: Any) -> int:
+     """The number of a seat's next session: one no session of this voyage had, whether the seat
+     is new or its session is started again (the desk and the harbour know a session by it)."""
+@@ -596,7 +611,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
+     m = _AGAIN.match(order)
+     if m is None:
+         raise _error(AGAIN_FORM)
+-    played = (getattr(world, "replayed_orders", None) or {}).get((int(world.clock.tick), order))
++    played = _played(world, order)
+     key, seat, held, target = again_of(world, m.group("who").strip().strip('"'))
+     model, door = str(seat["model"]), str(seat.get("door") or "")
+     what = seat_words(world, key, seat)[len(model) + len(" as ") :]
