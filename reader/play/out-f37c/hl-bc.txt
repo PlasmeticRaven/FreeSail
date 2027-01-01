@@ -1,0 +1,36 @@
+== b4/home900.json checkpoint 900 {'Amazon': 256, 'Deux Frères (books of the ship)': 8} all 264 kept {}
+  > the prize -> The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SW, 0.4 miles.
+   her list: w, master: in command, in the cabin. Mr Derby, mate: in the cabin. Mr Jordan, second mate: in the hold. Mr Buchanan, boatswain: in the hold. Mr Hoffman, carpenter: in the hold. Nehemiah Graham, boy: in the hold. Mr Ward, master's mate: on the quarterdeck. Eight hands of the Amazon's are in her watches, on their own ship's books.
+  > send the boat to the Deux Frères for our hands -> Order: send the boat to the Deux Frères for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in co
+  > send the boat to the Deux Frères with ten hands -> Order: send the boat to the Deux Frères with ten hands.
+      {'Amazon': 254, 'Deux Frères (books of the ship)': 10} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of ten and 16 prisoners, for Falmouth, in c
+  > send the boat to the Deux Frères for our hands -> Order: send the boat to the Deux Frères for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in co
+== b4/home900.json acts 900 {'Amazon': 256, 'Deux Frères (books of the ship)': 8} all 264 kept {}
+  > the prize -> The prize: the Deux Frères, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing SW, 0.4 miles.
+   her list: w, master: in command, in the cabin. Mr Derby, mate: in the cabin. Mr Jordan, second mate: in the hold. Mr Buchanan, boatswain: in the hold. Mr Hoffman, carpenter: in the hold. Nehemiah Graham, boy: in the hold. Mr Ward, master's mate: on the quarterdeck. Eight hands of the Amazon's are in her watches, on their own ship's books.
+  > send the boat to the Deux Frères for our hands -> Order: send the boat to the Deux Frères for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in co
+  > send the boat to the Deux Frères with ten hands -> Order: send the boat to the Deux Frères with ten hands.
+      {'Amazon': 254, 'Deux Frères (books of the ship)': 10} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of ten and 16 prisoners, for Falmouth, in c
+  > send the boat to the Deux Frères for our hands -> Order: send the boat to the Deux Frères for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in co
+== b3/prize.json checkpoint 2760 {'Amazon': 256, 'Fly (books of the ship)': 8} all 264 kept {}
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+   her list: ers. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck. Eight hands of the Amazon's are in her watches, on their own ship's books.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  with a prize crew of no and 16 prisoners, for Falmouth, in company, b
+  > send the boat to the Fly with ten hands -> Order: send the boat to the Fly with ten hands.
+      {'Amazon': 254, 'Fly (books of the ship)': 10} twice 0 all 264 ours' list: [] |  with a prize crew of ten and 16 prisoners, for Falmouth, in company, 
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  with a prize crew of no and 16 prisoners, for Falmouth, in company, b
+== b3/prize.json acts 2760 {'Amazon': 256, 'Fly (books of the ship)': 8} all 264 kept {}
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+   her list: ers. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck. Eight hands of the Amazon's are in her watches, on their own ship's books.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  with a prize crew of no and 16 prisoners, for Falmouth, in company, b
+  > send the boat to the Fly with ten hands -> Order: send the boat to the Fly with ten hands.
+      {'Amazon': 254, 'Fly (books of the ship)': 10} twice 0 all 264 ours' list: [] |  with a prize crew of ten and 16 prisoners, for Falmouth, in company, 
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+      {'Amazon': 264} twice 0 all 264 ours' list: [] |  with a prize crew of no and 16 prisoners, for Falmouth, in company, b

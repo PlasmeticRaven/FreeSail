@@ -1,0 +1,37 @@
+== checkpoint the list read first
+   books {'Amazon': 114, 'Amazon (books of the ship)': 150, 'Fly': 16, 'Juno': 264}
+   our list: [] | {'Amazon': 264, 'Fly': 16, 'Juno': 264}
+  > send the boat to the Juno with 250 hands -> Order not carried out ('send the boat to the Juno with 250 hands'): Only 182 hands of ours are fit and at no work to lend; the boat is not sent.
+  > send the boat to the Juno with fifty hands -> Order: send the boat to the Juno with fifty hands.
+   lent {'Amazon': 214, 'Fly': 16, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > ship "Fly": a prize of the Amazon -> World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmouth.
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+   prize {'Amazon': 206, 'Fly (books of the ship)': 8, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+   home {'Amazon': 264, 'Juno': 264} [] twice 0
+== checkpoint the list not read
+   books {'Amazon': 114, 'Amazon (books of the ship)': 150, 'Fly': 16, 'Juno': 264}
+  > send the boat to the Juno with 250 hands -> Order not carried out ('send the boat to the Juno with 250 hands'): Only 182 hands of ours are fit and at no work to lend; the boat is not sent.
+  > send the boat to the Juno with fifty hands -> Order: send the boat to the Juno with fifty hands.
+   lent {'Amazon': 113, 'Amazon (books of the ship)': 101, 'Fly': 16, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > ship "Fly": a prize of the Amazon -> World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmouth.
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+   prize {'Amazon': 113, 'Amazon (books of the ship)': 93, 'Fly (books of the ship)': 8, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+   home {'Amazon': 171, 'Amazon (books of the ship)': 93, 'Juno': 264} [] twice 0
+== acts the list read first
+   books {'Amazon': 264, 'Fly': 16, 'Juno': 264}
+   our list: [] | {'Amazon': 264, 'Fly': 16, 'Juno': 264}
+  > send the boat to the Juno with 250 hands -> Order not carried out ('send the boat to the Juno with 250 hands'): Only 182 hands of ours are fit and at no work to lend; the boat is not sent.
+  > send the boat to the Juno with fifty hands -> Order: send the boat to the Juno with fifty hands.
+   lent {'Amazon': 214, 'Fly': 16, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > ship "Fly": a prize of the Amazon -> World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmouth.
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+   prize {'Amazon': 206, 'Fly (books of the ship)': 8, 'Juno': 264, 'Juno (books of the ship)': 50}
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+   home {'Amazon': 264, 'Juno': 264} [] twice 0
+== acts the list not read
+   books {'Amazon': 264, 'Fly': 16, 'Juno': 264}
