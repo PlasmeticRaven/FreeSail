@@ -143,7 +143,8 @@ own in the harbour's settings (*the sky's light in her shadows*) and in a page's
 (`&sky=0`). **The other ships in sight keep the old light for now**, a frigate among them: theirs
 would be six maps each.
 
-![The same places with the ports open and the light in, and her side from off the beam](pictures/package135-frigate/step2-light.webp)
+![The same places with the ports open and the light in, and her side from off the
+beam](pictures/package135-frigate/step2-light.webp)
 
 Its tests are `tests/test_inside.py`. **Left in step 2:** the rooms abaft the cabin wall, which come
 with her deck; the mark to reach for them is still the photograph of the *Hermione*'s gun deck.
@@ -175,7 +176,8 @@ test holds that a snapshot with no place in it is drawn the same.
    her bow wave, and giving back a little of the sky at a glancing angle. It shows least of the
    three, since her lowest strakes are near black already.
 
-![The wake as first shown and as softened, and her at three knots and at eleven](pictures/package135-frigate/step3-softer.webp)
+![The wake as first shown and as softened, and her at three knots and at
+eleven](pictures/package135-frigate/step3-softer.webp)
 
 (`step3-water.webp`, beside it, has her as she is on the trunk against the first drawing.)
 
@@ -226,37 +228,38 @@ hers alone, and neither needs touching.
 
 | | From the orbit | From her deck |
 |---|---|---|
-| Twelve frigates, rigged, open under her decks and at her ports | 251 ms | 308 ms |
-| And the sky's light in her shadows | 295 ms (+17 %) | 386 ms (+25 %) |
-| **And her bow wave, her wake and her wet side** | **323 ms (+10 %)** | **397 ms (+3 %)** |
-| She alone, none of this | 114 ms | 139 ms |
-| She alone, rigged and open | 128 ms | 177 ms |
-| And the sky's light | 174 ms | 260 ms |
-| **And the water: all of the trial** | **203 ms** | **270 ms** |
+| Twelve frigates, none of this | 205 ms | 246 ms |
+| Rigged, open under her decks and at her ports | 263 ms | 314 ms |
+| And the sky's light in her shadows | 304 ms | 390 ms |
+| **And her bow wave, her wake and her wet side: all of it** | **338 ms (+65 %)** | **411 ms (+67 %)** |
+| She alone, none of this | 110 ms | 149 ms |
+| Rigged and open | 140 ms | 182 ms |
+| And the sky's light | 181 ms | 291 ms |
+| **And the water: all of it** | **210 ms (+91 %)** | **279 ms (+87 %)** |
 
-  (One sitting, the guns' session's guns in every line; in an earlier one the twelve with none of
-  this took 181 and 229 ms.) **The page's own share is 3 to 8 ms of each**, the water's 1 ms of it;
-  the rest is the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to
+  (One sitting on a quiet machine, the guns' session's guns in every line, each the middle one of
+  sixteen frames or more; two sittings differ by five parts in a hundred or so, which is why the
+  last figure is under the one before it.) **The page's own share is 4 to 12 ms of each**; the
+  rest is the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to
   the player's ship and those within 300 m; farther off they are thinner than a tenth of a pixel.
   **By a card: owed.** This machine has none; the same command with `--headed` measures it on one
   that has. On a machine with no card the sky's light is the dearest thing here.
 - **How a slow machine could be spared the sky's light with no one looking for a switch**, if a
   measure on an ordinary one shows it is needed (the owner expects not; nothing is built for it):
-  the page times its frames, takes one sample of each map in place of two where they are slow, then
-  the light's direction alone, and steps back up only after a minute of quick ones. A fast card's
-  figure is no evidence here: the machine in mind is a laptop with no card of its own.
-- **A model captain's picture is drawn faster than before**, all of this in it: 0.56 s by software,
-  against 0.83 s on the trunk. It had gone over its budget of 1.5 s (1.57), which showed that the
-  painter made the view's programs anew for every picture, two thirds of its time. It now keeps its
-  canvas, and a test holds that a picture is the same to the last pixel whatever was drawn
-  before it.
+  the page times its frames, takes one sample of each map in place of two where they are slow,
+  then the light's direction alone, and steps back up only after a minute of quick ones. A fast
+  card's figure is no evidence here: the machine in mind is a laptop with no card of its own.
+- **A model captain's picture is drawn faster than before**, all of this in it: 0.56 s by
+  software, against 0.95 s on the trunk in the same hour. It had gone over its budget of 1.5 s
+  (1.57), which showed that the painter made the view's programs anew for every picture, two
+  thirds of its time. It now keeps its canvas, and a test holds that a picture is the same to the
+  last pixel whatever was drawn before it.
 - **Saves:** her channels and the walls under her decks are kept in a save and given to an older
   one; a checkpoint holds only the kinds of thing on a list, and her channel is now on it
   (`freesail/core/checkpoint_names.py`; without it a frigate's checkpoint was refused).
-- **The code:** three new files, `client/rigging.js`, `client/inside.js` and `client/water.js`, hold
-  the shapes;
-  `client/shipgl.js` draws them, cuts the ports and lights her.
-  Of `client/projection.js`, two names already there are let out, the made-up walls are marked, and
+- **The code:** three new files, `client/rigging.js`, `client/inside.js` and `client/water.js`,
+  hold the shapes; `client/shipgl.js` draws them, cuts the ports and lights her. Of
+  `client/projection.js`, two names already there are let out, the made-up walls are marked, and
   the headsails' stays moved (below); none of the guns' functions is touched.
 
 ## Found beside it: two headsails on one stay
