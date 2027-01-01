@@ -523,6 +523,14 @@ def boat_lost(root: Any, giver: Any, state: Any) -> str:
         return any(p.id == i and (home in two if of is None else home == of) for i, of in aboard)
 
     persons = [p for p in everyone if p.hull is None and p.where == "boat" and was_in_her(p)]
+    # whose books each is on, read before he joins the ship that picks him up (`Sailor.books`:
+    # hands taken off, or ours coming home, were in no log and no muster when the boat was lost)
+    from freesail.world.musters import books_of
+
+    whose: dict[str, int] = {}
+    for s in men:
+        if books_of(s):
+            whose[books_of(s)] = whose.get(books_of(s), 0) + 1
     if men:
         bound = str(getattr(state, "to_hull", "") or "")
         join(nearer, men, came_from=str(giver.id) if nearer is not giver else bound)
@@ -542,6 +550,18 @@ def boat_lost(root: Any, giver: Any, state: Any) -> str:
             data={"from": str(giver.id), "hands": len(men), "persons": [p.name for p in persons]},
         )
         parts.append(f"{picked} picked up by {where}")
+        for their_id, n in whose.items():
+            theirs = hull_of(root, their_id)
+            if theirs is None or theirs is nearer:
+                continue  # picked up by their own ship: home, and her line above says it
+            theirs.record(
+                Severity.URGENT,
+                "company.picked_up",
+                f"{_count_words(n).capitalize()} of ours, in the {_name(giver)}'s boat when she "
+                f"was lost, {'is' if n == 1 else 'are'} picked up by the {_name(nearer)}: in her "
+                "watches as they stand, and on our books still.",
+                data={"by": str(nearer.id), "hands": n, "boat_of": str(giver.id)},
+            )
     if waiting:
         parts.append(f"{_count_words(len(waiting))} told off for her stand down")
     return ("; " + "; ".join(parts)) if parts else ""

@@ -223,6 +223,23 @@ def _one_sail_meant(world: Any, words: str) -> Any:
     )
 
 
+def _no_such_ship(world: Any, name: str) -> None:
+    """A BOAT SENT TO A SHIP THAT IS NOT THERE IS REFUSED, never sent to the quay (players A
+    and B, 1 January 2027: `send the boat to the Juno for Mr Pope` after the Juno was gone, and
+    `to the nearest frigate`, `to the other frigate`, were taken and the launch went to the
+    quay "for the prices", with him in her). The words are a port's, or the shore's errand's,
+    where they name a port she deals with; anything else named a ship, and none answers."""
+    low = " ".join(name.lower().split()).removeprefix("the ")
+    ports = getattr(getattr(world, "dealings", None), "ports", None) or {}
+    for pid, port in ports.items():
+        if low in (str(pid).lower(), str(getattr(port, "name", "")).lower()):
+            return
+    raise OrderError(
+        f"No ship in sight or on this sea answers to '{name}'; the boat is not sent. "
+        "('send the boat ashore' sends her to the quay.)"
+    )
+
+
 def _boat_to_ship(
     world: Any, phrase: str, rest: str
 ) -> tuple[Any, list[Any], list[Any], dict[str, Any]] | None:
@@ -250,6 +267,7 @@ def _boat_to_ship(
         target = hull_named(world, str(known.id) if known is not None else name, make=False)
     except WorldOrderError as e:
         if "no hull of her own yet" not in str(e):
+            _no_such_ship(world, name)
             return None
         from freesail import units
         from freesail.world.geo import bearing_and_distance, distance_words
@@ -258,6 +276,7 @@ def _boat_to_ship(
         vessel = vessel_sent_to(world, name)
         here = getattr(world, "position", None)
         if vessel is None or here is None:
+            _no_such_ship(world, name)
             return None
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
