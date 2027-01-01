@@ -1,0 +1,16 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+## the pin read from the followed hull
+FFFF                                                                     [100%]
+FAILED tests/test_pinned_sky.py::test_a_fog_come_down_while_the_captain_is_in_his_boat_is_come_down_for_his_ship
+FAILED tests/test_pinned_sky.py::test_a_pinned_fog_is_one_fog_from_the_ship_from_her_boat_and_for_a_far_captain
+FAILED tests/test_pinned_sky.py::test_a_pinned_fog_is_the_same_with_another_ship_followed
+FAILED tests/test_pinned_sky.py::test_the_pin_outlives_the_ship_the_game_began_with
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+## another hull has the first hull's
+F...                                                                     [100%]
+FAILED tests/test_pinned_sky.py::test_a_fog_come_down_while_the_captain_is_in_his_boat_is_come_down_for_his_ship
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+## the pin read from the player's ship (my own)
+....                                                                     [100%]
+## the plane mend on the hash
+....                                                                     [100%]

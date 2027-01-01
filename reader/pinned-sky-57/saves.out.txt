@@ -1,0 +1,30 @@
+==
+     aboard, a fog pinned
+     checkpoint: same logs
+     transcript: same logs
+     acts: same logs
+==
+     aboard, none
+     checkpoint: same logs
+     transcript: same logs
+     acts: same logs
+==
+     in the boat, none pinned
+     checkpoint: same logs
+     transcript: same logs
+     acts: same logs
+==
+     in the boat, a fog pinned
+     checkpoint: same logs
+     transcript: PARTS at the ship:launch: was [[660, 'lookout.sighting', 'Sail ho! A brig on the starboard bow, bearing E by N, distant three miles.']] is [[660, 'lookout.glass', 'The glass on the frigate on the larboard bow: heaving to, making sail, making sail; setting the mizzen topgallant; heaving to.']]
+     acts: PARTS at the ship:launch: was [[660, 'lookout.sighting', 'Sail ho! A brig on the starboard bow, bearing E by N, distant three miles.']] is [[660, 'lookout.glass', 'The glass on the frigate on the larboard bow: heaving to, making sail, making sail; setting the mizzen topgallant; heaving to.']]
+==
+     in the boat, 350 km out in rain, none pinned
+     checkpoint: same logs
+     transcript: PARTS at the ship: was [[1440, 'lookout.sail_lost', 'The brig on the starboard quarter is out of sight.']] is [[1800, 'clock.bell', '5 bells.']]
+     acts: PARTS at the ship: was [[1440, 'lookout.sail_lost', 'The brig on the starboard quarter is out of sight.']] is [[1800, 'clock.bell', '5 bells.']]
+==
+     the brig followed, none pinned
+     checkpoint: same logs
+     transcript: same logs
+     acts: same logs

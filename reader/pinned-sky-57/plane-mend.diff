@@ -1,0 +1,42 @@
+diff --git a/freesail/core/world.py b/freesail/core/world.py
+index 061752229..4a7e1391a 100644
+--- a/freesail/core/world.py
++++ b/freesail/core/world.py
+@@ -2138,6 +2138,17 @@ class World:
+ 
+     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------
+ 
++    def _on_the_weathers_plane(self) -> tuple[float, float]:
++        """Where the followed hull is on the systems' plane, in km: it is the first hull's, drawn
++        from the place the game began; any other hull's own easting is counted from where she was
++        made (the captain's boat, lowered 350 km out, read the weather at the start)."""
++        own = self.__dict__["_own"]
++        pos = getattr(self, "_position", None)
++        if self.own is own or pos is None or own._position is None:
++            return self.ship_x_km, self.ship_y_km
++        dx, dy = own._position.offset_to(pos)
++        return (own._geo_last[0] + dx) / 1000.0, (own._geo_last[1] + dy) / 1000.0
++
+     def _observe_weather(self, first: bool = False) -> None:
+         """Once a minute: the sky and the weather at the ship from the systems, the glass
+         read into the ship's record, the wind's air mass set from the sector (when the
+@@ -2149,8 +2160,8 @@ class World:
+             # system is drawn about (package 38); nothing on the plane, and nothing at the
+             # first look, which comes before her position is set (she is at her start,
+             # whose box the systems were seeded from)
+-            self.systems.locate(pos.lat_deg, pos.lon_deg, self.ship_x_km, self.ship_y_km)
+-        self.conditions = self.systems.conditions_at(self.ship_x_km, self.ship_y_km, t)
++            self.systems.locate(pos.lat_deg, pos.lon_deg, *self._on_the_weathers_plane())
++        self.conditions = self.systems.conditions_at(*self._on_the_weathers_plane(), t)
+         pinned = self.first_hull.scenario.sky
+         if pinned:
+             # the sky pinned by the scenario (package 33a): laid over the systems' words. It is the
+@@ -2825,7 +2836,7 @@ class World:
+             # the sky and the glass are read once a minute (`_observe_weather`)
+             self.systems.advance(self.clock.ship_time)
+             if self.weather is None:
+-                self.wind.follow(*self.systems.surface_wind_at(self.ship_x_km, self.ship_y_km))
++                self.wind.follow(*self.systems.surface_wind_at(*self._on_the_weathers_plane()))
+         if self.weather is not None:
+             self.wind.follow(*self.weather.at(self.clock.ship_time))
+             self.wind.air_mass = self.weather.air_mass_at(
