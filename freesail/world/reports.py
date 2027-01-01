@@ -614,42 +614,46 @@ THE_OFFICERS_DECK = "the deck is the officer of the watch's"
 def deck_as_the_captain_goes_below(world: Any) -> str:
     """Whose the deck is as the captain leaves it for below, in the words of the log's line; and it
     is given there and then to the officer whose station a model or the player holds, where no
-    officer has it (the owner's word of 31 December 2026 on carried fault 513). The deck and no
+    officer has it (the owner's word of 31 December 2026 on carried fault 513): the officer of the
+    watch, or the next of the officers' stations where he cannot take it (572). The deck and no
     more: neither leave nor the general authority comes with it, and his coming on deck takes
-    nothing back ('I have the deck' does). Where that officer cannot take it (ashore, asleep, sick
+    nothing back ('I have the deck' does). Where none of them can take it (ashore, asleep, sick
     or paused), the line says that nobody has it; the ship's own officer has it as he always did."""
-    from freesail.agents.agent import OFFICER, officer_stations
+    from freesail.agents.agent import officer_stations
     from freesail.agents.harness import holder_of
+    from freesail.agents.watches import has_the_deck
     from freesail.crew.health import lies_below
     from freesail.orders.errors import OrderError
     from freesail.world import knowledge
 
-    officers = THE_OFFICERS_DECK
     if not getattr(world, "agents", None) and getattr(world, "player_seat", None) is None:
-        return officers
+        return THE_OFFICERS_DECK
     seated = {n: h for n in officer_stations(world) if (h := holder_of(world, n)) is not None}
-    if not seated or any(getattr(h.agent, "deck", False) for h in seated.values()):
-        return officers
-    name = OFFICER if OFFICER in seated else next(iter(seated))
-    person = world.stations.holder(name) if getattr(world, "stations", None) is not None else None
-    who = str(getattr(person, "name", "") or f"the {name}")
-    nobody_there = getattr(seated[name].agent, "nobody_there", False)  # its model's door gone
-    able = not nobody_there and (
-        person is None
-        or not (
+    has_it = has_the_deck(world)
+    if has_it is not None and has_it is not next(iter(seated.values())) and has_it.station.person:
+        return f"the deck is {has_it.station.person}'s"
+    if not seated or has_it is not None:
+        return THE_OFFICERS_DECK
+    first = ""
+    for name, held in seated.items():
+        person = world.stations.holder(name) if getattr(world, "stations", None) else None
+        who = str(getattr(person, "name", "") or f"the {name}")
+        first = first or who
+        if getattr(held.agent, "nobody_there", False):
+            continue  # its model's door gone
+        if person is not None and (
             person.sick
             or not _aboard_here(world, person)
             or lies_below(world, person) is not None
             or knowledge.is_asleep(world, person)
-        )
-    )
-    try:
-        if able:
-            seated[name].give_deck(by="the captain on going below")
+        ):
+            continue
+        try:
+            held.give_deck(by="the captain on going below")
             return f"the deck is given to {who}"
-    except OrderError:
-        pass  # paused, or a station that takes no deck
-    return f"{who} cannot take the deck, and nobody has it"
+        except OrderError:
+            continue  # paused, or a station that takes no deck
+    return f"{first} cannot take the deck, and nobody has it"
 
 
 def _deck_words(ship: Any) -> str:
@@ -880,7 +884,9 @@ def _tell_the_station(world: Any, station: str, person: str, why: str) -> None:
     a = held.agent
     if not getattr(a, "has_deck", False) and getattr(held, "_wants_deck", False):
         try:
-            held.give_deck(by="the command devolving on him")
+            words = held.give_deck(by="the command devolving on him")
+            if " is relieved of it." in words:
+                world.record(Severity.ROUTINE, "agent.deck", words, data={"station": station})
         except OrderError:
             pass
         except Exception:  # noqa: BLE001  (a seat or a station with no deck to give)
@@ -1087,6 +1093,29 @@ def heard_at_load(world: Any) -> list[str]:
             )
             out.append(said)
             a.notices.append(said)
+    return out + one_deck_at_load(world)
+
+
+def one_deck_at_load(world: Any) -> list[str]:
+    """A ship of an older build's save in which two officers have the deck (carried fault 572): the
+    one it was last given to keeps it, and it is said to the player and to each of them."""
+    from freesail.agents import watches
+
+    out = []
+    for hull in {id(h.world): h.world for _ship, h in _officers_held(world)}.values():
+        having = watches.having_the_deck(hull)
+        if len(having) < 2:
+            continue
+        # the officer of the watch first, where the two were given it at one tick
+        keeps = max(having, key=lambda h: h.agent.deck_tick or 0)
+        others = watches.relieve_the_others(hull, keeps, "the captain")
+        who = keeps.station.person or f"the {keeps.station.name}"
+        said = (
+            f"{len(having)} officers of the {hull.ship.name} had the deck in the save, by an older "
+            f"build's fault. {who} keeps it, to whom it was last given. {others}"
+        )
+        out.append(said)
+        keeps.agent.notices.append(said)
     return out
 
 

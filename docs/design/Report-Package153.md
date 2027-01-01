@@ -307,6 +307,34 @@ An older game replayed by its orders, in which "aye" was typed with a question u
 
 Tests: `tests/test_said_to_the_officer_153.py`, 17 cases.
 
+## Carried fault 572: the deck is one thing, held by one
+
+**Tried first on the trunk (be0302cb0).** With two officers seated, `you have the deck` and then `second officer, you have the deck` left it to both, and `I have the deck` took it from one. A paused officer made two another way: with the deck given elsewhere in the meantime, the resumed officer "has the deck again", and so even against the captain's `I have the deck`.
+
+**The mend.** `Harness.give_deck` is the one function that gives a deck (by the captain's word, at the change of the watch, as the command devolves, by a rules captain, on going below), and it asks `relieve_the_others` in `freesail/agents/watches.py`.
+
+| | Old | New |
+|---|---|---|
+| `second officer, you have the deck`, the first having it | both have it | "... The second officer has the deck; the captain's standing orders are his night orders. Mr Pearce is relieved of it." |
+| The officer relieved is told | nothing | "Mr Pascoe, the second officer, has the deck now, and you are relieved of it. You stay at your station, off watch: ..." |
+| The same, the first paused with the deck | both, once resumed | "Mr Pearce does not have it again when he is resumed." |
+| `I have the deck` | takes it from one | takes it from everyone, a paused officer's claim with it |
+| The captain goes below, the second officer having it | "the deck is the officer of the watch's" | "the deck is Mr Pascoe's" |
+
+A leave by name is its own officer's and stands; the general authority stands and waits for the deck.
+
+**The rule for going below:** whoever has it keeps it; else the officer of the watch; else, where that officer cannot take it (sick, asleep, ashore, hurt below, paused), the next of the officers' stations that is held and can, in the ship's own order.
+
+**A rules captain** gave the deck to the officer of the watch whenever that station had it not. With one holder that would take it back from the second officer after each change of the watch, so the deck is given where no officer has it, and taken for a judgement from whoever has it (`_deck_by_rule` in `freesail/world/captains.py`).
+
+**A word about a deck that nobody has** did not speak of the second officer who was there. With another officer's station held, `I have the deck` with nobody having it, and `you have the deck` with nobody at the officer of the watch's station, now end: "The second officer's station is held, by Mr Pascoe: 'second officer, you have the deck' gives it." A ship with one officer's station has the words she had.
+
+**An older save with two holders** (chosen by the builder, for the lead to overrule): at the opening, by the checkpoint, the officer it was last given to keeps it; the officer of the watch, where both were given it at one tick. It is said at the opening, and to both: "2 officers of the ship had the deck in the save, by an older build's fault. Mr Pascoe keeps it, to whom it was last given. Mr Pearce is relieved of it." (`one_deck_at_load` in `freesail/world/reports.py`). By the replay there are never two, since the orders are given again under this rule.
+
+**Where it meets package 152.** A deck held over for a model that is away counts as a holder's claim: giving the deck to another officer ends it (package 152's own), and `I have the deck` ends it too whoever answers, and says so: "Nobody is at the officer of the watch's station, and it does not come back with the model that held it."
+
+Tests: `tests/test_one_deck_153.py`. No older test is changed.
+
 ## What is in the bundle, and what ran
 
-By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622 and 623 are one hash. What ran on it is told to the lead with its name.
+By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622, 623 and 572 are one hash. What ran on it is told to the lead with its name.

@@ -1484,6 +1484,16 @@ def _deck(
     elif verb in ("you have the deck", "i have the deck"):
         target = _officer_meant(ship, agents, verb, deck, seat)
     agent = _held(agents, target, seat)
+    kept = verb == "i have the deck" and agent is not None and agent.agent.deck_held_over
+    if verb in ("you have the deck", "i have the deck") and (
+        not kept
+        and (
+            agent is None
+            or agent.agent.released
+            or (verb == "i have the deck" and _has_none(agent))
+        )
+    ):
+        _say_who_could(ship, verb, target)
     if agent is None:
         if target == OFFICER:
             raise OrderError(
@@ -1513,9 +1523,14 @@ def _deck(
             {"station": target, "deck": "given", "name": who},
         )
     if verb == "i have the deck":
+        from freesail.agents import watches
+        from freesail.orders.prompt import world_of
+
+        taken = agent.take_deck(by="the captain")
+        others = watches.taken_from_the_others(world_of(ship), agent, "the captain")
         return (
             "agent.deck",
-            agent.take_deck(by="the captain"),
+            f"{taken} {others}".rstrip(),
             {"station": target, "deck": "taken"},
         )
     if verb == GENERAL_GRANT:
@@ -1590,6 +1605,27 @@ def _authority_told(agent: Any, station: str, words: str) -> tuple[str, str, dic
     return "agent.deck", agent.disallow_general(), {"station": station, "general": False}
 
 
+def _has_none(held: Any) -> bool:
+    return not (held.agent.deck or held.agent.deck_lost)
+
+
+def _say_who_could(ship: Any, verb: str, target: str) -> None:
+    """The refusal of a word about the deck that finds nobody to have it at the station meant, where
+    another officer is there (carried fault 572: it did not speak of him); else the older one."""
+    from freesail.agents import watches
+    from freesail.agents.harness import holder_of
+    from freesail.orders.prompt import world_of
+
+    world = world_of(ship)
+    others = watches.who_else_could(world, target) if world is not None else ""
+    if not others:
+        return
+    if verb == "i have the deck":
+        raise OrderError(f"No officer has the deck; it is the captain's already. {others}")
+    if holder_of(world, target) is None:
+        raise OrderError(f"There is no {target} at the station. {others}")
+
+
 def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat: Any) -> str:
     """Which officer's station the deck's sentence is to, where a ship has several of the
     kind (package 53; spec M7b §17): `Mr Russell, you have the deck` or `third officer,
@@ -1611,10 +1647,11 @@ def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat
         if named in officers:
             return named
         return OFFICER
-    for name in officers:
-        held = _held(agents, name, seat)
-        if held is not None and getattr(held.agent, "deck", False):
-            return name
+    for mark in ("deck", "deck_lost"):  # he who has it; else one paused who would have it again
+        for name in officers:
+            held = _held(agents, name, seat)
+            if held is not None and not held.agent.released and getattr(held.agent, mark, False):
+                return name
     for name in officers:  # nobody has it: one whose deck is held over, with nobody there
         held = _held(agents, name, seat)
         if held is not None and getattr(held.agent, "deck_held_over", False):

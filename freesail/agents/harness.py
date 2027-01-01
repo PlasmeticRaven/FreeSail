@@ -4186,10 +4186,13 @@ class Harness:
             )
         if a.deck:
             raise OrderError(f"The {st.name} has the deck already, since {a.deck_stamp}.")
+        from freesail.agents import watches
+
         world = self.world
         for other in list((getattr(world, "agents", None) or {}).values()):
             if other.agent.deck_held_over:  # given elsewhere: no longer another's to have again
                 other.agent.deck_taken_from_it()
+        relieved = watches.relieve_the_others(world, self, by)
         a.deck = True
         a.deck_tick = world.clock.tick
         a.deck_stamp = world.clock.stamp()
@@ -4211,7 +4214,7 @@ class Harness:
         who = f"{st.person}, " if st.person else ""
         return (
             f"{who}you have the deck. The {st.name} has the deck; the captain's standing "
-            "orders are his night orders."
+            "orders are his night orders." + f" {relieved}".rstrip()
         )
 
     def grants(self) -> tuple[Grant, ...]:
@@ -4242,6 +4245,21 @@ class Harness:
             return "The captain's word allows nothing beyond your domain at present."
         return " ".join(parts) + (
             " What he has allowed stands until he takes it back or you leave the station."
+        )
+
+    def relieved_of_the_deck(self, by: str, who: str) -> None:
+        """Another officer has been given the deck (`watches.relieve_the_others`): he has it no
+        more, nor again when he is resumed, and is told who has. His leaves by name stand."""
+        a = self.agent
+        has_it = f"{who}{',' if ',' in who else ''} has the deck"
+        a.deck, a.deck_tick, a.deck_stamp = False, None, ""
+        a.deck_lost, self._deck_was = "", None
+        self.note(f"{has_it}, given by {by}; I am relieved of it.", kind="agent.deck")
+        self.add_word("You are relieved of the deck.", f"the deck, given to {who} by {by}")
+        a.notices.append(
+            f"{has_it} now, and you are relieved of it. You stay at your station, off watch: you "
+            "read, speak, answer and keep your journal, and an order you give is refused until "
+            "you have the deck again, but for what the captain's word allows you by name."
         )
 
     def take_deck(self, by: str = "the captain") -> str:
