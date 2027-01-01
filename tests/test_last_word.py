@@ -436,3 +436,66 @@ def test_the_first_ctrl_c_gives_the_last_word_and_the_second_ends_at_once(monkey
         time.sleep(0.5)
         assert ended == [signal.SIGINT]  # and not a second time, which would force it
     assert uvicorn.Server.handle_exit is handle
+
+
+def _ctrl_c(monkeypatch, app) -> None:
+    """The owner's first Ctrl-C on a server that runs, to its end."""
+    import uvicorn
+
+    def handle(server: Any, sig: int, frame: Any) -> None:
+        server.should_exit = True
+
+    monkeypatch.setattr(uvicorn.Server, "handle_exit", handle)
+    server = SimpleNamespace(should_exit=False)
+    with S._last_words_first(app):
+        uvicorn.Server.handle_exit(server, signal.SIGINT, None)
+        for _ in range(200):
+            if server.should_exit:
+                break
+            time.sleep(0.05)
+    assert server.should_exit
+
+
+def test_with_no_station_seated_ctrl_c_saves_what_is_not_saved_and_says_where(
+    tmp_path, monkeypatch, capsys
+):
+    """Carried fault 605, player B's evening: nineteen minutes of play went at a Ctrl-C with nobody
+    seated, and nothing was said. Nothing is written for a game not begun, nor for one saved."""
+    port = Port(tmp_path)
+    saves = tmp_path / "saves"
+    _ctrl_c(monkeypatch, port.app)
+    assert not list(saves.glob("*.json")) and "saved to" not in capsys.readouterr().out
+    http = DoorClient(port.app)
+    begun = http.post("/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"})
+    assert begun.status_code == 200, begun.text
+    port.driver.hold()
+    port.driver.tick(90)
+    assert port.driver.unsaved()
+    _ctrl_c(monkeypatch, port.app)
+    (kept,) = saves.glob("*.json")
+    assert f"saved to {kept} (the owner's exit from the game)" in capsys.readouterr().out
+    assert port.driver.unsaved() is None
+    world, report = replay.load_report(kept, ship_factory)
+    assert report.how == "checkpoint" and world.clock.tick == port.driver.world.clock.tick
+    _ctrl_c(monkeypatch, port.app)  # and a game saved is not saved again
+    assert list(saves.glob("*.json")) == [kept] and "saved to" not in capsys.readouterr().out
+
+
+def test_a_save_that_cannot_be_written_at_the_exit_is_said_and_the_exit_goes_on(
+    tmp_path, monkeypatch, capsys
+):
+    port = Port(tmp_path)
+    http = DoorClient(port.app)
+    assert http.post(
+        "/api/harbour/start", json={"scenario": "data/scenarios/tender.yaml"}
+    ).is_success
+    port.driver.hold()
+    port.driver.tick(30)
+
+    def full(*_a: Any, **_k: Any) -> Any:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(replay, "put_in_place", full)
+    _ctrl_c(monkeypatch, port.app)
+    assert "could not be saved to" in capsys.readouterr().out
+    assert port.driver.unsaved()

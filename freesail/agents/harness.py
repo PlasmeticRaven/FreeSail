@@ -1659,6 +1659,7 @@ class Harness:
 
     def _tick_step(self) -> None:
         world = self.world
+        self.note_who_is_there()
         if self._start_at is not None:
             if self.due_to_start():
                 self.start()
@@ -3911,7 +3912,22 @@ class Harness:
             self.stand_down(reason, by=by, how=note)
         elif act == "cut_off":
             self._cut_off(reason, by)
+        elif act == NOBODY_THERE:
+            self.agent.nobody_there = bool(reason)
         return None
+
+    def note_who_is_there(self) -> None:
+        """Whether the door of the model that holds the station has gone, and the station is kept
+        for it (package 152), made known to the game as it changes: a captain who goes below gives
+        the deck to nobody who is not there (package 153, carried fault 513). The desk alone knows
+        it, and no replay has a desk; so it is an act from outside the loop."""
+        if isinstance(self.model, Playback) or getattr(self, "driven", False):
+            return
+        if not self.started or self.agent.released or self._start_at is not None:
+            return
+        gone = kept_mod.is_kept(self)
+        if gone != self.agent.nobody_there:
+            self.door_act(NOBODY_THERE, "its door has gone" if gone else "", "the desk")
 
     def _cut_off(self, words: str, by: str) -> None:
         """No reply was to be had for the open turn (package 37i, item 1; the review of
@@ -5118,7 +5134,7 @@ class Harness:
         rested = keeper.too_rested(person)
         if rested:
             return rested
-        keeper.sleep_below(person)
+        deck = keeper.sleep_below(person)
         a.state = STANDING_BY
         a.stand_by = sb
         a.last_heard_tick = world.clock.tick
@@ -5127,7 +5143,7 @@ class Harness:
         world.record(
             Severity.ROUTINE,
             "agent.stood_by",
-            f"{self.mark} Turned in below, {where}, asleep until called.",
+            f"{self.mark} Turned in below, {where}, asleep until called{deck}.",
             actor=self.actor,
             data=sb.to_dict(),
         )
@@ -6098,6 +6114,8 @@ CUT_OFF_KIND = "agent.cut_off"
 
 # The acts from outside the loop that are made on a released station (`door_act`).
 ACTS_ON_A_RELEASED_STATION = ("reseat", "asked", "left_after")
+# The act by which the game knows that a kept station's door has gone, or is back.
+NOBODY_THERE = "nobody there"
 
 # The bell a station with the deck is bound by (package 37g, item 4).
 EIGHT_BELLS = "eight bells"
@@ -6545,8 +6563,9 @@ def _with_leave(line: str, change: Any, station: str) -> str:
 
 def _answer_as_leave(world: Any, held: Any, question: str, text: str) -> str:
     """The captain's answer to a station is his word like any other (the lead's nudge 468): "Yes,
-    tack ship" is leave, and the log says so. A yes alone names no order and is none, which is said
-    to him and to the one who asked, with the words that give it."""
+    tack ship" is leave, and the log says so. A yes alone is leave for the one order he was asked
+    for, once (`reports._he_was_asked`); one that is no leave is said to be none, to him and to the
+    one who asked, with the words that give it."""
     from freesail.orders.vocabulary import load_vocabulary
     from freesail.world import leave, reports
 

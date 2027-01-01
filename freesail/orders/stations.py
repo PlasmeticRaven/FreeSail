@@ -145,6 +145,15 @@ _TAKE_DECK = re.compile(r"^(?:i have the deck|i'll take the deck|the captain has
 _ALLOW = re.compile(
     r"^(?:(?P<who>[^,]+?)\s*,\s*)?you may (?P<not>(?:not|never|no longer|no more) )?(?P<rest>.+)$"
 )
+# What a captain says before his word, and names nobody by: "Aye, you may tack ship" (carried
+# fault 542: "aye" was looked for among the stations, and the leave refused)
+_ASSENT = re.compile(
+    r"^(?:(?:aye(?: aye)?|yes|no|nay|very (?:well|good)|well|good|right|so be it|make it so|at once"
+    r"|by all means|certainly|of course|indeed|granted|agreed|thank you|sir)\b[\s,.;:!]*)+",
+    re.IGNORECASE,
+)
+# A word to somebody, whatever it holds: "say to the officer aye, you may tack ship" is `tell`'s
+_SAID = re.compile(r"^(?:say|tell|ask|hail)\s", re.IGNORECASE)
 _HAND_OVER = re.compile(r"^hand over the deck\s*$")
 # the deck's conversation (package 41): `say <words>` (not `say to the <station>`, which
 # is `tell`), and the lookout's `hail <words>` (`hail the deck <words>`)
@@ -163,6 +172,43 @@ HAIL_NAMES_NO_SAIL = (
     "'hail the <sail>: <words>', 'hail <her name>: <words>'); on the quarterdeck say the words "
     "with 'say <words>', or tell a station with 'tell the <station> ...'."
 )
+
+
+def _hail_of_her_boat(world: Any, words: str) -> str:
+    """The refusal of a hail of her own boat (`hail the boat: ...`, `hail the launch ...`), which
+    says what serves, or "" where the words do not begin with her boat (package 151, carried
+    fault 514: nine such hails in three minutes were each answered with the sentence about the
+    lookout, and none said that a boat is not hailed here, nor what calls her back)."""
+    from freesail.world import boats
+
+    low = " ".join(str(words or "").lower().replace(":", " ").split())
+    for lead in ("the ", "our ", "my "):
+        low = low.removeprefix(lead)
+    first = low.split(" ")[0] if low else ""
+    hull = getattr(world, "own", None)
+    carried = getattr(getattr(getattr(hull, "ship", None), "spec", None), "boats", None) or []
+    names = {"boat"} | {str(b.kind) for b in carried}
+    names |= {str(b.name).lower().removeprefix("the ") for b in carried}
+    if not first or not any(low == n or low.startswith(n + " ") for n in names):
+        return ""
+    state = getattr(getattr(hull, "dealings", None), "boat", None)
+    mine = boats.state_boat(hull) if carried else None
+    said = str(getattr(state, "boat_name", "") or "") if getattr(state, "away", False) else ""
+    name = said or str(getattr(mine, "name", "") or "the boat")
+    head = f"{name[:1].upper()}{name[1:]}"
+    if boats.manned_hull(world, hull) is not None or boats.towing_hull(world, hull) is not None:
+        return (
+            f"{head} is not hailed by words here: 'the boat alongside' calls her back to the ship."
+        )
+    if getattr(state, "away", False) and getattr(state, "errand", "") == "to_ship":
+        return (
+            f"{head} is not hailed by words here: 'recall the boat' calls her back from her "
+            f"errand to the {state.to_name} while she is pulling for her."
+        )
+    if getattr(state, "away", False):
+        return f"{head} is away, {state.phase}, and is not hailed by words here."
+    return f"{head} is not away: there is nobody in her to hail."
+
 
 # The station verbs a standing order may give (package 31c): a word and a question. The
 # rest are the captain's own acts on a station, never a routine's.
@@ -295,6 +341,20 @@ def _alias_words(who: str, ship: Any = None) -> int:
     return person
 
 
+def _his_deck_words(text: str) -> tuple[str, str]:
+    """A sentence of the deck's without what the captain says before it that names nobody ("Aye,
+    ...", "Very well, ..."): as said, and as `_GIVE_DECK`, `_TAKE_DECK` and `_ALLOW` read it. A
+    word to somebody ("say to the officer aye, you may ...") is none, and is left whole."""
+    bare = " ".join(text.split())
+    after = "" if _SAID.match(bare) else _ASSENT.sub("", bare)
+    as_said = after or bare
+    return as_said, normalise(as_said).replace(" , ", ", ")
+
+
+def _allows(deck: str) -> re.Match[str] | None:
+    return None if _SAID.match(deck) else _ALLOW.match(deck)
+
+
 def _general(text: str) -> tuple[str, str] | None:
     """The general grant's sentence in the text, if it is one: (its verb, `GENERAL_GRANT`
     or `GENERAL_TAKEN`; the captain's words after it, kept as said: 'in to Brest').
@@ -325,17 +385,17 @@ def recognises(text: str, ship: Any = None) -> str | None:
     knows ("ask the watcher"), so an `ask` to nobody in particular is left to the
     imperative parser's refusal."""
     norm = normalise(text).replace(" , ", " ")
-    deck = normalise(text).replace(" , ", ", ")
+    as_said, deck = _his_deck_words(text)
     if _GIVE_DECK.match(deck):
         return "you have the deck"
     if _TAKE_DECK.match(deck):
         return "i have the deck"
     if _HAND_OVER.match(deck):
         return "i have the deck"  # the captain's word for it, refused in words (handle)
-    general = _general(text)
+    general = _general(as_said)
     if general is not None:
         return general[0]
-    m = _ALLOW.match(deck)
+    m = _allows(deck)
     if m is not None:
         return "you may not" if m.group("not") else "you may"
     if _HAIL.match(norm):
@@ -618,7 +678,7 @@ def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
     visitor = None
     if speaker is None:
         if verb == "hail":
-            raise OrderError(HAIL_NAMES_NO_SAIL)
+            raise OrderError(_hail_of_her_boat(world, words) or HAIL_NAMES_NO_SAIL)
         station, who = CAPTAIN, "the captain"
         place = place_of(world, CAPTAIN)
         from freesail.world import knowledge
@@ -651,7 +711,7 @@ def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
             # (the owner's second test, 2026-10-31: the Raven's captain answered three hails
             # with 'hail the sixty-four: ...', each a remark on her quarterdeck, 'heard by'
             # her own people, and none of them reached the ship that hailed her)
-            raise OrderError(HAIL_NAMES_NO_SAIL)
+            raise OrderError(_hail_of_her_boat(world, words) or HAIL_NAMES_NO_SAIL)
         kind = "agent.hail" if is_hail else "agent.spoke"
     if is_hail:
         where = "from the masthead" if place == "masthead" else f"a hail, {where}"
@@ -1330,7 +1390,7 @@ def _deck(
     the player's seat at the station (package 40)."""
     from freesail.world.movement import is_a_visitors
 
-    deck = normalise(text).replace(" , ", ", ")
+    text, deck = _his_deck_words(text)
     if _HAND_OVER.match(deck):
         raise OrderError(
             f"'hand over the deck' is the {OFFICER}'s own order, given with his note; the "
@@ -1402,11 +1462,16 @@ def _deck(
         )
     m = _ALLOW.match(deck)
     assert m is not None
-    rest = m.group("rest").strip(" .")
-    grant = read_grant(ship, None, rest, said=True, station=target)
     from freesail.world import reports
 
     held = agent.agent  # his state: the named leave is his word like any other (`world.leave`)
+    rest = reports.whom_he_means(ship, held, m.group("rest").strip(" ."))
+    if (who := re.fullmatch(r"(?:send|pass the word) for (him|her|them)", rest)) is not None:
+        raise OrderError(
+            f"Nobody has been named that '{who[1]}' could be: say whom the {target} may send for "
+            "('you may send for the carpenter')."
+        )
+    grant = read_grant(ship, None, rest, said=True, station=target)
     if verb == "you may not":
         data = {"station": target, "disallowed": grant.verb, "thing": grant.thing}
         if not any(g.verb == grant.verb for g in agent.grants()):
@@ -1569,7 +1634,7 @@ def thing_named(ship: Any, verb: str, phrase: str, said: str) -> tuple[str, str]
 def allowed_in(ship: Any, text: str) -> tuple[str, str, str] | None:
     """(the station, "may" | "may not", his words) of a sentence that allows or forbids a station an
     order by name; None of any other."""
-    m = _ALLOW.match(normalise(text).replace(" , ", ", "))
+    m = _allows(_his_deck_words(text)[1])
     if m is None:
         return None
     who = " ".join((m.group("who") or "").split())
