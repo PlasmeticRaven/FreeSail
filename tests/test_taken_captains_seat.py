@@ -225,13 +225,10 @@ def test_the_taken_model_is_told_through_its_door(tmp_path):
     assert not ours.turns()["released"]
 
 
-@pytest.mark.parametrize("budget", ["28 samples", "1 hours"])
-def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
-    tmp_path, monkeypatch, budget
-):
-    """The door's reader (VERDICT-85). One model in both ships, hers under a seat of the director's:
-    the seat was found by her station's name, so our own officer was counted on under it as her
-    prize master, and stood down for a budget that was not his, and nobody had her."""
+def _under_the_directors_seat(tmp_path: Any, monkeypatch: Any, budget: str, comes: bool) -> Any:
+    """`strike_scene` to just before she is taken, with a seat of the director's at her captain's
+    station for the model that has our officer's: whose door `comes`, one model in both ships; or
+    does not, and another model has that station by the owner's hand."""
     one = "one model"
     yes = consent.Record(one, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
     yes.write(tmp_path / "consent")
@@ -246,19 +243,31 @@ def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
         game.append(w)
         return w
 
-    def as_one(hull: Any, station: Any, _name: str) -> Any:
-        h = sits(hull, station, one)
-        if station.name == "captain":
+    def sat(hull: Any, station: Any, _name: str) -> Any:
+        hers = station.name == "captain"
+        h = sits(hull, station, one if comes or not hers else "another model")
+        if hers and comes:
             seats.taken(game[0], seats.match(game[0], str(hull.id), "captain", one), 0)
         return h
 
     monkeypatch.setattr(scenes, "first_action", granted)
-    monkeypatch.setattr(scenes, "seat", as_one)
+    monkeypatch.setattr(scenes, "seat", sat)
     world, renard, _ = strike_scene(1915)
     assert len(world.director_seats) == 1
+    return world, renard
+
+
+@pytest.mark.parametrize("budget", ["28 samples", "1 hours"])
+def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
+    tmp_path, monkeypatch, budget
+):
+    """The door's reader (VERDICT-85). One model in both ships, hers under a seat of the director's:
+    the seat was found by her station's name, so our own officer was counted on under it as her
+    prize master, and stood down for a budget that was not his, and nobody had her."""
+    world, renard = _under_the_directors_seat(tmp_path, monkeypatch, budget, comes=True)
     world.run(3600)  # past the hour, and past the samples, had they been counted on
     master = renard.agents["captain"]
-    assert master.model_name == one and not master.agent.released
+    assert master.model_name == "one model" and not master.agent.released
     assert renard.agents[KEPT].agent.released and not world.director_seats
     said = [e.text for e in log_of(world).entries if "one model" in e.text]
     assert said[-1] == "The seat ends: one model as captain of Renard; its station was released."
@@ -266,3 +275,24 @@ def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
         loaded = opened(world, tmp_path, road)
         assert lines(loaded) == lines(world)
         assert lines(loaded.hulls[renard.id]) == lines(renard) and not loaded.director_seats
+
+
+@pytest.mark.parametrize("budget", ["28 samples", "1 hours"])
+def test_a_seat_whose_door_has_not_come_is_not_the_prize_masters(tmp_path, monkeypatch, budget):
+    """The officer's reader (VERDICT-85): nobody was ever admitted under it, and our prize master,
+    of the model it waits for, was stood down for its samples; and by the director's giving it up.
+    The seat waits on, he keeps her, and giving it up is no matter of his."""
+    world, renard = _under_the_directors_seat(tmp_path, monkeypatch, budget, comes=False)
+    world.run(3600)
+    master = renard.agents["captain"]
+    (key, held), *_ = world.director_seats.items()
+    assert master.model_name == "one model" and not master.agent.released
+    assert held.get("admitted") is None and not seats.spent(world, key)
+    e = world.world_order("unseat: Renard", "the director")
+    assert e.data.get("result") == "done" and "stood down" not in e.text, e.text
+    world.run(61)
+    assert not master.agent.released and not world.director_seats
+    for road in ROADS:
+        loaded = opened(world, tmp_path, road)
+        assert lines(loaded) == lines(world) and lines(loaded.hulls[renard.id]) == lines(renard)
+        assert not loaded.hulls[renard.id].agents["captain"].agent.released
