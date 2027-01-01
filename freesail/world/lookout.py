@@ -2012,10 +2012,12 @@ class Lookout:
         enemy's line a minute or two ago, she has closed since, and it is our friend who fits it
         now (the play reader's case, 17 times in 19).
 
-        A friend, one of ours or under colours not at war with us, is never taken unasked, though
-        she alone answers (the lead, 1 January 2027; player A's play: the enemy had drawn abeam,
-        and a brig of our own convoy lay where she had been): only words that have her colours or
-        her name are hers. And words that were a sail's line within `LINES_KEPT` minutes, and are
+        A friend, one of ours or under colours not at war with us, is never taken unasked where
+        another sail may be meant; and one of ours, or under our own colours, is not though she
+        alone answers (the lead, 1 January 2027; player A's play: the enemy had drawn abeam, and a
+        brig of our own convoy lay where she had been): only words that have her colours or her
+        name are hers. A neutral who alone answers is taken, and he is told what it is to fire into
+        her (truth 7-141). And words that were a sail's line within `LINES_KEPT` minutes, and are
         nobody's now, are asked about, and never given to whoever has come to lie there.
 
         But the ship the guns are laid on already (`engaged`, her id) is the one meant wherever she
@@ -2029,13 +2031,19 @@ class Lookout:
         plain = said is not None and (said.rank is not None or said.ours)
         friends = bool(answer) and all(self._no_enemy(world, i) for i in answer)
         if friends and len(answer) == 1 and not self._named_a_friend(words, answer[0], world):
-            others = {str(i["id"]): i for i in self._fit_to_fight(words, world, placed=False)}
+            bare = said and replace(
+                said, rank=None, quarter=None, bearing_deg=None, distance_m=None
+            )
+            alike = self._fit_to_fight(words, world, placed=False, bare=bare)
+            others = {str(i["id"]): i for i in alike}
             others |= {str(i["id"]): i for i in self._were_said(words, world)} | {
                 str(answer[0]["id"]): answer[0]
             }
-            if len(others) == 1:
+            ranked = said is not None and said.rank is not None  # "the nearer" has been said
+            if len(others) > 1 and not ranked:
+                asked = sorted(others.values(), key=lambda i: i["judged_m"])
+            elif len(others) > 1 or self._of_our_side(world, answer[0]):
                 return self._a_friend_alone(words, answer[0], world), None
-            asked = sorted(others.values(), key=lambda i: i["judged_m"])
         elif plain:
             pass  # "the nearer frigate" is one, and is said to be she
         elif answer and (were := self._were_said(words, world)):
@@ -2055,6 +2063,14 @@ class Lookout:
         if not asked:
             return "", self.sail_of(answer[0]["id"]) if answer else None
         return self._which(asked, f"answer to {quoted_words(words)!r}", world), None
+
+    def _of_our_side(self, world: Any, item: dict[str, Any]) -> bool:
+        """Whether a sail is one of ours to the deck, or shows our own colours."""
+        vessels = getattr(world, "vessels", None)
+        v = vessels.get(str(item["id"])) if vessels is not None else None
+        ports = getattr(world, "dealings", None)
+        own = str(getattr(ports, "ship_nation", "") or "")
+        return bool(self.surely_ours(world, v)) or (bool(own) and item.get("nation") == own)
 
     def _named_a_friend(self, words: str, item: dict[str, Any], world: Any) -> bool:
         """Whether the words name a friend for what she is: by the colours she shows, by her name,
@@ -2208,7 +2224,7 @@ class Lookout:
         heading = math.radians(_heading_deg(world, self) or 0.0)
         items = {str(i["id"]): i for i in self.strangers(world, heading).get("items") or []}
         said = read_sail_words(words)
-        rank = said.rank if said is not None else None
+        rank = (bare or said).rank if said is not None else None
         sails = [s for s in self.sightings if s.seen_as == "sail"]
         if said is None or self._so_called(words, world, True):
             found = self.sails_named(words, world, True)

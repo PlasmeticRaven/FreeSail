@@ -248,8 +248,12 @@ def test_a_key_in_the_book_is_judged_in_every_phrase(kind):
 
 
 def test_a_ship_not_the_keys_own_is_refused_though_the_keys_place_was_not_seen(monkeypatch):
-    """The table read short, as it was: the finding is right and the words are not."""
+    """The table read short, as it was: the finding is right and the words are not (and with no
+    word for the farther of two alike, by which she is hers now: `lookout.RANKS`)."""
+    from freesail.world import lookout
+
     w, (a, b) = _cutters_alike()
+    monkeypatch.setattr(lookout, "RANKS", {})
     monkeypatch.setitem(sails._FINDERS, "give chase", (lambda ship, order: [], sails._chase))
     assert _by_her_key(w, "chase {}", b) is None
     assert _by_her_key(w, "chase {}", a) == a.id

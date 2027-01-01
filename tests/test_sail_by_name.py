@@ -1110,3 +1110,20 @@ def test_one_known_for_ours_is_not_chased_by_her_kind_and_her_place(monkeypatch)
     assert "say 'our consort the Medusa' if you mean her" in told.text, told.text
     told = alone.submit("give chase to our consort the Medusa")
     assert _id_of(alone, told) == "sail-1" and ", a ship of ours" in told.text, told.text
+
+
+def test_a_neutral_alone_is_taken_and_one_under_our_own_colours_is_not():
+    """Truth 7-141: firing on a sail not at war with us is told of and not refused. The refusal of
+    a friend who alone answers is for our own side; a neutral is asked about where an enemy may be
+    meant, and where none may she is taken, and the reply says whose she is."""
+    for nation, taken in (("denmark", True), ("britain", False)):
+        world = _fight(("frigate", nation, 33.0, 0.40))
+        for order in (f"engage {BOW} to starboard", f"lay her aboard: {BOW}"):
+            told = world.submit(order)
+            assert (told.kind != "order.rejected") == taken, (nation, told.text)
+            assert not taken or "under Danish colours" in told.text, told.text
+    world = _fight(("frigate", "denmark", 33.0, 0.40), ("frigate", "france", 100.0, 0.50))
+    assert "Two sail answer to" in world.submit(f"engage {BOW} to starboard").text
+    _judge(world, sail_1=500.0, sail_2=900.0)
+    told = world.submit("engage the nearer frigate to starboard")  # and the French one farther off
+    assert told.kind == "order.rejected" and "say 'the Danish frigate'" in told.text, told.text
