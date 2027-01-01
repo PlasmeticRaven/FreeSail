@@ -28,10 +28,11 @@ import re
 from typing import Any
 
 from freesail import units
+from freesail.orders import sweeps
 from freesail.orders.errors import OrderError
 from freesail.orders.grammar import Order
 from freesail.orders.prompt import world_of
-from freesail.physics.oars import EASY, FULL, LYING_ON, oars_of, stroke_words
+from freesail.physics.oars import EASY, FULL, LYING_ON, oars_of, stroke_words, sweeps_carried
 
 __all__ = ["BOAT_VERBS", "SHIP_VERBS", "execute"]
 
@@ -88,6 +89,10 @@ def execute(ship: Any, order: Order) -> Result:
     if oars is None and verb == "come alongside":
         # from the ship: the tow ended and the boat hoisted in, or a manned boat recalled
         return _ship_order(world, verb, rest)
+    if oars is None and verb in sweeps.BOATS_WORDS and sweeps_carried(ship):
+        return sweeps.by_the_boats_words(ship, verb)  # her own sweeps (package 90, A7)
+    if oars is None and "sweeps" in order.verb_phrase:
+        sweeps.carries(ship)  # "lie on your sweeps", said to a ship that has none
     if oars is None:
         raise OrderError(
             f"'{order.verb_phrase}' is the boat's order: this hull has no oars. In the boat "

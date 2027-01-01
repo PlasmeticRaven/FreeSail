@@ -928,7 +928,8 @@ verbs:
     object: boat
     level: 1
   lie on your oars:
-    synonyms: [lie on the oars, rest on your oars, lay on your oars, hold water, way enough]
+    synonyms: [lie on the oars, rest on your oars, lay on your oars, hold water, way enough,
+               lie on your sweeps, lie on the sweeps, rest on your sweeps]
     object: boat
     level: 1
   boat your oars:
@@ -1165,15 +1166,16 @@ verbs:
     synonyms: [set storm staysails, get the storm staysails on her, set the storm stay sails]
     object: none
     level: 1
-  # package 90, the lead's nudge 180 (X5): a ship's own sweeps, known to the grammar and refused in
-  # words until step A7 works them (orders/sweeps.py): that they are kept lashed inboard, or that
-  # she carries none
+  # package 90, step A7: a ship's own sweeps (orders/sweeps.py); pulled by the boat's own words,
+  # `give way`, `easy all` and `lie on your oars`. `sweep her` gets them out and pulls
   out sweeps:
-    synonyms: [out the sweeps, man the sweeps, get out the sweeps, run out the sweeps, sweep her]
+    synonyms: [out the sweeps, man the sweeps, get out the sweeps, get the sweeps out,
+               run out the sweeps, ship the sweeps, sweeps out, man her sweeps, sweep her]
     object: none
     level: 1
   in sweeps:
-    synonyms: [in the sweeps, lay in the sweeps, get in the sweeps, take in the sweeps]
+    synonyms: [in the sweeps, lay in the sweeps, get in the sweeps, get the sweeps in,
+               take in the sweeps, unship the sweeps, secure the sweeps, sweeps in]
     object: none
     level: 1
   # The standing dialect (milestone 4, spec M4 §3): level 2 of the control ladder.
@@ -2584,6 +2586,8 @@ more_work_nouns:
   # helm (`belay the tiller`, `belay the spare tiller`; the work named by her helm)
   tiller: repair the wheel
   spare tiller: repair the wheel
+  # package 90, A7: `belay the sweeps`, being got out or laid in
+  sweeps: out sweeps
 
 # ---------------------------------------------------------------------------
 # What undoes what (package 37g, item 5; the review of gate 5c's playtests, 5.4 and 10.5):

@@ -9,6 +9,7 @@ end as it imports the action's.
                       sea over the hatches; 'none'
     the hatches       'open' or 'battened down'
     the water         the water in the ship in tons, the gain an hour and the pumps' lift
+    the sweeps        the ship's own sweeps: laid in, or how many are manned and the stroke
 
 The well itself (`the well`) is the carpenter's last sounding as the hotfix left it, with
 the keeper's gain and the pumps' state added to its words.
@@ -258,7 +259,47 @@ def _boarders(world: Any, _: str | None) -> dict[str, Any] | None:
     return describe(world, ship)
 
 
+# -- her own sweeps (package 90, A7) -----------------------------------------------------------
+
+
+def _sweeps(world: Any, _: str | None) -> dict[str, Any] | None:
+    from freesail.evolutions.sweep_scripts import men_at, state_words
+    from freesail.physics.oars import sweeps_carried
+
+    ship = getattr(world, "ship", None)
+    if ship is None or not sweeps_carried(ship):
+        return None
+    sweeps = ship.extra.get("sweeps")
+    return {
+        "words": state_words(ship).removeprefix("her "),
+        "carried": sweeps_carried(ship),
+        "manned": int(sweeps.manned) if sweeps is not None else 0,
+        "men": len(men_at(ship)),
+        "out": bool(sweeps is not None and sweeps.out),
+        "hours": round(float(sweeps.hours), 1) if sweeps is not None else 0.0,
+    }
+
+
+def _no_sweeps_words(world: Any) -> str | None:
+    from freesail.physics.oars import sweeps_carried
+
+    ship = getattr(world, "ship", None)
+    return None if ship is not None and sweeps_carried(ship) else "she carries no sweeps"
+
+
 def register() -> None:
+    R.REGISTRY.add(
+        R.Reading(
+            "sweeps",
+            ("the sweeps", "her sweeps"),
+            "state",
+            "",
+            _sweeps,
+            description="the ship's own sweeps: laid in, or out with so many manned, the stroke "
+            "and the hours the men have been at them; none on a ship that carries none",
+            none_words=_no_sweeps_words,
+        )
+    )
     R.REGISTRY.add(
         R.Reading(
             "marines",

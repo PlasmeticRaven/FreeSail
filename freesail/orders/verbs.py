@@ -136,7 +136,7 @@ def _execute(
         return storm.set_storm_staysails(ship, order, vocab)  # package 37p
     if order.verb in sweeps.SWEEP_VERBS:
         _no_stray_modifiers(order, set())
-        return sweeps.execute(ship, order)  # nudge 180, X5: known, refused in words till A7
+        return sweeps.execute(ship, order)  # package 90, A7
     if order.verb == "trim":
         return _trim(ship, order, vocab, skip, group=group)
     if order.verb == "sheet home":

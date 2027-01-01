@@ -2019,6 +2019,11 @@ class Script:
         waiting for it or leaving it to run on (a send-down's sails: see `_Rig.held`)."""
         return set()
 
+    def hands_wanted(self) -> int | None:
+        """The hands this work wants of this ship, where that is hers and not the file's number
+        alone (her sweeps: so many, so many men to each); None, the file's."""
+        return None
+
     def check(self, words: dict[str, Any]) -> str | None:
         """An extra precondition in code, the beginning's: read once, as the work begins, against
         the world as the work finds it, and free to lay the work's plan from it. Returns the
@@ -15972,3 +15977,6 @@ SCRIPTS.update(REPAIR_SCRIPTS)  # package 73: the damage control's evolutions
 from freesail.evolutions.fight_scripts import FIGHT_SCRIPTS  # noqa: E402
 
 SCRIPTS.update(FIGHT_SCRIPTS)  # package 73: the grapple and the small arms served
+from freesail.evolutions.sweep_scripts import SWEEP_SCRIPTS  # noqa: E402
+
+SCRIPTS.update(SWEEP_SCRIPTS)  # package 90, A7: a ship's own sweeps

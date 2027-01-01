@@ -1,0 +1,20 @@
+# In sweeps: the stroke stopped, and the ship's sweeps laid in through their ports and lashed by the
+# men at them, who go back to the deck when it is done. The order that gets them out is `out
+# sweeps`.
+
+# Build notes (not served by the library's catalogue): package 90, step A7
+# (docs/design/Design-Ship-Xebec.md §6); freesail/evolutions/sweep_scripts.py. It asks no hands: the
+# men at the sweeps do it.
+id: in_sweeps
+verb: in_sweeps
+work: lay the sweeps in
+applies_to: {class: ship}
+script: in_sweeps
+params: {}
+preconditions: []
+timing:
+  lay_in_s: 90       # laid in and lashed: a minute and a half (judgement)
+on_start: {log: "Avast pulling: the {carried} sweeps laid in."}
+on_complete: {log: "The sweeps are in and lashed, and the men at them free.", kind: ship.sweeps, severity: routine}
+on_fail: {log: "Could not lay the sweeps in: {reason}.", kind: evolution.failed, severity: notable}
+source: "Steel 1805 (1822 printing), ROW PORTS; the time judgement"

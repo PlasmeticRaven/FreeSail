@@ -549,6 +549,7 @@ def _judge_course(
         has_whole_lateen,
         sail_still_making,
     )
+    from freesail.evolutions.sweep_scripts import pulled_in_a_calm
     from freesail.orders.prompt import world_of
 
     world = world_of(ship)
@@ -556,6 +557,8 @@ def _judge_course(
     dyn = getattr(ship, "dyn", None)
     if wind is None or dyn is None:
         return Judgement("helm", course)
+    if pulled_in_a_calm(ship):
+        return Judgement("helm", course)  # by her sweeps, whatever air there is (package 90, A7)
     wind_from = float(wind.direction_from)
     closest = close_hauled_true_angle(ship)
     shown = units.format_heading(course)

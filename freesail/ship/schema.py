@@ -1108,8 +1108,8 @@ class SweepsSpec:
     engine's note §5): how many, the men at each, and for a man the law of the boats' oars
     (package 82): the pull he sustains on the loom at no way (`thrust_n`), the power he
     delivers over hours (`power_w`) and the hours at the sweeps that halve his strength
-    (`tiring_h`). A ship's and never a boat's: the boats pull `oars:`. Read by nothing yet
-    (step A7 builds the thrust and the orders)."""
+    (`tiring_h`). A ship's and never a boat's: the boats pull `oars:`. Read by
+    `physics/oars.py` (`sweeps_of`), and by her orders (`orders/sweeps.py`)."""
 
     number: int
     men_each: int

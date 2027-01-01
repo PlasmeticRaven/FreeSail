@@ -26,6 +26,12 @@ figure for a man's power at an oar (Falconer, OAR; Steel 1805 p. 181 on the boat
 The figures (F_0 50 N, P 60 W an oar) are fitted to the behaviours the brief and the sources
 give (three to four knots light under four oars, a knot and a half towing, the men tiring by
 the hour) and written in each boat's file as judgement. Nothing else of the physics changes.
+
+**A ship's own sweeps are the same law** (package 90, step A7; Design-Ship-Xebec.md §6): an
+`Oars` state kept in `ship.extra["sweeps"]`, one sweep an oar pulled by the file's `men_each`, so
+that its pull and its power are that many men's. Its thrust is added in the same place. It is never
+`oars:`, which makes a hull a boat. The state is made when her sweeps are first ordered
+(`sweeps_of`), so a ship that has not been told to get them out carries nothing of it.
 """
 
 from __future__ import annotations
@@ -33,7 +39,22 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-__all__ = ["EASY", "FULL", "LYING_ON", "U_MIN_MS", "Oars", "oar_thrust", "oars_of", "stroke_words"]
+__all__ = [
+    "EASY",
+    "FULL",
+    "LYING_ON",
+    "SWEEPS",
+    "U_MIN_MS",
+    "Oars",
+    "oar_thrust",
+    "oars_of",
+    "stroke_words",
+    "sweeps_carried",
+    "sweeps_of",
+]
+
+# Where a ship's own sweeps are kept in `ship.extra`.
+SWEEPS = "sweeps"
 
 # The stroke as a fraction of the full stroke: `give way`, `easy all`, `lie on your oars`.
 FULL = 1.0
@@ -119,6 +140,44 @@ def oars_of(ship: Any) -> Oars | None:
     )
     extra["oars"] = oars
     return oars
+
+
+def sweeps_carried(ship: Any) -> int:
+    """The sweeps she carries as she is fitted: her fit's own number where the file has fits
+    (`FitSpec.sweeps`, none on a fit that lists none), the `sweeps:` section's where it has
+    none; none where the file has no `sweeps:`."""
+    section = getattr(getattr(ship, "spec", None), "sweeps", None)
+    if section is None:
+        return 0
+    fit = getattr(ship, "fit_spec", None)
+    if fit is not None:
+        return int(fit.sweeps or 0)
+    return int(section.number)
+
+
+def sweeps_of(ship: Any) -> Oars | None:
+    """A ship's own sweeps (`ship.extra["sweeps"]`), made when they are first ordered from her
+    file's `sweeps:` and her fit: each an oar with the pull and the power of `men_each` men. None
+    for a ship that carries none, and for a boat."""
+    extra = getattr(ship, "extra", None)
+    if not isinstance(extra, dict):
+        return None
+    kept = extra.get(SWEEPS)
+    if isinstance(kept, Oars):
+        return kept
+    number = sweeps_carried(ship)
+    if number <= 0:
+        return None
+    spec = ship.spec.sweeps
+    men = int(spec.men_each)
+    made = Oars(
+        number=number,
+        thrust_n=float(spec.thrust_n) * men,
+        power_w=float(spec.power_w) * men,
+        tiring_h=float(spec.tiring_h),
+    )
+    extra[SWEEPS] = made
+    return made
 
 
 def oar_thrust(oars: Oars | None, u: float) -> float:

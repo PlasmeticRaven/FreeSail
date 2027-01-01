@@ -631,6 +631,8 @@ HELD: dict[str, str] = {
     ),
     "freesail.evolutions.scripts.LateenChange": "a manoeuvre's script, while the lateens shift",
     "freesail.evolutions.scripts.SetteeChange": "a manoeuvre's script, while the settee is changed",
+    "freesail.evolutions.sweep_scripts.OutSweepsScript": "a ship's sweeps, while they are got out",
+    "freesail.evolutions.sweep_scripts.InSweepsScript": "a ship's sweeps, while they are laid in",
 }
 
 # The game's classes that are in no checkpoint, by name, under the reason. A class goes here
