@@ -1,0 +1,45 @@
+    begin tick 960 {'the': 264, 'ship-1': 264} all 528 | lent {}
+  > send the boat to the Juno with twenty hands -> Order: send the boat to the Juno with twenty hands.
+    sent tick 960 {'the': 244, 'boat of the ship': 12, 'told off the ship': 8, 'ship-1': 264} all 528 | lent {}
+    5 min tick 1260 {'the': 244, 'boat of the ship': 12, 'told off the ship': 8, 'ship-1': 264} all 528 | lent {}
+  > the boat -> The boat: the launch away to the Juno, pulling for the Juno.
+  > recall the boat -> The launch recalled from her errand to the Juno: she pulls back with her people, alongside in some 5 minutes.
+    recalled tick 2760 {'the': 264, 'ship-1': 264} all 528 | lent {}
+      960 [Amazon] The launch away for the Juno with twelve hands, lent to her; alongside her in some eight minutes, back for the second of two loads in some twenty minutes.
+      1260 [Amazon] Eight hands told off for the boat stand down; in their watches again.
+      1260 [Amazon] The launch recalled from her errand to the Juno: she pulls back with her people, alongside in some 5 minutes.
+      1260 [Amazon] The launch recalled from her errand to the Juno: she pulls back with her people, alongside in some 5 minutes.
+      1560 [Amazon] The launch alongside from the Juno and hoisted in.
+      1560 [Amazon] Twelve hands came back aboard in the boat; in their watches again.
+  > send the boat to the Juno with twenty hands -> Order: send the boat to the Juno with twenty hands.
+    first load over tick 3660 {'the': 244, 'told off the ship': 8, 'ship-1': 276} all 528 | lent {'ship-1': {'the ship': 12}}
+  > recall the boat -> Order not carried out ('recall the boat'): The launch has been alongside the Juno and is pulling back to the ship already.
+    loan done tick 7260 {'the': 244, 'ship-1': 284} all 528 | lent {'ship-1': {'the ship': 20}}
+  > the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: at the day's work, in the gunroom. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, ca
+      2760 [Amazon] The launch away for the Juno with twelve hands, lent to her; alongside her in some seven minutes, back for the second of two loads in some twenty minutes.
+      3209 [Amazon] The launch alongside the Juno.
+      3958 [Amazon] The launch away again for the Juno with the second load: eight hands.
+      4407 [Amazon] The launch alongside the Juno.
+      5156 [Amazon] The launch alongside from the Juno and hoisted in.
+      3209 [Juno] Twelve hands came aboard from the Amazon, lent (the first load of two loads): into her watches as they stand, and on their own ship's books still.
+      4407 [Juno] Eight hands came aboard from the Amazon, lent (the second load of two loads): into her watches as they stand, and on their own ship's books still.
+  Juno: ieutenant of marines: on the quarterdeck. Sergeant Brennan, sergeant of marines: on the deck. Twenty hands of the frigate's are in her watches, on their own ship's books.
+  > send the boat to the Juno for five of our hands -> Order: send the boat to the Juno for five of our hands.
+    five home tick 9060 {'the': 249, 'ship-1': 279} all 528 | lent {'ship-1': {'the ship': 15}}
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+    all home tick 13560 {'the': 264, 'ship-1': 264} all 528 | lent {}
+      7260 [Amazon] The launch away for the Juno, for our hands; alongside her in some 7 minutes, back in some 20.
+      7709 [Amazon] The launch alongside the Juno.
+      8458 [Amazon] The launch alongside from the Juno and hoisted in.
+      8458 [Amazon] Five hands of ours, lent to the Juno, came home in the boat; in their watches again.
+      9060 [Amazon] The launch away for the Juno, for our hands; alongside her in some 7 minutes, back in some 20.
+      9509 [Amazon] The launch alongside the Juno.
+      10258 [Amazon] The launch alongside from the Juno and hoisted in.
+      10258 [Amazon] Twelve hands of ours, lent to the Juno, came home in the boat; in their watches again.
+      10258 [Amazon] The launch away for the Juno, for our hands; alongside her in some 7 minutes, back in some 20.
+      10707 [Amazon] The launch alongside the Juno.
+      11456 [Amazon] The launch alongside from the Juno and hoisted in.
+      11456 [Amazon] Three hands of ours, lent to the Juno, came home in the boat; in their watches again.
+      7709 [Juno] Five hands went down into the Amazon's boat.
+      9509 [Juno] Twelve hands went down into the Amazon's boat.
+      10707 [Juno] Three hands went down into the Amazon's boat.

@@ -1,0 +1,19 @@
+#! --scenario reader/play/voyage.yaml
+## the admiral's letter by its words, here and aboard the consort
+tick 120
+go to the cabin
+take the letter from the admiral to the French admiral
+take the letter from the admiral
+take the letter from the agent
+go on deck
+my letters
+send the boat to the Lynx with the captain
+tick 900
+where am I
+take the letter from the admiral
+take the letter from Lord Keith
+read the letter from the agent
+read the first letter
+read the second letter
+my letters
+what is in sight

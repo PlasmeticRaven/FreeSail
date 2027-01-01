@@ -1,0 +1,48 @@
+#! --scenario reader/play/light.yaml
+## in tow: a standing order, the passage book, steady, full and by, hove to, a shape-a-course, and the captain's own carry on
+tick 300
+steer 120
+tick 300
+take in all sail
+tick 600
+tow her with the boat to the NE
+tick 120
+the boat
+tick 900
+the boat
+steady
+the boat
+steer full and by
+the boat
+keep her away
+the boat
+luff
+the boat
+bear away a point
+the boat
+shape a course for the Lizard
+tick 60
+the boat
+helm amidships
+the boat
+standing order "my own": every 5 minutes then steer W
+tick 400
+the boat
+tow her with the boat to the NE
+captain: carry on
+tick 900
+the boat
+the heading
+tick 1800
+the boat
+the heading
+heave to
+tick 120
+the boat
+steer N
+the boat
+the boat alongside
+tick 60
+steer 120
+tick 300
+the heading

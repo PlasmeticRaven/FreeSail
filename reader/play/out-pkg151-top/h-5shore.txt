@@ -1,0 +1,8 @@
+  > send the boat ashore with the boatswain -> Order: send the boat ashore with the boatswain.
+    her boat for the shore tick 1560 {'the': 264, 'ship-1': 264} all 528 | lent {}
+    {('the ship', 'the ship', False): 17, ('ship-1', 'ship-1', False): 16, ('ship-1', 'boat', False): 1}
+   !! tick 1620 heads 264 for 528 twice 0 [] {'the': 264}
+    gone | our list, others: [] | named {('the ship', 'the ship', False): 17, ('ship-1', 'boat', False): 1}
+    two hours | our list, others: [] | named {('the ship', 'the ship', False): 17, ('ship-1', 'boat', False): 1}
+  > where is Mr Walker -> Order not carried out ('where is Mr Walker'): Nobody aboard answers to 'Mr Walker', and the chart has no mark of that name; 'the people' lists the people.
+  > person: "Mr Walker" comes aboard -> World order (the harness): not carried out: Nobody named Mr Walker is among the people; make him first: 'person: make "Mr Walker", ...'.

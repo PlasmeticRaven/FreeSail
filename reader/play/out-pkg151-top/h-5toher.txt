@@ -1,0 +1,13 @@
+  > send the boat to the Juno with twenty hands and Mr Pascoe -> Order: send the boat to the Juno with twenty hands and Mr Pascoe.
+    our boat pulling for her tick 1160 {'the': 244, 'boat of the ship': 11, 'told off the ship': 9, 'ship-1': 264} all 528 | lent {}
+   !! tick 1200 heads 264 for 528 twice 0 [] {'the': 244, 'boat of the ship': 11, 'told off the ship': 9}
+    gone tick 1230 {'the': 244, 'boat of the ship': 11, 'told off the ship': 9} all 264 | lent {}
+    after tick 4230 {'the': 264} all 264 | lent {}
+  > the boat -> The boat: the launch at the booms.
+  > where is Mr Pascoe -> Where is Mr Pascoe: Mr Pascoe, on the deck.
+      960 [Amazon] The launch away for the Juno with Mr Pascoe and eleven hands, lent to her; alongside her in some eight minutes, back for the second of two loads in some twenty minutes.
+      1410 [Amazon] The launch found no ship where the Juno lay; she pulls back with her people.
+      1410 [Amazon] Nine hands told off for the boat stand down; in their watches again.
+      2160 [Amazon] The launch alongside from the Juno and hoisted in.
+      2160 [Amazon] Eleven hands came back aboard in the boat; in their watches again.
+      2160 [Amazon] Mr Pascoe came aboard from the boat.

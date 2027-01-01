@@ -1,0 +1,11 @@
+  > send the boat to the Amazon with the boatswain and the gunner -> Order: send the boat to the Amazon with the boatswain and the gunner.
+    her boat pulling for us tick 1160 {'the': 264, 'ship-1': 264} all 528 | lent {}
+   !! tick 1200 heads 264 for 528 twice 0 [] {'the': 264}
+    gone tick 1230 {'the': 264} all 264 | lent {}
+    after | our list, others: ['Mr Walker, boatswain of the Juno, a visitor aboard: on the quarterdeck', 'Mr Freeman, gunner of the Juno, a visitor aboard: on the quarterdeck.'] | named {('the ship', 'the ship', False): 17, ('ship-1', 'the ship', False): 2}
+  > where is Mr Walker -> Where is Mr Walker: Mr Walker, boatswain of the Juno, a visitor aboard, on the quarterdeck.
+  > where is Mr Freeman -> Where is Mr Freeman: Mr Freeman, gunner of the Juno, a visitor aboard, on the quarterdeck.
+  > send for Mr Walker -> Mr Walker is on the quarterdeck already.
+  > who is aboard -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the
+      1200 [Amazon] The Juno's boat is alongside: Mr Walker, boatswain, and Mr Freeman, gunner, come aboard. The Juno has gone down behind them.
+      1230 [Amazon] Mr Walker is on the quarterdeck already.

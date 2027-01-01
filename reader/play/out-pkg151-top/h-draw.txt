@@ -1,0 +1,30 @@
+  > send the boat to the Nancy for her people -> Order: send the boat to the Nancy for her people.
+    one load aboard tick 2460 {'the': 271, 'ship-1': 9} all 280 | lent {'the ship': {'ship-1': 7}}
+  > weigh anchor -> Order: weigh anchor.
+  > set plain sail -> Order: set plain sail.
+    drawn off tick 7860 {'the': 275, 'ship-1': 5} all 280 | lent {'the ship': {'ship-1': 11}}
+  > the boat -> The boat: the launch at the booms.
+  > the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: at the day's work, in the gunroom. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, ca
+  > where is the Nancy -> Order not carried out ('where is the Nancy'): Nobody aboard answers to 'the Nancy', and the chart has no mark of that name; 'the people' lists the people.
+  named {('the ship', 'the ship', False): 17, ('ship-1', 'the ship', False): 6}
+      960 [Amazon] The launch away for the Nancy, for her people; alongside her in some 8 minutes, back in some 20.
+      1410 [Amazon] The launch alongside the Nancy.
+      2160 [Amazon] The launch alongside from the Nancy and hoisted in.
+      2160 [Amazon] Seven hands of the Nancy's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      2160 [Amazon] Mr Cannon came aboard from the boat.
+      2160 [Amazon] Mr Nash came aboard from the boat.
+      2160 [Amazon] Mr Woods came aboard from the boat.
+      2160 [Amazon] Mr Ellicott came aboard from the boat.
+      2160 [Amazon] Andw. Myers came aboard from the boat.
+      2160 [Amazon] The launch away for the Nancy, for her people; alongside her in some 7 minutes, back in some 20.
+      2609 [Amazon] The launch alongside the Nancy.
+      3358 [Amazon] The launch alongside from the Nancy and hoisted in.
+      3358 [Amazon] Four hands of the Nancy's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      3358 [Amazon] The launch away for the Nancy, for her people; alongside her in some 7 minutes, back in some 20.
+      3806 [Amazon] The launch alongside the Nancy.
+      4554 [Amazon] The launch alongside from the Nancy and hoisted in.
+      4554 [Amazon] Mr Bradley came aboard from the boat.
+      1410 [Nancy] Mr Cannon, Mr Nash, Mr Woods, Mr Ellicott, Andw. Myers and seven hands went down into the Amazon's boat.
+      2609 [Nancy] Four hands went down into the Amazon's boat.
+      3806 [Nancy] Mr Bradley went down into the Amazon's boat.
+      5100 [Nancy] Mr Bradley, master, Mr Cannon, mate, Mr Nash, second mate, Mr Woods, boatswain, Mr Ellicott, carpenter, and Andw. Myers, boy, are aboard the frigate still; she is a mile off now, beyond a boat's pull.

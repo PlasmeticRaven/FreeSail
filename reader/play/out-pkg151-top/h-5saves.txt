@@ -1,0 +1,16 @@
+== a loan, first load at her side (({'the': 234, 'told off the ship': 18, 'ship-1': 276}, 528), {'ship-1': {'the ship': 12}}) | end (({'the': 234, 'ship-1': 294}, 528), {'ship-1': {'the ship': 30}}, 4560)
+     checkpoint the middle same | the end same
+     transcript the middle same | the end same
+     acts the middle same | the end same
+== a loan, second load away (({'the': 234, 'boat of the ship': 12, 'told off the ship': 6, 'ship-1': 276}, 528), {'ship-1': {'the ship': 12}}) | end (({'the': 234, 'ship-1': 294}, 528), {'ship-1': {'the ship': 30}}, 4560)
+     checkpoint the middle same | the end same
+     transcript the middle same | the end same
+     acts the middle same | the end same
+== a taking off, a load in the boat (({'the': 264, 'boat of the ship': 12, 'ship-1': 252}, 528), {}) | end (({'the': 294, 'ship-1': 234}, 528), {'the ship': {'ship-1': 30}}, 4560)
+     checkpoint the middle same | the end same
+     transcript the middle same | the end same
+     acts the middle same | the end same
+== ours called home (({'the': 249, 'boat of the ship': 12, 'ship-1': 267}, 528), {'ship-1': {'the ship': 3}}) | end (({'the': 264, 'ship-1': 264}, 528), {}, 6360)
+     checkpoint the middle same | the end same
+     transcript the middle same | the end same
+     acts the middle same | the end same

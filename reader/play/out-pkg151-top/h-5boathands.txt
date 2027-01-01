@@ -1,0 +1,6 @@
+  > send the boat to the Amazon with twenty hands -> Order: send the boat to the Amazon with twenty hands.
+    her boat pulling for us with hands tick 1160 {'the': 264, 'ship-1': 244, 'boat of ship-1': 12, 'told off ship-1': 8} all 528 | lent {}
+   !! tick 1200 heads 264 for 528 twice 0 [] {'the': 264}
+    gone tick 1230 {'the': 264} all 264 | lent {}
+    after | our list, others: [] | named {('the ship', 'the ship', False): 17}
+    50 min tick 4230 {'the': 264} all 264 | lent {}

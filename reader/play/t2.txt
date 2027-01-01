@@ -1,0 +1,14 @@
+#! --scenario reader/play/light.yaml
+## the captain on his passage in tow, all sail in, nobody at the helm orders but he: and a consort's own captain towed
+tick 400
+take in all sail
+tick 600
+tow her with the boat to the W
+tick 60
+captain: carry on
+tick 3600
+the boat
+the heading
+tick 3600
+the boat
+the heading

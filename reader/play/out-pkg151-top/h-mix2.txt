@@ -1,0 +1,12 @@
+  > send the boat to the Juno for forty hands -> Order: send the boat to the Juno for forty hands.
+    forty of hers tick 6960 {'the': 304, 'ship-1': 224} all 528 | lent {'the ship': {'ship-1': 40}}
+   hers now Counter({'ship-1': 224, 'the': 40}) ours Counter({'the': 264})
+  > send the boat to the Juno with sixty hands -> Order: send the boat to the Juno with sixty hands.
+    sixty lent tick 15960 {'the': 244, 'ship-1': 284} all 528 | lent {'the ship': {'ship-1': 40}, 'ship-1': {'the ship': 60}}
+   hers now Counter({'ship-1': 254, 'the': 10}) ours Counter({'the': 234, 'ship-1': 30})
+   Juno: ck. Sergeant Brennan, sergeant of marines: on the deck. Sixty hands of the Amazon's are in her watches, on their own ship's books.
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+    ours home tick 24960 {'the': 304, 'ship-1': 224} all 528 | lent {'the ship': {'ship-1': 40}}
+  > send the boat to the Juno with her hands -> Order: send the boat to the Juno with her hands.
+    hers home tick 32460 {'the': 264, 'ship-1': 264} all 528 | lent {}
+   hers now Counter({'ship-1': 264}) ours Counter({'the': 264})

@@ -1,0 +1,19 @@
+    begin tick 900 {'the': 256, 'deux-freres': 16} all 272 | lent {}
+  > the prize -> The prize: the Deux Freres, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing S, 0.0 miles.
+  > the prisoners -> The prisoners: no prisoners.
+  > send the boat to the Deux Freres with ten hands -> Order: send the boat to the Deux Freres with ten hands.
+    after tick 3600 {'the': 246, 'deux-freres': 26} all 272 | lent {'deux-freres': {'the ship': 10}}
+  > the prize -> The prize: the Deux Freres, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing W by N, 1.2 miles.
+  > send the boat to the Deux Freres for our hands -> Order not carried out ('send the boat to the Deux Freres for our hands'): The Deux Freres is a mile off, beyond a boat's pull (1 mile); close her first.
+    after tick 6300 {'the': 246, 'deux-freres': 26} all 272 | lent {'deux-freres': {'the ship': 10}}
+  > the prize -> The prize: the Deux Freres, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing WNW, 2.0 miles.
+  > the prisoners -> The prisoners: no prisoners.
+  > send the boat to the Deux Freres for her hands -> Order not carried out ('send the boat to the Deux Freres for her hands'): The Deux Freres is two miles off, beyond a boat's pull (1 mile); close her first.
+    after tick 8700 {'the': 246, 'deux-freres': 26} all 272 | lent {'deux-freres': {'the ship': 10}}
+  > the prisoners -> The prisoners: no prisoners.
+  > the prize -> The prize: the Deux Freres, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing WNW, 2.6 miles.
+  named {('the ship', 'the ship', False): 17, ('deux-freres', 'deux-freres', False): 6}
+      900 [Amazon] The launch away for the Deux Freres with ten hands, lent to her; alongside her in some six minutes, back in some sixteen minutes.
+      1230 [Amazon] The launch alongside the Deux Freres.
+      1860 [Amazon] The launch alongside from the Deux Freres and hoisted in.
+      1230 [Deux Freres] Ten hands came aboard from the Amazon, lent: into her watches as they stand, and on their own ship's books still.
