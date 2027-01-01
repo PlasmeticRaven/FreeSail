@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 00:54 UTC (Nothing new is asked of you in nudge 863 (the new year's tests are mended in hand; the first merge, with your leak and your night signals, waits for its naming and two shards). THE FIRST THING IS STILL NUDGE 861: the must on the glass, which is in the owner's folder: tell the owner, and mend it or take it out as the owner says.) Nudge number: 863.
+Latest note: 2027-01-01, 00:56 UTC (NUDGE 864 IS TO YOU: the glass's successor is to be named by its forty letters when your last cases end, after `engage`, `lay her aboard` and `hail` are tried in the reader's scene; fault 559's ruling stands WITHOUT the stern lantern, as you asked; the owner's answer on the play folder is the owner's.) Nudge number: 864.
