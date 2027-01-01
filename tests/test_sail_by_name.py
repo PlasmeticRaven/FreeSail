@@ -633,6 +633,19 @@ def test_a_ship_is_named_by_the_colours_she_shows_now():
     assert world.submit("the glass on the British frigate").kind == "order.rejected"
 
 
+def test_a_friend_close_by_is_never_taken_for_an_enemy_however_far_beyond():
+    """ "The ship on the starboard bow", our friend at four cables and an enemy three miles beyond
+    her: the near one is not plainly meant, being a friend, and it is asked which. With an enemy in
+    her place she is meant, and taken."""
+    words = "the ship on the starboard bow"
+    for near, taken in (("britain", None), ("france", "sail-1")):
+        world = _fight(("frigate", near, 33.0, 0.4), ("frigate", "france", 35.0, 3.0))
+        for order in (f"engage {words} to starboard", f"lay her aboard: {words}"):
+            told = world.submit(order)
+            assert (told.kind == "order.rejected") == (taken is None), (near, told.text)
+        assert (_mark_of(world) or None) == taken
+
+
 @pytest.mark.parametrize(
     "sails, taken",
     [
