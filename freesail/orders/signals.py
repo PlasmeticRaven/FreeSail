@@ -1115,8 +1115,10 @@ def _telegraphic(world: Any, locker: Any, tick: int, sentence: str) -> Result:
 
 
 def _last_read(locker: Any, kinds: tuple[str, ...] = ("signal.read",)) -> dict[str, Any] | None:
+    """The last signal of these kinds; never an answer, which a stranger's light by night may be
+    (a light seen, and its meaning not known): there is nothing in it to answer or to repeat."""
     for entry in reversed(locker.log):
-        if entry.get("kind") in kinds:
+        if entry.get("kind") in kinds and entry.get("book") != "answer":
             return entry
     return None
 

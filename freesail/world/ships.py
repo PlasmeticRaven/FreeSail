@@ -2683,8 +2683,6 @@ class Vessels:
         """The vessels in sight from the masthead: within the horizon her rig's height
         and the eye give (truth 67), within the weather's visibility, by day; at night a
         sail is seen only close aboard, as the land is: `sight.sees`, the one rule."""
-        from freesail.world.signals import LIGHT_SEEN_NM
-
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
         out: list[Sighting] = []
         for v in self.vessels:
@@ -2714,7 +2712,7 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif daylight == "night" and nm <= min(vis_nm, LIGHT_SEEN_NM) and _lights_of(v, self):
+            elif daylight == "night" and light_seen(v, nm, visibility_nm, self):
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(
@@ -2791,6 +2789,15 @@ def _sound_of(v: Vessel, nm: float) -> str:
     if getattr(v, "under_orders_of", ""):
         return "a gun" if nm <= GUN_HEARD_NM else ""
     return "a drum" if nm <= BELL_HEARD_NM else ""
+
+
+def light_seen(v: Vessel, nm: float, visibility_nm: float | None, sea: Any) -> bool:
+    """Whether a light of hers is seen by night at this distance: as far as a lantern carries
+    (`signals.LIGHT_SEEN_NM`), within the visibility."""
+    from freesail.world.signals import LIGHT_SEEN_NM
+
+    vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
+    return nm <= min(vis_nm, LIGHT_SEEN_NM) and bool(_lights_of(v, sea))
 
 
 def _lights_of(v: Vessel, sea: Any = None) -> str:
