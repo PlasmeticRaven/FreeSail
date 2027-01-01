@@ -20728,3 +20728,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **The lead tells the owner too, in the same minute.**
 - **Also, briefly:** stage 10's shard 0 has reported green (2,604 passed): five of six; shard 3 runs. Package 153 has named group A's successor (91e6a6415); package 152 the small successor of its hash (6bbb2e88d).
 - Next free fault: 578. Next free truth: 7-1200.
+
+#### Nudge 893 (1 January 2027, 03:06 UTC): STAGE 10 IS GREEN ON ALL SIX; STAGE 11 IS CUT; THREE NAMINGS
+
+- **STAGE 10 (`claude/trial-9` at 010cf6f5a), every shard's log read by the lead:** 0: 2,604 passed, 4 expected to fail; 1: 2,527 passed; 2: 2,615 passed, 1 expected to fail; 3: 2,554 passed, 1 expected to fail; 4: 3,371 passed, 4 expected to fail; 5: 2,807 passed: 16,478 passed, none failed. Its seven hashes (the last word 56b01a40f; the settings' switch 24bef9abd and bcb5446c8; the probe 5c4cd8f28; the lost boat 295c85e28; the roll 0d73ec92e and its tests cac17c25f) MERGE WHEN GITHUB's CHECK ON THE FIRST MERGE (be0302cb0) HAS ENDED: its six jobs were all still running at 03:06, and a push to the trunk would stop them.
+- **STAGE 11 IS CUT above stage 10's tree and its six shards are out** (`claude/trial-10` at 7ca8a8baf; lint clean and the sixteen guards passed on the join before the cut): the held calls c3d6aa75d with the owner's sentence 62c7a189e; the `lose_boat` test 43264fd5a; sight's first step ed7b14a29. All joined clean. The owner's new clause in the Codex-door sentence (a last word asked) comes in package 148's next commit and is not in this stage.
+- **Named this half hour:** package 151's S-B (5f1679f0c, in carried fault 516's entry, with player A's whole verdict on the stack); package 153's group A successor (91e6a6415, in 296's entry); package 152's small successor (6bbb2e88d, in 551's entry, with a ruling on a leaving for good said as a game is replaced). 152's does not merge by itself above the last word: it comes with its join.
+- **For the ships session:** nudge 892 stands first (the must on 565's hash, in the owner's folder). When stage 10 merges the trunk has your roll and its tests; I say so by nudge.
+- Next free fault: 578. Next free truth: 7-1200.
