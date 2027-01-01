@@ -7,8 +7,8 @@ from freesail.api.session import ship_factory
 def W(w,o,show=True):
     e=w.world_order(o,source=knowledge.OWNER_SOURCE); r=e.data.get('result')
     if show: print('  world:',o,'->',r,'|',e.text[:260]); return e
-def scene(name='Juno',nation='britain',company=True,f=None):
-    import tempfile,os; s=open(K_+'/road.yaml').read().replace('NATION',nation)
+def scene(name='Juno',nation='britain',company=True,f=None,alone=False):
+    import tempfile,os; s=open(K_+'/road.yaml').read().replace('NATION',nation); s=''.join(l for l in s.splitlines(True) if 'under the orders of the ship' not in l and not l.startswith('world_orders:')) if alone else s
     t=tempfile.NamedTemporaryFile('w',suffix='.yaml',delete=False,dir='.'); t.write(s); t.close()
     try: sf=load_scenario(t.name); w=make_scenario_world(sf); begin(w,sf)
     finally: os.unlink(t.name)
