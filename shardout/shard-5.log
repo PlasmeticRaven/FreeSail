@@ -1,0 +1,87 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.....................................................................    [100%]
+xdist groups: 32 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 550
+============================= slowest 40 durations =============================
+428.99s call     tests/test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile
+413.59s call     tests/test_known_truths.py::test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about
+379.18s call     tests/test_known_truths.py::test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
+375.67s call     tests/test_known_truths.py::test_truth_7_623_recruits_are_numbered_after_every_man_the_books_have_borne
+345.26s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-rules]
+323.60s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12]
+275.86s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12-heading]
+255.87s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-25]
+234.56s call     tests/test_known_truths.py::test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks
+218.75s setup    tests/test_known_truths.py::test_truth_7b_103_the_frigates_provisions_fall_by_the_ration_and_short_allowance_halves_it@test_known_truths.py::needs_days
+211.58s setup    tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+210.39s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12-heading]
+202.25s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time
+201.40s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[9001]
+173.84s call     tests/test_health.py::test_the_dead_are_buried_at_the_morning_report_and_not_in_action
+158.68s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-25]
+117.56s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-rules]
+113.13s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-lorient-ordinary]
+111.65s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[transcript-a key the door refuses]
+109.53s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-false-colours-fake]
+108.47s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-an anchorage]
+108.45s call     tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+107.90s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-an anchorage]
+102.86s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-cadiz-ordinary]
+99.56s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-ordinary]
+97.01s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the page]
+90.70s call     tests/test_director_limits.py::test_every_form_given_to_the_players_own_ship_ends_done_doubted_or_refused
+88.01s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n2]
+87.09s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_seated_again]
+85.48s call     tests/test_known_truths.py::test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth_shows_the_prizes
+81.60s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-rules]
+75.76s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-brest-ordinary]
+71.15s setup    tests/test_chart_audit.py::test_the_sampled_audit_finds_nothing_the_known_list_lacks@test_chart_audit.py::sampled
+66.27s call     tests/test_ground.py::test_a_kedge_laid_out_aground_and_hove_taut_heaves_her_off_before_the_flood_alone
+62.75s call     tests/test_known_truths.py::test_truth_7_627_every_scenario_that_says_she_lies_at_anchor_lies_at_anchor
+62.53s call     tests/test_known_truths.py::test_truth_7_171_a_practice_forenoon_is_checkpointed_and_replayed
+60.44s call     tests/test_visitor_ashore.py::test_a_station_let_go_ashore_is_his_again_at_home_by_every_road[this one]
+57.08s call     tests/test_world_orders.py::test_a_message_by_a_cutter_to_a_hull_reaches_her_captain_and_not_the_players
+55.72s setup    tests/test_ships_hierarchy.py::test_truth_75_the_cutters_beam_reach@test_ships_hierarchy.py::brig_polar
+52.05s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation[false-colours]
+2805 passed in 3473.64s (0:57:53)
+timing table: timings.csv has 43 rows for tests no longer collected (the first: tests/test_driver.py::test_reefing_the_driver_is_refused) and no row for 5171 of 16599 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 0
