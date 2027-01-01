@@ -106,7 +106,7 @@ Pulling one side alone, to turn her where she lies. The *Entreprenante* and the 
 
 ### What ran
 
-Not the gate. So far only the tests nearest the change; the counts come with the name. Truths 7-1188, 7-1189 and 7-1190 are written and hold.
+The counts are in the last section, "Named".
 
 ## The owner's answer, and the ships' files (2027-01-01, 03:49 UTC)
 
@@ -183,3 +183,62 @@ The boats' branch is merged at `9c68a67f`, and the trunk at `546292bd`. My first
 
 - `test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`: 48 files where it holds 26.
 - `test_hull_brig.py::test_no_figure_the_physics_or_the_gunnery_reads_moved[data/ships/merchant-brig.yaml]`: her long-boat's new `file` key.
+
+## Named (2027-01-01, 11:15 UTC)
+
+**`d2733a6c5484c4dca057f9be72621f22418b9292`** on `claude/pkg-90-sweeps`, for two readers. The commits above it touch this report only.
+
+### What it is
+
+A ship whose file lists sweeps can get them out and be pulled by her own men.
+
+- **The law is the boats',** unchanged: a sweep is an oar with its men's pull and power, and the men tire by the same rule.
+- **The men come from her own watch.** The sails and the guns go short of them and say so. All hands are called where the watch is too few.
+- **Eleven ships carry sweeps by their sources,** the xebec and ten more. Each fit of theirs can be had with them or without.
+- **A captain of the game's uses them** to pull down on a ship becalmed, or away from one.
+- **A game saved before is given them** when it is opened, by her file and her fit, and is told so in one line.
+- **Nothing is drawn.** The figures are served for the client: number, out, manned, stroke and hours for her own ship; the first four for another ship, and only while her sweeps are out.
+
+### What GitHub found first
+
+The check of `617a80b77f8077606a1f2fea798d7bbc5e8d6e0a`, the hash I meant to name, was red in two shards of three. Three tests failed, and all three were mine. I had run the files I changed and those nearest, and not these.
+
+| Test | What was wanting | Mended |
+|---|---|---|
+| `test_extra_stores.py::test_every_store_into_an_extra_is_in_the_register` | the store of a ship's sweeps had no row, and no world of the checkpoints' census played it | a row, and a world: the xebec pulled ten minutes in a calm, saved, read back and sailed on |
+| `test_catalogue.py::test_the_catalogue_reaches_forty_and_every_file_loads` | `in_sweeps.yaml` had no crew line | `hands: 0`, as the reply to the private signal has |
+| `test_polacre.py::test_every_evolutions_want_against_her_watches_is_listed` | it counted 116 works | 118: the trader short for 29 of them where it was 28, the polacre of war for one where it was none |
+
+### What ran
+
+| Tests | On | Result |
+|---|---|---|
+| GitHub's fast tests, whole, on Linux | the named hash | green in three shards of three: 15,346 passed, 1 failed as expected, 366 skipped; and the speed test run alone passed |
+| The sweeps' tests, with slow, and the new census world | `7790f1232` | 100 passed |
+| The mended files, the trunk's new stage's tests, the boats' and ships' files, `test_orders` and `test_in_world`, fast | `7790f1232` | 1,508 passed |
+| 34 files changed or nearest, with slow | `ed3ce1e96` | 3,931 passed, 1 failed as expected |
+| The old saves' three files, with slow | `ff8361f7c` | 45 passed |
+| The known truths whole, with slow | `3a67e924` | 917 passed, 8 failed as expected, 4 failed |
+| The 34 truths nearest the sweeps, boats and lookouts | `ed3ce1e96` | 34 passed |
+| Lint and format | the named hash | clean |
+
+- **`7790f1232` is the named hash's code.** The one commit between them brought in two of the trunk's notes.
+- **The skipped** are the client's tests that want a browser, which GitHub's machines there have not, and eight that compare a hull with an old commit their short clone does not hold.
+- **The four that failed are speed tests** wanting 500 ticks a second. Run alone they fail here on the trunk as well: 417 to 457 ticks a second on the trunk, 433 to 471 with the sweeps. So it is this machine, and the sweeps cost no speed that can be measured.
+
+### What did not run
+
+- **The known truths whole on the named hash.** They ran on `3a67e924`. After that came the sweeps given to old saves, the three mends above and two merges of the trunk.
+- **The slow tests of files I did not change,** past the nearest.
+- **The whole suite.** That is the stage's run.
+- **The named hash joined with the trunk as it now stands.** While the check ran the trunk took its stage 15. The two join without a conflict (tried at `c0c4922e8`), and lint and format are clean on the join. I did not merge it in, for that would be a new hash and a new check. Some tests of the join are running here, and I add their count below when they end.
+
+### Truth numbers
+
+7-1188 to 7-1191 are used here. 7-1192 and 7-1193 are on `claude/pkg-90-light-airs` (fault 578). 7-1194 to 7-1199 are kept for A8.
+
+### For the readers
+
+- **The judgements** are in the tuning notes, "Package 90, step A7": the wind and the way at which sweeps are refused, the times to get them out and in, and the men to a sweep in each of the ten ships.
+- **Not built:** pulling one side alone to turn her. It wants new physics.
+- **A far ship still sails in a flat calm** on this hash, and outruns a ship at her sweeps. Fault 578 mends that, in a hash of its own.
