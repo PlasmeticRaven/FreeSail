@@ -107,6 +107,60 @@ def test_a_mark_is_struck_off_early_where_the_line_on_has_the_water():
     assert cap.leg_i == i + 1 and given == [f"shape a course for {BREST_THIRD}"]
 
 
+def _line_on(cap):
+    """The water of the line on from her and of the track's own leg, metres, and the dangers
+    that each passes within a cable, by name."""
+    chart, here = cap.world.chart, cap.world.navigation.account_now()
+    mark, beyond = (leg.position for leg in cap.legs[cap.leg_i : cap.leg_i + 2])
+    return [
+        (
+            chart.least_depth_along(a, beyond)[0],
+            {f.id for f, _, _ in chart.line_passes(a, beyond, units.CABLE)},
+        )
+        for a in (here, mark)
+    ]
+
+
+def test_a_mark_is_not_struck_off_over_a_danger_that_the_tracks_own_leg_does_not_pass():
+    """Into Port Mahon the track's leg passes the Lazaretto and the reef off Philipet; from a
+    cable to the left of it the line on passes St Philip's ledge as well. OLD: any danger on the
+    track's own leg let her by every other."""
+    cap, given = _coming_up_with(
+        "port-mahon", FRIGATE, "atlantic-east", "39 52.33 N 4 18.39 E", 0.38, -0.1
+    )
+    i = cap.leg_i
+    (water, foul), (_, its_foul) = _line_on(cap)
+    assert water > cap._berth_figures().draught_m + units.FATHOM
+    assert its_foul and foul - its_foul, (foul, its_foul)
+    _a_minute(cap)
+    assert cap.leg_i == i and given == []
+
+
+def test_a_mark_is_struck_off_over_water_as_good_as_the_tracks_own_leg_has():
+    """Off St Peter Port the track's own leg has four metres, and the line on from her has more,
+    though it is not the fathom under her that he would have."""
+    cap, _ = _coming_up_with("st-peter-port", SCHOONER, "channel-west", "49 29.82 N 2 29.22 W", 1.9)
+    i = cap.leg_i
+    (water, foul), (its, its_foul) = _line_on(cap)
+    assert its <= water < cap._berth_figures().draught_m + units.FATHOM and foul <= its_foul
+    _a_minute(cap)
+    assert cap.leg_i > i
+
+
+def test_the_line_on_is_to_have_a_fathom_under_her():
+    """Into Toulon, a cable to the right of the track: the line on would float her, with two feet
+    to spare, where the track's own leg has six fathoms."""
+    cap, given = _coming_up_with(
+        "toulon", FRIGATE, "atlantic-east", "43 05.91 N 5 54.81 E", 0.38, 0.1
+    )
+    i = cap.leg_i
+    (water, foul), (its, its_foul) = _line_on(cap)
+    draws = cap._berth_figures().draught_m
+    assert draws < water < draws + units.FATHOM < its and foul <= its_foul
+    _a_minute(cap)
+    assert cap.leg_i == i and given == []
+
+
 @pytest.mark.parametrize("off_nm", [-0.3, 0.3])
 def test_a_mark_abeam_is_struck_off_whatever_the_water_of_the_line_on(off_nm):
     """He does not turn back for a mark that he has gone by."""

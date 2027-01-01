@@ -50950,3 +50950,55 @@ a track out is reached.
 what it is to be tightened to when carried fault 566 is mended. `tools/last_place.py` sails her as on
 machines that differ in the last place: at salts 0, 1 and 2 she first takes the ground at 640567, 667620
 and 640571.
+
+## Carried fault 599: a course she has no room to wear for is held for her
+
+With land or a danger within two miles under her lee the helm does not wear a ship for a course. It
+kept her by the wind and let the course go; now the course is held till she has the way to stay, and she
+is put about for it. What moves and why the new is the truer is in
+`docs/design/Report-CarriedFault599.md`, section 4. No sailed day's pin moves, and one figure of a
+trial does.
+
+| Pin | Old | New |
+|---|---|---|
+| Known truth 7-341, the frigate off Molene at a knot and a half, given SSW: the helm's judgement | `full_and_by`, and the course let go | `pending`, by the wind on the same tack, and the course held |
+| The trial `errand`, the scripted captain: the share of the first day within the ground | 0.77, and never aground | 0.86, and aground by Looe from 75494, his script having no more orders |
+
+**No new figure.** The three knots at which she is put about (`PENDING_STAY_KN`) and the three minutes
+after which she may be worn (`STAY_WAIT_S`) are the helm's own, as for any course held for want of way.
+
+## Carried faults 567, 602 and 614: a cry of land close ahead is answered, and the sheets tended as he runs for shelter
+
+Told of land or a danger close ahead, a rules captain finds where she is and takes her off it by the
+helm, whatever he is about (567). A cast of the hand lead no longer ends his wait for the deep-sea lead
+(602), and the book "running for shelter" tends the sheets every glass, as the others do (614). What
+moves and why the new is the truer is in `docs/design/Report-CarriedFaults500-567-599-602.md`, section 4.
+Measured on Linux, above carried faults 569, 500 and 599; the schooner's Windows figures are the old
+ones, and wait for the daily run there.
+
+| Pin | Old, with 569 and 500 | New |
+|---|---|---|
+| The schooner on an intent alone at seed 7: beating, on passage, in port | 23160, 27840, 112500 | 23280, 27720, 111420 |
+| her pilot aboard; he waits | 110940; 110700 and 112140 | 108960; 111060 |
+| anchored; brought up; the boat for the prices | 112483; 113459; 113520 | 111408; 112393; 112500 |
+| her depth at the anchor | ten fathoms and a half | ten |
+| the tin sold | not in the 36 hours | 129420 |
+| her lines and digest | 2190, `44e5f4da31a9c14b` | 2173, `f1ca00b232ceaffc` |
+| The King's ship on her station in a gale: on passage, on her station | 28560, 28680 | 30780, 30900 |
+| her lines and digest | 1752, `f124558b58d8c6d5` | 1454, `f537117e664bc9d6` |
+| The merchant runs for the road in thick weather: at anchor, in port, anchored | 12000, 12360, 12310 | 13320, 13680, 13651 |
+| its lines and digest | 469, `7211ba164fad0f37` | 522, `3a760640b0c3a71e` |
+| The trial `landfall-haze`, the same day: ended | 12360 | 13680 |
+| The trial `gale-sea-room`, the rules captain: the share of the day on her station | 0.866 | 0.953 |
+| Known truth 7-621, the second half's length, its floor of eight the same | 9000 | 10800 |
+
+**Six figures, judgements all,** beside the lookout's own five minutes that make a thing ahead "close":
+
+| Figure | Value | Why |
+|---|---|---|
+| `CLEAR_OF_LAND_M` | a cable | the eye's distances are estimates, and a track passes land at less than two |
+| `CLEAR_OF_DANGER_M` | half a cable beyond its extent | Brest's track goes by the Mingan rock at less than two cables |
+| `FIXED_FOR_S` | 300 s | the books' "every 5 minutes" in pilot water |
+| `STAND_OFF_LAND_NM` | a quarter of a mile | the charted land this far from the course that he stands off by |
+| `STAND_OFF_RUN_NM` | three quarters of a mile | the least that he looks along that course: ten minutes at four knots and a half |
+| `ROAD_COME_TO_NM` | one mile | so near the road that he waits at, from the last mark before it, he lets go: Messina's last mark and its road are a cable apart |

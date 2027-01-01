@@ -429,6 +429,14 @@ class Lookout:
     _ahead_notable: bool = False
     _ahead_urgent: bool = False
     _ahead_clear: int = 0
+    # what she is standing into by the last look, cried or not: its kind, its id, its bearing in
+    # degrees, its distance by estimation and the minutes to it
+    ahead: dict[str, Any] | None = None
+    # the set he sees her make by the land, metres a second east and north: her motion over the
+    # ground between his last two looks less her own run; kept as it was while she turns
+    set_seen: tuple[float, float] | None = None
+    _looked_run: tuple[float, float, float] | None = None  # her own run and head at his last look
+    _looked_tide_m: float = 0.0
     # package 45c (the chase): her own run through the water, east and north in metres,
     # pegged at each look (once a minute) by her heading and her way, as the officer keeps
     # his course and his log; a chase reads his own way across the line of sight from it
@@ -1446,6 +1454,12 @@ class Lookout:
 
     # -- land ahead (package 37d) --------------------------------------------------------
 
+    @property
+    def land_ahead(self) -> bool:
+        """Whether she is standing into the land or a danger still, by his last looks: from the
+        cry until `LAND_AHEAD_CLEAR_LOOKS` looks together have nothing ahead of her."""
+        return self._ahead_notable
+
     def _land_ahead(
         self, world: Any, pos: Position, found: list[Sighting], heading: float
     ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
@@ -1460,6 +1474,9 @@ class Lookout:
         tick = int(world.clock.tick)
         was = self._looked_from
         self._looked_from = (tick, pos.lat_deg, pos.lon_deg)
+        self.ahead = None
+        self._looked_tide_m = float(getattr(world, "tide_height_m", 0.0))
+        run, self._looked_run = self._looked_run, (*self.own_run, heading)
         hit: tuple[float, float, Sighting | None] | None = None
         speed = 0.0
         if (
@@ -1469,14 +1486,19 @@ class Lookout:
         ):
             dx, dy = Position(was[1], was[2]).offset_to(pos)
             speed = math.hypot(dx, dy) / float(tick - was[0])  # metres a second, made good
+            if run is not None and abs(units.wrap_pi(heading - run[2])) < units.points_to_rad(1.0):
+                own = (self.own_run[0] - run[0], self.own_run[1] - run[1])
+                self.set_seen = (
+                    (dx - own[0]) / float(tick - was[0]),
+                    (dy - own[1]) / float(tick - was[0]),
+                )
             if speed >= units.knots_to_ms(LAND_AHEAD_WAY_KN):
                 course = math.atan2(dx, dy)
                 reach = min(
                     self._shore_limit_nm * units.NAUTICAL_MILE,
                     speed * LAND_AHEAD_CLEAR_MIN * 60.0,
                 )
-                tide_m = float(getattr(world, "tide_height_m", 0.0))
-                hit = self._first_ahead(pos, course, reach, tide_m, found)
+                hit = self._first_ahead(pos, course, reach, self._looked_tide_m, found)
         if hit is None:
             self._ahead_clear += 1
             if self._ahead_clear >= LAND_AHEAD_CLEAR_LOOKS:
@@ -1486,6 +1508,17 @@ class Lookout:
         distance_m, bearing_rad, danger = hit
         minutes = distance_m / speed / 60.0
         urgent = minutes < LAND_AHEAD_URGENT_MIN
+        # by estimation, with the eye's error of the sighting it is (the danger's own,
+        # the shore's for the land)
+        ep = self._episodes.get(danger.feature.id if danger is not None else SHORE_ID)
+        estimate_m = distance_m * (ep.factor if ep is not None else 1.0)
+        self.ahead = {
+            "id": danger.feature.id if danger is not None else SHORE_ID,
+            "name": danger.feature.name if danger is not None else "the land",
+            "bearing_deg": units.rad_to_deg(bearing_rad) % 360.0,
+            "estimate_m": estimate_m,
+            "minutes": minutes,
+        }
         if urgent and not self._ahead_urgent:
             self._ahead_urgent = self._ahead_notable = True
         elif minutes < LAND_AHEAD_NOTABLE_MIN and not self._ahead_notable:
@@ -1493,10 +1526,6 @@ class Lookout:
             urgent = False
         else:
             return []
-        # by estimation, with the eye's error of the sighting it is (the danger's own,
-        # the shore's for the land)
-        ep = self._episodes.get(danger.feature.id if danger is not None else SHORE_ID)
-        estimate_m = distance_m * (ep.factor if ep is not None else 1.0)
         estimate = estimate_words(estimate_m)
         relative = units.wrap_pi(bearing_rad - heading)
         where = ahead_words(relative)
@@ -1538,6 +1567,30 @@ class Lookout:
         }
         severity = Severity.URGENT if urgent else Severity.NOTABLE
         return [(severity, "lookout.land_ahead", text, data)]
+
+    def open_water(self, bearing: float, reach_m: float, land_m: float, danger_m: float) -> bool:
+        """Whether, from where he last looked, the water is open along a bearing (radians) for
+        so far, or as far as he can see the shore: no dry ground on the line, nor within
+        `land_m` of it on the bearings a point to either hand, and no danger in sight whose edge
+        lies within `danger_m` of it. By the eye, as the cry is."""
+        if self._looked_from is None:
+            return True
+        for s in self.sightings:
+            if s.seen_as != "danger" and not getattr(s.feature, "is_ground", False):
+                continue
+            extent = max(float(s.feature.extent_m), units.CABLE)
+            off = units.wrap_pi(math.radians(s.bearing_deg) - bearing)
+            along, aside = s.distance_m * math.cos(off), s.distance_m * abs(math.sin(off))
+            if 0.0 < along <= reach_m + extent and aside < extent + danger_m:
+                return False
+        pos = Position(self._looked_from[1], self._looked_from[2])
+        reach = min(reach_m, self._shore_limit_nm * units.NAUTICAL_MILE)
+        spread = units.points_to_rad(LAND_AHEAD_POINTS)
+        beside = min(reach, land_m / math.sin(spread))  # where a point off is so far to the side
+        return all(
+            self._dry_ground_along(pos, bearing + off, within, self._looked_tide_m) is None
+            for off, within in ((0.0, reach), (-spread, beside), (spread, beside))
+        )
 
     def _first_ahead(
         self, pos: Position, course: float, reach_m: float, tide_m: float, found: list[Sighting]

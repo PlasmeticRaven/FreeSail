@@ -1,6 +1,12 @@
 # Carried fault 500: a mark struck off before it is safe to cut its corner
 
-Found by package 134's builder on the Didon's passage into Brest, and mended above carried fault 569, with which it is merged. It is named on the trunk c53cebdb1, whose code tip is 3b8de5d7b.
+Found by package 134's builder on the Didon's passage into Brest, and mended above carried fault 569, with which it is merged. First named as 9f981ace5 and read there by two readers; named again as one part of the bundle whose page is `Report-CarriedFaults500-567-599-602.md`. The ships sailed on the bundle, its pins and its checks are on that page. What is here is this rule's own, and the ships of its first naming.
+
+**Since the first naming,** from the chart reader's must and the play reader's:
+
+- The dangers are asked for by name. A ship may cut the corner past a danger within a cable only where the track's own leg passes that same one; before, any danger on the track's leg let every other by. At Port Mahon it let by St Philip's ledge.
+- Three tests more, for the three parts of the rule that had none: the dangers, the track's own little water, and the fathom under her keel.
+- A mark is given up for the road when she is come within a mile of a road where he means to stop, in water that her cable will reach. Messina's last mark and its road lie a cable apart, and a ship that stood on for the mark stood on for the land.
 
 ## In brief
 
@@ -14,7 +20,7 @@ Found by package 134's builder on the Didon's passage into Brest, and mended abo
 
 | She is two miles from a mark (four cables, for the pilot's own marks) and | Old | New |
 |---|---|---|
-| the line on from her to the next mark has water for her (her draught and a fathom), or as much as the track's own leg has, and passes no charted danger within a cable, or none that the track's own leg does not pass | struck off | struck off, as before |
+| the line on from her to the next mark has water for her (her draught and a fathom), or as much as the track's own leg has, and every charted danger that it passes within a cable is one, by name, that the track's own leg passes too | struck off | struck off, as before |
 | the line on has not that water | struck off | he shapes for the mark itself, and asks again every minute |
 | the mark is abaft the beam of the leg's own direction | struck off | struck off, whatever the water: he does not turn back for it |
 
@@ -24,7 +30,7 @@ The water is the chart's at the datum and the place is his own account: he knows
 
 **One rule beside it gives way.** A ship on passage is put about when land is seen close on her bow, unless she is making for a mark nearer than the land is. She now makes for a mark over the whole two miles, so she is left alone for that leg too.
 
-## 2. Brest, 32 ships
+## 2. Brest, 32 ships, as first named
 
 The 36-gun frigate under her own captain, from 48° 15.8' N, 4° 51' W, bound for Brest, 14 June 1805; a steady wind of 15 knots; seed 7. Eight hours of the day by four winds (S, SW, W, NW), each sailed three hours and a half. A ship is counted by what befell her first.
 
@@ -45,15 +51,7 @@ Both ships that 569 alone puts aground come in (569's report, section 2).
 | With 569 | aground at 9,060 s |
 | With 569 and 500 | anchored at 11,520 s in the bay before Brest itself, 48° 20.0' N, 4° 29.4' W |
 
-**The play reader's two ships.** The play reader of 569 found two that the trunk keeps afloat and 569 strikes. This hash saves neither, and loses neither: what loses both is the lookout's cry of land close ahead, which he answers by shaping the course he is on. That is carried fault 567, the next but one.
-
-| | The trunk | With 569 | With 569 and 500 | With 567 above them, as it is being built |
-|---|---|---|---|---|
-| Dartmouth, five in the morning, wind north-east | anchored at 4,146 s | aground at 4,054 s | aground at 4,074 s | anchored, in port |
-| Messina, five in the morning, wind north-west | at sea | aground at 10,856 s | aground at 10,856 s, the same ship | aground still, later |
-
-- **Dartmouth.** She is ordered to an anchor at 3,937 s, and a course for the next mark is shaped twenty-three seconds after. That is not what loses her: with the course held back while her people bring her to an anchor, she strikes at 4,068 s. The anchor is not let go within the two minutes that she has. Her account was seven cables out and she had taken no bearing. She had cried the Blackstone close ahead at 3,780 s and stood on. With 567 he takes a bearing and a fix on the cry, and stands off.
-- **Messina.** At 10,320 s he would put her about for the land about the Faro, and is refused, for she is not close-hauled. On the cries at 10,380 and 10,680 s he shapes the same course. With 567 he stands off to the south-west, clear of the shore that he sees; the coast of Sicily runs on across that course, and he does not ask the chart of it again till she is two cables off. It is to be mended in 567 before that is named.
+**What it did not save.** With this rule alone above 569 the play reader's sixty ships ended no better than the trunk's, and five were lost that 569 alone brings to anchor: three at Messina, two at Brest. At Brest the lookout had cried land close ahead and been answered with the same course; at Messina, that and the road beside the last mark. So this rule goes in with carried fault 567 and not without it. The five, by name, and the sixty are on the bundle's page.
 
 **A closer rule was tried and not kept.** It struck a mark off only where the line on passed no danger nearer than two cables, or than the track's own leg does. Of the same 32 it brought 18 to anchor and put 5 aground, two of them ships that the rule above brings in. It asks more and does not do better.
 
@@ -93,9 +91,9 @@ One pinned day moves beyond what carried fault 569 moves: the schooner on an int
 | brought up; the boat for the prices | 111,355; 111,420 | 113,195; 113,280 | 113,459; 113,520 |
 | lines and digest | 2,104, `a49527a213ef77e4` | 2,162, `76ff503d78afcd41` | 2,190, `44e5f4da31a9c14b` |
 
-**Why the new is the truer.** Two miles short of the mark off the Buzec she struck it off and laid a course for the road over the shoal under Point Bertheaume. Now she makes for the mark, and turns for the road when she is come up with it. It is the same road, four minutes later.
+**Why the new is the truer.** Two miles short of the mark off the Buzec she struck it off and laid a course for the road, on a line that crosses the shoal under Point Bertheaume. Now she makes for the mark, and turns for the road when she is come up with it. The line was over the shoal; the ship was not. She sails neither line to its end, and never has less than sixteen metres under her on either day. It is the same road, four minutes later. The chart reader passed this pin at the first naming.
 
-The long passage's pin, a state, was laid with 569 and stands. The other days of section 5 do not move.
+The long passage's pin, a state, was laid with 569 and stands. No other sailed day moves.
 
 **The schooner lost on the Black Rock** in the trial `anchor-tideway` (569's report, section 3) is lost with this hash too, to the line. Falmouth's track in has one mark after the outer road, and no mark to come up with. The chart's session has laid Falmouth's `in` by a mark in the eastern channel, in a hash of its own. Joined with 569 it brings her in at 29,220 s, and she never touches. This hash has not that mark, so its pin still says one grounding. The pin of none goes with the commit that joins the two.
 
@@ -103,15 +101,4 @@ Measured on Linux. The schooner's Windows figures are the old ones, for the dail
 
 ## 5. What was run
 
-On Linux, Python 3.11. The first four rows, and the two readers' ships of section 2, were run on this hash's own code, above the trunk c53cebdb1 and 569. The 32 ships of section 2, the long passage and the trials were run on the same rule above 569 alone, before that trunk was taken in.
-
-| What | Result |
-|---|---|
-| Its own tests, `tests/test_marks_come_up_with.py` (7), with the lookout, the captains and the captains' trials, slow tier in | 83 passed |
-| The known truths that sail a captain, with the squadrons, crews, ports, replay, checkpoint, letters, bilander and Neufchatel tests that do, slow tier in: 96 tests, the schooner's new pins among them | 96 passed |
-| The guards that read the whole tree, by name | 38 passed |
-| `ruff check .`, `ruff format --check .` | clean |
-| The long passage, three times by `tools/last_place.py` | section 3 |
-| Seven of the 14 rules captain's trials in `tests/test_trials_144.py`: landfall in haze, gale, lee shore, errand, anchor in a tideway, convoy, chased | 7 passed, with 569's pins |
-
-**Not run:** the 32 ships, the long passage and the seven trials again with the trunk taken in; the other seven (the long passage as a test, the three strangers, the even fight, the two casualties), which bring no ship in by a port's marks but the first; the rest of the known truths, about 200; the whole suite; Windows.
+What ran on the bundle is on its page. At the first naming, 9f981ace5: its own tests, the captains, the lookout, the captains' trials, 96 tests that sail a captain, the 38 guards, and seven of the 14 rules captain's trials, all passed.

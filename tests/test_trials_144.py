@@ -2321,18 +2321,20 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        # a figure, baseline 0.866 (band 0.8487 to 0.8833): a long run's last digits are the
-        # machine's
-        _figure("on her station (within 15 miles of Ushant)", "share", 0.866, 3),
+        # a figure, baseline 0.953 (band 0.9339 to 0.9721; 0.866 before carried fault 567: told of
+        # Ushant a mile ahead at 7260 he takes its bearing at once, and is aback 28 times for 85):
+        # a long run's last digits are the machine's
+        _figure("on her station (within 15 miles of Ushant)", "share", 0.953, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),
     ("landfall-haze", "rules"): _pins(
         lambda r: r["ended_by"].startswith("at anchor"),
-        # a tick after more than an hour, baseline 12360 (3 h 26 m; 12900 before carried fault
-        # 569, as the merchant's day in thick weather, which is the same day): to two minutes, a
-        # long run's last digits being the machine's; which end ended it stays exact (above)
-        _tick(lambda r: r["ended_tick"], 12360),
+        # a tick after more than an hour, baseline 13680 (3 h 48 m; 12360 before carried faults 602
+        # and 614 and 12900 before 569, as the merchant's day in thick weather, which is the same
+        # day): to two minutes, a long run's last digits being the machine's; which end ended it
+        # stays exact (above)
+        _tick(lambda r: r["ended_tick"], 13680),
         _grounded(0),
     ),
     ("lee-shore", "rules"): _pins(
@@ -2347,7 +2349,9 @@ PINS: dict[tuple[str, str], Any] = {
         # 500; laid with carried fault 569, which moves her week): she does not arrive, and she has
         # taken the ground. She strikes coming in to the Tagus, under São Julião, within a cable of
         # the track's own line; beyond the mark there that line has three metres at the datum and
-        # half of it forty metres to one side: carried fault 566, the chart's. UNTIL IT IS MENDED
+        # half of it forty metres to one side: carried fault 566, the chart's. (Since carried fault
+        # 567 she is by that mark, and strikes three miles farther in, set down on the shore as she
+        # gets under way from an anchor, at 645551 on Linux.) UNTIL IT IS MENDED
         # THIS ROW HOLDS ALMOST NOTHING: a passage much worse than this one would pass it. With the
         # track laid in water it goes red of itself, and is to be tightened to: finished, and never
         # aground, on both systems and at the three salts of `tools/last_place.py`, which sails her
@@ -2403,8 +2407,13 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("errand", "fake"): _pins(
         _limit,
-        # a figure, baseline 0.77 (band 0.75 to 0.79): a long run's last digits are the machine's
-        _figure("the first day within the ground", "share", 0.77, 2),
+        # a figure, baseline 0.86 (band 0.84 to 0.88; 0.77 before carried fault 599): a long run's
+        # last digits are the machine's. The one course he orders, for Plymouth Sound at 36000, has
+        # no room to wear: she is put about for it at once, where it was let go and he tacked her
+        # eight minutes later for the land. Either way his drill orders nothing after two boards,
+        # and she stands on as it leaves her: to sea then, past Ushant; now in with the land, and
+        # aground by Looe from 75494
+        _figure("the first day within the ground", "share", 0.86, 2),
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(

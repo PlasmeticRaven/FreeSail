@@ -13,6 +13,7 @@ import pytest
 
 from freesail.api.session import make_world
 from freesail.core import replay as replay_mod
+from freesail.core.events import Event, Severity
 from freesail.core.world import Scenario
 from freesail.standing import grammar as standing
 from freesail.world import captains as C
@@ -948,6 +949,31 @@ def test_the_lead_goes_every_glass_in_soundings_and_every_hour_inshore_brought_t
     lee = C.Perception(tick=40000, chart_fathoms=45.0, speed_kn=6.0, wind_kn=14.0)
     lee.coast_by_account_nm, lee.lee_land_nm = 9.0, 7.0
     assert not cap._casts(lee, set()) and not given
+
+
+def test_a_cast_of_the_hand_lead_is_not_the_cast_she_was_brought_to_for():
+    """Carried fault 602: brought to for the deep-sea lead, he took the next cast reported for it.
+    The hand lead goes by his book every ten minutes, and its "No bottom at twenty fathoms" had her
+    filled away in thick weather, the Lizard two leagues off, and the deep-sea lead never hove."""
+    w = world_at(49.5, -5.5)
+    cap, given = _on_a_leg(w)
+    cap._business["cast_brought_to"] = 3900
+    p = C.Perception(tick=3960, chart_fathoms=45.0, speed_kn=5.0, wind_kn=14.0)
+    p.manoeuvre = "heaving to"
+
+    def cast(deep: bool):
+        return Event(
+            3950, w.clock.ship_time, Severity.ROUTINE, "sounding", "No bottom.", data={"deep": deep}
+        )
+
+    cap._work(p, [cast(deep=False)])
+    assert given == [] and "cast_brought_to" in cap._business
+    p.tick, p.manoeuvre, p.speed_kn = 4020, "hove to", 2.0
+    cap._work(p, [])
+    assert given == [("heave the deep-sea lead", "brought to for a cast")]
+    p.tick = 4380
+    cap._work(p, [cast(deep=True)])
+    assert given[1] == ("fill away", "the cast had") and "cast_brought_to" not in cap._business
 
 
 def test_a_lug_left_against_its_mast_is_dipped_as_the_captains_next_order():
