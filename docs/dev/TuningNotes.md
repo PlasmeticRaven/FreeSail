@@ -50924,3 +50924,30 @@ frigate alone on the sea, 40 degrees on the bow, as the telling counts them:
 The bound lies between 2.4 and 2.6 miles in both, and a shift of the eye by a hand's breadth moves a
 ship at it by a pixel or two. The case is asked at 2.35 miles. The telling's own figures are as they
 were.
+
+## Package 135, the frigate's trial: where four small craft's jib stays land (1 January 2027)
+
+By the owner's word on the jibs (V-g81): the jib of the smack, the lugger and the two schooners
+goes out to a stay of its own at the bowsprit's end. Until then the lower mast's stays landed on
+the stem head, every one (the lead's ruling of 31 October), so that the jib lay on the forestay,
+over the fore staysail. The ruling stands for the forestay and the staysail on it, whose figures
+do not move.
+
+**The pins**, in `tests/test_view_geometry.py` (`STEM_TACKED`, and the two tests of the foremost
+lower mast's stays): the jib stay's foot, [x before her middle, height over the water] in metres,
+as drawn:
+
+| | The jib's stay, before | Now | The forestay, before and now |
+|---|---|---|---|
+| The smack | 6.15, 2.60 | 12.45, 2.22 | 6.15, 2.60 |
+| The lugger | 9.04, 2.83 | 18.04, 2.83 | 9.04, 2.83 |
+| The topsail schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+| The privateer schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+
+On five ships whose files give the jib's corners themselves, the same rule moves the jib's stay and not
+the sail, which the stay's foot now meets at its tack. No pin holds these: the foot's x before, now,
+and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13; the 64 37.17, 44.14,
+44.13; the 74 38.83, 46.05, 46.17; the three-decker 45.65, 53.95, 53.95.
+
+It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
+one stay is held by `tests/test_rigging.py`.

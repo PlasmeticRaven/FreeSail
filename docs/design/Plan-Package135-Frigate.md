@@ -70,13 +70,13 @@ key to lean by would mend it, if the owner wants one.
 
 **The small things of step 1, built.** Her spars taper as Steel has them (1794, volume 1, "The
 Practice of Mastmaking"): a yard's arms are three sevenths of its slings, a lower mast's head five
-eighths of its partners, and every quarter between by his figures. Each top has the timbers of a ship
-of war's, four a side, seven round the fore part and six aft, running from the rim to nothing at the
-square hole. The fore and the main stays are set up with their hearts and laniards; the mizzen's has
-none, since it went through a thimble on the main mast. The pointer has words for all of it, for her
-channels, and for what is under her decks. And the thin light at the stem, under the forecastle, was
-the sky seen through the sharp angle of her bows: her stem's apron stands across it now, as it did in
-life. Its own tests are `tests/test_rigging.py`.
+eighths of its partners, and every quarter between by his figures. Each top has the timbers of a
+ship of war's, four a side, seven round the fore part and six aft, running from the rim to nothing
+at the square hole. The fore and the main stays are set up with their hearts and laniards; the
+mizzen's has none, since it went through a thimble on the main mast. The pointer has words for all
+of it, for her channels, and for what is under her decks. And the thin light at the stem, under
+the forecastle, was the sky seen through the sharp angle of her bows: her stem's apron stands
+across it now, as it did in life. Its own tests are `tests/test_rigging.py`.
 
 **A small thing to know.** Her file slings the lower yards close under the tops (the main yard
 0.65 m below), where a yard hung lower in life. Braced sharp, the yard then stands where the lee
@@ -289,6 +289,10 @@ No two headsails of any ship now lie on one stay, and a test holds it.
 | The lugger | 10.2 | 6.0 | 12.5 |
 | The two schooners | 20.7 | 7.9 | 10.1 |
 
+**On five more the sail has not moved, and its stay has**: the bilander, the razee, the 64, the 74
+and the three-decker, whose files give the jib's corners themselves. The stay drawn for it ended four
+to eight metres short of its own jib, and now meets the jib's tack.
+
 The schooners' still fall short: their files' figure lies beyond the bowsprit's end, out on the jib
 boom, where the flying jib now goes.
 
@@ -298,3 +302,32 @@ The *Amazon*'s inboard profile (ZAZ2561) and her quarterdeck and forecastle (ZAZ
 Greenwich's model of a 36-gun frigate of about 1801; the *Hermione*'s tops and waist (Wikimedia
 Commons). All opened from here. They are cited and looked at; none is copied into the repository.
 Steel's two books are the repository's own, long out of copyright.
+
+## For the reader: what it is, in one place
+
+**Its parts and their switches.** Each is a part of the harbour's view table and a word in a page's
+address, on by default, and each turns off what is named here and nothing else:
+
+| Part | Address | Off, she has |
+|---|---|---|
+| her shrouds, stays and tops | `&rigging=0` | the lines and the flat tops she had; her spars even in thickness |
+| the sky's light in her shadows | `&sky=0` | the one flat light out of the sun, as on the trunk |
+| her bow wave, her wake and her wet side | `&wake=0` | the sea and her side as on the trunk |
+
+The walls under her raised decks and the ports have no switch: they are her shape.
+
+**What only the frigate has:** everything above, by two things in her file, a lower mast's `channel`
+and the hull's `bulkheads_m`. Every other ship is drawn from the very skeleton she was, and a test
+holds it, but for her headsails ("two headsails on one stay", above): a jib or a flying jib moved on
+eight others, and on five more the jib's stay alone.
+
+**What is judgement, by eye:** how far the sky's light falls off under a deck and how much
+brighter the sun's side is; the bow wave's height, the foam's beginning, its ages and its amount;
+how high she is wet; the coats, the hearts' size and the apron's breadth. The named figures are at
+the heads of their files with the word *judgement* or *by eye* beside them; the foam's are in the
+two shaders that lay it (`ROAD_FS` and `SIDE_FS` in `client/shipgl.js`), each said in words where
+it stands.
+
+**What it does not do:** the other ships in sight have the rigging, the walls and the ports if they
+are frigates, and neither the sky's maps nor the water; the fixed view from off her has no bow wave
+and no wake; nothing is drawn of the captain's rooms; no key leans the player's head past a shroud.
