@@ -687,10 +687,11 @@ class NeedsKeeper:
         aboard = getattr(p, "aboard", True) and PLACES.get(where, PLACES["deck"]).aboard
         n.turned_in_from = "" if n.asleep else where
         n.asleep = "below"
+        deck = ""
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
-            p.where = self._berth(p)
+            deck = self._to_his_berth(p)
         return (
-            f"You turn in below, {place_words(_place(self.world, p))}. Your next order wakes "
+            f"You turn in below, {place_words(_place(self.world, p))}{deck}. Your next order wakes "
             "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
             "below until you come on deck."
         )
@@ -707,9 +708,9 @@ class NeedsKeeper:
             )
         return ""
 
-    def sleep_below(self, p: Any) -> None:
+    def sleep_below(self, p: Any) -> str:
         """A model's `stand by, asleep below until called` (the harness): below to his
-        berth, asleep."""
+        berth, asleep. Returns whose the deck is where that is to be said (`_to_his_berth`)."""
         n = self.take_in_hand(p)
         self._settle(n)
         where = _place(self.world, p)
@@ -717,7 +718,21 @@ class NeedsKeeper:
         n.turned_in_from = "" if n.asleep else where
         n.asleep = "below"
         if aboard and not PLACES.get(where, PLACES["deck"]).below:
-            p.where = self._berth(p)
+            return self._to_his_berth(p)
+        return ""
+
+    def _to_his_berth(self, p: Any) -> str:
+        """From the deck or aloft to his berth. The captain who turns in has gone below like any
+        other, and the officer has the deck from it (carried fault 513): "; the deck is given to
+        Mr Pearce", or that nobody can take it; "" where there is nothing to say of it."""
+        from freesail.world.movement import _is_her_captain
+        from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
+
+        p.where = self._berth(p)
+        if not _is_her_captain(self.world, p):
+            return ""
+        deck = deck_as_the_captain_goes_below(self.world)
+        return "" if deck == THE_OFFICERS_DECK else f"; {deck}"
 
     def _berth(self, p: Any) -> str:
         """Where he turns in: the cabin for the man who commands (the master of a
@@ -765,6 +780,8 @@ class NeedsKeeper:
         text = f"You wake, {rested}{place_words(here)}."
         if PLACES.get(here, PLACES["deck"]).below:
             text += " Say 'come on deck' when you will come up."
+        elif called and (who := self._who_has_his_deck(p)):
+            text += f" {who} has the deck still; 'I have the deck' takes it."
         player = holder is None or getattr(holder, "model_name", "") == "the player"
         if player:
             self._tell(p, holder, text, Severity.NOTABLE, [])
@@ -774,14 +791,28 @@ class NeedsKeeper:
                 agent.notices.append(text)
         return text
 
+    def _who_has_his_deck(self, p: Any) -> str:
+        """For the captain called up: the seated officer who has the deck from the captain's going
+        below, which waking does not give back; "" for anybody else, and with no such officer."""
+        from freesail.agents.watches import held_officers
+        from freesail.world.movement import _is_her_captain
+
+        if not _is_her_captain(self.world, p):
+            return ""
+        for held in held_officers(self.world):
+            if getattr(held.agent, "has_deck", False):
+                name = held.station.name
+                man = self.world.stations.holder(name)
+                return str(getattr(man, "name", "") or f"The {name}")
+        return ""
+
     def _with_the_surgeon(self, p: Any, where: str) -> bool:
         """Whether he lies below to be dressed or cured: in the cockpit or the sick berth, and his
         wound undressed yet, or sick. Dressed, he may come up."""
-        crew = (getattr(self.world.ship, "extra", None) or {}).get("crew")
-        body = crew.by_id.get(getattr(p, "sailor_id", None)) if crew is not None else None
-        if body is None or where not in ("cockpit", "sick_berth"):
-            return False
-        return body.hurt == "sick" or (body.hurt == "wounded" and not body.dressed)
+        from freesail.crew.health import lies_below
+
+        body = lies_below(self.world, p, where)
+        return body is not None and (body.hurt == "sick" or not body.dressed)
 
     def _before_314(self) -> bool:
         """Whether this tick was played under a build from before carried fault 314's mend, by the

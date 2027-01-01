@@ -1024,6 +1024,16 @@ class Console(FaultKeeper):
         self._detach()
         self._view = RollupView()
         self.world = world
+        # the console's own `replay FILE` is a reading of a save to be played on too (the
+        # officer's reader's should of VERDICT-69: `start_world` was not the one reading, and
+        # a seat of hours read this way was spent by an hour with nobody there): no session
+        # is at any station of a game just read (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         self._let_go_of_fault()
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
@@ -1283,6 +1293,16 @@ def start_world(args: argparse.Namespace) -> tuple[World, Any]:
             restore_python_rules(world, replay_mod.load_file(args.load))
         world.loaded_from = report.how  # type: ignore[attr-defined]
         world.load_report = report  # type: ignore[attr-defined]
+        # no session is at any station of a game just read: a seat's hours stand still until
+        # one takes its station again (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
+        # and no desk holds an order that was waiting for a station's last word when it was
+        # saved: the director is told that it waits no more
+        from freesail.agents import director as director_mod
+
+        director_mod.waits_no_more(world)
         return world, None
     if getattr(args, "scenario", None):
         from freesail.world.scenarios import load_scenario, make_scenario_world

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 08:31 UTC (NUDGE 961 ANSWERS YOUR 08:30: 613's cause and title taken as you give them; its mend 4495653aa named when the moved days' pins are laid, with two readers (the chart's reader; player B by play); the ship cast on one tack and ordered to weigh on the other: yes, after, and tell me its scene for a number; 565's successor 7db8ada75 named when green; the Windows pins' command to come. NUDGES 950 to 960 stand.) Nudge number: 961.
+Latest note: 2027-01-01, 13:24 UTC (NUDGE 1006 IS TO YOU: THE GALE's DAY PASSED ALONE ON YOUR 639601535 ON LINUX (the lead's machine, Python 3.11.18): with the 26 of 26 on 1bc02a0f2 the long days are green on Linux: name it when GitHub's three Linux shards on 1bc02a0f2 are read green.) Nudge number: 1006.

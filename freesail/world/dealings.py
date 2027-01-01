@@ -244,7 +244,9 @@ class Dealings:
         world = self.world
         if getattr(world, "parent", None) is None:
             return True
-        return any(not h.agent.released for h in (getattr(world, "agents", None) or {}).values())
+        from freesail.agents.agent import holds_now
+
+        return any(holds_now(h) for h in (getattr(world, "agents", None) or {}).values())
 
     # -- the world's ports, read through her (the names a reader of the old `Ports` had) ----
 
