@@ -243,9 +243,9 @@ The check of `617a80b77f8077606a1f2fea798d7bbc5e8d6e0a`, the hash I meant to nam
 - **Not built:** pulling one side alone to turn her. It wants new physics.
 - **A far ship still sails in a flat calm** on this hash, and outruns a ship at her sweeps. Fault 578 mends that, in a hash of its own.
 
-## The successor: the readers' four musts (2027-01-01, 14:37 UTC)
+## The successor, named: the readers' four musts (2027-01-01, 15:57 UTC)
 
-**Not named yet: GitHub's check of it is running.** `84c51b0cc50abc0d9c1ba4d9a4530968387cd846` on `claude/pkg-90-sweeps`, in the place of `d2733a6c5484c4dca057f9be72621f22418b9292`, for the play reader and the chart's reader on the delta. It has the trunk's stage 17 in it. The commits above it touch this report only.
+**`84c51b0cc50abc0d9c1ba4d9a4530968387cd846`** on `claude/pkg-90-sweeps`, in the place of `d2733a6c5484c4dca057f9be72621f22418b9292`, for the play reader and the chart's reader on the delta. It has the trunk's stage 17 in it. The commits above it touch this report only.
 
 ### The four, and what a player has now
 
@@ -306,8 +306,8 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 | Tests | On | Result |
 |---|---|---|
-| GitHub's fast tests, whole, on Linux | this hash | running |
-| The 26 pinned days the lead runs on Linux | this hash, here (Linux, Python 3.11.18) | running |
+| GitHub's fast tests, whole, on Linux | this hash | green in three shards of three: 16,162 passed, 1 failed as expected, 370 skipped; the speed test run alone passed |
+| The 26 pinned days the lead runs on Linux | this hash, here (Linux, Python 3.11.18, four workers) | 26 passed, in 57 minutes beside other runs: none moves |
 | The sweeps' tests and the register of stores', with slow | this hash's code | 148 passed |
 | The new tests, on the old code | `d2733a6c5` | 27 of 30 fail there; the 3 that pass are two orders that were right before, and the scene of another ship's sweeps served |
 | The nineteen files nearest the change, fast | `0c561411d`, before stage 17 and the last mend | 2,533 passed, 60 slow ones left out |
@@ -316,7 +316,9 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 **Not run on this hash:** the known truths whole with the slow ones, and the slow tests of files this does not touch. **No pin moved.** Two of the sweeps' own tests are changed: the scene of another ship's sweeps served is brought within 1,500 metres, and the census of stores plays the brig where it played the xebec.
 
-**It joins the boats' bundle at `25c9c09e9` without a conflict,** tried and not merged.
+**To the lead: the 26 pinned days on a Linux runner of yours, please,** as you ran them for the ships session's 613. They pass here, but this machine is the builder's own.
+
+**It joins what has come since without a conflict,** tried and not merged: the trunk with its stage 18 (`1aeac071f`), and the boats' bundle at `25c9c09e9`, which goes before it.
 
 ### For the list, not built
 
