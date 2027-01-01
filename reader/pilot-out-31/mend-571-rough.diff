@@ -1,0 +1,20 @@
+diff --git a/freesail/evolutions/runner.py b/freesail/evolutions/runner.py
+index 34777ee1a..396c3a7d1 100644
+--- a/freesail/evolutions/runner.py
++++ b/freesail/evolutions/runner.py
+@@ -1763,6 +1763,15 @@ class Runner:
+                 continue
+             if inst.evo.id in SPAR_WORK_BELAYED and ship.extra.get(SPAR_WORK_WEATHER_HELD):
+                 continue  # the game's own captain holds a spar's work for the weather
++            if inst.evo.id in ("tack", "wear") and "course_deg" in inst.params:
++                from freesail.orders import handle
++                from freesail.orders.navigation import _judge_course
++                import math as _m
++                c = float(inst.params["course_deg"])
++                if _judge_course(ship, _m.radians(c), True).branch == "helm":
++                    self.instances.remove(inst)
++                    handle(ship, f"steer {round(c) % 360}")
++                    continue
+             waits = getattr(inst.script, "waits_yet", None)
+             if callable(waits) and waits():
+                 continue  # its script keeps it till she is ready for it (`_BoatPlaceScript`)
