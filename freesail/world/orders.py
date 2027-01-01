@@ -788,7 +788,10 @@ def _captain(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             # decision 41 (package 40c): the ship given back to him after the player's hand
             words = captain.carry_on()
         else:
+            was = getattr(captain.intent, "words", "")
             words = captain.set_intent(m.group("words"))
+            told = _tell_her_captain(world, was)
+            words += f"; {told}" if told else ""
     except ValueError as e:
         raise WorldOrderError(str(e)) from None
     return words, {"intent": captain.intent.words if captain.intent else ""}
@@ -1259,8 +1262,9 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
                     words = f"the captain of {vessel.name} given an intent"
                 else:
                     if vessel.crew is not None and getattr(vessel.crew, "captain", None):
+                        was = getattr(vessel.crew.captain.intent, "words", "")
                         vessel.crew.captain.set_intent(im.group("words"), free=True)
-                        told = _tell_her_captain(vessel)
+                        told = _tell_her_captain(vessel.crew, was)
                     vessel.brain.set_intent(im.group("words"), free=True)
                     vessel.intent_words = vessel.brain.intent_words
                     words = f"the intent of {vessel.name}'s captain changed"
@@ -1275,7 +1279,7 @@ def _ship(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             if told:
                 data["told"] = True
                 return f"{words}: {vessel.brain.intent.words}; {told}", data
-            if vessel.brain.intent.kind == FREE:
+            if vessel.brain.intent.kind == FREE and _seated_captain(vessel.crew) is None:
                 return (
                     f"{words}: {vessel.brain.intent.words} ({FREE_WARNING}; {refused})",
                     data,
@@ -1496,22 +1500,26 @@ _CONVOY_NEW = re.compile(
 )
 
 
-def _tell_her_captain(vessel: Any) -> str:
-    """Her intent changed, told to whoever holds her captain's station, a model or the player: a
-    word that wakes a captain standing by (carried fault 518: the change was written nowhere that
-    could wake anyone, and the director was told that nobody held the station). Returns what the
-    order's answer says of it; "" where nobody holds it."""
+def _seated_captain(hull: Any) -> Any:
+    """The model that holds her captain's station and can hear, or None: with one there she does not
+    lie to for want of a captain."""
     from freesail.agents.agent import CAPTAIN
     from freesail.agents.harness import holder_of
 
-    held = holder_of(vessel.crew, CAPTAIN)
-    if held is None or held.agent.released or held.agent.paused:
+    held = holder_of(hull, CAPTAIN) if hull is not None else None
+    return None if held is None or held.agent.released or held.agent.paused else held
+
+
+def _tell_her_captain(hull: Any, was: str) -> str:
+    """Her intent changed, told to the model that holds her captain's station (the player has no
+    seat at one): a word that wakes a captain standing by (carried fault 518: the change was written
+    nowhere that could wake anyone, and the director was told that nobody held the station). The
+    sentence is the owner's, approved on 1 January 2027. Nothing is told where the intent is the one
+    it `was`. Returns what the order's answer says of it; "" where nobody is told."""
+    held, now = _seated_captain(hull), hull.captain.intent.words
+    if held is None or now == was:
         return ""
-    words = f"Your orders are changed: {vessel.crew.captain.intent.words}."
-    if hasattr(held, "add_word"):
-        held.add_word(words, "your orders, changed")
-    else:
-        held.agent.told.append(words)
+    held.add_word(f"Your orders are changed: {now}.", "your orders, changed")
     return "it is put to whoever holds her captain's station, as orders changed"
 
 

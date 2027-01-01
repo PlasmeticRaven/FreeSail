@@ -93,6 +93,26 @@ def test_an_intent_changed_is_put_to_the_captain_who_is_seated_and_wakes_him():
     assert "Your orders are changed: the hour has come, bear up at once." in h.agent.word
     w.run(5)
     assert not h.agent.word and (turns is None or h.agent.samples > turns)
+    # the same again is no change, and is not said to be one
+    said = _ordered(w, 'ship "X": intent the hour has come, bear up at once')
+    assert "it is put to" not in said and not h.agent.word
+    assert "the rules-based captain will not follow it" not in said
+
+
+def test_the_captain_of_the_players_own_ship_is_told_so_too():
+    """`captain: intent ...`, the same change, was as silent."""
+    w, _b = _crewed()
+    said = _ordered(w, "captain: intent bound for Falmouth")
+    assert "it is put to" not in said
+    h = _her_captain_seated(w)
+    w.run(61)
+    assert h.agent.standing_by
+    said = _ordered(w, "captain: intent bound for Plymouth")
+    assert said.endswith("it is put to whoever holds her captain's station, as orders changed.")
+    assert "Your orders are changed: bound for Plymouth." in h.agent.word
+    w.run(5)
+    assert "it is put to" not in _ordered(w, "captain: intent bound for Plymouth")
+    assert not h.agent.word
 
 
 def test_with_nobody_at_her_captains_station_the_answer_is_as_it_was():

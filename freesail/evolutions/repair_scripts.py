@@ -51,6 +51,8 @@ FOTHER_HOLDS_UNDER_KN = 6.0
 # The hole's place for its time: at or within this under the waterline it is reached from
 # between decks with the water about the men; deeper from the hold.
 NEAR_UNDER_M = 0.5
+# a shot hole lower than this above the water lets it in, or will as she rolls
+WET_HOLE_M = 0.3
 # The chain slings go on these yards' hoisting gear (Luce 1884 ch. XX: the lower yards
 # slung with chains, the topsail yards' ties), and the preventer braces on the yards of
 # the lower masts and the topmasts (the courses' and the topsails' yards; the light yards
@@ -183,6 +185,29 @@ def _hole_rate(ship: Ship, hole: dict[str, Any]) -> float:
     return 0.0
 
 
+def caulking_in_hand(ship: Ship) -> list[Any]:
+    """The work in hand that is the carpenter's caulking of the ground's leak or a seam, hours of
+    it, and no plugging of shot holes, though the one evolution does both."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return [
+        i
+        for i in getattr(runner, "instances", None) or ()
+        if i.evo.id == "plug_shot_hole" and not i.waiting and getattr(i.script, "caulking", False)
+    ]
+
+
+def leave_the_caulking(ship: Ship) -> None:
+    """The carpenter taken off the caulking by an order to plug the shot holes, where one lets in
+    water, or will as she rolls, and he has a plug for it: it waited its turn behind three hours'
+    work, and she foundered by it. The caulking is begun anew when it is next ordered."""
+    wet = [h for h in _holes(ship) if float(h.get("z_m", 1.0)) < WET_HOLE_M]
+    caulking = caulking_in_hand(ship)
+    if not wet or not caulking or shot_plugs(ship).count <= 0:
+        return
+    caulking[0].script.note("The carpenter leaves the caulking for the shot holes.")
+    ship.extra["evolutions"].belay(ship, caulking)
+
+
 class PlugShotHoleScript(PhasedScript):
     """Plug the shot holes, the worst leak first, a phase a hole (`hole_<i>`), each its
     time by its place against the waterline and a plug from the carpenter's store; or,
@@ -203,6 +228,11 @@ class PlugShotHoleScript(PhasedScript):
 
     def holds(self) -> set[str]:
         return {"the carpenter"}
+
+    def work(self) -> str | None:
+        """The caulking by its own name: she was said to be plugging shot holes with none in her,
+        in her log and by an enemy's glass."""
+        return "stop the leak" if self.caulking else None
 
     def _leaks_to_caulk(self) -> bool:
         water = getattr(_world(self.ship), "water", None)

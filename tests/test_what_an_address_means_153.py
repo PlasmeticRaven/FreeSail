@@ -3,6 +3,8 @@ signal book's part of 494, met in the owner's two long games of December 2026)."
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from freesail.orders import signals
@@ -142,6 +144,31 @@ def test_truth_7_1167_a_signal_the_book_has_not_got_is_answered_with_its_nearest
     w = world_at()
     e = w.submit(f"make the signal {said}")
     assert e.kind == "order.rejected" and f"The nearest in it: {near}" in e.text, e.text
+
+
+@pytest.mark.parametrize(
+    ("said", "meaning"),
+    [
+        ("land ho", "land in sight"),
+        ("the strange sail is friendly", "the strange sail is a friend"),
+    ],
+)
+def test_the_number_offered_makes_the_signal_it_is_offered_for(said, meaning):
+    """A commodore's "No. 11" is the convoy's order to anchor: the advice gave that number for
+    "land in sight". With a convoy it is offered by its meaning alone."""
+    w = world_at()
+    alone = w.submit(f"make the signal {said}").text
+    assert f", '{meaning}'" in alone and "or the number" in alone
+    put = 'ship: a merchant brig "X" of Britain at 49 50 N 5 30 W, bound for Falmouth'
+    assert w.world_order(put, "t").data["result"] == "done"
+    told = 'squadron: "the trade" of Britain under us with the X, bound for Falmouth'
+    e = w.world_order(told, "t")
+    assert e.data["result"] == "done", e.text
+    with_her = w.submit(f"make the signal {said}").text
+    assert f"The nearest in it: '{meaning}'" in with_her, with_her
+    for offered in re.findall(r"No\. (\d+), '([^']+)'", with_her):
+        entry, _ = signals._in_the_book(w, f"No. {offered[0]}", "numerary")
+        assert entry.meaning.lower() == offered[1].lower()
 
 
 def test_a_signal_near_to_nothing_is_answered_with_the_books_examples():

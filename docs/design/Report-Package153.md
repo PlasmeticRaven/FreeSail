@@ -478,6 +478,28 @@ The doubt's growth, the leeway and the stream are left alone. An older save keep
 
 **535, sailed first.** A merchant brig under her captain by the rules, at sea, given the leak that a strike on rock at 4 knots makes (0.6 m of the well an hour); the leak was set by hand and she was not sailed onto a rock. On the trunk she took in 64 tons an hour against 30 pumped, was said to be settling two and a half hours after, and went down four hours and forty minutes after, her captain having ordered the pumps and nothing else. With the mend the captain orders `stop the leak` within a minute, the carpenter has it stopped in just under two hours, and the well is dry some five hours later. `_stop_the_leak` in `freesail/world/captains.py`, in any state and any weather, after the shot holes under water, which were seen to already.
 
+**535's own fault, found by the play reader and mended.** The caulking is hours of the carpenter's work, and is the same evolution as the plugging (`plug_shot_hole`). With it in hand for a seam of two tons an hour, a shot hole under water that came after was not plugged, and ships foundered that were saved before the bundle. Three things are changed.
+
+- An order to `plug the shot holes` takes the carpenter off the caulking, where a hole lets in water (or will as she rolls) and there is a plug for it. The log says: "The carpenter leaves the caulking for the shot holes." It holds for the player's order too, which had waited its turn behind the three hours. The caulking is begun anew when it is next ordered, and her captain orders it when the holes are seen to.
+- Her captain, by the rules, no longer counts the caulking as work in hand that a hole or a spar waits for.
+- In action the captain sends nobody to a seam or a ground's leak unless the water gains on the pumps: it is four of the guns' hands for hours. 535 was for a ship with no enemy by, or one losing to the water, and both are as they were.
+
+The play reader's scenes, sailed again on three trees: a seam of two tons an hour or a soft touch first, then holes of twelve centimetres half a metre under water.
+
+| The scene | Before the bundle (d33026f59) | The bundle as read (fcca51ccc) | Mended |
+|---|---|---|---|
+| `first-action.yaml`, one hole in the Renard as she engages | plugged in 21 minutes, afloat at four hours | founders in 36 minutes | plugged in 24 minutes, afloat at four hours |
+| a cutter, one hole | 16 minutes, afloat | founders in 2 h 18 | 16 minutes, afloat |
+| a frigate, six holes | 124 minutes, afloat | founders in 3 h 24 | 125 minutes, afloat |
+| a topsail schooner, one hole | 19 minutes, afloat | founders in 2 h 50 | 19 minutes, afloat |
+| a corvette, four holes | 86 minutes, afloat | founders in 2 h 53 | 86 minutes, afloat |
+
+In the Renard the plugging is ordered in the same second as before the bundle; the men who do it work a little slower.
+
+**The caulking has its own name** (the same reader). It was told as "plugging the shot holes" of a ship with none, in her log and by an enemy's glass: it is "stopping the leak" now (`PlugShotHoleScript.work`), and `belay stopping the leak` belays it.
+
+An older game replayed by its orders, with a hole that came while the carpenter was caulking by the player's order, plugs it sooner than it was played.
+
 **529.** When the water has fallen to four fifths of the settling mark: "She is no longer settling: the water has fallen below the orlop, with ... feet in the well." (`ship.settling_no_more`, a new kind of line, read everywhere aboard), and the warning may be given again.
 
 **556, found on the way.** `freesail/world/ground.py` set the ship's leak afresh at every grounding, so that a soft touch after a strike on rock cured the rock's leak. The greater is now kept, and with it which bottom made it. Whether two leaks add is not decided and not built, and no equation is changed.
@@ -488,7 +510,7 @@ The primer: chapter 25, after "the log says she is settling", has "and when the 
 
 ## Group F: the ship's own orders (522, 538, 539)
 
-**522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say.
+**522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say. A course that she cannot be given as she fills, on the other tack or too near the wind, was promised her all the same ("she has S (180°) when her sails are full"; the play reader). The answer says now why not, in the words that the line of her filling has (`FillAwayScript.not_to_be_laid`, which both ask): "She is filling away; E (90°) lies on the other tack; she is kept full and by on the starboard tack: tack or wear for it."
 
 **538 is the trunk's now.** Package 148's mend of 565 (`Lookout._none_of_ours`), merged from the trunk, gives no chase of a ship of ours called by her kind, and refuses it with the words that would be hers where no stranger answers. Mine did the first and not the second, and is taken out; truth 7-1172's test holds theirs.
 
@@ -532,7 +554,9 @@ What it protects, that she is told by her own name and class and not by her file
 
 **517.** Hove to by the director's order, a ship lies so through an order that is not of her sailing (a boat, the people, the port, a signal, a reading of the reckoning), for as long as was said; an order of the helm, the sails or the anchor is instead of it. With a boat of hers away she waits for it past her time, and fills when it is back. Her captain's own reasons for taking her up, and the event a hold is named until, end it as before. At far detail, where she has no boat to send, it is as it was.
 
-**518.** An intent changed is put to whoever holds her captain's station, a model or the player, as a word that wakes one standing by: "Your orders are changed: ...". The order's answer ends "it is put to whoever holds her captain's station, as orders changed", and the warning that the rules captain will not follow a free intent is said only where nobody holds it.
+**518.** An intent changed by the director (`ship "X": intent ...`; `captain: intent ...`, of the player's own ship) is put to the model that holds her captain's station, as a word that wakes one standing by: "Your orders are changed: <the intent's words>." The sentence is the owner's to settle, and was approved by the owner on 1 January 2027, through the lead. The order's answer ends "it is put to whoever holds her captain's station, as orders changed", and the warning that the rules captain will not follow a free intent is said only where nobody holds it. Given again in the same words, it is no change and nothing is told.
+
+Of the officer's reader's shoulds. *The player* is not told, for the game gives the player no seat at a captain's station; the code and this report had said "a model or the player". *An older save opened by its acts*, in which a seated captain's intent was changed, leaves the word waiting, and the model has it at the opening: each change of that game in its order, the last of them the orders that stand. It is left so. What is said is true when it is read, if late; the loader says that the replay parted; and to hold it back would want one more mark in every save. *One who was paused*, and is resumed, is not told of what changed meanwhile: open.
 
 **523: two causes, and the entry had one.** Nothing set `commander` on the line `signal.read`; it is set where the sender commands this ship (`signals.commanded_by`). But with the player's ship in a set under another no such line was written at all: the least captain that reads for a far vessel with no brain (`signalling.brainless_minute`) read for the player's ship too, since she has none, and into her own locker; her lookout then found the signals read, and nothing of them was in her log. A ship with her own lookout reads for herself now. It means that a player in company sees the commodore's signals in the log, which the player did not.
 
@@ -565,6 +589,8 @@ By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group 
 | Old | New |
 |---|---|
 | "'land ho' is no signal of the britain numerary book; say one of the book's meanings ('make the signal to chase', ...)." | "'land ho' is no signal of the britain numerary book. The nearest in it: No. 11, 'land in sight'; ... Say the meaning, or the number ('make the signal No. ...')." |
+
+The number is said only where it makes that signal as it is given. A commodore with a convoy has a bare number read in the convoy's book first, where No. 11 is "the convoy to anchor": there the nearest are said by their meanings alone, "Say the meaning." (the play reader, who was offered No. 11 for "land in sight").
 
 **An older save** replayed by its orders may take as said to a person a line it refused as a hail, and as a hail a name in small letters it refused. A checkpoint is not touched by it.
 

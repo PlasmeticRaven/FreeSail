@@ -990,10 +990,12 @@ _LITTLE_WORDS = frozenset(
 )
 
 
-def _nearest_meanings(books: Any, book: str, words: str, most: int = 3) -> str:
+def _nearest_meanings(world: Any, books: Any, book: str, words: str, most: int = 3) -> str:
     """The book's signals nearest the words he said, with their numbers, for the refusal of a
     signal it has not got (carried fault 494); "" where none shares a word of weight. Two words are
-    one where they begin alike ("friendly" and "a friend", "landfall" and "land")."""
+    one where they begin alike ("friendly" and "a friend", "landfall" and "land"). The number is
+    said only where it makes that signal as it is given: a commodore with a convoy has it read in
+    the convoy's book first, where No. 11 is the order to anchor and no land in sight."""
 
     def stems(text: str) -> set[str]:
         said = re.findall(r"[a-z]+", str(text).lower())
@@ -1014,8 +1016,13 @@ def _nearest_meanings(books: Any, book: str, words: str, most: int = 3) -> str:
         if best:
             scored.append((-best, i, e))
     scored.sort(key=lambda x: x[:2])
+
+    def by_number(e: Any) -> bool:
+        found = _in_the_book(world, f"No. {e.number}", book) if e.number else None
+        return found is not None and found[0] is e
+
     return "; ".join(
-        (f"No. {e.number}, " if e.number else "") + f"'{_lower(e.meaning)}'"
+        (f"No. {e.number}, " if by_number(e) else "") + f"'{_lower(e.meaning)}'"
         for score, _, e in scored[:most]
         if score <= scored[0][0] / 2
     )
@@ -1049,11 +1056,14 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
             "to, anchor, the enemy in sight)",
             "convoy": "the convoy instructions' meanings",
         }[book]
-        near = _nearest_meanings(books, book, words)
+        near = _nearest_meanings(world, books, book, words)
         if near:
             raise OrderError(
                 f"'{words}' is no signal of the {books.nation} {book} book. The nearest in it: "
                 f"{near}. Say the meaning, or the number ('make the signal No. ...')."
+                if "No. " in near
+                else f"'{words}' is no signal of the {books.nation} {book} book. The nearest in "
+                f"it: {near}. Say the meaning."
                 if book in ("numerary", "convoy")
                 else f"'{words}' is no signal of the {books.nation} {book} book. The nearest in "
                 f"it: {near}."
