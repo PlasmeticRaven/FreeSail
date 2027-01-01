@@ -4,7 +4,7 @@ Chapter 14 sent the boat ashore on her errands and chapter 15 put the other sail
 
 ## The boat as a vessel
 
-A ship's boat with a file of her own (`the boats` lists each boat she carries with her length, oars and crew; those with a file are the frigate's launch and first cutter, the brig's launch, cutter and jolly boat, the merchant brig's jolly boat, the cutter's boat and the lugger's boat) can be manned and commanded as a vessel of the sea. The rest keep to their errands by the script of chapter 14 and cannot be taken: the refusal says so.
+Every boat a ship carries (`the boats` lists each with her length, oars and crew) can be manned and commanded as a vessel of the sea. Name the one you want: `go to the jolly boat`. "The boat", where you name none, is the largest that takes no more than a third of the ship's company, so that a small merchantman is not stripped by her long-boat. A game saved before every boat had a hull of her own is given them when it is opened, and says so.
 
 ```
 heave to
