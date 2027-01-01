@@ -499,6 +499,22 @@ process was not traced. The sentence first put among the station's notices was n
 released station is not sampled again; carried fault 652 is the same rule for a death, and is
 not this package's) and is taken out.
 
+*An older build's save with her gone already, read by its checkpoint.* A build that never
+gave her up saved her foundered, left, her vessel done and off the sea's list: nothing looked
+at her again, the launch was hoisted in to her still, and a station aboard her stayed held and
+silent. She is given up as the checkpoint is read (`core/gained.py`,
+`crews.first_hull_given_up_at_the_load`), and THE GIVING UP IS AN INPUT OF THE GAME at that
+tick (`first_hull_given_up`, a new kind of input in the save): a replay of the game played on
+from there holds her until that input and gives her up there, so that it comes to the log the
+play wrote. The test's older game is made by this build's code with the giving up taken out,
+not by the older build's own.
+
+*What the director is shown after her end* is the lost ship's own readings still (its station
+is kept in her): her hands on deck, her empty log. It should be shown the sea and the ship the
+player is in; that is the director moved to the World (carried fault 607), not built here.
+The bell written for it is written in the lost ship's log alone: a model stationed in a BOAT
+who stands by until a bell is not covered by it (a boat strikes none).
+
 *Left wrong, and said (carried fault 583's remainder; with who is saved).* The captain aboard
 when she sinks stays aboard a ship foundered until he leaves her. And HE ASHORE WHEN SHE SINKS
 IN THE ROAD: she is still the hull followed, for a man ashore is in no hull; `the ship` reads
