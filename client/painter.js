@@ -570,19 +570,34 @@
   // the canvas the last picture was drawn on, taken up again for the next, so that the view's
   // programs are made once and not for every picture (by software two thirds of its time). None
   // while a picture is being drawn, so that one that fails leaves none behind it
-  var lastCanvas = null;
+  var lastCanvas = null, lastMesh = null;
   function pictureCanvas(G) {
     var c = lastCanvas && G.afresh(lastCanvas) ? lastCanvas : document.createElement("canvas");
     lastCanvas = null;
     return c;
   }
 
+  // the drawn ships of the last pictures ({as: how she reads, graph}), the newest first. Each request
+  // brings its ships read anew, and all that the drawing keeps of a ship (her hull's shapes, her
+  // mesh, her maps of the sky) it keeps by the very object: so it was made again for every picture
+  var knownShips = [], KNOWN_SHIPS = 16;
+
+  /** The drawn ship `graph`, or the one of the last pictures that reads the same in every word. */
+  function known(graph) {
+    if (!graph) return graph;
+    var as = JSON.stringify(graph);
+    var it = knownShips.find(function (k) { return k.as === as; }) || { as: as, graph: graph };
+    knownShips = [it].concat(knownShips.filter(function (k) { return k !== it; })).slice(0, KNOWN_SHIPS);
+    return it.graph;
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
-    var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot, drawing = req.ship;
-    if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
-    var t0 = now(), t = snap.tick, ss = PICTURE_SS;
+    var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot;
+    if (!G || !Sc || !req.ship || !snap || typeof snap.ship.heading !== "number") return null;
+    var t0 = now(), t = snap.tick, ss = PICTURE_SS, drawing = known(req.ship), graphs = {};
+    Object.keys(req.graphs || {}).forEach(function (k) { graphs[k] = known(req.graphs[k]); });
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
     // from her deck (`req.aim`: `ship_view`'s own default, and focused_on)
     var aim = req.aim || null, skeleton = root.Inside.opened(drawing, root.Rigging.rigged(drawing, snap, P.buildSkeleton(drawing, snap), true));
@@ -594,7 +609,7 @@
         return drawing;
       },
       sw: ALL_ON,
-      graphs: req.graphs || {},
+      graphs: graphs,
       wall: function () {
         return 0;
       },
@@ -602,7 +617,7 @@
     // a night signal of hers alive: its whole show taken into the frame (ruling 9)
     var lit = scene.nightFrame(snap, skeleton, t);
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
-    var mesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true });
+    var mesh = (lastMesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true }, lastMesh));
     var made = scene.compose(snap, skeleton, t, { live: false, heaving: !!o });
     if (deck) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
@@ -761,6 +776,7 @@
         ss: ss,
         shadow_px: PICTURE_SHADOW_PX,
         total_ms: ms,
+        sky_maps: drawn.skyMaps, // how often this canvas's were made
         ms: drawn.ms,
       },
     });

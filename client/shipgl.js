@@ -1999,15 +1999,16 @@
     "  vec3 p = vec3(pw.x, pw.y * c - pw.z * s, pw.y * s + pw.z * c); vec3 n = vec3(nw.x, nw.y * c - nw.z * s, nw.y * s + nw.z * c);",
     "  vec3 t = normalize(abs(n.z) > 0.7 ? vec3(n.z, 0.0, -n.x) : vec3(n.y, -n.x, 0.0)) * " + SKY_SOFT_M.toFixed(3) + "; vec3 b = cross(n, t);",
     "  p += n * " + SKY_LIFT_M.toFixed(3) + "; float sees = 0.0; float could = 0.0; float takes = 0.0;",
+    "  vec4 at = vec4(p, 1.0); vec3 off = t + 0.4 * b;",
     "  for (int i = 0; i < " + SKY_FROM.length + "; i++) { vec3 d = uSkyD[i].xyz; float w = uSkyW[i]; float v = 1.0; float k = dot(n, d);",
     // the samples lie in the face's own plane, so that it never shades itself; a quarter it is
     // turned from is not asked, but for the underside of a deck, which is turned from them all
     "    if (!cloth && k < 0.0 && n.z > -0.5) continue;",
-    "    if (!cloth) { mat3 M = transpose(mat3(uSky0[i].xyz, uSky1[i].xyz, uSky2[i].xyz));",
-    "      vec3 m = M * p + vec3(uSky0[i].w, uSky1[i].w, uSky2[i].w); vec3 mt = M * t; vec3 mb = M * b;",
+    "    if (!cloth) { vec4 m0 = uSky0[i]; vec4 m1 = uSky1[i]; vec4 m2 = uSky2[i];",
+    "      vec3 m = vec3(dot(m0, at), dot(m1, at), dot(m2, at)); vec3 o = vec3(dot(m0.xyz, off), dot(m1.xyz, off), dot(m2.xyz, off));",
     "      vec2 lo = vec2(mod(float(i), 2.0) * 0.5, floor(float(i) / 2.0) / 3.0); vec2 hi = lo + vec2(0.5, 1.0 / 3.0);",
     "      if (m.x > lo.x + 0.006 && m.x < hi.x - 0.006 && m.y > lo.y + 0.006 && m.y < hi.y - 0.006 && m.z > 0.0 && m.z < 1.0)",
-    "        v = 0.5 * (texture(uSkyMap, m + mt + 0.4 * mb) + texture(uSkyMap, m - mt - 0.4 * mb)); }",
+    "        v = 0.5 * (texture(uSkyMap, m + o) + texture(uSkyMap, m - o)); }",
     "    float s = cloth ? 0.75 * abs(k) : max(k, 0.0); takes += w * v * uSkyD[i].w * s; s += 0.12; sees += w * v * s; could += w * s; }",
     "  return " + SKY_ABOVE.toFixed(2) + " * takes + " + SKY_BELOW.toFixed(2) + " * mix(" + SKY_LEAST.toFixed(2) + " * (1.0 + " + SKY_INWARD.toFixed(2) + " * (max(n.y * clamp(p.y * 0.5, -1.0, 1.0), 0.0) + 0.5 * abs(n.x) - 0.25)), 1.0 - 0.35 * n.z, sees / could); }",
   ].join("\n");

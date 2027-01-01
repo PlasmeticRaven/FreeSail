@@ -363,6 +363,23 @@ def test_the_picture_is_drawn_within_its_budget(painter):
 # ---------------------------------------------------------------------------
 
 
+def test_what_lasts_of_a_ship_is_made_once_and_not_for_every_picture(painter):
+    """Each request brings its ship read anew, and the page took her for another ship: her hull's
+    shapes, her mesh and the six maps of the sky she sees were made for every picture, a third of
+    its time where the browser draws by software. Counted by the maps, whatever way she is looked
+    at, whatever the hour and her heading."""
+    w, other = _world(12), _world(18, heading=215.0)
+    w.run(60)
+    other.run(240)
+    for facing in ("90", "135", "270"):  # what of her hull lasts is known from the third on
+        _pic, rec = _paint(painter, w, facing)
+    made = _drawn_or_skip(rec)["sky_maps"]
+    assert made >= 1
+    for world, facing in ((w, "20"), (other, "300"), (w, "90")):
+        _pic, rec = _paint(painter, world, facing)
+        assert _drawn_or_skip(rec)["sky_maps"] == made, facing
+
+
 def test_a_picture_is_the_same_whatever_was_drawn_before_it(painter):
     """The painter keeps its canvas from picture to picture (package 135, the frigate's trial: the
     view's programs, made anew for each, were two thirds of a picture's time). A picture drawn
@@ -1261,7 +1278,7 @@ PARTS_JS = """() => {
     const got = new Uint8Array(4 * w * h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, got);
-    return got;
+    return new Uint32Array(got.buffer);
   };
   G.render = function (c, sk, facing, heel, o) {
     if (!o.only) return render.apply(this, arguments);
@@ -1270,21 +1287,24 @@ PARTS_JS = """() => {
     const whole = read(gl, w, h);
     gl.clearColor(1, 0, 1, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    const magenta = read(gl, w, h)[0];
     const made = render.apply(this, arguments), part = read(gl, w, h);
     let within = 0, off = 0, beyond = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = 4 * ((h - 1 - y) * w + x);
+      const i = (h - 1 - y) * w + x;
       if (x >= o.only[0] && x < o.only[2] && y >= o.only[1] && y < o.only[3]) {
         within++;
-        for (let k = 0; k < 4; k++) off = Math.max(off, Math.abs(part[i + k] - whole[i + k]));
-      } else if (part[i] !== 255 || part[i + 1] !== 0 || part[i + 2] !== 255) beyond++;
+        if (part[i] !== whole[i]) off++;
+      } else if (part[i] !== magenta) beyond++;
     }
     parts.push({of: w * h, within, off, beyond, wide: o.only[2] - o.only[0] === w});
     return made;
   };
   window.FreeSailPainter.paint = async (req) => {
     parts = [];
-    const got = await paint(req);
+    // what is asked is where it draws, not how soon: drawn twice and read back, each drawing takes
+    // many times what it does, and on a slow machine the telling's share of the time ran out
+    const got = await paint(Object.assign({}, req, {tell_by: 0}));
     const gl = got.record && got.record.gl;
     if (gl && gl.in_frame) gl.in_frame.parts = parts;
     return got;
@@ -1313,7 +1333,7 @@ def test_the_telling_draws_what_it_looks_at_alone_and_as_the_whole_picture_has_i
         aim = {"stand": {"place": "tops", "mast": "fore.mast"}}
     facing = "0" if aloft else "40"
     plain, _ = _from_her_deck(looker, w, facing, **aim)
-    p = Painter(canvas=_Parted(), wait_s=60.0, gl=True, orbit=ORBIT)
+    p = Painter(canvas=_Parted(), wait_s=240.0, gl=True, orbit=ORBIT)
     try:
         framed, _ = _from_her_deck(p, w, facing, **aim)
     finally:
