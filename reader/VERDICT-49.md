@@ -31,7 +31,7 @@ Each agrees on the trunk and on the hash, so the hash moves no line of theirs: t
 Harmless on the trunk. Nothing in the game writes it, and it is not among the input kinds this build knows (`INPUT_KINDS`), so a save that holds one is refused at opening, in words, on both trees, before any replay begins.
 
 ## 5. The files, on the hash merged with be0302cb0 (TRIED, slow in, two workers)
-Still running as this was first pushed; the counts are added when they end.
+Twenty-four files, none failed: 718 passed (the seats, the doors, the director, the people, the replies placed, a ship lost in the replay) and 445 passed (the replay, the saves, the officer, the claude and sail-key doors, the settings, a game begun over another, the boat, between hulls). `tests/test_known_truths.py -k "replay or unseat or stand"`, `tests/test_knowledge.py` and `tests/test_harbour.py` were stopped unfinished when this hash was overtaken by its successor (VERDICT-51).
 
 ## EDGES, older, the same on both trees (hold nothing)
 - The must's first game replayed by its TRANSCRIPT parts on both trees: the order stands the new officer down and the station is left empty.

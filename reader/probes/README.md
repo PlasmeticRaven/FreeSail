@@ -49,5 +49,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p52` | verdict 48: a consort's boat lost | `who.py`, who was in her and where each is after, with and without a named person |
 | `p53` | verdict 49: an `unseat` replayed by the acts | `play.py`, twenty-two small games, a station stood down by each road; `check.py`, each replayed by both roads and opened; `open.py`, opened with no checkpoint; `key.py`, an input of a kind not known |
 | `p54` | verdict 50: the answers by night | `night.py`, the exchange at each distance with a third ship by; `served.py`, what the page's snapshot holds; `day.py`, a day's answer saved and replayed by either build; `more.py`, our own answer, guns alone, the picture's share, a save in the middle; `door.py`, the officer's |
+| `p55` | verdict 51: the same, and the director's own tool | `play3.py`, twelve games more, the order given by the tool; `twice.py`, a game rebuilt by its acts, saved again and replayed; `p53/check.py` reads both |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
