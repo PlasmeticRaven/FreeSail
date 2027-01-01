@@ -445,6 +445,14 @@ Tests: `tests/test_worlds_ships_153.py`, truths 7-1174 and 7-1175.
 |---|---|
 | `cannon = brig.people.find("Mr Cannon")` | `cannon = _mr_cannon(brig)`, which gives the brig's mate that name |
 
+**And five more, of the same kind,** found by running the files that speak of other ships' people. Four tests of `tests/test_company_moved.py` are written round the Fly's master and mate, "Thos. Bradley" and "Obadiah Cannon", drawn for a British cutter from the American list. They give the two those names by hand (`_named_as_written`, called once after the scene is made), and every assertion stands as it was. One test of `tests/test_the_ship_herself.py` reads the whole line of a French merchant brig:
+
+| Old | New |
+|---|---|
+| "... Commanding: Mr Bradley, merchant; " | "... Commanding: Mr Goff, merchant; " |
+
+What it protects, that she is told by her own name and class and not by her file's ship's, is held as it was. All of these want a reader other than the builder.
+
 ## Groups G, H, F and I, the rest: the small things of the second bundle
 
 **517.** Hove to by the director's order, a ship lies so through an order that is not of her sailing (a boat, the people, the port, a signal, a reading of the reckoning), for as long as was said; an order of the helm, the sails or the anchor is instead of it. With a boat of hers away she waits for it past her time, and fills when it is back. Her captain's own reasons for taking her up, and the event a hold is named until, end it as before. At far detail, where she has no boat to send, it is as it was.
