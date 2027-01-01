@@ -335,18 +335,22 @@ def _keeps(thing: Thing, person: Any) -> bool:
     return not home or str(getattr(person, "home", "") or "") == home
 
 
-def of_this_ship(world: Any, thing: Thing) -> bool:
-    """Whether a thing is one this deck may be told of: kept by one of this ship's, or lying
+def of_this_ship(world: Any, thing: Thing, person: Any = None) -> bool:
+    """Whether a thing is one the asker may be told of: kept by one of this ship's, or lying
     in her or nowhere aboard (ashore, in a boat); not one kept by another ship's man nor lying
     in another hull (package 151, carried fault 269: a refusal aboard a consort named the
-    letters in five ships' captains' hands)."""
+    letters in five ships' captains' hands). The `person` who asks knows his OWN ship's things
+    too, wherever he stands: out of her, in her boat or on another's deck, a captain with two
+    letters left in his cabin was told "there is no letter that you know of" (the first reader
+    of 5793781f, its must)."""
     own = str(getattr(getattr(world, "own", None), "id", "") or "")
     if not own:
         return True
+    known = {own, str(getattr(person, "home", "") or own)}
     if thing.keeper:
         home = str(getattr(thing, "keeper_home", "") or "")
-        return not home or home == own
-    return str(thing.hull or own) == own
+        return not home or home in known
+    return str(thing.hull or own) in known
 
 
 def kept_by(world: Any, person: Any) -> list[Thing]:

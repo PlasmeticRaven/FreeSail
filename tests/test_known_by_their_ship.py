@@ -231,3 +231,150 @@ def test_an_older_saves_letters_with_no_ship_written_on_them_stay_as_that_save_h
     assert str(hull.id) not in c.hulls
     assert len([t for t in TH.things_of(c) if t.is_letter and t.keeper == "captain"]) == 2
     assert "\n".join(c.people.describe()).count("letter from the admiral") == before
+
+
+# ---------------------------------------------------------------------------
+# the successor of 5793781f: what its two readers found
+# ---------------------------------------------------------------------------
+
+TWO_OF_OURS = (
+    'aboard: a letter for Rochefort, on the cabin table, sealed: "R."',
+    'aboard: a letter from the consul to the captain, in the hold: "C."',
+)
+
+
+def _two_letters_aboard_us():
+    w = T._made()
+    for words in TWO_OF_OURS:
+        assert w.world_order(words).data.get("result") == "done", words
+    on_deck = w.submit("read the letter").text
+    assert "names two letters" in on_deck, on_deck
+    return w, on_deck.split("): ", 1)[1]
+
+
+def test_out_of_his_ship_in_her_boat_a_captain_still_knows_the_letters_left_in_her():
+    """The first reader's must. Two letters of ours lie aboard, neither in the captain's hand.
+    He goes down into the boat and says `read the letter`: he is told of the two, as on his own
+    deck, and not that "there is no letter that you know of". The question "is it of this ship"
+    was asked of the deck he stood on, which in a boat is the boat."""
+    w, on_deck = _two_letters_aboard_us()
+    went = w.submit("go to the boat")
+    assert went.kind != "order.rejected", went.text
+    said = w.submit("read the letter").text
+    assert "there is no letter that you know of" not in said, said
+    assert "names two letters" in said and said.split("): ", 1)[1] == on_deck, said
+
+
+def test_on_a_visit_to_another_ship_a_captain_still_knows_the_letters_left_in_his_own():
+    """The same aboard the Nancy, gone there in his own boat."""
+    from freesail.world import knowledge
+
+    w, on_deck = _two_letters_aboard_us()
+    assert w.submit("send the boat to the Nancy with the captain").kind != "order.rejected"
+    nancy = str(w.vessels.find("Nancy").id)
+    for _ in range(80):
+        if str(knowledge.players_person(w).hull) == nancy:
+            break
+        w.run(60)
+    assert str(knowledge.players_person(w).hull) == nancy, "he never came aboard the Nancy"
+    said = w.submit("read the letter").text
+    assert "there is no letter that you know of" not in said, said
+    assert "names two letters" in said and said.split("): ", 1)[1] == on_deck, said
+
+
+def test_what_a_man_keeps_goes_with_him_when_he_changes_his_ship():
+    """The first reader's should. Our surgeon, given our captain's letter, is made one of the
+    Lynx's company (`Registry.rehome`, the road a prize master and a player taking command of
+    another ship go by; in the test's hand): the letter is in HIS keeping still, by his new id
+    and his new ship, and the Lynx's list says so. It was kept by nobody he could be found by,
+    and he could not read, open or give it in his new ship."""
+    w, _vessel, hull = two_frigates()
+    sur = w.people.find("the surgeon")
+    assert w.submit("send for the surgeon").kind != "order.rejected"
+    w.run(70)
+    given = w.submit("give the letter to the surgeon")
+    assert given.kind != "order.rejected", given.text
+    w.run(5)
+    letter = next(t for t in TH.things_of(w) if t.is_letter and t.keeper_home == w.players.id)
+    assert TH._keeps(letter, sur)
+    w.registry.rehome(sur, str(hull.id))
+    assert sur.home == hull.id and sur.id != "surgeon"  # told apart from her own surgeon
+    assert TH._keeps(letter, sur) and (letter.keeper, letter.keeper_home) == (sur.id, hull.id)
+    assert not TH._keeps(letter, hull.people.find("the surgeon"))
+    assert "letter from the admiral" in hull.people.keeping_words(sur)
+
+
+def test_a_man_taken_out_of_the_game_empties_his_own_hands_and_no_other_ships():
+    """Held by no test in 5793781f (its second reader). The Lynx's captain is taken out of the
+    game (`People.remove`, as a pilot put off is; in the test's hand): HIS letter is in nobody's
+    keeping, and our captain's is in our captain's. By the post's id both were emptied."""
+    w, _vessel, hull = two_frigates()
+    hull.people.remove(hull.people.captain)
+    kept = [(t.keeper, t.keeper_home) for t in TH.things_of(w) if t.is_letter]
+    assert sorted(kept) == [("", ""), ("captain", str(w.players.id))], kept
+    assert _letter_of(w, w.submit("read the letter")) == str(w.players.id)
+
+
+def test_another_ships_letter_is_not_said_to_be_in_your_keeping_already():
+    """Held by no test in 5793781f. Our captain keeps the one letter there is; aboard the Lynx
+    her captain, who has none, says `take the letter`: he is not told that it "is in your
+    keeping already", and it stays with our captain. By the post's id he was told so, of a
+    letter in another ship's captain's hand."""
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    for words in (LYNX, 'ship "Lynx": order heave to for a watch', OURS):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(125)
+    _vessel, hull = K.station_world(w, "Lynx")
+    for order in ("go to the cabin", "take the letter", "come on deck"):
+        assert w.submit(order).kind != "order.rejected", order
+    w.run(5)
+    assert letters(w) == [("captain", str(w.players.id))]
+    with w.as_hull(hull):
+        said = w.submit("take the letter")
+        w.run(5)
+    assert "is in your keeping already" not in said.text, said.text
+    assert letters(w) == [("captain", str(w.players.id))]
+
+
+def test_a_refusal_for_several_letters_names_this_ships_and_not_a_consorts():
+    """Held by no test in 5793781f (carried fault 269). Two letters of ours lie aboard, in
+    nobody's hand, and the Lynx's captain keeps one of hers: on our deck `read the letter` is
+    refused naming TWO. It named every ship's: three."""
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    for words in (LYNX, 'ship "Lynx": order heave to for a watch', *TWO_OF_OURS, HERS):
+        assert w.world_order(words).data.get("result") == "done", words
+    w.run(125)
+    _vessel, hull = K.station_world(w, "Lynx")
+    with w.as_hull(hull):
+        for order in ("go to the cabin", "take the letter", "come on deck"):
+            assert w.submit(order).kind != "order.rejected", order
+        w.run(5)
+    assert len([t for t in TH.things_of(w) if t.is_letter]) == 3
+    said = w.submit("read the letter").text
+    assert "names two letters" in said and "three" not in said, said
+
+
+def test_the_doubt_of_a_thing_given_to_a_man_asks_which_ships_man():
+    """The sixth asker (the second reader). The director's doubt of where a thing would go
+    looked for its new keeper by his post's id and took the first of any ship. A letter lying
+    ashore at Brest is to be the Lynx's surgeon's, who is ashore at Brest (he and it put there
+    by the test's hand: no order lands a consort's man at a port sixty leagues off): no doubt,
+    for it crosses no water. Taken for OUR surgeon, who is aboard, it "would cross between the ship
+    and Brest"."""
+    from freesail.world import orders as WO
+
+    w, _vessel, hull = two_frigates()
+    hers = hull.people.find("the surgeon")
+    hers.aboard, hers.where, hers.port = False, "shore", "brest"
+    letter = next(t for t in TH.things_of(w) if t.is_letter and t.keeper_home == hull.id)
+    letter.keeper = letter.keeper_home = ""
+    letter.place, letter.port, letter.ashore_at, letter.hull = "shore", "brest", "quay", None
+    assert TH.place_of(w, letter)[:2] == ("shore", "brest")
+    where = {"keeper": hers.id, "keeper_home": str(hers.home)}
+    assert WO._doubt_thing_moved(w, letter, where) is None
+    ours = {"keeper": "surgeon", "keeper_home": str(w.players.id)}
+    assert "would cross between the ship and Brest" in (
+        WO._doubt_thing_moved(w, letter, ours) or ""
+    )
