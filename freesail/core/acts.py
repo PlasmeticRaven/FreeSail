@@ -622,6 +622,17 @@ def _sync(world: Any) -> None:
             _entry(world, name, kind, encode(changed))
 
 
+def settle(world: Any) -> None:
+    """For the door that opens a checkpoint: every station's state that its last act had not yet
+    journaled, journaled now (`saved` wrote it into the save, and not into the checkpoint beside
+    it, where the save was written inside that act, as a stand-down's is). The first tick did it,
+    and an order given before that tick stood ahead of it: a replay by the acts answered it out of
+    the station as it was before it was let go (carried fault 563)."""
+    for hull in list((getattr(world, "hulls", None) or {}).values()) or [world]:
+        if getattr(hull, "station_acts", None) is not None:
+            _sync(hull)
+
+
 def saved(world: Any) -> list[dict[str, Any]]:
     """The acts as a save holds them: the list, and each station's state where it changed
     since it was last journaled (a save written in the middle of an act, as a stand-down's
@@ -720,8 +731,8 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
 def _leave_ended(h: Any, encoded: dict[str, Any], seatings: int) -> None:
     """The leave of a station that was left, or taken by another, in an act of a build that kept it
     otherwise: ended here as there (`AgentState.end_leave`)."""
-    if "agent.leaves" in encoded:
-        return
+    if "agent.leaves" in encoded or "agent.held_over" in encoded:
+        return  # (held over as the game was closed, and had again or ended: as the act has it)
     left = encoded.get("agent.state") == "released"
     if left or getattr(h.agent, "seatings", 0) != seatings:
         h.agent.end_leave()

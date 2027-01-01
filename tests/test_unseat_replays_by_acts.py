@@ -98,6 +98,13 @@ def _the_same_by_both_roads(w: Any, roads: tuple[str, ...] = ()) -> None:
         ], road
         assert copy.log.digest() == w.log.digest(), road
         assert director_seats(copy) == director_seats(w), road
+        if road == replay.BY_ACTS:
+            # the acts' record whole and in its order, those given early among them: a game
+            # loaded so and saved again keeps them (the door's reader's should, VERDICT-59).
+            # (By the transcript the acts are made anew, and the record differs from the
+            # play's in where a station's count of inputs at its start is written: the
+            # trunk's, and none of this.)
+            assert copy.save()["station_acts"] == data["station_acts"], road
 
 
 @pytest.mark.parametrize("source", ["the owner", "the director"])
@@ -163,3 +170,56 @@ def test_an_unseat_by_the_directors_own_tool_replays_to_the_play_by_both_roads(t
     assert kinds.index("agent.stopped") < last_order  # as the play wrote them
     g.driver.tick(120)
     _the_same_by_both_roads(w)
+
+
+def test_the_same_officer_unseated_twice_in_one_turn_replays_to_the_play_by_both_roads(tmp_path):
+    """The view's reader's edge (VERDICT-51), the trunk's own: the director gives the same
+    `unseat` twice in one turn. The first stands the officer down; the second is refused, "The
+    director holds no seat at ...", and says no more: nobody is there. The acts' record keeps the
+    officer's release where its state was next written, after the second order, and the replay
+    by the acts gave the second order to a station still held: a sentence more, that it was
+    seated by the owner."""
+    g, officer = _an_officer_under_a_seat(tmp_path)
+    w = g.world
+    D.set_brief(w, "quiet-passage", source="the test")
+    order = call("world_order", text="unseat: officer, he has seen enough")
+    seat_director(w, Fake([reply("", order, order)], when_done=Reply()))
+    for _ in range(8):
+        if officer.agent.released:
+            break
+        g.driver.tick(60)
+    assert officer.agent.released and not director_seats(w)
+    refused = [x.text for x in w.log.all() if "holds no seat" in x.text]
+    assert len(refused) == 1 and "seated by the owner" not in refused[0], refused
+    g.driver.tick(120)
+    _the_same_by_both_roads(w)
+
+
+def _asked(w: Any, source: str = "world_order") -> list[str]:
+    return replay._unseated_by(w, {source: "unseat: officer, the watch is relieved"})
+
+
+def test_the_stations_an_unseat_stands_down_are_those_its_own_model_holds_now(tmp_path):
+    """The condition part by part (the view's reader: two parts were held by no test, and no
+    play reaches them by themselves). Named: a station its seat's own model holds. Not named:
+    a seat nobody has filled; a station another model holds, seated by hand with no seat; a
+    station already released; and any input that is no `unseat`."""
+    g = _a_seat_held(tmp_path)
+    w = g.world
+    assert _asked(w) == []  # nobody at it
+    _takes_the_station(g, ANOTHER)  # by hand: no seat is held for that model
+    assert director_seats(w)[KEY].get("admitted") is None
+    assert not w.agents[OFFICER].agent.released and _asked(w) == []  # whatever the model
+
+
+def test_a_station_already_released_is_not_stood_down_by_an_unseat(tmp_path):
+    g, officer = _an_officer_under_a_seat(tmp_path)
+    w = g.world
+    for source in ("world_order", "director_order", "after_last_word"):
+        assert _asked(w, source) == [OFFICER]
+    assert replay._unseated_by(w, {"world_order": "seat: x as officer for 2 samples"}) == []
+    assert replay._unseated_by(w, {"order": "unseat: officer"}) == []
+    with g.driver.lock:
+        officer.stand_down("the watch is over", by="the captain")
+    assert officer.agent.released and KEY in director_seats(w)  # before the minute's look
+    assert _asked(w) == []
