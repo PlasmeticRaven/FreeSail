@@ -1,0 +1,36 @@
+diff --git a/freesail/agents/tools.py b/freesail/agents/tools.py
+index da570bb4c..63bc58015 100644
+--- a/freesail/agents/tools.py
++++ b/freesail/agents/tools.py
+@@ -1118,7 +1118,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
+ CRIED_WITHIN_S = 1800  # a cry, or a cast of the lead, is of the danger there for so long
+ LAND_NEAR_M, SAIL_NEAR_M = 1852.0, 926.0  # a mile, and five cables
+ # lines that wake an officer standing by, and are no danger to go past a captain's no for
+-_NO_DANGER = frozenset({"ship.lifting", "evolution.failed"})
++_NO_DANGER = frozenset({"ship.lifting", "evolution.failed", "agent.hail"})
+ 
+ 
+ def danger_there(world: World, holder: Any) -> str:
+diff --git a/freesail/world/leave.py b/freesail/world/leave.py
+index b74071c41..9cf34a222 100644
+--- a/freesail/world/leave.py
++++ b/freesail/world/leave.py
+@@ -1265,12 +1265,18 @@ def orders_asked(ship: Any, vocab: Any, words: str) -> list[str]:
+     return list(dict.fromkeys(x for x in (named_in(ship, vocab, p) for p in parts) if x))
+ 
+ 
++# two orders for one thing: a no to either is a no to both
++_ONE_ACT = (frozenset({"come to an anchor", "let go the anchor"}),)
++
++
+ @_remembered
+ def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
+     """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
+     told, order = _read(ship, vocab, no), _read(ship, vocab, text)
+     if told is None or order is None:
+         return f"{_folded(_plain(text))} ".startswith(f"{_folded(_plain(no))} ")
++    if any(order.verb in act and told.verb in act for act in _ONE_ACT):
++        return True  # one thing done by either order
+     if not _same(_on_the_tack_told(order, told), told):
+         return False
+     return _one_thing(ship, order, told) or bool(_gear(ship, text) & _gear(ship, no))
