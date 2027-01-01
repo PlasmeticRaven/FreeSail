@@ -523,8 +523,10 @@ TOW_LINE_M = 36.0
 TOW_ERRAND = "towing"
 
 
-def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
-    """`tow her with the boat [to <the point or bearing>]` from the ship, in a calm or an air
+def tow_with_boat(world: Any, ship_hull: Any, rest: str = "", words: str = "") -> str:
+    """`tow her with the boat [to <the point or bearing>]` from the ship, or with a boat of hers
+    by her name (`words`, as `go to the long-boat` reads one; she sent "the boat" whatever was
+    said, or took the name for a bearing), in a calm or an air
     too light to steer by: the boat manned and made a hull of the world (`man_boat`) with the
     tow-line, her oars out and giving way, holding her station a line's length ahead on the
     bearing (ahead when none is said, as the kedge is laid ahead); the force on the ship is
@@ -554,13 +556,16 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
         raise OrderError(
             "She is aground: the tide floats her or the kedge hauls her off; the boat cannot."
         )
-    spec = boat_named(ship_hull, "")
+    spec = boat_named(ship_hull, words)
+    if spec is None and words:
+        hers = ", ".join(b.name for b in getattr(ship_hull.ship.spec, "boats", None) or [])
+        raise OrderError(f"No boat of hers answers to {words!r}; her boats: {hers}.")
     sea = _sea_swamps(world, spec) if spec is not None and getattr(spec, "file", None) else ""
     if sea:
         raise OrderError(
             f"{_cap(spec.name)} cannot work in this sea ({sea}); wait for it to go down."
         )
-    hull, _text = man_boat(world, ship_hull, "", by="for the tow")
+    hull, _text = man_boat(world, ship_hull, words, by="for the tow")
     oars = _oars(hull)
     oars.out, oars.manned, oars.stroke = True, oars.number, FULL_STROKE
     oars.pulling_for = {
