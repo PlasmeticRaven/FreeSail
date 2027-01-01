@@ -125,8 +125,11 @@ def test_the_word_is_the_briefs_last_line_and_new_with_each_brief(s):
     # draws never repeat was a claim of chance: of some three and a half million words two of
     # 200 are the same about once in 175 runs, and were on 1 January 2027; carried fault 562.
     # That a brief's word differs from the one before it is shown above, of the two briefs.)
+    # (more than 190 of the 200 differ: the door's reader's should on 561d60071, which tried it
+    # green 300 times of 300 with the game's words and red 300 of 300 with a store of twenty, so
+    # that a store of words shrunk is still seen, as the old test saw it)
     words = [kept.new_word() for _ in range(200)]
-    assert all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words) and len(set(words)) > 1
+    assert all(re.fullmatch(r"[a-z]+ [a-z]+ \d{3}", w) for w in words) and len(set(words)) > 190
 
 
 def _at_the_watchers(s: Seated, args: dict[str, Any]) -> None:
