@@ -892,10 +892,17 @@ class People:
         those in her come aboard there, said to that deck with what became of their ship. Who
         commands a boat of a ship that is gone is the owner's first check, and not built here;
         a boat of hers away to the shore, or to a ship gone too: one line, not built."""
-        from freesail.world.movement import hull_of, put_aboard
+        from freesail.world.movement import boat_without_her_ship, hull_of, put_aboard
 
         world = self.world
         state = getattr(getattr(world, "dealings", None), "boat", None)
+        if state is not None and state.away and state.hull:
+            # manned and away as a hull of her own: she is a boat of no ship from here, and
+            # whoever is senior in her has her (carried fault 584)
+            name = str(getattr(getattr(world, "ship", None), "name", "") or "ship")
+            extra = getattr(getattr(world, "ship", None), "extra", None) or {}
+            boat_without_her_ship(world, world, name, bool(extra.get("foundered")))
+            return
         if state is None or not state.away or state.errand != "to_ship":
             return
         target = hull_of(world, state.to_hull)

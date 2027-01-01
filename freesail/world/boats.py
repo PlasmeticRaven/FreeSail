@@ -699,7 +699,11 @@ def tick_boat(world: Any) -> None:
         oars.stroke = 0.0
         return
     bearing, distance = _bearing_to(hull, target)
-    if mark.get("alongside") and ship_hull is not None and distance <= ALONGSIDE_M:
+    if (
+        mark.get("alongside")
+        and distance <= ALONGSIDE_M
+        and (ship_hull is not None or mark.get("board"))
+    ):
         other = (getattr(world, "hulls", None) or {}).get(str(mark.get("hull") or ""))
         if mark.get("board") and other is not None and other is not ship_hull:
             board_from_boat(world, hull, other)  # another ship: aboard her as visitors
@@ -813,9 +817,18 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     62): she pulls for that ship and, alongside her, whoever is in her but her crew goes
     aboard her as a visitor, the boat lying on her oars alongside for his coming back."""
     ship_hull = ship_of(world, hull)
-    if ship_hull is None:
-        raise OrderError("She is no ship's boat: there is nothing to come alongside of.")
     other = _other_ship(world, hull, ship_hull, words)
+    if ship_hull is None and other is None:
+        # a boat whose ship is gone (carried fault 584) comes alongside a ship that is named
+        from freesail.world.movement import late_ship
+
+        late = late_ship(world, hull)[1]
+        if late:
+            raise OrderError(
+                f"The {late} is gone: there is no ship of hers to come alongside. Say 'come "
+                "alongside the <ship>' for a ship in sight, or 'pull for the quay'."
+            )
+        raise OrderError("She is no ship's boat: there is nothing to come alongside of.")
     target = other if other is not None else ship_hull
     _bearing, distance = _bearing_distance(hull, target)
     if distance is not None and distance <= ALONGSIDE_M:
@@ -901,7 +914,7 @@ def _other_ship(world: Any, hull: Any, ship_hull: Any, words: str) -> Any:
         raise OrderError(str(e).rstrip(".") + ".") from None
     if other is root:
         other = root.players
-    if other is ship_hull or str(getattr(other, "id", "")) == str(ship_hull.id):
+    if other is ship_hull or str(getattr(other, "id", "")) == str(getattr(ship_hull, "id", None)):
         return None
     if is_boat(other):
         raise OrderError(f"{_cap(hull_name_of(other))} is a boat; there is no going aboard her.")
