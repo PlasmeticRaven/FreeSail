@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 21:24 UTC (NUDGE 1056 IS TO YOU: the tow's 0e22967ce is taken and with the play reader on its delta (the millimetre stays with that one reader); THE NIGHT BUNDLE PASSES THE DOOR's READER on your join dc3c85045 and is whole: it rides the stage cut when stage 23 has merged. NUDGE 1055: the 27 long days pass on 5effe8227 and on 578.) Nudge number: 1056.
+Latest note: 2027-01-01, 21:37 UTC (NUDGE 1057 IS TO YOU AND 578's BUILDER: 578's cce64f081 PASSES the chart's reader, both moved pins by name; it waits only for my second runner, then rides the next stage with your night bundle; fault 665 is numbered from its should (a far ship hove to drifts a mile an hour to leeward in a flat calm): yours, later. NUDGE 1056: the tow with the play reader; the night bundle whole.) Nudge number: 1057.
