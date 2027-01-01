@@ -2378,7 +2378,9 @@ def test_the_scenarios_plan_of_its_stations_and_the_other_captains_are_in_the_st
     assert game["chosen"]["plan"] == {} and game["captains"] == []
 
 
-def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(port, client):
+def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(
+    port, client, monkeypatch
+):
     """Carried fault 636 (player A, reading the boats' bundle): `game.captains` in the harbour's
     answer named every ship with a captain of her own by her true name, and the page drew a
     row for each: an enemy the lookout had only as "a cutter" among them. The player's tender
@@ -2389,6 +2391,13 @@ def test_the_harbours_list_of_captains_names_only_ships_the_deck_knows_by_name(p
     with port.driver.lock:
         port.driver.world.run(120)
     assert client.get("/api/harbour/state").json()["game"]["captains"] == ["Raven"]
+    # The opening's rule (a ship of the player's own nation, before anything is looked at) is
+    # the opening's only: once the clock has run, the deck's having her name is the whole of it.
+    from freesail.world import lookout
+
+    with monkeypatch.context() as m:
+        m.setattr(lookout, "name_had", lambda *a, **k: False)
+        assert client.get("/api/harbour/state").json()["game"]["captains"] == []
     again = {"scenario": "data/scenarios/first-action.yaml", "lose_unsaved": True}
     r = client.post("/api/harbour/start", json=again)
     assert r.status_code == 200, r.text
