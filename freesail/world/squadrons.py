@@ -1832,7 +1832,7 @@ def _wind_from_at(world: Any, pos: Position) -> float:
         and getattr(world, "weather", None) is None
         and getattr(world, "origin", None)
     ):
-        plane = world.plane_of(pos) if hasattr(world, "plane_of") else None
+        plane = world.weather_plane(pos) if hasattr(world, "weather_plane") else None
         if plane is not None:
             direction, _ = systems.surface_wind_at(plane[0] / 1000.0, plane[1] / 1000.0)
             return math.degrees(direction) % 360.0
