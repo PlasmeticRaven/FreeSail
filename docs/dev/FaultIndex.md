@@ -7,13 +7,13 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 117 | 93 | 51 | 35 | 135 |  | 431 |
-| IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
+| IN HAND | 42 | 5 |  | 1 | 1 | 2 | 51 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 185 | 100 | 51 | 38 | 137 | 115 | 626 |
+| **All** | 186 | 100 | 51 | 38 | 137 | 115 | 627 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -663,6 +663,7 @@
 | 624 | another ship's person aboard a ship that sank is set dead but not by the death's road (muster, station, command) | OPEN | package 151 (after 222's successor) | 8b |  | entry says (numbered by the lead, 1 January; package 151's builder, of its own piece) |
 | 625 | the line said at a save's opening about the guns names every crewed ship | OPEN | the ships session (may ride its next bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's; found beside nudge 976's must) |
 | 626 | seven port tracks pass within the game's striking distance of a danger, and the tracks' test does not see them | OPEN | the chart session (with its tracks' bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's; the chart's reader's VERDICT-38) |
+| 627 | GRAVE: a model that leaves again after a yes is seated by that yes, unasked | IN HAND | package 152 (above its small thing; two readers) | 8b |  | entry says (numbered 1 January 2027; found by package 152 in play) |
 
 ## List 1: open, with nobody
 
