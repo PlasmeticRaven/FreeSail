@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 98 | 78 | 51 | 35 | 133 |  | 395 |
+| OPEN | 100 | 78 | 51 | 35 | 133 |  | 397 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 166 | 85 | 51 | 38 | 135 | 115 | 590 |
+| **All** | 168 | 85 | 51 | 38 | 135 | 115 | 592 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -627,6 +627,8 @@
 | 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
 | 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
 | 590 | the pilot puts her aground bringing her in at Rochefort, wind WNW (both trees) | OPEN | the chart session (the cause first) | 8b |  | entry says (numbered by the lead, 1 January; player B, by play, both trees) |
+| 591 | the same order twice at one tick, done then refused, loses its seat in a replay (outcomes kept by tick and order) | OPEN | package 148 (in the long line's successor) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader; the trunk's root) |
+| 592 | a refused `seat:` replays with another reason (the log's digest differs) | OPEN | package 148 (with 591 if of the same lines) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader, on the trunk) |
 
 ## List 1: open, with nobody
 
