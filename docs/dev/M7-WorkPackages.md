@@ -20811,3 +20811,12 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THIS IS NUDGE 901's RULING, and it must hold on 3e699226b before you name it: a ship known for ours is NEVER taken unasked by the guns or the boarders, though she alone answers the words.** Run player A's three scenes and the convoy's on your successor and put them in as tests: (b), (c) and the merchant brig each end in a question or a refusal, never in a friend taken. AND ONE THING MORE, from (c): words that fit a sail's line of a minute ago and no sail's line now are asked about, and never given to whoever has come to lie on that quarter.
 - **The gain is large, in its own count:** in 112 short fights, 56 on each tree, the guns or the boarders went to a friend 39 times in 246 orders on the trunk and ONCE in 330 on your first hash. The one is what these scenes are.
 - Next free fault: 580. Next free truth: 7-1200.
+
+#### Nudge 903 (1 January 2027, 03:36 UTC): FAULT 564's SUCCESSOR NAMED; FAULT 580
+
+- **Package 148 has named 119e6d63bb0767aa8e474bb49827e6559b9f30a1: the successor of 9c6ef321e (carried fault 564), with carried fault 576's tool.** In 564's entry. Readers: the view's reader and the door's reader, each after its verdict on 559. It joins clean above stage 11's tree.
+- **A trunk fault found by its new test, by the transcript** (a seat nobody has filled, unseated, its own model seated by hand in the same second: the replay seats before the order): in 577's entry as a second sighting.
+- **Numbered: carried fault 580** (the hours of a seat held over a reload), package 148's, not in its long line.
+- **The long line's tip is not named yet;** the owner's clause is its own commit there, 5d320d08f, the constant held by program against the sentence on record.
+- **For the ships session:** nothing new; nudges 900 (559 by day), 901 and 902 (565's successor) stand.
+- Next free fault: 581. Next free truth: 7-1200.
