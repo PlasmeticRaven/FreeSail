@@ -251,7 +251,9 @@ def test_scud_reads_her_head_and_her_way_and_names_what_lets_her_pay_off(shape_f
 
 def test_a_ship_with_no_head_yards_is_not_told_to_box_her_off(shape_file):
     """The lead's nudge 306: two minutes in irons or aback, kept full and by, a ship with no head
-    yards is told what serves her. Under her mizen alone in 35 knots, the taking in of it; old:
+    yards is told what serves her. Under her mizen alone in 35 knots, the taking in of it. She is
+    put in irons here: kept two points freer with her foremost lateen in (package 90, A8), she holds
+    three knots under her mizen and does not come there of herself, as she did. Old:
     "Two minutes in irons, going astern, and she will not pay off: box her off!" and at once "Could
     not box her off: She has no head yards to brace abox. ..."."""
     world = _from(_settle(shape_file, 35.0))
@@ -261,6 +263,9 @@ def test_a_ship_with_no_head_yards_is_not_told_to_box_her_off(shape_file):
     for order in ("take in the mainsail", "take in the foresail"):
         world.submit(order)
         world.run(300)
+    assert units.ms_to_knots(world.ship.dyn.u) > 2.0
+    world.ship.dyn.heading = units.wrap_2pi(world.wind.direction_from + units.deg_to_rad(10.0))
+    world.ship.dyn.u = -units.knots_to_ms(1.5)
     for _ in range(1200):
         world.tick()
         said = [e.text for e in world.log.all()[n0:] if e.kind == "helm.box_off"]
@@ -611,9 +616,9 @@ def test_xebec_4_storm_staysails_refused_names_her_sail_room_and_the_shift_that_
     small mainsail bent and furled in the mainsail's place, and set at the next order; the refusal
     after it names the next. Before: "She carries no storm staysails in her sail room.", refused
     four times in her gale day with her small lateens lying unbent in it."""
-    from tests.test_shorten_sail_refusal import _in_the_gale
+    from tests.test_shorten_sail_refusal import _under_her_last_lateen
 
-    world, _refused = _in_the_gale(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
+    world, _refused = _under_her_last_lateen(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
     ship = world.ship
     # "each to be bent", where 96ecd130 said "each bent" of spares in the sail room (the
     # follow-up's own reader, its finding 7)
@@ -666,24 +671,17 @@ def test_38_7_heave_to_and_lie_a_try_with_nothing_set_name_scud(tmp_path):
 def test_38_7_her_storm_canvas_is_called_by_its_name_and_its_set_names_the_shift(tmp_path):
     """Her storm canvas (`xebec_storm_doc`): "the small lateens" is understood, and "the lateens"
     (a file group's sails alike but for their masts, called by that name's plural:
-    `resolve._plural_of_alike`); `set` of a small lateen, or of them all, unbent with its large one
-    bent in its place, says so and names the shift that serves (`verbs._bent_in_its_place`,
-    `verbs._all_in_place`). Before: "There is no such part as the small lateens in this ship", the
-    same of "the lateens", and "... is unbent; there is no sail on the yard. Bend one first" three
-    times in one line, where `bend` is refused."""
+    `resolve._plural_of_alike`); `set` of a small lateen, unbent with its large one bent in its
+    place, says so and names the shift that serves (`verbs._bent_in_its_place`). Given them all,
+    `set` shifts them one at a time and sets them (package 90, A8; refused until then, "None of them
+    is bent: her sail room holds ..."). Before: "There is no such part as the small lateens in this
+    ship", the same of "the lateens", and "... is unbent; there is no sail on the yard. Bend one
+    first" three times in one line, where `bend` is refused."""
     path = write_ship(xebec_storm_doc(), tmp_path, "xebec-storm")
     world = make_world(7, str(path), _scenario(15))
     for order in ("set plain sail",):
         world.submit(order)
     world.run(900)
-    held = (
-        "None of them is bent: her sail room holds the small foresail, the small mainsail and the "
-        "small mizen, each to be bent in its large one's place: 'shift the mainsail for the "
-        "small mainsail' shifts it."
-    )
-    for order in ("set the storm canvas", "set the small lateens"):
-        reply = world.submit(order)
-        assert reply.text == f"Order not carried out ('{order}'): {held}", reply.text
     one = world.submit("set the small mainsail").text
     # both sails by her own names, as the order names them; 96ecd130 said "The main small lateen
     # is unbent, in the sail room, with the main lateen bent in its place; ..." (the follow-up's
@@ -694,51 +692,53 @@ def test_38_7_her_storm_canvas_is_called_by_its_name_and_its_set_names_the_shift
         "mainsail' shifts it."
     ), one
     assert world.submit("take in the lateens").kind == "order.accepted"
+    for order in ("set the storm canvas", "set the small lateens"):
+        world = make_world(7, str(path), _scenario(15))
+        world.submit("set plain sail")
+        world.run(900)
+        assert world.submit(order).kind == "order.accepted"
+        world.run(4200)
+        up = {sid for sid, sl in world.ship.sails.items() if sl.is_set}
+        assert up == {"fore.small_lateen", "main.small_lateen", "mizzen.small_lateen"}, order
 
 
 @pytest.mark.parametrize("which", ["foresail", "mainsail"])
 def test_38_7_a_lateen_is_shifted_in_its_own_words(tmp_path, which):
     """A whole lateen shifted (`ShiftScript`): brailed up, its yard lowered on deck, unbent and the
     new one bent there and set, in those words, never "Aloft topmen; lay out, furl and unbend",
-    "Clewed up" or "Swayed aloft". Her foremost shifted by the wind with no head sail set, the
-    first line names the order that keeps her full while it is shifted (`_keep_her_away`), which
-    given next is carried out: on her trader in 15 kn, without it, she came up and was taken aback
-    with 1.45 kn of sternway; with it, 4.0 kn and 90 degrees off. Her mainsail shifted, a lateen
-    set before it, no such line: she holds her course. Her shape here is not taken aback either
-    way (its "no aback" holds whatever the line says, as the follow-up's reader found); what is
-    proved of the line is its words and that the order it names is taken."""
+    "Clewed up" or "Swayed aloft". Her foremost shifted by the wind, her mizen is brailed up with
+    it and set again after, and the first line says so (package 90, A8). Old: it named 'bear away
+    two points', to keep her full while it is shifted; in 25 knots and over she went astern for
+    twelve to twenty minutes whether it was given or not. Her mainsail shifted, a lateen set before
+    it, no such line: she holds her course."""
     from tests.test_polacre import _settled
 
     world = _settled(str(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm")), 15.0)
     n0 = len(world.log.all())
     assert world.submit(f"shift the {which} for the small {which}").kind == "order.accepted"
-    keep = ""
-    if which == "foresail":
-        keep = (
-            " With the foresail off she has no sail before her mainsail: 'bear away two points' "
-            "keeps her full while it is shifted, or she may come up and be taken aback."
-        )
-        assert world.submit("bear away two points").kind == "helm.order"
-    world.run(1200)
+    keep = " Brail up the mizen with it, or her head comes up." if which == "foresail" else ""
+    world.run(1500)
     said = [e.text for e in world.log.all()[n0:] if e.kind.startswith(("evolution", "sail."))]
     first = f"Stand by to shift the {which}! Brail it up and lower the yard on deck; unbend there."
     assert said[0] == first + keep, said[0]
     assert f"Brailed up the {which} to shift it." in said
     assert f"Lowered the yard on deck and unbent the {which}." in said
     assert f"Set the small {which} in the {which}'s place." in said
+    again = ["Brailed up the mizen." in said, "Set the mizen again." in said]
+    assert again == [which == "foresail"] * 2, said
     assert not [t for t in said if "Aloft topmen" in t or "Clewed up" in t or "Swayed aloft" in t]
     assert not [e for e in world.log.all()[n0:] if e.kind == "ship.aback"]
 
 
 def test_38_7_the_gales_road_offers_her_storm_canvas_at_her_last_lateen(tmp_path):
-    """The gale's road (`test_shorten_sail_refusal._in_the_gale`): her main and mizen lateens taken
-    in, the refusal at her last offers the storm canvas she carries, and the shift it names is
-    carried out next (`storm._storm_canvas_offered`); it ends with her last lateen's own order, as
-    before. Before, the road led her to bare poles and never offered her small lateens."""
+    """Her main and mizen lateens taken in by name (the gale's own road led so before A8), the
+    refusal at her last offers the storm canvas she carries, and the shift it names is carried out
+    next (`storm._storm_canvas_offered`); it ends with her last lateen's own order, as before.
+    Before, the road led her to bare poles and never offered her small lateens."""
     from freesail.ship.parts import SailState
-    from tests.test_shorten_sail_refusal import _in_the_gale
+    from tests.test_shorten_sail_refusal import _under_her_last_lateen
 
-    world, refused = _in_the_gale(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
+    world, refused = _under_her_last_lateen(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
     assert refused == (
         "Order not carried out ('reduce sail'): Could not shorten sail: the fore lateen is the "
         "last sail she has set, and 'shorten sail' leaves it on her; her sail room holds the small "
@@ -784,16 +784,25 @@ def test_reader_2_2_a_shift_in_hand_is_never_named_again(tmp_path):
     for the small one given and in hand, `set the storm staysails` names the next. Before, it named
     the same shift again, which given again failed: "Could not shift the mainsail: The mainsail is
     unbent; there is nothing to shift."."""
-    from tests.test_shorten_sail_refusal import _in_the_gale
+    from tests.test_shorten_sail_refusal import _under_her_last_lateen
 
-    world, _refused = _in_the_gale(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
+    world, _refused = _under_her_last_lateen(write_ship(xebec_storm_doc(), tmp_path, "xebec-storm"))
     assert world.submit("shift the mainsail for the small mainsail").kind == "order.accepted"
     world.run(20)
-    for order in ("set the storm staysails", "set the small mainsail", "set the storm canvas"):
+    for order in ("set the storm staysails", "set the small mainsail"):
         said = world.submit(order).text
         assert "shift the mainsail for the small mainsail" not in said, (order, said)
     named = world.submit("set the storm staysails").text
     assert named.endswith("'shift the foresail for the small foresail' shifts it."), named
+    # the whole of it set by one order, refused till A8: the two others follow, and the one in hand,
+    # which was to be left furled as her mainsail was, is set when it is bent
+    assert world.submit("set the storm canvas").kind != "order.rejected"
+    world.run(1200)
+    assert world.ship.sails["main.small_lateen"].is_set and world.ship.sails["fore.lateen"].is_set
+    world.run(3600)
+    assert all(
+        world.ship.sails[f"{mast}.small_lateen"].is_set for mast in ("fore", "main", "mizzen")
+    )
 
 
 def test_reader_2_3_the_luggers_named_shift_is_carried_out():

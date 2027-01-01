@@ -86,6 +86,18 @@ def _in_the_gale(path: Path | str, kn: float = 35.0):
     return world, None
 
 
+def _under_her_last_lateen(path: Path | str, kn: float = 35.0):
+    """A ship of whole lateens in a gale with her main lateen and her mizen taken in by name, and
+    what `reduce sail` answers at her last. Its own road there led so until it shifted her small
+    ones first (package 90, A8)."""
+    world = _under_plain_sail(path)
+    _blow(world, kn)
+    for order in ("take in the mainsail", "take in the mizen"):
+        assert world.submit(order).kind == "order.accepted"
+        world.run(300)
+    return world, world.submit("reduce sail").text
+
+
 def _carried_out(world, order: str, most: int = 900) -> int:
     """Gives the order and runs her till no work is left on her sails: its seconds."""
     result = world.submit(order)

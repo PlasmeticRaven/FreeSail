@@ -361,7 +361,8 @@ def small_lateen_lines(ship: Ship) -> list[str]:
     (`scripts.ShiftScript.holds`), so that she is never under none.
 
     Nothing where her mainsail is in already: that was her first step, and the next lateen comes
-    in."""
+    in. And nothing where no other sail stands, or is being shifted, to keep her while these are:
+    under her foresail alone she would lie bare for the twenty minutes of its shift."""
     busy = _in_hand(ship)
     suit = [(large, small) for large, small in suit_of_small_lateens(ship) if large.id not in busy]
     suit = [(large, small) for large, small in suit if standing(large)]
@@ -372,6 +373,10 @@ def small_lateen_lines(ship: Ship) -> list[str]:
     if suit[0][0] is main:
         suit = suit[:1]
     elif main.state is not SailState.UNBENT and not _being_shifted(ship, main):
+        return []
+    shifted = {large.id for large, _ in suit}
+    stays = any(standing(sl) for sl in ship.sails.values() if sl.id not in shifted)
+    if not stays and not _being_shifted(ship, main):
         return []
     return [f"shift the {_name(ship, large)} for the {_name(ship, sm)}" for large, sm in suit]
 

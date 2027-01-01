@@ -439,6 +439,8 @@ def _sail_evolution(
             sails, bend_for = [old for old, _ in suit], {old.id: new.id for old, new in suit}
     elif verb == "set":
         suit = _shifted_to_be_set(ship, sails)
+        if len(sails) > 1:
+            _set_when_shifted(ship, {sl.id for sl in sails})
         bend_for = {old.id: new.id for old, new in suit}
         sails = [old for old, _ in suit] + [sl for sl in sails if sl.id not in bend_for.values()]
     started: list[dict[str, Any]] = []
@@ -676,6 +678,17 @@ def _a_suit_for_another(ship: Ship, named: list[Sail], wanted: str) -> list[tupl
             continue
         return _in_their_turn([p for p in pairs if asked & {p[0].id, p[1].id}])
     return []
+
+
+def _set_when_shifted(ship: Ship, wanted: set[str]) -> None:
+    """Sails ordered set that are being bent in another's place now, and were to be left furled as
+    that other was: set when they are bent (package 90, A8), so that the next shift does not find
+    her under none."""
+    runner = ship.extra.get("evolutions")
+    for inst in getattr(runner, "instances", None) or ():
+        if inst.evo.id == scripts.SHIFT_SAIL and inst.params.get("for") in wanted:
+            for params in (inst.params, getattr(inst.script, "params", {})):
+                params[scripts.AND_SET] = True
 
 
 def _shifted_to_be_set(ship: Ship, sails: list[Sail]) -> list[tuple[Sail, Sail]]:

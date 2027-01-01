@@ -305,7 +305,10 @@ def _full_and_by(name: str, kn: float):
 def test_x9_short_of_a_sail_of_her_plain_sail_she_is_a_six_point_ship():
     """Her closer point is her whole suit's: the xebec's shape with any one of her three lateens
     in, and the tartane with her jib in or a small jib in its place, lie at six points. Under her
-    suit of small lateens alone the xebec keeps her own."""
+    suit of small lateens alone the xebec keeps her own. With her foremost in, and nothing before
+    her after lateens to hold her head off, she is kept two points freer yet (package 90, A8; six
+    points too before it: in 20 and 35 knots she went astern for as long as it was off her, and she
+    goes ahead at two knots and three)."""
     ship = ship_from_dict(xebec_shape_doc(), "xebec-shape")
     lateens = [ship.sails[sid] for sid in ship.groups["plain sail"]]
     for sail in lateens:
@@ -313,7 +316,8 @@ def test_x9_short_of_a_sail_of_her_plain_sail_she_is_a_six_point_ship():
     assert _degrees(ship) == pytest.approx(56.25)
     for sail in lateens:
         sail.state = SailState.FURLED
-        assert _degrees(ship) == pytest.approx(67.5), sail.id
+        foremost = sail is max(lateens, key=lambda sl: sl.x_m)
+        assert _degrees(ship) == pytest.approx(90.0 if foremost else 67.5), sail.id
         sail.state = SailState.SET
 
     ship = load_ship("data/ships/tartane.yaml")
@@ -332,8 +336,11 @@ def test_x9_short_of_a_sail_of_her_plain_sail_she_is_a_six_point_ship():
     for sl in ship.sails.values():
         sl.state = SailState.SET if sl in suit else SailState.FURLED
     assert _degrees(ship) == pytest.approx(56.25)
-    suit[0].state = SailState.FURLED
-    assert _degrees(ship) == pytest.approx(67.5)
+    for sail in suit:
+        sail.state = SailState.FURLED
+        foremost = sail is max(suit, key=lambda sl: sl.x_m)
+        assert _degrees(ship) == pytest.approx(90.0 if foremost else 67.5), sail.id
+        sail.state = SailState.SET
 
 
 @pytest.mark.parametrize("order", ["take in the jib", "shift the jib for the storm jib"])
