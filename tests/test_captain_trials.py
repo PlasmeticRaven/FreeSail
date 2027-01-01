@@ -413,7 +413,10 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # package 90's X-9 (b93e4b04) on that tree: 1594, with one line in, at 55632, "Two minutes going
 # astern and she has not paid off: 'box her off' fills her.", the order her captain gives two
 # minutes after; every other line the same
-TRIAL_STATION_LEE_SHORE_LINES = 1594
+# carried fault 571: 1596, with two lines in, at 53408 and 57112: boxed off, she is given the
+# course her captain shaped while she waited for it, "W by S (255°) lies too near the wind to be
+# laid; she is kept full and by", as she was lying already; every other line of her day the same
+TRIAL_STATION_LEE_SHORE_LINES = 1596
 
 
 @pytest.fixture(scope="module")

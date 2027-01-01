@@ -4,7 +4,7 @@
 last course. On the trunk, apart from standard case 7's; either merges without the other.
 Code: `freesail/orders/navigation.py` (`course_laid_meanwhile`, `belay_for_a_later_course`, `give_judged_course`, `let_go_held_course`, `manoeuvre_ordered`,
 `last_course_given`, `point_by_rule`, `hold_behind_work`, `keep_course_pending`, `watch_the_stern`), called from `orders/verbs.py`, `orders/ground_tackle.py` and `evolutions/runner.py`;
-`TackScript._to_the_course` and `CourseToSteer.heading` in `evolutions/scripts.py`. Tests: `tests/test_queued_wear.py`, fifty-eight, and one in `tests/test_ships.py`.*
+`TackScript._to_the_course` and `CourseToSteer.heading` in `evolutions/scripts.py`. Tests: `tests/test_queued_wear.py`, sixty-four, and one in `tests/test_ships.py`.*
 
 ## The rule, in three sentences
 
@@ -242,6 +242,7 @@ In that scene the two still pass on opposite courses eleven hundred metres apart
 | 7-888 b, a man of war with no colours | she is in doubt, is hailed, answers, and nobody fires | hailed at 1500 | 4800, in the same words. The Amethyst, wearing for her, is given a course led for a ship under way. It was lost, and is hers now. The player's frigate carries no sail and loses her way meanwhile, so that the Amethyst passes 600 m off and lays her course again at the glass. The scene runs an hour and a half for an hour |
 | 7-519, Bona at seed 7 with all hands called | her book anchors her once, by the lead, never aground | within the mile at 211,884; let go at 212,740 in 12½ fathoms | 211,040; 211,960 in **seven**. At 194,400 her book shapes two courses in one second, N by E and then SSW again. She was worn round through north for the first. Her account differs, and the cast that orders the anchor is of ten fathoms for fourteen |
 | the gale with sea room off Ushant: `test_captain_trials.py`, and 7-923 under the rules | her day, never aground | 1,752 lines, `f124558b58d8c6d5`; on her station 0.866 of the day | 1,716, `f78572663942abf3`; 0.915. At 52620 her captain shapes W for his station with a wear for SW by S, the course before it, waiting; she was worn for that one. Every line before it is the same |
+| the gale with Ushant under her lee: `test_captain_trials.py` | never left hove to on to it, never aground | 1,594 lines | 1,596, with two lines in, at 53408 and 57112, and every other line of the day the same. Her captain shapes W by S while she waits to be boxed off; when that is done she is told of it, "lies too near the wind to be laid; she is kept full and by", which is how she lay already |
 | `test_ships.py`, a course given while she is going about | a point off, in the middle of a tack | "left to the helm as it always was": said and lost | "steer SW by S (214°)", and she ends on it: the lead's rule |
 | `test_lateen_whole.py`, a lateen left on its mast by a gybe | the deck says it once | "shift the foresail, the mainsail and the mizen when you will." | the same "; and her head sheets are held to windward; trim the sheets when you will." |
 
@@ -284,12 +285,19 @@ nothing. The rule of the sails' drawing is from those two games, and a test hold
 
 ## Plants
 
-Each rule taken out by itself in a copy of the code, and the tests asked. @PL@
+Each rule taken out by itself in a copy of the code, and the tests asked: fifty-three. The twenty-four of this form (the doors, the way she wants, what is held behind a manoeuvre by name or a boxing off, points by a rule, dead before the wind, across her
+stern, the head sheets) were tried on this commit's code, and each is caught: twenty-three by the file's own tests, and one by the first action's (7-898 b and 7-905 f), whose cutter it is: a fore-and-after put about for a course given up since ends on that course, and not by the wind, where she can gybe from it by the helm. The twenty-nine of the first form, on the same rules, were caught on the commits before this one, and were not tried again.
 
-Six were not caught at first and have a test each now: a course held for a boxing off given her before she has way; a going-about whose hands are called and which is not begun, not counted among those a later course belays; a shaped course the helm alone lays, not given to the helm;
-points that leave the course held; the weather side taken from the tack she is on while she turns; a point and a half off taken for dead astern.
+Eight were not caught at first and have a test each now: a course held for a boxing off given her before she has way; a going-about whose hands are called and which is not begun, not counted among those a later course belays; a shaped course the helm alone lays, not given to the helm;
+points that leave the course held; the weather side taken from the tack she is on while she turns; a point and a half off taken for dead astern; a course held for a wear by name given her while that still waits (it was said 113 times over); the helm given a course by a wear whose turn comes while she lies to, which stops the game.
 
 ## The tests
 
-Python 3.11, on this commit's code: @TESTS@
+Python 3.11.
+
+- **On this commit's code:** `tests/test_queued_wear.py`, sixty-four, with the lying-to, the ships, the handling, the lateen, the captains' and the placed replies' files whole, the first action's truths, every test the whole run on 5adc0782 had found, the seats and
+  the stations made ahead of the trunk's sixth merge, and the guards by name: all passed. The gale's and the lee shore's trials were sailed on it again, for the lines above.
+- **On the same rules over the trunk of the day before:** `tests/test_captain_trials.py` whole, and 7-923 by the rules in the gale and off the lee shore; 7-340, 7-519 and 7-788; the tow's, the boat towed's, and the words' and waits' files: passed, but for the lee shore's count, laid above.
+- **The whole suite** runs in the cloud on the named commit.
+
 Falmouth's hundred and the 254 were sailed on 5adc0782, before this form, and have not been sailed again on it. The pilot gives courses by `steer` alone, and what has changed for such is the way she wants before she goes about again, and a wear across her stern.

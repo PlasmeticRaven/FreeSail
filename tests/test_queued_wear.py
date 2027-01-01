@@ -19,6 +19,7 @@ from freesail.core import replay as replay_mod
 from freesail.evolutions.scripts import CourseToSteer
 from freesail.orders import navigation
 from freesail.orders.navigation import course_laid_meanwhile
+from freesail.orders.verbs import lying_to
 from freesail.ship.parts import HelmMode
 from tests.test_ports import SCHOONER, at_anchor_in, events, world_at
 
@@ -385,6 +386,15 @@ def test_a_course_given_while_a_wear_by_name_waits_is_hers_when_that_is_done(the
     assert _steering(w) == pytest.approx(course, abs=1.0)
 
 
+def test_a_course_held_for_a_wear_by_name_is_given_once_when_that_is_done():
+    """The wear waiting behind the anchor, W by the helm alone: held, and not given her again and
+    again each second that the hands are at the anchor."""
+    w = _weighed("wear ship", "steer W")
+    w.run(1200)
+    assert len(events(w, "helm.course_given")) == 1 and len(events(w, "ship.wore")) == 1
+    assert _steering(w) == 270
+
+
 @pytest.mark.parametrize(
     "book", ['standing order "keep her full"', "captain's rule beating (the rule of the road)"]
 )
@@ -471,6 +481,17 @@ def test_her_sailing_ended_she_is_not_put_about_for_a_course_that_waited(order, 
     w.run(5)
     assert _belayed(w) == [f"Belayed the wear for SE by S (146°), not begun: {why}."]
     assert not _goings_about(w)
+
+
+def test_lying_to_she_is_given_no_course_by_a_wear_whose_turn_has_come():
+    """The same brig, by the second lock: should such a wear's turn come while she lies to, the
+    helm is given nothing, which would be refused it and stop the game."""
+    w = _at_sea(285.0, 4.0)
+    assert course_laid_meanwhile(w.ship, {"course_deg": 285.0}) is not None
+    w.submit("heave to")
+    w.run(600)
+    assert lying_to(w.ship)
+    assert course_laid_meanwhile(w.ship, {"course_deg": _heading(w)}) is None
 
 
 def test_a_going_about_is_in_hand_or_not_begun_and_never_neither():
