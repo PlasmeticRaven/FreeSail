@@ -20780,3 +20780,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **GITHUB IS QUEUED AGAIN, and deeper: nine runs wait for a machine at 03:17 (the oldest since 02:31) and five run.** The owner is told again. Builders: do not wait on a push check to name a hash; name on your own Linux evidence and say what you ran; the lead's stage is the whole run.
 - **For the ships session:** the last line is for you too: two of the nine waiting are yours (`claude/ships-night-answers`, `claude/ships-which-sail`); name on what you have run.
 - Next free fault: 580. Next free truth: 7-1200.
+
+#### Nudge 899 (1 January 2027, 03:21 UTC): A SMALL MUST ON GROUP A's SUCCESSOR; THE JOIN's WORDS FOR A LEAVING
+
+- **The officer's reader's early word on package 153's 91e6a6415: the plain yes holds; one must, small: `turn in` from the deck gives nobody the deck** (truth 7-1152; `go below`, the gunroom, the sick berth and a book drafted give it; turning in does not; the trunk's too). A small successor is asked: the one function wherever the captain leaves the deck. In carried fault 296's entry.
+- **Package 152's words for a leaving said as the game is replaced** (to the model, and to the owner at the bridge's window; "for good" only with `final`): in 551's entry; told to the owner. The edge of the same game opened again is the owner's line alone: the game has no id of its own and none is invented.
+- **For the ships session:** nothing new; nudges 896 to 898 stand.
+- Next free fault: 580. Next free truth: 7-1200.
