@@ -1436,7 +1436,8 @@ def test_the_form_is_checked_before_the_doubt_and_a_first_reason_answers_no_doub
 # wants a sail in sight of her or money in the purse
 UNPERFORMED_HERE = {
     "seat: <the model's exact name> as captain of <ship> for 20 samples": "No consent",
-    "unseat: <ship>": "No ship named",
+    "unseat: <ship>, <the reason>": "No ship named",
+    "seat again: <the seat's station>": "No ship named",
     'ship "Lark": order shape a course for Falmouth': "No ship named 'Lark'",
     'ship "Nancy": order heave to': "No ship named 'Nancy'",
     'ship "Harpy": order carry on': "under no order of yours",
