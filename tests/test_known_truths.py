@@ -25759,3 +25759,107 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def _flat_calm(path: str):
+    """The ship of a file at ten in the forenoon, in no wind."""
+    at_ten = datetime(1801, 7, 21, 10, 0)
+    sc = Scenario(wind_speed_kn=0.0, gustiness=0.0, variability=0.0, start_time=at_ten)
+    return make_world(7, path, sc)
+
+
+def test_truth_7_1188_a_xebec_at_her_sweeps_in_a_calm_makes_two_to_three_knots_and_her_men_tire():
+    """Package 90, A7 (truth 7-1188; the xebec's design, X5): **in a flat calm the xebec, her
+    sixteen sweeps pulled by three men to each, makes two to three knots while her men are fresh,
+    and falls off as they tire; she is never pulled as fast as the best galley, a league and a half
+    in the first hour** (Forfait 1788 p. 126). Her watch is not relieved from ten to noon, and at
+    noon the watch coming on deck takes the sweeps, and she gathers way again. Before A7 the sweeps
+    were refused, and she lay at her drift, under a tenth of a knot. A band, and no digest."""
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.run(600)
+    assert abs(units.ms_to_knots(world.ship.dyn.u)) < 0.3
+    world.submit("sweep her")
+    world.run(1200)
+    fresh = units.ms_to_knots(world.ship.dyn.u)
+    best = fresh
+    for _ in range(9):
+        world.run(540)
+        best = max(best, units.ms_to_knots(world.ship.dyn.u))
+    tired = units.ms_to_knots(world.ship.dyn.u)
+    assert world.clock.ship_time < datetime(1801, 7, 21, 12, 0)
+    assert 2.0 <= fresh <= 3.0, fresh
+    assert best < 4.5, best
+    assert 1.2 <= tired <= 0.95 * fresh, (fresh, tired)
+    world.run(1500)
+    assert world.clock.ship_time > datetime(1801, 7, 21, 12, 15)
+    assert units.ms_to_knots(world.ship.dyn.u) > tired
+
+
+def test_truth_7_1189_a_ship_at_her_sweeps_strikes_her_bells_and_is_no_boat():
+    """Package 90, A7 (truth 7-1189; the xebec's design, X5): **with her sweeps out and pulled she
+    is a ship still: her bells are struck, her watch relieved, she has no boat's oars, and her
+    people are at the sweeps by her own company's count**. `oars:` in a file makes a hull a boat, so
+    that her sweeps are kept under a name of their own."""
+    from freesail.physics.oars import oars_of
+    from freesail.world.movement import is_boat_hull
+
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.submit("sweep her")
+    world.run(2 * 3600 + 60)
+    ship = world.ship
+    kinds = [e.kind for e in world.log]
+    assert kinds.count("clock.bell") == 4 and "watch.relieved" in kinds
+    assert ship.extra["sweeps"].pulling
+    assert oars_of(ship) is None and not is_boat_hull(ship)
+    assert sum(s.at == "sweeps" for s in ship.extra["crew"].sailors) == 48
+
+
+def test_truth_7_1190_a_xebecs_captain_pulls_down_on_a_brig_becalmed():
+    """Package 90, A7 (truth 7-1190), by the captains' own rules: **a privateer xebec two miles and
+    a half from a King's brig, in an air that gives neither way, gets her sweeps out by her
+    captain's order and closes her by half a mile and more in half an hour, and the brig's lookout
+    says that she is pulled by her sweeps.** The brig, carrying none, makes under half a knot. The
+    xebec that the *Pasley* fought in a calm used hers the other way, to leave her (James 1837 vol.
+    III p. 149: "taking advantage of the calm which had followed the heavy firing, pulled away with
+    her sweeps"). Before A7 the xebec lay where she was."""
+    ships = [
+        {
+            "id": "xebec",
+            "description": "privateer xebec",
+            "name": "Esperanza",
+            "nation": "spain",
+            "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+            "goal": "cruising off the Lizard within 40 miles",
+            "intent": "cruise for prizes off the Lizard within 40 miles",
+            "colours": "shown",
+        }
+    ]
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        ship_heading_deg=90.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=1.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=ships,
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    xebec = world.vessels.get("xebec")
+    from freesail.world.geo import bearing_and_distance
+
+    before = bearing_and_distance(world.position, xebec.position)[1]
+    best_of_the_brig = 0.0
+    for _ in range(30):
+        world.run(60)
+        best_of_the_brig = max(best_of_the_brig, units.ms_to_knots(world.ship.dyn.speed))
+    after = bearing_and_distance(world.position, xebec.position)[1]
+    assert xebec.at_sweeps and xebec.crew.ship.extra["sweeps"].pulling
+    assert before - after > 0.5 * units.NAUTICAL_MILE, (before, after)
+    assert best_of_the_brig < 0.5
+    seen = [e.text for e in world.log if e.kind == "lookout.made_out"]
+    assert any("pulled by her sweeps" in t for t in seen), seen

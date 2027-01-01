@@ -973,7 +973,7 @@ class FitSpec:
     # None, as the marines are.
     trimmers: dict[str, int] | None = None
     # package 90, stage 0 (the xebec's design §6): the sweeps she ships when she carries this fit,
-    # of the file's `sweeps:`; None, no sweeps on this fit. Read by nothing yet (step A7). Left
+    # of the file's `sweeps:`; None, no sweeps on this fit (`physics.oars.sweeps_carried`). Left
     # out of the pickle while None, as the marines are.
     sweeps: int | None = None
 

@@ -324,7 +324,7 @@ def test_the_trader_is_unarmed_her_armed_fit_two_fours_and_the_viewer_draws_ever
 def test_her_sweeps_are_filed_sixteen_with_the_kings_fits_none_with_the_traders():
     """Xeb-D §6 (the owner's X-7; Forfait p. 126): sixteen sweeps, three men to each, filed in the
     King's file's `sweeps` and carried with every one of its fits; the trader's fit carries none.
-    Read by nothing until A7 (`out sweeps`, held: her report)."""
+    Worked since A7 (`tests/test_sweeps.py`)."""
     sw = load_spec(HER).sweeps
     figures = (sw.number, sw.men_each, sw.thrust_n, sw.power_w, sw.tiring_h)
     assert figures == (16, 3, 50.0, 60.0, 3.0)
