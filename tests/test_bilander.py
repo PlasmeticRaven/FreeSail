@@ -783,7 +783,7 @@ def test_her_polar_as_measured_and_tuned_beside_the_brig_sloops_and_the_merchant
     every machine), recorded beside the brig-sloop's and the merchant brig's, which are one polar
     to the hundredth (the merchant brig sails the brig-sloop's hull, spars and sails: her file's
     head note). Measured (2026-11-08): closest 50; beating at 60 in 8, 15 and 25 kn, and in every
-    lighter air her rows are drawn at (half a knot, 2, 4 and 6 kn: carried fault 578); her best 3.79,
+    lighter air her rows are drawn at (half a knot, 2, 4 and 6: carried fault 578); her best 3.79,
     6.66 and 9.38 kn at 100 degrees against their 4.57, 7.92 and 10.97; in 15 kn at 60 degrees 3.62
     kn against 4.26, abeam 6.62 against 7.83; her way to windward in 15 kn 1.81 kn at 60 against
     1.75 at 70, the beat's margin 0.06 kn (her design's probe 0.05-0.12 by the headsails' cut). No
