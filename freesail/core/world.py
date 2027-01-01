@@ -2210,16 +2210,10 @@ class World:
         read into the ship's record, the wind's air mass set from the sector (when the
         systems drive the wind)."""
         t = self.clock.ship_time
-        pos = getattr(self, "_position", None)
-        if pos is not None:
-            # where she is, for the climatology's box she is in and the point the next
-            # system is drawn about (package 38); nothing on the plane, and nothing at the
-            # first look, which comes before her position is set (she is at her start,
-            # whose box the systems were seeded from)
-            if self.is_observer:
-                self._locate_by_the_ships()
-            else:
-                self.systems.locate(pos.lat_deg, pos.lon_deg, self.ship_x_km, self.ship_y_km)
+        if getattr(self, "_position", None) is not None:
+            # nothing on the plane, and nothing at the first look, which comes before her
+            # position is set (she is at her start, whose box the systems were seeded from)
+            self._locate_the_weather()
         self.conditions = self.weather_of(self.own)
         if self.glass is not None:
             # the mercury pumps with the ship's motion (spec M5 §4)
@@ -2232,12 +2226,19 @@ class World:
             if self.glass is not None:
                 self.glass.mark_watch()  # the reference for the first change of the watch
 
-    def _locate_by_the_ships(self) -> None:
-        """An observed world with no ship followed: the next system is drawn about the ships and
-        not about the eye, which is nobody's weather, or a minute's look at Lisbon would drop the
-        Channel's systems for good. About the ship nearest the place they are drawn about now, so
-        that it goes with her, and no ship put into the world far away moves it; with no ship on
-        the sea it stays."""
+    def _locate_the_weather(self) -> None:
+        """The climatology's box and the point the next system is drawn about (package 38): a
+        ship's place, and never that of whoever is watched, or two minutes' `follow` of a ship a
+        thousand kilometres off would drop the systems about the player's own for good. The
+        player's own ship's; in an observed world, which has none, that of the ship nearest the
+        point they are drawn about now, so that it goes along with her and no ship put into the
+        world far away moves it; with no ship on the sea it stays."""
+        if not self.first_hull.scenario.observed:
+            his = self.players
+            pos = his.position
+            if pos is not None:
+                self.systems.locate(pos.lat_deg, pos.lon_deg, his.ship_x_km, his.ship_y_km)
+            return
         cx, cy = self.systems.centre_km
         near = None
         for v in self.sea_vessels.vessels:

@@ -126,7 +126,23 @@ An hour of the game each, on a quiet machine, the trunk `be0302cb0` and the last
 - **The fault of `4bf28458b`:** the view is the hull whose frame the weather's plane is, and `look at` moved its place and not its easting. Every ship's weather went along with the eye.
 - **The first mend, `f9c2b7f36`, was not enough** (the view's reader, VERDICT-55, and the chart's, VERDICT-32). It gave the eye its easting, and with it the eye carried the place the systems are drawn about: one minute's look at Lisbon dropped the Channel's systems for good. Round a square of ten degrees every ship was left 130 km off on the plane.
 - **The mend now.** In an observed world the plane is laid by the place where the game began, and by nothing of the eye's (`World._plane_pair`). The eye's own sky is read there by its place, as any ship's is. The three lines in `look_at` are out again.
-- **Whose place the systems are drawn about:** the ships'. It is the ship nearest the place they are drawn about already (`World._locate_by_the_ships`), so that it goes along with her, and a ship put into the world far away does not move it. With no ship on the sea it stays. While a hull is followed it is hers, as in every world.
+- **Whose place the systems are drawn about:** a ship's, and never that of whoever is watched (`World._locate_the_weather`). In a player's game it is the player's own ship (`World.players`, the first hull until another is taken command of). In an observed world it is the ship nearest the place they are drawn about already, so that it goes along with her, and a ship put into the world far away does not move it. With no ship on the sea it stays.
+
+**`follow` a ship far off** (the view's reader, VERDICT-57). Two minutes of it, 1,100 km away, turned the wind of the player's own ship from 345 at 25 knots to 252 at 24. This was not the older design, as the builder had said: it came with `4bf28458b`. The trunk read every followed hull as if she were near the start, so its centre went there and no farther.
+
+- **Restored from the trunk:** a ship far off followed and let go changes nothing for the ships near.
+- **New:** nor does a hull followed bring the centre back to the start, when the player's ship has sailed far from it.
+
+**One centre serves ships far apart, up to a distance.** Twelve drawn weathers of twenty days, the wind at a point of the plane:
+
+| From the centre | Mean wind | Hours under 3 knots |
+|---|---|---|
+| at it | 8 knots | 32 in a hundred |
+| 1,100 km, east or west | 7 knots | 31 and 35 |
+| 1,500 km, north, east, south, west | 6, 6, 4, 5 knots | 31, 35, 55, 50 |
+| 2,500 km, east or west | 2 and 1 knots | 74 and 95 |
+
+Past some 1,500 km a ship has little but the month's mean flow, which is one or two knots in most of the boxes. That is so on the trunk too, for any ship that far from the player's: it is as package 38 built it, one place to draw about. Two such ships of one game would want two.
 
 **Tests wanting, now there,** each with the plant that had stayed green, in `tests/test_pinned_sky.py`:
 
@@ -137,8 +153,11 @@ An hour of the game each, on a quiet machine, the trunk `be0302cb0` and the last
 | a squadron's wind and the regimes' are the winds of the place | either of the two put back to the followed hull's frame |
 | an observer's look moves no ship's weather: Lisbon for a minute, 45 N 20 W for an hour, a square and home | `f9c2b7f36`, all three |
 | an observer's weather is drawn about the ships | `f9c2b7f36` |
+| `follow` to a ship far off and back moves nobody's weather: a player's game, and an observed world | `188c69f78`, both |
 | the sky an observer sees is that of the place looked at | the parent, by the view's reader's trial; not run here |
 
 The looks are held against a world beside it where nobody looked: every system and every ship's wind and sky the same to the last figure, while the eye is away and after. The view's reader's own probe (`reader/probes/p59/eye.py`) was run on it: the ships' weather the same at every step, and its save opens alike by both roads.
 
 **Not in it:** a far captain still goes by the daylight of the place where the eye is, as on the trunk. That is carried fault 575's kind, and is said there.
+
+**Run on carried fault 612's mend:** the twelve pinned days, `test_pinned_sky.py`, `test_observer.py`, `test_weather.py` and `test_checkpoint_rulings.py`, the slow ones with them: 111 passed, and no pinned day moves. The view's reader's two probes (`pf.py` and `follow.py`): the player's wind the trunk's own figures, and the near ship's as if nobody was followed.
