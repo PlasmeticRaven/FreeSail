@@ -2855,14 +2855,23 @@
     return hull.open ? openProfile(hull, p) : p;
   }
 
-  /** An open boat's (`hull.open`): her floor as she is drawn, at her boards' height over the water
-   *  (BOAT_BOARDS, the boat astern's own) where her file has it lower. In life it lies below the
+  /** An open boat's (`hull.open`): her floor as she is drawn, from her transom to her stem, at her
+   *  boards' height over the water (BOAT_BOARDS, the boat astern's own) where her file has it lower. In life it lies below the
    *  water round her, and here the sea would be drawn inside her. Her mast stands on it. */
   function openProfile(hull, p) {
     if (!hull.openDrawn) {
       var least = BOAT_BOARDS * hull.length_waterline_m, decks = {};
+      var end = function (edge, x, z) { // her stem or her stern at the height z, LINING_M within it
+        return edge && edge.length ? xAtHeight(edge, z) - Math.sign(x) * LINING_M : x;
+      };
       Object.keys(p.decks_m || {}).forEach(function (w) {
-        decks[w] = p.decks_m[w].map(function (q) { return [q[0], Math.max(q[1], least)]; });
+        var line = p.decks_m[w].map(function (q) { return [q[0], Math.max(q[1], least)]; });
+        // from her transom to her stem, where her file's floor stops short of them
+        var aft = line[0], fore = line[line.length - 1];
+        var x0 = end(p.stern_m, aft[0], aft[1]), x1 = end(p.stem_m, fore[0], fore[1]);
+        if (x0 < aft[0]) line.unshift([x0, aft[1]]);
+        if (x1 > fore[0]) line.push([x1, fore[1]]);
+        decks[w] = line;
       });
       hull.openDrawn = Object.assign({}, p, { decks_m: decks });
     }
@@ -3979,7 +3988,8 @@
         });
         function edge(x, sign) {
           var z = lineAt(d.pts, x);
-          return v(x, sign * (hull.open ? 1 : DECK_SHARE) * H.hbAt(x, z), z); // a boat's to her plank
+          var hb = H.hbAt(x, z);
+          return v(x, sign * (hull.open ? Math.max(hb - LINING_M, 0) : DECK_SHARE * hb), z); // a boat's to her plank
         }
         for (var j = 0; j + 1 < xs.length; j++) {
           var xa = xs[j], xb = xs[j + 1];
