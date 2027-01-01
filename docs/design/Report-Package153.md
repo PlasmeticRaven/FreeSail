@@ -376,3 +376,17 @@ The doubt's growth, the leeway and the stream are left alone. An older save keep
 Tests: `tests/test_water_in_her_153.py`, truths 7-1168 and 7-1169.
 
 The primer: chapter 25, after "the log says she is settling", has "and when the pumps have brought it down to four fifths of that, that she is no longer settling"; chapter 11's table of events has `at she is no longer settling`.
+
+## Group F: the ship's own orders (522, 538, 539)
+
+**522.** A ship that is filling away takes `steer <course>` and `full and by` as the course she fills to, which `fill away and steer <course>` gives already. The ruling of 30 September stands and is in the test: a ship heaving to, or hove to, is refused as she was. Points ("come up one point") are refused with what to say.
+
+**538.** `sail_to_chase` in `freesail/orders/navigation.py`: a ship called by her kind is never one surely ours while a stranger answers to the same words.
+
+**539.** `across the <ship>'s bows` with any name the deck has, fired from the side she bears on; a name nothing answers to is refused with the sails in sight. `run out the guns` given twice says how many are run out. **Not settled:** why none was run out in the owner's game.
+
+Tests: `tests/test_ships_own_orders_153.py`, truths 7-1171 to 7-1173.
+
+**A fault of mine, found by the older tests and mended before the hash was named:** the new function for the side a ship bears on had the name of an older one in the same file, `_side_of`, and took its place, so that `engage` failed. Its name is `_side_a_bow_lies`. The tests of `engage` that stood already caught it (`test_signals`, `test_between_hulls`, `test_sail_keys_ours`); none of mine gave `engage`, for which there was no need beside theirs.
+
+The primer: chapter 11 (`steer <course>` and `full and by` while she fills away), chapter 15 (`chase the brig` is never a brig of ours while a strange one is in sight), chapter 22 (`fire a shot across the brig's bows`, from the side she bears on).

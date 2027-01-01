@@ -54,7 +54,7 @@ The one-shot orders ride over them:
 |---|---|
 | `fire` / `fire the larboard broadside` / `fire both broadsides` | the broadside at the word: the side's guns that are loaded and bear, together, once; the word stands until one bears |
 | `fire No. 3 gun` / `fire the bow chaser` / `fire the swivels` | a gun by its number or its place, once |
-| `fire a shot across her bows` / `fire a gun to leeward` | the ranging or the signal shot: strikes nothing, and her log says so |
+| `fire a shot across her bows` / `fire a shot across the brig's bows` / `fire a gun to leeward` | the ranging or the signal shot: strikes nothing, and her log says so; a ship named has it from the side she bears on |
 | `cease firing` | the firing's doctrine back to hold; the mark is kept |
 | `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill |
 | `strike the colours` | never refused; the consequence told |

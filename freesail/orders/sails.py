@@ -55,7 +55,10 @@ def _chase(ship: Any, order: Order, to: str = "chase") -> list[str]:
     from freesail.orders import navigation as N
 
     world = N._world_with_lookout(ship)
-    s = world.lookout.sail_said(world, _chased(order), to)
+    if to == "chase":
+        s = N.sail_to_chase(world, _chased(order))
+    else:
+        s = world.lookout.sail_said(world, _chased(order), to)
     return [str(s.feature.modern)] if s is not None else []
 
 

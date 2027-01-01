@@ -788,6 +788,16 @@ def _load(ship: Any, battery: Battery, said: str) -> Result:
 def _run_out(ship: Any, battery: Battery, out: bool) -> Result:
     if battery.run_out_wanted == out:
         state = "run out as they are loaded" if out else "kept run in"
+        great = [g for g in ship.guns.values() if g.kind != "swivel"]
+        now = sum(1 for g in great if g.run_out)
+        if out and now < len(great):
+            # what was ordered is no answer to what they are (carried fault 539)
+            return (
+                "guns.run_out",
+                f"The guns are to be run out as they are loaded, by the order given already: {now} "
+                f"of {len(great)} are run out now.",
+                {"verb": "run out the guns", "level": 1, "run_out": now, "guns": len(great)},
+            )
         return (
             "guns.run_out",
             f"The guns are {state} already.",
@@ -934,6 +944,29 @@ def _roll(ship: Any, battery: Battery, phrase: str) -> Result:
 # -- the one-shot orders -------------------------------------------------------------------
 
 
+# "a shot across her bows", "across the bows of the lugger", "across the Espi\u00e8gle's bows"
+_ACROSS = re.compile(
+    r"\bacross\s+(?:(?:her|his|the)\s+bows?\b(?:\s+of\s+(?P<of>.+))?|(?P<whose>.+?)(?:'s|s')?\s+bows?\b)"
+)
+
+
+def _whose_bows(ship: Any, words: str) -> str:
+    """The sail named by a shot across somebody's bows, by her id; "" for none named. Refused where
+    nothing in sight answers to the name (carried fault 539: no name was read at all)."""
+    from freesail.orders.prompt import world_of
+
+    m = _ACROSS.search(words)
+    named = (m["of"] or m["whose"] or "").strip(" .'") if m is not None else ""
+    world = world_of(ship)
+    lookout = getattr(world, "lookout", None)
+    if not named or named in ("our", "their") or lookout is None:
+        return ""
+    seen = lookout.find(named, world)
+    if seen is None or seen.seen_as != "sail":
+        raise OrderError(lookout.sail_refusal(named, float(ship.heading), world))
+    return str(seen.feature.modern)
+
+
 def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
     """What 'fire ...' names: {} for the word; {'side': ...} for a broadside by side;
     {'guns': [ids]} for a gun by number or place; {'across': True}, {'leeward': True}."""
@@ -943,8 +976,8 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
             w = w[len(lead) :]
     if not w or w in ("broadside", "all", "away", "the guns", "guns"):
         return {}
-    if re.search(r"across\s+(?:her|his|the)\s+bows?", w) or w in ("warning shot", "a warning shot"):
-        return {"across": True}
+    if _ACROSS.search(w) or w in ("warning shot", "a warning shot"):
+        return {"across": True, "of": _whose_bows(ship, w)}
     if "leeward" in w or "to lee" in w or w in ("gun to leeward", "a gun to leeward"):
         return {"leeward": True}
     if "windward" in w or "weather gun" in w:
@@ -1303,7 +1336,11 @@ def _fire(ship: Any, battery: Battery, said: str) -> Result:
         # a single gun, the shot to strike nothing: the chaser that bears, else the first
         # gun loaded on the engaged or the lee side
         gun = _a_gun_for_a_signal(
-            ship, battery, lee=bool(what.get("leeward")), windward=bool(what.get("windward"))
+            ship,
+            battery,
+            lee=bool(what.get("leeward")),
+            windward=bool(what.get("windward")),
+            side=_side_a_bow_lies(ship, str(what.get("of") or "")),
         )
         battery.serve_by_name(gun.id)
         battery.single.append(gun.id)
@@ -1370,7 +1407,21 @@ def _fire(ship: Any, battery: Battery, said: str) -> Result:
     return "guns.fire", f"Fire {which}: {len(ready)} guns ready to go together as they bear.", data
 
 
-def _a_gun_for_a_signal(ship: Any, battery: Battery, lee: bool, windward: bool) -> Gun:
+def _side_a_bow_lies(ship: Any, sail: str) -> str:
+    """The side a sail in sight bears on; "" where none is named."""
+    from freesail.orders.prompt import world_of
+
+    lookout = getattr(world_of(ship), "lookout", None)
+    for s in getattr(lookout, "sightings", None) or ():
+        if sail and str(s.feature.modern) == sail:
+            relative = units.wrap_pi(math.radians(s.bearing_deg) - float(ship.heading))
+            return "starboard" if relative >= 0.0 else "larboard"
+    return ""
+
+
+def _a_gun_for_a_signal(
+    ship: Any, battery: Battery, lee: bool, windward: bool, side: str = ""
+) -> Gun:
     guns = [g for g in ship.guns.values() if g.serves and g.cast_loose]
     if not guns:
         guns = [g for g in ship.guns.values() if g.serves]
@@ -1381,6 +1432,8 @@ def _a_gun_for_a_signal(ship: Any, battery: Battery, lee: bool, windward: bool) 
     if windward:
         lee_side = "larboard" if lee_side == "starboard" else "starboard"
     chasers = [g for g in guns if g.place in ("bow", "stern")]
+    if side:
+        lee_side, lee = side, True  # a ship named has the shot from the side she bears on
     if chasers and not lee:
         return chasers[0]
     on_side = [g for g in guns if g.side == lee_side] if lee else guns

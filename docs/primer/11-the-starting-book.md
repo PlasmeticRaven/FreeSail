@@ -30,7 +30,7 @@ standing order "morning sail": at sunrise, if the true wind is under 20 knots th
 standing order "shorten sail for weather": when the true wind exceeds 30 knots for 2 minutes then take in the studdingsails; take in the royals; take in the topgallants; reef the topsails, one reef
 ```
 
-**Keeping her full.** On a wind the frigate carries the apparent wind at 48 to 52 degrees; forward of 55 she is pinching, and a point off brings her back to a good full. (It is refused while she is hove to: a course is given her by filling away.)
+**Keeping her full.** On a wind the frigate carries the apparent wind at 48 to 52 degrees; forward of 55 she is pinching, and a point off brings her back to a good full. (It is refused while she is hove to: a course is given her by filling away. While she is filling away, `steer <course>` and `full and by` are the course she fills to.)
 
 ```orders frigate
 standing order "keep her full": when the apparent wind is forward of 55 degrees then bear away one point

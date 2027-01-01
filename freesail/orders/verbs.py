@@ -3060,6 +3060,46 @@ def _drop_course_pending(ship: Ship) -> None:
         extra.pop("course_pending", None)
 
 
+def _filling_away(ship: Ship) -> Any:
+    """The fill away in hand, or waiting its turn, where no heaving to is in hand with it or comes
+    after it; None else."""
+    work = [
+        inst
+        for inst in getattr(ship.extra.get("evolutions"), "instances", None) or ()
+        if inst.evo.id in ("heave_to", "lie_a_try", "fill_away")
+    ]
+    return work[-1] if work and all(i.evo.id == "fill_away" for i in work) else None
+
+
+def _course_as_she_fills(ship: Ship, inst: Any, order: Order) -> Result:
+    """`steer SE` or `full and by` given to a ship that is filling away: the course she has when she
+    is full, as `fill away and steer SE` gives it (`FillAwayScript.course`)."""
+    mods = order.modifiers
+    if order.verb == "keep her full":
+        course, words = None, "she is kept full and by when her sails are full"
+    elif "heading" in mods and "points" not in mods:
+        course = units.wrap_2pi(mods["heading"])
+        words = f"she has {units.format_heading(course)} when her sails are full"
+    else:
+        raise OrderError(
+            "She is filling away, and has no course yet to reckon points from: say the course "
+            "itself ('steer south-east'), and she has it when her sails are full."
+        )
+    if course is None:
+        inst.params.pop("course_deg", None)
+    else:
+        inst.params["course_deg"] = round(units.rad_to_deg(course), 3)
+    script = inst.script
+    if script is not None:
+        script.course = course
+        if script.last_trim:  # paid off to another already, and to pay off to this one
+            script.last_trim, script.phase_t, script.retrim_in = False, 0.0, 0.0
+    data = {"verb": order.verb, "filling_away": True}
+    if course is not None:
+        data["target_heading"] = course
+    return "helm.order", f"She is filling away; {words}.", data
+
+
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     dyn = ship.dyn
     mods = order.modifiers
@@ -3087,6 +3127,10 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # bare helm ("hard a-weather") are the deck's to give. The same while the
         # manoeuvre is in hand (the lead, 2026-09-30: "keep her full" fired in the twenty
         # seconds between "heave to" and the yards aback, on every passage of gate 5b).
+        # A ship filling away already takes it as that manoeuvre's course (carried fault 522).
+        filling = _filling_away(ship)
+        if filling is not None:
+            return _course_as_she_fills(ship, filling, order)
         raise OrderError("She is hove to; fill away before giving her a course.")
     if "heading" in mods or verb == "keep her full" or verb in HELM_VERBS:
         # a course, full and by, or a word to the wheel: whatever course was held for want

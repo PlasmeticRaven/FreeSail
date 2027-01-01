@@ -826,6 +826,33 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
     return text, data
 
 
+def sail_to_chase(world: Any, which: str | None) -> Any:
+    """The sail that the words of a chase name (`Lookout.sail_said`), a ship surely ours passed over
+    where she is called by her kind and a stranger in sight answers to the same words (carried
+    fault 538: 'give chase to a ship', a strange sail ahead, wore after our own consort astern)."""
+    import dataclasses
+
+    from freesail.world import lookout as LO
+
+    lookout = world.lookout
+    found = lookout.sail_said(world, which, "chase")
+    if found is None or not lookout.surely_ours(world, lookout._vessel(world, found)):
+        return found
+    said = LO.read_sail_words(which or "")
+    if said is None:
+        return found
+    if all(w in ("ship", "sail", "vessel", "strange", "stranger") for w in said.kind or ()):
+        said = dataclasses.replace(said, kind=())  # whichever she is
+    strangers = [
+        s
+        for s in lookout.narrowed(
+            [x for x in lookout.sightings if x.seen_as == "sail"], said, world
+        )
+        if not lookout.surely_ours(world, lookout._vessel(world, s))
+    ]
+    return min(strangers, key=lambda s: s.distance_m) if strangers else found
+
+
 # The course held as the helm's intention while she has not the way to go about, wear or
 # gybe for it (`ship.extra`, a plain dict, so that a checkpoint carries it).
 COURSE_PENDING = "course_pending"
@@ -2215,7 +2242,7 @@ def execute(ship: Any, order: Order) -> Result:
     if verb == "give chase":
         world = _world_with_lookout(ship)
         lookout = world.lookout
-        sighting = lookout.sail_said(world, _sail_and_rest(order.verb_phrase, rest), "chase")
+        sighting = sail_to_chase(world, _sail_and_rest(order.verb_phrase, rest))
         sails = [s for s in lookout.sightings if s.seen_as == "sail"]
         if sighting is None:
             # never a ship of ours, whom the order by her name refuses (the lead's nudge 408)
