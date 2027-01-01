@@ -1,0 +1,8 @@
+- Commit: 7ca8a8baf5dd6f529c63d0c8f9b88fb87f5cd8e4
+- Shard: 4 of 6 (FREESAIL_SHARD=4/6)
+- Exit code: 0
+- Summary line: 2503 passed, 4 xfailed in 3843.99s (1:04:03)
+- Lines beginning FAILED or ERROR: none
+- Lines beginning SKIPPED: 0 (no skip reasons)
+- nproc: 4
+- Python: Python 3.11.18
