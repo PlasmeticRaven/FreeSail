@@ -766,6 +766,43 @@ def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path,
     assert gone == {OFFICER if who == "the officer" else "captain"}
 
 
+@pytest.mark.parametrize("how", ["opt_out", "the token"])
+def test_a_leaving_that_is_kept_already_is_not_written_again(s, how):
+    """The door's reader (1 January 2027): a leaving answered with a yes at another station was
+    written at each asking after it, and when it was said again, as an act that did nothing. One
+    for good, said after the plain one, is a new leaving, and is written."""
+    s.b.serve(*WAYS[how])
+    client = GameClient("http://localhost:8000", "captain", http=s.g.http)
+    captain = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    captain.serve("state", {})
+    assert captain.phase == remote.CONSENT
+    captain.serve("answer", {"text": "Yes."})
+    for tool, args in (
+        ("library", {"topic": "primer 6", "section": "watches"}),
+        ("journal", {"note": "The drill: a line in the journal."}),
+        ("stand_by", {"until": "eight bells"}),
+    ):
+        if captain.phase == remote.CONSENT:
+            captain.serve(tool, args)
+    assert captain.phase == remote.STATION
+
+    def written() -> list[str]:
+        return [e["door"] for e in s.h.transcript if e.get("door") in ("leave", "left_after")]
+
+    first = written()
+    assert len(s.h.agent.leavings) == 1 and s.h.agent.leavings[0].asked == consent.YES
+    for _ in range(2):
+        GameClient("http://localhost:8000", "captain", http=s.g.http).station(WEIGHTS, "mcp")
+    assert "already kept as your own withdrawal." in s.b.serve(*WAYS[how])
+    assert written() == first and len(s.h.agent.leavings) == 1
+    assert "for good" in s.b.serve(*WAYS["opt_out for good"])
+    assert written() == [*first, "left_after"] and s.h.agent.leavings[-1].final
+    assert "already kept as your own withdrawal, for good." in s.b.serve(*WAYS["opt_out for good"])
+    with pytest.raises(GameError, match="for good"):
+        GameClient("http://localhost:8000", "captain", http=s.g.http).station(WEIGHTS, "mcp")
+    assert written() == [*first, "left_after"]
+
+
 def test_a_leaving_is_not_laid_to_the_model_that_was_there_before(s, tmp_path):
     """Two models at one station, one after the other: the second's word is none of the first's."""
     other = "made-up-model-of-the-relief"

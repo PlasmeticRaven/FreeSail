@@ -2131,6 +2131,8 @@ class Desk:
                         "written here as it was opened)"
                     )
                     act = "left_after" if h.agent.released else "leave"
+                    if act == "left_after" and h.leaving_kept(final) is not None:
+                        continue  # (answered with a yes at another station: nothing to write)
                     h.save_fn = lambda w, r: _save_in(self.saves_dir, self.say, w, r)
                     self._leave_stopped(h, act, why, how, final)
         self.changed()

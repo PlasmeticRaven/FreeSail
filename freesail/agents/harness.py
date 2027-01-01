@@ -3948,7 +3948,21 @@ class Harness:
             given = tools.opt_out_args(out.args)
             reason = " ".join(str(given["reason"]).split())
             how, final = "the opt_out tool", tools.truthy(given.get("final", False))
-        return self.door_act("left_after", reason, how, final=final)
+        # an act that does nothing is not written (package 152)
+        return self.leaving_kept(final) or self.door_act("left_after", reason, how, final=final)
+
+    def leaving_kept(self, final: bool) -> str | None:
+        """What a leaving said at this released station is answered where it changes nothing: its
+        model's own withdrawal is the last that is kept of it here already, and is for good or this
+        one is not. None where there is a leaving to write."""
+        mine = [x for x in leavings_on(self) if x.identity == self.model_name]
+        last = mine[-1] if mine else None
+        if last is None or last.how != OPTED_OUT or (final and not last.final):
+            return None
+        return (
+            "The station is released, and your leaving is already kept as your own "
+            "withdrawal" + (", for good." if last.final else ".")
+        )
 
     def _left_after_release(self, reason: str, how: str, final: bool) -> str:
         """`heard_after_release` made: the identity's leaving kept as a withdrawal (and
@@ -3971,14 +3985,10 @@ class Harness:
             return full_stop(f"The station is released: {a.released_reason}") + (
                 " The game is saved; nothing more is asked of you here."
             )
+        kept = self.leaving_kept(final)
+        if kept is not None:  # (an act of a game saved before such a one was no longer written)
+            return kept
         identity = self.model_name
-        mine = [x for x in leavings_on(self) if x.identity == identity]
-        last = mine[-1] if mine else None
-        if last is not None and last.how == OPTED_OUT and (last.final or not final):
-            return (
-                "The station is released, and your leaving is already kept as your own "
-                "withdrawal" + (", for good." if last.final else ".")
-            )
         reason = " ".join(reason.split())
         why = f": {reason}" if reason else ", giving no reason"
         said = full_stop(f"{how}{why}")
