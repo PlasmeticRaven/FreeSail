@@ -426,6 +426,8 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
     damage report gives them; the flags that fly. Read from the state the readings `the guns`
     and `the damage` read (the battery's shut ports, the damage keeper's holes) and the colours'
     locker, where the ship keeps them, and never made: a snapshot writes nothing of the world."""
+    from freesail.world import signals
+
     extra = ship.extra if isinstance(getattr(ship, "extra", None), dict) else {}
     battery = extra.get("battery")
     shut = getattr(battery, "_shut", ()) if battery is not None else ()
@@ -442,7 +444,10 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
     ]
     return {
         "guns": viewer_guns.snapshot_guns(
-            ship.guns.values(), shut, getattr(battery, "fired_tick", None)
+            ship.guns.values(),
+            shut,
+            getattr(battery, "fired_tick", None),
+            signals.signal_guns_out(ship, int(world.clock.tick)),
         ),
         # package 135 (step 4): her rounds of the last half minute, each at its moment
         "rounds": viewer_guns.snapshot_rounds(battery, int(world.clock.tick)),
