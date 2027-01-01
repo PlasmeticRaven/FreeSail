@@ -975,10 +975,9 @@ def players_person(world: Any) -> Any:
     hull = player_hull(root)
     if hull is None:
         return None
-    from freesail.agents.agent import CAPTAIN
+    from freesail.agents.agent import CAPTAIN, holds_now
 
-    held = (getattr(hull, "agents", None) or {}).get(CAPTAIN)
-    if held is not None and not held.agent.released:
+    if holds_now((getattr(hull, "agents", None) or {}).get(CAPTAIN)):
         return None  # a model holds her captain's station: the owner looks on
     as_hull = getattr(root, "as_hull", None)
     try:

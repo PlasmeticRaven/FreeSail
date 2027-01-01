@@ -1690,6 +1690,7 @@ def create_app(
     driver.places = Places(saves_dir or SAVES_DIR, harbour.scenarios_place)
     harbour.places = driver.places
     app.state.harbour = harbour
+    driver.desk.no_game = harbour.no_game  # type: ignore[attr-defined]
     # the address the game was started to answer at, fixed for the life of the server:
     # the harbour reads it where a door is only for a game served to this machine alone
     harbour.served_hosts = tuple(h for h in hosts if h)
@@ -2162,10 +2163,37 @@ def last_words(driver: Any, hurry: threading.Event | None = None) -> bool:
     return True
 
 
+def keep_what_is_unsaved(driver: Any) -> str:
+    """The owner's Ctrl-C where no station was asked, whose standing down saves the game: what has
+    been played since the last save is saved first, as the game saves itself (`own_save_path`, and
+    never over another game's), and the console says where. It ended without a word, where the
+    page's own ending asks first; nineteen minutes of play went (carried fault 605). The save's
+    path, or "" for nothing played, nothing unsaved, or a disk that would not take it (said)."""
+    folder = getattr(getattr(driver, "desk", None), "saves_dir", None)
+    if folder is None:
+        return ""
+    from freesail.agents.remote import _save_in
+
+    with driver.lock:
+        if not driver.world.clock.tick or driver.unsaved(stations_saved=True) is None:
+            return ""
+        driver.hold()
+        try:
+            path = _save_in(folder, say_to_terminal, driver.world, "the owner's exit from the game")
+        except OSError as e:
+            say_to_terminal(f"FreeSail: the game could not be saved to {folder} ({e}).")
+            return ""
+        if not Path(path).exists():
+            return ""
+        driver._mark_kept("saved")
+        return path
+
+
 @contextlib.contextmanager
 def _last_words_first(app: FastAPI) -> Iterator[None]:
-    """While the server runs: the first Ctrl-C gives the stations their last word (`last_words`)
-    and then ends the server as it always did; a second ends it at once, the game's save as the
+    """While the server runs: the first Ctrl-C gives the stations their last word (`last_words`),
+    or with none to ask saves what is not saved (`keep_what_is_unsaved`), and then ends the server
+    as it always did; a second ends it at once, the game's save as the
     stations are stood down excepted, which is waited for (VERDICT-50 of the door's reader: a save
     of some seconds was lost to a second Ctrl-C). The runner's own handling is put back after."""
     import uvicorn
@@ -2188,9 +2216,10 @@ def _last_words_first(app: FastAPI) -> Iterator[None]:
         def then_end() -> None:
             # beside the event loop, which goes on answering the stations meanwhile
             try:
-                last_words(driver, hurry)
+                if not last_words(driver, hurry):
+                    keep_what_is_unsaved(driver)
             except Exception as e:  # noqa: BLE001  (the exit hangs on nothing of the stations')
-                say_to_terminal(f"FreeSail: the stations could not be told of the exit ({e}).")
+                say_to_terminal(f"FreeSail: the exit's own work could not all be done ({e}).")
             finally:
                 if not server.should_exit:
                     handle(server, sig, frame)

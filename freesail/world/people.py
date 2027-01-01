@@ -1611,7 +1611,14 @@ class People:
         nobody holds the station. The deck is the harness's to keep (`World.agents`);
         this reads it and changes nothing. The officer as a person who moves about the
         ship is Milestone 6's."""
-        agents = getattr(self.world, "agents", None) or {}
+        from freesail.agents.agent import there
+
+        # (a station a replay has made ahead of its time is not there yet: `there`)
+        agents = {
+            n: h
+            for n, h in (getattr(self.world, "agents", None) or {}).items()
+            if there(h) is not None
+        }
         harness = agents.get("officer of the watch")
         if harness is None or harness.agent.released or harness.station.person != p.name:
             # package 53: an officer of the watch's kind under another name (the second
@@ -1647,8 +1654,10 @@ class People:
         captain sails her by an intent, in which case the person the station is bound to
         commands. Then he is in command, wherever he stands. A scenario with a book and
         no intent says nothing: the book sails her, as it always did."""
+        from freesail.agents.agent import there
+
         agents = getattr(self.world, "agents", None) or {}
-        harness = agents.get("captain")
+        harness = there(agents.get("captain"))
         if harness is None or harness.agent.released:
             cap = getattr(self.world, "captain", None)
             if cap is None or not cap.commands:
@@ -2023,6 +2032,7 @@ class People:
     def captain_moves(self, below: bool) -> tuple[str, dict[str, Any]]:
         """`go below` and `come on deck`: the captain between the cabin and the quarterdeck."""
         from freesail.orders.errors import OrderError
+        from freesail.world.movement import ALOFT_PLACES, DECK_PLACES
 
         captain = self.captain
         want = "cabin" if below else "quarterdeck"
@@ -2031,12 +2041,16 @@ class People:
         if captain.occupied and captain.task == WRITING:
             # his writing is his own to leave (package 65, step 6), unlike a sight's working
             self.free(captain)
+        from_the_deck = captain.where in DECK_PLACES or captain.where in ALOFT_PLACES
         captain.where = want
-        text = (
-            "The captain went below to his cabin; the deck is the officer of the watch's."
-            if below
-            else "The captain came on deck."
-        )
+        text = "The captain came on deck."
+        if below:
+            from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
+
+            deck = THE_OFFICERS_DECK
+            if from_the_deck:  # and not from the gunroom to the cabin, the deck taken back there
+                deck = deck_as_the_captain_goes_below(self.world)
+            text = f"The captain went below to his cabin; {deck}."
         return text, {"person": captain.to_dict(), "place": want}
 
     # -- messages -----------------------------------------------------------------------
