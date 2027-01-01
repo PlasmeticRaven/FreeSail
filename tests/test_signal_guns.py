@@ -519,6 +519,34 @@ def test_a_night_signal_is_read_as_far_as_her_light_is_seen(miles, lantern, read
     assert kinds == (["signal.seen", "signal.read"] if read else [])
 
 
+def test_a_signal_we_cannot_read_is_sent_to_the_page_without_its_meaning():
+    """Carried fault 588: the line said "a signal we cannot read: not of our book", and the data
+    beside it, and `the signals` reading's, had the meaning. The game's record keeps it."""
+    from freesail.api.signal_readings import _signals
+    from freesail.ui.server import event_dict
+
+    w, consort = _company_by_night(0.6, lantern=True)
+    S.vessel_locker(consort).flying.append(
+        S.Hoist(
+            book="night",
+            meaning="to tack",
+            by="her",
+            since=int(w.clock.tick),
+            breaks_out=int(w.clock.tick),
+            shown="two lights, one over the other",
+            root="france",
+        )
+    )
+    w.run(420)
+    (seen,) = [e for e in w.log if e.kind == "signal.seen"]
+    assert "a signal we cannot read" in seen.text
+    assert seen.data["hoist"]["meaning"] == "to tack"  # the record
+    sent = event_dict(seen)["data"]["hoist"]
+    assert "meaning" not in sent and sent["shown"] == "two lights, one over the other"
+    rows = {row["kind"]: row for row in _signals(w, None)["read"]}
+    assert "meaning" not in rows["signal.seen"] and rows["signal.private"]["meaning"]
+
+
 def _company_by_night(
     miles: float, lantern: bool, hour: int = 23, heaves: bool = True, near: bool = True
 ):
