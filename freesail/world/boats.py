@@ -1094,11 +1094,23 @@ def towed_boats(ship: Any) -> list[Any]:
 
 
 def errands_boat(ship: Any) -> Any:
-    """The boat her errands send, and the one her `BoatState` stands for where it names none: the
-    largest she carries (the launch or the long-boat; judgement: the errands here are cargo and
-    water), or None for a ship with no boat (`Dealings.boat_spec`)."""
+    """The boat her errands send, and the one her `BoatState` stands for where it names none: THE
+    BOAT `go to the boat` MANS (`_spared`: the first of her boats her people can spare, her
+    largest in a ship of any size, the jolly boat in a merchant brig of sixteen), or None for a
+    ship with no boat (`Dealings.boat_spec`). It was her largest by her tons whatever her
+    company, so that in the two ships where the rules part (the merchant brig and the polacre)
+    `send the boat` sent the long-boat and `go to the boat` manned the jolly boat: two boats
+    under one name (the lead's ruling of 1 January 2027: one rule, the ships session's kept)."""
+    spec = getattr(ship, "spec", None)
+    boats = list(getattr(spec, "boats", None) or [])
+    return _spared(spec, boats) if boats else None
+
+
+def boat_to_carry(ship: Any, kg: float) -> Any:
+    """The first of her boats that carries so much (`BoatSpec.tons`), or None: the boat a
+    refusal names where the errands' boat cannot carry what the errand asks of her."""
     boats = getattr(getattr(ship, "spec", None), "boats", None) or []
-    return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
+    return next((b for b in boats if 1000.0 * float(b.tons) >= float(kg)), None)
 
 
 def state_boat(ship_hull: Any) -> Any:
