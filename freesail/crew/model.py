@@ -165,6 +165,11 @@ class Sailor:
     dressed: bool = False
     treated: bool = False
     hurt_how: str = ""
+    # WHOSE BOOKS HE IS ON (package 151, S-B's successor; the lead's ruling of 1 January 2027):
+    # the id of the ship he belongs to while he is in another ship's watches, in a boat between
+    # two, or in a prize; "" in his own ship's muster. It goes with him: into the boat, through
+    # a recall, through a lost boat, into a prize and out of her (`world.musters`).
+    books: str = ""
 
 
 def fatigue_words(fatigue: float) -> str:
