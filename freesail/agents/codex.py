@@ -44,6 +44,21 @@ SEAT_PROMPT = (
     "and may be given again. This session ends when the game stands the station down, "
     "when you leave, or when the seat is refused."
 )
+# THE OWNER'S WORDS, approved as written on 31 December 2026 ("I do approve the Codex-door
+# sentence"), and not to be reworded by anyone but the owner. At this door the game's tools
+# are kept on direct calls (fault 506), so a stand-by is ONE call held until it ends, with no
+# turn of the model's in between: the model is told so before it stands by, what ends the
+# call, the longest it is held (the bridge's ceiling at this door, `WAIT_CEILING_MAX_S`), and
+# that its choices are its own again when it returns. Said at this door alone: at no other
+# door is a stand-by held so.
+HELD_STAND_BY_WORDS = (
+    " At this door a stand-by is one call, held until it ends: while it is held nothing of "
+    "the game reaches you and you can send nothing, your ways out among them. It ends at what "
+    "you stood by for, and before that at a word said to you, an urgent event, your station "
+    "stood down from outside, or the clock stopped by a fault; and after four hours at the "
+    "longest. Every choice you have, leaving among them, is yours again the moment it "
+    "returns; so stand by for no longer than you are content to be out of reach."
+)
 # Added where the harbour relays the owner's answers (a seat the player started): there the
 # bridge lists `ask_owner`. A director's seat is given only to a model whose consent is on
 # record already, has no such tool, and is not told of one.
@@ -235,4 +250,4 @@ def seat_command(
             # the program would take such a value as a literal string and say nothing
             raise ValueError(f"the setting {key} of this launch does not read as written") from None
         argv.extend(("-c", f"{key}={value}"))
-    return [*argv, SEAT_PROMPT + (ASK_OWNER_WORDS if harbour_mcp else "")]
+    return [*argv, SEAT_PROMPT + HELD_STAND_BY_WORDS + (ASK_OWNER_WORDS if harbour_mcp else "")]
