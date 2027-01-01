@@ -50902,3 +50902,33 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## A ship weighed gathers way before her after sails are filled (carried fault 613, 1 January 2027)
+
+Lying to the tide with the wind abeam a square-rigged ship was "paid off" at once: her after yards
+were braced up and her spanker set with no way on her, she luffed, and was driven ashore sternmost.
+Now the after yards wait, braced in to lift, till she has two knots (`after_way_kn`), or ten minutes
+(`after_wait_s`), in `data/evolutions/get_under_way.yaml`; and she is "under way" when they are
+filled. Thirteen departures of six kinds of ship: five lost before, none since.
+
+**The pinned days, sailed whole on Linux (26 tests) and here:** twenty-two unmoved, the merchant
+passage's and the schooner's among them, for a fore-and-after gets under way as she did. Moved:
+
+| The day | Before | Now |
+|---|---|---|
+| The naval cruise: under way; the pilot aboard | 6834; 7920 | the same |
+| the pilot left | 10980 | 11040 |
+| the admiral's cutter within hail; the letter read | 91210; 91270 | 91025; 91085 |
+| the Palinure sighted; chased; spoken | 103560; 103561; 108093 | 103560; 103561; 107784 |
+| she is out of sight | 112020 | 119820 |
+| lines; digest | 2194; `d6bf34f5296b8d4d` | 2303; `dade143655fbc1ed` |
+| Port Mahon to Bona: let go | 212,725 in 12.9 fathoms | 212,820 in 10.1 fathoms |
+
+**Bona's floor moves with it, 10.5 fathoms to 10.** She leaves Port Mahon some 220 metres ahead of
+where she was and comes into the road 130 to 190 metres to the shoaler side of her old track; each
+cast of the last half hour is two fathoms less, the same book gives the same order by a fresh cast
+under seventeen fathoms, and she lets go in four times the water she draws (4.6 m).
+
+**Seen in the cruise and not of this mend:** a tack that waits behind the log's heaving is carried
+out after `wear at the hour` has put her on that very tack, and she misses stays by it (115,912 and
+159,482). It is kin to carried fault 618, the trim that waits behind a wear.

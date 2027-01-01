@@ -4237,7 +4237,13 @@ GATE_5C_CRUISE_UNDER_WAY_TICK = 6834  # under way on the starboard tack, S by W
 # a minute sooner, 7980 → 7920. Every other tick stands; 2037 → 2041 lines (the answer,
 # the order's line), the digest with them.
 GATE_5C_CRUISE_PILOT_ABOARD_TICK = 7920  # Mr Tozer aboard off the Sound, 08:12 (7980)
-GATE_5C_CRUISE_PILOT_LEFT_TICK = 10980  # put off into his cutter, the ship hove to for it, 09:03
+# Carried fault 613: weighed in the Sound she gathers way before her after yards are braced up and
+# her spanker set. Under way, the pilot aboard, the letter and the chase as before, each a little
+# off its old second: the pilot left 10980 -> 11040, the letter 91210 -> 91025, the Palinure
+# sighted and chased at the same ticks, spoken 108093 -> 107784, and out of sight 112020 -> 119820
+# (the frigate wears at the hour and stands on beside her); twelve wears as before, 2303 lines for
+# 2194. The same figures on Linux and on Windows.
+GATE_5C_CRUISE_PILOT_LEFT_TICK = 11040  # put off into his cutter, the ship hove to for it, 09:04
 GATE_5C_CRUISE_WORLD_ORDERS = [
     (14400, "the scenario"),
     (86400, "the scenario"),
@@ -4276,9 +4282,9 @@ GATE_5C_CRUISE_WORLD_ORDERS = [
 # the same ticks, spoken 107736 -> 108093 and lost astern 119700 -> 112020 (she is not taken
 # aback after it, and is further from her sooner); twelve wears as before.
 GATE_5C_CRUISE_CUTTER_HAIL_TICK = (
-    91210  # the admiral's cutter within hail on the 13th (package 147; 91023 at 57)
+    91025  # the admiral's cutter within hail on the 13th (613; 91210 at 147, 91023 at 57)
 )
-GATE_5C_CRUISE_LETTER_READ_TICK = 91270  # the letter read a minute after (147; 91083 at 57)
+GATE_5C_CRUISE_LETTER_READ_TICK = 91085  # the letter read a minute after (613; 91270 at 147)
 # Package 37d: the departure fixed by cross bearings off Plymouth and the account a line
 # from each bearing after; every tick to the first noon stands, the station is reached on
 # another track, the Palinure is raised on the larboard bow seven minutes later (91380;
@@ -4318,8 +4324,8 @@ GATE_5C_CRUISE_LETTER_READ_TICK = 91270  # the letter read a minute after (147; 
 # under no colours and lost astern at 15:23; twelve wears in the two days.
 GATE_5C_CRUISE_STRANGER_SIGHTED_TICK = 103560  # the Palinure on the bow (package 57; 103500)
 GATE_5C_CRUISE_CHASE_TICK = 103561  # the chase given at the sighting (package 57; 103501)
-GATE_5C_CRUISE_SPOKEN_TICK = 108093  # within hail under no colours (147; 107736 at 57)
-GATE_5C_CRUISE_CHASE_LOST_TICK = 112020  # the brig out of sight astern (147; 119700 at 57)
+GATE_5C_CRUISE_SPOKEN_TICK = 107784  # within hail under no colours (613; 108093 at 147)
+GATE_5C_CRUISE_CHASE_LOST_TICK = 119820  # the brig out of sight astern (613; 112020 at 147)
 GATE_5C_CRUISE_NOON_TICKS = [21600, 108240]
 GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the chase
 # Package 37k (2026-10-09): every tick and the true track held; two lines more, "Her sails
@@ -4349,7 +4355,8 @@ GATE_5C_CRUISE_LINES = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: 2194 (the chart's 2190, step 9's 2278): the chart's day line for line, with the colours
     # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
-    2194
+    # carried fault 613: 2303, the two days parted at 6529, as she pays off (above)
+    2303
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4400,7 +4407,8 @@ GATE_5C_CRUISE_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the wait at 115208 in the ships' words; every other line and
     # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
-    "d6bf34f5296b8d4d"
+    # carried fault 613 (GATE_5C_CRUISE_PILOT_LEFT_TICK's): was d6bf34f5296b8d4d
+    "dade143655fbc1ed"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -5266,8 +5274,9 @@ TRUTH_77_ENDS = {
     # step 2b-ii (the marks' moves, GATE_5C_MERCHANT_LINES's and GATE_5C_CRUISE_CUTTER_HAIL's):
     # was (48.328858, -4.496049), (5.833134, -0.088528), and for the cruise (48.687572,
     # -5.580345), (6.238577, 1.281860)
+    # carried fault 613, the cruise: was (48.611408, -5.679675), (0.000104, 1.570039)
     "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.327275, -4.494187), (5.832736, -0.088575)),
-    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.611408, -5.679675), (0.000104, 1.570039)),
+    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.692537, -5.578758), (6.238624, 1.281837)),
 }
 
 
@@ -19087,7 +19096,12 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
     book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
     212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
-    and a half, never aground."""
+    and a half, never aground.
+
+    Since carried fault 613 she leaves Port Mahon some 220 metres ahead of where she was, and
+    comes into the road a cable to the shoaler side of her old track: each cast of the last half
+    hour is two fathoms less, and by the same order she lets go at 212,820 in ten fathoms and an
+    eighth (12.9 at 212,725 the day before the mend), four times the water she draws."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -19116,7 +19130,7 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
     assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
     assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
-    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
+    assert anchored[0].data["scope_fathoms"] >= 5 * 10.0  # ten fathoms (ten and a half till 613)
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE
