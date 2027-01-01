@@ -1,0 +1,216 @@
+RES cutter fal 50.1419 -5.01581 3 1.5 200 alone None tow None ok endA True endT True again 0 0 deeper by [2.6, 4.3, 4.3, 4.7, 6.0] | 
+RES cutter fal 50.14373 -5.04224 11 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [1.5, 2.1, 2.2, 2.3, 2.5] | 
+RES cutter fal 50.14484 -5.06395 13 0 90 alone 70 tow 70 ok endA True endT True again 5 5 deeper by [2.0, 2.9, 2.9, 2.9, 3.7] | 
+RES cutter fal 50.1449 -5.06177 15 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [1.8, 3.6, 6.1, 6.1, 6.1] | 
+RES cutter fal 50.14572 -5.06042 15 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [3.0, 4.1, 4.1, 4.1, 4.2] | 
+RES cutter fal 50.14691 -5.05427 13 2 90 alone 70 tow 70 ok endA True endT True again 5 5 deeper by [4.1, 4.3, 4.4, 4.4, 4.4] | 
+RES cutter fal 50.15009 -5.04399 13 0 90 alone 37 tow 20 ok endA False endT True again 0 4 deeper by [0.1, 0.3, 0.7, 1.8, 1.8] | 
+RES cutter fal 50.1501 -5.01669 12 0 90 alone 148 tow 130 ok endA True endT True again 2 2 deeper by [0.7, 0.8, 0.9, 1.0, 1.3] | 
+RES cutter fal 50.15028 -5.04432 13 1.5 200 alone 37 tow 22 ok endA False endT True again 0 5 deeper by [0.0, 0.0, 0.0, 0.4, 1.8] | 
+RES cutter fal 50.15065 -5.04474 11 2 90 alone 128 tow 110 ok endA True endT True again 1 1 deeper by [0.0, 0.1, 0.2, 0.4, 0.9] | 
+RES cutter fal 50.15075 -5.05807 2 1.5 200 alone 28 tow 28 REF endA True endT True again 3 3 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.1511 -5.05923 2 2 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.3, 0.4] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15117 -5.0617 12 0 90 alone 50 tow 50 ok endA False endT False again 6 6 deeper by [0.2, 0.4, 0.7, 1.4, 2.9] | 
+RES cutter fal 50.15125 -5.04965 2 2 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15126 -5.04809 2 0 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.1513 -5.05796 2 1.5 200 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.6] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.1513 -5.06109 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.3, 2.7, 3.5, 5.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15149 -5.01533 11 2 270 alone 143 tow 124 ok endA True endT True again 2 3 deeper by [0.0, 0.1, 0.2, 0.4, 1.0] | 
+RES cutter fal 50.15153 -5.05945 2 1.5 200 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15156 -5.04569 12 2 90 alone 48 tow 28 ok endA True endT True again 1 3 deeper by [0.0, 0.1, 0.6, 0.8, 2.0] | 
+RES cutter fal 50.15172 -5.05522 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15173 -5.05138 2 2 270 alone 69 tow 69 REF endA False endT False again 0 0 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15211 -5.06283 12 2 90 alone 75 tow 75 ok endA True endT False again 5 4 deeper by [1.5, 3.0, 4.4, 4.5, 4.6] | 
+RES cutter fal 50.15212 -5.06148 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 2.2, 6.5, 6.4] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15235 -5.05989 2 2 90 alone 69 tow 69 ok endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | 
+RES cutter fal 50.15255 -5.0603 2 1.5 200 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15284 -5.04887 2 2 270 alone 69 tow 69 REF endA False endT False again 0 0 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15287 -5.04792 2 2 270 alone 69 tow 69 REF endA False endT False again 0 0 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15291 -5.04954 2 1.5 200 alone 69 tow 69 ok endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | 
+RES cutter fal 50.15309 -5.05269 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15312 -5.05505 2 0 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15312 -5.05961 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15328 -5.06139 2 2 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.1533 -5.04829 2 1.5 200 alone 69 tow 57 ok endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | 
+RES cutter fal 50.15342 -5.06161 2 2 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.9] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15372 -5.06171 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 1.4, 4.6] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15379 -5.052 2 0 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15394 -5.05091 2 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 3.1] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15404 -5.04931 2 2 270 alone 69 tow 69 REF endA False endT False again 0 0 deeper by [0.0, 0.0, 0.0, 0.0, 3.6] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15639 -5.01536 15 2 90 alone 33 tow 33 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 2.0, 4.7, 4.7] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.15646 -5.01712 15 1.5 200 alone 33 tow 33 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 4.4, 5.1] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter fal 50.1568 -5.01614 15 0 90 alone 33 tow 33 ok endA True endT True again 2 1 deeper by [0.0, 0.0, 0.0, 0.0, 2.0] | 
+RES cutter fal 50.15684 -5.02708 12 2 90 alone 175 tow 156 ok endA False endT False again 1 0 deeper by [1.1, 1.5, 1.5, 1.5, 1.9] | 
+RES cutter fal 50.15698 -5.01598 15 2 90 alone 33 tow 33 ok endA True endT True again 1 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | 
+RES cutter fal 50.15922 -5.02834 13 1.5 200 alone 50 tow 35 ok endA True endT True again 3 2 deeper by [0.0, 0.0, 0.0, 0.6, 1.8] | 
+RES cutter fal 50.15936 -5.02874 12 2 90 alone 99 tow 80 ok endA False endT True again 0 4 deeper by [0.2, 0.3, 0.7, 1.3, 2.7] | 
+RES cutter fal 50.15966 -5.02835 12 2 270 alone 84 tow 69 ok endA True endT True again 2 1 deeper by [0.0, 0.0, 0.0, 0.3, 1.6] | 
+RES cutter fal 50.1604 -5.02856 12 0 90 alone 48 tow 24 ok endA True endT True again 3 2 deeper by [0.3, 0.6, 0.7, 0.9, 1.9] | 
+RES cutter fal 50.16046 -5.05599 12 1.5 200 alone 53 tow 53 ok endA True endT True again 7 7 deeper by [1.0, 2.0, 3.3, 3.3, 3.3] | 
+RES cutter fal 50.16048 -5.0582 12 0 90 alone 68 tow 68 ok endA True endT True again 7 7 deeper by [0.7, 1.5, 3.6, 4.1, 4.1] | 
+RES cutter fal 50.1606 -5.05698 14 2 270 alone 68 tow 68 ok endA True endT True again 3 3 deeper by [0.4, 0.8, 1.9, 5.1, 5.1] | 
+RES cutter fal 50.16077 -5.02807 12 1.5 200 alone 136 tow 118 ok endA False endT True again 0 2 deeper by [0.8, 0.8, 0.8, 0.8, 1.2] | 
+RES cutter fal 50.16273 -5.02652 11 2 270 alone 124 tow 107 ok endA False endT False again 1 0 deeper by [0.0, 0.0, 0.0, 0.0, 1.4] | 
+RES cutter fal 50.16275 -5.02671 12 2 90 alone 64 tow 45 ok endA True endT True again 1 2 deeper by [0.0, 0.0, 0.0, 1.2, 1.4] | 
+RES cutter fal 50.16292 -5.02634 11 2 270 alone 124 tow 108 ok endA False endT False again 2 0 deeper by [0.0, 0.0, 0.0, 0.3, 1.4] | 
+RES cutter fal 50.16314 -5.02615 11 2 270 alone 116 tow 97 ok endA True endT False again 3 0 deeper by [0.0, 0.1, 0.1, 0.2, 0.5] | 
+RES cutter fal 50.16372 -5.02476 11 0 90 alone 124 tow 110 ok endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.2, 0.3] | 
+RES cutter fal 50.16378 -5.02576 12 2 90 alone 55 tow 34 ok endA True endT True again 1 4 deeper by [0.0, 0.1, 0.1, 0.3, 0.7] | 
+RES cutter fal 50.16453 -5.02528 12 0 90 alone 50 tow 29 ok endA True endT True again 4 2 deeper by [0.0, 0.1, 0.1, 0.3, 0.5] | 
+RES cutter fal 50.16493 -5.02487 12 1.5 200 alone 65 tow 44 ok endA True endT True again 4 2 deeper by [0.1, 0.1, 0.2, 0.4, 0.6] | 
+RES cutter ply 50.33954 -4.18726 2 2 270 alone 37 tow 37 ok endA True endT True again 5 4 deeper by [3.9, 3.9, 3.9, 3.9, 4.1] | 
+RES cutter ply 50.34734 -4.16456 2 2 90 alone 137 tow 109 ok endA True endT True again 1 1 deeper by [0.5, 1.0, 2.0, 4.0, 4.9] | 
+RES cutter ply 50.34929 -4.12329 14 2 270 alone 107 tow 87 ok endA True endT True again 3 3 deeper by [0.3, 0.5, 1.1, 2.1, 4.1] | 
+RES cutter ply 50.35124 -4.12288 2 2 90 alone 138 tow 109 ok endA True endT True again 1 1 deeper by [0.1, 0.2, 0.2, 0.2, 0.6] | 
+RES cutter ply 50.35672 -4.18795 5 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.0, 0.1, 0.2, 0.5, 1.1] | 
+RES cutter ply 50.35681 -4.18774 5 1.5 200 alone None tow None ok endA True endT True again 0 0 deeper by [0.0, 0.0, 0.1, 0.5, 1.0] | 
+RES cutter ply 50.35717 -4.18711 5 2 270 alone None tow None ok endA True endT True again 0 0 deeper by [0.1, 0.2, 0.4, 0.7, 1.4] | 
+RES cutter ply 50.35718 -4.18422 3 2 90 alone None tow 97 ok endA True endT True again 0 1 deeper by [0.1, 0.2, 0.4, 0.8, 1.7] | 
+RES cutter ply 50.35772 -4.18826 15 2 90 alone 50 tow 32 ok endA True endT True again 1 2 deeper by [0.0, 0.1, 0.1, 0.3, 0.7] | 
+RES cutter ply 50.35786 -4.12844 12 1.5 200 alone 85 tow 65 ok endA False endT False again 0 0 deeper by [0.0, 0.1, 0.2, 0.3, 3.1] | 
+RES cutter ply 50.35794 -4.12598 15 0 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.1, 1.2] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35802 -4.11248 15 2 270 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35832 -4.12811 13 0 90 alone 62 tow 44 ok endA True endT False again 2 0 deeper by [0.1, 0.1, 0.1, 0.3, 0.6] | 
+RES cutter ply 50.35838 -4.12131 3 0 90 alone 55 tow 55 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35861 -4.12111 15 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.0, 13.6] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35869 -4.11837 15 2 270 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.5, 13.6] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35869 -4.12367 15 2 90 alone 69 tow 69 REF endA True endT True again 1 1 deeper by [0.0, 0.0, 0.0, 0.1, 9.9] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.35918 -4.18851 13 2 90 alone 86 tow 71 ok endA False endT True again 1 4 deeper by [0.0, 0.1, 0.2, 0.4, 1.3] | 
+RES cutter ply 50.35983 -4.18831 13 2 270 alone 43 tow 25 ok endA True endT True again 4 3 deeper by [0.1, 0.1, 0.4, 1.4, 3.6] | 
+RES cutter ply 50.35986 -4.11188 13 1.5 200 alone 80 tow 71 ok endA True endT True again 5 5 deeper by [-0.0, -0.0, 4.8, 10.2, 10.2] | 
+RES cutter ply 50.3601 -4.1305 13 2 270 alone 55 tow 37 ok endA True endT False again 4 0 deeper by [0.0, 0.1, 0.2, 0.8, 4.4] | 
+RES cutter ply 50.36011 -4.17449 3 2 90 alone 76 tow 50 ok endA True endT True again 1 1 deeper by [0.1, 0.2, 0.3, 0.7, 2.9] | 
+RES cutter ply 50.36023 -4.17356 2 2 90 alone 59 tow 41 ok endA True endT True again 1 3 deeper by [0.1, 0.1, 0.8, 4.0, 4.4] | 
+RES cutter ply 50.36031 -4.17829 13 1.5 200 alone 158 tow 158 ok endA True endT True again 2 2 deeper by [0.6, 0.7, 0.4, 4.4, 5.4] | 
+RES cutter ply 50.36109 -4.17628 15 1.5 200 alone 49 tow 31 ok endA True endT True again 1 3 deeper by [0.1, 0.2, 0.4, 0.8, 7.2] | 
+RES cutter ply 50.36129 -4.16657 3 0 90 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.8, 18.5, 21.9] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36141 -4.16712 3 1.5 200 alone 55 tow 55 REF endA True endT True again 1 1 deeper by [3.1, 11.1, 21.1, 23.4, 28.2] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36171 -4.1661 15 1.5 200 alone 69 tow 56 ok endA True endT True again 2 1 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | 
+RES cutter ply 50.36191 -4.1654 15 2 90 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36246 -4.16582 15 2 270 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36246 -4.16676 15 2 270 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 3.1, 18.8] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36258 -4.16448 3 1.5 200 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36297 -4.16538 15 2 90 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36299 -4.16273 3 2 90 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36375 -4.15067 3 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.2, 0.4, 0.8, 1.7, 3.4] | 
+RES cutter ply 50.36376 -4.16504 15 1.5 200 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 9.9] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36378 -4.12906 15 1.5 200 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 1.4, 6.0, 8.1] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36379 -4.16447 15 1.5 200 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.5] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36382 -4.13137 3 2 90 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.2, 2.4, 5.8, 6.0, 8.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36389 -4.12875 3 2 90 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 2.7, 6.8] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36391 -4.12851 3 2 270 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 1.6, 6.4] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36407 -4.16446 15 1.5 200 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 9.9] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36413 -4.15558 15 2 90 alone 69 tow 69 ok endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 4.5] | 
+RES cutter ply 50.36423 -4.12934 3 2 270 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 5.2] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36433 -4.1284 3 2 270 alone 55 tow 55 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36435 -4.16343 15 0 90 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36436 -4.16339 15 2 270 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES cutter ply 50.36479 -4.1562 15 2 90 alone 69 tow 69 REF endA True endT True again 2 2 deeper by [0.0, 0.0, 0.0, 0.0, 0.0] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES frigate-36 fal 50.14346 -5.0152 2 2 270 alone None tow None ok endA True endT True again 0 0 deeper by [0.3, 0.5, 1.8, 2.4, 4.8] | 
+RES frigate-36 fal 50.14453 -5.06401 12 2 90 alone 70 tow 70 ok endA True endT True again 6 6 deeper by [0.0, 0.0, 0.7, 1.4, 3.4] | 
+RES frigate-36 fal 50.14513 -5.06038 14 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [1.1, 1.1, 3.9, 3.9, 5.0] | 
+RES frigate-36 fal 50.14539 -5.0593 12 2 90 alone 109 tow 109 ok endA True endT True again 4 4 deeper by [0.9, 0.9, 1.2, 1.8, 3.0] | 
+RES frigate-36 fal 50.14611 -5.05665 12 2 270 alone 84 tow 84 ok endA True endT True again 5 5 deeper by [0.2, 0.4, 1.0, 1.3, 2.3] | 
+RES frigate-36 fal 50.14613 -5.04247 14 2 270 alone 76 tow 59 ok endA False endT True again 0 1 deeper by [0.6, 1.8, 1.9, 3.2, 5.0] | 
+RES frigate-36 fal 50.1468 -5.05687 12 0 90 alone 151 tow 151 ok endA True endT True again 3 2 deeper by [0.0, 0.0, 0.3, 1.1, 1.8] | 
+RES frigate-36 fal 50.14686 -5.04132 11 0 90 alone 147 tow 131 ok endA False endT False again 0 0 deeper by [0.4, 0.7, 1.3, 2.4, 3.4] | 
+RES frigate-36 fal 50.14718 -5.04176 13 1.5 200 alone 107 tow 89 ok endA False endT False again 0 0 deeper by [0.4, 0.8, 1.6, 2.7, 4.2] | 
+RES frigate-36 fal 50.14796 -5.04271 14 2 90 alone 70 tow 60 ok endA True endT True again 1 1 deeper by [2.6, 2.6, 2.6, 3.1, 4.5] | 
+RES frigate-36 fal 50.14814 -5.04199 12 1.5 200 alone 43 tow 37 ok endA False endT True again 0 3 deeper by [0.3, 0.6, 1.2, 1.9, 3.0] | 
+RES frigate-36 fal 50.14931 -5.01818 11 2 270 alone 124 tow 103 ok endA True endT True again 3 1 deeper by [0.3, 0.6, 1.3, 2.5, 4.0] | 
+RES frigate-36 fal 50.15029 -5.01801 11 1.5 200 alone 151 tow 133 ok endA True endT True again 2 1 deeper by [0.2, 0.4, 0.8, 1.8, 3.0] | 
+RES frigate-36 fal 50.15067 -5.04688 13 0 90 alone 123 tow 123 ok endA True endT True again 3 3 deeper by [0.0, 0.1, -0.0, -0.2, -0.0] | 
+RES frigate-36 fal 50.151 -5.0458 2 2 270 alone 53 tow 39 ok endA False endT True again 0 1 deeper by [0.6, 0.7, 0.9, 1.1, 2.7] | 
+RES frigate-36 fal 50.15106 -5.04444 14 2 270 alone 42 tow 25 ok endA False endT True again 0 1 deeper by [0.2, 0.4, 1.0, 2.0, 3.6] | 
+RES frigate-36 fal 50.15136 -5.06211 13 2 270 alone 73 tow 73 ok endA True endT True again 5 5 deeper by [0.5, 1.0, 2.0, 3.1, 3.2] | 
+RES frigate-36 fal 50.15141 -5.04365 11 1.5 200 alone 129 tow 108 ok endA False endT True again 0 1 deeper by [0.3, 0.5, 0.9, 1.6, 2.5] | 
+RES frigate-36 fal 50.15142 -5.0183 11 2 90 alone 115 tow 115 ok endA True endT True again 1 4 deeper by [0.2, 0.3, 0.6, 1.1, 1.9] | 
+RES frigate-36 fal 50.15161 -5.06367 11 1.5 200 alone 140 tow 140 ok endA True endT True again 3 3 deeper by [0.5, 1.0, 2.0, 2.3, 1.7] | 
+RES frigate-36 fal 50.15192 -5.01791 12 2 270 alone 76 tow 76 ok endA True endT True again 5 5 deeper by [0.2, 0.3, 0.5, 0.9, 1.8] | 
+RES frigate-36 fal 50.15214 -5.01507 13 0 90 alone 83 tow 66 ok endA True endT True again 4 5 deeper by [0.2, 0.5, 0.9, 1.3, 1.5] | 
+RES frigate-36 fal 50.15267 -5.06267 3 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.8, 2.7, 2.7, 4.9, 4.4] | 
+RES frigate-36 fal 50.15272 -5.04603 12 1.5 200 alone 90 tow 71 ok endA True endT False again 2 1 deeper by [0.3, 0.6, 1.0, 1.5, 1.8] | 
+RES frigate-36 fal 50.15278 -5.01773 12 2 90 alone 68 tow 63 ok endA True endT True again 6 6 deeper by [0.1, 0.1, 0.2, 0.5, 1.2] | 
+RES frigate-36 fal 50.15287 -5.01758 11 0 90 alone 131 tow 123 ok endA True endT True again 3 3 deeper by [0.0, 0.1, 0.2, 0.4, 2.3] | 
+RES frigate-36 fal 50.15303 -5.01746 12 2 270 alone 77 tow 62 ok endA True endT True again 5 6 deeper by [0.0, 0.1, 0.2, 0.4, 2.4] | 
+RES frigate-36 fal 50.15324 -5.01507 11 2 270 alone 87 tow 87 REF endA True endT True again 5 5 deeper by [0.0, 0.0, 0.0, 0.0, 1.8] | carried out ('tow her with the boat'): She is aground, and there is no better water about her than where she lies: nothing the boat can tow her into. Wait for the tide, or lay out the kedge.
+RES frigate-36 fal 50.15347 -5.01864 12 2 90 alone 62 tow 62 ok endA True endT True again 2 3 deeper by [0.1, 0.1, 0.3, 0.7, 2.2] | 
+RES frigate-36 fal 50.15379 -5.01752 12 1.5 200 alone 84 tow 84 ok endA True endT True again 5 5 deeper by [0.0, 0.1, 0.2, 2.5, 1.0] | 
+RES frigate-36 fal 50.15417 -5.0184 12 1.5 200 alone 57 tow 57 ok endA True endT True again 6 7 deeper by [0.4, 1.8, 2.1, 2.1, 2.1] | 
+RES frigate-36 fal 50.15451 -5.05758 13 1.5 200 alone 37 tow 24 ok endA True endT True again 6 7 deeper by [0.0, 0.0, 0.0, 1.0, 1.0] | 
+RES frigate-36 fal 50.15452 -5.05691 13 2 90 alone 37 tow 26 ok endA True endT True again 6 7 deeper by [0.0, 0.0, 0.0, 0.0, 1.0] | 
+RES frigate-36 fal 50.15486 -5.01724 12 0 90 alone 67 tow 67 ok endA True endT True again 6 6 deeper by [0.4, 2.0, 2.4, 2.4, 1.1] | 
+RES frigate-36 fal 50.15533 -5.0161 11 0 90 alone 101 tow 101 ok endA True endT True again 5 5 deeper by [0.1, 0.1, 0.2, 2.0, 2.0] | 
+RES frigate-36 fal 50.15533 -5.01635 12 0 90 alone 44 tow 44 ok endA True endT True again 7 7 deeper by [0.0, 0.1, 0.2, 2.0, 2.0] | 
+RES frigate-36 fal 50.15536 -5.01692 11 2 90 alone 108 tow 108 ok endA False endT True again 4 4 deeper by [0.1, 0.1, 0.2, 2.1, 2.1] | 
+RES frigate-36 fal 50.15548 -5.05466 13 2 90 alone 37 tow 29 ok endA True endT True again 6 7 deeper by [0.0, 0.0, 0.0, 0.4, 1.1] | 
+RES frigate-36 fal 50.15566 -5.05258 13 2 270 alone 37 tow 35 ok endA True endT True again 3 5 deeper by [0.0, 0.0, 0.0, 2.5, 3.7] | 
+RES frigate-36 fal 50.15573 -5.05256 13 1.5 200 alone 37 tow 36 ok endA True endT True again 5 5 deeper by [0.0, 0.0, 0.0, 3.3, 3.8] | 
+RES frigate-36 fal 50.15577 -5.05298 13 1.5 200 alone 37 tow 29 ok endA True endT True again 6 5 deeper by [0.0, 0.0, 0.0, 0.5, 3.6] | 
+RES frigate-36 fal 50.1559 -5.04948 13 0 90 alone 37 tow 32 ok endA True endT True again 3 6 deeper by [0.0, 0.0, 3.1, 5.2, 4.8] | 
+RES frigate-36 fal 50.15606 -5.05087 13 1.5 200 alone 37 tow 30 ok endA True endT True again 3 5 deeper by [0.0, 2.0, 3.9, 4.5, 4.9] | 
+RES frigate-36 fal 50.15632 -5.05493 11 2 270 alone 93 tow 93 ok endA True endT True again 5 5 deeper by [0.1, 0.2, 0.3, 0.6, 3.7] | 
+RES frigate-36 fal 50.15637 -5.02737 13 2 270 alone 145 tow 145 ok endA True endT True again 2 2 deeper by [0.4, 1.4, 1.5, 1.5, 4.6] | 
+RES frigate-36 fal 50.15651 -5.05393 12 1.5 200 alone 74 tow 59 ok endA True endT True again 5 6 deeper by [0.1, 0.2, 0.3, 0.6, 4.3] | 
+RES frigate-36 fal 50.15848 -5.02865 2 1.5 200 alone 144 tow 102 ok endA False endT False again 0 0 deeper by [0.5, 0.9, 1.7, 2.9, 4.7] | 
+RES frigate-36 fal 50.15854 -5.02848 3 0 90 alone 84 tow 42 ok endA False endT True again 0 1 deeper by [0.4, 1.0, 1.9, 3.3, 4.7] | 
+RES frigate-36 fal 50.15922 -5.0294 12 0 90 alone 140 tow 122 ok endA False endT False again 0 0 deeper by [0.4, 0.9, 1.0, 1.1, 5.0] | 
+RES frigate-36 fal 50.16046 -5.02779 3 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.2, 1.2, 2.0, 2.2, 3.9] | 
+RES frigate-36 fal 50.16051 -5.05728 3 0 90 alone 102 tow 102 ok endA True endT True again 1 1 deeper by [1.9, 3.9, 3.9, 4.7, 5.2] | 
+RES frigate-36 fal 50.16162 -5.02767 2 0 90 alone 72 tow 70 ok endA False endT True again 0 1 deeper by [0.1, 0.4, 0.9, 1.7, 2.8] | 
+RES frigate-36 fal 50.1617 -5.02848 13 0 90 alone 91 tow 73 ok endA False endT True again 0 1 deeper by [0.2, 0.4, 0.7, 1.2, 1.8] | 
+RES frigate-36 fal 50.16288 -5.02899 12 2 270 alone 84 tow 84 ok endA True endT True again 3 2 deeper by [0.1, 0.1, 0.2, 0.4, 0.7] | 
+RES frigate-36 fal 50.16345 -5.03275 11 0 90 alone 92 tow 92 ok endA False endT False again 1 1 deeper by [0.1, 0.3, 0.6, 2.0, 16.1] | 
+RES frigate-36 fal 50.16452 -5.03193 11 2 270 alone 114 tow 101 ok endA True endT False again 2 0 deeper by [0.0, 0.1, 0.1, 0.2, 2.0] | 
+RES frigate-36 fal 50.16484 -5.03289 12 0 90 alone 49 tow 31 ok endA True endT True again 3 4 deeper by [0.1, 0.1, 0.2, 0.6, 6.3] | 
+RES frigate-36 fal 50.16485 -5.03231 12 1.5 200 alone 56 tow 40 ok endA True endT True again 3 2 deeper by [0.0, 0.0, 0.1, 0.3, 2.7] | 
+RES frigate-36 fal 50.16494 -5.02483 14 1.5 200 alone 92 tow 70 ok endA False endT False again 0 0 deeper by [0.2, 0.3, 0.5, 0.7, 1.0] | 
+RES frigate-36 fal 50.16499 -5.03188 12 2 90 alone 64 tow 51 ok endA True endT True again 1 2 deeper by [0.0, 0.0, 0.1, 0.2, 1.1] | 
+RES frigate-36 ply 50.32504 -4.12506 12 2 90 alone 81 tow 57 ok endA False endT False again 0 0 deeper by [0.2, 0.3, 0.7, 1.6, 2.9] | 
+RES frigate-36 ply 50.32555 -4.12349 15 2 90 alone 68 tow 66 ok endA True endT True again 1 1 deeper by [0.2, 0.4, 0.7, 1.6, 3.3] | 
+RES frigate-36 ply 50.32645 -4.12258 15 2 270 alone 54 tow 36 ok endA True endT True again 3 3 deeper by [0.2, 0.3, 0.7, 2.0, 2.5] | 
+RES frigate-36 ply 50.32725 -4.12251 13 2 270 alone 88 tow 88 ok endA True endT True again 5 4 deeper by [0.3, 0.7, 0.7, 1.2, 2.2] | 
+RES frigate-36 ply 50.32773 -4.1228 13 1.5 200 alone 50 tow 50 ok endA True endT True again 6 7 deeper by [0.2, 0.3, 0.7, 1.4, 2.1] | 
+RES frigate-36 ply 50.32807 -4.123 12 0 90 alone 85 tow 85 ok endA True endT True again 4 5 deeper by [0.2, 0.3, 0.7, 1.2, 2.1] | 
+RES frigate-36 ply 50.33087 -4.12105 14 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [1.5, 2.8, 3.3, 3.7, 5.3] | 
+RES frigate-36 ply 50.33618 -4.12671 12 1.5 200 alone None tow None ok endA True endT True again 0 0 deeper by [0.6, 1.2, 1.6, 3.7, 7.7] | 
+RES frigate-36 ply 50.33687 -4.12738 3 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [4.1, 4.2, 4.3, 8.6, 10.1] | 
+RES frigate-36 ply 50.34583 -4.16463 2 2 270 alone None tow None ok endA True endT True again 0 0 deeper by [0.9, 1.9, 3.4, 4.3, 5.4] | 
+RES frigate-36 ply 50.34827 -4.16432 12 1.5 200 alone 121 tow 121 ok endA False endT False again 1 0 deeper by [0.3, 0.5, 0.6, 0.7, 1.2] | 
+RES frigate-36 ply 50.34839 -4.16493 13 0 90 alone 46 tow 46 ok endA False endT False again 2 2 deeper by [0.2, 0.4, 0.7, 1.0, 1.3] | 
+RES frigate-36 ply 50.34863 -4.16352 12 2 90 alone 78 tow 61 ok endA False endT False again 4 4 deeper by [0.1, 0.2, 0.4, 0.5, 1.6] | 
+RES frigate-36 ply 50.34918 -4.16354 12 0 90 alone 85 tow 68 ok endA False endT False again 2 3 deeper by [0.1, 0.1, 0.3, 0.5, 1.4] | 
+RES frigate-36 ply 50.34967 -4.16479 12 0 90 alone 105 tow 88 ok endA False endT False again 1 3 deeper by [0.0, 0.1, 0.2, 0.4, 0.8] | 
+RES frigate-36 ply 50.34998 -4.16393 13 2 90 alone 36 tow 27 ok endA False endT False again 4 4 deeper by [0.0, 0.0, 0.1, 0.3, 0.9] | 
+RES frigate-36 ply 50.35021 -4.16505 12 2 90 alone 114 tow 98 ok endA False endT False again 3 2 deeper by [0.1, 0.1, 0.2, 0.3, 0.7] | 
+RES frigate-36 ply 50.35061 -4.16396 12 2 90 alone 113 tow 97 ok endA False endT False again 3 2 deeper by [0.1, 0.1, 0.2, 0.3, 5.9] | 
+RES frigate-36 ply 50.35272 -4.15797 12 2 90 alone 98 tow 98 ok endA True endT False again 1 1 deeper by [0.2, 0.3, 0.7, 1.7, 9.4] | 
+RES frigate-36 ply 50.35301 -4.15711 12 2 270 alone 101 tow 101 ok endA False endT False again 1 1 deeper by [0.2, 0.3, 0.5, 1.2, 5.3] | 
+RES frigate-36 ply 50.35372 -4.15086 12 0 90 alone 85 tow 64 ok endA False endT False again 0 0 deeper by [0.3, 0.4, 0.6, 1.5, 2.1] | 
+RES frigate-36 ply 50.35373 -4.15032 12 2 90 alone 85 tow 63 ok endA False endT False again 0 0 deeper by [0.1, 0.3, 0.8, 1.7, 2.8] | 
+RES frigate-36 ply 50.35383 -4.15201 13 0 90 alone 52 tow 38 ok endA False endT True again 1 1 deeper by [0.1, 0.3, 0.6, 1.1, 2.2] | 
+RES frigate-36 ply 50.35397 -4.15415 13 2 270 alone 53 tow 53 ok endA True endT False again 2 1 deeper by [0.3, 0.3, 0.3, 1.6, 1.6] | 
+RES frigate-36 ply 50.35442 -4.15408 12 2 90 alone 83 tow 83 ok endA False endT False again 1 2 deeper by [0.1, 0.2, 0.4, 1.4, 1.6] | 
+RES frigate-36 ply 50.35445 -4.12594 3 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [4.0, 4.0, 4.1, 4.6, 5.6] | 
+RES frigate-36 ply 50.355 -4.14989 12 1.5 200 alone 85 tow 68 ok endA False endT False again 0 2 deeper by [1.8, 2.3, 2.2, 1.6, 3.4] | 
+RES frigate-36 ply 50.35557 -4.14999 14 0 90 alone 58 tow 46 ok endA True endT True again 2 3 deeper by [0.0, 0.1, 3.8, 3.7, 4.2] | 
+RES frigate-36 ply 50.35674 -4.15351 13 0 90 alone 80 tow 66 ok endA False endT False again 2 2 deeper by [0.0, 0.1, 0.4, 2.7, 3.3] | 
+RES frigate-36 ply 50.35797 -4.12876 15 0 90 alone 41 tow 41 ok endA True endT True again 3 3 deeper by [0.1, 0.2, 0.4, 3.9, 4.4] | 
+RES frigate-36 ply 50.35806 -4.12735 3 1.5 200 alone 111 tow 111 ok endA True endT True again 1 1 deeper by [0.1, 0.2, 0.4, 3.9, 4.6] | 
+RES frigate-36 ply 50.3581 -4.12912 15 2 90 alone 36 tow 36 ok endA True endT True again 3 2 deeper by [0.1, 0.2, 0.4, 2.4, 4.4] | 
+RES frigate-36 ply 50.35853 -4.12916 3 1.5 200 alone 46 tow 46 ok endA True endT True again 2 2 deeper by [0.1, 0.2, 0.4, 0.8, 4.6] | 
+RES frigate-36 ply 50.35907 -4.18665 12 2 270 alone 142 tow 142 ok endA False endT False again 1 0 deeper by [0.5, 0.9, 1.7, 3.1, 4.2] | 
+RES frigate-36 ply 50.35944 -4.17116 15 0 90 alone 111 tow 111 ok endA True endT True again 1 1 deeper by [5.3, 5.9, 9.8, 12.7, 27.8] | 
+RES frigate-36 ply 50.35972 -4.13321 12 2 270 alone 85 tow 85 ok endA False endT False again 3 0 deeper by [0.7, 1.0, 1.0, 3.3, 5.5] | 
+RES frigate-36 ply 50.36 -4.17333 5 1.5 200 alone None tow None ok endA True endT True again 0 0 deeper by [0.1, 0.3, 1.2, 4.4, 7.1] | 
+RES frigate-36 ply 50.36007 -4.11721 3 2 270 alone 41 tow 19 ok endA True endT True again 1 2 deeper by [8.0, 15.4, 16.9, 16.9, 16.9] | 
+RES frigate-36 ply 50.36017 -4.16187 5 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.4, 0.9, 7.4, 8.1, 17.4] | 
+RES frigate-36 ply 50.36044 -4.17171 2 0 90 alone 56 tow 56 ok endA True endT True again 2 2 deeper by [0.8, 1.7, 3.6, 7.2, 20.4] | 
+RES frigate-36 ply 50.36059 -4.1716 12 1.5 200 alone 116 tow 116 ok endA False endT True again 2 2 deeper by [0.9, 1.9, 3.9, 7.0, 19.9] | 
+RES frigate-36 ply 50.36066 -4.18994 3 2 270 alone 112 tow 72 ok endA True endT True again 1 1 deeper by [0.2, 0.3, 1.1, 4.0, 10.7] | 
+RES frigate-36 ply 50.36117 -4.17784 2 2 90 alone None tow None ok endA True endT True again 0 0 deeper by [2.5, 3.8, 4.0, 4.7, 14.4] | 
+RES frigate-36 ply 50.36273 -4.14294 2 2 90 alone 72 tow 72 ok endA True endT True again 4 4 deeper by [0.9, 3.6, 11.4, 11.6, 24.8] | 
+RES frigate-36 ply 50.36321 -4.15039 14 1.5 200 alone 60 tow 60 ok endA True endT True again 5 5 deeper by [0.6, 1.2, 2.3, 4.7, 9.4] | 
+RES frigate-36 ply 50.36342 -4.15201 3 2 90 alone 105 tow 105 ok endA True endT True again 1 1 deeper by [0.6, 3.7, 8.2, 8.2, 12.1] | 
+RES frigate-36 ply 50.36358 -4.14965 5 0 90 alone None tow None ok endA True endT True again 0 0 deeper by [0.3, 1.0, 1.9, 4.5, 9.1] | 
+RES frigate-36 ply 50.36485 -4.13179 12 2 90 alone 100 tow 100 ok endA False endT False again 3 3 deeper by [0.0, 0.8, 2.1, 2.1, 3.3] | 
