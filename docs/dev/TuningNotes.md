@@ -50902,3 +50902,56 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
+
+**The lateen's row before the wind.** `data/sail_classes.yaml`, `lateen`, the drag at 60, 75 and 90
+degrees to the wind: old 0.92, 1.12, 1.20, a square sail's; new 0.86, 0.92, 0.86. JUDGEMENT: the
+sources say that it is the worst sail of all before the wind (Forfait 1788 p. 129; Fincham 1843
+p. 59) and give no figure. Chosen so that the xebec's speed dead before the wind, over her best, is
+below the brig's. Every far ship with a whole lateen, in knots at 150 and 180 degrees off; her best,
+and her speed at 120 degrees and nearer, are as they were, and every other ship's polar too:
+
+| Ship | Wind | 150, old | new | 180, old | new | 180 over her best, old | new |
+|---|---|---|---|---|---|---|---|
+| xebec, merchant xebec | 8 | 3.09 | 3.07 | 2.81 | 2.58 | 0.759 | 0.697 |
+| | 15 | 5.73 | 5.71 | 5.23 | 4.82 | 0.771 | 0.711 |
+| | 25 | 9.09 | 9.05 | 8.42 | 7.81 | 0.821 | 0.761 |
+| tartane, coastguard tartane | 15 | 4.94 | 4.93 | 4.55 | 4.37 | 0.820 | 0.787 |
+| polacre | 15 | 5.23 | 5.22 | 4.82 | 4.64 | 0.784 | 0.754 |
+| polacre of war | 15 | 5.34 | 5.32 | 4.91 | 4.73 | 0.779 | 0.751 |
+| the brig, for her | 8 | | | 3.11 | 3.11 | 0.681 | 0.681 |
+| | 15 | | | 5.73 | 5.73 | 0.723 | 0.723 |
+| | 25 | | | 8.84 | 8.84 | 0.806 | 0.806 |
+
+The near ships sailed, 179 degrees off over 100 degrees off, in 15 and 25 knots: the xebec 0.710 and
+0.744, now 0.650 and 0.686; the brig 0.780 and 0.890, unmoved.
+
+**`scripts.FORESAIL_OFF_POINTS`, two points.** A ship of whole lateens alone with her foremost off
+her is kept two points freer than six. At one point the xebec went astern in 35 knots in gusts, at
+two she kept four knots, at three she all but stopped.
+
+**`scripts.FILLS_RAD`, eight degrees.** Her sheets are eased to that by degrees, no nearer the wind
+she has than this. At twenty she went astern again for 12 to 17 minutes; at none her mainsail was
+pressed aback for a moment, and the deck was told so.
+
+**Her three lateens shifted for the small ones, by the wind,** in gusts of three tenths. Old: all
+three at once as the hands served, and no sail on her for eighteen minutes.
+
+| | Winds | Trials | Astern | Least way |
+|---|---|---|---|---|
+| xebec and trader, to the small suit | 20, 28, 35, 42 kn, two seeds | 16 | none | 3.1 to 6.5 kn |
+| xebec and trader, back to the large | 10, 15, 20, 25 kn | 8 | none | 1.7 to 4.3 kn |
+| xebec on a course 60 to 100 degrees off | 20, 35 kn | 8 | none | 3.5 to 7.3 kn |
+| the same, held to her course | 20, 30, 38 kn, 70 and 90 off | 6 | 7 to 14 minutes each | |
+
+**Pins moved,** all of ships of whole lateens:
+
+| Test | Old | New |
+|---|---|---|
+| `test_lateen_gale.py`, no head yards | under her mizen alone in 35 knots she came into irons of herself | she holds three knots; the test puts her in irons |
+| the same, the foresail shifted in its own words | "With the foresail off she has no sail before her mainsail: 'bear away two points' keeps her full ..." | "Brail up the mizen with it, or her head comes up." |
+| the same, her storm canvas by its name | `set the storm canvas` refused, "None of them is bent" | it shifts and sets them |
+| the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
+| `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
+| the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |

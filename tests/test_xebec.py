@@ -750,6 +750,22 @@ def test_truth_7_1197_on_a_course_near_the_wind_she_is_kept_full_while_her_fores
     assert abs(lies) < 5.0, lies
 
 
+@pytest.mark.parametrize("path", [HER, TRADER], ids=["xebec", "merchant-xebec"])
+def test_truth_7_1198_before_the_wind_she_loses_more_of_her_best_than_the_brig(path):
+    """Truth 7-1198, her design's X3: a lateen is the worst sail of all before the wind in a sea
+    (Forfait 1788 p. 129; Fincham 1843 p. 59). Her speed dead before it over her best, in 15 and 25
+    knots: 0.711 and 0.761, the brig's 0.723 and 0.806; old, 0.771 and 0.821 (`data/
+    sail_classes.yaml`, the lateen's drag from sixty degrees on). In eight knots and a smooth sea
+    she still loses a little less. Nearer the wind than 150 degrees off nothing of hers moved."""
+    hers, brig = polar_of(path), polar_of("data/ships/brig.yaml")
+    for wind, share in ((15.0, 0.711), (25.0, 0.761)):
+        lost = [
+            p.speed_kn(180.0, wind) / max(p.speeds_kn[p.winds_kn.index(wind)]) for p in (hers, brig)
+        ]
+        assert lost[0] == pytest.approx(share, abs=0.005) and lost[0] < lost[1], (wind, lost)
+    assert hers.speed_kn(120.0, 15.0) == pytest.approx(6.44, abs=0.01)
+
+
 def test_her_last_lateen_is_never_shifted_from_under_her():
     """Her main lateen and her mizen in and the small mainsail bent, furled: `reduce sail` does not
     shift the foresail, which would leave her bare the twenty minutes of it. It is refused, and the
