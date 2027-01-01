@@ -649,7 +649,7 @@
 | 610 | a boat pulled straight on goes through her own ship's side | OPEN | package 151 with the ships session | 8c |  | entry says (numbered by the lead, 1 January; the chart's reader) |
 | 611 | back from the boat the deck's view is from her forecastle though the page says the quarterdeck | OPEN | the ships session (in the boat's view's successor) | 8b |  | entry says (numbered by the lead, 1 January; the chart's reader; both trees) |
 | 612 | `follow` a ship some 900 km off and back drops the weather's systems near the player (since 4bf28458b) | OPEN | package 154 (a small hash above 188c69f78) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader; of 4bf28458b) |
-| 613 | getting under way her spanker is set before she has way and she drives astern aground (Dover, Ceuta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
+| 613 | weighed from a tideway with the wind abeam her after sails are filled with no way on and she drives ashore sternmost (Dover, Ceuta) | OPEN | the ships session | 8b |  | entry says (numbered by the lead, 1 January; the chart session; the trunk's) |
 | 614 | the books' orders for running for shelter have no tend the sheets (five books) | OPEN | package 134 (in 602's hash) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder; the trunk's) |
 | 615 | a ship of the same game past some 1,500 km from the weather's centre is nearly becalmed | OPEN | package 154 (a piece of its own) | later |  | entry says (numbered by the lead, 1 January; package 154's builder; by reading the trunk's too) |
 
