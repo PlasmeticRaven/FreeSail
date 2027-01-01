@@ -17,8 +17,9 @@ for port in sorted(port_files()):
     except Exception as e: continue
     if q is None: continue
     for f in c.dangers_about(q,2500.0) if False else [x for x in c.nearby(q,2600.0,tuple(k for k in ('rock','ledge','danger','shoal','island','islet'))) if x.is_ground]:
-        br,d=bearing_and_distance(q,f.position); 
-        if not 500<d<2200: continue
+        br,d=bearing_and_distance(q,f.position)
+        if c.danger_under(f.position,br,9.0,0.9,0.5,dangers=[f]) is None: continue  # one a launch would strike
+        if not 400<d<2200: continue
         b=math.degrees(br) if abs(br)<=6.3 else br; s=destination(f.position,b%360,500.0)
         if (c.depth_at(s) or 0)<8 or c.dangers_about(s,60.0): continue
         # water on the line but for the rock
