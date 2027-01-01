@@ -486,3 +486,49 @@ def test_the_directors_boat_is_asked_of_the_sea_as_every_boat_is():
     said = w.world_order('person: "Mr Veale" goes aboard the Harpy by the boat').text
     assert "very heavy sea" in said and not w.own.dealings.boat.away, said
     assert harpy.dealings is not None
+
+
+def test_his_ship_sunk_in_the_road_while_he_is_ashore_takes_no_boat_in():
+    """Player B's second scene (nudge 1031): her launch, come back from landing him, was "alongside
+    from the shore and hoisted in" to a ship under the sea."""
+    from tests.test_ground import FRIGATE
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD, ship=FRIGATE)
+    w.submit("go ashore")
+    w.run(40 * MIN)
+    him, well = w.people.captain, w.own.water
+    assert him.where == "shore" and w.own.dealings.boat.away
+    well.state.tons = 1.2 * well.founder_t()
+    w.run(MIN)
+    refused = w.submit("return aboard")
+    assert refused.kind == "order.rejected" and "has gone down: there is no ship" in refused.text
+    w.run(60 * MIN)
+    (line,) = _said(w, "boat.no_ship")
+    assert line.startswith(
+        "The launch found no Amazon: she has gone down. She pulled back, and lies"
+    )
+    assert line.endswith("at the quay at Falmouth.")
+    assert not [e for e in w.log if "hoisted in" in e.text and e.tick > refused.tick]
+    assert him.where == "shore" and not him.aboard and w.own.dealings.boat.lost
+
+
+@pytest.mark.parametrize("who", ["the boat empty", "her lieutenant in the boat"])
+def test_her_boat_back_from_another_ship_finds_her_gone_and_goes_back_to_that_ship(who):
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    own, mate = w.own, w.world_order('person: make "Mr Veale", a gentleman, 30; comes aboard')
+    assert mate.kind != "order.rejected", mate.text
+    veale = next(p for p in w.people.people if p.name == "Mr Veale")
+    w.submit("send the boat to the Harpy with Mr Veale")
+    w.run(12 * MIN)
+    assert veale.hull == str(harpy.id)
+    if who != "the boat empty":
+        own.dealings.boat.people = [veale.id]
+        own.dealings.boat.people_of = (str(own.id),)
+        veale.hull, veale.where, veale.aboard = None, "boat", False
+    own.water.state.tons = 1.2 * own.water.founder_t()
+    w.run(40 * MIN)
+    (line,) = _said(own, "boat.no_ship")
+    assert line.endswith("She pulled back, and lies alongside the Harpy.")
+    assert veale.hull == str(harpy.id) and not _said(own, "boat.alongside")
