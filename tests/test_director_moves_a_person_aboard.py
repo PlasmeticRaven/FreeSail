@@ -82,3 +82,27 @@ def test_516_the_refusals_say_what_serves():
     for words in ("goes on deck", "goes to the <place>", "'send for <him>'"):
         assert words in why, why
     assert sur.where == "gunroom" and sur.pending is None
+
+
+def test_516_the_sick_the_man_at_a_task_and_the_prisoner_confined_are_not_moved():
+    """Three who are not moved about her by the director's word, each refused in words that say
+    why, and each where he was. The three states are put on the men by the test's hand (a
+    sickness, a sight in working and a confinement are each a long scene of their own); the
+    refusals are the order's."""
+    w, _vessel, lynx = two_frigates()
+    sur = w.people.find("the surgeon")
+    purser = w.people.find("the purser")
+    hers = lynx.people.find("the surgeon")
+    sur.sick = True
+    purser.occupied_until, purser.occupied_with = w.clock.tick + 3600, "accounts"
+    hers.confined_to = "gunroom"
+    for person, words in (
+        (sur, "is sick in the sick berth; the surgeon has him"),
+        (purser, "is at the accounts and will be free at"),
+        (hers, "a prisoner confined is moved by the captain's word, and not otherwise"),
+    ):
+        was = person.where
+        done, why = said(w, f'person: "{person.name}" goes to the cabin')
+        assert done != "done" and words in why, (person.name, why)
+        w.run(70)
+        assert person.where == was and person.pending is None, person.name
