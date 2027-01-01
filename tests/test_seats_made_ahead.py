@@ -141,12 +141,10 @@ def test_a_seat_given_up_before_its_own_model_comes_by_hand_stands_nobody_down(t
     assert not copy.agents[OFFICER].agent.released
 
 
-@pytest.mark.parametrize("road", ROADS)
-def test_a_seat_of_hours_whose_door_comes_after_them_is_not_spent_before_it(tmp_path, road):
-    """The minute's look (`seats.enforce`) asks the same question. A seat of one hour in another
-    ship, and its door comes after more than an hour: in play nobody was there to stand down,
-    and the hours run from the door's coming. Read as there, the station made ahead
-    would be stood down as spent, at the hour from the order, before its door came."""
+def _a_brig_and_her_captain_seated(tmp_path: Path) -> tuple[Any, Any, Any]:
+    """The brig X put on the sea by the owner's order, the model seated as her captain under a
+    seat of samples and its door come: from here a replay by the transcript has her stations
+    of the save made, each waiting for its own door."""
     w = world_at(49.5, -5.5)
     w.submit("set plain sail")
     w.submit("heave to")
@@ -159,23 +157,74 @@ def test_a_seat_of_hours_whose_door_comes_after_them_is_not_spent_before_it(tmp_
     )
     assert e.data["result"] == "done", e.text
     w.run(61)
-    e = w.world_order(f"seat: {MODEL} as captain of X for 1 hours")
+    e = w.world_order(f"seat: {MODEL} as captain of X for 400 samples")
     assert e.data["result"] == "done", e.text
-    w.run(3700)  # sixty-one looks and more, and the seat is there still, unfilled
-    assert director_seats(w)["ship-1"].get("admitted") is None
     driver = Driver(w, compression=60.0)
     app = create_app(
         driver, game="a test", consent_records=w.consent_records_dir, saves_dir=tmp_path / "s"
     )
+    return w, driver, app
+
+
+def _comes(http: Any, station: str) -> None:
+    a = http.post(
+        f"/api/agents/{station}", json={"model_name": MODEL, "door": "mcp", "ship": "X"}
+    ).json()
+    assert a["phase"] == "station", a
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_seat_of_hours_whose_door_comes_after_them_is_not_spent_before_it(tmp_path, road):
+    """The minute's look (`seats.enforce`) asks the same question. Her captain seated; then a
+    seat of one hour for her lookout, and its door comes after more than an hour: in play
+    nobody was there to stand down, and the hours run from the door's coming. Read as there,
+    the lookout's station made ahead would be stood down as spent, at the hour from the order,
+    before its door came."""
+    w, driver, app = _a_brig_and_her_captain_seated(tmp_path)
     with DoorClient(app) as http:
-        a = http.post(
-            "/api/agents/captain", json={"model_name": MODEL, "door": "mcp", "ship": "X"}
-        ).json()
-        assert a["phase"] == "station", a
+        _comes(http, "captain")
         driver.tick(60)
         with driver.lock:
-            assert not w.vessels.find("X").crew.agents["captain"].agent.released
-            assert director_seats(w)["ship-1"]["admitted"] == 3761
+            e = w.world_order(f"seat: {MODEL} as lookout of X for 1 hours")
+        assert e.data["result"] == "done", e.text
+        given = w.clock.tick
+        driver.tick(3700)  # sixty-one looks and more, and the seat is there still, unfilled
+        with driver.lock:
+            assert director_seats(w)["ship-1/lookout"].get("admitted") is None
+        _comes(http, "lookout")
+        driver.tick(60)
+        with driver.lock:
+            assert not w.vessels.find("X").crew.agents["lookout"].agent.released
+            assert director_seats(w)["ship-1/lookout"]["admitted"] == given + 3700
             data = json.loads(json.dumps(w.save()))
             copy = _the_play_again(w, data, road)
-    assert not copy.vessels.find("X").crew.agents["captain"].agent.released
+    assert not copy.vessels.find("X").crew.agents["lookout"].agent.released
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_ships_seats_given_up_name_nobody_whose_door_has_not_come(tmp_path, road):
+    """`unseat: <ship>` says, of a station in her held under no seat, that it is not the
+    director's to stand down. Her captain under a seat; the ship's seats given up; and in the
+    same second her lookout's station taken at a door by hand, with no seat. The order's words
+    in play say nothing of a lookout: nobody was there. Read as there, the lookout's station
+    made ahead was named in the replay's order as the owner's."""
+    w, driver, app = _a_brig_and_her_captain_seated(tmp_path)
+    with DoorClient(app) as http:
+        _comes(http, "captain")
+        driver.tick(60)
+        with driver.lock:
+            e = w.world_order("unseat: X, the brig is home")
+            assert e.data["result"] == "done" and "stood down" in e.text, e.text
+            assert "seated by the owner" not in e.text, e.text
+            at = w.clock.tick
+        _comes(http, "lookout")
+        with driver.lock:
+            assert w.clock.tick == at  # in the same second as the order
+        driver.tick(60)
+        with driver.lock:
+            crew = w.vessels.find("X").crew
+            assert crew.agents["captain"].agent.released
+            assert not crew.agents["lookout"].agent.released
+            data = json.loads(json.dumps(w.save()))
+            copy = _the_play_again(w, data, road)
+    assert not copy.vessels.find("X").crew.agents["lookout"].agent.released
