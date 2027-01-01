@@ -66,8 +66,8 @@ it. By key a sail has the words that work among her own (`key565.py`, read, not 
   alone taken; a neutral given as the nearer; the line of a minute ago forgotten; no colours counted an enemy; ours chased; the struck counted; "her" without
   the mark; the boarders given by words again; the reply that names none.
 - No test holds the must.
-- **Tests** (`--slow`): `tests/test_sail_by_name.py`, 55 passed. The files of the keys, the lookout, hails, fights, far action, friend and foe,
-  squadrons, standing by and the known truths were running when this was written. Left out: `test_nothing_served_holds_a_vessels_id...`, stopped unfinished
+- **Tests** (`--slow`): `tests/test_sail_by_name.py`, 55 passed. The files of the keys, the lookout, hails, fights and the
+  known truths were begun and stopped by me after 73 of some 1,700, none failed: a run of many hours here, for a hash that has its must. Left out: `test_nothing_served_holds_a_vessels_id...`, stopped unfinished
   after twenty minutes on the hash; on the trunk it does not end in seven minutes either.
 
 ## Not played

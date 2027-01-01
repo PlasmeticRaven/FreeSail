@@ -1,0 +1,102 @@
+== fast
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/base/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 363, in capture_signals
+      |     signal.raise_signal(captured_signal)
+      |   File "/usr/lib/python3.11/asyncio/runners.py", lin
+   files []
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/base/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 363, in capture_signals
+      |     signal.raise_signal(captured_signal)
+      |   File "/usr/lib/python3.11/asyncio/runners.py", lin
+   files []
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/base/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 363, in capture_signals
+      |     signal.raise_signal(captured_signal)
+      |   File "/usr/lib/python3.11/asyncio/runners.py", lin
+   files []
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/base/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 363, in capture_signals
+      |     signal.raise_signal(captured_signal)
+      |   File "/usr/lib/python3.11/asyncio/runners.py", lin
+   files []
+== tickonce
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/base/d
+   Ctrl-C x1: ended with 0 in 38.5 s; the console says:
+      | (nothing)
+   files {}

@@ -1,0 +1,87 @@
+== twice
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  gap 0
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex6058cm98u6l/saves/freesail-seed7-tick3600.json (the owner's exit from the game); the log's digest is 1438007a5fb245a1.
+   files {'saves/freesail-seed7-tick3600.checkpoint': '1ddba1e2', 'saves/freesail-seed7-tick3600.json': '80bbcbeb'}
+   opens: checkpoint tick 3600 1438007a5fb245a1 | end_tick 3600
+         transcript tick 3600 1438007a5fb245a1
+         acts tick 3600 1438007a5fb245a1
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  gap 0.05
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605eay0fs12/saves/freesail-seed7-tick3600.json (the owner's exit from the game); the log's digest is 1438007a5fb245a1.
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvico
+   files {'saves/freesail-seed7-tick3600.checkpoint': '2f6a895c', 'saves/freesail-seed7-tick3600.json': '82cd5337'}
+   opens: checkpoint tick 3600 1438007a5fb245a1 | end_tick 3600
+         transcript tick 3600 1438007a5fb245a1
+         acts tick 3600 1438007a5fb245a1
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  gap 0.3
+   Ctrl-C x2: ended with 0 in 0.9 s; the console says:
+      | FreeSail: saved to /tmp/ex605lwk5a8ib/saves/freesail-seed7-tick3600.json (the owner's exit from the game); the log's digest is 1438007a5fb245a1.
+   files {'saves/freesail-seed7-tick3600.checkpoint': 'a52f3ae2', 'saves/freesail-seed7-tick3600.json': 'd66fc970'}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  gap 1
+   Ctrl-C x2: ended with 0 in 1.3 s; the console says:
+      | FreeSail: saved to /tmp/ex605xhrqgjul/saves/freesail-seed7-tick3600.json (the owner's exit from the game); the log's digest is 1438007a5fb245a1.
+   files {'saves/freesail-seed7-tick3600.checkpoint': '9d351a5b', 'saves/freesail-seed7-tick3600.json': '3bbe3dc0'}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  five in a second
+   Ctrl-C x5: ended with 0 in 1.1 s; the console says:
+      | FreeSail: saved to /tmp/ex605z9kzcea3/saves/freesail-seed7-tick3600.json (the owner's exit from the game); the log's digest is 1438007a5fb245a1.
+   files {'saves/freesail-seed7-tick3600.checkpoint': 'a4483baf', 'saves/freesail-seed7-tick3600.json': '42d89e91'}
+== during
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+  gap 0
+   order: save evening -> Saved to /tmp/ex605oem0i9uc/saves/evening.json at tick 3600; the log's digest is 1438007a5fb245a1.
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {'saves/evening.checkpoint': '87080dda', 'saves/evening.json': '56fb6c33'}
+   whole: evening.json
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex605mjy40rbh/saves/evening.json at tick 3600; the log's digest is 1438007a5fb245a1.
+  gap 0.03
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {'saves/evening.checkpoint': '1986e35d', 'saves/evening.json': '5524d9ad'}
+   whole: evening.json
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex605dt9qms6e/saves/evening.json at tick 3600; the log's digest is 1438007a5fb245a1.
+  gap 0.1
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {'saves/evening.checkpoint': '02953705', 'saves/evening.json': 'a14ac659'}
+   whole: evening.json
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex605h53isb61/saves/evening.json at tick 3600; the log's digest is 1438007a5fb245a1.
+  gap 0.3
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {'saves/evening.checkpoint': 'e0e668de', 'saves/evening.json': '248d14bd'}
+   whole: evening.json
+== term
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   SIGTERM ended with 143
+   says (nothing) | files {}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   SIGHUP ended with 143
+   says (nothing) | files {}

@@ -1,0 +1,109 @@
+== full
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.8 s; the console says:
+      | FreeSail: the game could not be saved to /tmp/ex605tr9xd_h8/saves ([Errno 27] File too large).
+   files {}
+== ended
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   end: {'HTTP': 409, 'said': '{"detail":"This game has not been saved; what has passed in it, to Morning watch (05:10), 12 June 1805, is lost if it is ended. End it all the same, or save it first."}'}
+   end, told to lose it: {'HTTP': 409, 'said': '{"detail":"This game has not been saved; what has passed in it, to Morning watch (05:10), 12 June 1805, is lost if it is ended. End it all the same, or save it first."}'}
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex6052rr4e44z/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+   files {'saves/freesail-seed7-tick600.checkpoint': '8908d786', 'saves/freesail-seed7-tick600.json': '6f9690e6'}
+== flag
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605z2ai7fxu/saves/freesail-seed7-tick900.json (the owner's exit from the game); the log's digest is 47b5e20287795e2f.
+   files {'saves/freesail-seed7-tick900.checkpoint': 'ff1d4c19', 'saves/freesail-seed7-tick900.json': 'b4495167'}
+   opens: checkpoint tick 900 47b5e20287795e2f | end_tick 900
+         transcript tick 900 47b5e20287795e2f
+         acts tick 900 47b5e20287795e2f
+== zero
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: weigh anchor -> Order: weigh anchor.
+   order: set plain sail -> Order: set plain sail.
+   the page's own ending says: {'HTTP': 409, 'said': '{"detail":"This game has not been saved; what has passed in it, to Morning watch, 2 bells (05:00), 12 June 1805, is lost if it is ended. End it all the same, or save it first."}'}
+== twicetick
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   in the middle of tick 7200
+   Ctrl-C x2: ended with 0 in 38.7 s; the console says:
+      | FreeSail: saved to /tmp/ex6050fcz12ht/saves/freesail-seed7-tick7260.json (the owner's exit from the game); the log's digest is b71dc1428a0460e1.
+   files {'saves/freesail-seed7-tick7260.checkpoint': 'e641a7b1', 'saves/freesail-seed7-tick7260.json': '0657341f'}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   in the middle of tick 30000
+   Ctrl-C x2: ended with 0 in 167.3 s; the console says:
+      | FreeSail: saved to /tmp/ex6055o9ebovn/saves/freesail-seed7-tick30060.json (the owner's exit from the game); the log's digest is 069a57591252755e.
+   files {'saves/freesail-seed7-tick30060.checkpoint': '48d72ab2', 'saves/freesail-seed7-tick30060.json': '548fe364'}
+== fast
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605qrei9bjg/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+   files ['saves/freesail-seed7-tick600.checkpoint', 'saves/freesail-seed7-tick600.json']
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x2: ended with 0 in 0.8 s; the console says:
+      | FreeSail: saved to /tmp/ex605plbpftij/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicor
+   files ['saves/freesail-seed7-tick600.checkpoint', 'saves/freesail-seed7-tick600.json']
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605px9kszgw/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicor
+   files ['saves/freesail-seed7-tick600.checkpoint', 'saves/freesail-seed7-tick600.json']
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x2: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605xr0fk_jh/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+      | [31mERROR[0m:    Traceback (most recent call last):
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/_compat.py", line 30, in asyncio_run
+      |     return runner.run(main)
+      |            ^^^^^^^^^^^^^^^^
+      |   File "/usr/lib/python3.11/asyncio/runners.py", line 118, in run
+      |     return self._loop.run_until_complete(task)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "uvloop/loop.pyx", line 1508, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1501, in uvloop.loop.Loop.run_until_complete
+      |   File "uvloop/loop.pyx", line 1370, in uvloop.loop.Loop.run_forever
+      |   File "uvloop/loop.pyx", line 550, in uvloop.loop.Loop._run
+      |   File "uvloop/loop.pyx", line 470, in uvloop.loop.Loop._on_idle
+      |   File "uvloop/cbhandles.pyx", line 86, in uvloop.loop.Handle._run
+      |   File "uvloop/cbhandles.pyx", line 66, in uvloop.loop.Handle._run
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicorn/server.py", line 90, in serve
+      |     with self.capture_signals():
+      |   File "/usr/lib/python3.11/contextlib.py", line 144, in __exit__
+      |     next(self.gen)
+      |   File "/tmp/claude-0/s/268865888708/scratchpad/venv/lib/python3.11/site-packages/uvicor
+   files ['saves/freesail-seed7-tick600.checkpoint', 'saves/freesail-seed7-tick600.json']

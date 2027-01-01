@@ -1,0 +1,84 @@
+== begun
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {}
+== ordered
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: weigh anchor -> Order: weigh anchor.
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   files {}
+== saved
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex605b2l8hdcy/saves/evening.json at tick 600; the log's digest is b71ed5df55f824ee.
+   Ctrl-C x1: ended with 0 in 0.8 s; the console says:
+      | (nothing)
+   files the same True {'saves/evening.checkpoint': 'dbaf532b', 'saves/evening.json': 'b072c543'}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex605a8flcppw/saves/evening.json at tick 600; the log's digest is b71ed5df55f824ee.
+   Ctrl-C x1: ended with 0 in 0.8 s; the console says:
+      | FreeSail: saved to /tmp/ex605a8flcppw/saves/freesail-seed7-tick900.json (the owner's exit from the game); the log's digest is 975903d4e254c0f0.
+   played on: the owner's untouched True {'saves/evening.checkpoint': '8e51dc18', 'saves/evening.json': 'ab1c16bb', 'saves/freesail-seed7-tick900.checkpoint': '26355baa', 'saves/freesail-seed7-tick900.json': 'f3cd69ab'}
+   opens: checkpoint tick 900 975903d4e254c0f0 | end_tick 900
+         transcript tick 900 975903d4e254c0f0
+         acts tick 900 975903d4e254c0f0
+== names
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605loxlafgu/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: weigh anchor -> Order: weigh anchor.
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605loxlafgu/saves/freesail-seed7-tick600-2.json (the owner's exit from the game); the log's digest is fbf3944e66fe8098.
+   another game of the same seed and tick: the first untouched True {'saves/freesail-seed7-tick600-2.checkpoint': 'b29b229f', 'saves/freesail-seed7-tick600-2.json': '79303d07', 'saves/freesail-seed7-tick600.checkpoint': '9a37d4cd', 'saves/freesail-seed7-tick600.json': 'f42a4c94'}
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605loxlafgu/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+   the same game again: {'saves/freesail-seed7-tick600-2.checkpoint': 'b29b229f', 'saves/freesail-seed7-tick600-2.json': '79303d07', 'saves/freesail-seed7-tick600.checkpoint': 'ebeae415', 'saves/freesail-seed7-tick600.json': '583aba3a'}
+== cannot
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   the saves folder is a file
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: the game could not be saved to /tmp/ex605qfbd09g1/afile ([Errno 17] File exists: '/tmp/ex605qfbd09g1/afile').
+   files {}
+   a full disk (no file may pass 20 KB)
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 1.1 s; the console says:
+      | FreeSail: saved to /tmp/ex605g4poyizq/saves/freesail-seed7-tick600.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee. Its checkpoint could not be written, so it will be slower to load.
+   files {'saves/freesail-seed7-tick600.json': '58eb0825'}
+   the saves folder under a file
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: the game could not be saved to /tmp/ex605qfbd09g1/afile/saves ([Errno 20] Not a directory: '/tmp/ex605qfbd09g1/afile/saves').
+   files {}
+== running
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   Ctrl-C x1: ended with 0 in 0.8 s; the console says:
+      | FreeSail: saved to /tmp/ex605nc5cw0v7/saves/freesail-seed7-tick378.json (the owner's exit from the game); the log's digest is e6c770c41059d9fc.
+   files {'saves/freesail-seed7-tick378.checkpoint': '74e89133', 'saves/freesail-seed7-tick378.json': '3b6c39be'}
+   opens: checkpoint tick 378 e6c770c41059d9fc | end_tick 378
+         transcript tick 378 e6c770c41059d9fc
+         acts tick 378 e6c770c41059d9fc
+== ticking
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   in the middle of `tick 7200`
+   Ctrl-C x1: ended with 0 in 40.7 s; the console says:
+      | FreeSail: saved to /tmp/ex605yw748o3p/saves/freesail-seed7-tick7260.json (the owner's exit from the game); the log's digest is b71dc1428a0460e1.
+   files {'saves/freesail-seed7-tick7260.checkpoint': 'ad8bc10c', 'saves/freesail-seed7-tick7260.json': '1d47e359'}
+   opens: checkpoint tick 7260 b71dc1428a0460e1 | end_tick 7260
+         transcript tick 7260 b71dc1428a0460e1
+         acts tick 7260 b71dc1428a0460e1
+== takenup
+   started: {'lines': ['Scenario: The tender, Torbay for Plymouth and home (/tmp/claude-0/s/268865888708/scratchpad/exit/d
+   order: save evening -> Saved to /tmp/ex6059dqlef46/saves/evening.json at tick 600; the log's digest is b71ed5df55f824ee.
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | (nothing)
+   Ctrl-C x1: ended with 0 in 0.7 s; the console says:
+      | FreeSail: saved to /tmp/ex6059dqlef46/saves/freesail-seed7-tick1200.json (the owner's exit from the game); the log's digest is b71ed5df55f824ee.
+   the save taken up untouched True {'saves/evening.checkpoint': '93c8839d', 'saves/evening.json': 'f4ce86a2', 'saves/freesail-seed7-tick1200.checkpoint': 'e89c75d4', 'saves/freesail-seed7-tick1200.json': '7c1b62a0'}
+   opens: checkpoint tick 1200 b71ed5df55f824ee | end_tick 1200
+         transcript tick 1200 b71ed5df55f824ee
+         acts tick 1200 b71ed5df55f824ee
