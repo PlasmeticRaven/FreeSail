@@ -307,7 +307,8 @@ TRIAL_STATION_GALE_DIGEST = (
     # joined tree: step 9's day with the ships' words alone, the refusals of `shorten sail` and the
     # three waits of the braces, 1752 lines; every other line and figure the same. 20aa9bf9a5c6b733
     # on the ships' side, 979460a9e738ace3 on step 9
-    "f124558b58d8c6d5"
+    # carried fault 618 (TRIAL_STATION_GALE_LINES's): was f124558b58d8c6d5; sailed on Linux
+    "d5bc3e5fec060e6b"
 )
 
 
