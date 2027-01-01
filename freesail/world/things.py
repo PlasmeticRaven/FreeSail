@@ -506,7 +506,27 @@ def where_words(world: Any, thing: Thing, keeper_where: bool = True) -> str:
     if thing.place == "shore":
         return _ashore_words(world, thing.port, thing.ashore_at, thing.spot)
     where = place_words(thing.place) if thing.place else "aboard"
+    where = _in_her(world, thing, where)
     return f"{thing.spot} {where}" if thing.spot else where
+
+
+def _in_her(world: Any, thing: Thing, where: str) -> str:
+    """A place aboard said with its SHIP where the thing lies in another hull than the deck
+    that is told of it ("in the Lynx's cabin"): a list of two ships' things had two of them "on
+    the table in the cabin", in two different cabins (the play reader's should on 5a1cf7c8)."""
+    from freesail.world.hearing import own_hull
+
+    hull = str(thing.hull or "")
+    here = str(own_hull(world) or "")
+    if not hull or not here or hull == here:
+        return where
+    people = getattr(world, "people", None)
+    name = getattr(people, "_her_name", None)
+    her = name(hull) if callable(name) else "another ship"
+    for lead in ("in the ", "on the ", "at the "):
+        if where.startswith(lead):
+            return f"{lead[:-4]}{her}'s {where[len(lead) :]}"
+    return f"{where} {her}" if where == "aboard" else f"{where}, aboard {her}"
 
 
 def lying_aboard(world: Any) -> dict[str, list[Thing]]:
