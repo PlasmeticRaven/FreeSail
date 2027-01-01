@@ -1,0 +1,6 @@
+"""He lies at her anchor for the wind: what may a captain ask, and may take her back; then a save there, and refusals (night, fog, no water)."""
+import sys; K=sys.argv[1]; exec(open(K+'/round.py').read().split("if __name__=='__main__':")[0].replace("at='1805-06-15T00:00'","at='1805-06-14T09:12'").replace("at='1805-06-15T02:00'","at='1805-06-14T09:15'"))
+w=world('falmouth',225,180,'',start='1805-06-14T08:00'); come_in(w,'falmouth'); say(w,'come to an anchor'); until(w,lambda w:w.at_anchor,.5); w.run(1200); show(w); say(w,'let the pilot take her out'); until(w,lambda w:False,1,every=0)
+for x in ('the pilot','the port','the anchor','ask the pilot why','ask the pilot why we wait','ask the pilot what he waits for','ask the pilot about the wind','ask the pilot when we weigh','who has the conn','the conn','the officer of the watch'): read(w,x)
+print('-- the captain orders something himself'); say(w,'weigh anchor'); until(w,lambda w:False,.5,every=0); where(w); read(w,'the pilot'); read(w,'the port')
+say(w,'I have the conn'); say(w,'come to an anchor'); until(w,lambda w:w.at_anchor,.5,every=0); where(w); say(w,'let the pilot take her out'); w.run(300); show(w); say(w,'I have the conn'); read(w,'the pilot'); until(w,lambda w:w.dealings.pilot is None,2,every=0); read(w,'the pilot')
