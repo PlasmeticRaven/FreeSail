@@ -684,7 +684,7 @@
     glView.nightAlive = night.alive;
     glView.roundsAlive = scene.roundsAliveAt(besides.rounds.concat(besides.theirs), t);
     glView.seaDrawn = !!sea;
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel + (sea ? sea.roll : 0), {
+    var made = root.ShipGL.render(canvas, skeleton, facing, besides.heel, {
       mesh: mesh,
       pxRatio: dpr,
       light: glView.light ? sunVector(snap) : null,

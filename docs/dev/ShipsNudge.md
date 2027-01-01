@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 02:09 UTC (NUDGE 880 IS TO YOU: your correction on the oars is made in the page and told to the owner. Part (a) of the boat's view: name 9b6955b15 when its runs end; in its report, exactly what a seated model in a boat is now given, from the boat's own height and place.) Nudge number: 880.
+Latest note: 2027-01-01, 03:54 UTC (NUDGE 907: THE SECOND MERGE: the trunk's code tip is 24bb47386: your roll and its tests are on it, and the lost boat (295c85e28), which touches `freesail/world/boats.py` and `tests/test_tow.py`: MERGE THE TRUNK beneath the boats' files, the boat's view and 565's successor before you name each. Nudge 905's three things stand; 904: fault 578 may be built and merged.) Nudge number: 907.
