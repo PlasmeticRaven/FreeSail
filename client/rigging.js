@@ -485,6 +485,22 @@
   /** Her stays, each on the line its own sail is hanked to (`skeleton.stays`); of two on one line
    *  the one that carries none goes from the eyes of the shrouds, beside the mast ahead. */
   var STAY_R = { mast: girth(15), topmast: girth(7.5), topgallant_mast: girth(3.5), royal_mast: girth(2.5) };
+  /** Where a stay that the view leads to the foot of the mast ahead comes to the highest deck it
+   *  meets on its way down (the mizzen's to her quarterdeck, which the main mast's foot lies under):
+   *  it is made fast there, and is not seen under that deck. */
+  function onDeck(decks, foot, head) {
+    var at = foot;
+    Object.keys(decks || {}).forEach(function (word) {
+      var d = decks[word], lo = 0, hi = 1;
+      function over(t) { var p = lerp(foot, head, t); return p[2] - along(d, p[0], 1); }
+      if (!(over(0) < -0.05 && over(1) > 0)) return;
+      for (var i = 0; i < 30; i++) { var m = (lo + hi) / 2; if (over(m) > 0) hi = m; else lo = m; }
+      var p = lerp(foot, head, hi);
+      if (p[0] >= d[0][0] && p[0] <= d[d.length - 1][0] && p[2] > at[2]) at = p;
+    });
+    return at;
+  }
+
   function stays(graph, sk, w) {
     var carries = {}, seen = {};
     graph.sails.forEach(function (s) { if (s.roles && s.roles.stay) carries[s.roles.stay] = true; });
@@ -500,6 +516,7 @@
           foot = add(foot, spar.cls === "mast" ? [0.6, 0.45, 0.9] : [0, 0.25, 0]);
         }
         seen[k] = true;
+        foot = onDeck(graph.hull.profile.decks_m, foot, head);
         w.rope(foot, head, carries[l.id] && spar.cls === "mast" ? girth(9) : STAY_R[spar.cls] || girth(4));
       });
   }

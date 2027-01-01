@@ -3,14 +3,16 @@
  * there would be none, which blocks some of the nice open lower decks/overhangs"). Pure geometry, in
  * her own metres (x ahead, y to starboard, z up from her water).
  *
- * `opened(graph, skeleton)` gives a ship whose file says what walls she has across her (the hull's
+ * `opened(graph, skeleton)` (the skeleton rigged already, if it is to be: `Rigging.rigged`) gives a ship whose file says what walls she has across her (the hull's
  * `bulkheads_m`) her skeleton with the made-up walls at her decks' ends left out (the figures
  * `closes`, kept in their places and not drawn), and with `inside`, what is there in life:
  * {key, faces}, each face {pts, n, cls}:
  * - over each deck that runs on under a higher one, that one's underside (`deckhead`) from side to
  *   side, and its beams (`beam`), as far as she is open;
  * - the breast beam along the higher deck's open end;
- * - her own walls (`wall`), from the deck they stand on to the one above.
+ * - her own walls (`wall`), from the deck they stand on to the one above;
+ * - the sill, the top, the cheeks and the frame of each open port, which is a hole in her side
+ *   (`holes`, cut by `ShipGL`) wherever there is something true behind it (V-g79).
  * Any other ship's skeleton as it was. The plain view keeps the made-up walls: its painter's order has
  * no place for what is within her, and its eye, level with the sea, sees little of it.
  */
@@ -23,6 +25,27 @@
   // plan's beams on the upper deck 1.3 m apart (ZAZ2564, drawn in red); her side's own thickness, in
   // which they end
   var PLANK_M = 0.08, BEAM_DEEP_M = 0.2, BEAM_WIDE_M = 0.22, BEAM_APART_M = 1.3, WITHIN_M = 0.12;
+
+  // a deck that ends within this of the rail's ends is shut in by her stern or her bows
+  var SHUT_M = 4;
+  // a mast that comes up through a deck close by its open end (the main mast through the quarterdeck,
+  // her profile, ZAZ2561): so near its end, the deck is carried past the mast by this; and the coat of
+  // tarred canvas round a mast where it passes a deck, its height and its breadth at the foot
+  // (judgement)
+  var NEAR_END_M = 0.7, PAST_MAST_M = 0.35, COAT_HIGH_M = 0.3, COAT_WIDE_M = 0.13, MAST_RADIUS = 1 / 72;
+
+  /** Her lower masts as they are drawn: each {x(z), r, low, high}. */
+  function mastsOf(sk) {
+    var by = {};
+    sk.figures.forEach(function (f) {
+      if (f.kind !== "spar" || f.cls !== "mast" || !f.pts) return;
+      (by[f.id] = by[f.id] || []).push(f.pts[0], f.pts[1]);
+    });
+    return Object.keys(by).map(function (id) {
+      var p = by[id].sort(function (q, w) { return q[2] - w[2]; }), a = p[0], b = p[p.length - 1];
+      return { r: (b[2] - a[2]) * MAST_RADIUS, low: a[2], high: b[2], x: function (z) { return a[0] + ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2] || 1); } };
+    });
+  }
 
   function at(points, x) {
     if (x <= points[0][0]) return points[0][1];
@@ -40,13 +63,13 @@
     var a = Math.max(low[0][0], high[0][0]), b = Math.min(low[low.length - 1][0], high[high.length - 1][0]);
     var cuts = [a].concat(walls.filter(function (x) { return x > a && x < b; }), [b]), out = [];
     for (var i = 1; i < cuts.length; i++) {
-      var aft = i === 1 && a > ends[0] + 2, fore = i === cuts.length - 1 && b < ends[1] - 2;
+      var aft = i === 1 && a > ends[0] + SHUT_M, fore = i === cuts.length - 1 && b < ends[1] - SHUT_M;
       if (aft || fore) out.push([cuts[i - 1], cuts[i], aft, fore]);
     }
     return out;
   }
 
-  function laid(hull) {
+  function laid(hull, masts) {
     var decks = hull.profile.decks_m || {}, words = Object.keys(decks), side = Projection.drawnSideAt(hull), faces = [];
     var rail = hull.profile.rail_m, ends = [rail[0][0], rail[rail.length - 1][0]];
     function wide(x, z) { return Math.max(side(x, z) - WITHIN_M, 0.05); }
@@ -67,6 +90,16 @@
         if (!(at(H, mid) > at(L, mid) + 1) || words.some(function (w) { return w !== low && w !== high && decks[w][0][0] < mid && decks[w][decks[w].length - 1][0] > mid && at(decks[w], mid) > at(L, mid) + 0.5 && at(decks[w], mid) < at(H, mid) - 0.5; })) return;
         openUnder(L, H, walls, ends).forEach(function (run) {
           if (low !== "upper") return; // her lower deck is not seen: its hatches are for the rooms' step
+          // the open end carried past a mast that comes up through it there
+          [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
+            if (!run[e[0]]) return;
+            var x = run[e[1]], z = at(H, x), near = masts.filter(function (m) { return m.high > z && m.low < z && Math.abs(m.x(z) - x) < m.r + NEAR_END_M; })[0];
+            var past = near ? near.x(z) + e[2] * (near.r + PAST_MAST_M) : x;
+            if (!near || e[2] * (past - x) <= 0) return;
+            var a = Math.min(x, past), b = Math.max(x, past), ya = wide(a, z), yb = wide(b, z);
+            face([[a, -ya, z], [b, -yb, z], [b, yb, z], [a, ya, z]], [0, 0, 1], "boards");
+            run[e[1]] = past;
+          });
           var n = Math.max(1, Math.round((run[1] - run[0]) / BEAM_APART_M)), step = (run[1] - run[0]) / n;
           for (var i = 0; i < n; i++) {
             var a = run[0] + i * step, b = a + step, za = at(H, a) - PLANK_M, zb = at(H, b) - PLANK_M, ya = wide(a, za), yb = wide(b, zb);
@@ -90,19 +123,82 @@
         });
       });
     });
-    return { key: words.join() + JSON.stringify(hull.bulkheads_m), faces: faces, ropes: [] };
+    // each mast's coat on every deck it passes
+    masts.forEach(function (m) {
+      words.forEach(function (w) {
+        var D = decks[w], x = m.x(at(D, m.x(0))), z = at(D, x);
+        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] - NEAR_END_M - 1 || x > D[D.length - 1][0] + NEAR_END_M + m.r) return;
+        for (var i = 0; i < 10; i++) {
+          var p = (Math.PI * i) / 5, q = (Math.PI * (i + 1)) / 5, n = (p + q) / 2, foot = m.r + COAT_WIDE_M, top = m.r + 0.015, hx = m.x(z + COAT_HIGH_M);
+          face([[x + foot * Math.cos(p), foot * Math.sin(p), z], [x + foot * Math.cos(q), foot * Math.sin(q), z], [hx + top * Math.cos(q), top * Math.sin(q), z + COAT_HIGH_M], [hx + top * Math.cos(p), top * Math.sin(p), z + COAT_HIGH_M]], [0.92 * Math.cos(n), 0.92 * Math.sin(n), 0.39], "coat");
+        }
+      });
+    });
+    return { faces: faces };
+  }
+
+  // the side's own thickness at a port (judgement: a frigate's topside, frame and planking), and the
+  // width of the port's frame as it is seen from within
+  var THROUGH_M = 0.25, FRAME_M = 0.07;
+
+  /** Whether there is something true behind a port of the deck `word` at `x`: the open air, where no
+   *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
+  function trueBehind(hull, word, x) {
+    var decks = hull.profile.decks_m, L = decks[word], rail = hull.profile.rail_m, over = [];
+    if (!L) return false;
+    Object.keys(decks).forEach(function (w) {
+      var H = decks[w];
+      if (w !== word && H[0][0] <= x && H[H.length - 1][0] >= x && at(H, x) > at(L, x) + 1) over.push(H);
+    });
+    return over.every(function (H) {
+      return word === "upper" && openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
+    });
+  }
+
+  /** Her open ports as holes (the owner's V-g79: "make the gun ports see-through when open onto an
+   *  actual deck or open space"): {figures, holes, faces, key}. Each open port with something true
+   *  behind it is a hole {sign, quad ([x, z] of its corners, the sill's two first)}, for `ShipGL` to
+   *  cut out of the side it is in, its own dark face left out; and its sill, its top, its two cheeks
+   *  and its frame within. A port shut, or one with nothing drawn behind it, is as it was. */
+  function portsOf(graph, sk) {
+    var holes = [], faces = [], ports = graph.ports || [];
+    var figures = sk.figures.map(function (f) {
+      if (f.kind !== "hull" || f.part !== "port" || f.cls !== "open") return f;
+      var mid = (f.pts[0][0] + f.pts[1][0]) / 2, port = ports.filter(function (p) { return Math.abs(p.x_m - mid) < 0.05 && Math.abs(p.sill_m - f.pts[0][2]) < 0.3; })[0];
+      if (!port || !trueBehind(graph.hull, port.deck, mid)) return f;
+      var sign = f.side === "starboard" ? 1 : -1, p = f.pts, inner = p.map(function (q) { return [q[0], q[1] - sign * THROUGH_M, q[2]]; });
+      holes.push({ sign: sign, quad: p.map(function (q) { return [q[0], q[2]]; }) });
+      var ways = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]];
+      for (var i = 0; i < 4; i++) {
+        var j = (i + 1) % 4, n = ways[i];
+        faces.push({ pts: [p[i], p[j], inner[j], inner[i]], n: n, cls: "reveal" });
+        // the frame within, a board's edge round the hole
+        var wide = function (q) { return [q[0] - n[0] * FRAME_M, q[1], q[2] - n[2] * FRAME_M]; };
+        faces.push({ pts: [inner[i], inner[j], wide(inner[j]), wide(inner[i])], n: [0, -sign, 0], cls: "frame" });
+      }
+      return Object.assign({}, f, { undrawn: true });
+    });
+    return { figures: figures, holes: holes, faces: faces, key: holes.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100) + "/" + Math.round(h.quad[0][1] * 100); }).join() };
   }
 
   var KEPT = typeof WeakMap === "function" ? new WeakMap() : null; // once a hull
   function opened(graph, sk) {
     var hull = graph.hull;
     if (!hull.bulkheads_m || !hull.profile || !hull.profile.decks_m) return sk;
+    var masts = mastsOf(sk), key = JSON.stringify([hull.bulkheads_m, masts.map(function (m) { return [Math.round(m.x(0) * 100), Math.round(m.high * 100)]; })]);
     var inside = KEPT && KEPT.get(hull);
-    if (!inside) {
-      inside = laid(hull);
+    if (!inside || inside.key !== key) {
+      inside = Object.assign(laid(hull, masts), { key: key });
       if (KEPT) KEPT.set(hull, inside);
     }
-    return Object.assign({}, sk, { opened: true, inside: inside });
+    var ports = portsOf(graph, sk);
+    return Object.assign({}, sk, {
+      figures: ports.figures,
+      opened: true,
+      holes: ports.holes,
+      holesKey: ports.key,
+      inside: { key: inside.key + ports.key, faces: inside.faces.concat(ports.faces), ropes: [] },
+    });
   }
 
   return { opened: opened };

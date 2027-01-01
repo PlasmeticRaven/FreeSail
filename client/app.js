@@ -664,8 +664,8 @@
     // comes after the snapshot that says he is in her, and is drawn on that same snapshot
     var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback && glView.meshRigging === glView.rigging;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
-    if (!same) skeleton = root.Inside.opened(state.ship, skeleton);
     if (!same && glView.rigging) skeleton = root.Rigging.rigged(state.ship, snap, skeleton, true);
+    if (!same) skeleton = root.Inside.opened(state.ship, skeleton);
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };

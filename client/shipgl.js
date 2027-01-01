@@ -1650,6 +1650,54 @@
     return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), ropes: ropes, rodList: rodList, base: 0 };
   }
 
+  // what of her side a port is cut out of: her planking, her wales and her bands of colour
+  var CUT = { side: 1, band: 1, wale: 1 };
+
+  /** What is left of a flat piece (its points each a vertex of the faces' layout) outside the hole
+   *  `quad` (its corners' [x, z], turning one way): convex pieces, its points between laid along its
+   *  own edges. */
+  function outOf(piece, quad) {
+    var rest = piece, out = [];
+    for (var k = 0; k < quad.length && rest.length; k++) {
+      var a = quad[k], b = quad[(k + 1) % quad.length], kept = [], gone = [];
+      var on = function (v) { return (b[0] - a[0]) * (v[2] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]); };
+      for (var i = 0; i < rest.length; i++) {
+        var p = rest[i], q = rest[(i + 1) % rest.length], dp = on(p), dq = on(q);
+        (dp >= 0 ? gone : kept).push(p);
+        if (dp >= 0 !== dq >= 0) {
+          var t = dp / (dp - dq), m = p.map(function (x, n) { return x + (q[n] - x) * t; });
+          kept.push(m);
+          gone.push(m);
+        }
+      }
+      if (kept.length > 2) out.push(kept);
+      rest = gone.length > 2 ? gone : [];
+    }
+    return out;
+  }
+
+  /** Her hull's faces with her open ports cut out of her side (`skeleton.holes`: `Inside.opened`). */
+  function cutOut(fill, figs, holes) {
+    if (!holes || !holes.length) return fill;
+    var out = new Grow(FILL_FLOATS), F = FILL_FLOATS;
+    for (var i = 0; i < fill.n; i += 3 * F) {
+      var tri = [0, 1, 2].map(function (k) { return Array.prototype.slice.call(fill.a, i + k * F, i + (k + 1) * F); });
+      var f = figs[tri[0][13] - 1], y = tri[0][1] + tri[1][1] + tri[2][1];
+      var lo = Math.min(tri[0][0], tri[1][0], tri[2][0]), hi = Math.max(tri[0][0], tri[1][0], tri[2][0]);
+      var pieces = [tri];
+      if (f && CUT[f.part]) {
+        holes.forEach(function (h) {
+          if (h.sign * y <= 0 || h.quad[1][0] <= lo || h.quad[0][0] >= hi) return;
+          pieces = [].concat.apply([], pieces.map(function (p) { return outOf(p, h.quad); }));
+        });
+      }
+      pieces.forEach(function (p) {
+        for (var k = 1; k + 1 < p.length; k++) [p[0], p[k], p[k + 1]].forEach(function (v) { out.push(v); });
+      });
+    }
+    return out;
+  }
+
   /** A mesh's parts, as they are drawn and let go. */
   function partsOf(mesh) {
     return [mesh.hull, mesh.rest].concat(mesh.standing || [], mesh.inside || []);
@@ -1681,6 +1729,7 @@
       !!prev.hull &&
       prev.noLines === !!opts.noLines &&
       prev.hullLight === hullLight &&
+      (prev.holesKey || "") === (skeleton.holesKey || "") &&
       hullIdx.length > 0 &&
       prev.hullIdx.length === hullIdx.length &&
       hullIdx.every(function (i, k) {
@@ -1688,8 +1737,11 @@
         return prev.hullFigs[k] === figs[i] && i - hullIdx[0] === prev.hullIdx[k] - prev.hullIdx[0];
       });
     var st = skeleton.standing && !opts.noLines ? skeleton.standing : null;
+    var hull = same ? prev.hull : laid(skeleton, hullIdx, opts);
+    if (!same) hull.fill = cutOut(hull.fill, figs, skeleton.holes);
     return {
-      hull: same ? prev.hull : laid(skeleton, hullIdx, opts),
+      hull: hull,
+      holesKey: skeleton.holesKey || "",
       rest: laid(skeleton, restIdx, opts),
       // her standing rigging (`Rigging.rigged`), kept from snapshot to snapshot while nothing of it
       // has moved
