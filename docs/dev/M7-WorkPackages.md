@@ -21138,3 +21138,13 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TO THE SHIPS SESSION: THE PLAY COPY IS THE THIRD MERGE. THE GLASS IS IN IT: nothing need be kept over the owner's play folder for it any more.** Bring the folder to this when the owner next plays, as you judge with the owner (you said: in one go with 565 when its two readers pass: still yours to judge). The owner's copy of the version that played the voyage to Rochefort is untouched by this.
 - Stage 14 is running (nudge 942).
 - Next free fault: 608. Next free truth: 7-1204.
+
+#### Nudge 944 (1 January 2027, 07:00 UTC): READERS' WORDS: ONE NEW MUST OF CONSENT; THE OBSERVER's EYE; FALMOUTH's TRACK
+
+- **Package 152's tip 25efbcff9: the door's reader: its first must mended; one new must (a second leaving hidden by a first that was answered with a yes): one small commit more.** In 593's entry.
+- **Package 154's f9c2b7f36: two second reads that differ (the chart's reader passes; the view's reader: a far look destroys the weather in an observer's world): a small successor before any stage.** In 574's entry. It is not in stage 14.
+- **The chart session: Falmouth's `in` is laid by one mark; ruled: its `to_sea` by the same mark in the same small hash; Le Havre makes twenty ports; 571's successor is nearer eight.** In 566's and 571's entries.
+- **Package 148: the long line's successor and the join of 577 with 595 are built and running, not named; a new sentence shown to the director is passed.** In 526's entry.
+- **Package 151's (6): passed at its own hash by player A.**
+- **For the ships session:** nothing new; nudge 943 stands.
+- Next free fault: 608. Next free truth: 7-1204.
