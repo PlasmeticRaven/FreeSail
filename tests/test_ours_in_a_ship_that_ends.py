@@ -140,3 +140,38 @@ def test_561_the_players_own_person_in_a_ship_going_down_is_told_at_once_and_how
     # sent to the lead to be numbered.)
     assert len([e for e in w.players.log if e.kind == "person.in_a_sinking_ship"]) == 1
     assert _said(w, "person.lost") == []
+
+
+def test_561_two_of_hers_pulling_to_us_in_her_boat_when_she_founders_come_aboard_us():
+    """Player A's edge 2 on the stack. The Lynx's boatswain and gunner are in her boat, a
+    minute and a half on their way to us, when she founders. They stayed "in the boat" for
+    ever: `where is` found nobody and the director could neither move them nor bring them
+    aboard. Her boat comes alongside us, they are aboard us and our deck is told what became
+    of their ship; they are found, sent for and moved as any visitor is."""
+    from tests.test_known_by_their_ship import two_frigates
+
+    w, _vessel, lynx = two_frigates()
+    bos, gun = lynx.people.find("the boatswain"), lynx.people.find("the gunner")
+    with w.as_hull(lynx):
+        sent = lynx.submit("send the boat to the Amazon with the boatswain and the gunner")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(100)
+    assert (bos.where, bos.hull, gun.where, gun.hull) == ("boat", None, "boat", None)
+    with w.as_hull(lynx):
+        lynx.water._founder(WaterState(), w.clock.tick)
+    w.run(70)
+    assert str(lynx.id) not in w.hulls
+    assert _said(w, "person.off_her_boat") == [
+        f"The Lynx's boat is alongside: {bos.name}, boatswain, and {gun.name}, gunner, come "
+        "aboard. The Lynx has gone down behind them."
+    ]
+    for p in (bos, gun):
+        assert p.hull == w.players.id and p.aboard and not p.dead and p.where == "quarterdeck"
+    where = w.submit(f"where is {bos.name}").text
+    assert f"{bos.name}, boatswain of the Lynx" in where and "quarterdeck" in where, where
+    moved = w.world_order(f'person: "{gun.name}" goes to the gunroom')
+    assert moved.data.get("result") == "done", moved.text
+    sent = w.submit(f"send for {bos.name}")
+    assert sent.kind == "person.sent_for" and "on the quarterdeck already" in sent.text, sent.text
+    w.run(120)
+    assert gun.where == "gunroom", gun.where
