@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 11:02 UTC (NUDGE 986: nothing for you: player B's verdict on 573; faults 628 and 629 numbered. NUDGE 985 IS TO YOU: c70e58a40 (565) is taken as named: player A alone, on the delta, first on its desk; the forestay and the jib: I have no reason against your proposal; the guns' piece A is named after 978512eeb is on the trunk.) Nudge number: 986.
+Latest note: 2027-01-01, 11:08 UTC (NUDGE 987 IS TO YOU: package 151's bundle 4e66a5657 is named and meets your boats' bundle 2830b4666 in three files: yours goes to the trunk first; AND A QUESTION: in the merchant brig and the polacre the tow and the kedge are now the jolly boat's: is that wrong enough by the sea to mend, and whose is it. NUDGE 985: c70e58a40 (565) taken as named, player A alone.) Nudge number: 987.
