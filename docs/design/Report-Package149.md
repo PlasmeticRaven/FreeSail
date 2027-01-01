@@ -21,6 +21,35 @@ the rise is not settled by them, its direction is.
 **What a player, a director or a model's seat is served differently** is in section 3, under "Declared first".
 The join with the trunk of 26 December changed nothing in it.
 
+## 0. The join of 1 January 2027, by package 152's builder
+
+68ce903761c7293041bbf0f265898515fc9206c1 merged with the trunk at d171ec62d, above package 152's 488baeaa2. One file
+conflicted, `docs/dev/TuningNotes.md`: both sides are whole.
+
+**Why it was held: carried fault 504, and it is not this package's.** Truth 7-901's scene, saved and opened by the
+transcript, became another game. Its cause is on the trunk without this package. A model has the *Renard*'s captain's
+station; she strikes and is taken possession of, and a model of ours goes aboard her as prize master. His seat was entered
+over hers, which was then in no list of the game and in no save, so that the replay had nobody to seat in her at the
+beginning. The trunk alone does so: saved at 1900 its replay is the play's, and at 1930, past possession at 1920, it is
+not. This package brings the strike a minute sooner (other hands fall), and with it possession, to 1860, the scene's last
+second. No draw by lot has a part in it. It is mended in a hash of its own.
+
+**What the scene is now, old beside new:** it ends at 1800, before possession, as its own note says that it does; it
+ended at 1860. The strike (1620; the trunk's 1680), the broadside after it (1680; 1740) and the whole log of both ships
+are before its end, and every assertion is as it was.
+
+**The pins of 26 December stand on today's trunk:** each was run again, slow ones in, and none has moved further: the
+table of section 1, with `fight-equal`'s 27. None was put back.
+
+**Added:** a fight saved in the middle (tick 1500, a model at a station in each ship, double shot in our guns), opened by
+its checkpoint, by its transcript and by its acts: the logs, the states and every man's hurt are the play's, and from the
+checkpoint both games go on alike for five minutes more.
+
+**The yard whose brace is shot away (carried fault 501, the trunk's).** With this package the log of `fight-equal` said
+334 times that a yard "came in ... as the lower shrouds went out". The shrouds had not stirred: the yard swings, and is
+kept within its limit each second. The line is now said only where the limit itself has come in. The yard moves as it did:
+no figure of the physics is changed.
+
 ## 1. The join of 26 December, and the pins measured again
 
 The trunk at 7316786 was merged in. One file conflicted, `docs/dev/TuningNotes.md`: both sides are whole, this
