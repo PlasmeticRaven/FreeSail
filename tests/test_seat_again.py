@@ -614,3 +614,135 @@ def test_a_station_left_by_a_word_is_known_at_once_and_nothing_starts_it_again(
         assert [x for x in d.harbour.doors.values() if x.running] == []
     else:
         assert result == "done", anew
+
+
+# ---------------------------------------------------------------------------
+# 5. The officer's reader's second word on df1ed2b95: a seat held again WAITS for its session;
+#    a door on the owner's key is never admitted outside the seat's budget; and the book's
+#    entry is over once the station is taken or left again
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("road", ["kept in the book", "still in the list"])
+def test_a_seat_held_again_waits_for_its_session_however_long_the_clock_runs(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+    road,
+):
+    """Must 2. The seat held again comes back admitted, its station released as the drop left
+    it; the minute's look read that as an ending and ended the seat a minute after the order,
+    stopped the fresh session, and its bridge was told that its launch had no station. No
+    test turned the clock between the order and the session's coming. Here it is turned two
+    minutes, and then ten: the seat is held and waits, its session runs, and the bridge that
+    comes takes the station again under it. By both roads of the order: a seat kept in the
+    book, and one still in the list (its session ended and the order given within the minute)."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    first.proc.kill()
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    if road == "kept in the book":
+        with d.s.g.driver.lock:
+            d.world.run(120)
+        assert "own/watcher" in seats.ended_seats(d.world)
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    d.s.seen_at.unlink(missing_ok=True)
+    d.tend()
+    d.tend()
+    second = ended.started_and_admitted()
+    assert second.seat_number == 2
+    for seconds in (120, 600):
+        with d.s.g.driver.lock:
+            d.world.run(seconds)
+        d.tend()
+        assert "own/watcher" in director_seats(d.world), seconds
+        assert not seats.ended_seats(d.world) and second.running, seconds
+    assert not ended.done.is_set()  # and nothing stopped its session
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    assert b.phase == STATION
+    assert len([x for x in d.world.inputs if "seat_admitted" in x]) == 1
+    assert d.world.director_seats_made == 1
+
+
+def test_a_seat_of_the_api_door_held_again_waits_and_its_door_is_admitted_under_its_budget(
+    tmp_path,
+):
+    """The same for a seat of the API door, whose door runs on the owner's key: held again, the
+    clock turned two minutes and ten, and the door that comes is taken again under the seat,
+    its samples counted on. (The reader saw it take the station with no budget at all, the
+    seat having gone back to the book at the minute.)"""
+    g, a = _seated(tmp_path, "10 samples")
+    _stand_by(g, a["key"], 3)
+    _the_door_drops(g, a["key"])
+    assert g.world.world_order(OFFICER, "the director").data.get("result") == "done"
+    for seconds in (120, 600):
+        g.driver.tick(seconds)
+        assert KEY in director_seats(g.world) and not seats.ended_seats(g.world), seconds
+    again = _door(g, "officer", WEIGHTS, door="api")
+    assert "Taken again under the director's seat: 5 of 10 samples used" in again["words"]
+    assert len([e for e in g.world.inputs if "seat_admitted" in e]) == 1
+
+
+def test_a_door_on_the_owners_key_is_not_admitted_outside_a_kept_seats_budget(tmp_path):
+    """The owner's purse. A seat that dropped is in the book; a door of the API, which spends
+    the owner's key, asks for that station for that model. It took the station with NO budget,
+    its samples counted by nothing. It is refused in words that name the order; when the order
+    has held the seat again it is admitted under the budget, counted on."""
+    from freesail.agents import remote
+
+    g, a = _seated(tmp_path, "10 samples")
+    _stand_by(g, a["key"], 3)
+    _the_door_drops(g, a["key"])
+    r = g.http.post("/api/agents/officer", json={"model_name": WEIGHTS, "door": "api"})
+    assert r.status_code == 409, r.text
+    assert r.json()["detail"] == remote.KEPT_SEAT_WORDS.format(
+        model=WEIGHTS, station="officer of the watch"
+    )
+    assert g.world.agents["officer of the watch"].agent.released
+    assert g.world.world_order(OFFICER, "the director").data.get("result") == "done"
+    again = _door(g, "officer", WEIGHTS, door="api")
+    assert "Taken again under the director's seat: 5 of 10 samples used" in again["words"]
+
+
+LEFT_AGAIN = {
+    "its own stand-down": ("stand_down", {"note": "I would rather not go on."}),
+    "its own opt_out": ("opt_out", {"reason": "I do not want this."}),
+    "the captain's order": None,
+}
+
+
+@pytest.mark.parametrize("by", list(LEFT_AGAIN))
+def test_the_owners_own_seating_is_never_refused_and_the_kept_seat_is_over_with_it(tmp_path, by):
+    """The second road of must 1, and the owner's own act. A seat dropped and is kept. The
+    owner seats the same model at that station at a chat door, which spends nothing of the
+    key: it is never refused for the book's entry, and is admitted with no seat. From that
+    moment the kept seat is not offered and not to be had; the station is then left by a word
+    (the model's own, or the captain's), with the clock not moved: still not offered, the order
+    refused; and at the minute's look the entry is gone from the book."""
+    g, a = _seated(tmp_path, "10 samples")
+    _stand_by(g, a["key"], 1)
+    _the_door_drops(g, a["key"])
+    assert "Ended when its session dropped" in D.budget_words(g.world)
+    owned = _door(g, "officer", WEIGHTS)  # the owner's own seating, at a chat door
+    assert "director's seat" not in owned["words"]
+    officer = g.world.agents["officer of the watch"]
+    assert not officer.agent.released and KEY not in director_seats(g.world)
+    assert "Ended when" not in D.budget_words(g.world)  # not offered while another act holds it
+    call = LEFT_AGAIN[by]
+    if call is None:
+        assert g.world.submit("stand down the officer of the watch") is not None
+    else:
+        _reply(g, "officer", owned["key"], "", call)
+    assert officer.agent.released
+    tick = g.world.clock.tick
+    assert "Ended when" not in D.budget_words(g.world)
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "refused" and "is over" in e.text, e.text
+    assert g.world.clock.tick == tick and KEY not in director_seats(g.world)
+    g.driver.tick(120)
+    assert not seats.ended_seats(g.world)
+    e = g.world.world_order(OFFICER, "the director")
+    assert e.data.get("result") == "refused" and "has no seat at" in e.text

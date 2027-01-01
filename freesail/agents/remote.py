@@ -236,6 +236,15 @@ DIRECTORS_LAST_WORD_DONE = (
     "Your station is stood down as it is, by the director: {reason}. It may be taken again in "
     "this game; nothing more is asked of you."
 )
+# What the API door is told when it asks for a station whose director's seat, for its model,
+# ended when its session dropped and is kept for the director (carried fault 526).
+KEPT_SEAT_WORDS = (
+    "The director's seat for {model} at the {station} ended when its session dropped, and is "
+    "kept as it stood. A door that runs on the owner's key is not admitted there outside that "
+    "seat's budget: 'seat again: {station}' (the director's order, or the owner's as 'world: "
+    "seat again: {station}') holds the seat again, and this door is then admitted under it, "
+    "its budget counted on."
+)
 # How long the director's stand-down waits for the station's last word, the clock held (the
 # owner: two minutes at most).
 DIRECTORS_LAST_WORD_WAIT_S = 120.0
@@ -949,6 +958,15 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name) or ""
+            if not director_seat and door == "api":
+                # a door that spends the owner's key, for a model whose seat at this station
+                # ended when its session dropped and is kept for the director: admitted so,
+                # it would take the station with NO budget, its samples counted by nothing
+                # (the officer's reader; the lead's ruling of 1 January 2027). Refused in
+                # words; the order that holds the seat again admits it under its budget.
+                kept_key = seats_mod.kept_for(parent, vessel_id, name, model_name)
+                if kept_key is not None:
+                    raise DeskError(409, KEPT_SEAT_WORDS.format(model=model_name, station=name))
             started_for = self._harbour_mcp_seats.get(launch, ("", 0))[0]
             if started_for and (why := self._seat_gone_why(parent, launch)):
                 raise DeskError(409, why)

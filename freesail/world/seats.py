@@ -600,6 +600,11 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     key, seat, held, target = again_of(world, m.group("who").strip().strip('"'))
     model, door = str(seat["model"]), str(seat.get("door") or "")
     what = seat_words(world, key, seat)[len(model) + len(" as ") :]
+    if not held and played != "done" and not _book_stands(world, key, seat):
+        raise _error(
+            f"The seat kept for {what} is over: its station has been taken or left since its "
+            "session dropped. A new seat is given by 'seat:'."
+        )
     how = left_by_a_word(world, key, seat) if held and played != "done" else ""
     if how:
         raise _error(
@@ -620,6 +625,9 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     if held:
         seat["number"] = number
         said = "its session is to be started again"
+        h = holder_of_seat(world, key, seat)
+        if seat.get("admitted") is not None and h is not None and h.agent.released:
+            seat["waits"] = _leavings(h)  # (its station released by the drop: it waits)
     else:
         budget = float(seat["budget"]) * (3600 if seat.get("unit") == "hours" else 1)
         used = int(seat.get("used", 0) or 0)
@@ -645,15 +653,19 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             _may_be_put_there_or_refuse(world, target, model)
         if target.get("person"):
             _bind_voice(world, target)
-        seat = {k: v for k, v in seat.items() if k not in ("used", "ended", "within")}
+        drop = ("used", "ended", "within", "leavings")
+        seat = {k: v for k, v in seat.items() if k not in drop}
         # counted on from where it stood when its session dropped: whatever the station's
         # count or the clock has done since is none of the seat's
+        h = holder_of_seat(world, key, seat)
         if seat.get("unit") == "hours":
             seat["admitted"] = int(world.clock.tick) - used
         else:
-            h = holder_of_seat(world, key, seat)
             now = int(getattr(getattr(h, "agent", None), "samples", 0) or 0)
             seat["samples_at"] = now - used
+        # held, and waiting for its session as a new seat waits for its door: the minute's
+        # look does not end it for a station that is as the drop left it
+        seat["waits"] = _leavings(h)
         if door:
             seat["number"] = number
         seats[key] = seat
@@ -1132,6 +1144,7 @@ def spending_words(world: Any) -> str:
     from freesail.world.hulls import world_of
 
     ended = getattr(world_of(world), "director_seats_ended", None)  # (read, and made by none)
+    ended = {k: s for k, s in (ended or {}).items() if _book_stands(world, k, s)}
     if ended:
         parts = [
             f"{seat_words(world, k, s)}, {_ended_used_words(s)}{_lost_words(world, k, s)}"
@@ -1177,6 +1190,15 @@ def enforce(world: Any) -> None:
     by its model is stood down, with the reason, when its samples or its hours are spent;
     a seat whose station was released after its admission ends with it; a seat no door has
     come for within the time its words named lapses; the director's log says each."""
+    from freesail.world.hulls import world_of
+
+    book = getattr(world_of(world), "director_seats_ended", None) or {}
+    for key, entry in list(book.items()):
+        # a kept seat is the director's only while its station is as the drop left it: taken
+        # by anyone since (the owner's own seating at a door), or left again by any word, and
+        # the entry is dropped (the officer's reader's second road; the lead's ruling)
+        if not _book_stands(world, key, entry):
+            book.pop(key, None)
     seats = getattr(world, "director_seats", None) or {}
     if not seats:
         return
@@ -1184,6 +1206,13 @@ def enforce(world: Any) -> None:
     for key, seat in list(seats.items()):
         h = holder_of_seat(world, key, seat)
         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
+        if not here and seat.get("waits") is not None and seat["waits"] == _leavings(h):
+            # held again by the director's `seat again:` with its station released as the drop
+            # left it: it WAITS for its session, as a new seat waits for its door. (The look
+            # read "admitted, and its station released" as an ending, and ended the seat a
+            # minute after the order, before its session could come: the officer's reader's
+            # second must on df1ed2b95.)
+            continue
         if here:
             if _spent(world, seat, h):
                 why = budget_words(seat)
@@ -1196,8 +1225,11 @@ def enforce(world: Any) -> None:
             seats.pop(key, None)
             if _dropped(h, seat):
                 # the door went, by no word of the model's or of anyone's: the seat is kept
-                # as it stood, the director's to seat again (`again`; carried fault 526)
-                ended_seats(world)[key] = {**seat, "used": _used(world, seat, h), "ended": now}
+                # as it stood, the director's to seat again (`again`; carried fault 526), for
+                # as long as the station is as the drop left it (`_book_stands`)
+                kept = {k: v for k, v in seat.items() if k != "waits"}
+                kept.update(used=_used(world, seat, h), ended=now, leavings=_leavings(h))
+                ended_seats(world)[key] = kept
             _log(world, f"The seat ends: {seat_words(world, key, seat)}; its station was released.")
             _end_voice(world, key, seat, "its station was released")
             continue
@@ -1278,6 +1310,35 @@ def _may_be_put_there_or_refuse(world: Any, target: dict[str, Any], model: str) 
             f"{model} stood down from {target['what']} by its own word. The director does not "
             "put it back there; the owner may, at a door."
         )
+
+
+def _leavings(h: Any) -> int:
+    """How many leavings the station has had: what tells a station as a drop left it from one
+    left again since."""
+    return len(getattr(getattr(h, "agent", None), "leavings", None) or ())
+
+
+def _book_stands(world: Any, key: str, entry: dict[str, Any]) -> bool:
+    """Whether a seat kept in the book is still the director's to seat again: its station
+    released, and left by nobody since the drop that ended the seat."""
+    h = holder_of_seat(world, key, entry)
+    if h is None:
+        return True  # (her hull not made, or not yet: nothing has been at the station since)
+    return bool(h.agent.released) and _leavings(h) == int(entry.get("leavings", _leavings(h)))
+
+
+def kept_for(world: Any, ship: str, station: str, model: str) -> str | None:
+    """The key of a seat kept in the book for this model at this station, still the director's
+    to seat again, or None (`agents.remote.Desk.station` asks it for a door that spends the
+    owner's key)."""
+    from freesail.world.hulls import world_of
+
+    book = getattr(world_of(world), "director_seats_ended", None) or {}
+    for key, entry in book.items():
+        if entry.get("model") == model and _where(key, entry) == (ship, station):
+            if _book_stands(world, key, entry):
+                return key
+    return None
 
 
 def _dropped(h: Any, seat: dict[str, Any]) -> bool:

@@ -3057,9 +3057,11 @@ class World:
             if fishery is not None:
                 for severity, kind, text, data in fishery.tick(self):
                     self.record(severity, kind, text, data=data)
-            if followed and self.director_seats:
+            if followed and (self.director_seats or self.director_seats_ended):
                 # the director's seats kept once a minute whatever sail is about (package
-                # 67: a seat on her own stations or a person's voice, with no other ship)
+                # 67: a seat on her own stations or a person's voice, with no other ship);
+                # and the seats kept in the book, each over once its station is taken or left
+                # again (carried fault 526), though no seat is held
                 from freesail.world.crews import enforce_budgets
 
                 enforce_budgets(self)

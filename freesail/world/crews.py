@@ -809,7 +809,10 @@ def enforce_budgets(world: World) -> None:
     director's seat is stood down, with the reason, when its samples or its hours are
     spent, and the seat given back; once a minute. Package 67 widened the seats to every
     station and to a person's voice, and keeps them in `world.seats.enforce`."""
-    if not (getattr(world, "director_seats", None) or {}):
+    from freesail.world.hulls import world_of
+
+    kept = getattr(world_of(world), "director_seats_ended", None)
+    if not (getattr(world, "director_seats", None) or {}) and not kept:
         return
     from freesail.world.seats import enforce
 

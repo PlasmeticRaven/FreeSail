@@ -2265,13 +2265,23 @@ def test_a_directors_seat_for_a_model_that_left_for_good_starts_no_session(seate
 
     s = seated(enabled=True)
     s.grant()
+    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
+    # a seat held before the model left for good (the order is itself refused after, below)
+    assert director.direct(s.g.world, order).startswith("Done")
     harness_mod.record_final_at_consent(
         s.g.world, "watcher", MODEL, "the opt_out tool", "Not this game."
     )
-    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
-    assert director.direct(s.g.world, order).startswith("Done")
     s.harbour.tend_seats()
     s.harbour.tend_seats()
     assert s.doors() == []
     ((door, _number),) = s.harbour.seat_doors.values()
     assert door is None  # refused, and remembered so
+    # and since the officer's reader's must (1 January 2027) the director's order for such a
+    # model is refused where it is given, in the words of the game's one rule of seating: no
+    # seat is held, so nothing is there to start
+    assert director.direct(s.g.world, "unseat: watcher, it left for good").startswith("Done")
+    refused = director.direct(s.g.world, order)
+    assert "left for good" in refused and not refused.startswith("Done")
+    assert not director_seats(s.g.world)
+    s.harbour.tend_seats()
+    assert s.doors() == []
