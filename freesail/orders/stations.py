@@ -173,6 +173,43 @@ HAIL_NAMES_NO_SAIL = (
     "with 'say <words>', or tell a station with 'tell the <station> ...'."
 )
 
+
+def _hail_of_her_boat(world: Any, words: str) -> str:
+    """The refusal of a hail of her own boat (`hail the boat: ...`, `hail the launch ...`), which
+    says what serves, or "" where the words do not begin with her boat (package 151, carried
+    fault 514: nine such hails in three minutes were each answered with the sentence about the
+    lookout, and none said that a boat is not hailed here, nor what calls her back)."""
+    from freesail.world import boats
+
+    low = " ".join(str(words or "").lower().replace(":", " ").split())
+    for lead in ("the ", "our ", "my "):
+        low = low.removeprefix(lead)
+    first = low.split(" ")[0] if low else ""
+    hull = getattr(world, "own", None)
+    carried = getattr(getattr(getattr(hull, "ship", None), "spec", None), "boats", None) or []
+    names = {"boat"} | {str(b.kind) for b in carried}
+    names |= {str(b.name).lower().removeprefix("the ") for b in carried}
+    if not first or not any(low == n or low.startswith(n + " ") for n in names):
+        return ""
+    state = getattr(getattr(hull, "dealings", None), "boat", None)
+    mine = boats.state_boat(hull) if carried else None
+    said = str(getattr(state, "boat_name", "") or "") if getattr(state, "away", False) else ""
+    name = said or str(getattr(mine, "name", "") or "the boat")
+    head = f"{name[:1].upper()}{name[1:]}"
+    if boats.manned_hull(world, hull) is not None or boats.towing_hull(world, hull) is not None:
+        return (
+            f"{head} is not hailed by words here: 'the boat alongside' calls her back to the ship."
+        )
+    if getattr(state, "away", False) and getattr(state, "errand", "") == "to_ship":
+        return (
+            f"{head} is not hailed by words here: 'recall the boat' calls her back from her "
+            f"errand to the {state.to_name} while she is pulling for her."
+        )
+    if getattr(state, "away", False):
+        return f"{head} is away, {state.phase}, and is not hailed by words here."
+    return f"{head} is not away: there is nobody in her to hail."
+
+
 # The station verbs a standing order may give (package 31c): a word and a question. The
 # rest are the captain's own acts on a station, never a routine's.
 STANDING_STATION_VERBS: tuple[str, ...] = ("ask", "tell")
@@ -643,7 +680,7 @@ def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
     visitor = None
     if speaker is None:
         if verb == "hail":
-            raise OrderError(HAIL_NAMES_NO_SAIL)
+            raise OrderError(_hail_of_her_boat(world, words) or HAIL_NAMES_NO_SAIL)
         station, who = CAPTAIN, "the captain"
         place = place_of(world, CAPTAIN)
         from freesail.world import knowledge
@@ -678,7 +715,7 @@ def _say(ship: Any, verb: str, text: str) -> tuple[str, str, dict[str, Any]]:
             # (the owner's second test, 2026-10-31: the Raven's captain answered three hails
             # with 'hail the sixty-four: ...', each a remark on her quarterdeck, 'heard by'
             # her own people, and none of them reached the ship that hailed her)
-            raise OrderError(HAIL_NAMES_NO_SAIL)
+            raise OrderError(_hail_of_her_boat(world, words) or HAIL_NAMES_NO_SAIL)
         kind = "agent.hail" if is_hail else "agent.spoke"
     if is_hail:
         aloft = {"masthead": "from the masthead", "tops": "from the tops"}
@@ -1352,7 +1389,8 @@ def _keep_word(
     gate 5c's playtests, G17: the words were refused and lost): kept in the station's
     journal and passed to whoever takes it next, in its first sample; the log says so,
     under the speaker's own mark (package 68, R-13: "The captain to the captain" was
-    printed whoever spoke)."""
+    printed whoever spoke). What it takes back of what is held over there for the model that was
+    is ended, and said (package 152: `reports.take_back_held_over`)."""
     from freesail.agents.journal import WORD_KEPT_KIND, journal_of
     from freesail.orders.prompt import world_of
 
@@ -1364,6 +1402,13 @@ def _keep_word(
     if world is None or journals is None:
         raise OrderError(f"There is no {station} at the station; nobody has been stationed there.")
     journal = journal_of(world, station)  # the person's (package 45c)
+    ended = ""
+    last = (getattr(world, "agents", None) or {}).get(station)
+    if last is not None and last.agent.released:
+        from freesail.world import reports
+
+        ended = reports.take_back_held_over(ship, last.agent, words, speaker)
+        ended = f". {ended}" if ended else ""
     if speaker is not None:
         if speaker["station"] == station:
             raise OrderError(f"The {station} tells itself nothing; tell another station.")
@@ -1376,7 +1421,7 @@ def _keep_word(
         return (
             "agent.told",
             f"{who}, {speaker['place']}, to the {station}: {words} (nobody holds the "
-            "station; the words are kept in its journal for whoever takes it)",
+            f"station; the words are kept in its journal for whoever takes it){ended}",
             {"station": station, "words": words, "kept": True, "speaker": speaker["station"]},
         )
     journal.append(
@@ -1385,7 +1430,7 @@ def _keep_word(
     return (
         "agent.told",
         f"The captain to the {station}: {words} (nobody holds the station; the words are kept "
-        "in its journal for whoever takes it)",
+        f"in its journal for whoever takes it){ended}",
         {"station": station, "words": words, "kept": True},
     )
 
@@ -1512,6 +1557,12 @@ def _deck(
             if change.ended or change.less or change.note:
                 return "agent.deck", agent.told_no(rest, change), data
         return "agent.deck", agent.disallow(grant.verb, grant=grant, as_said=rest), data
+    if held.released and (bounded := reports.bound_held_over(ship, held, grant, rest)):
+        # nobody is there, and the leave held over for the model that was takes his bound
+        data = {"station": target, "allowed": grant.verb, "words": grant.words}
+        agent.note(f"{bounded} Nobody was at the station.", kind="agent.deck")
+        said = f"Nobody is at the {target}'s station. {bounded}"
+        return "agent.deck", said, data | {"thing": grant.thing}
     if (held.has_deck or not agent.station.has_authority) and not reports.said_no_to(
         ship, held, rest
     ):
@@ -1563,6 +1614,10 @@ def _officer_meant(ship: Any, agents: dict[str, Any], verb: str, deck: str, seat
     for name in officers:
         held = _held(agents, name, seat)
         if held is not None and getattr(held.agent, "deck", False):
+            return name
+    for name in officers:  # nobody has it: one whose deck is held over, with nobody there
+        held = _held(agents, name, seat)
+        if held is not None and getattr(held.agent, "deck_held_over", False):
             return name
     return OFFICER
 

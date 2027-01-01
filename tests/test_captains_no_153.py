@@ -290,3 +290,22 @@ def test_another_man_called_up_is_not_told_how_to_take_the_deck():
     w.needs.sleep_below(master)
     assert h.agent.has_deck
     assert w.needs.wake(master, None, "called", called=True) == "You wake, on the quarterdeck."
+
+
+@pytest.mark.parametrize("said", ["before the closing", "with nobody there"])
+def test_a_no_is_held_over_with_the_leave_for_a_model_that_has_its_station_again(said, tmp_path):
+    """The game closed and opened again gives a model its station as it held it (package 152): what
+    the captain had said no to is not got round by it."""
+    from tests import test_session_kept as kept_over
+
+    watch = kept_over.Watch(tmp_path)
+    if said == "before the closing":
+        watch.g.world.submit("tell the officer do not tack ship")
+    world = kept_over._opened(kept_over._closed(watch), kept_over.ROADS[0])
+    if said != "before the closing":
+        world.submit("tell the officer do not tack ship")
+    h = kept_over._again(world)
+    assert h.agent.forbidden == ["tack ship"] and h.agent.general
+    assert not tools.may_give(world, OFFICER, "tack ship")
+    shown = " ".join(t.text for turns in h.model.seen for t in turns)
+    assert "you are not to tack ship until told otherwise" in shown

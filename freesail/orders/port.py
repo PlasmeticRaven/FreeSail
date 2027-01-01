@@ -131,14 +131,14 @@ def _tons_and_good(rest: str, verb: str) -> tuple[float, str]:
 
 _TO_SHIP = re.compile(
     r"^(?:(?P<with>with\s+(?:the\s+)?)?(?P<before>.*?)\s+)?(?:to|aboard|alongside)\s+"
-    r"(?:the\s+)?(?P<ship>[\w' -]+?)(?:\s+with\s+(?P<carry>.+?))?(?:\s+for\s+(?P<fetch>.+?))?\s*$",
+    r"(?:the\s+)?(?P<ship>[\w' ,-]+?)(?:\s+with\s+(?P<carry>.+?))?(?:\s+for\s+(?P<fetch>.+?))?\s*$",
     re.I,
 )
 
 
 _TO_SHIP_FIRST = re.compile(
     r"^(?P<with>)(?P<before>)(?:to|aboard|alongside)\s+"
-    r"(?:the\s+)?(?P<ship>[\w' -]+?)(?:\s+with\s+(?P<carry>.+?))?(?:\s+for\s+(?P<fetch>.+?))?\s*$",
+    r"(?:the\s+)?(?P<ship>[\w' ,-]+?)(?:\s+with\s+(?P<carry>.+?))?(?:\s+for\s+(?P<fetch>.+?))?\s*$",
     re.I,
 )
 
@@ -183,6 +183,46 @@ def vessel_sent_to(world: Any, words: str) -> Any:
     return v if v is not None else vessel_named(world, words)
 
 
+def _one_sail_meant(world: Any, words: str) -> Any:
+    """Refuse a boat sent by the lookout's words where they are the words of more than one sail
+    in sight (package 151, carried fault 514: two frigates on one bearing, the nearer and the
+    farther, are both "the frigate bearing SW by W"; the boat went to the nearer and no line said
+    which, twice, with a ship sinking beyond her). Each is named as the lookout has her, her
+    distance with it; said with her distance, the one whose distance the lookout has so is
+    meant, and her vessel is given back (None where the words leave nothing to choose). A ship's
+    own name is left to the rule of names."""
+    from freesail.world.lookout import read_sail_words
+
+    lookout = getattr(world, "lookout", None)
+    said = read_sail_words(words)
+    if said is None or not hasattr(lookout, "narrowed"):
+        return None
+    sails = [s for s in getattr(lookout, "sightings", ()) if s.seen_as == "sail"]
+    if lookout._so_called(words, world, False):
+        return None
+    meant = sorted(lookout.narrowed(sails, said, world), key=lambda s: s.distance_m)
+    if len(meant) < 2:
+        return None
+    if said.distance_m is not None:
+        # the distance's slack is wide (three cables and five both answer to either): of several,
+        # the one the lookout's own estimate puts nearest the distance said, where one is
+        off = sorted(meant, key=lambda s: abs(s.judged_m - said.distance_m))
+        nearest, next_one = (abs(s.judged_m - said.distance_m) for s in off[:2])
+        if nearest < next_one / 2.0:
+            return lookout._vessel(world, off[0])
+    heading = float(getattr(getattr(world, "ship", None), "heading", 0.0) or 0.0)
+    each = [
+        lookout.words(s, heading).removeprefix("Sail ho! ").rstrip(".").replace(",", "")
+        for s in meant
+    ]
+    each = [f"{e[:1].lower()}{e[1:]}" for e in each]
+    count = {2: "Two", 3: "Three", 4: "Four"}.get(len(meant), str(len(meant)))
+    raise OrderError(
+        f"{count} sails in sight answer to '{words}': {'; '.join(each)}. The boat is not sent; "
+        "say which, her distance with her bearing, as the lookout has her."
+    )
+
+
 def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], list[Any]] | None:
     """`send the boat to the <ship> [with <persons>] [for <persons>]` (package 82): the
     hull named, the persons of this company she carries and the persons of hers she is
@@ -199,6 +239,8 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
     if a_marks_name(world, name):
         return None
     known = sail_known_as(world, name)
+    if known is None:
+        known = _one_sail_meant(world, name)
     # the hull named, made only when the boat goes (the lead's finding on step 1: a refused
     # order left a far body promoted for nothing): a ship with no hull yet is measured by
     # her far body and refused beyond a boat's pull before any hull is made
@@ -264,8 +306,14 @@ def _boat_to_ship(world: Any, phrase: str, rest: str) -> tuple[Any, list[Any], l
             if p not in carrying:
                 carrying.append(p)
     her_people = getattr(target, "people", None)
+    sender = str(getattr(getattr(world, "own", None), "id", "") or "")
     for who in _names(m.group("fetch") or ""):
-        p = her_people.find(who) if her_people is not None else None
+        # WHOSE first: one of the SENDER's own people who is aboard her, by his name or his post
+        # (carried fault 411: sent for "the surgeon" or "Mr Kemp", her boat took the other
+        # ship's own); then her company, then her other visitors, as before
+        p = her_people.find_of(who, sender) if hasattr(her_people, "find_of") else None
+        if p is None:
+            p = her_people.find(who) if her_people is not None else None
         if p is None and her_people is not None and hasattr(her_people, "find_aboard"):
             p = her_people.find_aboard(who)
         if p is None:

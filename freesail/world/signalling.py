@@ -331,7 +331,7 @@ def _answer(cap: Any, locker: S.Locker, books: S.Books, sender: str, tick: int, 
         except Exception:  # noqa: BLE001 - refused in words (no hands): no pendant
             pass
         return
-    S.make_answer(locker, books, _own_id(cap), tick, sender)
+    S.make_answer(locker, books, _own_id(cap), tick, sender, light=S.light_now(_root_world(cap)))
 
 
 def _obey(cap: Any, locker: S.Locker, h: S.Hoist, sender: str, tick: int, near: bool) -> None:
