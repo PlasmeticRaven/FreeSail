@@ -26,6 +26,11 @@
   // which they end
   var PLANK_M = 0.08, BEAM_DEEP_M = 0.2, BEAM_WIDE_M = 0.22, BEAM_APART_M = 1.3, WITHIN_M = 0.12;
 
+  // each in the words under the pointer
+  var WHAT = { deckhead: "the deck over, from beneath", beam: "a deck beam", wall: "a bulkhead", apron: "the stem's apron", boards: "hull deck", coat: "a mast's coat", reveal: "a gun port's side", frame: "a gun port's frame" };
+
+  // half the breadth of her stem's apron (judgement)
+  var APRON_M = 0.42;
   // a deck that ends within this of the rail's ends is shut in by her stern or her bows
   var SHUT_M = 4;
   // a mast that comes up through a deck close by its open end (the main mast through the quarterdeck,
@@ -73,7 +78,7 @@
     var decks = hull.profile.decks_m || {}, words = Object.keys(decks), side = Projection.drawnSideAt(hull), faces = [];
     var rail = hull.profile.rail_m, ends = [rail[0][0], rail[rail.length - 1][0]];
     function wide(x, z) { return Math.max(side(x, z) - WITHIN_M, 0.05); }
-    function face(pts, n, cls) { faces.push({ pts: pts, n: n, cls: cls }); }
+    function face(pts, n, cls) { faces.push({ pts: pts, n: n, cls: cls, what: WHAT[cls] }); }
     /** A beam athwart her at `x`, its top at `z`. */
     function beam(x, z, deep, half) {
       var y = wide(x, z - deep / 2), x0 = x - half, x1 = x + half, d = z - deep;
@@ -110,6 +115,14 @@
           [[run[2], run[0], 1], [run[3], run[1], -1]].forEach(function (e) {
             if (e[0]) beam(e[1] + (e[2] * BEAM_WIDE_M) / 2, at(H, e[1]) + 0.02, PLANK_M + BEAM_DEEP_M * 1.3, BEAM_WIDE_M / 2);
           });
+          // where her bows shut the run in, her stem's apron, the broad timber that stands across the
+          // angle of her sides there
+          if (!run[3] && walls.indexOf(run[1]) < 0 && run[1] > ends[1] - SHUT_M) {
+            var zm = (at(L, run[1]) + at(H, run[1])) / 2, xa = run[1];
+            while (xa > run[0] && !(side(xa, zm) > APRON_M)) xa -= 0.05;
+            var lo = at(L, xa), hi = at(H, xa) - PLANK_M;
+            face([[xa, -APRON_M, lo], [xa, APRON_M, lo], [xa, APRON_M, hi], [xa, -APRON_M, hi]], [-1, 0, 0], "apron");
+          }
           [run[0], run[1]].forEach(function (x) {
             if (walls.indexOf(x) < 0) return;
             var z0 = at(L, x), z1 = at(H, x) - PLANK_M, left = [], right = [];
@@ -180,10 +193,10 @@
       var ways = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]];
       for (var i = 0; i < 4; i++) {
         var j = (i + 1) % 4, n = ways[i];
-        faces.push({ pts: [p[i], p[j], inner[j], inner[i]], n: n, cls: "reveal" });
+        faces.push({ pts: [p[i], p[j], inner[j], inner[i]], n: n, cls: "reveal", what: WHAT.reveal });
         // the frame within, a board's edge round the hole
         var wide = function (q) { return [q[0] - n[0] * FRAME_M, q[1], q[2] - n[2] * FRAME_M]; };
-        faces.push({ pts: [inner[i], inner[j], wide(inner[j]), wide(inner[i])], n: [0, -sign, 0], cls: "frame" });
+        faces.push({ pts: [inner[i], inner[j], wide(inner[j]), wide(inner[i])], n: [0, -sign, 0], cls: "frame", what: WHAT.frame });
       }
       return Object.assign({}, f, { undrawn: true });
     });

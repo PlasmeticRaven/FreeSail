@@ -68,8 +68,15 @@ to where the most of the ships in the frame stand clear of every rope. **The pla
 not lean by itself**: a far sail can be lost behind a shroud there until they turn or she moves. A
 key to lean by would mend it, if the owner wants one.
 
-**What is left in step 1:** the taper of masts and yards; the top's timbers; the stays' hearts;
-the words under the pointer for the new parts. Its own tests are `tests/test_rigging.py`.
+**The small things of step 1, built.** Her spars taper as Steel has them (1794, volume 1, "The
+Practice of Mastmaking"): a yard's arms are three sevenths of its slings, a lower mast's head five
+eighths of its partners, and every quarter between by his figures. Each top has the timbers of a ship
+of war's, four a side, seven round the fore part and six aft, running from the rim to nothing at the
+square hole. The fore and the main stays are set up with their hearts and laniards; the mizzen's has
+none, since it went through a thimble on the main mast. The pointer has words for all of it, for her
+channels, and for what is under her decks. And the thin light at the stem, under the forecastle, was
+the sky seen through the sharp angle of her bows: her stem's apron stands across it now, as it did in
+life. Its own tests are `tests/test_rigging.py`.
 
 **A small thing to know.** Her file slings the lower yards close under the tops (the main yard
 0.65 m below), where a yard hung lower in life. Braced sharp, the yard then stands where the lee
@@ -184,7 +191,7 @@ address.
 
 **What is judged by eye, and easily moved:** the height of the bow wave (nineteen twentieths of the
 height water is thrown to by her way, v^2 / 2g, and 1.8 m at the most), the speeds at which the foam
-begins and is full (2.5 and 11 knots), how fast it ages (the boil in three seconds or so, the edges
+begins and is full (2.3 and 9.7 knots), how fast it ages (the boil in three seconds or so, the edges
 in fifteen, the streaks in forty, the slick in two minutes), and how high she is wet. No picture was
 used for any of it; the waves' lengths and the wake's angle are the deep water's own law, which the
 seaway already goes by.
@@ -203,9 +210,10 @@ a waist, and every new part is a plain shape in a list of its own, as a hatch or
 A seam in `client/shipgl.js` that spares both: hand a mark to `ShipGL.render` as the coast is handed
 (`opts.coast`, drawn with the ships in sight as one more of `view.others`, {parts, heel, turn, at}),
 with its mesh made by `laidStanding` (which would have to be let out of the file) from
-{faces: [{pts, n, cls}], ropes: []}, as a mast's coat or a deck's beam is here; its colours are then the stylesheet's `.rigging.<cls>`. It takes the sun, her shadow, the
-haze and the earth's curve so, and the flat light of the sky that other ships have: the sky's maps
-and the water's are hers alone, and neither needs touching.
+{faces: [{pts, n, cls}], ropes: []}, as a mast's coat or a deck's beam is here; its colours are
+then the stylesheet's `.rigging.<cls>`. It takes the sun, her shadow, the haze and the earth's
+curve so, and the flat light of the sky that other ships have: the sky's maps and the water's are
+hers alone, and neither needs touching.
 
 ## What holds throughout
 

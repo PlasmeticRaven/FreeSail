@@ -48,6 +48,10 @@
   // parts of the masthead's radius (judgement: the eyes lie over one another on the bolsters)
   var EYES_ABAFT = 0.9, EYES_ASIDE = 0.7;
   var RAIL_HIGH_M = 0.95, RIM_M = 0.19, BOARD_M = 0.07;
+  // the top's timbers at the rim (Steel: "from four to two inches thick, according to the size of the
+  // top, and moulded to the same depth"); the half breadth of a stay's heart, and how far up the stay
+  // its collar holds it (judgement)
+  var TIMBER_M = 3 * INCH, HEART_M = 0.17, COLLAR_M = 0.75;
   var CHANNEL_THICK_M = 0.1, CHANNEL_LEAST_M = 0.55, CLEAR_OF_RAIL_M = 0.12;
 
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -76,9 +80,10 @@
     this.gangs = [];
     this.fine = fine;
     this.parted = parted; // her lines shot away or carried away, by their ids
+    this.what = "her rigging"; // what is being laid, in the words under the pointer
   }
-  Works.prototype.face = function (pts, n, cls) { this.faces.push({ pts: pts, n: n, cls: cls }); };
-  Works.prototype.rope = function (a, b, r, cls) { this.ropes.push({ a: a, b: b, r: r, cls: cls || "standing" }); };
+  Works.prototype.face = function (pts, n, cls) { this.faces.push({ pts: pts, n: n, cls: cls, what: this.what }); };
+  Works.prototype.rope = function (a, b, r, cls) { this.ropes.push({ a: a, b: b, r: r, cls: cls || "standing", what: this.what }); };
   /** A gang of shrouds or backstays as it is led, for the sails to lie over: each rope's pieces,
    *  and whether each is its lowest and its highest. */
   Works.prototype.gang = function (mast, aloft, side, runs) {
@@ -120,6 +125,23 @@
     this.disc(lower, n, d, r, 0.3 * r, "deadeye");
     this.disc(upper, n, d, r, 0.3 * r, "deadeye");
     for (var i = -1; i <= 1; i++) this.rope(add(lower, mul(side, 0.55 * r * i)), add(upper, mul(side, 0.55 * r * i)), 0.09 * r, "lanyard");
+    return add(upper, mul(d, r));
+  };
+
+  /** A stay set up at `foot`, toward `head`: its collar, the heart in the collar's bight, the heart
+   *  turned in the stay's end, and the first four turns of the laniard between them, which lie in
+   *  scores; where the stay itself begins. */
+  Works.prototype.hearts = function (foot, head) {
+    var d = unit(sub(head, foot)), r = HEART_M;
+    if (!this.fine || len(sub(head, foot)) < 12 * r) return foot;
+    var lower = add(foot, mul(d, COLLAR_M)), upper = add(lower, mul(d, 4.6 * r)), side = unit(cross(d, [0, 1, 0])), n = unit(cross(side, d));
+    this.rope(foot, lower, girth(8));
+    this.disc(lower, n, d, r, 0.35 * r, "deadeye");
+    this.disc(upper, n, d, r, 0.35 * r, "deadeye");
+    for (var i = 0; i < 4; i++) {
+      var o = mul(side, 0.36 * r * (i - 1.5));
+      this.rope(add(lower, o), add(upper, o), 0.085 * r, "lanyard");
+    }
     return add(upper, mul(d, r));
   };
 
@@ -213,6 +235,7 @@
     if (!st.mast) { // her mast gone by the board: her channel stands on her side still
       var bare = spec.channel, z = graph.hull.deck_height_m + bare.height_m;
       [1, -1].forEach(function (s) {
+        w.what = name + " channel (" + (s > 0 ? "starboard" : "larboard") + " side)";
         channel(w, { x_m: [bare.aft_m, bare.fore_m], z_m: z }, sideAt, function (x) { return sideAt(x, z) + CHANNEL_LEAST_M; }, s);
       });
       return;
@@ -229,7 +252,9 @@
     function topmastAt(z) { return tm ? atZ(tm.a, tm.b, z) : atZ(low.a, low.b, z); }
     if (tm) moved[name + ".topmast"] = function (pts) { return pts[0][2] < pts[1][2] ? [topmastAt(zTop - 0.35), pts[1]] : pts; };
 
+    w.what = name + " top";
     top(w, spec, axis, zTop, rHead);
+    w.what = name + " cap";
     // the cap: a block over the two, the lower mast's head let into it and the topmast through it
     var c = lerp(axis(cap), topmastAt(cap), 0.5), long = (len(back) + 2.2 * rHead + 1.3 * rTm) / 2;
     w.block(add(c, [0, 0, -0.55 * rTm]), [long, 0, 0], [0, 1.25 * rHead, 0], [0, 0, 0.75 * rTm], "timber");
@@ -246,6 +271,8 @@
     for (var q = 0; q <= 6; q++) wide = Math.max(wide, outerAt(row.x_m[0] + ((row.x_m[1] - row.x_m[0]) * q) / 6) - sideAt(row.x_m[0] + ((row.x_m[1] - row.x_m[0]) * q) / 6, row.z_m));
     [1, -1].forEach(function (s) {
       function outer(x) { return sideAt(x, row.z_m) + wide; }
+      var onSide = " (" + (s > 0 ? "starboard" : "larboard") + " side)";
+      w.what = name + " channel" + onSide;
       channel(w, row, sideAt, outer, s);
       var yards = [".topgallant.yard", ".topsail.yard", ".yard"].map(function (y) { return sk.spars[name + y]; });
       var shrouds = [], backs = [], word = s > 0 ? "starboard" : "larboard";
@@ -261,6 +288,7 @@
           if (!tm || (last && !tg)) return;
           head = last ? add(tg.b, [-0.05, s * 0.06, -0.7]) : add(topmastAt(tg ? tg.a[2] + 0.25 : tm.b[2] - 0.6), [-1.3 * rTm, s * 0.5 * rTm, 0.03 * k]);
         }
+        w.what = name + (isShroud ? " shrouds" : " backstays") + onSide + ((isShroud ? gone : backGone) ? ", parted" : "");
         if (isShroud ? gone : backGone) return cutAway(w, foot, head, girth(isShroud ? row.shroud_in : row.backstay_in), s, i);
         var start = w.setUp(foot, head, isShroud ? r : 0.75 * r, [0, s, 0]);
         var run = led(w, start, head, yards, s, girth(isShroud ? row.shroud_in : row.backstay_in));
@@ -276,13 +304,16 @@
       if (shrouds.length < 3) return;
       // the futtock stave, as far below the trestle-trees as the cap is above them
       var zf = zTop - (cap - zTop), staff = shrouds.map(function (q) { return atHeight(q, zf); });
+      w.what = name + " shrouds" + onSide;
       strung(w, staff, 0.035);
       rattle(w, shrouds, zf, true);
+      w.what = name + " topmast shrouds" + onSide;
       for (var c2 = 1; c2 < staff.length - 1 && s > 0; c2 += 2) {
         if (Math.abs(staff[c2][0] - axis(zf)[0]) > rLow) w.rope(staff[c2], [staff[c2][0], -staff[c2][1], staff[c2][2]], girth(3));
       }
       if (tm) topmastRigging(w, spec, st, s, { axis: axis, zTop: zTop, at: topmastAt, r: rTm, staff: staff, row: row, yards: yards });
     });
+    w.what = name + " topmast cross-trees";
     if (tm) crossTrees(w, st, topmastAt, rTm);
   }
 
@@ -402,6 +433,26 @@
       if (n[0] * (q[0] + r[0] - 2 * (x0 + L / 2)) + n[1] * (q[1] + r[1]) < 0) n = mul(n, -1);
       w.face([p(q[0], q[1], 0.06), p(r[0], r[1], 0.06), p(r[0], r[1], 0.06 - RIM_M), p(q[0], q[1], 0.06 - RIM_M)], n, "timber");
     });
+    // her timbers, on the boards: from the rim, where they are TIMBER_M deep, to nothing at the square
+    // hole, four on each side, seven round the fore part and one less on the after side (Steel, 1794,
+    // vol. 1, of the tops of ships of war)
+    var fore = out.slice(1).filter(function (q) { return q[1] >= -1e-9; }), broad = B / 2 - 1e-3, curve = fore.reduce(function (m, q) { return q[1] >= broad ? Math.max(m, q[0]) : m; }, x0), ribs = [];
+    for (var j = 0; j < 4; j++) {
+      var xs4 = x0 + ((j + 0.5) / 4) * (curve - x0);
+      [1, -1].forEach(function (s) { ribs.push([[xs4, s * B / 2], [Math.min(Math.max(xs4, hx[0]), hx[1]), s * hy]]); });
+    }
+    for (j = 0; j < 7; j++) {
+      var q7 = ((j + 0.5) / 7) * 2 - 1, x7 = curve + (x0 + L - curve) * Math.sqrt(Math.max(1 - q7 * q7, 0));
+      ribs.push([[x7, half(x7) * Math.sign(q7)], [hx[1], q7 * hy]]);
+    }
+    for (j = 0; j < 6; j++) ribs.push([[x0, (((j + 0.5) / 6) * 2 - 1) * B / 2], [hx[0], (((j + 0.5) / 6) * 2 - 1) * hy]]);
+    ribs.forEach(function (rib) {
+      var a = rib[0], b = rib[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, e = TIMBER_M * 0.6;
+      function at4(q, k, z) { return p(q[0] + nx * e * k, q[1] + ny * e * k, z); }
+      w.face([at4(a, 1, TIMBER_M), at4(a, -1, TIMBER_M), at4(b, -1, 0.004), at4(b, 1, 0.004)], unit([0, 0, 1]), "timber");
+      [1, -1].forEach(function (k) { w.face([at4(a, k, 0), at4(a, k, TIMBER_M), at4(b, k, 0.004)], [nx * k, ny * k, 0], "timber"); });
+      w.face([at4(a, 1, 0), at4(a, -1, 0), at4(a, -1, TIMBER_M), at4(a, 1, TIMBER_M)], unit([a[0] - b[0], a[1] - b[1], 0]), "timber");
+    });
     // the trestle-trees fore and aft, the cross-trees athwart, and the cheeks that bear them
     var d = 0.55 * 2 * rHead, xm = (hx[0] + hx[1]) / 2;
     [1, -1].forEach(function (s) {
@@ -513,10 +564,15 @@
         var head = line.head, foot = line.foot;
         if (seen[k]) {
           head = add(head, [0, 0, spar.cls === "mast" ? -3.2 : -0.5]);
-          foot = add(foot, spar.cls === "mast" ? [0.6, 0.45, 0.9] : [0, 0.25, 0]);
+          // a preventer beside its fellow: the fore one's on the bowsprit, the others' at the deck
+          foot = add(foot, spar.cls === "mast" ? [0.6, 0.45, l.of === "fore.mast" ? 0.9 : 0] : [0, 0.25, 0]);
         }
         seen[k] = true;
         foot = onDeck(graph.hull.profile.decks_m, foot, head);
+        w.what = l.id.replace(/\./g, " ");
+        // the fore and the main stay are set up with hearts; the mizzen's goes through a thimble on the
+        // main mast and has none (Steel, 1794, vol. 1, on the fore, main and mizen stays)
+        if (spar.cls === "mast" && l.of !== "mizzen.mast") foot = w.hearts(foot, head);
         w.rope(foot, head, carries[l.id] && spar.cls === "mast" ? girth(9) : STAY_R[spar.cls] || girth(4));
       });
   }
@@ -526,6 +582,7 @@
   function headRig(sk, profile, sideAt, w, moved) {
     var bow = sk.spars.bowsprit, jib = sk.spars.jib_boom;
     if (!bow || !SOUND[bow.state]) return;
+    w.what = "bowsprit cap";
     var d = unit(sub(bow.b, bow.a)), up = unit(cross(d, [0, 1, 0])), rb = len(sub(bow.b, bow.a)) * MAST_RADIUS;
     if (up[2] < 0) up = mul(up, -1);
     if (jib && SOUND[jib.state]) {
@@ -539,12 +596,14 @@
     function stemAt(z) {
       return stem.reduce(function (m, p) { return Math.abs(p[1] - z) < Math.abs(m[1] - z) ? p : m; }, stem[0]);
     }
+    w.what = "bobstays";
     [[0.7, 0.7], [0.93, 1.3]].forEach(function (b) {
       var q = stemAt(b[1]);
       w.rope(add(lerp(bow.a, bow.b, b[0]), mul(up, -rb)), [q[0], 0, q[1]], girth(8));
     });
     [1, -1].forEach(function (s) {
       var x = bow.a[0] - 1.8;
+      w.what = "bowsprit shrouds (" + (s > 0 ? "starboard" : "larboard") + " side)";
       w.rope(add(lerp(bow.a, bow.b, 0.9), [0, s * rb, 0]), [x, s * (sideAt(x, 2.9) + 0.03), 2.9], girth(6));
     });
   }

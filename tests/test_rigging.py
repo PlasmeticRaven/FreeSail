@@ -18,6 +18,7 @@ import json
 import math
 import shutil
 import subprocess
+from itertools import pairwise
 from types import SimpleNamespace
 
 import pytest
@@ -261,3 +262,127 @@ def test_no_shroud_goes_through_a_braced_sail_and_her_yards_keep_their_swing(rig
         assert abs(yard["brace_angle"]) == pytest.approx(share * math.radians(64.0))
         before += len(rig_page.evaluate(THROUGH, {**pose, "drape": False})["through"])
     assert before > 20
+
+
+# -- what was left of step 1: the tapers, the top's timbers, the hearts, the words ---------------
+
+SMALL = """
+  const R = require(d.rigging), s = P.buildSkeleton(d.graph, d.snap);
+  const w = R.rigged(d.graph, d.snap, s, true).standing, by = {};
+  w.ropes.concat(w.faces).forEach(r => { const k = (r.what || '') + '|' + r.cls;
+    by[k] = (by[k] || 0) + 1; });
+  const stay = (what) => w.ropes.filter(r => r.what === what && r.cls === 'standing')
+    .map(r => [r.a, r.b]);
+  return {by, main: stay('main stay'), mizzen: stay('mizzen stay'),
+    nameless: w.ropes.concat(w.faces).filter(r => !r.what || r.what === 'her rigging').length};
+"""
+
+
+@needs_node
+def test_the_fore_and_main_stays_are_set_up_with_hearts_and_the_mizzens_is_not(tmp_path):
+    """Steel (1794, vol. 1): the fore stay "set up with a laniard, that reeves alternately through
+    the heart in the stay and the heart in the fore-stay-collar", its first four turns in scores;
+    the main "sets up, as the fore-stay"; the mizen's through a thimble on the main mast."""
+    data = {**_sails_set(FRIGATE, True), "rigging": str(CLIENT / "rigging.js")}
+    got = _node(tmp_path, data, SMALL)
+    for stay in ("fore stay", "main stay"):
+        assert got["by"][f"{stay}|lanyard"] == 4, stay
+        assert got["by"][f"{stay}|deadeye"] == 2 * 12, "two hearts, each of ten sides and two faces"
+    assert "mizzen stay|lanyard" not in got["by"] and len(got["mizzen"]) == 1
+    collar, stay = sorted(got["main"], key=lambda r: min(r[0][2], r[1][2]))
+    assert max(collar[0][2], collar[1][2]) < min(stay[0][2], stay[1][2]), "the hearts between"
+    assert got["nameless"] == 0
+
+
+@needs_node
+def test_each_top_has_the_timbers_of_a_ship_of_war(tmp_path):
+    """Four on each side, seven round the fore part, one less on the after side, each of four faces
+    (Steel, of the tops of ships of war); with the rim, the hole, the trees, the cheeks and the
+    rail it had."""
+    data = {**_sails_set(FRIGATE, True), "rigging": str(CLIENT / "rigging.js")}
+    by = _node(tmp_path, data, SMALL)["by"]
+    for mast in ("fore", "main", "mizzen"):
+        assert by[f"{mast} top|timber"] >= 4 * (4 + 4 + 7 + 6) + 30, mast
+
+
+TAPERS = """(a) => {
+  const P = Projection, s = P.buildSkeleton(a.graph, a.snap), out = {};
+  const sk = a.rig ? Rigging.rigged(a.graph, a.snap, s, true) : s, m = ShipGL.meshOf(sk, {});
+  [m.hull, m.rest].forEach(p => { const F = 24, r = p.rods.a;
+    for (let i = 0; i < p.rods.n; i += F) { const f = sk.figures[r[i + 18] - 1];
+      (out[f.id] = out[f.id] || []).push([[r[i], r[i + 1], r[i + 2]],
+        [r[i + 3], r[i + 4], r[i + 5]], r[i + 22], r[i + 23]]); } });
+  return out;
+}"""
+
+NAMED = """(a) => {
+  const P = Projection, G = ShipGL, cv = document.getElementById('gl') || document.body
+    .appendChild(Object.assign(document.createElement('canvas'),
+      {id: 'gl', width: 640, height: 480}));
+  cv.style.width = '640px'; cv.style.height = '480px';
+  const s = P.buildSkeleton(a.graph, a.snap), r = Rigging.rigged(a.graph, a.snap, s, true);
+  const sk = Inside.opened(a.graph, r), mesh = G.meshOf(sk, {}), said = {};
+  const v = a.look.map((q, i) => q - a.eye[i]);
+  const deck = {at: a.eye, turn: Math.atan2(v[1], v[0]),
+    rise: Math.atan2(v[2], Math.hypot(v[0], v[1])), glass: 0};
+  G.render(cv, sk, 0, 0, {mesh, deck, light: a.sun, finish: true});
+  for (let y = 4; y < 480; y += 8) for (let x = 4; x < 640; x += 8) {
+    const f = G.figureAt(cv, x, y); if (f) said[f.words] = (said[f.words] || 0) + 1; }
+  return said;
+}"""
+
+
+@pytest.fixture(scope="module")
+def small_page():
+    from test_ship_gl import chromium
+
+    for browser in chromium():
+        pg = browser.new_page(viewport={"width": 700, "height": 520})
+        pg.set_content("<html><body style='margin:0'></body></html>")
+        pg.add_style_tag(path=str(CLIENT / "style.css"))
+        for name in VIEW_SCRIPTS:
+            pg.add_script_tag(path=str(CLIENT / name))
+        yield pg
+
+
+def test_her_spars_taper_as_steel_has_them_and_no_other_ships_do(small_page):
+    """The share of the given diameter at a spar's ends (Steel, 1794, vol. 1, "The Practice of
+    Mastmaking"): a yard's arms three sevenths, a lower mast's head five eighths, a topmast's six
+    elevenths, the bowsprit's end five ninths, the jib boom's two thirds; full at the slings and the
+    partners; and every piece joined to the next at the same thickness."""
+    data = _sails_set(FRIGATE, True)
+    got = small_page.evaluate(TAPERS, {**data, "rig": True})
+    ends = {
+        "main.yard": (3 / 7, 3 / 7),
+        "fore.topsail.yard": (3 / 7, 3 / 7),
+        "main.mast": (1, 5 / 8),
+        "main.topmast": (1, 6 / 11),
+        "bowsprit": (1, 5 / 9),
+        "jib_boom": (1, 2 / 3),
+    }
+    for spar, (heel, head) in ends.items():
+        pieces = got[spar]
+        most = max(max(p[2], p[3]) for p in pieces)
+        axis = 1 if spar.endswith("yard") else 2 if "mast" in spar else 0
+        pieces = [p if p[0][axis] <= p[1][axis] else [p[1], p[0], p[3], p[2]] for p in pieces]
+        pieces.sort(key=lambda p: p[0][axis])
+        assert pieces[0][2] / most == pytest.approx(heel, abs=0.01), spar
+        assert pieces[-1][3] / most == pytest.approx(head, abs=0.01), spar
+        for p, q in pairwise(pieces):
+            if math.dist(p[1], q[0]) < 1e-3:
+                assert p[3] == pytest.approx(q[2], abs=1e-4), spar
+    plain = small_page.evaluate(TAPERS, {**_sails_set("brig.yaml", True), "rig": True})
+    assert plain and all(p[2] == p[3] for pieces in plain.values() for p in pieces)
+
+
+def test_the_words_under_the_pointer_know_her_rigging_and_her_gun_deck(small_page):
+    """Her channels and shrouds from off her side, and her deck's beams from under it; what the
+    pointer knew before, it knows still."""
+    from test_ship_gl import DAY_SUN
+
+    data = {**_sails_set(FRIGATE, True), "sun": DAY_SUN}
+    off = small_page.evaluate(NAMED, {**data, "eye": [-4, 14, 7], "look": [-4, 4, 6.5]})
+    under = small_page.evaluate(NAMED, {**data, "eye": [-3.4, 1, 3.3], "look": [-12, 1.6, 3.4]})
+    assert {"main shrouds (starboard side)", "main channel (starboard side)"} <= off.keys()
+    assert any(k.startswith("hull side") for k in off) and any("gun" in k for k in off)
+    assert {"a deck beam", "the deck over, from beneath", "a bulkhead"} <= under.keys()

@@ -766,10 +766,10 @@
   // (3), each end upright (2), cut at the water (1), layer (1), figure's number (1), and its dash
   // (3: on and off in pixels, none at 0, and how far along its figure it starts, in metres). A
   // spar as a round thing: its stroke's instance and its radius in metres (1).
-  var FILL_FLOATS = 18, SEG_FLOATS = 22, ROD_FLOATS = 23;
+  var FILL_FLOATS = 18, SEG_FLOATS = 22, ROD_FLOATS = 24;
   var FILL_LAYOUT = [["aPos", 3], ["aCol", 4], ["aOut", 3], ["aFlags", 4], ["aNrm", 3], ["aHow", 1]];
   var SEG_LAYOUT = [["aA", 3], ["aB", 3], ["aWidth", 1], ["aCol", 4], ["aOut", 3], ["aUp", 2], ["aSea", 1], ["aLayer", 1], ["aNum", 1], ["aDash", 3]];
-  var ROD_LAYOUT = SEG_LAYOUT.concat([["aRad", 1]]);
+  var ROD_LAYOUT = SEG_LAYOUT.concat([["aRad", 2]]); // its radius at each end
 
   // an outline's plane's normal (Newell's), any length; straight up for an outline with no plane
   function newell(pts) {
@@ -824,11 +824,77 @@
   /** Each spar figure's radius in metres by its number in `skeleton.figures` (V-g22): a mast's,
    *  the bowsprit's and the jib boom's by their stick's whole run of their class (`sparStops`'s
    *  rule), every other spar's by the run of its own pieces (ROD_RADIUS). */
+  function stickOf(f) {
+    return MAST_RUNS[f.cls] ? String(f.id).split(".")[0] + "|" + f.cls : "=" + f.id;
+  }
+
+  // how a stick tapers, as Steel has it (The Elements and Practice of Rigging and Seamanship, 1794,
+  // vol. 1, "The Practice of Mastmaking"): [how far along it, its diameter there as a share of the
+  // given one]. A mast from the partners (a topmast from the lower cap) by quarters to the lower part
+  // of its head, taken at 0.85 of it, and to its top; the bowsprit from its bed; the jib boom from
+  // the cap, a third of its length from its heel; a yard from its slings to its arms, both ways. The
+  // topgallant masts go by the topmast's figures, and the gaff and the booms by the jib boom's
+  var HEAD_AT = 0.85, QUARTERS = [0, HEAD_AT / 4, HEAD_AT / 2, (3 * HEAD_AT) / 4, HEAD_AT, 1];
+  function tapering(at, shares) { return at.map(function (u, i) { return [u, shares[i]]; }); }
+  var TAPER = {
+    mast: tapering(QUARTERS, [1, 60 / 61, 14 / 15, 6 / 7, 3 / 4, 5 / 8]),
+    topmast: tapering(QUARTERS, [1, 60 / 61, 14 / 15, 6 / 7, 9 / 13, 6 / 11]),
+    bowsprit: tapering([0, 0.25, 0.5, 0.75, 1], [1, 60 / 61, 11 / 12, 4 / 5, 5 / 9]),
+    boom: tapering([0, 1 / 3, 1 / 2, 2 / 3, 5 / 6, 1], [1, 1, 40 / 41, 11 / 12, 5 / 6, 2 / 3]),
+    yard: tapering([0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1], [3 / 7, 7 / 10, 7 / 8, 30 / 31, 1, 30 / 31, 7 / 8, 7 / 10, 3 / 7]),
+  };
+  function taperFor(cls) {
+    if (TAPER[cls]) return TAPER[cls];
+    return /yard$/.test(cls) ? TAPER.yard : /mast$/.test(cls) ? TAPER.topmast : TAPER.boom;
+  }
+
+  /** Each stick whole, over all the figures it is drawn in, by `stickOf`: {from, way, len}, from
+   *  its heel (a yard's from either arm). */
+  function sticksOf(skeleton) {
+    var out = {};
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts || f.pts.length < 2) return;
+      (out[stickOf(f)] = out[stickOf(f)] || { cls: f.cls, pts: [] }).pts.push(f.pts[0], f.pts[1]);
+    });
+    Object.keys(out).forEach(function (k) {
+      var p = out[k].pts, best = [p[0], p[1]], most = -1;
+      p.forEach(function (a) {
+        p.forEach(function (b) {
+          var d = sub(b, a), l = dot(d, d);
+          if (l > most + 1e-9) { most = l; best = [a, b]; }
+        });
+      });
+      // a mast stands on its lower end, and what points forward on its after one
+      var turned = /mast$/.test(out[k].cls) ? best[0][2] > best[1][2] : /bowsprit|jib_boom/.test(out[k].cls) ? best[0][0] > best[1][0] : false;
+      if (turned) best.reverse();
+      out[k] = { from: best[0], way: scale3(sub(best[1], best[0]), 1 / Math.max(most, 1e-9)) };
+    });
+    return out;
+  }
+
+  /** A spar figure in the pieces its taper is laid by: each {a, b, k: its share of the radius at
+   *  either end}; whole and even where `sticks` is none, or it does not heel with her. */
+  function taperedIn(f, sticks) {
+    var a = f.pts[0], b = f.pts[1];
+    if (!sticks || f.upright) return [{ a: a, b: b, k: [1, 1] }];
+    var s = sticks[stickOf(f)], T = taperFor(f.cls), ua = dot(sub(a, s.from), s.way), ub = dot(sub(b, s.from), s.way);
+    function share(u) {
+      for (var i = 1; i < T.length; i++) if (u <= T[i][0]) return T[i - 1][1] + ((T[i][1] - T[i - 1][1]) * (u - T[i - 1][0])) / (T[i][0] - T[i - 1][0]);
+      return T[T.length - 1][1];
+    }
+    var cuts = [0, 1].concat(T.map(function (q) { return (q[0] - ua) / (ub - ua || 1); })).filter(function (t) { return t >= 0 && t <= 1; }).sort(function (x, y) { return x - y; });
+    var out = [];
+    for (var i = 1; i < cuts.length; i++) {
+      if (cuts[i] - cuts[i - 1] < 1e-4) continue;
+      var at = [cuts[i - 1], cuts[i]];
+      out.push({ a: mix3(a, b, at[0]), b: mix3(a, b, at[1]), k: at.map(function (t) { return share(Math.min(Math.max(ua + (ub - ua) * t, 0), 1)); }) });
+    }
+    return out;
+  }
+
   function sparRadii(skeleton) {
     var runs = {}, out = {};
-    function key(f) {
-      return MAST_RUNS[f.cls] ? String(f.id).split(".")[0] + "|" + f.cls : "=" + f.id;
-    }
+    var key = stickOf;
     function len(f) {
       var d = sub(f.pts[1], f.pts[0]);
       return Math.sqrt(dot(d, d));
@@ -1475,7 +1541,7 @@
   function laid(skeleton, idx, opts) {
     var figs = skeleton.figures;
     var fill = new Grow(FILL_FLOATS), stroke = new Grow(SEG_FLOATS), clear = new Grow(SEG_FLOATS);
-    var rods = new Grow(ROD_FLOATS), rodList = [], radii = sparRadii(skeleton), wholes = [];
+    var rods = new Grow(ROD_FLOATS), rodList = [], radii = sparRadii(skeleton), wholes = [], sticks = skeleton.standing ? sticksOf(skeleton) : null;
     var stops = null; // her masts as the sails meet them (`sparStops`), when a sail is laid
     // her hull's light (step 3; V-g46, nudge 205): each figure flat by its own normal, the
     // pilot's, unless `opts.hull` is "smooth", step 1's light across her stations
@@ -1541,7 +1607,7 @@
       }
       function seg(a, b, ia, ib, width, lay, along, into, extra) {
         var v = [a[0], a[1], a[2], b[0], b[1], b[2], width, st.stroke[0], st.stroke[1], st.stroke[2], st.stroke[3] * st.opacity, out[0], out[1], out[2], uprightAt(f, ia), uprightAt(f, ib), sea, lay, num, dash[0], dash[1], along];
-        into.push(extra === undefined ? v : v.concat([extra]));
+        into.push(extra === undefined ? v : v.concat(extra));
       }
       function outline(pts, closed, lay, fromPath) {
         if (!st.stroke || !(st.width > 0)) return;
@@ -1557,12 +1623,18 @@
         if (!st.stroke) return;
         var into = st.opacity < 1 || st.stroke[3] < 1 ? clear : stroke;
         var ends = f.kind === "line" && press ? heldEnds(f) : f.pts;
-        seg(ends[0], ends[1], 0, 1, st.width || 1, f.kind === "spar" ? SPAR_LAYER : 0, 0, into);
-        if (f.kind === "spar" && into === stroke && !st.dash && radii[fi] > 0) {
+        var round = f.kind === "spar" && into === stroke && !st.dash && radii[fi] > 0;
+        // (where her rigging is drawn whole her spars are round things always, with no flat stroke
+        // under them to show through)
+        if (!round || !sticks) seg(ends[0], ends[1], 0, 1, st.width || 1, f.kind === "spar" ? SPAR_LAYER : 0, 0, into);
+        if (round) {
           // the spar as a round thing, for the sun's shadows: its stroke again with its radius,
           // and its axis for the sun's map
-          seg(f.pts[0], f.pts[1], 0, 1, st.width || 1, SPAR_LAYER + ROD_NUDGE, 0, rods, radii[fi]);
-          rodList.push({ a: f.pts[0], b: f.pts[1], r: radii[fi], ua: uprightAt(f, 0), ub: uprightAt(f, 1), sea: sea, num: num });
+          // (its own taper where her rigging is drawn whole)
+          taperedIn(f, sticks).forEach(function (q) {
+            seg(q.a, q.b, 0, 1, st.width || 1, SPAR_LAYER + ROD_NUDGE, 0, rods, [radii[fi] * q.k[0], radii[fi] * q.k[1]]);
+            rodList.push({ a: q.a, b: q.b, r: (radii[fi] * (q.k[0] + q.k[1])) / 2, ua: uprightAt(f, 0), ub: uprightAt(f, 1), sea: sea, num: num });
+          });
         }
         return;
       }
@@ -1659,21 +1731,27 @@
    *  triangles and their ropes as round things of their own thickness (`ropes`), those thick enough
    *  for the sun's map casting their shadows with the spars. */
   function laidStanding(st) {
-    var fill = new Grow(FILL_FLOATS), ropes = new Grow(ROD_FLOATS), rodList = [];
+    var fill = new Grow(FILL_FLOATS), ropes = new Grow(ROD_FLOATS), rodList = [], words = [], nums = {};
+    // each thing's words under the pointer (`what`), by a number of this part's own from 1
+    function numOf(what) {
+      what = what || "her rigging";
+      if (!nums[what]) nums[what] = words.push(what);
+      return nums[what];
+    }
     st.faces.forEach(function (f) {
       var c = styleOf("polygon", "rigging " + f.cls).fill || [0, 0, 0, 1], n = f.n;
       for (var i = 1; i + 1 < f.pts.length; i++) {
         [f.pts[0], f.pts[i], f.pts[i + 1]].forEach(function (p) {
-          fill.push([p[0], p[1], p[2], c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, 0, n[0], n[1], n[2], SOLID]);
+          fill.push([p[0], p[1], p[2], c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, numOf(f.what), n[0], n[1], n[2], SOLID]);
         });
       }
     });
     st.ropes.forEach(function (r) {
       var c = styleOf("line", "rigging " + r.cls).stroke || [0, 0, 0, 1];
-      ropes.push([r.a[0], r.a[1], r.a[2], r.b[0], r.b[1], r.b[2], 0, c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, r.r]);
+      ropes.push([r.a[0], r.a[1], r.a[2], r.b[0], r.b[1], r.b[2], 0, c[0], c[1], c[2], c[3], 0, 0, 0, 0, 0, 0, 0, numOf(r.what), 0, 0, 0, r.r, r.r]);
       if (r.r >= ROPE_SHADOW_M) rodList.push({ a: r.a, b: r.b, r: r.r, ua: 0, ub: 0, sea: 0, num: 0 });
     });
-    return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), ropes: ropes, rodList: rodList, base: 0 };
+    return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), ropes: ropes, rodList: rodList, base: 0, words: words };
   }
 
   // what of her side a port is cut out of: her planking, her wales and her bands of colour
@@ -1993,30 +2071,30 @@
   var ROD_VS = [
     "#version 300 es",
     SEG_IN,
-    "in float aRad;",
+    "in vec2 aRad;",
     COMMON,
     VARYINGS,
-    "out float vAcross; out vec3 vSide; out vec3 vFront; flat out float vRad;",
+    "out float vAcross; out vec3 vSide; out vec3 vFront; out float vRad;",
     "uniform float uThick;",
     "vec2 onCanvas(vec3 w) { vec3 q = w - uFrom; float d = dot(q, uToShip); float k = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  return vec2(dot(q, uRight) * uNdc.x + uNdc.y * k, -dot(q, uUp) * uNdc.z + uNdc.w * k) / k * uPx; }",
     "void main() {",
     "  vHow = " + SOLID.toFixed(1) + ";",
     // from her deck a spar near the eye is as thick as it is, and never thinner than its stroke
-    SEG_BODY.replace("  vec2 off = nrm", "  if (uThick > 0.5) half_w = max(half_w, aRad * uNdc.x * uPx.x / at.w);\n  vec2 off = nrm"),
+    SEG_BODY.replace("  vec2 off = nrm", "  float rad = atB ? aRad.y : aRad.x; if (uThick > 0.5) half_w = max(half_w, rad * uNdc.x * uPx.x / at.w);\n  vec2 off = nrm"),
     "  vCull = 0.0;",
     "  vec3 wa = world(aA, aUp.x); vec3 wb = world(aB, aUp.y); vec3 d = wb - wa; float dl = length(d);",
     "  d = dl > 1e-6 ? d / dl : vec3(0.0, 0.0, 1.0); vec3 mid = 0.5 * (wa + wb);",
     "  vec3 tv = uEye > 0.0 ? normalize(uFrom - uEye * uToShip - mid) : uToViewer;",
     "  vec3 f = tv - d * dot(tv, d); float fl = length(f); f = fl > 1e-4 ? f / fl : tv;",
     "  vec3 side = cross(d, f); if (dot(onCanvas(mid + side) - onCanvas(mid), nrm) < 0.0) side = -side;",
-    "  vAcross = aEnd.y; vSide = side; vFront = f; vNrm = f; vRad = aRad; }",
+    "  vAcross = aEnd.y; vSide = side; vFront = f; vNrm = f; vRad = rad; }",
   ].join("\n");
 
   // a rope of her standing rigging: a round thing as the spars are, as wide as it is; where that is
   // less than a pixel it is drawn a pixel wide and as much thinner in its colour, so that a far
   // ship's ratlines fade to a veil and neither sparkle nor thicken
-  var ROPE_VS = ROD_VS.replace(/  if \(uThick > 0\.5\) half_w = [^;]+;/, "  float whole = aRad * uNdc.x * uPx.x / at.w; half_w = max(whole, 0.5 * uPxRatio);")
+  var ROPE_VS = ROD_VS.replace(/ if \(uThick > 0\.5\) half_w = [^;]+;/, " float whole = rad * uNdc.x * uPx.x / at.w; half_w = max(whole, 0.5 * uPxRatio);")
     .replace("  vCull = 0.0;", "  vCull = 0.0; vCol.a *= min(1.0, whole / half_w);");
 
   // the look (colour), each figure by its number (`uMode` 1) and its depth in metres along the
@@ -2032,7 +2110,7 @@
     "in vec4 vCol; in float vH; in float vZ; in float vSea; in float vCull; flat in float vNum;",
     "in vec3 vNrm; flat in float vHow; in vec3 vW; in float vAlong; flat in vec2 vDash;",
     "#ifdef ROD",
-    "in float vAcross; in vec3 vSide; in vec3 vFront; flat in float vRad;",
+    "in float vAcross; in vec3 vSide; in vec3 vFront; in float vRad;",
     "#endif",
     "uniform int uMode; uniform vec2 uDepth; out vec4 outColour;",
     "uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uLines;",
@@ -2124,7 +2202,7 @@
     "uniform vec4 uHull; uniform float uTexel; uniform vec2 uBow; out vec4 outHers;",
     "float bowOf(float v) { return min(uBow.x * v * v, uBow.y); }",
     // next to nothing at three knots, clear at eight, strong at eleven (the owner's V-g84)
-    "float foamy(float v) { return smoothstep(1.3, 5.7, v); }",
+    "float foamy(float v) { return smoothstep(1.2, 5.0, v); }",
     // a pattern in the plane, each cell its own height, `round` cells to its coming round
     "float cells(vec2 g, int round) { vec2 i = floor(g); vec2 f = g - i; f = f * f * (3.0 - 2.0 * f); float s[4];",
     "  for (int k = 0; k < 4; k++) { ivec2 c = ivec2(i) + ivec2(k & 1, k >> 1); uint h = uint(c.x & (round - 1)) * 374761393u + uint(c.y & 1023) * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; s[k] = float((h ^ (h >> 16)) & 65535u) / 65535.0; }",
@@ -2291,7 +2369,7 @@
     "        float lace = 0.45 * (1.0 - abs(2.0 * fleck(bent, 1.0) - 1.0)) + 0.35 * (1.0 - abs(2.0 * fleck(bent, 2.0) - 1.0))",
     "          + (fine > 0.0 ? mix(0.1, 0.24 * (1.0 - abs(2.0 * fleck(bent + 0.3 * fleck(w, 2.0), 4.0) - 1.0)) + 0.14 * fleck(w, 8.0) - 0.06, fine) : 0.1);",
     "        float s = 0.35 * fleck(w, 0.25) + 0.65 * lace;",
-    "        float cut = 1.0 - c; float by = mix(smoothstep(cut - 0.06, cut + 0.4, s), c * c, smoothstep(0.5, 3.0, fp));",
+    "        float cut = 1.0 - c; float by = mix(smoothstep(cut - 0.06, cut + 0.4, s), pow(c, 1.4), smoothstep(0.5, 3.0, fp));",
     "        churned = c; foam = max(foam, by * (0.5 + 0.6 * c)); } }",
     "    n = normalize(vec3(-hw.y, -hw.z, 1.0)); }",
     "  float c = max(dot(-dir, n), 0.0);",
@@ -3345,7 +3423,7 @@
     gl.depthMask(true);
     pass("fill", c.fill);
     pass("stroke", c.stroke);
-    if (sh || (view.standing && L)) pass("rod", c.rod); // the spars as round things, each over its own stroke
+    if (sh || view.standing) pass("rod", c.rod); // the spars as round things, each over its own stroke
     // her flags as cloth (step 5, the pilot's): their fills sent to the card once a frame
     // (already, where the sun's map took them), their outlines as step 1's segments
     function clothPass(i, prog) {
@@ -4740,8 +4818,13 @@
     var bv = boundsOf(skeleton, facing, heel);
     // her hull's numbers moved on by as many as the figures before it have grown by since it was
     // laid (a kept hull), the rest's as laid
-    var shifts = [mesh.hullIdx.length ? mesh.hullIdx[0] - mesh.hull.base : 0, 0];
-    return { parts: partsOf(mesh).map(function (p) { return uploaded(c, p); }), standing: !!mesh.standing, shifts: shifts, facing: facing, heel: heel || 0, box: viewBox(bv.bounds), span: [bv.near, bv.far], bounds: bv.bounds };
+    var shifts = [mesh.hullIdx.length ? mesh.hullIdx[0] - mesh.hull.base : 0, 0], words = [];
+    // her rigging's numbers and those under her decks follow her figures'
+    partsOf(mesh).slice(2).forEach(function (p) {
+      shifts.push(skeleton.figures.length + words.length);
+      words = words.concat(p.words);
+    });
+    return { words: words, parts: partsOf(mesh).map(function (p) { return uploaded(c, p); }), standing: !!mesh.standing, shifts: shifts, facing: facing, heel: heel || 0, box: viewBox(bv.bounds), span: [bv.near, bv.far], bounds: bv.bounds };
   }
 
   /**
@@ -4953,7 +5036,7 @@
     var gl = c.gl, v = c.last.view, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     var t = target(c, "pass" + mode, w, h);
     if (t.drawn !== c.last.drawn) {
-      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, heave: v.heave, afloat: v.afloat, cloth: v.cloth });
+      draw(c, v.parts, { facing: v.facing, heel: v.heel, box: v.box, span: v.span, shifts: v.shifts, standing: v.standing, mode: mode, pxRatio: v.pxRatio, fbo: t.fbo, size: [w, h], orbit: v.orbit, heave: v.heave, afloat: v.afloat, cloth: v.cloth });
       t.drawn = c.last.drawn;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
@@ -4961,7 +5044,8 @@
   }
 
   /** The figure under the point `x`, `y` (CSS pixels from the canvas's top left) in the last draw
-   *  on `canvas`, from the pass of the figures' numbers: {figure, words}, or null over none. */
+   *  on `canvas`, from the pass of the figures' numbers: {figure, words}, or null over none; the
+   *  words alone, and no figure, over her rigging and what is under her decks (`laidStanding`). */
   function figureAt(canvas, x, y) {
     var c = canvas.__shipgl;
     if (!c || c.lost || !c.last) return null;
@@ -4974,7 +5058,8 @@
     gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     var num = got[0] + 256 * got[1] + 65536 * got[2];
-    var f = num > 0 ? c.last.skeleton.figures[num - 1] : null;
+    var figs = c.last.skeleton.figures, f = num > 0 ? figs[num - 1] : null, what = num > figs.length ? c.last.view.words[num - figs.length - 1] : null;
+    if (what) return { figure: null, words: what }; // her rigging, or what is under her decks
     return f ? { figure: f, words: wordsOf(f) } : null;
   }
 

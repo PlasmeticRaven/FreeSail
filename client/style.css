@@ -264,6 +264,7 @@ main {
 .ship-view .rigging.channel { fill: var(--wale); }
 .ship-view .rigging.timber { fill: var(--spar); }
 .ship-view .rigging.boards { fill: var(--deck); }
+.ship-view .rigging.apron { fill: #4a3a2c; }
 .ship-view .rigging.coat { fill: #2c2620; }
 .ship-view .rigging.reveal { fill: #7a5a3c; }
 .ship-view .rigging.frame { fill: #6b4f35; }
