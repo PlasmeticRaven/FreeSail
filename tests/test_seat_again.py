@@ -857,3 +857,109 @@ def test_a_held_seat_is_not_started_again_for_a_model_that_left_the_game_at_anot
         assert refused.data.get("result") == "refused", refused.text
         words = "left this game for good" if final else "left this game by its own word"
         assert words in refused.text and g.world.director_seats_again == 0
+
+
+def test_the_harbours_own_api_door_is_started_again_for_a_seat_held_again_and_counts_on(
+    tmp_path, monkeypatch
+):
+    """Not tried by the reader, and the owner's purse: the HARBOUR's OWN API door, which runs on
+    the owner's key. Without a subprocess, the door's start recorded (as the harbour's own test
+    of a seat's door does): the harbour starts the API door for the seat; the door takes its
+    station and is admitted under the budget; its session drops and the seat is kept; the
+    order holds it again; the harbour starts the API door a second time for the same seat; the
+    clock runs ten minutes and the seat waits; the door that comes is taken again under the
+    seat, its samples counted on, and never with no budget."""
+    from own_page import PageClient
+    from test_harbour import PLACEHOLDER, Port
+
+    model, key = "placeholder-two", "own/officer of the watch"
+    port = Port(
+        tmp_path,
+        {
+            "doors": {
+                "api": {"model": PLACEHOLDER, "models": [{"name": model, "dialect": "openrouter"}]}
+            }
+        },
+    )
+    begun: list[dict[str, Any]] = []
+
+    class FakeDoor:
+        def __init__(self, ident: str):
+            self.id, self.running = ident, True
+            self.station, self.ship = "officer of the watch", ""
+
+        def stop(self) -> None:
+            self.running = False
+
+    def start_door(kind, station, ship="", *, seat="", seat_model="", by=""):
+        ident = f"d{len(begun) + 1}"
+        begun.append({"kind": kind, "seat": seat, "model": seat_model, "by": by})
+        port.harbour.doors[ident] = FakeDoor(ident)
+        return {"id": ident}
+
+    monkeypatch.setattr(port.harbour, "start_door", start_door)
+    monkeypatch.setattr(port.harbour, "_stop_seat_door", lambda door: door.stop())
+    with PageClient(port.app) as c:
+        c.post("/api/harbour/start", json={"scenario": "data/scenarios/lesson-falmouth.yaml"})
+        w = port.driver.world
+        consent.Record(
+            model, "a test runtime", "2026-10-23", consent.YES, answer="Yes.", drill="passed"
+        ).write(port.records)
+        w.consent_records_dir = port.records
+        w.scenario.director = {"models": [model], "seats": 2, "seats_in_voyage": 3}
+        D.set_brief(w, "quiet-passage", source="the test")
+        said = D.direct(w, f"seat: {model} as officer for 10 samples", by="the test")
+        assert said.startswith("Done:"), said
+        port.harbour.tend_seats()
+        assert [(x["kind"], x["seat"], x["by"]) for x in begun] == [("api", key, "the director")]
+        asked = {"model_name": model, "door": "api"}
+        a = c.post("/api/agents/officer", json=asked).json()
+        assert "Admitted under the director's seat: 10 samples" in a["words"]
+        port.harbour.doors["d1"].running = False  # its session drops
+        r = c.post(
+            "/api/agents/officer/release", json={"reason": "the door closed", "key": a["key"]}
+        )
+        assert r.status_code == 200, r.text
+        port.driver.tick(120)
+        assert key in seats.ended_seats(w) and key not in director_seats(w)
+        port.harbour.tend_seats()
+        assert D.direct(w, "seat again: officer of the watch", by="the test").startswith("Done:")
+        port.harbour.tend_seats()
+        port.harbour.tend_seats()
+        assert [(x["kind"], x["seat"]) for x in begun] == [("api", key), ("api", key)]
+        port.driver.tick(600)  # the seat waits for its door, however long
+        assert key in director_seats(w) and not seats.ended_seats(w)
+        again = c.post("/api/agents/officer", json=asked).json()
+        assert "Taken again under the director's seat: 2 of 10 samples used" in again["words"]
+        assert len([e for e in w.inputs if "seat_admitted" in e]) == 1
+
+
+def test_the_voice_of_a_person_is_held_again_from_the_book_and_his_voice_bound_again(tmp_path):
+    """Not tried by the reader: the seat of a person's voice. Its door drops; the seat ends and
+    his voice is unbound with it; the seat is kept. The order binds his voice again and holds
+    the seat; it waits two minutes; the door that comes is taken again under it."""
+    g = Game(tmp_path)
+    _granted(g, WEIGHTS)
+    w = g.world
+    held = {w.stations.holder(n).name for n in w.stations.names() if w.stations.holder(n)}
+    who = next(p.name for p in w.people.all if p.name not in held)
+    e = w.world_order(f"seat: {WEIGHTS} as {who} for 6 samples")
+    assert e.data["result"] == "done" and f"the voice of {who}" in e.text, e.text
+    (key,) = director_seats(w)
+    station = director_seats(w)[key]["station"]
+    a = _door(g, station, WEIGHTS)
+    assert "Admitted under the director's seat: 6 samples" in a["words"]
+    r = g.http.post(
+        f"/api/agents/{station}/release", json={"reason": "the door closed", "key": a["key"]}
+    )
+    assert r.status_code == 200, r.text
+    g.driver.tick(120)
+    assert key in seats.ended_seats(w) and station not in w.stations.names()
+    e = w.world_order(f"seat again: {who}", "the director")
+    assert e.data.get("result") == "done", e.text
+    assert station in w.stations.names()  # his voice bound again
+    g.driver.tick(120)
+    assert key in director_seats(w) and station in w.stations.names()
+    again = _door(g, station, WEIGHTS)
+    assert "Taken again under the director's seat: 2 of 6 samples used" in again["words"]
+    assert w.director_seats_made == 1
