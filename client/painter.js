@@ -551,7 +551,7 @@
     var gc = document.createElement("canvas");
     gc.width = w * ss;
     gc.height = hv * ss;
-    var heel = snap.ship.heel + (made.sea ? made.sea.roll : 0);
+    var heel = made.heel;
     var how = {
       mesh: mesh,
       pxRatio: ss,
