@@ -26,7 +26,30 @@ My first trials gave each order at its proper time, and she did well in all of t
 - **`set plain sail` while she was shortening set both mizens on one yard.** The later order calls off the shifts that have not begun, either way about, and `reduce sail` shortens her as well.
 - **The mizen brailed up for a shift was set again** though it had been ordered in meanwhile. It stays in.
 
-In 72 such games now, four have sternway for more than a minute, and no yard has two sails.
+Two dozen games more, with seeds I had not seen, found four others:
+
+- **A sail was shifted while it was itself still being bent,** two works on one yard. The second waits for the first.
+- **`set plain sail` under her small foresail alone** began with shifting that, and the trader lay bare for twenty minutes. The others are set first.
+- **Her after sails were hauled flat** behind a foresail whose own work kept its sheet wide. They wait for it.
+- **"Not hands enough on deck to trim the mainsail" was said every second,** three hundred times in five minutes, in nearly every game of the trader's. The watch does not haul while her foresail is off her: it eases, which is one hand at the pin.
+
+#### How a reader plays the same 72
+
+```
+python tools/rough_play.py
+```
+
+It takes about six minutes with four at a time on four cores. A game is its seed's alone, the same at every run, and has one line: the longest she was without a sail and with sternway, the least way she had, and what she ended under. **66 of the 72 are clean,** with neither for more than a minute. In none are two sails bent in one place, or a line said over and over. The six:
+
+| Seed | Ship | No sail | Astern | Why |
+|---|---|---|---|---|
+| 2, 12 | King's, trader | 1,039 s, 952 s | 222 s, 510 s | ordered to shift her foresail, the only sail she had set |
+| 100 | King's | 454 s | none | her mainsail ordered in while her foresail was off her |
+| 214 | King's | 833 s | none | her great mainsail split in 42 knots while her foresail was off her |
+| 6 | trader | none | 70 s | under her foresail alone: her mizen ordered in, her mainsail being shifted |
+| 114 | trader | none | 88 s | steered a course under two small sails, her mainsail being shifted |
+
+`--seeds 12 --story` plays one of them with every order as it is given, and where she lay when it went wrong. `--seeds 300-323` plays the two dozen: 22 clean, and two bare for four and five minutes after orders at odds with one another. `--seeds 400-423` would be two dozen that nobody has seen.
 
 ### For a reader's eye
 
@@ -36,5 +59,4 @@ In 72 such games now, four have sternway for more than a minute, and no yard has
 ### Left as found
 
 - **The tartane** reefs her great lateen and is not a ship of lateens alone. Her road ends with `reef the mainsail`, and `shift the mainsail for the bouffette` is taken when it is asked for. Nothing offers it to her.
-- **The trader left with her great mainsail between two small sails** gripes up under it until the next `reduce sail`, which shifts it.
 - **The trader under plain sail on a course 60 or 70 degrees off** goes astern before any of this begins, her few hands not having her sheets in.

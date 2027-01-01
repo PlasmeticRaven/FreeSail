@@ -442,9 +442,12 @@ def _sail_evolution(
         suit = _shifted_to_be_set(ship, sails)
         bend_for = {old.id: new.id for old, new in suit}
         bending = _set_when_shifted(ship, sails) if suit else []
-        sails = [old for old, _ in suit] + [
-            sl for sl in sails if sl.id not in bend_for.values() and sl not in bending
-        ]
+        rest = [sl for sl in sails if sl.id not in bend_for.values() and sl not in bending]
+        shifted = [old for old, _ in suit]
+        # those she has only to set go up first where she stands under no other than those to be
+        # shifted, which wait for them (`scripts.ShiftScript.holds`)
+        stands = [sl for sl in ship.sails.values() if sl.is_set]
+        sails = rest + shifted if stands and all(s in shifted for s in stands) else shifted + rest
     started: list[dict[str, Any]] = []
     texts: list[str] = []
     failed: list[str] = []

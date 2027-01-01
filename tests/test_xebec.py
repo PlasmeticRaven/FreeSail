@@ -840,8 +840,13 @@ def test_her_mainsails_sheet_is_eased_while_its_own_shift_waits():
     world = _full_and_by_under_plain_sail(HER, 17.0)
     assert world.submit("shift the foresail for the small foresail").kind != "order.rejected"
     world.run(250)
+    n0 = len(world.log.all())
     world.submit("reduce sail")
     _keeps_her_way(world, 3600)
+    # eased and not hauled while the shift waits: a haul begun then waited, was let go and begun
+    # again, and "'Trim the mainsail' will follow ..." was said at every second of three minutes
+    waits = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.waiting"]
+    assert len(waits) < 8, waits[:9]
 
 
 @pytest.mark.slow
@@ -888,10 +893,10 @@ def test_plain_sail_given_while_she_shortens_calls_off_the_shifts_that_wait():
     world.run(2)
     said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
     assert said and "shifting the small foresail" in said[0], said
-    _keeps_her_way(world, 1800)
-    assert _up(world) == ["fore.small_lateen", "main.lateen", "mizzen.small_lateen"]
-    assert world.submit("reduce sail").kind == "order.accepted"
-    _keeps_her_way(world, 1800)
+    # the mainsail's was begun, and ends; the small one follows it by the same order
+    _keeps_her_way(world, 3300)
+    shifted = [e.text.split(";")[0] for e in world.log.all()[n0:] if e.kind == "sail.shifted"]
+    assert shifted == ["Shifted the small mainsail", "Shifted the mainsail"]
     assert _up(world) == SMALL
 
 
@@ -908,11 +913,8 @@ def test_called_off_with_her_great_mainsail_up_she_is_shortened_by_the_same_orde
         _keeps_her_way(world, 1)
     _keeps_her_way(world, 60)
     world.submit("reduce sail")
-    _keeps_her_way(world, 4500)
-    # the foresail's shift was begun, and ends; the next order brings it down again
-    assert _up(world) == ["fore.lateen", "main.small_lateen", "mizzen.small_lateen"]
-    world.submit("reduce sail")
-    _keeps_her_way(world, 2400)
+    # the foresail's shift was begun, and ends; it comes down again by the same order
+    _keeps_her_way(world, 6000)
     assert _up(world) == SMALL
 
 
@@ -931,6 +933,77 @@ def test_a_sheet_the_shift_has_hauled_is_the_watchs_to_tend_again():
     angles = [units.rad_to_deg(sl.sheet_angle) for sl in world.ship.sails.values() if sl.is_set]
     assert len(angles) == 3 and max(angles) - min(angles) < 5.0, angles
     assert world.ship.extra["hull"].extra["hauled_for_helm"]["others"] == []
+
+
+@pytest.mark.slow
+def test_a_sail_still_being_bent_is_shifted_when_it_stands_and_not_over_the_work():
+    """`set plain sail`, and the foresail ordered shifted for the small one again while it is being
+    bent in its place: the second waits for the first. Begun at once, the two went on together on
+    one yard, and her foresail came off her with her mizen and mainsail standing."""
+    world = _full_and_by_under_plain_sail(HER, 25.0)
+    world.submit("shift the lateens for the small lateens")
+    _till_her_sail_work_is_done(world, 6000)
+    world.submit("set plain sail")
+    while world.ship.sails["fore.lateen"].state is SailState.UNBENT:
+        _keeps_her_way(world, 1)
+    assert not world.ship.sails["fore.lateen"].is_set
+    n0 = len(world.log.all())
+    assert world.submit("shift the foresail for the small foresail").kind != "order.rejected"
+    _keeps_her_way(world, 2)
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.waiting"]
+    assert any("will follow 'shift the small foresail'" in text for text in said), said
+    _keeps_her_way(world, 4500)
+    assert _up(world) == ["fore.small_lateen", "main.lateen", "mizzen.lateen"]
+
+
+@pytest.mark.slow
+def test_work_that_waits_keeps_no_hand_from_the_pin_while_her_foresail_is_off():
+    """Her foresail being shifted and `take in the mainsail` waiting for hands, the mainsail's sheet
+    is eased the while. Left to the work that waited, it held her in irons for eighteen minutes:
+    the trader, her eighteen hands all told at the shift."""
+    world = _full_and_by_under_plain_sail(TRADER, 20.0)
+    world.submit("take in the mizen")
+    world.run(300)
+    world.submit("shift the foresail for the small foresail")
+    while world.ship.sails["fore.lateen"].is_set:
+        _keeps_her_way(world, 1)
+    world.submit("take in the mainsail")
+    world.run(2)
+    work = world.ship.extra["evolutions"].instances
+    if any(i.waiting and i.evo.id == "take_in_lateen" for i in work):
+        for _ in range(900):
+            world.tick()
+            assert world.ship.dyn.u > 0.0, world.clock.tick
+
+
+@pytest.mark.slow
+def test_the_traders_few_hands_at_the_shift_the_deck_is_not_told_of_it_at_every_second():
+    """Her foresail being shifted, the watch's haul of the mainsheet waited for hands who were at
+    it, was let go and begun again: "Not hands enough on deck to trim the mainsail; the watch is
+    shifting the foresail.", three hundred times in five minutes."""
+    world = _full_and_by_under_plain_sail(TRADER, 20.0)
+    n0 = len(world.log.all())
+    world.submit("shift the lateens for the small lateens")
+    _keeps_her_way(world, 5400)
+    said = [(e.text, e.tick // 300) for e in world.log.all()[n0:]]
+    often = max(said, key=said.count)
+    assert said.count(often) <= 8, (often, said.count(often))
+
+
+@pytest.mark.slow
+def test_under_her_small_foresail_alone_set_plain_sail_sets_the_others_before_it_is_shifted():
+    """The trader under her small foresail, her large mainsail and mizen bent and furled. Shifted
+    first, with her few hands all at it, it left her bare for twenty minutes in 41 knots."""
+    world = _full_and_by_under_plain_sail(TRADER, 20.0)
+    world.submit("shift the foresail for the small foresail")
+    _till_her_sail_work_is_done(world, 3000)
+    for order in ("take in the mizen", "take in the mainsail"):
+        world.submit(order)
+        world.run(300)
+    assert _up(world) == ["fore.small_lateen"]
+    assert world.submit("set plain sail").kind == "order.accepted"
+    _keeps_her_way(world, 2700, least=-0.5)
+    assert _up(world) == ["fore.lateen", "main.lateen", "mizzen.lateen"]
 
 
 def test_a_mizen_brailed_for_the_shift_and_then_taken_in_by_order_stays_in():

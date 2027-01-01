@@ -8991,9 +8991,26 @@ class ShiftScript(_SailWork):
         at."). One not set is shifted beside another, as at her anchor, and this waits for it only
         where its new sail is to be set: the one begun five minutes ago is in its gear already, and
         with it not waited for she had no sail set."""
-        if not self._lateen_of_lateens_alone() or self.sail.state not in DRAWING:
+        if not self._lateen_of_lateens_alone():
             return set()
+        bending = {
+            i.subject_id
+            for i in lateen_shifts(self.ship)
+            if getattr(i.script, "target", None) is self.sail
+        }
+        if bending or self.sail.state not in DRAWING:
+            return bending  # itself being bent yet, in another's place: shifted when it stands
         runner = self.ship.extra.get("evolutions")
+        if whole_lateens(self.ship) == [self.sail]:
+            # the only sail she stands under, and others being set or waiting for hands to be: after
+            # them, or she lies bare for the twenty minutes of it
+            setting = {
+                i.subject_id
+                for i in getattr(runner, "instances", None) or ()
+                if i.evo.id == "set_lateen" and i.subject is not self.sail
+            }
+            if setting:
+                return setting
         return {
             i.subject_id
             for i in getattr(runner, "instances", None) or ()
@@ -11293,19 +11310,30 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
     tackle = ship.extra.get("ground_tackle")
     if tackle is not None and any(a.down for a in tackle.anchors):
         return
-    if any(
+    in_now = memo.get("hauled_for_helm")
+    if in_now is not None:
+        # a sheet is remembered while its sail stands: one set again is hauled by her hands for the
+        # wind she has, and was taken for a sheet they had eased, and left (package 90, A8)
+        for sail in ship.sails.values():
+            if not sail.is_set and sail.id in in_now["left"]:
+                del in_now["left"][sail.id]
+                in_now["others"] = [sid for sid in in_now["others"] if sid != sail.id]
+    foremost_off = lateens_alone(ship) and not _foremost_lateen_stands(ship)
+    waits = any(
         i.waiting
         and not i.params.get(FOR_THE_HELM)
         and not (
             i.evo.id == SHIFT_SAIL and isinstance(i.subject, Sail) and is_whole_lateen(i.subject)
         )
         for i in runner.instances
-    ):
+    )
+    if waits and not foremost_off:
         # an order waits: the watch's own tending gives way to it (carried fault 108's kind), and
         # is taken up again when nothing does. Before, `tack ship` given as the xebec was hauled
         # in waited two minutes and a half behind it. Not for a lateen's shift waiting its turn
         # behind another's (`ShiftScript.holds`; package 90, A8), which may be for most of an hour:
-        # her sheets not eased for the sail that is off her, she came up and went astern
+        # her sheets not eased for the sail that is off her, she came up and went astern. And while
+        # her foremost is off her they are eased whatever waits: it is one hand at the pin
         _let_go_the_haul(ship, runner)
         return
     from freesail.orders import verbs  # local import: the orders read the scripts
@@ -11339,7 +11367,7 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
         else:  # how far they have put it off its trim, so that a slow return is seen
             left[sail.id] = min(angle, last) if flat else max(angle, last)
     if own:
-        if not (lateens_alone(ship) and not _foremost_lateen_stands(ship)) or any(
+        if not foremost_off or any(
             i.params.get(FOR_THE_HELM) and not i.waiting for i in runner.instances
         ):
             return  # the watch is at it
@@ -11356,7 +11384,12 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
     # jib's shift for the storm jib, the watch left the tartane's sheets flat and her in
     # irons. A lateen whose shift waits its turn has none yet (package 90, A8): her mainsail's sheet
     # was left flat so while her foresail was shifted, and she lay in irons under it
-    worked = {i.subject_id for i in runner.instances if not (i.waiting and i.evo.id == SHIFT_SAIL)}
+    # And while her foremost is off her no work that waits keeps a hand from the pin
+    worked = {
+        i.subject_id
+        for i in runner.instances
+        if not (i.waiting and (foremost_off or i.evo.id == SHIFT_SAIL))
+    }
     wrong = [
         sail
         for sail, angle, wanted in sheets
@@ -11372,9 +11405,10 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
         slack = [
             (sail, wanted) for sail, angle, wanted in sheets if sail in wrong and angle < wanted
         ]
-        if lateens_alone(ship) and not _foremost_lateen_stands(ship):
+        if foremost_off and ship.dyn.u > units.knots_to_ms(WAY_ON_KN):
             # no further than the wind she has now: eased at once for the wind she is kept away to,
-            # her mainsail was pressed aback till she had paid off to it (package 90, A8)
+            # her mainsail was pressed aback till she had paid off to it (package 90, A8). With her
+            # way gone they are let run: held in by this, at 40 degrees off, she never paid off
             most = abs(units.wrap_pi(ship.dyn.apparent_wind_angle)) - FILLS_RAD
             now = {sail.id: angle for sail, angle, _ in sheets}
             slack = [(sl, min(wanted, max(most, now[sl.id]))) for sl, wanted in slack]
@@ -11394,8 +11428,25 @@ def _haul_lateens_in_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any])
             )
         eased = {sail.id for sail, _ in slack}
         wrong = [sail for sail in wrong if sail.id not in eased]
-        if not wrong:
+    if waits or foremost_off:
+        # no haul then, which wants hands: the trader's, all at the shift, never came to it, and it
+        # was let go and begun again, and said, at every second
+        return
+    # eased by a hand at the pin, but not hauled while work of its own waits for it: the haul waited
+    # behind that, was let go and begun again, and the deck was told so at every second
+    worked = {i.subject_id for i in runner.instances}
+    if lateens_alone(ship):
+        # nor the after ones ahead of her foresail, where that cannot be hauled: with it eased for
+        # the beam yet and her mainsail flat behind it she came up into irons
+        foremost = max(whole_lateens_set(ship), key=lambda sl: sl.x_m)
+        if foremost.id in worked and any(
+            sail is foremost and angle > wanted + HAUL_FOR_HELM_RAD
+            for sail, angle, wanted in sheets
+        ):
             return
+    wrong = [sail for sail in wrong if sail.id not in worked]
+    if not wrong:
+        return
     text, failed = verbs.haul_in_for_the_helm(ship, wrong)
     others.extend(failed)  # a sheet parted and to be rove afresh: not tried at every tick
     if kept["said"] or not text:

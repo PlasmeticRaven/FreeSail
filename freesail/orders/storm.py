@@ -1026,6 +1026,19 @@ def lateen_reduction_lines(ship: Ship, own: list[str], refuse: bool = True) -> l
     )
 
 
+def shifted_back_lines(ship: Ship, bending: list[Any]) -> list[str]:
+    """`shorten sail` given while a large lateen is being bent in a small one's place (`bending`,
+    the work that bends it): it is shifted for the small one again when it stands, and each large
+    one up already with it (package 90, A8)."""
+    back = [
+        (large, inst.subject)
+        for inst in bending
+        if (large := getattr(inst.script, "target", None)) is not None
+    ]
+    lines = [f"shift the {_name(ship, large)} for the {_name(ship, sm)}" for large, sm in back]
+    return lines + [line for line in small_lateen_lines(ship) if line not in lines]
+
+
 def _shifting_words(ship: Ship) -> str:
     """`shorten sail` given again while her lateens are being shifted for the small ones (package
     90, A8): what is in hand, and the order that takes one in at once, for a wind that will not wait
