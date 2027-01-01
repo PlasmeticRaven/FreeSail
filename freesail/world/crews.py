@@ -907,6 +907,11 @@ def release_done(world: World) -> None:
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()
+        # A MODEL AT A STATION ABOARD ANOTHER SHIP THAT HAS GONE DOWN (carried fault 216): her
+        # World was dropped with its stations held, never sampled again and never released,
+        # and its model was told nothing. Stood down by the world with the one reason, as the
+        # first ship's are; where she is gone and has not foundered, nothing is said.
+        _stations_end_with_her(world, crew)
         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
