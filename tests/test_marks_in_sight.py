@@ -2,8 +2,8 @@
 sight, served with the coast (`freesail/api/viewer_marks.py`, `viewer_models.py`; the key `marks` of
 `GET /api/coast`) and laid by the page (`client/marks.js`).
 
-- **What is in sight is the lookout's own rule:** a light not built in 1805 never; by night a light
-  alone; no rock by night, nor one the tide covers.
+- **What is in sight is the lookout's own rule:** a light not built in 1805 never; no rock by
+  night, nor one the tide covers; and by night no light beyond the land drawn (carried fault 647).
 - **Nothing is told that the eye does not tell:** no name, id, kind or degree in what is served.
 - **True place and height:** each at its bearing and distance from her, its top at its entry's.
 - **Every entry has a model** that the page can lay, within a count of faces.
@@ -88,13 +88,18 @@ def test_by_day_the_eddystone_is_served_at_her_true_place_and_height(chart):
     assert (lo + hi) / 2 == pytest.approx(f.height_m, abs=0.1)  # the lantern's middle
 
 
-def test_by_night_a_light_is_served_alone_and_a_light_not_yet_lit_never(chart):
-    """The Wolf had no light in 1805 and the Eddystone had: by night from a place between, the
-    one is served as a light without a tower, past the mile at which land is seen."""
-    w = _world(chart, "eddystone", 200.0, 4.0, NIGHT)
-    assert w.daylight == "night"
+def test_by_night_a_light_is_served_as_far_as_land_is_drawn_and_an_unlit_one_never(chart):
+    """The stopgap for carried fault 647: the lookout's rule asks nothing of the land between, and
+    by night no land is drawn beyond a mile (a league under a moon) to hide a light behind it. The
+    Eddystone burns within that, on her tower, and is not served from beyond it."""
+    for nm, seen in ((0.8, True), (4.0, False)):
+        w = _world(chart, "eddystone", 200.0, nm, NIGHT)
+        assert w.daylight == "night"
+        assert (nm * 1852.0 <= V.what_is_asked(w)[4]) is seen
+        assert ("eddystone" in _sights(w)) is seen
+    w = _world(chart, "eddystone", 200.0, 0.8, NIGHT)
     mark = _near(V.coast_view(w), w, chart.features["eddystone"])
-    assert mark["solids"] == [] and len(mark["lights"]) == 1
+    assert mark["solids"] and len(mark["lights"]) == 1
     assert mark["lights"][0]["at"][2] == pytest.approx(22.0, abs=0.1)
     unlit = [f for f in chart.features.values() if f.kind == "light" and not f.lit_in(1805)]
     assert len(unlit) > 50
@@ -102,6 +107,29 @@ def test_by_night_a_light_is_served_alone_and_a_light_not_yet_lit_never(chart):
         for when in (DAY, NIGHT):
             w = _world(chart, f.id, 180.0, 0.5, when, "atlantic-east")
             assert f.id not in _sights(w), (f.id, when)
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon", "fid"),
+    [(50.085, -5.50, "longships-light"), (49.9737, -5.1624, "lizard-lights")],
+)
+def test_on_a_dark_night_no_light_shines_through_a_hill(chart, lat, lon, fid):
+    """The view's reader's two places on a1a73849: the Longships from Mount's Bay, 9.6 miles off
+    through the Land's End, and the Lizard's from the east, 1.8 miles off through its own cliff. The
+    lookout's rule has each in sight still, and neither is served."""
+    sc = Scenario(
+        wind_speed_kn=12.0,
+        region="channel-west",
+        position={"lat_deg": lat, "lon_deg": lon},
+        start_time=datetime(1805, 6, 27, 23, 30),
+    )
+    w = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), sc)
+    w.run(5)
+    assert w.daylight == "night" and not w.lookout.moonlit
+    eye, when = w.lookout.height_of_eye_m, w.clock.ship_time
+    ruled = chart.in_sight(w.position, eye, 12.0, "night", when)
+    assert fid in {s.feature.id for s in ruled if s.seen_as == "light"}
+    assert fid not in _sights(w)
 
 
 def test_a_rock_is_served_by_day_while_the_tide_leaves_it_and_never_by_night(chart):

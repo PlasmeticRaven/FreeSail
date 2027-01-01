@@ -12,10 +12,13 @@ number of its own. Small parts (a window, a door, a rail) are served only within
 **What is in sight** (`sighted`) is the chart's own rule, `Chart.in_sight`, and never a copy of it:
 - by day a mark as far as its top stands above the horizon and the weather lets it be seen, a danger
   within its three miles and only while the tide leaves it uncovered; a light not yet built never;
-- by night a light that burned in the year, by its range in the weather, as a light alone; and its
-  tower, and every building, as the coast beside it is seen (`chart.land_seen_nm`: a mile, a league
-  under a moon), dark as the land is dark. No rock and no ledge is served but by day, for the
-  lookout sees none: the view warns of nothing that her deck cannot see.
+- by night a light that burned in the year, its tower, and every building, as the coast beside it
+  is seen (`chart.land_seen_nm`: a mile, a league under a moon), dark as the land is dark. No rock
+  and no ledge is served but by day, for the lookout sees none: the view warns of nothing that her
+  deck cannot see.
+- A STOPGAP, until the lookout's rule asks the land between (carried fault 647): a light is served
+  no farther than land is drawn by night, and not to its range, since beyond the drawn land there
+  is nothing to hide it where a hill stands before it (`_LIGHTS_TO_THEIR_RANGE`).
 
 **Where the top stands** is the entry's height above the sea (`height_m`; a light's, its lantern).
 The walls run down to the ground as it is drawn there (`_Drawn`); where that leaves less than such a
@@ -52,6 +55,9 @@ WARM_LAT = (
 HEADS_M = 120.0  # no head of a cluster is drawn farther than this from the place its entry gives
 
 Solid = dict[str, Any]
+
+# the stopgap's one switch: True when `Chart.in_sight` asks the land between (carried fault 647)
+_LIGHTS_TO_THEIR_RANGE = False
 
 
 class Sight(NamedTuple):
@@ -102,7 +108,7 @@ def sighted(world: Any, seen_m: float, eye_m: float) -> tuple[Sight, ...]:
         lights = {
             s.feature.id: s.feature
             for s in chart.in_sight(pos, eye_m, vis, daylight, when, moonlit, tide_m=tide)
-            if s.seen_as == "light"
+            if s.seen_as == "light" and (_LIGHTS_TO_THEIR_RANGE or s.feature.id in bodies)
         }
     sea = world.sea.reading().height_m if getattr(world, "sea", None) is not None else 0.0
     return tuple(

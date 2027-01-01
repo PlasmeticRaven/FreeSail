@@ -15,6 +15,9 @@ this page: the view itself is served none.
 | `first-5-rocks-needles.webp` | The Needles under half a mile off; behind them the light on its cliff, whose height the coast has not built there, so a plain rise stands in for it |
 | `first-6-rock-the-four.webp` | The Four off Ushant's coast, black, a quarter of a mile off |
 
+Since the third was taken, a light by night is drawn no farther than land is (a mile, a league under a
+moon), until the lookout's rule asks the land between: carried fault 647.
+
 ## The set (the same day)
 
 From the quarterdeck of the same frigate, through the glass (8 times) but where it says otherwise.
@@ -24,7 +27,7 @@ From the quarterdeck of the same frigate, through the glass (8 times) but where 
 | `deck-01-eddystone.webp` | The Eddystone to the naked eye, a quarter of a mile |
 | `deck-02-eddystone-glass.webp` | The same through the glass, six cables |
 | `deck-03-cordouan.webp` | The Tower of Cordouan, half a mile, on the coast's stand-in |
-| `deck-04-goodwin-light-vessel-night.webp` | The Goodwin floating light's three lights in their triangle, and a far light beyond, to the naked eye |
+| `deck-04-goodwin-light-vessel-night.webp` | The Goodwin floating light's three lights in their triangle, and a far light beyond, to the naked eye (the far light is no longer drawn: fault 647) |
 | `deck-05-lizard-lights-night.webp` | The Lizard's two lights, a mile and a half, under a moon |
 | `deck-06-mill-peninnis.webp` | The mill on Peninnis; its place lies off the drawn land, so a plain rise stands under it |
 | `deck-07-daymark-st-martins.webp` | St Martin's daymark; the same of its place |
