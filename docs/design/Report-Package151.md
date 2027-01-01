@@ -527,3 +527,30 @@ IN THE ROAD: she is still the hull followed, for a man ashore is in no hull; `th
 her as afloat and her muster whole while he is ashore. (That her launch is not hoisted in to
 her is the ships session's.) A ship gone while she is the one followed is a rule of the shared
 core and a piece of its own.
+
+**The join with the boats' bundle (the trunk's ninth merge, 91a074bc2, under the successor
+f37c9b777).** Four files joined by hand, by what each side means: chapter 26 of the primer (the
+trunk's paragraph, with the hands lent and called home said in it); `core/gained.py` (both
+kept: a prize crew's books, and the boats' files); `orders/port.py` (the boat named is the boat
+sent, and the trunk's `_another_goes` after it); the tow in `world/boats.py` (the boat the
+order names is the one manned, as the trunk has it; where it names none, her largest).
+
+ONE ROW OF THE SHIPS SESSION'S CHANGED, OLD BESIDE NEW, by the lead's ruling of 1 January 2027
+(19:47) on the owner's word of 31 December 2026 ("every boat of a ship being usable as it's own
+thing") and carried fault 521: `tests/test_boat_files.py`,
+`test_an_errand_says_which_boat_goes_where_another_was_named`, the row `send the cutter
+ashore`. OLD: the launch goes, and the log says "The launch goes: she stands for all her boats
+in an errand. 'go to the first cutter' takes the first cutter out manned." NEW: the first
+cutter herself goes and nothing is said, for nothing was put in her place; the row asserts
+which boat is away. WHAT THE ROW PROTECTED IS HELD, that no boat is sent in another's place in
+silence: where the order names a boat she has, that boat goes; where it names one she has not,
+it is refused (in her words, "She carries no ...; the boat is not sent.", or as no order she
+understands where no form of the order has the name); where it names none, the errand's boat
+goes by the split of carried fault 631 and the order's answer names her. The ships session's
+`_another_goes` is left where it is: in the forms tried on the join (`send the cutter ashore`,
+`send the barge ashore for the prices`, `send a boat ashore`, `send the boat ashore`, and three
+forms that are refused) it says nothing any more, and I found no order that reaches its line;
+that is not proved for every form, and its removal is the ships session's.
+
+The boat pulled for the quay at every port (127 scenes) is in the slow tier from here, and one
+port of each class stays in the fast tier (falmouth, plymouth, cadiz, arrecife, lisbon).
