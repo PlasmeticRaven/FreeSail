@@ -43,7 +43,7 @@ Not tried: a model's or a scripted agent's seat at the sweeps; men killed at the
 
 ## Shoulds and edges, a line each
 
-- Left out and pulling, nothing is said when it blows: brig, cutter and xebec pulled on in 32 knots for an hour and more, where `give way` is refused as "too fresh". She is stopped only by going faster than four and a half knots.
+- Left out and pulling, nothing is said when it blows: brig, cutter and xebec pulled on for an hour in 28 to 32 knots, where `give way` is refused as "too fresh". She is stopped only by going faster than four and a half knots.
 - `out sweeps` with them out already is not refused in 38 knots: it took twenty-four more hands from the deck, and the reefing that followed had one hand for the main topsail.
 - `heave to`, accepted with the sweeps pulling, leaves her making 2.3 knots, and nothing is said.
 - Anchored with the sweeps pulling, she pulls at her cable, and nothing is said.
