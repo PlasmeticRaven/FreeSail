@@ -19,6 +19,7 @@ from test_mcp_server import WEIGHTS, Game, frigate_world  # noqa: E402
 
 from freesail.agents import consent, remote  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.agent import OPT_OUT_TOKEN  # noqa: E402
 from freesail.agents.remote import DeskError, GameClient, GameError  # noqa: E402
 
 ENDED = "waits no more: the game holds no station for this door any more (it was restarted, or"
@@ -81,6 +82,26 @@ def test_no_call_is_run_in_the_game_that_is_over(s, name, args):
     # and the next is run in the new one, and says nothing more of it
     assert s.b.serve("journal", {"note": "Here again."}).startswith("Noted")
     assert s.g.driver.world.agents[OFFICER].journal.entries[-1].text == "Here again."
+
+
+@pytest.mark.parametrize(
+    "name, args",
+    [
+        ("stand_down", {"note": "All well."}),
+        ("opt_out", {"reason": "Enough."}),
+        ("say", {"text": OPT_OUT_TOKEN}),
+    ],
+)
+def test_a_leaving_said_as_the_game_is_replaced_is_never_answered_with_a_new_seat(s, name, args):
+    """The officer's reader on fd9e24e28, a must by the lead (1 January 2027): a `stand_down` sent
+    then was not run, and its model was seated and briefed in the new game, to say it again."""
+    _another_game(s.g)
+    said = s.b.serve(name, args)
+    assert said.startswith("No station is held in this session: the game holds no station for")
+    assert said.endswith("so there was nothing to leave.") and s.b.phase == M.STOPPED
+    for again in ("readings", name):  # and no call of that session asks for one after
+        assert s.b.serve(again, args if again == name else {}) == said
+    assert not s.g.driver.world.agents
 
 
 def test_its_consent_is_looked_at_again_in_the_new_game(s, tmp_path):

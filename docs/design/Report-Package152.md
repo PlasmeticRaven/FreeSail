@@ -707,6 +707,10 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 - **The API's door and the runner** are told *Another game has been begun in place of the one this door's station was in. The officer of the watch's station of that game is over with it, and this game holds none for this door.* and end by it.
 - **A door's going, the owner's word to a seat and the library** are answered as before: an old game's station is still let go.
 
+**A leaving said as the game is replaced** (the officer's reader; a must by the lead, 1 January 2027). `stand_down` sent then was not run: the bridge asked for the station in the new game, and the model was seated there and had to say it again. Now it ends the session as `opt_out` did, by the tool or the token: *No station is held in this session: ..., so there was nothing to leave.* No station is asked for after it. **What a leaving for good does then:** the same, and it is written in neither game. The old one is over and no call reaches it; so a save of it made before, if it is opened, still has the model at its station, as one made before any leaving has. In the new game the model had no seat to leave, and its yes on record stands.
+
+**A save made by debcf0115 itself,** the first commit of this work that was named, holds another layout, and the captain's words at the empty station fail on it with an error, by the checkpoint and the acts. That build was never on the trunk, so no such save exists but where that commit was tried. Nothing is built for it.
+
 **A word said in the first game after its last save** is neither saved nor lost by this mend: it stays in that game's journal and goes with that game, as it did. Whether the owner is asked first is `Driver.unsaved`'s to say, which is not touched here.
 
 The two sentences of the last kind and "waits no more" are mine and not yet ruled. Tests: `tests/test_game_replaced.py`, new; one line of `tests/test_mcp_server.py` read "was not run" for a held call and reads the new words.

@@ -2037,7 +2037,7 @@ class Bridge:
             "the game holds no station for this door any more (it was restarted, or "
             "another game was started in its place)"
         )
-        if leaving or name == "opt_out":
+        if leaving or name in ("opt_out", "stand_down"):
             self.phase = STOPPED
             self.stopped_words = (
                 f"No station is held in this session: {gone}, so there was nothing to leave."

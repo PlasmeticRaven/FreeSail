@@ -319,7 +319,11 @@ def test_anyone_else_ends_it(w, road, who):
         h.door_act("stand_down", "to rest", "its own word")
         h = _again(world)
     else:
-        seat_player(world, OFFICER).stand_down_quietly("done")
+        was = world.agents[OFFICER].agent
+        seat = seat_player(world, OFFICER)
+        # (and there and then: not first as a model comes after the player)
+        assert (was.held_over, was.general, was.leaves_said()) == (None, False, [])
+        seat.stand_down_quietly("done")
         h = _again(world)
     assert w.held(h) == (False, False, [])
     if who != "another model first":
@@ -428,6 +432,8 @@ def test_the_captain_takes_back_what_is_held_over_with_nobody_there(
     [
         (["do not tack ship on any account"], True),
         (["belay that"], True),
+        (["shorten sail"], False),
+        (["set the royals"], False),
         (["shorten sail", "belay that"], False),
         (["tack ship", "belay that"], True),
         (["tack ship"], False),
