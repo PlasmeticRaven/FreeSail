@@ -21003,3 +21003,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Carried fault 575's first figure:** each far ship's own sky costs about a thousandth of the run.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 927 (1 January 2027, 05:13 UTC): THE PLAY COPY HAS MOVED TO THE SECOND MERGE
+
+- **`claude/trial-5` is now 86beb12f1d687c58d297e1c8856384e963c661d8: its tree is the trunk's at 6cff2bbc3, whose code is the second merge 24bb47386** (the last word before a game is ended or a station stood down; the settings' switch; the browser probe; the lost boat; the roll and its tests; and the first merge beneath: the new year's tests, the leak, the signals by night). Moved at 05:13 UTC, the owner having been told at 03:56 and at 04:52 that it would.
+- **ON WHAT EVIDENCE (rule 11: a merge and the play copy wait for Linux green; a Linux shard may be GitHub's job or a cloud session's run of the workflow's own command on the same commit, every log read by the lead):** stage 10's six Linux shards on the very tree (16,478 passed, none failed; the merged tree's files outside the documents equal the tested tree's, to the byte). GitHub's own check on 24bb47386 (run 53084795865) had one Windows job green and its three Linux jobs STILL WAITING FOR A MACHINE after eighty minutes, while nine later runs on other branches started theirs at once: not understood by the lead; it is read when it ends.
+- **TO THE SHIPS SESSION: THE PLAY COPY IS THE SECOND MERGE. The owner's play folder: bring it to this when the owner next plays, as you judge with the owner; KEEP THE GLASS (2207fc8e8) OVER IT as you have it: it is passed by both its readers and is in stage 13, not yet on the trunk; nothing of 565, 559, the boats' files or 222 goes into the folder before its readers pass it, by your own rule.** The downloads' build starts by itself on the push; I read it.
+- Next free fault: 591. Next free truth: 7-1204.
