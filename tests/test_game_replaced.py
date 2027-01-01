@@ -705,7 +705,8 @@ def test_a_save_made_before_its_bridge_was_started_again_hears_it_too(s, tmp_pat
     assert met == (M.STOPPED if how == "opt_out for good" else remote.CONSENT)
 
 
-def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path):
+@pytest.mark.parametrize("who", ["the officer", "the captain"])
+def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path, who):
     """One model may have two stations: the officer's leaving is no word of the captain's."""
     client = GameClient("http://localhost:8000", "captain", http=s.g.http)
     captain = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
@@ -714,12 +715,30 @@ def test_a_leaving_is_not_laid_to_the_same_model_at_another_station(s, tmp_path)
     path = tmp_path / "saves" / "before.json"
     path.parent.mkdir(exist_ok=True)
     replay.save_to_file(s.g.world, path)
-    s.b.serve(*WAYS["opt_out"])
+    (s.b if who == "the officer" else captain).serve(*WAYS["opt_out"])
     choice = {"load": str(path), "lose_unsaved": True}
     assert s.g.http.post("/api/harbour/start", json=choice).status_code == 200
-    s.program()
-    agents = s.g.driver.world.agents
-    assert agents[OFFICER].agent.released and not agents["captain"].agent.released
+    for at in ("officer", "captain"):  # each is asked for, and the stations as they are after
+        GameClient("http://localhost:8000", at, http=s.g.http).station(WEIGHTS, "mcp")
+    gone = {n for n, h in s.g.driver.world.agents.items() if h.agent.released}
+    assert gone == {OFFICER if who == "the officer" else "captain"}
+
+
+def test_a_leaving_is_not_laid_to_the_model_that_was_there_before(s, tmp_path):
+    """Two models at one station, one after the other: the second's word is none of the first's."""
+    other = "made-up-model-of-the-relief"
+    yes = consent.Record(other, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    path = tmp_path / "saves" / "before.json"
+    path.parent.mkdir(exist_ok=True)
+    replay.save_to_file(s.g.world, path)
+    s.g.world.submit(f"stand down the {OFFICER}")
+    s.g.world.tick()
+    client = GameClient("http://localhost:8000", OFFICER, http=s.g.http)
+    relief = M.Bridge(client, other, wait=0.0, tell_owner=lambda text: None)
+    assert BRIEF in read_whole(relief, relief.serve("state", {}))
+    relief.serve(*WAYS["opt_out for good"])
+    assert _opens_to(s.g, path) == remote.STATION
 
 
 def test_another_ships_captain_is_not_told_the_players_ship(s):

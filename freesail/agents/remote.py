@@ -2112,8 +2112,6 @@ class Desk:
             for _, h in harness_mod.harnesses_of(self.world()):
                 if not _opens(key, h.door_seal):
                     continue
-                if any(s.harness is h and not s.released for s in self.seats.values()):
-                    continue  # a door has it now
                 left = consent.leaving_in(reply)
                 if left is None:
                     if h.agent.held_over:
