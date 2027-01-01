@@ -97,3 +97,24 @@ def test_584_the_seniors_station_let_go_one_of_another_ship_has_her_and_takes_he
     until(w, lambda: ours.hull == w.players.id, "he never came aboard the Amazon")
     assert hers.hull == w.players.id and not hers.dead
     assert not guest.h.visiting and guest.h.station.name == "officer of the watch"
+
+
+def test_584_a_save_of_her_holds_her_record_and_who_has_her(ships, tmp_path):  # noqa: F811
+    """Read back by the checkpoint, the boat of no ship has her own record still, the same man
+    has her, and her ship is said gone as before. (Her ship's end is by the test's hand, which
+    no replay makes again: the checkpoint is the road tried.)"""
+    from freesail.core import replay
+
+    w, boat, cap, _guest, hers, _ours = _sunk_under_them(ships)
+    loaded = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "gone.ckpt"))[1]
+    copy = loaded.hulls[str(boat.id)]
+    assert B.ship_of(loaded, copy) is None
+    assert record_of(loaded, copy) is not None and boat_commander(loaded, copy) == hers.name
+    with loaded.as_hull(copy):
+        answer = copy.submit("pull for the ship")
+    assert answer.kind == "order.rejected" and "The Nancy is gone" in answer.text, answer.text
+    for world in (w, loaded):
+        world.run(120)
+    assert [e.text for e in copy.log if e.kind == "boat.ship_gone"] == [
+        e.text for e in boat.log if e.kind == "boat.ship_gone"
+    ]
