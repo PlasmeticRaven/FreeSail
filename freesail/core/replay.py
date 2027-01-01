@@ -1505,6 +1505,16 @@ class _Unpickler(pickle.Unpickler):
     _top: type | None = None
     _kept: tuple[tuple[World, dict[str, Any]], ...] = ()
 
+    def load(self) -> Any:
+        """What is read; and the reader's memo let go, which names every thing it made. Under
+        Python 3.12.0 the reader itself is never collected, and each world order, tried first on
+        a copy (`trial_copy`), left a whole World behind in its memo (the owner's game of 28
+        December 2026: 138 MB an order, 71 GB in two days)."""
+        try:
+            return super().load()
+        finally:
+            self.memo = {}
+
     def _made(self, cls: type) -> Any:
         from freesail.world.hulls import Hull
 

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 00:44 UTC (Nothing new is asked of you in nudge 862 (package 153's group A has a must on the plain yes; package 148 has named two more). THE FIRST THING IS STILL NUDGE 861: the must on the glass, which is in the owner's folder: tell the owner, and mend it or take it out as the owner says.) Nudge number: 862.
+Latest note: 2027-01-01, 02:29 UTC (Nothing new is asked of you in nudge 884 (the owner approves a clause added to the sentence on a held stand-by, which package 148 adds above your held calls; fault 568 named; stage 10's first shard green). NUDGE 881 STANDS.) Nudge number: 884.
