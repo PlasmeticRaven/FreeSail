@@ -142,8 +142,9 @@ NEAR_TURN_DEG_S = 1.0
 # at; between them linear (judgement: the truths' polars are read every ten degrees).
 POLAR_ANGLES_DEG = tuple(range(40, 181, 10))
 # The light airs are drawn as the rest are (carried fault 578): with 8 knots the lightest, a ship
-# at far detail made her speed of 8 knots in any less, three to five knots in a flat calm.
-POLAR_WINDS_KN = (0.0, 2.0, 4.0, 6.0, 8.0, 15.0, 25.0)
+# at far detail made her speed of 8 knots in any less, three to five knots in a flat calm. Half a
+# knot is the least air the game has (`physics.wind.Wind.MIN_SPEED`, a quarter of a metre a second).
+POLAR_WINDS_KN = (0.5, 2.0, 4.0, 6.0, 8.0, 15.0, 25.0)
 # Beating for a mark she holds her tack until she can lay the mark, and goes about when
 # the mark has drawn to the other bow by this part of her beating angle (judgement: a
 # pilot cutter beating up to a ship under way must go about as the ship crosses her,
