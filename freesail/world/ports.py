@@ -309,6 +309,7 @@ PILOT_CASTS = (units.CABLE, 240.0)
 PILOT_SHEDS_S = 180.0  # longer by so much for each metre a second of stream (Messina, 4 knots)
 PILOT_FILLS = (1.25 * units.CABLE, 180.0)
 PILOT_WEARS = (1.75 * units.CABLE, 360.0)
+PILOT_ROUND = (3.5 * units.CABLE, 600.0)  # and so much, either way, from ahead round by the lee
 # breaking out with the wind this far on one bow, the stream setting up before her beam, she casts
 # that way whatever is ordered (53 of 56 measured at four ports, and none of eight with less); and
 # the stream setting up in the wind's eye, with this much she may (judgement)

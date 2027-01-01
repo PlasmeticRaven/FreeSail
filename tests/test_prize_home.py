@@ -28,6 +28,8 @@ from freesail.world.ships import approach_plan, land_crossing
 
 HOME = "data/scenarios/prize-home.yaml"
 PRIZE = "Deux Frères"
+# the marks of Falmouth's `in`, from the outer road: the eastern channel's gate, and the anchorage
+WAY_IN = ["50 08.54 N 5 01.50 W", "Carrick Road"]
 
 
 def _hull(w, name: str = PRIZE):
@@ -241,13 +243,13 @@ def test_fault_221_the_ports_track_is_joined_where_she_is_and_ends_in_the_road_f
     intent = C.read_intent(prize.world, "bound for Falmouth")
     near, off = Position(50.04, -4.98), Position(49.70, -5.40)
     whole = planner.legs_for(intent, near, "")
-    assert [leg.words for leg in whole][-4:-1] == [
+    assert [leg.words for leg in whole][-5:-2] == [
         "49 52 N 5 06 W",
         "50 00 N 4 57 W",
         "Falmouth outer road",
     ]
     joined = planner.joining_the_track(near, whole)
-    assert [leg.words for leg in joined] == ["Falmouth outer road", "Carrick Road"]
+    assert [leg.words for leg in joined] == ["Falmouth outer road", *WAY_IN]
     assert planner.joining_the_track(off, planner.legs_for(intent, off, "")) == planner.legs_for(
         intent, off, ""
     )
@@ -514,7 +516,7 @@ def test_fault_221_asleep_she_is_sent_to_the_marks_her_captain_had_still_to_pass
     # marks, which he still has when he is woken, are none of it
     assert marks(brain._plan)[0] == "50 00 N 4 57 W" and prize.captain.legs == whole
     prize.captain._business["from_company"] = True  # a consort let go: in to the anchorage
-    assert marks() == ["Falmouth outer road", "Carrick Road"]
+    assert marks() == ["Falmouth outer road", *WAY_IN]
     del prize.captain._business["from_company"]
     assert marks()[0] != "Falmouth outer road" and marks()[-1] == "Carrick Road"
     prize.captain._business["from_company"] = C.PRIZE
@@ -1345,21 +1347,22 @@ GIVEN = {"on passage": True, "beating": True} | dict.fromkeys(
 def test_fault_221_put_to_sleep_steering_by_his_marks_and_not_else_she_is_given_them(
     off_falmouth, how
 ):
-    """At the outer road, past it by his own plan, with one mark left and no land before it.
-    Steering by it he is not sent back to the road; where another has her, or she works a
-    ground or lies aground, a plan is laid at once as well, but from where she is."""
+    """At the outer road, past it by his own plan, with the marks of the way in left (one before
+    carried fault 566, two since) and no land before the next. Steering by them he is not sent
+    back to the road; where another has her, or she works a ground or lies aground, a plan is laid
+    at once as well, but from where she is."""
     w, sq, brig, captain = _a_merchant_let_go(off_falmouth)
-    captain.leg_i = len(captain.legs) - 1
-    brig.crew._position = brig.position = captain.legs[-2].position
+    captain.leg_i = len(captain.legs) - len(WAY_IN)
+    brig.crew._position = brig.position = captain.legs[captain.leg_i - 1].position
     if GIVEN[how]:
         captain.state = how
-        assert [leg.words for leg in captain.marks_he_steers_by()] == ["Carrick Road"]
+        assert [leg.words for leg in captain.marks_he_steers_by()] == WAY_IN
     else:
         OUT_OF_HIS_MARKS[how][0](w, sq, brig)
     _asleep(w, brig)
     held = brig.brain.over_head
     marks = [leg[2] for leg in (held["plan"] if held else brig.plan) if leg[0] == "to"]
-    assert marks == (["Carrick Road"] if GIVEN[how] else ["Falmouth outer road", "Carrick Road"])
+    assert marks == (WAY_IN if GIVEN[how] else ["Falmouth outer road", *WAY_IN])
 
 
 def test_fault_221_steering_by_his_marks_again_with_a_cape_between_she_is_not_given_them(

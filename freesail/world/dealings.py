@@ -70,6 +70,7 @@ from freesail.world.ports import (
     PILOT_NO_STREAM_MS,
     PILOT_NO_WAY_KN,
     PILOT_OFF_BEYOND_NM,
+    PILOT_ROUND,
     PILOT_SAG_LEAST_RAD,
     PILOT_SAG_OUT_RAD,
     PILOT_SET_WIND_MARGIN_RAD,
@@ -1570,6 +1571,12 @@ class Dealings:
             # waiting for the stream or the wind (package 58b, item 6): at anchor he looks at
             # the water every few minutes and weighs when his legs serve; coming to her
             # anchor, or weighing until she has way, he gives no course
+            if self.anchored and self.conn_wait.get("ends"):
+                self.conn_wait = None
+                self._conn_off(
+                    f"she is out in {port.outer_road.name}, and yours at her anchor, sir"
+                )
+                return
             if self.anchored:
                 self._wait_at_anchor(port, now)
                 return
@@ -1643,6 +1650,8 @@ class Dealings:
             if self.conn_shut and not last:
                 near = reach = PILOT_CONN_AT_MARK_M
             if dist <= near or ((beyond or (abaft and not last)) and dist <= reach):
+                if last and self._ends_in_the_road(port, words, now):
+                    return
                 self.conn_i += 1
                 self.conn_shut, self.conn_looked = False, None
                 self.conn_leg_from = mark  # the next leg begins at the mark passed (45c)
@@ -2382,6 +2391,27 @@ class Dealings:
         if self.anchored:
             self._wait_from(now)
 
+    def _ends_in_the_road(self, port: Port, words: str, now: int) -> bool:
+        """Out by his last mark, and it is the road, with no open way beyond it to take her on by
+        (`_outward_marks`): he brings her up there, and gives her up at her anchor. Left under sail
+        in the road of Verdon, the shore six cables ahead of her, she was on it in seven minutes."""
+        if self.conn_inward or words != port.outer_road.name:
+            return False
+        chart, ship = getattr(self.world, "chart", None), self.world.ship
+        depth = chart.depth_at(self.world.position) if chart is not None else None
+        if depth is None or not (
+            ship.hull.spec.draught_m + units.FATHOM
+            < float(depth)
+            <= units.fathoms_to_m(PILOT_WAIT_MOST_FATHOMS)
+        ):
+            return False
+        said = f"The pilot: this is {words}, and my way ends in it; bring her up, sir"
+        if self._submit("come to an anchor", said=said).kind == "order.rejected":
+            return False
+        self._wait_from(now)
+        self.conn_wait["ends"] = True
+        return True
+
     def _bring_up_adrift(self, now: int) -> bool:
         """A ship with no sail set and no headway cannot steer his course: he has her brought
         up, and weighs from there with her topsails set. The frigate weighed under bare poles and
@@ -2751,7 +2781,8 @@ class Dealings:
         goes astern, or falls to leeward, or with a weather tide shoots ahead by the wind, as the
         stream has her lying: a cable each way. Then she gathers way by the wind, from where she has
         fallen to; cast on the other tack from his course (not `on_it`) she has fallen farther, till
-        her anchor is fished and the hands have worn her."""
+        her anchor is fished and the hands have worn her, and there must be room all round by the
+        lee (`PILOT_ROUND`)."""
         wind = getattr(self.world, "wind", None)
         if wind is None:
             return pos
@@ -2783,6 +2814,21 @@ class Dealings:
             or goes(over, ahead, *PILOT_FILLS) is None
         ):
             return None
+        if not on_it:
+            # she runs on by the wind while the hands are at her anchor, and is then worn round by
+            # the lee on to his course, and where in all that they will have her is not his to say
+            # (ashore so at Toulon, three cables and a half ahead, and at Valletta, to leeward)
+            brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
+            by_the_lee = units.wrap_pi(math.radians(ahead - lee))
+            on = units.wrap_pi(math.radians(brg - lee))
+            if any(
+                goes(
+                    over, lee + math.degrees(by_the_lee + k / 8.0 * (on - by_the_lee)), *PILOT_ROUND
+                )
+                is None
+                for k in range(9)
+            ):
+                return None
         # riding to a stream she has its speed through the water to lose before she falls off
         run, took = PILOT_CASTS
         fallen = goes(over, lee, run, took + PILOT_SHEDS_S * rate)
@@ -2999,6 +3045,7 @@ class Dealings:
             max(points, off_turned / units.POINT) >= PILOT_TRIM_POINTS
             and not trimmed_first
             and now - self.conn_trim_tick >= PILOT_TRIM_EVERY_S
+            and not self._fills_as_she_is(off_wind)
         ):
             self.conn_trim_tick, self.conn_trim_off = now, off_wind
             if (e.data or {}).get("judged") in COURSE_MANOEUVRES:
@@ -3010,6 +3057,21 @@ class Dealings:
             # track with her yards for a broad reach, was taken aback and set onto the
             # Fillettes by the flood)
             self._submit("trim sails", said="The pilot: trim to it", routine=True)
+
+    def _fills_as_she_is(self, off_wind: float) -> bool:
+        """With no way on her yet, and his course freer by two points than she lies, her yards are
+        left braced up as the casting or the boxing off left them: trimmed for his course before
+        she had the way to turn to it, they shook, and she came up into the wind and went astern on
+        to the sand (Tabarka). When she steers he gives his course again, and trims her to it."""
+        wind = getattr(self.world, "wind", None)
+        if self.conn_no_way is None or wind is None or self.conn_inward:
+            return False
+        lies = units.wrap_pi(
+            float(self.world.ship.dyn.heading) - _wind_from_over_the_water(self.world, wind)
+        )
+        if lies * off_wind <= 0.0 or not 4.0 * units.POINT <= abs(lies) <= 10.0 * units.POINT:
+            return False
+        return abs(off_wind) - abs(lies) >= PILOT_TRIM_POINTS * units.POINT
 
     # -- the pilot's words -----------------------------------------------------------------
 

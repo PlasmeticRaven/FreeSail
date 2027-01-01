@@ -1825,7 +1825,8 @@ def test_the_pilot_given_the_conn_takes_her_in_by_his_marks_and_keeps_her_off_th
     assert not w.dealings.conn
     assert [x.text for x in events(w, "port.pilot_conn")] == [
         "The pilot gives her up: the conn taken back.",
-        "The pilot gives her up: you have her, sir (the helm was given another course).",
+        "The pilot gives her up: you have her, sir (the helm was given another course). She goes "
+        "ahead at 5 knots, and the helm has NNW (338°).",
     ]
 
 
