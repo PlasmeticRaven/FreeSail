@@ -56,7 +56,9 @@ def _before_the_speakers_side(e):
 
 def _say_as(w, who: str, words: str):
     w.world_order(f'say as {who}: "{words}"', "the director")
-    return [e for e in w.log if e.kind == "person.spoke" and words in e.text][-1]
+    # in the log of the hull he spoke in (package 153, fault 512: written in ours before)
+    logs = [hull.log for hull in (w, *(v.crew for v in w.vessels.vessels if v.crew is not None))]
+    return [e for log in logs for e in log if e.kind == "person.spoke" and words in e.text][-1]
 
 
 def test_truth_7_705_a_word_put_in_a_mouth_on_the_quarterdeck_is_shown_the_player_there():

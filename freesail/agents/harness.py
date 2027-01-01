@@ -4263,6 +4263,9 @@ class Harness:
             what = ": the course is his to alter, by any of its orders"
         # what it ended is said with it: "you may fill away" is the end of "you may heave to"
         rest = change._replace(given=()).words(st.name)
+        from freesail.orders.boat import which_boat_goes
+
+        rest = f"{which_boat_goes(self.world.ship, g.verb)} {rest}".strip()
         return f"The {st.name} may {said}{what}, by {by}'s word. {rest}".strip()
 
     def disallow(
@@ -5160,7 +5163,10 @@ class Harness:
         bare = getattr(a, "question_text", "") or (question or "")
         a.question, a.question_by, a.question_text = None, "", ""
         a.question_reason = ""
+        from freesail.world.hearing import said_between
+
         data: dict[str, Any] = {"question": question, "station": self.station.name}
+        data |= said_between(self.world, self.station.name)
         if asker:
             data["to"] = asker
         self.world.record(

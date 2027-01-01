@@ -411,6 +411,11 @@ def read_log(
     events = [
         e for e in log if e.tick >= since and e.severity.rank >= sev.rank and not for_the_record(e)
     ]  # decision 46: a world order as given is not a station's to read
+    if not _senses_of(world, station).everything:
+        from freesail.world.knowledge import was_heard
+
+        taken = _taken_at(world, station)
+        events = [e for e in events if was_heard(e, station, taken)]
     if before_tick is not None:
         events = [e for e in events if e.tick < int(before_tick)]
     omitted = max(0, len(events) - limit)
@@ -422,6 +427,15 @@ def read_log(
     if before_tick is not None:
         out["before_tick"] = int(before_tick)
     return out
+
+
+def _taken_at(world: World, station: str) -> int:
+    """The tick the station was last taken at, by the log; 0 where it does not say."""
+    for i in range(len(world.log) - 1, -1, -1):
+        e = world.log[i]
+        if e.kind == "agent.stationed" and (e.data or {}).get("station") == station:
+            return int(e.tick)
+    return 0
 
 
 def _last_sampled(world: World, station: str) -> int:
@@ -1059,7 +1073,8 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
         return (
             text,
             f"{who} may not {text} under the captain's general authority to work the "
-            f"ship: {kept}; it may be allowed by name ('you may {order.verb} ...').",
+            f"ship: {kept}; it may be allowed by name ('you may {order.verb} ...')."
+            f"{_which_boat(ship, order)}",
             "",
         )
     # 3. the way out of danger: the officer's own word
@@ -1069,6 +1084,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     if isinstance(granted, str):
         return text, f"{who} may not {text}: {granted}", ""
     said = f"{who} may not {text} without the captain: {why}.{_how_allowed(world, harness, text)}"
+    said += _which_boat(ship, order)
     if danger and not opens:
         said += (
             " The officer's own word to avoid a danger opens the helm, heaving to and "
@@ -1077,6 +1093,13 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     elif opens:
         said += DANGER_ROUTE
     return text, said, ""
+
+
+def _which_boat(ship: Any, order: Any) -> str:
+    from freesail.orders.boat import which_boat_goes
+
+    words = which_boat_goes(ship, order.verb)
+    return f" {words}" if words else ""
 
 
 def _book_judged(world: World, station: str, text: str, verb: str, vocab: Any) -> str:

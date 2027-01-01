@@ -329,7 +329,27 @@ def answer_wanted(world: Any) -> str:
     )
 
 
-def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) -> str | None:
+def hailed_from_the_deck(world: Any, vessel: Any, name: str, said: str) -> str:
+    """A person of this ship's who is not her captain hails another by the trumpet, from her deck
+    or from aloft (carried fault 515): heard, written and answered aboard her as her captain's
+    hail is. Returns what came of it, in words."""
+    who = _words_for(world, vessel)
+    world.record(
+        Severity.NOTABLE,
+        "hail.made",
+        f"{name} hailed {who} by the trumpet: '{said}'.",
+        data={"id": vessel.id, "words": said, "questions": questions_in(said), "by": name},
+    )
+    _spoken(world, vessel)
+    answer = deliver(world, vessel, said, int(world.clock.tick), voice=True)
+    if answer:
+        return f"heard aboard {who}, who answers: '{answer}'"
+    return f"heard aboard {who}; she has not yet answered"
+
+
+def deliver(
+    world: Any, vessel: Any, said: str, tick: int, doubt: bool = False, voice: bool = False
+) -> str | None:
     """The hail heard on the other ship, and her answer: by table when the rules have
     her, None when a model holds her captain (the words go to his sample and he answers
     with `say to`). Her hull is asked whatever its shape (package 82b, item 3): a far hull
@@ -346,6 +366,8 @@ def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) 
     hailer = _own_id(world)
     hailer_words = _hailer_words(world, vessel)
     heard = f"{_cap(hailer_words)}, within hail, hails us: '{said}'"
+    if voice:  # not her captain's
+        heard = f"A voice from {hailer_words}, within hail, hails us: '{said}'"
     _read_hailer(world, vessel, hailer, said)
     known = of_one_company(world, vessel)
     crew = getattr(vessel, "crew", None)

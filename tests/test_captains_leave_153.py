@@ -314,3 +314,17 @@ def test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened(ch
     ]
     again = [(e.tick, e.kind, e.text) for e in copy.log]
     assert tail and all(x in again for x in tail)
+
+
+# -- 521: which boat a leave is for --------------------------------------------------------------
+
+GOES = "The boat is the launch: she stands for all her boats here."
+
+
+@pytest.mark.parametrize("deck", [(), ("you have the deck", "you may work the ship")])
+def test_a_leave_to_move_a_boat_and_the_refusal_for_want_of_it_say_which_boat_goes(deck):
+    """Carried fault 521: "You may hoist out the cutter" was taken, and the cutter then refused."""
+    w, _h = _seated(*deck)
+    assert tools.judge(w, OFFICER, "hoist out the cutter")[1].endswith(GOES)
+    assert GOES in w.submit("you may hoist out the cutter").text
+    assert GOES not in w.submit("you may tack ship").text

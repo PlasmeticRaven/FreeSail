@@ -58,6 +58,8 @@ world in which nobody speaks as him or asks him is as it was.
 from __future__ import annotations
 
 import functools
+import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -1248,6 +1250,19 @@ class People:
                 continue
             if bare in _bare_names(p) or _words(p.surname) == bare:
                 return p
+        # "the carpenter of the Archer", who is aboard here (carried fault 323)
+        of = re.match(r"(?P<what>.+?) of (?:the )?(?P<ship>.+)$", key)
+        if of is None:
+            return None
+        from freesail.world.movement import bare_name, hull_of
+
+        what = of["what"].removeprefix("mr ")
+        for p in self.visitors():
+            her = hull_of(self.world, str(p.home))
+            if her is None or _words(bare_name(her)) != of["ship"]:
+                continue
+            if ROLE_WORDS.get(what, what) == _words(p.role) or what in _bare_names(p):
+                return p
         return None
 
     def find_landed(self, name: str) -> Person | None:
@@ -2044,6 +2059,9 @@ def bears_the_name(person: Any, words: str) -> bool:
 
 def _words(text: str) -> str:
     t = str(text).lower().replace("’", "'").replace("-", " ")
+    if not t.isascii():  # "Dona Ines" is Doña Inés
+        t = unicodedata.normalize("NFKD", t)
+        t = "".join(c for c in t if not unicodedata.combining(c))
     t = "".join(c if c.isalnum() or c in " '" else " " for c in t)
     t = " ".join(t.split())
     for lead in ("for the ", "for ", "the "):

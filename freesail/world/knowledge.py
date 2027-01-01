@@ -571,6 +571,18 @@ def _is_captain(world: Any, person: Any) -> bool:
         return False
 
 
+_GIVES_A_WORD = re.compile(r"^(?:say|tell|ask)\b", re.I)
+
+
+def gives_a_word(e: Any) -> bool:
+    """Whether a line is that of the order by which somebody spoke ("Order: tell the master ...").
+    It holds the words whole, and was read on deck wherever they were said (carried fault 524: by
+    this line, and by the word's own, an officer on deck was shown the talk in the cabin)."""
+    if not str(getattr(e, "kind", "") or "").startswith("order."):
+        return False
+    return _GIVES_A_WORD.match(str((getattr(e, "data", None) or {}).get("order") or "")) is not None
+
+
 def reaches(world: Any, senses: Senses, e: Any) -> bool:
     """Whether a line of the log reaches a person with these senses (the design's §4),
     for every kind but the words (66's kinds, whose hearing the harness applies). A line
@@ -581,6 +593,8 @@ def reaches(world: Any, senses: Senses, e: Any) -> bool:
     if senses.everything:
         return True
     kind = str(getattr(e, "kind", "") or "")
+    if gives_a_word(e):
+        return False  # its words are the word's own line's, for whoever heard it
     cls = reach_of(kind)
     data = getattr(e, "data", None) or {}
     if cls == "reader":
@@ -1194,6 +1208,27 @@ def hears(world: Any, senses: Senses, e: Any, station: str = "captain") -> bool:
     return within_hearing(said, senses.spot)
 
 
+def was_heard(e: Any, station: str, since: int = 0) -> bool:
+    """Whether a station heard a line's words as they were said, for the log read back afterwards
+    (`tools.read_log`; carried fault 524: it gave an officer every word of the captain's private
+    talk). By what the line says of its hearers, and never by where anybody stands now. True for a
+    line that is no word between people, and for one from before such lines named their hearers.
+    `since`: when the station was last taken; what was said before that on the open deck is read
+    as it was."""
+    kind = str(getattr(e, "kind", "") or "")
+    data = getattr(e, "data", None) or {}
+    actor = str(getattr(e, "actor", "") or "").split(" (", 1)[0].removeprefix("the ")
+    if gives_a_word(e):
+        return actor == station
+    if kind not in WORD_KINDS or "heard_by" not in data:
+        return True
+    parties = (data.get("speaker"), data.get("station"), data.get("to"), actor)
+    if station in parties or station in (data.get("heard_by") or ()):
+        return True
+    said = data.get(SAID_AT) or ()
+    return e.tick < since and len(said) == 3 and said[0] == "aboard" and said[2] in HAIL_DECK
+
+
 def _station_listed(world: Any, station: str) -> bool:
     """Whether a word's named hearers (`heard_by`) can name this station: the stations held
     are what every writer of the list walks (`hearing.stations_everywhere`, `_stations_held`:
@@ -1294,9 +1329,10 @@ def _heard_where_said(world: Any, kind: str, data: dict[str, Any], spot: Any) ->
         if data.get("hail"):
             # a hail carries over her own deck, and no further (`orders.stations`)
             return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in HAIL_DECK
-        if said[:1] == ("aboard",) and said[2:3] == ("masthead",):
-            # the masthead's hail: her open deck and the masthead, of her hull only
-            near = earshot("quarterdeck") | {"masthead"}
+        aloft = ("masthead", "tops") if kind == "person.spoke" else ("masthead",)
+        if said[:1] == ("aboard",) and said[2:3] and said[2] in aloft:
+            # a hail from aloft: her open deck and where he is, of her hull only
+            near = earshot("quarterdeck") | earshot(said[2]) | {said[2]}
             return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in near
         return within_hearing(said, spot)
     # a line written before the speaker's side was (a save's): read by what it says of him

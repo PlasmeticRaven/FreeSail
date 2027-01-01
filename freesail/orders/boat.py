@@ -397,6 +397,18 @@ def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
     return f"{other} stays griped on the booms; {mine.name} stands for all her boats here."
 
 
+def which_boat_goes(ship: Any, verb: str) -> str:
+    """For the leave to move a boat, and the refusal for want of it: which of her boats it is, for
+    "the cutter" is no leave for the cutter where the launch stands for all (carried fault 521); ""
+    for an order of no boat, and for a ship with one boat or none."""
+    from freesail.world import boats
+
+    if verb not in BOAT_PLACE or len(getattr(getattr(ship, "spec", None), "boats", None) or ()) < 2:
+        return ""
+    mine = boats.errands_boat(ship)
+    return f"The boat is {mine.name}: she stands for all her boats here." if mine else ""
+
+
 def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
     """`veer the boat astern` or `hoist in the boat` (or by her name, `_boat_said`): refused at
     once in `world.boats`'s words, or where the name is not her boat's (`_not_her_boat`), else
