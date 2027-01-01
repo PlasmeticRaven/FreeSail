@@ -1869,11 +1869,12 @@ def _allow_again(ship: Any, agent: Any, given: Any) -> bool:
     if not stands or not given:
         return False
     # a no is ended by leave for an order that it would shut: that to the royals by `make all sail`,
-    # and that to making all sail not by the jib
-    agent.forbidden = [
-        x for x in stands if not any(leave.is_forbidden(ship, vocab, x, g) for g in given)
-    ]
-    return len(agent.forbidden) < len(stands)
+    # and that to making all sail not by the jib; and of several sails, for those he names
+    left = stands
+    for g in given:
+        left = [y for x in left for y in leave.still_forbidden(ship, vocab, x, g)]
+    agent.forbidden = left
+    return left != stands
 
 
 def allow_by_name(ship: Any, agent: Any, grant: Any, said: str) -> Any:
