@@ -822,3 +822,13 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 **A game saved before this** opens as it was played: from its checkpoint the taken seat is not there, as it was not; by its acts the seat is let go with no line, since none was said. One of this trunk's, saved past possession and opened here, was tried by both. By the transcripts an older save has nobody to seat, as before, and parts; another build's save does not take that road.
 
 **Tests:** `tests/test_taken_captains_seat.py`.
+
+**The director's seat she was held under** (the door's reader, VERDICT-85; played on the trunk at 3961c1a3f, and so there). A seat of the director's is found by its ship, its station's name and its model. With one model in both ships, the taken captain's seat was counted on under our own officer as her prize master: he was stood down within the minute for twenty-eight samples that were not his, or at the end of another's hour, and nobody had her. A seat is now the harness's that was admitted under it (`world/seats.py`, `holder_of_seat`), so it ends at the minute after she is taken, *its station was released*, and the prize master has nothing of it. A save of the trunk's in which he was stood down so opens with both ships' logs as they were played; by its acts one line of the director's own log is the new one, and the loader says that it differs.
+
+## Seated again on a visit (carried fault 426)
+
+A captain seated again at home has his ship from that moment (388). Seated again while he visits another ship he had nothing of her: as he came home her rules' captain stood in for him still, till his first order there. One who was never let go has her as he comes home, and now so has he. While he is away nothing is changed: he can order nothing of her from there, and her rules' captain sails her.
+
+The act of such a seating has a mark of its own, "with the ship, as he comes home" (`HIS_AS_HE_COMES_HOME`). One written before this says "with the ship", which gave a visitor nothing, and is replayed so. A checkpoint from before, of a captain seated again and still away, has him without her, and he has her by his first order at home, as it was.
+
+**A test that said otherwise, old beside new:** the last line of `test_fault_439_away_her_rules_captain_sails_her_by_his_intent` had the deck his at home where he was not let go or was paused, and not where he was seated again. Now it is his there too, and not where he had fallen silent.

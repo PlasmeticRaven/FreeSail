@@ -1081,6 +1081,21 @@ def _there(h: Any) -> Any:
 
 
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
+    """The harness the seat is for: the one at its station (`_at_its_station`), or the one that was
+    admitted under it and whose ship was taken since, where a prize master has that station now
+    (the door's reader, VERDICT-85: he was counted on under it, and stood down for a budget that
+    was not his)."""
+    h = _at_its_station(world, key, seat)
+    if h is None or seat.get("admitted") is None:
+        return h
+    for taken_from in (getattr(h.world, "agents", None) or {}).values():
+        kept = getattr(taken_from, "_kept_as", "") and taken_from.station.name == h.station.name
+        if kept and int(taken_from.agent.released_tick or 0) >= int(seat["admitted"]):
+            return _there(taken_from)
+    return h
+
+
+def _at_its_station(world: Any, key: str, seat: dict[str, Any]) -> Any:
     """The harness at the seat's station now (released or not), or None: on the player's own
     World, or on the other ship's crewed World. One a replay has made ahead of its time is
     not there yet (`_there`)."""

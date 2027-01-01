@@ -13,12 +13,14 @@ import pytest
 from freesail.agents import consent, remote
 from freesail.agents import harness as harness_mod
 from freesail.agents.agent import OPT_OUT_TOKEN
+from freesail.agents.director import log_of
 from freesail.agents.model import Reply
 from freesail.agents.remote import GameClient
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
-from freesail.world import crews
+from freesail.world import crews, seats
+from tests import test_replies_placed as scenes
 from tests.test_clock_fault import SAID, Broken, tick_breaks
 from tests.test_mcp_server import WEIGHTS, Game
 from tests.test_replies_placed import (
@@ -221,3 +223,46 @@ def test_the_taken_model_is_told_through_its_door(tmp_path):
     told = hers.turns()
     assert told["released"] and "taken in the prize" in json.dumps(told)
     assert not ours.turns()["released"]
+
+
+@pytest.mark.parametrize("budget", ["28 samples", "1 hours"])
+def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
+    tmp_path, monkeypatch, budget
+):
+    """The door's reader (VERDICT-85). One model in both ships, hers under a seat of the director's:
+    the seat was found by her station's name, so our own officer was counted on under it as her
+    prize master, and stood down for a budget that was not his, and nobody had her."""
+    one = "one model"
+    yes = consent.Record(one, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    first, sits, game = scenes.first_action, scenes.seat, []
+
+    def granted() -> Any:
+        w = first()
+        w.consent_records_dir = str(tmp_path / "consent")
+        w.scenario.director = {"models": [one], "seats": 3, "seats_in_voyage": 9}
+        e = w.world_order(f"seat: {one} as captain of Renard for {budget}", "the director")
+        assert e.data.get("result") == "done", e.text
+        game.append(w)
+        return w
+
+    def as_one(hull: Any, station: Any, _name: str) -> Any:
+        h = sits(hull, station, one)
+        if station.name == "captain":
+            seats.taken(game[0], seats.match(game[0], str(hull.id), "captain", one), 0)
+        return h
+
+    monkeypatch.setattr(scenes, "first_action", granted)
+    monkeypatch.setattr(scenes, "seat", as_one)
+    world, renard, _ = strike_scene(1915)
+    assert len(world.director_seats) == 1
+    world.run(3600)  # past the hour, and past the samples, had they been counted on
+    master = renard.agents["captain"]
+    assert master.model_name == one and not master.agent.released
+    assert renard.agents[KEPT].agent.released and not world.director_seats
+    said = [e.text for e in log_of(world).entries if "one model" in e.text]
+    assert said[-1] == "The seat ends: one model as captain of Renard; its station was released."
+    for road in ROADS:
+        loaded = opened(world, tmp_path, road)
+        assert lines(loaded) == lines(world)
+        assert lines(loaded.hulls[renard.id]) == lines(renard) and not loaded.director_seats
