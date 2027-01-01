@@ -544,7 +544,7 @@ def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_p
     assert released and not [t for t in released if "codex" in t.lower()], released
 
 
-def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(seated):
+def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(seated, monkeypatch):
     """What the owner values in the door, the second half: with the owner's switch set, a
     director's `seat: ... via codex` makes the harbour start a session for the seat at its
     next tending, here a stub; the bridge that session would start, given the arguments
@@ -574,8 +574,15 @@ def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(s
     assert "watcher" in brief.lower()
     assert "Admitted under the director's seat: 20 samples" in bridge.game.last["words"]
     assert "admitted" in director_seats(g.world)["own/watcher"]
-    assert director.direct(g.world, "unseat: watcher, the watch is relieved").startswith("Done")
-    assert g.harness.agent.released
+    # (held for the station's last word, carried fault 519: the two minutes are made none here,
+    # and the desk gives the order at its tending)
+    from freesail.agents import remote
+
+    monkeypatch.setattr(remote, "DIRECTORS_LAST_WORD_WAIT_S", 0.0)
+    held = director.direct(g.world, "unseat: watcher, the watch is relieved")
+    assert held == director.LAST_WORD_FIRST_WORDS and not g.harness.agent.released
+    g.driver.desk.tend_stand_downs()
+    assert g.harness.agent.released and "own/watcher" not in director_seats(g.world)
 
 
 # ---------------------------------------------------------------------------
@@ -857,7 +864,7 @@ def test_truth_7_987_a_seat_a_save_holds_starts_no_session_and_is_said_to_be_uns
     assert h.seat_doors["own/watcher"] == (None, 1)
     assert [n for n in told() if "starts no session" in n] == [line]
     # given again in the game as it runs: served
-    assert director.direct(world, "unseat: watcher").startswith("Done")
+    assert director.direct(world, "unseat: watcher, it is given again").startswith("Done")
     assert director.direct(world, order).startswith("Done")
     h.tend_seats()
     (again,) = [d for d in s.doors() if d.running]

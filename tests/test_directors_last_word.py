@@ -36,13 +36,25 @@ import pytest
 pytest.importorskip("mcp")
 pytest.importorskip("fastapi")
 
+from test_claude_door import (  # noqa: E402
+    no_real_program,  # noqa: F401  (autouse here too: no test can find a real program)
+    started,  # noqa: F401
+)
+from test_director import EVERY, call, reply, seat_director  # noqa: E402
+from test_director_door import Ended, directed_harbour  # noqa: E402, F401
 from test_kept_seat import read_whole  # noqa: E402
 from test_mcp_server import Game  # noqa: E402
 
-from freesail.agents import consent, remote  # noqa: E402
+from freesail.agents import (  # noqa: E402
+    Fake,  # noqa: E402
+    consent,
+    remote,
+)
 from freesail.agents import director as D  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
-from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.agents.agent import OPTED_OUT  # noqa: E402
+from freesail.agents.model import Reply  # noqa: E402
+from freesail.agents.remote import STATION, GameClient  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
 from freesail.core import replay  # noqa: E402
 from freesail.world import seats  # noqa: E402
@@ -301,3 +313,85 @@ def test_an_unseat_given_as_an_input_replays_by_its_acts_to_the_log_of_the_play(
         copy = replay.replay(data, ship_factory, road=road)
         assert copy.log.digest() == w.log.digest(), road
         assert copy.agents[OFFICER].agent.released, road
+
+
+def test_the_last_word_is_had_before_the_seats_session_is_ended_and_a_leaving_for_good_is_heard(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """The door's reader's edge on bcb5446c8. With no grace given where another seat waits, a
+    model unseated whose seat was given again at once had its program ended in a tenth of a
+    second, and a leaving for good could no longer be said. In the harbour, with a stand-in
+    session: the director's order is held back, so the seat is still held; no seat can be given
+    again at that station, and however often the harbour tends it stops nothing; the model is
+    told, and leaves for good, which is heard and recorded as its own; only then is the order
+    given and the session stopped."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    assert d.order().data.get("result") == "done"
+    d.tend()
+    first = ended.started_and_admitted()
+    b = d.bridge(harbour_mcp=d.s.launch())
+    b.call("get_brief", {})
+    b.call("answer", {"text": "Yes."})
+    assert b.phase == STATION
+    d.tend()
+    b.call("stand_by", UNTIL)
+    desk = d.s.g.driver.desk
+    why = "the watch is relieved"
+    with d.s.g.driver.lock:
+        said = D.direct(d.world, f"unseat: watcher, {why}", by="the director")
+    assert said == D.LAST_WORD_FIRST_WORDS
+    given_again = d.order()  # the director gives the seat again at once
+    assert given_again.data.get("result") == "refused" and "already" in given_again.text
+    for _ in range(5):
+        d.tend()
+        desk.tend_stand_downs()
+    assert first.running and not ended.done.is_set() and director_seats(d.world)
+    b.wait = 20.0
+    assert TOLD.replace("{reason}", why) in b.call("stand_by", UNTIL)
+    b.call("opt_out", {"reason": "Not this game again.", "final": True})
+    watcher = d.world.agents["watcher"]
+    left = watcher.agent.leavings[-1]
+    assert (left.how, left.final) == (OPTED_OUT, True) and watcher.agent.no_return
+    assert "by the director" not in watcher.agent.released_reason
+    desk.tend_stand_downs()  # nobody is waited for: the order is given, the seat given up
+    assert not director_seats(d.world)
+    d.tend()
+    ended.stopped()  # and only now is its session stopped
+    assert not first.running
+
+
+def test_a_seated_directors_own_order_is_held_back_and_replays_where_the_save_gives_it(tmp_path):
+    """The order given by a director at its station, through its own tool: its call is in its
+    transcript, and a replay by the transcript makes that call again where the director made
+    it. There it must perform nothing, as in play, and answer as it did: the order is given
+    where the save's own input gives it, after the station's note. By both roads the log, the
+    director's log and the director's own turns are the play's."""
+    u = Under(tmp_path)
+    w = u.g.world
+    script = [reply("", call("world_order", text=ORDER)), Reply()]
+    director = seat_director(w, Fake(script, loop=False, when_done=Reply()))
+    for _ in range(6):
+        if u.desk._stand_downs:
+            break
+        u.g.driver.tick(EVERY)
+    assert u.desk._stand_downs, "the director's order was never held back"
+    tick = w.clock.tick
+    assert KEY in director_seats(w) and not u.h.agent.released
+    results = str([t.content for t in director.turns])
+    assert D.LAST_WORD_FIRST_WORDS in results
+    assert TOLD.replace("{reason}", REASON) in u.held()
+    u.b.serve("journal", {"note": NOTE})
+    assert DONE.replace("{reason}", REASON) in u.held()
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and w.clock.tick == tick and _note_then_stood_down(u.h)
+    u.g.driver.tick(2 * EVERY)
+    data = json.loads(json.dumps(w.save()))
+    told = u.seat_log()
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert [e.text for e in D.log_of(copy).entries] == told, road
+        assert _note_then_stood_down(copy.agents[OFFICER]), road
+        assert copy.save()["inputs"] == w.save()["inputs"], road
