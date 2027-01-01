@@ -32,7 +32,7 @@ Served at 100, 900 and 1,400 metres with her lines; neither at 1,600 or 2,500.
 
 ## 4. The tests
 - **The new ones on the parent's game:** four tests chosen, four red: the two held clocks, the quarterdeck after the boat, the oars by distance.
-- **Run here:** every browser test of the new view (`test_ship_gl*`), the pictures, the deck's places and the viewer's action, which the commit says were mostly not run again on it: 484 passed, none red, a few skipped, the last dozen or two still running as I write.
+- **Run here:** every browser test of the new view (`test_ship_gl*`), the pictures, the deck's places and the viewer's action, most of which had not been run again on it: 486 passed, 1 skipped, none red.
 
 **My three edges of VERDICT-58 stand,** as the commit says: hoisted in she is in sight for up to a minute more, a boat just manned does not see her ship till the next, and the oars are drawn in one pose.
 
