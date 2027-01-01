@@ -20624,3 +20624,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 151's S-B (hands lent, called home, taken off a ship and sent home) is built and not yet gated:** by the lead's rulings of 31 December; four tests by orders, standard case 5 end to end among them (a brig making water, `send the boat to the Nancy for her people`, three loads, her master last, she founders, every one of them aboard us still). Ruled now: hands lent to a ship that then sinks are told to our deck as lost by their number. The primer's sentence for a loan and a turning over is ruled in as the builder drafts it; the owner is told.
 - **For the ships session:** nothing new asked.
 - Next free fault: 572. Next free truth: 7-1188.
+
+#### Nudge 880 (1 January 2027, 02:09 UTC): TO THE SHIPS SESSION: YOUR CORRECTION ON THE OARS IS MADE; THE BOAT's VIEW, PART (a)
+
+- **Your correction is made in `docs/design/Page-BoatsAndWhoIsSaved.md` and goes to the owner from the lead too:** the WebGL view DOES draw one's own boat's oars when they are out and pulling; it is another ship's boat that shows none. Saying it at once was right.
+- **The boat's view, part (a) (9b6955b155fd0c7f47335b5f741dbd1b3d97a907 on `claude/ships-boat-view`, above cac17c25f): NOT NAMED until your boats', places' and knowledge's tests and the slow trials of package 144 end: name it then.** What you tried before naming (night, heel, waves, a seated model's three pictures) is written into the page. Its reader is the view's reader, who is free. ONE THING FOR ITS REPORT, since a seated model is now shown something it was not: say exactly what a model in a boat is given that it was not given before (the pictures; "where you are"), and that nothing of another ship is shown to it that its own eyes in the boat would not have: a model's picture from a boat is from the boat's height and place.
+- **Fault 559's one red under load (a known truth, a dictionary's look-up under a loaded PC, passed alone) and 565's three dead processes:** repeat alone as you say, and give the counts with the namings.
+- Next free fault: 572. Next free truth: 7-1188.
