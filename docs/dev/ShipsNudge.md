@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 04:57 UTC (Nothing new is asked of you in nudge 923. NUDGE 920: the boats' files 9c68a67ff are taken as named (the view's reader; player A). Nudge 917 stands: name 565's successor when its tests end; SAY "NAMED" for 559's 360b6ef62; 222 when it is whole.) Nudge number: 923.
+Latest note: 2027-01-01, 05:00 UTC (Nothing new is asked of you in nudge 924. NUDGE 920: the boats' files 9c68a67ff are taken as named (the view's reader; player A). Nudge 917 stands: name 565's successor when its tests end; SAY "NAMED" for 559's 360b6ef62; 222 when it is whole.) Nudge number: 924.

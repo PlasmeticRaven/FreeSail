@@ -20983,3 +20983,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Carried fault 575 is worth the sooner,** by the same verdict: a far captain now judges by a sight his own lookouts have not. In 575's entry.
 - **For the ships session:** nothing new; nudge 920 stands.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 924 (1 January 2027, 05:00 UTC): THE DOOR's READER's WHOLE VERDICT ON PACKAGE 152's JOIN
+
+- **VERDICT-61 on ff92f0217: NOT YET, for the one must of consent already ruled; all else it tried is right.** It has tried both halves of the mend (with them every scene is as on the trunk, at the API door, the runner and the chat door) and gives them as two small diffs; the consent gate stands before every seating; the owner's own sentences, the exit's lines and the consent brief are unchanged, by program. Four things for the one successor, sent to the builder. In carried fault 551's entry.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
