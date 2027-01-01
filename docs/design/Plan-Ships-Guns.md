@@ -86,10 +86,10 @@ so a player's machine is far quicker; what counts is the one against the other):
 
 | | The eye turning | A new snapshot | A broadside recoiling |
 |---|---|---|---|
-| In the frigate, before | 117 | 140 | 136 |
-| as drafted | 136 | 174 | 180 |
-| In the seventy-four, before | 127 | 162 | 161 |
-| as drafted | 156 | 216 | 216 |
+| In the frigate, before | 116 | 139 | 136 |
+| as drafted | 139 | 177 | 185 |
+| In the seventy-four, before | 129 | 164 | 160 |
+| as drafted | 167 | 214 | 224 |
 
 Kept down by: the fine shape for the player's own ship and for ships within 300 m, a plainer one
 with no ropes beyond; a gun on a deck closed over from end to end (a seventy-four's lower deck)

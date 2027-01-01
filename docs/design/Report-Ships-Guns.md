@@ -76,6 +76,14 @@ failure was the depth checker's, which judged a gun on its old flat plate where 
 solid; it now judges a gun and an open lid on what is laid, as it does a sail held by its mast. Its
 bound and its tolerance are as they were.
 
+**Run again on the colour's state (33aa4856)**, the view's browser tests, the saves' and the guns', slow
+ones too: 823 passed, 1 skipped. After the lead's ruling on strangers, the carriages' and the ships in
+sight's tests again: 28 passed. **Still to run for A**: everything on the merge with the trunk once the
+boat's view is there, and the three Linux shards on that hash, each log read. A is not named.
+
+**Piece B** waits for the owner's answer and stays off the branch. Its fast tier is running in the
+builder's own copy, to find every pin that moves.
+
 ## 1 January 2027, later: the frigate's quarterdeck prepared (piece B, not named, not on the branch)
 
 **For the owner, as a change to the game.** The 36-gun frigate gets the guns her source gives her.
