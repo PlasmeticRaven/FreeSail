@@ -314,7 +314,7 @@ Four of the twelve, and the four foreseen in step 0. Each was sailed on step 1's
 
 - **A line may come after the thing:** what the land does to one sail is said once in ten minutes, so a cutter hidden for three minutes and shown again is not told of each time. At 14820 in the cruise the line comes eight minutes after she was hidden, when she was already past the horizon as well: she is lost, and the last thing that hid her first was the land.
 - **The knock-on in the cruise.** The eye's error is drawn from one stream, once a sighting. `ship-12` is not raised now, so every later sail is judged by another draw: the sail of 35340 is at "four leagues" for "three", the brig of 103560 at "three" for "four", and the course led ahead of her differs by one to five degrees at the lines of the chase. No sail after 14820 is raised or lost at another tick.
-- **The pins for Windows** (`GATE_6A_INTENT_LINES_WINDOWS` and its like) are left as they were: no Windows machine was at hand, and by reading the same lines will move them.
+- **Windows:** one pin of its own stands to move, `GATE_6A_INTENT_LINES_WINDOWS` (2,125), and waits for a run on a Windows machine. The cruise has one pin for both systems. The merchant passage and the fake captain are marked there as expected to fail already (carried fault 88).
 - The other eight days are as they were, with every digest.
 
 ## 4. The cost
