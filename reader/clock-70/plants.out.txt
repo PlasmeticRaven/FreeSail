@@ -1,0 +1,5 @@
+red   marked at the first hold alone | 3 ['test_the_owners_word_between_two_holds_is_what_the_clock_is_given_back_as[goes on-True-the order aga', 'test_the_owners_word_between_two_holds_is_what_the_clock_is_given_back_as[goes on-True-another stati']
+red   marked anew at every hold | 3 ['test_the_clock_goes_on_only_when_every_hold_has_ended', 'test_the_directors_order_said_again_waits_with_the_first[unseat: officer, the brig is home and her w']
+red   a fault not counted | 1 ['test_a_fault_that_stops_the_clock_in_the_wait_keeps_it_stopped']
+red   a replaced game's hold waits | 1 ['test_an_order_held_back_is_not_given_in_another_game_begun_meanwhile']
+GREEN its ending gives no clock back | 0 []

@@ -1,0 +1,14 @@
+PASS for `a159aa3c274b78f498f731e7c028a8cf33fce3ff` (package 148's long line, two commits above 76f915597), from the officer's side. No must, no should. With VERDICT-68 this is my word for the line.
+
+First reader, 1 January 2027: cb9f6039e and a159aa3c2. Scripts: `reader/clock-70/`.
+
+- **The owner's clock** (`test_clock.py`): my twelve ways, each with one hold; with the owner's word after the second hold; before the second (the door's reader's thirteenth: order, go, a second hold, the last word); and between a second and a third. 48 in all: after the last word the clock is as the owner last left it in every one, and as it was where the owner said nothing. At 76f915597 I had set the owner's word only after the second hold, and so missed it.
+- **A game stopped by a fault stays stopped, and the same fault is still said,** whatever holds end after it: a fault between two ticks in the driver's own round, one in a tick run by hand, and one in a tick of the owner's go; each with one hold, with two, before the second hold and before the first. Twelve in all. The owner's `go` afterwards lets go of a fault between ticks and runs; on a world left part-way through a tick it does not run.
+- **A save made after a fault in a tick:** the last word is had and the station stood down after the broken second; the save has that, and opens and replays by both roads to the same station and seats.
+- **Nothing else is taken for a fault, nor a fault for it.** `running` is set in five places of the browser's driver (the owner's hold and go, ticks by hand, a game taken up, a fault), read through: each counts, and nothing but the desk's own hold and go is left out. Tried in the wait: a save, a download, the speed, a captain's order, a word to the officer, the officer's call for the captain, the officer paused and resumed, the page's reading, the clock's own rounds. None counts as setting the clock, none makes a fault, and the clock runs again after each. A seat's floor in lockstep does not touch `running` (read, not played).
+- **Another game begun in the wait:** both old holds are over at the next tending, the new game runs on as the owner set it, and a hold of its own gives its clock back.
+- **Plants,** five, against `test_last_word_never_cut_short.py` and `test_directors_last_word.py`: four red. Green: the clock given back as a replaced game's hold ends. A second guard: taking up a game counts as setting the clock, so there is nothing to give back.
+
+WHAT RAN: those two files, `test_clock_fault.py`, `test_leaving_in_a_broken_second.py`, `test_orders_replayed_in_their_turn.py`; two workers, `--slow` set: 181 passed, 1 skipped. Ruff on the changed files: clean.
+
+NOT CHECKED: the whole suite; an exit in the clock's thread; the owner's word and a hold in the same instant from two threads; a browser; the join with package 152.
