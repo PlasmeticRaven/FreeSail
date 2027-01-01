@@ -134,7 +134,7 @@ A second bearing of the same mark from the same place moves nothing, for the rea
   Forenoon watch (10:00)  St Anthony's Head bore NW by N, six miles by estimation; five leagues by the account.
 ```
 
-A mark not in sight is refused in words. A bearing of a sail is given and moves nothing: she is no mark of the chart. The reading `the bearing of <mark>` gives the bearing of any mark in sight.
+A mark not in sight is refused in words. A bearing of a sail is given and moves nothing: she is no mark of the chart. Nor is a ship's light by night, the practice cask or anything else afloat: the bearing is given, the line says it is none of the chart's, and the account stands. The reading `the bearing of <mark>` gives the bearing of any mark in sight.
 
 ## A fix by cross bearings
 

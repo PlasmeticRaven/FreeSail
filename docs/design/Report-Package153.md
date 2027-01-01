@@ -308,3 +308,59 @@ Tests: `tests/test_said_to_the_officer_153.py`, 17 cases.
 ## What is in the bundle, and what ran
 
 By the owner's word on pace of 1 January 2027 (rule 12 of the gates page) group B, 587, 621, 622 and 623 are one hash. What ran on it is told to the lead with its name.
+
+## Group E, first part: a ship's light is no mark (509)
+
+Tried by night off the Lizard with a frigate's lantern two miles to the southward: on the trunk `take a bearing of the light` moved the account six cables. `is_a_charted_mark` in `freesail/world/reckoning.py` is the one question for the bearing and the fix: the land, its lights, marks and dangers are on the chart; a sail, a ship's light, the practice cask and a thing the world has put on the sea are not. **The cask's lantern** that the entry could not settle is by its reading the last of these: a point of interest is seen as a "mark", and the bearing spared only what was seen as a "cask". Read, not tried on a cask.
+
+The line now ends: "... by estimation; it is none of the chart's, and the account stands."
+
+Test: `tests/test_ships_light_no_mark_153.py`, truth 7-1170.
+
+The primer, chapter 10: after "A bearing of a sail is given and moves nothing: she is no mark of the chart." there is a sentence more, "Nor is a ship's light by night, the practice cask or anything else afloat: the bearing is given, the line says it is none of the chart's, and the account stands."
+
+## Group E, second part: a report on the slate's doubt (510). Nothing is built
+
+**The passage.** The Spanish corvette from 46 20 N 8 30 W for a point off Rochefort at 45 55 N 2 30 W, sixty hours, the wind westerly and rising from 14 knots to 34, the sky overcast: no sight, no land and no mark, the course shaped again every hour from her own account. Six seeds. The truth against the slate was read each hour, with the doubt the master would have said at that hour.
+
+Miles out by seed, then the master's doubt (the mean of the six), then how far out she was in doubts:
+
+| Hour | 7 | 8 | 9 | 10 | 11 | 12 | The doubt | Out, in doubts |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 2.08 | 0.36 | 1.74 | 1.39 | 0.77 | 0.79 | 2.0 E, 1.3 N | 0.85 |
+| 12 | 4.37 | 0.78 | 4.57 | 2.87 | 1.47 | 1.67 | 3.2 E, 2.0 N | 1.26 |
+| 18 | 6.54 | 2.19 | 6.03 | 5.31 | 2.05 | 2.09 | 4.6 E, 2.8 N | 1.33 |
+| 24 | 8.44 | 2.74 | 6.97 | 7.99 | 2.02 | 3.17 | 6.1 E, 3.9 N | 1.31 |
+| 30 | 11.88 | 3.81 | 10.34 | 12.02 | 1.73 | 3.2 | 7.7 E, 5.1 N | 1.52 |
+| 36 | 15.63 | 5.25 | 12.93 | 13.49 | 5.41 | 3.89 | 9.4 E, 6.6 N | 1.45 |
+| 42 | 17.92 | 6.43 | 16.13 | 17.72 | 8.28 | 4.17 | 11.2 E, 8.2 N | 1.46 |
+| 48 | 20.32 | 8.01 | 17.36 | 22.44 | 10.82 | 4.93 | 13.1 E, 9.9 N | 1.44 |
+| 54 | 24.12 | 7.46 | 17.69 | 28.82 | 13.62 | 4.6 | 14.9 E, 11.5 N | 1.49 |
+| 60 | 20.41 | 4.18 | 20.88 | 31.45 | 16.32 | 5.93 | 16.1 E, 12.0 N | 1.55 |
+
+The last column is the root mean square of how far out she was, measured in the doubt's own ellipse. An honest doubt of two dimensions gives 1.41.
+
+**What it shows.** With nothing to correct her, the slate's doubt grows as it should, and it is honest: 1.26 to 1.55 from the twelfth hour on. The account stood to the eastward of her, that is ahead, in 323 of the 330 hours from the sixth on, by 3 to 8 miles on the mean after the first day; the six share one wind, so that says little of other winds. The entry's "why the account ran ahead at all" is of this size, and is within the doubt the master would have said.
+
+**Where the slate claims too much.** The same passage at seed 9, with `set the reckoning to` given at the thirty-sixth hour, the position given being the account's own to the minute:
+
+| Hour | Miles out | The doubt, left alone | The doubt, after the order |
+|---|---|---|---|
+| 35 | 12.0 | 9.22 E, 6.57 N | 9.22 E, 6.57 N |
+| 36 | 12.6 | 9.51 E, 6.82 N | 1.0 E, 1.0 N |
+| 40 | 14.07 | 10.71 E, 7.88 N | 1.84 E, 1.99 N |
+| 48 | 17.03 | 13.18 E, 10.08 N | 4.07 E, 3.98 N |
+| 60 | 20.64 | 16.12 E, 12.05 N | 6.9 E, 5.87 N |
+
+The order moved nothing and told the master nothing, and "ten miles east or west" became "a mile". Twenty-four hours later the slate still claims less than half of what it should. That is the owner's game at 68h09, "the slate now boasts of a mile", and by the entry's figures it is the greater part of the fault. The bearing of a ship's light (509) moved the account half a minute before the order, and is mended.
+
+**What was not settled.** Whether a cast of the lead that agrees with a wrong place lessens the doubt. It was tried at seed 9, the deep-sea lead ordered every two hours as she came near the land, and no cast that was read got bottom, for the way she had on; so the doubt was the same and nothing is shown by it. The owner's own passage was not sailed: its save is not mine.
+
+**What is proposed, for the owner's word through the lead.**
+
+1. A figure set by hand keeps the doubt the slate had. If it lies farther from the account than that doubt, the doubt is widened to reach the old place, since one of the two is wrong by so much.
+2. A captain who knows better says so: `set the reckoning to 45 49 N 2 37 W, good to three miles`. Then that is the doubt.
+3. The line says which: "The reckoning set to ... by the captain's order; the master's doubt of it stands, within ten miles east or west, nor seven north or south."
+4. A departure and the pilot's fix, which use the same function, stay at their mile: those places are known.
+
+The doubt's growth, the leeway and the stream are left alone. An older save keeps its slate; a replay of an order to set the reckoning would have the wider doubt from there on, and a fix taken after it would move the account more than it did.
