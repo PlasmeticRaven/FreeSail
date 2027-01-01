@@ -1110,7 +1110,9 @@ def _answer(world: Any, locker: Any, tick: int) -> Result:
     locker.answered.add(last["key"])
     light = S.light_now(world)
     hoist = S.make_answer(locker, books, S.own_id(world), tick, str(last["by"]), light=light)
-    line = _start_hoist(world, locker, hoist, 1, hoist.words())
+    # by day the work is called by its flag, as it always was: a day saved then replays to the word
+    words = hoist.words() if S.shows_light(hoist.shown) else "the answering pendant"
+    line = _start_hoist(world, locker, hoist, 1, words)
     about = (
         f"the signal read, {_lower(last['hoist'].meaning)}"
         if last.get("kind") == "signal.read"

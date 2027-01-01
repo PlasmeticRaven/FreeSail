@@ -6,13 +6,15 @@ alone."""
 
 from __future__ import annotations
 
+import json
 import pickle
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
 from freesail.api import queries
-from freesail.api.session import make_world
+from freesail.api.session import make_world, ship_factory
 from freesail.combat import guns as G
 from freesail.core.world import Scenario
 from freesail.world import signals as S
@@ -567,7 +569,9 @@ def test_a_consort_answers_by_night_with_her_books_light_and_it_reaches_us(hour,
     assert not [x for x in consort.crew.lookout.sightings if x.seen_as == "light"]
     w.run(540)
     made = _said(consort.crew.log, hers, "signal.made")
-    assert made == [f"The signal is up: {answer}: the signal seen and understood."]
+    # by day in the words it always had: a day saved before replays to them (the next test)
+    meaning = ": the signal seen and understood" if hour == 23 else ""
+    assert made == [f"The signal is up: {answer}{meaning}."]
     told = _said(w.log, ours, "signal.answered")
     if hour == 23:
         assert S.vessel_locker(consort).lights == "none"
@@ -580,6 +584,23 @@ def test_a_consort_answers_by_night_with_her_books_light_and_it_reaches_us(hour,
         assert not [s for s in w.lookout.sightings if s.seen_as == "light"]
     else:
         assert len(told) == 1 and told[0].endswith("hoists the answering pendant.")
+
+
+def test_a_day_with_a_signal_answered_saved_before_replays_to_its_own_log(tmp_path):
+    """The view's reader's must on b13e3e5e1: the answer by day was logged in other words than the
+    trunk's, and such a day, saved on the trunk, parted from its play. The save was made at
+    be0302cb0 by its own save call: a brig signals to tack, the frigate answers."""
+    from freesail.core import replay
+
+    at = Path(__file__).parent / "fixtures" / "saves" / "fault559-trunk-day-answered.json"
+    play = json.loads(at.with_suffix(".log.json").read_text("utf-8"))
+    assert any(text == "The signal is up: the answering pendant." for _t, _k, text in play["lines"])
+    save = tmp_path / at.name
+    save.write_text(at.read_text("utf-8"), "utf-8")
+    loaded, report = replay.load_report(save, ship_factory)
+    assert report.how == "replay"
+    assert [[e.tick, e.kind, e.text] for e in loaded.log] == play["lines"]
+    assert loaded.log.digest() == play["digest"]
 
 
 def test_a_night_signal_of_guns_alone_from_a_dark_ship_is_not_seen_and_he_is_told_so():
