@@ -79,3 +79,13 @@ The seaway, every `test_ship_gl*.py`, the pictures, the painter, the page's and 
 **Not checked:** the owner's own save (the calm is made from its figures), Windows, other browsers, `tests/test_harbour.py`'s browser tests, a fight played through, a boat in tow.
 
 Probes: `reader/probes/p49/`.
+
+## ADDED, 1 January 2027: cac17c25 (one commit above)
+
+**PASS on cac17c25f7d9dca10d71c4da62cf53c2b6f0e48b.** Python 3.11.18, Linux, Chromium.
+
+- **The three plants again, each alone (TRIED):** another's flash without our roll, the model's picture without her roll, the page without her roll. Each turns its own test red and neither of the others.
+- **The line in `client/painter.js` changes nothing drawn (TRIED):** three identical requests drawn by 0d73ec92's client and this one gave the same pictures, byte for byte. **Nothing more goes to a model (READ):** the line writes to the picture's record; the server keeps that apart from the picture, takes one thing from it for a model's words (which ships are in the frame, as before), and nothing but the tests reads the rest.
+- **The three files whole, slow in, two workers:** 115 passed, 1 skipped (the pace test that will not run beside workers).
+
+**EDGE:** the model's picture's test believes the record. With the picture drawn without her roll and the record still saying the rolled heel (`client/painter.js:581`), it stays green. The page's own test watches the drawing itself and would not be fooled so.
