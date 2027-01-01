@@ -176,6 +176,8 @@ class Ground:
     ) -> float:
         """How high above the water at `b` the land hides her from an eye at `a`: `deck_m` where
         it hides nothing over her deck, and no more than is wanted to pass `head_m`."""
+        if miles <= 0.0:
+            return deck_m  # both at one place, as a scenario may start them: nothing between
         per_deg = 3600.0 / self.layer.step_sec / COARSE
         r0, c0 = (a.lat_deg + 90.0) * per_deg, (a.lon_deg + 180.0) * per_deg
         r1, c1 = (b.lat_deg + 90.0) * per_deg, (b.lon_deg + 180.0) * per_deg

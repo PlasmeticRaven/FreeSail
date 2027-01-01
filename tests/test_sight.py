@@ -205,25 +205,37 @@ def test_where_no_heights_are_built_the_land_hides_nothing():
     assert _seen(north, south, ground=sight.ground_of(whole)) == sight.WHOLE
 
 
+class Quay:
+    """A layer of one cell eight metres over the datum, in open water."""
+
+    step_sec, paths = 3.0, {"a": None}
+
+    def tile(self, ty, tx):
+        a = np.zeros((512, 512), np.uint16)
+        a[100, 100] = 80
+        return a if (ty, tx) == (328, 409) else None
+
+
+def _at(row, col):
+    """The middle of a cell of the quay's tile."""
+    return ((328 * 512 + row + 0.5) / 1200 - 90.0, (409 * 512 + col + 0.5) / 1200 - 180.0)
+
+
 def test_the_cells_the_ships_float_in_are_not_between_them():
     """The heights are of the surface, a quay's with it: a boat's eye two metres up, her place in
     a cell the layer holds, sees a ship in the open water off it."""
+    line = {"eye_m": 2.0, "ground": sight.Ground(Quay()), "head_m": 7.0, "deck_m": 1.0}
+    assert _seen(_at(100, 100), _at(100, 130), **line) == sight.WHOLE
+    assert _seen(_at(100, 90), _at(100, 130), **line) == sight.SHUT_IN  # the quay between
 
-    class Quay:
-        step_sec, paths = 3.0, {"a": None}
 
-        def tile(self, ty, tx):
-            a = np.zeros((512, 512), np.uint16)
-            a[100, 100] = 80  # eight metres
-            return a if (ty, tx) == (328, 409) else None
-
-    def at(row, col):
-        return ((328 * 512 + row + 0.5) / 1200 - 90.0, (409 * 512 + col + 0.5) / 1200 - 180.0)
-
-    ground = sight.Ground(Quay())
-    line = {"eye_m": 2.0, "ground": ground, "head_m": 7.0, "deck_m": 1.0}
-    assert _seen(at(100, 100), at(100, 130), **line) == sight.WHOLE
-    assert _seen(at(100, 90), at(100, 130), **line) == sight.SHUT_IN  # the quay between
+@pytest.mark.parametrize("apart", [0.0, 1e-9, 1e-5])
+@pytest.mark.parametrize("eye_m", [2.0, 24.1])
+def test_two_ships_at_one_place_or_all_but_see_each_other(apart, eye_m):
+    """A shipped scenario starts two ships at one place off low land, the eye over it."""
+    at = _at(100, 103)
+    got = _seen(at, (at[0], at[1] + apart), eye_m=eye_m, ground=sight.Ground(Quay()))
+    assert got == sight.WHOLE
 
 
 def test_truth_7_1157_the_coarse_levels_answer_as_the_ground_walked_whole():
