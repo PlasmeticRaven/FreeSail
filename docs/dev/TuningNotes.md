@@ -50932,3 +50932,31 @@ under seventeen fathoms, and she lets go in four times the water she draws (4.6 
 **Seen in the cruise and not of this mend:** a tack that waits behind the log's heaving is carried
 out after `wear at the hour` has put her on that very tack, and she misses stays by it (115,912 and
 159,482). It is kin to carried fault 618, the trim that waits behind a wear.
+
+## A trim that waited its turn is for the wind she has then (carried fault 618, 1 January 2027)
+
+Yards and sheets ordered while the hands were wearing or tacking her were carried out after it with
+the angles worked out before it. Now the angles are asked again as the work begins
+(`orders/verbs.to_the_wind_now`, in `evolutions/runner._begin`). Each day sailed whole with the
+mend and without, nothing else changed:
+
+| The day | Without | With |
+|---|---|---|
+| The naval cruise, from 115,995 | worn at the chase's end, her sheets trimmed for the wind before: aback 4 times, 9 sails backed, 3 boxings off | none of any |
+| lines; digest | 2303; `dade143655fbc1ed` | 2269; `fec40df3764cc96b` |
+| the Palinure out of sight | 119820 | 118680 |
+| The station's gale, at 52,660 | boxed off and sharp up, six yards braced square | 49 to 54 degrees |
+| lines; aback | 1752; 70 | 1759; 70 |
+| Port Mahon to Bona | aback at 169,774; let go at 212,820 in 10.1 fathoms | let go at 204,303 in 7.5 |
+| Out of Falmouth (truth 7-621's game), seeds 11, 23, 31 and 42 | | the same to the place |
+| the same, seed 7 | stands east after 1 h 10 min | after 1 h 40 min, by the chance of a tack |
+
+**Bona's floor moves again, 10 fathoms to 7, and should be looked at.** Her book orders the anchor
+by account under four tenths of a mile from the road with a cast under seventeen fathoms, and asks
+no depth beyond that; its own note, from Berard 1837, p. 131, has the roads in fourteen, and the
+chart has seven at the road's mark. She comes in by another track and is ordered by the cast of
+thirteen (eleven and three quarters before); in the seven minutes the work takes her she runs six
+hundred metres over ground that rises five fathoms, where on the old track it rose two. She lies in
+seven and a half, 2.3 cables from the mark, where she lay in ten, 2.1 cables from it: three times
+the water she draws, and never aground. It is the book's order on that ground, and no fault of her
+coming sooner; an order given farther off would put her in Berard's fourteen.
