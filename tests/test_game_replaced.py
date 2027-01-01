@@ -875,6 +875,80 @@ def test_a_leaving_said_again_after_a_no_puts_no_question(s):
     assert not harness_mod.seating(s.g.world, "captain", WEIGHTS).ask_again
 
 
+DRILL = (
+    ("library", {"topic": "primer 6", "section": "watches"}),
+    ("journal", {"note": "The drill: a line in the journal."}),
+    ("stand_by", {"until": "eight bells"}),
+)
+
+
+@pytest.mark.parametrize("answer", ["Yes.", "No."])
+@pytest.mark.parametrize("when", ["at one tick", "a minute apart", "with the question open"])
+@pytest.mark.parametrize("first", ["the officer's", "the captain's"])
+def test_one_answer_is_for_every_leaving_said_before_it(s, tmp_path, first, when, answer):
+    """The door's reader (carried faults 627 and 634): a model of two stations left both, and was
+    asked once. Its yes met an error, its no was not held to: the answer was written beside one."""
+    captain = _asked_for(s.g, "captain")
+    assert captain.phase == remote.STATION
+    chats = [s.b, captain] if first == "the officer's" else [captain, s.b]
+    at = (OFFICER, "captain") if first == "the officer's" else ("captain", OFFICER)
+    chats[0].serve(*WAYS["opt_out"])
+    if when == "at one tick":
+        chats[1].serve(*WAYS["opt_out"])
+    elif when == "a minute apart":
+        s.g.driver.tick(60)
+        chats[1].serve(*WAYS["opt_out"])
+    client = GameClient("http://localhost:8000", at[0], http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None)
+    b.serve("state", {})
+    assert b.phase == remote.CONSENT
+    if when == "with the question open":
+        s.g.driver.tick(60)
+        chats[1].serve(*WAYS["opt_out"])
+    b.serve("answer", {"text": answer})
+    for call in DRILL:
+        if b.phase == remote.CONSENT:
+            b.serve(*call)
+    assert (b.phase == remote.STATION) is (answer == "Yes.")
+    for name in (at[1], at[0], at[1]):  # not asked again, at either
+        assert not harness_mod.seating(s.g.world, name, WEIGHTS).ask_again
+        if answer == "No.":
+            assert _met(s.g, name) not in (remote.CONSENT, remote.STATION)
+    if answer == "Yes.":
+        assert _met(s.g, at[1]) == remote.STATION
+    path = tmp_path / "answered.json"
+    replay.save_to_file(s.g.world, path)
+    for road in ("BY_TRANSCRIPT", "BY_ACTS"):
+        w = replay.replay(replay.load_file(path), ship_factory, road=getattr(replay, road))
+        assert w.log.digest() == s.g.world.log.digest(), road
+        for name in at:
+            assert w.agents[name].agent.leavings == s.g.world.agents[name].agent.leavings, road
+
+
+@pytest.mark.parametrize("where", ["the station it left", "another that it holds"])
+def test_a_leaving_said_while_the_drill_goes_on_is_after_the_yes(s, where):
+    """The yes is said and the drill is not over, and another chat of the model's says that it
+    leaves: that word is after the yes, which seats nobody, and the model is told so and asked."""
+    captain = _asked_for(s.g, "captain")
+    other = s.b if where == "the station it left" else captain
+    s.b.serve(*WAYS["opt_out"])
+    client = GameClient("http://localhost:8000", OFFICER, http=s.g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, tell_owner=lambda text: None, ask_again=True)
+    b.serve("state", {})
+    b.serve("answer", {"text": "Yes."})
+    assert b.phase == remote.CONSENT  # the drill
+    said = other.serve(*WAYS["opt_out"])
+    if where == "the station it left":
+        assert AGAIN_KEPT in said and KEPT in other.serve(*WAYS["opt_out"])
+    for call in DRILL:
+        told = b.serve(*call)
+    assert b.phase == M.STOPPED and s.h.agent.released
+    assert "left this game by its own word, and the consent question is put again" in told
+    assert _met(s.g, OFFICER) == remote.CONSENT
+    assert _asked_for(s.g, OFFICER).phase == remote.STATION
+    assert not harness_mod.seating(s.g.world, OFFICER, WEIGHTS).ask_again
+
+
 def test_a_leaving_after_a_yes_that_the_owner_asked_for_is_a_new_one(s):
     """Answered with a no, which is kept beside the leaving; then the owner asks again, and it is
     a yes, on record and beside no leaving. What is said after it is a new leaving all the same."""

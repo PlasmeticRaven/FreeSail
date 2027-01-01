@@ -525,8 +525,12 @@ def run_interactive(
             left = again.left_harness or (
                 world.agents.get(again.left_at) if world is not None else None
             )
+            verdict = asked.verdict if asked is not None else ""
+            said = {} if world is None else harness_mod.unanswered(world, identity)
             if left is not None:
-                left.door_act("asked", identity, asked.verdict if asked is not None else "")
+                left.door_act("asked", identity, verdict)
+            if world is not None:  # and of any other station it left: one answer is for all
+                harness_mod.answer_leavings(world, identity, verdict, said)
         if record is None:
             return EXIT_NO_CONSENT
     else:

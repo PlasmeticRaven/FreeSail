@@ -465,6 +465,9 @@ class Seat:
     # the launch a player began from the harbour through a command-line agent (package
     # 148): the seating is that one session's, found again by this key and by nothing else
     harbour_mcp: str = ""
+    # its yes in the consent conversation, and the leavings it is for (`harness.unanswered`): what
+    # is said after it, while the drill goes on or the owner has the word, is a new leaving (627)
+    yes_for: tuple[Any, dict[int, int]] | None = None
     # its consent conversation was closed with no answer taken (its director's seat given up):
     # no record was written, and the door is to say nothing of one
     no_answer_taken: bool = False
@@ -2082,7 +2085,9 @@ class Desk:
         assert h is not None
         if h.agent.released:
             yes = self._yes_on_record(h.model_name)
-            return h.heard_after_release(reply, h.model_name, yes) or self.released_words(seat)
+            since = self._said_yes_since(h)
+            heard = h.heard_after_release(reply, h.model_name, yes, since)
+            return heard or self.released_words(seat)
         return str(self._stopped_reply(seat, reply, "")["words"])
 
     def _yes_on_record(self, model_name: str) -> bool:
@@ -2218,6 +2223,7 @@ class Desk:
                 return {"out_of_turn": True}
             return self._no_turn_at_consent(conv)
         conv.deliver(reply)
+        self._yes_is_for(seat)
         if conv.outcome is not None:
             self._after_consent(seat)
         elif conv.after_answer:
@@ -2231,6 +2237,26 @@ class Desk:
                 f"{conv.model_words}"
             )
         return {}
+
+    def _yes_is_for(self, seat: Seat) -> None:
+        """The leavings that the model's yes is for, as it is said."""
+        said = seat.conv.pending if seat.conv is not None else None
+        if said is None or said[0] != consent.YES:
+            seat.yes_for = None
+        elif seat.world is not None and (seat.yes_for is None or seat.yes_for[0] is not said):
+            seat.yes_for = said, harness_mod.unanswered(seat.world, seat.model_name)
+
+    def _said_yes_since(self, h: Any) -> bool:
+        """Whether the model of a station let go has said yes since it left it, to a question whose
+        conversation is not over."""
+        now = harness_mod.unanswered(h.world, h.model_name).get(id(h))
+        return now is not None and any(
+            s.phase == CONSENT
+            and s.model_name == h.model_name
+            and s.yes_for is not None
+            and s.yes_for[1].get(id(h)) == now
+            for s in self.seats.values()
+        )
 
     def _after_consent(self, seat: Seat) -> None:
         conv = seat.conv
@@ -2268,6 +2294,12 @@ class Desk:
             seat.archive.append(Turn(DATA, {"reason": "the answer is recorded", "notices": [told]}))
         seat.words = words
         seat.record = rec
+        answered: list[Any] = []
+        said: dict[int, int] = {}
+        if seat.yes_for is not None and rec.verdict == consent.YES:
+            said = seat.yes_for[1]
+        elif seat.world is not None and not conv.drill_only:
+            said = harness_mod.unanswered(seat.world, seat.model_name)
         if seat.left_at:
             # the question was put again after an opt-out (package 37g, item 13): the
             # answer is kept beside the leaving, so that a no is held to and the question
@@ -2275,26 +2307,32 @@ class Desk:
             left = seat.left_harness  # on whichever hull it was (package 117)
             if left is None and seat.world is not None:
                 left = seat.world.agents.get(seat.left_at)
-            if left is not None:
+            n = said.get(id(left))
+            now = harness_mod.unanswered(seat.world, seat.model_name).get(id(left))
+            if left is not None and n == now:  # (else it left there again after its yes)
                 left.door_act("asked", seat.model_name, rec.verdict)
-                if rec.verdict == consent.YES and isinstance(left, Harness):
-                    self._answered_yes |= {mark for mark in [_last_left(left)] if mark}
+                answered.append(left)
             seat.left_at, seat.left_harness = "", None
+        if seat.world is not None:
+            who = seat.model_name
+            answered += harness_mod.answer_leavings(seat.world, who, rec.verdict, said)
+        if rec.verdict == consent.YES:
+            marks = (_last_left(h) for h in answered if isinstance(h, Harness))
+            self._answered_yes |= {mark for mark in marks if mark}
         if ok and seat.world is not None:
             # the game's one rule once more before a seat is taken: a yes in a second
             # conversation opened before this model left the game for good elsewhere
             # seats nobody
             rule = harness_mod.seating(seat.world, seat.station, seat.model_name)
-            if not rule.ok:
-                ok, words = False, rule.why
-                self.say(f"FreeSail: {rule.why}")
+            if not rule.ok or rule.ask_again:  # (or left another by its own word, after its yes)
+                why = rule.why or harness_mod.asked_first_words(seat.model_name, rule)
+                ok, words = False, why
+                self.say(f"FreeSail: {why}")
                 seat.words = words
                 # the reason is given to the model too, in the answer's own result (the
                 # door's reader, on 5e3f52d2: the bridge's last sentence pointed to "the
                 # reason given above" and none was above it)
-                seat.archive.append(
-                    Turn(DATA, {"reason": "no station is taken", "notices": [rule.why]})
-                )
+                seat.archive.append(Turn(DATA, {"reason": "no station is taken", "notices": [why]}))
         if ok and seat.parent is not None and seat.harbour_mcp:
             # and the seat this session was started for is still the one held: its yes is
             # on record as its own answer, and admits it to no other seat
@@ -2331,7 +2369,8 @@ class Desk:
             # the token or opt_out sent after the release is heard all the same, by the
             # identity that held the station (package 117; `Harness.heard_after_release`)
             yes = self._yes_on_record(seat.model_name)
-            heard = h.heard_after_release(reply, seat.model_name, yes)
+            since = self._said_yes_since(h)
+            heard = h.heard_after_release(reply, seat.model_name, yes, since)
             if heard is not None:
                 return {"out_of_turn": True, "words": heard}
             return {"words": self.released_words(seat)}
