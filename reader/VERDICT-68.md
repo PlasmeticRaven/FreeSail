@@ -25,7 +25,7 @@ The report says that what stands behind a hill is hidden by the drawing. By day 
 ## The look
 - **The made rises are the ugly thing:** a smooth pale dome under St Martin's daymark, the mill on Peninnis, the Needles light and Dover castle, in another colour than the land beside it (Galeras too). Of the 281 things I counted, 48 stand on one, the highest over 100 m. The land's own colour and a rougher shape would mend most of it.
 - **Rocks under the land:** eleven of the same 281 stand lower than the stand-in land drawn over them (le Grand Jardin, le Coq, the Cardinals, the Penmarch rocks), so the lookout has a rock and the picture flat ground.
-- The rest I like: the Eddystone, the Casquets, the light vessels, the rocks and la Conchée are in scale from a deck, and nothing floats.
+- The rest I like: the Eddystone, the Casquets, the light vessels, the rocks and la Conchée are in scale from a deck, and nothing floats (wrong of Dover: VERDICT-69).
 
 ## Did it break the view (TRIED at the live page)
 No. From dusk to dark off the Lizard, into the launch and back, the lights stay where they should in her own axes, the coast is asked as before, and no error. 8 to 12 ms a frame here with the lights in sight.
