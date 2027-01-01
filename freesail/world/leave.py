@@ -399,12 +399,21 @@ _SOUNDINGS = re.compile(
 )
 
 
+# "lay her aboard: the brig", as the order itself is written: the sail is the order's, and was cut
+# from it at the colon, so that the officer had no leave for the very words he was told
+_WHOM_TO_BOARD = re.compile(
+    r"\b(aboard|alongside):\s+(?=(?:the|our)\s)(?![^.;:!?]*\b(?:is|are|was|has|have|will|serves)\b)",
+    re.I,
+)
+
+
 def _as_orders(words: str) -> str:
     """His words with the orders put the other way about, or by a name, as the grammar has them."""
     words = _MAY_BE_DONE.sub(
         lambda m: f"{m['head']}{_DONE[m['done'].lower()]} {m['thing']}",
         words.replace("\u2019", "'"),
     )
+    words = _WHOM_TO_BOARD.sub(r"\1 ", words)
     return _SOUNDINGS.sub(lambda m: f"{m['head']}heave the lead", words)
 
 
@@ -1211,6 +1220,105 @@ def thinks_better(ship: Any, vocab: Any, words: str) -> bool:
     return _FORBIDS_IT.match(said) is not None and not _names_an_order(ship, vocab, said)
 
 
+# A captain's whole "no" to what he was asked: the clause at the head of his words, and nothing
+# in it but the no
+_NO = (
+    r"(?:no|nay|never|not now|not (?:just )?yet|not on any account|on no account|by no means|"
+    r"certainly not|wait|hold on|hold hard|avast|stop|(?:do not|don t)(?: do)?(?: (?:it|so|that))?|"
+    r"you (?:may|must|shall) not|i think not|i forbid it)"
+)
+_COURTEOUS = (
+    r"(?:but|and|sir|mr \w+|please|if you please|thank you|i am afraid|stay|on second thoughts?)"
+)
+_PLAIN_NO = re.compile(rf"^(?:{_COURTEOUS} )*{_NO}(?: (?:{_NO}|{_COURTEOUS}))*$")
+# ...and a forbidding that names the order, and hangs on nothing
+_FORBIDS_THIS = re.compile(
+    r"^(?:(?:but|and|aye|no|sir|mr \w+) )*(?:do not|don t|never|i forbid you to|"
+    r"you (?:may|must|shall) not|you are not to) (?P<order>.+?)(?: (?:now|yet|please|sir|mr \w+))*$"
+)
+
+
+def is_plain_no(words: str) -> bool:
+    return (
+        _PLAIN_NO.match(_norm(re.split(r"[.,;:!?]", str(words).strip(), maxsplit=1)[0])) is not None
+    )
+
+
+@_remembered
+def forbidden_in(ship: Any, vocab: Any, words: str) -> list[str]:
+    """The orders his words forbid outright: "do not tack ship"; not one with a time or a case."""
+    found = []
+    for clause in re.split(r"[.;:!?]+|,(?!\d)", str(words).lower()):
+        said = _FORBIDS_THIS.match(_norm(clause))
+        if said is not None and _read(ship, vocab, said["order"]) is not None:
+            if _ON_TERMS.search(said["order"]) is None:
+                found.append(said["order"])
+    return found
+
+
+@_remembered
+def orders_asked(ship: Any, vocab: Any, words: str) -> list[str]:
+    """Every order that an asking names, where a yes would not say which: a no is to them all."""
+    if not asks_any(words):
+        return []
+    parts = re.split(r"[.;:!?,]+|\b(?:or|and|then)\b", str(words).lower())
+    return list(dict.fromkeys(x for x in (named_in(ship, vocab, p) for p in parts) if x))
+
+
+# Orders by several names that do one thing to the ship, or are ways of doing it: a no to one is a
+# no to all (the officer's reader, 1 January 2027: "may I come to an anchor?", "no", and "let go the
+# best bower" went). What is apart is not here: to tack and to wear, a course by one order of the
+# helm and by another, to reef and to take in, to clear for action and to beat to quarters
+_ONE_BY_ANY_NAME = (
+    frozenset({"come to an anchor", "let go the anchor"}),
+    frozenset({"weigh", "get under way"}),
+    frozenset({"tack ship", "put her about"}),
+    frozenset({"wear ship", "wear short round", "box haul"}),
+    frozenset({"heave to", "lie a try"}),
+    frozenset({"strike the colours", "haul down the colours"}),
+    _GUNS | {"engage"},
+)
+# ...and those where it is one thing only of the same sail or spar
+_ONE_OF_THE_SAME = (
+    frozenset({"take in", "furl"}),
+    frozenset({"set", "sheet home"}),
+    frozenset({"cut away", "cut away the mast"}),
+)
+
+
+def _heaves_to(ship: Any, order: Any, text: str) -> bool:
+    """The main topsail to the mast is the heaving to of her."""
+    return order.verb == "back" and any(p.startswith("main.topsail") for p in _parts(ship, text))
+
+
+@_remembered
+def calls_the_captain(ship: Any, vocab: Any, text: str) -> bool:
+    """Whether an order is the calling of the captain, by any of its names."""
+    order = _read(ship, vocab, text)
+    return order is not None and order.verb == "call the captain"
+
+
+@_remembered
+def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
+    """Whether an order is the one he said no to, or has to do with a sail or a line of it."""
+    told, order = _read(ship, vocab, no), _read(ship, vocab, text)
+    if told is None or order is None:
+        return f"{_folded(_plain(text))} ".startswith(f"{_folded(_plain(no))} ")
+    verbs = {
+        "heave to" if _heaves_to(ship, o, t) else o.verb for o, t in ((told, no), (order, text))
+    }
+    of_one = bool(_gear(ship, text) & _gear(ship, no))
+    if order.verb == "make all sail" and told.verb in ("set", "sheet home"):
+        return True  # it sets every sail she has, and that one with them
+    if len(verbs) == 2 or (len(verbs) == 1 and told.verb != order.verb):
+        return any(verbs <= g for g in _ONE_BY_ANY_NAME) or (
+            of_one and any(verbs <= g for g in _ONE_OF_THE_SAME)
+        )
+    if not _same(_on_the_tack_told(order, told), told):
+        return False
+    return _one_thing(ship, order, told) or of_one
+
+
 @_remembered
 def asks_any(words: str) -> bool:
     """Whether a station's words to the captain ask leave for something, be it one order or not."""
@@ -1443,6 +1551,43 @@ def _begins(ship: Any, text: str, order: Any, told_text: str, told: Any, rest: s
     return None in keys or keys[0][0] == keys[1][0]
 
 
+# the orders that lay the guns or the boarders on a sail, and may ask in their turn which sail is
+# meant, or to which side
+_OF_A_SAIL = frozenset({"engage", "lay her aboard"})
+_WHERE_SHE_IS = ("quarter", "bearing_deg", "distance_m", "ward", "rank")
+
+
+def _the_same_sail_said_more_fully(ship: Any, order: Any, told: Any) -> bool:
+    """Whether an order of the guns or the boarders is the one told, with more said of it: the side,
+    her colours, where she lies. "Engage the frigate" is answered by "to which side?", and the
+    officer told it had no leave to say (carried fault 587). All that the captain said stays said:
+    another kind, side or place is another order, and so is one that leaves any of them out."""
+    from freesail.orders import OrderError, gunnery
+    from freesail.world.lookout import read_sail_words
+
+    if order.verb not in _OF_A_SAIL or not told.object:
+        return False
+    try:
+        (side, more), (side_told, whom) = (
+            gunnery._side_of(str(o.object or "")) for o in (order, told)
+        )
+    except OrderError:
+        return False
+    if side_told is not None and side != side_told:
+        return False
+    if gunnery.names_nobody(more):
+        return order.verb == "engage" and gunnery.her_is(ship, whom)
+    his, hers = read_sail_words(more), read_sail_words(whom)
+    if his is None or hers is None or gunnery.names_nobody(whom):
+        return False
+    if "our" in _norm(more).split() and "our" not in _norm(whom).split():
+        return False  # one of our own is never what "the frigate" left open
+    if any(getattr(hers, k, None) not in (None, getattr(his, k, None)) for k in _WHERE_SHE_IS):
+        return False
+    kind = frozenset(hers.kind or _norm(whom).removeprefix("the ").split())
+    return kind <= frozenset(his.kind) | frozenset(_norm(more).split())
+
+
 @_remembered
 def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
     """Whether an order is one that stands by the captain's word: the same order, of the same thing
@@ -1466,6 +1611,8 @@ def covers(ship: Any, vocab: Any, stands: Any, text: str, order: Any) -> bool:
         if asked & frozenset(less):
             continue
         if _one_thing(ship, order, told) or _begins(ship, text, order, told_text, told, rest):
+            return True
+        if not rest and _the_same_sail_said_more_fully(ship, order, told):
             return True
         if told.verb == "fire" and not told.object and not rest:
             return True  # "you may fire", and he sends a shot across her bows

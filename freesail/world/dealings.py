@@ -2802,6 +2802,7 @@ class Dealings:
         """Start the boat's evolution (`data/evolutions/send_boat.yaml`) on its errand; `of`, the
         ship each of `people` is of, where a visitor may be among them."""
         from freesail.orders.errors import OrderError
+        from freesail.world.boats import refuse_the_sea
 
         world = self.world
         boat = self.boat_spec()
@@ -2815,6 +2816,7 @@ class Dealings:
             raise OrderError(f"{head} is lost: {why}; a new one is the yard's.")
         if self.boat.away:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
+        refuse_the_sea(world, world.own, boat, errand=True)
         runner = world.ship.extra.get("evolutions")
         if runner is None:
             raise OrderError("There is no one to man the boat: no evolution runner is fitted.")
@@ -3381,6 +3383,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
+        from freesail.world.boats import refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3396,6 +3399,7 @@ class Dealings:
         her = _named(world, target, said)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
+        refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
         if nm > BOAT_BETWEEN_NM and not by_the_director:
