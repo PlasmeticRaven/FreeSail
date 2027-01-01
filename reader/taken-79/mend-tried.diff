@@ -1,0 +1,32 @@
+diff --git a/freesail/agents/harness.py b/freesail/agents/harness.py
+index 16a170ff9..3ed1230ab 100644
+--- a/freesail/agents/harness.py
++++ b/freesail/agents/harness.py
+@@ -1190,6 +1190,8 @@ class Harness:
+         if cap is None:
+             return
+         a = self.agent
++        if a.released and (self.world.agents or {}).get(self.station.name) not in (None, self):
++            return  # let go, and another holds her captain's station since (carried fault 504)
+         cap.seated = not a.released
+         cap.stand_in = bool(cap.seated and not a.deck)
+         told = cap.her_captain_is_back()
+diff --git a/freesail/core/acts.py b/freesail/core/acts.py
+index 1d4226a2f..4b9e52ebc 100644
+--- a/freesail/core/acts.py
++++ b/freesail/core/acts.py
+@@ -552,9 +552,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
+             return fn(self, *args, **kwargs)
+         world = self.world
+         frames = _frames(world)
+-        if frames is None or self.conversation or world.agents.get(self.station.name) is not self:
++        name = self.station.name
++        if world.agents.get(name) is not self:  # kept beside the one that has it since, or gone
++            name = next((k for k, h in world.agents.items() if h is self), "")
++        if frames is None or self.conversation or not name:
+             return fn(self, *args, **kwargs)
+-        frames.append(_Frame(self.station.name, True))
++        frames.append(_Frame(name, True))
+         try:
+             if self._acts_last is None:
+                 _seated(world, self)
