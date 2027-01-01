@@ -257,6 +257,8 @@ def _boat_to_ship(
     name = m.group("ship").strip()
     if a_marks_name(world, name):
         return None
+    said = " ".join(f"{phrase} {rest}".lower().split())
+    ashore = said.startswith(("send the boat ashore", "send a boat ashore"))
     known = sail_known_as(world, name)
     if known is None:
         known = _one_sail_meant(world, name)
@@ -267,7 +269,8 @@ def _boat_to_ship(
         target = hull_named(world, str(known.id) if known is not None else name, make=False)
     except WorldOrderError as e:
         if "no hull of her own yet" not in str(e):
-            _no_such_ship(world, name)
+            if not ashore:
+                _no_such_ship(world, name)  # (`ashore` is the shore's, whatever follows)
             return None
         from freesail import units
         from freesail.world.geo import bearing_and_distance, distance_words
@@ -276,7 +279,8 @@ def _boat_to_ship(
         vessel = vessel_sent_to(world, name)
         here = getattr(world, "position", None)
         if vessel is None or here is None:
-            _no_such_ship(world, name)
+            if not ashore:
+                _no_such_ship(world, name)  # (`ashore` is the shore's, whatever follows)
             return None
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
