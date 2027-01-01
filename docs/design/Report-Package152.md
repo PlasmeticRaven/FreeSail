@@ -644,8 +644,6 @@ The first and the last answer are new, and ruled in by the lead (1 January 2027)
 
 **Consent** (ruled by the lead, 1 January 2027). What is held over is the captain's word to that model at that station. A consent that stands does not undo it: the same yes, or a newer one with its drill passed, given elsewhere since. One asked afresh at this seating does: the record gone, a yes without its drill, a no, or the owner asking again. Both are held by tests.
 
-**A save made by debcf0115 itself,** an earlier commit of this work, holds the first layout, and *I have the deck* fails on it with an error. That build was never on the trunk, so no such save can exist outside a machine on which it was tried for reading. Nothing is built for it.
-
 **Carried fault 563, older than this work, found on the way and mended above it.** A save written inside a stand-down, as the harbour's end writes it, holds the station's new state; the checkpoint beside it did not have that state journaled, and the first tick did it. An order given in the opened game before its first tick stood ahead of it, so a replay by the acts answered it as if the station were still held: another line in the log. Now the state is journaled as the checkpoint is opened (`acts.settle`), where the first tick would have put it. The test of the captain's taking back holds all three roads, at once and a tick after. A checkpoint is still written as it was.
 
 **What each replay does.** By the checkpoint, it is there as it was. By the transcript, the act of the closing is made again and keeps the same things anew, and the act of the seating gives them back. By the acts, both are in the station's journaled state. A test saves such a game after the seating, opens it by all three roads, and finds one log and the same things held.
@@ -724,7 +722,11 @@ The API's door and the local runner: stopped from the harbour or with the game, 
 | Any door that asks for a station then | a station in the empty World | *No game is in play: the harbour's game was ended. When a game is begun, ask again.* |
 | The same before the harbour's first game | a station in the empty World | *No game is in play: the harbour has begun none yet. When a game is begun, ask again.* |
 
-The bridge is not stopped by it: its next call asks again, and has the station and its brief once a game is begun. The API's door and the runner end with the words, as with any refusal.
+The bridge is not stopped by it: its next call asks again, and has the station and its brief once a game is begun. A word to leave said in between ends the session, and asks for no station. The API's door and the runner end with the words, as with any refusal.
+
+**A leaving said as the game is replaced** (the officer's reader; a must by the lead, 1 January 2027). `stand_down` sent then was not run: the bridge asked for the station in the new game, and the model was seated there and had to say it again. Now it ends the session as `opt_out` did, by the tool or the token: *No station is held in this session: ..., so there was nothing to leave.* No station is asked for after it. **What a leaving for good does then:** the same, and it is written in neither game. The old one is over and no call reaches it; so a save of it made before, if it is opened, still has the model at its station, as one made before any leaving has. In the new game the model had no seat to leave, and its yes on record stands.
+
+**A save made by debcf0115 itself,** the first commit of this work that was named, holds another layout, and the captain's words at the empty station fail on it with an error, by the checkpoint and the acts. That build was never on the trunk, so no such save exists but where that commit was tried. Nothing is built for it.
 
 **A word said in the first game after its last save** is neither saved nor lost by this mend: it stays in that game's journal and goes with that game, as it did. Whether the owner is asked first is `Driver.unsaved`'s to say, which is not touched here.
 

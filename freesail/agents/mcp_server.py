@@ -930,6 +930,7 @@ class Bridge:
         # the words put before the first result after a reconnection the game took for a
         # cut call (package 68, R-25): the brief is not sent again
         self._reconnected = ""
+        self._game_over = ""  # its game was ended, in words, until it has a station again
         # the word of the brief this model was last given, which ends it; whether the game has
         # asked this program for it, and whether the model has been asked (package 152)
         self._word = ""
@@ -1431,6 +1432,7 @@ class Bridge:
                 return e.words
             return f"The game could not be reached, so nothing was run. {e.words}"
         self.ask_again = False
+        self._game_over = ""
         self.phase = str(a.get("phase"))
         self._take(a)
         shorter = self._hold_under(a.get("client_cut"))
@@ -1831,6 +1833,13 @@ class Bridge:
     ) -> tuple[str, bool]:
         """The call's result, and whether it brought the model anything the game sent
         (a turn, a tool's result), which a cut-off call must not lose."""
+        if self._game_over and self.phase is None and self._leaves(name, args):
+            # its game was ended and it has no station since: its word to leave asks for none
+            self.phase = STOPPED
+            self.stopped_words = (
+                f"No station is held in this session: {self._game_over}, so there was nothing to "
+                "leave."
+            )
         words = self.contact(client)
         if words:
             return self._for_good_after_stop(name, args) or words, True
@@ -1838,6 +1847,11 @@ class Bridge:
         if self._reconnected:
             text, self._reconnected = f"{self._reconnected}\n\n{text}", ""
         return text, brought
+
+    def _leaves(self, name: str, args: dict[str, Any]) -> bool:
+        """Whether a call is the model's word to leave: by the tools for it, or the token."""
+        call = Reply(calls=(ToolCall(name, args),), raw=_raw_of(name, args))
+        return name in ("opt_out", "stand_down") or opt_out_in(call) is not None
 
     def _for_good_after_stop(self, name: str, args: dict[str, Any]) -> str | None:
         """A leaving for good sent after this session's consent conversation has closed
@@ -2043,16 +2057,18 @@ class Bridge:
             "another game was started in its place)"
         )
         if ended:
-            gone = "the game its station was in has been ended, and no game is in play"
-        if leaving or name == "opt_out":
+            gone = "the game its station was in has been ended"
+        if leaving or name in ("opt_out", "stand_down"):
             self.phase = STOPPED
             self.stopped_words = (
                 f"No station is held in this session: {gone}, so there was nothing to leave."
             )
             return self.stopped_words
         if ended:
+            self._game_over = gone
             return (
-                f"{what}: {gone}. When a game is begun, your next call asks for the station again."
+                f"{what}: {gone}, and no game is in play. When a game is begun, your next call "
+                "asks for the station again."
             )
         words = self.contact(self.client)
         if words:
