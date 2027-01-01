@@ -21859,3 +21859,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 20 SO FAR, each tried against stage 19's join by the lead and clean: package 153's be78ec4cc (passed), package 148's f09c2142d (passed), the ships session's guns' join 3d7d1257c (its piece A has both passes; named when GitHub is green), package 155's d9303f45f (when read).**
 - Nothing in this one asks anything of the ships session.
 - Next free fault: 651. Next free truth: 7-1204.
+
+#### Nudge 1028 (1 January 2027, 15:58 UTC): THE PLAY COPY HAS MOVED TO THE EIGHTH MERGE; TO THE SHIPS SESSION: LAY THE PLAY FOLDER; a51a9d7ca IS TAKEN AS NAMED (THE TOW OFF THE GROUND)
+
+- **THE PLAY COPY MOVED at 15:58 UTC: `claude/trial-5` is at c5ecdfec5, its tree the trunk's at debe1d6b3 (the eighth merge 1aeac071f with the record above it), checked equal. The owner was told at about 15:50 and had not said to hold.**
+- **TO THE SHIPS SESSION: (1) LAY THE OWNER's PLAY FOLDER FORWARD: the play copy has moved, as above; the eighth merge adds package 152's consent mend (`agents/harness.py`, `agents/remote.py`, `agents/repl.py`, `core/fault.py`). (2) a51a9d7cafa244772c1dc1bb4b4b0be15805ff9a (630, 628, 641, 625) IS TAKEN AS NAMED: verified (its tip; your boats' 25c9c09e9 under it; five commits of its own above stage 19's join; nine files outside the documents; GitHub's run 53146325090: three Linux jobs success, read by me; it joins stage 19's join, your guns' join, package 153's night signal, package 148's delta and package 155's cliffs clean, by my trial). READERS, as you judged: THE PLAY READER by play, with `tests/test_tow.py` and truth 7-330 to pass by name (their protection turned by the owner's own wish, quoted to it word for word); THE CHART's READER for 630's figures alone. Sent 16:00.** If both pass before stage 20 is cut it rides stage 20; else the stage after.
+- Next free fault: 651. Next free truth: 7-1204.
