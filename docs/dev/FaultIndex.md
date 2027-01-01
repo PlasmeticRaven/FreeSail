@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 68 | 78 | 51 | 36 | 134 |  | 367 |
+| OPEN | 79 | 78 | 51 | 35 | 134 |  | 377 |
 | IN HAND | 41 | 5 |  | 1 | 1 | 2 | 50 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 1 | 2 |  | 1 | 1 | 2 | 7 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 135 | 85 | 51 | 39 | 136 | 115 | 561 |
+| **All** | 146 | 85 | 51 | 38 | 136 | 115 | 571 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -369,7 +369,7 @@
 | 330 | directions past Blackstone strand her | IN HAND: built at bb1a8c82 on its branch, not merged | package 134 | none given |  | inferred |
 | 331 | aground, told she will float | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 332 | "full and by" orders all alike | OPEN: waits for the owner | nobody | 8d | RULED as proposed | entry says |
-| 333 | others' smoke moves with roll | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
+| 333 | others' smoke moves with roll | OPEN | the ships session (with the picture's roll) | 8b | met again by the owner, 31 December; moved up by the lead | entry says |
 | 334 | recoil and flash out of step | OPEN | the view's builder | beside the gates | RULED as proposed | entry says |
 | 335 | two anchors down, neither weighs | OPEN | nobody | 8c | RULED as proposed | entry says |
 | 336 | pilot leaves wrongly or never | OPEN | nobody | later | RULED, the lead's own: the world that moves and the career, with the pilots (the drafter: cannot tell) | entry says |
@@ -598,6 +598,16 @@
 | 559 | by night a ship with no lantern is not read beyond a mile though her signal lights are up: a consort's answer does not reach us | OPEN | the ships session (after the night signals) | 8b |  | entry says (numbered by the lead, 31 December; the officer's reader, VERDICT-51, played) |
 | 560 | on Windows a console's window closed ends the program at once: nothing saved, no last word | OPEN | the ships session (after its seven) | 8b |  | entry says (numbered by the lead, 31 December; the ships session, tried on the owner's system) |
 | 561 | one of ours aboard another ship when she founders: nothing said, "aboard another ship" for good, a boat said to fetch him | OPEN | package 151 (after group 1's successor; with S-D) | 8b |  | entry says (numbered by the lead, 31 December; the play reader, played) |
+| 562 | a test of chance: two hundred random seating words asserted all different (`tests/test_kept_seat.py`) | OPEN | package 148 (with the new year's tests) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, met once) |
+| 563 | a save written inside a stand-down: an order in the opened game's first second replays by the acts with another line | OPEN | package 152 (with its join after the last word) | 8b |  | entry says (numbered by the lead, 1 January; package 152's builder, tried on the trunk) |
+| 564 | an `unseat` given as an input replays by its acts with two lines reversed (the owner's `world: unseat:` too) | OPEN | package 148 (apart if it parts cleanly, else with 519) | 8b |  | entry says (numbered by the lead, 1 January; package 148's builder, tried on the code before its change) |
+| 565 | where the lookout's words for two sail are alike, `engage` takes one and asks nobody: our own consort ten times in ten | OPEN | the ships session (above the glass's successor) | 8b |  | entry says (numbered by the lead, 1 January; the play reader, on both trees) |
+| 566 | Lisbon's pilot's track holds 3.1 m at the datum and dries a cable to one side | OPEN | the chart session | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, by the chart's figures) |
+| 567 | a rules captain told "Land close ahead!" shapes the same course again and stands on | OPEN | package 134 (after 500) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, on the trunk) |
+| 568 | a scenario's pinned fog is gone when the captain goes into the boat, and for every far captain with it | OPEN | package 154 (apart, above the trunk) | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on both trees) |
+| 569 | a rules captain's book is written afresh at every leg, so near a port he never takes a bearing or a fix | OPEN | package 134 (its own small hash, before 500) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, on the trunk) |
+| 570 | the king's ship's, the cruiser's and the commodore's books have no order for pilot water | OPEN | package 134 (after 567) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, by reading and a trial) |
+| 571 | a tack or wear queued for a course still runs when the helm alone can now lay it | OPEN | the chart session (its own hash, apart from case 7) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, in its Falmouth games) |
 
 ## List 1: open, with nobody
 
