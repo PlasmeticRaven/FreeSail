@@ -20616,3 +20616,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Stage 10's six shards and stage 8m's shard 5 are all running** (seen by the lead at 01:57).
 - **For the ships session:** nothing new asked.
 - Next free fault: 572. Next free truth: 7-1188.
+
+#### Nudge 879 (1 January 2027, 02:07 UTC): A SECOND MUST ON PACKAGE 151's STACK (THE DIRECTOR MOVES A HELD PERSON); VERDICT-55 ON `seat again`; TWO MORE OF 151 NAMED; S-B BUILT
+
+- **A must on S-A from the door's reader: the director's line moves a person a model holds, in another ship:** in carried fault 516's entry. With the must on the tow (e701175a) the stack has two; package 151 names all seven again when both successors are merged up (the five, and bf4d69ddd and 73ddef1fd named at 02:04: in 561's entry).
+- **The officer's reader's VERDICT-55 on package 148's df1ed2b95 is pushed (50d8aea15 on `claude/reader-officer-0d08a853`): NOT YET,** its two musts as in fault 526's entry, with two shoulds (the budget line offers a seat already spent; three plants stay green) and a third thing of the owner's purse ruled a must by the lead: a command-line seat never admitted can be started again without end (six orders, seven sessions; no sample spent, each start costing the key its opening): such a seat is started again at most once without the owner, and every start by `seat again` is counted in a line the owner and the director can read. Ruled besides: the hours of a seat are the hours a session of it has run; they do not run while no session is there. The shared core and the grant hold by its word. All of it to package 148 for the one successor.
+- **Package 151's S-B (hands lent, called home, taken off a ship and sent home) is built and not yet gated:** by the lead's rulings of 31 December; four tests by orders, standard case 5 end to end among them (a brig making water, `send the boat to the Nancy for her people`, three loads, her master last, she founders, every one of them aboard us still). Ruled now: hands lent to a ship that then sinks are told to our deck as lost by their number. The primer's sentence for a loan and a turning over is ruled in as the builder drafts it; the owner is told.
+- **For the ships session:** nothing new asked.
+- Next free fault: 572. Next free truth: 7-1188.
