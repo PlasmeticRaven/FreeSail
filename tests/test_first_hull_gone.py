@@ -423,3 +423,59 @@ def test_583_his_second_ship_foundered_under_him_goes_when_he_has_left_her():
     assert str(fly.id) not in w.hulls and B.is_boat(w.own)
     assert players_person(w) is him and str(him.hull) == str(w.own.id)
     assert w.submit("come aboard").kind == "order.rejected"
+
+
+def test_583_a_director_standing_by_until_eight_bells_is_woken_at_them_after_she_is_gone(
+    tmp_path, monkeypatch
+):
+    """The door's reader's must on abb550de2: "the director does not go on if it stands by
+    until a bell": her sample was given in the lost ship's place, but nobody struck that ship's
+    bell any more, and a director standing by "until eight bells" (the tool's default) was
+    woken once by her going down and never again. The half hours are said in her log while a
+    director is seated there: it has a turn at each eight bells after her end, and the game
+    replays to the same log of hers by both roads."""
+    from freesail.agents import Harness, Reply, SamplingPolicy
+    from freesail.agents import director as D
+    from freesail.agents.agent import DIRECTOR, SESSION_DIRECTOR, STATION_FACTORIES
+    from freesail.agents.fake import Fake
+    from freesail.agents.model import ToolCall
+
+    _founders(monkeypatch, at=SUNK)
+    w = hove_to_world()
+    D.set_brief(w, "quiet-passage", source="the test")
+    turns: list[int] = []
+
+    def act(_last, _turns):
+        turns.append(int(w.clock.tick))
+        return Reply(calls=(ToolCall("stand_by", {"until": "eight bells"}),))
+
+    st = STATION_FACTORIES[DIRECTOR](SamplingPolicy.in_lockstep(150), world=w)
+    h = Harness(w, st, Fake([act], loop=True), session_kind=SESSION_DIRECTOR, save=_no_save)
+    h.model_name, h.door = "the fake director", "runner"
+    h.start()
+    w.run(AWAY - w.clock.tick)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(END - w.clock.tick)
+    first = w.first_hull
+    assert gone(first) and not h.agent.released
+    eights: list[int] = []
+    for _ in range(2 * 4 * 60 + 10):  # two watches, by the minute
+        w.run(60)
+        eights = [e.tick for e in first.log if e.kind == "clock.bell" and e.data["bells"] == 8]
+        if len([t for t in eights if t > END]) >= 2:
+            break
+    after = [t for t in eights if t > END]
+    assert len(after) == 2, eights
+    # a turn at each eight bells struck after her end (the stand-by ends on the bell's line)
+    for bell in after:
+        assert any(bell <= t <= bell + 2 for t in turns), (bell, turns)
+    want = [(e.tick, e.kind, e.text) for e in first.log]
+    d = _saved(w)
+    for road in ROADS:
+        copy, _report = _loaded(d, tmp_path, road)
+        assert [(e.tick, e.kind, e.text) for e in copy.first_hull.log] == want, road
+
+
+def _no_save(_world, _why) -> None:
+    return None
