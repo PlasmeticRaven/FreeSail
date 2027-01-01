@@ -107,3 +107,56 @@ Pulling one side alone, to turn her where she lies. The *Entreprenante* and the 
 ### What ran
 
 Not the gate. So far only the tests nearest the change; the counts come with the name. Truths 7-1188, 7-1189 and 7-1190 are written and hold.
+
+## The owner's answer, and the ships' files (2027-01-01, 03:49 UTC)
+
+**Ten ships' files list their sweeps, and every fit of theirs may be had with them or without.** The owner's V-g72: "if we can reasonably show a ship could use sweeps, then it should at least be optional to have them". Nothing of the later thought, sweeps and boats as things acquired, is built.
+
+### What a player does to have them, or to be without
+
+**It is said where the fit is said,** in a scenario's `fit:` and another ship's, and on the harbour's own list, which offers each fit of these ships the other way too:
+
+- `fit: amazon class 1795, with sweeps`: the frigate with her twenty.
+- `fit: carronades, without sweeps`: the cutter with hers left ashore.
+- `fit: with sweeps`: her usual fit, with them.
+
+| | Sweeps | As she usually comes |
+|---|---|---|
+| xebec, brig | 16 of 3 | with them |
+| cutter | 8 of 2 | with them |
+| privateer schooner | 12 of 2 | with them |
+| *Prince de Neufchatel* | 22 of 3 | with them |
+| *Diana* | 14 of 3 | with them |
+| polacre of war | 12 of 3 | with them |
+| guarda-costa tartane | 24 of 1 | with them |
+| lugger | 18 of 1 | with them as a privateer; by choice as a coaster |
+| topsail schooner | 12 of 2 | by choice |
+| frigate | 20 of 4 | by choice |
+| the rest | none | |
+
+**Two things differ from the table above, both by the owner's "optional".** The coasting lugger has hers by choice, because a ship that sails unarmed has no fit to list them; one rule for her and the topsail schooner. The frigate's figures are new: Steel puts a row port "between each port in midships", which I read as ten of the twelve spaces between her thirteen ports, and four men for a longer sweep from a higher side. Both are judgements.
+
+**The files are the tool's.** One table in `tools/gen_ships.py`, read by file name as the lookouts' is, and the xebec's own copy of the note-writer taken out for it. The ten files gain their sweeps' lines and nothing else of theirs moves; the *Diana*'s note, which said none were filed, and the xebec's, which said nothing read hers, are put right. `claude/ships-boat-files` at `58a1918d0` was merged in first, as asked, so **this hash stands on the boats' files too.**
+
+### Played
+
+Each in a flat calm, `sweep her`, twenty minutes, then `beat to quarters`:
+
+| | Knots | Sweeps still manned at quarters |
+|---|---|---|
+| brig | 2.4 | 14 of 16 |
+| cutter | 2.0 | 4 of 8 |
+| lugger, privateer | 2.1 | 6 of 18 |
+| privateer schooner | 1.7 | 6 of 12 |
+| topsail schooner, by choice | 1.7 | 10 of 12 |
+| *Prince de Neufchatel* | 2.5 | 22 of 22 |
+| *Diana* | 2.0 | 14 of 14 |
+| polacre of war | 2.4 | 4 of 12 |
+| guarda-costa tartane | 2.0 | 10 of 24 |
+| frigate, by choice | 2.2 | 10 of 20 |
+
+**A wall did its work.** The page was first served a far ship's sweeps whether they were out or not, and that would have told a brig of war from a merchant brig at three miles. They are served now only while they are out.
+
+### Fault 578
+
+The owner's go is read (nudge 904). It is built on a branch of its own, `claude/pkg-90-light-airs`, **beside A7 and not after it**, since its measuring runs while A7's tests do. Two things are known already. No ship's file holds a polar row and `gen_ships.py` writes none: the game works each out from the file's hull and sails when it loads her, so the rows for the light airs are drawn there, by the same physics, and no ship's file changes. And a brig in four knots of wind on the beam makes 2.16 knots sailed near, 2.26 by the new rows, and 4.47 as the game has her today.

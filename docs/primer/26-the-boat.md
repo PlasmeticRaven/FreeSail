@@ -60,18 +60,32 @@ Becalmed, or in an air too light to steer by, `tow her with the boat` hoists the
 
 ## A ship's sweeps
 
-Some ships carry sweeps of their own: long oars worked from the deck through small ports between the guns, to move her in a calm by her own people and not by her boat. Steel's word for the ports is that through them "the sweeps are worked to row them along in a calm or light wind". Her file says how many she carries and how many men pull each, and each of her fits how many it ships. The xebec carries sixteen, with three men to each. The reading `the sweeps` says how yours are; a ship whose file lists none answers the orders below with *She carries no sweeps.*, and for her the tow is the way.
+Some ships carry sweeps of their own: long oars worked from the deck through small ports between the guns, to move her in a calm by her own people and not by her boat. Steel's word for the ports is that through them "the sweeps are worked to row them along in a calm or light wind". Her file says how many she carries and how many men pull each. The reading `the sweeps` says how yours are.
+
+| Ship | Her sweeps, both sides together | Men to each |
+|---|---|---|
+| Xebec, brig-sloop | 16 | 3 |
+| Cutter | 8 | 2 |
+| Privateer schooner | 12 | 2 |
+| Hermaphrodite brig | 22 | 3 |
+| Corvette | 14 | 3 |
+| Polacre of war | 12 | 3 |
+| Guarda-costa tartane | 24 | 1 |
+| Lugger, as a privateer | 18 | 1 |
+| Lugger as a coaster, topsail schooner, frigate | only if you ask: 18, 12, 20 | 1, 2, 4 |
+
+**You choose when you choose her fit**, in the scenario's `fit` or on the harbour's list: after the fit's name come the words *with sweeps* or *without sweeps*. `fit: amazon class 1795, with sweeps` gives the frigate her twenty, `fit: carronades, without sweeps` leaves the cutter's ashore, and `fit: with sweeps` alone is her usual fit with them. The ships not in the table have none: the razee, the two-deckers and the three-decker were too big to row, and of the merchant brig, the merchant xebec, the bilander, the smack, the trading tartane and the trading polacre nothing found says that they did. A ship without them answers the orders below with *She carries no sweeps.*, and for her the tow is the way.
 
 **In a calm, `sweep her`.** The hands cast the sweeps loose and run them out, in two or three minutes, and pull as soon as they are manned. `out sweeps` (or `man the sweeps`, `ship the sweeps`, `get the sweeps out`) does the same and leaves the men lying on them till you say. Then the words are the boat's: `give way` is the full stroke, `easy all` half of it, `lie on your sweeps` stops her and keeps the men where they are, and `in sweeps` lays them in and gives you your people back. `belay the sweeps` stops the work half done. She is steered as she always is, by `steer` and a course, and in a calm she may be steered anywhere, straight into what air there is too. Her sails may be set or in.
 
-**What she makes, and for how long.** The xebec makes something over two knots with her men fresh, and under two when they have been at it for two hours: they tire as a boat's crew does. When the watch is changed, the men coming on deck take the sweeps and she picks up again. The sweeps are for calms and light airs. With a breeze that sails her faster than she can be pulled the men lie on them, and the ship says so; in a fresh breeze they are refused.
+**What she makes, and for how long.** The xebec makes something over two knots with her men fresh, and the others about the same, and under two when they have been at it for two hours: they tire as a boat's crew does. When the watch is changed, the men coming on deck take the sweeps and she picks up again. The sweeps are for calms and light airs. With a breeze that sails her faster than she can be pulled the men lie on them, and the ship says so; in a fresh breeze they are refused.
 
 **The men are the price.** Forty-eight of the xebec's people are at her sweeps, most of a watch, and while they are there they are not at the sails: an order to set one goes short of hands and says where they are (*Only nine hands to the foresail; the rest are at the sweeps.*), or waits for them. Beat to quarters, and every man who has a gun goes to it; the sweeps keep the hands that the guns can spare, soldiers among them, and the ship tells you how many sweeps are still pulled (*Thirty-four hands go from the sweeps to their guns, and fourteen the guns can spare take their place: eight of her sixteen sweeps manned*). No gun is robbed for a sweep. When the guns are secured, `man the sweeps` fills them again.
 
 **Other ships do the same.** A captain becalmed in a ship with sweeps, bound somewhere or with an enemy in sight, gets them out, and your lookout says of her that she is *pulled by her sweeps*. On 21 July 1801 the British brig *Pasley* fought a Spanish xebec till the wind fell with the firing; the xebec ceased her fire and pulled away with her sweeps, the *Pasley* used hers, and the xebec, "having more sweeps and more men out-pulled the British brig" (James). In the game a privateer may pull down on you in a calm, run out her guns, think better of it and pull away again, and if your ship carries no sweeps you have your guns and your boat.
 
 ```
-# rejected: out sweeps      (the frigate: she carries none)
+# rejected: out sweeps
 ```
 
 ## Aboard another ship

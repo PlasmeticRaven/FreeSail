@@ -50931,3 +50931,13 @@ three knots after twenty minutes and under 0.95 of that before noon.
 | `test_sweeps.py`, the xebec among the committed ships | the same refusal | the sweeps got out | the same |
 | `test_agents.py`, the library's evolutions | 116 | 118 | `out_sweeps.yaml`, `in_sweeps.yaml` |
 | `test_held_work.py`, `SHIP_WORK_FILES` | 27 | 29 | the same two works |
+| `test_sweeps.py`, the ten other ships that list sweeps (V-g72) | "She carries no sweeps." | seven get them out; the lugger, the topsail schooner and the frigate "carries no sweeps as she is now fitted" | their files list them now |
+| `test_probes_90.py`, the files that carry the `sweeps` key | the xebec's alone | eleven | the same |
+| `test_harbour.py`, the cutter's fits offered | `carronades`, `long guns` | those two, each `, without sweeps`, and `unarmed, with sweeps` | the choice is made where a fit is |
+| `test_ships_in_sight.py`, the fields served of another ship | none of sweeps | `sweeps.number`, `.out`, `.manned`, `.stroke`, while they are out | an eye sees them out |
+
+**The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
+table and above the section in their files; the men to a sweep are a judgement in every row, the
+period's running from one to five. With five men to each of her sixteen, the brig makes 2.99 knots
+fresh by the law as it stands, beside Smyth's "Brigs of 386 tons have been swept at 3 knots or more"
+(*The Sailor's Word-Book*, 1867, SWEEPS); no figure was tuned to it.

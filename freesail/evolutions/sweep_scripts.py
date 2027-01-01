@@ -104,11 +104,11 @@ def state_words(ship: Ship) -> str:
         return f"her {carried} sweeps laid in"
     if sweeps.manned <= 0:
         return f"her {carried} sweeps out and nobody at them"
-    men = count_words(men_each(ship))
+    men = "one man" if men_each(ship) == 1 else f"{count_words(men_each(ship))} men"
     if sweeps.manned < sweeps.number:
-        said = f"{count_words(sweeps.manned)} of her {carried} sweeps manned, {men} men to each"
+        said = f"{count_words(sweeps.manned)} of her {carried} sweeps manned, {men} to each"
     else:
-        said = f"her {carried} sweeps out, {men} men to each"
+        said = f"her {carried} sweeps out, {men} to each"
     how = stroke_words(sweeps.stroke).replace("oars", "sweeps")
     tired = f", the men {sweeps.hours:.1f} hours at them" if sweeps.hours >= 0.5 else ""
     return f"{said}, {how}{tired}"
