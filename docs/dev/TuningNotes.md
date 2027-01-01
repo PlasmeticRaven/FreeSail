@@ -50902,3 +50902,23 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
+
+## Carried fault 578: a far ship in a light air (1 January 2027)
+
+`POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
+25 knots, and is 0.5, 2, 4, 6, 8, 15 and 25. In less than eight knots she made what she makes in eight,
+three to five knots in a flat calm. Every row is the balance of her sails and her hull, as the old
+ones are, and no row of eight knots or over is changed. Half a knot is the least air the game has
+(`Wind.MIN_SPEED`). The floor of one knot is taken from what she makes.
+
+The mean of the 21 ships, knots, wind on the beam: old / new / the same ship sailed near.
+
+| Wind | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Her way | 4.14 / 0.26 / 0.08 | 4.14 / 1.04 / 1.02 | 4.14 / 2.09 / 2.07 | 4.14 / 3.12 / 3.09 | 4.14 / 4.14 / 4.10 |
+
+Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
+
+**No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
+ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
+wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.

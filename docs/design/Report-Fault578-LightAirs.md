@@ -63,6 +63,23 @@ The merchant brig sailed near, in eight knots of wind and steered at 60 degrees 
 
 Two numbers of the twelve given for A7 and A8: **7-1192**, the brig and the cutter far beside near in two and four knots, to a fifth of a knot; **7-1193**, no ship's file gives a far ship half a knot of way in a calm, and a far brig bound somewhere is within half a mile of where she was after an hour. Both hold.
 
-### Still to do before it is named
+## The long runs: no pinned day moves (2027-01-01, 15:29 UTC)
 
-Every pinned day it moves, old beside new, for a reader other than the builder; the known truths whole with the slow ones; the push check on Linux.
+**Not named yet: GitHub's check of the hash is running.** It is the first commit below this report's last.
+
+**Nothing that is pinned has moved.** I looked for the days it could move by counting, in each test, the times a far ship's speed is asked in less than eight knots of wind, which is the only place the new rows are read.
+
+| Run | Result | Tests that ask it |
+|---|---|---|
+| The known truths whole, with the slow ones, but the speed tests | 906 passed, 8 failed as expected | 14, two of them this fault's own |
+| Every slow test of the files with another ship in them, but two files | 1,632 finished: none failed but one that is expected to | 6 |
+
+**The twenty that ask it all pass as they stood.** Most ask it for a few minutes of a day in seven knots and over, where the old speed and the new are within half a knot. Three are in lighter airs than that: the *Harpy*'s kept save and the weather test on it, in 1.1 knots, and the day of the owner's sea that lays no passage again and again, in 3.1. They pin no place or moment of a far ship.
+
+So there is no table of moved days to read, old beside new. What a reader has to judge is the rows themselves, in the tables above.
+
+**Where each ran:** the slow tests on `0f5c5e396` and the truths on `2bbfa9880`, both on Linux here. The hash has the trunk's stages 16 and 17 besides.
+
+**Not run by me:** the speed tests; the slow tests of `test_mends_126.py` and `test_laid_afloat.py`; the fast tests, which are GitHub's.
+
+**It meets the sweeps' successor in one file,** `tests/test_known_truths.py`, where each adds its truths at the end: both are kept. Whichever reaches the trunk second joins. It joins the boats' bundle at `25c9c09e9` clean.
