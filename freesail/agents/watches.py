@@ -23,7 +23,16 @@ from typing import Any
 
 from freesail.core.events import Severity
 
-__all__ = ["DECK_PASSED", "held_officers", "tick"]
+__all__ = [
+    "DECK_PASSED",
+    "has_the_deck",
+    "having_the_deck",
+    "held_officers",
+    "relieve_the_others",
+    "taken_from_the_others",
+    "tick",
+    "who_else_could",
+]
 
 DECK_PASSED = "watch.deck_passed"
 
@@ -48,6 +57,76 @@ def held_officers(world: Any) -> list[Any]:
             continue
         out.append(held)
     return out
+
+
+def has_the_deck(world: Any) -> Any:
+    """The officer who has the deck of this ship; None where none has. It is one thing, held by
+    one (carried fault 572)."""
+    return next(iter(having_the_deck(world)), None)
+
+
+def having_the_deck(world: Any) -> list[Any]:
+    """Every officer who has it: one, but in a save of an older build."""
+    return [h for h in _officers(world) if h.agent.deck]
+
+
+def who_else_could(world: Any, besides: str) -> str:
+    """ "The second officer's station is held, by Mr Pascoe": the other officers there are, for the
+    answer to a word about a deck that nobody has; "" for none."""
+    others = [h.station for h in _officers(world) if h.station.name != besides]
+    return " ".join(
+        f"The {st.name}'s station is held{f', by {st.person}' if st.person else ''}: "
+        f"'{st.name}, you have the deck' gives it."
+        for st in others
+    )
+
+
+def _officers(world: Any) -> list[Any]:
+    """Every officer's station held, a paused one's with them, in the ship's own order."""
+    from freesail.agents.agent import officer_stations
+    from freesail.agents.harness import holder_of
+
+    if not getattr(world, "agents", None) and getattr(world, "player_seat", None) is None:
+        return []
+    return [h for n in officer_stations(world) if (h := holder_of(world, n)) is not None]
+
+
+def relieve_the_others(world: Any, held: Any, by: str) -> str:
+    """The deck given to one officer is taken from whoever had it, and from a paused one who would
+    have it again when he is resumed (carried fault 572: two had it at once). Each is told; the
+    words of it for the log, "" where nobody had it."""
+    st = held.station
+    who = f"{st.person}, the {st.name}" if st.person else f"The {st.name}"
+    out = []
+    for other in _officers(world):
+        a = other.agent
+        if other is held or not (a.deck or a.deck_lost):
+            continue
+        name = other.station.person or f"The {other.station.name}"
+        if a.deck:
+            out.append(f"{name} is relieved of it.")
+        elif a.paused:
+            out.append(f"{name} does not have it again when he is resumed.")
+        other.relieved_of_the_deck(by, who)
+    return " ".join(out)
+
+
+def taken_from_the_others(world: Any, held: Any, by: str) -> str:
+    """The captain's `I have the deck`, which one officer has answered: whoever else has it, or
+    would have it again, has it no more."""
+    others = [
+        h
+        for h in _officers(world)
+        if h is not held and (h.agent.deck or (h.agent.paused and h.agent.deck_lost))
+    ]
+    # and one held over for a model that is away (package 152)
+    others += [
+        h
+        for h in (getattr(world, "agents", None) or {}).values()
+        if h is not held and h.agent.deck_held_over
+    ]
+    words = [other.take_deck(by=by) for other in others]
+    return " ".join(w.split(". ", 1)[1] for w in words)
 
 
 def tick(world: Any) -> None:

@@ -306,6 +306,7 @@ class PlayerSeat:
     give_deck = Harness.give_deck
     add_word = Harness.add_word  # the word and its reason (package 65, step 2)
     take_deck = Harness.take_deck
+    relieved_of_the_deck = Harness.relieved_of_the_deck
     allow = Harness.allow
     disallow = Harness.disallow
     allow_general = Harness.allow_general
