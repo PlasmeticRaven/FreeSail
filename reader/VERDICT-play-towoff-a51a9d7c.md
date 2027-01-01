@@ -12,8 +12,8 @@ The cutter on Falmouth bank, 50.15217 N 5.05272 W, 14:00 on 12 June 1805, no win
 | | Alone | Towed "to the S by E (169°), the deepest water about her" |
 |---|---|---|
 | 84 min | afloat | drawn 145 m up the bank, aground |
-| high water | | aground, the tide having risen a foot and the water under her no more |
-| 5 h | | hard on, two feet short, the tide falling |
+| high water | | aground: the tide two feet higher than at 84 min, and the water under her no deeper |
+| 5 h | | hard on, two feet and a half short, the tide falling |
 
 The captain is told nothing but that the boat's people are tiring.
 
@@ -40,6 +40,6 @@ To close it: she is not drawn to where there is less water for her than where sh
 ## Shoulds and edges
 
 - **The kedge and the boat cannot both be had,** though the line sends him from one to the other. With the boat on the line `lay out the kedge` is refused, "the launch is away". With the kedge down the tow is refused, "She is at anchor; weigh first", of a ship that is aground. The words "hove off by the kedge and her boat" I never reached.
-- Once off she is towed on along the same bearing and may strike again and again: 22 times in 200 minutes at two places, against 5 and 7 alone.
+- Once off she is towed on along the same bearing and may strike again and again: 22, 22 and 28 times in 200 minutes at three places, against 5, 7 and 5 alone.
 - Called in and hoisted aboard at 100 minutes, the boat is still said to have towed her off at 127: "She is towed off by her boat".
 - In the boat, his ship gone, the refusal says "pull for the land", and `pull for the land` answers that no shore is within a boat's pull.
