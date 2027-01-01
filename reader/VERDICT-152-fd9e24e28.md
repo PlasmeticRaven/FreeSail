@@ -1,8 +1,6 @@
 # fd9e24e28: package 152's successor
 
-*Player-reader B, 1 January 2027, from 01:48 UTC. Linux, Python 3.11.18. Beside it debcf0115 and the trunk at 7404a1c86. Everything behind the tests' own stand-ins; no program and no model of any maker was started.*
-
-*Draft: six plants and the neighbouring tests are still running.*
+*Player-reader B, 1 January 2027, 01:48 to 02:20 UTC. Linux, Python 3.11.18. Beside it debcf0115 and the trunk at 7404a1c86. Everything behind the tests' own stand-ins; no program and no model of any maker was started.*
 
 ## Verdict: PASS. The must on debcf0115 is mended, on every road I tried. One SHOULD, for the lead to rule
 
@@ -89,3 +87,30 @@ The last is the one to rule on. The rule looks at whether the model was asked at
 - **This one's on the trunk:** opens, and the officer comes back with nothing, as the trunk does.
 - **debcf0115's own:** opens, and then `I have the deck` raises an error and does not answer (`KeyError: 'deck'`, `AgentState.deck_held_over`), by checkpoint and replay. That build was never on the trunk, so only a save made in trying it can meet this. An edge.
 
+## 7. Tests and plants
+
+`test_session_kept.py` and `test_game_replaced.py` whole: none failed. Whole, without their slow tests: `test_officer.py`, `test_outside_door.py`, `test_station_saves.py` and `test_harbour.py`, none failed; `test_kept_seat.py`, two failed, and `test_agent_api.py`, one: the three the lead named as red with the new year.
+
+Thirteen breakages, one at a time, against the two files:
+
+| Breakage | Caught |
+|---|---|
+| The deck given elsewhere stays held over | yes, 1 |
+| A consent asked afresh has it again | yes, 1 |
+| A held call answered out of the old game | yes, 3 |
+| A reply taken into the old game | yes, 1 |
+| A no said in a replaced game unheard | yes, 1 |
+| End not said to be the closing | yes, 26 |
+| End passes a kept station by | yes, 1 |
+| Another officer's held deck not meant by "I have the deck" | yes, 1 |
+| Stood down, the general authority stays | yes, 12 |
+| The leave ended in a replay by the acts | yes, 61 |
+| A telling's taking back not said | yes, 9 |
+| **A telling gives an empty station a new leave** | **no** |
+| **The player sitting there ends the mark and not the leaves** | **no** |
+
+**The first is worth a row:** the test's tellings that give are `tack ship`, which was allowed already, and `shorten sail` with `belay that` after it. `shorten sail` alone is not among them. I played it, and `set the royals`: the code is right, and the officer comes back with no more than before. The second was not caught by these two files; in play the officer has nothing after the player has sat there.
+
+## Not done
+
+Windows; the harbour's page in a browser (I used its address); a station aboard another ship; a director's seat; the API's door and the runner; a chat client's model at the server's own closing; `test_mcp_server.py` and the fast tier whole; any slow test. Carried fault 563 (a replay by the acts where the captain spoke before the first tick) I did not try.
