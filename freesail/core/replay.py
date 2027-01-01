@@ -874,6 +874,36 @@ def replay(
                 world.station_acts.append(dict(act))  # the record, kept for a save of it
             j += 1
 
+    def give_to_its_release(station: str, ship: str) -> None:
+        # a station stood down by the World itself as it works a tick (her ship taken: carried
+        # fault 504): what it wrote and said as it went, and its release, are given there, where
+        # the play had them, and not after the tick
+        due = []
+        for k in range(j, len(station_acts)):
+            act = station_acts[k]
+            if int(act["tick"]) > world.clock.tick or int(act.get("after_inputs") or 0) > i:
+                return  # no release of it is due here
+            if k in given or act.get("station") != station or str(act.get("ship") or "") != ship:
+                continue
+            due.append(k)
+            if (act.get("state") or {}).get("agent.state") == "released":
+                break
+        else:
+            return
+        for k in due:
+            acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
+            given.add(k)
+
+    def tick() -> None:
+        if not station_acts:
+            world.tick()
+            return
+        world.__dict__["_to_its_release"] = give_to_its_release
+        try:
+            world.tick()
+        finally:
+            world.__dict__.pop("_to_its_release", None)
+
     def give_placed() -> None:
         # the replies delivered and the doors' acts made from outside the loop in play, due
         # here (of this tick, after as many inputs as are given), each in its number's order
@@ -980,7 +1010,7 @@ def replay(
         if going_on:
             if world.clock.tick >= stop:
                 return
-            world.tick()
+            tick()
         while True:
             # between two ticks, before this tick's inputs: a station's acts from outside
             # the loop are made here and after an input, where a door made them in play,
@@ -1025,7 +1055,7 @@ def replay(
             if world.clock.tick >= stop:
                 break
             try:
-                world.tick()
+                tick()
             except Exception as e:
                 raise ReplayStopped(world) from e
             if on_tick is not None and on_tick(world):
@@ -1431,8 +1461,9 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         return
     if "first_hull_given_up" in entry:
         # the game's first ship, foundered under an older build that never gave her up, was
-        # given up as its checkpoint was read (`crews.first_hull_given_up_at_the_load`): held
-        # until here in this replay, and given up here again
+        # kept no longer from the load of its checkpoint (`crews`,
+        # `first_hull_kept_no_longer_at_the_load`): held until here in this replay, and from
+        # here given up by this build's rule
         from freesail.world.crews import first_hull_given_up_again
 
         world.inputs.append(dict(entry))
@@ -3548,6 +3579,13 @@ def load_report(
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
                 )
             else:
+                # the game's first ship, foundered under a build that never gave her up, is kept
+                # no longer from here (`crews`): AFTER the log was held to its digest, for the
+                # giving up writes in her launch's log (the door's reader on c3f756b24: written
+                # before, the checkpoint "could not be read")
+                from freesail.world.crews import first_hull_kept_no_longer_at_the_load
+
+                first_hull_kept_no_longer_at_the_load(world)
                 stamp = stamp_of(data)
                 written_by = stamp_of(header)
                 report = LoadReport(

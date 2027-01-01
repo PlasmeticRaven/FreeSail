@@ -1,0 +1,206 @@
+{
+  "format": 1,
+  "sail_salt": "657f8bc9a3d82061ebb5df15cf04eb87",
+  "engine": "0.0.1",
+  "build": {
+    "name": "m8a",
+    "rules": "da679d4718011223"
+  },
+  "builds": [
+    {
+      "name": "m8a",
+      "rules": "da679d4718011223"
+    }
+  ],
+  "seed": 7,
+  "scenario": {
+    "name": "Open water",
+    "start_time": "1805-06-12T10:00:00",
+    "wind_from_deg": 270.0,
+    "wind_speed_kn": 14.0,
+    "gustiness": 0.0,
+    "variability": 0.0,
+    "ship_x": 0.0,
+    "ship_y": 0.0,
+    "ship_heading_deg": 0.0,
+    "ship_speed_kn": 0.0,
+    "ship_name": null,
+    "latitude_deg": 50.0,
+    "position": {
+      "lat_deg": 49.5,
+      "lon_deg": -5.5
+    },
+    "region": "channel-west",
+    "chart": null,
+    "weather": [],
+    "systems": [],
+    "climatology": false,
+    "background": {},
+    "glass": false,
+    "air_mass": "neutral",
+    "sea": null,
+    "instrument": "octant",
+    "current": null,
+    "sky": null,
+    "chronometer": null,
+    "epitome": null,
+    "nation": "britain",
+    "people": [],
+    "papers": {},
+    "cargo": {},
+    "ports": [
+      "falmouth",
+      "plymouth",
+      "brest"
+    ],
+    "ships": [],
+    "world_orders": [],
+    "intent": "",
+    "books": [],
+    "director": {}
+  },
+  "ship_ref": {
+    "type": "file",
+    "path": "data/ships/frigate-36.yaml"
+  },
+  "end_tick": 600,
+  "journal": [
+    [
+      0,
+      "captain",
+      "set plain sail"
+    ],
+    [
+      0,
+      "captain",
+      "heave to"
+    ],
+    [
+      80,
+      "captain",
+      "go to the boat"
+    ],
+    [
+      80,
+      "captain",
+      "out oars"
+    ],
+    [
+      80,
+      "captain",
+      "give way"
+    ],
+    [
+      80,
+      "captain",
+      "steer north"
+    ]
+  ],
+  "inputs": [
+    {
+      "tick": 0,
+      "actor": "captain",
+      "order": "set plain sail"
+    },
+    {
+      "tick": 0,
+      "actor": "captain",
+      "order": "heave to"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "go to the boat"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "out oars"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "give way"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "steer north"
+    }
+  ],
+  "standing_orders": [],
+  "agents": [],
+  "agent_journals": {},
+  "world_orders": [],
+  "world_order_door": 2,
+  "world_order_door_from": 0,
+  "wakes_below_from": 0,
+  "chart_marks": [],
+  "station_acts": [],
+  "stations": {
+    "bound": [],
+    "unbound": []
+  },
+  "director": {},
+  "hulls": [],
+  "first_ship_foundered": 200,
+  "his_moves": [
+    {
+      "tick": 80,
+      "after_inputs": 3,
+      "ship": "the ship:launch"
+    }
+  ],
+  "hull_logs": [
+    {
+      "id": "the ship:launch",
+      "name": "the Amazon's launch",
+      "log_end": {
+        "lines": 21,
+        "digest": "491fecf0490bc04513e69bbda640c8978adfb7a5856714d5d6840e1269ae7428"
+      },
+      "log_marks": [
+        [
+          10,
+          80,
+          "4067aa41d795a1e8"
+        ],
+        [
+          20,
+          200,
+          "1f494f535e32d8af"
+        ]
+      ],
+      "log_ticks": []
+    }
+  ],
+  "followed_body": "at her truth",
+  "replies_placed": 1,
+  "log_end": {
+    "lines": 33,
+    "digest": "899eb0cc07915abb4aca1c96ee27606b6b6fe2579d3b56c5afc255ef69f84969"
+  },
+  "log_marks": [
+    [
+      10,
+      1,
+      "1b090950a2e391c7"
+    ],
+    [
+      20,
+      80,
+      "19e4d13b6c274e0a"
+    ],
+    [
+      30,
+      165,
+      "96989b49d3ca95b0"
+    ]
+  ],
+  "log_ticks": [],
+  "system": {
+    "kind": "Linux",
+    "python": "3.11"
+  },
+  "player_in": "the ship:launch"
+}

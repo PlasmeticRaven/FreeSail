@@ -473,6 +473,15 @@ aboard (the commonest foundering) was never given up, and her launch was hoisted
 again. She is done the first second she is followed no longer (`crews.release_done`): his
 first ship, and a second he commands.
 
+*Not while he is in her (player B's must on c3f756b24, grave).* "Followed no longer" was asked
+where "he has left her" was meant: she foundered with him aboard, the player only looked at
+another ship (`follow`), and she was given up with her people discharged and him among them:
+no captain in the registry, the player's person None for good. A ship is not given up while
+the player's person is in her (`crews._he_is_in_her`: when she goes, at the load of an older
+save, and in the first hull's own branch). WHAT BECOMES OF HIM ABOARD A SHIP FOUNDERED THAT HE
+NEVER LEAVES: he is held aboard her, as before this package; he is not drowned by this, and
+whether he should be is the owner's, with who is saved.
+
 *The director standing by until a bell.* Nobody strikes the bell of a ship gone, and a
 stand-by "until eight bells" is ended by the bell's line in the log of the hull the station is
 kept in. The half hours are written in her log while a director is seated there
@@ -504,15 +513,30 @@ process was not traced. The sentence first put among the station's notices was n
 released station is not sampled again; carried fault 652 is the same rule for a death, and is
 not this package's) and is taken out.
 
-*An older build's save with her gone already, read by its checkpoint.* A build that never
-gave her up saved her foundered, left, her vessel done and off the sea's list: nothing looked
-at her again, the launch was hoisted in to her still, and a station aboard her stayed held and
-silent. She is given up as the checkpoint is read (`core/gained.py`,
-`crews.first_hull_given_up_at_the_load`), and THE GIVING UP IS AN INPUT OF THE GAME at that
-tick (`first_hull_given_up`, a new kind of input in the save): a replay of the game played on
-from there holds her until that input and gives her up there, so that it comes to the log the
-play wrote. The test's older game is made by this build's code with the giving up taken out,
-not by the older build's own.
+*An older build's save with her gone already, opened by the game's own load.* A build that
+never gave her up saved her foundered and kept: nothing of this build's looked at her again,
+the launch was hoisted in to her still, and a station aboard her stayed held and silent. FROM
+THE LOAD SHE IS KEPT NO LONGER, AND THAT IS AN INPUT OF THE GAME at the load's tick
+(`first_hull_given_up`, a new kind of input in the save, written once, by
+`crews.first_hull_kept_no_longer_at_the_load`, which `replay.load_report` calls AFTER the
+checkpoint's log has been held to its digest: written before, the launch's line was in the log
+and the checkpoint "could not be read"). A replay of the game played on from there holds her as
+the older build kept her until that input, and from it she is given up by this build's rule.
+
+What an older save of each kind does, by each road (the two saves are the trunk's own, written
+by its code at the ninth merge, in `tests/fixtures/saves/`; she founders in them by the test's
+hand, as in every scene of this file):
+
+| the save | by its checkpoint | played on, saved here, then by the transcript and by the acts |
+|---|---|---|
+| he in her launch, she sunk and kept | opens; she is given up at the load, once; `come alongside` is refused | every ship's log line for line, both roads; opens again by its checkpoint and gives up nothing more |
+| he hoisted in to her again | opens; she is the hull followed with him aboard and is NOT given up; the input is written | the same, both roads; when he leaves her again she goes (asked once a minute beside the director's sample, whether or not her vessel is on the sea's list), and that game replays the same |
+
+The same older saves opened by their JOURNAL alone (no checkpoint beside them) are replayed under
+this build's rules, as every other build's save is: she goes when she founders, and where he was
+hoisted in to her the load says so once ("you were aboard the Amazon in the game as it was
+played, after she had gone down ..."). A test made of this build's code with the giving up taken
+out stood here before; the trunk's own saves stand in its place.
 
 FOR THE OWNER, IN ONE SENTENCE: a save that holds this input can be opened only by a copy of
 the game that has this change or a later one; an older copy refuses it in plain words, as a
@@ -559,3 +583,26 @@ that is not proved for every form, and its removal is the ships session's.
 
 The boat pulled for the quay at every port (127 scenes) is in the slow tier from here, and one
 port of each class stays in the fast tier (falmouth, plymouth, cadiz, arrecife, lisbon).
+
+**The third bundle (1 January 2027): three carried faults the door's reader found on the way,
+each numbered by the lead and given to this package after the successor.**
+
+*A model in a boat standing by until a bell (657).* A boat strikes no bell (package 82), and a
+stand-by "until eight bells" is ended by the bell's line in the log of the station's hull: a
+model stationed in a boat was never woken. The clock's half hour is given to the stand-by of a
+station whose hull is a boat, for that tick, in no log and in no sample
+(`Harness._the_bell_in_a_boat`, in `freesail/agents/harness.py`, the doors' and the harness's
+ground: one function and one line of its caller). The wake's words are the stand-by's own.
+Not tested: that a wake in a boat replays the same from a save.
+
+*A model captain of another ship when she sinks (216).* Her World was dropped with its stations
+held: never sampled again, never released, its model told nothing. They are stood down by the
+world as the first ship's are, with the one reason the owner approved, "the <ship> has gone
+down", in the release's own line; where she is gone and has not foundered nothing is said
+(`crews.release_done`).
+
+*Another build's save opened by its journal with the captain in a boat (656).* The replay
+handed the stations of the save's first block back to the game by the hull the drivers
+followed, which was his boat: his ship's stations stayed driven by the replay for good, and no
+door could take one. The first block is the game's first ship's, whichever hull is followed
+(`core/replay.py`, one line).

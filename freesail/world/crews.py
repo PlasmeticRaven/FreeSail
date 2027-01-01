@@ -792,17 +792,35 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
                 pass
 
 
-def _sank_while_followed_and_is_left(crew: Any) -> bool:
+def _sank_while_followed_and_is_left(world: Any, crew: Any) -> bool:
     """A hull that has foundered (and is not bilged where she lies: aground she is a wreck
-    there still), and is not the hull followed."""
+    there still), is not the hull followed, AND HAS NOT THE PLAYER'S PERSON IN HER."""
     extra = getattr(getattr(crew, "ship", None), "extra", None) or {}
     if not extra.get("foundered") or extra.get("aground"):
         return False
-    return not getattr(crew, "is_followed", False)
+    return not getattr(crew, "is_followed", False) and not _he_is_in_her(world, crew)
+
+
+def _he_is_in_her(world: Any, crew: Any) -> bool:
+    """Whether the player's person is aboard this hull. A SHIP IS NOT GIVEN UP WHILE HE IS IN
+    HER (player B's must on c3f756b24, grave): she foundered with him aboard, the player only
+    looked at another ship (`follow`), she was "the hull followed no longer", and she was
+    given up with her people discharged AND HIM AMONG THEM: no captain in the registry, the
+    player's person None for good and by every road of a save after, and nothing said. That
+    the drivers look elsewhere is not his leaving her. (What becomes of him aboard a ship
+    foundered that he never leaves is who is saved, and is not built: he is HELD aboard her,
+    as before this package; he is not drowned by this.)"""
+    from freesail.world.knowledge import players_person
+
+    try:
+        him = players_person(world)
+    except Exception:  # noqa: BLE001  (a world with no player: nobody of his is in her)
+        return False
+    return him is not None and str(getattr(him, "hull", "") or "") == str(getattr(crew, "id", ""))
 
 
 # In the root World's own `__dict__` while a replay holds the game's first hull to be given up
-# by an input of the save, at its tick (`first_hull_given_up_at_the_load`), and not before.
+# by an input of the save, at its tick (`first_hull_kept_no_longer_at_the_load`), and not before.
 FIRST_HULL_HELD = "_first_hull_held_for_its_input"
 FIRST_HULL_INPUT = "first_hull_given_up"
 
@@ -823,36 +841,64 @@ def give_up_the_first_hull(world: World, crew: Any) -> None:
     _stations_end_with_her(world, crew)
 
 
-def first_hull_given_up_at_the_load(world: World) -> bool:
-    """A GAME SAVED BY A BUILD THAT NEVER GAVE HER UP, READ BY ITS CHECKPOINT (the door's
-    reader on abb550de2, weighed a must by the lead, 1 January 2027): she had foundered and
-    was not the hull followed, her vessel done and off the sea's list long since, so nothing
-    of this build's looked at her again: the launch was hoisted in to a ship gone down still,
-    and a station aboard her stayed held and silent. She is given up here, at the load, and
-    THE GIVING UP IS AN INPUT OF THE GAME at this tick: a replay of the game played on from
-    here holds her until that input (`FIRST_HULL_HELD`) and gives her up there, so that it
-    comes to the log the play wrote. True where she was given up."""
+def _foundered_and_not_gone(first: Any) -> bool:
     from freesail.world.hulls import gone
 
-    root = world
-    first = root.__dict__.get("_own")
-    if first is None or gone(first) or first.is_followed:
+    if first is None or gone(first):
         return False
     extra = getattr(getattr(first, "ship", None), "extra", None) or {}
-    if not extra.get("foundered") or extra.get("aground"):
+    return bool(extra.get("foundered")) and not extra.get("aground")
+
+
+def _left(world: World, first: Any) -> bool:
+    """Not the hull followed, and the player's person not in her."""
+    return not first.is_followed and not _he_is_in_her(world, first)
+
+
+def first_hull_kept_no_longer_at_the_load(world: World) -> bool:
+    """A GAME SAVED BY A BUILD THAT NEVER GAVE HER UP, READ BY ITS CHECKPOINT (the door's
+    reader on abb550de2 and on c3f756b24, each weighed a must by the lead, 1 January 2027).
+    She had foundered and was kept: her vessel done and off the sea's list long since, so
+    nothing of this build's looked at her again; the launch was hoisted in to a ship gone down
+    still, and a station aboard her stayed held and silent. From this load she is kept no
+    longer, and THAT IS AN INPUT OF THE GAME at this tick (`FIRST_HULL_INPUT`), written once:
+    a replay of the game played on from here holds her (`FIRST_HULL_HELD`) as the older build
+    kept her until that input, and from it she is given up by this build's rule: at once where
+    he has left her (he in her launch), and when he leaves her where he is aboard her (hoisted
+    in to her again by the older build). Called by the load once the checkpoint's log has been
+    held to its digest (`replay.load_report`): the giving up writes in the launch's log, and
+    written before that the checkpoint was refused. True where the input was written."""
+    root = world
+    first = root.__dict__.get("_own")
+    if not _foundered_and_not_gone(first):
         return False
+    if any(FIRST_HULL_INPUT in e for e in root.inputs):
+        return False  # a second load gives up nothing more
     root.inputs.append({"tick": root.clock.tick, FIRST_HULL_INPUT: True})
-    _done_and_given_up(root, first)
+    if _left(root, first):
+        _done_and_given_up(root, first)
     return True
 
 
 def first_hull_given_up_again(world: World) -> None:
-    """A replay gives the input again (`core.replay`): she is held no longer, and given up."""
-    from freesail.world.hulls import gone
-
+    """A replay gives the input again (`core.replay`): she is held no longer, and is given
+    up here where he has left her, as at the load."""
     world.__dict__.pop(FIRST_HULL_HELD, None)
     first = world.__dict__.get("_own")
-    if first is not None and not gone(first):
+    if _foundered_and_not_gone(first) and _left(world, first):
+        _done_and_given_up(world, first)
+
+
+def first_hull_goes_when_left(world: World) -> None:
+    """THE GAME'S FIRST SHIP, FOUNDERED, GOES WHEN HE HAS LEFT HER, whether or not her vessel
+    is on the sea's list still (the door's reader's second must on c3f756b24: hoisted in to
+    her again under an older build, her vessel was off the list by the time he left her a
+    second time, and the list's own look never saw her). Asked once a minute beside the
+    director's sample, and by `release_done`."""
+    first = world.__dict__.get("_own")
+    if FIRST_HULL_HELD in world.__dict__ or not _foundered_and_not_gone(first):
+        return
+    if _left(world, first):
         _done_and_given_up(world, first)
 
 
@@ -872,10 +918,17 @@ def release_done(world: World) -> None:
     from freesail.world.prizes import master_ours_again
 
     first = world.__dict__.get("_own") if hasattr(world, "__dict__") else None
+    if first is not None:
+        first_hull_goes_when_left(world)
     for v in world.vessels.vessels:
         crew = v.crew
         held = FIRST_HULL_HELD in world.__dict__ and crew is first
-        if crew is not None and not v.done and not held and _sank_while_followed_and_is_left(crew):
+        if (
+            crew is not None
+            and not v.done
+            and not held
+            and _sank_while_followed_and_is_left(world, crew)
+        ):
             # SHE FOUNDERED WHILE SHE WAS THE HULL FOLLOWED, AND HE HAS LEFT HER (player B's
             # must on abb550de2): the keeper of her water marks a ship done only where she has
             # a parent, and the hull followed has none, so she was never done and never given
@@ -896,11 +949,16 @@ def release_done(world: World) -> None:
             # and a captain in her launch pulled back and was hoisted in to a ship gone down.)
             from freesail.world.hulls import gone
 
-            if not gone(crew) and not crew.is_followed and FIRST_HULL_HELD not in world.__dict__:
+            if (
+                not gone(crew)
+                and not crew.is_followed
+                and not _he_is_in_her(world, crew)
+                and FIRST_HULL_HELD not in world.__dict__
+            ):
                 # (while she is the hull FOLLOWED she is not released: the player aboard his
                 # own ship when she goes down belongs with who is saved, and is not built.
                 # HELD: a replay of a game in which she was given up at a load, and not when
-                # she went, gives her up there again: `first_hull_given_up_at_the_load`.)
+                # she went, gives her up from there: `first_hull_kept_no_longer_at_the_load`.)
                 give_up_the_first_hull(world, crew)
             continue
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone

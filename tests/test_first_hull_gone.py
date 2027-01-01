@@ -494,69 +494,99 @@ def _no_save(_world, _why) -> None:
     return None
 
 
-# -- the door's reader's first should on abb550de2, weighed a must: an older build's save with
-# her gone already, read by its CHECKPOINT (the ordinary way), played on, saved, replayed --------
+# -- the door's reader on abb550de2 and on c3f756b24, each weighed a must: the TRUNK's own saves
+# with her gone already, opened by the game's own load (`load_report`), played on, saved, replayed.
+# The two saves were written by the trunk's code at its ninth merge (91a074bc2), which never
+# gave her up: `tests/fixtures/saves/trunk-ninth-merge-first-ship-sunk-*.json` with their
+# checkpoints; in both she founders at tick 200 by the same hand as the scenes above. -----------
+
+TRUNKS = "trunk-ninth-merge-first-ship-sunk-{}"
 
 
-def _an_older_checkpoint(m, path):
-    """A game as a build from before it played it, saved with its checkpoint: she foundered
-    and "never went", and the captain is in her launch, pulling. (Made by this build's code
-    with the giving up taken out of it, and not by the older build's own: the nearest a test
-    can come.)"""
-    import pytest as _pytest
+def _the_trunks_save(name: str, tmp_path):
+    import shutil
+    from pathlib import Path
 
-    from freesail.world import crews, hulls
-
-    _founders(m, at=SUNK)
-    with _pytest.MonkeyPatch.context() as old:
-        old.setattr(hulls, "gone", lambda hull: False)
-        old.setattr(crews, "give_up_the_first_hull", lambda world, crew: None)
-        w = hove_to_world()
-        w.run(AWAY - w.clock.tick)
-        for words in ("go to the boat", "out oars", "give way", "steer north"):
-            assert w.submit(words).kind != "order.rejected", words
-        w.run(END - w.clock.tick)
-        assert w.first_hull.ship.extra.get("foundered") and not w.first_hull.is_followed
-        return replay.write_checkpoint(w, path)
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    for ext in (".json", ".checkpoint"):
+        shutil.copy(saves / (TRUNKS.format(name) + ext), tmp_path / (TRUNKS.format(name) + ext))
+    return tmp_path / (TRUNKS.format(name) + ".json")
 
 
-@pytest.mark.parametrize("road", ROADS)
-def test_583_an_older_save_read_by_its_checkpoint_gives_her_up_and_replays_to_its_own_log(
-    road, tmp_path, monkeypatch
-):
-    """She had foundered under a build that never gave her up, he in her launch. Read by its
-    checkpoint she was not marked gone: the launch was hoisted in to a ship gone down still;
-    and that game, played on and saved, no longer replayed by its journal to its own log. She
-    is given up at the load, the giving up an input of the game at that tick; played on and
-    saved, the game replays to the log it wrote, and stands the same."""
-    cp = _an_older_checkpoint(monkeypatch, tmp_path / "older.ckpt")
-    w = replay.read_checkpoint(cp)[1]
-    first = w.first_hull
-    assert gone(first) and B.ship_of(w, w.own) is None
+def _opened(path):
+    from freesail.api.session import ship_factory
+
+    return replay.load_report(path, ship_factory)
+
+
+def _logs(game) -> dict:
+    return {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in game.hulls.items()}
+
+
+def _replays_to_its_own_log(w, tmp_path, name: str) -> None:
+    """Saved here, the game comes to the log it wrote by the transcript and by the acts, and
+    opens again by its checkpoint with nothing more given up."""
+    import json
+
+    from freesail.api.session import ship_factory
+
+    path = replay.save_to_file(w, tmp_path / f"{name}.json")
+    data = json.loads(path.read_text())
+    want, inputs = _logs(w), [e for e in w.inputs if "first_hull_given_up" in e]
+    for road in ROADS:
+        copy = replay.replay(data, ship_factory, road=road)
+        assert _logs(copy) == want, road
+        assert gone(copy.first_hull) == gone(w.first_hull), road
+    again, report = _opened(path)
+    assert report.how == "checkpoint", report.words
+    assert [e for e in again.inputs if "first_hull_given_up" in e] == inputs
+
+
+def test_583_the_trunks_save_with_him_in_her_launch_opens_by_its_checkpoint(tmp_path, monkeypatch):
+    """The door's reader's first must on c3f756b24: the giving up at the load wrote the launch's
+    line before the log was held to the checkpoint's digest; "the checkpoint beside it could not
+    be read", and the save was replayed under this build's rules and parted from the game as
+    played. It opens by its checkpoint; she is given up once, at the load, as an input of the
+    game; played on and saved, it replays to its own log by both roads."""
+    _founders(monkeypatch, at=SUNK)
+    w, report = _opened(_the_trunks_save("in-her-launch", tmp_path))
+    assert report.how == "checkpoint", report.words
+    assert gone(w.first_hull) and B.ship_of(w, w.own) is None
     assert [e for e in w.inputs if "first_hull_given_up" in e] == [
-        {"tick": END, "first_hull_given_up": True}
+        {"tick": 600, "first_hull_given_up": True}
     ]
-    assert (
-        w.submit("come alongside").kind == "order.rejected"
-    )  # no ship of hers to be hoisted in to
+    assert w.submit("come alongside").kind == "order.rejected"  # no ship of hers to go back to
     w.run(600)
     assert w.submit("easy all").kind != "order.rejected"
     w.run(300)
-    want = _stands(w)
-    logs = {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in w.hulls.items()}
-    copy, _report = _loaded(_saved(w), tmp_path, road)
-    assert _stands(copy)["told"] == want["told"], (
-        _stands(copy)["told"],
-        want["told"],
-        [e.tick for e in copy.own.log if e.kind == "boat.ship_gone"],
-        [e.tick for e in w.own.log if e.kind == "boat.ship_gone"],
-    )
-    assert _stands(copy) == want
-    got = {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in copy.hulls.items()}
-    if road == replay.BY_TRANSCRIPT:
-        assert got == logs
-    else:
-        assert got[str(w.own.id)] == logs[str(w.own.id)]  # (another build's: the launch's own)
+    _replays_to_its_own_log(w, tmp_path, "played-on")
+
+
+def test_583_the_trunks_save_with_him_hoisted_in_to_her_again_keeps_her_until_he_leaves(
+    tmp_path, monkeypatch
+):
+    """The door's reader's second must: the older build hoisted him in again to the sunk ship.
+    It opens by its checkpoint and she is the hull followed, with him aboard: she is not given
+    up (he is in her), but from the load she is kept no longer, and that is the input. Played on
+    and saved it replays to its own log by both roads (the replay holds her until the input,
+    where it gave her up at her first leaving); and when he leaves her again she goes, though
+    her vessel was off the sea's list, and that game replays too."""
+    _founders(monkeypatch, at=SUNK)
+    w, report = _opened(_the_trunks_save("hoisted-in-again", tmp_path))
+    assert report.how == "checkpoint", report.words
+    first, him = w.first_hull, players_person(w)
+    assert first.is_followed and not gone(first) and str(him.hull) == str(first.id)
+    assert [e for e in w.inputs if "first_hull_given_up" in e] == [
+        {"tick": 1600, "first_hull_given_up": True}
+    ]
+    w.run(300)
+    assert not gone(first)
+    _replays_to_its_own_log(w, tmp_path, "aboard-still")
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(240)
+    assert gone(first) and players_person(w) is him and B.is_boat(w.own)
+    _replays_to_its_own_log(w, tmp_path, "left-her-again")
 
 
 def test_583_one_reason_and_no_other_is_given_to_a_model(monkeypatch):
@@ -576,3 +606,62 @@ def test_583_one_reason_and_no_other_is_given_to_a_model(monkeypatch):
     assert not model.h.agent.released and not model.h.agent.released_reason
     assert not [e for e in w.first_hull.log if e.kind == "agent.stopped"]
     assert "gone from the sea" not in inspect.getsource(crews._stations_end_with_her)
+
+
+# -- player B's must on c3f756b24, grave: a look at another ship destroyed the player's captain --
+
+
+def test_583_looking_at_another_ship_does_not_give_up_the_ship_he_is_aboard(tmp_path, monkeypatch):
+    """She founders with him ABOARD her, and before he takes to a boat the player only gives
+    `follow Juno`. She was then "the hull followed no longer", and she was given up with her
+    people discharged and him among them: no captain in the registry and the player's person
+    None for good. That the drivers look elsewhere is not his leaving her: she is kept while
+    he is in her, `follow` takes the player back, he takes to her launch, and THEN she goes."""
+    from tests.test_hands_lent_and_taken_off import COMPANY, beside
+
+    down = 1500
+    _founders(monkeypatch, at=down)
+    w, _vessel, _juno = beside("a frigate", "Juno")
+    assert w.world_order(COMPANY.format("Juno")).data.get("result") == "done"
+    first, him = w.first_hull, players_person(w)
+    w.run(down + 120 - w.clock.tick)
+    assert first.ship.extra.get("foundered") and str(him.hull) == str(first.id)
+    w.follow("Juno")
+    w.run(180)
+    assert not first.is_followed
+    assert not gone(first) and players_person(w) is him
+    assert him in list(w.registry.persons()) and str(him.hull) == str(first.id)
+    copy, _report = _loaded(_saved(w), tmp_path, replay.BY_TRANSCRIPT)
+    assert players_person(copy) is not None and players_person(copy).name == him.name
+    w.follow(first.ship.name)
+    assert first.is_followed
+    for words in ("go to the boat", "out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(180)
+    assert gone(first) and players_person(w) is him and str(him.hull) == str(w.own.id)
+
+
+def test_583_looking_away_from_a_second_ship_he_commands_does_not_give_her_up():
+    """The same with a second ship he commands: she left the world and he left the registry
+    with her. She is kept while he is in her."""
+    from freesail.world.water import WaterState
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert w.submit("take command of her").kind != "order.rejected"
+    w.run(60)
+    hers = w.hulls[str(fly.id)]
+    with w.as_hull(hers):
+        hers.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    w.run(60)
+    w.follow(w.first_hull.ship.name)
+    w.run(180)
+    assert str(fly.id) in w.hulls and players_person(w) is him
+    assert him in list(w.registry.persons()) and str(him.hull) == str(fly.id)

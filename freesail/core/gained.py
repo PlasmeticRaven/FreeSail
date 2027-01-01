@@ -188,26 +188,37 @@ def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
 
 
-def _first_hull_given_up(world: Any) -> None:
-    """The game's first ship, foundered and left in a game a build saved that never gave her
-    up, is given up as the checkpoint is read (`crews.first_hull_given_up_at_the_load`, which
-    makes it an input of the game). There is nothing to tell: her launch is told by the game."""
-    from freesail.world import crews
+def _carriages_given(world: Any) -> None:
+    """Each set of guns of a ship, saved before a set said how its carriages are finished (the
+    owner's V-g80, 1 January 2027), is given what her file says of it now, by its name. It is how
+    they are drawn and nothing else, so there is nothing to tell."""
+    from freesail.ship.loader import load_spec
 
-    try:
-        crews.first_hull_given_up_at_the_load(world)
-    except Exception:  # noqa: BLE001  (a save it cannot be done for loads as it was)
-        pass
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        fits = dict(getattr(getattr(spec, "armament", None), "fits", None) or {})
+        sets = [*fits.values(), getattr(ship, "fit_spec", None)]
+        without = [f for f in sets if f is not None and getattr(f, "carriages", None) is None]
+        if not without:
+            continue
+        try:
+            filed = load_spec(spec.source).armament
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        for f in without:
+            now = filed.fits.get(f.name) if filed is not None else None
+            if now is not None and now.carriages is not None:
+                f.carriages = now.carriages
 
 
 def give_what_is_missing(world: Any) -> list[str]:
     """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
     _scenarios_given(world)
+    _carriages_given(world)
     _captains_given(world)
     _business_given(world)
     _boats_given(world)
     _prize_crews_given(world)
-    _first_hull_given_up(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
