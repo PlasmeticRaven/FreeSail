@@ -564,6 +564,16 @@
     return best;
   }
 
+  // the canvas the last picture was drawn on, taken up again for the next, so that the view's
+  // programs are made once and not for every picture (by software two thirds of its time). None
+  // while a picture is being drawn, so that one that fails leaves none behind it
+  var lastCanvas = null;
+  function pictureCanvas(G) {
+    var c = lastCanvas && G.afresh(lastCanvas) ? lastCanvas : document.createElement("canvas");
+    lastCanvas = null;
+    return c;
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
@@ -594,7 +604,7 @@
     if (deck) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
     var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
-    var gc = document.createElement("canvas");
+    var gc = pictureCanvas(G);
     gc.width = w * ss;
     gc.height = hv * ss;
     var heel = made.heel;
@@ -706,6 +716,7 @@
     var top = lit.reduce(function (a, p) {
       return Math.max(a, p[2]);
     }, 0);
+    lastCanvas = gc;
     return Promise.resolve({
       canvas: c,
       span: "",

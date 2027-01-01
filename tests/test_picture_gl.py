@@ -363,6 +363,27 @@ def test_the_picture_is_drawn_within_its_budget(painter):
 # ---------------------------------------------------------------------------
 
 
+def test_a_picture_is_the_same_whatever_was_drawn_before_it(painter):
+    """The painter keeps its canvas from picture to picture (package 135, the frigate's trial: the
+    view's programs, made anew for each, were two thirds of a picture's time). A picture drawn
+    first by a painter just started, and by one that has drawn others of another hour and heading,
+    is the same to the last pixel: her flags' cloth, the sun's and the sky's maps, the ships in
+    sight and the coast are its own."""
+    w, other = _world(12), _world(18, heading=215.0)
+    w.run(60)
+    other.run(240)
+    new = Painter(gl=True, wait_s=60.0)
+    try:
+        pic, rec = _paint(new, w, "90")
+        _drawn_or_skip(rec)
+        first = _pixels(pic.data)
+    finally:
+        new.close()
+    for facing in ("300", "45"):
+        assert not np.array_equal(_pixels(_paint(painter, other, facing)[0].data), first)
+    assert np.array_equal(_pixels(_paint(painter, w, "90")[0].data), first)
+
+
 def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):
     """The view's reader (VERDICT-47): the picture given to a model, drawn by her served heel
     alone, was caught by no test; the page's own draw is held in test_seaway.py."""

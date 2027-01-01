@@ -8,9 +8,10 @@ all under working sail, lit, with their shadows.
     python3 tools/measuring/rigged_frames.py --ships 1 --frames 60
 
 For each eye it says the time of a frame (the median of `--frames`, each drawn to its end before
-the clock is read), the meshes' time when a snapshot is new, and what was drawn: bare (the rigging's
-switch off), with every ship's ratlines, and with those of the ships within 300 m alone, as the
-view has it. It opens no game and writes nothing.
+the clock is read), the meshes' time when a snapshot is new, and what was drawn: bare (the switches
+of the rigging and of the sky's light off), rigged, with the ratlines of the ships within 300 m
+alone, open under her decks and at her ports, and then with the sky's light in her own shadows, as
+the view has it. It opens no game and writes nothing.
 """
 
 from __future__ import annotations
@@ -28,20 +29,20 @@ FINE_M = 300.0  # client/scene.js's SHIPS_RATLINES_M
 RANGES_M = (120, 180, 250, 320, 420, 540, 680, 820, 1000, 1200, 1400)
 
 JS = r"""(a) => {
-  const P = window.Projection, G = window.ShipGL, R = window.Rigging;
+  const P = window.Projection, G = window.ShipGL, R = window.Rigging, I = window.Inside;
   const cv = document.getElementById('gl'), rad = Math.PI / 180, out = [];
   const plain = P.buildSkeleton(a.graph, a.snap);
   const graphs = a.ranges.map(() => JSON.parse(JSON.stringify(a.graph)));
   const median = l => l.slice().sort((p, q) => p - q)[Math.floor(l.length / 2)];
-  for (const how of ['bare', 'every ship fine', 'the near ones fine']) {
+  for (const how of ['bare', 'rigged and open', 'and the sky\'s light']) {
     const rig = (g, fine) => how === 'bare' ? plain
-      : R.rigged(g, a.snap, plain, fine);
+      : I.opened(g, R.rigged(g, a.snap, plain, fine));
     let t = performance.now();
     const sk = rig(a.graph, true), mesh = G.meshOf(sk, {});
     const hers = performance.now() - t;
     t = performance.now();
     const others = a.ranges.map((m, i) => {
-      const b = (i * 137 + 20) * rad, fine = how !== 'the near ones fine' || m <= a.fine;
+      const b = (i * 137 + 20) * rad, fine = m <= a.fine;
       const s = rig(graphs[i], fine);
       const at = [m * Math.cos(b), m * Math.sin(b), 0];
       return {skeleton: s, mesh: G.meshOf(s, {}), heel: 0.08, heading: i * 0.9, at};
@@ -49,6 +50,7 @@ JS = r"""(a) => {
     const theirs = performance.now() - t;
     for (const eye of ['orbit', 'deck']) {
       const o = {mesh, others, light: a.sun, wind: 8, haze: 20000, finish: true};
+      o.skyLight = how === 'and the sky\'s light';
       o.pxRatio = window.devicePixelRatio;
       if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
       else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};

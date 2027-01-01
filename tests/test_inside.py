@@ -9,13 +9,17 @@ docs/design/Plan-Package135-Frigate.md, step 2; `client/inside.js`, `ShipGL`'s `
   on her quarterdeck, her forecastle and her waist the open air, on her gun deck the deck within;
   the captain's rooms, not drawn yet, keep dark ports; a port shut is no hole, and nothing of her
   side is cut there.
-- **Any other ship** is drawn from the very skeleton she was.
+- **The sky's light** in her own shadows, by what of the sky each place sees (`skyPass`): darkest
+  under her decks, the open deck's what it was, its maps drawn anew only when something solid of
+  her has moved, and the whole of it off with the view's `skyLight`.
+- **Any other ship** is drawn from the very skeleton she was, and lit as she was.
 """
 
 from __future__ import annotations
 
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import yaml
 from test_rigging import FRIGATE, _files, _node, needs_node
@@ -64,8 +68,10 @@ OPENED = """
   const I = require(d.inside), s = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, s);
   if (o === s) return {same: true};
   const dark = o.figures.filter(f => f.part === 'port' && f.cls === 'open' && !f.undrawn);
+  const booms = o.figures.filter(f => f.cls === 'studdingsail_boom' && /lower/.test(f.id));
   const cls = {}; o.inside.faces.forEach(f => cls[f.cls] = (cls[f.cls] || 0) + 1);
   return {same: false, holes: o.holes.map(h => [h.sign, h.quad]), cls,
+    booms: booms.map(f => f.pts.map(p => p[1])),
     dark: dark.map(f => (f.pts[0][0] + f.pts[1][0]) / 2),
     open: s.figures.filter(f => f.part === 'port' && f.cls === 'open').length,
     order: o.figures.every((f, i) => f.id === s.figures[i].id && f.part === s.figures[i].part)};
@@ -90,6 +96,9 @@ def test_each_open_port_with_something_true_behind_it_is_a_hole(tmp_path):
         gun_deck = [q for q in quads if q[0][1] < 3.0]  # her sills: 2.2 to 2.5 m, and over 3.9
         assert len(gun_deck) == 11 and len(quads) == got["open"] / 2 - 2 >= 16
     assert got["cls"]["reveal"] == got["cls"]["frame"] == 4 * len(got["holes"])
+    assert len(got["booms"]) == 2
+    for inner, outer in got["booms"]:  # from her side outward, none of them within her
+        assert abs(inner) > 4.0 and inner * outer > 0 and abs(outer) > 10.0
     assert got["cls"]["wall"] == 1 and got["cls"]["beam"] > 30 and got["cls"]["deckhead"] > 10
 
 
@@ -157,3 +166,58 @@ def test_her_side_is_cut_at_her_open_ports_and_nowhere_else(inside_page):
     assert got["was"] > 0 and got["within"] == 0
     assert got["quads"] <= got["whole"] - got["cut"] <= 2.05 * got["quads"]
     assert got["kept"] and got["anew"]
+
+
+# the picture from a place aboard at one sun, its canvas as a PNG, and how often the sky's maps
+# have been drawn
+LIT = """(a) => {
+  const P = Projection, G = ShipGL, cv = document.getElementById('gl') || document.body
+    .appendChild(Object.assign(document.createElement('canvas'),
+      {id: 'gl', width: 480, height: 320}));
+  cv.style.width = '480px'; cv.style.height = '320px';
+  const s = P.buildSkeleton(a.graph, a.snap), o = Inside.opened(a.graph, s);
+  const look = a.look, out = {};
+  const deck = {at: a.eye, turn: Math.atan2(look[1], look[0]),
+    rise: Math.atan2(look[2], Math.hypot(look[0], look[1])), glass: 0};
+  const draw = (on, heel, mesh) => G.render(cv, o, 0, heel,
+    {mesh, deck, light: a.sun, shadow: false, skyLight: on, finish: true, preserve: true});
+  const mesh = G.meshOf(o, {});
+  draw(false, 0, mesh); out.flat = cv.toDataURL();
+  out.maps = [draw(true, 0, mesh).skyMaps]; out.lit = cv.toDataURL();
+  out.maps.push(draw(true, 0.1, mesh).skyMaps);  // her heel moves nothing of her own
+  const snap = Object.assign({}, a.snap, {guns: a.snap.guns.map(g => ({...g, state: 'secured'}))});
+  const o2 = Inside.opened(a.graph, P.buildSkeleton(a.graph, snap));
+  const in2 = G.meshOf(o2, {}, mesh);
+  out.maps.push(G.render(cv, o2, 0, 0.1,
+    {mesh: in2, deck, light: a.sun, shadow: false, finish: true}).skyMaps);
+  out.failed = String(G.failed(cv) || '');
+  return out;
+}"""
+
+
+def _looked(page, path: str, eye: list[float], look: list[float]):
+    from test_ship_gl import DAY_SUN, decode
+
+    data = _guns(_sails_set(path, False), "run_out")
+    got = page.evaluate(LIT, {**data, "sun": DAY_SUN, "eye": eye, "look": look})
+    assert got["failed"] in ("", "null", "false"), got["failed"]
+    return decode(got["flat"]), decode(got["lit"]), got["maps"]
+
+
+def test_it_is_darker_under_her_decks_and_the_open_deck_is_as_light_as_it_was(inside_page):
+    """Looked down at from a standing eye: the gun deck well abaft the quarterdeck's edge against
+    the same planks in the waist, out of the sun in both pictures (the sun's shadows off and the
+    planks' tone taken as a ratio of the same pixel under the flat light)."""
+    down = [0.05, 0.0, -1.0]
+    flat, lit, maps = _looked(inside_page, FRIGATE, [5.0, 0.0, 3.4], down)
+    open_deck = float(np.median(lit[120:200, 180:300, :3]) / np.median(flat[120:200, 180:300, :3]))
+    flat, lit, _ = _looked(inside_page, FRIGATE, [-8.0, 0.0, 3.4], down)
+    under = float(np.median(lit[120:200, 180:300, :3]) / np.median(flat[120:200, 180:300, :3]))
+    assert 0.94 < open_deck < 1.06, open_deck
+    assert 0.35 < under < 0.85 * open_deck, under
+    assert maps[0] == maps[1] and maps[2] == maps[1] + 1, "anew when a gun is run in, not by heel"
+
+
+def test_any_other_ships_light_is_what_it_was(inside_page):
+    flat, lit, maps = _looked(inside_page, "brig.yaml", [-3.0, 0.0, 4.0], [1.0, 0.3, -0.5])
+    assert np.array_equal(flat, lit) and len(set(maps)) == 1

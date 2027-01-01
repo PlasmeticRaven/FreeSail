@@ -162,7 +162,16 @@
    *  and its frame within. A port shut, or one with nothing drawn behind it, is as it was. */
   function portsOf(graph, sk) {
     var holes = [], faces = [], ports = graph.ports || [];
+    var sideAt = Projection.drawnSideAt(graph.hull);
     var figures = sk.figures.map(function (f) {
+      // a lower studding-sail boom swings at the fore channels, on her side: what the view draws of
+      // it from her middle line to her side is not there
+      if (f.kind === "spar" && f.cls === "studdingsail_boom" && f.pts.length === 2 && Math.abs(f.pts[0][1]) < 0.5) {
+        var a = f.pts[0], b = f.pts[1], hb = sideAt(a[0], a[2]);
+        if (!(hb > 0.5 && Math.abs(b[1]) > hb)) return f;
+        var t = (hb - Math.abs(a[1])) / (Math.abs(b[1]) - Math.abs(a[1]));
+        return Object.assign({}, f, { pts: [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], b] });
+      }
       if (f.kind !== "hull" || f.part !== "port" || f.cls !== "open") return f;
       var mid = (f.pts[0][0] + f.pts[1][0]) / 2, port = ports.filter(function (p) { return Math.abs(p.x_m - mid) < 0.05 && Math.abs(p.sill_m - f.pts[0][2]) < 0.3; })[0];
       if (!port || !trueBehind(graph.hull, port.deck, mid)) return f;

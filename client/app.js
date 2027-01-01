@@ -207,6 +207,7 @@
     glView.coast = on("coast");
     glView.sea = on("sea");
     glView.rigging = on("rigging");
+    glView.skyLight = on("sky");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -234,6 +235,8 @@
     if (!params.has("sea")) glView.sea = parts.seaway !== false;
     // the frigate's trial: her standing rigging and her tops
     if (!params.has("rigging")) glView.rigging = parts.standing_rigging !== false;
+    // and the sky's light in her shadows
+    if (!params.has("sky")) glView.skyLight = parts.sky_light !== false;
   }
 
   function sunOf(text) {
@@ -697,6 +700,7 @@
       pxRatio: dpr,
       light: glView.light ? sunVector(snap) : null,
       shadow: glView.shadow,
+      skyLight: glView.skyLight,
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
@@ -1908,6 +1912,7 @@
         coast: glView.coast,
         sea: glView.sea,
         rigging: glView.rigging,
+        sky: glView.skyLight,
       };
     },
   };

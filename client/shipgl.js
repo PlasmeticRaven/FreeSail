@@ -154,6 +154,24 @@
   var SHADOW_PX = 2048, SHADOW_MARGIN_M = 2, SHADOW_SOFT_M = 0.05, SHADOW_LIFT = 1.5, SEA_SHADE = 0.4;
   var SHADOW_LIFT_MOST = 8;
   var SHADOW_UNIT = 1; // the texture unit the map is read from
+  // the sky's light by what of the sky a place can see (package 135, the trial's step 2; the owner's
+  // V-g50: a face out of the sun takes one flat colour and loses its shape). Her shapes are drawn
+  // into a map of SKY_TILE depths from each of SKY_FROM, the ways to six quarters of the sky in her
+  // own axes (overhead, and five at 32 degrees of height), for the places about her hull and her
+  // decks (SKY_BOX: past her ends, her sides and her rail, metres); a place aloft sees it all. A
+  // face takes of `uAmb`: SKY_ABOVE of what it sees of the sky, each quarter by its slope to the face,
+  // the half toward the sun SKY_BRIGHT brighter and the other as much darker; and SKY_BELOW from the
+  // sea and the decks about it, less as it sees less of the sky it is turned to, to SKY_LEAST of it
+  // under a deck, where what light there is comes in by the ports and the deck's open end, so that a
+  // face turned to them has SKY_INWARD more of it. All judgement, by eye, held to the open deck's
+  // light being what it was
+  var SKY_UNIT = 2, SKY_TILE = [1024, 512], SKY_BOX = [1, 1, 3.5];
+  var SKY_ABOVE = 0.2, SKY_BELOW = 0.6, SKY_LEAST = 0.82, SKY_INWARD = 0.35, SKY_BRIGHT = 0.3, SKY_SOFT_M = 0.18, SKY_LIFT_M = 0.11;
+  // [the quarter's bearing from ahead, degrees, its height, degrees, its share]
+  var SKY_FROM = [[0, 90, 1], [36, 32, 0.8], [-36, 32, 0.8], [108, 32, 0.8], [-108, 32, 0.8], [180, 32, 0.8]].map(function (q) {
+    var a = (q[0] * Math.PI) / 180, h = (q[1] * Math.PI) / 180;
+    return [Math.cos(h) * Math.cos(a), Math.cos(h) * Math.sin(a), Math.sin(h), q[2]];
+  });
   // the orbit (step 3, the pilot's): the lens's height of view; the nearest and farthest, as parts
   // of the distance at which she fills the view at any bearing; the eye's least height above the
   // water, and its greatest above her trucks as a part of her height; its steepest look down; the
@@ -1698,6 +1716,8 @@
     return out;
   }
 
+  var solidSerial = 0;
+
   /** A mesh's parts, as they are drawn and let go. */
   function partsOf(mesh) {
     return [mesh.hull, mesh.rest].concat(mesh.standing || [], mesh.inside || []);
@@ -1738,9 +1758,20 @@
       });
     var st = skeleton.standing && !opts.noLines ? skeleton.standing : null;
     var hull = same ? prev.hull : laid(skeleton, hullIdx, opts);
+    // what of her shades her from the sky (`skyPass`): her hull, what is under her decks, and what
+    // of the action stands on them, by where it stands; told apart by number, a new one for each new
+    var stands = 0;
+    restIdx.forEach(function (i) {
+      var f = figs[i], at = (f.pts && f.pts[0]) || [0, 0, 0];
+      if (f.kind === "hull") stands += (1 + (stands % 7)) * (at[0] + 3 * at[1] + 9 * at[2]) + 1;
+    });
+    stands = [skeleton.inside ? skeleton.inside.key : "", Math.round(stands * 100)].join("|");
+    var solid = same && prev.stands === stands ? prev.solid : ++solidSerial;
     if (!same) hull.fill = cutOut(hull.fill, figs, skeleton.holes);
     return {
       hull: hull,
+      stands: stands,
+      solid: solid,
       holesKey: skeleton.holesKey || "",
       rest: laid(skeleton, restIdx, opts),
       // her standing rigging (`Rigging.rigged`), kept from snapshot to snapshot while nothing of it
@@ -1872,6 +1903,29 @@
     "  return k / 9.0; }",
   ].join("\n");
 
+  // the sky's light on a face at `p` turned `n` (both as drawn; `uSkyHeel`: her heel's cosine and
+  // sine and her heave, to take them back into her own axes), in parts of `uAmb`; 1 with no maps
+  var SKYLIT = [
+    "uniform float uSkyN; uniform highp sampler2DShadow uSkyMap; uniform vec3 uSkyHeel;",
+    "uniform vec4 uSky0[" + SKY_FROM.length + "]; uniform vec4 uSky1[" + SKY_FROM.length + "]; uniform vec4 uSky2[" + SKY_FROM.length + "]; uniform vec4 uSkyD[" + SKY_FROM.length + "]; uniform float uSkyW[" + SKY_FROM.length + "];",
+    "float skyLight(vec3 pw, vec3 nw, bool cloth) { if (uSkyN < 0.5) return 1.0;",
+    "  float c = uSkyHeel.x; float s = uSkyHeel.y; pw.z -= uSkyHeel.z;",
+    "  vec3 p = vec3(pw.x, pw.y * c - pw.z * s, pw.y * s + pw.z * c); vec3 n = vec3(nw.x, nw.y * c - nw.z * s, nw.y * s + nw.z * c);",
+    "  vec3 t = normalize(abs(n.z) > 0.7 ? vec3(n.z, 0.0, -n.x) : vec3(n.y, -n.x, 0.0)) * " + SKY_SOFT_M.toFixed(3) + "; vec3 b = cross(n, t);",
+    "  p += n * " + SKY_LIFT_M.toFixed(3) + "; float sees = 0.0; float could = 0.0; float takes = 0.0;",
+    "  for (int i = 0; i < " + SKY_FROM.length + "; i++) { vec3 d = uSkyD[i].xyz; float w = uSkyW[i]; float v = 1.0; float k = dot(n, d);",
+    // the samples lie in the face's own plane, so that it never shades itself; a quarter it is
+    // turned from is not asked, but for the underside of a deck, which is turned from them all
+    "    if (!cloth && k < 0.0 && n.z > -0.5) continue;",
+    "    if (!cloth) { mat3 M = transpose(mat3(uSky0[i].xyz, uSky1[i].xyz, uSky2[i].xyz));",
+    "      vec3 m = M * p + vec3(uSky0[i].w, uSky1[i].w, uSky2[i].w); vec3 mt = M * t; vec3 mb = M * b;",
+    "      vec2 lo = vec2(mod(float(i), 2.0) * 0.5, floor(float(i) / 2.0) / 3.0); vec2 hi = lo + vec2(0.5, 1.0 / 3.0);",
+    "      if (m.x > lo.x + 0.006 && m.x < hi.x - 0.006 && m.y > lo.y + 0.006 && m.y < hi.y - 0.006 && m.z > 0.0 && m.z < 1.0)",
+    "        v = 0.5 * (texture(uSkyMap, m + mt + 0.4 * mb) + texture(uSkyMap, m - mt - 0.4 * mb)); }",
+    "    float s = cloth ? 0.75 * abs(k) : max(k, 0.0); takes += w * v * uSkyD[i].w * s; s += 0.12; sees += w * v * s; could += w * s; }",
+    "  return " + SKY_ABOVE.toFixed(2) + " * takes + " + SKY_BELOW.toFixed(2) + " * mix(" + SKY_LEAST.toFixed(2) + " * (1.0 + " + SKY_INWARD.toFixed(2) + " * (max(n.y * clamp(p.y * 0.5, -1.0, 1.0), 0.0) + 0.5 * abs(n.x) - 0.25)), 1.0 - 0.35 * n.z, sees / could); }",
+  ].join("\n");
+
   var VARYINGS = [
     "out vec4 vCol; out float vH; out float vZ; out float vSea; out float vCull; flat out float vNum;",
     "out vec3 vNrm; flat out float vHow; out vec3 vW; out float vAlong; flat out vec2 vDash;",
@@ -1978,6 +2032,7 @@
     "uniform vec3 uHaze; uniform float uHazeM; uniform float uOrbit; uniform vec3 uEyeW;",
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
     SHADOWED,
+    SKYLIT,
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "  if (vDash.x > 0.0 && mod(max(vAlong, 0.0), vDash.x + vDash.y) >= vDash.x) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
@@ -2008,7 +2063,7 @@
     "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
     "        float k = cloth && c < 0.0 ? -c * " + TRANSMIT.toFixed(2) + " : max(c, 0.0);",
     "        lamps += uLampCol * k / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
-    "      rgb *= uAmb + uSunCol * lit + lamps + flash; }",
+    "      rgb *= uAmb * skyLight(at, n, cloth) + uSunCol * lit + lamps + flash; }",
     "    rgb = min(rgb, vec3(1.0)); }",
     "  else if (uFlashN > 0) rgb = min(rgb, vec3(1.0));",
     "  if (uHazeM > 0.0) rgb = mix(rgb, uHaze, 1.0 - exp(-max(vZ, 0.0) / uHazeM));",
@@ -2195,11 +2250,13 @@
   // the sun's map: her faces' depths as the sun sees them
   var SHADOW_VS = [
     "#version 300 es",
-    "in vec3 aPos; in vec4 aFlags;",
+    "in vec3 aPos; in vec4 aFlags; in float aHow;",
     COMMON,
-    "uniform vec4 uSh0; uniform vec4 uSh1; uniform vec4 uSh2; out float vH; out float vSea;",
+    "uniform vec4 uSh0; uniform vec4 uSh1; uniform vec4 uSh2; uniform float uNoCloth; out float vH; out float vSea;",
     "void main() { vec3 q = world(aPos, aFlags.x); vH = q.z; vSea = aFlags.y;",
-    "  gl_Position = vec4(dot(uSh0.xyz, q) + uSh0.w, dot(uSh1.xyz, q) + uSh1.w, dot(uSh2.xyz, q) + uSh2.w, 1.0) * 2.0 - 1.0; }",
+    "  gl_Position = vec4(dot(uSh0.xyz, q) + uSh0.w, dot(uSh1.xyz, q) + uSh1.w, dot(uSh2.xyz, q) + uSh2.w, 1.0) * 2.0 - 1.0;",
+    // the sky's maps leave her cloth out: a sail lets the sky's light through, and swings
+    "  if (uNoCloth > 0.5 && aHow > " + (CLOTH - 0.5).toFixed(1) + ") gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }",
   ].join("\n");
   var SHADOW_FS = [
     "#version 300 es",
@@ -2704,7 +2761,7 @@
     c.smoke = compile(gl, SMOKE_VS, SMOKE_FS);
     // the sun's map: its program drawn from her faces' vertex arrays, and a map of one texel for
     // the shaders while there is none
-    c.shadowProg = compile(gl, SHADOW_VS, SHADOW_FS, { aPos: gl.getAttribLocation(c.fill, "aPos"), aFlags: gl.getAttribLocation(c.fill, "aFlags") });
+    c.shadowProg = compile(gl, SHADOW_VS, SHADOW_FS, { aPos: gl.getAttribLocation(c.fill, "aPos"), aFlags: gl.getAttribLocation(c.fill, "aFlags"), aHow: gl.getAttribLocation(c.fill, "aHow") });
     c.noShadow = depthTexture(gl, 1);
     // the spars as the sun sees them: quads in the faces' layout, laid anew for each sun
     c.rodShadow = bind(c, c.fill, FILL_LAYOUT, null, false);
@@ -2759,6 +2816,17 @@
    *  was never tried, or the browser gives no WebGL2. */
   function failed(canvas) {
     return (canvas && canvas.__shipglFailed) || null;
+  }
+
+  /** `canvas` ready for a picture that has nothing to do with the last one drawn on it: true, its
+   *  programs kept and her flags' cloth forgotten (all else a drawing keeps is told apart by what it
+   *  was made from), or false where its context is gone and another canvas is wanted. */
+  function afresh(canvas) {
+    var c = canvas && canvas.__shipgl;
+    if (!c || c.lost || c.gl.isContextLost()) return false;
+    c.cloths = null;
+    c.clothsOf = null;
+    return true;
   }
 
   /** Whether `canvas` holds all that was drawn on it: its context is there yet, and no drawing was
@@ -2908,6 +2976,9 @@
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0);
     if (sh) clothUp = shadowPass(c, parts, view);
+    var sky6 = view.opened && view.light && !view.mode ? skyPass(c, parts, view) : null;
+    gl.activeTexture(gl.TEXTURE0 + SKY_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, sky6 ? c.skyTex : c.noShadow);
     gl.activeTexture(gl.TEXTURE0 + SHADOW_UNIT);
     gl.bindTexture(gl.TEXTURE_2D, sh ? c.shadowTex : c.noShadow);
     gl.activeTexture(gl.TEXTURE0);
@@ -3002,6 +3073,7 @@
         }
       }
       shadowUniforms(gl, prog, sh);
+      skyUniforms(gl, prog, ship ? null : sky6, L, view);
       // the guns' flashes light her, as her lanterns do, by day or night (step 4)
       gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), ship ? 0 : flashAt.length / 4);
       if (flashAt.length) {
@@ -3235,6 +3307,7 @@
     gl.uniform3f(gl.getUniformLocation(sp, "uAt"), 0, 0, view.heave || 0);
     gl.uniform4fv(gl.getUniformLocation(sp, "uAfloat"), view.afloat || [0, 0, 0, 0]);
     gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), view.curve || 0);
+    gl.uniform1f(gl.getUniformLocation(sp, "uNoCloth"), 0);
     ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) {
       gl.uniform4fv(gl.getUniformLocation(sp, name), sh.rows[i]);
     });
@@ -3278,6 +3351,104 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     c.shadowKey = sh.key;
     return sent;
+  }
+
+  /** The maps of her own shapes from the six quarters of the sky (SKY_FROM), side by side in one
+   *  texture (`c.skyTex`, two across and three up), drawn in her own axes, so that her heel and her
+   *  heave draw no new ones: anew only when her mesh is. {rows: [[x], [y], [depth]] for each}. */
+  function skyPass(c, parts, view) {
+    var gl = c.gl, W = SKY_TILE[0], H = SKY_TILE[1];
+    if (!c.skyTex) {
+      c.skyTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, c.skyTex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 2 * W, 3 * H);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(function (q) {
+        gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]);
+      });
+      c.skyFbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, c.skyFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, c.skyTex, 0);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      c.skyKey = null;
+    }
+    if (c.skyKey === view.skyKey && c.skyRows) return c.skyRows;
+    var rail = view.hull.profile.rail_m, high = Math.max.apply(null, rail.map(function (q) { return q[1]; }));
+    var box = [[rail[0][0] - SKY_BOX[0], rail[rail.length - 1][0] + SKY_BOX[0]], [-view.hull.beam_m / 2 - SKY_BOX[1], view.hull.beam_m / 2 + SKY_BOX[1]], [-0.5, high + SKY_BOX[2]]];
+    var all = SKY_FROM.map(function (q, i) {
+      var d = q.slice(0, 3), lx = [1 - d[0] * d[0], -d[0] * d[1], -d[0] * d[2]], l = Math.sqrt(dot(lx, lx));
+      lx = scale3(lx, 1 / l);
+      var ly = cross(d, lx), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (var k = 0; k < 8; k++) {
+        var p = [box[0][k & 1], box[1][(k >> 1) & 1], box[2][(k >> 2) & 1]], v = [dot(p, lx), dot(p, ly), dot(p, d)];
+        for (var j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], v[j]); hi[j] = Math.max(hi[j], v[j]); }
+      }
+      var top = hi[2] + 60, deep = top - lo[2] + 1, wx = hi[0] - lo[0], wy = hi[1] - lo[1];
+      // within its own tile: its place in the whole texture is the reader's
+      return { d: d, tile: [i % 2, Math.floor(i / 2)], own: [[lx[0] / wx, lx[1] / wx, lx[2] / wx, -lo[0] / wx], [ly[0] / wy, ly[1] / wy, ly[2] / wy, -lo[1] / wy], [-d[0] / deep, -d[1] / deep, -d[2] / deep, top / deep]] };
+    });
+    var sp = c.shadowProg;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, c.skyFbo);
+    gl.depthMask(true);
+    gl.clearDepth(1);
+    gl.viewport(0, 0, 2 * W, 3 * H);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.useProgram(sp);
+    gl.uniform2f(gl.getUniformLocation(sp, "uHeel"), 1, 0);
+    gl.uniform2f(gl.getUniformLocation(sp, "uTurn"), 1, 0);
+    gl.uniform3f(gl.getUniformLocation(sp, "uAt"), 0, 0, 0);
+    gl.uniform4f(gl.getUniformLocation(sp, "uAfloat"), 0, 0, 0, 0);
+    gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), 0);
+    gl.uniform1f(gl.getUniformLocation(sp, "uNoCloth"), 1);
+    var spars = [].concat.apply([], parts.slice(0, 2).map(function (p) { return p.rodList; }));
+    all.forEach(function (q) {
+      gl.viewport(q.tile[0] * W, q.tile[1] * H, W, H);
+      gl.scissor(q.tile[0] * W, q.tile[1] * H, W, H);
+      ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) { gl.uniform4fv(gl.getUniformLocation(sp, name), q.own[i]); });
+      parts.forEach(function (p) {
+        if (!p.fill.count) return;
+        gl.bindVertexArray(p.fill.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, p.fill.count);
+      });
+      var rq = rodQuads(spars, 0, q.d);
+      if (rq.length) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.rodShadow.buf);
+        gl.bufferData(gl.ARRAY_BUFFER, rq, gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(c.rodShadow.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, rq.length / FILL_FLOATS);
+      }
+    });
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindVertexArray(null);
+    gl.depthFunc(gl.LEQUAL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    c.skyKey = view.skyKey;
+    c.skyDrawn = (c.skyDrawn || 0) + 1; // how often, for the tests
+    c.skyRows = [0, 1, 2].map(function (r) {
+      return [].concat.apply([], all.map(function (q) {
+        var own = q.own[r], n = [2, 3, 1][r], at = r < 2 ? q.tile[r] : 0;
+        return [own[0] / n, own[1] / n, own[2] / n, (own[3] + at) / n];
+      }));
+    });
+    return c.skyRows;
+  }
+
+  /** The maps' uniforms for a program that reads them (`SKYLIT`), or none where `rows` is null. */
+  function skyUniforms(gl, prog, rows, light, view) {
+    gl.uniform1i(gl.getUniformLocation(prog, "uSkyMap"), SKY_UNIT);
+    gl.uniform1f(gl.getUniformLocation(prog, "uSkyN"), rows ? 1 : 0);
+    if (!rows) return;
+    rows.forEach(function (r, i) { gl.uniform4fv(gl.getUniformLocation(prog, "uSky" + i), r); });
+    var h = view.heel || 0, flat = Math.hypot(light.sun[0], light.sun[1]) || 1, day = 1 - light.night;
+    gl.uniform3f(gl.getUniformLocation(prog, "uSkyHeel"), Math.cos(h), Math.sin(h), view.heave || 0);
+    gl.uniform1fv(gl.getUniformLocation(prog, "uSkyW"), SKY_FROM.map(function (d) { return d[3]; }));
+    gl.uniform4fv(gl.getUniformLocation(prog, "uSkyD"), [].concat.apply([], SKY_FROM.map(function (d) {
+      return [d[0], d[1], d[2], 1 + (SKY_BRIGHT * day * (d[0] * light.sun[0] + d[1] * light.sun[1])) / flat];
+    })));
   }
 
   /** The spars' quads for the sun's map: each spar (`rodList`) as the sun sees a round spar, a
@@ -4463,6 +4634,10 @@
     v.afloat = v.waves ? afloatOf(skeleton, v.waves) : null;
     v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
+    // the sky's light by what each place sees of it, on a ship drawn open under her decks (the trial's)
+    v.opened = !!skeleton.opened && opts.skyLight !== false;
+    v.skyKey = mesh.solid;
+    v.hull = skeleton.hull;
     v.pxRatio = opts.pxRatio || 1;
     v.light = light;
     v.shadow = shadow;
@@ -4476,7 +4651,7 @@
     if (opts.finish) c.gl.finish();
     var t3 = now();
     c.last = { skeleton: skeleton, view: v, drawn: ++c.drawn };
-    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, skyMaps: c.skyDrawn || 0, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** A framebuffer of `w` by `h` with a colour and a depth of its own, kept on the context by
@@ -4579,6 +4754,7 @@
     viewBox: viewBox,
     available: available,
     failed: failed,
+    afresh: afresh,
     whole: whole,
     pixelsOf: pixelsOf,
     styleOf: styleOf,

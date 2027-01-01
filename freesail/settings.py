@@ -63,6 +63,7 @@ VIEW_PARTS = (
     "cloth",
     "held_sails",
     "standing_rigging",
+    "sky_light",
     "ships",
     "coast",
     "seaway",
