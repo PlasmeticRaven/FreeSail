@@ -224,10 +224,11 @@ def test_the_save_replays_by_both_roads_and_a_build_from_before_refuses_it(tmp_p
         assert again.agent.released and _note_then_stood_down(again), road
         assert not director_seats(copy), road
         assert copy.save()["inputs"] == w.save()["inputs"], road
+    as_saved = w.log.digest()  # (the driver's own line of the save comes after it)
     saved = u.g.driver.save("after-a-last-word")
     back, report = replay.load_report(Path(saved.data["path"]), ship_factory)
     assert report.how == "checkpoint", report.words
-    assert back.log.digest() == w.log.digest()
+    assert back.log.digest() == as_saved and back.agents[OFFICER].agent.released
     replay.refuse_unknown(data)  # this build knows the input
     monkeypatch.setattr(replay, "INPUT_KINDS", replay.INPUT_KINDS - {"after_last_word"})
     with pytest.raises(replay.ReplayRefused) as refused:
@@ -282,3 +283,21 @@ def test_a_seat_whose_budget_is_spent_is_told_so_and_has_its_last_word_before_th
     copy = replay.replay(json.loads(json.dumps(w.save())), ship_factory)
     assert copy.log.digest() == w.log.digest()
     assert _note_then_stood_down(copy.agents[OFFICER]) and _note_then_stood_down(u.h)
+
+
+def test_an_unseat_given_as_an_input_replays_by_its_acts_to_the_log_of_the_play(tmp_path):
+    """Found by this package's replay by acts, and older than it: a station stood down by an
+    `unseat` given as an input (the owner's own here) had its stand-down's line after the
+    order's line in a replay by the acts, where the play had it before: another log."""
+    u = Under(tmp_path)
+    w = u.g.world
+    u.g.driver.tick(120)
+    with u.g.driver.lock:
+        e = w.world_order("unseat: officer, the owner's own word", "the owner")
+    assert e.data["result"] == "done" and u.h.agent.released
+    u.g.driver.tick(120)
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert copy.agents[OFFICER].agent.released, road
