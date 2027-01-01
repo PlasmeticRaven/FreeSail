@@ -50905,8 +50905,9 @@ beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32
 
 ## Standard case 7: the pilot takes her out (1 January 2027)
 
-Nine figures of his, all in `freesail/world/ports.py` and all judgement. The report is
-`docs/design/Report-StandardCase7.md`.
+His figures, all in `freesail/world/ports.py`. The report is `docs/design/Report-StandardCase7.md`.
+The first nine are judgement; those under them were measured on a frigate under her topsails in
+twelve knots (169 casts at four ports: Falmouth, Brest, Cádiz and Plymouth), and rounded by judgement.
 
 | Figure | Value | What it is for |
 |---|---|---|
@@ -50919,3 +50920,12 @@ Nine figures of his, all in `freesail/world/ports.py` and all judgement. The rep
 | `PILOT_NO_WAY_KN` | a knot ahead | with less she does not steer, and he gives her the wind abeam first |
 | `PILOT_STEERS_KN` | two knots | with this she steers, and has his course |
 | `PILOT_BOX_OFF_S` | 120 s | going astern so long he has her boxed off, as the helm's own line says (`scripts.BOX_OFF_AFTER_S`) |
+| `PILOT_CASTS` | a cable, 240 s | what she covers, astern or to leeward, while she pays off with no way on her |
+| `PILOT_SHEDS_S` | 180 s for each metre a second | and longer by so much where she rides to a stream, whose way she has to lose first (Messina, 4 knots) |
+| `PILOT_FILLS` | a cable and a quarter, 180 s | by the wind, while she gathers way |
+| `PILOT_WEARS` | a cable and three quarters, 360 s | to leeward, cast on the other tack from his course, till the hands have worn her |
+| `PILOT_ROUND` | three cables and a half, 600 s | and so much clear all round by the lee, cast so: where they will have her is not his to say (Toulon; judgement) |
+| `PILOT_CANTED_RAD` | four points | with the stream before her beam she casts as she lies from there (53 of 56), and as ordered with less (8 of 8) |
+| `PILOT_CANTED_EYE_RAD` | 2.75 points | with the stream in the wind's eye, either way from there: he wants room both ways |
+| `PILOT_BREAKS_OUT_S` | 900 s | his soonest from the word to weigh till the anchor is out of the ground; the cant is reckoned by the more of the stream then and in half an hour |
+| `PILOT_SWUNG_RAD_S`, `PILOT_SWINGS_S` | 1.5 degrees in the minute, 900 s | she has swung to the stream; and he does not wait for it longer (judgement) |
