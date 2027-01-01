@@ -700,6 +700,19 @@ def test_he_keeps_her_off_a_shoal_by_the_nearest_course_that_is_clear():
     assert course == pytest.approx(101.25)  # E by S, and the spit to starboard
 
 
+def test_the_side_he_has_taken_of_a_danger_he_keeps_to():
+    """Off the Diamante at Cádiz he put her from NNW thirteen points round to S by W, the nearest to
+    his line that minute, and back again six minutes after, and ashore."""
+    w = _riding("cadiz", 90.0, 9)
+    off_the_rock = _from_the_anchorage("cadiz", -286.0, 366.0)
+    line, kept = math.radians(255.0), math.radians(277.5)
+    w.dealings.conn_bearing = None
+    assert math.degrees(w.dealings._clear_of_it(off_the_rock, line, kept)) < 180.0
+    w.dealings.conn_bearing = math.radians(337.5)  # as he has her: the rock to starboard
+    course = math.degrees(w.dealings._clear_of_it(off_the_rock, line, kept))
+    assert course == pytest.approx(345.0, abs=1.0)
+
+
 def test_a_danger_beyond_the_end_of_her_cast_reaches_back_over_it_and_the_stream_is_allowed_for():
     """In the stream of the Faro at Messina the cast was to leave her two hundred metres short of
     the middle of the fort on the Braccio, which is a hundred and thirty across its half; and riding

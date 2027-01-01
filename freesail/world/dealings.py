@@ -2524,12 +2524,7 @@ class Dealings:
             return
         tackle = (getattr(world.ship, "extra", None) or {}).get("ground_tackle")
         riding = tackle.riding_by() if tackle is not None else None
-        if (
-            riding is None
-            or not riding.brought_up
-            or riding.dragging
-            or self._anchoring()
-        ):
+        if riding is None or not riding.brought_up or riding.dragging or self._anchoring():
             return  # not yet brought up: he looks when she rides
         sheers = self._ground_speed_kn() > 0.5
         if sheers and self.conn_inward:
@@ -2590,9 +2585,15 @@ class Dealings:
         """Bound out, the course to keep off a danger on the `line` to his mark: the nearest to it,
         by points from two to eight and the side of `kept` first, that gives her a clear run; `kept`
         where none does. In the bight at Gaeta she was steered two points off towards the deeper
-        water, which lay beyond the spit, and struck on it (standard case 7)."""
-        side = math.copysign(units.POINT, units.wrap_pi(kept - line))
-        for points in (n * k for n in range(2, 9) for k in (1, -1)):
+        water, which lay beyond the spit, and struck on it (standard case 7). The side he has taken
+        of it he keeps to while he can: off the Diamante at Cádiz he put her from NNW to S by W and
+        back again, and ashore."""
+        taken = self.conn_bearing
+        holds = taken is not None and abs(units.wrap_pi(taken - line)) >= 1.5 * units.POINT
+        side = math.copysign(units.POINT, units.wrap_pi((taken if holds else kept) - line))
+        off, sides = range(2, 9), (1, -1)
+        by_turns = [n * k for n in off for k in sides]
+        for points in [n * k for k in sides for n in off] if holds else by_turns:
             course = units.wrap_2pi(line + points * side)
             if self._run_clear(pos, math.degrees(course), PILOT_CASTING_M):
                 return course
