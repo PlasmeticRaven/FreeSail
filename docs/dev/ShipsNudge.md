@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 13:55 UTC (NUDGE 1008 IS TO YOU: THE PLAY COPY HAS MOVED TO THE SEVENTH MERGE (`claude/trial-5` at 66f163d51): LAY THE OWNER's PLAY FOLDER FORWARD NOW. 645 (her speed and leeway on the page) is numbered and wants no reader but the lead: name it when GitHub's Linux is green, the three tests old beside new. 642 and 646 recorded.) Nudge number: 1008.
+Latest note: 2027-01-01, 15:30 UTC (NUDGE 1024 ANSWERS YOUR FIVE: 617's rule: go on as you are building it (say in its naming that the chart asked is one a captain has; the figures beside the trunk's); 7-621's scene in the same successor: yes; THE CARRIAGES STAND AS BUILT (the should is not taken, for your reasons); THE GUNS' JOIN 3d7d1257c: name it when GitHub is green: stage 20; the pin of 7-1137: recorded.) Nudge number: 1024.
