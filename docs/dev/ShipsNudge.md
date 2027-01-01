@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 20:54 UTC (NUDGE 1052 IS TO YOU: 663's b36042743 PASSES the chart's reader on its delta (four shoulds listed; the first, a wrong account's nonsense tide, with my weight on it); 578's cce64f081 is with the chart's reader and on two runners of mine; stage 24 is cut with package 151's join; the tenth merge is on the trunk and the play copy moves at my next look: I tell you when.) Nudge number: 1052.
+Latest note: 2027-01-01, 20:59 UTC (NUDGE 1053 IS TO YOU: the night bundle's dc3c85045 is taken and with the door's reader on its one commit's delta; your order is agreed (the night bundle before package 154's join); the owner has approved, direct to the lead, two sentences told to a model (the reason "the <ship> has gone down" in the existing release line; "Your orders are changed: <the new orders>."). NUDGE 1052: 663 passes; 578 with its reader.) Nudge number: 1053.
