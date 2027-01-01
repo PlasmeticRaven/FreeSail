@@ -377,6 +377,14 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
         if manned is None and getattr(errand, "away", False) and errand.errand == "to_ship":
             # the boat away on an errand to another ship, called back (carried fault 514)
             return "boat.returning", hull.dealings.recall_boat(), {"recalled": True}
+        if manned is None and getattr(errand, "away", False):
+            # away ashore or with the kedge: she is said where she is, and is not called back
+            # (player A's verdict on the stack: "No boat of hers is away", when she was)
+            said = errand.words()
+            raise OrderError(
+                f"{said[:1].upper()}{said[1:]}: she is not recalled from that, and "
+                "comes back when it is done."
+            )
         if manned is None:
             raise OrderError("No boat of hers is away as a vessel to bring alongside.")
         text = boats.come_alongside(world, manned)
