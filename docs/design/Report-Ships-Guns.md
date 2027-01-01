@@ -22,7 +22,7 @@ degrees), close hauled at seed 7, her guns run out:
 **This is not quite what the owner was told.** By her file's own rule, *sail before guns*, **she is no
 slower at all**: the sail work takes the men it wants back from the guns, sixteen more of them, and it
 is the guns that go short while she turns. She loses time only when the player orders *guns before
-sail*. Then she is half as slow again to shorten sail, and **wearing mostly fails**: 28 hands cannot
+sail*. Then she takes half as long again to shorten sail, and **wearing mostly fails**: 28 hands cannot
 brace her yards round within the fifteen minutes the game allows, and she lies with the wind abeam.
 Before, with 44, she came round at every heading, her yards not yet sharp up. Nothing is built for
 this; whether 28 should be enough is for the owner if it is thought wrong.
