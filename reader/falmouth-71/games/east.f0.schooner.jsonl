@@ -1,0 +1,32 @@
+{"game": ["schooner", "east", "SE", [6, 30]], "how": "berthed", "min": 116, "rock": 0.2, "carrick": 0.04, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [7, 30]], "how": "berthed", "min": 107, "rock": 0.22, "carrick": 0.09, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [8, 30]], "how": "berthed", "min": 115, "rock": 0.2, "carrick": 0.19, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [9, 30]], "how": "berthed", "min": 99, "rock": 0.24, "carrick": 0.17, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [10, 30]], "how": "berthed", "min": 108, "rock": 0.22, "carrick": 0.61, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [11, 30]], "how": "berthed", "min": 99, "rock": 0.23, "carrick": 0.41, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [12, 30]], "how": "berthed", "min": 105, "rock": 0.23, "carrick": 0.55, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SE", [13, 30]], "how": "berthed", "min": 114, "rock": 0.23, "carrick": 0.67, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSE", [6, 30]], "how": "aground", "min": 126, "rock": 0.22, "carrick": 0.4, "berth": true, "text": "She has taken the ground forward, on mud: two fathoms of water by the chart, and she draws 11 feet; she struck"}
+{"game": ["schooner", "east", "SSE", [7, 30]], "how": "aground", "min": 105, "rock": 0.25, "carrick": 0.37, "berth": true, "text": "She has taken the ground forward, on mud: two fathoms of water by the chart, and she draws 11 feet; she struck"}
+{"game": ["schooner", "east", "SSE", [8, 30]], "how": "berthed", "min": 100, "rock": 0.22, "carrick": 0.05, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSE", [9, 30]], "how": "aground", "min": 104, "rock": 0.2, "carrick": 0.64, "berth": true, "text": "She has taken the ground forward, on mud: two fathoms of water by the chart, and she draws 11 feet; she struck"}
+{"game": ["schooner", "east", "SSE", [10, 30]], "how": "berthed", "min": 116, "rock": 0.21, "carrick": 0.69, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSE", [11, 30]], "how": "berthed", "min": 114, "rock": 0.22, "carrick": 0.73, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSE", [12, 30]], "how": "berthed", "min": 100, "rock": 0.24, "carrick": 0.25, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSE", [13, 30]], "how": "berthed", "min": 111, "rock": 0.23, "carrick": 0.72, "berth": true, "text": ""}
+{"game": ["schooner", "east", "SSW", [6, 30]], "how": "aground", "min": 109, "rock": 3.57, "carrick": 2.09, "berth": false, "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she stru"}
+{"game": ["schooner", "east", "SSW", [7, 30]], "how": "aground", "min": 200, "rock": 2.88, "carrick": 1.88, "berth": false, "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she stru"}
+{"game": ["schooner", "east", "SSW", [8, 30]], "how": "aground", "min": 53, "rock": 2.57, "carrick": 1.79, "berth": false, "text": "She has taken the ground forward, on mud: one fathom of water by the chart, and she draws 11 feet; she struck "}
+{"game": ["schooner", "east", "SSW", [9, 30]], "how": "aground", "min": 54, "rock": 2.19, "carrick": 1.77, "berth": false, "text": "She has taken the ground forward, on good ground: one fathom and a half of water by the chart, and she draws 1"}
+{"game": ["schooner", "east", "SSW", [10, 30]], "how": "aground", "min": 53, "rock": 2.05, "carrick": 1.78, "berth": false, "text": "She has taken the ground forward, on good ground: no water by the chart, and she draws 11 feet; she struck at "}
+{"game": ["schooner", "east", "SSW", [11, 30]], "how": "aground", "min": 54, "rock": 2.12, "carrick": 1.77, "berth": false, "text": "She has taken the ground forward, on good ground: one fathom of water by the chart, and she draws 11 feet; she"}
+{"game": ["schooner", "east", "SSW", [12, 30]], "how": "aground", "min": 72, "rock": 2.55, "carrick": 1.82, "berth": false, "text": "She has taken the ground forward, on mud: two fathoms of water by the chart, and she draws 11 feet; she struck"}
+{"game": ["schooner", "east", "SSW", [13, 30]], "how": "aground", "min": 67, "rock": 3.56, "carrick": 2.09, "berth": false, "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she stru"}
+{"game": ["schooner", "east", "SW2", [6, 30]], "how": "aground", "min": 114, "rock": 3.99, "carrick": 2.06, "berth": false, "text": "She has taken the ground forward: one fathom of water by the chart, and she draws 11 feet; she struck at five "}
+{"game": ["schooner", "east", "SW2", [7, 30]], "how": "at sea", "min": 300, "rock": 7.29, "carrick": 6.04, "berth": false, "text": ""}
+{"game": ["schooner", "east", "SW2", [8, 30]], "how": "at sea", "min": 300, "rock": 7.95, "carrick": 6.2, "berth": false, "text": ""}
+{"game": ["schooner", "east", "SW2", [9, 30]], "how": "at sea", "min": 300, "rock": 6.17, "carrick": 6.22, "berth": false, "text": ""}
+{"game": ["schooner", "east", "SW2", [10, 30]], "how": "at sea", "min": 300, "rock": 5.54, "carrick": 7.33, "berth": false, "text": ""}
+{"game": ["schooner", "east", "SW2", [11, 30]], "how": "aground", "min": 68, "rock": 2.94, "carrick": 1.83, "berth": false, "text": "She has taken the ground forward, on mud: no water by the chart, and she draws 11 feet; she struck at six knot"}
+{"game": ["schooner", "east", "SW2", [12, 30]], "how": "aground", "min": 62, "rock": 4.0, "carrick": 2.06, "berth": false, "text": "She has taken the ground forward: no water by the chart, and she draws 11 feet; she struck at five knots and a"}
+{"game": ["schooner", "east", "SW2", [13, 30]], "how": "aground", "min": 68, "rock": 4.92, "carrick": 2.39, "berth": false, "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she stru"}

@@ -1,0 +1,28 @@
+{"game": ["frigate", "south", "S", [6, 30]], "how": "berthed", "min": 100, "rock": 0.23, "carrick": 0.14, "berth": true, "text": ""}
+{"game": ["frigate", "south", "S", [7, 30]], "how": "berthed", "min": 100, "rock": 0.23, "carrick": 0.16, "berth": true, "text": ""}
+{"game": ["frigate", "south", "S", [8, 30]], "how": "berthed", "min": 87, "rock": 0.24, "carrick": 0.07, "berth": true, "text": ""}
+{"game": ["frigate", "south", "S", [9, 30]], "how": "aground", "min": 75, "rock": 0.24, "carrick": 0.23, "berth": true, "text": "She has taken the ground aft, on good holding ground: two fathoms and a half of water by the chart, and she dr"}
+{"game": ["frigate", "south", "S", [10, 30]], "how": "berthed", "min": 85, "rock": 0.22, "carrick": 0.3, "berth": true, "text": ""}
+{"game": ["frigate", "south", "S", [12, 30]], "how": "berthed", "min": 79, "rock": 0.22, "carrick": 0.26, "berth": true, "text": ""}
+{"game": ["frigate", "south", "S", [13, 30]], "how": "berthed", "min": 78, "rock": 0.19, "carrick": 0.27, "berth": true, "text": ""}
+{"game": ["frigate", "south", "W", [6, 30]], "how": "berthed", "min": 83, "rock": 0.32, "carrick": 0.13, "berth": true, "text": ""}
+{"game": ["frigate", "south", "W", [7, 30]], "how": "aground", "min": 50, "rock": 0.2, "carrick": 1.36, "berth": false, "text": "She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she "}
+{"game": ["frigate", "south", "W", [8, 30]], "how": "aground", "min": 52, "rock": 0.19, "carrick": 1.29, "berth": false, "text": "She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she "}
+{"game": ["frigate", "south", "W", [9, 30]], "how": "aground", "min": 68, "rock": 0.2, "carrick": 1.36, "berth": false, "text": "She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she "}
+{"game": ["frigate", "south", "W", [10, 30]], "how": "aground", "min": 70, "rock": 0.18, "carrick": 1.34, "berth": false, "text": "She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she "}
+{"game": ["frigate", "south", "W", [12, 30]], "how": "aground", "min": 51, "rock": 0.19, "carrick": 1.36, "berth": false, "text": "She has taken the ground forward, on the Black Rock (rock): no water by the chart, and she draws 15 feet; she "}
+{"game": ["frigate", "south", "W", [13, 30]], "how": "aground", "min": 56, "rock": 0.54, "carrick": 0.38, "berth": false, "text": "She has taken the ground forward, on mud: two fathoms and a half of water by the chart, and she draws 15 feet;"}
+{"game": ["frigate", "east", "S", [6, 30]], "how": "berthed", "min": 126, "rock": 0.2, "carrick": 0.23, "berth": true, "text": ""}
+{"game": ["frigate", "east", "S", [7, 30]], "how": "berthed", "min": 124, "rock": 0.23, "carrick": 0.24, "berth": true, "text": ""}
+{"game": ["frigate", "east", "S", [8, 30]], "how": "aground", "min": 93, "rock": 0.2, "carrick": 0.07, "berth": true, "text": "She has taken the ground forward, on good holding ground: two fathoms and a half of water by the chart, and sh"}
+{"game": ["frigate", "east", "S", [9, 30]], "how": "berthed", "min": 113, "rock": 0.21, "carrick": 0.27, "berth": true, "text": ""}
+{"game": ["frigate", "east", "S", [10, 30]], "how": "berthed", "min": 103, "rock": 0.25, "carrick": 0.24, "berth": true, "text": ""}
+{"game": ["frigate", "east", "S", [12, 30]], "how": "berthed", "min": 119, "rock": 0.23, "carrick": 0.28, "berth": true, "text": ""}
+{"game": ["frigate", "east", "S", [13, 30]], "how": "berthed", "min": 106, "rock": 0.23, "carrick": 0.24, "berth": true, "text": ""}
+{"game": ["frigate", "east", "W", [6, 30]], "how": "at sea", "min": 300, "rock": 9.0, "carrick": 8.52, "berth": false, "text": ""}
+{"game": ["frigate", "east", "W", [7, 30]], "how": "at sea", "min": 300, "rock": 9.0, "carrick": 6.97, "berth": false, "text": ""}
+{"game": ["frigate", "east", "W", [8, 30]], "how": "aground", "min": 242, "rock": 7.18, "carrick": 3.45, "berth": false, "text": "She has taken the ground forward: two fathoms and a half of water by the chart, and she draws 15 feet; she str"}
+{"game": ["frigate", "east", "W", [9, 30]], "how": "at sea", "min": 300, "rock": 7.92, "carrick": 4.87, "berth": false, "text": ""}
+{"game": ["frigate", "east", "W", [10, 30]], "how": "aground", "min": 161, "rock": 7.09, "carrick": 3.64, "berth": false, "text": "She has taken the ground forward: one fathom of water by the chart, and she draws 15 feet; she struck at six k"}
+{"game": ["frigate", "east", "W", [12, 30]], "how": "at sea", "min": 300, "rock": 9.0, "carrick": 10.44, "berth": false, "text": ""}
+{"game": ["frigate", "east", "W", [13, 30]], "how": "at sea", "min": 300, "rock": 9.0, "carrick": 11.54, "berth": false, "text": ""}

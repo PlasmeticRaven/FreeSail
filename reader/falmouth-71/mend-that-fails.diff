@@ -1,0 +1,14 @@
+diff --git a/freesail/world/dealings.py b/freesail/world/dealings.py
+index 5b9a196f3..e57bd9d4e 100644
+--- a/freesail/world/dealings.py
++++ b/freesail/world/dealings.py
+@@ -1405,6 +1405,9 @@ class Dealings:
+             # the station's reach of it
+             beyond = _beyond_the_leg(leg_from, mark, pos)
+             reach = PILOT_AT_STATION_M if last else 6.0 * units.CABLE
++            # a mark is astern of her as she passes it, and not where she has the more of the
++            # leg to it still to go: there she has only not turned for it yet
++            abaft = abaft and dist < bearing_and_distance(leg_from, pos)[1]
+             if dist <= PILOT_CONN_MARK_M or ((beyond or (abaft and not last)) and dist <= reach):
+                 self.conn_i += 1
+                 self.conn_leg_from = mark  # the next leg begins at the mark passed (45c)
