@@ -833,6 +833,16 @@ def _seat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     comes for it under that name is admitted under its budget (`seats.match`)."""
     from freesail.world import seats
 
+    again = seats._AGAIN.match(" ".join(str(body).split()))
+    if again is not None:
+        # `seat again: <station or ship>` (carried fault 526): the seat's session again
+        who = again.group("who").strip().strip('"')
+        vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
+        if vessel is not None:
+            _touch(world, "seat", ships=[str(vessel.id)])
+        else:
+            _touch_seat(world, "seat", who)
+        return seats.again(world, body)
     m = seats._SEAT.match(" ".join(str(body).split()))
     if m is not None:
         _touch_seat(world, "seat", m.group("who"))
@@ -6306,6 +6316,20 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         ),
     ),
     Form(
+        "seat.again",
+        "seat",
+        "seat again: <the seat's station | its ship>",
+        ("seat again: <the seat's station>",),
+        "a seat's session started again with no seat of the voyage counted and its budget "
+        "counted on: for a seat held through a command-line agent whose session is gone (a "
+        "game read from a save starts none), and for a seat that ended when its session "
+        "dropped; within the owner's grant",
+        reach=(
+            PLAYERS_SHIP,
+            ANOTHER_SHIP,
+        ),
+    ),
+    Form(
         "follow",
         "follow",
         'follow "<ship>" | follow nobody',
@@ -6322,9 +6346,10 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
     Form(
         "unseat",
         "unseat",
-        "unseat: <ship>[, <a note>]",
-        ("unseat: <ship>",),
-        "the seat stood down",
+        "unseat: <ship | the seat's station>, <the reason>",
+        ("unseat: <ship>, <the reason>",),
+        "the seat stood down; the reason is told to the station, which has its last word "
+        "first where its door can give it one",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,

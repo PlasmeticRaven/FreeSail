@@ -367,9 +367,26 @@ The schooner's count for Windows (2,129) is a count of lines, and no line is add
 
 On `13c3a68a1`, Python 3.11, the slow ones in: the twelve pinned days with the new pins; the night signals, sight, one water, the pinned sky, the observer, the lookout, a sail by her name, ships in sight, the boat's orders and her hull, hails, signals, the primer and the lead's guards: **1597 passed, none failed**. By the lead's word of 1 January 2027, 10:20 UTC, no longer suite was run: the stage runs the whole. Not run: Windows, a browser.
 
+---
+
+# The second join: the trunk's seventh merge, and carried fault 565
+
+The trunk at `f96d78994` under the join at `027e2b891`. Git stopped in one file, `freesail/orders/gunnery.py`, in `_mark`, where the guns are laid on a sail by the words for her.
+
+- **No sail in sight.** The engage order still says so, and still says of a ship shut in behind the land that she is, and where she was last seen. Fault 565 does not touch this.
+- **Sails in sight.** Fault 565's rule whole, by `Lookout.meant`: of two alike it is asked which, an enemy is taken before a neutral, and a friend is not taken unasked.
+- **Where the two meanings met and git showed nothing.** Of a Frenchman and a Dane, both brigs, "engage the brig" is asked which. With the Frenchman gone behind the land the Dane alone answers, and the guns were laid on the Dane. Now a ship kept shut in counts as one the words may mean. If the one left in sight is no enemy, the answer is that the other is shut in and where she was last seen, in the sentence already passed. An enemy left in sight is taken as before, and so is the ship already engaged, and so is a sail named by what belongs to her alone.
+- **It is asked in `Lookout.meant`, once,** so the order to lay her aboard has it by the same lines as the guns.
+
+`tests/test_sail_by_name.py::test_the_guns_are_not_laid_on_a_neutral_for_the_enemy_shut_in_behind_the_land` holds it, for the guns and the boarders, and is red without the lines. No new sentence is said.
+
+**Runs,** on the joined tree, Python 3.11, the slow ones in: a sail by her name, the sail keys, ships in sight, the fight, the signal guns, the ship changed, sight, the lookout, the lead's guards, and the four pinned days that package 154 moved, at the pins they had: **564 passed, none failed.** Not run: the other eight pinned days, truth 77, the whole suite, Windows, and any test in a browser.
+
+---
+
 # Steps 2b and 3, with carried faults 554, 575 and 619
 
-One bundle, above the join (`027e2b891`), by the lead's word of 1 January 2027, 10:20 UTC.
+One bundle, above the second join, by the lead's word of 1 January 2027, 10:20 UTC.
 
 ## 1. Each ship by the sky of her own place (575)
 
