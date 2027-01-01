@@ -21488,11 +21488,16 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # hails by day is sent down, a minute's sails alike as the lookout says them
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
-    w.run(9000)
     hailed: dict[int, int] = {}
-    for e in w.log:
-        if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
-            hailed[e.tick] = hailed.get(e.tick, 0) + 1
+    # two hours and a half until carried fault 618's mend, whose tacks out of the bay bring her to
+    # the sails in the offing some forty minutes after: till she has hailed eight of them
+    while len(hailed) < 8 and w.clock.tick < 5 * 3600:
+        w.run(600)
+        hailed = {}
+        for e in w.log:
+            if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
+                hailed[e.tick] = hailed.get(e.tick, 0) + 1
+    w.run(2 * reports.MESSENGER_S)  # and the last of them sent down
     assert len([n for n in hailed.values()]) >= 8, hailed
     sent = {
         e.tick - reports.MESSENGER_S: e

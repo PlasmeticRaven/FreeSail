@@ -181,9 +181,12 @@ def test_a_book_a_pilot_a_rule_and_no_tack_are_cast_as_she_lies(order, actor):
 
 
 def test_she_is_not_held_where_she_lies_to_the_tack_ordered_nor_head_to_wind():
-    """The tack she lies to; and no stream to speak of, the wind ahead: as they were."""
-    for port, wind, order in (("ceuta", 0.0, LARBOARD), ("falmouth", 225.0, STARBOARD)):
-        world = _at_anchor(port, "frigate-36", wind)
+    """The tack she lies to; and at slack water, the wind ahead: as they were."""
+    for port, wind, order, hour in (
+        ("ceuta", 0.0, LARBOARD, 9),
+        ("falmouth", 225.0, STARBOARD, 14),
+    ):
+        world = _at_anchor(port, "frigate-36", wind, hour=hour)
         world.submit(order)
         _until(world, "is aweigh", 3000)
         assert not _said(world, "he lies to the tide")

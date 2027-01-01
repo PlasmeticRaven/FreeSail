@@ -215,13 +215,14 @@ def _tack_by_hand(ship: Any, tack: str) -> dict[str, Any]:
     one did (`by_hand`), and `again` where the hands hold her at a short stay for that very order
     (`GetUnderWayScript._held_for_the_tack`, carried fault 617)."""
     from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
-    from freesail.evolutions.scripts import HELD_FOR_THE_TACK
 
+    riding = ground_tackle(ship).riding_by()
+    held, scope = (riding.held_for if riding is not None else None) or ("", 0.0)
+    if riding is not None:
+        riding.held_for = None
     extra = getattr(ship, "extra", None) or {}
     if str(extra.get(ORDER_ACTOR) or "captain").startswith(RULE_ACTOR_PREFIXES):
         return {}
-    held, scope = extra.pop(HELD_FOR_THE_TACK, None) or ("", 0.0)
-    riding = ground_tackle(ship).riding_by()
     there = riding is not None and abs(riding.scope_m - scope) < 1.0
     return {"by_hand": True} | ({"again": True} if held == tack and there else {})
 

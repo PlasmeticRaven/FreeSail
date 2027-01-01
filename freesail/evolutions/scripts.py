@@ -2376,9 +2376,6 @@ LATEENS_SHIFTED_WORDS = "shifting her lateens round their masts in stays, she is
 # ruling, package 90, A1c), and the tack says nothing of her lateens after it. A tack saved before
 # it has none, and reads as it did.
 STAYS_WARNED = "stays_warned"
-# The tack a person ordered her cast on, and was told she does not lie to (carried fault 617),
-# with the cable she was held at: the same order again there is carried out as it is
-HELD_FOR_THE_TACK = "held_for_the_tack"
 
 
 def tack_wind_kn(ship: Ship) -> float | None:
@@ -14732,7 +14729,7 @@ class GetUnderWayScript(_AnchorScript):
             return False
         if self.params.get("by_hand"):
             self.anchor.heaving = False
-            self.ship.extra[HELD_FOR_THE_TACK] = (self.tack, self.anchor.scope_m)
+            self.anchor.held_for = (self.tack, self.anchor.scope_m)
             self.fail(
                 f"{lies}, and would drive astern before she cast on the {self.tack}; she is held "
                 f"at a short stay. 'Get under way on the {side} tack' casts her as she lies; the "

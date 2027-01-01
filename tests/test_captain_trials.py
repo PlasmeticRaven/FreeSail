@@ -238,7 +238,11 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # line the same (1749 before)
 # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
 # joined tree: 1752, the ships' 1751 and the colours hauled down at sunset (57582)
-TRIAL_STATION_GALE_LINES = 1752
+# carried fault 618: a trim that waited its turn is for the wind she has when the hands come to it:
+# 1752 before. At 52660, boxed off and sharp up, she had her six yards braced square for the wind
+# she had lain aback to; they are braced 49 to 54 degrees now. The states as they were, aback as
+# often, never aground
+TRIAL_STATION_GALE_LINES = 1759
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
