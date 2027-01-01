@@ -368,3 +368,76 @@ def test_rain_that_came_while_he_was_away_is_not_said_to_set_in_as_he_comes_aboa
     assert w.own is ship
     came = [e.text for e in list(ship.log)[before:] if e.kind in ("weather.change", "weather.sky")]
     assert came == []
+
+
+def _asleep(w, miles: float):
+    """The brig a hull, and asleep, so many miles to the westward of us."""
+    from freesail.world.crews import demote
+
+    brig = w.vessels.find("Betsey")
+    w.follow("Betsey")
+    w.follow("the ship")
+    brig.position = destination(w.position, 270.0, miles * units.NAUTICAL_MILE)
+    brig.crew._position = brig.position
+    demote(w, brig)
+    return brig.crew
+
+
+def test_a_consort_asleep_has_the_weather_of_her_own_place(far_from_the_start):
+    w = far_from_the_start
+    hers = _asleep(w, 60.0)
+    w.run(120)
+    assert not hers.awake
+    assert _rain(w.first_hull.conditions)
+    assert (hers.conditions.weather, hers.conditions.visibility) == ("fine", "the horizon")
+
+
+def test_rain_that_came_while_she_slept_is_not_said_to_set_in_as_she_is_followed(in_a_fog):
+    w = in_a_fog
+    w.scenario.sky = None
+    w.run(60)
+    hers = _asleep(w, 20.0)
+    w.scenario.sky = {"sky": "dark and gloomy", "weather": "rain", "visibility": "a mile"}
+    w.run(120)
+    assert not hers.awake and hers.conditions.weather == "rain"
+    before = len(hers.log)
+    w.follow("Betsey")
+    w.run(120)
+    came = [e.text for e in list(hers.log)[before:] if e.kind in ("weather.change", "weather.sky")]
+    assert came == []
+
+
+def test_a_squadrons_wind_and_the_regimes_are_the_winds_of_the_place(far_from_the_start):
+    """Asked with the launch followed, 350 km from where the game began: the easterly there, and
+    not the westerly of the start."""
+    from freesail.world.regimes import _wind_kn_at
+    from freesail.world.squadrons import _wind_from_at
+
+    w = far_from_the_start
+    w.systems.surface_wind_at = lambda x, y, when=None: (
+        units.deg_to_rad(90 if x > 300 else 270),
+        12.0 if x > 300 else 6.0,
+    )
+    w.submit("go to the launch")
+    w.run(60)
+    assert w.own is not w.first_hull
+    here = w.first_hull.position
+    assert _wind_from_at(w, here) == pytest.approx(90.0)
+    assert _wind_kn_at(w, here) == pytest.approx(units.ms_to_knots(12.0))
+
+
+def test_the_weather_does_not_slide_with_the_eye_of_an_observer():
+    """An observed world, the view moved three hundred miles to the westward: a place that has not
+    moved keeps its weather's place."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+    from tests.test_observer import OBSERVED
+
+    sf = load_scenario(OBSERVED)
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    mark = destination(w.position, 90.0, 5.0 * units.NAUTICAL_MILE)
+    before = w.weather_plane(mark)
+    w.look_at("49 50 N 12 30 W")
+    after = w.weather_plane(mark)
+    # a flat plane over the sphere: some miles out after three hundred, and not three hundred
+    assert abs(after[0] - before[0]) < 20_000.0 and abs(after[1] - before[1]) < 20_000.0
