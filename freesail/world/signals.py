@@ -1124,12 +1124,15 @@ def read_flying(
     tick: int,
     reader_id: str,
     held_books: tuple[str, ...] = (),
+    where: str = "",
 ) -> list[Seen]:
     """What the reader's people see of a sender's flying hoists at this distance in this
     light: 'she makes a signal' when a hoist is first seen, its meaning `read_s` later
     when the reader holds the sender's book (her own root, or a captured one), and the
     private signal's words by their form; nothing beyond the flags' range. A fog signal
     (a gun) is heard at `GUN_HEARD_NM`; a night signal's lights seen at `LIGHT_SEEN_NM`.
+    A light that answers by another's book is a light and no more, told `where` it is: by day
+    the pendant's form is known to every navy, by night one light is (the view's reader).
     `hoists` are what she has given to be read (`flying_to_read`)."""
     out: list[Seen] = []
     nm = distance_m / units.NAUTICAL_MILE
@@ -1150,10 +1153,9 @@ def read_flying(
         first = key not in reader.seen
         if first:
             reader.seen[key] = tick
-        can_read = h.book in ("answer", "private", "reply") or h.root in (
-            reader_books.root,
-            *held_books,
-        )
+        ours = h.root in (reader_books.root, *held_books)
+        strange = h.book == "answer" and shows_light(h.shown) and not ours
+        can_read = (h.book in ("answer", "private", "reply") and not strange) or ours
         if h.book == "fog" and first:
             text = f"{_cap(sender_words)} fires {h.shown}"
             if can_read:
@@ -1173,6 +1175,18 @@ def read_flying(
                 reader.read[key] = tick
             continue
         if first:
+            if strange:
+                by = "A light" if sender_words == "the light" else _cap(sender_words)
+                out.append(
+                    Seen(
+                        "signal.seen",
+                        f"{by} shows{f' {where}' if where else ''}: {h.shown}.",
+                        {"id": sender_id, "hoist": h.to_dict(), "read": False, "ours": False},
+                        h,
+                        False,
+                    )
+                )
+                continue
             if h.book == "answer":
                 text = f"{_cap(sender_words)} hoists the answering pendant."
                 if shows_light(h.shown):

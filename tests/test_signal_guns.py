@@ -605,16 +605,56 @@ def test_a_day_with_a_signal_answered_saved_before_replays_to_its_own_log(tmp_pa
 
 def test_a_night_signal_of_guns_alone_from_a_dark_ship_is_not_seen_and_he_is_told_so():
     """Four guns and no light, 'alter the course to starboard': with her stern dark nobody beyond
-    a mile sees who makes it, and the order's own reply says so and what would serve."""
+    a mile sees anything of it, and the order's own reply says so and what would serve."""
     w, consort = _company_by_night(1.9, lantern=False)
     hers = len(consort.crew.log)
     told = w.submit("make the signal to alter the course to starboard").text
-    assert "No light goes with it" in told and "'hoist the stern lantern'" in told
+    assert "No light goes with it" in told and "more than a mile off will not see it;" in told
+    assert "'hoist the stern lantern' shows her." in told
     w.run(420)
     assert not _said(consort.crew.log, hers, "signal.seen", "signal.read")
     w.submit("hoist the stern lantern")
     for words in ("to alter the course to starboard", "to tack"):
         assert "No light goes with it" not in w.submit(f"make the signal {words}").text
+
+
+@pytest.mark.parametrize("miles, who", [(1.9, "A light"), (0.8, "The brig-sloop of war")])
+@pytest.mark.parametrize("book", ["britain", "basic"])
+def test_a_light_that_answers_by_a_strangers_book_is_a_light_and_no_more(miles, who, book):
+    """The view's reader's finding: a French cutter two miles off, who has not our book, was told
+    "The light answers the signal". One light is an answer to who holds the book; to another it is
+    what she sees, and where. By day the pendant's form is known to every navy."""
+    w, consort = _company_by_night(miles, lantern=False)
+    began, tick = len(w.log), int(w.clock.tick)
+    S.make_answer(
+        S.vessel_locker(consort), S.load_books(book), consort.id, tick, "her", light="night"
+    )
+    w.run(420)
+    answered = _said(w.log, began, "signal.answered")
+    seen = _said(w.log, began, "signal.seen", "signal.read")
+    if book == "britain":
+        name = "The light" if miles > 1 else who
+        assert answered == [f"{name} answers the signal: one light."] and not seen
+    else:
+        assert not answered and len(seen) == 1
+        assert seen == [f"{who} shows on the starboard bow, bearing E: one false fire."]
+        # and she is not put down as having answered us, nor is there anything to answer
+        assert all(x["kind"] == "signal.seen" for x in S.player_locker(w).log[-1:])
+
+
+def test_the_picture_is_given_the_light_of_an_answer_and_no_pendant():
+    """The plant no test caught: the lights an answer shows by night not served to be drawn."""
+    from freesail.api import viewer_flags
+
+    w, consort = _company_by_night(0.8, lantern=False)
+    for light, shown in (("night", ["one light"]), ("day", [])):
+        for ship, locker in (
+            (w.ship, S.player_locker(w)),
+            (consort.crew.ship, S.vessel_locker(consort)),
+        ):
+            locker.flying, tick = [], int(w.clock.tick)
+            S.make_answer(locker, S.books_for(w), "she", tick, "us", at_once=True, light=light)
+            assert [x["shown"] for x in viewer_flags.night_signals(ship)] == shown
 
 
 def test_each_nations_night_answer_is_by_lights_alone():

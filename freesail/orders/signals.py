@@ -967,7 +967,7 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
         # by guns alone, and her own stern dark (carried fault 559)
         text += (
             " No light goes with it, and she shows none: a ship more than a mile off will not "
-            "see who makes it; 'hoist the stern lantern' shows her."
+            "see it; 'hoist the stern lantern' shows her."
         )
     return "signal.ordered", text, {"verb": "make the signal", "level": 1, "hoist": hoist.to_dict()}
 
