@@ -1,0 +1,21 @@
+diff --git a/client/app.js b/client/app.js
+index 3a3484d09..f58837833 100644
+--- a/client/app.js
++++ b/client/app.js
+@@ -657,7 +657,7 @@
+     if (canvas.width !== cw) canvas.width = cw;
+     if (canvas.height !== ch) canvas.height = ch;
+     var t0 = root.performance.now();
+-    var same = !outs && glView.snap === snap && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
++    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
+     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+     var t1 = root.performance.now();
+     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
+@@ -721,6 +721,7 @@
+       return false;
+     }
+     glView.snap = outs ? null : snap;
++    glView.graph = state.ship;
+     glView.skeleton = outs ? null : skeleton;
+     glView.mesh = made.mesh;
+     glView.meshCloth = glView.cloth;
