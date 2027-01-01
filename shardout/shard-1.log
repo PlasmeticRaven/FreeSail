@@ -1,0 +1,143 @@
+bringing up nodes...
+bringing up nodes...
+
+F............................F.......................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+.........................x.............................................. [ 19%]
+......x...............................................x................. [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+............x........................................................... [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+___________________ test_the_sampled_sweep_is_the_known_list ___________________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+sampled = Audit(findings={'p-undated:nation': Finding(check='p', key='p-undated:nation', basis='mechanical', words="`nation` is ...1 June 1805): Britain at war with', 'cadiz 1814-07-01: The nations as she sailed (1 June 1805): Britain at war with']})
+
+    def test_the_sampled_sweep_is_the_known_list(sampled):
+        """The ratchet: every finding of the sampled sweep is in the known list, and every
+        listed finding but those only the full sweep makes is found, each within its ceiling.
+        A new finding fails here with its words: own it in the list or mend it; a finding
+        mended takes its entry out. The two roads agree on every whole-world day."""
+        known = A.load_known()
+        new = A.unlisted(sampled, known)
+        assert not new, "findings the known list lacks:\n" + "\n".join(f.line() for f in new)
+        gone = A.no_longer(sampled, known, full=False)
+        assert not gone, f"listed findings the sampled sweep no longer makes (take them out): {gone}"
+        over = A.over_ceiling(sampled, known)
+>       assert not over, CEILING_WORDS + "\n".join(
+            f"{f.key}: {f.count} > {known[f.key]['most']}" for f in over
+        )
+E       AssertionError: counts above their ceiling (a port or a ship added with a value where the range wants dated rows raises the count: date it, or raise the ceiling in tools/range/audit-known.yaml with its reason):
+E         u-ships: 48 > 26
+E         x-words:ship-words: 42 > 20
+E       assert not [Finding(check='u', key='u-ships', basis='mechanical', words="no ship file dates as data when her class was afloat, or...otes (1866)', 'ships/boat-cutter-18.yaml: ship.era_notes (1866)', 'ships/boat-cutter-23.yaml: ship.era_notes (1805)'])]
+
+tests/test_range_audit.py:1287: AssertionError
+________________ test_the_full_sweep_is_the_known_list_exactly _________________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tree = Tree(nations=Nations(nations={'britain': Nation(id='britain', name='Britain', adjective='British', people='the English... object at 0x7f5353e4ded0>, data=PosixPath('/home/user/FreeSail/data'), code=PosixPath('/home/user/FreeSail/freesail'))
+
+    def test_the_full_sweep_is_the_known_list_exactly(tree):
+        """The ratchet, whole: the full sweep's findings are the known list's, no more and no
+        fewer, each of the years listed and within its ceiling; the two roads agree on every
+        whole-world day."""
+        audit = A.run(full=True, tree=tree)
+        known = A.load_known()
+        new = A.unlisted(audit, known)
+        assert not new, "findings the known list lacks:\n" + "\n".join(f.line() for f in new)
+        gone = A.no_longer(audit, known, full=True)
+        assert not gone, f"listed findings the full sweep no longer makes (take them out): {gone}"
+        over = A.over_ceiling(audit, known)
+>       assert not over, CEILING_WORDS + "\n".join(
+            f"{f.key}: {f.count} > {known[f.key]['most']}" for f in over
+        )
+E       AssertionError: counts above their ceiling (a port or a ship added with a value where the range wants dated rows raises the count: date it, or raise the ceiling in tools/range/audit-known.yaml with its reason):
+E         u-ships: 48 > 26
+E         x-words:ship-words: 42 > 20
+E       assert not [Finding(check='u', key='u-ships', basis='mechanical', words="no ship file dates as data when her class was afloat, or...otes (1866)', 'ships/boat-cutter-18.yaml: ship.era_notes (1866)', 'ships/boat-cutter-23.yaml: ship.era_notes (1805)'])]
+
+tests/test_range_audit.py:1498: AssertionError
+xdist groups: 23 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 303
+============================= slowest 40 durations =============================
+1243.50s call     tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+526.33s call     tests/test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile
+449.13s call     tests/test_known_truths.py::test_truth_7b_94_a_directed_voyage_saved_replays_to_the_same_log@test_known_truths.py::directed_day
+428.69s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12-heading]
+398.70s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-25]
+377.67s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-12-heading]
+350.20s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-20-38]
+348.60s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-20-38]
+347.80s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12]
+285.23s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-spar-fake]
+275.16s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-fake]
+263.87s setup    tests/test_known_truths.py::test_truth_7b_90_the_quiet_passage_raises_no_gale_above_the_briefs_force@test_known_truths.py::directed_day
+256.98s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[11]
+207.77s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo
+183.88s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-false-colours-rules]
+167.89s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-ordinary]
+159.41s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-an anchorage]
+154.01s call     tests/test_known_truths.py::test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the_land
+148.78s call     tests/test_known_truths.py::test_truth_7_177_the_surgeon_returns_the_lightly_hurt_in_hours_and_days_and_not_the_badly
+143.92s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-an anchorage]
+140.90s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-ordinary]
+140.00s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-an order his seat refuses]
+139.95s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-an anchorage]
+139.64s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-lorient-ordinary]
+133.97s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-ferrol-ordinary]
+126.26s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-ordinary]
+117.07s call     tests/test_known_truths.py::test_truth_7_498_the_business_carries_the_alfaques_salt_to_barcelona
+115.58s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n1]
+107.51s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[fight-equal-fake]
+101.07s call     tests/test_health.py::test_foul_water_puts_men_on_the_sick_list_at_the_morning_report
+100.57s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-brest-ordinary]
+94.11s call     tests/test_known_truths.py::test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth_shows_the_prizes
+89.05s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-ferrol-ordinary]
+87.10s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[None]
+85.24s call     tests/test_known_truths.py::test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads_back_unchanged
+71.40s call     tests/test_visitor_ashore.py::test_a_ship_whose_captain_lets_his_station_go_on_a_visit_is_commanded_again[at home]
+66.67s call     tests/test_range_audit.py::test_the_list_is_the_same_whatever_the_seed_draws@test_range_audit.py::sampled
+65.35s call     tests/test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is[stranger-false-colours]
+64.25s call     tests/test_laid_afloat.py::test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search[morlaix]
+63.57s call     tests/test_stations_made_ahead.py::test_a_captain_stands_down_aboard_another_ship_and_another_model_comes_to_his[captain-900]
+=========================== short test summary info ============================
+FAILED tests/test_range_audit.py::test_the_sampled_sweep_is_the_known_list@test_range_audit.py::sampled
+FAILED tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+2 failed, 2886 passed, 4 xfailed in 4621.35s (1:17:01)
+timing table: timings.csv has 44 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 7271 of 18698 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
