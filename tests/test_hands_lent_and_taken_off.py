@@ -89,6 +89,26 @@ def test_516_hands_lent_go_in_loads_stay_on_our_books_and_come_home_by_our_word(
     assert none.kind == "order.rejected" and "None of our hands are lent to the Juno" in none.text
 
 
+def test_516_a_loan_that_would_leave_us_unable_to_be_worked_is_refused():
+    """More hands than she can spare: refused in words, the boat at the booms, nobody moved."""
+    w, _vessel, juno = beside("a frigate", "Juno")
+    ours, hers = hands(w.players), hands(juno)
+    many = w.submit("send the boat to the Juno with two hundred hands")
+    assert many.kind == "order.rejected", many.text
+    assert "to be worked. Lend fewer" in many.text or "are fit and at no work" in many.text
+    assert (hands(w.players), hands(juno)) == (ours, hers) and not w.dealings.boat.away
+    crew = w.ship.extra["crew"]
+    from freesail.world.transfer import _sail_hands, worked_by
+
+    spare = len(_sail_hands(w.players)) - worked_by(w.players) + 1  # one more than she can spare
+    fit = len([x for x in crew.sailors if x.fit and x.at is None and not x.post])
+    assert spare <= fit, (spare, fit)
+    one_too_many = w.submit(f"send the boat to the Juno with {spare} hands")
+    assert one_too_many.kind == "order.rejected", one_too_many.text
+    assert "to be worked. Lend fewer" in one_too_many.text, one_too_many.text
+    assert (hands(w.players), hands(juno)) == (ours, hers) and not w.dealings.boat.away
+
+
 def test_516_hands_taken_off_a_ship_in_company_are_in_our_watches_and_go_home():
     """The Juno of our side and in company with us, her captain the rules': twenty of her hands
     taken off by our boat in two loads, in our watches and on her books; our list says so.
