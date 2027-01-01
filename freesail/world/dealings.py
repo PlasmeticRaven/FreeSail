@@ -3405,7 +3405,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.boats import refuse_the_sea
+        from freesail.world.boats import gone_down, refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3421,6 +3421,8 @@ class Dealings:
         her = _named(world, target, said)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
+        if gone_down(target):
+            raise OrderError(f"The {her} has gone down: there is no ship to send the boat to.")
         refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
@@ -3615,6 +3617,8 @@ class Dealings:
         if not self.boat.away or self.boat.errand != "to_ship":
             return
         target = hull_of(world, job.payload.get("hull"))
+        if gone_down(target):
+            target = None  # sunk while the boat pulled to her: no ship lies there
         name = self.boat.boat_name
         head = f"{name[:1].upper()}{name[1:]}"
         everyone = list(registry.persons() if registry is not None else [])

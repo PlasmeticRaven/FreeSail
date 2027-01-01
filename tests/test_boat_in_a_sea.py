@@ -532,3 +532,52 @@ def test_her_boat_back_from_another_ship_finds_her_gone_and_goes_back_to_that_sh
     (line,) = _said(own, "boat.no_ship")
     assert line.endswith("She pulled back, and lies alongside the Harpy.")
     assert veale.hull == str(harpy.id) and not _said(own, "boat.alongside")
+
+
+def _a_visitor_in_the_harpy():
+    """Our ship and the Harpy in company, our captain a visitor aboard the Harpy."""
+    w, harpy = _with_a_consort(sea=True)
+    ours = w.own
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.submit("send the boat to the Harpy with me")
+    for _ in range(25):
+        w.run(MIN)
+        if w.people.captain.hull == str(harpy.id):
+            break
+    assert w.people.captain.hull == str(harpy.id), w.people.captain.hull
+    return w, harpy, ours
+
+
+@pytest.mark.parametrize("when", ["before the order", "as the boat pulls"])
+def test_no_boat_takes_him_home_to_a_ship_under_the_sea(when):
+    """The play reader's second must on 712c8c940: a visitor in the Harpy as his own ship went down
+    was put aboard her under the sea by her own boat, and his orders were taken there."""
+    w, harpy, ours = _a_visitor_in_the_harpy()
+    well = ours.water
+    if when == "before the order":
+        well.state.tons = 1.2 * well.founder_t()
+        w.run(2 * MIN)
+        said = w.submit("come aboard")
+        assert said.kind == "order.rejected"
+        assert "your own ship, has gone down: there is no ship to go back to." in said.text
+    else:
+        assert w.submit("come aboard").kind != "order.rejected"
+        w.run(MIN)
+        well.state.tons = 1.2 * well.founder_t()
+    w.run(40 * MIN)
+    him = w.people.captain
+    assert him.hull != str(ours.id) and him.hull == str(harpy.id), (him.hull, him.where)
+
+
+def test_no_boat_is_sent_to_a_ship_that_has_gone_down_with_anybody():
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.world_order('person: make "Mr Veale", a gentleman, 30; comes aboard')
+    w.submit("send the boat to the Harpy with Mr Veale")
+    w.run(MIN)
+    harpy.water.state.tons = 1.2 * harpy.water.founder_t()
+    w.run(40 * MIN)
+    veale = next(p for p in w.people.people if p.name == "Mr Veale")
+    assert veale.hull == str(w.own.id) and veale.aboard, (veale.hull, veale.where)
+    again = w.submit("send the boat to the Harpy with Mr Veale")
+    assert again.kind == "order.rejected", again.text

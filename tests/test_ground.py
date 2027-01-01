@@ -4,6 +4,8 @@ master's word by his own tide, and floating off on the flood. Truth 66 of spec M
 
 from __future__ import annotations
 
+import math
+from dataclasses import replace
 from datetime import datetime
 
 import pytest
@@ -16,6 +18,7 @@ from freesail.world.geo import Position, bearing_and_distance
 
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
+BRIG, CUTTER = "data/ships/brig.yaml", "data/ships/cutter.yaml"
 REGION = "channel-west"
 THE_MANACLES = Position(50.04666, -5.04419)
 # fourteen miles east-south-east of the Manacles, in the forty-fathom water
@@ -456,7 +459,7 @@ def test_in_an_air_her_boat_has_hold_of_her_as_she_lifts_and_takes_her_clear():
     assert alone.text == "She is off, and afloat again on the flood."
     w = on_the_bank_as_the_flood_makes(1.5)
     told = w.submit("tow her with the boat")
-    assert "the deepest water about her" in told.text
+    assert "the best water about her" in told.text
     assert "to give way as she lifts: the tide is making." in told.text
     w.run(120)  # hard on: her people rest on their oars, fresh for when she lifts
     oars = next(h for h in w.hulls.values() if h.__dict__.get("boat_of")).ship.extra["oars"]
@@ -492,3 +495,131 @@ def test_on_the_ebb_she_is_not_towed_off_nor_towards_the_shoal():
     assert "'lay out the kedge' has more force" in told.text
     w.run(3600)
     assert w.ground.aground and not [e for e in w.log if e.kind == "ship.afloat"]
+
+
+def _lying_on(lat, lon_w, hour, wind_from=0.0, knots=0.0, ship=FRIGATE, heading=270.0):
+    """The play reader's banks off Falmouth on 12 June 1805 (its must on a51a9d7ca)."""
+    w = make_world(
+        7,
+        ship,
+        Scenario(
+            start_time=datetime(1805, 6, 12, hour, 0),
+            wind_from_deg=wind_from,
+            wind_speed_kn=knots,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=heading,
+            ship_speed_kn=0.0,
+            position={"lat_deg": lat, "lon_deg": -lon_w},
+            region=REGION,
+        ),
+    )
+    w.run(3)
+    assert w.ground.aground
+    return w
+
+
+NO_BETTER = "there is no better water about her than where she lies"
+
+
+@pytest.mark.parametrize(
+    "where, how",
+    [
+        ((50.15084, 5.01516, 14, 90.0, 3.0), "sooner"),
+        ((50.15241, 5.01489, 11, 270.0, 3.0, BRIG), "sooner"),
+        ((50.15637, 5.05827, 11, 90.0, 3.0), "as soon"),
+        ((50.15217, 5.05272, 14, 0.0, 0.0, CUTTER), "refused"),
+    ],
+)
+def test_she_is_never_the_later_off_for_her_boat(where, how):
+    """Her people looked ten metres off and no farther, and the boat drew her up a bank as fast as
+    the tide made on it: a cutter that floated by herself in 84 minutes lay there five hours and was
+    left by the ebb. She is drawn to no less water than where she lay, by the datum and but for two
+    inches, and where there is no better about her the order is refused."""
+    _off, alone = _off_after(_lying_on(*where), minutes=150)
+    w = _lying_on(*where)
+    began = w.clock.tick
+    told = w.submit("tow her with the boat")
+    assert (told.kind == "order.rejected" and NO_BETTER in told.text) == (how == "refused")
+    lay, least = w.ground._by_the_chart(w.position), []
+    for _ in range(alone // 15 + 5):
+        w.run(15)
+        if not w.ground.aground:
+            break
+        least.append(w.ground._by_the_chart(w.position))
+    assert min(least) >= lay - G.LIP_M - 1e-9
+    assert not w.ground.aground and w.clock.tick - began <= alone + 60
+    assert (w.clock.tick - began < alone - 600) == (how == "sooner"), (w.clock.tick - began, alone)
+
+
+def test_she_is_not_drawn_off_to_be_set_on_again_and_it_is_said_once():
+    """On the flood that sets on the bank she took the ground nineteen times for the four she would
+    have taken it alone, her boat holding her by it."""
+    where = (50.14697, 5.04306, 13, 180.0, 3.0)
+    strikes = []
+    for order in ("", "tow her with the boat"):
+        w = _lying_on(*where)
+        if order:
+            assert "the stream sets on her the other way" in w.submit(order).text
+        w.run(135 * 60)
+        strikes.append(len([e for e in w.log if e.kind == "ship.aground"]))
+        assert not w.ground.aground
+    assert strikes[1] <= strikes[0], strikes
+    (said,) = [e.text for e in w.log if e.kind == "boat.no_farther"]
+    assert said == (
+        "The boat lies on her oars and does not draw her: the stream sets against her. She is to "
+        "float by herself as the tide makes."
+    )
+
+
+def test_the_stream_is_taken_off_the_boats_pull_and_a_jolly_boat_draws_her_the_slower():
+    """The chart's reader's shoulds: a knot on her side is fifty launches' pull; and a boat's way
+    with her is as the square root of her pull."""
+    w = _lying_on(50.15084, 5.01516, 14)
+    ground, ship = w.ground, w.ship
+    ship.extra["water"], ship.dyn.u, ship.dyn.v = (0.0, 0.0), 0.0, 0.0
+    still = ground._less_what_sets(0.5, 0.0), ground._less_what_sets(0.5, math.pi)
+    assert min(still) > 0.4  # but for what air there is
+    # she heads west, and a stream to the south is on her side, past her as the ground holds her
+    ship.extra["water"], ship.dyn.v = (0.0, -0.5), 0.5
+    assert ground._less_what_sets(0.5, 0.0) == 0.0 and ground.sets_against(0.5, 0.0) == "the stream"
+    assert ground._less_what_sets(0.5, math.pi) == pytest.approx(
+        still[1], abs=0.01
+    )  # none that helps
+    ship.extra["water"], ship.dyn.v = (0.0, 0.0), 0.0
+    way, _clear = ground.to_deep_water(0.5)
+    w.tide_state = replace(w.tide_state, height_m=w.tide_state.height_m + 2.0)  # and she lifts
+    went = []
+    for pull in (0.5, 0.125):
+        x, y = float(ship.dyn.x), float(ship.dyn.y)
+        ground._drawn_along(pull, way)
+        went.append(math.hypot(ship.dyn.x - x, ship.dyn.y - y))
+    assert went == [pytest.approx(0.25), pytest.approx(0.125)]
+
+
+def test_the_line_is_led_from_her_stern_who_ran_on_going_ahead():
+    """From the stem her head was swung round to a way abaft her beam as she floated, and her stern
+    went on the bank again within the minute, three times."""
+    w = _lying_on(50.14679, 5.04261, 12, 270.0, 3.0, BRIG, heading=0.0)
+    told = w.submit("tow her with the boat to the SSW")
+    assert "she points to the SSW" in told.text and "the line from the stern" in told.text, (
+        told.text
+    )
+    w.run(85 * 60)
+    (off,) = [e for e in w.log if e.kind == "ship.afloat"]
+    assert off.data.get("towed") and not w.ground.aground
+    assert not [e for e in w.log if e.kind == "ship.aground" and e.tick > off.tick]
+
+
+def test_with_her_kedge_laid_out_aground_she_is_not_at_anchor_and_the_boat_takes_the_line():
+    w = on_the_falmouth_bank()
+    w.submit("lay out a kedge to the E")
+    for _ in range(90):
+        w.run(60)
+        if getattr(w, "at_anchor", False) and not w.dealings.boat.away:
+            break
+    assert w.at_anchor and w.ground.aground and not w.dealings.boat.away
+    told = w.submit("tow her with the boat")
+    assert told.kind == "boat.towing", told.text
+    w.run(300)
+    assert w.ground.aground and w.ship.extra.get("tow")

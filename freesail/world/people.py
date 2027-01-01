@@ -892,6 +892,7 @@ class People:
         those in her come aboard there, said to that deck with what became of their ship. Who
         commands a boat of a ship that is gone is the owner's first check, and not built here;
         a boat of hers away to the shore, or to a ship gone too: one line, not built."""
+        from freesail.world.boats import gone_down
         from freesail.world.movement import hull_of, put_aboard
 
         world = self.world
@@ -907,7 +908,7 @@ class People:
             and p.where == "boat"
             and not getattr(p, "dead", False)
         ]
-        if target is None or str(target.id) == self.hull_id or not in_her:
+        if target is None or gone_down(target) or str(target.id) == self.hull_id or not in_her:
             return
         her = str(getattr(getattr(world, "ship", None), "name", "") or "the other ship")
         sank = bool((getattr(getattr(world, "ship", None), "extra", None) or {}).get("foundered"))
