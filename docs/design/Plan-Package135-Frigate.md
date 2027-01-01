@@ -291,7 +291,11 @@ No two headsails of any ship now lie on one stay, and a test holds it.
 
 **On five more the sail has not moved, and its stay has**: the bilander, the razee, the 64, the 74
 and the three-decker, whose files give the jib's corners themselves. The stay drawn for it ended
-four to eight metres short of its own jib, and now meets the jib's tack.
+short of its own jib, and now meets the jib's tack. How far its lower end went, its head not moving:
+
+| Bilander | Razee | 64 | 74 | Three-decker |
+|---|---|---|---|---|
+| 4.5 m | 7.8 m | 7.8 m | 8.5 m | 9.8 m |
 
 The schooners' still fall short: their files' figure lies beyond the bowsprit's end, out on the jib
 boom, where the flying jib now goes.
