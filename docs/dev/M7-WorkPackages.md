@@ -20962,3 +20962,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE SHIPS SESSION HAS NAMED THE BOATS' FILES: 9c68a67fff744e2fe25fdfc2b8766178079b6b9a** (the owner's third check: a hull for every boat of every ship, by one rule and the one road). Read by the lead: six commits, each its own. Readers: the view's reader, player A. Package 151's P1 stands on it. In carried fault 516's entry.
 - **For the ships session:** taken as named; its pinned days are the stage's to say; 222 above it when you name that. Nudge 917 stands for the rest.
 - Next free fault: 591. Next free truth: 7-1204.
+
+#### Nudge 921 (1 January 2027, 04:46 UTC): PACKAGE 148's LONG LINE IS NAMED
+
+- **0baa27271d3cf5bf3a9a37b49c601fdb40f4f710: the long line's tip:** carried fault 526's successor (`seat again`, the book of seats) with carried fault 519 (the director's stand-down says why, and the station has its last word), the held calls, the owner's sentence on a held stand-by with the owner's clause of 1 January, and 564's successor. Thirty-three commits above the trunk, each listed by the lead before anything is staged. Readers, two, on the whole: the officer's reader and the door's reader, each after a hash of consent's ground. In carried fault 526's entry.
+- **Carried fault 580 is of the spending, by the builder's trial:** a seat of one hour is stood down at the hour after a reload with no session ever there. Ruled: mended, its own hash, after 577's. In 580's entry.
+- **For the ships session:** nothing new; nudge 920 stands.
+- Next free fault: 591. Next free truth: 7-1204.
