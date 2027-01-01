@@ -2239,11 +2239,21 @@ def _person_where(world: Any, person: Any) -> str:
     return f"ashore at {port.name}" if port is not None else place_words(person.where)
 
 
-def _who(person: Any) -> str:
+def _who(world: Any, person: Any) -> str:
+    """'Mr Squire, the cook'; for one aboard who is of another ship, with her as the people's list
+    names her ('Mr Gray, the carpenter of the Archer'), who was read as our own (fault 323)."""
     role = person.role
     if not role or role in ("captain", "commander") or role.lower() in person.name.lower():
         return person.name
-    return f"{person.name}, the {role}"
+    return f"{person.name}, the {role}{of_his_ship(world, person)}"
+
+
+def of_his_ship(world: Any, person: Any) -> str:
+    """' of the Archer' for a visitor or a prisoner aboard this ship; "" for one of her own."""
+    people = getattr(world, "people", None)
+    if people is None or not any(person is p for p in people.visitors()):
+        return ""
+    return f" of {people._her_name(str(person.home))}"
 
 
 def _tell_director(world: Any, text: str, reason: str = "a word for the director") -> None:
@@ -2284,7 +2294,7 @@ def ask_unheld(
     words = " ".join(str(words).split())
     asker = speaker["words"] if speaker else "the captain"
     asker_at = speaker["place"] if speaker else place_words(place_of(world, CAPTAIN))
-    who, where = _who(person), _person_where(world, person)
+    who, where = _who(world, person), _person_where(world, person)
     head = asker[:1].upper() + asker[1:]
     data: dict[str, Any] = {"person": person.name, "unheld": True}
     if speaker is not None:
@@ -2513,7 +2523,7 @@ def answer_questions(world: Any, person: Any, words: str, where: str) -> int:
                 world,
                 str(q["asker"]),
                 PERSON_ASKED + person.name,
-                f"{_who(person)}, {where},",
+                f"{_who(world, person)}, {where},",
                 str(q["question"]),
                 words,
             )

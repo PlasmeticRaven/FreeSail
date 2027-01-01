@@ -185,10 +185,18 @@ def test_truth_7_1163_a_visitor_with_no_station_is_found_spoken_to_and_sent_for(
     e = w.submit(f"say to {name} Sir, we have not time for this.")
     assert e.kind == "agent.told" and f"to {man.name}, the carpenter" in e.text
     assert e.text.endswith("Sir, we have not time for this.") and e.data["person"] == man.name
+    # his post is said with his ship, as the deck knows her (her name not yet had), and is not
+    # read as our own
+    assert f"to {man.name}, the carpenter of the merchant brig (in the gunroom): Sir" in e.text
+    w.world_order(f'say as {man.name}: "She is holed, sir."', "the director")
+    said = f"{man.name}, the carpenter of the merchant brig, in the gunroom: She is holed"
+    assert said in _spoken(w.own)[-1]
     assert w.submit(f"send for {name}").kind == "person.sent_for"
     w.run(70)
     assert man.where == "quarterdeck"
     assert "Mr Chambers" in w.submit("where is the carpenter").text
+    w.world_order('say as the carpenter: "Aye, sir."', "the director")
+    assert "the carpenter, " in _spoken(w.own)[-1]  # our own has no ship named
 
 
 # -- the save -----------------------------------------------------------------------------------

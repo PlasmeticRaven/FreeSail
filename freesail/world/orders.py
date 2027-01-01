@@ -3205,6 +3205,10 @@ def _say_as(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     tail = f", the {role}" if role and role not in ("captain", "commander") else ""
     if role and role.lower() in person.name.lower():
         tail = ""
+    if tail and not voice:
+        from freesail.agents.director import of_his_ship
+
+        tail += of_his_ship(world, person)  # another ship's man is not read as ours (fault 323)
     line = f"{person.name}{tail}, {where}: {words}"
     if voice:
         line = line[:1].upper() + line[1:]  # 'The lookout, from the masthead: ...'
