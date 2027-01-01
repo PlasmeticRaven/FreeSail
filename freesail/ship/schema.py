@@ -714,8 +714,8 @@ class SparSpec:
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, `heave_to_aback` (package 75), `top`, `channel` and
-        `lookout_m` (package 135) only where the file gives them, so that a spar without them is pickled as
-        before."""
+        `lookout_m` (package 135) only where the file gives them, so that a spar without them is
+        pickled as before."""
         state = dict(self.__dict__)
         for key in ("heave_to_aback", "top", "channel", "lookout_m"):
             if state.get(key) is None:
