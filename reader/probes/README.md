@@ -65,5 +65,7 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p68` | verdict 67: package 154's join | `words.py`, `names.py`, what is answered while a sail is shut in; `night.py`, our signal behind a headland; `save.py`, a chase saved while she is shut in (it reads player B's `land/scene.py`); `drag.py`, anchors under a stated current (`water/scene.py`) |
 | `p69` | verdict 68: the marks and the dangers drawn | `bay.py`, `lizard.py`, the must; `behind.py`, where land stands before a light; `tide.py`, `years.py`, `sweep.py`, what is true of what is served; `count.py`, made rises and sunk rocks; `look.py`, `hill.py`, pictures; `page.py`, `page_n.py`, the live page; all by `shot.py` |
 | `p70` | verdict 69: the marks' successor | `third.py`, a third place by dark, dusk and moon; `rise.py`, the made rises, and the day's marks beside the first hash; `dov.py`, walls that reach past their hill; `p69/lizard.py`, `bay.py` again |
+| `p71` | verdict 70: the ships' guns | `own.py`, a ship's guns through their states; `foe.py`, a stranger at each distance; `live.py`, the page's cost and a fight; `more.py`, night, the launch, other rigs; `inside.py`, the launch by her ship; `two.py`, what is served on both trees; all by `gs.py` |
+| `p72` | verdict 71: package 154's second join | `two.py`, two brigs and one behind the Lizard; `p68/` again |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
