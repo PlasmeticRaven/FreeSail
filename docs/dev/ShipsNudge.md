@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:58 UTC (Nudge 909: the owner has moved the repository to GitHub Pro (more jobs at once): name on your own evidence still; GitHub's check is worth a few minutes' wait now, never an hour's. Nudge 908: the glass is passed by both readers. NUDGE 907: the trunk's code tip is 24bb47386: merge it beneath each of yours before naming. Nudge 905's three things stand.) Nudge number: 909.
+Latest note: 2027-01-01, 12:27 UTC (NUDGE 997 IS TO YOU: the sweeps' whole verdicts: FOUR MUSTS for one successor (the save's line; a course given with `sweep her`; `chase` and the station clamped to the wind with the sweeps pulling; a rules captain at anchor never lays them in); your boats' bundle: player A passes the line; AND A QUESTION: is a gun made ready for a night signal your ground or may package 153 build it with 534. NUDGE 996: ccbe47c36 read and taken; stage 16 about 13:00.) Nudge number: 997.

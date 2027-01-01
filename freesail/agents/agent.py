@@ -427,8 +427,8 @@ _BOOK = "the captain's book is his own; the officer belays, resumes and strikes 
 GENERAL_WITHIN_WORDS = (
     "the helm and the course along the passage, tacking, wearing, heaving to and filling "
     "away, sail, all hands and the watch below, the anchors and their cables, the lead, "
-    "the log, bearings, fixes and sights, and a course shaped for a position at sea, a "
-    "mark or the place she is bound"
+    "the log, bearings, fixes and sights, a course shaped for a position at sea, a "
+    "mark or the place she is bound, and the answering pendant to a signal"
 )
 GENERAL_KEPT_BACK_WORDS = (
     "the port's business, his standing orders, a new destination, a chase, the reckoning "
@@ -505,6 +505,9 @@ _GENERAL = (
             "wind the chronometer",
             "compare the watches",
             "shape a course for",
+            # the answering pendant says that a signal is seen, and no more (carried fault 528);
+            # a signal made, and the private signal's answer, are not within it
+            "answer the signal",
         }
     )
 )
@@ -2745,6 +2748,12 @@ class Leaving:
     by: str = ""  # who stood it down, or which way it withdrew: 'the token', 'the opt_out tool'
 
 
+# How a station was let go where no model chose it: what a door's act says (`Harness.door_act`),
+# and with it the words of the log. An act without one is any other standing down, or one of a
+# game from before (package 152, 31 December 2026)
+LINE_LOST, SESSION_STOPPED, GAME_CLOSED = "line lost", "session stopped", "game closed"
+
+
 @dataclass
 class AgentState:
     """The counters the harness keeps for one agent. Everything here is a function of
@@ -2807,6 +2816,9 @@ class AgentState:
     general: bool = False
     general_words: str = ""
     deck_lost: str = ""
+    # the station is kept for a model whose door has gone (`kept.is_kept`), as the game knows it:
+    # by an act of its own (`Harness.door_act`, "nobody there"), so that a replay has it too
+    nobody_there: bool = False
     leavings: tuple[Leaving, ...] = ()
     relieved: str = ""
     # the deck's conversation (package 41; spec M6 §11): who put the question the
@@ -2838,6 +2850,15 @@ class AgentState:
     # and the further hails of a talk, heard since and not yet before it: put ahead of the one
     # that wakes it next, in the order they were made
     hails_heard: list[str] = field(default_factory=list)
+    # package 152, carried fault 388: how the station was let go where no model chose it
+    # (`LINE_LOST`, `SESSION_STOPPED`, `GAME_CLOSED`), "" for every other way; whether it had the
+    # deck then, and what lapsed with it. And where the game was closed, whose it was and the deck
+    # it had (`hold_over`): the leaves and the general authority stay above as they were, so that
+    # the captain takes them back by his own orders, with nobody at the station as with somebody
+    let_go: str = ""
+    had_deck: bool = False
+    lapsed: tuple[str, ...] = ()  # what the captain's word had allowed then, in its words
+    held_over: dict[str, Any] | None = None
 
     @property
     def released(self) -> bool:
@@ -2879,6 +2900,39 @@ class AgentState:
     def leaves_said(self) -> list[str]:
         """The orders that stand by the captain's word, in their own words."""
         return [x[1] for x in self.leaves or ()]
+
+    def hold_over(self, identity: str) -> None:
+        """The game closed with the station held: what the captain's word allows stays as it is, on
+        the station that is let go, and the deck beside it, for the model that held it."""
+        self.held_over = {
+            "identity": identity,
+            "deck": [self.deck_tick, self.deck_stamp] if self.had_deck else None,
+        }
+
+    @property
+    def deck_held_over(self) -> bool:
+        return bool(self.held_over and self.held_over["deck"])
+
+    def deck_taken_from_it(self) -> None:
+        """The captain has taken the deck, or given it to another, while nobody is at the station
+        that it was held over for."""
+        if self.held_over:
+            self.held_over, self.had_deck = {**self.held_over, "deck": None}, False
+
+    def word_stands(self) -> tuple[str, ...]:
+        """What the captain's word allows now, each in its own words."""
+        stood = [x[1] for x in self.leaves or () if x[4] is None]
+        general = f"the general authority ({self.general_words})" if self.general_words else ""
+        return (*(g.said() for g in self.grants), *stood) + (
+            (general or "the general authority",) if self.general else ()
+        )
+
+    def end_held_over(self) -> None:
+        """Nothing is held over any more: no model has again what was."""
+        if self.held_over:
+            self.held_over = None
+            self.end_leave()
+            self.general, self.general_words = False, ""
 
     def end_leave(self) -> None:
         """What the captain allowed or told this holder ends with his holding of the station, by
