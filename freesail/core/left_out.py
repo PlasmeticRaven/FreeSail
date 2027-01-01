@@ -320,8 +320,12 @@ def followed_by_choice(world: Any) -> None:
 
 
 def _recorded_is_there(world: Any, ship: str) -> bool:
+    from freesail.world.hulls import gone
+
     hulls = world.__dict__.get("hulls") or {}
-    return ship in hulls and _is_her(world, ship, hulls[ship])
+    # (the game's first hull gone from the sea is kept among the hulls and is not there:
+    # a save of a build from before it had the captain hoisted in to her after she sank)
+    return ship in hulls and not gone(hulls[ship]) and _is_her(world, ship, hulls[ship])
 
 
 def _line_kind(entry: dict[str, Any]) -> str:
