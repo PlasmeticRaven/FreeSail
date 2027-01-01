@@ -1,0 +1,13 @@
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index 08eda0ced..c4a615a20 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -14724,6 +14724,8 @@ class GetUnderWayScript(_AnchorScript):
+             "cast_enough_points", 4.0
+         ):
+             return False
++        if units.rad_to_points(abs(rel)) > 10.0:
++            return False  # the wind well abaft the beam: no stern-board to fear, and the side is chance
+         lies = f"she lies to the tide with the wind {_points_off_words(abs(rel))} on the {side} bow"
+         if self.params.get("again"):
+             return False
