@@ -1,0 +1,13 @@
+== us | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Juno with Mr Pascoe and the gunner -> Order: send the boat to the Juno with Mr Pascoe and the gunner.
+   -- ours pulling for her tick 1160
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+        Mr Porter gunner | of the ship | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat', 'Mr Porter, gunner: in the boat']
+   -- we are gone tick 1230
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+        Mr Porter gunner | of the ship | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat', 'Mr Porter, gunner: in the boat']
+  > where am I -> Where am i: aboard the Amazon, on the quarterdeck.
+      960 [Amazon] boat.away: The launch away for the Juno with Mr Pascoe and Mr Porter; alongside her in some 8 minutes, back in some 20.
+      1160 [Amazon] ship.foundered: She is going down: the water has beaten the pumps. The hands take to the boats; the ship is lost.

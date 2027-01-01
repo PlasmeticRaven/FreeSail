@@ -1,0 +1,7 @@
+== saves | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Amazon with the boatswain and the gunner -> Order: send the boat to the Amazon with the boatswain and the gunner.
+  checkpoint checkpoint same at the save True
+  fifteen minutes on, same True
+  where Where is Mr Walker: Mr Walker, boatswain of the Juno, a visitor aboard, on the quarterdeck.
+      1160 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.
+      1200 [Amazon] person.off_her_boat: The Juno's boat is alongside: Mr Walker, boatswain, and Mr Freeman, gunner, come aboard. The Juno has gone down behind them.

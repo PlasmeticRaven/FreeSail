@@ -1,0 +1,21 @@
+== fetched | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Juno for Mr Freeman -> Order: send the boat to the Juno for Mr Freeman.
+   -- hers in OUR boat tick 1470
+        Mr Freeman gunner | of ship-1 | in None | boat | dead False
+       our list, not ours or away: []
+   -- gone tick 1540
+        Mr Freeman gunner | of ship-1 | in None | boat | dead False
+       our list, not ours or away: []
+  > where is Mr Freeman -> Where is Mr Freeman: Mr Freeman, gunner of the Juno, a visitor aboard, on the deck.
+  > send for Mr Freeman -> Passed the word for Mr Freeman by Mr Jarvis; he is on the deck.
+  > send the boat to the Juno for Mr Freeman -> Order: send the boat to the Juno for Mr Freeman.
+  > person: "Mr Freeman" goes to the gunroom -> World order (the harness): not carried out: Mr Freeman is on his way already.
+   -- half an hour on tick 3340
+        Mr Freeman gunner | of ship-1 | in the ship | deck | dead False
+       our list, not ours or away: ['Mr Freeman, gunner of the Juno, a visitor aboard: on the deck.']
+      960 [Amazon] boat.away: The launch away for the Juno, for Mr Freeman; alongside her in some 8 minutes, back in some 20.
+      1410 [Amazon] boat.ashore: The launch alongside the Juno.
+      1470 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.
+      2160 [Amazon] boat.alongside: The launch alongside from the Juno and hoisted in.
+      2160 [Amazon] person.came: Mr Freeman came aboard from the boat.
+      3340 [Amazon] person.sent_for: Passed the word for Mr Freeman by Mr Jarvis; he is on the deck.

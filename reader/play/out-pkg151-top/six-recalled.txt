@@ -1,0 +1,18 @@
+== recalled | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Amazon with the boatswain and the gunner -> Order: send the boat to the Amazon with the boatswain and the gunner.
+  > recall the boat -> The launch recalled from her errand to the Amazon: she pulls back with her people, alongside in some 5 minutes.
+   -- pulling back to her tick 1280
+        Mr Walker boatswain | of ship-1 | in None | boat | dead False
+        Mr Freeman gunner | of ship-1 | in None | boat | dead False
+       our list, not ours or away: []
+   -- gone tick 1350
+        Mr Walker boatswain | of ship-1 | in the ship | quarterdeck | dead False
+        Mr Freeman gunner | of ship-1 | in the ship | quarterdeck | dead False
+       our list, not ours or away: ['Mr Walker, boatswain of the Juno, a visitor aboard: on the quarterdeck', 'Mr Freeman, gunner of the Juno, a visitor aboard: on the quarterdeck.']
+  > where is Mr Walker -> Where is Mr Walker: Mr Walker, boatswain of the Juno, a visitor aboard, on the quarterdeck.
+  > send for Mr Walker -> Mr Walker is on the quarterdeck already.
+  > send the boat to the Juno for Mr Walker -> Order: send the boat to the Juno for Mr Walker.
+  > person: "Mr Walker" goes to the gunroom -> World order (the harness): Mr Walker goes to the gunroom; he is on the quarterdeck.
+      1280 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.
+      1320 [Amazon] person.off_her_boat: The Juno's boat is alongside: Mr Walker, boatswain, and Mr Freeman, gunner, come aboard. The Juno has gone down behind them.
+      1350 [Amazon] person.sent_for: Mr Walker is on the quarterdeck already.

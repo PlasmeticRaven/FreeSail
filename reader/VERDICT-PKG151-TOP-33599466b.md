@@ -46,6 +46,21 @@ Player A, 1 January 2027. Played at the console and in-process; the stations wer
   founders: our muster stays 264, no line tells of them, while two NAMED people in the same boat would come aboard. It is (6)
   and (7) together.
 
+## (6) by itself, at 7db3ffae26f625f1fce5791dc2e92c12678b4205: PASS (`six.py`, nine scenes, at that hash)
+
+Her boat pulling for us, or recalled and pulling back to her, when she founders: her two people are aboard us, our deck is told, each is
+listed once, and `where is`, `send for` and the director find and move them. Pulling for a third ship: aboard her, and HER deck
+told. She leaves the sea without sinking: the same, "is gone from these waters". Sunk by the sea, her pumps lost, her mate already
+aboard us: he stays ours to speak to. Her gunner in OUR boat: brought home. A save half a minute after, by checkpoint: the same,
+and fifteen minutes on.
+
+- **SHOULD, the trunk's too: OUR man in HER boat is left "in the boat" for good.** She fetches Mr Pascoe, or brings him home, and
+  founders: no order reaches him, nor the director, and no line tells of him. With her gunner beside him the deck is told "The
+  Juno's boat is alongside: Mr Freeman, gunner, comes aboard", and our own lieutenant in the same boat does not. The mend asks
+  only for those whose ship she was (`p.home == self.hull_id`).
+- SHOULD, both trees: `send the boat to the Juno for ...` after the Juno is gone is accepted, and the launch goes to the quay at
+  Falmouth "for the prices and what news there is".
+
 ## Tests
 
 The boats, tows, people, visits, letters and prizes files and the seven new ones, `--slow`, two workers: running when this was

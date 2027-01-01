@@ -1,0 +1,17 @@
+== ourman | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Amazon for Mr Pascoe -> Order: send the boat to the Amazon for Mr Pascoe.
+   -- ours in her boat, pulling for her tick 1470
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat']
+   -- gone tick 1540
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat']
+  > where is Mr Pascoe -> Where is Mr Pascoe: Mr Pascoe, in the boat.
+  > send for Mr Pascoe -> Order not carried out ('send for Mr Pascoe'): Mr Pascoe is in the boat; he cannot be sent for.
+  > send the boat to the Juno for Mr Pascoe -> Order: send the boat to the Juno for Mr Pascoe.
+  > person: "Mr Pascoe" goes to the gunroom -> World order (the harness): not carried out: Mr Pascoe is in the boat; he is not moved about her.
+   -- half an hour on tick 3340
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat']
+      1410 [Amazon] person.moved: Mr Pascoe went down into the Juno's boat.
+      1470 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.

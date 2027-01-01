@@ -1,0 +1,23 @@
+== third | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > ship: a merchant brig "Nancy" of Britain at 50 8.31 N 5 2.02 W, bound for Falmouth, intent: bound for Falmouth -> World order (the harness): a merchant brig, deep laden 'Nancy' of Britain put on the sea, bound for Falmouth, her captain's intent bound for Falmouth.
+  > ship "Nancy": order come to an anchor -> World order (the harness): Nancy's captain gave it as his own, at far detail (By the captain: coming to an anchor): Came to an anchor where she is (the far body rides head to wind); her captain holds by it until 10:46 or the next order to her, then sails by his intent again.
+  > send the boat to the Nancy with the boatswain -> Order: send the boat to the Nancy with the boatswain.
+   -- pulling for the Nancy tick 1710
+        Mr Walker boatswain | of ship-1 | in None | boat | dead False
+       our list, not ours or away: []
+   -- gone tick 1780
+        Mr Walker boatswain | of ship-1 | in ship-2 | quarterdeck | dead False
+       our list, not ours or away: []
+  > where is Mr Walker -> Order not carried out ('where is Mr Walker'): Nobody aboard answers to 'Mr Walker', and the chart has no mark of that name; 'the people' lists the people.
+  > send for Mr Walker -> Order not carried out ('send for Mr Walker'): Nobody aboard answers to 'mr walker'; the people are Captain Bowen, Mr Pearce, Mr Pascoe, Mr Russell, Mr Harvey, Mr Kemp, Mr Porter, Mr Chambers, Mr Gardner, Mr Bailey, Mr Davies, Mr Oliver, Mr Ward, Mr Morris, Mr Jarvis, Mr Harper, Sergeant Stewart.
+  > send the boat to the Juno for Mr Walker -> Order: send the boat to the Juno for Mr Walker.
+  > person: "Mr Walker" goes to the gunroom -> World order (the harness): aboard the Nancy: Mr Walker goes to the gunroom; he is on the quarterdeck.
+  > send the boat to the Nancy for Mr Walker -> Order not carried out ('send the boat to the Nancy for Mr Walker'): The launch is away already.
+   -- fetched tick 4780
+        Mr Walker boatswain | of ship-1 | in ship-2 | gunroom | dead False
+       our list, not ours or away: []
+      1710 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.
+      2127 [Amazon] boat.away: The launch away for the quay at Falmouth, for the prices and what news there is.
+      3749 [Amazon] boat.ashore: The launch landed at the quay at Falmouth.
+      1740 [Nancy] person.off_her_boat: The Juno's boat is alongside: Mr Walker, boatswain, comes aboard. The Juno has gone down behind them.
+      1840 [Nancy] person.came: Mr Walker came to the gunroom.

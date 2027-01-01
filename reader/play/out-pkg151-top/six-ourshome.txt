@@ -1,0 +1,33 @@
+== ourshome | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Captain Pope', 'captain'), ('Mr Newton', 'first lieutenant'), ('Mr Hart', 'second lieutenant'), ('Mr Lloyd', 'third lieutenant'), ('Mr Pope', 'master'), ('Mr Walker', 'boatswain'), ('Mr Freeman', 'gunner'), ('Mr Fisher', 'carpenter'), ('Mr Hunt', 'purser')]
+  > send the boat to the Juno with Mr Pascoe -> Order: send the boat to the Juno with Mr Pascoe.
+   -- ours aboard her tick 3360
+        Mr Pascoe second lieutenant | of the ship | in ship-1 | quarterdeck | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: aboard the Juno, on the quarterdeck']
+  > send the boat to the Amazon with Mr Pascoe and the gunner -> Order: send the boat to the Amazon with Mr Pascoe and the gunner.
+   -- ours coming home in her boat, with one of hers tick 3560
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+        Mr Freeman gunner | of ship-1 | in None | boat | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat']
+   -- gone tick 3630
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+        Mr Freeman gunner | of ship-1 | in the ship | quarterdeck | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat', 'Mr Freeman, gunner of the Juno, a visitor aboard: on the quarterdeck.']
+  > where is Mr Pascoe -> Where is Mr Pascoe: Mr Pascoe, in the boat.
+  > send for Mr Pascoe -> Order not carried out ('send for Mr Pascoe'): Mr Pascoe is in the boat; he cannot be sent for.
+  > send the boat to the Juno for Mr Pascoe -> Order: send the boat to the Juno for Mr Pascoe.
+  > person: "Mr Pascoe" goes to the gunroom -> World order (the harness): not carried out: Mr Pascoe is in the boat; he is not moved about her.
+  > where is Mr Freeman -> Where is Mr Freeman: Mr Freeman, gunner of the Juno, a visitor aboard, on the quarterdeck.
+  > send for Mr Freeman -> Mr Freeman is on the quarterdeck already.
+  > send the boat to the Juno for Mr Freeman -> Order not carried out ('send the boat to the Juno for Mr Freeman'): The launch is away already.
+  > person: "Mr Freeman" goes to the gunroom -> World order (the harness): Mr Freeman goes to the gunroom; he is on the quarterdeck.
+   -- half an hour on tick 5430
+        Mr Pascoe second lieutenant | of the ship | in None | boat | dead False
+        Mr Freeman gunner | of ship-1 | in the ship | quarterdeck | dead False
+       our list, not ours or away: ['Mr Pascoe, second lieutenant: in the boat', 'Mr Freeman, gunner of the Juno, a visitor aboard: on the quarterdeck.']
+      960 [Amazon] boat.away: The launch away for the Juno with Mr Pascoe; alongside her in some 8 minutes, back in some 20.
+      1410 [Amazon] boat.ashore: The launch alongside the Juno.
+      1410 [Amazon] person.moved: Mr Pascoe went aboard the Juno.
+      2160 [Amazon] boat.alongside: The launch alongside from the Juno and hoisted in.
+      3560 [Amazon] squadron.lost: Juno has gone down; her people are in the water and her boats.
+      3600 [Amazon] person.off_her_boat: The Juno's boat is alongside: Mr Freeman, gunner, comes aboard. The Juno has gone down behind them.
+      5430 [Amazon] person.sent_for: Mr Freeman is on the quarterdeck already.

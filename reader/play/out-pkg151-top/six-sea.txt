@@ -1,0 +1,22 @@
+== sea | ours ['Captain Bowen', 'Mr Pearce', 'Mr Pascoe', 'Mr Russell', 'Mr Harvey', 'Mr Kemp', 'Mr Porter', 'Mr Chambers', 'Mr Gardner'] | hers [('Mr Bradley', 'master'), ('Mr Cannon', 'mate'), ('Mr Nash', 'second mate'), ('Mr Woods', 'boatswain'), ('Mr Ellicott', 'carpenter'), ('Andw. Myers', 'boy')]
+  > send the boat to the Amazon with Mr Cannon -> Order: send the boat to the Amazon with Mr Cannon.
+   -- pulling tick 1110
+        Mr Cannon mate | of ship-1 | in None | boat | dead False
+       our list, not ours or away: []
+   -- she is gone tick 20960
+        Mr Cannon mate | of ship-1 | in the ship | quarterdeck | dead False
+       our list, not ours or away: ['Mr Cannon, mate of the Juno, a visitor aboard: on the quarterdeck.']
+  > where is Mr Cannon -> Where is Mr Cannon: Mr Cannon, mate of the Juno, a visitor aboard, on the quarterdeck.
+  > send for Mr Cannon -> Mr Cannon is on the quarterdeck already.
+  > send the boat to the Juno for Mr Cannon -> Order not carried out ('send the boat to the Juno for Mr Cannon'): Mr Cannon is not aboard the Juno.
+  > person: "Mr Cannon" goes to the gunroom -> World order (the harness): Mr Cannon goes to the gunroom; he is on the quarterdeck.
+   -- after tick 21160
+        Mr Cannon mate | of ship-1 | in the ship | gunroom | dead False
+       our list, not ours or away: ['Mr Cannon, mate of the Juno, a visitor aboard: in the gunroom.']
+      1410 [Amazon] person.aboard: Mr Cannon came aboard from the Juno's boat.
+      20960 [Amazon] person.sent_for: Mr Cannon is on the quarterdeck already.
+      960 [Juno] boat.away: The long-boat away for the Amazon with Mr Cannon; alongside her in some 8 minutes, back in some 20.
+      1410 [Juno] boat.ashore: The long-boat alongside the Amazon.
+      1410 [Juno] person.moved: Mr Cannon went aboard the Amazon.
+      2160 [Juno] boat.alongside: The long-boat alongside from the Amazon and hoisted in.
+      21020 [Juno] person.came: Mr Cannon came to the gunroom.
