@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:58 UTC (Nudge 909: the owner has moved the repository to GitHub Pro (more jobs at once): name on your own evidence still; GitHub's check is worth a few minutes' wait now, never an hour's. Nudge 908: the glass is passed by both readers. NUDGE 907: the trunk's code tip is 24bb47386: merge it beneath each of yours before naming. Nudge 905's three things stand.) Nudge number: 909.
+Latest note: 2027-01-01, 04:02 UTC (Nothing new is asked of you in nudge 910. NUDGE 907: the trunk's code tip is 24bb47386: merge it beneath each of yours before naming. Nudge 905's three things stand (559's successor widened; NAME THE BOATS' FILES; P2). Nudge 904: fault 578 may be built and merged.) Nudge number: 910.
