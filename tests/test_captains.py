@@ -715,6 +715,30 @@ def test_a_book_is_loaded_and_unloaded_by_name_and_the_players_own_rule_is_kept(
     assert rt.unload_book("on passage", C.actor_for("on passage")) == []
 
 
+def test_an_order_that_is_the_same_on_the_new_leg_keeps_its_glass():
+    """The captain's book carries the leg's mark and is written again at every new leg. OLD:
+    every order of it that goes by the glass was turned afresh with it, so that on a port's
+    approach, its marks ten minutes apart, "every glass, take a bearing of the land; take a
+    fix" never fell due. NEW: the glass runs on for an order that is the same on the new leg;
+    the one that names the mark is a new order, and has a new glass."""
+    w = world_at(49.8, -5.2)
+    w.captain.set_intent("bound for Falmouth")
+    w.run(C.JUDGE_FIRST_S + 60)
+    c, book = w.captain, w.standing.book
+    assert c.state == "on passage" and len(c.legs) > 3
+    began = book.get("bearings").next_due_tick
+    assert began - w.clock.tick <= 1800
+    for _ in range(2):  # two marks passed, ten minutes apart
+        w.run(600)
+        c._advance()
+        assert book.get("bearings").next_due_tick == began
+        assert book.get("the leg").next_due_tick == w.clock.tick + 3600
+        assert c.legs[c.leg_i].words in book.get("the leg").text
+    w.run(began - w.clock.tick)
+    taken = [e.tick for e in w.log if e.actor == "standing order 'bearings'"]
+    assert began in taken and book.get("bearings").next_due_tick == began + 1800
+
+
 # -- the world order, the floor and the reading ------------------------------------------
 
 

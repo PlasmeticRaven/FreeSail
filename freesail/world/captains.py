@@ -5033,14 +5033,21 @@ class Captain(Judgement):
         self._reload_leg_book()
 
     def _reload_leg_book(self) -> None:
-        """The state's book carries the leg's mark: on a new leg it is written again."""
+        """The state's book carries the leg's mark: on a new leg it is written again. An order
+        that is the same on the new leg keeps its glass: turned afresh at every mark, "every
+        glass, take a fix" never fell due where the marks lie close, which is a port's approach,
+        and a frigate came in upon Brest with no bearing for three quarters of an hour."""
         if self.state in ("on passage", "beating", "running for shelter"):
             runtime = getattr(self.world, "standing", None)
             if runtime is not None:
+                due = {r.text: r.next_due_tick for r in runtime.book.rules if r.book == self.state}
                 runtime.unload_book(self.state, actor_for(self.state), quiet=True)
                 lines = self._book_lines(self.state)
                 if lines:
                     runtime.load_book(self.state, lines, actor_for(self.state), quiet=True)
+                for r in runtime.book.rules:
+                    if r.book == self.state and due.get(r.text) is not None:
+                        r.next_due_tick = due[r.text]
 
     def _free(self, p: Perception) -> None:
         """A free intent (package 86's fold-in, the review's finding): no plan is laid, as
