@@ -1,0 +1,8 @@
+- Commit: d334cd230994c6b1afc0bd969aecaff0d9840714
+- Shard: 3 of 6
+- Exit code: 0
+- Summary line: 2990 passed, 1 xfailed in 3782.88s (1:03:02)
+- Lines beginning FAILED or ERROR: none
+- Lines beginning SKIPPED: 0 (no skip reasons)
+- nproc: 4
+- Python: Python 3.11.18
