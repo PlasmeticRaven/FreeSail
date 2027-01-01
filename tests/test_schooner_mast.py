@@ -212,8 +212,10 @@ def test_the_guard_reads_twenty_six_files_her_three_parts_and_the_brigs_main_yar
     in `tests/conftest.py`'s `EVERY_HULL_TESTS`, the lead's nudge 286); twenty-two files with the
     tartane's two, the name saying twenty-two; twenty files with the Concepción's, the name saying
     twenty (twenty-one with the tartane's two, before the Concepción's); nineteen files, the name
-    saying nineteen (eighteen before the Diana, seventeen before the 74)."""
-    assert len(SHIP_FILES) == 26
+    saying nineteen (eighteen before the Diana, seventeen before the 74). Since every boat has a
+    file, twenty-two that had none, forty-eight; the name keeps its number, and its entry in
+    `EVERY_HULL_TESTS` with it: a boat crosses no yard, and the rule names none of hers."""
+    assert len(SHIP_FILES) == 48
     assert set(ON_A_SCHOONERS_MAST) <= {p.stem for p in SHIP_FILES}
     bilander = load_ship(ROOT / "data" / "ships" / "bilander.yaml")
     assert bilander.spars["main.crossjack.yard"].parent == "main.mast"
