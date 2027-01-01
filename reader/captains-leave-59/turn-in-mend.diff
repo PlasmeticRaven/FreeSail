@@ -1,0 +1,36 @@
+diff --git a/freesail/world/needs.py b/freesail/world/needs.py
+index f73af7a0e..2afa8a935 100644
+--- a/freesail/world/needs.py
++++ b/freesail/world/needs.py
+@@ -674,10 +674,12 @@ class NeedsKeeper:
+         aboard = getattr(p, "aboard", True) and PLACES.get(where, PLACES["deck"]).aboard
+         n.turned_in_from = "" if n.asleep else where
+         n.asleep = "below"
++        deck = ""
+         if aboard and not PLACES.get(where, PLACES["deck"]).below:
+             p.where = self._berth(p)
++            deck = self._deck_left(p)
+         return (
+-            f"You turn in below, {place_words(_place(self.world, p))}. Your next order wakes "
++            f"You turn in below, {place_words(_place(self.world, p))}{deck}. Your next order wakes "
+             "you, and so does an urgent line; you wake of yourself when you are rested. You stay "
+             "below until you come on deck."
+         )
+@@ -705,6 +707,17 @@ class NeedsKeeper:
+         n.asleep = "below"
+         if aboard and not PLACES.get(where, PLACES["deck"]).below:
+             p.where = self._berth(p)
++            self._deck_left(p)
++
++    def _deck_left(self, p: Any) -> str:
++        """The deck given to the officer as her captain turns in from it (carried fault 513)."""
++        from freesail.world.movement import _is_her_captain
++        from freesail.world.reports import THE_OFFICERS_DECK, deck_as_the_captain_goes_below
++
++        if not _is_her_captain(self.world, p):
++            return ""
++        deck = deck_as_the_captain_goes_below(self.world)
++        return "" if deck == THE_OFFICERS_DECK else f"; {deck}"
+ 
+     def _berth(self, p: Any) -> str:
+         """Where he turns in: the cabin for the man who commands (the master of a
