@@ -1,0 +1,26 @@
+diff --git a/freesail/evolutions/scripts.py b/freesail/evolutions/scripts.py
+index 96293909d..99c9d0bb6 100644
+--- a/freesail/evolutions/scripts.py
++++ b/freesail/evolutions/scripts.py
+@@ -2198,6 +2198,8 @@ class CourseToSteer:
+             return by_the_wind, True
+         off = self.off(wind_from, sign)
+         said = units.format_heading(self.course)
++        if off < 0.5 * units.POINT - math.pi:
++            off = -off  # before the wind: on the one tack as on the other
+         if off < 0.0:
+             self.not_laid = f"{said} lies on the other tack now"
+             return by_the_wind, True
+diff --git a/freesail/orders/navigation.py b/freesail/orders/navigation.py
+index 94eb5599d..d53a080d1 100644
+--- a/freesail/orders/navigation.py
++++ b/freesail/orders/navigation.py
+@@ -1171,7 +1171,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
+     elif pending.get("crossing") == TILL_BOXED_OFF:
+         ready = not _boxing_off(ship) and float(ship.dyn.u) > STEERAGE_WAY_MS
+     elif pending.get("crossing") == TILL_ROUND:
+-        ready = manoeuvre_in_hand(ship) is None
++        ready = manoeuvre_in_hand(ship) is None and float(ship.dyn.u) > units.knots_to_ms(3.0)
+     elif pending["crossing"] == "eye":
+         if speed > WEAR_FOR_IT_MIN_MS:
+             pending["waited_s"] = float(pending.get("waited_s", 0.0)) + dt
