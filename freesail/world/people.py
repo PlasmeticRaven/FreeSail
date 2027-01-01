@@ -95,6 +95,10 @@ PASS_THE_WORD_S = 60
 # how often a ship asks whether she has drawn beyond a boat's pull of her own people standing in
 # another ship (carried fault 530)
 PARTED_EVERY_S = 60
+# ...and how near she must have come again before the word is said anew: half a boat's pull.
+# Said again at every crossing of the pull itself, two ships wavering about a mile apart heard it
+# thirty-one times in an hour (the door's reader's should on f733cb42). JUDGEMENT
+PARTED_AGAIN_SHARE = 0.5
 
 # Where the man in whose place the officer of the watch stands is, in the people's words
 # (package 37g, item 10): with the watch while the station has the deck, and off watch
@@ -2080,8 +2084,10 @@ class People:
             if prizes.is_prize(getattr(hull, "vessel", None)):
                 continue
             metres = bearing_and_distance(here, there)[1]
-            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
+            if metres / units.NAUTICAL_MILE <= PARTED_AGAIN_SHARE * BOAT_BETWEEN_NM:
+                # well within a pull of her again: the word may be said anew when she parts
                 told.discard(other)
+            if metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:
                 continue
             if other in told:
                 continue

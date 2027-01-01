@@ -98,3 +98,32 @@ def test_530_of_one_man_it_is_said_of_him_and_of_nobody_when_all_are_aboard():
     _make_sail(alone)
     alone.run(3600)
     assert _parted(alone) == []
+
+
+def test_530_two_ships_wavering_about_a_mile_apart_are_told_once_and_again_only_after_nearing(
+    monkeypatch,
+):
+    """The door's reader's should on f733cb42. The gunner aboard the Juno, and the distance
+    between the two ships going a little over a mile and a little under, ten times: the word is
+    said ONCE. She comes well within a pull (under half a mile) and parts again: it is said a
+    second time. It was said at every crossing of the mile, thirty-one times in an hour. The
+    distances are given by the test's hand to the people's own asking (no order makes two ships
+    waver about a mile), and the asking is called as the minute's tick calls it."""
+    from freesail import units
+    from freesail.world import geo
+
+    w = beside_the_juno()
+    gun = w.people.find("the gunner")
+    sent_across(w, gun)
+    miles = iter([1.05, 0.95] * 10 + [0.4, 1.1, 0.95, 1.1])
+    monkeypatch.setattr(
+        geo, "bearing_and_distance", lambda a, b: (0.0, next(miles) * units.NAUTICAL_MILE)
+    )
+    w.people.__dict__.pop("_parted_told", None)
+    said = []
+    for _ in range(20):
+        said += w.people._parted_from_her_own()
+    assert len(said) == 1, [line[2] for line in said]
+    for _ in range(4):
+        said += w.people._parted_from_her_own()
+    assert len(said) == 2, [line[2] for line in said]
