@@ -3,7 +3,8 @@ are at other work, and the ship comes round of herself meanwhile, or is brought 
 before it. Begun all the same, it took her round again onto the tack she had left: the frigate
 weighed in Carrick Road with a fair wind was worn off her course and on to the mud. Where the helm
 alone lays the course when the turn comes it is let go, and said; one ordered by its name is the
-captain's, and is done."""
+captain's, and is done. And the last course the captain gives is the one she is left steering: what
+waits to go about for the course before it is belayed by it."""
 
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ from freesail.ship.parts import HelmMode
 from tests.test_ports import at_anchor_in, events, world_at
 
 CARRICK_ROAD = {"lat_deg": 50.1631, "lon_deg": -5.0345}
+BELAYED = "Belayed the wear for SE by S (146°), not begun: she is to steer {}."
 NOT_WANTED = "The wear is not wanted: she lays SE by S (146°) by the helm."
 
 
@@ -33,22 +35,46 @@ def _goings_about(w) -> list:
     return [i for i in runner.instances if i.evo.id in ("tack", "wear")]
 
 
+def _belayed(w) -> list[str]:
+    return [e.text for e in events(w, "work.belayed")]
+
+
+def _steering(w) -> float:
+    """The course the helm steers, by the compass."""
+    assert w.ship.dyn.helm_mode is HelmMode.HEADING
+    return round(math.degrees(w.ship.dyn.target_heading) % 360.0)
+
+
 def _not_wanted(w) -> list[str]:
     return [e.text for e in events(w, "evolution.done_already") if "not wanted" in e.text]
 
 
-def _steered_twice(course: str = "steer SE by S"):
+def _weighed(*orders: str):
     """Carrick Road, a fair northerly: the frigate weighed, her hands still at the anchor, and the
-    course for the eastern channel given, and given again a minute after."""
+    orders given a minute apart."""
     w = at_anchor_in(CARRICK_ROAD, heading=0.0, wind=0.0, start=datetime(1805, 6, 14, 10, 0))
     w.submit("get under way")
     while w.at_anchor:
         w.run(10)
     w.run(240)
-    for _ in range(2):
-        assert "ship' will follow 'get under way'" in w.submit(course).text
+    for order in orders:
+        w.submit(order)
         w.run(60)
+    return w
+
+
+def _steered_twice(course: str = "steer SE by S"):
+    """The course for the eastern channel given, and given again a minute after."""
+    w = _weighed(course, course)
     assert [i.waiting for i in _goings_about(w)] == [True, True]
+    return w
+
+
+def _at_sea(heading: float, speed: float):
+    """Clear of the land, the wind north, her plain sail set."""
+    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=heading, wind=0.0, speed=speed)
+    w.submit("set plain sail")
+    w.run(600)
     return w
 
 
@@ -77,9 +103,7 @@ def test_near_the_wind_and_going_astern_the_wear_is_hers_still():
     """Weighed in the outer road with her head a few points off the wind, she lay on the tack of
     her course going astern at three knots, her sails aback: the helm could lay nothing, and with
     the wear let go she drove on to the shore. There it is begun."""
-    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=146.0, wind=0.0, speed=4.0)
-    w.submit("set plain sail")
-    w.run(600)
+    w = _at_sea(146.0, 4.0)
     wear = {"course_deg": 146.25, "course_helm_order": True}
     for off, let_go in ((27.0, False), (50.0, False), (68.0, True), (140.0, True)):
         w.ship.dyn.heading, w.ship.dyn.u = math.radians(off), -1.5
@@ -87,39 +111,104 @@ def test_near_the_wind_and_going_astern_the_wear_is_hers_still():
     # but ordered to be boxed off she is filled by that, on the tack of her course
     w.ship.dyn.heading = math.radians(27.0)
     w.submit("box her off")
-    assert "is to be boxed off" in course_laid_meanwhile(w.ship, wear)
+    said = "she lies on the tack for SE by S (146°), and is brought to it when she is boxed off"
+    assert course_laid_meanwhile(w.ship, wear) == said
+    # and brought to it then, and not before: boxed off, she was kept by the wind for good
+    w.run(60)
+    assert w.ship.extra["course_pending"]["course_deg"] == 146.25
+    w.run(20 * 60)
+    assert "course_pending" not in w.ship.extra and _steering(w) == 146
+    assert _heading(w) == pytest.approx(146.0, abs=3.0)
 
 
 def test_come_round_of_herself_she_is_given_the_course_by_the_helm(monkeypatch):
     """The helm steered her old course while the wear waited; she is given the new one as it is let
     go. Where the course lies across the wind from her still, nothing is let go: not a course shaped
     with the land close under her lee, for which the judgement would now have her claw off."""
-    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=140.0, wind=0.0, speed=4.0)
-    w.submit("set plain sail")
-    w.run(600)
+    w = _at_sea(140.0, 4.0)
     dyn, wear = w.ship.dyn, {"course_deg": 146.25, "course_helm_order": True}
     dyn.helm_mode, dyn.target_heading = HelmMode.HEADING, math.radians(290.0)
     assert course_laid_meanwhile(w.ship, wear) == "she lays SE by S (146°) by the helm"
     assert math.degrees(dyn.target_heading) == pytest.approx(146.0, abs=0.5)
-    w = world_at({"lat_deg": 49.6, "lon_deg": -5.4}, heading=285.0, wind=0.0, speed=2.0)
-    w.submit("set plain sail")
-    w.run(600)
+    w = _at_sea(285.0, 2.0)
     monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile to leeward")
     assert course_laid_meanwhile(w.ship, {"course_deg": 146.25}) is None
 
 
-def test_a_course_given_since_is_left_to_the_helm():
-    """The later order stands: a course given her as she comes round, on the tack she is wearing
-    for, is not taken from her when the wear behind it is let go."""
+def test_a_course_given_while_she_is_wearing_is_the_one_she_keeps():
+    """The wear in hand takes the later course, and the one waiting for the earlier is belayed."""
     w = _steered_twice()
     while _goings_about(w)[0].waiting:
         w.run(10)
     w.run(60)
     w.submit("steer SSE")
     w.run(13 * 60)
-    assert len(events(w, "ship.wore")) == 1 and len(_not_wanted(w)) == 1
-    assert w.ship.dyn.helm_mode is HelmMode.HEADING
-    assert math.degrees(w.ship.dyn.target_heading) == pytest.approx(157.5, abs=1.0)
+    assert len(events(w, "ship.wore")) == 1 and not _not_wanted(w)
+    assert _belayed(w) == [BELAYED.format("SSE (158°)")]
+    assert _steering(w) == 158
+
+
+@pytest.mark.parametrize(
+    ("orders", "steers", "wore", "belayed", "let_go"),
+    [
+        (["steer SE by S", "steer SSE"], 158, 1, ["SSE (158°)"], []),
+        (["wear ship", "steer SE by S"], 146, 1, [], [NOT_WANTED]),
+        (["steer SE by S", "steer SW", "steer SE by S"], 146, 0, ["SW (225°)"], [NOT_WANTED]),
+        (["steer SE by S", "steer SW"], 225, 0, ["SW (225°)"], []),
+    ],
+)
+def test_the_last_course_given_is_the_one_she_is_left_steering(
+    orders, steers, wore, belayed, let_go
+):
+    """The reader's four: of two courses given behind the anchor work the first was steered and the
+    log said the second; a wear by name left her steering the head it ended on, and the course given
+    after it was said to be laid; and a course taken back was said to be laid still."""
+    w = _weighed(*orders)
+    w.run(12 * 60)
+    assert not _goings_about(w)
+    assert _steering(w) == steers and len(events(w, "ship.wore")) == wore
+    assert _belayed(w) == [BELAYED.format(x) for x in belayed]
+    assert _not_wanted(w) == let_go
+
+
+@pytest.mark.parametrize(
+    ("later", "now", "steers"),
+    [
+        ("steer W by N", "she is to steer W by N (281°)", 281),
+        ("bear away two points", "she is to steer W by S (262°)", 262),
+        ("steady", "she is to steer W by N (285°)", 285),
+        ("keep her full and by", "the helm has a later order", None),
+        ("shape a course for ushant", "she is to steer SSE (160°)", 160),
+    ],
+)
+def test_every_order_to_the_helm_is_the_later_order(later, now, steers):
+    """By the compass, in points, a word to the wheel, by the wind, or a course shaped: whatever
+    gives the helm its course last, the wear not begun for the one before is belayed."""
+    w = _at_sea(285.0, 4.0)
+    w.submit("heave the log")
+    assert "will follow 'heave the log'" in w.submit("steer SE by S").text
+    w.submit(later)
+    w.run(1)
+    assert _belayed(w) == [f"Belayed the wear for SE by S (146°), not begun: {now}."]
+    w.run(15 * 60)
+    if steers is None:
+        assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY and w.ship.dyn.tack == "starboard"
+    else:
+        assert _steering(w) == steers
+
+
+def test_the_same_course_again_belays_nothing_and_nor_does_an_order_refused():
+    """Given again with no way on her, the course is held for her, and the helm puts her by the
+    wind of itself: that is no later order of the captain's, and the wear waits on. One refused is
+    no order."""
+    w = _at_sea(285.0, 4.0)
+    w.submit("heave the log")
+    w.submit("steer SE by S")
+    w.ship.dyn.speed = 0.0
+    assert "she has no way on her; she is kept full and by" in w.submit("steer SE by S").text
+    assert "Two courses were given" in w.submit("steer SW 3").text
+    w.run(1)
+    assert len(_goings_about(w)) == 1 and not _belayed(w)
 
 
 def test_by_the_wind_on_the_tack_it_was_for_she_is_not_put_about_again():

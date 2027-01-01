@@ -993,6 +993,15 @@ class Runner:
             out.append(entry)
         return out
 
+    def belay_waiting(self, ship: Ship, inst: Instance, words: str) -> None:
+        """Belay work that waits its turn and is not wanted now, saying why in `words`. Waiting, it
+        may have kept the hands up when the work before it ended (`_after_all_hands`): its call ends
+        with it, and they are piped down as that end would have piped them."""
+        belayed = self.belay(ship, [inst])
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+
     def _hand_on(
         self,
         ship: Ship,
@@ -2053,11 +2062,7 @@ class Runner:
         it to the end. Waiting, it kept the hands up when her heave-to or lie a-try ended (all
         hands work waiting its turn counts, `_after_all_hands`); belayed, its call ends, and they
         are piped down as that end would have piped them."""
-        belayed = self.belay(ship, [inst])
-        words = f"Belayed {self._doing(inst)}: she is hove to."
-        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
-        inst.held_up = inst.held_up or self._want(inst).all_hands
-        self._after_all_hands(ship, inst)
+        self.belay_waiting(ship, inst, f"Belayed {self._doing(inst)}: she is hove to.")
 
     def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
         """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand

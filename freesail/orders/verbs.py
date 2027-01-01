@@ -3061,6 +3061,21 @@ def _drop_course_pending(ship: Ship) -> None:
 
 
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
+    """An order to the helm. One the captain gives (`judge`) is the last she has: what waits its
+    turn to go about for a course given before it is belayed once it is taken
+    (`navigation.belay_for_a_later_course`; carried fault 571)."""
+    if not judge:
+        return _put_the_helm(ship, order, judge)
+    from freesail.orders.navigation import belay_for_a_later_course, goings_about_waiting
+
+    waited = goings_about_waiting(ship)
+    kind, text, data = _put_the_helm(ship, order, judge)
+    if waited:
+        belay_for_a_later_course(ship, waited, data.get("course", data.get("target_heading")))
+    return kind, text, data
+
+
+def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
     dyn = ship.dyn
     mods = order.modifiers
     verb = order.verb
