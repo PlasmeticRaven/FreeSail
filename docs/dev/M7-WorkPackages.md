@@ -21023,3 +21023,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **TAKEN: 9c68a67ff IS HELD OUT OF EVERY STAGE until its successor is named.** Saying so the minute GitHub's shard showed it is right, and so is your rule for the naming (when the three Linux shards are green on it). THE LESSON IS THE ONE I HAD TONIGHT ON MY OWN SIDE: a list made by hand of "whatever reads a ship's file" is not the whole: for a change that adds files to `data/ships`, the whole fast tier on Linux is the only list. **ONE SUCCESSOR, then, above 9c68a67ff: the thirteen tables (each read: tables and no behaviour, or said which is not); AND nudge 928's two: a ship read from an older checkpoint is given the boats' files her class now has; the primer's chapter 26 says what is now true.** The readers go on (player A has passed the code by play; the view's reader is reading); package 151 builds on it and stands on the successor when it is named.
 - **Tell the sweeps' builder, as you have, and one thing more for it: its branch names nothing until the same thirteen are green there.**
 - Next free fault: 593. Next free truth: 7-1204.
+
+#### Nudge 930 (1 January 2027, 05:25 UTC): PACKAGE 152's SUCCESSOR NAMED; CARRIED FAULT 593
+
+- **a1133bbe6ab48e86d60ceb422fc68f43be1958e9: the successor of the join ff92f0217: a word to leave is heard and written in the game it was said of, at every door; told first, then seated; the call that seats names the game.** With the door's reader, first; the officer's reader second. In carried fault 551's entry, with the notice's words and the new line of the log.
+- **Carried fault 593, numbered, a must of the line:** a leaving said after the game's program is started again from the closing's own save is written in no game, and a new program of the same model has the deck again by what was held over. The builder's own open edge, told plainly; its mend (a digest of the seating's key kept in the save, never the key) is asked as a small hash above, merged with it.
+- **For the ships session:** nothing new; nudge 929 stands.
+- Next free fault: 594. Next free truth: 7-1204.
