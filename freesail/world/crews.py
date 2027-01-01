@@ -329,6 +329,9 @@ def make_hull(world: World, vessel: Any) -> Any:
     world = world_of(world)  # the one World, whatever handle asks (package 97)
     temp = CrewedWorld(world, vessel)
     hull = adopt_hull(world, vessel, temp)
+    if getattr(world, "systems", None) is not None and hull.conditions is not None:
+        # she opens under the weather of her own place, and is not told it as a change of ours
+        hull.conditions = hull._last_conditions = world.weather_of(hull)
     if getattr(vessel, "damage", None):
         # the far record's counts into her parts (package 74, step 4; the design's §4.4)
         from freesail.combat.far_action import far_damage_into_parts
@@ -438,8 +441,9 @@ def far_tick(hull: Any) -> None:
     hull.wind_record.add(hull.wind.effective_speed, hull.wind.direction_from)
     clock = world.clock
     if clock.ship_time.second == 0:
-        # of the place where she is (fault 574), and no news of it kept for when she wakes
-        hull.conditions = hull._last_conditions = world.weather_of(hull)
+        # of the place where she is (fault 574), a change of it in her log at its own minute
+        with world.as_hull(hull):
+            world._tick_weather_minute()
         if hull.navigation is not None:
             hull.navigation.reckoning.set_position(v.position, clock.tick, sigma_nm=0.25)
         if hull.lookout is not None:

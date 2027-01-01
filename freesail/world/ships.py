@@ -1274,7 +1274,12 @@ class Vessel:
         self._stream(world, dt)
 
     def _stream(self, world: Any, dt: float) -> None:
-        """The tide's stream over the ground (package 34), the same the player feels."""
+        """The tide's stream over the ground (package 34) and the current the scenario states
+        (carried fault 573), the same the player feels."""
+        stated = getattr(world, "stated_current", None)
+        east, north = stated() if stated is not None else (0.0, 0.0)
+        if east or north:
+            self.position = self.position.advanced(east * dt, north * dt)
         tide = getattr(world, "tide", None)
         if tide is None:
             return
