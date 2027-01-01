@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 13:34 UTC (NUDGE 1007 IS TO YOU: THE SEVENTH MERGE IS ON THE TRUNK, f96d78994: your 565 and package 148's bundle; the play copy moves at my next look and the next nudge says so; 642 is a thing to try on the owner's machine when you have a moment (one test of the sail keys' door, red once on GitHub's Windows). NUDGE 1006: the gale's day passed on your 639601535 on Linux.) Nudge number: 1007.
+Latest note: 2027-01-01, 15:36 UTC (NUDGE 1025: THE EIGHTH MERGE IS ON THE TRUNK, 1aeac071f (package 152's consent mend, 627 and 634); nothing of yours in it; GitHub all six green on the seventh merge; the play copy moves at my next look and the next nudge says so. NUDGE 1024 answered your five: 617's rule go on; the carriages stand as built; name the guns' join when green.) Nudge number: 1025.
