@@ -20,9 +20,9 @@ they are on the left, as drafted on the right.
 | The long 12 on its pivot, close | `pictures/ships-guns/schooner-pivot.webp` |
 | A long gun and a carronade secured, run in, run out and off the carriage (drafted) | `pictures/ships-guns/states.webp` |
 
-**One question for the owner.** `pictures/ships-guns/carriage-colour.webp` shows the carriages in
-plain wood, as they are now, and in a dull red, as on the *Hermione*: **which colour should the
-carriages be?** The draft keeps the plain wood. The change is one line either way.
+**The carriages' colour is decided (V-g80)**: a set of guns a navy supplied is red-carriaged, every
+other has plain wood. `pictures/ships-guns/carriages-by-supplier.webp` has the frigate, the merchant
+brig and the privateer side by side. The "as drafted" pictures above are taken again with it.
 
 ## 2. What is drawn
 
@@ -39,7 +39,8 @@ texture.
 - **A swivel**: its iron crutch on a wooden stock on the rail, and the bar it is pointed by.
 - **Ropes**: a breeching and two side tackles to each gun, as lines. The breeching lies slack on
   the deck with the gun run out and comes straight as it runs in.
-- **A port's lid hauled up**: a plank with a thickness, on two lanyards.
+- **A port's lid hauled up**: a plank with a thickness, on two lanyards, and high enough to clear its
+  gun.
 
 Each gun's length, bore and breadths are those the game already serves; the carriages' proportions
 are the period's common ones, read off no one drawing (judgement). The *Hermione* photograph and the
@@ -106,11 +107,14 @@ For the viewer's builder, so that the two pieces of work can be joined without g
   figures carry theirs; the plate's cut; the gun off its carriage) are changed. New, between them:
   `lidSolid`, `Shape`, `longProfile`, `carronadeProfile`, `muzzleOf`, `truckCarriage`,
   `carronadeBed`, `slideOf`, `pivotSlide`, `swivelMount`, `solidsKept`, `solidOf`, `closedOver`,
-  `withinSide`, `withinHers`, `heights`, `posed`, `thrownOver`, `gunSolid`. `deckEndFigures` is as it
-  was.
+  `withinSide`, `withinHers`, `heights`, `posed`, `thrownOver`, `gunSolid`. `gunState` carries the
+  carriages' colour. `deckEndFigures` is as it was, and so is the port's own dark face.
 - **Outside the two files**: `client/scene.js`, `shipsIn` and one constant (`SHIPS_GUNS_M`), which
   tells a ship in sight's guns to be drawn fine or plain by her distance; `client/style.css`, the
-  iron a shade lighter so that a barrel's rings show, and the ropes' colour.
+  iron a shade lighter so that a barrel's rings show, the ropes' colour and the carriages' red.
+- **The colour's own road** (V-g80): `freesail/ship/schema.py` (`FitSpec.carriages`),
+  `tools/gen_ships.py` (`NAVY_SUPPLIED`), `freesail/core/gained.py`, `freesail/api/viewer_guns.py`
+  (`carriages`), `queries.py` and `viewer_ships.py` (one line each), and twelve ship files.
 
 Two things seen beside the work, not built: an open port is a dark face from inside the ship too,
 where daylight would show; and the bulkhead at the break of the frigate's quarterdeck stands across a
@@ -118,8 +122,8 @@ gun, whose trucks come out of the boards (the ships session has it: V-g78).
 
 ## 6. What is next
 
-1. The owner's word on the look and the colour; then A's browser tests, slow tests and the three
-   Linux shards on one hash, and A named once the boat's view is on the trunk.
+1. A's browser tests, slow tests and the three Linux shards on one hash, and A named once the boat's
+   view is on the trunk.
 2. **B, the frigate's quarterdeck**, to Winfield 1793-1817, p. 143: eight 9-pounders and six
    32-pounder carronades, seven places a side where her file has five. Her places are being read from
    her own Greenwich sheets (ZAZ2561, ZAZ2564, ZAZ2565). Before it is named the owner is given her

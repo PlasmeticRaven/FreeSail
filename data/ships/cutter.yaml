@@ -890,6 +890,8 @@ armament:
       source: Winfield, British Warships in the Age of Sail 1793-1817, the Admiralty's and the hired armed
         cutters (UNVERIFIED from memory; the count for 85 tons judgement); Lavery, Arming and Fitting,
         the carronade
+      # Red, as a navy's are (the owner's V-g80): the Admiralty's fit of 1805 (Winfield).
+      carriages: red
       guns:
       # Six 12-pounder carronades, three a side, abaft the mast where a cutter's ports lie (judgement): the Carron Company's 12-pounder of about 6 cwt (from memory), four men to the pair. ZAZ6381 has four ports a side, and these places stand between them: recorded, not moved (Build-Ships.md §5.0 principle 8). The height is the sill's at the gun's own x (hull.profile.ports_m.upper).
       - id: gun.1.starboard

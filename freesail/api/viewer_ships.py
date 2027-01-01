@@ -172,6 +172,7 @@ SEEN: dict[str, Any] = {
     "spars": dict.fromkeys(("id", "class", "state", "brace_angle", "rigged_out")),
     "lines": dict.fromkeys(("id", "class", "state", "hauled")),
     "guns": dict.fromkeys(("id", "state", "shut", "train_deg")),
+    "carriages": None,
     "rounds": dict.fromkeys(("gun", "tick", "moment", "smoke")),
     "damage": {"holes": dict.fromkeys(("side", "x_m", "z_m", "diameter_m", "plugged"))},
     "flags": dict.fromkeys(("place", "name", "nation", "words", "drawing")),
@@ -213,9 +214,10 @@ def _smoke(ship: Any, gun_id: str) -> float:
 def _seen(
     world: Any, ship: Any, snap: dict[str, Any], range_m: float, made_out: int
 ) -> dict[str, Any]:
-    """What an eye sees of her, by `SEEN`: her flags once her colours are made out
-    (`COLOURS_MADE_OUT`), and her lights and night signals, as she shows them; each round with
-    the size of its smoke."""
+    """What an eye sees of her, by `SEEN`: her flags, and what colour her guns' carriages are, once
+    her colours are made out (`COLOURS_MADE_OUT`: a navy's red carriages would else tell a King's
+    ship from a privateer before the lookout has), and her lights and night signals, as she shows
+    them; each round with the size of its smoke."""
     snap["rounds"] = [{**r, "smoke": _smoke(ship, r["gun"])} for r in snap.get("rounds", [])]
     if range_m > HOLES_M:
         # her shot holes, and whether plugged, only within the near band (should (a))
@@ -224,6 +226,8 @@ def _seen(
     snap["flags"] = viewer_flags.flags(world, ship) if read else []
     snap["hoists"] = viewer_flags.hoists(world, ship) if read else []
     snap["dressed"] = viewer_flags.dressed(world, ship) if read else []
+    snap.pop("carriages", None)
+    snap.update(viewer_guns.carriages(ship) if read else {})
     snap["lights"] = viewer_flags.lights(ship)
     snap["night_signals"] = viewer_flags.night_signals(ship)
     return only(snap, SEEN)
