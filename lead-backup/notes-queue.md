@@ -5195,3 +5195,9 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - 07:37 FIRED 148, door's reader, officer's reader, player B at 07:37.
 - 07:38 NUDGE 950 pushed: MUST on the boat's view 8d06fb8c7 (chart's reader: clock held: wrong ship drawn): ships asked for a small successor. Officer's reader VERDICT-64: PASS on 25efbcff9 + pair with 153's 99d215732; reads 8044b600f's two commits next (VERDICT-65). NEXT NUDGE 951.
 - 07:40 NUDGE 951 pushed: MUST on 565's successor 05b55c77b (player A: false colours beside a British ship: the question cannot be answered): ships asked for a small successor; rule: a question asked is answerable in the words it asks for. NEXT NUDGE 952.
+- 07:41 NUDGE 952 pushed: boat's view VERDICT-34 (chart's reader): the must + oars no farther than lines + fault 611 into its successor; FAULTS 610, 611 recorded. CHART's READER FREE (571's successor ~08:00; 154's step 2 when named). NEXT NUDGE 953; NEXT FAULT 612.
+- 07:44 STAGE 14 SHARD 2 READ: see line above in this session (2,647 passed, 1 xfailed if green).
+- 07:44 STAGE 14 SHARD 2 READ GREEN: 2,647 passed, 1 xfailed, exit 0, base under it; archived. ONE OF SIX.
+- 07:45 NUDGE 953 pushed: door's reader PASS on 152's tip 8044b600f (VERDICT-66); officer's reader's VERDICT-65 (last two commits) AWAITED: then 152's line READY for stage 15. 152 trig_014JWavtX2TpLS9UiWEfRRs2 stamped 07:48: FIRE. OWNER QUESTION widened (name vs key). NEXT NUDGE 954.
+- 07:48 Fired 152 at 07:48.
+- 07:48 STAGE 14 SHARD 3 READ GREEN: 2,578 passed, exit 0; archived. TWO OF SIX (2, 3).
