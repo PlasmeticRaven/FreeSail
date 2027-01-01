@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 123 | 93 | 51 | 35 | 135 |  | 437 |
+| OPEN | 125 | 93 | 51 | 35 | 135 |  | 439 |
 | IN HAND | 45 | 5 |  | 1 | 1 | 2 | 54 |
 | MENDED | 25 |  |  | 1 |  | 100 | 126 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 195 | 100 | 51 | 38 | 137 | 115 | 636 |
+| **All** | 197 | 100 | 51 | 38 | 137 | 115 | 638 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -673,6 +673,8 @@
 | 634 | a model asked its consent at one station that meanwhile leaves another and then says yes is met by an error in place of words | IN HAND | package 152 (its successor) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-75; the trunk's) |
 | 635 | a far ship under a commodore who obeys the night signal to alter the course stops the game with an error | IN HAND | package 153 (its second bundle) | 8b |  | entry says (numbered 1 January 2027; the trunk's) |
 | 636 | the harbour's answer to an opened game lists the game's captains by ship, an enemy under false colours among them | OPEN | package 148 (its next bundle; to look first) | 8b |  | entry says (numbered 1 January 2027; player A; the trunk's) |
+| 637 | out of Falmouth at seed 23 the rules captain takes the ground in the bay, never having tacked | OPEN | package 134 (with 500 and 567) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
+| 638 | a wear or a tack begun in the second the last wear ended is steered against by the standing order 'by the wind' and fails | OPEN | the chart session (with 571) | 8b |  | entry says (numbered 1 January 2027; the ships session's account; the trunk's) |
 
 ## List 1: open, with nobody
 
