@@ -2069,7 +2069,8 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
             break
     if best is None:
         return None
-    what = "the nearest to it with water for her"
+    near = "the course itself," if best == units.wrap_2pi(course) else "the nearest to it"
+    what = f"{near} with {miles_words(reach / units.NAUTICAL_MILE)} of water for her"
     if most < math.inf:
         what = f"the most water for her, {miles_words(most / units.NAUTICAL_MILE)} of it,"
     return miles_words(ahead / units.NAUTICAL_MILE), best, what

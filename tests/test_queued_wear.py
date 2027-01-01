@@ -509,6 +509,9 @@ def test_a_course_shaped_as_she_weighs_leaves_her_one_she_can_stand_out_on(wind,
         w.run(30)
     assert "she would be on the shoal in" in answer.text
     assert "she is given S" in answer.text and " by the chart: S" in answer.text  # SE to SSE
+    # and how much water she was looked at to have on it (the officer's reader's should)
+    had = ("the nearest to it with 2 miles of water for her", "a mile of it,", "2 miles of it,")
+    assert any(f"{words} by the chart" in answer.text for words in had)
     # the wear for the course before it gives way to the one she is given, and not to the one asked
     assert all("she is to steer SE" in said for said in _belayed(w))
     w.run(1500)
@@ -530,7 +533,8 @@ def test_out_of_plymouth_sound_she_is_not_left_by_a_course_shaped_without_one(sh
     w.run(240)
     w.submit("steer S")
     w.run(40)
-    w.submit("shape a course for Ushant")
+    answer = w.submit("shape a course for Ushant")
+    assert "the course itself, with 2 miles of water for her by the chart" in answer.text
     w.run(2700)
     assert not events(w, "ship.aground") and w.ship.dyn.u > 1.0
 
