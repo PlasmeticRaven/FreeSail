@@ -368,3 +368,193 @@ def test_rain_that_came_while_he_was_away_is_not_said_to_set_in_as_he_comes_aboa
     assert w.own is ship
     came = [e.text for e in list(ship.log)[before:] if e.kind in ("weather.change", "weather.sky")]
     assert came == []
+
+
+def _asleep(w, miles: float):
+    """The brig a hull, and asleep, so many miles to the westward of us."""
+    from freesail.world.crews import demote
+
+    brig = w.vessels.find("Betsey")
+    w.follow("Betsey")
+    w.follow("the ship")
+    brig.position = destination(w.position, 270.0, miles * units.NAUTICAL_MILE)
+    brig.crew._position = brig.position
+    demote(w, brig)
+    return brig.crew
+
+
+def test_a_consort_asleep_has_the_weather_of_her_own_place(far_from_the_start):
+    w = far_from_the_start
+    hers = _asleep(w, 60.0)
+    w.run(120)
+    assert not hers.awake
+    assert _rain(w.first_hull.conditions)
+    assert (hers.conditions.weather, hers.conditions.visibility) == ("fine", "the horizon")
+
+
+def test_rain_that_came_while_she_slept_is_not_said_to_set_in_as_she_is_followed(in_a_fog):
+    w = in_a_fog
+    w.scenario.sky = None
+    w.run(60)
+    hers = _asleep(w, 20.0)
+    w.scenario.sky = {"sky": "dark and gloomy", "weather": "rain", "visibility": "a mile"}
+    w.run(120)
+    assert not hers.awake and hers.conditions.weather == "rain"
+    before = len(hers.log)
+    w.follow("Betsey")
+    w.run(120)
+    came = [e.text for e in list(hers.log)[before:] if e.kind in ("weather.change", "weather.sky")]
+    assert came == []
+
+
+def test_a_squadrons_wind_and_the_regimes_are_the_winds_of_the_place(far_from_the_start):
+    """Asked with the launch followed, 350 km from where the game began: the easterly there, and
+    not the westerly of the start."""
+    from freesail.world.regimes import _wind_kn_at
+    from freesail.world.squadrons import _wind_from_at
+
+    w = far_from_the_start
+    w.systems.surface_wind_at = lambda x, y, when=None: (
+        units.deg_to_rad(90 if x > 300 else 270),
+        12.0 if x > 300 else 6.0,
+    )
+    w.submit("go to the launch")
+    w.run(60)
+    assert w.own is not w.first_hull
+    here = w.first_hull.position
+    assert _wind_from_at(w, here) == pytest.approx(90.0)
+    assert _wind_kn_at(w, here) == pytest.approx(units.ms_to_knots(12.0))
+
+
+OBSERVED_SEA = """name: An observed sea
+seed: 11
+start: 1805-11-12T04:00
+position: {lat_deg: 49.70, lon_deg: -5.20}
+region: channel-west
+ship: none
+weather: {climatology: true}
+ships:
+  - {id: a, description: merchant brig, name: Aa, nation: britain,
+     position: 49 45 N 5 15 W, goal: "bound from the Longships for the Eddystone"}
+  - {id: b, description: cutter, name: Bb, nation: britain,
+     position: 48 20 N 5 50 W, goal: "patrolling off the Wolf within 4 miles"}
+"""
+
+
+def _an_observed_sea(tmp_path):
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    path = tmp_path / "observed.yaml"
+    path.write_text(OBSERVED_SEA, encoding="utf-8")
+    sf = load_scenario(str(path))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    return w
+
+
+def _the_ships_weather(w) -> list:
+    out = [[(s.kind, s.x_km, s.y_km, s.anomaly_hpa) for s in w.systems.systems]]
+    for v in w.vessels.vessels:
+        x, y = w.weather_plane(v.position)
+        at = (x / 1000.0, y / 1000.0)
+        out.append((v.name, v.position, w.systems.surface_wind_at(*at)))
+        out.append(w.systems.conditions_at(*at, w.clock.ship_time))
+    return out
+
+
+@pytest.mark.parametrize(
+    "looks",
+    [
+        (("38 40 N 9 30 W", 60),),  # Lisbon, for a minute
+        (("45 00 N 20 00 W", 3600),),
+        (  # a square of ten degrees each way, and home
+            ("49 42 N 15 12 W", 60),
+            ("39 42 N 15 12 W", 60),
+            ("39 42 N 5 12 W", 60),
+        ),
+    ],
+    ids=["Lisbon", "the ocean", "a square"],
+)
+def test_an_observers_look_moves_no_ships_weather(tmp_path, looks):
+    """Beside a world where nobody looked: every system there, and every ship's wind and sky the
+    same, while the eye is away and when it is home again. A look at Lisbon for a minute had
+    dropped the Channel's systems for good."""
+    still, eye = _an_observed_sea(tmp_path), _an_observed_sea(tmp_path)
+    for w in (still, eye):
+        w.run(60)
+    assert len(still.systems.systems) > 1
+    for words, seconds in (*looks, ("49 42 N 5 12 W", 1200)):
+        eye.look_at(words)
+        for w in (still, eye):
+            w.run(seconds)
+        assert _the_ships_weather(eye) == _the_ships_weather(still), words
+
+
+def test_the_sky_an_observer_sees_is_that_of_the_place_looked_at(tmp_path):
+    w = _an_observed_sea(tmp_path)
+    w.run(60)
+    w.look_at("45 00 N 20 00 W")
+    w.run(60)
+    x, y = w.weather_plane(w.position)
+    assert w.conditions == w.systems.conditions_at(x / 1000.0, y / 1000.0, w.clock.ship_time)
+    assert w.ship_x_km == pytest.approx(x / 1000.0) and w.ship_x_km < -1000.0
+
+
+def test_an_observers_weather_is_drawn_about_the_ships(tmp_path):
+    """About the ship nearest the place it was drawn about; and with none on the sea it stays."""
+    w = _an_observed_sea(tmp_path)
+    w.run(60)
+    brig, cutter = w.vessels.vessels
+    brig.position = destination(brig.position, 270.0, 700_000.0)
+    cutter.position = destination(cutter.position, 270.0, 600_000.0)
+    w._observe_weather()
+    x, y = w.weather_plane(cutter.position)
+    assert w.systems.centre_km == pytest.approx((x / 1000.0, y / 1000.0))
+    kept = w.systems.centre_km
+    brig.done = cutter.done = "gone"
+    w._observe_weather()
+    assert w.systems.centre_km == kept
+
+
+def _far_ship(w) -> None:
+    w.vessels.serial += 1
+    spec = {
+        "description": "merchant brig",
+        "name": "Far",
+        "nation": "britain",
+        "position": destination(w.position, 250.0, 1_100_000.0),
+        "goal": "bound for Falmouth",
+        "intent": "bound for Falmouth",
+    }
+    w.vessels.add(vessel_from_spec(w, spec, w.vessels.serial))
+
+
+@pytest.mark.parametrize("observed", [False, True], ids=["a player's game", "an observed world"])
+def test_to_follow_a_ship_far_off_moves_nobodys_weather(tmp_path, observed):
+    """Beside a world where she was not followed: two minutes' watch of a ship 1,100 km off had
+    dropped the systems about our own, for good."""
+
+    def systems(w) -> list:
+        return [(s.kind, s.x_km, s.y_km, s.anomaly_hpa) for s in w.systems.systems]
+
+    worlds = []
+    for _ in range(2):
+        w = _an_observed_sea(tmp_path) if observed else world_at(49.5, -5.5, climatology=True)
+        _far_ship(w)
+        w.run(60)
+        worlds.append(w)
+    still, watched = worlds
+    here = still.vessels.vessels[0].position if observed else still.position
+    assert len(systems(still)) > 1
+    for name, seconds in (("Far", 120), ("nobody" if observed else "the ship", 1800)):
+        watched.follow(name)
+        for w in worlds:
+            w.run(seconds)
+        assert systems(watched) == systems(still), name
+        winds = []
+        for w in worlds:
+            x, y = w.weather_plane(here)
+            winds.append(w.systems.surface_wind_at(x / 1000.0, y / 1000.0))
+        assert winds[0] == pytest.approx(winds[1], abs=1e-9), name
+    if not observed:
+        assert watched.conditions == still.conditions
