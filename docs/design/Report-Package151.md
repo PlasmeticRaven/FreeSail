@@ -458,3 +458,8 @@ seconds; the hands of a sunken ship stay "another ship's" in our watches for goo
 with nobody has "a prize crew of no"; `the prize` says 16 prisoners where `take the prisoners
 aboard` says none are left; after a second ship sinks under him the helm of her boat is
 refused him, and the drivers stay in the empty launch when he goes aboard another.
+
+CARRIED FAULT 628 IS NOT IN THIS BUNDLE (the lead, 13:06 on 1 January): the ships session has
+it built from the boat's side, under a key of its own (`ship.gone_down`). What was written of
+it above (his own ship named, and not told to him as an enemy) was taken out again: until
+theirs is on the trunk the launch is told "A frigate has gone down" beside her own line.

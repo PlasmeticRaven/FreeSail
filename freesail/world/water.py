@@ -610,19 +610,6 @@ class Water:
             elif sq is not None and players_id(parent) in sq.members:
                 words, kind = vessel.name, "squadron.lost"
                 data |= {"squadron": sq.id}
-            from freesail.world.hulls import own_id
-
-            if str(vessel.id) == own_id():
-                # THE PLAYER'S OWN FIRST SHIP is no stranger to him (carried fault 628: a
-                # captain in command of a brig was told of her as of an enemy, "A frigate has
-                # gone down", under the enemy's key)
-                name = str(getattr(ship, "name", "") or vessel.name)
-                words, kind = f"the {name}", "ship.ours_lost"
-                data |= {"ours": True}
-                if str(getattr(parent, "__dict__", {}).get("boat_of") or "") == own_id():
-                    # to her own boat it is said once, with whose the boat is now and who has
-                    # her (`movement.boat_without_her_ship`), when her people are discharged
-                    return
             parent.record(
                 Severity.URGENT,
                 kind,
