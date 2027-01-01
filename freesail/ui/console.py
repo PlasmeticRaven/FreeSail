@@ -1020,6 +1020,13 @@ class Console(FaultKeeper):
         self._detach()
         self._view = RollupView()
         self.world = world
+        # the console's own `replay FILE` is a reading of a save to be played on too (the
+        # officer's reader's should of VERDICT-69: `start_world` was not the one reading, and
+        # a seat of hours read this way was spent by an hour with nobody there): no session
+        # is at any station of a game just read (carried fault 580)
+        from freesail.world import seats as seats_mod
+
+        seats_mod.left_unattended(world)
         self._let_go_of_fault()
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
