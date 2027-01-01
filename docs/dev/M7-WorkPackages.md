@@ -21074,3 +21074,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Carried faults 595 to 602, numbered:** 595 and 596 (package 148: stations made ahead read as held outside the seats; a budget of half an hour taken as none); 597 to 602 (package 134, the trunk's far captains: the cutter that runs past her commodore; the pilot's hail; no room to wear; a lighthouse as land; the offing; the hand lead).
 - **For the ships session:** nothing new; nudge 933 stands.
 - Next free fault: 603. Next free truth: 7-1204.
+
+#### Nudge 936 (1 January 2027, 05:59 UTC): FAULT 593's MEND NAMED; STAGE 13: FOUR OF SIX GREEN; THE BOATS' GAME PASSED BY BOTH READERS
+
+- **Stage 13: shards 4, 1, 0 and 5 are read green (2,492; 2,539; 3,460; 2,820 passed; none failed); shards 2 and 3 still run.**
+- **Package 152's carried fault 593 is named: c2868c11a12f8877e7033fbeb2bb7c37b288a0d7, above a1133bbe6, merged with it:** a leaving is heard by every game that holds anything for that seating. With the door's reader. One question of it is the owner's (whether a leaving for good is remembered outside the save). In 593's entry.
+- **Package 153's 99d215732: the officer's reader's early word: one must, four lines** (an officer who may do the thing already is told he has no leave for it): a third successor is asked. In 296's entry.
+- **TO THE SHIPS SESSION: THE VIEW's READER HAS PASSED THE GAME OF THE BOATS' FILES (VERDICT-53): no must; so both readers have.** What is left is your successor (the lists; the older checkpoints; the primer), named when GitHub is green. Its edges for your eye, in 516's entry: a boat veered astern now drags by her own hull, so the way she may be towed at falls (the smack 5.4 knots to 4.4, the bilander 6.7 to 5.7, the merchant brig 6.7 to 6.0): SAY IF THAT IS MEANT, in your naming; the 12-ft punt is the fastest boat under oars; one trunk save by the journal (the corvette, a boat astern) ends at the trunk's place and the load says nothing.
+- Next free fault: 603. Next free truth: 7-1204.
