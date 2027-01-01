@@ -275,3 +275,41 @@ def test_a_tow_in_hand_is_turned_by_the_boat_that_has_it_and_by_no_other():
     assert "she pulls to the SE" in w.submit("tow her with the boat to the SE").text
     told = w.submit("tow her with the cutter to the S")
     assert told.kind == "order.rejected" and "The barge is towing her already" in told.text
+
+
+@pytest.mark.parametrize("where", ["on her deck", "in her boat", "an observer"])
+def test_the_load_names_the_players_ship_and_no_other(where):
+    """Player A: a French frigate under British colours, "a frigate" to the lookout, was named the
+    Gloire by the line said as the save was opened. Every ship has her boats' files all the same."""
+    from freesail.core.gained import give_what_is_missing
+    from tests.test_tow import _with_a_consort
+
+    w, harpy = _with_a_consort()
+    w.hulls[harpy.id].vessel.signals.colours.nation = "france"
+    ship = w.own
+    if where == "in her boat":
+        assert w.submit("go to the boat").kind == "person.aboard"
+    elif where == "an observer":
+        w.followed = None
+    boats = [b for s in (ship.ship, harpy.ship) for b in s.spec.boats]
+    for b in boats:
+        b.file = None
+    said = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
+    assert all(b.file for b in boats)
+    if where == "an observer":
+        assert said == []
+        return
+    assert len(said) == 1 and f"every boat of the {ship.ship.name} can be now" in said[0], said
+    assert harpy.ship.name not in said[0]
+
+
+def test_the_load_says_which_of_her_boats_is_left_out():
+    from freesail.core.gained import give_what_is_missing
+
+    w = world_at(49.9, -5.6, "data/ships/frigate-36.yaml")
+    *_others, last = w.ship.spec.boats
+    for b in w.ship.spec.boats:
+        b.file = None
+    last.length_ft += 1.0  # no boat of her file's today
+    (said,) = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
+    assert f"every boat of the {w.ship.name} but {last.name} can be now" in said, said
