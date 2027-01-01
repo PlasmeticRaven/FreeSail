@@ -357,3 +357,69 @@ def test_633_the_second_ship_sunk_under_him_he_is_the_players_person_still():
     below = w.submit("go to the cabin")
     assert "went below to his cabin" not in below.text, below.text
     assert f"{him.name}" in w.submit("who is aboard").text
+
+
+# -- player B's must on abb550de2: she founders while she is the hull FOLLOWED -------------------
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_583_foundered_under_him_she_goes_when_he_has_left_her(road, tmp_path, monkeypatch):
+    """Player B's play (1): the commonest foundering, with the captain ABOARD. "The hands take
+    to the boats; the ship is lost"; he takes to the launch two minutes after and pulls off;
+    no word said she had gone, `come aboard` was taken, the launch was hoisted in to the sunk
+    ship and he was below in his cabin, 264 souls by the muster. The keeper of her water marks
+    her done only where she has a parent, and the hull followed has none. She goes when he has
+    left her: gone by the one question, out of the sea's list, the launch a boat of no ship
+    and he in her the player's person still; and a save of it comes to the same game."""
+    _founders(monkeypatch, at=SUNK)
+    w = hove_to_world()
+    first = w.first_hull
+    w.run(SUNK + 110 - w.clock.tick)
+    assert first.ship.extra.get("foundered") and first.is_followed and not gone(first)
+    him = players_person(w)
+    for words in ("go to the boat", "out oars", "give way", "steer north"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(180)
+    assert gone(first) and not first.is_followed
+    assert [v.id for v in w.sea_vessels.vessels if v.crew is first] == []
+    back = w.submit("come aboard")
+    assert back.kind == "order.rejected", back.text
+    w.run(END - w.clock.tick)
+    assert B.is_boat(w.own) and players_person(w) is him and str(him.hull) == str(w.own.id)
+    assert "launch" in w.submit("the ship").text and "264 souls" not in w.submit("the ship").text
+    want = _stands(w)
+    assert want["first gone"] and want["has her"]
+    copy, _report = _loaded(_saved(w), tmp_path, road)
+    assert _stands(copy) == want, road
+
+
+def test_583_his_second_ship_foundered_under_him_goes_when_he_has_left_her():
+    """Player B's play (3): the Fly, his second command, sunk with him ABOARD her: the same,
+    into her boat and hoisted in again. She leaves the sea when he has left her, and he is the
+    player's person in her boat."""
+    from freesail.world.water import WaterState
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert w.submit("take command of her").kind != "order.rejected"
+    w.run(60)
+    hers = w.hulls[str(fly.id)]
+    assert hers.is_followed
+    with w.as_hull(hers):
+        hers.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+    w.run(120)
+    assert str(fly.id) in w.hulls  # he is aboard her still: who is saved is not built
+    assert w.submit("go to the boat").kind == "person.aboard"
+    for words in ("out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(120)
+    assert str(fly.id) not in w.hulls and B.is_boat(w.own)
+    assert players_person(w) is him and str(him.hull) == str(w.own.id)
+    assert w.submit("come aboard").kind == "order.rejected"
