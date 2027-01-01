@@ -11,13 +11,18 @@ bearing of`, `give chase`, `pull for` and `send the boat to the <ship>`. Truths 
 from __future__ import annotations
 
 import math
+import re
+from pathlib import Path
 
 import pytest
 
+from freesail.core import replay
 from freesail.world.geo import destination
 from freesail.world.lookout import read_sail_words
 from freesail.world.ships import vessel_from_spec
 from tests.test_known_truths import _gerrans_world
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 # Three sails about the frigate off the Lizard, all lying to, in daylight: two brig-sloops
 # of war and a merchant brig, and a fourth brig-sloop far on the bow (the bearing, the
@@ -707,16 +712,22 @@ def test_a_friend_who_fits_the_enemys_old_line_is_asked_about_and_never_taken():
     """The play reader's worse case (1 January 2027): two frigates alike, an enemy's and a friend's,
     at five cables; the order is given in the lookout's line for the enemy, who has closed to two
     since it was read. She no longer fits the distance said and the friend does, who was taken 17
-    times in 19. It is asked which; and by her colours the friend may still be named."""
-    world = _fight(("frigate", "france", 33.0, 0.18), ("frigate", "britain", 31.0, 0.5))
+    times in 19. It is asked which; and by her colours the friend may still be named. (Since the
+    lead's rule of the same day a whole line that was never the enemy's takes the friend herself;
+    the enemy's line of then is kept here, as the lookout had it.)"""
+    world = _fight(("frigate", "france", 33.0, 0.5), ("frigate", "britain", 31.0, 0.5))
+    world.lookout._keep_lines(world)
     line = (
-        f"the frigate on the starboard bow, bearing {_point(world, 'sail-2')}, distant five cables"
+        f"the frigate on the starboard bow, bearing {_point(world, 'sail-1')}, distant five cables"
     )
+    _bear(world, sail_1=33.0, sail_2=world.lookout.sail_of("sail-1").bearing_deg)
+    _judge(world, sail_1=340.0, sail_2=930.0)
     for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
-        told = world.submit(order)
+        here = replay.trial_copy(world, raising=True)
+        told = here.submit(order)
         assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
         assert "under French colours" in told.text and "under British colours" in told.text
-    assert not _mark_of(world) and "laying_aboard" not in world.ship.extra
+        assert not _mark_of(here) and "laying_aboard" not in here.ship.extra
     told = world.submit("engage the British frigate to starboard")
     assert _mark_of(world) == "sail-2", told.text
 
@@ -902,9 +913,11 @@ def test_a_sail_that_shows_no_colours_is_asked_about_beside_an_enemy():
     world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "britain", 31.0, 0.40))
     _shows(world, "sail-2", "", "", "none")
     line = f"{BOW}, bearing {_point(world, 'sail-2')}, distant five cables"
+    _judge(world, sail_1=930.0, sail_2=1500.0)
+    world.lookout._keep_lines(world)  # the enemy's line, and then the other's
     _judge(world, sail_1=330.0, sail_2=930.0)
     for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
-        told = world.submit(order)
+        told = replay.trial_copy(world, raising=True).submit(order)
         assert told.kind == "order.rejected" and "not made out" in told.text, told.text
     _judge(world, sail_1=3000.0, sail_2=700.0)
     for order in (f"engage {BOW} to starboard", f"lay her aboard: {BOW}", "lay her aboard"):
@@ -923,7 +936,8 @@ def test_two_enemies_alike_in_every_word_are_told_by_the_nearer_and_the_farther(
     world = _fight(("frigate", "france", 33.0, 0.40), ("frigate", "france", 33.0, 0.40))
     _judge(world, sail_1=720.0, sail_2=760.0)
     told = world.submit(f"engage {BOW} to starboard")
-    assert told.kind == "order.rejected" and "or as the nearer or the farther." in told.text
+    # (old: "by her colours, her bearing or her distance, or as": none of the three told them)
+    assert told.kind == "order.rejected" and "say which, as the nearer or the farther." in told.text
     for who, hers in (
         ("the nearer", "sail-1"),
         ("the nearer frigate", "sail-1"),
@@ -987,9 +1001,13 @@ def test_an_enemys_line_of_a_minute_ago_is_never_our_friends_now(scene):
     _bear(world, sail_1=was["sail-1"] + off, sail_2=was["sail-1"])
     _judge(world, sail_1=380.0, sail_2=930.0)
     for order in (f"engage {line} to starboard", f"lay her aboard: {line}"):
-        told = world.submit(order)
+        here = replay.trial_copy(world, raising=True)
+        told = here.submit(order)
         assert told.kind == "order.rejected" and "Two sail answer to" in told.text, told.text
-    assert not _mark_of(world) and "laying_aboard" not in world.ship.extra
+        assert not _mark_of(here) and "laying_aboard" not in here.ship.extra
+        # asked about once (the lead, 1 January 2027): given again, it is the answer, and hers
+        # whose line it was as the question told them
+        assert here.submit(order).kind != "order.rejected"
 
 
 def test_words_that_were_one_enemys_line_are_not_given_to_another_who_has_come_there():
@@ -1017,8 +1035,9 @@ def test_with_the_guns_on_an_enemy_a_merchant_brig_of_ours_is_not_taken_by_her_p
     assert _mark_of(world) == "sail-1"
     for who in ("the brig on the starboard bow", "the merchant brig", "the nearer merchant brig"):
         for order in (f"engage {who} to starboard", f"lay her aboard: {who}"):
-            told = world.submit(order)
-            assert told.kind == "order.rejected" and _mark_of(world) == "sail-1", told.text
+            here = replay.trial_copy(world, raising=True)  # with nothing asked before
+            told = here.submit(order)
+            assert told.kind == "order.rejected" and _mark_of(here) == "sail-1", told.text
     assert "say 'the British merchant brig'" in told.text, told.text
 
 
@@ -1125,5 +1144,224 @@ def test_a_neutral_alone_is_taken_and_one_under_our_own_colours_is_not():
     world = _fight(("frigate", "denmark", 33.0, 0.40), ("frigate", "france", 100.0, 0.50))
     assert "Two sail answer to" in world.submit(f"engage {BOW} to starboard").text
     _judge(world, sail_1=500.0, sail_2=900.0)
+    asked = replay.trial_copy(world, raising=True)
+    del world.lookout.__dict__["_asked"]
     told = world.submit("engage the nearer frigate to starboard")  # and the French one farther off
     assert told.kind == "order.rejected" and "say 'the Danish frigate'" in told.text, told.text
+    asked.submit("engage the nearer frigate to starboard")  # but in answer to the question: she
+    assert _mark_of(asked) == "sail-1"
+
+
+# -- a question that is asked is answerable in the words it asks for (the lead, 1 January 2027) ----
+
+
+def _two_british(**judged):
+    """An enemy under British colours and a true British ship, alike in kind and colours."""
+    world = _fight(("frigate", "france", 33.0, 0.50), ("frigate", "britain", 120.0, 0.50))
+    _shows(world, "sail-1", "britain", "British", "false")
+    _judge(world, **(judged or {"sail_1": 1120.0, "sail_2": 930.0}))
+    world.lookout._keep_lines(world)
+    return world
+
+
+def _line(world, vid):
+    """A sail's whole line, as the lookout has it now."""
+    i = next(i for i in world.readings["strangers"]["items"] if i["id"] == vid)
+    return f"the frigate {i['relative']}, bearing {i['bearing']}, distant {i['estimate']}"
+
+
+def _given(world, order, who):
+    """Whom an order is given of, in a copy of the game: (her id or None, what was said)."""
+    here = world if order is None else replay.trial_copy(world, raising=True)
+    told = here.submit(order.format(who))
+    if told.kind == "order.rejected":
+        return here, None, told.text
+    return here, _mark_of(here) if "engage" in order else _id_of(here, told), told.text
+
+
+def _offered(text):
+    """The words a question or a refusal offers."""
+    return re.findall(r"'((?:the|our) [^']+)'", text.rsplit("say ", 1)[-1])
+
+
+FIGHT = ["engage {} on both sides", "lay her aboard: {}"]
+
+
+@pytest.mark.parametrize("order", FIGHT)
+def test_an_enemy_under_our_colours_is_taken_by_her_line_and_in_answer_to_the_question(order):
+    """Player A's fight: the Gloire had shifted to British colours near our own frigate, and her
+    own line, "the farther frigate" and "the British frigate" were each asked about again, so that
+    the guns were never laid. Her line is hers alone, and takes her; named in answer she is taken;
+    and asked twice, the question gives words that do name each."""
+    world = _two_british()
+    assert _given(world, order, _line(world, "sail-1"))[1] == "sail-1"  # and nothing asked before
+    asked, whom, said = _given(world, order, "the frigate")
+    assert whom is None and "Two sail answer to" in said
+    assert "say which, by her bearing or her distance, or as the nearer or the farther." in said
+    for answer, hers in (
+        (_line(world, "sail-1"), "sail-1"),
+        ("the farther frigate", "sail-1"),
+        ("the farther", "sail-1"),
+        ("the nearer frigate", "sail-2"),
+        (_line(world, "sail-2"), "sail-2"),
+    ):
+        assert _given(asked, order, answer)[1] == hers, answer
+    twice, whom, again = _given(asked, order, "the British frigate")
+    assert whom is None and again != said and "say which" not in again
+    offered = _offered(again)
+    assert [_given(twice, order, words)[1] for words in offered] == ["sail-2", "sail-1"], offered
+
+
+def test_words_offered_for_a_friend_who_alone_answers_do_name_her():
+    """ "The farther frigate", nothing asked before, was met by "say 'the British frigate' if you
+    mean her", which was asked about in its turn."""
+    world = _two_british()
+    for order in FIGHT:
+        here, whom, said = _given(world, order, "the farther frigate")
+        assert whom is None and "Only a friend answers to" in said
+        (words,) = _offered(said)
+        assert _given(here, order, words)[1] == "sail-1", said
+
+
+def test_a_question_asks_for_nothing_that_does_not_tell_them_apart():
+    """On one bearing at one distance under one nation's colours, they are told by the nearer
+    alone, and that is all it asks for."""
+    world = _two_british(sail_1=930.0, sail_2=940.0)
+    _bear(world, sail_1=40.0, sail_2=40.0)
+    for order in FIGHT:
+        asked, whom, said = _given(world, order, "the frigate")
+        assert whom is None and "say which, as the nearer or the farther." in said, said
+        assert _given(asked, order, "the nearer")[1] == "sail-1"
+        assert _given(asked, order, "the farther")[1] == "sail-2"
+
+
+def test_a_question_is_answered_by_him_it_was_asked_of_and_while_both_are_there():
+    """Words that do not tell them apart are no answer when the one has gone; nor is another
+    officer's order; nor one given ten minutes after."""
+    world = _two_british()
+    order = FIGHT[0]
+    asked, _whom, _said = _given(world, order, "the frigate")
+    late = replay.trial_copy(asked, raising=True)
+    late.lookout.__dict__["_asked"]["tick"] -= 600
+    assert _given(late, order, "the farther frigate")[1] is None
+    other = replay.trial_copy(asked, raising=True)
+    other.submit(order.format("the farther frigate"), actor="officer")
+    assert not _mark_of(other)
+    done = replay.trial_copy(asked, raising=True)
+    for _ in range(2):  # and the words that answered it do so again
+        done.submit("lay her aboard: the farther frigate")
+        assert next(iter(done.lookout.__dict__["_chases"])) == "sail:sail-1"
+    told = done.submit("lay her aboard: the nearer frigate")
+    assert "Only a friend answers to" in told.text, told.text  # answered, it is closed to others
+    gone = replay.trial_copy(asked, raising=True)
+    gone.lookout.sightings = [s for s in gone.lookout.sightings if s.feature.modern != "sail-1"]
+    told = gone.submit(order.format("the frigate"))
+    assert not _mark_of(gone) and "Only a friend answers to" in told.text, told.text
+
+
+def test_our_consort_is_taken_in_answer_only_as_ours(monkeypatch):
+    """Told of in the question, she is still no mark for the guns by her line or as the nearer;
+    the refusal gives the words that are hers."""
+    world = _two_british()
+    look = type(world.lookout)
+    surely = look.surely_ours
+    monkeypatch.setattr(
+        look,
+        "surely_ours",
+        lambda self, w, v: "ours" if getattr(v, "id", "") == "sail-2" else surely(self, w, v),
+    )
+    asked, whom, _said = _given(world, FIGHT[0], "the frigate")
+    assert whom is None
+    for answer in ("the nearer frigate", _line(world, "sail-2")):
+        here, whom, said = _given(asked, FIGHT[0], answer)
+        assert whom is None and "Only a friend answers to" in said, said
+    assert _given(asked, FIGHT[0], "the farther frigate")[1] == "sail-1"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["fa", "fd", "fe", "ff"])
+def test_in_player_as_four_fights_the_enemy_is_had_by_every_way_of_naming_her(name):
+    """Player A's four fights of 1 January 2027, nothing forced: the French Gloire, under British
+    colours of her own choosing, near our consort or a true British frigate, as soon as her colours
+    are made out. By her line she was never had; by every way the question offers she is."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(str(FIXTURES / "fault565" / f"{name}.yaml"))
+    world = make_scenario_world(sf)
+    begin(world, sf)
+    for _minute in range(60):  # (at dusk, `fe`, they are not seen for the first half hour)
+        world.run(60)
+        items = world.readings["strangers"]["items"]
+        hers = next((i for i in items if i["id"] == "gloire"), {})
+        alike = len(items) == 2 and all("frigate" in i["known"] for i in items)
+        if alike and hers.get("nation") == "britain":  # (`ff`: after some minutes under her own)
+            break
+    assert hers.get("nation") == "britain"  # the ruse
+    near = min(items, key=lambda i: world.lookout.sail_of(i["id"]).judged_m)["id"] == "gloire"
+    rank = "the nearer frigate" if near else "the farther frigate"
+    lines = [_line(world, i["id"]) for i in items]
+    for order in FIGHT:
+        asked, whom, said = _given(world, order, "the frigate")
+        assert whom is None and "Two sail answer to" in said, said
+        assert _given(asked, order, rank)[1] == "gloire"
+        if len(set(lines)) == 2:
+            assert _given(asked, order, _line(world, "gloire"))[1] == "gloire"
+        twice, whom, again = _given(asked, order, "the frigate")
+        assert whom is None and again != said
+        got = [_given(twice, order, words)[1] for words in _offered(again)]
+        assert len(got) == 2 and "gloire" in got and len(set(got)) == 2, (again, got)
+
+
+@pytest.mark.parametrize(
+    "miles, asked", [(0.34, False), (1.2, True), (2, True), (3, True), (5, True)]
+)
+def test_the_ship_engaged_gone_far_off_is_not_meant_unasked_with_an_enemy_alongside(miles, asked):
+    """The play reader's scene: the guns laid on a French frigate that has drawn away, and a second
+    come up to three and a half cables on the same bow. "The frigate" was the one five miles off,
+    to the guns and the boarders, and nothing was asked. While she is the near one, or no more than
+    twice as far, nothing is."""
+    world = _fight(("frigate", "france", 33.0, 0.50), ("frigate", "france", 30.0, 0.34))
+    _judge(world, sail_1=600.0, sail_2=1500.0)
+    world.submit("engage the nearer frigate to starboard")
+    assert _mark_of(world) == "sail-1"
+    _judge(world, sail_1=miles * 1852.0, sail_2=650.0)
+    for order in (*FIGHT, "lay her aboard"):
+        here, whom, said = _given(world, order, "the frigate")
+        if not asked:
+            assert whom == "sail-1" and "Two sail" not in said, said
+            continue
+        assert "Two sail" in said and "The order is given for none of them" in said, said
+        assert _mark_of(here) == "sail-1" and "laying_aboard" not in here.ship.extra
+        answer = "lay her aboard: {}" if "{}" not in order else order
+        assert _given(here, answer, "the nearer frigate")[1] == "sail-2"
+        assert _given(here, answer, "the farther frigate")[1] == "sail-1"
+
+
+def test_a_friend_alongside_does_not_make_the_ship_engaged_asked_about():
+    """The guns on an enemy a mile off and our own frigate two cables from us: it is the enemy."""
+    world = _fight(("frigate", "france", 33.0, 0.50), ("frigate", "britain", 30.0, 0.34))
+    world.submit("engage the French frigate to starboard")
+    _judge(world, sail_1=1900.0, sail_2=380.0)
+    for order in (*FIGHT, "lay her aboard"):
+        assert _given(world, order, "the frigate")[1] == "sail-1"
+
+
+@pytest.mark.parametrize("nation", ["denmark", "britain"])
+def test_the_guns_on_a_friend_do_not_make_her_the_one_meant_when_an_enemy_comes_up(nation):
+    """Player A: the guns once on a neutral, "the frigate" stayed the Dane when an enemy came up,
+    and the boarders steered for her. With no enemy by, nothing is asked of the ship engaged."""
+    shown = {"denmark": "Danish", "britain": "British"}[nation]
+    world = _fight(("frigate", nation, 33.0, 0.40), ("frigate", "france", 60.0, 0.60))
+    world.submit(f"engage the {shown} frigate to starboard")
+    assert _mark_of(world) == "sail-1"
+    _judge(world, sail_1=720.0, sail_2=1100.0)
+    for order in (*FIGHT, "lay her aboard"):
+        here, whom, said = _given(world, order, "the frigate")
+        assert "Two sail" in said and "The order is given for none of them" in said, said
+        answer = "lay her aboard: {}" if "{}" not in order else order
+        assert _given(here, answer, "the French frigate")[1] == "sail-2"
+    world = _fight(("frigate", nation, 33.0, 0.40), ("frigate", nation, 60.0, 0.60))
+    world.submit(f"engage the nearer {shown} frigate to starboard")
+    assert _mark_of(world) == "sail-1"  # and only another friend by
+    for order in FIGHT:
+        assert _given(world, order, "the frigate")[1] == "sail-1"
