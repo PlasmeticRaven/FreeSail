@@ -1,0 +1,8 @@
+falmouth         the Bellerophon's laun  24 min,    207 m from the mark | On the beach at Falmouth, a cable from the town; the oars tossed and laid in. | half an hour there: no harm | home True in 32 min:  | heads 590->590 twice 0 | True
+portsmouth       the Bellerophon's laun  33 min,    279 m from the mark | On the beach at Portsmouth, two cables from the town; the oars tossed and laid in. | half an hour there: no harm | home True in 41 min:  | heads 590->590 twice 0 | True
+cork KeyError 'cork'
+valletta         the Bellerophon's laun  10 min,    199 m from the mark | Alongside the quay at Valletta; the oars tossed and laid in. | half an hour there: no harm | home True in 11 min:  | heads 590->590 twice 0 | True
+barcelona        the Bellerophon's laun  12 min,    454 m from the mark | On the beach at Barcelona, two cables from the town; the oars tossed and laid in. | half an hour there: no harm | home True in 11 min:  | heads 590->590 twice 0 | True
+genoa            the Bellerophon's laun   1 min,    916 m from the mark | The shore here is not the town's: the landing at Genoa lies beyond, bearing ENE (63°), five cables off. Lying on the oars; 'pull for' a point takes he | half an hour there: ['ship.aground'] | home True in 1 min:  | heads 590->590 twice 0 | True
+dieppe KeyError 'dieppe'
+algiers          the Bellerophon's laun  53 min,    280 m from the mark | On the beach at Algiers, two cables from the town; the oars tossed and laid in. | half an hour there: no harm | home True in 42 min:  | heads 590->590 twice 0 | True

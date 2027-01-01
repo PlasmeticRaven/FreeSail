@@ -1,0 +1,9 @@
+== lent ['World order (the harness): the inshore squadron formed, a squadron of Britain under Amazon: Amazon, Juno; the goal keep the road.', 'Order: send the boat to the Juno with thirty hands.']
+     {'the': 234, 'boat of the ship': 12, 'told off the ship': 6, 'ship-1': 276} The prize: no prize. | The boat: the launch away to the Juno, pulling for the Juno.
+     an hour on {'the': 234, 'ship-1': 294} The prize: no prize. | The boat: the launch at the booms.
+== taken ['World order (the harness): the inshore squadron formed, a squadron of Britain under Amazon: Amazon, Juno; the goal keep the road.', 'Order: send the boat to the Juno for thirty hands.']
+     {'the': 276, 'ship-1': 252} The prize: no prize. | The boat: the launch away to the Juno, pulling for the Juno.
+     an hour on {'the': 294, 'ship-1': 234} The prize: no prize. | The boat: the launch at the booms.
+== prizelent ['World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmou', 'Order: send the boat to the Fly with ten hands.']
+     {'the': 246, 'boat of the ship': 10, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch away to the Fly, pulling for the Fly.
+     an hour on {'the': 246, 'ship-1': 18} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.

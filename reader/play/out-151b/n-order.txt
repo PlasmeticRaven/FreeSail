@@ -1,0 +1,55 @@
+  > send the boat to the Juno for twenty hands -> Order: send the boat to the Juno for twenty hands.
+    then tick 5760 {'the': 284, 'ship-1': 244} all 528 | lent {'the ship': {'ship-1': 20}}
+      by birth: Juno's {'ship-1': 244, 'the': 20} ours {'the': 264}
+      our list: ["Twenty hands of the Juno's are in her watches, on their own ship's books."]
+      her list: []
+  > send the boat to the Juno with twenty hands -> Order: send the boat to the Juno with twenty hands.
+    then tick 10560 {'the': 264, 'ship-1': 264} all 528 | lent {'the ship': {'ship-1': 20}, 'ship-1': {'the ship': 20}}
+      by birth: Juno's {'ship-1': 244, 'the': 20} ours {'the': 244, 'ship-1': 20}
+      our list: ["Twenty hands of the Juno's are in her watches, on their own ship's books."]
+      her list: ["Twenty hands of the Amazon's are in her watches, on their own ship's books."]
+  > send the boat to the Juno with her hands -> Order: send the boat to the Juno with her hands.
+    then tick 15360 {'the': 244, 'ship-1': 284} all 528 | lent {'ship-1': {'the ship': 20}}
+      by birth: Juno's {'ship-1': 264} ours {'the': 244, 'ship-1': 20}
+      our list: []
+      her list: ["Twenty hands of the Amazon's are in her watches, on their own ship's books."]
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+    then tick 20160 {'the': 264, 'ship-1': 264} all 528 | lent {}
+      by birth: Juno's {'ship-1': 264} ours {'the': 264}
+      our list: []
+      her list: []
+  > send the boat to the Juno with her hands -> Order not carried out ('send the boat to the Juno with her hands'): None of the Juno's hands are in our watches; the boat is not sent.
+      960 [Amazon] The launch away for the Juno, for twenty hands; alongside her in some 8 minutes, back in some 20.
+      1410 [Amazon] The launch alongside the Juno.
+      2160 [Amazon] The launch alongside from the Juno and hoisted in.
+      2160 [Amazon] Twelve hands of the Juno's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      2160 [Amazon] The launch away for the Juno, for eight hands; alongside her in some 7 minutes, back in some 20.
+      2609 [Amazon] The launch alongside the Juno.
+      3358 [Amazon] The launch alongside from the Juno and hoisted in.
+      3358 [Amazon] Eight hands of the Juno's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      5760 [Amazon] The launch away for the Juno with twelve hands, lent to her; alongside her in some seven minutes, back for the second of two loads in some twenty minutes.
+      6209 [Amazon] The launch alongside the Juno.
+      6958 [Amazon] The launch away again for the Juno with the second load: eight hands.
+      7407 [Amazon] The launch alongside the Juno.
+      8156 [Amazon] The launch alongside from the Juno and hoisted in.
+      10560 [Amazon] The launch away for the Juno with twelve hands; alongside her in some seven minutes, back for the second of two loads in some twenty minutes.
+      11009 [Amazon] The launch alongside the Juno.
+      11758 [Amazon] The launch away again for the Juno with the second load: eight hands.
+      12207 [Amazon] The launch alongside the Juno.
+      12956 [Amazon] The launch alongside from the Juno and hoisted in.
+      15360 [Amazon] The launch away for the Juno, for our hands; alongside her in some 7 minutes, back in some 20.
+      15809 [Amazon] The launch alongside the Juno.
+      16558 [Amazon] The launch alongside from the Juno and hoisted in.
+      16558 [Amazon] Twelve hands of ours, lent to the Juno, came home in the boat; in their watches again.
+      16558 [Amazon] The launch away for the Juno, for our hands; alongside her in some 7 minutes, back in some 20.
+      17007 [Amazon] The launch alongside the Juno.
+      17756 [Amazon] The launch alongside from the Juno and hoisted in.
+      17756 [Amazon] Eight hands of ours, lent to the Juno, came home in the boat; in their watches again.
+      1410 [Juno] Twelve hands went down into the Amazon's boat.
+      2609 [Juno] Eight hands went down into the Amazon's boat.
+      6209 [Juno] Twelve hands came aboard from the Amazon, lent (the first load of two loads): into her watches as they stand, and on their own ship's books still.
+      7407 [Juno] Eight hands came aboard from the Amazon, lent (the second load of two loads): into her watches as they stand, and on their own ship's books still.
+      11009 [Juno] Twelve hands came aboard from the Amazon (the first load of two).
+      12207 [Juno] Eight hands came aboard from the Amazon (the second load of two).
+      15809 [Juno] Twelve hands went down into the Amazon's boat.
+      17007 [Juno] Eight hands went down into the Amazon's boat.

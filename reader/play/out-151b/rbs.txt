@@ -1,0 +1,12 @@
+== lent Order: send the boat to the Juno with thirty hands.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 12]] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 12]] | hour: twice 0 all 528
+== taken Order: send the boat to the Juno for thirty hands.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [[['the ship', 'ship-1'], 12]] | hour: twice 0 all 528
+    transcript LOG PARTS | now differs: {} | an hour on differs: {} | books [[['the ship', 'ship-1'], 12]] | hour: twice 0 all 528
+    acts LOG PARTS | now differs: {} | an hour on differs: {} | books [[['the ship', 'ship-1'], 12]] | hour: twice 0 all 528
+== prizelent Order: send the boat to the Fly with ten hands.
+    checkpoint log same | now differs: {} | an hour on differs: {'prize': ('The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.', 'The prize: the Fly, taken, under Mr Ward with a prize crew of 18 and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.')} | books [] | hour: twice 0 all 264
+    transcript log same | now differs: {} | an hour on differs: {'prize': ('The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.', 'The prize: the Fly, taken, under Mr Ward with a prize crew of 18 and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.')} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+    acts log same | now differs: {} | an hour on differs: {'prize': ('The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.', 'The prize: the Fly, taken, under Mr Ward with a prize crew of 18 and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.')} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264

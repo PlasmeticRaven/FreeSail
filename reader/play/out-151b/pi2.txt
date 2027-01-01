@@ -1,0 +1,60 @@
+  -- taken tick 121 | ours by birth {'the': 256, 'GONE': 8} | hers by birth {} | books {'Amazon': 256, 'Deux Frères': 16} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 16 and 16 prisoners, for Falmouth, in company, bearing SSE, 0.4 miles. | The prisoners: no prisoners.
+  > send the boat to the Deux Freres with six hands -> Order: send the boat to the Deux Freres with six hands.
+  -- six more tick 1921 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, in company, bearing N, 1.6 miles. | The prisoners: no prisoners.
+  > fill away -> Order not carried out ('fill away'): She is not hove to.
+  > shape a course for Falmouth -> Shaped a course for Falmouth: NNW by account, 13 miles; the line passes the Penwin and the Vaze within seven cables, the Governor within a mile, the Black Rock within a mile and the Manacles within eight cables. Allowing the ebb, a knot and a quarter to the SW, steer N to make it good; the allowance holds till the tide turns, ab
+       log 808 The launch alongside the Deux Frères.
+       log 1795 The launch alongside from the Deux Frères and hoisted in.
+       log 1921 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, in company, bearing N, 1.6 miles.
+       log 1980 Deux Frères is a straggler: a mile and a half out of her station in Amazon's company.
+       log 6360 Deux Frères parts company, to make her own way into Falmouth.
+  -- 2 h tick 9121 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing SW, 1.1 miles. | The prisoners: no prisoners.
+       log 9121 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing SW, 1.1 miles.
+  -- 4 h tick 16321 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 16321 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 6 h tick 23521 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 23521 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 8 h tick 30721 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 30721 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 10 h tick 37921 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 37921 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 12 h tick 45121 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 45121 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 14 h tick 52321 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 52321 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 16 h tick 59521 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 59521 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 18 h tick 66721 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 66721 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 20 h tick 73921 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 73921 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 22 h tick 81121 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 81121 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 24 h tick 88321 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 88321 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 26 h tick 95521 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 95521 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 28 h tick 102721 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 102721 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- 30 h tick 109921 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+       log 109921 The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles.
+  -- end tick 109921 | ours by birth {'the': 250, 'GONE': 8, 'deux-freres': 6} | hers by birth {} | books {'Amazon': 250, 'Deux Frères': 16, 'Deux Frères (books of the ship)': 6} | twice 0
+       The prize: the Deux Frères, taken, under Mr Ward with a prize crew of 22 and 16 prisoners, for Falmouth, parted, bearing WSW, 1.0 miles. | The prisoners: no prisoners.
+     The purse: nothing.

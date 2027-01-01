@@ -1,0 +1,68 @@
+    begin tick 960 {'the': 264, 'ship-1': 16} all 280 | lent {}
+  > send the boat to the Fly for her people -> Order not carried out ('send the boat to the Fly for her people'): The Fly is not of our side: her hands are her own. An enemy's people come aboard as prisoners, by another road; the boat is not sent.
+  > send the boat to the Fly with ten hands -> Order not carried out ('send the boat to the Fly with ten hands'): The Fly is not of our side: no hands of ours are lent to her. The boat is not sent.
+  > send the boat to the Fly for five hands -> Order not carried out ('send the boat to the Fly for five hands'): The Fly is not of our side: her hands are her own. An enemy's people come aboard as prisoners, by another road; the boat is not sent.
+  > ship "Fly": a prize of the Amazon -> World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmouth.
+   !! tick 965 heads 264 for 280 twice 0 [] {'the': 256, 'ship-1': 8}
+    taken tick 2160 {'the': 256, 'ship-1': 8} all 264 | lent {'ship-1': {'the ship': 8}}
+  -- taken
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  > the prisoners -> The prisoners: no prisoners.
+     hers: People
+     her people: The people: Mr Bradley, master: ashore at Falmouth, at the agent for prisoners. Mr Cannon, mate: ashore at Falmouth, at the agent for prisoners. Mr Nash, second mate: ashore at Falmouth, at the agent for prisoners. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck. Eight hands of the Amazon's are in her watches, on their own ship's books.
+     her prisoners: The prisoners: no prisoners.
+     named {('the ship', 'the ship', False): 16, ('ship-1', 'shore', False): 6, ('ship-1', 'ship-1', False): 1}
+  > send the boat to the Fly with ten hands -> Order: send the boat to the Fly with ten hands.
+    ten lent tick 4560 {'the': 246, 'ship-1': 18} all 264 | lent {'ship-1': {'the ship': 18}}
+  -- ten lent
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of 18 and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  > the prisoners -> The prisoners: no prisoners.
+     hers: People
+     her people: The people: Mr Bradley, master: ashore at Falmouth, at the agent for prisoners. Mr Cannon, mate: ashore at Falmouth, at the agent for prisoners. Mr Nash, second mate: ashore at Falmouth, at the agent for prisoners. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck. Eighteen hands of the Amazon's are in her watches, on their own ship's books.
+     her prisoners: The prisoners: no prisoners.
+     named {('the ship', 'the ship', False): 16, ('ship-1', 'shore', False): 6, ('ship-1', 'ship-1', False): 1}
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+    ours home tick 6960 {'the': 264} all 264 | lent {}
+  -- ours home
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  > the prisoners -> The prisoners: no prisoners.
+     hers: People
+     her people: The people: Mr Bradley, master: ashore at Falmouth, at the agent for prisoners. Mr Cannon, mate: ashore at Falmouth, at the agent for prisoners. Mr Nash, second mate: ashore at Falmouth, at the agent for prisoners. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck.
+     her prisoners: The prisoners: no prisoners.
+     named {('the ship', 'the ship', False): 16, ('ship-1', 'shore', False): 6, ('ship-1', 'ship-1', False): 1}
+  > send the boat to the Fly for her hands -> Order not carried out ('send the boat to the Fly for her hands'): The Fly is a prize: she has no hands of her own to take off. Her prize crew are her captor's ('for our hands' where they are ours), and her people are prisoners ('take the prisoners aboard').
+    her hands tick 11160 {'the': 264} all 264 | lent {}
+  -- her hands
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  > the prisoners -> The prisoners: no prisoners.
+     hers: People
+     her people: The people: Mr Bradley, master: ashore at Falmouth, at the agent for prisoners. Mr Cannon, mate: ashore at Falmouth, at the agent for prisoners. Mr Nash, second mate: ashore at Falmouth, at the agent for prisoners. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck.
+     her prisoners: The prisoners: no prisoners.
+     named {('the ship', 'the ship', False): 16, ('ship-1', 'shore', False): 6, ('ship-1', 'ship-1', False): 1}
+  > the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the
+  > send the boat to the Fly for her people -> Order not carried out ('send the boat to the Fly for her people'): The Fly is a prize: she has no people of her own to take off. Her prize crew are her captor's ('for our hands' where they are ours), and her people are prisoners ('take the prisoners aboard').
+    her people tick 15360 {'the': 264} all 264 | lent {}
+  -- her people
+  > the prize -> The prize: the Fly, taken, under Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  > the prisoners -> The prisoners: no prisoners.
+     hers: People
+     her people: The people: Mr Bradley, master: ashore at Falmouth, at the agent for prisoners. Mr Cannon, mate: ashore at Falmouth, at the agent for prisoners. Mr Nash, second mate: ashore at Falmouth, at the agent for prisoners. Mr Woods, boatswain: ashore at Falmouth, at the agent for prisoners. Mr Ellicott, carpenter: ashore at Falmouth, at the agent for prisoners. Andw. Myers, boy: ashore at Falmouth, at the agent for prisoners. Mr Ward, master's mate: on the quarterdeck.
+     her prisoners: The prisoners: no prisoners.
+     named {('the ship', 'the ship', False): 16, ('ship-1', 'shore', False): 6, ('ship-1', 'ship-1', False): 1}
+  > the people -> The people: Captain Bowen: on the quarterdeck. Mr Pearce, first lieutenant: on the quarterdeck. Mr Pascoe, second lieutenant: on the quarterdeck. Mr Russell, third lieutenant: on the quarterdeck. Mr Harvey, master: on the quarterdeck. Mr Kemp, boatswain: on the deck. Mr Porter, gunner: on the deck. Mr Chambers, carpenter: on the
+      960 [Amazon] World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmouth.
+      2160 [Amazon] The launch away for the Fly with ten hands, lent to her; alongside her in some seven minutes, back in some twenty minutes.
+      2609 [Amazon] The launch alongside the Fly.
+      3358 [Amazon] The launch alongside from the Fly and hoisted in.
+      4560 [Amazon] The launch away for the Fly, for our hands; alongside her in some 7 minutes, back in some 20.
+      5009 [Amazon] The launch alongside the Fly.
+      5758 [Amazon] The launch alongside from the Fly and hoisted in.
+      5758 [Amazon] Twelve hands of ours, lent to the Fly, came home in the boat; in their watches again.
+      5758 [Amazon] The launch away for the Fly, for our hands; alongside her in some 7 minutes, back in some 20.
+      6207 [Amazon] The launch alongside the Fly.
+      6956 [Amazon] The launch alongside from the Fly and hoisted in.
+      6956 [Amazon] Six hands of ours, lent to the Fly, came home in the boat; in their watches again.
+      960 [Fly] Mr Ward of the Amazon takes the command of her as prize master.
+      2609 [Fly] Ten hands came aboard from the Amazon, lent: into her watches as they stand, and on their own ship's books still.
+      5009 [Fly] Twelve hands went down into the Amazon's boat.
+      6207 [Fly] Six hands went down into the Amazon's boat.

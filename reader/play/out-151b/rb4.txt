@@ -1,0 +1,32 @@
+== errand Order: send the boat to the Juno with the boatswain and the gunner.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+== fetch Order: send the boat to the Juno for Mr Pascoe.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+== ashore Order: send the boat ashore with the purser.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+== captain Pulling SE (135°): the oars out, giving way.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+== visit Order: send the boat to the Juno with the captain.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    transcript log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+    acts log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 528
+== prize World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 264
+    transcript log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+    acts log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+== prizeboat Order: send the boat to the Fly with Mr Russell.
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 264
+    transcript log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+    acts log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+== prisoners REFUSED Order not carried out ('take the prisoners aboard'): The Fly has no pris
+    checkpoint log same | now differs: {} | an hour on differs: {} | books [] | hour: twice 0 all 264
+    transcript log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264
+    acts log same | now differs: {} | an hour on differs: {} | books [[['ship-1', 'the ship'], 8]] | hour: twice 0 all 264

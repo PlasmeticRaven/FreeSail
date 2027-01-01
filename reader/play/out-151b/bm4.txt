@@ -1,0 +1,24 @@
+== errand ['Order: send the boat to the Juno with the boatswain and the gunner.']
+     {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch away to the Juno, pulling for the Juno.
+     an hour on {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch at the booms.
+== fetch ['Order: send the boat to the Juno with Mr Pascoe.', 'Order: send the boat to the Juno for Mr Pascoe.']
+     {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch away to the Juno, pulling back to the ship.
+     an hour on {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch at the booms.
+== ashore ['Order: send the boat ashore with the purser.']
+     {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch away for the prices and what news there is, at the quay.
+     an hour on {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch at the booms.
+== captain ['The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen w', 'Out oars; give way together: the full stroke.', 'Pulling SE (135°): the oars out, giving way.']
+     {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+     an hour on {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+== visit ['Order: send the boat to the Juno with the captain.']
+     {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch at the booms.
+     an hour on {'the': 264, 'ship-1': 264} The prize: no prize. | The boat: the launch at the booms.
+== prize ['World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmou']
+     {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.
+     an hour on {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.
+== prizeboat ['World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmou', 'Order: send the boat to the Fly with Mr Russell.']
+     {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch away to the Fly, pulling for the Fly.
+     an hour on {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.
+== prisoners ['World order (the harness): Fly a prize of the Amazon: Mr Ward and 8 hands aboard her, 16 of her people prisoners, bound for Falmou', "REFUSED Order not carried out ('take the prisoners aboard'): The Fly has no prisoners left in her to take."]
+     {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.
+     an hour on {'the': 256, 'ship-1': 8} The prize: the Fly, taken, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth,  | The boat: the launch at the booms.

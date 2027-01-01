@@ -1,0 +1,9 @@
+  > send the boat to the Juno for twenty hands -> Order: send the boat to the Juno for twenty hands.
+   Juno's {'ship-1': 244, 'the': 20} ours {'the': 264}
+  > send the boat to the Juno with twenty hands -> Order: send the boat to the Juno with twenty hands.
+   Juno's {'ship-1': 244, 'the': 20} ours {'the': 244, 'ship-1': 20} {'the ship': {'ship-1': 20}, 'ship-1': {'the ship': 20}}
+  > send the boat to the Juno for our hands -> Order: send the boat to the Juno for our hands.
+   Juno's {'ship-1': 244, 'the': 20} ours {'the': 264} {'the ship': {'ship-1': 20}}
+  > send the boat to the Juno with her hands -> Order: send the boat to the Juno with her hands.
+   at the end Juno's {'ship-1': 264} ours {'the': 264} {}
+    rper, lieutenant of marines: on the quarterdeck. Sergeant Stewart, sergeant of marines: on the deck.

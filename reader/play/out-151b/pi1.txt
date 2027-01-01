@@ -1,0 +1,49 @@
+  -- begin tick 960 | ours by birth {'the': 264} | hers by birth {'ship-1': 16} | books {'Amazon': 264, 'Fly': 16} | twice 0
+       The prize: no prize. | The prisoners: no prisoners.
+  > take possession of her -> Possession taken of the Fly: Mr Ward and 8 hands put aboard her, 16 of her people prisoners.
+  -- 8 min tick 1470 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  -- 16 min tick 1950 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  -- 24 min tick 2430 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  -- 32 min tick 2910 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  -- 40 min tick 3390 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  > the prize -> The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles.
+  -- 40 min after: the prize tick 5790 | ours by birth {'the': 256, 'ship-1': 8} | hers by birth {'GONE': 16} | books {'Amazon': 256, 'Fly (books of the ship)': 8} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eight and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  > send the boat to the Fly with six hands -> Order: send the boat to the Fly with six hands.
+  -- 40 min after: send the boat to the Fly with six hands tick 8190 | ours by birth {'the': 250, 'ship-1': 14} | hers by birth {'GONE': 16} | books {'Amazon': 250, 'Fly (books of the ship)': 14} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of 14 and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  > send the boat to the Fly for our hands -> Order: send the boat to the Fly for our hands.
+  -- 40 min after: send the boat to the Fly for our hands tick 10590 | ours by birth {'the': 264} | hers by birth {'GONE': 16} | books {'Amazon': 264} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of no and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  > send the boat to the Fly with twelve hands -> Order: send the boat to the Fly with twelve hands.
+  -- 40 min after: send the boat to the Fly with twelve hands tick 12990 | ours by birth {'the': 252, 'ship-1': 12} | hers by birth {'GONE': 16} | books {'Amazon': 252, 'Fly (books of the ship)': 12} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of twelve and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+  > take the prisoners aboard -> Order not carried out ('take the prisoners aboard'): The Fly has no prisoners left in her to take.
+  -- 40 min after: take the prisoners aboard tick 15390 | ours by birth {'the': 252, 'ship-1': 12} | hers by birth {'GONE': 16} | books {'Amazon': 252, 'Fly (books of the ship)': 12} | twice 0
+       The prize: the Fly, taken possession of, under Mr Ward with a prize crew of twelve and 16 prisoners, for Falmouth, in company, bearing N by E, 0.2 miles. | The prisoners: no prisoners.
+   saved and opened by checkpoint {'Amazon': 252, 'Fly (books of the ship)': 12} The prize: the Fly, taken possession of, under Mr Ward with a prize crew of twelve and 16 prisoners, for Falmouth, in co
+   saved and opened by acts {'Amazon': 264, 'Fly': 16} The prize: no prize.
+      5790 [Amazon] The launch away for the Fly with six hands, lent to her; alongside her in some seven minutes, back in some twenty minutes.
+      6239 [Amazon] The launch alongside the Fly.
+      6988 [Amazon] The launch alongside from the Fly and hoisted in.
+      8190 [Amazon] The launch away for the Fly, for our hands; alongside her in some 7 minutes, back in some 20.
+      8638 [Amazon] The launch alongside the Fly.
+      9386 [Amazon] The launch alongside from the Fly and hoisted in.
+      9386 [Amazon] Twelve hands of ours, lent to the Fly, came home in the boat; in their watches again.
+      9386 [Amazon] The launch away for the Fly, for our hands; alongside her in some 7 minutes, back in some 20.
+      9834 [Amazon] The launch alongside the Fly.
+      10582 [Amazon] The launch alongside from the Fly and hoisted in.
+      10582 [Amazon] Two hands of ours, lent to the Fly, came home in the boat; in their watches again.
+      10590 [Amazon] The launch away for the Fly with twelve hands, lent to her; alongside her in some seven minutes, back in some twenty minutes.
+      11038 [Amazon] The launch alongside the Fly.
+      11786 [Amazon] The launch alongside from the Fly and hoisted in.
+      990 [Fly] Mr Ward of the Amazon takes the command of her as prize master.
+      6239 [Fly] Six hands came aboard from the Amazon, lent: into her watches as they stand, and on their own ship's books still.
+      8638 [Fly] Twelve hands went down into the Amazon's boat.
+      9834 [Fly] Two hands went down into the Amazon's boat.
+      11038 [Fly] Twelve hands came aboard from the Amazon, lent: into her watches as they stand, and on their own ship's books still.

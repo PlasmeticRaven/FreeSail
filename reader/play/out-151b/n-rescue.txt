@@ -1,0 +1,55 @@
+World order (the harness): a frigate 'Juno' of Britain put on the sea, bound for Falmouth, her captain's intent bound fo
+World order (the harness): Juno's captain gave it as his own, at far detail (By the captain: coming to an anchor): Came 
+    begin tick 1560 {'the': 264, 'ship-1': 16, 'ship-2': 264} all 544 | lent {}
+  > send the boat to the Nancy for her people -> Order: send the boat to the Nancy for her people.
+    rescued tick 10560 {'the': 275, 'ship-1': 5, 'ship-2': 264} all 544 | lent {'the ship': {'ship-1': 11}}
+   Nancy's {'ship-1': 5, 'the': 11}
+  > send the boat to the Juno with ten hands -> Order: send the boat to the Juno with ten hands.
+   Nancy's {'ship-1': 5, 'the': 11} ours {'the': 254, 'ship-2': 10} lent {'the ship': {'ship-1': 11}, 'ship-2': {'the ship': 10}}
+  > send the boat to the Juno with twenty hands -> Order: send the boat to the Juno with twenty hands.
+   Nancy's {'ship-1': 5, 'the': 11} ours {'the': 234, 'ship-2': 30} lent {'the ship': {'ship-1': 11}, 'ship-2': {'the ship': 30}}
+  > send the boat to the Juno with thirty hands -> Order: send the boat to the Juno with thirty hands.
+   Nancy's {'ship-1': 5, 'the': 11} ours {'the': 204, 'ship-2': 60} lent {'the ship': {'ship-1': 11}, 'ship-2': {'the ship': 60}}
+   Juno: of marines: on the quarterdeck. Sergeant Marshall, sergeant of marines: on the deck. Sixty hands of the frigate's are in her watches, on their own ship's books.
+   ours:  a visitor aboard: on the deck. Mr Ellicott, carpenter of the merchant brig, a visitor aboard: on the deck. Andw. Myers, boy of the merchant brig, a visitor aboard: on the deck. Eleven hands of the merchant brig's are in her watches, on their own ship's books.
+      1560 [Amazon] The launch away for the Nancy, for her people; alongside her in some 7 minutes, back in some 20.
+      2009 [Amazon] The launch alongside the Nancy.
+      2758 [Amazon] The launch alongside from the Nancy and hoisted in.
+      2758 [Amazon] Seven hands of the Nancy's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      2758 [Amazon] Mr Cannon came aboard from the boat.
+      2758 [Amazon] Mr Nash came aboard from the boat.
+      2758 [Amazon] Mr Woods came aboard from the boat.
+      2758 [Amazon] Mr Ellicott came aboard from the boat.
+      2758 [Amazon] Andw. Myers came aboard from the boat.
+      2758 [Amazon] The launch away for the Nancy, for her people; alongside her in some 7 minutes, back in some 20.
+      3207 [Amazon] The launch alongside the Nancy.
+      3956 [Amazon] The launch alongside from the Nancy and hoisted in.
+      3956 [Amazon] Four hands of the Nancy's came aboard in the boat: into our watches as they stand, and on their own ship's books.
+      3956 [Amazon] The launch away for the Nancy, for her people; alongside her in some 7 minutes, back in some 20.
+      4405 [Amazon] The launch alongside the Nancy.
+      5154 [Amazon] The launch alongside from the Nancy and hoisted in.
+      5154 [Amazon] Mr Bradley came aboard from the boat.
+      10560 [Amazon] The launch away for the Juno with ten hands, lent to her; alongside her in some seven minutes, back in some eighteen minutes.
+      10964 [Amazon] The launch alongside the Juno.
+      11668 [Amazon] The launch alongside from the Juno and hoisted in.
+      15360 [Amazon] The launch away for the Juno with twelve hands, lent to her; alongside her in some seven minutes, back for the second of two loads in some eighteen minutes.
+      15764 [Amazon] The launch alongside the Juno.
+      16468 [Amazon] The launch away again for the Juno with the second load: eight hands.
+      16873 [Amazon] The launch alongside the Juno.
+      17578 [Amazon] The launch alongside from the Juno and hoisted in.
+      20160 [Amazon] The launch away for the Juno with twelve hands, lent to her; alongside her in some seven minutes, back for the second of three loads in some eighteen minutes.
+      20565 [Amazon] The launch alongside the Juno.
+      21270 [Amazon] The launch away again for the Juno with the second load: twelve hands.
+      21676 [Amazon] The launch alongside the Juno.
+      22382 [Amazon] The launch away again for the Juno with the third load: six hands.
+      22787 [Amazon] The launch alongside the Juno.
+      23492 [Amazon] The launch alongside from the Juno and hoisted in.
+      2009 [Nancy] Mr Cannon, Mr Nash, Mr Woods, Mr Ellicott, Andw. Myers and seven hands went down into the Amazon's boat.
+      3207 [Nancy] Four hands went down into the Amazon's boat.
+      4405 [Nancy] Mr Bradley went down into the Amazon's boat.
+      10964 [Juno] Ten hands came aboard from the Amazon, lent: into her watches as they stand, and on their own ship's books still.
+      15764 [Juno] Twelve hands came aboard from the Amazon, lent (the first load of two loads): into her watches as they stand, and on their own ship's books still.
+      16873 [Juno] Eight hands came aboard from the Amazon, lent (the second load of two loads): into her watches as they stand, and on their own ship's books still.
+      20565 [Juno] Twelve hands came aboard from the Amazon, lent (the first load of three loads): into her watches as they stand, and on their own ship's books still.
+      21676 [Juno] Twelve hands came aboard from the Amazon, lent (the second load of three loads): into her watches as they stand, and on their own ship's books still.
+      22787 [Juno] Six hands came aboard from the Amazon, lent (the third load of three loads): into her watches as they stand, and on their own ship's books still.
