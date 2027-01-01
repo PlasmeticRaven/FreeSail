@@ -119,15 +119,22 @@ def test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other(fr
         w.submit("I have the deck")
     captain = _tired(w)
     e = w.submit("sleep")
-    given = from_where != "gunroom"  # below already, and the deck taken back there
+    # from the gunroom too, with the deck taken back there: nobody awake had it (fault 623)
     line = "; the deck is given to Mr Pearce. Your next order wakes you"
-    assert e.text.startswith("You turn in below, in the") and (line in e.text) is given, e.text
-    assert h.agent.deck is given and captain.needs.asleep
+    assert e.text.startswith("You turn in below, in the") and line in e.text, e.text
+    assert h.agent.deck and captain.needs.asleep
     w.run(5)
     w.submit("come on deck")
-    assert h.agent.deck is given  # awake and on deck, he takes nothing back by it
-    if given:
-        assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
+    assert h.agent.deck  # awake and on deck, he takes nothing back by it
+    assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
+
+
+def test_a_model_captain_asleep_below_with_the_deck_taken_back_gives_it_too():
+    """Carried fault 623, by the road of `stand by, asleep below until called`."""
+    w, h = _seated("go below", "I have the deck")
+    assert not h.agent.deck
+    assert w.needs.sleep_below(w.people.captain) == "; the deck is given to Mr Pearce"
+    assert h.agent.deck
 
 
 def _given(w) -> list[str]:

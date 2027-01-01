@@ -854,6 +854,14 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
             said = f"By the {station}, in command: {said_as_done(world.ship, text)}"
         else:
             said = f"By the {station}: {said_as_done(world.ship, text)}"
+    past_a_no = ""
+    if how == DANGER:
+        from freesail.world.reports import said_no_to
+
+        if said_no_to(world.ship, harness.agent, text):
+            past_a_no = (
+                f" The captain had said no to it. The danger: {danger_there(world, harness)}."
+            )
     runner = (getattr(world.ship, "extra", None) or {}).get("evolutions")
     given = runner.orders_given() if runner is not None else 0
     e = world.submit(text, actor=f"the {station}", said=said)
@@ -863,7 +871,7 @@ def submit_order(world: World, station: str, text: str, danger: str = "") -> str
             Severity.NOTABLE,
             "agent.danger",
             f"The {station} gave that order on his own word, to avoid an immediate danger "
-            f"({danger}): {text}.",
+            f"({danger}): {text}.{past_a_no}",
             actor=f"the {station}",
             data={"order": text, "danger": danger, "station": station},
         )
@@ -1003,9 +1011,16 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     commands = reports.in_command(world, station)  # decision 63: the command devolved
     if not commands and not domain.is_captains:
         no = reports.said_no_to(ship, harness.agent, text)
-        if no and not (danger and _opens_on_danger(domain, ship, text, vocab)):
-            how = _how_allowed(world, harness, text)
-            return text, f"{who} may not {text}: the captain has said no to it.{how}", ""
+        if no:
+            # past a no the officer's own word opens what it opens, for a danger that is there
+            # (the lead's ruling of 1 January 2027): no order to lose the ship, and no way round it
+            opened = bool(danger) and _opens_on_danger(domain, ship, text, vocab)
+            if opened and danger_there(world, harness):
+                return text, "", DANGER
+            why = f"{who} may not {text}: the captain has said no to it"
+            if opened:
+                why += f", and no danger is cried, sounded or in sight ({danger})"
+            return text, f"{why}.{_how_allowed(world, harness, text)}", ""
     sentence = stations.recognises(text, ship)
     if sentence is not None:
         if commands and sentence not in stations.CONVERSATION_VERBS:
@@ -1098,6 +1113,49 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
     elif opens:
         said += DANGER_ROUTE
     return text, said, ""
+
+
+CRIED_WITHIN_S = 1800  # a cry, or a cast of the lead, is of the danger there for so long
+LAND_NEAR_M, SAIL_NEAR_M = 1852.0, 926.0  # a mile, and five cables
+# lines that wake an officer standing by, and are no danger to go past a captain's no for
+_NO_DANGER = frozenset({"ship.lifting", "evolution.failed"})
+
+
+def danger_there(world: World, holder: Any) -> str:
+    """The danger about the ship as her people know it, in words; "" for none: the last line within
+    the half hour that speaks of one (`readings.DANGER_LINES`, but `_NO_DANGER`); the
+    last cast, in less than twice her draught; the land, a shoal or a light in sight within a mile,
+    or a sail within five cables, as the lookout judges them. By the officer's word alone it is
+    none."""
+    from freesail.api import readings as R
+
+    now = int(world.clock.tick)
+    reaches = getattr(holder, "_reaches", None)
+    for i in range(len(world.log) - 1, -1, -1):
+        e = world.log[i]
+        if now - e.tick > CRIED_WITHIN_S:
+            break
+        if e.severity.rank < Severity.NOTABLE.rank or e.kind in _NO_DANGER:
+            continue
+        if R.speaks_of_danger(e.kind, e.data) is None:
+            continue
+        if reaches is None or reaches(e):
+            return e.text.rstrip(".!")
+    cast = getattr(getattr(world, "navigation", None), "last_cast", None)
+    hull = getattr(getattr(world.ship, "hull", None), "spec", None)
+    if cast is not None and cast.depth_m is not None and hull is not None:
+        if now - cast.tick <= CRIED_WITHIN_S and cast.depth_m < 2.0 * float(hull.draught_m):
+            return str(cast.text).rstrip(".!")
+    near = [
+        s
+        for s in getattr(getattr(world, "lookout", None), "sightings", None) or ()
+        if s.judged_m <= (SAIL_NEAR_M if s.seen_as == "sail" else LAND_NEAR_M)
+    ]
+    if not near:
+        return ""
+    nearest = min(near, key=lambda s: s.judged_m)
+    what = "a sail" if nearest.seen_as == "sail" else nearest.feature.name
+    return f"{what} within {'five cables' if nearest.seen_as == 'sail' else 'a mile'}"
 
 
 def _opens_on_danger(domain: Any, ship: Any, text: str, vocab: Any) -> bool:

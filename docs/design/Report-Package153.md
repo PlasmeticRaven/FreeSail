@@ -228,7 +228,7 @@ The line is one in a hundred slower at most, less than one round differs from th
 
 ### A captain's "no" (player B's reading of group A; the lead's rulings of 1 January 2027, 09:00)
 
-**What was wrong.** "May I tack ship, sir?", "no", and the officer's order to tack went, where the officer had the general authority or a leave by name; nobody was told. It is older than this package. Under the general authority `tell the officer do not tack ship` changed nothing either, and `you may not tack ship` was refused as an order ("was not allowed to tack ship"): the builder's finding, the same hole, and mended by the same rule. And of this package's own: a no to one question took back the yes to another; and a yes to an officer who might do the thing already was said to be leave "this once".
+**What was wrong.** "May I tack ship, sir?", "no", and the officer's order to tack went, where the officer had the general authority or a leave by name; nobody was told. It is older than this package. Under the general authority `tell the officer do not tack ship` changed nothing either, and `you may not tack ship` was refused as an order ("was not allowed to tack ship"): more than was asked: the builder's finding, the same hole, mended by the same rule and kept in this group by the lead's word. And of this package's own: a no to one question took back the yes to another; and a yes to an officer who might do the thing already was said to be leave "this once".
 
 **What it does now.**
 
@@ -245,10 +245,30 @@ The line is one in a hundred slower at most, less than one round differs from th
 
 **What is said of it**, all new, and only where the officer might have given the order as things stood: to the captain and in the log, "The officer of the watch is not to tack ship until the captain says otherwise."; in the officer's next brief, "The captain has said no: you are not to tack ship until told otherwise."; to the order, "The officer of the watch may not tack ship: the captain has said no to it. The captain allows it with 'you may tack ship'; ...". After a yes that lifts it: "The officer of the watch may tack ship again, by the captain's word."
 
-**The officer's own word of danger is open still.** With a danger given as the reason, the helm, heaving to and letting go an anchor go past a no, as they go past the want of leave. The lead's ruling does not speak of it.
+**Past a no, for a danger that is there** (the lead's ruling, 10:01). A no is to a thing asked at leisure, and is no order to lose the ship. With a danger given as the reason, the helm, heaving to and letting go an anchor go past it; but the danger must be one the world has, and not the officer's word alone. What is taken (`tools.danger_there`), as her people know it:
+
+| The danger | Taken where |
+|---|---|
+| a cry or a line of the log that wakes an officer standing by (`readings.DANGER_LINES`): an anchor dragging or coming home, fog coming down, land ahead, a bearing steady and closing, a danger sighted, a spar or a line straining, the ship taken aback, the pilot's warning | it reached the officer within the half hour |
+| the lead | the last cast, within the half hour, found less than twice her draught |
+| the land, a shoal, a mark or a light in sight | judged within a mile |
+| a sail in sight | judged within five cables |
+| her sails lifting, an evolution failed (of the same list) | not taken: a matter of trim, or of hands, and no way round a captain's no |
+
+With none of these the order is refused: "The officer of the watch may not heave to: the captain has said no to it, and no danger is cried, sounded or in sight (breakers ahead). ..." With one, the log's line says all three things: "The officer of the watch gave that order on his own word, to avoid an immediate danger (land): heave to. The captain had said no to it. The danger: Land close ahead, half a mile." The half hour, the mile, the five cables and the twice are the builder's. Where there has been no "no", an officer's word of danger is taken as it always was, and nothing asks whether the danger is there.
+
+**Carried fault 623: the deck that nobody awake had.** The captain who took the deck back in the cabin and turned in there kept it asleep. Turning in gives the officer the deck wherever it is done, and says so, or says that nobody can take it; for a model captain's sleeping below too. One case of a test of group A held the other way and is changed (`test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other`, from the gunroom):
+
+| Old | New |
+|---|---|
+| from the gunroom, the deck taken back there: the line says nothing of the deck, and the officer has it not | the line says "; the deck is given to Mr Pearce", and the officer has it |
+
+What it protects, that the deck taken back below is not given away by going from one place below to another, is in a test of its own, unchanged. The case wants a reader other than the builder.
 
 **What a save gains.** One list on the station, `forbidden`, empty but after a no; an older save has none and opens as it did. A game of an older build replayed by its acts parts where such a no was said.
 
-**Not in this package's groups:** `tell Mr Pearce you may work the ship` gives nothing and says nothing; "aye" and "yes" at the prompt with a question hanging are refused as no sail order; the captain who takes the deck back below and turns in leaves it with nobody awake, unsaid.
+**Not in this package's groups:** `tell Mr Pearce you may work the ship` gives nothing and says nothing; "aye" and "yes" at the prompt with a question hanging are refused as no sail order. They are carried faults 621 and 622.
+
+**Each mend taken out, one at a time:** seventeen plants on the no, and five on the danger, the trim and 623. Twenty turned a test red at once. Two did not and have a test now, red with the plant in: that "No, wait" after a report ends the last yes alone; and that a forbidding with a time in it ("do not shape a course for Brest before noon") forbids nothing. A third was found as the tests were written, the model captain's sleeping below with the deck taken back, and has its own.
 
 Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sentences that a no is obeyed and what it takes back; nothing there was untrue before but by its silence.

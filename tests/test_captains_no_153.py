@@ -102,6 +102,7 @@ def test_a_plain_forbidding_is_a_no(word):
         "do not wait for me, tack ship",
         "no need to ask",
         "no sign of the brig yet",
+        "do not shape a course for Brest before noon",
         "never mind the royals",
     ],
 )
@@ -111,12 +112,77 @@ def test_what_is_no_plain_no_forbids_nothing(word):
     assert not h.agent.forbidden and tools.may_give(w, OFFICER, "tack ship")
 
 
-def test_the_officers_own_word_of_danger_is_open_still():
+def _cried(w, kind: str, text: str, **data) -> None:
+    w.record("notable", kind, text, data=data)
+
+
+@pytest.mark.parametrize(
+    "there",
+    [
+        ("lookout.land_ahead", "Land close ahead, half a mile!", {"urgent": True}),
+        ("lookout.sighting", "Breakers on the larboard bow.", {"seen_as": "danger"}),
+        ("anchor.dragging", "The best bower is dragging.", {}),
+    ],
+)
+def test_past_a_no_the_officers_own_word_opens_for_a_danger_that_is_there(there):
+    """The lead's ruling of 1 January 2027: a no is to a thing asked at leisure, and is no order to
+    lose the ship. The log says the captain's no, the officer's reason, and the danger."""
+    kind, cry, data = there
     w, _h = _seated(*WHOLE)
     _asks(w, "may I heave to, sir?")
     w.submit("tell the officer no")
-    assert "the captain has said no to it" in _gives(w, "heave to")
-    assert "said no" not in _gives(w, "heave to", danger="breakers ahead")
+    _cried(w, kind, cry, **data)
+    assert "the captain has said no to it." in _gives(w, "heave to")  # without his word, no
+    assert "on your own word, to avoid an immediate danger" in _gives(w, "heave to", danger="land")
+    line = next(e.text for e in w.log if e.kind == "agent.danger")
+    assert line == (
+        "The officer of the watch gave that order on his own word, to avoid an immediate danger "
+        f"(land): heave to. The captain had said no to it. The danger: {cry.rstrip('.!')}."
+    )
+    # it opens the helm, heaving to and an anchor, and nothing else
+    _asks(w, "may I tack ship, sir?")
+    w.submit("tell the officer no")
+    assert "has said no to it." in _gives(w, "tack ship", danger="land")
+
+
+def test_a_danger_that_is_only_the_officers_word_is_refused_past_a_no(monkeypatch):
+    w, _h = _seated(*WHOLE)
+    _asks(w, "may I heave to, sir?")
+    w.submit("tell the officer no")
+    refused = _gives(w, "heave to", danger="breakers ahead")
+    assert (
+        "may not heave to: the captain has said no to it, and no danger is cried, sounded or in "
+        "sight (breakers ahead)."
+    ) in refused
+    assert not [e for e in w.log if e.kind == "agent.danger"]
+    # nor is a danger of long ago one
+    _cried(w, "lookout.land_ahead", "Land ahead.")
+    assert tools.CRIED_WITHIN_S == 1800 and tools.danger_there(w, w.agents[OFFICER])
+    monkeypatch.setattr(tools, "CRIED_WITHIN_S", 20)
+    w.run(21)
+    assert not tools.danger_there(w, w.agents[OFFICER])
+    # nor are her sails lifting
+    _cried(w, "ship.lifting", "Her sails lifting.")
+    assert not tools.danger_there(w, w.agents[OFFICER])
+
+
+def test_the_lead_and_what_is_in_sight_are_dangers_too():
+    from types import SimpleNamespace as Of
+
+    w, h = _seated()
+    assert tools.danger_there(w, h) == ""
+    sight = Of(seen_as="sail", judged_m=900.0, feature=Of(name="x"))
+    w.lookout.sightings = [sight]
+    assert tools.danger_there(w, h) == "a sail within five cables"
+    sight.judged_m = 1000.0
+    assert tools.danger_there(w, h) == ""
+    sight.seen_as, sight.feature.name = "danger", "the Manacles"
+    assert tools.danger_there(w, h) == "the Manacles within a mile"
+    w.lookout.sightings = []
+    w.navigation.last_cast = Of(tick=w.clock.tick, depth_m=7.0, text="By the deep four.")
+    assert tools.danger_there(w, h) == "By the deep four"
+    w.navigation.last_cast.depth_m = 30.0
+    assert tools.danger_there(w, h) == ""
 
 
 # -- a no answers the question it was said to -------------------------------------------------
@@ -148,6 +214,17 @@ def test_second_thoughts_take_back_the_last_yes_and_not_the_one_before():
         w.submit("tell the officer yes")
     text = w.submit("tell the officer no, wait").text
     assert "The captain's word to take in the royals is taken back." in text
+    assert _leaves(h) == ["tack ship"]
+
+
+def test_no_wait_after_a_report_takes_back_the_last_yes_alone():
+    w, h = _seated()
+    for order in ("tack ship", "take in the royals"):
+        _asks(w, f"may I {order}, sir?")
+        w.submit("tell the officer yes")
+    w.submit("say to the captain the hands are going aloft, sir", actor=HIS)
+    text = w.submit("tell the officer no, wait").text
+    assert text.endswith("The captain's word to take in the royals is taken back.")
     assert _leaves(h) == ["tack ship"]
 
 
