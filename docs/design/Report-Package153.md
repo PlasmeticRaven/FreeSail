@@ -1,0 +1,174 @@
+# Report: package 153, the faults of the owner's two long games
+
+Branch `claude/pkg-153-two-long-games`, from the trunk at ce3d50fe. The brief is `docs/dev/briefs/Brief-Package153-TheTwoLongGames.md`. A section for each group. No real agent program and no real client was started for anything below: the stations are the game's own stand-ins.
+
+## Group A: the deck and the captain's leave (511, 513, 520, 528, 542)
+
+### What was wrong, and what changed
+
+**511, the captain "below wounded" for a visit.** Tried on the trunk: `go to the sick berth`, and a second later "The command devolves on Mr Pearce, the captain below wounded." The game asked where the captain was and not how. `lies_below` in `freesail/crew/health.py` is now the one question: a person in the cockpit or the sick berth who is wounded or sick. The command's passing (`_unavailable`), the choice of the senior officer (`_senior`) and the waking of a patient (`_with_the_surgeon` in `freesail/world/needs.py`, which asked it apart) all ask it. A captain truly wounded there still gives up the command. One change follows from it: a captain whose light wound is dressed, and who is told "you may come on deck", can take the command again by an order from that hour, and need not have left the cockpit first.
+
+**513, whose the deck is as the captain goes below** (the owner's word of 31 December, through the lead: the officer is given it). `deck_as_the_captain_goes_below` in `freesail/world/reports.py`, asked by `captain_moves` (the cabin, and a book drafted) and by `movement.go` (the gunroom, the sick berth and any other place below, where the line said nothing of the deck at all). That line says whose the deck is only where it is given, or nobody can take it; with nobody seated, or an officer who has it, it is as it was before 45a25527, which `tests/test_orders_places.py` holds.
+
+- An officer's station held, and no officer with the deck: it is given there and then, by the same road as "you have the deck", and the line says so.
+- Another officer has the deck already by the captain's gift: nothing changes.
+- **The captain's coming back on deck takes nothing back.** That is today's rule and it is kept: the deck stays the officer's until "I have the deck".
+- No leave and no general authority comes with it; what stood before stands.
+- An officer who cannot take it (ashore or in a boat, asleep, sick or wounded, or paused) is not given it, and the line says that nobody has it.
+- Nobody seated: the line is as it was.
+
+**542, "Aye, you may ...".** What a captain says first and names nobody by ("aye", "yes", "very well", "at once" and their like) is taken off before the deck's sentences are read: `_his_deck_words` in `freesail/orders/stations.py`. The same words stood in the way of "Very well, you have the deck" and "Aye, you may work the ship", which are mended with it. A sentence that begins "say to", "tell" or "ask" is a word to somebody and is read as one, whatever comes after its first comma.
+
+**528, the answering pendant** is within the general authority. The private signal's answer is not (the lead's ruling).
+
+**520, the leave read for its meaning.** In `freesail/world/leave.py`, `freesail/world/reports.py` and `freesail/orders/signals.py`:
+
+| The captain says | It is now leave for |
+|---|---|
+| "the flying jib can be taken in" | `take in the flying jib`: an order put the other way about, for nine plain doings of a sail, at the head of its clause |
+| "soundings with the lead if you like" | `heave the lead` |
+| "Make the signal for requirement of assistance" | `make the signal No. 314`, and the other way; and "do not make the signal No. 314" ends either |
+| "send the boat to the Espiègle for Mr Lacey" | the same with the accent or without; the leave now keeps the man's name |
+| "Send for him", "her", "them" | the person last named between the two; the line says the name |
+| "you may fire" | `fire a shot across her bows` |
+| "Aye, make it so" | the one order that the officer's last words to the captain named, once |
+
+"You may send for him" was leave to send for anybody. It is now for the person last named, and is refused where nobody has been.
+
+**The plain yes** (the lead's ruling of 1 January 2027, which narrows that of 31 December and replaces it in 296). On 45a25527 a yes was leave for any one order that the officer's last words named, so that "Yes" to "is it too dark to tack ship?" and "Very well" to "the frigate is about to tack ship" were leave to tack. The first reader of the group found it. It is leave now only where the last words said aboard are that officer's to the captain and ask leave for one order (`the_one_asked` in `freesail/world/leave.py`), and the captain's words are a yes and nothing else. The words taken for a yes are "aye", "yes", "make it so", "very well", "do so" and "carry on", with "sir", "please" or a name. The leave is spent when the order is given (`leave_used`, called by `World.submit`), and not by one the ship refuses.
+
+| The officer's words | A plain yes |
+|---|---|
+| "may I", "might I", "shall I", "should I" (or "we"), at the head of a clause and the order next after | leave |
+| "leave to", "permission to", alone or after "I ask", "I beg", "I request", "for", "have I your" | leave |
+| "with your leave I shall ...", "I shall ..., with your leave" | leave |
+| "if I may", "whether I may", "whether to", "whether I should", the whole of what is asked | leave |
+| "I should like to ...", "I would like to ..." | leave |
+| The same with a courtesy or a reason after: "sir", "at once", "as she is stiff enough" | leave |
+| A report, a warning, a regret, a plan ("I propose to"), "I shall" with no leave asked | none |
+| A question of fact: "is it", "must I", "do you mean to", "will she" | none |
+| "can I ...?", "can we ...?", which ask as often whether it can be done (the officer's reader; the lead's ruling) | none |
+| The order in a clause beside the asking: "shall I call you before we tack ship?" | none |
+| Two askings, two orders, an "or", or a time or case: "if", "when", "before", "unless" | none |
+| Any other words after the order: "without calling you", "soon", "already" | none |
+
+By a model captain's `answer` the same question is asked, by the same function, and the tests hold both doors. Words that are not taken for a plain yes, and give nothing: "By all means", "Yes, once", "Aye, at once", "You may".
+
+**How long an asking waits** (the lead's ruling of 1 January 2027). On 91e6a641 "Very well" was leave for an asking eight hours old, and for one made by the officer who had the station before. It counts now from this seating only, and for five minutes of the game's time (`ASKING_LASTS_S` in `freesail/world/reports.py`), and while it is the last thing said aboard, as before.
+
+**A yes that is no leave is said to be none, to both.** Where the officer's last words to the captain named an order and the yes gives nothing, the captain's own line ends, and the officer's next brief has:
+
+| To | The words |
+|---|---|
+| The captain | "The captain to the officer of the watch: Very well. No leave is given by that: Mr Pearce's last words to you asked for none." |
+| The officer | "The captain's yes gives you no leave to tack ship: your last words to the captain asked for none. Ask for it plainly: 'ask the captain may I tack ship?'." |
+
+The clause at the end is one of: "asked for none"; "asked for something else, or for more than a yes can settle"; "were said more than five minutes ago"; "were another's, who had the station before"; "are not the last that were said". Nothing is said where the officer's words named no order, where a report is more than five minutes old, or where others have spoken since and the asking is as old. A model captain's `answer` has had its own words for this since carried fault 296, and keeps them.
+
+**"Aye", and then "No, wait"** (the lead's ruling of 1 January 2027). A captain's "no", "wait", "not yet", "hold" or "stop" to that officer, before the order is given, ends the leave that a plain yes gave, and the line says so: "The captain's word to tack ship is taken back." (`thinks_better` in `freesail/world/leave.py`). "Do not do it" and "never mind" end it too, a "do not" or a "never" with no order after it; "do not set the royals" is of the royals, and does not. "No need to call me" and "do not wait for me" end nothing. A leave by name ("you may set the royals") is ended as it was, by "belay that" or by forbidding the thing.
+
+Seen on the way and not built: "may I take two reefs in the topsails?" and "may I make more sail?" are no orders of the grammar as they stand, and a yes to them gives nothing.
+
+### Where the entries were wrong, or are not settled
+
+- 520: the jib, the lead and No. 314 were refused for want of the deck, and pass with it on the trunk.
+- 520, the boat at 178625: with the same spelling in both, the trunk allows it. It refuses, with "the port's business is the captain's", where the captain wrote *Espiègle* and the officer *Espiegle*. A name nobody aboard answers to makes no difference. That this is what happened in the owner's game is likely and not proved.
+- 520: "requirement of assistance" was in no signal book of the game, so the order in the captain's own words would itself have been refused. The British and American books have it now, with "require assistance" and "need assistance", beside the words they had for that signal.
+
+| The book's entry | Its words, old | New |
+|---|---|---|
+| Britain, the numerary, No. 314, "In distress and in want of immediate assistance" | "in distress", "in want of immediate assistance", "want assistance", "in want of assistance", "assistance" | those, and "requirement of assistance", "require assistance", "need assistance" |
+| Britain, by night, No. 12 (one gun and two lights, one over the other), and in fog, No. 17 (two guns at half a minute's interval, and half a minute after two quick) | the same but for "assistance", with "distress" | the same three added |
+| The United States, the numerary and by night, No. 453, "In distress, though not in want of immediate assistance" | "in distress", "distress", "want assistance", "in want of assistance", "assistance" | the same three added |
+
+No number, flag, light, gun or meaning is changed or added. The other books are as they were.
+
+- 520: "I would have her crew returned" is left as no leave: the entry calls it arguable, and it names no order.
+- `run out the guns` after "At your judgement" stays refused; the refusal names "you may run out the guns".
+
+### The words shown to a station, old beside new
+
+| Where | Old | New |
+|---|---|---|
+| The general authority, in the grant's line and the station's notice | "... bearings, fixes and sights, and a course shaped for a position at sea, a mark or the place she is bound" | "... bearings, fixes and sights, a course shaped for a position at sea, a mark or the place she is bound, and the answering pendant to a signal" |
+| The log, the captain going below with an officer seated who has not the deck | "The captain went below to his cabin; the deck is the officer of the watch's." | "The captain went below to his cabin; the deck is given to Mr Pearce." |
+| The same, to another place below | "Captain Bowen went below to the sick berth." | "Captain Bowen went below to the sick berth; the deck is given to Mr Pearce." (or "...; the deck is the officer of the watch's.") |
+| The same, where the officer cannot take it | as the first | "The captain went below to his cabin; Mr Pearce cannot take the deck, and nobody has it." |
+| The officer's notice | none | the notice of "you have the deck", beginning "The captain on going below gives you the deck at ..." |
+| A plain yes | nothing, or "That is no leave to tack ship: ..." | "The captain's yes is taken for leave to the officer of the watch to tack ship, this once." |
+| "Send for him", nobody named | "The officer of the watch may send for him, by the captain's word." | "Whom is to be sent for is not said: 'send for Mr ...' names him." |
+| "You may send for him", nobody named | "The officer of the watch may send for (him), by the captain's word." | refused: "Nobody has been named that 'him' could be: say whom the officer of the watch may send for ('you may send for the carpenter')." |
+
+### Every road by which the captain leaves the deck
+
+The officer's reader found on 91e6a641 that a captain who turns in gave nobody the deck. Every place in the game that sets where a person is was then read, and the ways of a captain of the ship tried:
+
+| The road | What is so now |
+|---|---|
+| `go below`, a book drafted (`People.captain_moves`) | the deck is given, as on 91e6a641 |
+| The gunroom, the sick berth, the cockpit, the hold and the other places below (`movement.go`) | the same |
+| `sleep` by the player (`NeedsKeeper.turn_in`) | **given now**: old, "You turn in below, in the cabin. Your next order ..."; new, "You turn in below, in the cabin; the deck is given to Mr Pearce. Your next order ..." |
+| A model captain's `asleep below until called` (`NeedsKeeper.sleep_below`) | **given now**: "... Turned in below, in the cabin, asleep until called; the deck is given to Mr Pearce." |
+| From one place below to another, and turning in from below | no going from the deck: nothing is given |
+| Aloft | no going below: the captain sees the deck from there |
+| Into a boat, ashore, aboard another ship | no going below: the command devolves as the captain leaves the ship, and the deck goes with it, as it did |
+| Hurt or sick and carried below | the same: the command devolves |
+| Asleep on the deck where the captain stood | no going below; not changed |
+| A commander who is her master, below to work a sight | it happens to a rules captain alone, who comes up of himself when it is done; a player's is not moved for it |
+
+**Waking** gives nothing back, as coming on deck does not: called up, rested, or by the captain's own order, the officer has the deck until `I have the deck`. With nobody seated every line is as it was. A game played on an older build and replayed by its acts parts at the turning in, as it does at `go below`.
+
+**A station kept for a model whose door has gone** (package 152) is as a paused one: not given the deck on the captain's going below, and the line says "Mr Pearce cannot take the deck, and nobody has it." When the client is back it is not given behind the captain's back: it is as with an officer who is seated while the captain is below, who today is given nothing by it and has the deck by the captain's word, or the next time the captain goes below. What says whether a door has gone is package 152's own `kept.is_kept`, and nothing of that package is changed. Only the desk knows it, and a replay has none; so it is put into the game as an act from outside the loop ("nobody there", `Harness.note_who_is_there`), when the answer changes: one act as the door goes and one as it is back. It is asked before an order of the captain's and at each tick, and asking writes nothing. Measured: ten hours of the frigate with the officer's client gone for nine of them, saved without a checkpoint: two acts; the transcript 21 entries and 3,449 characters before, 23 and 3,688 after; the whole save 71,453 bytes before and 72,259 after; the log's digest the same.
+
+### What an older save does
+
+A save was made on ce3d50fe with "Aye, you may tack ship" (refused there), "you may send for him", the captain in the sick berth and below, and opened here by its checkpoint and by its replay. Both open and play on. The refused leave does not come to life. "Send for him" still stands in the officer's list by either road, since a list kept is not read again, and by either road it is leave for nobody: the officer is refused, with "The captain allows it with 'you may send for Mr Harvey'". Nothing is said of it at the load. The first reader found the officer sending for anybody by the checkpoint. That save has the captain gone to the sick berth on the older build, where the sick berth counted as a wound and the command had passed to the officer (511), who may then send for anybody. The same save made without "you may send for him" does the same, and a save with the leave and the captain in the cabin refuses it. The replay parts from the play as the log's lines differ, and the loader says so, as it does for any save of another build.
+
+A kept leave gains one mark, whether it is for once; an older save's has none and reads as before. No line of the log gains a field.
+
+### The primer
+
+Chapter 16: a yes alone was said to be no leave, and is said to be what it is now, with the forms of asking, in two sentences more since the ruling was narrowed; the answering pendant is among what the general authority opens; and the deck is given as the captain goes below.
+
+### Tests
+
+`tests/test_captains_leave_153.py` holds truths 7-1151 to 7-1154 and the cases of 296 in each new form. Two tests changed: `test_the_captains_answer_is_his_word_and_a_bare_yes_is_said_to_be_none` in `tests/test_knowledge.py` held that a bare "Yes" is no leave, which the lead's ruling changes. It is now `..._and_a_yes_put_off_is_said_to_be_none`: "Yes" gives leave once, and the case that is told "That is no leave" is "Yes, by and by.". In the same way `test_a_bare_yes_is_said_to_be_no_leave_however_the_officer_asked` is now `test_a_yes_put_off_is_said_to_be_no_leave_however_the_officer_asked`, with the same three ways of asking and both answers. What they caught, an officer and a captain who both believe in a leave that the game has not taken, is still caught. Both want a reader other than the builder.
+
+**A third test changed, by the lead's ruling of 1 January 2027.** `test_a_word_said_between_people_and_heard_is_a_word_on_deck_for_the_stand_bys` in `tests/test_director.py` was red on 45a25527, and its file had not been run. An officer stands by "until a word on deck"; the captain goes below and speaks in the cabin, and the officer must not wake. Going below gives that officer the deck now (513), and the giving of it wakes the officer.
+
+| Old | New |
+|---|---|
+| the officer's replies `stand_by`, "Heard." | for the half with the captain below: `stand_by`, `stand_by`, "Heard." |
+| `w.submit("go below")`, and the word in the cabin at once | `w.submit("go below")`, `w.run(60)`, `assert oh.agent.deck and oh.agent.standing_by`, and then the word |
+
+What it protects is held whole: a word in the cabin is no word on deck, and the cook's from the galley is.
+
+**Put back, and added after the first reader.** The two changed tests of `tests/test_knowledge.py` no longer held that a yes to a question that asks no leave is none; the new file holds it, for the captain's typed word and for a model captain's `answer`. Four faults planted by the reader were not caught and each has a test: another person's last words taken for that officer's to the captain; an older save's "him" made anybody; the deck given to a sleeping officer; the deck given on going from one place below to another. The last was so on 45a25527 from the gunroom to the cabin (`go below`), and is mended in `People.captain_moves`.
+
+The docstring of `_answer_as_leave` in `freesail/agents/harness.py` said that a yes alone is no leave, and says what it is now; nothing else in that file is changed.
+
+### Said of group A after it was named
+
+- **A commit that is there and undone.** e5ccf6975 is labelled "group B" and lies under the named hash 99d215732. It made "can I" and "can we" an asking, by the lead's word of 1 January; the officer's reader showed that they ask as often whether a thing can be done, the lead withdrew it, and 7302dfa2b took it out again. At 99d215732 "can I" asks no leave.
+- **Each mend taken out of 99d215732, one at a time, and the new test file run.** Fourteen plants. Thirteen turned a test red: turning in that gives no deck; the line that does not say so; "should I" no asking; "can I" an asking; "do not do it" ending nothing; "do not" of another order ending the leave; an asking that lasts for ever; another seating's asking (with one guard out, and with both); the sentences not said to the captain; the officer not told; the kept station given the deck; "nobody there" never noted. One turned none red: a yes said to a station let go, which another guard turns away too. `test_a_yes_said_to_a_station_let_go_is_leave_for_nobody` holds it now, by asking the rule itself, and is red without it.
+- **A must of the officer's reader, and the third successor.** An officer with the deck and the general authority said "I am about to tack ship, sir"; the captain said "Very well"; and both were told that no leave was given by it. Neither the trunk nor 91e6a641 said so. The telling asks now whether the officer may give that order as things stand (`tools.may_give`: told or allowed it by name, or with the deck and the authority), and says nothing where so. The two sentences are not changed.
+
+| The officer has | says "I am about to tack ship, sir"; "Very well" | |
+|---|---|---|
+| the deck and the general authority | told that no leave was given | nothing said of leave |
+| leave by name, or was told to do it | told that no leave was given | nothing said of leave |
+| neither; the deck alone; the general authority without the deck; leave for another thing | told | told, as before |
+| (any) and says "the wind is backing, sir" | nothing | nothing |
+
+Three tests hold it, `test_very_well_to_...`, 27 cases; the first is red with the mend taken out.
+
+- **A sentence of the builder's that was not so** (the officer's reader; the code was right). 99d215732 says in its title, and the lead was told, that a yes said to a station nobody is at is leave for nobody. That is so of a station let go. At a station KEPT for its model, whose door has gone, the yes is leave for that model: it asked, and it reads the answer when it is back. `test_a_yes_said_to_a_station_kept_for_its_model_is_leave_for_that_model` holds it.
+- **The captain called up is told whose the deck is** (the play reader's should). Waking gives nothing back, and nothing said so.
+
+| Old | New |
+|---|---|
+| "You wake, on the quarterdeck." | "You wake, on the quarterdeck. Mr Pearce has the deck still; 'I have the deck' takes it." |
+
+It is said once, as the captain is called up to the deck and a seated officer has it. With nobody seated, with the deck the captain's, and on waking rested or below, the words are as they were.
+- **Two things held by nothing** (the play reader's plants) have a test each, red with the plant in: another's turning in gives nobody the deck; an officer who has the deck is not given it again as the captain turns in.
+- **An edge, left as it is:** a model that stands down and is seated again within the five minutes is told that its own words of before "were another's, who had the station before".

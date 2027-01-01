@@ -330,7 +330,7 @@ def _carry_out(world: Any, person: Any, verb: str, rest: str) -> tuple[bool, str
         thing = _one(world, person, words) or _one(world, person, rest)
         if thing is None:
             return False, "", "", None, None
-        if thing.keeper == person.id:
+        if TH._keeps(thing, person):
             return False, "", f"{thing.the} is in your keeping already", thing, None
         why = TH.reach_why(world, person, thing)
         if why:
@@ -555,8 +555,10 @@ def _pick(world: Any, person: Any, words: str) -> tuple[Any, list[Any]]:
     if m is not None and person is not None:
         noun = m.group("rest").strip()
         if noun:
-            found = TH.find(world, noun)
-            cands = _in_reach(world, person, found) or found
+            # the list he is SHOWN and the list he then counts by are one list (the play
+            # reader's must on 5a1cf7c8: "the first letter" counted every ship's, where the
+            # refusal had named this ship's)
+            cands = _several(world, person, TH.find(world, noun))
         else:
             cands = _last_choices(world, person)
         chosen = _by_ordinal(world, person, m.group("ord").lower(), cands)
@@ -567,10 +569,22 @@ def _pick(world: Any, person: Any, words: str) -> tuple[Any, list[Any]]:
         return (found[0] if found else None), []
     if person is None:
         return None, found
+    shown = _several(world, person, found)
+    if len(shown) == 1:
+        return shown[0], []
+    return None, shown
+
+
+def _several(world: Any, person: Any, found: list[Any]) -> list[Any]:
+    """THE ONE LIST a name that fits several things is answered by, in its one order: those
+    within his reach where any are; else those of this ship, or of his own where he is out of
+    her (`things.of_this_ship`; carried fault 269), and never a consort's. The refusal names
+    them "the first, the second", and `the first letter`, `the second` and `the other` pick from
+    this same list."""
+    from freesail.world import things as TH
+
     near = _in_reach(world, person, found)
-    if len(near) == 1:
-        return near[0], []
-    return None, near or found
+    return near or [t for t in found if TH.of_this_ship(world, t, person)]
 
 
 def _by_ordinal(world: Any, person: Any, word: str, cands: list[Any]) -> Any:

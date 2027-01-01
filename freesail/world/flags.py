@@ -878,7 +878,9 @@ def hoist_flags(hoist: Any, tick: int | None = None) -> list[str]:
             i = max(0, min(len(numbers) - 1, (int(tick) - first) // step))
         return telegraphic_word_flags(numbers[i])
     if book == "answer":
-        return [ANSWERING]
+        from freesail.world.signals import shows_light
+
+        return [] if shows_light(str(getattr(hoist, "shown", ""))) else [ANSWERING]
     if book in ("private", "reply"):
         flag, _, _ = private_parts(str(getattr(hoist, "shown", "")))
         return [flag] if flag else []
