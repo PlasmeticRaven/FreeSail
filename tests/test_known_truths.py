@@ -4585,7 +4585,10 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
 # refused at once now, and a refusal just said is not said again. Every other line, every tick and
 # her end the same to the bit (TuningNotes, "The casts let be for the anchor")
-GATE_5C_MERCHANT_LINES = 3143
+# carried fault 571: 3144, with one line in, at 114603: the wind has come across her stern and her
+# head sheets are held to windward, which the deck said of lugs and yards alone; every other line,
+# every tick and her end the same
+GATE_5C_MERCHANT_LINES = 3144
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4663,7 +4666,8 @@ GATE_5C_MERCHANT_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
-    "3e3f59d4ea4004b0"
+    # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 3e3f59d4ea4004b0
+    "ba419436dbd60e67"
 )
 
 
@@ -5560,7 +5564,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
-    "0a2ae20df1292f30"
+    # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 0a2ae20df1292f30
+    "a6408223f31c1a4e"
 )
 
 

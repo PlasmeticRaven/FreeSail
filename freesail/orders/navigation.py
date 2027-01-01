@@ -429,6 +429,11 @@ class Judgement:
     helm_order: bool = False
     # a course across the eye held because her ordered sail is still making (package 133)
     for_sail: bool = False
+    # not given her: no room to wear for it, and she is kept on her tack to claw off (carried
+    # fault 571: what waits or is held for the course before it is hers still)
+    refused: bool = False
+    # nor the course asked for, but the nearest with water for her (carried fault 650)
+    instead: bool = False
 
 
 def _side(x: float) -> str:
@@ -641,6 +646,21 @@ def _judge_course(
         crossing != "eye" and square
     )
     if blocked and wants_wear and speed > WEAR_FOR_IT_MIN_MS:
+        # (carried fault 650: weighed in Carrick Road she was kept off the land under her lee by
+        # standing on to the land ahead of her)
+        by_the_wind = wind_from + (1.0 if own == "larboard" else -1.0) * closest
+        found = _water_for_her(ship, by_the_wind, target)
+        if found is not None:
+            shoal_in, clear, water = found
+            judged = _judge_course(ship, clear, True, stay_kn)
+            words = (
+                f"{what}; by the wind on the {own} tack she would be on the shoal in {shoal_in}, "
+                f"and she is given {units.format_heading(clear)}, {water} by the chart"
+            )
+            return replace(
+                judged, words=f"{words}: {judged.words}" if judged.words else words, instead=True
+            )
+    if blocked and wants_wear and speed > WEAR_FOR_IT_MIN_MS:
         # no wear onto the land (package 88, item 2): kept full and by on her tack to claw off
         # and gather the way to stay, and put about by tacking when she has it
         lacks = "she has not way enough to stay, and " if crossing == "eye" else ""
@@ -648,7 +668,7 @@ def _judge_course(
             f"{what}; {lacks}there is no room to wear with {blocked}: she is kept full "
             f"and by on the {own} tack to claw off"
         )
-        return Judgement("full_and_by", course, words, full_and_by=True, tack=own)
+        return Judgement("full_and_by", course, words, full_and_by=True, tack=own, refused=True)
     if (
         crossing == "eye"
         and speed > WEAR_FOR_IT_MIN_MS
@@ -928,7 +948,12 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
 def give_judged_course(ship: Any, judged: Judgement, course: float) -> tuple[str, dict[str, Any]]:
     """A course (radians) shaped, a chase's or a station's, given her as it was judged: (the
     helm's or the manoeuvre's own words, its data). It is the last she was given: what waits its
-    turn for another is belayed (`belay_for_a_later_course`), and what is held for her is let go."""
+    turn for another is belayed (`belay_for_a_later_course`), and what is held for her is let go.
+    One refused her for want of room to wear is none of hers, and belays and lets go nothing."""
+    if judged.refused:
+        return carry_out(ship, judged)
+    if judged.instead:
+        course = judged.course
     let_go_held_course(ship)
     waited = goings_about_waiting(ship)
     if judged.branch == "helm":
@@ -971,7 +996,6 @@ ENDS_HER_SAILING = {
     "scud": "she is to run before it",
     "come_to_anchor": "she is to come to her anchor",
     "let_go_anchor": "she is to come to her anchor",
-    "moor": "she is to come to her anchor",
 }
 
 
@@ -1392,7 +1416,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         extra.pop(HELD_FOR_SAIL_LAST, None)
     try:
         if judged.branch == "helm":
-            _, text, data = steer_degrees(ship, units.rad_to_deg(course))
+            _, text, data = steer_degrees(ship, units.rad_to_deg(judged.course))
         else:
             text, data = carry_out(ship, judged)
     except OrderError as exc:
@@ -1912,6 +1936,7 @@ def lateen_strong_wind_kn(ship: Any) -> float | None:
 # `WEAR_ROOM` is the law's switch, for the bisection of what it moved (package 88).
 WEAR_ROOM = True
 LEE_HALF_DEG = 90.0
+WEARS_IN_M = 2.0 * units.CABLE  # the room to leeward a wear takes with the hands at it (judgement)
 
 
 def _tack_regardless_nm(world: Any) -> float:
@@ -1982,6 +2007,72 @@ def no_room_to_wear(ship: Any) -> str:
     if not found:
         return ""
     return min(found)[1]
+
+
+def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, float, str] | None:
+    """Kept by the wind on the tack she is on to claw off a shore she would be on another: (in how
+    far, in words; the course to give her, the nearest to the one wanted, both radians, that she
+    can lie and that has water for her; and what water, in words), by the chart at her own account.
+    None where she has the water to claw off, or no course is better, and then she claws off.
+
+    The courses are looked at from where a wear will have left her, two cables on by the wind till
+    the hands come to it and two to leeward: the nearest clear as far as a shore is looked for
+    under her lee (`_tack_regardless_nm`), and else the one with the most water."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+    from freesail.world.geo import destination
+    from freesail.world.reckoning import miles_words
+
+    world = world_of(ship)
+    chart, nav = getattr(world, "chart", None), getattr(world, "navigation", None)
+    wind, hull = getattr(world, "wind", None), getattr(ship, "hull", None)
+    if None in (chart, nav, wind, hull):
+        return None
+    try:
+        here = nav.account_now()
+    except Exception:  # noqa: BLE001 - an account not yet kept
+        here = None
+    if here is None:
+        return None
+    wants = float(hull.spec.draught_m) + 0.5  # at low water (judgement)
+    reach = _tack_regardless_nm(world) * units.NAUTICAL_MILE
+
+    def water(pos: Any, toward: float, within: float) -> float:
+        """How far she has water that way: a cable off every danger, half a cable to either side."""
+        way = units.rad_to_deg(toward) % 360.0
+        ends = [
+            max(r[1], 0.0) for r in chart.dangers_ahead(pos, way, within, units.CABLE, 0, wants)
+        ]
+        for side in (0.0, 0.5 * units.CABLE, -0.5 * units.CABLE):
+            shoal = chart.shoal_ahead(destination(pos, way + 90.0, side), way, within, wants)
+            ends += [shoal[0]] if shoal else []
+        return min(ends, default=math.inf)
+
+    ahead = water(here, by_the_wind, reach)
+    if ahead == math.inf:
+        return None
+    wind_from = float(wind.direction_from)
+    lee = units.rad_to_deg(wind_from) + 180.0
+    worn = destination(
+        destination(here, units.rad_to_deg(by_the_wind) % 360.0, WEARS_IN_M), lee, WEARS_IN_M
+    )
+    least = close_hauled_true_angle(ship) + COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
+    best, most = None, ahead
+    for k in range(65):  # the course itself, and half a point to either side by turns
+        to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
+        if k and abs(units.wrap_pi(to - wind_from)) < least:
+            continue
+        found = water(worn, to, reach)
+        if found > most:
+            best, most = to, found
+        if found == math.inf:
+            break
+    if best is None:
+        return None
+    what = "the nearest to it with water for her"
+    if most < math.inf:
+        what = f"the most water for her, {miles_words(most / units.NAUTICAL_MILE)} of it,"
+    return miles_words(ahead / units.NAUTICAL_MILE), best, what
 
 
 def put_about_choice(ship: Any) -> tuple[str, str]:
@@ -2165,7 +2256,7 @@ def _shape_the_way(ship: Any, nav: Any, dest: str, via: list[str]) -> Result:
     nav.set_way(first[0], first[1], first[2], heading, rest)
     judged = judge_course(ship, heading, helm_order=False)
     helm_text, helm_data = give_judged_course(ship, judged, heading)
-    if judged.branch != "helm":
+    if judged.branch != "helm" or judged.instead:
         words = words.rstrip(".") + f". {judged.words}."
     data = {"verb": "shape a course for", "level": 1, "place": first[0], "heading": heading}
     data |= shaped
@@ -2506,7 +2597,7 @@ def execute(ship: Any, order: Order) -> Result:
         # put about or worn for the tack that points nearer it when that is the other
         judged = judge_course(ship, heading, helm_order=False)
         helm_text, helm_data = give_judged_course(ship, judged, heading)
-        if judged.branch != "helm":
+        if judged.branch != "helm" or judged.instead:
             # the judgement as a sentence of its own after the course's, so that the
             # allowance's sentence keeps its full stop (package 37m's held course)
             words = words.rstrip(".") + f". {judged.words}."
@@ -2575,7 +2666,7 @@ def execute(ship: Any, order: Order) -> Result:
         course, drift_words = _chase_course(world, sighting)
         judged = judge_course(ship, math.radians(course), helm_order=False)
         helm_text, helm_data = give_judged_course(ship, judged, math.radians(course))
-        if judged.branch != "helm":
+        if judged.branch != "helm" or judged.instead:
             # the course lies across the wind from her head: put about, worn or gybed for
             # it, the manoeuvre ending on it (package 37m)
             drift_words += f"; {judged.words}"

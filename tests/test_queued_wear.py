@@ -21,7 +21,7 @@ from freesail.orders import navigation
 from freesail.orders.navigation import course_laid_meanwhile
 from freesail.orders.verbs import lying_to
 from freesail.ship.parts import HelmMode
-from tests.test_ports import SCHOONER, at_anchor_in, events, world_at
+from tests.test_ports import FRIGATE, SCHOONER, THE_SOUND, at_anchor_in, events, world_at
 
 CARRICK_ROAD = {"lat_deg": 50.1631, "lon_deg": -5.0345}
 BELAYED = "Belayed the wear for SE by S (146°), not begun: she is to steer {}."
@@ -481,6 +481,80 @@ def test_her_sailing_ended_she_is_not_put_about_for_a_course_that_waited(order, 
     w.run(5)
     assert _belayed(w) == [f"Belayed the wear for SE by S (146°), not begun: {why}."]
     assert not _goings_about(w)
+
+
+@pytest.mark.parametrize(
+    ("wind", "orders"),
+    [
+        (0.0, ["shape a course for Ushant"]),
+        (20.0, ["shape a course for Ushant"]),
+        (45.0, ["shape a course for Ushant"]),
+        (0.0, ["shape a course for Plymouth"]),
+        (0.0, ["steer SE by S", "shape a course for Ushant"]),
+        (0.0, ["steer S by E", "shape a course for Ushant"]),
+    ],
+)
+def test_a_course_shaped_as_she_weighs_leaves_her_one_she_can_stand_out_on(wind, orders):
+    """The owner's road out of Falmouth (carried fault 650): `get under way`, and four minutes after
+    the anchor is aweigh a course shaped. With a shore under her lee she was not worn for it, and
+    was kept by the wind "to claw off", straight on to the western shore in ten to seventeen
+    minutes; and a wear for SE by S that waited was belayed by the course refused her."""
+    w = at_anchor_in(CARRICK_ROAD, heading=wind, wind=wind, start=datetime(1805, 6, 14, 10, 0))
+    w.submit("get under way")
+    while w.at_anchor:
+        w.run(10)
+    w.run(240)
+    for order in orders:
+        answer = w.submit(order)
+        w.run(30)
+    assert "she would be on the shoal in" in answer.text
+    assert "she is given S" in answer.text and " by the chart: S" in answer.text  # SE to SSE
+    # the wear for the course before it gives way to the one she is given, and not to the one asked
+    assert all("she is to steer SE" in said for said in _belayed(w))
+    w.run(1500)
+    rock = w.chart.feature("black-rock-falmouth").position
+    assert not events(w, "ship.aground") and len(events(w, "ship.wore")) == 1
+    assert w.position.lat_deg < rock.lat_deg < 50.15 and w.position.lon_deg > rock.lon_deg
+
+
+@pytest.mark.parametrize("ship", [FRIGATE, "data/ships/merchant-brig.yaml"])
+def test_out_of_plymouth_sound_she_is_not_left_by_a_course_shaped_without_one(ship):
+    """The same in the Sound, the wind NNE: ashore at nine minutes and a half, and at eight, where
+    the wear for S that waited had taken her out."""
+    w = at_anchor_in(
+        THE_SOUND, ship=ship, heading=0.0, wind=22.5, start=datetime(1805, 6, 14, 10, 0)
+    )
+    w.submit("get under way")
+    while w.at_anchor:
+        w.run(10)
+    w.run(240)
+    w.submit("steer S")
+    w.run(40)
+    w.submit("shape a course for Ushant")
+    w.run(2700)
+    assert not events(w, "ship.aground") and w.ship.dyn.u > 1.0
+
+
+def test_to_moor_under_way_is_refused_and_belays_nothing():
+    """`moor` wants an anchor down. Refused when its turn came, it had belayed her wear at once, and
+    she was ashore in Carrick Road at thirteen minutes."""
+    w = _weighed("steer SE by S", "moor")
+    w.run(1200)
+    assert not _belayed(w) and _steering(w) == 146 and not events(w, "ship.aground")
+
+
+def test_a_course_refused_for_want_of_room_to_wear_belays_nothing(monkeypatch):
+    """Clear water by the wind, and a shore under her lee: she claws off on the tack she has, and
+    the wear for the course before it, which waits, is hers still."""
+    w = _weighed("steer SE by S")
+    monkeypatch.setattr(navigation, "no_room_to_wear", lambda ship: "the land a mile under her lee")
+    monkeypatch.setattr(navigation, "_water_for_her", lambda ship, by_the_wind, course: None)
+    answer = w.submit("shape a course for Ushant")
+    assert "there is no room to wear with the land a mile under her lee" in answer.text
+    w.run(1)
+    assert len(_goings_about(w)) == 1 and not _belayed(w)
+    w.run(1200)
+    assert _steering(w) == 146
 
 
 def test_lying_to_she_is_given_no_course_by_a_wear_whose_turn_has_come():
