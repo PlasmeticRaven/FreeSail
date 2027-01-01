@@ -6,4 +6,5 @@
 
 - **Played** beside the trunk 24bb47386 and 5a1cf7c84, Python 3.11.18, Linux: `ord.py`, `vis.py` and `v.py` in `reader/scripts/pkg151/`; my older scenes of this group, line for line as at 5a1cf7c84; the captain who takes command of another ship with sealed orders; a save made on 5a1cf7c84 with the captain in the boat, opened by the checkpoint and by the replay, with the same letters.
 - **Tests:** `test_known_by_their_ship.py`, slow cases in: 23 passed.
-- **Not played:** the mend to `People.tick` (one aboard us whose own ship is gone, sent for and never coming), and the changes in `orders/port.py` and `world/orders.py`. No plants.
+- **One aboard us whose own ship is gone:** sent for to the cabin, Mr Newton comes, and a second word finds him there already. On the trunk nobody answers to his name.
+- **Not played:** the changes in `orders/port.py` and `world/orders.py`. No plants.
