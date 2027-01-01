@@ -6,8 +6,8 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 115 | 91 | 51 | 37 | 135 |  | 429 |
-| IN HAND | 43 | 5 |  | 1 | 1 | 2 | 52 |
+| OPEN | 114 | 91 | 51 | 37 | 134 |  | 427 |
+| IN HAND | 44 | 5 |  | 1 | 2 | 2 | 54 |
 | MENDED | 43 | 2 |  | 1 |  | 100 | 146 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
@@ -485,7 +485,7 @@
 | 446 | two visitors, one station name | OPEN | package 151 | later |  | entry says |
 | 447 | held ship stuck in older build | OPEN | nobody (the release's notes) | later |  | entry says |
 | 448 | prize judges by old nation | OPEN | nobody (the prize's work) | 8c |  | plan's row |
-| 449 | worded desktop wait kept unasked | OPEN | nobody | later |  | entry says |
+| 449 | worded desktop wait kept unasked | IN HAND: package 152, from 1 January 2027 | package 152 | later |  | entry says |
 | 450 | pace fallen on cloud's Windows | OPEN | ships session, asked to measure | beside the gates | RULED as proposed | entry says |
 | 451 | visitor's withdrawn leave stands by replay | OPEN: not a one-line mend (the ships session, 26 December); for the release notes with 447 | nobody | later |  | entry says (the lead's ruling, 26 December, after this page was drafted) |
 | 452 | cutter handed back lies aback | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
@@ -540,7 +540,7 @@
 | 501 | a yard with its brace shot away: the log says each second the shrouds went out | OPEN | nobody yet (the physics' file: words only) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 502 | the game's clock loses seconds on a slow machine (a set step each round) | OPEN | nobody yet; the owner's word before a mend (it changes every game's pace) | later |  | entry says (added by the lead, 26 December; the view's reader and builder) |
 | 503 | `smack-falmouth`: a brig of the traffic four metres from us at the start | OPEN | nobody yet | later |  | entry says (added by the lead, 26 December; the view's reader) |
-| 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | OPEN | package 149, with package 138 beside (first next week; 149 is not merged) | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
+| 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | IN HAND: package 152, from 1 January 2027 | package 152 | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
 | 505 | on GitHub's runners the director not told, within the test's three tendings, that a model's record is no yes that stands (a new test: all four cases red on Windows, one on Linux; the trunk's check red till mended) | MENDED: 46509748, merged (the first merge of 1 January, be0302cb0) | package 148 | 8b |  | entry says (added by the lead, 26 December; the trunk's check on the merge) |
 | 506 | the Codex door hands a station standing by its seat back every 30 to 60 seconds; the owner's one-line hotfix holds the stand-by, on the owner's PC alone | MENDED: c3d6aa75, merged (the seventh merge, f96d78994: within package 148's bundle) | the ships session; read by package 148 | 8b |  | entry says (added by the lead, 26 December; the owner; the outside reviewer's report 10) |
 | 507 | our captain's letters vanish when another ship's people leave the game (kept by post, not by ship) | OPEN | package 151 (people and things known by their ship: one mend with 309, 269, 411 and 164), FIRST of its work | 8b |  | entry says (numbered by the lead, 31 December; the two readers of the owner's Rochefort game) |
