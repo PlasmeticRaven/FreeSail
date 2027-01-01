@@ -1,0 +1,8 @@
+?? World order (the test): not carried out: the intent 'bound for Favignana': Sirene's plan crosses the land on the leg to 37 58.0 N 12 22.0 E; give her a way by marks (via).
+ERR ('favignana', 180, 5) AttributeError 'NoneType' object has no attribute 'crew'
+?? World order (the test): not carried out: the intent 'bound for Favignana': Sirene's plan crosses the land on the leg to 37 58.0 N 12 22.0 E; give her a way by marks (via).
+ERR ('favignana', 315, 5) AttributeError 'NoneType' object has no attribute 'crew'
+?? World order (the test): not carried out: the intent 'bound for Favignana': Sirene's plan crosses the land on the leg to 37 58.0 N 12 22.0 E; give her a way by marks (via).
+ERR ('favignana', 180, 13) AttributeError 'NoneType' object has no attribute 'crew'
+?? World order (the test): not carried out: the intent 'bound for Favignana': Sirene's plan crosses the land on the leg to 37 58.0 N 12 22.0 E; give her a way by marks (via).
+ERR ('favignana', 315, 13) AttributeError 'NoneType' object has no attribute 'crew'

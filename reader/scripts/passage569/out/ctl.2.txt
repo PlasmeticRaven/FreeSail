@@ -1,0 +1,13 @@
+ERR ('none', 180, 5) KeyError 'none'
+ERR ('none', 225, 5) KeyError 'none'
+ERR ('none', 270, 5) KeyError 'none'
+ERR ('none', 315, 5) KeyError 'none'
+ERR ('none', 45, 5) KeyError 'none'
+ERR ('none', 90, 5) KeyError 'none'
+ERR ('none', 180, 13) KeyError 'none'
+ERR ('none', 225, 13) KeyError 'none'
+ERR ('none', 270, 13) KeyError 'none'
+ERR ('none', 315, 13) KeyError 'none'
+ERR ('none', 45, 13) KeyError 'none'
+ERR ('none', 90, 13) KeyError 'none'
+RES {"port": "messina", "frm": 315, "hour": 13, "kind": "frigate", "bear": 3, "fix": 3, "gapfix": 43, "lead": 7, "gaplead": 72, "trim": 24, "shorten": 31, "legs": 17, "state": "in port", "anchor": true, "atick": 7127, "road": 0.25, "ground": [], "err": null, "t": 8170, "sec": 45}

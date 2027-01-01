@@ -3,6 +3,8 @@ import batch
 import w as W
 AE=lambda *p: dict(chart='atlantic-east',ports=list(p))
 W.PORTS.update({'palermo':(AE('palermo'),(38.26,13.46),(38.32,13.40),'britain'),
+ 'favignana':(AE('favignana','marsala'),(37.89,12.34),(37.84,12.34),'britain'),
+ 'st-malo':(dict(region='channel-west',ports=['st-malo']),(48.80,-2.30),(48.86,-2.34),'france'),
  'dartmouth':(dict(region='channel-west',ports=['dartmouth','plymouth']),(50.24,-3.42),(50.18,-3.36),'britain'),
  'toulon':(AE('toulon','hyeres','marseille'),(42.96,6.02),(42.90,6.10),'france'),
  'messina':(AE('messina','naples'),(38.33,15.72),(38.38,15.70),'britain'),

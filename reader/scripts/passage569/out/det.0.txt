@@ -1,0 +1,93 @@
+ERR ('none', 180, 5) KeyError 'none'
+ERR ('none', 225, 5) KeyError 'none'
+ERR ('none', 270, 5) KeyError 'none'
+ERR ('none', 315, 5) KeyError 'none'
+ERR ('none', 45, 5) KeyError 'none'
+ERR ('none', 90, 5) KeyError 'none'
+ERR ('none', 180, 13) KeyError 'none'
+ERR ('none', 225, 13) KeyError 'none'
+ERR ('none', 270, 13) KeyError 'none'
+ERR ('none', 315, 13) KeyError 'none'
+ERR ('none', 45, 13) KeyError 'none'
+ERR ('none', 90, 13) KeyError 'none'
+RES {"port": "messina", "frm": 45, "hour": 13, "kind": "frigate", "bear": 3, "fix": 3, "gapfix": 43, "lead": 13, "gaplead": 52, "trim": 14, "shorten": 4, "legs": 12, "state": "in distress", "anchor": true, "atick": 7084, "road": 0.28, "ground": [[7038, "She has taken the ground forward, on sand and mud: two fathoms and a half of wat"], [7038, "She took the ground on the ebb: she will not float before the flood, and the mas"]], "err": null, "t": 8170, "sec": 41}
+   60 captain.state captain's rule 'on passage Captain Pope: on passage (bound for Messina); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten sail for weather, the pilot boards, the pilot put off, the pilo
+   120 order.accepted standing order 'a sail on  By standing order 'a sail on passage': making her out.
+   360 captain.plan captain's rule 'on passage Captain Pope's plan for bound for Messina: 38 17.9 N 15 42.0 E; 38 17 N 15 40 E; 38 13 N 15 35 E; 38 12.44 N 15 34.05 E; the road off San Francesco di Paola; the road off San Francesco di Paola; 38 12.44 N 15 34.05 E; 38 11.91 N 1
+   360 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 17.9 n 15 42.0 e.
+   405 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   420 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 17 n 15 40 e.
+   483 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   1140 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 13 n 15 35 e.
+   1160 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   1860 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   1860 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   1860 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   1860 reckoning.fix standing order 'bearings' Fixed by cross bearings: the light of the Faro SW, Scylla SE by S; the lines cut at 75 degrees. The account moved two cables to the SW by S: 38° 17' N, 15° 41' E by the fix, good to two cables.
+   1980 reckoning.tide sim By the master's reckoning she is in the Faro of Messina, from Messina to the Faro and Scylla: allowing the ebb, three knots and three quarters to the SW.
+   2640 order.rejected captain's rule 'on passage Captain's rule 'on passage': order not carried out ('put her about'): She is not close-hauled; bring her by the wind before going about.
+   2940 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 13 n 15 35 e (the stream changed since the leg was laid: a quarter of a knot to the south-westward now).
+   2971 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   3060 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   3152 sounding sim No bottom at twenty fathoms.
+   3360 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   3420 order.accepted captain's rule 'on passage By the captain, on passage: putting her about (the land about the Faro point, on the starboard bow, bearing W, six cables).
+   3452 sounding sim No bottom at twenty fathoms.
+   3480 reckoning.tide sim By the master's tide the flood makes: allowing three knots and three quarters to the NE.
+   3540 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 13 n 15 35 e (the tide has turned, the flood making).
+   3560 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   3660 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   3660 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   3660 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   3660 reckoning.fix standing order 'bearings' Fixed by cross bearings: the light of the Faro SE by E, Point Pezzo S by W, Scylla ESE; the lines met within a cable. 38° 16' N, 15° 39' E by the fix, good to a cable; the account kept, within half a cable of it.
+   3660 order.accepted captain's rule 'on passage By the captain, on passage: heaving the lead (in soundings on the leg).
+   3752 sounding sim And a quarter sixteen; sand. The account kept.
+   3780 lookout.land_ahead sim Land ahead, fine on the starboard bow, eight cables: she is standing into it.
+   3780 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 13 n 15 35 e (land ahead).
+   3816 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   3960 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   4052 sounding sim No bottom at twenty fathoms.
+   4260 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   4352 sounding sim No bottom at twenty fathoms.
+   4560 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   4652 sounding sim No bottom at twenty fathoms.
+   4740 order.accepted standing order 'the leg' By standing order 'the leg': shaping a course for 38 13 n 15 35 e.
+   4760 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   4860 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   4920 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 12.44 n 15 34.05 e.
+   4952 sounding sim No bottom at twenty fathoms.
+   4957 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   5160 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   5252 sounding sim No bottom at twenty fathoms.
+   5280 reckoning.tide sim By the master's tide the ebb makes: allowing three knots and three quarters to the SW.
+   5340 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 12.44 n 15 34.05 e (to come up with it: the line on from here has not the water).
+   5360 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   5460 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   5460 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   5460 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   5460 reckoning.fix standing order 'bearings' Fixed by cross bearings: Point Pezzo ESE, the light of the Faro NE by E, the citadel of Messina SW; the lines met within six cables. 38° 14' N, 15° 37' E by the fix, good to three cables, the fix the poorer figure; the account kep
+   5460 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   5552 sounding sim No bottom at twenty fathoms.
+   5580 reckoning.tide sim By the master's tide the flood makes: allowing three knots and three quarters to the NE.
+   5760 reckoning.tide sim By the master's tide the ebb makes: allowing three knots and three quarters to the SW.
+   5760 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   5852 sounding sim No bottom at twenty fathoms.
+   5940 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 12.44 n 15 34.05 e (the tide has turned, the ebb making).
+   5973 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   6060 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   6152 sounding sim No bottom at twenty fathoms.
+   6360 lookout.land_ahead sim Land ahead, fine on the starboard bow, a mile: she is standing into it.
+   6360 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   6360 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 38 12.44 n 15 34.05 e (land ahead).
+   6380 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   6452 sounding sim No bottom at twenty fathoms.
+   6660 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   6752 sounding sim No bottom at twenty fathoms.
+   6840 lookout.land_ahead sim Land close ahead, fine on the starboard bow, five cables! She will be on it in three minutes.
+   6840 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for the road off san francesco di paola.
+   6900 order.accepted captain's rule 'on passage By the captain, on passage: coming to an anchor (the tide does not serve to enter Messina).
+   6900 captain.state captain's rule 'at anchor' Captain Pope: at anchor (bound for Messina); his book 'at anchor' loaded: the tide to go in, under way for the port.
+   7038 ship.aground sim She has taken the ground forward, on sand and mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at five knots, heeling 0 degrees, the tide falling.
+   7038 ground.master sim She took the ground on the ebb: she will not float before the flood, and the master makes it a quarter past nine at night by the epitome.
+   7080 captain.state captain's rule 'in distres Captain Pope: in distress (bound for Messina).
+   7084 ship.anchored sim The best bower let go in three fathoms and a half; veering to nineteen fathoms, five times the depth.

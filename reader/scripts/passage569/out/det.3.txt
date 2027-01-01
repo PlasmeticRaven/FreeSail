@@ -1,0 +1,69 @@
+ERR ('none', 180, 5) KeyError 'none'
+ERR ('none', 225, 5) KeyError 'none'
+ERR ('none', 270, 5) KeyError 'none'
+ERR ('none', 315, 5) KeyError 'none'
+ERR ('none', 45, 5) KeyError 'none'
+ERR ('none', 90, 5) KeyError 'none'
+ERR ('none', 180, 13) KeyError 'none'
+ERR ('none', 225, 13) KeyError 'none'
+ERR ('none', 270, 13) KeyError 'none'
+ERR ('none', 315, 13) KeyError 'none'
+ERR ('none', 45, 13) KeyError 'none'
+ERR ('none', 90, 13) KeyError 'none'
+RES {"port": "brest", "frm": 225, "hour": 3, "kind": "frigate", "bear": 3, "fix": 3, "gapfix": 119, "lead": 4, "gaplead": 107, "trim": 19, "shorten": 3, "legs": 12, "state": "in distress", "anchor": false, "atick": null, "road": 2.88, "ground": [[6238, "She has taken the ground forward, on rock and mud: two fathoms of water by the c"], [6238, "She took the ground on the flood; the master thinks she will float as it makes."]], "err": null, "t": 12670, "sec": 60}
+   60 captain.state captain's rule 'on passage Captain Pope: on passage (bound for Brest); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten sail for weather, the pilot boards, the pilot put off, the pilot 
+   360 captain.plan captain's rule 'on passage Captain Pope's plan for bound for Brest: the Passage de l'Iroise; 48 16.5 N 4 48 W; 48 18.3 N 4 43.5 W; 48 19.8 N 4 41.4 W; the road of Bertheaume; 48 19.53 N 4 37.8 W; 48 19.92 N 4 36.36 W; 48 20.27 N 4 35.76 W; 48 20.46 N 4 35.2
+   360 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for the passage de l'iroise.
+   420 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 16.5 n 4 48 w.
+   663 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   780 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 18.3 n 4 43.5 w.
+   844 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   1740 reckoning.tide sim By the master's reckoning she is in the Chenal du Four: allowing the flood, three knots and three quarters to the N by E.
+   1860 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   1860 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   1860 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   1860 reckoning.fix standing order 'bearings' Fixed by cross bearings: St Matthew's Point NE by N, Béniguet NW, Pointe des Pezeaux E by S; the lines met within six cables. The account moved a cable to the SSW: 48° 17' N, 4° 48' W by the fix, good to three cables.
+   2160 order.accepted captain's rule 'on passage By the captain, on passage: heaving the lead (in soundings on the leg).
+   2252 sounding sim By the deep eighteen; fine sand. Three fathoms of tide allowed by the epitome: fifteen fathoms on the chart. The account kept.
+   2580 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.8 n 4 41.4 w.
+   2650 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   3420 reckoning.tide sim By the master's reckoning she is in the Iroise: allowing the flood, a knot and a half to the NE by N.
+   3480 order.accepted standing order 'a sail on  By standing order 'a sail on passage': making her out.
+   3660 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   3660 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   3660 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   3660 reckoning.fix standing order 'bearings' Fixed by cross bearings: La Parquette NW by N, the Cock N, St Matthew's Point NW by W; the lines met in a point. The account moved four cables to the NE: 48° 19' N, 4° 44' W by the fix, good to a cable.
+   3660 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.8 n 4 41.4 w (to come up with it: the line on from here has not the water).
+   3742 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   3960 order.accepted captain's rule 'on passage By the captain, on passage: heaving the lead (in soundings on the leg).
+   4055 sounding sim By the mark fifteen; sand and mud. Three fathoms of tide allowed by the epitome: twelve fathoms on the chart. The account kept.
+   4500 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for the road of bertheaume.
+   4560 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.53 n 4 37.8 w.
+   4620 lookout.land_ahead sim Land ahead, fine on the starboard bow, a mile: she is standing into it.
+   4620 order.accepted captain's rule 'on passage By the captain, on passage: steering e (conning her for 48 19.53 N 4 37.8 W, the stream under her).
+   4837 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   4987 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   5400 lookout.land_ahead sim Land ahead, fine on the larboard bow, a mile: she is standing into it.
+   5400 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.53 n 4 37.8 w (land ahead).
+   5458 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   5460 order.accepted standing order 'tend the s By standing order 'tend the sheets': trimming the sheets.
+   5460 order.accepted standing order 'bearings' By standing order 'bearings': taking a bearing of the land.
+   5460 order.accepted standing order 'bearings' By standing order 'bearings': taking a fix.
+   5460 reckoning.fix standing order 'bearings' Fixed by cross bearings: Petit Minou E, Conquet WNW, Camaret SE by S; the lines met within a mile. 48° 20' N, 4° 39' W by the fix, good to six cables, the fix the poorer figure; the account kept, within two cables of it.
+   5760 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   5760 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.92 n 4 36.36 w.
+   5820 lookout.land_ahead sim Land ahead, fine on the larboard bow, a mile: she is standing into it.
+   5820 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.92 n 4 36.36 w (land ahead).
+   5849 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   5858 sounding sim And a quarter eleven; rock and mud. Three fathoms of tide allowed by the epitome: eight fathoms on the chart. The account kept.
+   6000 lookout.land_ahead sim Land close ahead, fine on the larboard bow, four cables! She will be on it in three minutes.
+   6000 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 19.92 n 4 36.36 w (land ahead).
+   6020 order.accepted standing order 'trim to th By standing order 'trim to the course': trimming sails.
+   6060 order.accepted standing order 'the lead i By standing order 'the lead in pilot water': heaving the lead.
+   6120 reckoning.tide sim By the master's reckoning she is in the Goulet de Brest: allowing the ebb, four knots and a quarter to the W by S.
+   6157 sounding sim By the deep eight; rock and mud. Three fathoms of tide allowed by the epitome: five fathoms on the chart. The account kept.
+   6180 order.accepted captain's rule 'on passage By the captain, on passage: shaping a course for 48 20.27 n 4 35.76 w.
+   6238 ship.aground sim She has taken the ground forward, on rock and mud: two fathoms of water by the chart, and she draws 15 feet; she struck at six knots, heeling 1 degrees, the tide rising.
+   6238 ground.master sim She took the ground on the flood; the master thinks she will float as it makes.
+   6240 captain.state captain's rule 'in distres Captain Pope: in distress (bound for Brest).
+   7020 order.accepted captain's rule 'in distres By the captain, in distress: manning the pumps (the well at 0.32 m).

@@ -1,0 +1,54 @@
+=================== checkpoint
+######## the owner's night, by checkpoint
+  evening: tick 600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   -- saved, closed, opened by checkpoint | 
+  next day, opened: tick 600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  half an hour on, nobody there: tick 2400; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  three hours on: tick 13200; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpt0qw4jnl/g2/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.2 of 1 hours used on the owner'
+  the session there: tick 13200; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  49 minutes on: tick 16140; seat THERE; 1.0 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.0 of 1 hours."
+  52 minutes on: tick 16320; seat GONE; ; station released: stood down by the director: the director's budget of 1 hours is spent; director told: ''
+######## closed twice, and a third time with the session in the middle
+   -- saved, closed, opened by checkpoint | 
+   -- saved, closed, opened by checkpoint | 
+  twice closed: tick 8600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpt0qw4jnl/g5/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.2 of 1 hours used on the owner'
+  20 minutes of it: tick 9800; seat THERE; 0.5 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.5 of 1 hours."
+   -- saved, closed, opened by checkpoint | 
+  closed again, and an hour: tick 13800; seat THERE; 0.5 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.5 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpt0qw4jnl/g6/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.5 of 1 hours used on the owner'
+  29 minutes of the last: tick 15540; seat THERE; 1.0 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.0 of 1 hours."
+  31: tick 15660; seat GONE; ; station released: stood down by the director: the director's budget of 1 hours is spent; director told: ''
+######## nobody ever comes: what can be done
+   -- saved, closed, opened by checkpoint | 
+  left: tick 7800; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  unseated: tick 7800; seat GONE; ; station released: stood down by the director: the director's word; director told: ''
+######## numbers
+=================== replay
+######## the owner's night, by replay
+  evening: tick 600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   -- saved, closed, opened by replay | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules df0c61f737f40400).
+  next day, opened: tick 600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  half an hour on, nobody there: tick 2400; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  three hours on: tick 13200; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpburpbwxe/g2/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.2 of 1 hours used on the owner'
+  the session there: tick 13200; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  49 minutes on: tick 16140; seat THERE; 1.0 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.0 of 1 hours."
+  52 minutes on: tick 16320; seat GONE; ; station released: stood down by the director: the director's budget of 1 hours is spent; director told: ''
+######## closed twice, and a third time with the session in the middle
+   -- saved, closed, opened by replay | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules df0c61f737f40400).
+   -- saved, closed, opened by replay | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules df0c61f737f40400).
+  twice closed: tick 8600; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpburpbwxe/g5/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.2 of 1 hours used on the owner'
+  20 minutes of it: tick 9800; seat THERE; 0.5 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.5 of 1 hours."
+   -- saved, closed, opened by replay | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules df0c61f737f40400).
+  closed again, and an hour: tick 13800; seat THERE; 0.5 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.5 of 1 hours."
+   a session comes: Consent is on record for made-up-model-Q4, for the agent API (/tmp/claude-0/s/747709406941/scratchpad/st/tmpburpbwxe/g6/consent/2026-10-23-made-up-model-q4-for-the-agent-api.md, 2026-10-23): yes and the drill passed. The station follows. Taken again under the director's seat: 0.5 of 1 hours used on the owner'
+  29 minutes of the last: tick 15540; seat THERE; 1.0 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 1.0 of 1 hours."
+  31: tick 15660; seat GONE; ; station released: stood down by the director: the director's budget of 1 hours is spent; director told: ''
+######## nobody ever comes: what can be done
+   -- saved, closed, opened by replay | Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m8a, rules df0c61f737f40400).
+  left: tick 7800; seat THERE; 0.2 of 1 hours; station held; director told: "The seats held, on the owner's key: made-up-model-Q4, for the agent API as the officer of the watch of Amazon, 0.2 of 1 hours."
+  unseated: tick 7800; seat GONE; ; station released: stood down by the director: the director's word; director told: ''
+######## numbers
