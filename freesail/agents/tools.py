@@ -1230,6 +1230,22 @@ def told_order(world: World, station: str, text: str) -> bool:
     )
 
 
+def may_give(world: World, station: str, text: str) -> bool:
+    """Whether a station may give an order of the ship's as it stands, with no word more from the
+    captain: told or allowed it by name, or by its authority with the deck."""
+    try:
+        holder = _holder(world, station)
+    except KeyError:
+        return False
+    if told_order(world, station, text):
+        return True
+    domain = holder.domain
+    wants_the_deck = domain is not None and getattr(domain, "deck", True)
+    if wants_the_deck and not holder.agent.has_deck and not off_watch_order(world, station, text):
+        return False
+    return not judge(world, station, text)[1]
+
+
 def reach_order(world: World, text: str) -> bool:
     """Whether an order is of the equal reach (spec M7b §17; package 53), given with the
     deck or without: a move of the giver's own (`go below`, `go to the gunroom`, `go
