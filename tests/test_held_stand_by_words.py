@@ -14,7 +14,10 @@ test's own copy so that no edit of the constant passes unseen:
    station still held, and the next call, a leaving here, is the model's own and is run;
 5. "it ends at what you stood by for", shown of a call that is held as the held calls' own
    cases are shown (their scaffold, imported and not changed): the clock comes to the hour
-   stood by for, and the held call returns with the turn open.
+   stood by for, and the held call returns with the turn open;
+6. "a last word asked of you before the game is ended or your station stood down" (the clause
+   the owner approved on 1 January 2027): the owner's exit and the director's stand-down, each
+   ending a call that is held, with the owner's own sentence.
 
 No program of any maker is started, and no model asked.
 """
@@ -41,7 +44,8 @@ THE_OWNERS_WORDS = (
     "At this door a stand-by is one call, held until it ends: while it is held nothing of the "
     "game reaches you and you can send nothing, your ways out among them. It ends at what you "
     "stood by for, and before that at a word said to you, an urgent event, your station stood "
-    "down from outside, or the clock stopped by a fault; and after four hours at the longest. "
+    "down from outside, a last word asked of you before the game is ended or your station stood "
+    "down, or the clock stopped by a fault; and after four hours at the longest. "
     "Every choice you have, leaving among them, is yours again the moment it returns; so stand "
     "by for no longer than you are content to be out of reach."
 )
@@ -97,3 +101,29 @@ def test_what_it_stood_by_for_ends_the_call_that_is_held(tmp_path):
     assert x.ended(15), "the call was held on"
     assert x.got[0].startswith("Your turn is open"), x.got[0][:300]
     assert not x.h.agent.released and not x.h.agent.standing_by
+
+
+def test_a_last_word_asked_ends_the_call_that_is_held_at_the_owners_exit_and_the_directors(
+    tmp_path, monkeypatch
+):
+    """The clause the owner approved on 1 January 2027: "a last word asked of you before the
+    game is ended or your station stood down". Each shown of a call that is HELD (the held
+    calls' own scaffold: the bridge seen inside the wait before anything is done): the owner's
+    exit, and the director's stand-down of a station under its seat. The call returns with the
+    owner's own sentence for each, and the station is still held: the choice is the model's."""
+    from test_directors_last_word import ORDER, REASON, TOLD, Under
+
+    from freesail.agents import director as D
+    from freesail.agents import remote
+
+    x = Held(tmp_path / "the owner's exit")
+    assert x.g.driver.desk.ask_last_word() == 1
+    assert x.ended(15) and x.got[0].startswith(remote.LAST_WORD_WORDS)
+    assert not x.h.agent.released
+
+    monkeypatch.setattr("test_held_call_reached.Seated", Under)
+    y = Held(tmp_path / "the director's stand-down")
+    with y.g.driver.lock:
+        assert D.direct(y.g.world, ORDER, by="the director") == D.LAST_WORD_FIRST_WORDS
+    assert y.ended(15) and y.got[0].startswith(TOLD.replace("{reason}", REASON))
+    assert remote.LAST_WORD_HOW in y.got[0] and not y.h.agent.released

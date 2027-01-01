@@ -45,7 +45,11 @@ SEAT_PROMPT = (
     "when you leave, or when the seat is refused."
 )
 # THE OWNER'S WORDS, approved as written on 31 December 2026 ("I do approve the Codex-door
-# sentence"), and not to be reworded by anyone but the owner. At this door the game's tools
+# sentence"), and not to be reworded by anyone but the owner. The clause of the last word ("a
+# last word asked of you before the game is ended or your station stood down,") was put to the
+# owner on 1 January 2027 and approved ("Yes, I approve it."): true since the owner's exit and
+# the director's stand-down each give a station its last word by the call it holds. At this
+# door the game's tools
 # are kept on direct calls (fault 506), so a stand-by is ONE call held until it ends, with no
 # turn of the model's in between: the model is told so before it stands by, what ends the
 # call, the longest it is held (the bridge's ceiling at this door, `WAIT_CEILING_MAX_S`), and
@@ -55,7 +59,8 @@ HELD_STAND_BY_WORDS = (
     " At this door a stand-by is one call, held until it ends: while it is held nothing of "
     "the game reaches you and you can send nothing, your ways out among them. It ends at what "
     "you stood by for, and before that at a word said to you, an urgent event, your station "
-    "stood down from outside, or the clock stopped by a fault; and after four hours at the "
+    "stood down from outside, a last word asked of you before the game is ended or your "
+    "station stood down, or the clock stopped by a fault; and after four hours at the "
     "longest. Every choice you have, leaving among them, is yours again the moment it "
     "returns; so stand by for no longer than you are content to be out of reach."
 )
