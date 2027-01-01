@@ -60,12 +60,11 @@ def _his_orders(w) -> list[str]:
 
 def _he_waits(w) -> list[str]:
     """Why he lies, as he says it; but for his word that she is swinging to the tide yet."""
-    said = [e.text for e in events(w, "port.pilot_waits")]
-    return [t for t in said if "swinging to the tide yet" not in t]
+    return [e.text for e in events(w, "port.pilot_waits")]
 
 
 def _till_he_has_looked(w) -> None:
-    """He looks when she has swung to the stream, a quarter of an hour at most."""
+    """He looks as soon as she rides."""
     for _ in range(25):
         w.run(60)
         if _his_orders(w) or _he_waits(w):
@@ -202,7 +201,7 @@ def test_an_anchor_refused_her_is_not_waited_for():
 def test_the_boat_he_asked_for_at_her_anchor_goes_home_when_he_is_given_her_again():
     """Brought up in Carrick Road he asks for his boat; given her again he has a ship to take out,
     and he does not leave her in the middle of the Road."""
-    w = at_anchor_in(CARRICK_ROAD, heading=270.0, wind=270.0, start=EBB)
+    w = at_anchor_in(CARRICK_ROAD, heading=0.0, wind=0.0, start=EBB)
     w.run(1200)
     _pilot_aboard(w)
     w.run(120)
@@ -402,20 +401,26 @@ def _riding(port: str, wind: float, hour: int, berth: Position | None = None):
 
 @pytest.mark.parametrize(
     ("wind", "hour", "tack"),
-    [(60.0, 9, "larboard"), (30.0, 6, "larboard"), (270.0, 3, "starboard"), (270.0, 6, "larboard")],
+    [
+        (60.0, 9, "larboard"),
+        (30.0, 6, "larboard"),
+        (270.0, 3, "starboard"),
+        (270.0, 6, "starboard"),
+    ],
 )
 def test_he_casts_her_on_the_tack_of_his_course_or_as_the_stream_has_her_lying(wind, hour, tack):
     """Nine in the morning at Falmouth, the wind north-easterly: for a shoal four cables off by the
     wind, which she never stands to, she was cast away from her course and worn for it, aback, on to
-    the mud. At six with the wind at W the ebb has her lying with the wind on the larboard bow: she
-    pays off so whatever is ordered, fell two hundred metres to leeward first, and was lost."""
+    the mud. At six with the wind at W the ebb will have her lying with it on the larboard bow, and
+    she may pay off so whatever is ordered: there is room for her either way, and he names the
+    tack of his course."""
     w = _riding("falmouth", wind, hour)
     assert "we weigh and take her out" in _his_orders(w)[0]
     under_way = [i for i in w.ship.extra["evolutions"].instances if i.evo.id == "get_under_way"]
     assert under_way[0].params["tack"] == tack
 
 
-CANTED = "the stream has her lying with the wind on the larboard bow, and she has no "
+CANTED = "the ebb will have her lying with the wind on the larboard bow, and she has no "
 
 
 @pytest.mark.parametrize(
@@ -424,7 +429,6 @@ CANTED = "the stream has her lying with the wind on the larboard bow, and she ha
         ("falmouth", BY_THE_BANK, 0.0, 12, "she has no room here to cast and come round for "),
         ("falmouth", None, 255.0, 9, CANTED),
         ("falmouth", None, 240.0, 9, CANTED),
-        ("falmouth", None, 270.0, 9, CANTED),
         ("falmouth", None, 240.0, 3, "she will not lie up for 50 08.54 N 5 01.50 W with "),
         ("calais", None, 0.0, 9, "she has no room here to cast and come round for "),
     ],
@@ -506,12 +510,16 @@ def test_he_says_again_what_he_waits_for_when_it_is_another_thing():
     w = _riding("falmouth", 255.0, 9)
     d, pos = w.dealings, w.position
     said = lambda: _he_waits(w)  # noqa: E731
-    assert len(said()) == 1 and "wait for it to turn her head" in said()[0]
+    assert len(said()) == 1 and "wait for the stream to slacken" in said()[0]
     port = d.ports["falmouth"]
     d._say_what_he_waits_for(port, pos, EBB)
     w.run(1)
     assert len(said()) == 1
     w.wind.direction_from = math.radians(180.0)
+    d._say_what_he_waits_for(port, pos, EBB)
+    w.run(1)
+    assert len(said()) == 1  # the hour and the wind by turns he says once in an hour
+    d.conn_wait["said_tick"] -= 3600
     d._say_what_he_waits_for(port, pos, EBB)
     w.run(1)
     assert len(said()) == 2 and "she will not lie up for" in said()[1]
@@ -729,6 +737,37 @@ def test_with_no_way_on_her_she_is_trimmed_close_hauled_and_steered_clear_of_a_s
     monkeypatch.setattr(his, "_submit", lambda order, **kw: ordered.append(order) or accepted)
     assert his._gathers_way(port, w.clock.tick)
     assert ordered == gives
+
+
+def test_he_reckons_by_the_stream_and_the_wind_which_way_she_may_be_cast():
+    """Catania, the wind SSE: 21 degrees on her larboard bow as she lay to a long cable, and 45 at
+    a short stay, she was cast so against his word, with no hands to put her about, on to the
+    town's rocks. By the wind there is not room all round for that, and he waits."""
+    from freesail.world.sights import greenwich_time
+
+    w = world_at(
+        {"lat_deg": 37.495, "lon_deg": 15.105},
+        heading=150.0,
+        wind=150.0,
+        chart="atlantic-east",
+        ports=["catania"],
+    )
+    his, when = w.dealings, greenwich_time(w)
+    his.conn_inward, his.conn_i = False, 0
+    his.conn_track = his._outward_marks(his.ports["catania"])
+    assert his._may_cast_on(w.position, when) == ("larboard",)
+    assert his._tack_to_weigh(w.position, when, canted=False) == "starboard"
+    assert his._tack_to_weigh(w.position, when) is None
+    assert not his._room_all_round(w.position, "larboard", when)
+    offing = destination(w.position, 110.0, 2.0 * units.NAUTICAL_MILE)
+    assert his._room_all_round(offing, "larboard", when)
+    w.wind.speed = units.knots_to_ms(25.0)  # the wind counts for more, and she casts as ordered
+    assert his._may_cast_on(w.position, when) == ()
+    # the stream from abaft, in a lee tide, asks more of her; and up in the eye, either way
+    w.wind.speed = units.knots_to_ms(9.0)
+    for wind, may in ((270.0, ()), (115.0, ("larboard", "starboard"))):
+        w.wind.direction_from = math.radians(wind)
+        assert his._may_cast_on(w.position, when) == may
 
 
 def test_come_to_his_course_she_is_trimmed_to_it_again(monkeypatch):

@@ -38,7 +38,6 @@ from freesail.world.ports import (
     PILOT_BOARDS_WITHIN_M,
     PILOT_BOX_OFF_S,
     PILOT_BREAKS_OUT_S,
-    PILOT_CANTED_EYE_RAD,
     PILOT_CANTED_RAD,
     PILOT_CASTING_M,
     PILOT_CASTS,
@@ -67,21 +66,20 @@ from freesail.world.ports import (
     PILOT_LIE_MARGIN_RAD,
     PILOT_LIES_TO_S,
     PILOT_LOOKS_OUT_NM,
-    PILOT_NO_STREAM_MS,
     PILOT_NO_WAY_KN,
     PILOT_OFF_BEYOND_NM,
     PILOT_OPEN_AHEAD_NM,
+    PILOT_ROUND_M,
     PILOT_SAG_LEAST_RAD,
     PILOT_SAG_OUT_RAD,
     PILOT_SET_WIND_MARGIN_RAD,
     PILOT_SHEDS_S,
     PILOT_STANDS_OUT_KN,
     PILOT_STEERS_KN,
+    PILOT_STREAM_HOLDS,
     PILOT_STREAM_MOST_RAD,
     PILOT_STREAM_WAY_KN,
     PILOT_STRIKES_M,
-    PILOT_SWINGS_S,
-    PILOT_SWUNG_RAD_S,
     PILOT_THICK_AHEAD_S,
     PILOT_THICK_NM,
     PILOT_TRIM_EVERY_S,
@@ -1912,7 +1910,10 @@ class Dealings:
         hull = getattr(self.world.ship, "hull", None)
         wants = (float(hull.spec.draught_m) if hull is not None else 0.0) + keel_m
         found = chart.dangers_ahead(a, bearing, run + past_m, abeam_m, tide, wants)
-        if any(along - max(f.extent_m, units.CABLE) - abeam_m <= run for f, along, *_ in found):
+        if any(
+            math.hypot(max(along - run, 0.0), off) <= max(f.extent_m, units.CABLE) + abeam_m
+            for f, along, off, _ in found
+        ):
             return False
         return self._run_has_water(a, bearing, run, keel_m + now - tide)
 
@@ -2212,6 +2213,18 @@ class Dealings:
             over = self._over_what(self.world.position, now_ut)
             if over is not None:
                 return f"my way to {over[0]} lies over {over[1]}", "over"
+            if self._tack_to_weigh(self.world.position, now_ut, canted=False) is not None:
+                sides = self._may_cast_on(self.world.position, now_ut)
+                lies = (
+                    f"the {flood} will have her lying with the wind on the {sides[0]} bow, and she "
+                    "has no room to cast that way"
+                )
+                if len(sides) > 1:
+                    lies = (
+                        f"with the {flood} setting up in the wind's eye she may cast either way, "
+                        "and she has not the room for both"
+                    )
+                return lies, "room"
             return f"she has no room here to cast and come round for {words}, {wind_words}", "room"
         stream = f"the {flood} running {rate_words(knots)}" if knots >= 0.25 else "slack water"
         return f"she will not lie up for {words} with {stream} and {wind_words}", flood
@@ -2223,8 +2236,7 @@ class Dealings:
         if self._foul_leg(pos, when_ut) is not None or self._sets_her_in(pos, when_ut):
             return False
         return self.conn_inward or (
-            self._over_what(pos, when_ut) is None
-            and self._tack_to_weigh(pos, when_ut, False) is not None
+            self._over_what(pos, when_ut) is None and self._tack_to_weigh(pos, when_ut) is not None
         )
 
     def _over_what(self, pos: Position, when_ut: datetime) -> tuple[str, str] | None:
@@ -2610,23 +2622,7 @@ class Dealings:
         riding = tackle.riding_by() if tackle is not None else None
         if riding is None or not riding.brought_up or riding.dragging or self._anchoring():
             return  # not yet brought up: he looks when she rides
-        sheers = self._ground_speed_kn() > 0.5
-        if sheers and self.conn_inward:
-            return
-        # (on ninety fathoms of cable she sheers about for the better part of an hour, and he said
-        # nothing of it)
-        swings = sheers or abs(float(world.ship.dyn.r)) > PILOT_SWUNG_RAD_S
-        if swings and not self.conn_inward and now - int(wait.get("since", now)) < PILOT_SWINGS_S:
-            # by how she lies to the stream he judges how she will cast
-            if not wait.get("said", True):
-                wait["said"] = "she swings"
-                self._record(
-                    Severity.NOTABLE,
-                    "port.pilot_waits",
-                    "The pilot: she is swinging to the tide yet; I will see how she lies to it "
-                    "before we weigh, sir.",
-                    {"port": port.id, "waits": True, "mark": wait.get("mark")},
-                )
+        if self.conn_inward and self._ground_speed_kn() > 0.5:
             return
         wait["look"] = now
         from freesail.world.sights import greenwich_time
@@ -2645,7 +2641,7 @@ class Dealings:
         heading = math.radians(brg)
         tack = self._tacks_for(heading)[0]
         if not self.conn_inward:
-            cast = self._tack_to_weigh(pos, under_way_at, True)
+            cast = self._tack_to_weigh(pos, under_way_at)
             if cast is None:
                 self._say_what_he_waits_for(port, pos, under_way_at)
                 return
@@ -2711,16 +2707,17 @@ class Dealings:
             return "starboard", "larboard"
         return "larboard", "starboard"
 
-    def _tack_to_weigh(self, pos: Position, when_ut: datetime, as_she_lies: bool) -> str | None:
+    def _tack_to_weigh(self, pos: Position, when_ut: datetime, canted: bool = True) -> str | None:
         """The tack he has her cast on from her anchor, bound out: the one his first course lies
         on, or else the other, where there is water for her and no danger in all the ground she
         covers till she is on that course (`_room_to_cast`); None where neither has it, and he does
         not weigh. In Carrick Road with the wind at W she was cast away from her course and worn
         for it on to the mud (standard case 7).
 
-        `as_she_lies`: canted by the stream (`_canted`) she is cast the way she lies, and no other;
-        or there must be room both ways. By the wind she must be cast on the tack of his course: on
-        the other she was aback and boxed off by turns (Falmouth, the wind at SW by W)."""
+        Where the stream may have her pay off another way whatever is ordered (`_may_cast_on`),
+        there must be room that way too. His course by the wind, she is cast on the other tack
+        only with room all round (`_room_all_round`): she was aback and boxed off by turns at
+        Falmouth, the wind at SW by W, and on the town's rocks at Catania."""
         brg, _ = bearing_and_distance(pos, self.conn_track[self.conn_i][1])
         course = math.radians(brg)
         on_it, other = self._tacks_for(course)
@@ -2730,7 +2727,7 @@ class Dealings:
         )
         room = {t: False for t in (on_it, other)}
         for tack in (on_it, other):
-            if tack == on_it or free:
+            if tack == on_it or free or self._room_all_round(pos, tack, when_ut):
                 at = self._room_to_cast(pos, tack, tack == on_it, when_ut)
                 # and his legs serve from there: at Alderney, from two cables to leeward and ahead
                 # of her berth, the shoal lay on the course she could lie
@@ -2739,10 +2736,8 @@ class Dealings:
                     and self._foul_leg(at, when_ut) is None
                     and self._joins_his_line(pos, at, self._tide_at(pos, when_ut))
                 )
-        lies, surely = self._canted(pos, when_ut) if as_she_lies else (None, False)
-        if surely:
-            return lies if room[lies] else None
-        return next((t for t in (on_it, other) if room[t] and room[lies or t]), None)
+        may = self._may_cast_on(pos, when_ut) if canted else ()
+        return next((t for t in (on_it, other) if room[t] and all(room[x] for x in may)), None)
 
     def _joins_his_line(self, pos: Position, at: Position, tide_m: float) -> bool:
         """Whether from `at`, near which the cast has left her, and from half a cable to either side
@@ -2774,38 +2769,45 @@ class Dealings:
             for way in (line, straight)
         )
 
-    def _canted(self, pos: Position, when_ut: datetime) -> tuple[str | None, bool]:
-        """(the tack she will lie on as she breaks out, so far over that she may pay off on it
-        whatever is ordered; whether she surely will). She is canted as the stream has her now, by
-        so much more or less as it will run at `when_ut`. In a lee tide she casts as ordered; in one
-        from before her beam as she lies; and where it runs up in the wind's eye, either way."""
-        from freesail.world.sights import greenwich_time
+    def _may_cast_on(self, pos: Position, when_ut: datetime) -> tuple[str, ...]:
+        """The tacks she may pay off on whatever is ordered. At a short stay she lies between wind
+        and stream: the wind on her hull, and the stream on it by the square of their rates
+        (`PILOT_STREAM_HOLDS`), and she heads for the two together. So many points off the wind so
+        (`PILOT_CANTED_RAD`), she may go the way she lies; with the stream setting up in the wind's
+        eye, either way. (300 casts at 25 ports, 44 of them against the order, and 40 foretold; what
+        she lies at on a long cable foretells it worse: at Catania 21 degrees then, and 45 at a
+        short stay, and she was on the town's rocks.)"""
+        wind = getattr(self.world, "wind", None)
+        if wind is None or float(wind.speed) <= 0.0:
+            return ()
+        may: set[str] = set()
+        # when she breaks out, at the soonest and at the latest: a falling stream runs yet, and a
+        # rising one has made (Falmouth, twenty minutes short of the slack, and ashore)
+        for t in (when_ut, when_ut - timedelta(seconds=PILOT_WEIGH_AHEAD_S - PILOT_BREAKS_OUT_S)):
+            east, north = self._stream_at(pos, t)
+            holds = PILOT_STREAM_HOLDS * (math.hypot(east, north) / float(wind.speed)) ** 2
+            sets = units.wrap_pi(math.atan2(east, north) - float(wind.direction_from))
+            lies = math.atan2(holds * math.sin(sets), 1.0 - holds * math.cos(sets))
+            weather, lee = PILOT_CANTED_RAD
+            if abs(lies) >= (lee if abs(sets) >= 7.5 * units.POINT else weather):
+                may.add("starboard" if lies > 0.0 else "larboard")
+            if abs(sets) < weather and holds > 0.5:
+                may |= {"starboard", "larboard"}
+        return tuple(sorted(may))
 
+    def _room_all_round(self, pos: Position, tack: str, when_ut: datetime) -> bool:
+        """Whether she may be cast on `tack`, the other from his course by the wind: water for her
+        and no danger for `PILOT_ROUND_M` from ahead on that tack, round by the lee, to ahead on
+        the other. She stands on till her anchor is fished, and is then put about or worn."""
         wind = getattr(self.world, "wind", None)
         if wind is None:
-            return None, False
-        wind_from = float(wind.direction_from)
-        bow = units.wrap_pi(wind_from - float(self.world.ship.dyn.heading))
-        now_ut = greenwich_time(self.world)
-        nx, ny = self._stream_at(pos, now_ut)
-        soonest = now_ut + timedelta(seconds=PILOT_BREAKS_OUT_S)
-        # the more of the two: a falling stream runs yet when she breaks out (Falmouth, twenty
-        # minutes short of the slack, cast the wrong way and ashore)
-        wx, wy = max(
-            (self._stream_at(pos, t) for t in (min(soonest, when_ut), when_ut)),
-            key=lambda v: v[0] * nx + v[1] * ny,
+            return True
+        lee, tide = math.degrees(float(wind.direction_from)) + 180.0, self._tide_at(pos, when_ut)
+        over = self._over_her_anchor(pos)
+        return all(
+            self._ground_clear(over, destination(over, lee + 22.5 * k, PILOT_ROUND_M), tide)
+            for k in range(-5, 6)
         )
-        now = math.hypot(nx, ny)
-        if min(now, math.hypot(wx, wy)) < PILOT_NO_STREAM_MS:
-            return None, False
-        bow *= max(0.0, (wx * nx + wy * ny) / now**2)
-        off = abs(units.wrap_pi(math.atan2(wx, wy) - wind_from))
-        surely = off >= 3.0 * units.POINT
-        if off >= 7.5 * units.POINT or abs(bow) < (
-            PILOT_CANTED_RAD if surely else PILOT_CANTED_EYE_RAD
-        ):
-            return None, False
-        return "starboard" if bow > 0.0 else "larboard", surely
 
     def _room_to_cast(
         self, pos: Position, tack: str, on_it: bool, when_ut: datetime
@@ -2881,19 +2883,10 @@ class Dealings:
         wait = self.conn_wait or {}
         if wait.get("until") is not None or wait.get("said", True) is True:
             return
-        if self._serves(pos, when_ut):
-            kind = "her head"
-            wind = float(self.world.wind.direction_from)
-            bow = units.wrap_pi(wind - float(self.world.ship.dyn.heading))
-            side = "starboard" if bow > 0.0 else "larboard"
-            why = f"the stream has her lying with the wind on the {side} bow"
-            why += ", and she has no room to cast that way"
-            what = "wait for it to turn her head"
-        else:
-            foul = self._foul_leg(pos, when_ut)
-            why, flood = self._waiting_words(self.conn_i if foul is None else foul, when_ut)
-            at, what = self._waits_for(pos, when_ut, flood)
-            kind = "the wind" if at is None else "the hour"
+        foul = self._foul_leg(pos, when_ut)
+        why, flood = self._waiting_words(self.conn_i if foul is None else foul, when_ut)
+        at, what = self._waits_for(pos, when_ut, flood)
+        kind = "the wind" if at is None else "the hour"
         wait["words"] = f"{why}; we lie here and {what}"  # as he sees it at this look, if asked
         now = self.world.clock.tick
         looked = {"the wind", "the hour"}  # where the two turn about he is not heard every look

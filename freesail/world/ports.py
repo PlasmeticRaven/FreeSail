@@ -309,17 +309,14 @@ PILOT_CASTS = (units.CABLE, 240.0)
 PILOT_SHEDS_S = 180.0  # longer by so much for each metre a second of stream (Messina, 4 knots)
 PILOT_FILLS = (1.25 * units.CABLE, 180.0)
 PILOT_WEARS = (1.75 * units.CABLE, 360.0)
-# breaking out with the wind this far on one bow, the stream setting up before her beam, she casts
-# that way whatever is ordered (53 of 56 measured at four ports, and none of eight with less); and
-# the stream setting up in the wind's eye, with this much she may (judgement)
-PILOT_CANTED_RAD = 4.0 * units.POINT
-PILOT_CANTED_EYE_RAD = 2.75 * units.POINT
+# at a short stay she heads for the wind and the stream together, the stream counting by the square
+# of its rate to the wind's, so many times over (fitted to 300 casts at 25 ports: a knot of stream
+# is twice a wind of twelve); and so many points off the wind so, in a weather tide and in a lee
+# tide, she may cast as she lies, whatever is ordered
+PILOT_STREAM_HOLDS = 288.0
+PILOT_CANTED_RAD = (2.0 * units.POINT, 3.5 * units.POINT)
+PILOT_ROUND_M = 5.0 * units.CABLE  # clear all round by the lee, cast away from a course by the wind
 PILOT_BREAKS_OUT_S = 900  # his soonest from the word to weigh till the anchor is out of the ground
-PILOT_NO_STREAM_MS = units.knots_to_ms(0.1)  # less than this cants nobody (judgement)
-# she has swung to the stream when her head moves less than this, a degree and a half in the minute;
-# and after this long he does not wait for it (judgement)
-PILOT_SWUNG_RAD_S = units.deg_to_rad(1.5 / 60.0)
-PILOT_SWINGS_S = 900
 PILOT_STRIKES_M = 0.5  # with less than this under her he puts her about from a shoal (judgement)
 PILOT_OPEN_AHEAD_NM = 2.0  # the open water before her when he gives her up (judgement)
 PILOT_LOOKS_OUT_NM = 5.0  # how far along a way out he asks whether it is open (judgement)
