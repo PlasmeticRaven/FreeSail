@@ -1,0 +1,34 @@
+diff --git a/freesail/world/seats.py b/freesail/world/seats.py
+index b6fe3caf2..0fc1a9645 100644
+--- a/freesail/world/seats.py
++++ b/freesail/world/seats.py
+@@ -1185,6 +1185,7 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
+         )
+     seat["admitted"] = world.clock.tick
+     seat["samples_at"] = int(samples_at)
++    _at_the_hull_it_came_to(world, seat)
+     _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
+     return seat
+ 
+@@ -1262,6 +1263,13 @@ def attended_again(world: Any, key: str) -> None:
+     seat["looked"] = now
+ 
+ 
++def _at_the_hull_it_came_to(world: Any, seat: dict[str, Any]) -> None:
++    """The hull a seat's door has come to: the one followed now, where he has left her since (it
++    was admitted aboard his launch, and its seat looked for it aboard the ship)."""
++    if seat.get("hull") and _hull_id(world):
++        seat["hull"] = _hull_id(world)
++
++
+ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
+     """A replay gives the admission again (`core.replay`), as it was."""
+     key = str(entry.get("seat") or "")
+@@ -1269,6 +1277,7 @@ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
+     if seat is not None:
+         seat["admitted"] = world.clock.tick
+         seat["samples_at"] = int(entry.get("samples_at") or 0)
++        _at_the_hull_it_came_to(world, seat)
+         # the director's log as the play wrote it (package 138, its second pass: the
+         # admission's line was the door's alone, and a replay's log of the director lacked it)
+         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
