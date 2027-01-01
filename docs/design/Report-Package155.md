@@ -89,4 +89,15 @@ Nothing of the data is changed. What I found wanting or odd:
 
 ## 6. What ran
 
-The last of the focused tests are still running; what ran is written here when they are done.
+On the tree joined with the trunk at 5aa87095, Linux, with the machine's own Chromium; nothing skipped, nothing failed:
+
+| Files | Passed |
+|---|---|
+| The marks, the coast, the view's payload, the look that changes nothing, the checkpoint rulings | 85 |
+| The painter, the picture, the deck's places, the seaway, the scene | 155 |
+| The ship's view: the other `test_ship_gl` files | 193 |
+| The slow tests of six of these files (coast, payload, picture, window, painter, deck's places) | 14 |
+
+Before the trunk was merged, and not again since: the pins, the workflows, the chart, the pictures and the checkpoint, 115 passed. Lint and format clean.
+
+Not run: the whole suite; the slow tests of the `test_ship_gl` files and of the seaway (their fast ones ran); the pace tests; the browser plans; anything on Windows; the page in a player's own browser with a graphics card. The live page was not opened by hand: the pictures are the painter's, which draws by the same code, and the page's own hooks are reached by the browser tests above.
