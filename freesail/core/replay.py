@@ -966,19 +966,17 @@ def replay(
             return True
         return any((act.get(k) or {}).get("kind") == "agent.stopped" for k in ("note", "line"))
 
-    def give_before_the_look(hull: Any, name: str) -> None:
+    def give_before_the_look(hull: Any, name: str, why: str) -> None:
         # a station of a hull that is not the one followed, about to be looked at by the
         # minute's keeping of the seats (`acts.given_before_the_look`): its acts of this tick
-        # that are not of its release, given now, where the play had them (carried fault 658).
-        # ONLY WHERE THE STATION WAS RELEASED IN THIS SECOND: that is the look's own
-        # stand-down (or a release the look then read), and what came before it in the
-        # record came before the look. In any other second the station's acts may have come
-        # after the look (the captain aboard again in a whole minute's second, his officer
-        # woken by it), and given here they stood before lines they followed in the play
-        # (the officer's reader's should on 261b5c7b2).
+        # before its release, given now, where the play had them (carried fault 658). ONLY
+        # WHERE THE LOOK ITSELF STOOD IT DOWN IN THIS SECOND (the release carries `why`, the
+        # seat's budget spent): what stands before that release in the record came before
+        # the look. In any other second its acts of this tick may be what its door sent after
+        # the whole second, and are given between the ticks as they were.
         hid = acts_mod.hull_id_of(hull)
         due: list[int] = []
-        released = False
+        by_the_look = False
         k = j
         while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
             act = station_acts[k]
@@ -989,11 +987,11 @@ def replay(
                 and int(act.get("after_inputs") or 0) <= i
             ):
                 if _of_its_release(act):
-                    released = True
+                    by_the_look = bool(why) and why in json.dumps(act, ensure_ascii=False)
                     break
                 due.append(k)
             k += 1
-        if not released:
+        if not by_the_look:
             return
         for k in due:
             acts_mod.give(world, station_acts[k], driven_station, old_notes, k)

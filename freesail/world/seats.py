@@ -1437,7 +1437,7 @@ def enforce(world: Any) -> None:
             # (carried fault 658); nothing in play
             from freesail.core import acts
 
-            acts.given_before_the_look(on, h.station.name)
+            acts.given_before_the_look(on, h.station.name, budget_words(seat))
         here = h is not None and not h.agent.released and h.model_name == seat.get("model")
         if seat.get("admitted") is not None:
             # the time its station stood released since the last look is none of a session's
