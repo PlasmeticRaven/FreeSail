@@ -128,6 +128,7 @@ window.freesailHarbourWords = {
   "[data-set=\"doors.desktop.command\"]": "The command that starts Python on this machine.",
   "[data-set=\"doors.desktop.wait\"]": "How many seconds a tool of the desktop client waits for the game before it answers. Empty: 50. The app's chat cuts a call at 180 seconds; 150 is under it.",
   "[data-set=\"doors.codex.model\"]": "The exact model ID for a Codex session you start from Stations. FreeSail uses it for consent.",
+  "[data-set=\"doors.codex.director_seats\"]": "Off: only you start a session at this door. On: a director may start one for a seat it gives ('seat: ... via codex'), without asking you, within the scenario's grant: its seats at a time, its seats in the voyage, and the models it names. It is read at once: no restart is needed. (The variable FREESAIL_CODEX_SEATS=1, set where the server is started, turns them on as well, and is read only when the server starts.) Such a seat is given only to a model whose consent is on record.",
   "[data-set=\"doors.codex.executable\"]": "The path to the Codex CLI, if the harbour cannot find it on PATH.",
   "#t-claude-station": "A station the table above does not list, by its name as the game knows it: a session of your own Claude Code program is started to ask for it.",
   "#t-claude-ship": "For a station aboard another ship: her name or her id. Empty: your own ship.",
