@@ -370,3 +370,29 @@ def test_a_station_taken_again_is_given_its_last_word_again(tmp_path):
     assert u.direct(f"unseat: officer, {again}") == D.LAST_WORD_FIRST_WORDS
     assert not u.h.agent.released
     assert u.held().startswith(TOLD.replace("{reason}", again))
+
+
+def test_an_order_given_after_the_owner_ran_the_game_on_replays_held_where_it_was_said(tmp_path):
+    """A seated director's order is held; the owner runs a minute by hand in the wait; the
+    station then has its last word and the order is given, a minute after it was said. The save
+    says where it was said, and a replay holds it back there."""
+    u = Under(tmp_path)
+    w, driver = u.g.world, u.g.driver
+    seat_director(
+        w, Fake([reply("", call("world_order", text=ORDER))], loop=False, when_done=Reply())
+    )
+    for _ in range(6):
+        if u.desk._stand_downs:
+            break
+        driver.tick(EVERY)
+    said = w.clock.tick
+    assert len(u.desk._stand_downs) == 1 and not u.h.agent.released
+    driver.tick(60)
+    assert not u.h.agent.released
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released
+    (given,) = _after(w.inputs)
+    assert (given["tick"], given["said"]) == (said + 60, said)
+    driver.tick(120)
+    _the_play_again(w, u)
