@@ -345,6 +345,11 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     played = (getattr(world, "replayed_orders", None) or {}).get(
         (int(world.clock.tick), " ".join(str(body).split()))
     )
+    if int(n) <= 0 and played != "done":
+        # a number that is none of whole samples or hours ("half hours": carried fault 596):
+        # it was taken, held as a budget of 0, and its station stood down at the first look.
+        # A save that held such a seat in play replays as it was played.
+        raise _error(f"'{m.group('n')}' is no budget; say a number of samples or hours.")
     if played != "done":
         # a seat at the captain of a hull adversarial to a human (package 74, item 6; the
         # design's §6): refused in words before any consent record is read, as the desk's

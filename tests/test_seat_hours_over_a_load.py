@@ -169,3 +169,15 @@ def test_a_build_from_before_refuses_such_a_save_in_words(tmp_path, monkeypatch)
         replay.refuse_unknown(data)
     assert "It cannot be opened here" in " ".join(refused.value.report.words)
     replay.refuse_unknown(before)  # and a save with no such load in it is opened as before
+
+
+def test_a_number_of_hours_that_is_none_is_refused_in_words(tmp_path):
+    """Carried fault 596: `for half hours` was taken and held as a budget of 0 hours, and its
+    station was stood down at the first look, "the director's budget of 0 hours is spent"."""
+    g = Game(tmp_path)
+    _granted(g, WEIGHTS, seats=2)
+    e = g.world.world_order(f"seat: {WEIGHTS} as officer for half hours")
+    assert e.data["result"] == "refused" and "'half' is no budget" in e.text, e.text
+    assert not director_seats(g.world)
+    e = g.world.world_order(f"seat: {WEIGHTS} as officer for one hours")
+    assert e.data["result"] == "done" and director_seats(g.world)[KEY]["budget"] == 1
