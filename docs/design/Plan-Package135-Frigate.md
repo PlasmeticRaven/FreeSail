@@ -52,7 +52,7 @@ abaft; and the thirteenth it shows on the main is taken for a topgallant backsta
 passed through the lee shrouds. Now the cloth lies over them, and over the lee backstays and the
 top's fore edge, in one smooth bulge; its head stays on its yard and its clews where they are.
 Counted over eleven braces from square to the sharpest her file allows, both tacks, drawing and
-aback: as many as 91 of her shrouds and backstays went through her square sails before, and **none
+aback: as many as 92 of her shrouds and backstays went through her square sails before, and **none
 does now**. The yard keeps its whole swing (V-g53): where a yard braced right up bears on a lee
 backstay, the backstay goes round the yard, as in life, and the yard is not stopped.
 
