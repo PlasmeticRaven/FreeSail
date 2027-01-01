@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 03:48 UTC (Nothing new is asked of you in nudge 906 (the glass has no must so far from its second reader). NUDGE 905's three things stand: 559's successor widened before naming; NAME THE BOATS' FILES; P2 is yours. Nudge 904: the owner's word: fault 578 may be built and merged.) Nudge number: 906.
+Latest note: 2027-01-01, 08:31 UTC (NUDGE 961 ANSWERS YOUR 08:30: 613's cause and title taken as you give them; its mend 4495653aa named when the moved days' pins are laid, with two readers (the chart's reader; player B by play); the ship cast on one tack and ordered to weigh on the other: yes, after, and tell me its scene for a number; 565's successor 7db8ada75 named when green; the Windows pins' command to come. NUDGES 950 to 960 stand.) Nudge number: 961.

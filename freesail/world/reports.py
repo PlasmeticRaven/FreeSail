@@ -561,10 +561,12 @@ def _boats_report(world: Any, boat: Any, now: int) -> None:
                 ashore = []
             if not ashore:
                 continue
+            # on the beach before the town where the shore met her first (carried fault 585)
+            where = "beach" if (e.data or {}).get("beach") else "quay"
             root.record(
                 Severity.NOTABLE,
                 REPORT_BOAT,
-                f"The boat came in to the quay at {_port_name(root, port)}; the coxswain "
+                f"The boat came in to the {where} at {_port_name(root, port)}; the coxswain "
                 f"reports: {_ships_state(root)}.",
                 data={
                     "port": port,

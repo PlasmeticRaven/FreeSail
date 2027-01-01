@@ -1103,7 +1103,9 @@ STANDS = {
         None,
         _nothing,
         lambda w: w.ship.extra.setdefault("boats_stove", []).append(B.errands_boat(w.ship).id),
-        "Could not veer the long-boat astern: the long-boat is stove by a shot; she would fill.",
+        # (old: "the long-boat", twice: the boat her works move is the one `go to the boat` mans
+        # since package 151's one boat under one name, the brig's jolly boat)
+        "Could not veer the jolly boat astern: the jolly boat is stove by a shot; she would fill.",
         "hoists out and tows a boat stove",
     ),
     ("hoist_in_boat", "the boat lost"): (
@@ -1111,8 +1113,9 @@ STANDS = {
         None,
         lambda w, s: B.put_in_tow(w.ship),
         lambda w: B.lose_boat(w, w.own, "stove", "stove by a shot as she towed astern"),
-        "Could not hoist the long-boat in: the long-boat is lost: stove on the 12th; a new one is "
-        "the yard's.",
+        # (old: "the long-boat", twice; as above)
+        "Could not hoist the jolly boat in: the jolly boat is lost: stove on the 12th; a new one "
+        "is the yard's.",
         "hoists in a boat lost",
     ),
 }

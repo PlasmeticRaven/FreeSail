@@ -1258,9 +1258,15 @@ def has_her(world: Any, boat: Any, person: Any) -> bool:
 
 def home_from_the_boat(world: Any, boat: Any, person: Any) -> str:
     """The word that takes a man in a manned boat home, for a refusal that must name it."""
-    from freesail.world.boats import ship_of
 
-    ship = ship_of(_game(world), boat)
+    ship = _her_ship(world, boat)
+    late = late_ship(world, boat)[1]
+    if ship is None and late:
+        return (
+            f"The {late} is gone, and no word takes you home to her: 'come alongside the "
+            "<ship>' puts you aboard a ship in sight, and 'pull for the quay' takes her to a "
+            "shore within a boat's pull."
+        )
     if has_her(world, boat, person):
         return f"'come aboard' takes you back to the {bare_name(ship)}."
     who = boat_commander(world, boat) or "her coxswain"
@@ -1727,16 +1733,80 @@ def in_the_boat_words(world: Any, boat: Any, person: Any, commands: bool) -> str
     return f"in {hull_name(boat)}, in her coxswain's charge"
 
 
-def boat_commander(world: Any, boat: Any) -> str:
-    """The name of the man who commands a manned boat (`BoatState.commander`, written by
-    `settle_boat`), "" where nobody of her ship's who gives orders is in her."""
+def record_of(world: Any, boat: Any) -> Any:
+    """THE ONE DOOR TO THE RECORD OF A MANNED BOAT (carried fault 584): her ship's record of her
+    while she has a ship (`Dealings.boat`, which names her hull), and her own after, which went
+    with her when her ship ended (`boat_without_her_ship`). None for a hull with neither. Who
+    commands her, and whatever else is asked of her record, is asked here: a record for each boat
+    (the page's A1) changes what stands behind this door and not its readers."""
+    own = getattr(boat, "__dict__", {}).get("own_record")
+    if own is not None:
+        return own
+    state = getattr(getattr(_her_ship(world, boat), "dealings", None), "boat", None)
+    if state is not None and str(getattr(state, "hull", "") or "") == str(getattr(boat, "id", "")):
+        return state
+    return None
+
+
+def _her_ship(world: Any, boat: Any) -> Any:
+    """The hull of the ship a manned boat is of; None once her ship has ended and her record is
+    her own (from the moment of the ending, a tick before the ship's hull leaves the world)."""
     from freesail.world.boats import ship_of
 
-    ship = ship_of(_game(world), boat)
+    if getattr(boat, "__dict__", {}).get("own_record") is not None:
+        return None
+    return ship_of(_game(world), boat)
+
+
+def late_ship(world: Any, boat: Any) -> tuple[str, str]:
+    """The id and the name of the ship a boat was of, who is on the sea no more; ("", "") for a
+    boat whose ship swims, and for a hull that was never a ship's boat."""
+    kept = getattr(boat, "__dict__", {})
+    sid = str(kept.get("boat_of") or "")
+    if not sid or kept.get("own_record") is None:
+        return "", ""
+    return sid, str(kept.get("late") or "ship")
+
+
+def boat_commander(world: Any, boat: Any) -> str:
+    """The name of the man who commands a manned boat (`BoatState.commander`, written by
+    `settle_boat`), "" where nobody in her who gives orders has her."""
+    return str(getattr(record_of(world, boat), "commander", "") or "")
+
+
+def boat_without_her_ship(world: Any, ship: Any, her: str, sank: bool) -> None:
+    """A SHIP ENDS WITH HER BOAT MANNED AND AWAY (carried fault 584; the owner's first check,
+    "if a player or station ends up aboard a boat from being sunk, can they actually control
+    that boat?"). Her record of the boat goes with the boat (`record_of`); who has her is
+    settled among all in her; and the boat's deck is told, once: that the ship is gone, which
+    boat this is, who is in her, who has her, and what serves from here."""
+    from freesail.core.events import Severity
+
+    game = _game(world)
     state = getattr(getattr(ship, "dealings", None), "boat", None)
-    if state is None or str(getattr(state, "hull", "") or "") != str(getattr(boat, "id", "")):
-        return ""
-    return str(getattr(state, "commander", "") or "")
+    boat = (getattr(game, "hulls", None) or {}).get(str(getattr(state, "hull", "") or ""))
+    registry = getattr(game, "registry", None)
+    if boat is None or registry is None or not is_boat_hull(boat):
+        return
+    boat.__dict__["own_record"] = state
+    boat.__dict__["late"] = her
+    gone = "has gone down" if sank else "is gone from these waters"
+    inside = [p for p in registry.aboard(str(boat.id)) if not getattr(p, "dead", False)]
+    who = [p.name for p in inside if str(getattr(p, "home", "") or "") != str(boat.id)]
+    with_whom = f"; in her: {', '.join(who)}" if who else ""
+    was = str(getattr(state, "commander", "") or "")
+    state.commander = ""  # settled anew among all in her, and said here
+    settle_boat(world, boat)
+    has = str(getattr(state, "commander", "") or "")
+    hers = f"{has} has her" if has else "she is in her coxswain's charge"
+    boat.record(
+        Severity.URGENT,
+        "boat.ship_gone",
+        f"The {her} {gone}. This is {hull_name(boat)}, a boat of no ship now{with_whom}; {hers}. "
+        "'pull for' a sail, a point or the quay; 'come alongside the <ship>' puts her people "
+        "aboard a ship in sight.",
+        data={"ship": str(getattr(ship, "id", "")), "sank": sank, "was": was, "commander": has},
+    )
 
 
 def _game(world: Any) -> Any:
@@ -1772,9 +1842,10 @@ def commanding_station(hull: Any, person: Any, policy: Any = None, home_station:
 
 def _of_her_ship(world: Any, boat: Any, person: Any) -> bool:
     """Whether a man is of the company of the ship a manned boat belongs to."""
-    from freesail.world.boats import ship_of
 
-    ship = ship_of(_game(world), boat)
+    ship = _her_ship(world, boat)
+    if ship is None and late_ship(world, boat)[0]:
+        return True  # her ship gone, whoever is in her is of the boat (carried fault 584)
     return ship is not None and str(getattr(person, "home", "") or "") == str(ship.id)
 
 
@@ -1796,15 +1867,21 @@ def settle_boat(world: Any, boat: Any) -> None:
     at a station, and the player's own person at the prompt), the senior by their ship's muster has
     her: his station in her is her commander's (`commanding_station`). Every other held station in
     her, a junior of her ship or a man of another, is carried: a visitor's, told whose she is.
-    Written in her ship's `BoatState.commander`, and said in the boat's log when it changes."""
+    Written in her record's `BoatState.commander` (`record_of`), and said in the boat's log when
+    it changes. HER SHIP GONE (carried fault 584), whoever in her gives orders may have her: her
+    late ship's people first, then the others."""
     from freesail.core.events import Severity
     from freesail.world import knowledge
-    from freesail.world.boats import ship_of
 
     game = _game(world)
-    ship = ship_of(game, boat)
+    ship = _her_ship(world, boat)
     registry = getattr(game, "registry", None)
-    if ship is None or registry is None or str(boat.id) not in (getattr(game, "hulls", None) or {}):
+    late = late_ship(world, boat)[0]
+    if (
+        (ship is None and not late)
+        or registry is None
+        or str(boat.id) not in (getattr(game, "hulls", None) or {})
+    ):
         return
     inside = [p for p in registry.aboard(str(boat.id)) if not getattr(p, "dead", False)]
     seats = {}
@@ -1816,11 +1893,18 @@ def settle_boat(world: Any, boat: Any) -> None:
         player = knowledge.the_player(game)
     except Exception:  # noqa: BLE001  (a world whose people cannot be read)
         player = None
-    company = list(registry.company(str(ship.id)))
+    of = str(ship.id) if ship is not None else late
+    company = list(registry.company(of))
+    if ship is None:
+        # HER SHIP IS GONE (carried fault 584; the owner's first check): whoever in her gives
+        # orders may have her, her late ship's people first by their muster, then the others
+        # as the world lists them; before her coxswain, who has her where nobody does
+        company += [p for p in registry.persons() if not any(p is q for q in company)]
     hers = [
         p
         for p in inside
-        if str(getattr(p, "home", "") or "") == str(ship.id) and (id(p) in seats or p is player)
+        if (ship is None or str(getattr(p, "home", "") or "") == of)
+        and (id(p) in seats or p is player)
     ]
 
     def seniority(p: Any) -> int:
@@ -1849,8 +1933,8 @@ def settle_boat(world: Any, boat: Any) -> None:
         seat.station = seat.agent.station = station  # the same name: her `agents` hold it still
         if hasattr(seat, "_told"):
             seat._told = None  # his next sample says the station as it is now
-    state = getattr(getattr(ship, "dealings", None), "boat", None)
-    if state is None or str(getattr(state, "hull", "") or "") != str(boat.id):
+    state = record_of(world, boat)
+    if state is None:
         return
     name = str(getattr(commander, "name", "") or "")
     was = str(getattr(state, "commander", "") or "")
@@ -2475,6 +2559,8 @@ def where_am_i(world: Any, person: Any) -> str:
         for_words = ""
         if mark.get("fast"):
             for_words = f", made fast alongside {mark.get('name') or 'the ship'}"
+        elif mark.get("landed"):
+            for_words = ", on the beach" if mark.get("beach") else ", at the quay"
         elif mark.get("alongside"):
             # her own ship, or another as her people name her (the lead's nudge 290)
             # (a mark of an older save has no name for her: the ship)
