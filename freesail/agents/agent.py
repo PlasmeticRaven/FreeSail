@@ -313,7 +313,9 @@ def there(harness: Any) -> Any:
     second seat refused as held; the player's own seat refused where a model came later; the
     owner in a boat kept in the ship). Kept here, beside the stations' names, so that the
     world's modules ask it without reaching into the harness or the seats."""
-    return None if harness is None or getattr(harness, "awaited", False) else harness
+    # (`is True`: a harness says so itself, by its own property; a stand-in at a station that
+    # answers every question with something is there)
+    return None if harness is None or getattr(harness, "awaited", False) is True else harness
 
 
 def holds_now(harness: Any) -> bool:
