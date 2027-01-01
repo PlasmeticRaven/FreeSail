@@ -14,21 +14,34 @@ An enemy's frigate three cables off, a second ship at two miles and a half, a sp
 
 ## 2. The distance among the exact words
 
-**It is a gain, by count.** An enemy's frigate closing at eight knots and a friend's frigate within 14 degrees of her, 260 places between three cables and two miles. The order is given in the lookout's whole line for the enemy. In 77 of the 260 the two are said apart:
+**This count replaces the one in my early word (25 in 77, never, 7), which was wrong.** The lookout looks about him once a minute, and I had moved the ships every second, so what I called 260 places was some twenty sightings. Here each place has its own look, and real time passes after it.
 
-| The order, and how old the words | Trunk: enemy / friend / refused | 2207fc8e: enemy / friend / refused |
-|---|---|---|
-| `engage`, just read, or a minute old | 52 / 25 / 0 | **77 / 0 / 0** |
-| `engage`, three minutes old | 42 / 25 / 10 | 60 / 7 / 10 |
-| chase, just read, or a minute old | 56 / 21 / 0 | **77 / 0 / 0** |
-| chase, three minutes old | 48 / 19 / 10 | 62 / 5 / 10 |
+300 places: an enemy's frigate closing at eight knots, a friend's frigate within 14 degrees of her and keeping her place from us, both between three cables and two miles. The order is `engage`, in the lookout's whole line for the enemy. **How often it goes to the FRIEND:**
 
-**Can it still lay guns or a chase on a friend?** Yes, in two ways:
+| How old the words are | Trunk | 2607bf20 | 2207fc8e |
+|---|---|---|---|
+| The two said apart (281 places): just read | 103 | 30 | **0** |
+| a minute | 92 | 30 | **12** |
+| two minutes | 81 | 35 | **23** |
+| three minutes | 99 | 62 | **50** |
+| five minutes | 123 | 107 | 101 |
+| The two said ALIKE (19 places): just read | 9 | 9 | 9 |
+| a minute | 9 | 9 | 14 |
+| two minutes | 4 | 4 | **17** |
+| three minutes | 5 | 5 | 16 |
+| five minutes | 13 | 13 | 18 |
 
-- **With old words, and here the trunk is right where this is wrong.** The enemy is said "distant a mile" and closes; three minutes later she is "nine cables" and a friend of her kind is the one at "a mile". `engage` and the chase go to the friend; the trunk took the enemy. I do not call it a must: words three minutes old, and over the whole count it is wrong 7 times to the trunk's 25. Saying "the French frigate" took the enemy every time.
-- **Where the lookout's lines for the two are the same**, with any words. See the should.
+The chase goes the same way: said apart, 70 on the trunk and 0 here in words just read, and 51 and 4 at a minute. Nothing answers, and the order is refused, equally often on all three: 22 places at two minutes, 35 at three, 58 at five.
 
-Where nothing in sight fits the words, the order is refused: "Nothing in sight answers to ...".
+**So, to your question, can it lay guns or a chase on a friend?** Yes.
+
+- **Taken together it is a gain at every age:** of the 300 places, 112 to 9 in words just read, 101 to 26 at a minute, 85 to 40 at two, 136 to 119 at five.
+- **But where the two are said alike and she has since closed, it is WORSE than the trunk.** The enemy no longer fits the distance said and the friend still does, so the rule picks the friend; the trunk took the nearer, who is the enemy. 19 places of 300.
+- The same happens less often to two said apart: the enemy, "distant a mile", is at nine cables three minutes later, and a friend is now the one at "a mile". I saw both `engage` and the chase go to the friend there, and the trunk take the enemy. "The French frigate" took the enemy every time.
+
+I do not call it a must, for the gain is some times the loss on the same road, and words just read are never wrong where the two can be told apart. Weigh that yourself: this is the nearest thing to one I found.
+
+Where nothing in sight fits the words, the order says so: "Nothing in sight answers to ...".
 
 ## 3. The seven changed cases
 
@@ -59,9 +72,10 @@ Plants, on `test_sail_by_name.py`, `test_sail_keys_pairs.py` and the two cases o
 
 The farther of two can now be reached by her key where the trunk refused. I asked the door a seated model's order goes through; no model was seated.
 
-## Should, the same on the trunk, and worth a number
+## Should, and worth a number soon
 
-- **Two alike in every word, and nobody is asked.** An enemy's frigate and a friend's, the lookout's line the same for both: `engage` in that line went to the friend 10 times in 10, her British colours flying. The chase went to the friend 3 times in 10. The keys' door already refuses such an order ("Two sail in sight answer to ..."); the typed order does not. Passing over a ship whose friendly colours are made out, or asking, would end it, and so would a reply that says her quarter and colours.
+- **An order given of an enemy may go to a ship whose friendly colours the lookout has made out, and nobody is asked.** In words just read, where the two are said alike, 9 times in 19 on every tree; in older words, as the table shows. The friend's British ensign was in the lookout's own line. For `engage`, `chase` and the boarders, passing over a ship made out a friend while another answers, or asking, would end it. The keys' door already refuses two alike ("Two sail in sight answer to ..."); the typed order does not.
+- `engage`'s reply could say her quarter and colours, so that a wrong mark is seen before the guns speak.
 
 ## Tests
 
