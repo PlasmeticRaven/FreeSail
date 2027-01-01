@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-01, 01:43 UTC (Nothing new is asked of you in nudge 875 (package 154's step 1 is passed by both readers; fault 568, a pinned fog gone when the captain is in the boat, is numbered: if your viewer's trial in a boat meets it, that is what it is). Nudges 872 and 873 stand.) Nudge number: 875.
+Latest note: 2027-01-01, 01:51 UTC (NUDGE 876 IS TO YOU: BUILD BOTH: the boat in the viewer (first the rule lifted so that a manned boat is drawn and followed, then her oars, thwarts, staff, mast foot and standpoint), and a hull for every boat by your tool (after 565 and 559 are named; the five existing files unchanged; the pinned days with a tow measured before naming). Fault 565: name a93d3c584 when its run ends.) Nudge number: 876.

@@ -604,7 +604,7 @@
 | 565 | where the lookout's words for two sail are alike, `engage` takes one and asks nobody: our own consort ten times in ten | OPEN | the ships session (above the glass's successor) | 8b |  | entry says (numbered by the lead, 1 January; the play reader, on both trees) |
 | 566 | Lisbon's pilot's track holds 3.1 m at the datum and dries a cable to one side | OPEN | the chart session | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, by the chart's figures) |
 | 567 | a rules captain told "Land close ahead!" shapes the same course again and stands on | OPEN | package 134 (after 500) | 8b |  | entry says (numbered by the lead, 1 January; package 134's builder, on the trunk) |
-| 568 | a scenario's pinned fog is gone when the captain goes into the boat, and for every far captain with it | OPEN | package 154 if in its lines, else to place | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on both trees) |
+| 568 | a scenario's pinned fog is gone when the captain goes into the boat, and for every far captain with it | OPEN | package 154 (apart, above the trunk) | 8b |  | entry says (numbered by the lead, 1 January; standard-cases player B, on both trees) |
 
 ## List 1: open, with nobody
 
