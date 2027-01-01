@@ -1800,6 +1800,11 @@ def _rebind(world: World, _seen: set[int] | None = None) -> None:
         # a crewed vessel's own World (package 43): rebound as the parent is
         if getattr(v, "crew", None) is not None:
             _rebind(v.crew, seen)
+    # and the hull that is no vessel's (carried fault 616): an observer's eye, which the names above
+    # do not read where another was followed at the save; she had no chart, and the game stopped
+    # with an error the minute after she was let go
+    for hull in list((getattr(world, "hulls", None) or {}).values()) if is_world else []:
+        _rebind(hull, seen)
     if world.agents:
         # a station loaded from its checkpoint has played its transcript already: it gets
         # a spent `Playback`, as a replayed one has once its replies are given, so that the
