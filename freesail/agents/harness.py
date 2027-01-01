@@ -417,6 +417,9 @@ WELFARE_UNATTENDED_REAL_S = 600
 # game still, in which her rules' captain was not told, and did her business
 WITH_THE_SHIP = "with the ship"
 HER_CAPTAIN_TOLD = "her rules' captain told"
+# and where he is seated again while he visits another ship: that she is his again as he comes home
+# (carried fault 426). One seated so before it carries `WITH_THE_SHIP`, which gave him nothing there
+HIS_AS_HE_COMES_HOME = "with the ship, as he comes home"
 # What the act of any other station seated again carries (package 152, 31 December 2026): that the
 # line says the deck is gone, or that its model has again what it held as the game was closed. An
 # act with neither is of a game from before, and its line is as it was
@@ -3850,6 +3853,7 @@ class Harness:
         written now; or `HER_CAPTAIN_TOLD`, of a game played before that, whose captain seated
         again had her only from his first order. An entry with neither is of an older game, in
         which her rules' captain was not told that he was there and went on as if nobody were.
+        Of one seated again on a visit, `HIS_AS_HE_COMES_HOME` (carried fault 426).
         Each is replayed as it was played. At any other station it carries `GONE_SAID` or
         `AS_IT_HELD`; and "stand_down" how the station was let go where no model chose it
         (`agent.LINE_LOST` and its fellows), which is the log's words for it."""
@@ -3887,9 +3891,10 @@ class Harness:
             return self._reseat_now(
                 reason,
                 by,
-                told=note in (WITH_THE_SHIP, HER_CAPTAIN_TOLD),
-                ship=note == WITH_THE_SHIP,
-                said=note in (GONE_SAID, AS_IT_HELD, WITH_THE_SHIP),
+                told=note in (WITH_THE_SHIP, HER_CAPTAIN_TOLD, HIS_AS_HE_COMES_HOME),
+                ship=note in (WITH_THE_SHIP, HIS_AS_HE_COMES_HOME),
+                said=note in (GONE_SAID, AS_IT_HELD, WITH_THE_SHIP, HIS_AS_HE_COMES_HOME),
+                away=note == HIS_AS_HE_COMES_HOME,
                 as_it_held=note == AS_IT_HELD,
             )
         if act == "asked":
@@ -4763,7 +4768,9 @@ class Harness:
 
         captains = not self.conversation and own_post(self)[1].name == CAPTAIN
         kept = AS_IT_HELD if self._has_again(identity) and not afresh else GONE_SAID
-        self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else kept)
+        if captains:
+            kept = WITH_THE_SHIP if self._is_captains else HIS_AS_HE_COMES_HOME
+        self.door_act("reseat", identity, door, note=kept)
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
@@ -4824,6 +4831,7 @@ class Harness:
         ship: bool = False,
         said: bool = False,
         as_it_held: bool = False,
+        away: bool = False,
     ) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
@@ -4943,6 +4951,10 @@ class Harness:
         )
         if ship and self._is_captains:  # (home, and not still a visitor aboard another)
             self._has_the_ship()
+        elif away:
+            # her deck is his as it was before he was let go here: he can order nothing of her from
+            # another ship, and has her as he comes home, and not from his first order there
+            a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         # her rules' captain is told that his station is held again, as at the first seating: he
