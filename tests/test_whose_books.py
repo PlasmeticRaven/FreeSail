@@ -347,3 +347,57 @@ def test_the_hands_in_her_boat_when_she_founders_come_aboard_us_and_are_said():
         and "alongside: twelve hands of hers come into our watches, on her books." in told[0]
     ), told
     assert "The Juno has gone down behind them." in told[0]
+
+
+def _founder(w, juno) -> None:
+    jid = str(juno.id)
+    with w.as_hull(juno):
+        juno.water._founder(juno.water.state, w.clock.tick)  # (her end by the test's hand)
+    for _ in range(40):
+        if jid not in w.hulls:
+            return
+        w.run(10)
+    raise AssertionError("she never went")
+
+
+def test_our_man_in_her_boat_when_she_founders_comes_aboard_with_hers():
+    """Player A's should at 7db3ffae2: OUR lieutenant in her boat when she founders stayed "in
+    the boat" for good, with no line and no order to reach him, where one of hers beside him
+    came aboard. Whoever her boat has comes aboard the ship she was pulling for."""
+    w, juno, _ships, _belong = _two()
+    ours = w.players.stations.holder("officer of the watch")
+    with w.as_hull(juno):
+        sent = w.submit(f"send the boat to the Amazon with the gunner for {ours.name}")
+    assert sent.kind != "order.rejected", sent.text
+    for _ in range(200):
+        if ours.where == "boat" and ours.hull is None:
+            break
+        w.run(10)
+    assert ours.where == "boat" and ours.hull is None, (ours.where, ours.hull)
+    _founder(w, juno)
+    assert str(ours.hull) == str(w.players.id) and ours.aboard
+    told = said(w.players, "person.off_her_boat")
+    # (her gunner she had put aboard us on the way out: he is a visitor here already)
+    assert len(told) == 1 and f"{ours.name}, {ours.role}, comes aboard" in told[0], told
+    assert "on the quarterdeck" in w.submit(f"where is {ours.name}").text
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "send the boat to the Juno for Mr Pope",
+        "send the boat to the Juno with ten hands",
+        "send the boat to the other frigate with Mr Pearce",
+    ],
+)
+def test_a_boat_sent_to_a_ship_that_is_not_there_is_refused_and_never_goes_to_the_quay(words):
+    """Players A and B: after the Juno was gone `send the boat to the Juno for <name>` was
+    taken, and the launch went to the quay at Falmouth "for the prices"."""
+    w, juno, _ships, _belong = _two()
+    _founder(w, juno)
+    w.run(600)
+    refused = w.submit(words)
+    assert refused.kind == "order.rejected", refused.text
+    assert "the boat is not sent" in refused.text, refused.text
+    w.run(120)
+    assert not w.dealings.boat.away

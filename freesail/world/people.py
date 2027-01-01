@@ -899,13 +899,19 @@ class People:
         if state is None or not state.away or state.errand != "to_ship":
             return
         target = hull_of(world, state.to_hull)
+        # whoever her boat has, hers or another ship's man carried in her (player A's should
+        # at 7db3ffae2: our lieutenant in her boat stayed "in the boat" for good while her
+        # gunner beside him came aboard): by the boat's own list, his id and his ship
+        aboard = set(state.each("people"))
         in_her = [
             p
-            for p in self.people
-            if p.home == self.hull_id
-            and p.hull is None
+            for p in self.registry.persons()
+            if p.hull is None
             and p.where == "boat"
             and not getattr(p, "dead", False)
+            and (
+                (p.id, str(p.home)) in aboard or ((p.id, None) in aboard and p.home == self.hull_id)
+            )
         ]
         # THE HANDS IN HER, the same (player A's should on (6) and (7) together: twelve hands
         # on loan to us in her boat vanished without a line where named people came aboard):
