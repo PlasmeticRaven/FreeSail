@@ -421,3 +421,40 @@ def test_the_boat_lost_is_named_and_not_the_one_asked_for():
         "The launch is lost: swamped on the" in told.text and "nobody mans the jolly" in told.text
     )
     assert "The jolly boat is lost" not in told.text
+
+
+@pytest.mark.parametrize("ship", ["afloat", "going down"])
+def test_alongside_a_friend_in_such_a_sea_her_people_go_aboard_with_him(ship):
+    """The play reader's must on 2830b4666: told "Another ship has her people aboard", the captain
+    went alongside the Harpy and aboard her, and his coxswain and oarsmen lay on their oars beside
+    her till they were swamped, and were struck from the books."""
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    own = w.own
+    w.submit("go to the boat")
+    boat, captain = w.own, own.people.captain
+    assert boat is not own
+    books = len(own.health.crew.sailors)
+    _sea(w, "very heavy")
+    if ship == "going down":
+        own.water.state.tons = 1.2 * own.water.founder_t()
+    w.run(MIN)
+    assert ("Another ship has her people aboard" in _said(boat)[0]) == (ship == "going down")
+    told = w.submit("come alongside the Harpy")
+    assert told.kind != "order.rejected", told.text
+    w.run((B.LIVES_MIN + 4) * MIN)
+    assert w.own is harpy and not captain.dead and boat.id not in w.hulls
+    (line,) = _said(harpy, "boat.lost")
+    assert "cast adrift alongside the Harpy, in more sea than she can live in" in line
+    assert line.endswith("Her coxswain and oarsmen are aboard the Harpy.")
+    assert not _said(own, "boat.crew_lost") and len(own.health.crew.sailors) == books
+    assert own.dealings.boat.lost == "cast adrift"
+
+
+def test_the_directors_boat_is_asked_of_the_sea_as_every_boat_is():
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('person: make "Mr Veale", a gentleman, 30, of Falmouth; comes aboard')
+    _sea(w, "very heavy")
+    said = w.world_order('person: "Mr Veale" goes aboard the Harpy by the boat').text
+    assert "very heavy sea" in said and not w.own.dealings.boat.away, said
+    assert harpy.dealings is not None

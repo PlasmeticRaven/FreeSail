@@ -3397,8 +3397,7 @@ class Dealings:
         her = _named(world, target, said)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
-        if not by_the_director:
-            refuse_the_sea(world, world.own, boat, errand=True)
+        refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
         if nm > BOAT_BETWEEN_NM and not by_the_director:
