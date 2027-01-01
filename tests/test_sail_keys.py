@@ -224,10 +224,13 @@ def test_a_sail_lost_and_raised_again_comes_with_a_new_key():
     assert w.lookout.made_out(v.id) is None  # lost
     lost = next(e for e in reversed(w.log) if e.kind == "lookout.sail_lost")
     assert sail_keys.served(w, lost.data, lost.tick)["id"] == first
+    # what is seen of her after that, her light by night, is not known for that sail (588)
+    after = sail_keys.key_of(w, v.id)
+    assert after != first
     v.position = near
     w.run(120)
     again = sail_keys.key_of(w, v.id)
-    assert w.lookout.made_out(v.id) is not None and again != first
+    assert w.lookout.made_out(v.id) is not None and again not in (first, after)
     w.run(120)
     assert sail_keys.key_of(w, v.id) == again
 
