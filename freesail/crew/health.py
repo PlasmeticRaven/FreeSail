@@ -348,26 +348,41 @@ class Health:
         if st is not None:
             st.persons_told[person.id] = "hit"
 
+    def lost_at_sea(self, sailors: list[Sailor], words: str) -> None:
+        """Men lost with a boat, on the books of this ship: each marked as a man killed is, and
+        struck off at once, for there is no body to bury."""
+        crew = self.crew
+        if crew is None or not sailors:
+            return
+        gone = {s.id for s in sailors}
+        for s in sailors:
+            s.hurt, s.wound, s.fit, s.at = "killed", "", False, None
+            s.hurt_how, s.hurt_until = f"{DROWNED}{words}", None
+            s.hurt_tick = int(self.world.clock.tick)
+        crew.sailors[:] = [s for s in crew.sailors if s.id not in gone]
+        crew.dead = [*(getattr(crew, "dead", None) or []), *sailors]
+        crew.reindex()
+
     def drowned(self, person: Any, words: str) -> None:
         """One of this ship's persons lost with a boat (carried fault 222's successor): a death as
-        any is, by the one road they all take, `_station_killed`, and his sailor marked as a man
-        killed is. The sea drowned people by a road of its own, which told no holder, stood no
-        station down and passed no command (the play reader, 1 January 2027)."""
-        crew, sid = self.crew, getattr(person, "sailor_id", None)
-        sailor = crew.by_id.get(sid) if crew is not None and sid else None
-        if sailor is None:
-            sailor = Sailor("", person.name, None, None, None, 0.0, 0.0)  # type: ignore[arg-type]
-        sailor.hurt, sailor.wound, sailor.fit, sailor.at = "killed", "", False, None
-        sailor.hurt_how, sailor.hurt_until = f"{DROWNED}{words}", None
-        sailor.hurt_tick = int(self.world.clock.tick)
-        self._station_killed(person, sailor)
+        any is, by the one road they all take, `_station_killed`, and his row on the books struck
+        off (`lost_at_sea`). The sea drowned people by a road of its own, which told no holder,
+        stood no station down and passed no command (the play reader, 1 January 2027)."""
+        row = self.crew.by_id.get(getattr(person, "sailor_id", None) or "") if self.crew else None
+        self._station_killed(
+            person,
+            row or Sailor("", person.name, None, None, None, 0.0, 0.0),  # type: ignore[arg-type]
+            f"{DROWNED}{words}",
+        )
+        if row is not None:
+            self.lost_at_sea([row], words)
 
-    def _station_killed(self, person: Any, sailor: Sailor) -> None:
+    def _station_killed(self, person: Any, sailor: Sailor, how: str = "") -> None:
         """A holder killed ends his station as a death does (spec M7 §16a): the model told
         in words, the journal written, the station stood down with the reason; the
         player's seat released the same way; the deck passes by the bill."""
         world = self.world
-        how = sailor.hurt_how or "a shot"
+        how = how or sailor.hurt_how or "a shot"
         keeper = getattr(world, "needs", None)
         stationed, holder = keeper.holder_of(person) if keeper is not None else (False, None)
         was_captain = self._is_captain(person)

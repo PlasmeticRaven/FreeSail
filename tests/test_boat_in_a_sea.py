@@ -7,6 +7,7 @@ by hand; here the sea does it.
 
 from __future__ import annotations
 
+import io
 from dataclasses import replace
 
 import pytest
@@ -208,8 +209,18 @@ def test_a_captain_lost_with_the_boat_is_dead_as_one_killed_on_deck_is(how, seat
     passes = [t for k, t in said if k == "ship.command_passes"]
     assert passes == ["Mr Pearce, first lieutenant, takes the command."]
     assert ship.people.captain.role == "first lieutenant"
-    sailor = ship.health.crew.by_id[captain.sailor_id]
-    assert sailor.hurt == "killed" and not sailor.fit  # as the books have a man killed
+    # the books: a man killed on deck is on them till he is buried; those lost with the boat,
+    # the captain and the launch's eleven, are struck off at once, for there is nobody to bury
+    crew = ship.health.crew
+    on_books = [s for s in crew.sailors if s.hurt == "killed"]
+    rows = on_books if how == "on deck" else crew.dead
+    assert captain.sailor_id in [s.id for s in rows] and not any(s.fit for s in rows)
+    assert (len(crew.sailors), len(crew.dead)) == ((264, 0) if how == "on deck" else (252, 12))
+    lost = [t for k, t in said if k == "boat.crew_lost"]
+    assert len(lost) == (how != "on deck") and all(t.count(",") == 11 for t in lost), lost
+    ship.submit("bury the dead")
+    buried = [e.text for e in ship.log if e.kind == "crew.buried"]
+    assert bool(buried) == (how == "on deck"), buried
     if seated:
         assert holder.agent.released
         # said where the station was held: the ship's log, or the boat's
@@ -338,3 +349,75 @@ def test_the_sea_is_read_in_the_boat_that_is_in_it():
     aboard = w.submit("the sea").text
     assert w.submit("go to the boat").kind == "person.aboard"
     assert w.submit("the sea").text == aboard and "no sea" not in aboard
+
+
+@pytest.mark.parametrize("door", ["the page", "the console"])
+def test_the_player_lost_with_the_boat_is_told_that_it_is_he(door):
+    """The page's last word was "her people lost into the water": the line that named him, and who
+    had the ship after him, were said in her log in the tick before the page looked at it."""
+    from freesail.ui.console import Console
+    from freesail.ui.server import Driver
+
+    w, _ship = _falmouth()
+    seen: list[str] = []
+    out = io.StringIO()
+    if door == "the page":
+        at = Driver(w)
+        at.add_listener(lambda m: seen.append(str((m.get("event") or {}).get("text", ""))))
+        order, sail = at.submit, at._run_ticks
+    else:
+        at = Console(w, out=out)
+        order, sail = at.handle_line, at._run
+    order("go to the launch")
+    _sea(w, "very heavy")
+    while w.clock.tick < 840 + (B.LIVES_MIN + 2) * MIN:  # a batch stops at an urgent line
+        sail(MIN)
+    told = "\n".join(seen) or " ".join(out.getvalue().split())
+    for words in (
+        "her people lost into the water, Captain Bowen with them.",  # the boat's own line
+        "Captain Bowen is drowned: the Amazon's launch swamped in a very heavy sea.",
+        "Mr Pearce, first lieutenant, takes the command.",
+    ):
+        assert told.count(words) == 1, (words, told[-1500:])
+
+
+def test_a_boat_of_a_ship_going_down_is_not_told_to_go_back_to_her():
+    from freesail.world.water import water_of
+
+    w, _harpy = _with_a_consort(sea=True)
+    ship = w.own
+    assert w.submit("go to the boat").kind == "person.aboard"
+    boat = w.own
+    water_of(ship.ship).pumps_lost_tick = int(w.clock.tick)
+    _sea(w, "very heavy")
+    w.run(MIN)
+    (warned,), (on_deck,) = _said(boat), _said(ship)
+    assert "hoisted in" not in warned and "Run down to her" not in on_deck
+    assert "Another ship has her people aboard ('come alongside the <her name>')." in warned
+
+
+def test_the_ten_minutes_are_begun_afresh_when_the_sea_gets_up_again():
+    w, _harpy = _with_a_consort(sea=True)
+    assert w.submit("go to the boat").kind == "person.aboard"
+    boat = w.own
+    for state, minutes in (("very heavy", 8), ("moderate", 2), ("very heavy", 9)):
+        _sea(w, state)
+        w.run(minutes * MIN)
+        assert w.own is boat, (state, _said(boat))
+    w.run(3 * MIN)
+    assert w.own is not boat and len(_said(boat)) == 3
+
+
+def test_the_boat_lost_is_named_and_not_the_one_asked_for():
+    """The launch swamped, `go to the jolly boat` said that the jolly boat was lost."""
+    w, ship = _falmouth()
+    assert w.submit("go to the launch").kind == "person.aboard"
+    _sea(w, "very heavy")
+    w.run((B.LIVES_MIN + 1) * MIN)
+    _sea(w, "moderate")
+    told = w.submit("go to the jolly boat")
+    assert told.kind == "order.rejected"
+    assert (
+        "The launch is lost: swamped on the" in told.text and "nobody mans the jolly" in told.text
+    )
+    assert "The jolly boat is lost" not in told.text
