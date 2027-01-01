@@ -53,5 +53,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p56` | verdict 52: a wear queued for a course | `worse.py`, the must; `kin.py`, twelve ways of ordering behind the anchor; `sweep.py`, pairs of courses; `rest.py`, what is left half done, near the wind, a standing order, saves |
 | `p57` | verdict 53: a hull for every boat | `theboat.py`, which boat "the boat" is in 21 ships, each by name, the tow; `table.py`, `rule.py`, the files and the rule; `saves.py`, `astern.py`, the trunk's saves opened; `page.py`, each kind at the page; `words.py`, her names, and one already astern |
 | `p58` | verdict 54: a station a replay makes ahead | `ahead.py`, twenty games (one refused as written) of seats filled late or given up; `more.py`, the player's seat at each station, the owner's orders before a captain; `open.py`, by the journal alone; `show.py`, `crewdiff.py`, which lines part; `p53/check.py` replays them |
+| `p59` | verdict 55: an observer's eye and the weather | `after.py`, a minute's look and the day after; `how.py`, how far a look may go; `rain.py`, the sky shown; `eye.py`, the rest, with saves |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
