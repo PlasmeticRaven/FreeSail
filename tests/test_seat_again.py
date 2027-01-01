@@ -480,6 +480,59 @@ def test_a_session_ended_of_itself_is_started_again_by_the_directors_order(
     assert not ended.done.is_set()  # no stop was run for a session that had ended
 
 
+def test_an_admitted_seat_is_started_again_once_until_a_session_has_joined(
+    directed_harbour,  # noqa: F811
+    monkeypatch,
+):
+    """The officer's reader's should of VERDICT-61, ruled in (it spends the owner's money): an
+    ADMITTED seat whose sessions never join was started again without end, six orders and six
+    sessions more. Once since a session last joined: the order said again before one has is
+    refused in words, by the director's door and by the owner's own; when a session has joined
+    and dropped, the order is the director's to give once more."""
+    d = directed_harbour()
+    ended = Ended(d, monkeypatch)
+    first, _b = _admitted(d, ended)
+    first.proc.kill()
+    first.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    with d.s.g.driver.lock:
+        d.world.run(120)
+    assert "own/watcher" in seats.ended_seats(d.world)
+    d.tend()
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    again = d.world.director_seats_again
+    # no session has joined yet, and the order is given again: by the director, by the owner
+    for source in ("the director", "the owner"):
+        with d.s.g.driver.lock:
+            twice = d.world.world_order(WATCHER, source)
+        assert twice.data.get("result") == "refused", twice.text
+        assert "was started again once already, and none has joined it since" in twice.text
+        assert "not started a second time until one has" in twice.text
+        assert "'unseat:' gives the seat up" in twice.text
+    assert d.world.director_seats_again == again
+    (seat,) = director_seats(d.world).values()
+    assert seat["number"] == 2 and seat["again"] == 1
+    # the session joins: it is the seat's to be started again once more, when that one drops
+    _a_fresh_session_takes_the_station_again(d, ended, first)
+    (second,) = [x for x in d.harbour.doors.values() if x.running]
+    second.proc.kill()
+    second.proc.wait(timeout=LINE_WAIT_S)
+    d.tend()
+    with d.s.g.driver.lock:
+        d.world.run(120)
+    d.tend()
+    e = _ordered(d)
+    assert not isinstance(e, str) and e.data.get("result") == "done", e
+    assert d.world.director_seats_again == again + 1
+    data = json.loads(json.dumps(d.world.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(data, ship_factory, road=road)
+        assert copy.log.digest() == d.world.log.digest(), road
+        assert director_seats(copy) == director_seats(d.world), road
+        assert copy.director_seats_again == d.world.director_seats_again, road
+
+
 def test_no_second_session_is_started_beside_one_that_runs_and_the_switch_is_asked(
     directed_harbour,  # noqa: F811
     monkeypatch,

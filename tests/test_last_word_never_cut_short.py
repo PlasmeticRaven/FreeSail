@@ -322,3 +322,51 @@ def test_the_owners_exit_in_a_directors_stand_down_is_told_in_the_owners_exit_wo
     u.desk.tend_stand_downs()
     assert u.desk._stand_downs == []
     assert [e.get("not_given") for e in _after(w.inputs)] == [True]
+
+
+# ---------------------------------------------------------------------------
+# 5. Two guards the officer's reader found held by no test (its should 3)
+# ---------------------------------------------------------------------------
+
+
+def test_an_order_held_back_is_not_given_in_another_game_begun_meanwhile(tmp_path):
+    """The order waits; the owner begins another game in the wait. Nothing of the old game is
+    given to the new one, and nothing of it is written there."""
+    from test_mcp_server import frigate_world
+
+    u = Under(tmp_path)
+    old, driver = u.g.world, u.g.driver
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    new = frigate_world()
+    driver.replace_world(new)
+    inputs = len(new.inputs)
+    remote_wait = u.desk._stand_downs[0]
+    remote_wait["until"] = 0.0  # its two minutes are gone
+    u.desk.tend_stand_downs()
+    assert u.desk._stand_downs == []
+    assert len(new.inputs) == inputs and _after(old.inputs) == []
+    assert not driver.running  # a game taken up is held, and the old hold starts no clock
+
+
+def test_a_station_taken_again_is_given_its_last_word_again(tmp_path):
+    """Stood down by the director with its last word, seated again and taken again at the same
+    door: a second stand-down is a last word of its own. The mark of the first is not left on
+    the station (with it left, the second order found nobody to ask, and was given at once)."""
+    u = Under(tmp_path)
+    w = u.g.world
+    assert u.direct() == D.LAST_WORD_FIRST_WORDS
+    _has_its_last_word(u)
+    u.desk.tend_stand_downs()
+    assert u.h.agent.released and KEY not in director_seats(w)
+    with u.g.driver.lock:
+        e = w.world_order(f"seat: {u.h.model_name} as officer for 20 samples", "the director")
+    assert e.data["result"] == "done", e.text
+    u.b = u.bridge()
+    u.b.serve("state", {})
+    u.b.serve("stand_by", UNTIL)
+    assert not u.h.agent.released and director_seats(w)[KEY].get("admitted") is not None
+    u.b.wait = 30.0
+    again = "the watch is over a second time"
+    assert u.direct(f"unseat: officer, {again}") == D.LAST_WORD_FIRST_WORDS
+    assert not u.h.agent.released
+    assert u.held().startswith(TOLD.replace("{reason}", again))
