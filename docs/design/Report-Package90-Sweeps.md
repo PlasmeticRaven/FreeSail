@@ -243,9 +243,9 @@ The check of `617a80b77f8077606a1f2fea798d7bbc5e8d6e0a`, the hash I meant to nam
 - **Not built:** pulling one side alone to turn her. It wants new physics.
 - **A far ship still sails in a flat calm** on this hash, and outruns a ship at her sweeps. Fault 578 mends that, in a hash of its own.
 
-## The successor: the readers' four musts (2027-01-01, 14:05 UTC)
+## The successor: the readers' four musts (2027-01-01, 14:37 UTC)
 
-**Not named yet: GitHub's check of it is running.** `ecb050b784a634b8b35f5ea7959d9d434dde0f3c` on `claude/pkg-90-sweeps`, in the place of `d2733a6c5484c4dca057f9be72621f22418b9292`, for the play reader and the chart's reader on the delta. It has the trunk's stage 17 in it. The commits above it touch this report only.
+**Not named yet: GitHub's check of it is running.** `84c51b0cc50abc0d9c1ba4d9a4530968387cd846` on `claude/pkg-90-sweeps`, in the place of `d2733a6c5484c4dca057f9be72621f22418b9292`, for the play reader and the chart's reader on the delta. It has the trunk's stage 17 in it. The commits above it touch this report only.
 
 ### The four, and what a player has now
 
@@ -291,18 +291,32 @@ They ask how near the wind she may be *steered* (`closest_she_is_steered`), and 
 
 I wrote above that all hands are called where the watch is too few. They are called only where it cannot man half of the sweeps. Where it can man half or more she pulls what it can man, and nobody is called from below: the cutter six of her eight in the forenoon, the lugger fourteen of eighteen, the privateer schooner ten of twelve.
 
+### A ship by the wind is sailed as before
+
+**In a calm a captain without sweeps does exactly as he did, and by the wind so does everyone.** `steered_anywhere` is true of a ship only while her own sweeps pull her, and a ship with none has no such state to read. I tried it as well, each captain's whole log on this code beside the trunk's at stage 17, four hours from Falmouth Bay (the one bound for Plymouth from off the Manacles, three):
+
+| Captains | Logs |
+|---|---|
+| Twelve in ships without sweeps, in calms and airs to two and a half knots | eleven the same to the letter. The twelfth, a frigate, differs in the lookout's words for another ship, a cutter now "pulled by her sweeps" |
+| Twelve in ships with sweeps, in winds from five and a half to twenty knots, where none gets them out | all twelve the same to the letter |
+
+**My first draft, `ecb050b78`, did not hold to this, and is withdrawn.** The ship session asked for the claim, and looking for it I found the fault. A course she cannot lie is kept for her sweeps, and I had kept it with the courses held for want of way. The making of sail reads those. So a cutter who never touched her sweeps, given a course too near the wind from rest, had her mainsail kept off her, was taken aback, and made 1.4 knots on the wrong heading after 25 minutes where she had made 4.7. The course has a store of its own now, which is read only while the sweeps pull her in a calm. A test sails four ships with sweeps by the wind, with the course kept and with none kept, and wants the same log; it fails on the draft for the cutter and the privateer schooner.
+
 ### What ran
 
 | Tests | On | Result |
 |---|---|---|
-| GitHub's fast tests, whole, on Linux | the named hash | running |
+| GitHub's fast tests, whole, on Linux | this hash | running |
+| The 26 pinned days the lead runs on Linux | this hash, here (Linux, Python 3.11.18) | running |
+| The sweeps' tests and the register of stores', with slow | this hash's code | 148 passed |
 | The new tests, on the old code | `d2733a6c5` | 27 of 30 fail there; the 3 that pass are two orders that were right before, and the scene of another ship's sweeps served |
-| The sweeps' tests and the register of stores', with slow | the hash | 144 passed |
-| The nineteen files nearest the change, fast | `0c561411d`, the same without stage 17 | 2,533 passed, 60 slow ones left out |
-| The files stage 17 added or changed, fast | the hash | 1,643 passed |
-| Lint and format | the named hash | clean |
+| The nineteen files nearest the change, fast | `0c561411d`, before stage 17 and the last mend | 2,533 passed, 60 slow ones left out |
+| The files stage 17 added or changed, fast | `ecb050b78`, before the last mend | 1,643 passed |
+| Lint and format | this hash | clean |
 
-**Not run on this hash:** the known truths whole with the slow ones, and the slow tests of files this does not touch. **No pin moved** but two of the sweeps' own tests: the scene of another ship's sweeps served is brought within 1,500 metres, and the line of the load is read for one ship.
+**Not run on this hash:** the known truths whole with the slow ones, and the slow tests of files this does not touch. **No pin moved.** Two of the sweeps' own tests are changed: the scene of another ship's sweeps served is brought within 1,500 metres, and the census of stores plays the brig where it played the xebec.
+
+**It joins the boats' bundle at `25c9c09e9` without a conflict,** tried and not merged.
 
 ### For the list, not built
 
