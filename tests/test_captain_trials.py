@@ -142,7 +142,10 @@ TRIAL_STATION_STRANGER_DIGEST = (
     # joined tree: the ships' day line for line, her colours hauled down at sunset (57697) added;
     # and step 9's with the one wait at 69863 in the ships' words. cb2dfddcfabaffdc on the ships'
     # side, ebef78a326bbf017 on step 9
-    "13a84c7dcab42a71"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was 13a84c7dcab42a71
+    "2a6050446a64e0c8"
 )
 
 
@@ -583,7 +586,10 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 71086bd222bea759
-    "ffa9bd03f95016fa"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was ffa9bd03f95016fa
+    "9bf1ac5bdd40bf8a"
 )
 
 

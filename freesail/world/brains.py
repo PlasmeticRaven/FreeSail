@@ -48,7 +48,7 @@ from freesail.world.captains import (
 )
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.hulls import players_id
-from freesail.world.ships import PLAYER_ID, land_crossing
+from freesail.world.ships import PLAYER_ID, air_at, land_crossing
 
 __all__ = [
     "AT_ANCHOR_LEAST_S",
@@ -130,11 +130,11 @@ def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
     p.wind_from_deg = float(wind_from) % 360.0
     p.heading_deg = float(vessel.heading_deg) % 360.0
     p.speed_kn = float(vessel.speed_kn)
-    conditions = getattr(world, "conditions", None)
+    # of her own place, as an awake ship's are, and not the followed ship's (carried fault 575)
+    conditions, p.daylight = air_at(world, vessel)
     if conditions is not None:
         p.visibility = str(conditions.visibility)
         p.visibility_nm = float(conditions.visibility_nm)
-    p.daylight = str(world.daylight)
     chart = getattr(world, "chart", None)
     here = vessel.position
     if chart is not None:

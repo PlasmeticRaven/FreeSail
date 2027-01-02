@@ -324,6 +324,9 @@ class Battery:
     # the view alone, never by the rules
     rounds: tuple[tuple[str, int, float, bool], ...] = ()
     fired_tick: dict[str, int] | None = None
+    # whether the guns had a ship for their mark when last they looked (carried fault 686): a plain
+    # default, so that a battery pickled before it loads
+    mark_had: bool = False
 
     def __init__(self, ship: Any) -> None:
         self.ship = ship
@@ -1147,9 +1150,10 @@ class Battery:
 
     # -- the minute's line --------------------------------------------------------------
 
-    def minute_line(self, tick: int) -> tuple[str, dict[str, Any]] | None:
+    def minute_line(self, tick: int, seen: bool = True) -> tuple[str, dict[str, Any]] | None:
         """One line for the minute's fire, in the firer's log: what her people can see of
-        it. None when nothing was fired."""
+        it. None when nothing was fired. Her mark not `seen`, neither the fall of the shot nor
+        what comes down of her is told."""
         if not self.volleys:
             return None
         volleys, self.volleys = self.volleys, []
@@ -1160,7 +1164,7 @@ class Battery:
         wide = sum(v.falls.count("wide") for v in volleys)
         blank = sum(1 for v in volleys if v.outcome in ("blank", "across her bows"))
         sea = sum(1 for v in volleys if v.outcome == "into the sea")
-        seen = [w for v in volleys for w in v.seen]
+        down = [w for v in volleys for w in v.seen]
         doubled = sum(1 for v in volleys if v.second)
         at = f" at {self.target_words}" if self.target_words else ""
         if sea and n == sea:
@@ -1202,8 +1206,12 @@ class Battery:
                 count, _, rest = fell[0].partition(" ")
                 fell[0] = f"{count} shot {rest}"
             text = f"{_fired_words(n, doubled)}{at}: {_and(fell)}."
-            if seen:
-                text += " " + " ".join(seen)
+            if down:
+                text += " " + " ".join(down)
+        if not seen and n > sea + blank:
+            text = f"{_fired_words(n, doubled).rstrip(',')}{at}."
+            guns = [v.gun_id for v in volleys]
+            return text, {"fired": n, "target": self.target, "guns": guns, "unseen": True}
         data = {
             "fired": n,
             "struck": struck,

@@ -125,6 +125,7 @@ def _called(world: Any, vessel: Any, words: str) -> str:
 def _struck_mark(world: Any, words: str, verb: str) -> Any:
     """The ship named, or the struck mark in hand: the battery's mark where she has struck,
     else the nearest struck enemy within a boat's pull."""
+    from freesail.world.lookout import known_struck
     from freesail.world.movement import BOAT_BETWEEN_NM
     from freesail.world.prizes import is_prize
 
@@ -140,12 +141,12 @@ def _struck_mark(world: Any, words: str, verb: str) -> Any:
     target = getattr(battery, "target", None) if battery is not None else None
     if target:
         v = sea.get(str(target))
-        if v is not None and getattr(v, "struck", False) and not is_prize(v):
+        if v is not None and known_struck(world, v) and not is_prize(v):
             return v
     struck = [
         v
         for v in list(getattr(sea, "vessels", []) or [])
-        if getattr(v, "struck", False)
+        if known_struck(world, v)
         and not v.done
         and str(v.id) != own_id
         and not is_prize(v)
@@ -264,6 +265,13 @@ def execute(ship: Any, order: Order) -> Result:
         raise OrderError("She is no vessel of the sea; there is nothing to take possession of.")
     if verb == "take possession of":
         mark = _struck_mark(world, words, verb)
+        from freesail.world.lookout import unseen_by
+
+        # asked before anything of her is told: that she is a prize, that she has struck or has
+        # not, or how far off she lies (carried fault 619)
+        unseen = unseen_by(world, mark, words or f"the {_called(world, mark, words)}")
+        if unseen:
+            raise OrderError(unseen)
         if P.is_prize(mark):
             raise OrderError(f"The {_called(world, mark, words)} is a prize already.")
         if not getattr(mark, "struck", False):

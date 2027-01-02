@@ -52,7 +52,7 @@ from __future__ import annotations
 import functools
 import math
 import random
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -61,7 +61,8 @@ from typing import Any
 from freesail import units
 from freesail.world.chart import Feature, Sighting
 from freesail.world.geo import Position, bearing_and_distance
-from freesail.world.sight import BEYOND, SHUT_IN, ground_of, sees
+from freesail.world.sight import BEYOND, SHUT_IN, TOPSAILS, UNSEEN, ground_of, sees
+from freesail.world.weather import VISIBILITY_NM
 
 # The followed hull's vessel's id (package 84, step 7): the player's ship as a vessel of
 # the sea, the far brains' word for her since package 43 and the squadrons', the action's
@@ -660,6 +661,55 @@ def deck_height_m(ship_file: str) -> float:
         return 1.5
 
 
+# The least the weather's table lets anybody see, a cable: nearer than this nobody's sky is asked
+LEAST_SIGHT_NM = min(VISIBILITY_NM.values())
+
+
+def _air(world: Any) -> Callable[[Any], tuple[Any, str]]:
+    """Who answers for the weather and the daylight at a ship's own place (`World.air_of`; carried
+    fault 575)."""
+    from freesail.world.hulls import world_of
+
+    asked = getattr(world_of(world), "air_of", None)
+    if asked is not None:
+        return asked
+    air = getattr(world, "conditions", None), str(world.daylight)  # a test's stand-in for a World
+    return lambda vessel: air
+
+
+def air_at(world: Any, vessel: Any) -> tuple[Any, str]:
+    """The weather and the daylight at a ship's own place."""
+    return _air(world)(vessel)
+
+
+def _sight_of(air: tuple[Any, str]) -> tuple[float, str]:
+    """How far that weather lets an eye see, in miles, and the daylight."""
+    conditions, daylight = air
+    return (math.inf if conditions is None else float(conditions.visibility_nm)), daylight
+
+
+def _has_of(
+    air: Callable[[Any], tuple[Any, str]],
+    eye_m: float,
+    body: Any,
+    nm: float,
+    vis_nm: float,
+    daylight: str,
+    here: Any,
+    ground: Any,
+    tide_m: float,
+    light_nm: float | None = None,
+) -> str:
+    """What an eye has of a ship by the one rule (`sight.sees`), in the worse weather of the two
+    places, the eye's and hers (`_air`): from a clear sky a cutter in rain was seen at twice as far
+    as rain lets anybody see, while she saw nobody."""
+    seen = sees(eye_m, body, nm, vis_nm, daylight, here, ground, tide_m, light_nm)
+    if seen == BEYOND or nm <= LEAST_SIGHT_NM:
+        return seen
+    hers = air(body)[0]
+    return BEYOND if hers is not None and nm > hers.visibility_nm else seen
+
+
 def _ground_and_tide(world: Any) -> tuple[Any, float]:
     """What the land's part of `sight.sees` is asked with: the chart's ground and the tide's
     height over its datum at the ship followed, or at the hull that looks."""
@@ -874,6 +924,7 @@ class Vessel:
     detail: str = "far"
     letter: Any = None  # a Message she carries for the ship (`carry a letter`)
     hailed: bool = False  # within hail once: the line said
+    voice_heard: bool = False  # she has hailed us unseen, a voice and no more (carried fault 681)
     spoken: bool = False  # within hail at any time: a stranger no more (the book's)
     # a boat under oars and sail (a port's `pilot.vessel`): her own height, the distance
     # she is seen within, and her pace, in place of a ship file's
@@ -1360,6 +1411,8 @@ class Vessel:
     def _arrived(self, world: Any, leg: tuple[Any, ...]) -> None:
         kind = leg[0]
         self.tack = 0.0
+        if kind == "to_ship" and self.letter is not None:
+            return  # neither has seen the other: she keeps by the ship, and hails when she can
         if self.cycle and kind == "to":
             self.plan.append(self.plan.pop(0))
             return
@@ -1579,6 +1632,7 @@ class Vessel:
             "done": self.done,
             "alongside": self.alongside,
             "hailed": self.hailed,
+            **({"voice_heard": True} if self.voice_heard else {}),
             "spoken": self.spoken,  # the book's: a sail spoken is a stranger no more
         }
         if self.brain is not None:
@@ -2607,10 +2661,9 @@ class Vessels:
         from freesail.world.captains import size_of_words
         from freesail.world.lookout import relative_words
 
-        conditions = getattr(world, "conditions", None)
-        vis_nm = float(conditions.visibility_nm) if conditions is not None else None
-        daylight = str(world.daylight)
         pos, eye = vessel.position, vessel.eye_m
+        air = _air(world)
+        vis_nm, daylight = _sight_of(air(vessel))  # of her own place, and not of ours
         ground, tide_m = _ground_and_tide(world)
         heading = math.radians(vessel.heading_deg)
         items: list[dict[str, Any]] = []
@@ -2619,7 +2672,7 @@ class Vessels:
         for o in others:
             bearing, distance = bearing_and_distance(pos, o.position)
             nm = distance / units.NAUTICAL_MILE
-            if sees(eye, o, nm, vis_nm, daylight, pos, ground, tide_m) in (BEYOND, SHUT_IN):
+            if _has_of(air, eye, o, nm, vis_nm, daylight, pos, ground, tide_m) in UNSEEN:
                 continue
             level, _ = o.made_out(distance, glass=(o.id == glass_for))
             shown = o.nation_shown  # package 71: the colours SHOWN, false or true
@@ -2645,26 +2698,51 @@ class Vessels:
         items.sort(key=lambda s: s["estimate_m"])
         return items
 
-    def shut_in(self, world: Any, pos: Any, eye_m: float, vessel_id: str) -> bool:
+    def shut_in(
+        self, world: Any, pos: Any, eye_m: float, vessel_id: str, looker: Any = None
+    ) -> bool:
         """Whether the land, and not the horizon or the weather, hides a vessel now from an eye at
         `pos` (package 154): asked of one who was in sight the minute before."""
         o = self.get(vessel_id)
-        return o is not None and not o.done and self.look_for(world, pos, eye_m, o) == SHUT_IN
+        if o is None or o.done:
+            return False
+        return self.look_for(world, pos, eye_m, o, looker) == SHUT_IN
 
-    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any) -> str:
+    def look_for(
+        self,
+        world: Any,
+        pos: Any,
+        eye_m: float,
+        o: Any,
+        looker: Any = None,
+        by_light: bool = True,
+    ) -> str:
         """What an eye at `pos` has of one vessel now, by `sight.sees`: of herself, or by night of
-        the light she shows."""
+        the light she shows (`by_light`). The eye's own weather and light are `world`'s, or those of
+        the place of the far ship that looks (`looker`)."""
         if pos is None or o.position is None:
             return BEYOND
-        conditions = getattr(world, "conditions", None)
-        vis_nm = float(conditions.visibility_nm) if conditions is not None else None
+        if looker is not None:
+            vis_nm, daylight = _sight_of(air_at(world, looker))
+        else:
+            conditions = getattr(world, "conditions", None)
+            vis_nm = float(conditions.visibility_nm) if conditions is not None else math.inf
+            daylight = str(world.daylight)
         nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
-        ground, tide_m = _ground_and_tide(world)
-        daylight = str(world.daylight)
-        seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m)
-        if seen == BEYOND and daylight == "night":
-            seen = light_has(o, nm, vis_nm, self, eye_m, pos, ground, tide_m)
+        asked = (_air(world), eye_m, o, nm, vis_nm, daylight, pos, *_ground_and_tide(world))
+        seen = _has_of(*asked)
+        if by_light and seen == BEYOND and daylight == "night":
+            seen = light_has(self, *asked)
         return seen
+
+    def land_between(self, world: Any, pos: Any, eye_m: float, o: Any) -> bool:
+        """Whether land stands between an eye and a ship's deck, whatever the hour and the
+        weather: no shot goes from the one to the other (carried fault 554)."""
+        if pos is None or o.position is None:
+            return False
+        nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
+        seen = sees(eye_m, o, nm, None, "day", pos, *_ground_and_tide(world))
+        return seen in (SHUT_IN, TOPSAILS)
 
     def spoke(self, a: Vessel, b_id: str) -> None:
         """Two sail within hail of one another, one of them speaking the other (package
@@ -2758,14 +2836,20 @@ class Vessels:
             _, distance = bearing_and_distance(hull.position, v.position)
             if distance / units.NAUTICAL_MILE > HAIL_NM:
                 continue
+            seen, known = self._within_hail(hull, getattr(hull, "vessel", None), v)
+            if not known:
+                continue  # she keeps it, and hails when she has the ship in sight or hears her
             words = v.what or v.name
-            hull.record(
-                Severity.NOTABLE,
-                "sail.within_hail",
-                f"{_head(words)} is within hail, {v.course_words()}; she has a letter for "
-                "the ship.",
-                data={"id": v.id, "letter": True},
-            )
+            if seen:
+                kind, text = (
+                    "sail.within_hail",
+                    f"{_head(words)} is within hail, {v.course_words()}",
+                )
+                text += "; she has a letter for the ship."
+            else:
+                kind, text = "hail.heard", f"{self._voice(hull, v)}: she has a letter for the ship."
+            data = {"id": v.id, "letter": True} | ({} if seen else {"unseen": True})
+            hull.record(Severity.NOTABLE, kind, text, data=data)
             v.letter, v.alongside = None, True
             for severity, kind, text, data in hull.people.message_aboard(letter):
                 hull.record(severity, kind, text, data=data)
@@ -2801,6 +2885,13 @@ class Vessels:
                 # in dealings with the player (package 43): a chase, a hail; the cap's order
                 v.dealing_tick = world.clock.tick
             if nm <= HAIL_NM and not v.hailed:
+                seen, known = self._within_hail(world, own, v)
+                if not seen:
+                    if known and not v.voice_heard:
+                        lines.extend(self._hails_unseen(world, v))
+                    continue
+                if not known and (brain is not None or v.letter is not None):
+                    continue  # her captain hails whom he sees or hears (carried fault 681)
                 v.hailed = True
                 v.spoken = True
                 words = v.what or v.name
@@ -2811,8 +2902,10 @@ class Vessels:
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
                     from freesail.world.hail import of_one_company
 
-                    if said and of_one_company(world, v):
-                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
+                    if said and (v.voice_heard or of_one_company(world, v)):
+                        # said already, unseen; or she knows us: of our own squadron or convoy
+                        # (nudge 565)
+                        said = ""
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the
@@ -2845,7 +2938,61 @@ class Vessels:
                         )
                     )
             elif nm > HAIL_NM * 2.0:
-                v.hailed = False
+                v.hailed = v.voice_heard = False
+        return lines
+
+    def _within_hail(self, deck: Any, body: Any, v: Vessel) -> tuple[bool, bool]:
+        """(whether a deck has a ship within hail in sight, whether that ship has the deck's own
+        `body` in sight or hears her), by the one rule of sight and by what is heard in a fog, the
+        sum the lookout's ears go by (`_sound_of`)."""
+        look = getattr(deck, "lookout", None)
+        if look is None or body is None or deck.position is None:
+            return True, True
+        seen = self.look_for(deck, deck.position, float(look.height_of_eye_m), v) not in UNSEEN
+        root = self.world if self.world is not None else deck
+        known = self.look_for(root, v.position, float(v.eye_m), body, v) not in UNSEEN
+        if not known and _sight_of(air_at(root, v))[0] < 1.0:
+            nm = bearing_and_distance(v.position, body.position)[1] / units.NAUTICAL_MILE
+            known = bool(_sound_of(body, nm))
+        return seen, known
+
+    def _voice(self, deck: Any, v: Vessel) -> str:
+        """How a hail is heard from a ship this deck has not in sight: whence, and the quarter, for
+        an ear has that much, and nothing of what she is (carried fault 681)."""
+        from freesail.world.lookout import relative_words
+
+        eye_m = float(deck.lookout.height_of_eye_m)
+        land = self.look_for(deck, deck.position, eye_m, v) == SHUT_IN
+        whence = "from behind the land" if land else "out of the fog"
+        bearing = math.radians(bearing_and_distance(deck.position, v.position)[0])
+        return f"A voice hails us {whence}, {relative_words(bearing - float(deck.ship.heading))}"
+
+    def _hails_unseen(self, world: Any, v: Vessel) -> list[tuple[Any, ...]]:
+        """A ship within hail who has us in sight or hears us, and we not her: her hail and her
+        letter, by voice alone; nothing where she says nothing."""
+        from freesail.core.events import Severity
+        from freesail.world.hail import of_one_company, player_hailed
+
+        brain, lines = v.brain, []
+        said = brain.doctrine.threshold("hail", "") if brain is not None and brain.doctrine else ""
+        said = "" if said and of_one_company(world, v) else said
+        if not said and v.letter is None:
+            return []
+        v.voice_heard = v.spoken = True
+        voice = self._voice(world, v)
+        if said:
+            brain.speak(_player_id(world))
+            player_hailed(world, v, said, voice)
+        if v.letter is None:
+            data = {"id": v.id, "words": said, "unseen": True}
+            lines.append((Severity.NOTABLE, "hail.heard", f"{voice}: {said!r}.", data))
+        else:
+            text = f"{voice}: she has a letter for the ship."
+            data = {"id": v.id, "letter": True, "unseen": True}
+            lines.append((Severity.NOTABLE, "hail.heard", text, data))
+            letter, v.letter, v.alongside = v.letter, None, True
+            lines.extend(world.people.message_aboard(letter))
+            v.alongside = False
         return lines
 
     def in_sight(
@@ -2860,6 +3007,7 @@ class Vessels:
         and the eye give (truth 67), within the weather's visibility, by day; at night a
         sail is seen only close aboard, as the land is: `sight.sees`, the one rule."""
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
+        air = _air(self.world)
         ground, tide_m = _ground_and_tide(self.world)
         out: list[Sighting] = []
         for v in self.vessels:
@@ -2867,10 +3015,10 @@ class Vessels:
                 continue  # her own body is no sail of hers (package 84, step 7)
             bearing, distance = bearing_and_distance(pos, v.position)
             nm = distance / units.NAUTICAL_MILE
-            seen = sees(height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m)
-            if seen not in (BEYOND, SHUT_IN):
+            asked = (air, height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m)
+            if _has_of(*asked) not in UNSEEN:
                 out.append(Sighting(v.seen_as_feature(distance), bearing, distance, "sail"))
-            elif vis_nm < 1.0 and _sound_of(v, nm):
+            elif min(vis_nm, _sight_of(air(v))[0]) < 1.0 and _sound_of(v, nm):
                 # package 71 (spec M7 §5): in fog her bell at anchor, her gun or her drum under
                 # way, heard beyond the visibility at the range a sound carries
                 out.append(
@@ -2889,9 +3037,7 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif daylight == "night" and light_has(
-                v, nm, vis_nm, self, height_of_eye_m, pos, ground, tide_m
-            ) not in (BEYOND, SHUT_IN):
+            elif daylight == "night" and light_has(self, *asked) not in UNSEEN:
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(
@@ -2970,24 +3116,13 @@ def _sound_of(v: Vessel, nm: float) -> str:
     return "a drum" if nm <= BELL_HEARD_NM else ""
 
 
-def light_has(
-    v: Vessel,
-    nm: float,
-    vis_nm: float | None,
-    sea: Any,
-    eye_m: float,
-    pos: Any,
-    ground: Any,
-    tide_m: float,
-) -> str:
-    """What an eye at `pos` has by night of the light a vessel shows, by `sight.sees`: as far as a
-    lantern carries (`signals.LIGHT_SEEN_NM`), within the visibility, and the land hides it as it
-    does her. `BEYOND` where she shows none."""
+def light_has(sea: Any, *asked: Any) -> str:
+    """What an eye has by night of the light a vessel shows, by the one rule (`_has_of`, and what it
+    is asked with): as far as a lantern carries (`signals.LIGHT_SEEN_NM`), within the weather of
+    the two places, and the land hides it as it does her. `BEYOND` where she shows none."""
     from freesail.world.signals import LIGHT_SEEN_NM
 
-    if not _lights_of(v, sea):
-        return BEYOND
-    return sees(eye_m, v, nm, vis_nm, "night", pos, ground, tide_m, LIGHT_SEEN_NM)
+    return _has_of(*asked, LIGHT_SEEN_NM) if _lights_of(asked[2], sea) else BEYOND
 
 
 def _lights_of(v: Vessel, sea: Any = None) -> str:

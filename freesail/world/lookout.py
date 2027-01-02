@@ -75,9 +75,9 @@ from typing import Any
 from freesail import units
 from freesail.core.events import Severity
 from freesail.world.chart import CHART_EDGE_NM, NIGHT_LAND_NM, Chart, Feature, Sighting
-from freesail.world.geo import Position, estimate_words, name_words
+from freesail.world.geo import Position, destination, estimate_words, name_words
 from freesail.world.ships import id_hidden, name_hidden
-from freesail.world.sight import BEYOND, SHUT_IN, SHUT_IN_S, TOPSAILS, WHOLE
+from freesail.world.sight import BEYOND, SHUT_IN, SHUT_IN_S, TOPSAILS, UNSEEN, WHOLE
 
 __all__ = [
     "CLOSING_FRACTION",
@@ -336,6 +336,8 @@ def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     hoist = data.get("hoist")
     if kind == "signal.seen" and isinstance(hoist, dict) and not data.get("read"):
         return {**data, "hoist": {k: v for k, v in hoist.items() if k not in UNREAD}}
+    if data.get("unseen"):  # a voice and no more: not whose, by any key (carried fault 681)
+        return {k: v for k, v in data.items() if k != "id"}
     if not kind.startswith("lookout.") or "seen_as" not in data:
         return data
     sent = {k: v for k, v in data.items() if k != "distance_m"}
@@ -461,6 +463,8 @@ class Lookout:
     _shut_in: dict[str, str] = field(default_factory=dict)
     _land_said: dict[str, tuple[str, int]] = field(default_factory=dict)
     _last_had: dict[str, Sighting] = field(default_factory=dict)  # each sail, as last seen
+    _had_from: dict[str, tuple[float, float]] = field(default_factory=dict)  # and from where
+    _kept_as: dict[str, str] = field(default_factory=dict)  # what one shut in is called
     # practice and resupply (between packages 72 and 73): the cask hove over for a mark is
     # judged from a stream of its own, opened at its first sighting, so that no draw of an
     # existing scenario moves; a plain default, so that a checkpoint from before loads
@@ -468,7 +472,10 @@ class Lookout:
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         """A lookout of a checkpoint from before package 154 has no sail shut in."""
-        self.__dict__.update({"_shut_in": {}, "_land_said": {}, "_last_had": {}} | state)
+        new: dict[str, Any] = {
+            k: {} for k in ("_shut_in", "_land_said", "_last_had", "_had_from", "_kept_as")
+        }
+        self.__dict__.update(new | state)
 
     def peg_own_run(self, world: Any) -> tuple[float, float]:
         """Her run through the water to now, pegged by the heading and the way since the
@@ -792,9 +799,11 @@ class Lookout:
                 out.append(
                     self._made_out_line(v, s, level, words, relative, glass=False, world=world)
                 )
-            seen[fid] = f"{_head(self._sail_word(v, level))} {relative}"
+            # as what she was made out to be, whatever the distance shows of her now
+            seen[fid] = f"{_head(self._sail_word(v, self._sail_said[fid]))} {relative}"
             self._last_had[fid] = s
-            over_land = self._has_of(world, v) == TOPSAILS
+            self._had_from[fid] = (world.position.lat_deg, world.position.lon_deg)
+            over_land = self.has_of(world, v) == TOPSAILS
             out.extend(self._by_the_land(world, v, s, level, relative, over_land))
             if not over_land:  # her deck behind the land: nothing of what is done on it
                 glass = self._glass_line(world, v, s, level, relative)
@@ -804,6 +813,8 @@ class Lookout:
             out.extend(self._signals_of(world, v, s, level))
             if not over_land:
                 out.extend(self._making_ready(world, v, s, level, relative))
+            else:
+                self.__dict__.get("_ready_said", {}).pop(fid, None)  # nor her guns run out
         out.extend(self._behind_the_land(world, seen, found))
         for fid, where in list(self._sails_seen.items()):
             if fid not in seen and fid not in self._shut_in:
@@ -830,15 +841,20 @@ class Lookout:
 
     # -- a sail and the land (package 154) -----------------------------------------------
 
-    def _has_of(self, world: Any, v: Any) -> str:
+    def sees_her(self, world: Any, v: Any) -> bool:
+        """Whether he has the ship herself in sight, hull or topsails, and not her light alone: what
+        is told of a ship by the eye, her colours and what is done aboard her, no light shows."""
+        return self.has_of(world, v, by_light=False) not in UNSEEN
+
+    def has_of(self, world: Any, v: Any, by_light: bool = True) -> str:
         """What he has of a sail now by the one rule (`sight.sees`): whole, her topsails over the
-        land, shut in behind it, or nothing."""
+        land, shut in behind it, or nothing; by night of her light too (`by_light`)."""
         vessels = getattr(world, "vessels", None)
         vessels = getattr(vessels, "sea", vessels)  # a crewed hull's view of the one sea
         pos = getattr(world, "position", None)
         if v is None or getattr(v, "done", False) or not hasattr(vessels, "look_for"):
             return BEYOND
-        return vessels.look_for(world, pos, self.height_of_eye_m, v)
+        return vessels.look_for(world, pos, self.height_of_eye_m, v, by_light=by_light)
 
     def shut_in(self, vessel_id: str) -> bool:
         """Whether a sail this lookout had in sight is shut in behind the land, and looked for to
@@ -861,35 +877,57 @@ class Lookout:
             return ""
         said, heading = read_sail_words(which or "her"), _heading_deg(world, self)
         if which and _key(which) not in _THE_CHASE:
-            named = said is not None and said.name and self.called(chase, said.name, world)
+            named = said is not None and said.name and self.known_as(chase, said.name, world)
             if said is None or not (named or self.narrowed([chase], said, world)):
                 return ""
             if _whole_line(said) and not _answers_line(said, _line_of(chase, heading)):
                 return ""
         return self.shut_in_words(world, "the chase")
 
+    def shut_in_named(self, world: Any, words: str | None = None) -> list[Sighting]:
+        """The sails shut in behind the land, as last seen, the last lost first; of the one the
+        words name, where they are given: by the name the deck has of her and never one that nobody
+        aboard has heard, which would tell whose it is, or as the lookout made her out."""
+        had = [self._last_had[fid] for fid in reversed(self._shut_in) if fid in self._last_had]
+        if not words:
+            return had
+        if _key(words) in _THE_CHASE and (chase := self.chase_shut_in()) is not None:
+            return [chase]
+        said = read_sail_words(words) if SAIL_BY_NAME else None
+        if said is None:
+            return []
+        named = [s for s in had if said.name and self.known_as(s, said.name, world)]
+        return named or self.narrowed(had, said, world)
+
     def shut_in_words(self, world: Any, words: str | None = None) -> str:
-        """What is answered of a sail shut in behind the land, whatever is asked of her, the last
-        lost first: "the brig is shut in behind the land, last seen bearing NNE"; of the one the
-        words name, where they are given. '' where there is none such."""
-        had = [self._last_had[fid] for fid in self._shut_in if fid in self._last_had]
-        chase = self.chase_shut_in() if words and _key(words) in _THE_CHASE else None
-        if chase is not None:
-            had = [chase]
-        elif words:
-            said = read_sail_words(words) if SAIL_BY_NAME else None
-            named = [s for s in had if said and said.name and self.called(s, said.name, world)]
-            had = named or (self.narrowed(had, said, world) if said is not None else [])
+        """What is answered of a sail shut in behind the land, whatever is asked of her: "the brig
+        is shut in behind the land, last seen bearing NNE"; '' where there is none such."""
         out = []
-        for s in reversed(had):
-            v = self._vessel(world, s)
-            if v is None:
+        for s in self.shut_in_named(world, words):
+            # by what she was as the land hid her, though she be gone from the sea since: nobody
+            # here can know it
+            v, kept = self._vessel(world, s), self._kept_as.get(s.feature.id, "")
+            who = self.kept_word(s.feature.id, v) if v is not None else kept
+            if not who:
                 continue
-            name = self.ident_name(s.feature.id)
-            who = f"the {name}" if name else self._sail_word(v, self._sail_said[s.feature.id])
             point = units.point_name(math.radians(s.bearing_deg))
             out.append(f"{who} is shut in behind the land, last seen bearing {point}")
         return "; ".join(out)
+
+    def kept_word(self, fid: str, v: Any) -> str:
+        """How a sail the lookout keeps is called: by her name where the deck has it, else as what
+        she was made out to be."""
+        name = self.ident_name(fid)
+        return f"the {name}" if name else self._sail_word(v, self._sail_said.get(fid, 0))
+
+    def last_place_of(self, vessel_id: str) -> tuple[Position, float] | None:
+        """Where a ship shut in behind the land was last seen, by this lookout's bearing and his
+        judgement of the distance, and the bearing; None for any other."""
+        fid = f"sail:{vessel_id}"
+        s, at = self._last_had.get(fid), self._had_from.get(fid)
+        if fid not in self._shut_in or s is None or at is None:
+            return None
+        return destination(Position(*at), s.bearing_deg, s.judged_m), s.bearing_deg
 
     def _forget(self, fid: str, tick: int) -> None:
         """A sail lost at `tick`, and what the deck had of her with her."""
@@ -905,6 +943,8 @@ class Lookout:
         self._shut_in.pop(fid, None)
         self._land_said.pop(fid, None)
         self._last_had.pop(fid, None)
+        self._had_from.pop(fid, None)
+        self._kept_as.pop(fid, None)
         # what is seen of her after this is not known for the sail that was lost (`sighting`)
         self.__dict__.setdefault("_sail_lost", {}).setdefault(fid, []).append(tick)
 
@@ -963,8 +1003,9 @@ class Lookout:
         for fid, where in self._sails_seen.items():
             if fid not in seen and fid not in self._shut_in:
                 v = world.vessels.get(fid.removeprefix("sail:"))
-                if self._has_of(world, v) == SHUT_IN:
+                if self.has_of(world, v) == SHUT_IN:
                     self._shut_in[fid] = where
+                    self._kept_as[fid] = self.kept_word(fid, v)
                     getattr(self, "_ready_said", {}).pop(fid, None)  # her guns are not seen
         for fid, where in list(self._shut_in.items()):
             if fid in seen:
@@ -1404,7 +1445,7 @@ class Lookout:
         if v is None:
             return text, data
         tier, words = glass_words(world, v, s.distance_m)
-        if self._has_of(world, v) == TOPSAILS:
+        if self.has_of(world, v) == TOPSAILS:
             return text, data | {"tier": 0}  # her deck behind the land (package 154)
         if tier == 0:
             more = (
@@ -2190,8 +2231,12 @@ class Lookout:
         if behind:
             return f"{_head(behind)}."
         words = quoted_words(words)
-        if listed == "no sail in sight":
-            return f"Nothing in sight answers to {words!r}; no sail is in sight."
+        if listed.startswith("no sail in sight"):
+            others = self.shut_in_words(world)
+            return (
+                f"Nothing in sight answers to {words!r}; no sail is in sight"
+                f"{f'; {others}' if others else ''}."
+            )
         if not listed:
             # no world to list them from: the words promise no list (package 97's tidy, and
             # the lead's nudge 290: "the strangers are listed" listed none)
@@ -2260,8 +2305,8 @@ class Lookout:
         behind = self.shut_in_words(world, words)
         if sails and behind and str(sails[0]["id"]) != str(engaged):
             # another answers to them, shut in behind the land a while (package 154), and may be
-            # the one meant: a neutral left in sight alone is not taken for her
-            if not self._an_enemy(world, sails[0]):
+            # the one meant: a neutral left in sight alone is not taken for her, but by her own line
+            if not (self._an_enemy(world, sails[0]) or self._her_line_now(words, world, sails)):
                 return f"{_head(behind)}.", None
         if given and question is not None and sails:
             question["answered"] = quoted_words(words)
@@ -2400,6 +2445,16 @@ class Lookout:
             return None
         others = self._were_said(words, world, now_too=True)
         return answer[0] if all(str(i["id"]) == str(answer[0]["id"]) for i in others) else None
+
+    def _her_line_now(self, words: str, world: Any, answer: list[dict[str, Any]]) -> bool:
+        """Whether the words are the whole line of the one sail in sight that answers, and were not
+        that of a ship shut in behind the land as she was last seen: then she is meant, whatever
+        was lost on the same bearing (the play reader, 1 January 2027)."""
+        said, heading = read_sail_words(words), _heading_deg(world, self)
+        if said is None or self._her_line_alone(words, world, answer) is None:
+            return False
+        lost = self.shut_in_named(world, words)
+        return not any(_answers_line(said, _line_of(s, heading)) for s in lost)
 
     def _known_ours(self, world: Any, item: dict[str, Any]) -> bool:
         """Whether the deck knows a sail for one of ours (`surely_ours`), whatever she shows."""
@@ -3313,6 +3368,71 @@ def named_words(name: str, words: str) -> str:
         return words
     head = words[:1].lower() + words[1:]
     return f"the {name}, {head}"
+
+
+def unseen_by(world: Any, vessel: Any, words: str) -> str:
+    """The refusal of an order that would tell where a ship is that nobody here has in sight, or
+    '' where they have her, herself and not her light alone (carried fault 619): `hail the Nancy`
+    gave the distance of a ship behind the land and never seen. A boat's people know what her
+    ship's deck has; her own ship, and a ship's own boat, lie where they are known to."""
+    from freesail.world.boats import ship_of
+
+    own = getattr(world, "own", world)
+    mother = ship_of(world, own)
+    hers = getattr(vessel, "crew", None)
+    if hers is not None and (hers is mother or ship_of(world, hers) is own):
+        return ""
+    decks = [d for d in (own, mother) if getattr(d, "lookout", None) is not None]
+    if not decks or any(d.lookout.sees_her(d, vessel) for d in decks):
+        return ""
+    for d in decks:
+        behind = d.lookout.shut_in_words(d, words)
+        if behind:
+            return f"{_head(behind)}."
+    look = decks[0].lookout
+    if _sure_of(decks, vessel):
+        # one of ours, whose name is known. Where a sail in sight says it is hers, "nothing in
+        # sight answers" would be untrue, and is followed by her
+        return f"The {str(vessel.name).removeprefix('the ')} is out of sight."
+    return look.sail_refusal(words, float(decks[0].ship.heading), decks[0])
+
+
+def _sure_of(decks: list[Any], vessel: Any) -> bool:
+    """Whether any of the decks, a boat's and her ship's, knows a ship for one of ours."""
+    return any(name_sure(d, vessel, _deck_id(d)) for d in decks)
+
+
+def light_of_ours(world: Any, vessel: Any) -> bool:
+    """Whether a ship of ours is in sight by her light alone: her boats may be sent in to it. It
+    says no more of her than that a light shows; a stranger's light is not known for hers."""
+    from freesail.world.boats import ship_of
+
+    own = getattr(world, "own", world)
+    decks = [d for d in (own, ship_of(world, own)) if getattr(d, "lookout", None) is not None]
+    return _sure_of(decks, vessel) and any(d.lookout.has_of(d, vessel) not in UNSEEN for d in decks)
+
+
+def unknown_here(world: Any, vessel: Any, words: str) -> str:
+    """The refusal (`unseen_by`) of an order of a ship this deck has neither in sight, nor kept in
+    mind as shut in, nor knows for its own (`name_sure`), or '': by her name alone, never learnt,
+    an order of her told that she was there. One of ours, or one gone behind a head, may be sent
+    to all the same."""
+    look = getattr(world, "lookout", None)
+    if look is None or name_sure(world, vessel, _deck_id(world)):
+        return ""
+    if any(str(s.feature.modern) == str(vessel.id) for s in look.shut_in_named(world, words)):
+        return ""
+    return unseen_by(world, vessel, words)
+
+
+def known_struck(world: Any, vessel: Any) -> bool:
+    """Whether this deck knows that a ship has struck: it has her in sight with her colours down,
+    or saw them come down before it lost her (`action._watch_struck`). The truth, for a deck with
+    no lookout."""
+    look = getattr(world, "lookout", None)
+    if look is None or look.sees_her(world, vessel):
+        return bool(getattr(vessel, "struck", False))
+    return vessel.id in ((getattr(world.ship, "extra", None) or {}).get("struck_seen") or ())
 
 
 def vessel_in_sight(world: Any, words: str, vessels: Any = None) -> Any:

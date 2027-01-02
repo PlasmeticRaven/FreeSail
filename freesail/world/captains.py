@@ -2378,7 +2378,8 @@ class Judgement:
         elif not held["shut_in"] and p.tick - held["tick"] <= 2 * JUDGE_EVERY_S:
             # the first look without her: why, once
             pos, eye_m = self._lookouts_eye()
-            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid)
+            looker = getattr(self, "vessel", None)
+            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid, looker)
 
     def _lookouts_eye(self) -> tuple[Any, float]:
         """Where her lookout looks from: her place and his eye over the water."""
@@ -6232,10 +6233,14 @@ class Captain(Judgement):
         if target is None:
             return False
         from freesail.world import relations as R
+        from freesail.world.lookout import known_struck
 
         # the one answer (the lead's readings of cda12ec9, (F2)): struck, nobody's prize yet, and
         # struck to him or to no other who is there to take her
         struck = R.still(self.world, self._own_vessel_id(), str(target), R.STRUCK)
+        v = self._vessel_of(str(target)) if struck else None
+        if v is not None and not known_struck(self.world, v):
+            return False  # nobody aboard has seen it
         if struck and self._stranger != str(target):
             self._stranger = str(target)  # the struck mark is the one he takes possession of
         return struck

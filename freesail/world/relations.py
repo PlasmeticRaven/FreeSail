@@ -456,6 +456,7 @@ def changed_hands(world: Any, vessel: Any) -> None:
         vessel.spoken = False
     if getattr(vessel, "hailed", False):
         vessel.hailed = False
+    vessel.voice_heard = False
     # the orders she sailed under, and the orders of every ship under hers
     sea = getattr(root, "vessels", None)
     ships = list(getattr(sea, "vessels", None) or [])

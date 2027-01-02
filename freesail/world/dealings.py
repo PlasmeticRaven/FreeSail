@@ -3487,7 +3487,16 @@ class Dealings:
         refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
+        from freesail.world.lookout import unknown_here, unseen_by
+
+        body = getattr(target, "vessel", None) or target
+        unknown = "" if by_the_director else unknown_here(world, body, said or her)
+        if unknown:
+            raise OrderError(unknown)
         if nm > BOAT_BETWEEN_NM and not by_the_director:
+            unseen = unseen_by(world, body, said or her)
+            if unseen:
+                raise OrderError(unseen)
             # the director's word carries the doubt (`orders.doubt`) and performs: the
             # boat's pull takes the time the distance gives
             raise OrderError(
@@ -4837,7 +4846,8 @@ def _lies(world: Any, target: Any, her: str) -> str:
         return ""
     vid = str(getattr(vessel, "id", "") or "")
     sightings = getattr(getattr(world, "lookout", None), "sightings", None) or ()
-    seen = next((s for s in sightings if str(s.feature.modern) == vid), None)
+    sails = (s for s in sightings if s.seen_as == "sail")  # a drum or a light is not known for hers
+    seen = next((s for s in sails if str(s.feature.modern) == vid), None)
     if seen is None:
         return ""
     point = units.point_name(math.radians(seen.bearing_deg))

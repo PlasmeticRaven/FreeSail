@@ -914,7 +914,8 @@ class Squadron:
         for sid in [x for x in kept if x not in seen]:
             last, behind = kept[sid]
             if not behind and here is not None:
-                kept[sid][1] = behind = world.vessels.shut_in(world, here, float(eye_m), sid)
+                far = None if body is world else body
+                kept[sid][1] = behind = world.vessels.shut_in(world, here, float(eye_m), sid, far)
             if not behind or tick - last >= SHUT_IN_S:
                 del kept[sid]
         return any(behind for _, behind in kept.values())

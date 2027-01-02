@@ -144,12 +144,19 @@ def _parse(world: Any, rest: str) -> dict[str, Any]:
             raise OrderError("The ship is in no squadron: name the ship to keep station on.")
         flag = sq.leader_of(_own_id(world)) or sq.commander
     else:
-        from freesail.world.lookout import sail_known_as
+        from freesail.world.lookout import sail_known_as, unknown_here
 
         key = who.removeprefix("the ").strip()
         v = sail_known_as(world, who, root.vessels)
         if v is None:
             v = root.vessels.find(key)
+            held = (getattr(world.ship, "extra", None) or {}).get("station") or {}
+            kept = v is not None and held.get("flag") == str(v.id)
+            kept = kept and str(held.get("called") or "").lower().removeprefix("the ") == key
+            if v is not None and not kept and unknown_here(world, v, who):
+                # by a name nobody here has learnt, of a ship nobody has in sight; she whose
+                # station is kept goes by the name she was kept by
+                v = None
         if v is None and key in ("ship", "player's ship", "us"):
             flag = "the ship"
         elif v is None:
@@ -269,6 +276,17 @@ def _mind_of(world: Any, flag: str, held: dict[str, Any]) -> dict[str, Any] | No
     body = _root(world).vessels.get(flag)
     if mind.get("flag") == flag or body is None or world.position is None:
         return dict(mind) or None
+    from freesail.world.lookout import name_sure
+
+    sq = _set_of(world)
+    if not (sq is not None and sq.has(flag)) and not name_sure(world, body, _own_id(world)):
+        # no ship of hers: nobody aboard knows where she lies, but as the lookout last had her
+        last = world.lookout.last_place_of(flag) if world.lookout is not None else None
+        if last is None:
+            return None
+        tick, at = int(world.clock.tick), [last[0].lat_deg, last[0].lon_deg]
+        mind = {"flag": flag, "tick": tick, "at": at, "course": last[1], "kn": 0.0}
+        return mind | {"behind": False}
     bearing, distance = bearing_and_distance(world.position, body.position)
     there = SimpleNamespace(bearing_deg=bearing, estimate_m=distance)
     return _kept_in_mind(world, flag, there, float(body.heading_deg) % 360.0)
@@ -291,7 +309,8 @@ def _where_she_would_be(world: Any, flag: str, mind: dict[str, Any] | None) -> A
     if lookout is None or mind is None or world.position is None:
         return None
     root, eye_m = _root(world), float(lookout.height_of_eye_m)
-    if not mind["behind"] and not root.vessels.shut_in(root, world.position, eye_m, flag):
+    me = getattr(world, "vessel", None)
+    if not mind["behind"] and not root.vessels.shut_in(root, world.position, eye_m, flag, me):
         return None
     mind["behind"] = True
     run_m = units.knots_to_ms(mind["kn"]) * min(int(world.clock.tick) - mind["tick"], SHUT_IN_S)

@@ -88,8 +88,10 @@ def _where_words(world: Any, v: Any) -> str:
         return ""
     bearing, distance = bearing_and_distance(here, v.position)
     nm = distance / units.NAUTICAL_MILE
-    if nm > 20.0:
-        return "out of sight"
+    look = getattr(world, "lookout", None)
+    if look is None or not look.sees_her(world, v):
+        behind = look is not None and look.shut_in(str(v.id))
+        return "shut in behind the land" if behind else "out of sight"
     return f"bearing {units.point_name(units.deg_to_rad(bearing))}, {nm:.1f} miles"
 
 

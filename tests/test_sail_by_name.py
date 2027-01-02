@@ -1394,9 +1394,10 @@ def test_the_guns_are_not_laid_on_a_neutral_for_the_enemy_shut_in_behind_the_lan
     is asked which; with the Frenchman behind the Lizard the Dane alone answered, and was taken."""
     from datetime import datetime
 
+    from freesail import units
     from freesail.orders.errors import OrderError
     from freesail.orders.gunnery import _mark
-    from freesail.world.geo import Position
+    from freesail.world.geo import Position, destination
     from freesail.world.ships import vessel_from_spec
     from tests.test_known_truths import _sea_at
 
@@ -1432,3 +1433,13 @@ def test_the_guns_are_not_laid_on_a_neutral_for_the_enemy_shut_in_behind_the_lan
     assert asked.endswith("SE.") and sail is None
     # the Dane by her own colours is the one meant
     assert _mark(w.ship, "the Danish merchant brig")[0] == str(ships["Dane"].id)
+    # a stranger come to the very bearing she was lost on is refused by it, for it may be the
+    # other that is meant; by her own whole line, with her distance, she is taken
+    lost = w.lookout.last_place_of(str(ships["Marie"].id))[1]
+    ships["Dane"].position = destination(w.position, lost, 2.5 * units.NAUTICAL_MILE)
+    look()
+    (item,) = w.lookout.strangers(w, 0.0)["items"]
+    with pytest.raises(OrderError, match="is shut in behind the land"):
+        _mark(w.ship, f"the brig bearing {item['bearing']}")
+    hers = f"the brig {item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+    assert _mark(w.ship, hers)[0] == str(ships["Dane"].id)

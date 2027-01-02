@@ -24,6 +24,7 @@ hull that is no boat, or about a boat she has not got. The thrust the oars give 
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -207,6 +208,7 @@ def names_no_sail(rest: str) -> bool:
 
 def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
     """`pull for <mark>`: the coxswain's mark, and the oars out and giving way."""
+    kept: dict[str, Any] = {}  # where she was last seen, of a ship shut in behind the land
     from freesail.world import boats
 
     if not rest:
@@ -275,6 +277,19 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
                 _data(oars),
             )
         other, v = sail_said(world, rest)
+        if other is None and v is None:
+            v = _shut_in(world, rest)
+        body = getattr(other, "vessel", None) if other is not None else v
+        if body is not None and not getattr(body, "done", False):
+            from freesail.world.lookout import light_of_ours, unseen_by
+
+            unseen = unseen_by(world, body, rest)
+            if unseen and not light_of_ours(world, body):
+                # a ship shut in behind the land is pulled for where she was last seen, and no
+                # other that nobody has in sight (carried fault 619)
+                kept, bearing = _where_last_seen(world, body, rest)
+                if not kept:
+                    raise OrderError(unseen)
         if other is not None:
             # her people's words for her (the lead's nudge 290): a name they have had, else
             # as their lookout makes her out
@@ -295,13 +310,45 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
             said = boats.called(world, hull, v, rest)
             mark = {"vessel": str(v.id), "name": f"the {said}"}
             name = f"the {said}"
+        if kept:
+            mark |= kept
+            name = f"{kept['name']} where she was last seen, bearing {bearing}"
     oars.pulling_for = mark
     if sailing:
         boats.tick_boat(world)  # the first turn of the helm at once
-        return "boat.helm", f"Making for {name} under the lug.", _data(oars)
+        return "boat.helm", f"Making for {name}{',' if kept else ''} under the lug.", _data(oars)
     oars.out, oars.manned, oars.stroke = True, oars.number, FULL
     boats.tick_boat(world)  # the first turn of the helm at once
     return "boat.oars", f"Pull for {name}: the oars out, giving way together.", _data(oars)
+
+
+def _shut_in(world: Any, words: str) -> Any:
+    """The vessel the words name among those the boat's lookout, or her ship's, keeps as shut in
+    behind the land; None for none."""
+    from freesail.world import boats
+
+    for deck in (world, boats.ship_of(world, getattr(world, "own", None))):
+        look = getattr(deck, "lookout", None)
+        for s in look.shut_in_named(deck, words) if look is not None else ():
+            return look._vessel(deck, s)
+    return None
+
+
+def _where_last_seen(world: Any, body: Any, words: str) -> tuple[dict[str, Any], str]:
+    """The coxswain's mark for a ship shut in behind the land, and the bearing of it from the boat:
+    where the boat's lookout last had her, else her ship's; ({}, '') where neither keeps her."""
+    from freesail.world import boats
+    from freesail.world.geo import bearing_and_distance
+
+    for deck in (world, boats.ship_of(world, getattr(world, "own", None))):
+        look = getattr(deck, "lookout", None)
+        hers = look is not None and look.shut_in_words(deck, words)  # she the words name
+        place = look.last_place_of(str(body.id)) if hers else None
+        if place is not None:
+            at, who = place[0], look.kept_word(f"sail:{body.id}", body)
+            point = units.point_name(math.radians(bearing_and_distance(world.position, at)[0]))
+            return {"last_seen": (at.lat_deg, at.lon_deg), "in_sight": False, "name": who}, point
+    return {}, ""
 
 
 def sail_in_sight(world: Any, words: str) -> Any:

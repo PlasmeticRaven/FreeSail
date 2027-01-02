@@ -234,6 +234,9 @@ def _no_such_ship(world: Any, name: str) -> None:
     for pid, port in ports.items():
         if low in (str(pid).lower(), str(getattr(port, "name", "")).lower()):
             return
+    look = getattr(world, "lookout", None)
+    if look is not None and (behind := look.shut_in_words(world, name)):
+        raise OrderError(f"{behind[:1].upper()}{behind[1:]}.")
     raise OrderError(
         f"No ship in sight or on this sea answers to '{name}'; the boat is not sent. "
         "('send the boat ashore' sends her to the quay.)"
@@ -262,6 +265,15 @@ def _boat_to_ship(
     known = sail_known_as(world, name)
     if known is None:
         known = _one_sail_meant(world, name)
+    if known is None:
+        from freesail.world.lookout import unknown_here
+
+        v = vessel_sent_to(world, name)
+        if v is not None and unknown_here(world, v, name):
+            # a ship nobody here has in sight, by a name nobody has learnt: answered as no ship
+            if not ashore:
+                _no_such_ship(world, name)
+            return None
     # the hull named, made only when the boat goes (the lead's finding on step 1: a refused
     # order left a far body promoted for nothing): a ship with no hull yet is measured by
     # her far body and refused beyond a boat's pull before any hull is made
@@ -282,8 +294,13 @@ def _boat_to_ship(
             if not ashore:
                 _no_such_ship(world, name)  # (`ashore` is the shore's, whatever follows)
             return None
+        from freesail.world.lookout import unseen_by
+
         metres = bearing_and_distance(here, vessel.position)[1]
         if metres / units.NAUTICAL_MILE > BOAT_BETWEEN_NM:
+            unseen = unseen_by(world, vessel, name)
+            if unseen:
+                raise OrderError(unseen) from None
             raise OrderError(
                 f"The {called(world, world, vessel, name)} is {distance_words(metres)} off, "
                 f"beyond a boat's pull ({BOAT_BETWEEN_NM:g} mile); close her first."
