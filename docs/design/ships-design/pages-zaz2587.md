@@ -501,7 +501,12 @@ judgement.
 - **The stern lights: not on the sheets.** There is no stern elevation in the six, and the body
   plan's stern board shows none (read). **Judgement** in §8.5: a band from the upper counter at the
   middle line to the top of the gallery's aftmost light, by Steel's method, five lights as the 64
-  has on her own elevation; marked `judged`.
+  has on her own elevation; marked `judged`. **Moved on 2 January 2027** (package 135, the owner's
+  V-g92): from `[[3.22, 4.01, 5, 2.6]]` to `[[3.14, 4.11, 5, 2.8]]`, 79 cm high to 97. The first
+  took its foot at the middle line and its head at the side, and so left the counter's round-up out
+  of the height. They are now as high as her own gallery's lights, at the mean of the round-up; five
+  stands, and their breadth is taken from the *Aigle*, a 36 of 1798 whose sheet (ZAZ2596, Greenwich)
+  does draw her stern from astern. Judged still: it is another ship's.
 
 ### 5.7 The wales and the heights of breadth (measured)
 
@@ -994,7 +999,7 @@ form:
     transom_hb_m: [3.21, 3.96]  # sourced: at the taffrail, at the knuckle: 10.2 and 12.65 ft and the plank
     round_up_m: 0.12      # sourced: the wing transom's 0.40 ft; the counters' are 0.53-0.60 ft
     galleries_m: [[-23.99, -20.67, 2.62, 4.11]]  # sourced: the tier, -6.8 to +4.1 ft, base rail 8.6 to top rail 13.5 ft, ZAZ2587 and ZAZ2559
-    lights_m: [[3.22, 4.01, 5, 2.6]]  # judged: the count; from the upper counter at the middle line to the top of the gallery's aftmost light
+    lights_m: [[3.14, 4.11, 5, 2.8]]  # judged: the count; from the upper counter at the mean of its round-up, as high as her own gallery's lights (§5.6; old [[3.22, 4.01, 5, 2.6]])
   head: figure            # judged: the knee is drawn blank; its reach is head_m's, sourced
 marks:
   rail_m: judged          # the inboard sheets' heavy line in the waist taken for the rail, §3.3

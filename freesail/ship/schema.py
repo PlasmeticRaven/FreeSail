@@ -646,6 +646,14 @@ class HullSpec:
     # her raised decks but for these, as she is drawn; one that says nothing is drawn walled where a
     # deck ends over another. Drawn only.
     bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # Package 135 (the trial's step 4): her captain's rooms on that deck, abaft the aftmost of those
+    # walls, as her plan has them: `CABIN_KEYS`, each with its figures. Drawn only.
+    cabin_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # and in the same way her gunroom on her lower deck, with its officers' cabins (`GUNROOM_KEYS`),
+    # and what stands on her upper deck under the forecastle, her galley and her sick berth
+    # (`GALLEY_KEYS`). Drawn only.
+    gunroom_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    galley_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -656,8 +664,9 @@ class HullSpec:
             state.pop("profile", None)
         if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
             state.pop("helm", None)
-        if state.get("bulkheads_m") is None:
-            state.pop("bulkheads_m", None)
+        for drawn in DRAWN_WITHIN:
+            if state.get(drawn) is None:
+                state.pop(drawn, None)
         return state
 
 
@@ -2040,6 +2049,9 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
         helm=helm,
         bulkheads_m=_bulkheads(h, source),
+        cabin_m=_cabin(h, source),
+        gunroom_m=_gunroom(h, source),
+        galley_m=_galley(h, source),
     )
 
 
@@ -2069,6 +2081,152 @@ def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...
             )
         out.append((deck, tuple(float(x) for x in at)))
     return tuple(out)
+
+
+# What a hull's `cabin_m` gives of her captain's rooms (package 135, the trial's step 4), each with
+# what its figures are, in metres.
+CABIN_KEYS: dict[str, tuple[str, ...]] = {
+    # the great cabin's own wall; before it the coach and the bed place, to `bulkheads_m`'s
+    "wall": ("x",),
+    # the wall fore and aft between those two: how far to starboard of the middle line
+    "partition": ("y",),
+    # a pair of doors each side in both walls: its middle, off the middle line, and its breadth
+    "doors": ("y", "breadth"),
+    # the cover of the rudder's head: its middle, its breadth, its top
+    "rudder_head": ("x", "breadth", "z"),
+    # the lights of each quarter gallery: their after end and fore end, the foot at each, their
+    # top, and how many
+    "gallery_lights": ("x aft", "x fore", "z aft", "z fore", "z top", "number"),
+    # the foot of the lower finishing under each gallery
+    "gallery_foot": ("z",),
+}
+
+
+# What a hull's `gunroom_m` gives of her gunroom (package 135, the trial's step 4, part B), on her
+# lower deck, both sides of her alike; y is from her middle line.
+GUNROOM_KEYS: dict[str, tuple[str, ...]] = {
+    # the wall across its fore end
+    "wall": ("x",),
+    # the officers' cabins along her side, in two runs, the after one and the fore one: each run's
+    # ends, how far off the middle line its inner wall is at each, and how many cabins it has
+    "cabins_aft": ("x aft", "x fore", "y aft", "y fore", "number"),
+    "cabins_fore": ("x aft", "x fore", "y aft", "y fore", "number"),
+    # the bread bins right aft: their ends, and their inner side
+    "bins": ("x aft", "x fore", "y"),
+    # the hatch in its deck, with the ladderway over it: its ends, and its half breadth
+    "hatch": ("x aft", "x fore", "y"),
+    # the captain's pantry, built out from the wall: its after side, and its half breadth
+    "pantry": ("x", "y"),
+    # the tiller, which sweeps under the deck over: how far forward of the rudder it reaches
+    "tiller": ("x",),
+}
+# What a hull's `galley_m` gives of her upper deck under the forecastle.
+GALLEY_KEYS: dict[str, tuple[str, ...]] = {
+    # the stove: its ends, its half breadth, its height over the deck; and its funnel's middle
+    "stove": ("x aft", "x fore", "y", "height"),
+    "funnel": ("x",),
+    # the riding bitts, after and fore: the after side of the cross-piece, the fore side of the
+    # posts, the cross-piece's half breadth, and how far off the middle line each post stands
+    "bitts_aft": ("x aft", "x fore", "y", "y post"),
+    "bitts_fore": ("x aft", "x fore", "y", "y post"),
+    # where the bowsprit's heel is
+    "bowsprit_heel": ("x",),
+    # the boards of the manger, across her bows: on the middle line, and at her side
+    "manger": ("x middle", "x side", "y side"),
+    # the sick berth's canvas screens, on her starboard side: the one athwart its after end, and
+    # the one along it, at that end and forward of the bitts
+    "sick_berth": ("x aft", "x fore", "y aft", "y fore"),
+}
+# What her file gives of her within, which the views draw by and nothing else reads: a hull without
+# one is saved as before it, and a ship saved before one has it from her file (`core.replay`).
+DRAWN_WITHIN: tuple[str, ...] = ("bulkheads_m", "cabin_m", "gunroom_m", "galley_m")
+
+
+def _room(
+    h: dict, source: str, name: str, keys: dict[str, tuple[str, ...]], needs: str = ""
+) -> dict[str, list] | None:
+    """The hull's `name`, each of `keys` with its figures as the file has them, for a hull with what
+    it `needs`; None where the file says nothing."""
+    raw = h.get(name)
+    if raw is None:
+        return None
+    good = isinstance(raw, dict) and set(raw) == set(keys) and (not needs or h.get(needs))
+    for key, words in keys.items():
+        at = raw.get(key) if good else None
+        good = (
+            isinstance(at, list)
+            and len(at) == len(words)
+            and all(isinstance(v, int | float) and not isinstance(v, bool) for v in at)
+        )
+        if not good:
+            each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in keys.items())
+            besides = f", with her {needs}," if needs else ""
+            raise ShipFileError(
+                f"{source}: the hull's {name} is {raw!r}; give{besides} each of {{{each}}}, in "
+                "metres."
+            )
+    return raw
+
+
+def _figures(raw: dict, keys: dict) -> tuple[tuple[str, tuple[float, ...]], ...]:
+    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys)
+
+
+def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `cabin_m`: each of `CABIN_KEYS` with its figures, for a hull with walls of her own
+    and a stern gallery to light; None where the file says nothing."""
+    raw = _room(h, source, "cabin_m", CABIN_KEYS, "bulkheads_m")
+    if raw is None:
+        return None
+    walls = [x for deck, at in h["bulkheads_m"].items() if deck == "upper" for x in at]
+    if not walls or not raw["wall"][0] < min(walls):
+        raise ShipFileError(
+            f"{source}: the great cabin's wall (cabin_m, wall) is at {raw['wall'][0]!r}; it stands "
+            "abaft the walls of her upper deck (bulkheads_m)."
+        )
+    return _figures(raw, CABIN_KEYS)
+
+
+def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `gunroom_m`: each of `GUNROOM_KEYS` with its figures, on a lower deck of hers."""
+    raw = _room(h, source, "gunroom_m", GUNROOM_KEYS)
+    if raw is None:
+        return None
+    _on_her(h, source, "gunroom_m", ("lower", "upper"))
+    along = [raw["bins"][0], raw["bins"][1], *raw["cabins_aft"][:2], *raw["cabins_fore"][:2]]
+    if along != sorted(along) or not raw["cabins_fore"][1] <= raw["wall"][0]:
+        raise ShipFileError(
+            f"{source}: her gunroom (gunroom_m) is, from aft, her bread bins, the after cabins, "
+            f"the fore ones and its wall; these run {along!r} to {raw['wall'][0]!r}."
+        )
+    return _figures(raw, GUNROOM_KEYS)
+
+
+def _galley(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `galley_m`: each of `GALLEY_KEYS` with its figures, under a forecastle of hers."""
+    raw = _room(h, source, "galley_m", GALLEY_KEYS)
+    if raw is None:
+        return None
+    _on_her(h, source, "galley_m", ("upper", "forecastle"))
+    after = h["profile"]["decks_m"]["forecastle"][0][0]
+    if not after < raw["stove"][0] < raw["stove"][1] < raw["manger"][0]:
+        raise ShipFileError(
+            f"{source}: her stove (galley_m, stove) is at {raw['stove'][:2]!r}; it stands under "
+            f"her forecastle, which begins at {after:g}, and abaft the manger, at "
+            f"{raw['manger'][0]!r}."
+        )
+    return _figures(raw, GALLEY_KEYS)
+
+
+def _on_her(h: dict, source: str, name: str, decks: tuple[str, str]) -> None:
+    """Refuse `name` where her profile has not both the deck it stands on and the one over it."""
+    profile = h.get("profile")
+    has = (profile.get("decks_m") if isinstance(profile, dict) else None) or {}
+    if not all(has.get(deck) for deck in decks):
+        raise ShipFileError(
+            f"{source}: the hull's {name} stands on her {decks[0]} deck under her {decks[1]}; her "
+            f"profile's decks_m has {', '.join(has) or 'neither'}."
+        )
 
 
 # The lines of the hull's profile (package 75; Build-Ships.md §5.1, §5.2), by key: the numbers
