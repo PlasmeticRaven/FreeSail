@@ -39,10 +39,6 @@ from freesail.core.world import Scenario, build_stamp
 
 FRIGATE = "data/ships/frigate-36.yaml"
 FIRST_ACTION = "data/scenarios/first-action.yaml"
-# where the two scenes that want a fight have one. They were at the scenario's own seed, 7, till
-# carried fault 571: there the King's cutter has the course of her chase now, which was lost, and
-# the two pass on opposite courses and stand apart, each with her enemy kept on her beam
-FOUGHT_AT_SEED = 11
 SAVES = Path(__file__).parent / "fixtures" / "pkg138"
 EVERY = SamplingPolicy.in_lockstep(600, "notable", "urgent")
 
@@ -66,11 +62,11 @@ def answer(seats: list[tuple[Harness, Fake]]) -> None:
             h.deliver(fake.reply(h.turns))
 
 
-def first_action(seed: int | None = None) -> Any:
+def first_action() -> Any:
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    world = make_scenario_world(sf, seed=seed)
+    world = make_scenario_world(sf)
     begin(world, sf)
     return world
 
@@ -99,7 +95,7 @@ def gate_scene() -> tuple[Any, Any, dict[str, Any]]:
     hour. Returns the World, the Renard's hull and what the scene did."""
     from freesail.world import crews
 
-    world = first_action(FOUGHT_AT_SEED)
+    world = first_action()
     officer_fake = Fake(
         [
             Reply(
@@ -210,20 +206,20 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
 # ---------------------------------------------------------------------------
 
 
-def strike_scene(ticks: int = 1620, double: bool = False) -> tuple[Any, Any, int]:
+def strike_scene(ticks: int = 1800, double: bool = False) -> tuple[Any, Any, int]:
     """The first action with the Renard's captain's station held by a fake that lends the deck to
     his book at his first turn and stays at the station (her rules captain fighting her), and
     stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
     station strikes the colours. The cutter's officer stands by at each turn. Ended before the
-    cutter takes possession: struck at 1440 at `FOUGHT_AT_SEED`, ended at 1620 (at seed 7 struck
-    at 1680 and ended at 1860, and a minute sooner from package 149 on).
+    cutter takes possession, at 1860 (at 1920, and the scene at 1860, until package 149: other
+    hands fall, and the sixth broadside comes a minute sooner).
 
     He said nothing before, and after an hour of it her rules captain took her: he answered a
     private signal forty minutes hauled down, and on the hands' delay at it hung whether the
     sixth broadside was ever fired (carried fault 442, the captain away)."""
     from freesail.world import crews
 
-    world = first_action(FOUGHT_AT_SEED)
+    world = first_action()
     _, renard = crews.station_world(world, "Renard")
     cap = seat(renard, captain(EVERY, world=renard), "the fake captain of the Renard")
     off = seat(world, officer(EVERY, world=world), "the fake officer")
@@ -272,8 +268,7 @@ def test_a_fight_saved_in_the_middle_is_the_plays_by_every_road(tmp_path, road):
     """Carried fault 504's entry, and package 149: whoever is hurt by a shot is drawn by lot, and
     the same people by every road, in a fight with a model at a station in each ship and double
     shot in our guns; and the game goes on from there as the play does."""
-    # (1500 at seed 7: at `FOUGHT_AT_SEED` she strikes at 1440, after the sixth broadside)
-    world, renard, struck = strike_scene(1430, double=True)
+    world, renard, struck = strike_scene(1500, double=True)
     assert struck < 0
     hurt = [
         (e.tick, e.text) for e in (*world.log, *renard.log) if e.kind.startswith(("crew", "health"))
@@ -1031,10 +1026,9 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        # [600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571 and package 149, and
-        # [600, 1200, 1320, 1380, 1500, 1560, 1680] till those met the sailing fixes of 613: the
-        # first broadside is at 960, and he sleeps no more after 1560
-        ("the first action", [600, 1200, 1320, 1380, 1500, 1560]),
+        # package 149: other hands fall to the shot, so that the fight differs from the first
+        # of them, and no shot wakes him after 1680 (before it he fell asleep again at 1800)
+        ("the first action", [600, 1320, 1380, 1500, 1560, 1680]),
     ],
 )
 def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(

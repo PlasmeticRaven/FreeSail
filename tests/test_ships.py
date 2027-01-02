@@ -713,13 +713,11 @@ def test_a_course_given_while_she_is_going_about_is_steered_when_she_is_round():
         "given her as she comes round."
     )
     assert e.data["judged"] == "in_hand"
-    # a point off is reckoned from the course she was last given, and is hers as she comes round
-    # (carried fault 571: left to the helm, which the tack had, it was said and lost)
+    # a point off, reckoned from her course, is left to the helm as it always was
     e = w.submit("bear away a point")
-    assert e.data["judged"] == "in_hand" and "steer SW by S (214°)" in e.text
+    assert "judged" not in e.data
     tacked = _until(w, "ship.tacked")
     assert "the course ordered" in tacked.text or "for the course ordered" in tacked.text
-    assert _on(w, 213.75)
 
 
 def test_a_steer_on_her_own_tack_is_steered_as_given_with_way_or_without():
@@ -876,32 +874,6 @@ def test_a_steer_through_the_stern_leaves_the_lugs_against_the_masts_with_one_li
     w.submit("steer E")
     w.run(6 * 60)
     assert len([x for x in list(w.log)[start:] if x.kind == "sail.across_the_stern"]) == 1
-
-
-@pytest.mark.parametrize("work", ["", "cast loose the guns"])
-def test_a_fore_and_after_gybed_by_the_helm_is_told_of_her_head_sheets(work):
-    """The King's cutter of the first action, in chase with her topsail not set, gybed by the helm:
-    her head sheets stayed hauled for the tack she had left, they lay aback as the wind came
-    abeam, and she griped into the wind and lay so for half an hour. Nobody was told, the less for
-    her signal making, which works no sail (found by carried fault 571)."""
-    w = _under_way(240.0, ship=CUTTER)  # the wind a point before her beam
-    w.submit("take in the topsail")
-    w.run(5 * 60)
-    if work:
-        w.submit("beat to quarters")
-        w.submit(work)
-    start = len(w.log)
-    w.submit("steer E")
-    w.run(2 * 60)
-    said = [x for x in list(w.log)[start:] if x.kind == "sail.across_the_stern"]
-    assert [x.text for x in said] == [
-        "The wind has come across the stern to the larboard quarter: her head sheets are held to "
-        "windward; trim the sheets when you will."
-    ]
-    w.submit("trim the sheets")
-    w.run(3 * 60)
-    heads = [w.ship.sails["jib"], w.ship.sails["fore.staysail"]]
-    assert not [sl.id for sl in heads if sl.backed] and w.ship.dyn.u > 2.0
 
 
 def test_a_steer_through_the_stern_leaves_the_yards_by_the_lee_with_one_line():

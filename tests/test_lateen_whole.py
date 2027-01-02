@@ -732,10 +732,8 @@ def test_the_stern_watch_says_a_lateen_left_on_its_mast_by_a_gybe(xebec):
     assert [e.text for e in said] == [
         "The wind has come across the stern to the larboard quarter: the foresail, the mainsail "
         "and the mizen lie on their masts; shift the foresail, the mainsail and the mizen when "
-        "you will; and her head sheets are held to windward; trim the sheets when you will."
-        # was "the foresail and the mizen and the mainsail ...; shift them when you will.": the
-        # sails in their order, the order as she takes it (nudge 77, item 5); and nothing of her
-        # head sheets till carried fault 571
+        "you will."  # was "the foresail and the mizen and the mainsail ...; shift them when you
+        # will.": the sails in their order, the order as she takes it (nudge 77, item 5)
     ]
     assert said[0].data["lateens"] == ["fore.lateen", "mizzen.lateen", "main.lateen"]
 

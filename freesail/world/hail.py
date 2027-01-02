@@ -131,7 +131,18 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
 
     _, distance = bearing_and_distance(here, vessel.position)
     cables = distance / units.CABLE
+    if not _has_hailed_us(world, vessel, distance):
+        from freesail.world.lookout import unknown_here
+
+        unknown = unknown_here(world, vessel, who_words)
+        if unknown:
+            raise OrderError(unknown)
     if distance > HAIL_NM * units.NAUTICAL_MILE:
+        from freesail.world.lookout import unseen_by
+
+        unseen = unseen_by(world, vessel, who_words)
+        if unseen:
+            raise OrderError(unseen)
         raise OrderError(
             f"She is beyond hail, {cables:.1f} cables off; within four cables she may be "
             "spoken by the trumpet."
@@ -1006,11 +1017,13 @@ def _cap(words: str) -> str:
     return words[:1].upper() + words[1:]
 
 
-def player_hailed(world: Any, vessel: Any, said: str) -> None:
+def player_hailed(world: Any, vessel: Any, said: str, voice: str = "") -> None:
     """A rules captain's hail of the player's ship within hail (43's line says it): the
     words heard on deck for the stations, and kept for his answer (`say to her: ...`),
-    which her captain reads for his nation."""
+    which her captain reads for his nation. `voice`: how it is heard from a ship this deck has not
+    in sight (`Vessels._voice`)."""
     extra = getattr(world.ship, "extra", None)
     if extra is not None:
         extra["hail_pending"] = {"from": vessel.id, "words": said, "tick": int(world.clock.tick)}
-    _stations_hear(world, f"{_cap(_words_for(world, vessel))}, within hail, hails us: '{said}'")
+    heard = voice or f"{_cap(_words_for(world, vessel))}, within hail, hails us"
+    _stations_hear(world, f"{heard}: '{said}'")

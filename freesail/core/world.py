@@ -2262,7 +2262,35 @@ class World:
         the game keeps no systems, the conditions of the hull followed."""
         if self.systems is None:
             return (self.hulls.get(self.followed) or self.players).conditions
-        now = self.systems.conditions_at(hull.ship_x_km, hull.ship_y_km, self.clock.ship_time)
+        return self._sky_at(hull.ship_x_km, hull.ship_y_km)
+
+    def air_of(self, vessel: Any) -> tuple[Any, str]:
+        """The weather, and day, twilight or night, at a ship's own place, for one who looks from
+        her or at her (carried fault 575): (conditions, daylight). Worked once for each in a second
+        of the game's, and kept beside the World, for no save holds it; asked between two seconds
+        it is worked and not kept, so that a question from outside changes nothing."""
+        pos = getattr(vessel, "position", None)
+        tick, kept = _AIR.get(self, (-1, {}))
+        if tick != self.clock.tick or "_in_a_second" not in self.__dict__:
+            kept = {}
+            _AIR[self] = (self.clock.tick, kept)
+        had = kept.get(vessel.id)
+        # the same position is the same place: one is frozen, and a ship that moves has another
+        if had is not None and had[0] is pos:
+            return had[1]
+        plane = self.weather_plane(pos) if pos is not None else None
+        if plane is None:
+            watched = self.hulls.get(self.followed) or self.players
+            return watched.conditions, str(watched.daylight)
+        x, y = plane
+        sky = self.weather_of(None) if self.systems is None else self._sky_at(x / 1e3, y / 1e3)
+        air = sky, str(Sun(pos.lat_deg).phase(self.clock.ship_time, x))
+        kept[vessel.id] = pos, air
+        return air
+
+    def _sky_at(self, x_km: float, y_km: float) -> Any:
+        """The systems' sky at a point of the weather's plane, with the scenario's pin over it."""
+        now = self.systems.conditions_at(x_km, y_km, self.clock.ship_time)
         pinned = {
             k: str(v)
             for k, v in (self.game_scenario.sky or {}).items()
@@ -3603,6 +3631,10 @@ _CURRENT = threading.local()
 # What waits for a World's second to be whole (`World.when_whole`), while one is worked; beside the
 # World and not on it, so that a copy taken meanwhile holds none of it
 _DUE: weakref.WeakKeyDictionary[World, list[tuple[Callable[[], None], str]]] = (
+    weakref.WeakKeyDictionary()
+)
+# Each ship's own weather and daylight this tick (`World.air_of`), beside the World likewise
+_AIR: weakref.WeakKeyDictionary[World, tuple[int, dict[Any, tuple[Any, str]]]] = (
     weakref.WeakKeyDictionary()
 )
 

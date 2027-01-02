@@ -193,8 +193,6 @@ HELD_BY_BELAY = "belay"
 # hands", the rest shifting a studding-sail boom): the hands go to working her, and the spar's
 # work is taken up again where it stood when they are free (`_try_resume`).
 SPAR_WORK_BELAYED = frozenset({"clear_wreck", "shift_spar", "jury_mast"})
-# The works that bring a ship round to her other tack by order (`Runner._gone_about`)
-GOING_ABOUT = frozenset({"tack", "wear", "wear_short_round", "boxhaul", "box_off"})
 # A spar's work held for her working is taken up again only when nothing has waited for hands or
 # gone on short for this long (`Runner._spar_work_waits`; JUDGEMENT: five minutes, the lead's list
 # of 2026-11-27, item 4: "twelve belays in one passage is a thrash: resume only when nothing has
@@ -1040,15 +1038,6 @@ class Runner:
             out.append(entry)
         return out
 
-    def belay_waiting(self, ship: Ship, inst: Instance, words: str) -> None:
-        """Belay work that waits its turn and is not wanted now, saying why in `words`. Waiting, it
-        may have kept the hands up when the work before it ended (`_after_all_hands`): its call ends
-        with it, and they are piped down as that end would have piped them."""
-        belayed = self.belay(ship, [inst])
-        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
-        inst.held_up = inst.held_up or self._want(inst).all_hands
-        self._after_all_hands(ship, inst)
-
     def _hand_on(
         self,
         ship: Ship,
@@ -1501,10 +1490,6 @@ class Runner:
             lying_to_hands_off(ship)
         if crew is not None and not self._take_hands(ship, inst, crew):
             return False
-        if inst.evo.id == "brace":
-            from freesail.orders.verbs import to_the_wind_now
-
-            inst.params = to_the_wind_now(ship, inst.params, inst.subject_id)
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
@@ -1696,31 +1681,6 @@ class Runner:
             ship.name,
             {"belayed": belayed, "for": "the anchor"},
         )
-
-    def _came_round_meanwhile(self, ship: Ship, inst: Instance) -> bool:
-        """A tack or a wear the helm's judgement ordered for a course, its turn come with the course
-        laid by the helm alone: let go and said so (`navigation.course_laid_meanwhile`; carried
-        fault 571). One ordered by its name is never let go here."""
-        if inst.evo.id not in ("tack", "wear"):
-            return False
-        from freesail.orders.navigation import course_laid_meanwhile
-
-        said = course_laid_meanwhile(ship, inst.params)
-        if said is None:
-            return False
-        self._remove(ship, inst)
-        data = {"evolution": inst.evo.id, "course_deg": inst.params["course_deg"]}
-        ship.note(
-            "notable",
-            "evolution.done_already",
-            f"The {inst.evo.id} is not wanted: {said}.",
-            inst.subject_id,
-            data | {"done_already": True},
-        )
-        # waiting its turn it kept the hands up when the work before it ended (`_box_not_wanted`)
-        inst.held_up = inst.held_up or self._want(inst).all_hands
-        self._after_all_hands(ship, inst)
-        return True
 
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:
@@ -1916,8 +1876,6 @@ class Runner:
                     self._fail(ship, inst, reason)
                     self._course_held_again(ship, inst)
                 continue
-            if self._came_round_meanwhile(ship, inst):
-                continue
             self._begin(ship, inst)
 
     # -- stepping through a step list -----------------------------------------------
@@ -2030,18 +1988,8 @@ class Runner:
 
     # -- ending -----------------------------------------------------------------------
 
-    def _gone_about(self, inst: Instance) -> None:
-        """She has gone round by order: the braces that waited behind it are for the tack she is on
-        now (`orders.verbs.to_the_wind_now`, carried fault 618), which a ship thrown aback, or
-        falling off with sternway, has not come to by going about."""
-        if inst.evo.id in GOING_ABOUT:
-            for other in self.instances:
-                if other.waiting and other.evo.id == "brace":
-                    other.params = {**other.params, "gone_about": True}
-
     def _complete(self, ship: Ship, inst: Instance) -> None:
         self._remove(ship, inst)
-        self._gone_about(inst)
         key = inst.params.get("log_group")
         if key and isinstance(inst.subject, Spar):
             deg = abs(units.rad_to_deg(inst.subject.brace_angle))
@@ -2123,7 +2071,11 @@ class Runner:
         it to the end. Waiting, it kept the hands up when her heave-to or lie a-try ended (all
         hands work waiting its turn counts, `_after_all_hands`); belayed, its call ends, and they
         are piped down as that end would have piped them."""
-        self.belay_waiting(ship, inst, f"Belayed {self._doing(inst)}: she is hove to.")
+        belayed = self.belay(ship, [inst])
+        words = f"Belayed {self._doing(inst)}: she is hove to."
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
 
     def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
         """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand

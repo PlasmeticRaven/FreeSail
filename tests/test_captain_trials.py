@@ -142,7 +142,10 @@ TRIAL_STATION_STRANGER_DIGEST = (
     # joined tree: the ships' day line for line, her colours hauled down at sunset (57697) added;
     # and step 9's with the one wait at 69863 in the ships' words. cb2dfddcfabaffdc on the ships'
     # side, ebef78a326bbf017 on step 9
-    "13a84c7dcab42a71"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was 13a84c7dcab42a71
+    "2a6050446a64e0c8"
 )
 
 
@@ -212,18 +215,11 @@ def test_the_station_is_to_seaward_of_its_place_and_the_stranger_is_chased(stati
 # 30780 and beating 31560 before), hove to again 41880, on passage 49920 and beating from
 # 50580 to the end. Filled away in 42 knots at 28560 she lies aback by turns for two hours
 # (70 lines of it in the day, 23 before): 58b's gale book's ground, a finding in the notes.
-# Carried fault 567 (a captain told of land close ahead finds where she is at once): Ushant is
-# cried a mile right ahead at 7260, and with the book's putting about he now takes a bearing of
-# it, which moves his account a mile to the north-north-west; it stood so till the glass's own
-# bearing at 7500. The day falls otherwise from there by minutes: she lies to till 30780 and is
-# on her station again at 30900, hove to again at 41880 as before, on passage at 51480 and
-# beating from 52140. She comes no nearer to Ushant (926 metres at 7680 on both), and is aback 28
-# times in the day for 70.
 TRIAL_STATION_GALE_FIRST_STATES = [
     (300, "keeping station"),
     (15060, "hove to for weather"),  # 19980 before package 57
-    (30780, "on passage"),  # 28560 before carried fault 567; 30780 before package 88
-    (30900, "keeping station"),  # 28680 before 567; beating 31560 before package 88
+    (28560, "on passage"),  # 30780 before package 88
+    (28680, "keeping station"),  # beating 31560 before package 88
     (41880, "hove to for weather"),  # 32160 before 88 (41880 before package 57)
 ]
 # package 45c: the first states as they were; sail made again by steps after the gale
@@ -245,12 +241,7 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # line the same (1749 before)
 # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
 # joined tree: 1752, the ships' 1751 and the colours hauled down at sunset (57582)
-# carried fault 567: 1454, another day from 7260, as her states' note above
-# the join of 571, 567 and the sailing fixes: 567's day line for line, and one in, at 53658, which
-# is 571's: boxed off, she is given the course her captain shaped while she waited for it, "W by S
-# (255°) lies too near the wind to be laid; she is kept full and by", as she was lying already. The
-# days of 618 (1716) and 571 (1759) without 567 parted at 52621 and 52660, and are not hers now
-TRIAL_STATION_GALE_LINES = 1455
+TRIAL_STATION_GALE_LINES = 1752
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -315,10 +306,7 @@ TRIAL_STATION_GALE_DIGEST = (
     # joined tree: step 9's day with the ships' words alone, the refusals of `shorten sail` and the
     # three waits of the braces, 1752 lines; every other line and figure the same. 20aa9bf9a5c6b733
     # on the ships' side, 979460a9e738ace3 on step 9
-    # carried fault 567, the day as its states' note says above: was f124558b58d8c6d5
-    # the join (TRIAL_STATION_GALE_LINES's one line in): was f537117e664bc9d6; d5bc3e5fec060e6b with
-    # 571 and without 567; sailed on Linux
-    "acc9110ee6f8b25f"
+    "f124558b58d8c6d5"
 )
 
 
@@ -344,8 +332,8 @@ def test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turn
     twenty hours, never three together. Since package 88 she is tacked and never worn with
     the land within the room a wear takes under her lee, puts about for the land on her bow
     or a danger ahead by the chart, and never takes the ground; filled away in the gale's
-    tail she lay aback by turns for two hours (70 lines in the day), 58b's gale book's
-    ground, said in the notes (28 lines since carried fault 567)."""
+    tail she lies aback by turns for two hours (70 lines in the day), 58b's gale book's
+    ground, said in the notes."""
     w = station_gale
     st = states(w)
     assert st[:5] == TRIAL_STATION_GALE_FIRST_STATES
@@ -423,10 +411,7 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # package 90's X-9 (b93e4b04) on that tree: 1594, with one line in, at 55632, "Two minutes going
 # astern and she has not paid off: 'box her off' fills her.", the order her captain gives two
 # minutes after; every other line the same
-# carried fault 571: 1596, with two lines in, at 53408 and 57112: boxed off, she is given the
-# course her captain shaped while she waited for it, "W by S (255°) lies too near the wind to be
-# laid; she is kept full and by", as she was lying already; every other line of her day the same
-TRIAL_STATION_LEE_SHORE_LINES = 1596
+TRIAL_STATION_LEE_SHORE_LINES = 1594
 
 
 @pytest.fixture(scope="module")
@@ -601,7 +586,10 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 71086bd222bea759
-    "ffa9bd03f95016fa"
+    # package 154, the bundle of 575 and 619: a sail lost or shut in is called what she was made
+    # out to be ("The cutter" for "The sail"), in its line alone; every tick and count the same:
+    # was ffa9bd03f95016fa
+    "9bf1ac5bdd40bf8a"
 )
 
 
@@ -673,13 +661,10 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
 TRIAL_TRADE_THICK_STATES = [
     (300, "on passage"),
     (300, "running for shelter"),
-    # 12540 before carried fault 569, 12000 before 602 and 614; 14400 at 45 (17280 at 37p)
-    (13320, "at anchor"),
-    # 12900 before carried fault 569, 12360 before 602 and 614; 14820 at 45
-    (13680, "in port"),
+    (12540, "at anchor"),  # 14400 at 45 (17280 at package 37p)
+    (12900, "in port"),  # 14820 at 45
 ]
-# carried faults 602 and 614: 13651; 569: 12310; 12850 from package 58b (14775 at 45, 17688 at 37p)
-TRIAL_TRADE_THICK_ANCHORED_TICK = 13651
+TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
 # package 136, pass 2 (item 3): 431 for 429, the lookout's two lines of the pilot's cutter, "The
 # Falmouth pilot's cutter right ahead bears down on us." (11100) and "... right astern stands
@@ -714,20 +699,7 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 13651
 # package 135, step 3, merged with the trunk at 2dcb5725 (package 128's tide patch in it), sailed
 # again on the merged tree: 430, the trunk's 429 with step 3's colours line added (down 50976),
 # and step 3's 432 with the tide patch's moves; every other line, tick and figure the same.
-# carried fault 569 (an order that is the same on the new leg keeps its glass): 469 for 430.
-# "Every ten minutes, heave the lead" keeps its ten minutes over the mark passed at 1,380 s, so a
-# cast of the hand lead falls in the very second, 3,900, that he brings her to for the deep-sea
-# lead; he takes the one for the other and fills away at once, without the 46 fathoms, and is at
-# the road nine minutes sooner, nearer in: let go in nine and a half fathoms for thirteen. No
-# ground touched on either (docs/dev/TuningNotes.md, carried fault 569)
-# carried faults 602 and 614: 522 for 469. He waits for the deep-sea cast again, as before 569, has
-# forty-five fathoms, and shapes for the outer road at 7260, the second he did before 569. From
-# there her sheets are tended every glass. The course cannot be laid, she is kept full and by,
-# and lies up a point and more nearer the wind than she did with her sheets untended; so she
-# fetches in a mile and a half farther west, by an account that stands two miles east of her as it
-# did then. The pilot puts it right (11400), she bears up for the road from off Nare Point and lets
-# go in eleven and a half fathoms. Never aback, and no ground touched
-TRIAL_TRADE_THICK_LINES = 522
+TRIAL_TRADE_THICK_LINES = 430  # step 3 with the tide's patch (429 the trunk's, 432 step 3's)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -777,9 +749,7 @@ TRIAL_TRADE_THICK_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 4603ff694a4b1e21
-    # carried fault 569, the day as its lines say above: was 721994a9550babff
-    # carried faults 602 and 614, the same: was 7211ba164fad0f37
-    "3a760640b0c3a71e"
+    "721994a9550babff"
 )
 
 

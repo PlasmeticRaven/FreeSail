@@ -640,9 +640,7 @@ def test_getting_under_way_she_casts_as_a_ship_and_sets_the_settee_after_the_cas
     settee = world.ship.sails[SETTEE]
     assert settee.state is SailState.FURLED
     start = world.clock.tick
-    # on the starboard, which was always taken with no tack named; she takes the larboard here now,
-    # for the more water before her (carried fault 617)
-    assert world.submit("get under way on the starboard tack").kind == "order.accepted"
+    assert world.submit("get under way").kind == "order.accepted"
     states: list[tuple[SailState, int]] = []
     for _ in range(1800):
         world.tick()
@@ -655,13 +653,13 @@ def test_getting_under_way_she_casts_as_a_ship_and_sets_the_settee_after_the_cas
     assert scripts.UNDER_WAY_START_WORDS_LUGGER not in texts
     loose = _first_tick(world, start, "Lay aloft, sail-loosers!")
     cast = [t for t in texts if "right the helm" in t]
-    assert cast and cast[0].endswith("right the helm, brace round the head yards.")
-    assert any(t.startswith("She has way on her;") and "set the mainsail" in t for t in texts)
-    # furled on its yard aloft, it is loosed with the topsails and set when she has way (at the
-    # cast, till carried fault 613) (B3.3's review: it went from furled to set in one tick, never
-    # loosed)
+    assert cast and cast[0].endswith(
+        "right the helm, brace round the head yards, set the mainsail."
+    )
+    # furled on its yard aloft, it is loosed with the topsails and set at the cast (B3.3's
+    # review: it went from furled to set in one tick, never loosed)
     assert [s for s, _t in states] == [SailState.FURLED, SailState.LOOSED, SailState.SET]
-    assert states[1][1] == loose and states[2][1] == _first_tick(world, start, "She has way on her")
+    assert states[1][1] == loose and states[2][1] == _first_tick(world, start, "right the helm")
     under = [e for e in _after(world, start) if e.kind == "ship.under_way"]
     assert under and 1300 <= under[0].tick - start <= 1400, texts[-3:]
     assert settee.is_set and settee.lug_side == "larboard"  # the starboard tack's lee

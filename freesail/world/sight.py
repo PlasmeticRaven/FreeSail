@@ -21,6 +21,7 @@ __all__ = [
     "SHUT_IN",
     "SHUT_IN_S",
     "TOPSAILS",
+    "UNSEEN",
     "WHOLE",
     "Ground",
     "ground_of",
@@ -33,6 +34,7 @@ BEYOND = "beyond"  # past the horizon, the weather's sight, the night's mile or 
 WHOLE = "whole"  # in sight, no land in the way
 TOPSAILS = "topsails"  # in sight over the land, her deck hidden by it and her masthead not
 SHUT_IN = "shut in"  # within the reach, and the land stands over her masthead
+UNSEEN = (BEYOND, SHUT_IN)  # nobody at the eye has anything of her
 
 # Two heights see each other at `HORIZON_NM_PER_ROOT_METRE` times the sum of their roots, so the
 # sea's curve drops d * d / DROP metres in d miles.
@@ -235,7 +237,7 @@ class Ground:
             if g is None:
                 g = self._greatest_of(r, c)
             end = at_r if at_r < at_c else at_c
-            if g:
+            if g and end > 0.0:  # a line from an eye on the cell's edge may leave it at once
                 found.append((t, end if end < 1.0 else 1.0, r, c, g))
             t = end
             if at_r <= at_c:
@@ -268,7 +270,7 @@ class Ground:
             end = at_r if at_r < at_c else at_c
             if end > last:
                 end = last
-            if g > tide:
+            if g > tide and end > 0.0:
                 hidden = _hidden(g - tide, eye, miles, t, end)
                 if hidden > most:
                     if finer > 1:

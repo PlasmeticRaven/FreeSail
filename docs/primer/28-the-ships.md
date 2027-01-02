@@ -1,6 +1,6 @@
 # 28. The ships
 
-Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander, the corvette, the tartanes and the three-decker, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
+Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander, the corvette, the tartanes, the xebecs, the polacres and the three-decker, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
 
 ```
 python -m freesail.ui.console data/ships/seventy-four.yaml --seed 7 --wind 0,15 --heading 293
@@ -28,6 +28,10 @@ Each ship as she comes, her guns her file's first fit; a scenario's `fit:` names
 | `corvette-20.yaml` | the *Diana*, a Spanish corvette, the Danish light frigate of 1804 | 167, 50 of them soldiers | 20 30-pounder carronades (`danish 1807`: 16 30-pounder carronades and 4 long 8-pounders; `as captured 1809`: 20 24-pounder carronades; `1817`: 12 long 12-pounders, 8 30-pounder carronades and 4 3-pounder carronades) | a ship; a corvette, flush-decked, eleven ports a side |
 | `tartane.yaml` | the *Saint-Pierre*, a Provençal tartane | 10 | none | a tartane; a tartane, a coaster under her great lateen, deep laden |
 | `coastguard-tartane.yaml` | the *San Pedro*, a Spanish guarda-costa tartane, the same hull | 34 | 8 long 4-pounders and 4 swivels | a tartane; a King's tartane, armed, a guarda-costa |
+| `xebec.yaml` | the *Liebre*, a Spanish xebec of war | 113, 38 of them soldiers | 18 long 8-pounders and 14 half-pounder swivels (`regulation 1752`: 14 long 4-pounders and 20 swivels; `regulation 1752, of 18`: 18 long 6-pounders and 30 swivels; `africa 1799`: 14 long 4-pounders and 4 swivels; `privateer`: 4 long 4-pounders and 6 swivels) | a xebec; a xebec of war, nine ports a side |
+| `merchant-xebec.yaml` | the *Nuestra Señora del Carmen*, a merchant xebec, the same hull | 18 | none (`armed merchant`: 2 long 4-pounders and 4 swivels) | a xebec; a xebec, deep laden |
+| `polacre.yaml` | the *San Antonio*, a Spanish polacre in the Mediterranean trade | 16 | none (`armed trader`: 6 long 6-pounders) | a polacre; a polacre, a Mediterranean trader, deep laden |
+| `polacre-of-war.yaml` | the *Angel de la Guarda*, the Spanish navy's polacre, the same hull | 71, 22 of them soldiers | 2 long 24-pounders, 2 long 18-pounders, 4 long 12-pounders, 6 long 4-pounders (`spanish navy 1818`: 2 long 12-pounders and 8 long 8-pounders) | a polacre; a polacre of war, five ports a side and chase guns in her bow |
 | `three-decker.yaml` | the *Purísima Concepción*, a Spanish three-decker of 112 guns | 877, 225 of them soldiers | 30 long 36-pounders, 32 long 24-pounders, 32 long 12-pounders, 18 long 8-pounders (`concepcion 1809`: 32 long 18-pounders for her 12s, 8 long 8-pounders and 14 obuses, eight of 48 and six of 24) | a three-decker; a three-decker, sixteen ports a tier |
 
 ## The ships of two decks: the sixty-four and the seventy-four
@@ -99,7 +103,7 @@ A light frigate of the Danish navy, built at Copenhagen in 1804, taken by Spain 
 Her Danish captain of 1807 found her stiff, and said she steered splendidly and ran ten to eleven knots with the wind two or three points abaft the beam in a fresh breeze; she does. She is a light ship with a small rudder, and slack in stays, which her people know: when her way is spent in going about they haul the after yards with the wind ahead, not a point on the bow, and `the ship` says so. So under all plain sail she stays in a working breeze and in a fresh one, but slowly where her way is spent before her head is through: in twelve knots of wind in five minutes and more; in fifteen in about three and a half from seventy degrees off the wind and in five to six from nearer it; in twenty and twenty-five in about four. She comes out of stays near the wind with a knot or two of way: let her gather way, full and by, before you put her about again. In a fresh breeze keep her jib on her: `shorten sail` leaves it on her, and taken in she gripes up past her helm and will not be held until it is set again. Her lee ports shut at eighteen and a half degrees of heel, so her carronades fight in any breeze she carries topgallants in. At the rig's distance the tops call her "a ship", as they would a frigate; within a mile and a half she is "a corvette", and a scenario names her by "corvette" or "ship-sloop".
 
 ```
-python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 293
+python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 270
 ```
 
 ## The tartanes
@@ -126,7 +130,39 @@ leave the lateens in stays
 **Her boat.** Her one boat, a yawl of fifteen feet, starts griped on the booms, as every ship's does (chapter 26). Her design tows her astern on passage: `veer the boat astern` does it, and clearing for action does it where her way and the sea allow. In tow she drags on her the more the harder she is driven; `the boat` says *the boat towing astern on her painter*. Driven too fast, the boat sheers about astern and ships water, and the log asks you to shorten sail to ease her. Towing, `go to the boat` hauls her alongside and mans her, and is refused while the ship has way on (*heave to or shorten sail before the boat is hauled alongside and manned*); back aboard, she is veered astern on her painter again. From the booms she is hoisted out, as every ship's boat is, and `hoist in the boat` hoists her in from the tow.
 
 ```
-python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 293
+python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 270
+```
+
+## The xebecs
+
+The *Liebre* is the Spanish navy's xebec, long, low and narrow, 33.3 metres by 8.3 on her own plan of 1750, with a beak before and a platform built out over her stern. She has three masts and a whole lateen on each, called her foresail, her mainsail and her mizen, and neither a bowsprit nor a jib. She carries nine guns a side and 113 people, thirty-eight of them soldiers. The *Nuestra Señora del Carmen* is the same hull in trade, unarmed, with eighteen. The tops know either at the rig's distance by her three lateens. A scenario names them by `xebec`, `privateer xebec` and `merchant xebec`.
+
+**By the wind.** All the tartanes' part says of a whole lateen is hers, on three masts. She lies a point nearer the wind than a brig, and makes a little over five knots so in a breeze of fifteen. Going about, each lateen is shifted in its turn to the new lee side. The *Liebre* has hands enough to tack in eight minutes and wear in ten; the trader's eighteen take a quarter of an hour for either. So give her room, or leave the lateens on a short board:
+
+```
+wear ship and leave the lateens
+shift the foresail
+```
+
+**She does not heave to.** There is no square sail in her to lay aback, and she says so: *She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.* Where there is water for it, come to an anchor to wait.
+
+**In a gale** she does not reef: she changes her great lateens for a smaller suit, one at a time. Chapter 9 has it, and it is slow work, so begin early.
+
+**In a calm** the *Liebre* has sixteen sweeps, three men to each, and makes something over two knots under them (`sweep her`; chapter 26). The trader has none: nothing found says that her kind did.
+
+## The polacres
+
+The *San Antonio* is a trader of the Mediterranean, 25 metres by 7½, of sixteen people. The *Angel de la Guarda* is the same hull in the King's service, with seventy-one, twenty-two of them soldiers, and heavy guns for her size: two 24-pounders in her bow and two 18-pounders at her stern, besides her broadside. No plan of a polacre of her kind was found, and her lines are worked from her measured length and breadth by the rules of the day. A scenario names them by `polacre`, `armed polacre` and `polacre of war`.
+
+**Three poles, and two rigs in one ship.** Each of her masts is a single stick, with no tops. On the fore she has a lateen; on the main, a brig's course, topsail and topgallant; on the mizen, a lateen; and jibs on a long bowsprit. So she is ordered as both. Her yards are braced and her square sails reefed as a brig's are, and her lateens are shifted as a tartane's.
+
+**Her square sails come in fast.** With no cap or top in the way, the upper yards are let go together and come down upon the yard below, *amener en paquet*, and are in sooner so than if each were clewed up in its own place.
+
+**Going about** she takes some eight minutes, tacking or wearing. In a moderate breeze she tacks by the head; from a fresh breeze up she may miss stays, and is brought round by wearing. Unlike the xebec she heaves to, her main topsail to the mast, though the trader's sixteen are a quarter of an hour about it in a breeze of fifteen knots. The navy's polacre has twelve sweeps, and the trader none.
+
+```
+python -m freesail.ui.console data/ships/xebec.yaml --seed 7 --wind 0,15 --heading 270
+python -m freesail.ui.console data/ships/polacre-of-war.yaml --seed 7 --wind 0,15 --heading 270
 ```
 
 ## The *Purísima Concepción*

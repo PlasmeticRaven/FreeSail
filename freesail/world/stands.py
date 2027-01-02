@@ -142,7 +142,8 @@ def pictured(world: Any, stand: Stand | None) -> dict[str, Any] | None:
 
 
 # how far from right astern a man in the cabin may look and still look out by her stern windows, and
-# how far from her beam one under the forecastle, and still look out by a port (degrees; judgement)
+# how far from her beam, there by her quarter galleries' lights and under the forecastle by a port
+# (degrees; judgement)
 ASTERN_BY, ABEAM_BY = 60.0, 40.0
 
 
@@ -155,7 +156,7 @@ def looks_out(ship: Any, place: str, turn_deg: float, guns: list[dict[str, Any]]
         return True
     turn = turn_deg % 360.0
     if place == "cabin":
-        return abs(turn - 180.0) <= ASTERN_BY
+        return abs(turn - 180.0) <= ASTERN_BY or abs(turn % 180.0 - 90.0) <= ABEAM_BY
     if place == "gunroom" or abs(turn % 180.0 - 90.0) > ABEAM_BY:
         return False
     from freesail.api.queries import ship_graph

@@ -11,34 +11,23 @@ standing order "south-east of the Aire": when the distance to 39 45.6 N 4 25.2 E
 # miles north-north-east of it and well clear: the current runs west from Cape de Fer toward
 # the cape (Berard 1837, p. 80), which looks like an island from the west (p. 130), and two
 # days' account may be leagues out (the second noon's observation moves it). The course is
-# shaped each hour till she is eighteen miles from the mark off the cape, which is when she has
-# come within three or four of this one; from there the next rule has her, every ten minutes.
-# The two meet at the one distance and leave nothing between them. (OLD: this one ended three
-# miles from its mark, and the next began twelve miles from its own, fifteen off: a ship who
-# passed the first and came to no more than thirteen of the second was told nothing for an hour
-# and then to go back, and stood to and fro off the cape till she came by at a better minute, or
-# till night: she took the ground at three seeds of seven.)
-standing order "the course for Barbary": every hour, if the distance to 39 45.6 N 4 25.2 E is over 3 miles and the distance to 37 12 N 8 00 E is under 240 miles and the distance to 36 58 N 7 53 E is over 18 miles then shape a course for 37 12 N 8 00 E
+# shaped each hour while the offing is far and the mark east of the cape is not yet near
+# (package 101's lesson: every hourly course holds only while the mark beyond is far).
+standing order "the course for Barbary": every hour, if the distance to 39 45.6 N 4 25.2 E is over 3 miles and the distance to 37 12 N 8 00 E is over 3 miles and the distance to 37 12 N 8 00 E is under 240 miles and the distance to 36 58 N 7 53 E is over 10 miles then shape a course for 37 12 N 8 00 E
 
 # The gulf of Bona: from the offing she stands south for a mark three miles and a half east
 # of Cape de Garde (low rocks a quarter cable off its east end, Berard p. 130), the course
 # shaped every ten minutes as the bearings correct her account, then for the anchorage under
 # the Fort Genois, closing it sounding, and anchors in fourteen fathoms (Berard 1837, p. 131).
-# These two meet as well, on the parallel of 37 degrees: two miles north of the mark off the cape,
-# whence the line to the road passes a mile and more east of it.
-standing order "off Cape de Garde": when the distance to 36 58 N 7 53 E is under 18 miles then shorten sail; shape a course for 36 58 N 7 53 E
-standing order "the course for the cape's offing": every 10 minutes, if the distance to 36 58 N 7 53 E is under 18 miles and the reckoning is north of 37 00 N then shape a course for 36 58 N 7 53 E
-standing order "round the cape": when the reckoning is south of 37 00 N and the distance to 36 58 N 7 53 E is under 18 miles then shape a course for the anchorage of the Fort Genois
-standing order "the course for the anchorage": every 10 minutes, if the reckoning is south of 37 00 N and the distance to the anchorage of the Fort Genois is under 18 miles and the distance to the anchorage of the Fort Genois is over 0.4 miles and the anchor is not down then shape a course for the anchorage of the Fort Genois
-# The anchor goes by the lead more than by the account (package 134): within a mile of the
-# anchorage, the first cast under seventeen fathoms orders it, where the roads lie, as the
-# game's anchor warns (she anchors in fourteen, Berard), and she lets go some five minutes and
-# three cables on. By the account alone, a passage that came late to the cape on a light-air beat
-# let go where the lead found no bottom at twenty, in 32 fathoms and a half. (OLD: under
-# seventeen fathoms and within four cables of the anchorage by account. An account a quarter of a
-# mile behind her, no poor one after a night off the cape, had her past casts of thirteen and
-# eleven and nine with no order given, and she let go in four fathoms or took the ground.)
-# The lead is kept going every two minutes within two miles until the anchor is down, so that
+standing order "off Cape de Garde": when the distance to 37 12 N 8 00 E is under 3 miles then shorten sail
+standing order "the course for the cape's offing": every 10 minutes, if the distance to 36 58 N 7 53 E is over 0.8 miles and the distance to 36 58 N 7 53 E is under 12 miles and the distance to 37 12 N 8 00 E is under 10 miles and the distance to the anchorage of the Fort Genois is over 3 miles then shape a course for 36 58 N 7 53 E
+standing order "round the cape": when the distance to 36 58 N 7 53 E is under 0.8 miles then shape a course for the anchorage of the Fort Genois
+standing order "the course for the anchorage": every 10 minutes, if the distance to the anchorage of the Fort Genois is under 3 miles and the distance to the anchorage of the Fort Genois is over 0.4 miles and the distance to 36 58 N 7 53 E is under 3 miles then shape a course for the anchorage of the Fort Genois
+# The anchor goes by the lead as well as the account (package 134): the cast under
+# seventeen fathoms, where the roads lie, as the game's anchor warns (she anchors in
+# fourteen, Berard). By the account alone, a passage that came late to the cape on a
+# light-air beat let go where the lead found no bottom at twenty, in 32 fathoms and a half.
+# The lead is kept going every two minutes within a mile until the anchor is down, so that
 # the cast the anchoring reads is never more than two minutes old (106 s at seed 7, 35 s at
 # seed 11), and an empty cast is followed by another. It is not stopped when the anchoring
 # is ordered: no reading a book can compare says so, and a count of the hands on deck
@@ -46,10 +35,11 @@ standing order "the course for the anchorage": every 10 minutes, if the reckonin
 # stale cast. A cast ordered while she comes to an anchor waits its turn
 # behind the anchoring and does not delay the let-go; a cast already in hand when the
 # anchoring is ordered finishes first (14 s at seed 7). The anchoring is a "when", ordered
-# once, at the first cast under seventeen fathoms within the distance.
-standing order "the lead at the anchorage": every 2 minutes, if the distance to the anchorage of the Fort Genois is under 2 miles and the anchor is not down then heave the lead
-standing order "at the anchorage": when the distance to the anchorage of the Fort Genois is under 1 mile and the depth is under 17 fathoms and the anchor is not down then come to an anchor
-standing order "the lead off Bona": every 10 minutes, if the distance to the anchorage of the Fort Genois is under 5 miles and the distance to the anchorage of the Fort Genois is over 2 miles then heave the lead
+# once: on entering the distance by the last cast, or at the first cast under seventeen
+# fathoms within it.
+standing order "the lead at the anchorage": every 2 minutes, if the distance to the anchorage of the Fort Genois is under 1 mile and the anchor is not down then heave the lead
+standing order "at the anchorage": when the distance to the anchorage of the Fort Genois is under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor
+standing order "the lead off Bona": every 10 minutes, if the distance to the anchorage of the Fort Genois is under 5 miles and the distance to the anchorage of the Fort Genois is over 1 mile then heave the lead
 
 # The yards and the sheets, the bearings.
 standing order "trim to the course": at steady on the course, if the manoeuvre in hand is not hove to then trim sails

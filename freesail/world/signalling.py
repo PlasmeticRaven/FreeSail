@@ -15,6 +15,7 @@ it, whether she is an enemy), which `_is_enemy` reads before the colours.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
@@ -121,7 +122,14 @@ def _body_of(cap: Any, sid: str) -> Any:
 
 
 def _light(cap: Any) -> str:
-    return S.light_now(_root_world(cap))
+    """Day, night or fog where his own ship is (carried fault 575)."""
+    from freesail.world.ships import air_at
+
+    vessel = getattr(cap, "vessel", None)
+    if vessel is None:
+        return S.light_now(cap.world)
+    conditions, daylight = air_at(_root_world(cap), vessel)
+    return S.light_now(SimpleNamespace(conditions=conditions, daylight=daylight))
 
 
 # ---------------------------------------------------------------------------
@@ -216,7 +224,7 @@ def _see_lights(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: 
     was deaf beyond a mile, and stood on while the others hove to. The ship she is under the orders
     of is known by her title."""
     from freesail.world.geo import bearing_and_distance
-    from freesail.world.sight import BEYOND, SHUT_IN
+    from freesail.world.sight import UNSEEN
 
     vessel, root = brain.vessel, _root_world(brain)
     orders_of = str(getattr(vessel, "under_orders_of", "") or "")
@@ -227,8 +235,8 @@ def _see_lights(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: 
         hoists = S.flying_to_read(o, other, tick)
         if not hoists:
             continue
-        has = root.vessels.look_for(root, vessel.position, float(vessel.eye_m), o)
-        if has in (BEYOND, SHUT_IN):
+        has = root.vessels.look_for(root, vessel.position, float(vessel.eye_m), o, vessel)
+        if has in UNSEEN:
             continue
         _, distance = bearing_and_distance(vessel.position, o.position)
         words = "the commodore" if sid == orders_of else "a light"

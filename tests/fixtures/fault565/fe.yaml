@@ -1,5 +1,5 @@
 name: a chase at dusk, a friend on the same bow
-seed: 2  # (7 till carried faults 571 and 613: now the two are in sight by turns, never together)
+seed: 7
 start: 1805-06-12T20:15
 position: {lat_deg: 49.50, lon_deg: -5.50}
 region: channel-west

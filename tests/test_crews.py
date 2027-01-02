@@ -622,8 +622,8 @@ def test_a_station_by_kind_is_kept_only_on_a_sail_in_sight_and_brig_is_no_brig_s
     matched only among the sails her lookout has in sight, where it had searched the whole
     sea by truth (a frigate nobody aboard could know of was taken); and 'brig' takes a
     merchant brig, not a brig-sloop, which 'sloop' and 'brig-sloop' take. A lugger
-    thirty-five miles off is refused by her kind, out of sight, and by her name is
-    taken as before (the name is the order's own knowledge)."""
+    thirty-five miles off is refused by her kind, out of sight, and by her name as a
+    name that is no ship's (package 154; she had been taken by it, and steered for)."""
     w = hove_to_world()
     raven = put(
         w,
@@ -653,7 +653,7 @@ def test_a_station_by_kind_is_kept_only_on_a_sail_in_sight_and_brig_is_no_brig_s
     assert flag("the brig") is None  # a brig-sloop is no 'brig' of the order's words
     assert flag("the sloop") == harpy.id and flag("the brig-sloop") == harpy.id
     assert flag("the lugger") is None  # beyond her horizon: nobody aboard knows of her
-    assert flag("the Belle") == belle.id  # her name said: `Vessels.find`, as before
+    assert flag("the Belle") is None  # nor of her name, which no one here has learnt (package 154)
 
 
 # ---------------------------------------------------------------------------

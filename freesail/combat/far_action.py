@@ -53,6 +53,7 @@ from typing import Any
 from freesail import units
 from freesail.combat import far as F
 from freesail.core.events import Severity
+from freesail.world.sight import UNSEEN
 
 __all__ = [
     "ACTION_STATES",
@@ -267,6 +268,16 @@ def minute(world: Any) -> list[tuple[Any, ...]]:
             _fold_old_book(root, a, b, rec.pop("fired_on"))
         if tick - rec["last"] < FAR_ROUND_S:
             continue
+        if root.vessels.land_between(root, a.position, a.eye_m, b):
+            continue  # no shot crosses a head (carried fault 554)
+        if not _has_her(root, a, b):
+            # none is fired blind (carried fault 686): hers alone who sees the other, if she too
+            # is engaging
+            brain = getattr(b, "brain", None)
+            engaging = getattr(brain, "state", "") == "engaging" and brain._stranger == a.id
+            if _awake(b) or not engaging or not _has_her(root, b, a):
+                continue
+            a, b = b, a
         if _awake(b):
             _fallback_reply(root, a, b, rec, tick, lines)
             continue
@@ -281,7 +292,11 @@ def minute(world: Any) -> list[tuple[Any, ...]]:
         t_s = float(tick - rec["since"])
         # whether each has been fired on by the other: the one record, by their ids
         fired_on = {fa.id: R.has_fired(root, b, a), fb.id: R.has_fired(root, a, b)}
+        guns = fb.guns
+        if not _has_her(root, b, a):
+            fb.guns = []  # she does not see who fires on her, and does not fire back
         r = F.round_once(fa, fb, range_m, rng, t_s, fired_on, FAR_ROUND_S)
+        fb.guns = guns
         if r.fired[0] > 0:
             R.fired(root, a, b)
         if r.fired[1] > 0:
@@ -297,6 +312,11 @@ def minute(world: Any) -> list[tuple[Any, ...]]:
     if fired_somewhere:
         lines.extend(_guns_heard(root, fired_somewhere, tick))
     return lines
+
+
+def _has_her(root: Any, a: Any, b: Any) -> bool:
+    """Whether a far ship has another in sight from her own masthead, by the one rule."""
+    return root.vessels.look_for(root, a.position, float(a.eye_m), b, a) not in UNSEEN
 
 
 def _fold_old_book(root: Any, a: Any, b: Any, by_name: Any) -> None:
@@ -438,10 +458,16 @@ def _fallback_reply(root: Any, far: Any, awake: Any, rec: dict, tick: int, lines
     # reply by the tables with the cap full is the data's `fallback`, for the record (85's
     # rule: the engine's words are not served)
     told = "none" if not struck else number_words(struck)
+    from freesail.combat import action as A
+
+    who, where = f"The {far.name}", f" from {range_m / units.CABLE:.0f} cables"
+    if not A._has(hull, str(far.id)):  # by ear, as `action._fired_on` tells it
+        who = A._cap(A._words_in(hull, str(far.id), A._unnamed(hull, far.name, str(far.id))))
+        where, _ = A.where_she_fires(hull, str(far.id), far.position, range_m)
     hull.record(
         Severity.NOTABLE,
         "action.far_reply",
-        f"The {far.name} fires her broadside at us from {range_m / units.CABLE:.0f} cables: "
+        f"{who} fires her broadside at us{where}: "
         f"{told} of her {number_words(fired)} shot {'strikes' if struck == 1 else 'strike'} us.",
         data={"from": str(far.id), "fired": fired, "struck": struck, "fallback": True},
     )

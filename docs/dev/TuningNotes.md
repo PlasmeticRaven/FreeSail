@@ -46570,7 +46570,7 @@ The anchoring is ordered once at every seed, and she is never aground. During th
 | The trunk's | ordered at 212,431; let go at 212,896 in 10½ fathoms |
 | This commit | casts at 211,920 to 212,280; ordered at 212,350 by the cast of 14¾; let go at 212,740 in 12½ fathoms, as without the call; never aground |
 
-`test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile` (at seed 7; at 3 since the join of 571 with 613, January) sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
+`test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile` sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
 
 The held line "the hands on deck are 252 hands, fresh, not under 200.", said once in every Bona run, goes with the guard. When the lead stops now, it says "not carried out; the anchor is down, riding by ...", once, and then once a watch while she lies there (fault 111's rule).
 
@@ -51051,196 +51051,6 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 
 The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
 
-## Carried fault 569: an order that is the same on the new leg keeps its glass
-
-A captain's book is written again at every mark of his track, and every glass in it was turned
-afresh with it. Now only an order new to the leg begins a new glass. The sheets are trimmed and the
-bearings taken by the glass from the first leg on. What each day did, and why the new is the truer,
-is in `docs/design/Report-CarriedFault569.md`, section 3. All measured on Linux; the schooner's
-Windows figures are the old ones, and wait for the daily run there.
-
-| Pin | Old | New |
-|---|---|---|
-| The merchant runs for the road in thick weather: at anchor, in port, anchored | 12540, 12900, 12850 | 12000, 12360, 12310 |
-| its lines and digest | 430, `721994a9550babff` | 469, `7211ba164fad0f37` |
-| The trial `landfall-haze`, the same day: ended | 12900 | 12360 |
-| The schooner on an intent alone at seed 7: beating, on passage, in port | 23340, 28020, 110460 | 23160, 27840, 112260 |
-| her pilot aboard; he waits | 108480; 110100 | 110940; 110700 and 111900 |
-| anchored; brought up; the boat for the prices | 110430; 111355; 111420 | 112233; 113195; 113280 |
-| her depth at the anchor | ten fathoms | twelve and a half |
-| her lines and digest | 2104, `a49527a213ef77e4` | 2162, `76ff503d78afcd41` |
-| The squadron's promotion, truth 7-155, the crewed half: the seed | 7 | 3, its bound the same |
-| The trial `anchor-tideway`: how it ends | her limit, got off the Penwin | at anchor off the outer road, lost on the Black Rock (carried fault 566) |
-| The trial `long-passage` | 8.9 miles to go in a band; one grounding on each system | a state: not finished, and aground |
-
-## Carried fault 500: a mark is struck off when the line on from her has water
-
-Two miles from a mark of a port's track (four cables, for the pilot's own) it was struck off, whatever
-lay under the corner. Now it is struck off when the line from where she is to the next mark has water
-for her, or as much as the track's own leg has, or when the mark is abeam; till then he makes for the
-mark itself. What moves and why the new is the truer is in `docs/design/Report-CarriedFault500.md`,
-section 4. Measured on Linux, above carried fault 569; the schooner's Windows figures are the old ones,
-and wait for the daily run there.
-
-| Pin | Old, with 569 | New |
-|---|---|---|
-| The schooner on an intent alone at seed 7: in port | 112260 | 112500 |
-| anchored; brought up; the boat for the prices | 112233; 113195; 113280 | 112483; 113459; 113520 |
-| he waits for the pilot | 110700 and 111900 | 110700 and 112140 |
-| her depth at the anchor | twelve fathoms and a half | ten and a half |
-| her lines and digest | 2162, `76ff503d78afcd41` | 2190, `44e5f4da31a9c14b` |
-
-**The figure:** `MARK_COME_UP_WITH_NM`, 0.6 of a mile, is how near she must come to a mark that she
-makes for, before the glass's own order shapes for it no more. It is the distance at which the mark of
-a track out is reached.
-
-**The long passage keeps its pin, a state,** and the words beside it now say what it does not hold, and
-what it is to be tightened to when carried fault 566 is mended. `tools/last_place.py` sails her as on
-machines that differ in the last place: at salts 0, 1 and 2 she first takes the ground at 640567, 667620
-and 640571.
-
-## Carried fault 599: a course she has no room to wear for is held for her
-
-With land or a danger within two miles under her lee the helm does not wear a ship for a course. It
-kept her by the wind and let the course go; now the course is held till she has the way to stay, and she
-is put about for it. What moves and why the new is the truer is in
-`docs/design/Report-CarriedFault599.md`, section 4. No sailed day's pin moves, and one figure of a
-trial does.
-
-| Pin | Old | New |
-|---|---|---|
-| Known truth 7-341, the frigate off Molene at a knot and a half, given SSW: the helm's judgement | `full_and_by`, and the course let go | `pending`, by the wind on the same tack, and the course held |
-| The trial `errand`, the scripted captain: the share of the first day within the ground | 0.77, and never aground | 0.86, and aground by Looe from 75494, his script having no more orders |
-
-**No new figure.** The three knots at which she is put about (`PENDING_STAY_KN`) and the three minutes
-after which she may be worn (`STAY_WAIT_S`) are the helm's own, as for any course held for want of way.
-
-## Carried faults 567, 602 and 614: a cry of land close ahead is answered, and the sheets tended as he runs for shelter
-
-Told of land or a danger close ahead, a rules captain finds where she is and takes her off it by the
-helm, whatever he is about (567). A cast of the hand lead no longer ends his wait for the deep-sea lead
-(602), and the book "running for shelter" tends the sheets every glass, as the others do (614). What
-moves and why the new is the truer is in `docs/design/Report-CarriedFaults500-567-599-602.md`, section 4.
-Measured on Linux, above carried faults 569, 500 and 599; the schooner's Windows figures are the old
-ones, and wait for the daily run there.
-
-| Pin | Old, with 569 and 500 | New |
-|---|---|---|
-| The schooner on an intent alone at seed 7: beating, on passage, in port | 23160, 27840, 112500 | 23280, 27720, 111420 |
-| her pilot aboard; he waits | 110940; 110700 and 112140 | 108960; 111060 |
-| anchored; brought up; the boat for the prices | 112483; 113459; 113520 | 111408; 112393; 112500 |
-| her depth at the anchor | ten fathoms and a half | ten |
-| the tin sold | not in the 36 hours | 129420 |
-| her lines and digest | 2190, `44e5f4da31a9c14b` | 2173, `f1ca00b232ceaffc` |
-| The King's ship on her station in a gale: on passage, on her station | 28560, 28680 | 30780, 30900 |
-| her lines and digest | 1752, `f124558b58d8c6d5` | 1454, `f537117e664bc9d6` |
-| The merchant runs for the road in thick weather: at anchor, in port, anchored | 12000, 12360, 12310 | 13320, 13680, 13651 |
-| its lines and digest | 469, `7211ba164fad0f37` | 522, `3a760640b0c3a71e` |
-| The trial `landfall-haze`, the same day: ended | 12360 | 13680 |
-| The trial `gale-sea-room`, the rules captain: the share of the day on her station | 0.866 | 0.953 |
-| Known truth 7-621, the second half's length, its floor of eight the same | 9000 | 10800 |
-
-**Six figures, judgements all,** beside the lookout's own five minutes that make a thing ahead "close":
-
-| Figure | Value | Why |
-|---|---|---|
-| `CLEAR_OF_LAND_M` | a cable | the eye's distances are estimates, and a track passes land at less than two |
-| `CLEAR_OF_DANGER_M` | half a cable beyond its extent | Brest's track goes by the Mingan rock at less than two cables |
-| `FIXED_FOR_S` | 300 s | the books' "every 5 minutes" in pilot water |
-| `STAND_OFF_LAND_NM` | a quarter of a mile | the charted land this far from the course that he stands off by |
-| `STAND_OFF_RUN_NM` | three quarters of a mile | the least that he looks along that course: ten minutes at four knots and a half |
-| `ROAD_COME_TO_NM` | one mile | so near the road that he waits at, from the last mark before it, he lets go: Messina's last mark and its road are a cable apart |
-
-## A ship weighed gathers way before her after sails are filled (carried fault 613, 1 January 2027)
-
-Lying to the tide with the wind abeam a square-rigged ship was "paid off" at once: her after yards
-were braced up and her spanker set with no way on her, she luffed, and was driven ashore sternmost.
-Now the after yards wait, braced in to lift, till she has two knots (`after_way_kn`), or ten minutes
-(`after_wait_s`), in `data/evolutions/get_under_way.yaml`; and she is "under way" when they are
-filled. Thirteen departures of six kinds of ship: five lost before, none since.
-
-**The pinned days, sailed whole on Linux (26 tests) and here:** twenty-two unmoved, the merchant
-passage's and the schooner's among them, for a fore-and-after gets under way as she did. Moved:
-
-| The day | Before | Now |
-|---|---|---|
-| The naval cruise: under way; the pilot aboard | 6834; 7920 | the same |
-| the pilot left | 10980 | 11040 |
-| the admiral's cutter within hail; the letter read | 91210; 91270 | 91025; 91085 |
-| the Palinure sighted; chased; spoken | 103560; 103561; 108093 | 103560; 103561; 107784 |
-| she is out of sight | 112020 | 119820 |
-| lines; digest | 2194; `d6bf34f5296b8d4d` | 2303; `dade143655fbc1ed` |
-| Port Mahon to Bona: let go | 212,725 in 12.9 fathoms | 212,820 in 10.1 fathoms |
-
-**Bona's floor moves with it, 10.5 fathoms to 10.** She leaves Port Mahon some 220 metres ahead of
-where she was and comes into the road 130 to 190 metres to the shoaler side of her old track; each
-cast of the last half hour is two fathoms less, the same book gives the same order by a fresh cast
-under seventeen fathoms, and she lets go in four times the water she draws (4.6 m).
-
-**Seen in the cruise and not of this mend:** a tack that waits behind the log's heaving is carried
-out after `wear at the hour` has put her on that very tack, and she misses stays by it (115,912 and
-159,482). It is kin to carried fault 618, the trim that waits behind a wear.
-
-## A trim that waited its turn is for the wind she has then (carried fault 618, 1 January 2027)
-
-Yards and sheets ordered while the hands were wearing or tacking her were carried out after it with
-the angles worked out before it. Now the angles are asked again as the work begins
-(`orders/verbs.to_the_wind_now`, in `evolutions/runner._begin`). Each day sailed whole with the
-mend and without, nothing else changed:
-
-| The day | Without | With |
-|---|---|---|
-| The naval cruise, from 115,995 | worn at the chase's end, her sheets trimmed for the wind before: aback 4 times, 9 sails backed, 3 boxings off | none of any |
-| lines; digest | 2303; `dade143655fbc1ed` | 2269; `fec40df3764cc96b` |
-| the Palinure out of sight | 119820 | 118680 |
-| The station's gale, at 52,660 | boxed off and sharp up, six yards braced square | 49 to 54 degrees |
-| lines; aback | 1752; 70 | 1759; 70 |
-| Port Mahon to Bona | aback at 169,774; let go at 212,820 in 10.1 fathoms | let go at 204,303 in 7.5 |
-| Out of Falmouth (truth 7-621's game), seeds 11, 23, 31 and 42 | | the same to the place |
-| the same, seed 7 | stands east after 1 h 10 min | after 1 h 40 min, by the chance of a tack |
-
-**Bona's floor moves again, 10 fathoms to 7, and should be looked at.** Her book orders the anchor
-by account under four tenths of a mile from the road with a cast under seventeen fathoms, and asks
-no depth beyond that; its own note, from Berard 1837, p. 131, has the roads in fourteen, and the
-chart has seven at the road's mark. She comes in by another track and is ordered by the cast of
-thirteen (eleven and three quarters before); in the seven minutes the work takes her she runs six
-hundred metres over ground that rises five fathoms, where on the old track it rose two. She lies in
-seven and a half, 2.3 cables from the mark, where she lay in ten, 2.1 cables from it: three times
-the water she draws, and never aground. It is the book's order on that ground, and no fault of her
-coming sooner; an order given farther off would put her in Berard's fourteen.
-
-## Which tack a ship is cast on (carried fault 617, 1 January 2027)
-
-With no tack named a ship was cast on the starboard, always, whatever land lay there. 617's first
-rule cast her as she lay to the tide, and the chart's reader and player B sent it back together:
-with the wind abaft her beam she sheers over the stream, the bow it is on is chance, and a frigate
-that came clean away from Dover was put ashore; and a person's tack was held for a stern-board she
-would not have made. Now, for a square-rigged ship (`GetUnderWayScript`):
-
-- **the wind four to seven points on one bow** (`cast_enough_points`, `cast_points`): cast as she
-  lies, or held for a person's other tack, as before;
-- **nearer her head than four points, or seven and more from it**, her head paid off already: either
-  tack is open to her. The one named; else the one her course is on; else the one with the more
-  water before her by the chart, close-hauled, to three miles, in one and a half times her draught
-  (`_clear_run_nm`: the chart every ship has, asked from her own anchorage). With the wind on her
-  other quarter her helm brings it across the stern.
-- A person who names a tack that has water for less than a mile, where the other has a mile more,
-  is told how much each has as the work begins, and obeyed.
-
-Ashore within twenty-five minutes of weighing, 12 knots, 12 June, nobody steering after:
-
-| Departures | Number | Trunk | Now |
-|---|---|---|---|
-| A frigate from Dover's road, wind SSW, SW and WSW, seven hours of the day, plain and `and steer S` | 42 | 8 | 0 |
-| A frigate from Dover, Ceuta, Gibraltar, Falmouth and Lisbon, eight winds, 09:00, plain | 40 | 25 | 13 |
-| The brig, the same | 40 | 23 | 14 |
-| The 74, the same | 40 | 24 | 17 |
-
-Of the 162, forty-three are saved that were lost on the trunk, and seven lost that were not, each a
-plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
-Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
-still are large ships in Falmouth's and Lisbon's narrows with no course given.
-
 ## Carried fault 578: a far ship in a light air (1 January 2027)
 
 `POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
@@ -51563,40 +51373,22 @@ shifted for the small one 1, 0 and 0, and to 41.
 | the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
 | `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
 | the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |
-## The join of the three: carried faults 571 and 650, 500 to 629, and 613, 617 and 618 (2 January 2027)
 
-Three lines sailed apart and joined (`docs/design/Report-JoinOfThree.md`, with why each new figure is
-the truer). Each day below was sailed on the joined tree; the sections above have each line's own.
+## Package 135, the frigate's quarter galleries from outside: four pins moved (2 January 2027)
 
-| Pin | The trunk | The join |
+Her galleries have their draught's shape (`client/galleries.js`; the owner's V-g107), and the tests
+of her rooms that had the old box's numbers in them read the new shape. What they hold is as it was.
+
+| The test (`tests/test_rooms.py`) | Old | New |
 |---|---|---|
-| The trial `anchor-tideway`, the rules captain | aground at 2 h 07 m | never aground; at anchor within Falmouth's mouth at 6 h 16 m |
-| The trial `long-passage`, the rules captain | not finished, aground | not finished, never aground (the same at salts 0, 1 and 2) |
-| The trial `gale-sea-room`, the share of the day on her station | 0.866 | 0.953 |
-| The trial `errand`, the scripted captain: the first day within the ground | 0.77 | 0.82 |
-| The trial `fight-equal`, the rules captain: hits | 27 | 26 |
-| The trial `landfall-haze`, and the merchant in thick weather: ended | 12900 | 13680 |
-| The King's ship on her station in a gale: lines; digest | 1752; `f124558b58d8c6d5` | 1455; `acc9110ee6f8b25f` |
-| The same off a lee shore: lines | 1594 | 1596 |
-| The naval cruise: lines; digest | 2194; `d6bf34f5296b8d4d` | 2237; `22957759f8085c6b` |
-| her end: place; heading; way | 48.6114 N 5.6797 W; 0.0001; 1.5700 | 48.7027 N 5.6386 W; 0.0006; 1.5696 |
-| The merchant passage: lines; digest | 3143; `3e3f59d4ea4004b0` | 3144; `ba419436dbd60e67` |
-| The first action, seed 1: the privateer strikes | 6780 | 4980 |
-| Port Mahon to Bona, all hands called: the seed; let go | 7; ten and a half fathoms | 3 and 8, by her book as mended (`docs/design/Report-JoinOfThree.md`, "Bona's book"); its floor seven |
+| `test_the_rooms_lie_within_her` | within the box: under 4.92 m from the middle line, from -23.81 to -20.67 m along her | within the gallery's own face at each height, and before her stern |
+| `test_a_person_goes_to_every_window_and_through_no_wall`, the step to a gallery's door | 0.65 m forward of the lockers, for a door at -21.75 to -21.05 m | to the middle of the door as it is laid, -22.01 to -21.31 m |
+| `test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from`, a gallery's light | its middle at (-22.3, 4.92, 3.52), its half breadth 0.3 | at (-22.35, 4.59, 3.5), 0.24 |
+| `test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them` | every spot looked at, within 12 levels | those in the ports, within 12: not her new rails, which a frigate with no rooms has not, nor her planking, which has their shadow (15 levels). A board planted in the port is caught |
 
-**Laid again above the trunk's twentieth merge,** where package 154 (the land between two ships) had
-moved the same days in the lookout's lines:
-
-| Pin | The trunk | The join before | The two |
-|---|---|---|---|
-| The naval cruise: lines; digest | 2193; `aede08d46609ed01` | 2237; `22957759f8085c6b` | 2240; `7fa105db5463315b` |
-| the brig spoken; out of sight | 108093; 112020 | 107784; 118320 | 107815; 118260 |
-| her end: place; heading; way | 48.6114 N 5.6797 W; 0.0001; 1.5700 | 48.7027 N 5.6386 W; 0.0006; 1.5696 | 48.7022 N 5.6390 W; 0.0006; 1.5696 |
-| The merchant passage: lines; digest | 3146; `2657ed1c316e7c06` | 3144; `ba419436dbd60e67` | 3147; `2bf763f0d7385661` |
-| The same under the scripted captain: digest | `c1b2f9ec4f967a4f` | `a6408223f31c1a4e` | `c590c31c861dfa68` |
-| The schooner on an intent alone: lines; digest | 2107; `fb03b7c19be06a8b` | 2173; `f1ca00b232ceaffc` | 2175; `363ab89ac555f600` |
-
-**One figure read anew:** `WATER_AT_KN`, three and six knots, the ways through the water at which a
-course is asked for its water with the tide, and `WATER_TIDE_KN`, a quarter of a knot, the least tide
-that is counted. Judgements. Her way at the moment was tried beside them and dropped: of the first 49
-of the road's 108 games twelve more went ashore, for she has a knot or two then and five in a minute.
+And `test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds`, for a reader to pass by name:
+**old, five pictures within 10 s each; new, the first within 30 (the painter's `START_WAIT_S`, which the
+owner was told of in V-g90: "the 10 second limit can have exceptions and it doesn't need to be a
+blocker"), the four after it within 10 as they were.** The first counts the browser's start: 10.24 s on
+one of GitHub's runners and 10.64 beside a reader's probes, and those after it 3.5 to 5.9. Found by the
+view's reader and by GitHub's run of eabeeaf7d, whose only failure it was.

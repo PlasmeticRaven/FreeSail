@@ -740,16 +740,11 @@ def test_truth_7_888_b_a_man_of_war_showing_no_colours_is_held_in_doubt_and_hail
     hauls down her colours and makes no answer to the Amethyst's challenge: "a man of war showing
     no colours, held in doubt"; the Amethyst beats to quarters, closes and hails her; Mr Pearce
     answers ("His Majesty's ship Amazon"); she is one of ours, the hands are piped down, and in
-    the hour and a half nobody fires. On the trunk: "The frigate makes no answer to the private
-    signal: an enemy." at 420 s.
-
-    The hail is at 4800, and was at 1500 till carried fault 571: the Amethyst, wearing for her, is
-    given a course led for a ship under way, and has it now when she has come round; the player's
-    frigate, no sail set, loses her way meanwhile, and the Amethyst passes her six hundred metres
-    off and lays her course again at the glass."""
+    the hour nobody fires. On the trunk: "The frigate makes no answer to the private signal: an
+    enemy." at 420 s."""
     w = _challenge_world(tmp_path)
     assert w.submit("haul down the colours").kind == "colours.changed"
-    w.run(5400)
+    w.run(3600)
     judged = _her_lines(w, "amethyst", "signal.private_judged")
     assert [e.text for e in judged] == [
         "The frigate makes no answer to the private signal: a man of war showing no colours, "
@@ -1406,8 +1401,7 @@ def test_truth_7_898_b_her_guns_run_out_are_said_once_for_the_action():
     """The lead's item 3: what the deck sees of a sail making ready is said as it comes, and her
     guns run in to load and out to fire in action are no new running out (said again only once
     they have been in ten minutes together, `lookout.READY_GUNS_IN_MIN`). The shipped first
-    action, twenty minutes: the cutter runs out her guns at 527 and the action is begun at 721
-    (781 till carried fault 571, the King's cutter heading N and not ESE, the other on her quarter);
+    action, twenty minutes: the cutter runs out her guns at 527 and the action is begun at 781;
     one line of it on the frigate's log. On the first form of the line, said at every running
     out, there were six by 1,200 s (fourteen by 1,800, 64 in two hours)."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
@@ -1417,9 +1411,9 @@ def test_truth_7_898_b_her_guns_run_out_are_said_once_for_the_action():
     begin(w, sf)
     log = w.log
     w.run(1200)
-    assert [e.tick for e in log if e.kind.startswith("action.")][:1] == [721]
+    assert [e.tick for e in log if e.kind.startswith("action.")][:1] == [781]
     assert [(e.tick, e.text) for e in log if e.kind == "lookout.guns_out"] == [
-        (527, "The cutter abeam to starboard runs out her guns.")
+        (527, "The cutter on the starboard quarter runs out her guns.")
     ]
 
 

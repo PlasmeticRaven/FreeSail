@@ -13,7 +13,6 @@ import pytest
 
 from freesail.api.session import make_world
 from freesail.core import replay as replay_mod
-from freesail.core.events import Event, Severity
 from freesail.core.world import Scenario
 from freesail.standing import grammar as standing
 from freesail.world import captains as C
@@ -716,30 +715,6 @@ def test_a_book_is_loaded_and_unloaded_by_name_and_the_players_own_rule_is_kept(
     assert rt.unload_book("on passage", C.actor_for("on passage")) == []
 
 
-def test_an_order_that_is_the_same_on_the_new_leg_keeps_its_glass():
-    """The captain's book carries the leg's mark and is written again at every new leg. OLD:
-    every order of it that goes by the glass was turned afresh with it, so that on a port's
-    approach, its marks ten minutes apart, "every glass, take a bearing of the land; take a
-    fix" never fell due. NEW: the glass runs on for an order that is the same on the new leg;
-    the one that names the mark is a new order, and has a new glass."""
-    w = world_at(49.8, -5.2)
-    w.captain.set_intent("bound for Falmouth")
-    w.run(C.JUDGE_FIRST_S + 60)
-    c, book = w.captain, w.standing.book
-    assert c.state == "on passage" and len(c.legs) > 3
-    began = book.get("bearings").next_due_tick
-    assert began - w.clock.tick <= 1800
-    for _ in range(2):  # two marks passed, ten minutes apart
-        w.run(600)
-        c._advance()
-        assert book.get("bearings").next_due_tick == began
-        assert book.get("the leg").next_due_tick == w.clock.tick + 3600
-        assert c.legs[c.leg_i].words in book.get("the leg").text
-    w.run(began - w.clock.tick)
-    taken = [e.tick for e in w.log if e.actor == "standing order 'bearings'"]
-    assert began in taken and book.get("bearings").next_due_tick == began + 1800
-
-
 # -- the world order, the floor and the reading ------------------------------------------
 
 
@@ -949,31 +924,6 @@ def test_the_lead_goes_every_glass_in_soundings_and_every_hour_inshore_brought_t
     lee = C.Perception(tick=40000, chart_fathoms=45.0, speed_kn=6.0, wind_kn=14.0)
     lee.coast_by_account_nm, lee.lee_land_nm = 9.0, 7.0
     assert not cap._casts(lee, set()) and not given
-
-
-def test_a_cast_of_the_hand_lead_is_not_the_cast_she_was_brought_to_for():
-    """Carried fault 602: brought to for the deep-sea lead, he took the next cast reported for it.
-    The hand lead goes by his book every ten minutes, and its "No bottom at twenty fathoms" had her
-    filled away in thick weather, the Lizard two leagues off, and the deep-sea lead never hove."""
-    w = world_at(49.5, -5.5)
-    cap, given = _on_a_leg(w)
-    cap._business["cast_brought_to"] = 3900
-    p = C.Perception(tick=3960, chart_fathoms=45.0, speed_kn=5.0, wind_kn=14.0)
-    p.manoeuvre = "heaving to"
-
-    def cast(deep: bool):
-        return Event(
-            3950, w.clock.ship_time, Severity.ROUTINE, "sounding", "No bottom.", data={"deep": deep}
-        )
-
-    cap._work(p, [cast(deep=False)])
-    assert given == [] and "cast_brought_to" in cap._business
-    p.tick, p.manoeuvre, p.speed_kn = 4020, "hove to", 2.0
-    cap._work(p, [])
-    assert given == [("heave the deep-sea lead", "brought to for a cast")]
-    p.tick = 4380
-    cap._work(p, [cast(deep=True)])
-    assert given[1] == ("fill away", "the cast had") and "cast_brought_to" not in cap._business
 
 
 def test_a_lug_left_against_its_mast_is_dipped_as_the_captains_next_order():
