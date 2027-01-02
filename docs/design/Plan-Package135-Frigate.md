@@ -448,14 +448,27 @@ looking astern, at ...". Nothing is hidden but what the hull hides.
 - **Any other ship, her hold and the orbit from below** say what they said, to the letter: "She is
   seen from the deck or the boat; you are in the hold: come on deck to see her." A game saved before
   this plays on the same.
-- Her shut rooms are drawn in a model's pictures from her deck and from off her too, where the eye
-  sees into them by a window or a door, as the player has them.
+- From her deck too her shut rooms are drawn where he sees into them. From off her a model's picture
+  is without them, as it was: the order was for him who stands below.
 
 **Found by it:** two of her gunports under the quarterdeck had lost the upper edge of their frames
 at the page since part A, from a game's second moment on. What keeps her sails from hanging inside
 the cabin kept those out too, for it was as wide as the cabin at its fore end and her side draws in
 abaft it. It follows her side now. The pictures' own test found it, that one state of the game is
 one picture whatever was drawn before.
+
+**What a model's picture from off her costs.** GitHub's run of 8709db307 was red on one test, the
+picture's 1.5 s (V-g28): 1,774, 2,373 and 1,460 ms, the middle one over it. That test's own number,
+measured here on the three trees in turn, six runs of each, ms:
+
+| | Steps 1 to 3 with the sweeps | a9d26c756 | This |
+|---|---|---|---|
+| A quiet machine | 340 | 330 | 330 |
+| Beside four busy programs | 390 | 377 | 383 |
+
+So the rooms do not move it. They add some 80 ms to a painter's first picture from a new side, 380
+to 460, while the programs are made that draw what is open under her forecastle. In that run it was
+the middle one of the three, on a machine some five times as slow as this.
 
 ### Her saves, by each road
 

@@ -672,6 +672,7 @@
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
       deck: deck,
+      rooms: !!deck, // her shut rooms are for an eye aboard her: from off her she is drawn as she was
       water: made.water,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,

@@ -459,6 +459,40 @@ def test_from_without_one_sees_in_near_her_and_by_night_her_windows_have_the_lam
     assert (lit[changed][:, 0] - lit[changed][:, 2]).max() > 60
 
 
+# the same eye and the same ship, laid as a game's first moment lays her and as its second does
+MOMENTS = """(a) => {
+  const P = Projection, G = ShipGL, cv = document.getElementById('her-view');
+  const hers = () => Inside.opened(a.graph, P.buildSkeleton(a.graph, a.snap));
+  const first = G.meshOf(hers(), {}), o = hers(), next = G.meshOf(o, {}, first);
+  const gl = () => cv.getContext('webgl2'), n = cv.width * cv.height * 4;
+  return a.views.map(v => {
+    const [one, two] = [first, next].map(mesh => {
+      const r = G.render(cv, o, 0, 0, {mesh, light: a.sun, wind: 7, haze: 20000, finish: true,
+        preserve: true, deck: {at: v.at, turn: v.turn, rise: v.rise, fov: 0.7}});
+      const p = new Uint8Array(n);
+      gl().readPixels(0, 0, cv.width, cv.height, gl().RGBA, gl().UNSIGNED_BYTE, p);
+      return {p, rooms: r.rooms}; });
+    return {rooms: one.rooms && two.rooms, split: first.rest.fill.n !== next.rest.fill.n,
+      off: one.p.reduce((k, v, i) => k + (v !== two.p[i] ? 1 : 0), 0)}; });
+}"""
+
+
+def test_her_ports_keep_their_frames_from_one_moment_to_the_next(look):
+    """Her ports' frames are laid with her hull in a game's first moment and with her sails from the
+    second on. What keeps her sails out of her captain's rooms was as wide as they are at their fore
+    end, and her side draws in abaft it, so that it took the upper edges of two frames a side. The
+    same pixels now, whichever she is laid with."""
+    data = _guns(_sails_set(FRIGATE, True), "run_out")
+    views = [
+        v
+        for side in (5.0, -5.0)
+        for v in _ring("her quarter", [-17.0, side, 3.4], math.copysign(90.0, side), (18.0,), 0.4)
+    ]
+    got = look(*views, raw=MOMENTS, graph=data["graph"], snap=data["snap"])
+    assert all(v["rooms"] and v["split"] for v in got), got
+    assert not any(v["off"] for v in got), got
+
+
 # openings of hers, each by an eye looking right at its middle from every side of it: what of her is
 # seen there (the words of the figures' numbers), and what colour, as she is drawn and shut (`rooms`
 # false) or as a frigate with no rooms at all (`bare`)
