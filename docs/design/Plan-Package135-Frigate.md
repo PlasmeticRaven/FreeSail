@@ -483,6 +483,42 @@ opened by two older ones.
 | Made in a room, opened by steps 1 to 3 (3feaec1bd) | By both roads: he is in the same place, no view is drawn from it, and the game goes on to the same log two minutes later |
 | The same, opened by the build of 1 January (978512eeb) | By its journal alone: that build says its checkpoint "could not be read", for it has no channels (step 1), and replays it. From the cabin, the gunroom and the galley, the same game. From the sick berth its replay says itself that it parted: that build took a captain who went there for a wounded one ("The command devolves on Mr Pearce, the captain below wounded"), which was mended since, and the rooms have no part in it |
 
+### Her quarter galleries from outside (the owner, 2 January 2027; V-g106)
+
+![From off her quarter, abeam, astern and low under it: as it was, and new](pictures/package135-frigate/galleries.webp)
+
+"Could we also take a look at the external detailing of the quarter galleries on the frigate? It can
+be gated basically on taste and references." It was a box. Its shape is now her own draught's,
+ZAZ2587, with the figures of `pages-zaz2587.md` §5.6; plain shapes and mouldings, no carving and no
+paint.
+
+- **The three lights lean aft** by her stern's own rake over them, 0.39 (the draught 0.36), and both
+  rails rise aft with her sheer.
+- **Its after end is the stern's quarter piece,** flush with her stern, which runs up by a round to
+  her side under the taffrail and down to the counter. Her stern's row of lights goes on into it, by
+  a blind one each side, as the *Aigle*'s does (ZAZ2596): seven across from astern.
+- **Forward a quarter-piece** brings it round into her side, its edge the draught's S.
+- **The roof falls in** to her side by a curve. **Under it** the finishing comes down in three tiers,
+  each smaller and with its moulding, to a drop.
+- **From within** it is the same shape: the lights lean there too, the glass goes to each, and a
+  person steps up into it by the door. The door stands a quarter of a metre farther aft, so that it
+  opens on a floor.
+
+Judgement: how far it stands out (0.72 m at its widest, 0.5 m at the stern), how
+it comes round in plan, and the blind lights' size.
+
+**Another ship can have it** (V-g106): `client/galleries.js` makes one tier from her file's tier
+(`galleries_m`), her stern's line, her sheer and her drawn side, and only the proportions between
+are the frigate's draught's. The razee, the 64, the 74 and the three-decker are drawn as they were,
+to the pixel.
+
+**And her rails:** the same moulding across her stern, the gallery's two carried round and one at the
+counter's knuckle, and along her quarter, one from the gallery's top rail and one under her own. They
+were shown beside the galleries without them, to take or leave. "Definitely taken, and with the
+rails" (V-g107).
+
+![The new galleries without and with the rails](pictures/package135-frigate/galleries-rails.webp)
+
 ### For any other ship: what is general, what her file must say, what is the frigate's alone
 
 "Then we'll probably be clear to try bringing every ship up to the same spec, where possible."
@@ -515,9 +551,7 @@ to say): a window of another kind, which is not built.
 
 | Where | What | To make it any ship's |
 |---|---|---|
-| `client/rooms.js`, `shapeOf` | the way into each quarter gallery, at -21.75 to -21.05 | a figure of `cabin_m`, or the middle of her gallery's own lights |
 | `client/rooms.js`, `furnish`, `start` | the cabin's table, chairs, desk and sideboard, the coach's table, the captain's cot, the lamp, and where he first stands, each at its own x and y | placed by the room's own walls and windows, as `client/below.js` places everything, with the frigate's pictures to hold it to. It is the one large piece |
-| `client/rooms.js`, `lit`, `clear` | where a gallery ends and the cabin begins, by `half` and -20.5 | from the gallery's own box |
 | `client/rooms.js` | one tier of stern lights, one gallery a side, the cabin on the upper deck under a quarterdeck | a list of tiers and the deck's name from her file: the 64 and the 74 have two tiers, the three-decker three |
 | `client/rooms.js`, `client/below.js` | the coach to larboard with the mizzen in it; a stove with its fire forward; a sick berth to starboard | a word in her file where her sheet differs |
 | `client/below.js`, `BERTHS` | whose each cabin is | her file's own list |

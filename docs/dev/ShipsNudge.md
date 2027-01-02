@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-02, 15:52 UTC (NUDGE 1134 IS TO YOU: PACKAGE 90 IS CLOSED: your closing papers 5ebfceea2 passed player A and are on the trunk by the merge 57db5ed87, documents alone. YOUR LAST JOIN 46adb2554 is passed by the play reader and waits only for stage 34's runners; the galleries and the glass ride with it. 695 is yours when it lands.) Nudge number: 1134.
+Latest note: 2027-01-02, 17:40 UTC (NUDGE 1139 IS TO YOU: THE GALLERIES (6601c1b26) AND THE GLASS (6e68f97ac) ARE ON THE TRUNK, the twenty-eighth and twenty-ninth merges, code tip 0048541ba, by rule 13; 693 and 694 mended. The play copy moves to them at my next look; 704's mend is NOT in it yet (stage 36, launched 17:19). Your last join waits for stage 34's last runner. NUDGE 1137: fault 704, grave, in the play copy: a ship or start typed exactly on 50 0 N may stop the clock.) Nudge number: 1139.

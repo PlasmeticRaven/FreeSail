@@ -307,6 +307,7 @@ main {
 .ship-view .rigging.finishing { fill: #47372a; }
 .ship-view .rigging.sash { fill: #d8cdb0; }
 .ship-view .rigging.moulding { fill: #8d7450; }
+.ship-view .rigging.blind { fill: #3c4544; }
 .ship-view .rigging.deadeye { fill: var(--hull-far); }
 .ship-view .rigging.standing, .ship-view .rigging.ratline { stroke: #26211b; }
 .ship-view .rigging.lanyard { stroke: #6f6350; }
