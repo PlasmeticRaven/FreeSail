@@ -969,7 +969,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             and not h.agent.released
             and not any(
                 holder_of_seat(world, k, seat) is h and h.model_name == seat.get("model")
-                for k, seat in given.items()
+                for k, seat in seats.items()  # (one may have come to her from his own ship)
             )
         ]
         if not given:
@@ -1090,7 +1090,61 @@ def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
     h = _at_its_station(world, key, seat)
     if seat.get("admitted") is None:
         return None if getattr(h, "visiting", False) else h
-    return _taken_since(world, key, seat) or h
+    return _taken_since(world, key, seat) or _gone_from_it(world, key, seat, h) or h
+
+
+def _gone_from_it(world: Any, key: str, seat: dict[str, Any], here: Any) -> Any:
+    """The harness admitted under the seat where its man has gone from its station with it, into a
+    prize as her captain or aboard another ship on a visit, or None: the seat goes with him
+    (carried fault 667: it ended, "its station was released"; a door of the harbour's was stopped
+    for it, and one started by hand was asked on, on the owner's key, with no budget over it and
+    no order of the director's to end it). Not where the one at the station now (`here`) was
+    there as the seat was admitted: it is his. A seat admitted before this was so is not followed
+    (`follows`): its game is replayed as it was played."""
+    from freesail.agents.harness import harnesses_of, hull_id_of
+    from freesail.world.hulls import world_of
+
+    model = seat.get("model")
+    since = int(seat["admitted"])
+    if not seat.get("follows"):
+        return None
+    if here is not None and here.model_name == model and _since(here) <= since:
+        return None
+    ship, station = _where(key, seat)
+    hers = ship or hull_id_of(world)
+    gone = [
+        h
+        for _hull, h in harnesses_of(world_of(world))
+        if h._home is not None
+        and (str(h._home[0]), h._home[1].name, h.model_name) == (hers, station, model)
+        and _there(h) is not None
+        and _since(h) <= since
+    ]
+    return max(gone, key=_since, default=None)
+
+
+def _since(h: Any) -> int:
+    """The second the harness was first seated."""
+    return int(getattr(h.agent, "stationed_tick", 0) or 0)
+
+
+def _over(world: Any, key: str, seat: dict[str, Any]) -> bool:
+    """Whether the seat is over as soon as its station is released, by a dropped door too, and is
+    not the director's to start again: her ship was taken, or its man went into a prize and has
+    his own post no longer (a session that came to it would be another man's, and counted from
+    nothing)."""
+    return _taken_since(world, key, seat) is not None or _in_a_prize(world, key, seat)
+
+
+def _in_a_prize(world: Any, key: str, seat: dict[str, Any]) -> bool:
+    """Whether the seat's man has another ship's post now, a prize's captain's."""
+    from freesail.world.movement import is_a_visitors
+
+    if seat.get("admitted") is None:
+        return False
+    h = holder_of_seat(world, key, seat)
+    at = _at_its_station(world, key, seat)
+    return h is not None and h is not at and h.visiting and not is_a_visitors(h.station)
 
 
 def _taken_since(world: Any, key: str, seat: dict[str, Any]) -> Any:
@@ -1132,7 +1186,7 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
     for key, seat in _seats(world).items():
         where_ship, where_station = _where(key, seat)
         if seat.get("model") == model and where_ship == ship and where_station == station:
-            if _taken_since(world, key, seat) is None:  # (else over, and the look will end it)
+            if not _over(world, key, seat):  # (else whoever comes there is another's)
                 return key
     return None
 
@@ -1174,10 +1228,12 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
             {
                 "tick": world.clock.tick,
                 "seat_admitted": {"seat": key, "samples_at": int(samples_at)},
+                "follows": True,
             }
         )
     seat["admitted"] = world.clock.tick
     seat["samples_at"] = int(samples_at)
+    seat["follows"] = True  # (its man, wherever he goes: `_gone_from_it`)
     _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
     return seat
 
@@ -1196,13 +1252,15 @@ def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None,
     if seat is None:
         return None, False
     if seat.get("admitted") is not None:
-        if seat.get("unattended") is not None:
+        if seat.get("unattended") is not None or not seat.get("follows"):
             # a session is at the station again (carried fault 580): the time since the load
-            # was none of a session's, and a replay is told so where the play was
+            # was none of a session's, and a replay is told so where the play was; and a seat of
+            # an older build's save goes with its man from here (carried fault 667)
+            mark = {} if seat.get("follows") else {"follows": True}
             inputs = getattr(world, "inputs", None)
             if inputs is not None:
-                inputs.append({"tick": world.clock.tick, "seat_attended": key})
-            attended_again(world, key)
+                inputs.append({"tick": world.clock.tick, "seat_attended": key} | mark)
+            attended_again(world, key, follows=bool(mark))
         return seat, True
     return admit(world, key, samples_at), False
 
@@ -1243,10 +1301,12 @@ def unattended_again(world: Any, keys: Any) -> None:
             seat["unattended"] = int(world.clock.tick)
 
 
-def attended_again(world: Any, key: str) -> None:
+def attended_again(world: Any, key: str, follows: bool = False) -> None:
     """A session at the station again after a load: the seconds since the mark are idle, with
     the time its station stood released (`_run_s`); a replay gives it again as it was."""
     seat = _seats(world).get(str(key))
+    if seat is not None and follows:
+        seat["follows"] = True
     since = seat.pop("unattended", None) if seat is not None else None
     if seat is None or since is None:
         return
@@ -1255,13 +1315,15 @@ def attended_again(world: Any, key: str) -> None:
     seat["looked"] = now
 
 
-def admitted_again(world: Any, entry: dict[str, Any]) -> None:
+def admitted_again(world: Any, entry: dict[str, Any], follows: bool = False) -> None:
     """A replay gives the admission again (`core.replay`), as it was."""
     key = str(entry.get("seat") or "")
     seat = _seats(world).get(key)
     if seat is not None:
         seat["admitted"] = world.clock.tick
         seat["samples_at"] = int(entry.get("samples_at") or 0)
+        if follows:
+            seat["follows"] = True
         # the director's log as the play wrote it (package 138, its second pass: the
         # admission's line was the door's alone, and a replay's log of the director lacked it)
         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
@@ -1397,6 +1459,7 @@ def enforce(world: Any) -> None:
     by its model is stood down, with the reason, when its samples or its hours are spent;
     a seat whose station was released after its admission ends with it; a seat no door has
     come for within the time its words named lapses; the director's log says each."""
+    from freesail.core import acts
     from freesail.world.hulls import world_of
 
     book = getattr(world_of(world), "director_seats_ended", None) or {}
@@ -1419,7 +1482,7 @@ def enforce(world: Any) -> None:
             if not here and looked is not None:
                 seat["idle"] = int(seat.get("idle", 0) or 0) + max(0, now - int(looked))
             seat["looked"] = now
-        gone = _taken_since(world, key, seat) is not None
+        gone = _over(world, key, seat)
         waits = seat.get("waits") is not None and seat["waits"] == _leavings(h)
         if not here and waits and not gone:
             # held again by the director's `seat again:` with its station released as the drop
@@ -1429,13 +1492,12 @@ def enforce(world: Any) -> None:
             # second must on df1ed2b95.)
             continue
         if here:
+            why = budget_words(seat)
+            acts.sampled_before_the_look(getattr(h, "world", world), h.station.name, why)
             if _spent(world, seat, h):
-                why = budget_words(seat)
                 h.stand_down(why, by="the director")
                 # (a replay by the acts gives the station's lines here, where they came, and
                 # not after the tick's other lines: carried fault 632)
-                from freesail.core import acts
-
                 acts.stood_down_in_the_tick(getattr(h, "world", world), h.station.name)
                 seats.pop(key, None)
                 _log(world, f"The seat stood down: {seat_words(world, key, seat)}; {why}.")
@@ -1484,7 +1546,7 @@ def left_by_a_word(world: Any, key: str, seat: dict[str, Any]) -> str:
     h = holder_of_seat(world, key, seat)
     if h is None or not h.agent.released or h.model_name != seat.get("model"):
         return ""
-    if _taken_since(world, key, seat) is not None:
+    if _over(world, key, seat):
         return "its station was released"
     if _dropped(h, seat):
         return ""
@@ -1559,7 +1621,7 @@ def _leavings(h: Any) -> int:
 def _book_stands(world: Any, key: str, entry: dict[str, Any]) -> bool:
     """Whether a seat kept in the book is still the director's to seat again: its station
     released, and left by nobody since the drop that ended the seat; and her ship not taken."""
-    if _taken_since(world, key, entry) is not None:
+    if _over(world, key, entry):
         return False
     h = holder_of_seat(world, key, entry)
     if h is None:

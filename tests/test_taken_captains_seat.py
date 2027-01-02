@@ -20,8 +20,12 @@ from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.core.world import World
 from freesail.world import crews, seats
+from freesail.world import movement as M
 from tests import test_replies_placed as scenes
+from tests.test_between_hulls import _brig_alongside
+from tests.test_claude_door import no_real_program, started  # noqa: F401
 from tests.test_clock_fault import SAID, Broken, tick_breaks
+from tests.test_director_door import directed_harbour  # noqa: F401
 from tests.test_mcp_server import WEIGHTS, Game
 from tests.test_replies_placed import (
     EVERY,
@@ -226,7 +230,9 @@ def test_the_taken_model_is_told_through_its_door(tmp_path):
     assert not ours.turns()["released"]
 
 
-def _under_the_directors_seat(tmp_path: Any, monkeypatch: Any, budget: str, comes: bool) -> Any:
+def _under_the_directors_seat(
+    tmp_path: Any, monkeypatch: Any, budget: str, comes: bool, ticks: int = 1915
+) -> Any:
     """`strike_scene` to just before she is taken, with a seat of the director's at her captain's
     station for the model that has our officer's: whose door `comes`, one model in both ships; or
     does not, and another model has that station by the owner's hand."""
@@ -253,8 +259,7 @@ def _under_the_directors_seat(tmp_path: Any, monkeypatch: Any, budget: str, come
 
     monkeypatch.setattr(scenes, "first_action", granted)
     monkeypatch.setattr(scenes, "seat", sat)
-    world, renard, _ = strike_scene(1915)
-    assert len(world.director_seats) == 1
+    world, renard, _ = strike_scene(ticks)
     return world, renard
 
 
@@ -266,6 +271,7 @@ def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
     the seat was found by her station's name, so our own officer was counted on under it as her
     prize master, and stood down for a budget that was not his, and nobody had her."""
     world, renard = _under_the_directors_seat(tmp_path, monkeypatch, budget, comes=True)
+    assert len(world.director_seats) == 1
     world.run(3600)  # past the hour, and past the samples, had they been counted on
     master = renard.agents["captain"]
     assert master.model_name == "one model" and not master.agent.released
@@ -284,6 +290,7 @@ def test_a_seat_whose_door_has_not_come_is_not_the_prize_masters(tmp_path, monke
     of the model it waits for, was stood down for its samples; and by the director's giving it up.
     The seat waits on, he keeps her, and giving it up is no matter of his."""
     world, renard = _under_the_directors_seat(tmp_path, monkeypatch, budget, comes=False)
+    assert len(world.director_seats) == 1
     world.run(3600)
     master = renard.agents["captain"]
     (key, held), *_ = world.director_seats.items()
@@ -300,6 +307,7 @@ def test_a_seat_whose_door_has_not_come_is_not_the_prize_masters(tmp_path, monke
 
 
 AGAIN = "seat again: Renard"
+KEY = "own/officer of the watch"
 ONE = "one model"
 
 
@@ -376,3 +384,171 @@ def test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again(tmp_path
         loaded = opened(w, tmp_path, road)
         assert lines(loaded) == lines(w) and lines(loaded.hulls[renard.id]) == lines(renard)
         assert not loaded.director_seats and not seats.ended_seats(loaded)
+
+
+def _our_officer_goes(tmp_path: Any, monkeypatch: Any, budget: str, ticks: int = 1935) -> Any:
+    """`strike_scene` past possession, our officer under a seat of the director's: her prize
+    master from 1920. His model stands by at each turn from there on (`_he_stands_by`)."""
+    yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    first, sits, game = scenes.first_action, scenes.seat, []
+
+    def granted() -> Any:
+        w = first()
+        w.consent_records_dir = str(tmp_path / "consent")
+        w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+        e = w.world_order(f"seat: {ONE} as officer for {budget}", "the director")
+        assert e.data.get("result") == "done", e.text
+        game.append(w)
+        return w
+
+    def sat(hull: Any, station: Any, name: str) -> Any:
+        hers = station.name == "captain"
+        h = sits(hull, station, name if hers else ONE)
+        if not hers:
+            seats.taken(game[0], seats.match(game[0], "", station.name, ONE), 0)
+        return h
+
+    monkeypatch.setattr(scenes, "first_action", granted)
+    monkeypatch.setattr(scenes, "seat", sat)
+    world, renard, _ = strike_scene(ticks)
+    his = renard.agents["captain"]
+    assert his.model_name == ONE and his.visiting and his.agent.samples == 32
+    return world, renard, his
+
+
+def _he_stands_by(world: Any, h: Any, until: int) -> None:
+    stand_by = Fake([call("stand_by", until="a notable event")], loop=True)
+    while world.clock.tick < until and not h.agent.released:
+        world.tick()
+        if world.clock.tick % 11 == 0:
+            answer([(h, stand_by)])
+
+
+def _every_road_is_the_play(world: Any, renard: Any, tmp_path: Any) -> None:
+    for road in ROADS:
+        loaded = opened(world, tmp_path, road)
+        hers = loaded.hulls[renard.id]
+        assert lines(loaded) == lines(world) and lines(hers) == lines(renard), road
+        assert log_of(loaded).entries == log_of(world).entries, road
+        assert loaded.director_seats == world.director_seats, road
+        assert hers.agents["captain"].agent.state == renard.agents["captain"].agent.state, road
+
+
+@pytest.mark.parametrize("budget", ["33 samples", "1 hours"])
+def test_fault_667_our_officers_seat_goes_with_him_into_the_prize(tmp_path, monkeypatch, budget):
+    """It ended at the minute after he went, "its station was released". A door started by hand
+    was asked on with no budget over it: eight hours played and twenty-five samples more, and
+    the director could not end it."""
+    world, renard, his = _our_officer_goes(tmp_path, monkeypatch, budget)
+    _he_stands_by(world, his, 2000)  # past the look
+    (held,) = world.director_seats.values()
+    assert seats.holder_of_seat(world, KEY, held) is his and not his.agent.released
+    assert seats.match(world, "", "officer of the watch", ONE) is None  # nobody else's
+    _every_road_is_the_play(world, renard, tmp_path)
+    _he_stands_by(world, his, 7200)
+    spent = f"the director's budget of {budget} is spent"
+    assert his.agent.released_reason == f"stood down by the director: {spent}"
+    assert his.agent.samples <= 34 and not world.director_seats
+    assert [e.text for e in log_of(world).entries][-1].endswith(spent + ".")
+    world.run(5)
+    _every_road_is_the_play(world, renard, tmp_path)
+
+
+@pytest.mark.parametrize("how", ["unseat", "the door closed"])
+def test_fault_667_the_director_gives_him_up_there_and_a_closed_door_ends_the_seat(
+    tmp_path, monkeypatch, how
+):
+    """Gone from his own post for good, he has none to be started again at: a session that came
+    there would be another's, and would begin the budget anew."""
+    world, renard, his = _our_officer_goes(tmp_path, monkeypatch, "40 samples")
+    if how == "unseat":
+        e = world.world_order("unseat: officer", "the director")
+        assert e.data.get("result") == "done" and f"{ONE} stood down" in e.text, e.text
+    else:
+        his.door_act("stand_down", "the door closed", "the MCP bridge")
+        e = world.world_order("seat again: officer", "the director")
+        assert e.data.get("result") == "refused", e.text
+    assert his.agent.released
+    world.run(61)
+    assert not world.director_seats and not seats.ended_seats(world)
+    _every_road_is_the_play(world, renard, tmp_path)
+
+
+def test_fault_667_a_game_played_before_it_is_replayed_as_it_was_played(tmp_path, monkeypatch):
+    """Its admission has no mark, and its seat ended a minute after he went."""
+    admit = seats.admit
+
+    def before(world: Any, key: str, samples_at: int) -> Any:
+        seat_ = admit(world, key, samples_at)
+        del seat_["follows"], world.inputs[-1]["follows"]
+        return seat_
+
+    monkeypatch.setattr(seats, "admit", before)
+    world, renard, his = _our_officer_goes(tmp_path, monkeypatch, "1 hours")
+    _he_stands_by(world, his, 3700)
+    assert not world.director_seats and not his.agent.released  # past the hour: as it was
+    assert log_of(world).entries[-1].text.endswith("; its station was released.")
+    _every_road_is_the_play(world, renard, tmp_path)
+
+
+class _Started:
+    """A door of the harbour's, running: a stand-in that says whether it was stopped."""
+
+    id, running, harbour_mcp, seat_number, stopped = "d9", True, "", None, False
+    station, ship = "officer of the watch", "X"
+
+    def stop(self) -> None:
+        self.running, self.stopped = False, True
+
+
+@pytest.mark.parametrize("ends", ["unseat: X", "its samples"])
+def test_fault_667_an_officers_seat_goes_with_him_on_a_visit(tmp_path, monkeypatch, request, ends):
+    """The commoner case: the brig X's officer, a model under a seat of the director's, comes
+    aboard the frigate. His seat ended at the next minute, and the harbour stopped the door that
+    it had started for him, in the middle of his visit."""
+    w, brig, hull = _brig_alongside()
+    yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    w.consent_records_dir = str(tmp_path / "consent")
+    w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+    e = w.world_order(f"seat: {ONE} as officer of the watch of X for 9 samples", "the director")
+    assert e.data.get("result") == "done", e.text
+    (key,) = w.director_seats
+    his = scenes.seat(hull, officer(EVERY, world=hull), ONE)
+    seats.taken(w, key, 0)
+    if ends == "its samples":  # an older save's seat, its session come back after the load
+        del w.director_seats[key]["follows"]
+        assert seats.taken(w, key, 0)[1]
+        assert w.inputs[-1] == {"tick": w.clock.tick, "seat_attended": key, "follows": True}
+    harbour, door = request.getfixturevalue("directed_harbour")().harbour, _Started()
+    monkeypatch.setattr(harbour.driver, "world", w)
+    harbour._seat_world, harbour.doors["d9"] = w, door
+    harbour.seat_doors = {key: ("d9", None)}
+    M.put_aboard(w, hull.stations.holder("officer of the watch"), w.own, by="the boat")
+    assert his.visiting and his.world is w.own
+    for _ in range(3):
+        w.run(61)
+        harbour.tend_seats()
+    assert list(w.director_seats) == [key] and not door.stopped
+    assert seats.holder_of_seat(w, key, w.director_seats[key]) is his
+    # (and his own door, come back, is admitted under it)
+    assert seats.match(w, str(brig.id), "officer of the watch", ONE) == key
+    if ends == "its samples":
+        his.agent.samples = 9
+        w.run(61)
+        assert his.agent.released_reason.endswith("the director's budget of 9 samples is spent")
+    else:
+        e = w.world_order(ends, "the director")
+        assert e.data.get("result") == "done" and f"{ONE} stood down" in e.text, e.text
+    assert his.agent.released and not w.director_seats
+
+
+def test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second(tmp_path, monkeypatch):
+    """Found with fault 667, and so before it: a ship's stations but the player's are sampled
+    before the minute's look in one tick. By the acts that sample came after the tick, so the
+    look found one too few, and the seat ended a minute later with other words."""
+    world, renard = _under_the_directors_seat(tmp_path, monkeypatch, "15 samples", True, 1083)
+    assert renard.agents["captain"].agent.released and not world.director_seats
+    assert log_of(world).entries[-1].tick == 1080
+    _every_road_is_the_play(world, renard, tmp_path)
