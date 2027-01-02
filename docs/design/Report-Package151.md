@@ -713,6 +713,27 @@ Amazon has gone down: there is no ship to go aboard of."), which (a)'s list had 
 theirs. The scene's tests hold all three. NOT LOOKED AT: which of her named men were in the
 boat and what the registry keeps of them once she is given up.
 
+**What the join's focused run caught (2 January 2027): eight failures where the ships session's
+rule met this package's, none by git.** (4) THEIR REFUSALS STAND FOR THE FIRST SHIP AFTER SHE IS
+GIVEN UP TOO. Given up, she has no hull by her id, and `come alongside` from her launch and
+`come aboard` from another ship fell through to the older words ("The Amazon is gone: there is
+no ship of hers to come alongside", "your own ship has no hull on this sea to go back to"):
+three of the ships session's own tests failed. Both doors now ask first whether the ship meant
+is the game's first and has gone down, and say theirs (`boats.come_alongside`,
+`movement.come_aboard`; both files the ships session's ground, a few lines each). One test of
+mine asserted my words there and is moved, old beside new. (5) THE TRUNK'S SAVES OF THE NINTH
+MERGE NO LONGER REPLAY TO THEIR OWN LOG BY THE ROADS, ON THE TRUNK ITSELF: tried at 587809b65
+without this package, the save in her launch, opened by its checkpoint, played on and saved,
+differs by the transcript and by the acts at the line of tick 200 (the replay under the new rule
+says "The Amazon has gone down" in her launch where the older build wrote "A frigate has gone
+down"); and the save in which the older build hoisted him in to her cannot be played again by
+any road, the hoisting being refused. So the three tests on those saves hold, of the roads,
+THIS BUILD'S PART: the same state and the same log from the load on, for the two saves in her
+launch; and for the save hoisted in to her, its checkpoint alone. By the checkpoint all three
+open to the whole log they wrote, as before. (6) The test of an older game by its roads (the
+lead's condition 4) made its game by holding this build's rule off and hoisting him in; no
+build can hoist him in now, and it reads the trunk's own save of that game in its place.
+
 **The boat keeps the landing's own way (2 January 2027; the lead's order of 04:08, above the
 chart session's 207827bfd, merged into this line by the lead's exception).** Each port's file
 now has a `landing:` (a place at the water's edge, and the turnings `by` a boat comes to it by
