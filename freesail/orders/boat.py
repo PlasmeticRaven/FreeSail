@@ -281,10 +281,10 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
             v = _shut_in(world, rest)
         body = getattr(other, "vessel", None) if other is not None else v
         if body is not None and not getattr(body, "done", False):
-            from freesail.world.lookout import unseen_by
+            from freesail.world.lookout import light_of_ours, unseen_by
 
             unseen = unseen_by(world, body, rest)
-            if unseen:
+            if unseen and not light_of_ours(world, body):
                 # a ship shut in behind the land is pulled for where she was last seen, and no
                 # other that nobody has in sight (carried fault 619)
                 kept, bearing = _where_last_seen(world, body, rest)

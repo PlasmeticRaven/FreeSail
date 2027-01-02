@@ -244,3 +244,32 @@ def test_no_order_tells_of_a_ship_by_her_light_alone_and_one_within_hail_is_hail
             words = said.text.split("):", 1)[1]
             for told in ("cables", "mile", "struck", "colours", "beyond"):
                 assert told not in words, said.text
+
+
+def test_a_boat_pulls_in_to_our_own_consorts_light_and_to_no_strangers():
+    """The lead's question on the one tip: an order to our own consort by night, her lantern
+    showing, that the trunk carried out and the rule refused."""
+    from freesail.world import signals as S
+    from tests.test_signal_guns import _company_by_night
+
+    w, consort = _company_by_night(1.3, lantern=True, near=False, heaves=False)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    lights = S.vessel_locker(consort)
+    assert w.submit("go to the boat").kind == "person.aboard"
+    here = w.hulls[w.players.id] if w.players.id in w.hulls else w.players
+
+    def pull(lantern):
+        lights.lights = lantern
+        consort.position = destination(here.position, 90.0, 1.3 * units.NAUTICAL_MILE)
+        w.run(60)
+        consort.position = destination(here.position, 90.0, 1.3 * units.NAUTICAL_MILE)
+        return w.submit("pull for the Harpy")
+
+    dark = pull("none")
+    assert dark.kind == "order.rejected" and "The Harpy is out of sight." in dark.text, dark.text
+    lit = pull("stern lantern")
+    assert lit.kind == "boat.oars" and "mile" not in lit.text, lit.text
+    consort.under_orders_of = ""  # no consort of ours: a light is nobody's in particular
+    w.submit("lie on your oars")
+    stranger = pull("stern lantern")
+    assert stranger.kind == "order.rejected" and "mile" not in stranger.text, stranger.text

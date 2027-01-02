@@ -3390,11 +3390,26 @@ def unseen_by(world: Any, vessel: Any, words: str) -> str:
         if behind:
             return f"{_head(behind)}."
     look = decks[0].lookout
-    if name_sure(decks[0], vessel, _deck_id(decks[0])):
+    if _sure_of(decks, vessel):
         # one of ours, whose name is known. Where a sail in sight says it is hers, "nothing in
         # sight answers" would be untrue, and is followed by her
         return f"The {str(vessel.name).removeprefix('the ')} is out of sight."
     return look.sail_refusal(words, float(decks[0].ship.heading), decks[0])
+
+
+def _sure_of(decks: list[Any], vessel: Any) -> bool:
+    """Whether any of the decks, a boat's and her ship's, knows a ship for one of ours."""
+    return any(name_sure(d, vessel, _deck_id(d)) for d in decks)
+
+
+def light_of_ours(world: Any, vessel: Any) -> bool:
+    """Whether a ship of ours is in sight by her light alone: her boats may be sent in to it. It
+    says no more of her than that a light shows; a stranger's light is not known for hers."""
+    from freesail.world.boats import ship_of
+
+    own = getattr(world, "own", world)
+    decks = [d for d in (own, ship_of(world, own)) if getattr(d, "lookout", None) is not None]
+    return _sure_of(decks, vessel) and any(d.lookout.has_of(d, vessel) not in UNSEEN for d in decks)
 
 
 def unknown_here(world: Any, vessel: Any, words: str) -> str:
