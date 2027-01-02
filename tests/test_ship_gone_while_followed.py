@@ -156,3 +156,52 @@ def test_a_seated_director_goes_on_with_her_gone_and_followed_and_hears_her_bell
         copy, _report = _loaded(d, tmp_path, road)
         assert log_texts(copy) == log_texts(w), road
         assert gone(copy.first_hull) and D.budget_of(copy).acts == 4, road
+
+
+# -- carried fault 690 (player B on d79acd3c0): her own work is done with from the second she
+# founders, while she is kept still (he aboard her, or her boat not yet back) --------------------
+
+HER_WORK = ("clock.bell", "crew.", "watch.", "nav.", "routine.", "report.")
+
+
+def _her_work_since(hull, tick: int) -> list[tuple[int, str, str]]:
+    return [
+        (e.tick, e.kind, e.text) for e in hull.log if e.tick > tick and e.kind.startswith(HER_WORK)
+    ]
+
+
+def test_690_no_bell_is_struck_between_her_sinking_and_her_launch_coming_back(monkeypatch):
+    """He is ashore, her launch pulling back to her: half an hour under the sea she struck her
+    bell. Nothing of her own work is in her log after the second she founders; her launch's
+    errand goes on, and finds no ship."""
+    w = _ashore_when_she_sinks(monkeypatch)
+    first = w.first_hull
+    (back,) = [e.tick for e in first.log if e.kind == "boat.no_ship"]
+    assert back - SUNK > 1500  # a bell's half hour and more lay between
+    assert _her_work_since(first, SUNK) == []
+    assert [e.kind for e in first.log if SUNK < e.tick <= back and e.kind.startswith("boat.")] == [
+        "boat.no_ship",
+        "boat.in",
+    ]
+
+
+def test_690_with_him_aboard_her_still_she_does_none_of_her_work(monkeypatch):
+    """She founders under him and he stays aboard her an hour: she is kept (who is saved is not
+    built), and struck her bells, called "Idlers up." and read "264 souls by the muster".
+    Nothing of her work is in her log after the second she founders; `the ship` says she has
+    gone down; and he takes to her launch as before, and then she goes."""
+    from tests.test_crews import hove_to_world
+
+    _founders(monkeypatch, at=200)
+    w = hove_to_world()
+    first, him = w.first_hull, players_person(w)
+    w.run(3900 - w.clock.tick)
+    assert first.ship.extra["foundered"] == 200 and not gone(first)
+    assert str(him.hull) == str(first.id)
+    assert _her_work_since(first, 200) == []
+    assert w.submit("the ship").text == "The ship: The Amazon has gone down."
+    assert w.submit("go to the boat").kind == "person.aboard"
+    for words in ("out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(180)
+    assert gone(first) and players_person(w) is him and str(him.hull) == str(w.own.id)
