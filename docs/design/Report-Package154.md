@@ -390,7 +390,7 @@ The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five
 
 ## 1. What of the sighting is replaced, and what is left
 
-- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and the director's doubt of a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
 - **Left as it was:** the horizon's own sum (`geo.horizon_nm`), which the rule reads; what is heard in a fog; and the chart's marks, land and lights (`Chart.in_sight`), which ask nothing of the land between (fault 647, the owner's to say).
 
 ## 2. Where the two met
@@ -404,6 +404,13 @@ The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five
 ## 3. Tests added
 
 In `tests/test_signal_guns.py`: a consort sailed by her plan reads no night signal through a headland, and reads it in the open; a light that opens of a ship shut in is not known for hers. In `tests/test_sight.py`: the captor fills away first. Each is red without its lines. No new sentence is said.
+
+**The director's doubt (the view's reader's must).** As first named, this join said of the doubt what was not so: `orders._doubt_ship` asked the reach alone and never the land. A brig put behind the Lizard was "inside the lookout's horizon" and doubted as appearing from nothing, and the lookout had her shut in and never saw her. The doubt asks `sight.sees` now for a sail's height at the place given, and is silent where she is beyond or shut in; put in plain sight she is doubted as before, in the same words. In `tests/test_sight.py`, both sides of the head.
+
+**What still goes by range alone where a ship is asked after,** searched for through the game's files:
+
+- Mended in the bundle above this join, and not in it: who witnessed a shot, the guns' mark, far ships' fire, colours seen to come down, a prize's place, and a far ship's distance told when she is asked for by her name.
+- Left: a ship within four cables is said to be within hail, with her course and her colours, whatever hides her (`ships._promote_and_hail`); her voice carries there and her colours do not. And the director's doubt of a mark put into the world (`orders._doubt_mark`), which is no ship and goes with fault 647.
 
 ## 4. Runs
 

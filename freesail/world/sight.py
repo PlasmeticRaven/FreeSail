@@ -2,7 +2,7 @@
 
 A far captain's own look (`ships.Vessels.strangers_of`), an awake ship's lookout
 (`ships.Vessels.in_sight`) and the doubt of a ship put into the world by order
-(`orders._horizon`) each held this sum for themselves. They ask it here, so that what hides a
+(`orders._a_sail_seen`) each held this sum for themselves. They ask it here, so that what hides a
 ship from one hides her from all. The horizon's own rule is `geo.horizon_nm`, read and not
 changed.
 """

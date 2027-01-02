@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import math
 import random
+import re
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -114,6 +115,37 @@ def test_the_doubt_of_a_ship_put_into_the_world_reaches_as_far(hour, visibility_
         1.0 if hour == 23 else math.inf,
     )
     assert orders._horizon(w) == (pytest.approx(edge), clear)
+
+
+@pytest.mark.parametrize("lon, doubted", [(-5.17, False), (-5.275, True)], ids=["behind", "open"])
+def test_a_ship_put_behind_a_head_is_not_doubted_and_in_plain_sight_is(lon, doubted):
+    """The view's reader of the third join: a brig put into the world behind the Lizard was said to
+    be "inside the lookout's horizon" and to appear from nothing, while the lookout had her shut in
+    and never saw her. On the open side she is doubted as before, in the same words."""
+    from freesail.agents import director as D
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(
+        49.97, -5.24, "data/ships/frigate-36.yaml", datetime(1805, 6, 12, 10, 0), climatology=True
+    )
+    w.run(60)
+    where = f"49 58.2 N {int(-lon)} {(-lon - int(-lon)) * 60:.1f} W"
+    order = f'ship: a brig "Nancy" of Britain at {where}, bound for Falmouth'
+    said = D.direct(w, order, by="the test")
+    nancy = w.vessels.find("Nancy")
+    if doubted:
+        assert nancy is None and re.fullmatch(
+            r"Doubted, not performed: a sail put on the sea 1\.[34] miles off is inside the "
+            r"lookout's horizon \(\d+ miles in this visibility, by day\): she would have been seen "
+            r"coming up over it, and appears from nothing.*",
+            said,
+            re.S,
+        )
+        return
+    assert said.startswith("Done:") and nancy is not None, said
+    w.run(120)
+    assert not [s for s in w.lookout.sightings if s.feature.modern == nancy.id]
+    assert w.vessels.shut_in(w, w.position, w.lookout.height_of_eye_m, nancy.id)
 
 
 def test_no_weather_known_leaves_the_horizon():
