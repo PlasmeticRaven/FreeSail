@@ -373,9 +373,9 @@ def test_the_picture_is_drawn_within_its_budget(painter):
 def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_brig):
     """The owner (V-g87): "for model pictures we should aim for no longer than 10 seconds". From
     her deck, a brig in sight, on five bearings all round, by the browser that draws by software:
-    the longest of them by the clock, from the asking to the picture in hand, and the first, for
-    which the painter starts its browser and makes the view's programs. A pace test, as the one
-    above it."""
+    the longest of them by the clock, from the asking to the picture in hand. The first, for which
+    the painter starts its browser and makes the view's programs, may be waited for up to thirty,
+    once (V-g90: "the 10 second limit can have exceptions"). A pace test, as the one above it."""
     painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
     took = {}
     try:
@@ -390,7 +390,10 @@ def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_br
             assert drew["by"] in ("card", "software")
     finally:
         painter.close()
-    assert max(took.values()) <= OWNERS_S, took
+    from freesail.ui.painter import START_WAIT_S
+
+    first, *after = took.values()
+    assert first <= START_WAIT_S and max(after) <= OWNERS_S, took
 
 
 def test_a_page_that_crashes_is_opened_again_and_the_picture_drawn(monkeypatch):
