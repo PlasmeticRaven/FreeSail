@@ -1,0 +1,33 @@
+commit: 8feed27073631aa817bf493317e771106717497e
+shard: 4 of 6
+exit code: 1
+summary: 23 failed, 3493 passed, 6 xfailed in 4643.43s (1:17:23)
+
+FAILED/ERROR lines:
+FAILED tests/test_known_truths.py::test_truth_7b_114_the_players_boat_pulls_ashore_at_falmouth_and_sails_back_under_her_lug
+FAILED tests/test_known_truths.py::test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list
+FAILED tests/test_known_truths.py::test_truth_7_591_every_dated_key_of_the_data_is_in_the_classing
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[santa-cruz-de-la-palma]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[stora]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[valencia]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[st-helier]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[falmouth]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[bastia]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[cabras]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[ivica]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[alderney]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[lampedusa]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[genoa]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[mgarr]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[malaga]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[poole]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[roscoff]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[palermo]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[oporto]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_one_port_of_each_class[falmouth]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[almeria]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[terranova]
+
+SKIPPED lines: 0 (no skip reasons)
+nproc: 4
+python: Python 3.11.18
