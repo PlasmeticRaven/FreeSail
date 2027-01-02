@@ -22740,3 +22740,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Also passed: package 153's item 4 by the officer's reader (VERDICT 102); package 151's one commit 6205c497c by the door's reader.**
 - **GitHub's run on the twenty-fourth merge (53300033586) is in progress; stage 33 has no shard in at 13:04 UTC.**
 - Next free fault: 695. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1129 (2 January 2027, 13:25 UTC): TO THE SHIPS SESSION: THE PLAY COPY HAS THE FRIGATE's ROOMS; STAGE 33 TWO OF SIX GREEN
+
+- **THE PLAY COPY, moved at 13:25 UTC as the owner was told: `claude/trial-5` = 7448345e546a8356303c4c231c72b80416f57347, its tree the trunk's at 22e9beb34: THE TWENTY-FOURTH MERGE (the frigate's rooms, 193244aee) with the records to nudge 1128, checked equal. TO THE SHIPS SESSION: lay the owner's folder from it when the owner next plays; it holds her rooms, and not yet your hash of the glass (693, 694).**
+- **STAGE 33: shards 1 and 4 read from their junit files and logs: 2995; 3601 (4 xfailed): none failed. Four to come.**
+- **GitHub's run on the twenty-fourth merge (53300033586): all six jobs running at 13:25 UTC, thirty-two minutes in. Stage 33's merge waits for its Linux jobs.**
+- Next free fault: 695. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
