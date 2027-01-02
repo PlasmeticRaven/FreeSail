@@ -614,8 +614,13 @@ once he has left her. It asks where his person is and nothing else, so it is the
 ship he only visits (tried: a visitor aboard the Fly) and, by reading, a prize he is aboard.
 Tests in both orders: looking away after she founders (7e5b59ae4's two) and before (two new:
 his second command, a ship he visits; the branch's asking taken out, both fail); and a ship
-foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: any
-reason her vessel is done with him in her, not the foundering alone; no other was tried.
+foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: a ship
+that has FOUNDERED, and no other end. (First built for any reason her vessel was done: the
+focused run caught it, ten failures in `tests/test_ship_lost_in_the_replay.py`: truth 7-998
+marks the vessel of the ship he is in done in the replay, and the load must stop by that.
+Narrowed in the next commit; those pass again. What is left: a replay in which the ship he is
+in FOUNDERS where the play did not keeps her, as the play would, and is not stopped by this
+look; the log's digest is what would say so.)
 
 **The third bundle (1 January 2027): three carried faults the door's reader found on the way,
 each numbered by the lead and given to this package after the successor.**
@@ -656,3 +661,54 @@ the test's hand). Left as found, and said: the visitor's refusal still ends "To 
 you may hail, make a signal or send a letter" to a man who has no ship, and his boat is still
 named "the Fly's jolly boat"; `World.players` itself still answers the first hull for a man who
 commands none, and every other reader of it was left alone.
+
+**Piece (a): she goes though she is the hull followed, with the player's person ashore (2
+January 2027; the lead's ruling of 1 January, 16:45; player B's second scene).** At anchor in
+Carrick Road, `go ashore`, landed on the quay; she founders. A man ashore is in no hull, so she
+stayed the hull followed and was never given up: an hour on, `the ship` read her guns and "264
+souls by the muster", her bells were struck and her launch was hoisted in. Three things, and no
+more:
+
+- `crews._left`: he has left her where he is not in her AND she is not followed, OR HE IS
+  ASHORE (`_he_is_ashore`: the player's person in no hull). The look is made once a minute
+  where she is the hull followed too (`World._tick_vessels`). THE GAME'S FIRST SHIP ONLY: a
+  second ship he commands, sunk with him ashore from her, is as it was.
+- `World._second`: for a hull followed and gone, the shared parts alone
+  (`_second_of_a_ship_gone`): the clock, the scenario's world orders, the weather, the sea and
+  the tide, the other sail, the ports and the dealings, the people's moves ashore, a court
+  sitting, the seats' budgets, and the director's sample with her bell said while a director is
+  there to hear it (as `Vessels._director_in_a_hull_gone` has it). Nothing of her own: she does
+  not sail, fight, leak, keep a reckoning, a routine, a watch, a bell or a standing order. No
+  game before this one had a hull followed and gone (`follow` refuses her, and she was not given
+  up while followed), so no older save comes to this branch of the second.
+- The reading `the ship`, asked of a hull gone: "The Amazon has gone down." The words of a
+  station's brief (`ship_words`) are untouched.
+
+Tests, `tests/test_ship_gone_while_followed.py`: she is gone, followed still, he the player's
+person on the quay, no line in her log after her end, he walks to the tavern and the clock
+runs; a save of it comes to the one game by the transcript and by the acts; its checkpoint
+reads back the same and plays on the same; a seated director acts before and after her end
+and by both roads has the same log. The rule put back, four fail; the second left whole, the
+first fails. LEFT, AND WHOSE: her boat away at the quay stays away, and `come aboard` from the
+quay answers "The launch is away; wait for her at the quay": both are the ships session's
+(carried fault 641, on `claude/ships-tow-off`, not on the trunk when this was built), and
+their rule says what this leaves. A man ashore whose ship is gone has no way off the quay of
+his own; a new command given him there is the director's `command:` and was not tried from
+the shore. The wind's own lines (a gust, a squall) are still written in her log, being the
+weather's.
+
+**The join with the trunk's fifteenth merge (587809b65; 2 January 2027), above piece (a).** By
+git nothing met: `agents/harness.py`, `core/replay.py`, `world/boats.py`, `world/dealings.py`,
+`world/movement.py`, `world/people.py` and `world/ships.py` were merged by it without a
+conflict. By hand, three things. (1) The ships session's `boats.gone_down` is called where
+`crews` said the same rule a second time in two lines (`_foundered_and_not_gone`,
+`_sank_while_followed_and_is_left`). (2) PIECE (a) MEETS THEIR BOAT: with him ashore her launch
+is away at the quay when she sinks; given up at the next minute, as (a) first had it, the boat
+never came back and was away for ever. Now she is not given up from the shore while her boat is
+away (`crews._left`): the launch pulls back to where she lay and finds none, by their rule
+("The launch found no Amazon: she has gone down. She pulled back, and lies at the quay at
+Falmouth."), and she goes the minute after. Between her sinking and that, her bells are struck
+still: said, and not mended. (3) `come aboard` from the quay is refused by their rule ("The
+Amazon has gone down: there is no ship to go aboard of."), which (a)'s list had left as
+theirs. The scene's tests hold all three. NOT LOOKED AT: which of her named men were in the
+boat and what the registry keeps of them once she is given up.

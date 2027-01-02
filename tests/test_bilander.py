@@ -782,7 +782,8 @@ def test_her_polar_as_measured_and_tuned_beside_the_brig_sloops_and_the_merchant
     """Her road's step 4 (Bil-D §9): her polar on her file (`polar_of`, plain sail, the same on
     every machine), recorded beside the brig-sloop's and the merchant brig's, which are one polar
     to the hundredth (the merchant brig sails the brig-sloop's hull, spars and sails: her file's
-    head note). Measured (2026-11-08): closest 50; beating at 60 in 8, 15 and 25 kn; her best 3.79,
+    head note). Measured (2026-11-08): closest 50; beating at 60 in 8, 15 and 25 kn, and in every
+    lighter air her rows are drawn at (half a knot, 2, 4 and 6: carried fault 578); her best 3.79,
     6.66 and 9.38 kn at 100 degrees against their 4.57, 7.92 and 10.97; in 15 kn at 60 degrees 3.62
     kn against 4.26, abeam 6.62 against 7.83; her way to windward in 15 kn 1.81 kn at 60 against
     1.75 at 70, the beat's margin 0.06 kn (her design's probe 0.05-0.12 by the headsails' cut). No
@@ -797,7 +798,8 @@ def test_her_polar_as_measured_and_tuned_beside_the_brig_sloops_and_the_merchant
 
     brig, merchant, p = polar_of(BRIG), polar_of("data/ships/merchant-brig.yaml"), polar_of(HER)
     assert merchant.speeds_kn == brig.speeds_kn and merchant.closest_deg == brig.closest_deg
-    assert (p.closest_deg, [p.beat_deg(w) for w in POLAR_WINDS_KN]) == (50.0, [60.0, 60.0, 60.0])
+    assert len(POLAR_WINDS_KN) == 7  # old: 8, 15 and 25 kn
+    assert (p.closest_deg, [p.beat_deg(w) for w in POLAR_WINDS_KN]) == (50.0, [60.0] * 7)
     for wind, best, brig_best in ((8.0, 3.79, 4.57), (15.0, 6.66, 7.92), (25.0, 9.38, 10.97)):
         assert max(p.angles_deg, key=lambda a, w=wind: p.speed_kn(a, w)) == 100
         assert p.speed_kn(100.0, wind) == pytest.approx(best, abs=0.05), wind

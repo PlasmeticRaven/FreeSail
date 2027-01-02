@@ -794,8 +794,9 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
 def _sank_while_followed_and_is_left(world: Any, crew: Any) -> bool:
     """A hull that has foundered (and is not bilged where she lies: aground she is a wreck
     there still), is not the hull followed, AND HAS NOT THE PLAYER'S PERSON IN HER."""
-    extra = getattr(getattr(crew, "ship", None), "extra", None) or {}
-    if not extra.get("foundered") or extra.get("aground"):
+    from freesail.world.boats import gone_down  # (the ships session's one rule, fault 641)
+
+    if not gone_down(crew):
         return False
     return not getattr(crew, "is_followed", False) and not _he_is_in_her(world, crew)
 
@@ -845,13 +846,41 @@ def _foundered_and_not_gone(first: Any) -> bool:
 
     if first is None or gone(first):
         return False
-    extra = getattr(getattr(first, "ship", None), "extra", None) or {}
-    return bool(extra.get("foundered")) and not extra.get("aground")
+    from freesail.world.boats import gone_down  # (the ships session's one rule, fault 641)
+
+    return gone_down(first)
 
 
 def _left(world: World, first: Any) -> bool:
-    """Not the hull followed, and the player's person not in her."""
-    return not first.is_followed and not _he_is_in_her(world, first)
+    """The player's person not in her, and she not the hull followed; OR FOLLOWED ONLY BECAUSE
+    HE IS ASHORE (piece (a) of the lead's ruling of 1 January 2027, 16:45; player B's second
+    scene): a man ashore is in no hull, so the drivers go on following the ship he landed
+    from, and she sank in the road with him on the quay and was never given up: an hour on
+    "264 souls by the muster", her bells struck. He has left her; she goes, followed or not,
+    and what her second still does for the game is `World._second`'s to say."""
+    if _he_is_in_her(world, first):
+        return False
+    if not first.is_followed:
+        return True
+    # (her boat away on the shore's errand comes back to where she lay first, and is a boat of
+    # no ship there with her men ashore, by the ships session's rule, `Dealings._boat_back`:
+    # given up before that, the men in her boat were discharged with the ship as if they had
+    # gone down in her)
+    boat = getattr(getattr(first, "dealings", None), "boat", None)
+    return _he_is_ashore(world) and not getattr(boat, "away", False)
+
+
+def _he_is_ashore(world: Any) -> bool:
+    """Whether the player's person is in no hull: landed, on the shore."""
+    from freesail.world.knowledge import players_person
+
+    try:
+        him = players_person(world)
+    except Exception:  # noqa: BLE001  (a world with no player)
+        return False
+    if him is None or getattr(him, "aboard", True):
+        return False
+    return not str(getattr(him, "hull", "") or "")
 
 
 def first_hull_kept_no_longer_at_the_load(world: World) -> bool:
@@ -936,7 +965,16 @@ def release_done(world: World) -> None:
             v.sunk = int(crew.ship.extra.get("foundered") or world.clock.tick)
             v.struck = False
             v.done = True
-        if crew is not None and v.done and crew is not first and _he_is_in_her(world, crew):
+        if (
+            crew is not None
+            and v.done
+            and crew is not first
+            and crew.ship.extra.get("foundered")
+            and _he_is_in_her(world, crew)
+        ):
+            # (A SHIP THAT HAS FOUNDERED, and no other end: a vessel done for another reason
+            # with him in her is given up as before, and a replay that loses the ship he was
+            # in stops the load by that, truth 7-998.)
             # EVERY SHIP HE IS IN, NOT HIS FIRST ALONE (player B on 85cfece85, weighed a must
             # by the lead, 2 January 2027): the player was looking at another ship ALREADY when
             # his second command foundered with him aboard. Followed from elsewhere she has a
@@ -959,12 +997,7 @@ def release_done(world: World) -> None:
             # and a captain in her launch pulled back and was hoisted in to a ship gone down.)
             from freesail.world.hulls import gone
 
-            if (
-                not gone(crew)
-                and not crew.is_followed
-                and not _he_is_in_her(world, crew)
-                and FIRST_HULL_HELD not in world.__dict__
-            ):
+            if not gone(crew) and _left(world, crew) and FIRST_HULL_HELD not in world.__dict__:
                 # (while she is the hull FOLLOWED she is not released: the player aboard his
                 # own ship when she goes down belongs with who is saved, and is not built.
                 # HELD: a replay of a game in which she was given up at a load, and not when

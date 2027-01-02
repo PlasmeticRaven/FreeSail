@@ -2502,6 +2502,19 @@ def ship_class_words(spec: Any, name: str = "") -> str:
     return f"{head}{rigged}"
 
 
+def _ship_or_that_she_is_gone(world: Any) -> str:
+    """The reading `the ship`: her words, or that she has gone down where the hull it is read
+    of is gone (piece (a), package 151: asked from the quay an hour after she sank in the road
+    it said her guns and "264 souls by the muster"). The station's brief is `ship_words` still."""
+    from freesail.world.hulls import gone
+
+    hull = getattr(world, "own", None)
+    if hull is not None and gone(hull):
+        name = str(getattr(getattr(world, "ship", None), "name", "") or "ship")
+        return f"The {name.removeprefix('the ')} has gone down."
+    return ship_words(world)
+
+
 def ship_words(world: Any) -> str:
     """**The ship herself, said plainly** (the owner's word of 2026-10-27: a model at a
     station was almost never told what ship it was on): her name, her rig and class, her
@@ -2636,7 +2649,7 @@ REGISTRY.add(
         ("the ship", "what ship", "my ship", "this ship", "what ship is this"),
         "query",
         "",
-        lambda world, _p: {"words": ship_words(world)},
+        lambda world, _p: {"words": _ship_or_that_she_is_gone(world)},
         description="the ship herself: her name, her rig and class, her service and nation, "
         "her fit of guns, her people's number, who commands, the ports of her voyage",
         where=("aboard", "ashore"),

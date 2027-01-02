@@ -1189,6 +1189,8 @@ def by_waterman(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
 
 def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     """`come aboard`: the boat sent for him from the ship lying at his port."""
+    from freesail.world.boats import gone_down
+
     ports = getattr(world, "dealings", None)
     in_boat = hull_of(world, getattr(person, "hull", None)) if person.aboard else None
     if in_boat is not None and is_boat_hull(in_boat):
@@ -1222,6 +1224,11 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
                 raise OrderError(
                     f"You are aboard the {hull_name(hull_of(world, person.hull))}; your own "
                     "ship has no hull on this sea to go back to."
+                )
+            if gone_down(home):
+                raise OrderError(
+                    f"The {hull_name(home)}, your own ship, has gone down: there is no ship to go "
+                    f"back to. You are aboard the {hull_name(hull_of(world, person.hull))}."
                 )
             if ports is None:
                 raise OrderError("There is no boat here to take you back to your ship.")
