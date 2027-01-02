@@ -7,13 +7,13 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 120 | 91 | 51 | 36 | 137 |  | 435 |
-| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
+| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
 | MENDED | 70 | 2 |  | 2 | 4 | 100 | 178 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 237 | 100 | 53 | 40 | 143 | 115 | 688 |
+| **All** | 238 | 100 | 53 | 40 | 143 | 115 | 689 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -725,6 +725,7 @@
 | 686 | the guns and the small arms fire on a mark that fog or night hides, by her true place and range (the owner: not firing when a target is not in sight; aim at her last known position booked) | IN HAND | package 154 (its own hash above 681's) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record; the owner's word the same day) |
 | 687 | a model seated at a station of a boat's own is left there when she is hoisted in: held, neither released nor told (waits on the owner's word for what it is told) | OPEN | package 148 (with what is left of 660) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 688 | a rules' captain lays his plan once and not again when he makes the land wide of it: off Corunna his line crosses the land and he steers it till she strikes | OPEN | package 134 (after its second bundle, with 685) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | IN HAND | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
