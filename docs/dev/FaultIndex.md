@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 113 | 91 | 51 | 36 | 137 |  | 428 |
+| OPEN | 114 | 91 | 51 | 36 | 137 |  | 429 |
 | IN HAND | 44 | 5 | 2 | 1 | 1 | 2 | 55 |
 | MENDED | 70 | 2 |  | 2 | 4 | 100 | 178 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 229 | 100 | 53 | 40 | 143 | 115 | 680 |
+| **All** | 230 | 100 | 53 | 40 | 143 | 115 | 681 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -717,6 +717,7 @@
 | 678 | the frigate's spanker's foot is drawn down through her quarterdeck into the coach below (the view's drawing) | OPEN | the ships' line | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 679 | `pipe down` with a mark engaged sends the hands from quarters and leaves the guns to fire as they bear | OPEN | the ships' line (after `disengage`) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 680 | once cleared for action a ship is cleared for ever: nothing takes `cleared` away (read in the code, not played) | OPEN | the ships' line (after 679) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 681 | a ship within four cables is said to be within hail, with her course and colours, whatever hides her (a fog) | OPEN | package 154 (after its successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
