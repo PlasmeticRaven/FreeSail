@@ -803,6 +803,11 @@ class World:
                 {"ship": None, "name": "nobody"},
             )
         by_id = self.hulls.get(str(hull_id)) if hull_id else None
+        if by_id is not None and by_id.__dict__.get("gone_from_the_sea"):  # (`hulls.gone`)
+            # gone in this replay where the play had her afloat (the door's reader on
+            # 24076cc25): by her id the follow was refused and the load ended there, where the
+            # words had opened it and said that she went down in the replay. The words, then.
+            by_id = None
         try:
             hull = by_id if by_id is not None else hull_named(self, words)
         except WorldOrderError as e:

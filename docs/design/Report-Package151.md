@@ -944,3 +944,9 @@ followed, is kept (player B's should; a ship followed goes for the game's first 
 looking at another ship his words from the quay go to that ship's deck. Her end in the scenes
 is by the test's hand: no replay of them.
 
+SUCCESSOR (the door's reader on 24076cc25, one rare must): where she is GONE IN THE REPLAY and
+was afloat in play when he followed her, her id found her gone, `World.follow` refused, and the
+load ended with "No ship followed: the Amazon is gone from the sea", by both roads, where on
+the trunk the same save opened. Her id is taken only where she is not gone (`hulls.gone`); the
+words are read otherwise, as before: the save opens, says that she went down in the replay,
+and offers the moment before. Test by both roads; the look out, both fail.
