@@ -639,9 +639,6 @@ Stage 28 had six tests red by this bundle. One pin of one of them is changed, by
   | the pin | the commodore's signals read: 0 | 1 |
 
   The cost: from the second hour to the fourth she is five to twelve cables farther off than she was. From the fifth on she is nearer. That she keeps her station for three minutes of the sixteen hours is as it was. For the officer's reader to pass by name.
-- **`test_the_pilot_allows_for_the_set_..._on_the_flood[113000]`: aground.** It replays a game of October by its orders. An officer's `steer SSW`, refused in October because she was filling away, was taken in the replay by 522, and at second 113000, where the pilot is given the conn, she lay half a mile or so to the eastward. Mended on this side: the older game is replayed as it was answered (above, under 522), and the test passes as it stands.
-- **The grounding itself is no work of this bundle, and is a fault of the pilot's.** The game saved at 113000 by each build was opened by the other. From this bundle's place the trunk of d33026f59 puts her aground too, at the same second; from the trunk's place this bundle brings her to the berth. He rides out the flood, weighs, is taken aback again and again on his leg to the northward of the Mingan, and sags on to it on the first of the ebb. It wants a number of its own.
-- **Truths 7-590 and 7-591, a dated key with no class.** `service.*.until` in `data/captains/hail.yaml` (557) is read by the calendar, and has its row in `tools/audit_range.py` and in `docs/dev/RangeAudit.md`.
 
 ## Carried fault 661, and the readers' lines
 
