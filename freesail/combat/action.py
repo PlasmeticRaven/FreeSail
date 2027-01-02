@@ -617,18 +617,23 @@ def _hold_small_arms(ship: Any) -> bool:
     return bool(firing)
 
 
-def give_up_the_mark(ship: Any, battery: Battery) -> tuple[bool, bool]:
-    """Nobody is the guns' mark any more, and the fire laid on her is held, the marines' and the
-    small arms' with the guns'; (whether the guns were firing, or had a word waiting; whether the
-    others were). For a mark that has changed hands, and by the order `disengage`."""
+def hold_the_fire(ship: Any, battery: Battery) -> tuple[bool, bool]:
+    """The guns hold their fire, and the marines and the small arms with them; (whether the guns
+    were firing, or had a word waiting; whether the others were). The mark is kept."""
     guns = not (battery.mode is FireMode.HOLD and battery.word is None)
-    battery.target = None
-    battery.target_words = ""
-    battery.target_relative_rad = None
     if guns:
         battery.mode = FireMode.HOLD
         battery.word = None
     return guns, _hold_small_arms(ship)
+
+
+def give_up_the_mark(ship: Any, battery: Battery) -> tuple[bool, bool]:
+    """Nobody is the guns' mark any more, and the fire laid on her is held (`hold_the_fire`, whose
+    answer this is). For a mark that has changed hands, and by the order `disengage`."""
+    battery.target = None
+    battery.target_words = ""
+    battery.target_relative_rad = None
+    return hold_the_fire(ship, battery)
 
 
 def _watch_changed_hands(world: Any, battery: Battery) -> None:
