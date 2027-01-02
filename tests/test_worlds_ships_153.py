@@ -48,9 +48,43 @@ def test_truth_7_1174_a_ship_put_on_the_sea_is_manned_by_her_nations_people(
     assert len(hers) > 3 and not [n for n in hers if not n.endswith(surnames)], hers
 
 
-def test_the_scenarios_own_ship_keeps_the_names_of_her_file():
-    w = world_at()
-    assert w.people.captain.name == "Captain Bowen"
+def test_her_nations_names_change_nothing_of_her_people_but_their_names(monkeypatch):
+    """The names were drawn with the same dice as each one's skill, and a list of another length
+    made her another crew: a pinned day of a captain's trial moved by it."""
+    from freesail.api import session
+
+    def hers(names: bool) -> list[tuple]:
+        if not names:
+            monkeypatch.setattr(session, "_crew_of_her_nation", lambda w: w.ship.spec.crew)
+        _w, x = _met("corvette", "France")
+        people = x.crew.ship.extra["crew"].sailors
+        return [(s.name, s.id, s.rating, s.skill_aloft, s.skill_deck) for s in people]
+
+    new, old = hers(True), hers(False)
+    assert [x[1:] for x in new] == [x[1:] for x in old]
+    assert sum(a[0] != b[0] for a, b in zip(new, old, strict=True)) > 0.9 * len(new)
+
+
+def test_the_scenarios_own_ship_keeps_the_names_of_her_file(tmp_path):
+    """Whatever her flag: a British schooner whose file is written for an American, and in a game
+    replayed."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    assert world_at().people.captain.name == "Captain Bowen"
+    w = make_scenario_world(sf := load_scenario("data/scenarios/trials/trial-trade-stranger.yaml"))
+    begin(w, sf)
+    w.run(5)
+    spec = w.ship.spec.crew
+    assert spec.names == "american" and w.vessel.nation == "britain" and w.parent is None
+    surnames = tuple(f" {n}" for n in name_lists()["american"][1])
+    hers = [s.name for s in w.ship.extra["crew"].sailors]
+    assert not [n for n in hers if not n.endswith(surnames)], hers
+    path = tmp_path / "hers.json"
+    replay.save_to_file(w, path, checkpoint=False)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data.pop("nations_names_from")  # an older save
+    again = replay.replay(data, ship_factory)
+    assert [s.name for s in again.ship.extra["crew"].sailors] == hers
 
 
 def test_truth_7_1175_a_trader_hailed_says_the_voyage_her_captain_is_on():

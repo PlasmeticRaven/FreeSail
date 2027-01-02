@@ -7,6 +7,7 @@ World and the Ship through their small interfaces.
 
 from __future__ import annotations
 
+import random
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +78,8 @@ def _crew_of_her_nation(world: World) -> Any:
 
     crew = world.ship.spec.crew
     vessel, parent = getattr(world, "vessel", None), getattr(world, "parent", None)
+    if parent is None:
+        return crew  # the scenario's own ship, a vessel on the sea as the others are
     if int(world.clock.tick) < int(getattr(parent, "nations_names_from", 0) or 0):
         return crew  # a game played before the rule: her people are those its log names
     names = world.nations.names_list(str(vessel.nation)) if vessel is not None else ""
@@ -91,9 +94,18 @@ def attach_crew(world: World) -> World:
         from freesail.crew.routine import Routine
 
         # The muster is a function of the seed, like everything else (spec M3 §2.4).
-        ship.extra["crew"] = muster(
-            _crew_of_her_nation(world), world.rng.stream("muster"), ship_name=ship.name
-        )
+        stream = world.rng.stream("muster")
+        before = stream.getstate()
+        ship.extra["crew"] = muster(ship.spec.crew, stream, ship_name=ship.name)
+        hers = _crew_of_her_nation(world)
+        if hers is not ship.spec.crew:
+            # the names alone, by a twin of the same draws: a list of another length moved every
+            # draw after it, so that her people's skill was other people's, and her day with it
+            twin = random.Random()
+            twin.setstate(before)
+            named = muster(hers, twin, ship_name=ship.name).sailors
+            for one, same in zip(ship.extra["crew"].sailors, named, strict=True):
+                one.name = same.name
         # a merchantman's master and mate: the watch each heads, from her people file (package 75,
         # the lead's ruling 11 of 2026-11-13; `crew.hands.post_watch`), set only where the file
         # gives one, so that every other crew is mustered and pickled as before

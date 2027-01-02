@@ -3119,6 +3119,15 @@ def _a_routines_order(ship: Ship) -> bool:
     return actor.lower().startswith("standing order")
 
 
+def _by_rote(ship: Ship) -> bool:
+    """Whether the order in hand is a standing order's or a rule of the captain's, and no word of
+    a person's or a model's."""
+    from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
+
+    actor = str((getattr(ship, "extra", None) or {}).get(ORDER_ACTOR) or "")
+    return actor.startswith(RULE_ACTOR_PREFIXES)
+
+
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     dyn = ship.dyn
     mods = order.modifiers
@@ -3146,8 +3155,10 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # bare helm ("hard a-weather") are the deck's to give. The same while the
         # manoeuvre is in hand (the lead, 2026-09-30: "keep her full" fired in the twenty
         # seconds between "heave to" and the yards aback, on every passage of gate 5b).
-        # A ship filling away already takes it as that manoeuvre's course (carried fault 522).
-        filling = _filling_away(ship)
+        # A ship filling away already takes it as that manoeuvre's course (carried fault 522),
+        # where someone gives it: the captain by the rules and the standing orders give theirs
+        # again when she has filled, and a day of theirs is as it was.
+        filling = None if _by_rote(ship) else _filling_away(ship)
         if filling is not None:
             return _course_as_she_fills(ship, filling, order)
         raise OrderError("She is hove to; fill away before giving her a course.")
