@@ -46,6 +46,7 @@
   // her profile, ZAZ2561): so near its end, the deck is carried past the mast by this; and the coat of
   // tarred canvas round a mast where it passes a deck, its height and its breadth at the foot
   // (judgement)
+  var CLEAR_M = 0.2; // what lies on deck is kept this far from a wall
   var NEAR_END_M = 0.7, PAST_MAST_M = 0.35, COAT_HIGH_M = 0.3, COAT_WIDE_M = 0.13, MAST_RADIUS = 1 / 72;
 
   /** Her lower masts as they are drawn: each {x(z), r, low, high}. */
@@ -223,6 +224,25 @@
     return { figures: figures, holes: holes, faces: faces, key: holes.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100) + "/" + Math.round(h.quad[0][1] * 100); }).join() };
   }
 
+  /** A yard sent down on deck with its sail, which the plain view lays by its mast, clear of a wall
+   *  that would stand across it there: moved along her to the side its middle is of (the razee's mizen
+   *  royal yard, before her captain's coach). */
+  function clearOfWalls(hull, figures) {
+    var walls = [];
+    Object.keys(hull.bulkheads_m).forEach(function (w) {
+      hull.bulkheads_m[w].forEach(function (x) { walls.push([x, at(hull.profile.decks_m[w], x)]); });
+    });
+    if (!walls.length) return figures;
+    return figures.map(function (f) {
+      if (f.kind !== "spar" || f.state !== "sent_down_flying" || f.pts.length !== 2) return f;
+      var a = Math.min(f.pts[0][0], f.pts[1][0]), b = Math.max(f.pts[0][0], f.pts[1][0]), z = f.pts[0][2];
+      var wall = walls.filter(function (w) { return a < w[0] && w[0] < b && z > w[1] && z < w[1] + 2; })[0];
+      if (!wall) return f;
+      var by = (a + b) / 2 > wall[0] ? wall[0] + CLEAR_M - a : wall[0] - CLEAR_M - b;
+      return Object.assign({}, f, { pts: f.pts.map(function (p) { return [p[0] + by, p[1], p[2]]; }) });
+    });
+  }
+
   var KEPT = typeof WeakMap === "function" ? new WeakMap() : null; // once a hull
   // a figure left out, the same one from snapshot to snapshot, so that her hull's mesh is kept
   var LEFT = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -247,6 +267,7 @@
       if (KEPT) KEPT.set(hull, inside);
     }
     var rooms = Rooms ? Rooms.of(graph, sk, cleared) : null, ports = portsOf(graph, sk, rooms);
+    ports.figures = clearOfWalls(hull, ports.figures);
     var out = Object.assign({}, sk, {
       figures: ports.figures,
       opened: true,
