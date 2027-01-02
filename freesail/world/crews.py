@@ -200,6 +200,21 @@ class HullView:
         view.vessels = self.vessels  # her own body already left out
         return Vessels.in_sight(view, pos, height_of_eye_m, visibility_nm, daylight, viewer)
 
+    # the one rule of sight (package 154), asked of this view as of the sea it is a view of: a far
+    # ship's brain asks it of the hull followed (`Hull.parent`), who has a view and not the sea
+    # itself when she is not the game's first
+
+    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any, looker: Any = None) -> str:
+        return self.sea.look_for(world, pos, eye_m, o, looker)
+
+    def shut_in(
+        self, world: Any, pos: Any, eye_m: float, vessel_id: str, looker: Any = None
+    ) -> bool:
+        return self.sea.shut_in(world, pos, eye_m, vessel_id, looker)
+
+    def land_between(self, world: Any, pos: Any, eye_m: float, o: Any) -> bool:
+        return self.sea.land_between(world, pos, eye_m, o)
+
     def to_dict(self) -> list[dict[str, Any]]:
         return []
 
