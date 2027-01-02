@@ -728,6 +728,8 @@ class Harness:
     # question of the captain's last landed in an open turn, and that word.
     _built = 0
     _horizon_built = 0
+    _built_tick = -1  # the tick of the newest sample built, and of the horizon's (fault 657)
+    _horizon_tick = -1
     _word_built = 0
     _word_in_turn: str | None = None
     # The detectors (items 5, 6, 19): the nudge that travels with the result of the order
@@ -1846,6 +1848,35 @@ class Harness:
             )
         ]
 
+    def _bells_in_a_boat_since_the_horizon(self) -> list[Event]:
+        """THE BELL STRUCK WHILE THE MODEL'S ANSWER WAS ON ITS WAY, IN A BOAT (the officer's
+        reader on 379fea5fa, a should of fault 657's own hunk): aboard, the bell's line is in
+        the log since the horizon and a stand-by just taken for it ends at once (`_in_flight`);
+        a boat's log has none, the bell was missed, and "until five bells" was then four hours
+        more. The half hours the clock passed since the horizon are given to that look, as
+        `_the_bell_in_a_boat` gives the tick's, in no log and in no sample."""
+        world = self.world
+        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+            return []
+        now, since = int(world.clock.tick), int(self._horizon_tick)
+        if since < 0 or since >= now:
+            return []
+        from datetime import timedelta
+
+        from freesail import units
+
+        found: list[Event] = []
+        at = world.clock.ship_time
+        first = since + 1 + (-(at - timedelta(seconds=now - since - 1)).second) % 60
+        for tick in range(first, now + 1, 60):
+            when = at - timedelta(seconds=now - tick)
+            bells = units.bells_at(when)
+            if bells is not None:
+                found.append(
+                    Event(tick, when, Severity.ROUTINE, "clock.bell", "", data={"bells": bells})
+                )
+        return found
+
     def _stand_by_ended(self, new: list[Event]) -> str | None:
         sb = self.agent.stand_by
         if sb is None:
@@ -2168,6 +2199,7 @@ class Harness:
         # the director's own acts echo no more here than at a tick (68): its words given for a
         # captain nobody holds are an urgent line where they are heard (carried fault 346)
         lines = [world.log[i] for i in range(start, len(world.log)) if not self._own_echo(i)]
+        lines += self._bells_in_a_boat_since_the_horizon()
         urgent = self._urgent_in(lines)
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
@@ -2390,6 +2422,7 @@ class Harness:
         drop = set(id(e) for e in routine[:omitted])
         lines = [_log_line(e, world) for e in kept if id(e) not in drop]
         self._built += 1
+        self._built_tick = int(self.world.clock.tick)
         a = self.agent
         sample = Sample(
             tick=world.clock.tick,
@@ -2855,6 +2888,7 @@ class Harness:
         a.samples += 1
         self._horizon = self._latest  # what the model's reply to this turn has read
         self._horizon_built = self._built
+        self._horizon_tick = self._built_tick
         if self.conversation:
             content = {"reason": reason, "question": sample.question, "notices": sample.notices}
             self.turns.append(Turn(DATA, {k: v for k, v in content.items() if v}))
@@ -3071,6 +3105,7 @@ class Harness:
             # the model's next request carries every turn before these results
             self._horizon = self._latest
             self._horizon_built = self._built
+            self._horizon_tick = self._built_tick
             self._place_books(len(self.turns) - 1)
             if self.conversation and any(
                 r.get("name") == "answer" and "args" in r for r in results
@@ -3255,6 +3290,7 @@ class Harness:
         # (the MCP bridge's "it is past now"), so a stand-by out of turn measures from here
         self._horizon = self._latest
         self._horizon_built = self._built
+        self._horizon_tick = self._built_tick
         a = self.agent
         tick = self.world.clock.tick
         if a.released:
