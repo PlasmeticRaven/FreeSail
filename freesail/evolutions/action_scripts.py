@@ -294,6 +294,8 @@ def _lost_boats(ship: Ship) -> list[Any]:
     from freesail.world.boats import lost_boats
 
     lost = lost_boats(ship)
+    if not lost:
+        return []
     return [b for b in getattr(getattr(ship, "spec", None), "boats", None) or [] if b.id in lost]
 
 
