@@ -62,6 +62,10 @@ PLACE_WORD = re.compile(
     r"x|y|east|north|offset|where|ellipse)(_|$)"
 )
 
+# Her wake's road (package 135, the frigate's trial; `freesail/physics/her_wake.py`): metres through
+# the water about herself, which has no place in it and nothing of the stream she is in
+WAKE_RUN = "her way through the water, come round every 512 m: no place, no stream (asserted)"
+
 # The sphere's keys bearing on a place, each with its reason. A path's list indices are
 # written `[]`.
 SPHERE: dict[str, str] = {
@@ -91,6 +95,7 @@ SPHERE: dict[str, str] = {
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
     "snapshot.ships[].snap.flags[].place": "where a flag flies on a ship in sight, in words",
     "snapshot.ships[].snap.hoists[].place": "where a hoist flies on a ship in sight, in words",
+    "snapshot.wake.run": WAKE_RUN,
 }
 
 # The plane's: her run from the start, exempt, declared; the rest are words aboard her.
@@ -102,6 +107,7 @@ PLANE: dict[str, str] = {
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
+    "snapshot.wake.run": WAKE_RUN,
 }
 
 # The observer's: the view's own true place by design, no hull followed.
@@ -510,6 +516,28 @@ def test_a_plane_world_carries_no_reckoning_so_her_run_is_no_place(plane):
     )
     globe = [p for p, _ in walked if re.search(r"(^|[._])(lat|lon)(_|$)", p)]
     assert globe == []
+
+
+def test_her_wake_is_of_the_water_about_her_and_tells_no_run_from_the_start(sphere, plane):
+    """The ground `wake.run` is declared on: it and `at` come round within the lengths the foam's
+    patterns do, and a ship three of those lengths farther on is served the very same; and a point
+    of her road lies no farther from her than the road is kept."""
+    from freesail.physics import her_wake
+    from freesail.physics.her_wake import POINT_M, ROAD_M, RUN_M, STILL_M
+
+    for world, got in ((sphere["world"], sphere["got"]), plane):
+        road = her_wake._KEPT[world.ship]
+        now = her_wake.served(world.ship, road["tick"])
+        road["run"] += 3 * RUN_M
+        assert her_wake.served(world.ship, road["tick"]) == now != {}
+        road["run"] -= 3 * RUN_M
+        for snap in (got["hello"], got["ticked"], got["state"]):
+            wake = snap["wake"]
+            assert set(wake) == {"run", "at", "road"}
+            assert 0.0 <= wake["run"] < RUN_M
+            assert all(0.0 <= v < STILL_M for v in wake["at"])
+            farthest = max(math.hypot(north, east) for _, north, east, _ in wake["road"])
+            assert 0.0 < farthest < ROAD_M + 3 * POINT_M
 
 
 def test_the_observer_serves_its_own_view_by_design_and_no_hull(observer):

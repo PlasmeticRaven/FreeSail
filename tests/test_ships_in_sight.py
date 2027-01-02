@@ -74,6 +74,7 @@ SERVED = frozenset(
 )
 DRAWN = frozenset(
     """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
+    hull.bulkheads_m
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m
@@ -84,6 +85,9 @@ DRAWN = frozenset(
     spars.id spars.class spars.x_m spars.height_m spars.length_m spars.parent spars.side
     spars.brace_angle spars.rake spars.rigged_out
     spars.top.height_m spars.top.breadth_m spars.top.length_m
+    spars.channel.aft_m spars.channel.fore_m spars.channel.height_m spars.channel.shrouds
+    spars.channel.backstays spars.channel.shroud_in spars.channel.topmast_shroud_in
+    spars.channel.backstay_in spars.channel.deadeye_in
     sails.id sails.class sails.roles sails.area_m2 sails.x_m sails.centre_height_m
     sails.reef_bands sails.reef_factor sails.side sails.state sails.reefs sails.sheet_angle
     sails.dipping sails.flying sails.sheeted_to sails.corners_m sails.settee sails.cut_at_mast
@@ -93,7 +97,7 @@ DRAWN = frozenset(
     ports ports.deck ports.x_m ports.sill_m ports.width_m ports.top_m ports.guns
     boats.id boats.towed boats.length_m""".split()
 )
-WITHIN = ("roles", "guns", "decks_m", "ports_m", "port_size_m", "drawing", "dressed")
+WITHIN = ("roles", "guns", "bulkheads_m", "decks_m", "ports_m", "port_size_m", "drawing", "dressed")
 
 
 def paths(value: Any, at: str = "") -> set[str]:

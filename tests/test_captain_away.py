@@ -15,6 +15,7 @@ import pytest
 from freesail import units
 from freesail.agents import Fake, Harness, Reply, SamplingPolicy, call
 from freesail.agents.agent import captain as captain_station
+from freesail.agents.harness import WITH_THE_SHIP, harnesses_of
 from freesail.api.session import ship_factory
 from freesail.core import replay
 from freesail.world.captains import TILL_HE_IS_BACK, Perception
@@ -129,7 +130,9 @@ def test_fault_439_away_her_rules_captain_sails_her_by_his_intent(how, tmp_path)
         h.resume()
     w.world_order(f"person: {x.people.captain.name} comes aboard the X")
     assert not h.visiting and _marks(x) == (True, not h.agent.deck, not h.agent.deck)
-    assert h.agent.deck is (how in (None, _paused))
+    # (seated again aboard us he had not, until carried fault 426: the two entries of his own deck
+    # were `None` and `_paused`, and her rules' captain stood in for him at home)
+    assert h.agent.deck is (how is not _silent)
 
 
 def test_fault_439_let_go_he_marks_nothing_while_another_has_her_from_aboard_us_too():
@@ -333,3 +336,49 @@ def test_fault_439_taken_while_he_is_away_she_is_her_new_captains():
     assert _marks(x) == (True, False, False) and not x.captain.station_paused
     h.stand_down("enough", by="its own word")
     assert _marks(x) == (True, False, False)
+
+
+@pytest.mark.parametrize("identity", ["", "another"], ids=["the one that was", "another"])
+def test_fault_426_seated_again_aboard_us_he_has_her_as_he_comes_home(identity, tmp_path):
+    """OLD: seated again on his visit he had nothing of her, and at home her rules' captain went on
+    in his place till his first order. NEW: he has her as he comes home, as one never let go has;
+    and while he is away she is in her rules' captain's hands as before. By every road of a load,
+    saved while he is away and when he is home."""
+    w, x, h = _his_ship_and_he_away("steer south")
+    h.door_act("stand_down", "to rest", "its own word")
+    h.reseat(Fake([BELLS], loop=True), identity=identity, door="mcp")
+    assert h.visiting and h.agent.deck and _marks(x) == (True, True, True)
+    w.run(60)
+
+    def held(game: Any) -> tuple[Any, ...]:
+        (him,) = [s for _, s in harnesses_of(game) if s.model_name == identity]
+        return him.visiting, him.agent.deck, him.agent.seatings, _marks(game.hulls[x.id])
+
+    for where in ("away", "home"):
+        if where == "home":
+            w.world_order(f"person: {x.people.captain.name} comes aboard the X")
+            assert not h.visiting and _marks(x) == (True, False, False)
+            rules, orders = _by_her_rules(x), [e for e in x.log if e.actor == "captain"]
+            w.run(600)
+            assert _by_her_rules(x) == rules and _marks(x) == (True, False, False)
+            assert [e for e in x.log if e.actor == "captain"] == orders  # nor by her captain's hand
+        for game in _by_every_road(w, tmp_path / f"{where}.json"):
+            assert held(game) == held(w), where
+            assert game.log.digest() == w.log.digest()
+            assert game.hulls[x.id].log.digest() == x.log.digest()
+
+
+def test_fault_426_a_game_from_before_is_replayed_as_it_was_played(tmp_path):
+    """Its act says that he has the ship, which gave a visitor nothing: it gives him nothing."""
+    w, x, h = _his_ship_and_he_away("steer south")
+    h.door_act("stand_down", "to rest", "its own word")
+    h.model = Fake([BELLS], loop=True)
+    h.door_act("reseat", "another", "mcp", note=WITH_THE_SHIP)
+    assert not h.agent.deck
+    w.run(60)
+    w.world_order(f"person: {x.people.captain.name} comes aboard the X")
+    assert _marks(x) == (True, True, True)  # her rules' captain in his place, as it was
+    w.run(60)
+    for game in _by_every_road(w, tmp_path / "before.json"):
+        assert _marks(game.hulls[x.id]) == (True, True, True)
+        assert game.hulls[x.id].log.digest() == x.log.digest()

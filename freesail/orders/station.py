@@ -35,10 +35,13 @@ from __future__ import annotations
 
 import math
 import re
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
 from freesail.orders.errors import OrderError
+from freesail.world.geo import Position, bearing_and_distance, destination
+from freesail.world.sight import SHUT_IN_S
 
 __all__ = ["STATION_TOLERANCE_M", "execute", "keep_station_minute", "station_reading"]
 
@@ -243,6 +246,59 @@ def _sighting_of(world: Any, flag: str) -> Any:
     return None
 
 
+def _kept_in_mind(world: Any, flag: str, sighting: Any, course: float) -> dict[str, Any]:
+    """Where the flag is as the lookout has her now, her course and her way: what is gone by when
+    the land comes between (`_where_she_would_be`)."""
+    at = destination(world.position, float(sighting.bearing_deg), float(sighting.estimate_m))
+    body = _root(world).vessels.get(flag)
+    return {
+        "flag": flag,
+        "tick": int(world.clock.tick),
+        "at": [at.lat_deg, at.lon_deg],
+        "course": course,
+        "kn": float(getattr(body, "speed_kn", 0.0) or 0.0),
+        "behind": False,
+    }
+
+
+def _mind_of(world: Any, flag: str, held: dict[str, Any]) -> dict[str, Any] | None:
+    """What is kept in mind of the flag (`_kept_in_mind`): of one never seen since her station was
+    taken up, where she was then, for a ship takes up her station on one whose place she knows."""
+    mind = held.get("mind") or {}
+    body = _root(world).vessels.get(flag)
+    if mind.get("flag") == flag or body is None or world.position is None:
+        return dict(mind) or None
+    bearing, distance = bearing_and_distance(world.position, body.position)
+    there = SimpleNamespace(bearing_deg=bearing, estimate_m=distance)
+    return _kept_in_mind(world, flag, there, float(body.heading_deg) % 360.0)
+
+
+def _hidden(mind: dict[str, Any], tick: int) -> str:
+    """What is said of a flag the land has taken from sight: shut in by it, for as long as a ship
+    so lost is looked for to open, and then no more than that she is not seen."""
+    behind = tick - mind["tick"] < SHUT_IN_S
+    return "shut in behind the land" if behind else "not in sight from the masthead"
+
+
+def _where_she_would_be(world: Any, flag: str, mind: dict[str, Any] | None) -> Any:
+    """The flag's bearing and distance as the officer of the watch takes them to be, where the land
+    and not the weather has taken her from sight (package 154; player A's must): by her last course
+    and way for as long as a ship shut in is looked for, and then where that leaves her, so that
+    her consort stands round to her and does not hold on for hours. None for a flag lost in the
+    weather or over the horizon, whom nobody steers for."""
+    lookout = getattr(world, "lookout", None)
+    if lookout is None or mind is None or world.position is None:
+        return None
+    root, eye_m = _root(world), float(lookout.height_of_eye_m)
+    if not mind["behind"] and not root.vessels.shut_in(root, world.position, eye_m, flag):
+        return None
+    mind["behind"] = True
+    run_m = units.knots_to_ms(mind["kn"]) * min(int(world.clock.tick) - mind["tick"], SHUT_IN_S)
+    there = destination(Position(*mind["at"]), mind["course"], run_m)
+    bearing, distance = bearing_and_distance(world.position, there)
+    return SimpleNamespace(bearing_deg=bearing, estimate_m=distance)
+
+
 def _flag_course_deg(world: Any, flag: str, sighting: Any) -> float | None:
     """The flag's course: the squadron's own, which the officer of the watch knows (the
     course the flag signalled, the order of sailing), when the flag is the leader of her
@@ -340,11 +396,21 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         flag = sq.leader_of(_own_id(world)) or sq.commander
     flag_name = _flag_said(world, flag, held)
     sighting = _sighting_of(world, flag)
-    if sighting is None or sighting.estimate_m is None:
+    seen = sighting is not None and sighting.estimate_m is not None
+    mind = None if seen else _mind_of(world, flag, held)
+    kept = _where_she_would_be(world, flag, mind)
+    if kept is not None:
+        sighting = kept
+    elif not seen:
         words = f"Keeping station on {flag_name}: she is not in sight from the masthead."
         if by_order or held.get("said") != "lost":
             extra["station"] = dict(
-                spec, flag=flag, called=flag_name, since=held.get("since", tick), said="lost"
+                spec,
+                flag=flag,
+                called=flag_name,
+                since=held.get("since", tick),
+                said="lost",
+                mind=mind,
             )
             return "station.lost", words, {"verb": "keep station", "level": 1, "flag": flag}
         return (
@@ -353,7 +419,7 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
             {"verb": "keep station", "level": 1, "flag": flag, "routine": True},
         )
     own_heading = units.rad_to_deg(float(ship.heading)) % 360.0
-    flag_course = _flag_course_deg(world, flag, sighting)
+    flag_course = _flag_course_deg(world, flag, sighting) if kept is None else mind["course"]
     course_known = flag_course is not None
     if flag_course is None:
         flag_course = own_heading
@@ -369,8 +435,8 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     along = sx * ux + sy * uy  # the station ahead of her (+) or astern (-) by the flag's course
     tolerance = STATION_TOLERANCE_M
     straggle_m = (sq.straggler_nm if sq is not None else 1.0) * units.NAUTICAL_MILE
-    out = distance > straggle_m
     was_out = bool(held.get("out"))
+    out = distance > straggle_m if kept is None else was_out
     lines: list[str] = []
     data: dict[str, Any] = {
         "verb": "keep station",
@@ -385,7 +451,10 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     # with a small correction and far astern of it the station's own bearing (steering
     # for the station point itself chases a point moving at the flag's speed and swings
     # her across the line); ahead of her station the same aim, with sail shortened below
-    if distance <= tolerance:
+    if distance <= tolerance and kept is not None:
+        # come to where she would be, and she is not there: she holds on, and stands back to it
+        course, clamp, why = held.get("ordered") or own_heading, "", "held"
+    elif distance <= tolerance:
         course, clamp = flag_course, ""
         why = "in station, her course"
     else:
@@ -463,6 +532,7 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         out=out,
         said="kept",
         last=tick,
+        mind=_kept_in_mind(world, flag, sighting, flag_course) if kept is None else mind,
     )
     where = spec.get("where")
     station_words = (
@@ -478,7 +548,15 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     head = f"Keeping {station_words}: {flag_name} bears {units.point_name(b)} {_cables(est)}" + (
         f", steering {units.point_name(math.radians(flag_course))}" if course_known else ""
     )
-    lines.append(f"{head}; {place}.")
+    if kept is not None:
+        # nothing of her place now is said, for nobody sees her, nor that he is in his station
+        # or out of it
+        lines.append(f"Keeping station on {flag_name}: she is {_hidden(mind, tick)}.")
+        data["shut_in"] = True
+        del data["distance_m"], data["bearing_deg"]
+        data["in_station"] = False
+    else:
+        lines.append(f"{head}; {place}.")
     if turned:
         lines.append(
             f"The course {units.point_name(math.radians(course))} {why}{clamp}."
@@ -488,7 +566,9 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         lines.append(sail_words)
     kind = "station.kept"
     notable = by_order or turned or bool(sail_words)
-    if out and not was_out:
+    if kept is not None:
+        kind = "station.lost"
+    elif out and not was_out:
         kind, notable = "sail.out_of_station", True
         lines.append("She is out of her station.")
     elif was_out and not out:

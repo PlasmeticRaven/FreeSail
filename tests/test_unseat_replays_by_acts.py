@@ -203,7 +203,7 @@ def test_the_same_officer_unseated_twice_in_one_turn_replays_to_the_play_by_both
     _the_same_by_both_roads(w)
 
 
-def _asked(w: Any, source: str = "world_order") -> list[str]:
+def _asked(w: Any, source: str = "world_order") -> list[set[str]]:
     return replay._unseated_by(w, {source: "unseat: officer, the watch is relieved"})
 
 
@@ -224,7 +224,7 @@ def test_a_station_already_released_is_not_stood_down_by_an_unseat(tmp_path):
     g, officer = _an_officer_under_a_seat(tmp_path)
     w = g.world
     for source in ("world_order", "director_order", "after_last_word"):
-        assert _asked(w, source) == [OFFICER]
+        assert _asked(w, source) == [{OFFICER}]  # (each by the names its acts are under)
     assert replay._unseated_by(w, {"world_order": "seat: x as officer for 2 samples"}) == []
     assert replay._unseated_by(w, {"order": "unseat: officer"}) == []
     with g.driver.lock:
