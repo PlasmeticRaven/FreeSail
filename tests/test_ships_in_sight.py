@@ -87,7 +87,7 @@ DRAWN = frozenset(
     spars.top.height_m spars.top.breadth_m spars.top.length_m
     spars.channel.aft_m spars.channel.fore_m spars.channel.height_m spars.channel.shrouds
     spars.channel.backstays spars.channel.shroud_in spars.channel.topmast_shroud_in
-    spars.channel.backstay_in spars.channel.deadeye_in
+    spars.channel.backstay_in spars.channel.deadeye_in spars.channel.at_m
     sails.id sails.class sails.roles sails.area_m2 sails.x_m sails.centre_height_m
     sails.reef_bands sails.reef_factor sails.side sails.state sails.reefs sails.sheet_angle
     sails.dipping sails.flying sails.sheeted_to sails.corners_m sails.settee sails.cut_at_mast
