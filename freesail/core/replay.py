@@ -1566,7 +1566,9 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         if not left_out.follows(world, str(data.get("ship") or ""), int(entry["tick"]), at):
             world.inputs.append(dict(entry))  # she is not there: whoever is followed is still
             return
-        world.follow(str(data.get("ship") or data.get("name") or ""))
+        world.follow(
+            str(data.get("ship") or data.get("name") or ""), hull_id=str(data.get("ship") or "")
+        )
         left_out.followed_by_choice(world)
         return
     if line["kind"] == "driver.look_at":

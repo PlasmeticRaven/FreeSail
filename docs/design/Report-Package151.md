@@ -869,3 +869,16 @@ does not stop the load. Test by both roads in `tests/test_ship_lost_in_the_repla
 roads" of what the join narrowed; they say what is held now. NOT DONE, the reader's third
 should: by the journal alone an older save with a model officer aboard the sunk first ship
 leaves his station held and not told (the trunk's too).
+
+**Carried fault 676 (2 January 2027; player B): `follow` is replayed to the hull the play
+followed.** He commands a second ship and the player gives `follow Amazon`, his first: the line
+of it in the save names her by her id, and the game's first hull's id is "the ship", which as
+words means the player's ship NOW. The replay gave those words to `World.follow` and followed
+his second ship: the save followed the Amazon by its checkpoint and the other by the transcript
+and by the acts. `World.follow` takes the hull's id beside the words (`hull_id`), and the
+replay gives the id the line holds (`core/world.py`, `core/replay.py`: both shared ground, a
+few lines each). Nothing of what a player types is read otherwise. Tests,
+`tests/test_follow_replayed.py`: `follow Amazon` and then `follow the ship` with a second ship
+his, each to the same hull and the same logs by the checkpoint, the transcript and the acts;
+the id not given, both fail. Not tried: a save of before this with such a follow in it (its
+line has the same id, so by reading it replays right now where it went wrong).
