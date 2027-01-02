@@ -23,6 +23,7 @@ from tests.test_clock_fault import SAID, Broken, tick_breaks
 from tests.test_mcp_server import WEIGHTS, Game
 from tests.test_replies_placed import (
     EVERY,
+    FOUGHT_AT_SEED,
     Fake,
     answer,
     call,
@@ -187,7 +188,7 @@ def test_the_taken_model_is_told_through_its_door(tmp_path):
     consent.Record(WEIGHTS, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
         tmp_path / "consent"
     )
-    g = Game(tmp_path, first_action())
+    g = Game(tmp_path, first_action(FOUGHT_AT_SEED))  # (at the scenario's own, 7, no broadside)
     hers = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
     ours = GameClient("http://localhost:8000", "officer", http=g.http)
     for client in (hers, ours):

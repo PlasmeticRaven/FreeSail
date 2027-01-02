@@ -4248,6 +4248,10 @@ GATE_5C_CRUISE_PILOT_ABOARD_TICK = 7920  # Mr Tozer aboard off the Sound, 08:12 
 # trimmed for the wind before: four times aback, nine sails backed and three boxings off in the
 # cruise, and none of any now. The brig out of sight 119820 -> 118680; twelve wears and three tacks
 # as before, 2269 lines for 2303.
+# Carried fault 571, joined with 613 and 618: the same to 115751, where the tack her chase's course
+# had waited for is not wanted, the helm laying it by then, and is not begun; with 618 alone she was
+# put about for it, missed stays and fell off on her old tack. The brig out of sight 118680 ->
+# 118320, 2237 lines for 2269, and no stays missed.
 GATE_5C_CRUISE_PILOT_LEFT_TICK = 11040  # put off into his cutter, the ship hove to for it, 09:04
 GATE_5C_CRUISE_WORLD_ORDERS = [
     (14400, "the scenario"),
@@ -4330,7 +4334,7 @@ GATE_5C_CRUISE_LETTER_READ_TICK = 91085  # the letter read a minute after (613; 
 GATE_5C_CRUISE_STRANGER_SIGHTED_TICK = 103560  # the Palinure on the bow (package 57; 103500)
 GATE_5C_CRUISE_CHASE_TICK = 103561  # the chase given at the sighting (package 57; 103501)
 GATE_5C_CRUISE_SPOKEN_TICK = 107784  # within hail under no colours (613; 108093 at 147)
-GATE_5C_CRUISE_CHASE_LOST_TICK = 118680  # the brig out of sight astern (618; 119820 at 613)
+GATE_5C_CRUISE_CHASE_LOST_TICK = 118320  # the brig out of sight astern (571; 118680 at 618)
 GATE_5C_CRUISE_NOON_TICKS = [21600, 108240]
 GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the chase
 # Package 37k (2026-10-09): every tick and the true track held; two lines more, "Her sails
@@ -4362,7 +4366,8 @@ GATE_5C_CRUISE_LINES = (
     # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
     # carried fault 613: 2303, the two days parted at 6529, as she pays off (above)
     # carried fault 618: 2303 before, the two days parted at 115995 (above)
-    2269
+    # carried fault 571 with it: 2269 before, parted at 115751 (above)
+    2237
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4415,7 +4420,8 @@ GATE_5C_CRUISE_DIGEST = (
     # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
     # carried faults 613 and 618 (GATE_5C_CRUISE_PILOT_LEFT_TICK's): was d6bf34f5296b8d4d, and
     # dade143655fbc1ed between the two
-    "fec40df3764cc96b"
+    # carried fault 571 with them (the same place): was fec40df3764cc96b
+    "22957759f8085c6b"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -16328,28 +16334,36 @@ def test_truth_7_341_among_the_molene_islands_she_is_tacked_and_never_worn_onto_
     bow: `put her about` tacks her ("where wearing would lose the ground"), where by the wind
     alone it would wear her; and a course shaped on the other tack that she has not the way
     to stay for is not worn round but kept full and by on her tack to claw off, and held for her
-    (carried fault 599) till she has the way, when she is put about for it. The room a
+    (carried fault 599) till she has the way, when she is put about for it. That is asked at slack
+    water, an hour after midnight. At ten in the evening, the scene's hour till the join of 599 with
+    650, six knots of flood set to the north-east, on to the rocks: by the wind she would be on the
+    shoal in a mile, so she is given a course with more water for her, by the helm, and is not worn
+    then either (in that stream she is lost by both). The room a
     wear takes is the doctrine's `tack_regardless_nm` (two miles) over the lee half, by the
     lookout's nearest land, the coast by the chart at the account and the charted dangers
     (`navigation.no_room_to_wear`); with the law's switch off (`navigation.WEAR_ROOM`) she
     is worn as before."""
     from freesail.orders import navigation as N
 
-    sc = Scenario(
-        start_time=datetime(1805, 1, 12, 22, 0),
-        wind_from_deg=270.0,
-        wind_speed_kn=34.0,
-        gustiness=0.0,
-        variability=0.0,
-        position={"lat_deg": 48.397, "lon_deg": -5.03},
-        region="channel-west",
-        ports=["brest"],
-        nation="britain",
-        ship_heading_deg=350.0,
-        ship_speed_kn=4.0,
-    )
-    w = make_world(SEED, "data/ships/frigate-36.yaml", sc)
-    w.run(120)
+    def at(hour: datetime) -> World:
+        sc = Scenario(
+            start_time=hour,
+            wind_from_deg=270.0,
+            wind_speed_kn=34.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 48.397, "lon_deg": -5.03},
+            region="channel-west",
+            ports=["brest"],
+            nation="britain",
+            ship_heading_deg=350.0,
+            ship_speed_kn=4.0,
+        )
+        w = make_world(SEED, "data/ships/frigate-36.yaml", sc)
+        w.run(120)
+        return w
+
+    w = at(datetime(1805, 1, 13, 1, 0))
     assert N.no_room_to_wear(w.ship) == "the land a mile under her lee"
     verb, why = N.put_about_choice(w.ship)
     assert verb == "tack ship" and "where wearing would lose the ground" in why, why
@@ -16359,6 +16373,11 @@ def test_truth_7_341_among_the_molene_islands_she_is_tacked_and_never_worn_onto_
     # OLD (till carried fault 599): branch "full_and_by", the same helm and the course let go
     assert judged.branch == "pending" and "no room to wear" in judged.words, judged
     assert judged.full_and_by and judged.tack == "larboard", judged
+    flood = at(datetime(1805, 1, 12, 22, 0))
+    assert flood.navigation.tide_allowed()["knots"] > 5.0
+    flood.ship.dyn.u = flood.ship.dyn.speed = units.knots_to_ms(1.5)
+    set_on = N.judge_course(flood.ship, math.radians(200.0), helm_order=False)
+    assert set_on.branch == "helm" and set_on.instead and "on the shoal in" in set_on.words, set_on
     monkeypatch.setattr(N, "WEAR_ROOM", False)
     assert N.put_about_choice(w.ship)[0] == "wear ship"
     assert N.judge_course(w.ship, math.radians(200.0), helm_order=False).branch == "wear"

@@ -245,15 +245,12 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # line the same (1749 before)
 # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
 # joined tree: 1752, the ships' 1751 and the colours hauled down at sunset (57582)
-# carried fault 618: a trim that waited its turn is for the wind she has when the hands come to it:
-# 1752 before. At 52660, boxed off and sharp up, she had her six yards braced square for the wind
-# she had lain aback to; they are braced 49 to 54 degrees now. The states as they were, aback as
-# often, never aground
-# carried fault 571, the last course given the one she is left steering: 1716 before 618 was beneath
-# it, and her states as they were. At 52620 her captain shapes W, a wear for SW by S waiting its
-# turn. The trunk wore her for it all the same and left her on the larboard tack, N by W; now it is
-# belayed and she stands W
-TRIAL_STATION_GALE_LINES = 1759
+# carried fault 567: 1454, another day from 7260, as her states' note above
+# the join of 571, 567 and the sailing fixes: 567's day line for line, and one in, at 53658, which
+# is 571's: boxed off, she is given the course her captain shaped while she waited for it, "W by S
+# (255°) lies too near the wind to be laid; she is kept full and by", as she was lying already. The
+# days of 618 (1716) and 571 (1759) without 567 parted at 52621 and 52660, and are not hers now
+TRIAL_STATION_GALE_LINES = 1455
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -318,10 +315,10 @@ TRIAL_STATION_GALE_DIGEST = (
     # joined tree: step 9's day with the ships' words alone, the refusals of `shorten sail` and the
     # three waits of the braces, 1752 lines; every other line and figure the same. 20aa9bf9a5c6b733
     # on the ships' side, 979460a9e738ace3 on step 9
-    # carried fault 571: her day from 52621 (above); every line before it the same. Was
-    # f124558b58d8c6d5
-    # carried fault 618 (TRIAL_STATION_GALE_LINES's): was f124558b58d8c6d5; sailed on Linux
-    "d5bc3e5fec060e6b"
+    # carried fault 567, the day as its states' note says above: was f124558b58d8c6d5
+    # the join (TRIAL_STATION_GALE_LINES's one line in): was f537117e664bc9d6; d5bc3e5fec060e6b with
+    # 571 and without 567; sailed on Linux
+    "acc9110ee6f8b25f"
 )
 
 

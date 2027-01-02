@@ -272,7 +272,8 @@ def test_a_fight_saved_in_the_middle_is_the_plays_by_every_road(tmp_path, road):
     """Carried fault 504's entry, and package 149: whoever is hurt by a shot is drawn by lot, and
     the same people by every road, in a fight with a model at a station in each ship and double
     shot in our guns; and the game goes on from there as the play does."""
-    world, renard, struck = strike_scene(1500, double=True)
+    # (1500 at seed 7: at `FOUGHT_AT_SEED` she strikes at 1440, after the sixth broadside)
+    world, renard, struck = strike_scene(1430, double=True)
     assert struck < 0
     hurt = [
         (e.tick, e.text) for e in (*world.log, *renard.log) if e.kind.startswith(("crew", "health"))
@@ -1030,9 +1031,10 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        # [600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571 and package 149: the
-        # shots that wake him begin a minute sooner, and none wakes him after 1680
-        ("the first action", [600, 1200, 1320, 1380, 1500, 1560, 1680]),
+        # [600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571 and package 149, and
+        # [600, 1200, 1320, 1380, 1500, 1560, 1680] till those met the sailing fixes of 613: the
+        # first broadside is at 960, and he sleeps no more after 1560
+        ("the first action", [600, 1200, 1320, 1380, 1500, 1560]),
     ],
 )
 def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(
