@@ -3,8 +3,6 @@
 *The 74* Bellerophon *and the 64* Indefatigable *as built. From their builder, on
 `claude/pkg-135-two-deckers`, 2 January 2027. Nothing of it is merged.*
 
-> **Waiting for GitHub's Linux run** on what is shown here. This line goes when it is green.
-
 Both have everything the frigate has, and what she never had: two gun decks open one over the other, two
 rows of stern windows, a wardroom with its guns in it, and **an open gallery across the stern, which you
 see through your cabin's windows.** Nothing that sails or fights either of them has moved.
@@ -127,5 +125,8 @@ where it can hardly be seen.
 - **A new set of tests** holds both: no chain crosses a port, but that one of the 64's comes 2 in over a
   port's corner; no shroud goes through a braced sail; no piece of her side stands within her rooms; and
   nothing is set where a gun stands.
+- **GitHub's Linux run** on what is shown here: 17,281 passed and two failed. One was mine, an old save's
+  galleries read in the wrong part of the program; the other was the razee's, a check of her gun deck's line.
+  Both are mended, and those tests and their neighbours pass here; the whole run was not made again.
 - **An old save** of either opens with all of this. I tried it with both ships' files as they were before this
   work, not with a save of a real game. The 74 from an old save keeps the small pale mark over her windows.
