@@ -12,6 +12,9 @@ frigate's alone is in `Plan-Package135-Frigate.md`, "For any other ship", by her
 2. **Her decks:** open under what is raised, ports that are holes, guns on their carriages, the sky's
    light in the shadows.
 3. **The water:** her bow wave, her wake, her wet side.
+   **And her quarter galleries from outside, where she has them** (the owner, V-g106: "part of the new
+   standard"): raked with her stern, their rails with her sheer, closed fore and aft, their finishing
+   below; from her own sheets, and plain, with no carving.
 4. **Her captain's cabin**, with its windows or its skylight, by day and by lamp.
 5. **The rooms a person can be sent to** and she has: a gunroom, a galley, a sick berth.
 

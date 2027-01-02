@@ -20,6 +20,11 @@ glass from below, in `client/below.js`, `client/shipgl.js`, `client/painter.js`,
    that a file can ask for one; no ship's file asks yet.
 4. **More than one tier of stern windows, and the deck's name, from her file.**
 
+5. **The quarter galleries' outside, as made for the frigate (V-g105), for any ship that has them**
+   (the owner, V-g106): from her file's own tiers, her stern's rake and her sheer, one tier or more.
+   What the owner chose on the frigate is the pattern. The frigate's own are done first, and the owner
+   has seen them.
+
 Leave for each ship's own session: her rooms' figures, her ropes' sizes, whose each cabin is.
 
 ## What is to be tested, and nothing more
