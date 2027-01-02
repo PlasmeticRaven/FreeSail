@@ -93,15 +93,15 @@ def test_a_ship_saved_before_her_rooms_has_them_from_her_file():
 @needs_node
 @pytest.mark.parametrize("cleared", [False, True])
 def test_the_rooms_lie_within_her(tmp_path, cleared):
-    """Every corner of every face: inside her side or a gallery's box, before her stern, over the
-    deck and under the one above (by a plank's breadth and the lap of one face behind another)."""
+    """Every corner of every face: inside her side or a gallery's own face, before her stern, over
+    the deck and under the one above (by a plank's breadth and one face's lap behind another)."""
     got = _rooms(
         tmp_path,
         """
   const W = Q.within(R, R.open), G = S.gallery, out = [], n = {};
   W.faces.forEach(f => { n[f.cls] = (n[f.cls] || 0) + 1; f.pts.forEach(p => {
     const [x, y, z] = p, a = Math.abs(y), aft = Math.max(x, S.stern(z) + 0.02);
-    const side = S.side(aft, z), box = a < G.out && x > G.x[0] && x < G.x[1];
+    const side = S.side(aft, z), box = a < G.form.face(x, z) && x > S.stern(z) && x < G.x[1];
     const without = a > side + 0.02 ? !box : x < S.stern(z);
     if (!p.every(isFinite) || without || x > S.fore || z > S.head(x) + 0.04
       || z < S.deck(Math.max(x, S.end)) - 0.06) out.push([f.cls, p]); }); });
@@ -153,7 +153,8 @@ def test_a_person_goes_to_every_window_and_through_no_wall(tmp_path):
   // to each stern light's glass, clear of the table, and to each gallery's
   const glass = S.sternLights.map(w => { const y = (w[0] + w[1]) / 2;
     return at(go([-2.1, 0], [0, y - 1.15], [-3, 0])); });
-  const into = [1, -1].map(s => at(go([-2.1, 0], [0, s > 0 ? 1 : -4], [0.65, 0], [0, s * 8])));
+  const door = (S.way[0] + S.way[1]) / 2 - (from[0] - 2.1);
+  const into = [1, -1].map(s => at(go([-2.1, 0], [0, s > 0 ? 1 : -4], [door, 0], [0, s * 8])));
   return {from: at(from), eye: from[2] - S.deck(from[0]), held: Q.holds(R, from), glass, into,
     wall: at(go([0.45, -0.9], [6, 0])), bed: at(go([0.3, 0.4], [6, 0])),
     coach: at(go([0.15, 0], [0, -2.7], [6, 0])), table: at(go([0.15, 0], [0, -1.1], [-6, 0])),
@@ -549,7 +550,7 @@ def test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from(ring)
     behind it is seen, and never the dark that stands there when the rooms are not drawn."""
     views = [
         *_ring("a stern window", [-24.4, 0.0, 3.62], 180.0, RANGES, 0.4),
-        *_ring("a gallery's light", [-22.3, 4.92, 3.52], 90.0, RANGES, 0.3),
+        *_ring("a gallery's light", [-22.35, 4.59, 3.5], 90.0, RANGES, 0.24),
         *_ring("a port of the coach", [-13.8, 5.45, 2.8], 90.0, RANGES, 0.4),
     ]
     within = {"", "her stern"} | ring.within
