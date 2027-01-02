@@ -307,7 +307,7 @@ Tests: `tests/test_captains_no_153.py`. The primer, chapter 16, says in two sent
 **What it left, numbered 662 and ruled by the lead on 1 January 2027.** The officer's words are taken also where one sail alone answers to them and she is one that the captain's words may mean: "engage the nearer to starboard", told "engage the nearer frigate"; and, told only `lay her aboard`, either of the two that "her" may mean and no third. What the captain's words may mean is asked of the lookout's own rule (`Lookout.may_be_meant`, over `_meant` and `_hers_to_fight`, which `her_to_fight` asks too), and it is read only: no question is put by it. Three things go with it.
 
 - A side that the captain gave is still kept.
-- A friend among those that may be meant is nobody's choice but the captain's: told "engage the brig", with a French brig-sloop and a British merchant brig about, the officer may not name the merchant.
+- A friend among those that may be meant is nobody's choice but the captain's: told "engage the brig", with a French brig-sloop and a British merchant brig about, the officer may not name the merchant. As first named (6cfc515b7) that was so of the new road alone: by the older one, all that was said of her said again with more, "the British brig-sloop" was taken, and the guns were laid on her (the officer's reader; the trunk's own fault, under 565). Both roads ask now (`leave._a_friend_of_his_choosing`).
 - "The nearer" is the nearer of those the officer was asked of. The question bids him say "the nearer or the farther", and means of the two; with no question put to that officer it is the nearest sail of all.
 
 Three cases of `tests/test_engage_answered_153.py` change by the ruling, and want a reader other than the builder:
@@ -316,7 +316,7 @@ Three cases of `tests/test_engage_answered_153.py` change by the ruling, and wan
 |---|---|---|---|
 | engage the French brig | engage the brig on the starboard bow to starboard | no | yes, she is that French brig |
 | engage the brig | engage the nearer to starboard | no | yes, the nearest sail is the French brig-sloop |
-| engage the brig on the starboard bow | engage the brig abeam to starboard | no | the case is "astern" now, and no: "abeam" is read as no place, and the brig it finds is that one |
+| engage the brig on the starboard bow | engage the brig abeam to starboard | no | the case is "astern" now, and no: "abeam" is the beam with a point of slack either way, and the brig, five and a half points off the bow, lies there as well |
 
 What they protect, that the leave is for no other sail, is held by the cases that stand and by the new ones: the nearer where the captain named another, a friend, a third, and words that choose neither.
 

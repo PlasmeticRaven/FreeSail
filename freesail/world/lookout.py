@@ -2405,6 +2405,12 @@ class Lookout:
             sails = [i for i in sails if not self._no_enemy(world, i)]
         return {str(i["id"]) for i in sails if not self._known_ours(world, i)}
 
+    def only_friends(self, words: str, world: Any, engaged: Any = None) -> bool:
+        """Whether these words of a sail answer to friends alone (`_no_enemy`), read as
+        `may_be_meant` reads them."""
+        rule, sails = self._meant(words, world, engaged, None)
+        return rule == A_FRIEND or bool(sails) and all(self._no_enemy(world, i) for i in sails)
+
     def _hers_to_fight(self, world: Any, engaged: Any = None) -> list[dict[str, Any]]:
         """Those that "her" may be: the ship the guns are laid on (`engaged`, her id), and any other
         that may be meant as well (`_rivals`); with none engaged, the chase in hand; with none, the

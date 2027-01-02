@@ -157,3 +157,23 @@ def test_a_question_put_to_the_captain_is_not_the_officers_to_answer():
     assert "may be meant by 'her'" in w.submit("lay her aboard").text
     w.submit(TELL + "lay her aboard")
     assert not tools.told_order(w, OFFICER, "lay her aboard: the nearer")
+
+
+@pytest.mark.parametrize(
+    ("told", "order", "may"),
+    [
+        ("engage the brig-sloop", "engage the British brig-sloop to starboard", False),
+        ("engage the brig-sloop", "engage the French brig-sloop to starboard", True),
+        ("lay her aboard: the brig-sloop", "lay her aboard: the British brig-sloop", False),
+        # the captain's own choice stands, whoever she is
+        ("engage the British brig-sloop", "engage the British brig-sloop to starboard", True),
+    ],
+)
+def test_a_friend_is_nobodys_choice_but_the_captains(told, order, may):
+    """The officer's reader of 6cfc515b7: "the British brig-sloop" was "the brig" with more said of
+    her, and the guns were laid on a British ship."""
+    w = sails_about(TWO_FRENCH)
+    _officer_seated(w)
+    w.run(5)
+    assert w.submit(TELL + told).kind != "order.rejected"
+    assert tools.told_order(w, OFFICER, order) is may
