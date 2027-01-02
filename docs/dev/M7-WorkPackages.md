@@ -22634,3 +22634,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE FLASH (the owner's word of 08:36): its words and its reach ruled by me and told to the owner: "The flash of a gun on the starboard bow, bearing N."; seen as far as the eye has her deck over the horizon, at most the game's own 15 miles.**
 - **Package 148: the guard against a door seated at the player's own station is built above package 152's tip, not named; the hole is older than 651 and is on every build tried.**
 - Next free fault: 692. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1118 (2 January 2027, 10:06 UTC): PACKAGE 151's TIP PASSED BY THE DOOR's READER; 691 MENDED AND NAMED; STAGE 31 FIVE OF SIX READ
+
+- **The door's reader passes package 151's tip d79acd3c0, no must, the three narrowed tests by name (its VERDICT-98). Player B's reading by play is what it still waits for.**
+- **691 is mended and named by package 152 (475e228bd, one commit above its line's tip, 13 lines of `world/orders.py` and a test; read by me as I verified it): with the door's reader alone. A like thing found beside it is written under 592 and left as an edge.**
+- **STAGE 31: shard 2 read from its junit file and log: 3069 passed, none failed (an hour and fifty minutes). Five of six read: four green, and shard 5's one failure (truth 7-320, package 154's). Shard 3 is still out.**
+- **GitHub's run 53274783718 on the eighteenth merge, read at 10:05 UTC: two Linux jobs green; the third Linux job and the three Windows jobs still running, seventy minutes in.**
+- Next free fault: 692. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
