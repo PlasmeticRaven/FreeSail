@@ -118,3 +118,22 @@ if M=='prize4':
     for before in (0,1):
         w,v=struck(before); p=destination(w.position,180,900); w.world_order(f'ship: a brig-sloop "Harpy" of Britain at {int(p.lat_deg)} {(p.lat_deg%1)*60:.2f} N {int(-p.lon_deg)} {(-p.lon_deg%1)*60:.2f} W, bound for Falmouth, intent: bound for Falmouth','t'); w.run(30); w.world_order('ship "Harpy": order heave to','t'); w.run(30); q(w,'send the barge to the Harpy with the purser'); w.run(400); print('     ',bs(w)['rec']); q(w,'take possession of the Ariel'); print(w.world_order('aboard: the boat gone adrift','t').text[:130]); w.run(5); print('     ',bs(w)['rec'],bs(w)['lost']); take(w); q(w,'the boat','the boats',n=420)
 
+if M=='rejoin':
+    for n in (0,1,2,6):
+        w=sail(8); w.submit('heave to'); w.run(200); [B.lose_boat(w,w.own,'stove') for _ in range(n)]; p=destination(w.position,0,700); w.world_order(f'ship: a brig-sloop "Harpy" of Britain at {int(p.lat_deg)} {(p.lat_deg%1)*60:.2f} N {int(-p.lon_deg)} {(-p.lon_deg%1)*60:.2f} W, bound for Falmouth, intent: bound for Falmouth','t'); w.run(30); w.world_order('ship "Harpy": order heave to','t'); w.world_order('ship "Harpy": under the orders of the ship','t'); w.run(60); print('## lost',n,bs(w)['lost'])
+        for o in ('send the launch to the Harpy with ten hands','send the boat to the Harpy with ten hands','send the boat to the Harpy with the purser','send the pinnace to the Harpy for the purser','send the jolly boat to the Harpy with four hands'):
+            e=w.submit(o); w.run(300); print('   ',o,'->',e.kind,e.text[:150] if 'rej' in e.kind else '','| out',bs(w)['rec']); home(w); w.run(30)
+        print('   after:',bs(w)['rec'],bs(w)['lost'])
+if M=='walls':
+    from freesail.world import stands as ST; from freesail.evolutions import action_scripts as AS
+    w=sail(8); w.submit('heave to'); w.run(200); last=None
+    def go_(n):
+        global last
+        for _ in range(n):
+            w.run(1); d=ST.bulkheads_down(w.ship)
+            if d!=last: print('   view: walls','down' if d else 'up','at',w.clock.tick,'| log:',[(e.tick,e.text[:50]) for e in w.log if 'ulkheads' in e.text and 'evolution.step'==e.kind][-1:]); last=d
+    go_(1); q(w,'clear for action'); go_(1300); q(w,'secure from action'); go_(1500); print('-- left off half way'); q(w,'clear for action'); go_(450); q(w,'belay clearing for action'); go_(60); print(AS.parts_cleared(w.ship)); f=Path(os.environ['S'])/'bl/walls.json'; P.save_to_file(w,f)
+    for h in (0,1):
+        if h: P.checkpoint_path(f).unlink()
+        g,r=P.load_report(f,ship_factory); print('   saved:',r.how,ST.bulkheads_down(g.ship),AS.parts_cleared(g.ship))
+    q(w,'secure from action'); go_(900)
