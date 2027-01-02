@@ -46,3 +46,4 @@ Each file reads the ones before it by name, so keep them together.
 - `boatlost/`: one boat lost is one boat (682), 6e44f142a beside 587809b65: `l.py names|chain|manned|yardmid|ship|brig2|sv mk/open <name>|clear|clear2|more|tow2|stove|swamp|prize3|prules`.
 - `fogbundle/`: 153 fog bundle 24648be64 beside 070c7f323: `c2.py` a trader under false colours hailed, `h.py liar|dutch|say`, `g.py three|us|action|draw|twosig|twice|save mk/open <name>` (needs `signalguns/` and `bundle2/`).
 - `hidden154/`: a mark the fog or a head hides, 798352957 beside cd5a44b8a: `r.py fog|clear` a fight to a strike (needs `leaving/f.py`), `h.py change|order|dis`.
+- `foundered690/`: a ship foundered and kept, 0a8b98898 beside d79acd3c0: `s.py mk <tree> <game...>`, `open <tree> <game>`, `until <tree>`, `long bell|two|glass`, `default <stations>`, `door leave`, `harpy`, `day <seed>`, `bilge`.
