@@ -50,8 +50,8 @@ def test_the_frigates_file_alone_gives_her_rooms_with_their_source():
     given = {p.name: load_spec(p).hull.cabin_m for p in _files()}
     assert {name for name, rooms in given.items() if rooms} == {FRIGATE}
     rooms = dict(given[FRIGATE])
-    assert list(rooms) == list(CABIN_KEYS)
-    assert all(len(rooms[k]) == len(words) for k, words in CABIN_KEYS.items())
+    assert list(rooms) == [k for k in CABIN_KEYS if k != "lockers"], "hers begin at her deck's end"
+    assert all(len(rooms[k]) == len(CABIN_KEYS[k]) for k in rooms)
     # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
     assert (
         rooms["partition"][0] > 0
@@ -235,6 +235,155 @@ def test_they_are_drawn_for_an_eye_that_sees_into_them_and_no_other(tmp_path):
     assert seen == {"cabin", "gallery", "coach", "astern", "abeam", "far", "speck"}
     down = {k for k, v in _rooms(tmp_path, body, cleared=True).items() if v}
     assert down == seen | {"gun_deck"}, "her bulkheads down, the cabin is seen from the gun deck"
+
+
+# -- any other ship (the groundwork for every ship) ------------------------------------------------
+
+# a captain's cabin for the razee, whose captain lives on her quarterdeck under the roundhouse:
+# where it might be, for the code to be tried by and no reading of her sheets
+RAZEE = {
+    "bulkheads_m": {"quarterdeck": [-17.6]},
+    "cabin_m": {
+        "deck": "quarterdeck",
+        "wall": [-20.9],
+        "partition": [0.4],
+        "doors": [1.5, 1.2],
+        "lockers": [-25.0],
+    },
+}
+
+
+def _with(path: str, keys: dict) -> Any:
+    doc = yaml.safe_load((SHIPS / path).read_text("utf-8"))
+    doc["hull"] |= keys
+    return ship_from_dict(doc, source="a test's")
+
+
+@needs_node
+def test_her_captains_rooms_are_on_the_deck_her_file_names(tmp_path):
+    """The razee's: on her quarterdeck, under the roundhouse, with the stern windows and the gallery
+    that are at its height; inside her, walked from the windows to her side's own gallery and out by
+    the door, and her guns on that deck stand in it with their ports open."""
+    from test_ship_gl_depth import _state
+
+    data = _guns(_state(_with("razee-44.yaml", RAZEE), 60.0), "run_out")
+    assert data["graph"]["hull"]["cabin_m"]["deck"] == ["quarterdeck"]
+    got = _node(
+        tmp_path,
+        {**data, "cleared": False},
+        HEADER
+        + """
+  const W = Q.within(R, R.open), G = S.gallery, out = [], from = Q.start(R);
+  W.faces.forEach(f => f.pts.forEach(([x, y, z]) => { const a = Math.abs(y);
+    const side = S.side(Math.max(x, S.stern(z) + 0.02), z);
+    const box = a < G.form.face(x, z) + 0.001 && x > S.stern(z) && x < G.x[1];
+    if (![x, y, z].every(isFinite) || (a > side + 0.02 ? !box : x < S.stern(z) - 0.001)
+      || x > S.fore + 1e-6 || z > S.head(x) + 0.04) out.push([f.what, x, y, z]); }));
+  const go = (...m) => m.reduce((p, s) => Q.walk(R, p, s[0], s[1]), from);
+  const way = (S.way[0] + S.way[1]) / 2 - from[0];
+  return {out: out.slice(0, 4), deck: S.deck(-21), eye: from[2], start: Q.may(R, from[0], from[1]),
+    sills: S.sternLights.map(w => w[2]), lights: S.galleryLights.length, panes: R.panes.length,
+    marks: o.figures.filter(f => ['light', 'gallery'].includes(f.part) && !f.undrawn).length,
+    ports: [...new Set(R.open.map(h => h.deck))], aft: go([-9, 0]), side: go([way, 0], [0, 9]),
+    names: [go([-9, 0]), go([way, 0], [0, 9]), go([0.5, 0.4], [20, 0])].map(p => Q.named(R, p))};
+""",
+    )
+    assert got["out"] == [] and got["start"] and got["marks"] == 0
+    assert got["eye"] - got["deck"] == pytest.approx(1.65, abs=0.05) and got["eye"] > 5.4
+    assert got["sills"] == [4.62] * 5 and got["panes"] == 5 + 2 * got["lights"] == 11
+    assert got["ports"] == ["quarterdeck"] and got["aft"][0] < -26.4 and got["side"][1] > 4.2
+    assert got["names"] == [
+        "in her great cabin",
+        "in her starboard quarter gallery",
+        "in her captain's bed place",
+    ]
+
+
+@pytest.mark.parametrize(
+    "keys, words",
+    [
+        ({"cabin_m": {**RAZEE["cabin_m"], "deck": "poop"}}, "on 'poop'; her profile's decks_m has"),
+        ({"cabin_m": {**RAZEE["cabin_m"], "deck": "upper"}}, "abaft the walls of her upper deck"),
+        ({"cabin_m": {"deck": "quarterdeck", "wall": [-20.9]}}, "wall, partition, doors at the"),
+        ({"quarters_m": {"lights": [None, None]}}, "a row for each tier"),
+        ({"quarters_m": {"foot": ["low"]}}, "a row for each tier"),
+        ({"quarters_m": {"rails": 2}}, "rails: yes or no"),
+    ],
+)
+def test_keys_that_could_not_be_hers_are_refused_in_words(keys, words):
+    with pytest.raises(ShipFileError, match=words):
+        _with("razee-44.yaml", {**RAZEE, **keys})
+
+
+@needs_node
+@pytest.mark.parametrize(
+    "path, tiers",
+    [
+        (FRIGATE, 1),
+        ("razee-44.yaml", 1),
+        ("sixty-four.yaml", 2),
+        ("seventy-four.yaml", 2),
+        ("three-decker.yaml", 3),
+    ],
+)
+def test_every_ship_with_galleries_has_them_from_her_own_lines(tmp_path, path, tiers):
+    """One over another from the lowest: each leaning aft with her stern, no farther forward than
+    the one below it as that one leans, its lights within it and between its rails, and all of it
+    outside her side; no plain box of hers and no plain mark is left, and every window is a window.
+    What her file says of them is taken before the proportions."""
+    from test_ship_gl_depth import _state
+
+    body = (
+        HEADER
+        + """
+  const h = d.graph.hull, T = require(d.inside.replace('inside.js', 'galleries.js')).tiers(h);
+  const finite = o.inside.faces.every(f => f.pts.flat().concat(f.n).every(isFinite));
+  const mid = Q => (Q.round + Q.aft) / 2;
+  // a rail along her quarter goes between her rows of ports, or by the heads of one
+  const H = h.profile, size = H.port_size_m, near = (L, x) => L.reduce((b, p) =>
+    Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b)[1];
+  const along = o.inside.faces.filter(f => f.what === 'a rail of hers'
+    && f.pts.every(p => p[0] > T[0].fore));
+  const over = along.filter(f => Object.entries(H.ports_m).some(([on, r]) => r.some(([x, z]) => {
+    const w = size[on][0] / 2, top = z + size[on][1], xs = f.pts.map(p => p[0]);
+    const low = Math.min(...f.pts.map(p => p[2])), high = Math.max(...f.pts.map(p => p[2]));
+    return top < near(H.rail_m, x) + 0.2 // and not one in the rail itself, over a poop
+      && Math.min(...xs) < x + w && Math.max(...xs) > x - w && low < top - 0.2 && high > z;
+  }))).length;
+  const marks = o.figures.filter(f => ['light', 'gallery'].includes(f.part) && !f.undrawn).length;
+  return {finite, over, marks, blind: o.inside.faces.filter(f => f.cls === 'blind').length,
+    tiers: T.map(Q => ({rake: Q.rake, rise: Q.rise, base: Q.base, top: Q.top, foot: Q.foot,
+      fore: Q.x(Q.fore, Q.base), ahead: Q.x(Q.fore, Q.top), aft: Q.aft, round: Q.round,
+      after: Q.x(Q.aft, Q.base),
+      out: Q.out(mid(Q), Q.base), lights: Q.lights, stern: Q.stern(Q.base)}))};
+"""
+    )
+    data = _guns(_state(load_ship(SHIPS / path), 60.0), "secured")
+    got = _node(tmp_path, {**data, "cleared": False}, body)
+    assert got["finite"] and got["marks"] == got["over"] == 0 and len(got["tiers"]) == tiers
+    bands = data["graph"]["hull"]["profile"]["form"]["stern"]["lights_m"]
+    hers = path == FRIGATE  # her cabin is behind her row of windows, and lit by them
+    windows = (0 if hers else sum(b[2] for b in bands)) * 4
+    windows += 0 if hers else sum(2 * 4 * len(t["lights"]) for t in got["tiers"])
+    assert got["blind"] == windows + 2 * 12 * tiers
+    for i, t in enumerate(got["tiers"]):
+        assert 0.15 < t["rake"] < 0.6 and -0.15 < t["rise"] < 0 and 0.5 < t["out"] < 1.0
+        assert abs(t["after"] - t["stern"]) < 0.25, "its after end is her stern"
+        assert t["aft"] < t["lights"][0][0] and t["lights"][-1][1] < t["round"] + 0.3
+        assert all(t["base"] < w[2] < w[3] < t["top"] for w in t["lights"])
+        assert (t["foot"] is not None and t["foot"] < t["base"]) if not i else t["foot"] is None
+        if i:
+            below = got["tiers"][i - 1]
+            assert t["base"] > below["top"] and t["fore"] < below["ahead"] + 0.02
+    lights = [[-25.5, -24.0, 4.5, 4.4, 5.3, 2]] + [None] * (tiers - 1)
+    if path != FRIGATE:
+        said = _with(path, {"quarters_m": {"lights": lights, "foot": [3.3], "rails": False}})
+        data = _guns(_state(said, 60.0), "secured")
+        again = _node(tmp_path, {**data, "cleared": False}, body)
+        assert len(again["tiers"][0]["lights"]) == 2 and again["tiers"][0]["foot"] == 3.3
+        assert [len(t["lights"]) for t in again["tiers"][1:]] == [
+            len(t["lights"]) for t in got["tiers"][1:]
+        ]
 
 
 # -- the stand -----------------------------------------------------------------------------------

@@ -209,7 +209,7 @@ def test_her_galley_is_given_without_what_stands_a_deck_below():
     assert not set(GALLEY_ELSEWHERE) & set(galley) and set(GALLEY_BESIDES) <= set(galley)
     doc = yaml.safe_load((SHIPS / SEVENTY_FOUR).read_text("utf-8"))
     del doc["hull"]["galley_m"]["stove"]
-    with pytest.raises(ShipFileError, match="she may be without bitts_aft"):
+    with pytest.raises(ShipFileError, match="and stove, funnel, sick_berth at the least"):
         ship_from_dict(doc, source="a test's")
     doc["hull"]["galley_m"]["stove"] = [22.0, 24.0, 0.98, 1.42]
     with pytest.raises(ShipFileError, match="abaft its fore end"):
