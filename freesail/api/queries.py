@@ -312,7 +312,7 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
         "knowledge": knowledge_block(world),
         # package 135 (the deck view's places): where the player stands in the ship shown, for the
         # view from her deck; None where the ship is not seen from it, or he is in another
-        "stand": stands.served(world, stands.players(world)),
+        "stand": stands.at_the_page(world),
         # package 135 (the frigate's trial): the way she has come through the water, metres about
         # herself, for the WebGL view to draw her wake along; only for a ship drawn with one, and
         # only where it is known (`physics.her_wake`)
@@ -683,6 +683,10 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
         walls = getattr(h, "bulkheads_m", None)  # package 135: only where her file says
         if walls is not None:
             hull["bulkheads_m"] = {deck: list(at) for deck, at in walls}
+        for rooms in ("cabin_m", "gunroom_m", "galley_m"):  # and her rooms (the trial's step 4)
+            given = getattr(h, rooms, None)
+            if given is not None:
+                hull[rooms] = {key: list(at) for key, at in given}
     # package 81 (Design-ViewerAction.md §7): each gun placed by the one rule, or why not, and
     # each port of the hull with the guns that stand in it; its charge the fit's (package 75,
     # SW-1)

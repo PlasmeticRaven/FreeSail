@@ -994,6 +994,15 @@ def players_person(world: Any) -> Any:
         # which is the player's own choice of person, and only while the mark stands (it is
         # past once he is her captain again, and the checks below read as they did)
         return remembered
+    his = (getattr(root, "__dict__", None) or {}).get("_players")
+    if his and str(his) not in ((getattr(root, "__dict__", None) or {}).get("hulls") or {}):
+        # THE SHIP HE TOOK COMMAND OF IS GONE FROM THE SEA (carried fault 633: sunk under
+        # him as he lay in her boat, the game took "the player's person" to be the officer
+        # left in the first hull, and `go to the cabin`, typed in the boat, sent that man
+        # below): he is who he was (`command.take_up` keeps him), wherever his body is
+        him = root.__dict__.get("_players_person")
+        if him is not None and not getattr(him, "dead", False):
+            return him
     hull = player_hull(root)
     if hull is None:
         return None

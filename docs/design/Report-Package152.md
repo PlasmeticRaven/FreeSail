@@ -854,7 +854,7 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **What is so now** (`world/seats.py`, `_resolve`; `world/orders.py`, `director_grant`). The grant is the game's. A station with no ship named is that of the captain's own ship, wherever he is. What the director is told is what it is told with him aboard, in the same words. Where his ship has nobody of the words, the hull he is in is asked, so that the coxswain of his launch may be seated as before.
 
-**An older game** is replayed as it was played. An order done in play is read as its answer in play names the station, and an `unseat:` refused in play is refused in the play's words, as `seat:` was already.
+**An older game** is replayed as it was played. An order done in play is read as its answer in play names the station, and an `unseat:` refused in play is refused in the play's words, as `seat:` was already. Whom an order reached, which the director's log says of one given by the director's own road, is read from the same words (carried fault 691: with the captain in the launch the replay's entry named the player's own ship, where the play's named the ship the player was aboard).
 
 **A test that said otherwise, old beside new:** `test_a_seat_ordered_from_the_launch_whose_door_comes_when_he_is_back` had the seat's hull the launch as it was ordered; it is the ship now. What the test protects, a seat left at a boat since hoisted in, is kept by setting the launch by hand, as an older game has it.
 

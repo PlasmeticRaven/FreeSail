@@ -1785,6 +1785,7 @@ def _picture(
     station: str = "",
     afloat: bool = False,
     aim: dict[str, Any] | None = None,
+    below: bool = False,
 ) -> Any:
     """A picture of a view (package 42, item 4): `{"picture": its note, "words": ...}`, which
     a door that carries images shows by the picture's id; where none can be had, the words
@@ -1804,7 +1805,8 @@ def _picture(
         **({"aim": aim} if aim else {}),
     )
     keys = P.CHART_WORDS if view == P.CHART else P.SHIP_WORDS
-    every = {} if afloat else readings_words(world)  # in a boat no instrument (nudge 260)
+    # in a boat no instrument (nudge 260), nor below any that is not read there
+    every = {} if afloat or below else readings_words(world)
     shown = {k: every[k] for k in keys if k in every}
     if isinstance(made, P.Picture):
         # the readings it shows beside it (package 98, step 4): a door that cannot show the
@@ -1859,7 +1861,9 @@ def ship_view(
     from_deck: str = "",
 ) -> Any:
     """The ship seen from where he stands (package 65, step 5): the open deck, aloft and
-    the boat; from the cabin or the hold the words say so, and the walk.
+    the boat; from the cabin or the hold the words say so, and the walk. But aboard a ship whose
+    file gives the room he is in, and where the game draws from the deck, he has that room as a
+    player has it (the lead's nudge 1091), and not the ship from off her.
 
     What is seen from where he stands in her is what a picture is of, and the ship from off her is
     had by `orbit` (the owner, 26 December 2026, on carried fault 278: "From the deck as default,
@@ -1876,11 +1880,14 @@ def ship_view(
         return str(e)
     senses = _senses_of(world, station)
     words = knowledge.thing_elsewhere("ship_view", senses)
-    if words:
+    off = _yes(orbit) or bool(str(from_deck or "").strip() and not _yes(from_deck))
+    here = stands.where(world, senses.person, station)
+    room = stands.room_at(world.ship, here.place) if here is not None else None
+    if words and (room is None or off or senses.asleep or not P.draws_from_deck(world)):
         return words
+    below = bool(words)
     # from a boat (the lead's nudge 260): her as a man in her boat sees her, no instrument
     afloat = bool(knowledge.BOATS & senses.tokens) and not senses.everything
-    off = _yes(orbit) or bool(str(from_deck or "").strip() and not _yes(from_deck))
     power = str(glass or "").strip().lower()
     if power not in ("", "none", "eye", "low", "high"):
         return f"'{glass}' is no glass: say low (8 times), high (20 times) or none."
@@ -1889,15 +1896,15 @@ def ship_view(
     # a thing in sight looked at, the glass, or the deck by name: asked of any painter, which
     # refuses in words what it cannot draw
     focused = bool(str(focused_on or "").strip())
-    more = focused or power in ("low", "high") or _yes(from_deck)
+    more = focused or power in ("low", "high") or _yes(from_deck) or below
     deck = not off and (more or (P.draws_from_deck(world) and not afloat))
     aim: dict[str, Any] | None = None
     if deck or focused:
         aim = {"deck": deck, "focused_on": focused_on, "glass": glass, "unasked": not more}
         if deck and not afloat:
             # from where he stands (package 135, the deck view's places)
-            aim["stand"] = stands.served(world, stands.where(world, senses.person, station))
-    return _picture(world, P.SHIP, facing, station=station, afloat=afloat, aim=aim)
+            aim["stand"] = stands.pictured(world, here)
+    return _picture(world, P.SHIP, facing, station=station, afloat=afloat, aim=aim, below=below)
 
 
 def own_reckoning_order(world: World, text: str) -> bool:
