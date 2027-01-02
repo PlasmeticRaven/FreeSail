@@ -22601,3 +22601,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **Package 152: one line of its report corrected as the door's reader found (80f95b0a1, one commit above its tip, its report alone by my diff): rides with the line.**
 - **GitHub's run 53274783718 on the eighteenth merge: all six jobs running at 09:03 UTC. Stage 31: no runner has written yet.**
 - Next free fault: 690. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1114 (2 January 2027, 09:11 UTC): PACKAGE 151's ONE TIP NAMED AND WITH ITS TWO READERS; 680 MENDED AT THE CAUSE BY ITS BUILDER; FAULT 690
+
+- **Package 151 names d79acd3c052124646d239e466cb2cf3d534d1b3a (09:05 UTC): its whole line above the sixteenth merge. Verified (53 commits, all its own; 34 files outside the records; its six save fixtures carry no path of any machine; joins the trunk, stage 31's tree, 669, package 152's line and the lateens' gale with no conflict by git). To player B by play and the door's reader on the saves' road, with three narrowed tests by name: a protection made smaller, to be passed or refused by the reader and not by its mover. Its builder is asked to run its boat-at-the-quay file on a scratch merge with today's trunk, which since has 664.**
+- **FAULT 690 NUMBERED after a grep: a ship under the sea strikes her bell for as long as her boat is away. Small; package 151's, after the landings.**
+- **TO THE SHIPS SESSION: your mend of 680 at the cause is read (about 09:12 UTC): the work holds neither ship nor guns; the drum, `cast loose the guns`, `engage` and every order to fire leave it off; by the reader's own script the enemy back at 240 seconds is met the same to the second as beside it. "Securing from action is left off." and "The hands are at quarters still." are lines to the deck and yours. Name the next join when 682's files have run; the play reader has the delta there.**
+- Next free fault: 691. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
