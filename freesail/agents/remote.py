@@ -880,6 +880,29 @@ class Desk:
             self._harbour_mcp_waiting.discard(launch)
 
     @staticmethod
+    def _aboard_the_seats_ship(parent: World, name: str, model_name: str) -> Any:
+        """The hull a door that names no ship is seated aboard where the director holds a seat
+        for its model at that station of the player's own ship: THE HULL THE SEAT IS HELD ON
+        (`seats.hull_of_seat`), whichever hull is followed now; None where there is no such
+        seat, or it is of the hull followed (both readers' must on carried fault 651's first
+        mend; the door's reader's road). A door that names no ship was put at the hull
+        followed: with the captain in his launch the seat's model sat in the launch, under a
+        seat that is aboard the ship, and was counted by nothing."""
+        from freesail.world import seats as seats_mod
+        from freesail.world.orders import director_seats
+
+        for seat in director_seats(parent).values():
+            if seat.get("model") != model_name or seat.get("ship") or "station" not in seat:
+                continue
+            hull = seats_mod.hull_of_seat(parent, seat)
+            if hull is None or hull is parent or hull is getattr(parent, "own", None):
+                continue
+            full, make = station_factory(hull, name)
+            if make is not None and full == seat["station"]:
+                return hull
+        return None
+
+    @staticmethod
     def _check_player_station(parent: World, world: Any, station: str) -> None:
         player = getattr(parent, "player_seat", None)
         if player is not None and not player.agent.released:
@@ -982,6 +1005,8 @@ class Desk:
                 except ValueError as e:
                     raise DeskError(404, str(e)) from None
                 vessel_id = str(vessel.id)
+            else:
+                world = self._aboard_the_seats_ship(parent, name, model_name) or world
             name, make = station_factory(world, name)
             if make is None:
                 # the ship has no such station: the binding on the World decides (41)
