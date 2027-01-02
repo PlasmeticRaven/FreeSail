@@ -654,6 +654,10 @@ class HullSpec:
     # (`GALLEY_KEYS`). Drawn only.
     gunroom_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
     galley_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # and what her sheet shows of her quarter galleries beside their ends and heights
+    # (`galleries_m`): `QUARTERS_KEYS`, those it shows; where it says nothing they are made in
+    # proportion (`client/galleries.js`). Drawn only.
+    quarters_m: tuple[tuple[str, tuple[Any, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -2052,6 +2056,7 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         cabin_m=_cabin(h, source),
         gunroom_m=_gunroom(h, source),
         galley_m=_galley(h, source),
+        quarters_m=_quarters(h, source),
     )
 
 
@@ -2105,6 +2110,13 @@ CABIN_KEYS: dict[str, tuple[str, ...]] = {
 }
 CABIN_MUST = ("wall", "partition", "doors")
 
+# What a hull's `quarters_m` may give of her quarter galleries, which are drawn from `galleries_m`
+# and her lines: `lights`, a row for each tier from the lowest (null for one her sheet does not
+# give), its lights' after end and fore end, their foot at each, their top, and how many; `foot`,
+# the height of the finishing's under the lowest; `rails`, no where her sheet shows none across her
+# stern and along her quarter.
+QUARTERS_KEYS = ("lights", "foot", "rails")
+
 
 # What a hull's `gunroom_m` gives of her gunroom (package 135, the trial's step 4, part B), on her
 # lower deck, both sides of her alike; y is from her middle line.
@@ -2143,7 +2155,13 @@ GALLEY_KEYS: dict[str, tuple[str, ...]] = {
 }
 # What her file gives of her within, which the views draw by and nothing else reads: a hull without
 # one is saved as before it, and a ship saved before one has it from her file (`core.replay`).
-DRAWN_WITHIN: tuple[str, ...] = ("bulkheads_m", "cabin_m", "gunroom_m", "galley_m")
+DRAWN_WITHIN: tuple[str, ...] = (
+    "bulkheads_m",
+    "cabin_m",
+    "gunroom_m",
+    "galley_m",
+    "quarters_m",
+)
 
 
 def _room(
@@ -2210,6 +2228,48 @@ def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | No
             f"abaft the walls of her {_deck_name(deck)} (bulkheads_m)."
         )
     return ((("deck", (str(deck),)),) if named else ()) + _figures(raw, CABIN_KEYS)
+
+
+def _quarters(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
+    """The hull's `quarters_m`: what it gives of `QUARTERS_KEYS`, for a hull with quarter galleries;
+    None where the file says nothing."""
+    raw = h.get("quarters_m")
+    if raw is None:
+        return None
+
+    def figures(at: Any, n: int) -> bool:
+        return (
+            isinstance(at, list)
+            and len(at) == n
+            and all(isinstance(v, int | float) and not isinstance(v, bool) for v in at)
+        )
+
+    stern = ((h.get("profile") or {}).get("form") or {}).get("stern") or {}
+    tiers = len(stern.get("galleries_m") or [])
+    good = isinstance(raw, dict) and bool(raw) and set(raw) <= set(QUARTERS_KEYS) and tiers > 0
+    lights = raw.get("lights", []) if good else None
+    good = (
+        good
+        and ("lights" not in raw or (isinstance(lights, list) and len(lights) == tiers))
+        and all(row is None or figures(row, 6) for row in lights)
+        and ("foot" not in raw or figures(raw["foot"], 1))
+        and isinstance(raw.get("rails", True), bool)
+    )
+    if not good:
+        raise ShipFileError(
+            f"{source}: the hull's quarters_m is {raw!r}; give, for a hull with galleries_m, any "
+            "of {lights: a row for each tier, [x aft, x fore, z aft, z fore, z top, number] or "
+            "null, foot: [z], rails: yes or no}, in metres."
+        )
+    out: list[tuple[str, tuple[Any, ...]]] = []
+    if "lights" in raw:
+        rows = (None if row is None else tuple(float(v) for v in row) for row in lights)
+        out.append(("lights", tuple(rows)))
+    if "foot" in raw:
+        out.append(("foot", (float(raw["foot"][0]),)))
+    if "rails" in raw:
+        out.append(("rails", (1.0 if raw["rails"] else 0.0,)))
+    return tuple(out)
 
 
 def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:

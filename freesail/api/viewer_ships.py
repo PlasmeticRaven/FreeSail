@@ -471,6 +471,7 @@ DRAWN: dict[str, Any] = {
         "open": dict.fromkeys(("oars",)),
         "bulkheads_m": None,
         "cabin_m": None,
+        "quarters_m": None,
         "profile": {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")

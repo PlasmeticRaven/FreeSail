@@ -21,13 +21,15 @@
  * are holes too. `cleared`: she is cleared for action, and her walls are down. Every space of hers that
  * can be stood in is in `spaces` (`client/below.js`); what is under her forecastle, where her file says
  * what stands there, is that space's own to draw, and is left out of `inside`.
- * Any other ship's figures as they were. The plain view keeps the made-up walls: its painter's order has
+ * Any ship with quarter galleries has them and her stern's windows from her own shape
+ * (`client/galleries.js`), blind where no room is behind them. What else there is of a ship whose file
+ * says nothing of her walls is as it was. The plain view keeps the made-up walls: its painter's order has
  * no place for what is within her, and its eye, level with the sea, sees little of it.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./rooms.js"), require("./below.js"));
-  else root.Inside = factory(root.Projection, root.Rooms, root.Below);
-})(typeof self !== "undefined" ? self : this, function (Projection, Rooms, Below) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./rooms.js"), require("./below.js"), require("./galleries.js"));
+  else root.Inside = factory(root.Projection, root.Rooms, root.Below, root.Galleries);
+})(typeof self !== "undefined" ? self : this, function (Projection, Rooms, Below, Galleries) {
   "use strict";
   // the deck's planks and its beams (Steel's for a 36-gun frigate are of this order; judgement), her
   // plan's beams on the upper deck 1.3 m apart (ZAZ2564, drawn in red); her side's own thickness, in
@@ -247,7 +249,10 @@
     var hull = graph.hull;
     if (!hull.profile || hull.open) return sk;
     sk = Object.assign({}, sk, { lit: true, stirs: true });
-    if (!hull.bulkheads_m || !hull.profile.decks_m) return sk;
+    if (!hull.bulkheads_m || !hull.profile.decks_m) {
+      var outer = outsideOf(hull);
+      return outer ? Object.assign(sk, { figures: marked(sk.figures), inside: outer }) : sk;
+    }
     var masts = mastsOf(sk), key = JSON.stringify([hull.bulkheads_m, masts.map(function (m) { return [Math.round(m.x(0) * 100), Math.round(m.high * 100)]; })]);
     var inside = KEPT && KEPT.get(hull);
     if (!inside || inside.key !== key) {
@@ -262,9 +267,14 @@
       holesKey: ports.key,
       inside: { key: inside.key + ports.key, faces: inside.faces.concat(ports.faces), ropes: [] },
     });
+    var without = rooms ? null : outsideOf(hull);
     if (rooms) {
       fitted(out, inside, ports, rooms);
       out.rooms = rooms;
+    } else if (without) {
+      out.figures = marked(ports.figures);
+      out.inside.key += "|" + without.key;
+      out.inside.faces = out.inside.faces.concat(without.faces);
     }
     var spaces = Below ? Below.spaces(graph, sk, !!cleared, rooms, ports.holes) : [];
     if (!spaces.length) return out;
@@ -279,6 +289,20 @@
    *  from her own shape (`Galleries`). */
   function marked(figures) {
     return figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
+  }
+
+  var OUTER = typeof WeakMap === "function" ? new WeakMap() : null; // once a hull
+  /** Her galleries and her stern as they are seen from without, for a ship with no room of hers behind any
+   *  of their windows: {key, faces}; null for a ship with no gallery. */
+  function outsideOf(hull) {
+    if (!Galleries || !Galleries.tiers(hull).length) return null;
+    var kept = OUTER && OUTER.get(hull);
+    if (!kept) {
+      kept = { key: "without", faces: [], ropes: [] };
+      Galleries.outsides(kept.faces, hull, { tier: -1, band: -1 }, { gallery: "her quarter gallery", sash: "a window's bars", rails: "a rail of hers" });
+      if (OUTER) OUTER.set(hull, kept);
+    }
+    return kept;
   }
 
   /** Her captain's rooms taken into her skeleton `out`: their windows, and her walls up or down. */

@@ -80,6 +80,18 @@ OPENED = """
 """
 
 
+# a ship with galleries and no word of her walls: what of her figures is left out, by part, and
+# whether every other is the very one it was
+OUTSIDE = """
+  const I = require(d.inside), s = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, s);
+  const gone = o.figures.filter((f, i) => f !== s.figures[i]);
+  return {words: {lit: o.lit, stirs: o.stirs}, holes: (o.holes || []).length,
+    left: [...new Set(gone.filter(f => f.undrawn && f.kind === 'hull').map(f => f.part))].sort(),
+    others: gone.every(f => f.undrawn) && o.figures.length === s.figures.length ? 'the same' : 'no',
+    faces: o.inside.faces.length, cls: [...new Set(o.inside.faces.map(f => f.cls))]};
+"""
+
+
 def _guns(data: dict, state: str) -> dict:
     data["snap"]["guns"] = [{"id": g["id"], "state": state} for g in data["graph"]["guns"]]
     return {**data, "inside": str(CLIENT / "inside.js")}
@@ -117,10 +129,20 @@ def test_a_port_shut_is_no_hole(tmp_path):
 @pytest.mark.parametrize("path", [p.name for p in _files() if p.name != FRIGATE])
 def test_any_other_ship_is_drawn_from_the_skeleton_she_was(tmp_path, path):
     """Her figures are the very same; and she is lit by the sky and stirs the water, from her lines
-    alone; an open boat is neither (the groundwork for every ship; old: the frigate's alone)."""
-    data = _guns(_state(load_ship(SHIPS / path), 60.0), "run_out")
+    alone; an open boat is neither (the groundwork for every ship; old: the frigate's alone). One
+    with quarter galleries has them and her stern's windows from her own shape, in place of their
+    plain boxes and marks and of nothing else of hers."""
+    ship = load_ship(SHIPS / path)
+    data = _guns(_state(ship, 60.0), "run_out")
+    profile = ship.spec.hull.profile
+    galleried = bool(profile and profile.form and profile.form.stern.galleries_m)
     words = {} if path.startswith("boat-") else {"lit": True, "stirs": True}
-    assert _node(tmp_path, data, OPENED) == {"same": True, **words}
+    if not galleried:
+        assert _node(tmp_path, data, OPENED) == {"same": True, **words}
+        return
+    got = _node(tmp_path, data, OUTSIDE)
+    assert got["words"] == words and got["holes"] == 0 and got["left"] == ["gallery", "light"]
+    assert got["others"] == "the same" and got["faces"] > 300 and "deck" not in got["cls"]
 
 
 CUT = r"""(a) => {
