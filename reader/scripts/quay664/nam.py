@@ -36,3 +36,5 @@ if M=='ship2':
         t=w.clock.tick; q(w,o); w.run(420); print('     goes',w.dealings.boat.boat_name if w.dealings.boat.away else None,p,w.people.find(p).where,w.people.find(p).hull); w.run(2400)
 if M=='host':
     w,s,b,him=quay(go=False); type(s.dealings).stance=lambda self,p:'hostile'; q(w,'go ashore'); st(w,s,him)
+if M=='lost':
+    w=at_anchor_in(CARRICK_ROAD); q(w,'veer the cutter astern'); w.run(900); q(w,'the boat','cut the boat adrift'); w.run(60); q(w,'send the cutter ashore','send the first cutter ashore','send the launch ashore','go to the first cutter','go to the barge','send the boat ashore'); w.run(500); print('  goes',w.dealings.boat.boat_name if w.dealings.boat.away else None); q(w,'demand a boat of the yard')

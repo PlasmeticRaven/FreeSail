@@ -32,7 +32,9 @@ To another ship: the barge carried the purser to the *Harpy*, and the second cut
 - **One away:** "The launch is away already", and nothing is sent in another's place.
 - **From the model's seat:** the second cutter goes; the gig is refused; the barge goes with the purser, and the pinnace after her is told "The barge is away already".
 
-I did not play a boat stove or lost: the one I would have cut adrift was away on her errand, and that was refused.
+- **One lost:** false words, as on the trunk; the first of my shoulds, below.
+
+I did not play a boat stove.
 
 ## The saves
 
@@ -48,6 +50,20 @@ I did not play a boat stove or lost: the one I would have cut adrift was away on
 - Each of the 15, given at the frigate's prompt with a name of hers in it, sent the boat it named.
 - No form of any verb that the trunk takes is lost or moved; 188 are new, all of this one verb.
 - The page is some 550 characters shorter than the trunk's.
+
+## The first should: one boat lost, and all are said to be
+
+The frigate at anchor, `cut the boat adrift`: the launch goes. Then:
+
+| asked | told |
+|---|---|
+| `send the cutter ashore`, `send the first cutter ashore` | "The first cutter is lost: cut adrift on the 10th; a new one is the yard's." |
+| `go to the barge` | "The barge is lost: cut adrift on the 10th; nobody mans her." |
+
+Both are on her booms. No boat of the six can be sent or manned till the yard has built a launch.
+**Why it is no must:** the trunk says the same to `send the cutter ashore` and `go to the barge`, so this hash is no worse. But it answers the lead's question of what is said of a boat that is lost, it is untrue, and "the boat named is the boat sent" makes it plainer. One record serves for all her boats (`BoatState`), and its loss is told in the name of whichever is asked for. If the lead reads the rule to hold a false word that the trunk has too, this is the one.
+
+The same record has the first line below.
 
 ## A line each
 
