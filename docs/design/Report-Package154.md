@@ -440,6 +440,8 @@ One bundle, above the third join, by the lead's word of 1 January 2027, 10:20 UT
 
 A sail shut in answers to the name the deck has of her, and not to one that nobody aboard has heard: that told whose name was hers (the view's reader).
 
+A consort out of sight, whose name a stranger in sight has given for his own, is said to be out of sight: "The Active is out of sight.", the lookout's words for a sail lost. "Nothing in sight answers to 'active'", followed by the stranger of that name, was untrue (found by the bundle's own run).
+
 **Left:** `send the boat to the brig`, by her kind, with no such ship in sight, is still answered of the shore.
 
 ## 4. A sail lost keeps what was made out of her
@@ -479,7 +481,11 @@ The merchant ship's scenario, 24 hours, 25 ships at the end, on the join and wit
 | the merchant hauls off from a privateer | `ffa9bd03f95016fa` | `9bf1ac5bdd40bf8a` | 57840 |
 | the station to seaward, the stranger chased | `13a84c7dcab42a71` | `2a6050446a64e0c8` | 21180 |
 
-## 8. Left behind the line
+## 8. Runs
+
+Above the third join, Python 3.11, the slow ones in: each ship's own sky, the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, both fights, the prizes, the facade's readers, friend and foe, the hulls, the dumb show, the primer, the lead's guards, the twelve pinned days at the new pins, truth 77 and truth 7-149: 2475 passed and one failed, the consort of section 3 told wrongly; with that mended, the sail keys, the hails, the boats' orders and each ship's own sky again, and none failed. Not run: the whole suite, Windows, and any test in a browser.
+
+## 9. Left behind the line
 
 - A launch lying on her oars by a ship at anchor goes off with a stated current, and nobody says so (the view's reader).
 - A shower between two ships in clear places hides neither.

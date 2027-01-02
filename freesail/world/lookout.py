@@ -3336,6 +3336,11 @@ def unseen_by(world: Any, vessel: Any, words: str) -> str:
         if behind:
             return f"{_head(behind)}."
     look = decks[0].lookout
+    sure = name_sure(decks[0], vessel, _deck_id(decks[0]))
+    if sure and look.sail_named(words, decks[0], True) is not None:
+        # a sail in sight says she is the ship of ours the order is of: "nothing in sight answers"
+        # would be untrue, and is followed by her
+        return f"The {str(vessel.name).removeprefix('the ')} is out of sight."
     return look.sail_refusal(words, float(decks[0].ship.heading), decks[0])
 
 

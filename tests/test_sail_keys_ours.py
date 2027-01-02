@@ -440,7 +440,8 @@ def test_a_consort_below_the_horizon_is_still_the_ship_of_the_name(tmp_path):
     ):
         assert sails.named(w.ship, KEYED[verb].format("the Active")) == [one.id], verb
     e = _at_the_page(w, "hail the Active: what ship is that?")
-    assert e.kind == "order.rejected" and "beyond hail" in e.text, e.text
+    # where she is nobody has seen, so her distance is not told (carried fault 619)
+    assert e.kind == "order.rejected" and e.text.endswith("The Active is out of sight."), e.text
 
 
 # ---------------------------------------------------------------------------
