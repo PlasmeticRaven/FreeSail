@@ -3316,17 +3316,27 @@ def _he_is_in_her(data: dict[str, Any], world: Any, ship: str, until: int) -> bo
 def _ships_foundered(
     data: dict[str, Any], world: Any, until_tick: int | None
 ) -> tuple[list[tuple[int, str]], tuple[int, str] | None]:
-    """What the loader says where the player's own ship, or the game's first, whose hull a game
-    never gives up, went down in the replay when that was another game than the one played: a
-    line for each, with its tick; and where the load stops for it, the tick and the words. It
-    stops where the player's person is in her and play is known not to have lost her."""
+    """What the loader says where the player's own ship, the ship his person is in, or the game's
+    first, whose hull a game never gives up, went down in the replay when that was another game
+    than the one played: a line for each, with its tick; and where the load stops for it, the
+    tick and the words. It stops where the player's person is in his own ship or the game's
+    first and play is known not to have lost her; for a ship he visits it is said and goes on."""
     end = int(data["end_tick"])
     until = end if until_tick is None else min(int(until_tick), end)
     said: list[tuple[int, str]] = []
     stop = None
     own = getattr(world, "players", None)
+    # THE SHIP HIS PERSON IS IN, where she is another's (the door's reader on d79acd3c0, a should):
+    # a ship that founders with him in her is kept, so a visitor aboard one that went down in the
+    # replay alone was told only that her log was another game's, and not that she went down
+    # under him. She is said as his own is; the load goes on.
+    from freesail.world.knowledge import players_person
+
+    him = players_person(world)
+    in_her = str(getattr(him, "hull", "") or "") if him is not None else ""
     for hid, block, hull in _log_pairs(data, world):
-        if not getattr(hull, "ship_lost", False) or (hid and hull is not own):
+        visited = bool(hid) and hull is not own and str(getattr(hull, "id", "")) == in_her
+        if not getattr(hull, "ship_lost", False) or (hid and hull is not own and not visited):
             continue
         down = next((int(e.tick) for e in hull.log.all() if e.kind == "ship.foundered"), None)
         if down is None:
@@ -3371,7 +3381,7 @@ def _ships_foundered(
             f"{offered}"
         )
         said.append((down, f"{words} {offer}, {when}."))
-        if lost is False and _he_is_in_her(data, world, str(hull.id), until):
+        if lost is False and not visited and _he_is_in_her(data, world, str(hull.id), until):
             stop = (
                 down,
                 f"{words} You are in her, and there is no game to go on with there. {offer}, "
