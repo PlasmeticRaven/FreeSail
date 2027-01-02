@@ -952,7 +952,9 @@ def test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course():
     stood back, she was steered away from the water she stood back for; and she never let go. He
     gives them still; her helm is kept, and the deck is told so once."""
     world = _last_legs_into_falmouth("brig", 270.0)
-    for _ in range(150 * 60):
+    # she is told to anchor after 198 minutes, for the pilot's cutter comes to her at a light air's
+    # pace (carried fault 578); while far ships ran in one he was aboard sooner, and it was 132
+    for _ in range(240 * 60):
         world.tick()
         if any(i.evo.id == "come_to_anchor" for i in world.ship.extra["evolutions"].instances):
             break

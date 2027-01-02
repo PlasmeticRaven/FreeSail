@@ -50962,6 +50962,39 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 | The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
 
 The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
+## Carried fault 578: a far ship in a light air (1 January 2027)
+
+`POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
+25 knots, and is 0.5, 2, 4, 6, 8, 15 and 25. In less than eight knots she made what she makes in eight,
+three to five knots in a flat calm. Every row is the balance of her sails and her hull, as the old
+ones are, and no row of eight knots or over is changed. Half a knot is the least air the game has
+(`Wind.MIN_SPEED`). The floor of one knot is taken from what she makes.
+
+The mean of the 21 ships, knots, wind on the beam: old / new / the same ship sailed near.
+
+| Wind | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Her way | 4.14 / 0.26 / 0.08 | 4.14 / 1.04 / 1.02 | 4.14 / 2.09 / 2.07 | 4.14 / 3.12 / 3.09 | 4.14 / 4.14 / 4.10 |
+
+Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
+
+**No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
+ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
+wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
+
+**Two pins move.** One is a list of the winds. `tests/test_bilander.py`,
+`test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
+drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
+and 25 knots, which the rest of the test holds, are as they were.
+
+The other is the floor of a knot, which is gone. In `tests/test_brains.py`,
+`test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, a merchant schooner is
+given a tenth of her way, in 14 knots of wind, so that a brig-sloop comes up with her. She made one
+knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1,860), takes
+possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
+and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
+so its last state moves from his turning to the frigate to his going on.
+
 
 ## Package 90, step A7: a ship's own sweeps (1 January 2027)
 
@@ -51069,3 +51102,17 @@ spanker kept, 7.8 with it brailed up with the rest.
 Two tests of step A7's own are changed, and no other pin: the scene of a captain's ship anchored from
 her sweeps has the men lying on them, where they pulled; and a player at anchor is refused `give way`,
 where the deck was told once that they pulled her round.
+
+**With the far ships' rows in light airs (carried fault 578) one scene waits longer, and nothing it
+holds is changed.** The brig into Falmouth, the wind west at 2.5 knots: the pilot's cutter reached her
+at the pace a far ship had in a light air, which was too fast.
+
+| | Without 578 | With it |
+|---|---|---|
+| The pilot aboard | 31 minutes | 51 |
+| Given her to take in | 39 | 103 |
+| She is told to anchor | 132 | 198 |
+| And lets go | 136 | 202 |
+
+`test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
+150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.

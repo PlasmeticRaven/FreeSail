@@ -329,9 +329,9 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 ## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
 
-**Not named yet: it waits for the trunk's next merge,** which is to be taken in, and that hash named (the lead's nudge 1070). It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+**Not named yet: its checks are running.** It is the sweeps with the trunk's thirteenth merge (`44a10808d`) in, as the lead asked (nudge 1070). It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
 
-**This is the line without the sailing fixes** (the lead's nudge 1069), on `claude/pkg-90-sweeps-alone`, above the trunk's twelfth merge (`1499aedb1`). Neither `ddc4675d6` nor `5effe8227` is in it or among its ancestors. They are not undone: they come by a join of their own. What that changes is under "Without the sailing fixes", below. The old line, `claude/pkg-90-sweeps`, is left as it is; its `38c4c5044` had the fixes in it, was green on GitHub and passed the lead's 27 long days.
+**This is the line without the sailing fixes** (the lead's nudge 1069), on `claude/pkg-90-sweeps-alone`. It was made above the trunk's twelfth merge (`1499aedb1`) as `35d1eaf07`, which was green on GitHub (16,682 passed) and passed the lead's 27 long days with no pinned day moved; the thirteenth merge is taken in above that. Neither `ddc4675d6` nor `5effe8227` is in it or among its ancestors. They are not undone: they come by a join of their own. What that changes is under "Without the sailing fixes", below. The old line, `claude/pkg-90-sweeps`, is left as it is; its `38c4c5044` had the fixes in it, was green on GitHub and passed the lead's 27 long days.
 
 ### The three, and what a player has now
 
@@ -376,7 +376,7 @@ All of these are on the join with Falmouth's way in (`9e21b90df`), as the reader
 | Afloat and not at anchor in ten hours | 5 | 0 |
 | Foundered | 0 | 0 |
 
-The one that strikes with the sweeps in is not one of the trunk's: the cutter, the wind west at 2.5 knots, on the Black Rock. On the trunk she goes clear of it under sail, and a xebec and a brig strike it. With the chart session's way in (`9e21b90df`) joined to this line and nothing else changed, she anchors, and so do the trunk's three that were left on the ground. So it is the old track over the rock (carried fault 566), and it is mended there.
+The one that strikes with the sweeps in is not one of the trunk's: the cutter, the wind west at 2.5 knots, on the Black Rock. On the trunk she goes clear of it under sail, and a xebec and a brig strike it. With the chart session's way in (`9e21b90df`) joined to this line and nothing else changed, she anchors, and so do the trunk's three that were left on the ground. So it is the old track over the rock (carried fault 566), and it is mended there. With 578 under the sweeps the 24 end the same: 23 at anchor, and that cutter on the rock.
 
 ### What I tried and did not keep
 
@@ -403,14 +403,21 @@ No test catches the other two. With them forgotten, a brig told to `give way` wh
 
 **A ship without sweeps does as she did, by the code.** The rule, the helm held and the stream's preference all ask whether men have lain on their sweeps for the work, and a captain's two judgements ask whether sweeps are pulling her.
 
+### With the far ships' rows in light air (carried fault 578)
+
+The two meet in the files only at the end of the known truths and of the tuning notes, and every line of both is kept. In the sailing they meet once. The far pilot's cutter no longer runs in a light air, so he boards the brig of one scene later, and she is told to anchor after 198 minutes where it was 132. She still lets go four minutes after. The test looks for the order for 240 minutes, where it was 150, and what it holds is unchanged. The figures are in the tuning notes, for a reader.
+
+Truth 7-1190's words are mended with it: its brig was said to carry no sweeps. She has hers laid in.
+
 ### What ran
 
 | Tests | On | Result |
 |---|---|---|
-| GitHub's fast tests, whole, on Linux | this hash | running |
-| The sweeps' and the anchor's files, slow ones too | this hash's code | 252 passed |
-| The mends' files, the captains' trials and `test_trials_144.py`, slow ones too | this hash | running |
+| GitHub's fast tests, whole, on Linux | `35d1eaf07` | 16,682 passed, 370 skipped, 1 expected failure |
+| GitHub's fast tests, whole, on Linux | the join | running |
+| The sweeps' files and the anchor's, slow ones too | `35d1eaf07`'s code | 252 passed |
+| The mends' files, the captains' trials and `test_trials_144.py`, slow ones too | the join | running |
 | The new and changed tests, on the old code | `84c51b0cc` | 19 of 20 fail there; the one that passes is a captain in distress, who laid them in already |
-| Lint and format | this hash | clean |
+| Lint and format | the join | clean |
 
 **To the lead: the 27 long days on your runner, please,** as on the last.
