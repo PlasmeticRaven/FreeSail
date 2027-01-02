@@ -51186,3 +51186,10 @@ boat is used by nobody, stands. Old: her others were used by nobody either.
 | `test_company_moved`, `test_visitor_ashore` | one boat lost | every boat lost |
 | truths 7-615, 7-616, 7-624: nothing paid with no boat to go | the cutter's boat lost, her punt idle | both lost; with the punt left she goes for the goods |
 | `test_director`: an order through the first hull | "lost already" with five of six left | with none left |
+
+## Carried fault 680: the counts of works, with the order that undoes clearing for action (2 January 2027)
+
+`secure_from_action` is one evolution more, of one hand. `test_agents.py`, the library's evolutions:
+118, now 119. `test_diana.py`, every evolution against her watches: 118 (90 numbered and manned
+whole, 28 all hands), now 119 (91 and 28). `test_polacre.py`, the same: 118, now 119, short for 29 and
+for 1 as before. `test_held_work.py`, `SHIP_WORK_FILES`: 29 with the sweeps, now 30.
