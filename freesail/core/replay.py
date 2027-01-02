@@ -1960,8 +1960,6 @@ def _walls_now(spec: Any) -> None:
         if replace(old, decks_m=()) == replace(now, decks_m=()):  # the same side, the same ports
             hull.profile = replace(old, decks_m=now.decks_m)
     for k in drawn:
-        if k == "gunroom_m" and "lower" not in _decks(getattr(hull, "profile", None)):
-            continue  # no deck of hers to stand on
         if getattr(hull, k, None) is None and getattr(filed, k) is not None:
             setattr(hull, k, getattr(filed, k))
 
