@@ -161,6 +161,10 @@ FROM = {
     "tops": "from her {mast} top",
     "masthead": "from her masthead",
     "stern sheets": "from her stern sheets",
+    "cabin": "from her great cabin",
+    "gunroom": "from her gunroom",
+    "galley": "from her galley",
+    "sick berth": "from her sick berth",
 }
 
 
@@ -174,8 +178,12 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
     thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
     `take a bearing of` names it (`Lookout.find`), and only one in sight answers. `stand` is where
-    the asker stands (`world.stands.served`), her quarterdeck where it is not said."""
+    the asker stands (`world.stands.pictured`), her quarterdeck where it is not said. In a room of
+    hers the glass is put to a window or an open port, and what is named is in sight by one: looking
+    where there is none he has the naked eye, and nothing out there answers (the lead's nudge
+    1091)."""
     from freesail.agents.pictures import NotInSight
+    from freesail.world.stands import looks_out
 
     stand = aim.get("stand") or {"place": "quarterdeck"}
     at = _from(stand)
@@ -184,6 +192,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
     if not named:
         deg, said = _looking(facing, str((snap.get("ship") or {}).get("tack") or ""))
+        if glass and not looks_out(world.ship, stand["place"], deg, snap.get("guns") or []):
+            glass = 0
         power = _POWERS[glass or 0]
         return {
             "deck": deck,
@@ -213,6 +223,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     else:
         turn = (s.bearing_deg - math.degrees(float(ship.heading))) % 360.0
         dist, high, name = float(s.distance_m), _MARK_HIGH_M, s.feature.name
+    if deck and not looks_out(ship, stand["place"], turn, snap.get("guns") or []):
+        return f"Nothing in sight answers to '{named}'"
     if glass is None:
         # the stronger glass that holds the whole of her; a mark by the weaker
         room = 2.0 * math.tan(math.radians(_EYE_FOV_DEG / 2)) * dist * 0.9
@@ -459,6 +471,7 @@ class Painter:
         from freesail.agents.agent import DIRECTOR
         from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
+        from freesail.world import stands
 
         # asked before anything is read: a picture that cannot be drawn costs the World nothing
         held = getattr(self.canvas, "held", None)
@@ -480,6 +493,9 @@ class Painter:
             most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
             snap = queries.snapshot(world, most)
             in_sight = viewer_ships.how_many_in_sight(world)
+            if deck and stands.room_named((aim or {}).get("stand")):
+                in_sight = 0  # below he is told of those he sees, and not of what the deck has
+            cleared = stands.bulkheads_down(world.ship)
             if aim:
                 aimed = _aimed(world, facing, aim, snap)
                 if isinstance(aimed, str):
@@ -529,6 +545,7 @@ class Painter:
         }
         if gl:
             request["gl"] = True
+            request["cleared"] = cleared  # her bulkheads are down, as the page is told
             request["graphs"] = graphs
             request["coast"], coast_fault = _coast_read(asked)
             if self.orbit and not getattr(seat, "afloat", False):

@@ -1397,7 +1397,12 @@ def test_the_tool_asks_the_picture_from_where_the_station_stands():
             w.submit(order)
         tools.ship_view(w, station)
         assert kept.asked[-1]["aim"]["stand"]["place"] == place, (order, station)
+    # in the cabin, whose rooms the frigate's file has to draw (old: refused, as in the hold; the
+    # lead's nudge 1091, and `tests/test_below.py` for what is asked from each room)
     w.submit("go below")
+    tools.ship_view(w, "captain")
+    assert kept.asked[-1]["aim"]["stand"]["place"] == "cabin"
+    w.submit("go to the hold")
     asked = len(kept.asked)
     assert "She is seen from the deck" in tools.ship_view(w, "captain")
     assert len(kept.asked) == asked

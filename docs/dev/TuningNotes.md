@@ -50978,3 +50978,16 @@ larger by the owner's word (V-g92), and their pins were left behind by it until 
 | `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
 | `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |
 | `test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing` (`tests/test_rooms.py`), aft from the gun deck with her bulkheads down | the middle of the picture brighter by 15 in the mean (it is 14 since the two lights meet with no line) | its brightest twentieth, her stern windows, brighter by 40 |
+
+## Package 135, the frigate's trial, step 4: a model's picture from her rooms (2 January 2027)
+
+The lead's nudge 1091 gives the words, and `ship_view` asked in one of her rooms is answered with a
+picture from there. One test asked it in her cabin and expected to be refused.
+
+| The test | Old | New |
+|---|---|---|
+| `test_the_tool_asks_the_picture_from_where_the_station_stands` (`tests/test_picture_gl.py`), gone below | in her cabin: "She is seen from the deck or the boat; ...", and no picture asked | in her cabin the picture is asked from there (`{"place": "cabin"}`); the refusal, to the letter, in her hold, which has nothing drawn |
+
+`tests/test_below.py` holds the refusal to the letter in every place below aboard a brig and a
+seventy-four, whose files give no rooms, and aboard her for the orbit, for her hold, and in a game
+that draws her from off her alone.

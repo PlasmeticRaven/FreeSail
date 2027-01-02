@@ -4,9 +4,9 @@
 page for the player, a model's picture for its station. Whatever keeps that record later answers
 here, and the views change by nothing but the places' names.
 
-Below, the page alone has a view, and of those rooms alone that the ship's own file has to draw
-(`ROOMS`, `at_the_page`; package 135, the trial's step 4): her captain's, her gunroom, and under her
-forecastle her galley and her sick berth. A model's picture asked from below is as it was.
+Below, there is a view of those rooms alone that the ship's own file has to draw (`ROOMS`,
+`pictured`; package 135, the trial's step 4): her captain's, her gunroom, and under her forecastle
+her galley and her sick berth; for the page, and for a model's picture (the lead's nudge 1091).
 
 The eye itself is the views' (`ShipGL.placeEye`): a stand says the place, and the height for the
 masthead alone, which is the lookout's own and read from the one place that has it
@@ -28,7 +28,7 @@ EYES: dict[str, str] = {
     "masthead": "masthead",
 }
 # The places below that have rooms drawn of them (`client/rooms.js`, `client/below.js`), for the
-# page: each by the page's name for it and by what of her file it is drawn from
+# page and a model's picture: each by their name for it and by what of her file it is drawn from
 ROOMS: dict[str, tuple[str, str]] = {
     "cabin": ("cabin", "cabin_m"),
     "gunroom": ("gunroom", "gunroom_m"),
@@ -97,6 +97,11 @@ def room_at(ship: Any, place: str) -> str | None:
     return name if given and getattr(hull, given, None) is not None else None
 
 
+def room_named(stand: dict[str, Any] | None) -> bool:
+    """Whether the stand of a view (`pictured`) is a room of hers."""
+    return bool(stand) and stand.get("place") in {name for name, _ in ROOMS.values()}
+
+
 def has_rooms(ship: Any) -> bool:
     """Whether her file gives any room of hers, so that the page can draw it."""
     return any(room_at(ship, place) for place in ROOMS)
@@ -114,10 +119,14 @@ def seen_from(world: Any, stand: Stand) -> bool:
 
 
 def at_the_page(world: Any) -> dict[str, Any] | None:
-    """The player's stand as the page is served it: the room he is in, aboard a ship that has it to
+    """The player's stand as the page is served it (`pictured`)."""
+    return pictured(world, players(world))
+
+
+def pictured(world: Any, stand: Stand | None) -> dict[str, Any] | None:
+    """The stand as a view of the ship is given it: the room he is in, aboard a ship that has it to
     draw, or `served`'s; and with it `cleared`, while she is cleared for action and the bulkheads of
     those rooms are down. In the galley of any other ship he looks out on deck, as `served` has."""
-    stand = players(world)
     out = served(world, stand)
     if not has_rooms(world.ship):
         return out
@@ -127,6 +136,32 @@ def at_the_page(world: Any) -> dict[str, Any] | None:
     if out is not None and bulkheads_down(world.ship):
         out["cleared"] = True
     return out
+
+
+# how far from right astern a man in the cabin may look and still look out by her stern windows, and
+# how far from her beam one under the forecastle, and still look out by a port (degrees; judgement)
+ASTERN_BY, ABEAM_BY = 60.0, 40.0
+
+
+def looks_out(ship: Any, place: str, turn_deg: float, guns: list[dict[str, Any]]) -> bool:
+    """Whether a man who stands at `place` (a view's name for it) and looks `turn_deg` from her bow
+    has the sea before him: on deck always; in a room, by a window of it or an open port that he can
+    put a glass to. `guns`: the snapshot's, by which her ports are open or shut, as the view has it
+    (`portOpen`)."""
+    if place not in {name for name, _ in ROOMS.values()}:
+        return True
+    turn = turn_deg % 360.0
+    if place == "cabin":
+        return abs(turn - 180.0) <= ASTERN_BY
+    if place == "gunroom" or abs(turn % 180.0 - 90.0) > ABEAM_BY:
+        return False
+    from freesail.api.queries import ship_graph
+
+    graph, side = ship_graph(ship), "starboard" if turn < 180.0 else "larboard"
+    aft = graph["hull"]["profile"]["decks_m"]["forecastle"][0][0]
+    out = {g["id"] for g in guns if g.get("state") != "secured" and not g.get("shut")}
+    ports = (p for p in graph.get("ports") or [] if p["deck"] == "upper" and p["x_m"] > aft)
+    return any((p["guns"].get(side) or p["guns"].get("both")) in out for p in ports)
 
 
 def served(world: Any, stand: Stand | None) -> dict[str, Any] | None:

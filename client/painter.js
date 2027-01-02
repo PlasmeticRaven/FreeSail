@@ -476,6 +476,8 @@
    *  abaft the beam), unless a boom sweeps it there. */
   function deckLook(aim, drawing, skeleton) {
     var turn = U.rad(aim.turn_deg || 0), rise = 0, t = aim.target;
+    var room = (skeleton.spaces || []).filter(function (s) { return aim.stand && s.places.indexOf(aim.stand.place) >= 0; })[0];
+    if (room) return roomLook(aim, room, turn);
     var stand = root.ShipGL.placeEye(drawing, skeleton, aim.stand, turn), at = stand.at;
     if (t) {
       if (stand.half) {
@@ -490,6 +492,30 @@
       rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
     }
     return { at: at, turn: turn, rise: rise, glass: aim.glass || 0, cloth: stand.cloth || 0 };
+  }
+  // In a room of hers (`Below.spaces`) it stands where a player comes in, and steps back from what it
+  // looks at as far as that room lets it, up to BACK_M, and not within DOOR_M of a door behind it, a
+  // leaf of which stands open into the room; with the glass, or at a thing in sight, it goes to the
+  // window or the open port that looks that way. ROOM_FOV_DEG: a room has the page's wider lens.
+  var BACK_M = 3, STEP_M = 0.2, DOOR_M = 0.8, ROOM_FOV_DEG = 64;
+  function roomLook(aim, room, turn) {
+    var from = room.start(aim.stand.place), t = aim.target, rise = from.rise;
+    var at = aim.glass || t ? room.window(turn, aim.stand.place) : null, out = !!at;
+    if (!at) {
+      var back = function (p, m) { return room.walk(p, -m * Math.cos(turn), -m * Math.sin(turn)); };
+      at = from.at;
+      for (var m = STEP_M; m <= BACK_M; m += STEP_M) {
+        if (room.named(back(at, STEP_M + DOOR_M)) !== room.named(from.at)) break;
+        at = back(at, STEP_M);
+      }
+    }
+    if (out) rise = 0;
+    if (out && t) {
+      var x = t.dist_m * Math.cos(turn) - at[0], y = t.dist_m * Math.sin(turn) - at[1];
+      turn = Math.atan2(y, x);
+      rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
+    }
+    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0, cloth: 0, fov: out ? 0 : U.rad(ROOM_FOV_DEG), room: room };
   }
   var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
 
@@ -516,7 +542,9 @@
 
   /** What of the ships in sight is in the picture from her deck: `countsOf`, and `elsewhere` (how
    *  each that is not that way lies, the nearest first). */
-  function deckShips(others, seen) {
+  function deckShips(others, seen, room) {
+    // in a room of hers he is told of those he sees by its windows, and of no others
+    if (room) return countsOf(seen.seen, { seen: seen.seen, hidden: [], behind: [], against: [], land: [], far: [], untold: [], strong: seen.strong });
     var there = seen.seen.concat(seen.hidden, seen.behind, seen.against, seen.land, seen.far);
     var away = others.filter(function (o) { return there.indexOf(o) < 0; });
     return Object.assign(countsOf(others, seen), { elsewhere: bearingsOf(away) });
@@ -600,7 +628,7 @@
     Object.keys(req.graphs || {}).forEach(function (k) { graphs[k] = known(req.graphs[k]); });
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
     // from her deck (`req.aim`: `ship_view`'s own default, and focused_on)
-    var aim = req.aim || null, skeleton = root.Inside.opened(drawing, root.Rigging.rigged(drawing, snap, P.buildSkeleton(drawing, snap), true));
+    var aim = req.aim || null, skeleton = root.Inside.opened(drawing, root.Rigging.rigged(drawing, snap, P.buildSkeleton(drawing, snap), true), !!req.cleared);
     var deck = aim && aim.deck ? deckLook(aim, drawing, skeleton) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
     var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
@@ -619,7 +647,7 @@
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
     var mesh = (lastMesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true }, lastMesh));
     var made = scene.compose(snap, skeleton, t, { live: false, heaving: !!o });
-    if (deck) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
+    if (deck && !deck.room) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
     var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
     var gc = pictureCanvas(G);
@@ -644,7 +672,6 @@
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
       deck: deck,
-      rooms: false, // her shut rooms are for an eye at the page (`client/rooms.js`, `client/below.js`)
       water: made.water,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,
@@ -737,7 +764,7 @@
         return !req.tell_by || Date.now() + next <= req.tell_by;
       }
       var seen = whatIsSeen(made.others, cam, w, hv, drawnWith, left);
-      var says = deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
+      var says = deck ? deckShips(made.others, seen, deck.room) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
       // beside the sea with nothing of hers; and with no other ship drawn, that one close aboard is
       // not taken for her own canvas
       if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith, made.others, cam, w, hv);

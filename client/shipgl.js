@@ -2231,10 +2231,12 @@
     "uniform vec4 uWet; uniform vec4 uWetAt; uniform vec3 uWetSky; uniform float uWets;",
     // her captain's rooms, where no cloth and no cordage of hers is (her spanker's foot is drawn
     // down through the quarterdeck over them): their after end and their fore, the height of that deck
-    // at x 0 and how it rises with x, and their half breadth; asked of her sails alone, and by
-    // programs of their own (`roomed`), since it costs every other picture a tenth of its time
+    // at x 0 and how it rises with x, and their half breadth at their after end and how it grows, within
+    // her side, on which the frames of her ports are drawn with her sails; asked of that part of her
+    // alone, and by programs of their own (`roomed`), since it costs every other picture a tenth of its
+    // time
     "#ifdef ROOMS",
-    "uniform vec4 uNoCloth; uniform float uNoClothUp; uniform vec2 uHeel; uniform vec3 uAt;",
+    "uniform vec4 uNoCloth; uniform vec2 uNoClothUp; uniform vec2 uHeel; uniform vec3 uAt;",
     "#endif",
     SHADOWED,
     SKYLIT,
@@ -2242,7 +2244,7 @@
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "#ifdef ROOMS",
     "  if (vHow > " + (CLOTH - 0.5).toFixed(1) + ") { float z = vW.z - uAt.z; vec3 q = vec3(vW.x, vW.y * uHeel.x - z * uHeel.y, vW.y * uHeel.y + z * uHeel.x);",
-    "    float top = uNoCloth.z + uNoClothUp * q.x; if (q.x > uNoCloth.x && q.x < uNoCloth.y && abs(q.y) < uNoCloth.w && q.z < top && q.z > top - 1.0) discard; }",
+    "    float top = uNoCloth.z + uNoClothUp.x * q.x; if (q.x > uNoCloth.x && q.x < uNoCloth.y && abs(q.y) < uNoCloth.w + uNoClothUp.y * (q.x - uNoCloth.x) && q.z < top && q.z > top - 1.0) discard; }",
     "#endif",
     "  if (vDash.x > 0.0 && mod(max(vAlong, 0.0), vDash.x + vDash.y) >= vDash.x) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
@@ -3583,7 +3585,7 @@
         if (k === 1 && view.noCloth) { // her sails are in the second of her parts (`partsOf`)
           by(roomed(c, name));
           gl.uniform4fv(gl.getUniformLocation(prog, "uNoCloth"), view.noCloth.slice(0, 4));
-          gl.uniform1f(gl.getUniformLocation(prog, "uNoClothUp"), view.noCloth[4]);
+          gl.uniform2f(gl.getUniformLocation(prog, "uNoClothUp"), view.noCloth[4], view.noCloth[5]);
         } else by(c[name]);
         gl.uniform1f(gl.getUniformLocation(prog, "uNumShift"), (view.shifts && view.shifts[k]) || 0);
         // the sea wets her hull, the first of her parts, and what is set up to her side outboard (her

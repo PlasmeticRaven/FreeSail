@@ -21,6 +21,8 @@
  *   x 0, its rise with x], its underside)}; and `made().spill`, what of its lamps and its fire goes out
  *   over her deck, each [x, y, z, its strength, less than nothing for one that burns forward alone];
  * - `toPane(eye, way)`: where his glass is put to look that way, or null for where he stands;
+ * - `window(turn, place)`: the place at a window or an open port of it by which one looks that way
+ *   (radians from her bow), for one who cannot step to it, or null;
  * - `shell`, what of it is always drawn and lit as her deck is.
  */
 (function (root, factory) {
@@ -383,6 +385,7 @@
         return "in " + (BERTHS[p[1] > 0 ? 1 : 0][n] || "an officer's") + " cabin";
       },
       toPane: function () { return null; },
+      window: function () { return null; },
     };
   }
   // whose each cabin is, from aft, larboard and then starboard (ZAZ2563, which names them)
@@ -625,6 +628,12 @@
       },
       walk: function (from, dx, dy) { var p = stepped(may, from, dx, dy); return onDeck(S, p[0], p[1], eyeAt(p[0])); },
       named: function (p) { return p && berthed(p[0], p[1]) ? "in her sick berth" : "in her galley"; },
+      // the open port nearest to where he stands in it, on the side he looks to
+      window: function (turn, place) {
+        var s = Math.sin(turn) > 0 ? 1 : -1, x = this.start(place).at[0], mid = function (p) { return (p.rect[0] + p.rect[1]) / 2; };
+        var p = ports.filter(function (q) { return q.open && q.sign === s; }).sort(function (a, b) { return Math.abs(mid(a) - x) - Math.abs(mid(b) - x); })[0];
+        return p ? [mid(p), s * (side(mid(p), p.rect[2]) - 0.02), (p.rect[2] + p.rect[3]) / 2] : null;
+      },
       // to an open port he looks out of, as far as her side's outer face
       toPane: function (eye, way) {
         var best = null;
@@ -690,6 +699,14 @@
       walk: function (from, dx, dy) { return Rooms.walk(rooms, from, dx, dy); },
       named: function (p) { return Rooms.named(rooms, p); },
       toPane: function (eye, way) { return Rooms.toPane(rooms, eye, way); },
+      // of her stern windows the middle one, or the outermost on the side he looks to
+      window: function (turn) {
+        var across = rooms.panes.filter(function (p) { return p.n[0] < -0.5; }).map(function (p) {
+          return p.pts.reduce(function (a, q) { return [a[0] + q[0] / 4, a[1] + q[1] / 4, a[2] + q[2] / 4]; }, [0, 0, 0]).map(function (v, i) { return v - 0.03 * p.n[i]; });
+        });
+        var s = Math.sin(turn), to = Math.abs(s) < 0.35 ? 0 : s > 0 ? 9 : -9;
+        return Math.cos(turn) > 0 ? null : across.sort(function (a, b) { return Math.abs(a[1] - to) - Math.abs(b[1] - to); })[0] || null;
+      },
     };
   }
 

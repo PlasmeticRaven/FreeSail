@@ -773,10 +773,13 @@
   }
 
   /** What of her is over these rooms, as `ShipGL` has it to keep her cloth out of them: [their after
-   *  end, their fore, the quarterdeck's height at x 0, their half breadth, its rise with x]. */
+   *  end, their fore, the quarterdeck's height at x 0, their half breadth at their after end, how that
+   *  deck rises with x, how their half breadth grows with it]. */
   function under(rooms) {
     var S = rooms.shape, a = S.stern(3.7), b = S.fore, za = S.head(a) + PLANK_M, up = (S.head(b) + PLANK_M - za) / (b - a);
-    return [a, b, za - up * a, S.side(b, 3), up];
+    // within her side from end to end: it is a curve that bows out from the line between its ends
+    var half = function (x) { return Math.min(S.side(x, 3), S.side(x, 4)) - 0.1; }, end = Math.max(a, S.end), grows = (half(b) - half(end)) / (b - end);
+    return [a, b, za - up * a, half(b) - grows * (b - a), up, grows];
   }
 
   /** Where a person stands as they come in: abaft the doors, by the table, the windows before them. */

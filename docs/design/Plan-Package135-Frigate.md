@@ -4,7 +4,20 @@ Package 135, the owner's V-g50 (and V-g53, V-g62, V-g73 to V-g76 of
 `docs/design/Decisions-Package90-2026-11.md` on the ships session's branch). One ship, the 36-gun
 frigate (the *Amazon*, 1795), taken as far as it goes step by step and judged beside today's
 before any other ship is touched. Branch `pkg-135-frigate`, above the trunk of 1 January 2027 with
-the boat's view (978512eeb) under it. **Nothing here is named.**
+the boat's view (978512eeb) under it. Steps 1 to 3 are named at **3feaec1bd**; step 4 is above it, on
+`pkg-135-rooms`.
+
+**The slow tests on 3feaec1bd itself,** of the suite's 1,951 (GitHub's run is of the fast tier):
+711 were put to run on the builder's machine. Of the 240 in the 59 files that meet the view, the
+ships' files and the saves, none failed, and one, a pace test, was skipped beside the others. Of
+the 364 in `test_known_truths`, `test_knowledge`, `test_captain_away`, `test_captain_trials`,
+`test_prize_home`, `test_gained_since_october`, `test_boat_files`, `test_parity`, `test_server`
+and `test_world`, one failed: truth 7-284, whose bounds are counts of Python 3.11's and which
+refuses any other, and that machine has 3.13. The 107 in the other files that read a ship's file
+or the clock were still running when this was written. **The other 1,240, in 93 files, were not
+run on it.** They are the handling, the anchor, the prizes, the captains' trials, the lateen
+craft, and some of the saves and replays. The three steps change no force and no order; of the
+engine they touch how a ship's file and a save are read (`ship/schema.py`, `core/replay.py`).
 
 What the owner asked of it, and what this plan is held to: "a consistent visual style rather than
 aiming for incredible fine detailing and texture work"; "Windows and lighting will play a big
@@ -289,9 +302,8 @@ By night one lamp over the table. The strength of both is judgement, by eye.
 one with the gun deck, its doors, tables and cot struck below. It came cheaply, and is in. The page
 asks it of the ship, as `clear for action` leaves her (`stands.bulkheads_down`).
 
-**A model's picture from below is as it was.** It can be the same view, and the road is open
-(`client/painter.js` leaves the shut rooms out by one word). The owner has seen this; it waits for
-the words a model is to be given with it.
+**A model's picture from below** is the same view, since the lead gave its words: see "What a model
+is shown below" in part B.
 
 **What it costs,** milliseconds a frame, she alone in the sea, two runs of each in turn. All of it
 is drawn by software, on four cores with nothing beside; a card takes a small part of this, and has
@@ -420,6 +432,43 @@ every mast within her to it.
 
 **Left till they are asked for:** the cockpit (ZAZ2562 names none; it would be the space on her
 after platform between the store rooms, judgement), the sail room and the hold.
+
+### What a model is shown below (the lead's nudge 1091)
+
+`ship_view` asked from one of her rooms gives a picture from there, as it does from her deck. **The
+words are four new places and no new sentence:** "from her great cabin", "from her gunroom", "from
+her galley", "from her sick berth"; so that the line reads "What is seen from her great cabin,
+looking astern, at ...". Nothing is hidden but what the hull hides.
+
+- He stands where a player comes in, and steps back from what he looks at as far as the room lets
+  him, up to three metres, and not in the way of a door.
+- **The glass** is offered where there is a window or an open port to put it to, and what is asked
+  for by name is in sight by one or not at all. Of the ships in sight those he sees from there are
+  told of and no others, and none of the deck's readings comes with the picture.
+- **Any other ship, her hold and the orbit from below** say what they said, to the letter: "She is
+  seen from the deck or the boat; you are in the hold: come on deck to see her." A game saved before
+  this plays on the same.
+- Her shut rooms are drawn in a model's pictures from her deck and from off her too, where the eye
+  sees into them by a window or a door, as the player has them.
+
+**Found by it:** two of her gunports under the quarterdeck had lost the upper edge of their frames
+at the page since part A, from a game's second moment on. What keeps her sails from hanging inside
+the cabin kept those out too, for it was as wide as the cabin at its fore end and her side draws in
+abaft it. It follows her side now. The pictures' own test found it, that one state of the game is
+one picture whatever was drawn before.
+
+### Her saves, by each road
+
+Each was opened by its checkpoint and by its journal. The first two are tests (`tests/test_below.py`);
+the third was played, 2 January 2027, a game saved by this build in each of the four rooms and
+opened by two older ones.
+
+| The save | How it opens |
+|---|---|
+| Made in a room | He is in the room, the view has him there, and the game goes on as the one played |
+| From before the rooms | She has them from her file, he can go below to them, and her log is as it was |
+| Made in a room, opened by steps 1 to 3 (3feaec1bd) | By both roads: he is in the same place, no view is drawn from it, and the game goes on to the same log two minutes later |
+| The same, opened by the build of 1 January (978512eeb) | By its journal alone: that build says its checkpoint "could not be read", for it has no channels (step 1), and replays it. From the cabin, the gunroom and the galley, the same game. From the sick berth its replay says itself that it parted: that build took a captain who went there for a wounded one ("The command devolves on Mr Pearce, the captain below wounded"), which was mended since, and the rooms have no part in it |
 
 ### For any other ship: what is general, what her file must say, what is the frigate's alone
 

@@ -10,7 +10,11 @@ docs/design/Plan-Package135-Frigate.md; `client/below.js`, `ShipGL`'s `roomsOf`)
 - **The light** is the ladderway's and the lamps' in the gunroom, the waist's and the fire's
   forward; cleared for action the fire is out and the sick berth is struck.
 - **The page** is told where he is: `go to the gunroom`, `go to the galley`, `go to the sick berth`
-  put the eye there. Aboard any other ship, and for a model's picture, it is as it was.
+  put the eye there. Aboard any other ship it is as it was.
+- **A model's picture** from her rooms (the lead's nudge 1091) is what a player has there, by four
+  lines and no new sentence; the glass, and a thing looked at, by a window or an open port alone; of
+  the ships in sight those it shows and no others, and no reading of the deck's with it. Aboard a
+  ship with no rooms to draw `ship_view` from below says what it said, to the letter.
 - **The drawing:** from the gunroom nothing outside it is seen or drawn; what is under the
   forecastle is seen from the deck, by anyone, and by night its fire.
 """
@@ -19,6 +23,7 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import datetime
 from types import SimpleNamespace
 from typing import Any
 
@@ -101,6 +106,90 @@ def test_a_ship_saved_before_them_has_them_from_her_file():
             assert k not in spec.hull.__getstate__()
         replay._tops_now(SimpleNamespace(spec=spec))
         assert {k: getattr(spec.hull, k) for k in DRAWN_WITHIN} == filed and all(filed.values())
+
+
+# -- her saves (the lead's nudge 1091) ------------------------------------------------------------
+
+
+def _told(w: Any) -> dict[str, Any]:
+    """What a game is, for two to be held side by side: her log, her motion, and where he is."""
+    from freesail.api import queries
+
+    snap = queries.snapshot(w)
+    ship = {k: snap["ship"][k] for k in ("heading", "speed_through_water", "heel")}
+    return {"log": w.log.digest(), "stand": snap["stand"], **ship}
+
+
+def _opened(save: Any, road: str) -> Any:
+    """The save opened by one road: its checkpoint, or its journal with none beside it."""
+    from freesail.api.session import ship_factory
+
+    beside = replay.checkpoint_path(save)
+    if road == "journal":
+        beside.rename(beside.with_suffix(".away"))
+    try:
+        world, report = replay.load_report(save, ship_factory)
+    finally:
+        if road == "journal":
+            beside.with_suffix(".away").rename(beside)
+    assert report.how == ("checkpoint" if road == "checkpoint" else "replay")
+    return world
+
+
+@pytest.mark.parametrize("place", ["cabin", "gunroom", "galley", "sick berth"])
+def test_a_save_made_in_a_room_is_taken_up_there_by_each_road(tmp_path, place):
+    """By its checkpoint and by its journal: he is in the room, the view has him there, and the
+    game goes on as the one that was played."""
+    w = _alone()
+    assert w.submit(f"go to the {place}").kind != "order.rejected"
+    w.run(5)
+    save = replay.save_to_file(w, tmp_path / "in_a_room.json")
+    here = _told(w)
+    w.run(60)
+    later = _told(w)
+    assert here["stand"] == later["stand"] == {"place": place}
+    for road in ("checkpoint", "journal"):
+        world = _opened(save, road)
+        assert _told(world) == here, road
+        world.run(60)
+        assert _told(world) == later, road
+
+
+def test_a_save_from_before_the_rooms_has_them_by_each_road(tmp_path, monkeypatch):
+    """A game saved by a build whose ships had none of this: opened by its checkpoint, and by its
+    journal, he goes below and has a room to stand in, and her log is as it was."""
+    w = _alone()
+    for k in DRAWN_WITHIN:
+        setattr(w.ship.spec.hull, k, None)
+    w.run(5)
+    save = replay.save_to_file(w, tmp_path / "before.json")
+    here = w.log.digest()
+    later = {"name": "a later build", "rules": "0123456789abcdef"}
+    monkeypatch.setattr(replay, "build_stamp", lambda: dict(later))
+    filed = load_spec(SHIPS / FRIGATE).hull
+    for road in ("checkpoint", "journal"):
+        world = _opened(save, road)
+        assert world.log.digest() == here
+        hull = world.ship.spec.hull
+        assert {k: getattr(hull, k) for k in DRAWN_WITHIN} == {
+            k: getattr(filed, k) for k in DRAWN_WITHIN
+        }, road
+        world.submit("go to the gunroom")
+        assert _told(world)["stand"] == {"place": "gunroom"}, road
+
+
+def test_a_game_of_an_earlier_build_has_her_rooms_from_her_file():
+    """A real one, kept as it was written long before them: a frigate's, taken up from its
+    checkpoint; and a cutter's, whose file has none to give her."""
+    from pathlib import Path
+
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    _, frigate = replay.read_checkpoint(saves / "m5c-c-37d-officer-tick5400.checkpoint")
+    filed = load_spec(SHIPS / FRIGATE).hull
+    for k in DRAWN_WITHIN:
+        assert getattr(frigate.ship.spec.hull, k) == getattr(filed, k) is not None, k
+    _, cutter = replay.read_checkpoint(saves / "m5c-cutter-tick34091.checkpoint")
+    assert not any(getattr(cutter.ship.spec.hull, k, None) for k in DRAWN_WITHIN)
 
 
 # -- what is in them -----------------------------------------------------------------------------
@@ -301,6 +390,205 @@ def test_the_page_is_told_of_each_and_a_models_picture_is_as_it_was():
     assert queries.snapshot(w)["stand"] is None
     w.submit("go to the galley")
     assert queries.snapshot(w)["stand"] == {"place": "deck"}
+
+
+# -- a model's picture from below (the lead's nudge 1091) -----------------------------------------
+
+
+def _alone(ship: str = FRIGATE) -> Any:
+    """Off Cartagena at noon, heading east, and nothing put there that her journal has not."""
+    from test_picture_gl import OFF_CARTAGENA
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=8.0,
+        gustiness=0.0,
+        variability=0.0,
+        region="mediterranean-west",
+        position={"lat_deg": OFF_CARTAGENA[0], "lon_deg": OFF_CARTAGENA[1]},
+        start_time=datetime(1805, 6, 14, 12, 0),
+        ship_heading_deg=90.0,
+    )
+    return make_world(7, str(SHIPS / ship), sc)
+
+
+def _at_sea(ship: str = FRIGATE, astern: float = 172.0) -> Any:
+    """And a brig five cables off, `astern` degrees from her bow."""
+    from test_brains import put
+    from test_picture_gl import CRUISE
+
+    from freesail import units
+    from freesail.world.geo import destination
+
+    w = _alone(ship)
+    off = destination(w.position, 90.0 + astern, 5 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(60)
+    return w
+
+
+def _painted(w: Any) -> Any:
+    from test_picture_gl import _Kept
+
+    from freesail.agents import pictures as P
+    from freesail.ui.painter import ORBIT, Painter
+
+    kept = _Kept()
+    P.set_painter(w, Painter(canvas=kept, gl=True, orbit=ORBIT))
+    return kept
+
+
+@pytest.mark.parametrize(
+    "place, line",
+    [
+        ("cabin", "from her great cabin"),
+        ("gunroom", "from her gunroom"),
+        ("galley", "from her galley"),
+        ("sick berth", "from her sick berth"),
+    ],
+)
+def test_a_models_picture_from_each_room_is_told_by_its_line_and_no_new_sentence(place, line):
+    """The four lines, and every other word the deck's own: with the line put back to the deck's
+    the whole is, to the letter, what is said of a picture from her quarterdeck."""
+    from freesail.agents import tools
+
+    w = _at_sea()
+    kept = _painted(w)
+    on_deck = tools.ship_view(w, "captain", facing="180")
+    assert w.submit(f"go to the {place}").kind != "order.rejected"
+    below = tools.ship_view(w, "captain", facing="180")
+    assert below["words"].startswith(f"What is seen {line}, looking astern, at ")
+    assert below["words"].replace(line, "from her deck") == on_deck["words"]
+    asked = kept.asked[-1]
+    assert asked["aim"]["stand"] == {"place": place} and asked["aim"]["words"].startswith(line)
+    assert asked["cleared"] is False
+    # no reading goes below that is not to be had there; the galley is open to the deck
+    assert bool(below["readings"]) is (place == "galley") and on_deck["readings"]
+
+
+@pytest.mark.parametrize("place", ["cabin", "gunroom", "galley", "sick berth", "hold"])
+@pytest.mark.parametrize("ship", ["brig.yaml", "seventy-four.yaml", FRIGATE])
+def test_with_no_room_to_draw_ship_view_from_below_says_what_it_said(ship, place):
+    """Aboard a ship whose file gives no rooms; in a room with none drawn of it; with a game that
+    draws nothing from the deck; asleep; and for the ship from off her: the words of `knowledge`,
+    to the letter, and the painter not asked."""
+    from freesail.agents import tools
+
+    w = _at_sea(ship)
+    kept = _painted(w)
+    if w.submit(f"go to the {place}").kind == "order.rejected" or place == "galley":
+        # she has none; and the galley is open to the deck, and was never refused
+        assert place not in ("cabin", "hold")
+        return
+    said = (
+        "She is seen from the deck or the boat; you are "
+        + ("in the cabin" if place == "cabin" else f"in the {place}")
+        + ": come on deck to see her."
+    )
+    asked = len(kept.asked)
+    drawn = ship == FRIGATE and place != "hold"
+    if not drawn:
+        assert tools.ship_view(w, "captain") == said
+        assert tools.ship_view(w, "captain", facing="180", glass="low") == said
+    assert tools.ship_view(w, "captain", orbit="yes") == said
+    from freesail.agents import pictures as P
+    from freesail.ui.painter import Painter
+
+    P.set_painter(w, Painter(canvas=kept, gl=True))  # a game that draws her from off her alone
+    assert tools.ship_view(w, "captain") == said
+    assert len(kept.asked) == asked
+
+
+def test_below_the_glass_is_put_to_a_window_or_an_open_port_alone():
+    """And what is named is in sight by one alone: through no wall and no side of hers, and with no
+    word of whether the deck has it."""
+    from freesail.agents import tools
+
+    w = _at_sea()
+    kept = _painted(w)
+
+    def asked(**how: str) -> tuple[int, str]:
+        before = len(kept.asked)
+        got = tools.ship_view(w, "captain", **how)
+        aim = kept.asked[-1]["aim"] if len(kept.asked) > before else {"glass": -1}
+        return aim["glass"], got["words"] if isinstance(got, dict) else got
+
+    w.submit("go to the cabin")
+    glass, words = asked(facing="180", glass="low")
+    assert glass == 1 and "looking astern, through the glass (8 times)" in words
+    glass, words = asked(facing="0", glass="high")
+    assert glass == 0 and "glass" not in words.split(": a picture", 1)[0]
+    glass, words = asked(focused_on="the brig")
+    assert glass in (1, 2) and "from her great cabin, looking at" in words
+    for place in ("gunroom", "galley", "sick berth"):
+        w.submit(f"go to the {place}")
+        for facing in ("0", "90", "180", "270"):
+            assert asked(facing=facing, glass="low")[0] == 0, (place, facing, "her ports are shut")
+        for name in ("the brig", "the Victory"):
+            glass, words = asked(focused_on=name)
+            assert glass == -1 and words.startswith(f"Nothing in sight answers to '{name}'")
+    guns = [{"id": "gun.1.starboard", "state": "run_out", "shut": False}]
+    from freesail.world.stands import looks_out
+
+    assert looks_out(w.ship, "sick berth", 80.0, guns) and looks_out(w.ship, "galley", 110.0, guns)
+    assert not looks_out(w.ship, "galley", 270.0, guns) and not looks_out(w.ship, "galley", 0, guns)
+    assert not looks_out(w.ship, "gunroom", 90.0, guns) and looks_out(w.ship, "quarterdeck", 7, [])
+
+
+def test_what_a_model_is_shown_below_is_what_a_player_has_there():
+    """By the painter's own browser: the brig astern is in the picture by the stern windows and told
+    of; looking forward in the cabin, and in the gunroom, nothing is said of any ship, though the
+    deck has her in sight; her bulkheads down, the picture has them down. And a painter that has
+    drawn nothing yet draws the cabin as the one that has drawn all these did, to the byte."""
+    import io
+
+    from PIL import Image
+
+    from freesail.agents import pictures as P
+    from freesail.agents import tools
+    from freesail.ui.painter import ORBIT, Painter
+
+    w = _at_sea()
+    painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    fresh = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    P.set_painter(w, painter)
+    try:
+
+        def seen(painter: Any = painter, **how: str) -> tuple[str, np.ndarray]:
+            got = tools.ship_view(w, "captain", **how)
+            if "picture" not in got and "browser" in str(got).lower():
+                pytest.skip(str(got))
+            assert "picture" in got, got
+            pic = list(painter._kept.values())[-1]
+            return got["words"], np.asarray(Image.open(io.BytesIO(pic.data)).convert("RGB"))
+
+        w.submit("go to the cabin")
+        words, astern = seen(facing="180")
+        assert "The one other ship in sight is in the picture." in words
+        # nothing of the doors he stands by is before him: a leaf of one hid half the windows
+        assert (astern[40:400, 700:, 0].astype(int) < 95).mean() < 0.15
+        ahead_words, ahead = seen()
+        w.ship.extra["cleared"] = True
+        _, down = seen()
+        del w.ship.extra["cleared"]
+        w.submit("go to the gunroom")
+        gunroom_words, gunroom = seen(facing="180")
+        for said in (ahead_words, gunroom_words):
+            assert " ship" not in said.split("pixels.", 1)[1].split("It is a book", 1)[0]
+        # the windows' sky in the one, none in the others; the gunroom's lamps are warm
+        sky = [(p[40:].min(axis=2) > 205).mean() for p in (astern, gunroom)]
+        assert sky[0] > 0.02 > 0.001 > sky[1], sky
+        assert np.median(gunroom[40:, :, 0].astype(int) - gunroom[40:, :, 2]) > 20
+        assert np.abs(ahead.astype(int) - down).mean() > 10, "her walls are down"
+        w.submit("go to the cabin")
+        P.set_painter(w, fresh)
+        assert np.array_equal(seen(fresh, facing="180")[1], astern)
+    finally:
+        painter.close()
+        fresh.close()
 
 
 # -- the drawing ---------------------------------------------------------------------------------
