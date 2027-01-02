@@ -2095,6 +2095,58 @@ def test_a_course_shaped_across_a_stream_lies_up_tide_by_the_triangle_and_makes_
     assert _held_to(w, target, lambda _w: (set_kn, 0.0), 1.2) > 1.5
 
 
+@pytest.mark.parametrize("seconds", [30, 60, 90, 120])
+def test_a_course_shaped_as_she_goes_about_is_not_given_the_leeway_of_the_tack_she_leaves(seconds):
+    """Carried fault 673. The brig tacks from the starboard tack to the larboard, and in the
+    middle of it is given her course for a mark up to windward of the beam. The course is within
+    a point of the one he works for the same mark when she has settled on the new tack, whenever
+    in the going about it is asked. Before, her leeway was read in stays: thirty seconds into
+    the tack it was the old tack's (a point and a half to leeward of the settled course, and so
+    the schooner was steered into the shoal at the bar of Lisbon), and at two minutes, as she
+    gathered way, four points the other way."""
+    w = chart_world(49.6, -5.6, ship=BRIG, heading=158.0, ship_speed_kn=5.0)
+    w.submit("set plain sail")
+    w.submit("full and by")
+    w.run(900)
+    w.submit("trim sails")
+    w.run(300)
+    w.submit("allow one knot of set to the north-east")
+    w.submit("heave the log")
+    w.run(120)
+    mark = destination(w.position, 300.0, 12.0 * units.NAUTICAL_MILE)
+    w.submit("tack ship")
+    w.run(seconds)
+    e = w.submit(f"shape a course for {pricked(mark)}")
+    assert "she is going about" in e.text
+    given = e.data["allowing"]
+    w.run(900)
+    settled = w.submit(f"shape a course for {pricked(mark)}").data["allowing"]
+    assert settled["leeway_deg"] > 0.0, "set to starboard of the larboard tack"
+    off = (given["steer_deg"] - settled["steer_deg"] + 180.0) % 360.0 - 180.0
+    assert abs(off) < 11.25, (given, settled)
+
+
+def test_going_about_for_a_mark_in_the_winds_eye_she_is_kept_on_the_tack_that_she_is_coming_to():
+    """Carried fault 673, its limit. The mark lies to windward, a little to the old tack's side of
+    the wind, and she can lie her course for it on neither tack. She is kept by the wind on the
+    tack that she is coming to. With her leeway left out of this course too it fell on the tack
+    she was leaving, and her going about was undone: off Ushant in a gale, with the land two miles
+    under her lee, a King's ship was lost by that in the end."""
+    w = chart_world(49.6, -5.6, ship=BRIG, heading=158.0, ship_speed_kn=5.0)
+    w.submit("set plain sail")
+    w.submit("full and by")
+    w.run(1200)
+    w.submit("heave the log")
+    w.run(120)
+    wind = math.degrees(w.wind.direction_from)
+    mark = destination(w.position, wind - 4.0, 12.0 * units.NAUTICAL_MILE)
+    w.submit("allow one knot of set to the north-east")
+    w.submit("tack ship")
+    w.run(10)
+    e = w.submit(f"shape a course for {pricked(mark)}")
+    assert "she is going about, and is kept full and by on the larboard tack" in e.text, e.text
+
+
 def test_a_course_shaped_by_the_masters_own_tide_makes_the_place_where_the_tide_is_the_books():
     """Item 9. The same with the master's own tide: in the Iroise on a spring flood the
     course for a place six miles to the south-east lies up-tide of the line, the words

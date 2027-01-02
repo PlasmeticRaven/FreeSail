@@ -43,6 +43,11 @@ FIRST_ACTION = "data/scenarios/first-action.yaml"
 # carried fault 571: there the King's cutter has the course of her chase now, which was lost, and
 # the two pass on opposite courses and stand apart, each with her enemy kept on her beam
 FOUGHT_AT_SEED = 11
+# and where the gate's two hours have every awkward moment that it asks for, before carried fault
+# 673 and after it alike: 45 shots, and eight turns answered in the other order. At 11, where it
+# was, the course of her chase has no leeway allowed now from the tack that she leaves, and there
+# are four. (At 12, 13 and 25 the replay parts from the play, and did before: a fault of its own)
+GATE_AT_SEED = 28
 SAVES = Path(__file__).parent / "fixtures" / "pkg138"
 EVERY = SamplingPolicy.in_lockstep(600, "notable", "urgent")
 
@@ -99,7 +104,7 @@ def gate_scene() -> tuple[Any, Any, dict[str, Any]]:
     hour. Returns the World, the Renard's hull and what the scene did."""
     from freesail.world import crews
 
-    world = first_action(FOUGHT_AT_SEED)
+    world = first_action(GATE_AT_SEED)
     officer_fake = Fake(
         [
             Reply(

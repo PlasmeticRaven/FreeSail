@@ -21,7 +21,7 @@ from freesail.core.world import Scenario
 from freesail.evolutions.scripts import coming_to_anchor
 from freesail.physics import anchor as A
 from freesail.ship.parts import AnchorState, ground_tackle
-from freesail.world.geo import bearing_and_distance
+from freesail.world.geo import Position, bearing_and_distance
 
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
@@ -710,6 +710,106 @@ def test_a_let_go_in_short_water_is_belayed_and_she_stands_back_and_lets_go_in_g
 
     assert S.too_little_water(w.ship, float(w.ship.extra["water_depth_m"])) is None
     assert w.at_anchor and not events(w, "ship.aground")
+
+
+def _off_the_castle(path: str, wind_from: float):
+    """A ship standing in off Carrick Road on the evening ebb of 14 June, the lead and the
+    master's tide to judge by, and a function that puts her at a place as her way might."""
+    place = {"lat_deg": 50.14839, "lon_deg": -5.04231}
+    sc = Scenario(
+        start_time=datetime(1805, 6, 14, 19, 18, 0),
+        wind_from_deg=wind_from,
+        wind_speed_kn=13.5,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=340.0,
+        ship_speed_kn=4.0,
+        position=place,
+        region=REGION,
+        ports=["falmouth"],
+        epitome="moore",
+        people=[{"role": "master", "skill": 0.8}],
+        nation="britain",
+    )
+    w = make_world(7, path, sc)
+
+    def put(where: Position) -> None:
+        brg, dist = bearing_and_distance(w.position, where)
+        w.ship.dyn.x += dist * math.sin(math.radians(brg))
+        w.ship.dyn.y += dist * math.cos(math.radians(brg))
+
+    return w, put
+
+
+def test_standing_back_for_better_water_her_yards_are_braced_to_the_wind_she_comes_to():
+    """Carried fault 674. The schooner comes in close-hauled on the larboard tack, the wind WNW,
+    is short of water at the let-go and stands back to the southward, which brings the wind on
+    her other side. Her yards are braced round as she falls off, and six minutes after she
+    stands ahead for the water she decided in. Before, they stood sharp up for the tack she
+    came in on: her topsail lay aback and she went astern at more than a knot with the wind on
+    her quarter (so three ships drove ashore in the bar of Lisbon)."""
+    w, put = _off_the_castle(SCHOONER, wind_from=300.0)
+    good, shoal = Position(50.1425, -5.0395), Position(50.14839, -5.04231)
+    w.submit("set plain sail")
+    w.run(600)
+    w.submit("trim sails")
+    w.run(240)
+    put(good)
+    w.run(1)
+    assert w.submit("come to an anchor").kind == "order.accepted"
+    w.run(170)
+    topsail_yard = w.ship.spars["fore.topsail.yard"]
+    came_in = topsail_yard.brace_angle
+    put(shoal)
+    for _ in range(60):
+        w.run(10)
+        if any("stand back for" in e.text for e in events(w, "evolution.step")):
+            break
+    else:
+        pytest.fail("she did not stand back")
+    w.run(360)
+    assert topsail_yard.brace_angle * came_in < 0.0, "braced for the other tack"
+    assert w.ship.dyn.u > units.knots_to_ms(0.5), "standing ahead"
+    assert not events(w, "ship.aground")
+
+
+@pytest.mark.parametrize("path", [SCHOONER, BRIG, FRIGATE, CUTTER, "data/ships/tartane.yaml"])
+def test_an_anchoring_given_up_for_too_little_water_leaves_her_the_sail_to_be_worked_off(path):
+    """Carried fault 670. Under the Castle's shore at the mouth of Falmouth, on the evening ebb
+    of 14 June, the master will not let go in three fathoms, and there is no better sounding to
+    stand back to. What was taken in as she rounded to is set again, and ten minutes after the
+    course is given her she is on it with way on her. Before, her topsails and head sails hung
+    in the gear: she lay head to wind under her after sail and drove astern (seven of eight
+    ships lost in the bar of Lisbon were lost so). The tartane has her sails again too, but
+    does not pay off in ten minutes, with them or without."""
+    w, put = _off_the_castle(path, wind_from=259.0)
+    shoal = Position(50.14839, -5.04231)
+    w.submit("set plain sail")
+    w.run(600)
+    put(shoal)
+    w.run(1)
+    assert w.submit("come to an anchor").kind == "order.accepted"
+    w.run(140)
+    before = {sl.id for sl in w.ship.sails.values() if sl.is_set}
+    w.run(30)
+    put(shoal)
+    for _ in range(60):
+        w.run(10)
+        if events(w, "evolution.failed"):
+            break
+    (refused,) = events(w, "evolution.failed")
+    assert refused.text.endswith("too little water to let go in.")
+    assert not events(w, "ship.anchored")
+    assert {sl.id for sl in w.ship.sails.values() if sl.is_set} == before
+    belayed = events(w, "evolution.step")[-1].text
+    assert belayed.startswith("Belay the anchor; ") and belayed.endswith(" again.")
+    if "tartane" in path:
+        return
+    w.submit("steer south-east")
+    w.run(600)
+    off = abs(units.wrap_pi(w.ship.dyn.heading - math.radians(135.0)))
+    assert off < math.radians(10.0) and w.ship.dyn.speed > units.knots_to_ms(2.0)
+    assert not events(w, "ship.aground")
 
 
 # ---------------------------------------------------------------------------

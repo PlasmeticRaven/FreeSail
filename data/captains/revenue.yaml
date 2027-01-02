@@ -166,6 +166,8 @@ books:
     - 'standing order "trim to the course": at steady on the course, if the manoeuvre in hand is not hove to then trim sails'
     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+    - 'standing order "the pilot boards": at the pilot''s hail then take the pilot'
+    - 'standing order "the pilot off": at the pilot off then fill away'
   hove to for weather:
     - 'standing order "bearings hove to": every glass, if the land is in sight then take a bearing of the land; take a fix'
     - 'standing order "shorten sail lying to": when the true wind exceeds {gale_kn} knots for 5 minutes then shorten sail'

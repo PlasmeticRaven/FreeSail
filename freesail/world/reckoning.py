@@ -2337,6 +2337,23 @@ class Navigation:
         rel = abs(units.wrap_pi(float(world.ship.heading) - float(world.wind.direction_from)))
         return units.rad_to_points(rel) <= LEEWAY_ALLOWED_WITHIN_POINTS
 
+    def _leeway_is_for(self, course: float) -> bool:
+        """Her leeway as it is read now is the one that she will make on the course: she lies on
+        its tack, and is not being put about. In stays, or on the other tack, it is set the wrong
+        way: a course given her as she came round was laid a point to leeward of the line (the bar
+        of Lisbon, carried fault 673). Only a course on the tack that she is leaving, and too near
+        the wind to be laid on it, is left as it was: she is kept by the wind for it, and on the
+        tack that she is coming to."""
+        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.orders.navigation import COURSE_NOT_LAID_MARGIN_POINTS, manoeuvre_in_hand
+
+        ship, wind_from = self.world.ship, float(self.world.wind.direction_from)
+        off, in_hand = units.wrap_pi(course - wind_from), manoeuvre_in_hand(ship)
+        if in_hand is None:
+            return units.wrap_pi(float(ship.heading) - wind_from) * off > 0.0
+        margin = COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
+        return in_hand.script.sign * off < 0.0 and abs(off) < close_hauled_true_angle(ship) + margin
+
     def _heavy_sea(self) -> bool:
         sea = getattr(self.world, "sea", None)
         if sea is None:
@@ -4916,6 +4933,7 @@ class Navigation:
             and self._close_hauled_now()
             and forward <= LEEWAY_ALLOWED_WITHIN_POINTS
             and self._way_kn() >= NO_WAY_KN
+            and self._leeway_is_for(steer)
         ):
             leeway = float(dyn.leeway) + units.points_to_rad(self.errors.leeway_bias_points)
             most = units.points_to_rad(LEEWAY_ALLOWED_MAX_POINTS)

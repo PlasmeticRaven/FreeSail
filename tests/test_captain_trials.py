@@ -142,7 +142,10 @@ TRIAL_STATION_STRANGER_DIGEST = (
     # joined tree: the ships' day line for line, her colours hauled down at sunset (57697) added;
     # and step 9's with the one wait at 69863 in the ships' words. cb2dfddcfabaffdc on the ships'
     # side, ebef78a326bbf017 on step 9
-    "13a84c7dcab42a71"
+    # carried fault 673: two lines' words of the 820, the course shaped at 300 for the other tack
+    # (NW for NW by N, without the leeway of the tack she lies on) and the helm's judgement on it
+    # at 959; every other line and figure the same, her end to the bit: was 13a84c7dcab42a71
+    "06baa3d1f08b07fe"
 )
 
 
@@ -250,7 +253,10 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # is 571's: boxed off, she is given the course her captain shaped while she waited for it, "W by S
 # (255°) lies too near the wind to be laid; she is kept full and by", as she was lying already. The
 # days of 618 (1716) and 571 (1759) without 567 parted at 52621 and 52660, and are not hers now
-TRIAL_STATION_GALE_LINES = 1455
+# carried fault 673: 1455 before, the two days parted at 61140, where the course shaped as she lies
+# on the starboard tack is NNW (338) for NNW (340), without that tack's quarter of a point of
+# leeway; her states the same, and her end 360 metres from the old
+TRIAL_STATION_GALE_LINES = 1459
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -318,7 +324,9 @@ TRIAL_STATION_GALE_DIGEST = (
     # carried fault 567, the day as its states' note says above: was f124558b58d8c6d5
     # the join (TRIAL_STATION_GALE_LINES's one line in): was f537117e664bc9d6; d5bc3e5fec060e6b with
     # 571 and without 567; sailed on Linux
-    "acc9110ee6f8b25f"
+    # carried fault 673 (TRIAL_STATION_GALE_LINES's), and 598's two lines' words at 52140, the
+    # pilot's orders in the beating book's list: was acc9110ee6f8b25f
+    "8d5b8b0d50f317ab"
 )
 
 
@@ -601,7 +609,9 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 71086bd222bea759
-    "ffa9bd03f95016fa"
+    # carried fault 598: the pilot's orders in the beating book's list, two lines' words at 60240;
+    # the other 1,354 lines and her end the same to the bit: was ffa9bd03f95016fa
+    "7b056f3af679c7df"
 )
 
 

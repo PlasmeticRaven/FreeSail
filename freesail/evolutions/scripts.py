@@ -13087,28 +13087,39 @@ class ComeToAnchorScript(_AnchorScript):
         self.phase = "stand_back"
         self.phase_t = 0.0
         give_way_again(ship, self.swept)
-        set_again = []
-        for sid in self.rounded_in:
-            sl = ship.sails.get(sid)
-            if sl is not None and sl.state is SailState.IN_THE_GEAR and not sl.wrecked:
-                sl.state = SailState.SET
-                set_again.append(sl)
-        heads = [sl for sl in set_again if sl.cls == "jibheaded"]
-        if heads:
-            draw_sheets(ship, heads)
+        home = _cap("; ".join(w for w in (self._set_again(), "stand back") if w))
         dyn = ship.dyn
         dyn.helm_mode = HelmMode.HEADING
         dyn.target_heading = self._bearing_to_decided()
         dyn.steady = False
-        home = "Sheet home again; stand back"
-        if any(is_whole_lateen(sl) for sl in ship.sails.values()):  # carried fault 181
-            again = f"Set {sails_listed(ship, set_again)} again; " if set_again else ""
-            home = _cap(f"{again}stand back")
         self.note(
             f"Belay the anchor: {short}. {home} for "
             f"{_depth_words(self.decided_depth)}, where the lead called the ground good."
         )
         return True
+
+    def _set_again(self) -> str:
+        """The sails taken in to round to, set and sheeted home again; the order in her rig's
+        own words (carried fault 181)."""
+        ship = self.ship
+        taken = [ship.sails[sid] for sid in self.rounded_in if sid in ship.sails]
+        again = [sl for sl in taken if sl.state is SailState.IN_THE_GEAR and not sl.wrecked]
+        for sl in again:
+            sl.state = SailState.SET
+        heads = [sl for sl in again if sl.cls == "jibheaded"]
+        if heads:
+            draw_sheets(ship, heads)
+        if any(is_whole_lateen(sl) for sl in ship.sails.values()):
+            return f"set {sails_listed(ship, again)} again" if again else ""
+        return "sheet home again"
+
+    def _give_it_up(self, reason: str) -> None:
+        """No anchor goes: the sails taken in to round to are set again, that she may gather way
+        and be worked off. Left in the gear, she lay in irons under her after sail and drove
+        astern till she struck (off Cascais and São Julião, 2 January 2027)."""
+        if self.rounded_in and (home := self._set_again()):
+            self.note(f"Belay the anchor; {home}.")
+        self.fail(reason)
 
     def _bearing_to_decided(self) -> float:
         assert self.decided_at is not None
@@ -13116,7 +13127,7 @@ class ComeToAnchorScript(_AnchorScript):
         dy = self.decided_at[1] - float(self.ship.dyn.y)
         return units.wrap_2pi(math.atan2(dx, dy))
 
-    def _standing_back(self, wind: Wind) -> None:
+    def _standing_back(self, wind: Wind, dt: float, factor: float) -> None:
         """Back for good water: rounded to again where the lead gives it, or at the place
         of the sounding that decided; refused after `STAND_BACK_TIMEOUT_S`."""
         ship = self.ship
@@ -13149,6 +13160,10 @@ class ComeToAnchorScript(_AnchorScript):
             self.note(f"The lead calls {_depth_words(depth)}. {helm}")
             return
         ship.dyn.target_heading = math.atan2(dx, dy) % (2.0 * math.pi)
+        # her yards tended to the wind as her head comes round: as she rounded to they stood for
+        # the tack she came in on, and with the wind on the other side she lay aback (fault 674)
+        step = math.pi / 2 / (self.timing_value("brace_s", 45.0) * factor) * dt
+        follow_wind(working_yards(ship), wind_rel(ship, wind), close_hauled_true_angle(ship), step)
         if self.phase_t >= STAND_BACK_TIMEOUT_S:
             self.fail(
                 f"she could not get back to the water she decided in; {_depth_words(depth)} here"
@@ -13266,13 +13281,13 @@ class ComeToAnchorScript(_AnchorScript):
             timeout = self.timing_value("lose_way_timeout_s", 420.0)
             if way <= 0.3 or self.phase_t >= timeout:
                 if depth is None:
-                    self.fail("no bottom here to anchor in")
+                    self._give_it_up("no bottom here to anchor in")
                     return
                 short = too_little_water(ship, depth)
                 if short and self.let_go_depth is None:
                     if not self.stood_back and self._stand_back(short):
                         return
-                    self.fail(f"{short}; too little water to let go in")
+                    self._give_it_up(f"{short}; too little water to let go in")
                     return
                 self.phase = "veer"
                 self.phase_t = 0.0
@@ -13297,7 +13312,7 @@ class ComeToAnchorScript(_AnchorScript):
                 )
             return
         if self.phase == "stand_back":
-            self._standing_back(wind)
+            self._standing_back(wind, dt, factor)
             return
         if self.phase == "veer":
             if self._veer(dt, factor, self.target, "veer_fathoms_per_s"):

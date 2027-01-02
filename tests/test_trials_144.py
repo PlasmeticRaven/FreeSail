@@ -2274,18 +2274,22 @@ PINS: dict[tuple[str, str], Any] = {
     # count or a state exact, a figure in its band (`_within`, `_tick`), by the lead's ruling
     # of 12 December (A2; docs/dev/TuningNotes.md, package 144, old beside new)
     ("anchor-tideway", "rules"): _pins(
-        # the rules-based captain has the intent alone and no pilot, and is at anchor within the
-        # harbour's mouth at 6 h 16 m, in six fathoms and a half, four cables north-east of the
-        # Black Rock and a mile below the mark in Carrick Road; there the limit finds her, never
-        # aground. OLD: aground at 2 h 07 m, and there to
-        # her limit: her first course, for the marks to seaward, was refused her for want of room to
-        # wear, and she was kept by the wind towards the land (650), and later stood on by his glass
-        # into the Manacles (569). Each of those mended by itself moved it: with 650 she lay by the
-        # outer road from 5 h 49 m; with 569 she struck the Black Rock at 8 h 03 m, which the port's
-        # own track is laid over (carried fault 566, the chart's: 87 metres from its middle). On
-        # the join she is off the harbour two hours sooner, with the day before her; the rock hailed
-        # at five cables, she is worn for it, put about again, and goes by to the east, never nearer
-        # than 518 metres
+        # the rules-based captain has the intent alone and no pilot, and is at anchor off the
+        # harbour's mouth at 6 h 3 m, in thirteen fathoms, a mile south-east of the outer road's
+        # mark; there the limit finds her, never aground. Cried the Black Rock a mile ahead, he
+        # stands off it (carried fault 570: he goes back only where the line has the room that he
+        # stands off with), and as she wears his book's order for the anchorage falls due, a mile
+        # and eight tenths from Carrick Road by account; she runs off to seaward till the anchor
+        # is down. BEFORE: within the harbour's mouth at 6 h 16 m, in six fathoms and a half, four
+        # cables north-east of the Black Rock and a mile below the mark in Carrick Road. OLD:
+        # aground at 2 h 07 m, and there to her limit: her first course, for the marks to seaward,
+        # was refused her for want of room to wear, and she was kept by the wind towards the land
+        # (650), and later stood on by his glass into the Manacles (569). Each of those mended by
+        # itself moved it: with 650 she lay by the outer road from 5 h 49 m; with 569 she struck the
+        # Black Rock at 8 h 03 m, which the port's own track is laid over (carried fault 566, the
+        # chart's: 87 metres from its middle). On the join she was off the harbour two hours sooner,
+        # with the day before her; the rock hailed at five cables, she was worn for it, put about
+        # again, and went by to the east, never nearer than 518 metres
         _limit,
         _grounded(0),
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is None,
@@ -2356,15 +2360,17 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("long-passage", "rules"): _pins(
         # States, the same on both systems (the lead's ruling of 1 January 2027, for carried fault
-        # 500): she does not arrive within the eight days, and she never takes the ground. With
-        # carried faults 500, 567, 569 and 599 and the sailing fixes of 613 and 618 joined she comes
-        # in past Cascais and São Julião and is at anchor within the river's mouth, in eight
-        # fathoms, two leagues below Lisbon, at 643676 (178 h 48 m). The flood of the night is let
-        # go by, his order being for daylight, and the limit finds her there. Sailed as on machines
-        # that differ in the last digit of a sine (`tools/last_place.py`, salts 0, 1 and 2) she ends
-        # at anchor in the same road, 7.1 to 7.9 miles to go, and never touches. OLD: aground under
-        # São Julião, within a cable of the track's own line, which beyond the mark there has three
-        # metres at the datum and half of it forty metres to one side (carried fault 566, the
+        # 500): she does not arrive within the eight days, and she never takes the ground. She is at
+        # anchor off Cascais in twelve fathoms and a half from 634924 (176 h 22 m), waiting for a
+        # wind that serves to enter, 8.3 miles to go; the limit finds her there. BEFORE (carried
+        # faults 570, 598, 600, 601, 670, 673 and 674), with carried faults 500, 567, 569 and 599
+        # and the sailing fixes of 613 and 618 joined: in past Cascais and São Julião, at anchor
+        # within the river's mouth, in eight fathoms, two leagues below Lisbon, at 643676 (178 h 48
+        # m), the flood of the night let go by, his order being for daylight; sailed as on machines
+        # that differ in the last digit of a sine (`tools/last_place.py`, salts 0, 1 and 2) she
+        # ended at anchor in the same road, 7.1 to 7.9 miles to go, and never touched. OLD: aground
+        # under São Julião, within a cable of the track's own line, which beyond the mark there has
+        # three metres at the datum and half of it forty metres to one side (carried fault 566, the
         # chart's, not mended); and before carried fault 569 8.9 miles to go, in a band, and her
         # groundings counted for each system, one and one (three on Linux before package 90's X-9)
         lambda r: not r["finished"],
@@ -2449,10 +2455,11 @@ PINS: dict[tuple[str, str], Any] = {
         lambda r: _m(r, "aground")["n"] == 1,
     ),
     ("long-passage", "fake"): _pins(
-        # a figure, baseline 134.4 miles to go after eight days (band 131.712 to 137.088): a long
-        # run's last digits are the machine's; not finished and never aground stay exact
+        # a figure, baseline 129.1 miles to go after eight days (band 126.518 to 131.682): a long
+        # run's last digits are the machine's; not finished and never aground stay exact. Carried
+        # fault 673, a course not given the leeway of the other tack: 134.4 before
         lambda r: not r["finished"],
-        _row_figure("miles_to_go", 134.4, 1),
+        _row_figure("miles_to_go", 129.1, 1),
         _grounded(0),
     ),
     ("stranger-consort", "fake"): _pins(

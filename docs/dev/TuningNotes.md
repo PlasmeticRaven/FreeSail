@@ -51375,3 +51375,37 @@ the truer). Each day below was sailed on the joined tree; the sections above hav
 course is asked for its water with the tide, and `WATER_TIDE_KN`, a quarter of a knot, the least tide
 that is counted. Judgements. Her way at the moment was tried beside them and dropped: of the first 49
 of the road's 108 games twelve more went ashore, for she has a knot or two then and five in a minute.
+
+## Carried faults 570, 598, 600, 601, 670, 673 and 674: the captains near the land, and a course shaped as she goes about
+
+A King's ship, a cruiser and a commodore fix her place every five minutes in pilot water, as the
+merchant does (570); the beating books answer the pilot's boat (598); in the dark the chart is asked for
+the rocks (600); the beating book's "the offing" waits for the board that stands in (601). An anchoring
+that gives up sets again what it took in (670), one that stands back braces her yards for the wind she
+has (674), and a course for the other tack is not given the leeway of the one that she lies on (673).
+What moves and why the new is the truer is in
+`docs/design/Report-CarriedFaults570-598-600-601-670-673-674.md`, section 5. Measured on Linux, above
+the join of the chart's, the ships' and the captains' work (8d12749ec), whose days are the old ones here;
+the schooner's Windows figures are those of before, and wait for the daily run there.
+
+| Pin | By | Old | New |
+|---|---|---|---|
+| The schooner on an intent alone at seed 7: beating, on passage, in port | 570 | 23280, 27720, 111420 | 23460, 27960, 111900 |
+| her pilot of Falmouth put off; the pilot of Brest aboard; he waits | | 19920; 108960; 111060 | 20160; 109740; 109680 and 111540 |
+| anchored; brought up; the boat for the prices | | 111408; 112393; 112500 | 111887; 112870; 112980 |
+| the tin sold | | 129420 | not in the 36 hours |
+| her lines and digest | | 2173, `f1ca00b232ceaffc` | 2233, `f49fb13385c66ae1` |
+| The naval cruise at seed 7: the brig spoken; out of sight | 673 | 107784; 118320 | 107720; 118200 |
+| its lines and digest | | 2237, `22957759f8085c6b` | 2224, `8504b53dd6f2211c` |
+| her end; her heading and way | | 48.702734 N, 5.638647 W; 0.000572, 1.569610 | 48.709506 N, 5.678243 W; 0.000764, 1.569325 |
+| The King's ship on her station in a gale: lines and digest | 673, 598 | 1455, `acc9110ee6f8b25f` | 1459, `8d5b8b0d50f317ab` |
+| The King's ship on her station, a stranger chased: digest, two lines' words | 673 | `13a84c7dcab42a71` | `06baa3d1f08b07fe` |
+| Truth 7-133, the King's cutter's first action, the same band: its seed; from the first shot till the privateer strikes | 673 | 1; 71 minutes (at seed 3 67) | 3; 86 minutes (at seed 1 134, by his captain's order) |
+| Truth 7-900, two hours of it with three stations: its seed; shots; turns answered in the other order | 673 | 11; 70; 6 (at seed 28 45; 8) | 28; 45; 8 (at seed 11 89; 4) |
+| Truth 7-148, the King's cutter's first action, the same bounds: its seed; the privateer strikes; rounds fired | 673 | 1; 4980; 101 (at seed 9 4080; 123) | 9; 4140; 104 (at seed 1 8760; 153) |
+| The merchant hauls off from a privateer: digest, two lines' words | 598 | `ffa9bd03f95016fa` | `7b056f3af679c7df` |
+| The trial `anchor-tideway`, the rules captain, never aground: at anchor; how far from Carrick Road's mark | 570 | 22584; a mile | 21793; two miles and seven tenths |
+| The trial `long-passage`, the scripted captain: miles to go after eight days | 673 | 134.4 | 129.1 |
+
+**One new figure.** `BERTH_FOR_HIS_ACCOUNT_M`, a cable: how far to either hand of a line the chart is
+asked for its water, for the account that the line is laid from may be a cable out.

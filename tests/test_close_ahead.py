@@ -164,6 +164,7 @@ def scene(running_in):
     cap.legs, cap.state = was[3], was[4]
     cap.__dict__.pop("give", None)
     running_in.navigation.__dict__.pop("account_now", None)
+    running_in.readings._cache.clear()
 
 
 def _course_to_the_mark(cap) -> float:
@@ -216,6 +217,39 @@ def test_with_no_fix_to_be_had_he_stands_off_till_the_lookout_has_nothing_ahead(
     assert scene.leg_i == at and not _a_minute(scene)
 
 
+@pytest.mark.parametrize(
+    "minutes, leads_off, by_the_helm", [(3.0, True, True), (3.0, False, False), (8.0, True, False)]
+)
+def test_with_the_land_close_ahead_she_is_stood_off_by_the_helm_alone_where_that_leads_her_off(
+    scene, minutes, leads_off, by_the_helm, monkeypatch
+):
+    """Off the castle of Sao Juliao: the one clear course has the wind on her other side. OLD: he
+    steered it, and the wear waited while the lead was hove; the land was three cables ahead, and
+    she struck in half a minute. NEW: with the land so near he brings it abeam by the helm alone.
+    He has her worn as before where that would lead her along the shore (two frigates of four were
+    lost by it under Petit Minou), or with eight minutes in hand."""
+    given, wind, head = _written_down(scene), 250.0, scene.world.heading_deg
+    clear = 135.0
+
+    def side(deg: float) -> bool:
+        return units.wrap_pi(math.radians(wind - deg)) >= 0.0
+
+    assert side(clear) is not side(head)
+    monkeypatch.setattr(C.Captain, "_runs_clear", lambda self, p, deg: abs(deg - clear) < 1.0)
+    monkeypatch.setattr(C.Captain, "_water_to", lambda self, to, here=None: leads_off)
+    monkeypatch.setattr(C.Captain, "_serves", lambda self, p, leg: False)
+    scene._business["fixed_tick"] = scene.world.clock.tick
+    scene._business["standing_off"] = {"what": "the land ahead"}
+    _seen_ahead(scene.world, "the land", head + 25.0, 3 * CABLE, minutes)
+    assert _a_minute(scene)
+    steered = units.rad_to_deg(units.parse_course(given[-1].removeprefix("steer ")))
+    if by_the_helm:
+        assert side(steered) is side(head)
+        assert abs(units.wrap_pi(math.radians(steered - head - 25.0))) > math.radians(80.0)
+    else:
+        assert steered == pytest.approx(clear)
+
+
 @pytest.mark.parametrize("clear", [True, False])
 def test_refused_to_go_about_she_is_stood_off_by_the_helm(scene, clear, monkeypatch):
     """The land on her bow within a mile and a half and her mark at sea beyond it. OLD: `put her
@@ -238,6 +272,32 @@ def test_refused_to_go_about_she_is_stood_off_by_the_helm(scene, clear, monkeypa
         assert _a_minute(scene) and len(given) == 4
         scene._business["standing_off"]["till"] = p.tick
         assert _a_minute(scene) and given[4].startswith("shape a course for")
+
+
+@pytest.mark.parametrize(
+    ("light_of_day", "asks"), [("night", True), ("twilight", True), ("day", False)]
+)
+def test_by_night_he_asks_his_chart_for_rocks_whatever_light_is_in_sight(scene, light_of_day, asks):
+    """Carried fault 600. A rock eight cables right ahead of her by the chart at his account, and a
+    lighthouse in sight, the shore not. By day the eye has the rocks; in the dark none is ever
+    seen. OLD: a light in sight was land in sight, and his chart was asked for nothing ahead."""
+    w, rock = scene.world, scene.world.chart.feature("la-parquette")
+    head = C.Perception.read(w).heading_deg
+    here = destination(rock.position, head + 180.0, 8 * CABLE)
+    w.navigation.account_now = lambda: here
+    light = next(f for f in w.chart.features.values() if f.kind == "light")
+    seen = next(s for s in w.lookout.sightings if s.seen_as in ("land", "light", "mark"))
+    w.lookout.sightings = [
+        replace(seen, feature=light, seen_as="light", bearing_deg=(head + 90.0) % 360.0)
+    ]
+    leg = replace(scene.legs[scene.leg_i], words="48 10 N 4 30 W", position=Position(48.16, -4.5))
+    scene.legs[scene.leg_i] = replace(leg, port="", reached_nm=2.0)
+    w.readings._cache.clear()  # the look above is this tick's
+    given = _written_down(scene)
+    p = replace(C.Perception.read(w), daylight=light_of_day)
+    assert p.land_in_sight and p.nearest_land_nm is None
+    assert scene._danger_ahead_by_chart(p) is asks
+    assert given == (["put her about"] if asks else [])
 
 
 def test_beating_he_holds_his_board_till_the_land_is_close_and_then_goes_about(scene):
@@ -341,16 +401,110 @@ def test_a_chase_is_left_for_the_danger_that_she_is_led_on_to(turns_after, minut
     assert any(t > off[0][0] and "giving chase" in text and resumed in text for t, text in given)
 
 
-def _under_her_own_captain(port: str, hour: int, at: str, player, seconds: int, **charts):
-    """A frigate bound for `port` from `at` under her own captain, the wind north-east, fifteen
-    knots, the player's ship lying to beside her (the play reader's setting), sailed so long.
-    Returns her and her log."""
+def test_a_line_serves_him_with_water_for_a_cable_to_either_hand_of_it(scene, monkeypatch):
+    """A shoal a cable beside the line to his mark. OLD: the water was asked on the line and
+    nowhere else; off the Faro point his line had thirteen fathoms by the chart, and the ship, a
+    third of a cable beside it, one."""
+    w, leg = scene.world, scene.legs[scene.leg_i]
+    here = w.navigation.account_now()
+    line, dist_m = bearing_and_distance(here, leg.position)
+
+    def least(a, b):
+        deg, far_m = bearing_and_distance(a, shoal)
+        return (1.0 if abs(far_m * math.sin(math.radians(deg - line))) < 50.0 else 30.0, a)
+
+    monkeypatch.setattr(w.chart, "least_depth_along", least)
+    monkeypatch.setattr(w.chart, "line_passes", lambda *line: [])
+    for off_m, serves in ((1.0 * CABLE, False), (2.0 * CABLE, True)):
+        shoal = destination(destination(here, line, dist_m / 2.0), line + 90.0, off_m)
+        assert scene._line_on_serves(None, leg), "the line itself has the water"
+        assert scene._line_on_serves(None, leg, C.BERTH_FOR_HIS_ACCOUNT_M) is serves
+        monkeypatch.setattr(C.Planner, "clear", lambda self, *line: True)
+        scene.legs = [leg]
+        scene.leg_i = 0
+        assert scene._line_clear(leg) is serves
+
+
+def test_at_the_cry_he_finds_where_she_is_though_he_had_a_fix_a_few_minutes_since(scene):
+    """OLD: fixing every five minutes in pilot water he took none at the cry, and stood on by the
+    account of four minutes before, when the land was not ahead of her."""
+    w, given = scene.world, _written_down(scene)
+    scene._business["fixed_tick"] = w.clock.tick - 240
+    _seen_ahead(w, "the land", _course_to_the_mark(scene), 4 * CABLE)
+    cry = SimpleNamespace(kind="lookout.land_ahead", tick=w.clock.tick, data={})
+    p = C.Perception.read(w)
+    scene._stands_off(p, [])
+    assert "take a fix" not in given
+    scene._business.pop("standing_off", None)
+    scene._stands_off(p, [cry])
+    assert given.count("take a fix") == 1
+    scene._stands_off(p, [cry])
+    assert given.count("take a fix") == 1, "and not twice in the one minute"
+
+
+def test_he_goes_back_to_his_track_only_where_it_has_the_room_he_stands_off_with(scene):
+    """Stood off, his place known, the way to the mark open to the eye and crossing nothing by the
+    chart, but the shore under Petit Minou less than a quarter of a mile off it, and the cry of it
+    standing.
+    OLD: he shaped for the mark, was cried the land close ahead, and stood off again, by turns
+    (off Dartmouth, off the Faro point and off Palermo till she struck)."""
+    w, given = scene.world, _written_down(scene)
+    scene._business["standing_off"] = {"what": "the land close ahead", "course_deg": 90.0}
+    scene._business["fixed_tick"] = w.clock.tick
+    w.lookout.ahead, w.lookout._ahead_notable = None, True
+    w.lookout._dry_ground_along = lambda *ray: None
+    p, leg = C.Perception.read(w), scene.legs[scene.leg_i]
+    w.navigation.account_now = lambda: destination(IN_THE_GOULET, 160.0, 1.0 * CABLE)
+    assert scene._serves(p, leg)
+    assert _a_minute(scene) and not any("shape" in g for g in given)
+    w.navigation.account_now = lambda: destination(IN_THE_GOULET, 160.0, 3.0 * CABLE)
+    assert _a_minute(scene) and given[-1].startswith("shape a course for")
+
+
+def test_stood_off_a_mark_that_she_is_come_up_with_he_goes_on_to_the_next(scene):
+    """OLD: in under Messina she was put about for a mark "no distance" off her, and the shore a
+    cable beyond it, for the mark was not yet abeam."""
+    w, given = scene.world, _written_down(scene)
+    mark, beyond = scene.legs[scene.leg_i], scene.legs[scene.leg_i + 1]
+    on = bearing_and_distance(mark.position, beyond.position)[0]
+    w.navigation.account_now = lambda: destination(mark.position, on + 180.0, 3.0 * CABLE)
+    scene._business["standing_off"] = {"what": "x", "course_deg": 90.0, "till": 0}
+    scene._business["fixed_tick"] = w.clock.tick
+    w.lookout.ahead, w.lookout._ahead_notable = None, False
+    w.lookout._dry_ground_along = lambda *ray: None
+    assert _a_minute(scene) and given[-1] == f"shape a course for {beyond.words}"
+    assert scene.legs[scene.leg_i] is beyond
+
+
+@pytest.mark.parametrize("told", [True, False])
+def test_told_how_she_is_to_be_filled_he_does_it_though_a_sail_draws_by_turns(scene, told):
+    """She lies aback with no way, a square sail drawing by a breath now and then, and the helm
+    says that to box her off would fill her. OLD: he counted his three minutes only from a minute
+    when none drew at all, and a frigate off Dartmouth went astern for forty minutes, on to the
+    Blackstone."""
+    given, b = _written_down(scene), scene._business
+    b["had_way"] = True
+    p = replace(C.Perception.read(scene.world), headway=False, square_none_drawing=False)
+    assert p.manoeuvre == "none" and not p.anchor_down
+    scene._aback_with_no_way(p, {"helm.box_off"} if told else set())
+    assert not given
+    for k in (3, 6):
+        scene._aback_with_no_way(replace(p, tick=p.tick + k * 60), set())
+    assert given[-1:] == (["box her off"] if told else [])
+
+
+def _under_her_own_captain(
+    port: str, hour: int, at: str, player, seconds: int, wind_from: float = 45.0, **charts
+):
+    """A frigate bound for `port` from `at` under her own captain, the wind north-east or as
+    given, fifteen knots, the player's ship lying to beside her (the play reader's setting),
+    sailed so long. Returns her and her log."""
     w = make_world(
         7,
         FRIGATE,
         Scenario(
             start_time=datetime(1805, 6, 14, hour, 0),
-            wind_from_deg=45.0,
+            wind_from_deg=wind_from,
             wind_speed_kn=15.0,
             gustiness=0.0,
             variability=0.0,
@@ -399,13 +553,19 @@ def test_at_messinas_road_she_is_let_go_before_the_land_beyond_it():
     minute, and was 'at anchor' and 'on passage' by turns; with carried fault 500 she made for the
     mark, past the road, and struck. NEW: come within a mile of the road and into water that her
     cable will reach, the land cried close ahead, her head is brought off it by the helm alone
-    (a wear would have to be done with first) and she is let go."""
+    (a wear would have to be done with first) and she is let go.
+
+    Her start and the wind were moved with carried fault 570. From the first, a third of a mile to
+    the south-west with the wind north-east, he now lets go in thirty-two fathoms and a half a
+    third of a cable off the beach, and her own cable lays her on it: carried fault 374. From this
+    one the code before 570 put her ashore."""
     sirene, log = _under_her_own_captain(
         "Messina",
         13,
-        "38 19.80 N 15 43.20 E",
+        "38 20.10 N 15 43.44 E",
         (38.38, 15.70),
-        7200,
+        7500,
+        wind_from=0.0,
         chart="atlantic-east",
         ports=["messina", "naples"],
     )

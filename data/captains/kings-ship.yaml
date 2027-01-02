@@ -168,6 +168,7 @@ books:
     - 'standing order "trim on a shift": when the true wind veers 1 point or backs 1 point and the manoeuvre in hand is not hove to then trim sails'
     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+    - 'standing order "pilot water": every 5 minutes, if the distance to {road} is under 14 miles and the land is in sight then take a bearing of the land; take a fix'
     - 'standing order "the morning sight": at two bells, if the daylight is day then take a sight for the longitude'
     - 'standing order "shorten sail for weather": when the true wind exceeds {shorten_sail_kn} knots for 2 minutes then shorten sail'
     # package 37p: sail made again when the gale is over, and not too soon (Luce 1884, ch.
@@ -190,6 +191,8 @@ books:
     - 'standing order "trim to the course": at steady on the course, if the manoeuvre in hand is not hove to then trim sails'
     - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+    - 'standing order "the pilot boards": at the pilot''s hail then take the pilot'
+    - 'standing order "the pilot off": at the pilot off then fill away'
   hove to for weather:
     - 'standing order "bearings hove to": every glass, if the land is in sight then take a bearing of the land; take a fix'
     # package 37p: the gale's lines while she lies to (Luce 1884, ch. XXIX, 'Reducing Sail
