@@ -157,6 +157,11 @@ def served(world: Any, value: Any, tick: int | None = None) -> Any:
                 return key(v)
             if (":" in v or "/" in v or "#" in v) and " " not in v:
                 parts = _TOKEN_SPLIT.split(v)
+                if parts[0] == "light" and parts[-1] in ids:
+                    # a light raised in the look that lost her sail is not known for that sail: it
+                    # is keyed as of the next second, where the line of the loss keeps her old key
+                    now = int(world.clock.tick) if tick is None else int(tick)
+                    return "".join(parts[:-1]) + key_of(world, parts[-1], now + 1)
                 if any(t in ids for t in parts):
                     return "".join(key(t) if t in ids else t for t in parts)
             return v

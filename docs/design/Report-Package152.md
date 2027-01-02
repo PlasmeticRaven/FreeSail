@@ -827,6 +827,8 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **And it is over with the taking, for the director too** (the door's reader, VERDICT-88; a fault of the mend above, not of the trunk). Her captain's session had dropped before she was taken. The seat went on finding the station she was taken from, which stood as the drop left it, so that `seat again:` was carried out after the prize master had gone, or, given before the taking, waited on; the model was told *Taken again under the director's seat*, and from there nothing counted it and no budget ended it. Now a seat whose ship is taken ends at the next minute's look though it waited for a session, it is not kept in the director's book, and `seat again:` is refused from the moment of the taking, in words it had. No door is admitted under it, and the harbour starts none. The kept seat has the second she was taken (`Harness._kept_at`), by which one given after the taking is told from one given before. Nothing that is said is new.
 
+**Joined with package 148's 651** (a seat on the player's own ship is hers whichever hull the player is in), in one place, `_stations_there`. Which ship's stations are looked through is 651's to say (`hull_of_seat`); who of them the seat is for is this package's (`holder_of_seat`).
+
 ## Seated again on a visit (carried fault 426)
 
 A captain seated again at home has his ship from that moment (388). Seated again while he visits another ship he had nothing of her: as he came home her rules' captain stood in for him still, till his first order there. One who was never let go has her as he comes home, and now so has he. While he is away nothing is changed: he can order nothing of her from there, and her rules' captain sails her.
