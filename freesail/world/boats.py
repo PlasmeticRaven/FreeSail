@@ -1445,7 +1445,15 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
         # a boat whose ship is gone (carried fault 584) comes alongside a ship that is named
         from freesail.world.movement import late_ship
 
-        late = late_ship(world, hull)[1]
+        late_id, late = late_ship(world, hull)
+        first = getattr(_root(world), "first_hull", None)
+        if late and first is not None and str(first.id) == late_id and gone_down(first):
+            # the game's first ship, gone down and given up (package 151's 583): the ships
+            # session's refusal stands for her, as it does while she is not yet given up (641)
+            raise OrderError(
+                f"The {late} has gone down: there is no ship to come alongside of. "
+                "'Come alongside' with another ship's name, or pull for the land."
+            )
         if late:
             raise OrderError(
                 f"The {late} is gone: there is no ship of hers to come alongside. Say 'come "

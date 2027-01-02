@@ -1189,6 +1189,14 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
             # a visitor in another hull (package 82): her boat takes him home, where his
             # own ship lies within a boat's pull; else the words say the way
             home = hull_of(world, home_id)
+            first = getattr(_game(world), "first_hull", None)
+            if home is None and first is not None and str(first.id) == home_id and gone_down(first):
+                # the game's first ship, gone down and given up (package 151's 583): the ships
+                # session's refusal stands for her, as while she was not yet given up (641)
+                raise OrderError(
+                    f"The {hull_name(first)}, your own ship, has gone down: there is no ship to go "
+                    f"back to. You are aboard the {hull_name(hull_of(world, person.hull))}."
+                )
             if home is None:
                 raise OrderError(
                     f"You are aboard the {hull_name(hull_of(world, person.hull))}; your own "
