@@ -14,7 +14,7 @@ while n<int(sys.argv[1]):
         for br in range(32):
             q_=w.position.advanced(r*math.sin(br*math.pi/16),r*math.cos(br*math.pi/16)); x=g._by_the_chart(q_)
             if near is None and x is not None and x+t>=d+.3 and g._she_may_lie(q_,d,t): near=(r,round(br*11.25),round(x+t-d,1))
-    if n%5==0: print('TOT',n,dict(C)); sys.stdout.flush()
+    pass
     k='refused' if e.kind=='order.rejected' else 'taken'; C[s,k,'water near' if near else 'none']+=1
-    if k=='refused' and near: print(s,bank,'%.6f %.6f'%p,h,'short %.2f'%(d-u-t),'a foot to spare at',near, '' if 'no water about her now' in e.text else e.text[-120:])
+    if k=='refused' and near: print(s,bank,'%.6f %.6f'%p,h,'short %.2f'%(d-u-t),'a foot to spare at',near, e.text[-150:])
 print('TOT',dict(C))
