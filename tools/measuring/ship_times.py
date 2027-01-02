@@ -7,12 +7,13 @@ where the browser has no card, which is the condition set for the ships of the l
     python3 tools/measuring/ship_times.py seventy-four --no-pictures
 
 Each ship is alone in the sea under working sail, lit, with her shadows, as her own file has her
-drawn. For each eye it says the time of a frame (the median, and the least and the most, of
-`--frames`, each drawn to its end before the clock is read) and how much of it is the page's own
-work. Then the time of a model's picture by the clock, from the asking to the picture in hand: the
-first, for which the painter starts its browser, and the longest of those after it. Run it alone:
-another program on the same cores is read as her cost. It opens no game of anybody's and writes
-nothing.
+drawn: first without the sky's light in her shadows and without the water she stirs, then with both,
+as the game draws her. For each eye it says the time of a frame (the median, and the least and the
+most, of `--frames`, each drawn to its end before the clock is read) and how much of it is the
+page's own work. Then the time of a model's picture by the clock, from the asking to the picture in
+hand: the first, for which the painter starts its browser, and the longest of those after it. Run it
+alone: another program on the same cores is read as her cost. It opens no game of anybody's and
+writes nothing.
 """
 
 from __future__ import annotations
@@ -45,11 +46,13 @@ JS = r"""(a) => {
     return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); };
   const stand = (high[0][0] + high[high.length - 1][0]) / 2;
   const eyes = ['orbit', 'far', 'deck'].concat(sk.rooms ? ['cabin'] : []);
+  const has = key => sk[key] === undefined ? !!sk.opened : !!sk[key];
+  const views = [].concat(...[false, true].map(full => eyes.map(eye => [full, eye])));
   const ship = {heading: 0, heel: 0.06, speed_through_water: 4.1, leeway: 0.06};
   const road = [...Array(70).keys()].map(i => 5 * (i + 1)).map(s =>
     [s / 4.1, -s * Math.cos(0.06), -s * Math.sin(0.06), 4.1]);
-  for (const eye of eyes) {
-    const o = {mesh, others: [], light: a.sun, wind: 8, haze: 20000, skyLight: !!sk.opened,
+  for (const [full, eye] of views) {
+    const o = {mesh, others: [], light: a.sun, wind: 8, haze: 20000, skyLight: full && has('lit'),
       pxRatio: window.devicePixelRatio};
     if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
     else if (eye === 'far') o.orbit = {tilt: 6 * rad, zoom: 0.3};
@@ -61,14 +64,14 @@ JS = r"""(a) => {
     for (let i = 0; i < a.frames + 3; i++) {
       // the eye turned a little each frame, her shadows' map drawn anew, as in a seaway
       const t0 = performance.now(), now = {tick: 0, ship, wake: {run: 0, at: [0, 0], road}};
-      if (sk.opened) o.water = W.about(a.graph, now, i / 60, null);
+      if (full && has('stirs')) o.water = W.about(a.graph, now, i / 60, null);
       G.render(cv, sk, (100 + i * 0.2) * rad, 0.06 + i * 1e-4, o);
       const t1 = performance.now();
       if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       if (i >= 3) { ms.push(performance.now() - t0); own.push(t1 - t0); }
     }
     const all = sorted(ms);
-    out.push({eye, ms: mid(ms), least: all[0], most: all[all.length - 1], own: mid(own),
+    out.push({eye, full, ms: mid(ms), least: all[0], most: all[all.length - 1], own: mid(own),
       failed: String(G.failed(cv) || '')});
   }
   const gl = cv.getContext('webgl2'), info = gl && gl.getExtension('WEBGL_debug_renderer_info');
@@ -100,9 +103,10 @@ def frames(pw, name: str, count: int) -> None:
         f"{got['made']:.0f} ms; {'open under her decks' if got['opened'] else 'the plain hull'}"
     )
     for r in got["out"]:
+        how = "her light and water" if r["full"] else "neither"
         print(
-            f"  {r['eye']:>6} {r['ms']:7.0f} ms a frame ({r['least']:.0f} to {r['most']:.0f}), "
-            f"the page's own {r['own']:.0f} {r['failed']}",
+            f"  {how:>19}, {r['eye']:>5} {r['ms']:7.0f} ms a frame "
+            f"({r['least']:.0f} to {r['most']:.0f}), the page's own {r['own']:.0f} {r['failed']}",
             flush=True,
         )
 

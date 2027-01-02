@@ -1186,6 +1186,11 @@ def hull_block():
     sizes = {word: [w * FT, d * FT] for word, (w, d) in PORT_SIZE_FT.items()}
     sections = [[x_m(x), z_m(z), (hb + PLANK_FT) * FT] for x, z, hb in section_points()]
     breadth_line = [pt(x, z) + [(hb + PLANK_FT) * FT] for x, z, hb in main_breadth_points()]
+    # her walls across (package 135), before her profile as the frigate's are
+    hull["bulkheads_m"] = {
+        deck: [round(x_m(x), 2) for x in walls] for deck, walls in WALLS_FT.items()
+    }
+    notes["bulkheads_m"] = WALLS_NOTE
     hull["profile"] = g.hull_profile(
         rail,
         breadth,

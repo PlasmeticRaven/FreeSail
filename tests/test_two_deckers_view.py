@@ -7,6 +7,9 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
   Given to a ship saved before them.
 - **Her braced sails lie over her lee rigging**, as the frigate's do: none of her shrouds goes
   through a square sail of hers, from square to the sharpest her file allows.
+- **Her decks are open** under what is raised over them, her poop among them, each as far as her own
+  walls; nothing hangs over her waist, which no deck covers; and the open ports of both her gun
+  decks' upper tiers are holes with a deck behind them.
 - **Her rooms' figures**, off the decks of the *Elephant*, lie within her: her walls across on their
   decks, each room before her stern and abaft the next.
 """
@@ -18,6 +21,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+from test_inside import _guns
 from test_rigging import COUNTED, THROUGH, _node, needs_node, rig_page  # noqa: F401
 from test_ship_gl_depth import SHIPS, _sails_set, _state
 
@@ -109,6 +113,38 @@ def test_no_shroud_of_hers_goes_through_a_braced_sail(rig_page, tack, aback):  #
         awa = 20.0 if aback else 66.0 if share > 0.5 else 170.0
         got = rig_page.evaluate(THROUGH, {**_state(ship, sign * awa, tack), "drape": True})
         assert got["through"] == [] and got["sails"] >= 8, share
+
+
+OPENED = """
+  const I = require(d.inside), sk = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, sk);
+  const over = o.inside.faces.filter(f => f.cls === 'deckhead').map(f => f.pts.map(p => p[0]));
+  const at = f => [Math.min(...f), Math.max(...f)];
+  const walls = o.inside.faces.filter(f => f.cls === 'wall').map(f => [f.pts[0][0], f.n[0]]);
+  return {over: over.map(at), walls, lit: o.lit, stirs: o.stirs,
+    holes: o.holes.filter(h => h.port).map(h => [h.deck, (h.quad[0][0] + h.quad[1][0]) / 2])};
+"""
+
+
+@needs_node
+def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_path):
+    hull = load_spec(SHIPS / SEVENTY_FOUR).hull
+    decks, walls = dict(hull.profile.decks_m), dict(hull.bulkheads_m)
+    got = _node(tmp_path, _guns(_sails_set(SEVENTY_FOUR, True), "run_out"), OPENED)
+    assert got["lit"] and got["stirs"]
+    wardroom, galley = walls["upper"]
+    (coach,) = walls["quarterdeck"]
+    assert sorted({round(x, 2) for x, _ in got["walls"]}) == sorted([wardroom, coach, galley])
+    # under the quarterdeck to her main mast, which comes up by its end; the poop; the forecastle
+    quarter, castle = decks["quarterdeck"][-1][0], decks["forecastle"][0][0]
+    poop = decks["roundhouse"][-1][0]
+    for aft, fore in got["over"]:
+        under_quarterdeck = aft >= wardroom - 0.01 and fore < quarter + 1.0
+        under_forecastle = aft > castle - 1.0 and fore <= galley + 0.01
+        assert under_quarterdeck or under_forecastle, (aft, fore)
+    assert any(abs(fore - poop) < 0.1 for _, fore in got["over"])
+    holes = {deck: [x for d, x in got["holes"] if d == deck] for deck, _ in got["holes"]}
+    assert min(holes["upper"]) > wardroom and min(holes["quarterdeck"]) > coach
+    assert "lower" not in holes, "her lower deck is dark until it can be stood on"
 
 
 def test_her_rooms_figures_lie_within_her_and_in_their_order():

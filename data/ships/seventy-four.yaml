@@ -60,6 +60,13 @@ hull:
     max_angle_deg: 35
     rate_deg_s: 3.0
     span_m: 6.67
+  # The walls across her: on the upper deck the wardroom's and the one under the forecastle, before the galley; on the quarterdeck the coach's, under the poop (the Elephant's decks as built, 1786, of her class: the reverse of ZAZ1247, which names the rooms). None on her lower deck. Drawn only.
+  bulkheads_m:
+    upper:
+    - -18.3
+    - 13.81
+    quarterdeck:
+    - -18.27
   # Her side, decks and ports (Bel-D §3; Build-Ships.md §5.1): x forward of the mid-perpendicular, z above her water, the Channel line, metres; every point measured on her class's draughts but where its line's note says judgement.
   profile:
     # The top of the side, from the taffrail's crown 13 ft abaft AP to the beakhead bulkhead about 12.5 ft before the foremast, measured on ZAZ1357 by columns (within 0.2 ft of Bel §3.3 at every station forward of the drift): the poop's rail, raised with its red deck where that stands above the black rail (judgement), to the poop's breast at 36.75 ft; the black rail to the drift's scroll at 40.2 ft; the quarterdeck's to its breast at 72-79 ft; the waist; the forecastle's from its breast at about 120.5 ft. Taken straight across the quarter gallery's finishing, 8.5 ft abaft to 3.7 ft before AP (judgement). Judged at its weakest: from 8 ft abaft AP to 6 ft before it straight across, and from 6 to 36.75 ft the poop's rail at its red deck's middle line, 0.2-1.0 ft over the black rail ZAZ1357 draws there (24.82 against 24.20 ft above WL1 at 28 ft; 24.58 against 23.56 at 36 ft).
