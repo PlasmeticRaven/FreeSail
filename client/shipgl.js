@@ -101,6 +101,8 @@
   // MAX_LAMPS in all with the ships in sight, hers first. The pilot's
   var LANTERN_ABOVE_RAIL_M = 0.9, TOP_LIGHT_ABAFT_M = 1.5, TOP_LIGHT_ABOVE_M = 1.0, NETS_LANTERN_M = 4.0;
   var LAMP_K = 0.9, LAMP_HALF_M = 4.0, SHIP_LAMPS = 4, MAX_LAMPS = 16;
+  // and a lamp in her rooms, as their own light is reckoned (`Rooms`)
+  var ROOM_LAMP_HALF_M = 2.6;
   var LAMP_COLOUR = [1.0, 0.76, 0.42];
   // the guns' flashes as lights (step 4 serves them; the shaders read these from step 3): a flash
   // lights a face by FLASH_K at its foot, times its strength (its charge over 6 lb, fading as the
@@ -1845,7 +1847,7 @@
     seen = (shut ? [shut] : seen).map(function (s) {
       var made = s.made();
       made.part = made.part || laidStanding({ faces: made.faces, ropes: [] }, true);
-      return { space: s, part: made.part, lamps: made.lamps };
+      return { space: s, part: made.part, lamps: made.lamps, spill: made.spill || [] };
     });
     mesh.room = seen.length ? seen.map(function (r) { return r.part; }) : null;
     return seen;
@@ -2102,6 +2104,23 @@
     "  return " + SKY_ABOVE.toFixed(2) + " * takes + " + SKY_BELOW.toFixed(2) + " * mix(" + SKY_LEAST.toFixed(2) + " * (1.0 + " + SKY_INWARD.toFixed(2) + " * (max(n.y * clamp(p.y * 0.5, -1.0, 1.0), 0.0) + 0.5 * abs(n.x) - 0.25)), 1.0 - 0.35 * n.z, sees / could); }",
   ].join("\n");
 
+  // the light of the lamps and the fire in a space of hers that is open to her deck (`Below.spaces`),
+  // on a face at `p` turned `n` (both as drawn): her deck's faces and the space's own ask it alike, so
+  // that it goes out over the deck and there is no line where the one begins. Each by the rule of
+  // `Rooms`' reckoning (`uHearth`: where it is and its strength, less than nothing for one that
+  // burns forward alone), dying away by `HEARTH_REACH_M`, and none of it over the deck that is over it
+  // (`uOver`: forward and aft, the height over its underside)
+  var MAX_HEARTHS = 5, HEARTH_REACH_M = 12, HEARTH = [
+    "uniform vec4 uHearth[" + MAX_HEARTHS + "]; uniform int uHearthN; uniform vec3 uHearthCol; uniform vec4 uOver[2]; uniform vec2 uReach;",
+    "float hearthLight(vec3 p, vec3 n) { if (p.x < uReach.x || p.x > uReach.y) return 0.0;",
+    "  vec4 over = p.x > 0.0 ? uOver[0] : uOver[1]; float h = dot(over.xyz, p) + over.w; if (h > 0.07) return 0.0;",
+    "  float sum = 0.0; for (int i = 0; i < " + MAX_HEARTHS + "; i++) { if (i >= uHearthN) break; vec4 a = uHearth[i];",
+    "    vec3 L = a.xyz - p; float dd = dot(L, L); float c = dot(n, L) * inversesqrt(max(dd, 1e-4));",
+    "    float w = a.w < 0.0 ? -a.w * clamp(0.4 - 2.0 * L.x, 0.0, 1.0) : a.w;",
+    "    sum += w * (0.85 * max(c, 0.0) + 0.15 * clamp(2.0 * c + 1.0, 0.0, 1.0)) * max(1.0 - dd / " + (HEARTH_REACH_M * HEARTH_REACH_M).toFixed(1) + ", 0.0) / (1.0 + dd / " + (ROOM_LAMP_HALF_M * ROOM_LAMP_HALF_M).toFixed(2) + "); }",
+    "  return h < 0.02 ? sum : sum * (0.07 - h) * 20.0; }",
+  ].join("\n");
+
   var VARYINGS = [
     "out vec4 vCol; out float vH; out float vZ; out float vSea; out float vCull; flat out float vNum;",
     "out vec3 vNrm; flat out float vHow; out vec3 vW; out float vAlong; flat out vec2 vDash;",
@@ -2209,7 +2228,7 @@
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
     // her wet side (the trial's step 3): how high over the water, her bow wave's height and length,
     // and which side it stands higher on; where her stem is, and the sky her wet side gives back
-    "uniform vec4 uWet; uniform vec4 uWetAt; uniform vec3 uWetSky;",
+    "uniform vec4 uWet; uniform vec4 uWetAt; uniform vec3 uWetSky; uniform float uWets;",
     // her captain's rooms, where no cloth and no cordage of hers is (her spanker's foot is drawn
     // down through the quarterdeck over them): their after end and their fore, the height of that deck
     // at x 0 and how it rises with x, and their half breadth; asked of her sails alone, and by
@@ -2219,6 +2238,7 @@
     "#endif",
     SHADOWED,
     SKYLIT,
+    HEARTH,
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "#ifdef ROOMS",
     "  if (vHow > " + (CLOTH - 0.5).toFixed(1) + ") { float z = vW.z - uAt.z; vec3 q = vec3(vW.x, vW.y * uHeel.x - z * uHeel.y, vW.y * uHeel.y + z * uHeel.x);",
@@ -2230,7 +2250,9 @@
     "  if (uMode == 2) { float z = floor(clamp((vZ - uDepth.x) / (uDepth.y - uDepth.x), 0.0, 1.0) * 16777215.0);",
     "    outColour = vec4(mod(z, 256.0), mod(floor(z / 256.0), 256.0), floor(z / 65536.0), 255.0) / 255.0; return; }",
     "  vec3 rgb = vCol.rgb; vec3 flash = vec3(0.0); float wet = 0.0;",
-    "  if (uWet.x > 0.0 && vHow < " + (CLOTH - 0.5).toFixed(1) + " && vW.z < 4.0) { float a = max(uWetAt.x - vW.x, 0.0);",
+    // the outside of her hull alone is wet: no deck of hers, and not her side as it is seen from within
+    // over her gun deck (`uWetAt`'s third, its height)
+    "  if (uWets > 0.5 && uWet.x > 0.0 && vHow < " + (CLOTH - 0.5).toFixed(1) + " && vW.z < 4.0 && vNrm.z < 0.8 * length(vNrm) && (vHow > 1.5 || vW.z < uWetAt.z || dot(vNrm.xy, (uOrbit > 0.5 ? uEyeW - vW : uToViewer).xy) > 0.0)) { float a = max(uWetAt.x - vW.x, 0.0);",
     "    float top = uWetAt.y + uWet.x + 1.3 * uWet.y * (1.0 + uWet.w * sign(vW.y)) * exp(-a / max(uWet.z, 1.0));",
     "    top += 0.05 * sin(vW.x * 0.83 + 1.0) + 0.04 * sin(vW.x * 2.17) + 0.02 * sin(vW.x * 5.3);",
     "    wet = 1.0 - smoothstep(top - 0.3, top + 0.12, vW.z); rgb *= 1.0 - 0.4 * wet; }",
@@ -2257,6 +2279,7 @@
     "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
     "        float k = cloth && c < 0.0 ? -c * " + TRANSMIT.toFixed(2) + " : max(c, 0.0);",
     "        lamps += uLampCol * k / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
+    "      if (uHearthN > 0 && !cloth) lamps += uHearthCol * hearthLight(at, n);",
     "      rgb *= uAmb * skyLight(at, n, cloth) + uSunCol * lit + lamps + flash;",
     "      if (wet > 0.0) { float g = 1.0 - max(dot(n, tv), 0.0); rgb = mix(rgb, uWetSky, wet * (0.01 + 0.4 * g * g * g * g * g)); } }",
     "    rgb = min(rgb, vec3(1.0)); }",
@@ -2540,15 +2563,23 @@
     "precision highp float;",
     "in vec3 vCol; in vec3 vLit; in vec3 vNrm; in vec3 vW; in float vBack; out vec4 outColour;",
     "uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uRoomLamp; uniform float uDay;",
-    "uniform vec3 uToViewer; uniform float uOrbit; uniform vec3 uEyeW;",
+    "uniform vec3 uToViewer; uniform float uOrbit; uniform vec3 uEyeW; uniform vec3 uEdge;",
     SHADOWED,
+    SKYLIT,
+    HEARTH,
     "void main() { vec3 n = normalize(vNrm); float s = max(dot(n, uSun), 0.0); ",
     // the lining of her side (`vBack`) is seen from behind only by a crack in her side, a hair's
     // breadth, where a port is cut from it: it is as dark as she is there, and no light shows through
     "  if (vBack > 0.5 && dot(n, uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer) < -0.2) { outColour = vec4(0.02, 0.018, 0.016, 1.0); return; }",
     // close under the deck over, the sun's map is read a little lower: it would leak through a plank
     "  if (s > 0.0) s *= sunlit(vW - vec3(0.0, 0.0, 0.1 * clamp(-4.0 * vLit.z, 0.0, 1.0)), n);",
-    "  vec3 rgb = vCol * (uAmb * vec3(1.05, 1.0, 0.91) * uDay * vLit.x + uSunCol * s * 1.2 + uRoomLamp * vLit.y);",
+    "  vec3 day = uAmb * vec3(1.05, 1.0, 0.91) * uDay * vLit.x; vec3 lamps = uRoomLamp * vLit.y; float sun = 1.2;",
+    // where the space is open to her deck (`uEdge`: that line's x, which way the space lies from it,
+    // and over how many metres) it is lit at the line as her deck is, and from there inward by degrees
+    // as it was reckoned
+    "  float in_ = uEdge.z > 0.0 ? smoothstep(0.0, uEdge.z, uEdge.y * (vW.x - uEdge.x)) : 1.0;",
+    "  if (in_ < 1.0) { day = mix(uAmb * skyLight(vW, n, false), day, in_); lamps = mix(uHearthCol * hearthLight(vW, n), lamps, in_); sun = mix(1.0, sun, in_); }",
+    "  vec3 rgb = vCol * (day + uSunCol * s * sun + lamps);",
     "  rgb = mix(rgb, mix(vec3(0.74, 0.7, 0.6), vec3(1.0, 0.9, 0.66), clamp(uRoomLamp.r, 0.0, 1.0)), max(vLit.z, 0.0));",
     "  outColour = vec4(min(rgb, vec3(1.0)), 1.0); }",
   ].join("\n");
@@ -3473,10 +3504,18 @@
       var wt = ship || view.mode ? null : view.water;
       gl.uniform4f(gl.getUniformLocation(prog, "uWet"), wt ? wt.wet : 0, wt ? wt.bow : 0, wt ? wt.wave : 0, wt ? wt.lean : 0);
       if (wt) {
-        gl.uniform4f(gl.getUniformLocation(prog, "uWetAt"), wt.line.fore, 0, 0, 0);
+        gl.uniform4f(gl.getUniformLocation(prog, "uWetAt"), wt.line.fore, 0, ((view.hull && view.hull.deck_height_m) || 1.5) - 0.3 + (view.heave || 0), 0);
         gl.uniform3fv(gl.getUniformLocation(prog, "uWetSky"), view.sky);
       }
       // the guns' flashes light her, as her lanterns do, by day or night (step 4)
+      // and the lamps and the fire of her rooms that are open to her deck
+      gl.uniform1i(gl.getUniformLocation(prog, "uHearthN"), ship || !hearth ? 0 : hearth.at.length / 4);
+      if (hearth && !ship) {
+        gl.uniform4fv(gl.getUniformLocation(prog, "uHearth"), hearth.at);
+        gl.uniform3fv(gl.getUniformLocation(prog, "uHearthCol"), ROOM_LAMP);
+        gl.uniform4fv(gl.getUniformLocation(prog, "uOver"), hearth.over);
+        gl.uniform2f(gl.getUniformLocation(prog, "uReach"), hearth.reach[0], hearth.reach[1]);
+      }
       gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), ship ? 0 : flashAt.length / 4);
       if (flashAt.length) {
         gl.uniform4fv(gl.getUniformLocation(prog, "uFlashes"), flashAt);
@@ -3493,8 +3532,27 @@
       var by = r.space.lit, aboard = view.aboard || view.shows;
       return L ? scale3(ROOM_LAMP, by[0] * (1 - night) + (aboard ? by[1] * night : 0)) : [0, 0, 0];
     }
+    var hearth = L && !view.mode ? hearthOf() : null;
+    /** What `HEARTH` is given: the lamps of every space open to her deck, as they burn now. */
+    function hearthOf() {
+      var at = [], over = [0, 0, 0, 1, 0, 0, 0, 1], reach = [Infinity, -Infinity];
+      rooms.forEach(function (r) {
+        var e = r.space.edge && r.space.edge(), level = lampsOf(r)[0] / ROOM_LAMP[0];
+        if (!e || level <= 0) return;
+        r.spill.forEach(function (l) {
+          var p = heeled(l, hc, hs, 0);
+          reach = [Math.min(reach[0], p[0] - HEARTH_REACH_M), Math.max(reach[1], p[0] + HEARTH_REACH_M)];
+          if (at.length < 4 * MAX_HEARTHS) at.push(p[0], p[1], p[2] + (view.heave || 0), l[3] * level);
+        });
+        // how high over the underside of the deck over it, as drawn: that deck's rise is `over[1]`
+        [-e.over[1], hs, hc, -hc * (view.heave || 0) - e.over[0]].forEach(function (v, k) { over[(e.x > 0 ? 0 : 4) + k] = v; });
+      });
+      return at.length ? { at: at, over: over, reach: reach } : null;
+    }
     function roomUniforms(prog, r) {
       uniforms(prog);
+      var edge = r.space.edge && r.space.edge();
+      gl.uniform3f(gl.getUniformLocation(prog, "uEdge"), edge ? edge.x : 0, edge ? edge.way : 1, edge ? edge.wide : 0);
       if (r.space.closed) gl.uniform3f(gl.getUniformLocation(prog, "uSunCol"), 0, 0, 0); // no sun comes in
       if (!L) {
         gl.uniform3f(gl.getUniformLocation(prog, "uAmb"), 1, 1, 1);
@@ -3528,6 +3586,9 @@
           gl.uniform1f(gl.getUniformLocation(prog, "uNoClothUp"), view.noCloth[4]);
         } else by(c[name]);
         gl.uniform1f(gl.getUniformLocation(prog, "uNumShift"), (view.shifts && view.shifts[k]) || 0);
+        // the sea wets her hull, the first of her parts, and what is set up to her side outboard (her
+        // standing rigging, the third), and nothing that stands in her
+        gl.uniform1f(gl.getUniformLocation(prog, "uWets"), !k || (k === 2 && view.standing) ? 1 : 0);
         drawn(p[which]);
       });
       prog = c[name];
@@ -5149,7 +5210,7 @@
     }
     var v = viewOf(c, skeleton, mesh, facing, heel);
     v.panes = mesh.panes ? uploaded(c, mesh.panes) : null;
-    v.rooms = rooms.map(function (r) { return { space: r.space, lamps: r.lamps, on: uploaded(c, r.part) }; });
+    v.rooms = rooms.map(function (r) { return { space: r.space, lamps: r.lamps, spill: r.spill, on: uploaded(c, r.part) }; });
     v.cabin = !!cabin;
     v.lampAt = cabin ? cabin.lamps[0] : null;
     v.close = !!held; // in a room what is near is a wall or a window

@@ -16,6 +16,10 @@
  *   look with the deck outside it;
  * - `start(place)`: {at, turn, rise}, where he stands in it at first and how he looks;
  *   `walk(from, dx, dy)`, where a step takes him; `named(at)`, where that is in words;
+ * - `edge()`: for one open to her deck, where the two meet: {x, way (1 where the space lies forward of
+ *   it, -1 abaft), wide (over how many metres its light becomes its own), over ([the deck over it at
+ *   x 0, its rise with x], its underside)}; and `made().spill`, what of its lamps and its fire goes out
+ *   over her deck, each [x, y, z, its strength, less than nothing for one that burns forward alone];
  * - `toPane(eye, way)`: where his glass is put to look that way, or null for where he stands;
  * - `shell`, what of it is always drawn and lit as her deck is.
  */
@@ -36,7 +40,7 @@
   // a person below stoops under the beams: his eye this far beneath them
   var STOOP_M = 0.1, NEAR_M = 0.26;
   // what each gives back of its own light; how much of a light comes through the sick berth's canvas
-  var BACK = { gunroom: 0.14, cabins: 0.16, forecastle: 0.2 }, CANVAS = 0.4;
+  var BACK = { gunroom: 0.14, cabins: 0.16, forecastle: 0.2 }, CANVAS = 0.4, GLOW = 0.5;
   // the bitts' height and their cross-pieces' foot and head (ZAZ2561), the manger's boards (judgement)
   var BITTS_M = [1.38, 0.36, 0.7], MANGER_M = 0.72;
 
@@ -150,6 +154,9 @@
       faces.slice(first).forEach(function (f) { f.lining = true; }); // never seen from behind (`ShipGL`)
     });
   }
+
+  /** The height `of(x)` from `a` to `b` as a line: [at x 0, its rise with x]. */
+  function lineOf(of, a, b) { var up = (of(b) - of(a)) / (b - a); return [of(a) - up * a, up]; }
 
   function onDeck(S, x, y, eye) { return [x, y, S.deck(x) + eye]; }
 
@@ -424,6 +431,7 @@
       var beams = [], n = Math.max(1, Math.round((S.fore - S.aft) / M.BEAM_APART_M)), step = (S.fore - S.aft) / n;
       for (k = 1; k < n; k++) beams.push(S.aft + k * step);
       hullWithin(faces, S, S.aft, S.fore, { boards: "boards", head: "deckhead", beam: "beam", side: "side_within" }, beams, ports);
+      var shellOf = faces.length;
       sheet(faces, [-1, 1], [0, 1], [], function (t, v) { var za = lerp(lo(S.fore), hi(S.fore), v); return [S.fore - 0.02, t * (S.lined(S.fore, za) + M.LAP_M), za]; }, [-1, 0, 0], "apron", WHAT.apron);
 
       if (S.mast) {
@@ -569,7 +577,8 @@
         var r = p.rect, px = (r[0] + r[1]) / 2, pz = (r[2] + r[3]) / 2;
         sources.push({ at: [px, p.sign * S.lined(px, pz), pz], n: [0, -p.sign, 0], area: (r[1] - r[0]) * (r[3] - r[2]) * 0.6 });
       });
-      var fire = cleared ? [] : [[V[1] + 0.02, 0, fz + 0.22, 1.5]];
+      // the fire where it burns, and what of it the deck over and the hood give back
+      var fire = cleared ? [] : [[V[1] + 0.02, 0, fz + 0.22, 1.5], [V[0] + 0.9, 0, hi(V[0]) - 0.12, GLOW]];
       M.reckon(faces, {
         sources: sources, tables: tables,
         // by day the fire alone is seen to burn, and by night the lanterns with it
@@ -578,7 +587,11 @@
         room: function () { return { back: BACK.forecastle, lamp: 0.04 }; },
         near: function (q) { return q[2] > S.head(q[0]) - 0.3; },
       });
+      // what stands there first, and the deck, the beams and her side after it: what is hidden by it is
+      // then not lit for nothing
+      faces = faces.slice(shellOf).concat(faces.slice(0, shellOf));
       kept = { key: "forecastle" + key, faces: faces, lamps: lamps, stands: stands, plan: P };
+      kept.spill = fire.map(function (f, i) { return i ? f : [f[0], f[1], f[2], -f[3]]; }).concat(lamps.map(function (l, i) { return l.concat(i ? 0.8 * CANVAS : 0.8); }));
       return kept;
     }
 
@@ -601,6 +614,7 @@
     return {
       id: "forecastle", places: ["galley", "sick berth"], open: true, closed: false, glass: true, day: 0.72, lit: cleared ? [0, 1] : [0.6, 1], shape: S, shell: shell, key: key,
       made: made, may: may, ports: ports,
+      edge: function () { return { x: S.aft, way: 1, wide: 3, over: lineOf(S.head, S.aft, S.fore) }; },
       holds: function (e) { return e[0] > S.aft && e[0] < S.fore && e[2] > S.deck(e[0]) && e[2] < S.head(e[0]) + 0.02 && Math.abs(e[1]) < side(e[0], e[2]); },
       // from everywhere but on the forecastle itself: it is open to the waist, and by its ports
       sees: function (e) { return !(e[0] > S.aft + 0.5 && e[0] < S.fore + 1 && e[2] > S.head(e[0]) && Math.abs(e[1]) < side(e[0], e[2]) - 0.3); },
@@ -662,7 +676,14 @@
   function cabinOf(rooms) {
     return {
       id: "cabin", places: ["cabin"], closed: false, glass: true, lit: [0, 1], shape: rooms.shape, shell: [], rooms: rooms,
-      made: function () { var m = Rooms.within(rooms, rooms.open || []); m.lamps = m.lamps || [m.lamp]; return m; },
+      made: function () {
+        var m = Rooms.within(rooms, rooms.open || []);
+        m.lamps = m.lamps || [m.lamp];
+        m.spill = m.spill || [m.lamp.concat(1)];
+        return m;
+      },
+      // her bulkheads down, the cabin is one with the gun deck
+      edge: function () { var S = rooms.shape; return rooms.cleared ? { x: S.fore, way: -1, wide: S.fore - S.wall, over: lineOf(S.head, S.wall, S.fore) } : null; },
       holds: function (e) { return Rooms.holds(rooms, e); },
       sees: function (e) { return Rooms.sees(rooms, e); },
       start: function () { return { at: Rooms.start(rooms), turn: Math.PI, rise: -6 * RAD }; },

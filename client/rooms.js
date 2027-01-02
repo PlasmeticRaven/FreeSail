@@ -49,7 +49,7 @@
   // how far abaft or outside of her windows the eye is when it looks in by them
   var OUT_M = 0.1;
   // what a room gives back of its own light, by the room: the cabin, a gallery, the rooms before it
-  var BACK = { cabin: 0.46, gallery: 0.5, fore: 0.26 };
+  var BACK = { cabin: 0.46, gallery: 0.5, fore: 0.26, gun_deck: 0.18 };
   // the lamp: lit by night, the height it hangs at, and the distance at which its light is halved
   var LAMP_HALF_M = 2.6;
   // a lower mast's radius for its length, as `inside.js` has it
@@ -670,7 +670,9 @@
       sources: sources, lamps: [lamp], tables: tables, clear: clear,
       room: function (m) {
         var out = Math.abs(m[1]) > half && m[0] < -20.5;
-        return { back: out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? BACK.cabin : BACK.fore, lamp: m[0] < S.wall && !out ? 0.1 : 0.02 };
+        // her walls down, the cabin's own light is lost by degrees in the gun deck
+        var far = rooms.cleared ? Math.min(1, Math.max(0, (m[0] - S.wall) / (S.fore - S.wall))) : 0;
+        return { back: out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? lerp(BACK.cabin, BACK.gun_deck, far) : BACK.fore, lamp: m[0] < S.wall && !out ? 0.1 : 0.02 };
       },
       near: function (q) { return q[2] > S.head(Math.max(q[0], S.end)) - 0.3; },
     });

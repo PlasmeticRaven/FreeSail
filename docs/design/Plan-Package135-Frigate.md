@@ -384,9 +384,35 @@ The glass is there as in the cabin, and goes to an open port.
 **Her fore mast stands 2.6 m abaft the sheet's** (pages-zaz2587.md §8, known since), so that it
 comes up between the stove and the fore bitts and not before them. Nothing meets for it.
 
-**What they cost.** By software, 916 by 412: her deck 147 to 158 ms a frame before and after, the
-orbit's usual range 81 to 89 before and 86 to 91 after, which is within the runs' own difference.
-In the gunroom 22, since nothing outside it is drawn; in the sick berth 111, in the galley 182.
+### One deck where a room opens on it (the owner, on walking through it)
+
+![Each place where the two lights met, before and after: the galley, the waist, the quarterdeck, and the cabin cleared for action](pictures/package135-frigate/step4-one-deck.webp)
+
+"Is the difference in deck texture/lighting intended here?" It was not. Her deck and a room of hers
+are drawn by two programs, and each had a light of its own: where the galley begins there was a line
+ruled across the planks, and another where the cabin does when her walls are down.
+
+**At the line both now ask the same two things,** the day as her deck has it and the light of the
+lamps and the fire. So the deck is one to the last figure there, and the room's own light comes in
+by degrees behind it: over three metres in the galley, and the whole length of the rooms before
+the cabin. The fire and the lanterns go out over the gun deck, the carriages, the bitts and the
+beams, and are spent in twelve metres. The guns under the forecastle, which the fire did not light
+before, have it too. No door stands open between the coach and the gun deck: that wall's are drawn
+shut.
+
+**Found by it, and older:** her wet side (step 3) darkened all of her below its own height, and so
+her gun deck and the carriages on it, from the middle line to her lee side, whenever she went down
+in a sea. In a flat calm it never showed. The sea now wets her outside and no deck of hers.
+
+**What it costs by software:** the quarterdeck 2 in a hundred, the waist 6, the galley 18 (192 to
+227 ms, 916 by 412); the sick berth, the cabin and the orbit nothing that can be told.
+
+### What they cost, and what was mended
+
+**What they cost,** before that. By software, 916 by 412: her deck 147 to 158 ms a frame before
+and after, the orbit's usual range 81 to 89 before and 86 to 91 after, which is within the runs'
+own difference. In the gunroom 22, since nothing outside it is drawn; in the sick berth 111, in
+the galley 182.
 
 **Mended with it:** the mizzen in the captain's coach was three centimetres through, its thickness
 taken from the first piece of it that the view draws. It is a mast's breadth now, and a test holds

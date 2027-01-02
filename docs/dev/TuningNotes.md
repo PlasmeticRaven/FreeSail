@@ -50965,7 +50965,7 @@ ports a side that were painted dark for want of it, and an eye has somewhere to 
 
 What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.
 
-## Package 135, the frigate's trial, step 4, part B: four pins moved (2 January 2027)
+## Package 135, the frigate's trial, step 4, part B: five pins moved (2 January 2027)
 
 Her gunroom, her galley and her sick berth are drawn (`client/below.js`), and what is under her
 forecastle is that room's own to draw. The first two lines are older: her stern windows were made
@@ -50977,3 +50977,4 @@ larger by the owner's word (V-g92), and their pins were left behind by it until 
 | `test_the_stern_lights_stand_on_the_stern_above_the_upper_counter`, the lights' foot | the upper counter at the middle line, 3.22 m | the same line at its mean across her, two thirds of its round-up of 0.12 m lower, 3.14 m |
 | `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
 | `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |
+| `test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing` (`tests/test_rooms.py`), aft from the gun deck with her bulkheads down | the middle of the picture brighter by 15 in the mean (it is 14 since the two lights meet with no line) | its brightest twentieth, her stern windows, brighter by 40 |

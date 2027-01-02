@@ -565,6 +565,44 @@ def test_her_bow_wave_and_her_wet_side(water_page):
     assert 0.5 < share.min() < 0.8 and (share < 0.85).sum() > 200 and darker > 3 * lighter
 
 
+HEAVED = """(a) => {
+  const P = Projection, G = ShipGL, cv = Object.assign(document.createElement('canvas'),
+    {width: 320, height: 200});
+  cv.style.width = '320px'; cv.style.height = '200px'; document.body.appendChild(cv);
+  const s = Inside.opened(a.graph, P.buildSkeleton(a.graph, a.snap)), mesh = G.meshOf(s, {});
+  const came = [...Array(70).keys()].map(i => 5 * (i + 1)).map(d => [d / 4.9, -d, 0, 4.9]);
+  const snap = {tick: 50, ship: {heading: 0, heel: 0.03, speed_through_water: 4.9, leeway: 0.05},
+    wake: {run: 0, at: [0, 0], road: came}};
+  const water = Water.about(a.graph, snap, 50, null);
+  return a.views.flatMap(v => [null, water].map(w => { const r = G.render(cv, s, 0, 0.03, {mesh,
+      deck: {at: v.at, turn: v.turn, rise: v.rise, glass: 0}, water: w, heave: a.heave,
+      light: a.sun, shadow: false, wind: 8, haze: 30000, finish: true, preserve: true});
+    return r ? cv.toDataURL() : String(G.failed(cv)); }));
+}"""
+
+
+def test_the_sea_wets_her_outside_and_no_deck_of_hers(water_page):
+    """In a seaway, as she goes down in it: by her wet side's own height her gun deck was wet within
+    her, and the carriages on it, from the middle line to her lee side, with a straight edge along
+    the planks. With the water about her or with none, what is seen within her is the same; and her
+    side from without is the darker for it."""
+    from test_ship_gl import DAY_SUN, decode
+
+    within = [
+        {"at": [2.0, 1.5, 3.2], "turn": 0.05, "rise": -0.5},
+        {"at": [2.0, -1.5, 3.2], "turn": 3.1, "rise": -0.5},
+    ]
+    without = {"at": [4.0, 16.0, 2.0], "turn": -math.pi / 2, "rise": -0.12}
+    data = _guns(_sails_set(FRIGATE, False), "secured")
+    shot = {**data, "sun": DAY_SUN, "heave": -1.1, "views": [*within, without]}
+    got = [decode(u)[..., :3] for u in water_page.evaluate(HEAVED, shot)]
+    for dry, wet in zip(got[:4:2], got[1:4:2], strict=True):
+        # the sea itself is seen over her rail: her own deck and guns are the lower half
+        assert np.abs(dry[100:] - wet[100:]).max() < 2
+    dry, wet = (p[:90].mean(axis=2) for p in got[4:])
+    assert ((dry > 8) & (wet < 0.85 * dry)).mean() > 0.02
+
+
 @needs_node
 @pytest.mark.parametrize("path", [p.name for p in _files()])
 def test_every_ships_waterline_can_be_had_and_only_the_frigate_is_given_the_water(tmp_path, path):

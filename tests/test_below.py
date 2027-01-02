@@ -249,7 +249,7 @@ def test_the_light_is_the_ladderways_and_the_fires(tmp_path):
     assert got["table"] > 0.6 > got["bins"] + 0.25
     assert got["open"] > got["bows"] + 0.4, "and in from the waist"
     assert open_["port"] > got["port"] + 0.03, "and by her ports"
-    assert got["fire"] > got["behind"] + 0.4
+    assert got["fire"] > got["behind"] + 0.3
     assert got["lit"][0][0] > 0.5 and 0 < got["lit"][1][0] < 1
 
 
@@ -338,6 +338,67 @@ def test_what_is_under_her_forecastle_is_seen_from_her_deck_by_anyone(look):  # 
     assert np.percentile(warm, 97) > 35, "the fire's light"
     rest = night[330:, :][..., 0] - night[330:, :][..., 2]
     assert np.percentile(rest, 97) < 25
+
+
+def _aimed(eye: list[float], at: list[float], **more: Any) -> dict:
+    """An eye at `eye` looking right at the place `at`, which is then the picture's middle."""
+    dx, dy, dz = (b - a for a, b in zip(eye, at, strict=True))
+    rise = math.degrees(math.atan2(dz, math.hypot(dx, dy)))
+    return {"at": eye, "turn": math.degrees(math.atan2(dy, dx)), "rise": rise, "fov": 30, **more}
+
+
+def _middle(picture: np.ndarray) -> np.ndarray:
+    h, w = picture.shape[:2]
+    return picture[h // 2 - 1 : h // 2 + 1, w // 2 - 1 : w // 2 + 1].mean(axis=(0, 1))
+
+
+def test_her_deck_is_one_deck_where_a_room_opens_on_it(look):  # noqa: F811
+    """The owner: "Is the difference in deck texture/lighting intended here?" It was not: a straight
+    line across the planks where the galley begins, its own light on one side and the gun deck's on
+    the other. Four centimetres either side of that line the deck is the same, by day and by night,
+    on both sides of her; and so where the cabin begins, when she is cleared and it has no wall."""
+    deck = dict(load_spec(SHIPS / FRIGATE).hull.profile.decks_m)
+    upper, fore = deck["upper"], deck["forecastle"][0][0]
+    wall = dict(load_spec(SHIPS / FRIGATE).hull.bulkheads_m)["upper"][0]
+
+    def z(x: float) -> float:
+        return float(np.interp(x, *zip(*upper, strict=True)))
+
+    for line, back, cleared in ((fore, 2.6, False), (wall, -2.4, True), (wall, 2.4, True)):
+        for sun in ({}, {"sun": NIGHT}):
+            views = [
+                _aimed([line + back, y, z(line) + 1.6], [line + d, y, z(line + d)], **sun)
+                for y in (-1.7, 1.7)
+                for d in (-0.04, 0.04)
+            ]
+            got = [_middle(p) for p in look(*views, cleared=cleared)]
+            for one, other in zip(got[::2], got[1::2], strict=True):
+                assert np.abs(one - other).max() < 7, (line, cleared, sun, one, other)
+
+
+def test_the_fires_light_goes_out_over_the_gun_deck_and_dies_away(look):  # noqa: F811
+    """By night, on the planks abaft the break of the forecastle, on a gun's carriage by them, and
+    not on the forecastle over it; and out with the fire, when she is cleared for action."""
+    hull = load_spec(SHIPS / FRIGATE).hull
+    upper, over = (dict(hull.profile.decks_m)[k] for k in ("upper", "forecastle"))
+    fore, top = over[0][0], over[0][1]
+
+    def z(x: float) -> float:
+        return float(np.interp(x, *zip(*upper, strict=True)))
+
+    places = [(fore - d, -2.05, z(fore - d)) for d in (0.6, 3.0, 6.0, 12.5)]
+    views = [_aimed([x - 1.5, y, h + 1.7], [x, y, h], sun=NIGHT) for x, y, h in places]
+    views.append(_aimed([12.25, -3.4, top + 1.7], [12.25, -2.6, top + 0.06], sun=NIGHT))
+    views.append(_aimed([13.2, -1.9, z(13) + 1.6], [11.35, -3.5, z(11) + 0.5], sun=NIGHT))
+
+    def warm(pictures: list) -> list[float]:
+        return [float(m[0] - m[2]) for m in map(_middle, pictures)]
+
+    *out, above, carriage = warm(look(*views))
+    *dark, _, _ = warm(look(*views, cleared=True))
+    assert out[0] > out[1] + 4 > out[2] + 5 and out[0] > dark[0] + 9, (out, dark)
+    assert abs(out[3] - dark[3]) < 1.5, "none of it by the main mast"
+    assert above < 3 and carriage > 30, (above, carriage)
 
 
 def test_going_below_puts_the_eye_there_and_coming_on_deck_takes_it_out(tmp_path):
