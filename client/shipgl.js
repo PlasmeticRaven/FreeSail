@@ -1829,10 +1829,13 @@
         });
       }
     }
-    rooms.panes.forEach(function (q) { quad(q.pts, q.n, 0); });
-    (rooms.open || []).forEach(function (h) {
-      var side = function (q) { return [q[0], h.sign * (rooms.shape.side(q[0], q[1]) - 0.3), q[1]]; };
-      quad(h.quad.map(side), [0, h.sign, 0], 1);
+    // and her wardroom's under them, in a ship of the line
+    [rooms].concat(rooms.under || []).forEach(function (r) {
+      r.panes.forEach(function (q) { quad(q.pts, q.n, 0); });
+      (r.open || []).forEach(function (h) {
+        var side = function (q) { return [q[0], h.sign * (r.shape.side(q[0], q[1]) - 0.3), q[1]]; };
+        quad(h.quad.map(side), [0, h.sign, 0], 1);
+      });
     });
     return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), rodList: [], base: 0, words: [] };
   }
@@ -5204,8 +5207,9 @@
         c.roomParts[r.space.id] = r.part;
       });
     }
-    var cabin = rooms.filter(function (r) { return r.space.id === "cabin"; })[0];
     var held = rooms.filter(function (r) { return r.space.holds(eyed); })[0];
+    // the room with windows that he is in, or the first of those he sees into
+    var cabin = held && held.space.rooms ? held : rooms.filter(function (r) { return r.space.rooms; })[0];
     if (held && held.space.closed) {
       // nothing without is seen from it, and so nothing without is drawn
       opts = Object.assign({}, opts, { others: [], coast: null, water: null, waves: null, smoke: null, flashes: null, lanterns: null, signalLamps: null, cloth: null, shadow: false, haze: 0, skyLight: false });
@@ -5218,9 +5222,9 @@
     v.close = !!held; // in a room what is near is a wall or a window
     v.within = !!cabin && held === cabin;
     v.aboard = !!opts.deck;
-    v.inboard = v.within || (!!cabin && eyed[0] > mesh.rooms.shape.fore - 0.1 && Math.abs(eyed[1]) < mesh.rooms.shape.gallery.out);
+    v.inboard = v.within || (!!cabin && eyed[0] > cabin.space.rooms.shape.fore - 0.1 && Math.abs(eyed[1]) < cabin.space.rooms.shape.gallery.out);
     v.shows = !!opts.lanterns;
-    v.noCloth = cabin ? root.Rooms.under(mesh.rooms) : null;
+    v.noCloth = cabin ? root.Rooms.under(cabin.space.rooms) : null;
     if (held && held.space.closed) {
       var only = v.parts.map(function (p, k) { return k; }).filter(function (k) { return v.parts[k] === v.rooms[0].on; });
       v.shifts = only.map(function (k) { return v.shifts[k]; });

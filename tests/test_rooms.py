@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 import yaml
 from test_inside import _guns
-from test_rigging import FRIGATE, _files, _node, needs_node
+from test_rigging import FRIGATE, _node, needs_node
 from test_ship_gl_depth import CLIENT, SHIPS, VIEW_SCRIPTS, _sails_set
 
 from freesail.core import replay
@@ -46,10 +46,8 @@ def _rooms(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
 # -- her file ------------------------------------------------------------------------------------
 
 
-def test_the_frigates_file_alone_gives_her_rooms_with_their_source():
-    given = {p.name: load_spec(p).hull.cabin_m for p in _files()}
-    assert {name for name, rooms in given.items() if rooms} == {FRIGATE}
-    rooms = dict(given[FRIGATE])
+def test_the_frigates_file_gives_her_rooms_with_their_source():
+    rooms = dict(load_spec(SHIPS / FRIGATE).hull.cabin_m)
     assert list(rooms) == [k for k in CABIN_KEYS if k != "lockers"], "hers begin at her deck's end"
     assert all(len(rooms[k]) == len(CABIN_KEYS[k]) for k in rooms)
     # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
@@ -304,7 +302,7 @@ def test_her_captains_rooms_are_on_the_deck_her_file_names(tmp_path):
     [
         ({"cabin_m": {**RAZEE["cabin_m"], "deck": "poop"}}, "on 'poop'; her profile's decks_m has"),
         ({"cabin_m": {**RAZEE["cabin_m"], "deck": "upper"}}, "abaft the walls of her upper deck"),
-        ({"cabin_m": {"deck": "quarterdeck", "wall": [-20.9]}}, "wall, partition, doors at the"),
+        ({"cabin_m": {"deck": "quarterdeck", "wall": [-20.9]}}, "wall, doors at the"),
         ({"quarters_m": {"lights": [None, None]}}, "a row for each tier"),
         ({"quarters_m": {"foot": ["low"]}}, "a row for each tier"),
         ({"quarters_m": {"rails": 2}}, "rails: yes or no"),
@@ -362,7 +360,8 @@ def test_every_ship_with_galleries_has_them_from_her_own_lines(tmp_path, path, t
     got = _node(tmp_path, {**data, "cleared": False}, body)
     assert got["finite"] and got["marks"] == got["over"] == 0 and len(got["tiers"]) == tiers
     bands = data["graph"]["hull"]["profile"]["form"]["stern"]["lights_m"]
-    hers = path == FRIGATE  # her cabin is behind her row of windows, and lit by them
+    # her cabin is behind her row of windows, and lit by them; or that and her wardroom behind two
+    hers = len([k for k in ("cabin_m", "wardroom_m") if data["graph"]["hull"].get(k)]) == tiers
     windows = (0 if hers else sum(b[2] for b in bands)) * 4
     windows += 0 if hers else sum(2 * 4 * len(t["lights"]) for t in got["tiers"])
     assert got["blind"] == windows + 2 * 12 * tiers

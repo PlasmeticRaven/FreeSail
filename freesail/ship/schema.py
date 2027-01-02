@@ -654,6 +654,9 @@ class HullSpec:
     # (`GALLEY_KEYS`). Drawn only.
     gunroom_m: tuple[tuple[str, tuple[Any, ...]], ...] | None = None
     galley_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # a ship of the line's wardroom, the officers' mess under her captain's rooms (`WARDROOM_KEYS`).
+    # Drawn only.
+    wardroom_m: tuple[tuple[str, tuple[Any, ...]], ...] | None = None
     # and what her sheet shows of her quarter galleries beside their ends and heights
     # (`galleries_m`): `QUARTERS_KEYS`, those it shows; where it says nothing they are made in
     # proportion (`client/galleries.js`). Drawn only.
@@ -2067,6 +2070,7 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         cabin_m=_cabin(h, source),
         gunroom_m=_gunroom(h, source),
         galley_m=_galley(h, source),
+        wardroom_m=_wardroom(h, source),
         quarters_m=_quarters(h, source),
     )
 
@@ -2100,12 +2104,14 @@ def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...
 
 
 # What a hull's `cabin_m` gives of her captain's rooms (package 135, the trial's step 4), each with
-# what its figures are, in metres. The first three must be there; the others are given where she has
-# them, and with them `deck`, the name of the deck her captain lives on, where it is not the upper.
+# what its figures are, in metres. Her wall and her doors must be there; the others are given where
+# she has them, and with them `deck`, the name of the deck her captain lives on, where it is not the
+# upper.
 CABIN_KEYS: dict[str, tuple[str, ...]] = {
     # the great cabin's own wall; before it the coach and the bed place, to `bulkheads_m`'s
     "wall": ("x",),
-    # the wall fore and aft between those two: how far to starboard of the middle line
+    # the wall fore and aft between those two: how far to starboard of the middle line; a ship of
+    # the line's coach is the whole breadth of her
     "partition": ("y",),
     # a pair of doors each side in both walls: its middle, off the middle line, and its breadth
     "doors": ("y", "breadth"),
@@ -2119,7 +2125,15 @@ CABIN_KEYS: dict[str, tuple[str, ...]] = {
     # where the lockers under her stern windows begin, where that is not her deck's after end
     "lockers": ("x",),
 }
-CABIN_MUST = ("wall", "partition", "doors")
+CABIN_MUST = ("wall", "doors")
+# What a ship of the line's `wardroom_m` gives of the one room under her captain's, on the deck next
+# under his, with her lower row of stern windows: the cabin's keys, but that it has no room before
+# it, and with what is built in it.
+WARDROOM_KEYS: dict[str, tuple[str, ...]] = {
+    **{key: words for key, words in CABIN_KEYS.items() if key != "partition"},
+    # the officers' pantry and the captain's, one box about the mizen: its ends, its half breadth
+    "pantries": ("x aft", "x fore", "y"),
+}
 
 # What a hull's `quarters_m` may give of her quarter galleries, which are drawn from `galleries_m`
 # and her lines: `lights`, a row for each tier from the lowest (null for one her sheet does not
@@ -2191,6 +2205,7 @@ DRAWN_WITHIN: tuple[str, ...] = (
     "gunroom_m",
     "galley_m",
     "quarters_m",
+    "wardroom_m",
 )
 
 
@@ -2239,29 +2254,44 @@ def _figures(raw: dict, keys: dict) -> tuple[tuple[str, tuple[float, ...]], ...]
 
 
 def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
-    """The hull's `cabin_m`: those of `CABIN_KEYS` it gives, with their figures, and its `deck`, for
-    a hull with walls of her own on that deck; None where the file says nothing."""
-    given = h.get("cabin_m")
+    """The hull's `cabin_m` (`_aft`), whose wall stands abaft the other walls of its deck."""
+    return _aft(h, source, "cabin_m", CABIN_KEYS, "her captain's rooms", "the great cabin's wall")
+
+
+def _wardroom(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
+    """The hull's `wardroom_m` (`_aft`), whose wall is the aftmost of its deck's own."""
+    return _aft(h, source, "wardroom_m", WARDROOM_KEYS, "her wardroom", "the wardroom's wall")
+
+
+def _aft(
+    h: dict, source: str, name: str, keys: dict[str, tuple[str, ...]], rooms: str, its: str
+) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
+    """The rooms right aft that the hull gives as `name`: those of `keys` it gives, with their
+    figures, and its `deck`, for a hull with walls of her own on that deck; None where the file says
+    nothing."""
+    given = h.get(name)
     named = isinstance(given, dict) and "deck" in given
     deck = given["deck"] if named else "upper"
     if named:
-        h = {**h, "cabin_m": {k: v for k, v in given.items() if k != "deck"}}
-    raw = _room(h, source, "cabin_m", CABIN_KEYS, "bulkheads_m", CABIN_MUST)
+        h = {**h, name: {k: v for k, v in given.items() if k != "deck"}}
+    raw = _room(h, source, name, keys, "bulkheads_m", CABIN_MUST)
     if raw is None:
         return None
     decks = (h.get("profile") or {}).get("decks_m") or {}
     if named and (not isinstance(deck, str) or deck not in decks):
         raise ShipFileError(
-            f"{source}: her captain's rooms (cabin_m, deck) are on {deck!r}; her profile's decks_m "
+            f"{source}: {rooms} ({name}, deck) are on {deck!r}; her profile's decks_m "
             f"has {', '.join(decks) or 'none'}."
         )
     walls = [x for word, at in h["bulkheads_m"].items() if word == deck for x in at]
-    if not walls or not raw["wall"][0] < min(walls):
+    wall, alone = raw["wall"][0], name == "wardroom_m"
+    if not walls or not (wall == min(walls) if alone else wall < min(walls)):
+        stands = "is the aftmost of" if alone else "stands abaft"
         raise ShipFileError(
-            f"{source}: the great cabin's wall (cabin_m, wall) is at {raw['wall'][0]!r}; it stands "
-            f"abaft the walls of her {_deck_name(deck)} (bulkheads_m)."
+            f"{source}: {its} ({name}, wall) is at {wall!r}; it {stands} the walls of her "
+            f"{_deck_name(deck)} (bulkheads_m)."
         )
-    return ((("deck", (str(deck),)),) if named else ()) + _figures(raw, CABIN_KEYS)
+    return ((("deck", (str(deck),)),) if named else ()) + _figures(raw, keys)
 
 
 def _quarters(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:

@@ -67,6 +67,16 @@ hull:
     - 13.81
     quarterdeck:
     - -18.27
+  # Her captain's rooms on the quarterdeck, under the poop: the great cabin's wall, the coach before it from side to side of her, a pair of doors a side in each (the Elephant's quarterdeck as built, 1786, of her class: the reverse of ZAZ1247, which names them). Her windows are her stern's upper row and the upper tier of her galleries, as form.stern has them; where the lockers under them begin is judgement. Read and cited, Crown copyright. Drawn only.
+  cabin_m:
+    deck: quarterdeck
+    wall:
+    - -22.27
+    doors:
+    - 1.83
+    - 1.25
+    lockers:
+    - -27.8
   # On her upper deck under the forecastle, before the wall there: the stove and its chimney, the boatswain's cabin to larboard and the carpenter's to starboard, and the posts of the topsail-sheet bitts about the fore mast (the Elephant's upper deck as built, 1786, of her class: the reverse of ZAZ1247, which names them; the stove's height off ZAZ1359); and the sick berth's canvas, on no sheet of hers, where ships of the line had it from about 1798 (judgement). Her riding bitts, her manger and her bowsprit's heel are on her lower deck. Read and cited, Crown copyright. Drawn only.
   galley_m:
     stove:
@@ -90,6 +100,24 @@ hull:
     - 1.07
     - 20.45
     - 0.79
+  # Her wardroom, the officers' mess, on the upper deck under her captain's rooms: its wall with a pair of doors a side, the officers' pantry and the captain's about the mizen (the Elephant's upper deck as built, 1786, of her class: the reverse of ZAZ1247, which names them), and the cover of the rudder's head (ZAZ1359). No cabin is drawn in it on the sheet. Where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only.
+  wardroom_m:
+    deck: upper
+    wall:
+    - -18.3
+    doors:
+    - 2.03
+    - 1.28
+    rudder_head:
+    - -26.73
+    - 0.69
+    - 4.96
+    lockers:
+    - -27.19
+    pantries:
+    - -20.31
+    - -16.02
+    - 0.94
   # Her side, decks and ports (Bel-D §3; Build-Ships.md §5.1): x forward of the mid-perpendicular, z above her water, the Channel line, metres; every point measured on her class's draughts but where its line's note says judgement.
   profile:
     # The top of the side, from the taffrail's crown 13 ft abaft AP to the beakhead bulkhead about 12.5 ft before the foremast, measured on ZAZ1357 by columns (within 0.2 ft of Bel §3.3 at every station forward of the drift): the poop's rail, raised with its red deck where that stands above the black rail (judgement), to the poop's breast at 36.75 ft; the black rail to the drift's scroll at 40.2 ft; the quarterdeck's to its breast at 72-79 ft; the waist; the forecastle's from its breast at about 120.5 ft. Taken straight across the quarter gallery's finishing, 8.5 ft abaft to 3.7 ft before AP (judgement). Judged at its weakest: from 8 ft abaft AP to 6 ft before it straight across, and from 6 to 36.75 ft the poop's rail at its red deck's middle line, 0.2-1.0 ft over the black rail ZAZ1357 draws there (24.82 against 24.20 ft above WL1 at 28 ft; 24.58 against 23.56 at 36 ft).

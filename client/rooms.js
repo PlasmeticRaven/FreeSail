@@ -13,6 +13,11 @@
  * - `within(rooms)`: the rooms themselves, made when first looked into: {faces, each of its corners
  *   with the day's light and the lamp's that reach it (`light`: [day, lamp, 1 on the lamp itself and -1
  *   close under the deck over]), lamp (where it hangs)}.
+ * A ship of the line has besides her wardroom (the hull's `wardroom_m`), the officers' mess under her
+ * captain's rooms with the lower row of her windows: one room, `rooms.under`, alike in all this to
+ * them (`mess`), with guns in it, a long table, and the pantries built about the mizen. The guns that stand
+ * in such a ship's rooms have nothing put where they are, and her coach, where her file gives no
+ * partition, is the whole breadth of her.
  * - `sees(rooms, eye)`: whether an eye (in her own axes) sees into them: in them, or outside on the
  *   side a window looks to; `start(rooms)`, `walk(rooms, at, dx, dy)`: where a person stands in them at first,
  *   and where a step takes them, past no wall and through no table.
@@ -46,6 +51,11 @@
   var OUT_M = 0.1;
   // what a room gives back of its own light, by the room: the cabin, a gallery, the rooms before it
   var BACK = { cabin: 0.46, gallery: 0.5, fore: 0.26, gun_deck: 0.18 };
+  // what of a room a gun takes, run in and secured: to each side of its port, and in from her side
+  // (judgement); how far a person's eye is kept under the beams of a low deck
+  var GUN_M = [0.5, 2.9], STOOP_M = 0.04;
+  // the wardroom's table: its breadth and its height, and how far apart men sit at it (judgement)
+  var MESS_M = [1.0, 0.76], SEAT_M = 0.72;
   // the lamp: lit by night, the height it hangs at, and the distance at which its light is halved
   var LAMP_HALF_M = 2.6;
   // a lower mast's radius for its length, as `inside.js` has it
@@ -56,7 +66,7 @@
     panel: "the cabin's side", dado: "the cabin's side", rail: "the cabin's side", head: "the deck over, from beneath", beam: "a deck beam",
     boards: "the deck", light_square: "a painted floor cloth", dark_square: "a painted floor cloth", door: "a door", locker: "a locker under the stern windows",
     seat: "a locker under the stern windows", wood: "furniture", leather: "furniture", chart: "a chart", lamp: "a lamp", cover: "the cover of the rudder's head",
-    linen: "the captain's cot", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
+    linen: "the captain's cot", pantry: "the officers' pantry", captains_pantry: "the captain's pantry", mess: "the wardroom's table", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
   };
 
   function at(points, x) {
@@ -124,8 +134,8 @@
    *  deck her file names (`cabin_m`'s `deck`; her upper deck where it names none), under the one next
    *  over it, and have that row of her stern's windows and that tier of her galleries whose height is
    *  between the two. */
-  function shapeOf(graph, skeleton) {
-    var hull = graph.hull, C = hull.cabin_m, P = hull.profile, side = Projection.drawnSideAt(hull), stern = P.form.stern;
+  function shapeOf(graph, skeleton, C, mess) {
+    var hull = graph.hull, P = hull.profile, side = Projection.drawnSideAt(hull), stern = P.form.stern;
     var on = (C.deck || ["upper"])[0], decks = P.decks_m || {}, low = decks[on], walls = (hull.bulkheads_m || {})[on] || [];
     var over = low && deckOver(decks, on, C.wall[0]);
     if (!low || !over || !walls.length) return null;
@@ -134,7 +144,8 @@
     (stern.lights_m || []).forEach(function (b, k) { if (between((b[0] + b[1]) / 2)) band = k; });
     if (band < 0) return null;
     var S = {
-      wall: C.wall[0], fore: Math.min.apply(null, walls), partition: C.partition[0], doors: C.doors, cover: C.rudder_head || null, on: on, band: band,
+      wall: C.wall[0], fore: Math.min.apply(null, walls), partition: C.partition ? C.partition[0] : null, doors: C.doors, cover: C.rudder_head || null, on: on, band: band,
+      mess: !!mess, pantries: C.pantries || null,
       end: C.lockers ? C.lockers[0] : low[0][0], // where the lockers begin: the deck's after end, or as her file has it
       deck: function (x) { return at(low, x); },
       head: function (x) { return at(over, x) - PLANK_M; },
@@ -149,6 +160,13 @@
     };
     // the mast that comes down through them, which the view draws from the quarterdeck up
     S.mast = mastIn(skeleton, S.wall, S.fore, S.head);
+    // a ship of the line's guns, where they stand in these rooms: [x0, x1, y0, y1]
+    S.guns = C.partition ? [] : [].concat.apply([], (graph.ports || []).filter(function (p) { return p.deck === on && p.x_m < S.fore; }).map(function (p) {
+      return [1, -1].filter(function (sign) { return p.guns && (p.guns[sign > 0 ? "starboard" : "larboard"] || p.guns.both); }).map(function (sign) {
+        var y = side(p.x_m, p.sill_m);
+        return [p.x_m - GUN_M[0], p.x_m + GUN_M[0], sign > 0 ? y - GUN_M[1] : -y, sign > 0 ? y : GUN_M[1] - y];
+      });
+    }));
     // where a person's eye is right aft, and the height of the deck over there
     S.eye = tenth(S.deck(S.end) + 1.6);
     S.high = tenth(S.head(S.end));
@@ -188,11 +206,23 @@
     if (!hull.cabin_m || !hull.profile || !hull.profile.form || !hull.profile.form.stern) return null;
     var kept = (KEPT && KEPT.get(hull)) || {}, key = cleared ? "cleared" : "rooms";
     if (kept[key]) return kept[key];
-    var S = shapeOf(graph, skeleton);
+    var S = shapeOf(graph, skeleton, hull.cabin_m), W = S && hull.wardroom_m ? shapeOf(graph, skeleton, hull.wardroom_m, true) : null;
     if (!S) return null;
-    var shell = [], holes = [], panes = [], Q = S.gallery && S.gallery.form;
+    var all = [S].concat(W || []), shell = [];
     // her galleries and her stern from without, all but the windows these rooms have
-    Galleries.outsides(shell, hull, { tier: Q ? Q.index : -1, band: S.band }, WHAT);
+    Galleries.outsides(shell, hull, { tiers: all.map(function (s) { return s.gallery ? s.gallery.form.index : -1; }), bands: all.map(function (s) { return s.band; }) }, WHAT);
+    kept[key] = roomsOf(graph, S, key, cleared, shell);
+    if (W) {
+      kept[key].under = roomsOf(graph, W, "wardroom " + key, cleared, []);
+      kept[key].under.mess = true;
+    }
+    if (KEPT) KEPT.set(hull, kept);
+    return kept[key];
+  }
+
+  /** The rooms of the shape `S` as they are seen from without, their faces put to `shell`. */
+  function roomsOf(graph, S, key, cleared, shell) {
+    var holes = [], panes = [], Q = S.gallery && S.gallery.form;
     // the stern lights: cut from her stern, their glass a little within it, their bars
     var foot = S.sternLights[0][2], top = S.sternLights[0][3];
     var inward = unit([top - foot, 0, S.stern(foot) - S.stern(top)]); // forward, and up, for the stern leans out
@@ -222,9 +252,9 @@
         box(shell, [S.fore, S.fore + 0.045], [f[0], f[1]], [f[2], f[3]], "beam", WHAT.door, "-x");
       });
     });
-    kept[key] = { key: key, shape: S, cleared: !!cleared, shell: shell, holes: holes, panes: panes, windows: windowsOf(S), made: null, graph: graph };
-    if (KEPT) KEPT.set(hull, kept);
-    return kept[key];
+    // the captain's pantry, built out from the wardroom's wall about the mizen
+    if (S.pantries && !cleared) box(shell, [S.fore, S.pantries[1]], [-S.pantries[2], S.pantries[2]], [S.deck(S.pantries[1]) - 0.05, S.head(S.fore)], "panel", WHAT.captains_pantry, "-x-z+z");
+    return { key: key, shape: S, cleared: !!cleared, shell: shell, holes: holes, panes: panes, windows: windowsOf(S), made: null, graph: graph };
   }
 
   /** A pair of doors shut in the gap `g` ([y0, y1]) of a wall across her, seen from the side `way`. */
@@ -288,7 +318,8 @@
     var key = open.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100); }).join();
     if (rooms.made && rooms.made.key === key) return rooms.made;
     var S = rooms.shape, faces = [], Q = S.gallery && S.gallery.form, ports = portsIn(rooms, open), tables = [], stands = [], deckAt = function (x) { return S.deck(Math.max(x, S.end)); };
-    var ends = [S.wall, S.fore], put = joiner(faces, tables, stands, deckAt, S.head);
+    var ends = S.mess ? [S.fore] : [S.wall, S.fore], put = joiner(faces, tables, stands, deckAt, S.head);
+    S.guns.forEach(function (g) { stands.push(g); });
 
     /** The lining of her side from `x0` to `x1`, each side, its rail and what is under it. */
     function lining(x0, x1, zone) {
@@ -339,7 +370,7 @@
     // panels under and about the stern lights
     var square = 0.55, cloth = function (x, t) { return [x, clampTo(t, S.lined(x, deckAt(x) + 0.05) + LAP_M), deckAt(x) + 0.012]; };
     var wide = S.lined(S.wall, cm(S.deck(S.wall) + 0.13)) + LAP_M;
-    sheet(faces, [S.end, S.wall], [-wide, wide], [], cloth, [0, 0, 1], rooms.cleared ? "boards" : function (x, y) {
+    sheet(faces, [S.end, S.wall], [-wide, wide], [], cloth, [0, 0, 1], rooms.cleared || S.mess ? "boards" : function (x, y) {
       return (Math.floor((x - S.wall) / square + 100) + Math.floor(y / square + 100)) % 2 ? "light_square" : "dark_square";
     }, null, square / 2);
     lining(S.end - 0.03, S.wall, "cabin");
@@ -368,11 +399,12 @@
       });
       if (!S.cover) return;
       // the cover of the rudder's head, eight-sided
-      var C = S.cover, r = C[1] / 2 / Math.cos(Math.PI / 8), ring = [], i;
+      var C = S.cover, r = C[1] / 2 / Math.cos(Math.PI / 8), ring = [], i, out = C[0] - r > S.end, stood = out ? deckAt(C[0]) : zs - 0.02;
+      if (out) stands.push([C[0] - r, C[0] + r, -r, r]); // clear of the lockers, and a thing to walk round
       for (i = 0; i < 8; i++) ring.push([C[0] + r * Math.cos(((i + 0.5) * Math.PI) / 4), r * Math.sin(((i + 0.5) * Math.PI) / 4)]);
       for (i = 0; i < 8; i++) {
         var p = ring[i], q = ring[(i + 1) % 8], m = ((i + 1) * Math.PI) / 4;
-        faces.push({ pts: [[p[0], p[1], zs - 0.02], [q[0], q[1], zs - 0.02], [q[0], q[1], C[2]], [p[0], p[1], C[2]]], n: [Math.cos(m), Math.sin(m), 0], cls: "cover", what: WHAT.cover });
+        faces.push({ pts: [[p[0], p[1], stood], [q[0], q[1], stood], [q[0], q[1], C[2]], [p[0], p[1], C[2]]], n: [Math.cos(m), Math.sin(m), 0], cls: "cover", what: WHAT.cover });
       }
       faces.push({ pts: ring.map(function (p) { return [p[0], p[1], C[2]]; }), n: [0, 0, 1], cls: "wood", what: WHAT.cover });
     }
@@ -431,7 +463,7 @@
     }
 
     if (!rooms.cleared) furnish();
-    else {
+    else if (!S.mess) {
       // cleared for action: the boards bare from her stern to the fore bulkhead's place
       sheet(faces, [S.wall - LAP_M, S.fore], [-1, 1], [], function (x, t) { return [x, t * (S.lined(x, deckAt(x) + 0.05) + LAP_M), deckAt(x) + 0.01]; }, [0, 0, 1], "boards");
       lining(S.wall, S.fore, "fore");
@@ -440,7 +472,8 @@
     function furnish() {
       var D = S.doors, gaps = [[-D[0] - D[1] / 2, -D[0] + D[1] / 2], [D[0] - D[1] / 2, D[0] + D[1] / 2]];
       // the two walls across her, with a pair of doors a side in each; the fore one's shut
-      ends.forEach(function (x, i) {
+      ends.forEach(function (x) {
+        var i = x === S.fore;
         [1, -1].forEach(function (way) {
           if (i && way > 0) return; // its fore face is the gun deck's, and is there already (`Inside`)
           var z0 = S.deck(x), h = S.head(x), half = S.lined(x, z0), X = x + way * 0.03, holes = i ? [] : gaps.map(function (g) { return [g[0], g[1], z0 - 1, z0 + S.door]; });
@@ -460,6 +493,7 @@
           });
         });
       });
+      if (S.mess) return mess();
       // the great cabin's doors, swung aft into it as her plan has them and standing open
       gaps.forEach(function (g) {
         [[g[0], 1], [g[1], -1]].forEach(function (e) {
@@ -468,7 +502,7 @@
         });
       });
       // the wall fore and aft between the coach and the bed place
-      [[1, 0.03], [-1, -0.03]].forEach(function (q) {
+      if (S.partition !== null) [[1, 0.03], [-1, -0.03]].forEach(function (q) {
         var place = function (x, t) { return [x, S.partition + q[1], lerp(S.deck(x), S.head(x), t)]; }, r = RAIL_AT_M / 2;
         sheet(faces, [S.wall, S.fore], [0, r], [], place, [0, q[0], 0], "dado");
         sheet(faces, [S.wall, S.fore], [r, 1], [], place, [0, q[0], 0], "panel");
@@ -502,7 +536,9 @@
         seat(cabin, [cm(desk[0] - 0.63), cm(desk[1] + 0.1)], [1, 0]);
       }
       var board = cm(D[0] - D[1] / 2 - 0.115);
+      if (S.guns.length) board = Math.min(board, 0.8); // between the guns there
       if (board > 0.4) put.solid([cm(W - 0.44), cm(W - 0.04)], [-board, board], [0, 0.92], "wood", WHAT.wood);
+      if (S.partition === null) return openCoach();
       // the coach: a longer table for company; the bed place: a cot slung from the beams, and a chest
       var C = [cm(W + 1.5), cm(P - 2.39)], B = [cm(W + 1.8), cm(P + 1.71)];
       if (room(coach, C, [1.9, 0.9]) && free(C, [1.9, 0.9])) {
@@ -513,6 +549,46 @@
       var chest = cm(S.lined(W + 0.875, deckAt(W) + 0.23) - 0.69);
       if (room(berth, [W + 0.875, chest - 0.275], [0.95, 0.55]) && free([W + 0.875, chest - 0.275], [0.95, 0.55])) put.solid([cm(W + 0.4), cm(W + 1.35)], [cm(chest - 0.55), chest], [0, 0.55], "wood", WHAT.wood);
     }
+    /** The coach of a ship of the line, all her breadth and a gun to a side in it: a table for company
+     *  athwart it between the cabin's doors, and the captain's cot along her starboard side abaft the gun. */
+    function openCoach() {
+      var W = S.wall, C = [cm(W + 1.15), 0], all = [W, S.fore, null], wide = Math.min(1.9, 2 * (S.doors[0] - S.doors[1] / 2) - 0.3);
+      if (room(all, C, [0.9, wide]) && free(C, [0.9, wide])) {
+        put.table(C, [0.9, wide], 0.74, "wood");
+        [[0.72, 0.4], [0.72, -0.4], [-0.72, 0.4], [-0.72, -0.4]].forEach(function (c) { if (free([C[0] + c[0], c[1]], [0.46, 0.46])) seat(all, [cm(C[0] + c[0]), c[1]], [c[0] < 0 ? 1 : -1, 0]); });
+      }
+      var gun = S.guns.filter(function (g) { return g[2] > 0 && g[1] > W; }).sort(function (a, b) { return a[0] - b[0]; })[0];
+      var long = Math.min(1.9, (gun ? gun[0] : S.fore) - W - 0.12), B = [cm(W + 0.06 + long / 2), cm(S.lined(W + long, deckAt(W) + 0.8) - 0.5)];
+      if (long > 1.6 && room(all, B, [long - 0.1, 0.76])) put.cot(B, long);
+    }
+
+    /** The wardroom: the officers' long table down the middle of it with a chair to each place, and the
+     *  pantry that stands out from its wall about the mizen (the *Elephant*'s, ZAZ1247's reverse, for the
+     *  pantries; the table and the chairs are judgement: the *Ardent*'s plan, ZAZ1284, has written on it "a mess
+     *  table ... 20 foot long and 4 foot broad", for the troopship she became). */
+    function mess() {
+      var P = S.pantries, fore = P ? P[0] : S.fore, t = longTable();
+      if (P) {
+        box(faces, [P[0], S.fore], [-P[2], P[2]], [deckAt(P[0]) - 0.02, S.head(S.fore) + 0.02], "panel", WHAT.pantry, "+x-z+z");
+        // its door, on her larboard side
+        sheet(faces, [P[0] + 0.25, P[0] + 0.9], [deckAt(P[0]), deckAt(P[0]) + S.door - 0.06], [], function (x, z) { return [x, -P[2] - 0.02, z]; }, [0, -1, 0], "door", null, 0.5);
+        stands.push([P[0], S.fore, -P[2], P[2]]);
+      }
+      if (!t) return;
+      var c = [cm((t[0] + t[1]) / 2), 0], size = [cm(t[1] - t[0]), MESS_M[0]], many = Math.floor(size[0] / SEAT_M);
+      put.table(c, size, MESS_M[1], "wood");
+      for (var k = 0; k < many; k++) [1, -1].forEach(function (sign) {
+        var at = [cm(t[0] + (size[0] * (k + 0.5)) / many), sign * cm(MESS_M[0] / 2 + 0.3)];
+        if (free(at, [0.46, 0.46])) put.chair(at, [0, -sign]);
+      });
+    }
+    /** The ends of the wardroom's table along her: from clear of the lockers and the rudder's head to clear
+     *  of the pantry; null where that leaves no length for one. */
+    function longTable() {
+      var aft = Math.max(S.end, S.cover ? S.cover[0] + S.cover[1] / 2 : -Infinity) + 0.95, fore = (S.pantries ? S.pantries[0] : S.fore) - 1.0;
+      return fore - aft > 1.6 ? [cm(aft), cm(fore)] : null;
+    }
+
     /** Where the middle of the cabin's table is along her, before the lockers; null where the cabin is too
      *  short or too narrow for it. */
     function tableAt() {
@@ -524,7 +600,7 @@
     function room(of, c, size) {
       var x = [c[0] - size[0] / 2, c[0] + size[0] / 2], y = [c[1] - size[1] / 2, c[1] + size[1] / 2];
       if (x[0] < of[0] + 0.25 || x[1] > of[1] - 0.02) return false;
-      if (of[2] && (of[2] > 0 ? y[0] < S.partition + 0.1 : y[1] > S.partition - 0.1)) return false;
+      if (of[2] && S.partition !== null && (of[2] > 0 ? y[0] < S.partition + 0.1 : y[1] > S.partition - 0.1)) return false;
       return x.every(function (a) { var half = S.lined(a, deckAt(a) + 0.4); return -half < y[0] && y[1] < half; });
     }
     /** Whether it is clear of all that stands there already. */
@@ -542,7 +618,7 @@
       sheet(faces, [X[0] + 0.1, X[1] - 0.1], [z0 + 0.1, z0 + S.door * 0.4], [], function (x, z) { return [x, y + n[1] * 0.012, z]; }, n, "panel", WHAT.door, 0.5);
     }
     // the lamp, slung from a beam over the table, or over the middle of the cabin
-    var slung = tableAt(), lamp = put.lantern(slung === null ? cm((S.end + S.wall) / 2) : slung, 0, 0.52);
+    var t9 = S.mess && longTable(), slung = S.mess ? (t9 ? cm((t9[0] + t9[1]) / 2) : null) : tableAt(), lamp = put.lantern(slung === null ? cm((S.end + S.wall) / 2) : slung, 0, 0.52);
 
     lit(faces, rooms, ports, tables, lamp);
     rooms.stands = stands;
@@ -635,7 +711,18 @@
       sources.push({ at: [x, p.sign * S.lined(x, z), z], n: [0, -p.sign, 0], area: (r[1] - r[0]) * (r[3] - r[2]) * 0.6 });
     });
     /** How far outside her side `p` is, abreast of a gallery; less than nothing within her. */
-    function without(p) { return !S.gallery || p[0] > S.gallery.x[1] + 0.2 ? -1 : Math.abs(p[1]) - S.gallery.form.side(p[0], p[2]); }
+    function outOf(p) { return !S.gallery || p[0] > S.gallery.x[1] + 0.2 ? -1 : Math.abs(p[1]) - S.gallery.form.side(p[0], p[2]); }
+    // (the corner being lit is asked of for every window, and each window for every corner: her side is
+    // worked once for each)
+    var last = null, lastOut = 0, known = new Map();
+    sources.forEach(function (w) { known.set(w.at, outOf(w.at)); });
+    known.set(lamp, outOf(lamp));
+    function without(p) {
+      var at = known.get(p);
+      if (at !== undefined) return at;
+      if (p !== last) { last = p; lastOut = outOf(p); }
+      return lastOut;
+    }
     /** Whether the way from `a` to `b` is clear of the walls, past the doors, and of the tables. */
     function clear(a, b, soft) {
       var d = sub(b, a), t, y, z, x;
@@ -647,7 +734,7 @@
           if (Math.abs(Math.abs(y) - D[0]) > D[1] / 2 || z > lintel) return 0;
         }
         if (a[0] > S.wall !== b[0] > S.wall || (a[0] > S.wall && b[0] > S.wall)) {
-          if ((a[1] - S.partition) * (b[1] - S.partition) < 0) {
+          if (S.partition !== null && (a[1] - S.partition) * (b[1] - S.partition) < 0) {
             x = a[0] + d[0] * ((S.partition - a[1]) / d[1]);
             if (x > S.wall) return 0;
           }
@@ -678,7 +765,7 @@
       room: function (m) {
         var out = without(m) > 0;
         // her walls down, the cabin's own light is lost by degrees in the gun deck
-        var far = rooms.cleared ? Math.min(1, Math.max(0, (m[0] - S.wall) / (S.fore - S.wall))) : 0;
+        var far = rooms.cleared ? Math.min(1, Math.max(0, S.mess ? 1 - (S.fore - m[0]) / 4 : (m[0] - S.wall) / (S.fore - S.wall))) : 0;
         return { back: out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? lerp(BACK.cabin, BACK.gun_deck, far) : BACK.fore, lamp: m[0] < S.wall && !out ? 0.1 : 0.02 };
       },
       near: function (q) { return q[2] > S.head(Math.max(q[0], S.end)) - 0.3; },
@@ -736,12 +823,14 @@
     return S.gallery && Math.abs(at[1]) > S.side(Math.max(at[0], S.stern(S.eye) + 0.1), S.eye) ? Math.sign(at[1]) : 0;
   }
 
+  function S0(rooms) { return (rooms && rooms.shape) || {}; }
   /** Where the eye `at` is in them, in words. */
   function named(rooms, at) {
     var side = rooms && at ? galleryOf(rooms.shape, at) : 0;
+    if (S0(rooms).mess && !side) return "in her wardroom";
     if (side) return "in her " + (side > 0 ? "starboard" : "larboard") + " quarter gallery";
     if (!rooms || !at || rooms.cleared) return "in her great cabin";
-    return at[0] < rooms.shape.wall ? "in her great cabin" : at[1] < rooms.shape.partition ? "in her coach" : "in her captain's bed place";
+    return at[0] < rooms.shape.wall ? "in her great cabin" : rooms.shape.partition === null || at[1] < rooms.shape.partition ? "in her coach" : "in her captain's bed place";
   }
 
   /** Whether the eye at `eye` sees into them: from within, or from without on the side a window looks
@@ -791,11 +880,17 @@
 
   /** Where a person stands as they come in: abaft the doors, by the table, the windows before them. */
   function start(rooms) {
+    // where a gun stands by the cabin's door, before the sideboard between the two of them
+    if (rooms.shape.guns.length && !rooms.shape.mess) return stand(rooms, cm(rooms.shape.wall - 1.5), 0.3);
+    var P = rooms.shape.pantries; // clear of the pantry, by the table's end
+    if (P) return stand(rooms, cm(P[0] - 0.65), cm(P[2] + 0.35));
     return stand(rooms, cm(rooms.shape.wall - 0.85), cm(rooms.shape.doors[0] - 0.43));
   }
   function stand(rooms, x, y) {
     var S = rooms.shape;
-    return [x, y, S.deck(Math.max(x, S.end)) + EYE_M];
+    // stooping where the beams are low, as they are under a poop
+    var z = S.deck(Math.max(x, S.end));
+    return [x, y, z + Math.min(EYE_M, S.head(x) - BEAM_DEEP_M - z - STOOP_M)];
   }
 
   /** Whether a person may be at (x, y): on a deck of theirs, clear of its walls and of what stands on
@@ -814,7 +909,7 @@
     if (rooms.cleared) return true;
     var inDoor = Math.abs(a - D[0]) < D[1] / 2 - 0.15;
     if (Math.abs(x - S.wall) < B) return inDoor;
-    return x < S.wall || Math.abs(y - S.partition) > B;
+    return x < S.wall || S.partition === null || Math.abs(y - S.partition) > B;
   }
 
   /** A step of (dx, dy) from `from` ([x, y, z]), along what stops it: where it ends. */

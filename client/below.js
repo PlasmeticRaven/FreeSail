@@ -6,7 +6,7 @@
  *
  * `spaces(graph, skeleton, cleared, rooms, holes)` gives every space of hers that can be stood in, her
  * captain's rooms (`rooms`, `Rooms.of`'s, or null) among them, each alike to the page and the view:
- * - `id` ("cabin", "gunroom", "forecastle"); `places`, the page's names for where a person is who
+ * - `id` ("cabin", "wardroom", "gunroom", "forecastle"); `places`, the page's names for where a person is who
  *   stands in it; `open`, whether it is open to her deck, and so in every view of it; `closed`, whether nothing outside it is seen from it; `glass`, whether a person's
  *   glass is of any use there;
  * - `sees(eye)`, `holds(eye)`: whether an eye (in her own axes) sees into it, and is in it;
@@ -802,10 +802,10 @@
 
   // -- every space of hers --------------------------------------------------------------------
 
-  /** Her captain's rooms (`Rooms.of`'s) as a space. */
+  /** Her captain's rooms (`Rooms.of`'s) as a space, or her wardroom. */
   function cabinOf(rooms) {
     return {
-      id: "cabin", places: ["cabin"], closed: false, glass: true, lit: [0, 1], shape: rooms.shape, shell: [], rooms: rooms,
+      id: rooms.mess ? "wardroom" : "cabin", places: [rooms.mess ? "wardroom" : "cabin"], closed: false, glass: true, lit: [0, 1], shape: rooms.shape, shell: [], rooms: rooms,
       made: function () {
         var m = Rooms.within(rooms, rooms.open || []);
         m.lamps = m.lamps || [m.lamp];
@@ -813,7 +813,7 @@
         return m;
       },
       // her bulkheads down, the cabin is one with the gun deck
-      edge: function () { var S = rooms.shape; return rooms.cleared ? { x: S.fore, way: -1, wide: S.fore - S.wall, over: lineOf(S.head, S.wall, S.fore) } : null; },
+      edge: function () { var S = rooms.shape; return rooms.cleared ? { x: S.fore, way: -1, wide: rooms.mess ? 4 : S.fore - S.wall, over: lineOf(S.head, rooms.mess ? S.fore - 4 : S.wall, S.fore) } : null; },
       holds: function (e) { return Rooms.holds(rooms, e); },
       sees: function (e) { return Rooms.sees(rooms, e); },
       start: function () { return { at: Rooms.start(rooms), turn: Math.PI, rise: -6 * RAD }; },
@@ -845,6 +845,7 @@
       return kept[name].space;
     }
     if (rooms) out.push(keep("cabin" + rooms.key, "", function () { return cabinOf(rooms); }));
+    if (rooms && rooms.under) out.push(keep("wardroom" + rooms.under.key, "", function () { return cabinOf(rooms.under); }));
     var mast = function (x0, x1) { var m = skeleton.figures.filter(function (f) { return f.kind === "spar" && f.cls === "mast" && f.pts && f.pts[0][0] > x0 && f.pts[0][0] < x1; }); return m.length; };
     out.push(keep("gunroom", String(mast(-30, 0)), function () { return gunroomOf(graph, skeleton); }));
     var ports = (holes || []).filter(function (h) { return h.port && h.deck === "upper"; }).map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100); }).join();

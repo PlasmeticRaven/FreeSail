@@ -197,7 +197,11 @@
       var high = Math.max(tier[3], lights[4] + 0.09), foot = i ? null : (said.foot || cabin.gallery_foot || [])[0];
       var base = (lights[2] + lights[3]) / 2 - 0.09;
       if (foot === undefined) foot = base - RAIL_M - HANGS * (high - base);
+      // a tier over another has no finishing, and what a room within it has for a floor (`ring` 0, at its
+      // foot) is between the top of the one below and its own lights, where the deck comes out to it
+      if (below) foot = base - RAIL_M - (base - RAIL_M - lerp(below.top + 0.05, base, 0.4)) / TIERS[0][0];
       var Q = shape(hull, [tier[0], fore, tier[2], high], lights, foot);
+      if (below) Q.foot = null; // no finishing of its own
       Q.index = i;
       Q.band = band;
       Q.above = null;
@@ -339,8 +343,8 @@
     return out;
   }
 
-  /** All that is seen of her galleries, her stern's windows and her rails from without. `open`: {tier, band}
-   *  that a room of hers has behind them, whose windows are that room's to draw; the others are blind.
+  /** All that is seen of her galleries, her stern's windows and her rails from without. `open`: {tiers, bands}
+   *  that rooms of hers have behind them, whose windows are those rooms' to draw; the others are blind.
    *  `what`: the words of a gallery, a window and a rail. */
   function outsides(faces, hull, open, what) {
     var all = tiers(hull);
@@ -348,7 +352,7 @@
     [1, -1].forEach(function (sign) {
       all.forEach(function (Q) {
         outside(faces, Q, sign, what.gallery);
-        if (Q.index !== open.tier) Q.lights.forEach(function (w) {
+        if (open.tiers.indexOf(Q.index) < 0) Q.lights.forEach(function (w) {
           var glass = lightOf(Q, sign, w, 0.03), back = lightOf(Q, sign, w, 0.045);
           blind(faces, w, back.place, back.n, what.sash);
           bars(faces, w, glass.place, glass.n, [2, PANES[1]], what.sash);
@@ -357,7 +361,7 @@
       piece(faces, all, sign, what.gallery);
     });
     (hull.profile.form.stern.lights_m || []).forEach(function (band, k) {
-      if (k === open.band) return;
+      if (open.bands.indexOf(k) >= 0) return;
       var stern = all[0].stern, foot = band[0], top = band[1], n = unit([foot - top, 0, stern(top) - stern(foot)]), clear = 0;
       // flat, each, and clear of her stern about a knuckle that may be there
       var on = function (z) { return lerp(stern(foot), stern(top), (z - foot) / (top - foot)); };

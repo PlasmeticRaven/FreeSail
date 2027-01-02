@@ -35,6 +35,9 @@ ROOMS: dict[str, tuple[str, str]] = {
     "galley": ("galley", "galley_m"),
     "sick_berth": ("sick berth", "galley_m"),
 }
+# In a ship of the line the officers' mess is her wardroom, under her captain's rooms: what the game
+# calls the gunroom ("the officers' mess") is that room there, where her file gives it.
+OFFICERS_MESS = ("wardroom", "wardroom_m")
 # A manned boat has one place to look from, whatever it is called aboard a ship
 IN_A_BOAT = "stern sheets"
 
@@ -92,14 +95,18 @@ def players(world: Any) -> Stand | None:
 
 def room_at(ship: Any, place: str) -> str | None:
     """The page's name for the room at `place` aboard `ship`, where her file gives it to draw."""
-    name, given = ROOMS.get(place, ("", ""))
     hull = getattr(getattr(ship, "spec", None), "hull", None)
-    return name if given and getattr(hull, given, None) is not None else None
+    drawn = [ROOMS.get(place, ("", ""))] + ([OFFICERS_MESS] if place == "gunroom" else [])
+    return next((n for n, given in drawn if given and getattr(hull, given, None) is not None), None)
+
+
+def _names() -> set[str]:
+    return {name for name, _ in (*ROOMS.values(), OFFICERS_MESS)}
 
 
 def room_named(stand: dict[str, Any] | None) -> bool:
     """Whether the stand of a view (`pictured`) is a room of hers."""
-    return bool(stand) and stand.get("place") in {name for name, _ in ROOMS.values()}
+    return bool(stand) and stand.get("place") in _names()
 
 
 def has_rooms(ship: Any) -> bool:
@@ -149,10 +156,10 @@ def looks_out(ship: Any, place: str, turn_deg: float, guns: list[dict[str, Any]]
     has the sea before him: on deck always; in a room, by a window of it or an open port that he can
     put a glass to. `guns`: the snapshot's, by which her ports are open or shut, as the view has it
     (`portOpen`)."""
-    if place not in {name for name, _ in ROOMS.values()}:
+    if place not in _names():
         return True
     turn = turn_deg % 360.0
-    if place == "cabin":
+    if place in ("cabin", OFFICERS_MESS[0]):
         return abs(turn - 180.0) <= ASTERN_BY or abs(turn % 180.0 - 90.0) <= ABEAM_BY
     if place == "gunroom" or abs(turn % 180.0 - 90.0) > ABEAM_BY:
         return False

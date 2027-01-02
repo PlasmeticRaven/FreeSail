@@ -198,7 +198,7 @@
   /** Whether there is something true behind a port of the deck `word` at `x`: the open air, where no
    *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
   function trueBehind(hull, word, x, rooms) {
-    if (rooms && word === rooms.shape.on && x < rooms.shape.fore) return true;
+    if (rooms && [rooms].concat(rooms.under || []).some(function (r) { return word === r.shape.on && x < r.shape.fore; })) return true;
     if (word === "lower") return gunDeckBelow(hull);
     var decks = hull.profile.decks_m;
     if (hull.galley_m && word === "upper" && decks.forecastle && x > decks.forecastle[0][0]) return true; // her galley (`client/below.js`)
@@ -336,21 +336,27 @@
     var kept = OUTER && OUTER.get(hull);
     if (!kept) {
       kept = { key: "without", faces: [], ropes: [] };
-      Galleries.outsides(kept.faces, hull, { tier: -1, band: -1 }, { gallery: "her quarter gallery", sash: "a window's bars", rails: "a rail of hers" });
+      Galleries.outsides(kept.faces, hull, { tiers: [], bands: [] }, { gallery: "her quarter gallery", sash: "a window's bars", rails: "a rail of hers" });
       if (OUTER) OUTER.set(hull, kept);
     }
     return kept;
   }
 
-  /** Her captain's rooms taken into her skeleton `out`: their windows, and her walls up or down. */
+  /** Her captain's rooms, and her wardroom where she has one (`rooms.under`), taken into her skeleton
+   *  `out`: their windows, and her walls up or down. */
   function fitted(out, inside, ports, rooms) {
-    rooms.open = ports.holes.filter(function (h) { return Rooms.opensIn(rooms, h); });
+    var shells = [];
     out.figures = marked(ports.figures);
-    out.holes = ports.holes.concat(rooms.holes);
-    out.holesKey += "|" + rooms.key;
-    out.inside.key += "|" + rooms.key;
+    out.holes = ports.holes;
+    [rooms].concat(rooms.under || []).forEach(function (r) {
+      r.open = ports.holes.filter(function (h) { return Rooms.opensIn(r, h); });
+      out.holes = out.holes.concat(r.holes);
+      out.holesKey += "|" + r.key;
+      out.inside.key += "|" + r.key;
+      shells = shells.concat(r.shell);
+    });
     // her walls down, where she is cleared; else the doors in the one that is seen from the gun deck
-    out.inside.faces = (rooms.cleared ? inside.faces.filter(function (f) { return f.cls !== "wall"; }) : inside.faces).concat(ports.faces, rooms.shell);
+    out.inside.faces = (rooms.cleared ? inside.faces.filter(function (f) { return f.cls !== "wall"; }) : inside.faces).concat(ports.faces, shells);
   }
 
   return { opened: opened };

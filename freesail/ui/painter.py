@@ -163,6 +163,7 @@ FROM = {
     "stern sheets": "from her stern sheets",
     "cabin": "from her great cabin",
     "gunroom": "from her gunroom",
+    "wardroom": "from her wardroom",
     "galley": "from her galley",
     "sick berth": "from her sick berth",
 }

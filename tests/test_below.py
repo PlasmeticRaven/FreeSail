@@ -105,7 +105,8 @@ def test_a_ship_saved_before_them_has_them_from_her_file():
             assert k not in spec.hull.__getstate__()
         replay._tops_now(SimpleNamespace(spec=spec))
         assert {k: getattr(spec.hull, k) for k in DRAWN_WITHIN} == filed
-        assert all(filed[k] for k in DRAWN_WITHIN if k != "quarters_m"), "what her sheets show"
+        # what her sheets show of her, and a wardroom under her captain's rooms is none of it
+        assert all(filed[k] for k in DRAWN_WITHIN if k not in ("quarters_m", "wardroom_m"))
 
 
 # -- her saves (the lead's nudge 1091) ------------------------------------------------------------
@@ -188,7 +189,7 @@ def test_a_game_of_an_earlier_build_has_her_rooms_from_her_file():
     filed = load_spec(SHIPS / FRIGATE).hull
     for k in DRAWN_WITHIN:
         assert getattr(frigate.ship.spec.hull, k) == getattr(filed, k), k
-        assert getattr(filed, k) is not None or k == "quarters_m", k
+        assert getattr(filed, k) is not None or k in ("quarters_m", "wardroom_m"), k
     _, cutter = replay.read_checkpoint(saves / "m5c-cutter-tick34091.checkpoint")
     assert not any(getattr(cutter.ship.spec.hull, k, None) for k in DRAWN_WITHIN)
 

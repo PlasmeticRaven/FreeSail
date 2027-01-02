@@ -538,7 +538,7 @@ WARDROOM_FT = {
     "wall": 23.97,
     "doors": (6.65, 4.2),
     "pantries": (17.36, 21.7, 31.44, 3.1),  # the lieutenants', then the captain's about the mizen
-    "rudder_head": (-3.7, 2.35, 4.2),  # its hole in the deck: the middle, its half breadth; height
+    "rudder_head": (-3.7, 2.35, 4.2),  # its hole's middle and half breadth; its height
 }
 UNDER_FORECASTLE_FT = {
     "wall": 129.3,
@@ -572,6 +572,54 @@ GALLEY_NOTE = (
     "(judgement). Her riding bitts, her manger and her bowsprit's heel are on her lower deck. Read "
     "and cited, Crown copyright. Drawn only."
 )
+
+
+CABIN_NOTE = (
+    "Her captain's rooms on the quarterdeck, under the poop: the great cabin's wall, the coach "
+    "before it from side to side of her, a pair of doors a side in each (the Elephant's "
+    "quarterdeck as built, 1786, of her class: the reverse of ZAZ1247, which names them). Her "
+    "windows are her stern's upper row and the upper tier of her galleries, as form.stern has "
+    "them; where the lockers under them begin is judgement. Read and cited, Crown copyright. Drawn "
+    "only."
+)
+WARDROOM_NOTE = (
+    "Her wardroom, the officers' mess, on the upper deck under her captain's rooms: its wall with "
+    "a pair of doors a side, the officers' pantry and the captain's about the mizen (the "
+    "Elephant's upper deck as built, 1786, of her class: the reverse of ZAZ1247, which names "
+    "them), and the cover of the rudder's head (ZAZ1359). No cabin is drawn in it on the sheet. "
+    "Where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only."
+)
+# Where the lockers under each row of her stern windows begin, feet from AP: some two feet before
+# her stern at the height of the seat (judgement; no sheet draws a locker). Her quarterdeck's line
+# is taken on to them.
+LOCKERS_FT = {"cabin": -7.2, "wardroom": -5.2}
+
+
+def aft_rooms():
+    """Her hull's `cabin_m` and `wardroom_m` (`ship.schema.CABIN_KEYS`, `WARDROOM_KEYS`), metres."""
+    cap, ward = CAPTAINS_FT, WARDROOM_FT
+    deck = DECKS_FT["upper"]
+    slope = (deck[0][1] - deck[1][1]) / (deck[1][0] - deck[0][0])
+    head_x, head_half, head_high = ward["rudder_head"]
+    under_it = z_m(deck[0][1] + slope * (deck[0][0] - head_x))
+    cabin = {
+        "wall": [x_m(cap["wall"])],
+        "doors": [cap["doors"][0] * FT, cap["doors"][1] * FT],
+        "lockers": [x_m(LOCKERS_FT["cabin"])],
+    }
+    wardroom = {
+        "wall": [x_m(ward["wall"])],
+        "doors": [ward["doors"][0] * FT, ward["doors"][1] * FT],
+        # the head itself, 2.25 ft fore and aft on ZAZ1359; its hole is the broader
+        "rudder_head": [x_m(head_x), 2.25 * FT, under_it + head_high * FT],
+        "lockers": [x_m(LOCKERS_FT["wardroom"])],
+        "pantries": [x_m(ward["pantries"][0]), x_m(ward["pantries"][2]), ward["pantries"][3] * FT],
+    }
+
+    def rounded(rooms):
+        return {key: [round(v, 2) for v in at] for key, at in rooms.items()}
+
+    return {"deck": "quarterdeck", **rounded(cabin)}, {"deck": "upper", **rounded(wardroom)}
 
 
 def galley():
@@ -1228,7 +1276,10 @@ def hull_block():
         deck: [round(x_m(x), 2) for x in walls] for deck, walls in WALLS_FT.items()
     }
     notes["bulkheads_m"] = WALLS_NOTE
+    cabin, wardroom = aft_rooms()
+    hull["cabin_m"], notes["cabin_m"] = cabin, CABIN_NOTE
     hull["galley_m"], notes["galley_m"] = galley(), GALLEY_NOTE
+    hull["wardroom_m"], notes["wardroom_m"] = wardroom, WARDROOM_NOTE
     hull["profile"] = g.hull_profile(
         rail,
         breadth,

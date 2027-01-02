@@ -16,6 +16,10 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
 - **Her galley** has a wall before it with a doorway, the boatswain's cabin and the carpenter's, and
   the sick berth's cots between her guns; not the riding bitts nor the manger, which are a deck
   below; all of it within her side, and lit through the door and by her ports.
+- **Her captain's rooms** are on her quarterdeck under the poop, and **her wardroom** under them on
+  the upper deck, each with its own row of her stern's windows and its own tier of her galleries;
+  all of each within her; nothing set where a gun stands; the officers sent to their mess are in it,
+  by the game's own word and place for it.
 - **Her rooms' figures**, off the decks of the *Elephant*, lie within her: her walls across on their
   decks, each room before her stern and abaft the next.
 """
@@ -197,7 +201,11 @@ def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_pa
         assert under_quarterdeck or under_forecastle, (aft, fore)
     assert any(abs(fore - poop) < 0.1 for _, fore, _z in got["over"])
     holes = {deck: [x for d, x in got["holes"] if d == deck] for deck, _ in got["holes"]}
-    assert min(holes["upper"]) > wardroom and min(holes["quarterdeck"]) > coach
+    # the aftmost of both too, her wardroom's and her captain's, for her rooms are behind them (the
+    # quarterdeck's foremost gun fires over the rail, by no port)
+    ports = {deck: [p[0] for p in at] for deck, at in hull.profile.ports_m}
+    assert sorted(holes["upper"]) == pytest.approx(sorted(2 * ports["upper"]))
+    assert sorted(holes["quarterdeck"]) == pytest.approx(sorted(2 * ports["quarterdeck"][:-1]))
     # and her lower gun deck from end to end of it, seen by its own ports, fourteen to a side
     assert len(holes["lower"]) == 2 * len(dict(hull.profile.ports_m)["lower"]) == 28
     assert min(a for a, _ in low) == pytest.approx(decks["lower"][0][0])
@@ -268,6 +276,93 @@ def test_her_galley_and_her_sick_berth_are_within_her(tmp_path, guns, cleared):
     assert got["holes"] == (4 if guns == "run_out" else 0)
     if guns == "run_out":
         assert got["port"] > 1.1 * got["middle"], "the day falls off from her ports"
+
+
+ROOMS = """
+  const I = require(d.inside), Q = require(d.inside.replace('inside.js', 'rooms.js'));
+  const sk = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, sk, !!d.cleared);
+  const one = (id, R) => { const s = o.spaces.find(q => q.id === id), m = s.made(), S = R.shape;
+    const n = {}, out = [], G = S.gallery;
+    m.faces.forEach(f => { n[f.cls] = (n[f.cls] || 0) + 1; f.pts.forEach(p => {
+      const [x, y, z] = p, a = Math.abs(y), side = S.side(Math.max(x, S.stern(z) + 0.05), z);
+      const box = a < G.out && x > G.x[0] - 0.6 && x < G.x[1];
+      if (!p.every(isFinite) || (a > side + 0.03 && !box) || x < S.stern(z) - 0.01
+        || x > S.fore + 0.01 || z > S.head(x) + 0.04 || z < S.deck(Math.max(x, S.end)) - 0.6)
+        out.push([f.what, p.map(v => +v.toFixed(2))]); }); });
+    const hits = R.stands.filter(t => !S.guns.includes(t) && S.guns.some(g =>
+      t[1] > g[0] && t[0] < g[1] && t[3] > g[2] && t[2] < g[3]));
+    const from = s.start(id), aside = s.walk(from.at, 0, id === 'cabin' ? 1.1 : 0),
+      window = s.walk(aside, -9, 0), fore = s.walk(from.at, 9, 0);
+    return {out: out.slice(0, 4), n, hits, guns: S.guns.length, at: from.at, window, fore,
+      deck: S.deck(from.at[0]), head: S.head(from.at[0]), on: S.on, band: S.band,
+      tier: G.form.index, named: s.named(from.at), lights: S.sternLights.length,
+      lit: m.faces.every(f => f.light.length === f.pts.length && f.light.flat().every(isFinite)),
+      holds: s.holds(from.at), sees: [s.sees([-60, 0, 8]), s.sees([20, 0, 8])],
+      stern: S.stern(from.at[2]), table: n.leather || 0, end: S.end, wall: S.wall, walled: S.fore};
+  };
+  return {cabin: one('cabin', o.rooms), wardroom: one('wardroom', o.rooms.under),
+    panes: o.rooms.panes.length + o.rooms.under.panes.length, ids: o.spaces.map(s => s.id),
+    across: o.holes.filter(h => h.across).length,
+    // (the corner pieces' own, painted after the *Aigle*'s, left out)
+    blind: o.inside.faces.filter(f => f.cls === 'blind' && !/gallery/.test(f.what)).length};
+"""
+
+
+@needs_node
+@pytest.mark.parametrize("cleared", [False, True])
+def test_her_captains_rooms_and_her_wardroom_lie_within_her(tmp_path, cleared):
+    data = {**_guns(_sails_set(SEVENTY_FOUR, True), "secured"), "cleared": cleared}
+    got = _node(tmp_path, data, ROOMS)
+    assert got["ids"] == ["cabin", "wardroom", "forecastle"]
+    # eight lights across her stern in each row, three to a gallery in each tier, and none blind
+    assert got["across"] == 16 and got["panes"] == 16 + 2 * 2 * 3 and got["blind"] == 0
+    for room, deck, row, guns in (("cabin", "quarterdeck", 1, 4), ("wardroom", "upper", 0, 4)):
+        r = got[room]
+        assert r["out"] == [] and r["lit"], room
+        assert (r["on"], r["band"], r["tier"], r["lights"]) == (deck, row, row, 8)
+        assert r["guns"] == guns and r["hits"] == [], "nothing is set where a gun stands"
+        assert r["holds"] and r["sees"] == [True, False]
+        # he stands on that deck and under its beams, and comes to the windows and not past the wall
+        assert r["deck"] + 1.2 < r["at"][2] < r["head"] - 0.2
+        assert r["window"][0] < r["end"] + 0.1 and r["fore"][0] < r["walled"]
+        assert (r["table"] > 0) is not cleared
+    assert got["cabin"]["named"] == "in her great cabin"
+    assert got["wardroom"]["named"] == "in her wardroom"
+    assert cleared or got["wardroom"]["table"] > got["cabin"]["table"], "a chair to each officer"
+
+
+def test_the_officers_mess_is_her_wardroom_by_the_games_own_place():
+    from test_below import _at_sea
+
+    from freesail.api import queries
+    from freesail.ui.painter import FROM
+
+    w = _at_sea(SEVENTY_FOUR)
+    assert w.submit("go to the wardroom").kind == "person.moved"
+    assert queries.snapshot(w)["stand"] == {"place": "wardroom"}
+    assert FROM["wardroom"] == "from her wardroom"
+    w.submit("come on deck")
+    w.submit("go to the cabin")
+    assert queries.snapshot(w)["stand"] == {"place": "cabin"}
+    # aboard the frigate the same order is the gunroom's, as it was
+    frigate = _at_sea("frigate-36.yaml")
+    frigate.submit("go to the wardroom")
+    assert queries.snapshot(frigate)["stand"] == {"place": "gunroom"}
+
+
+@pytest.mark.parametrize(
+    "change, words",
+    [
+        ({"wall": [-20.0]}, "is the aftmost of the walls of her upper deck"),
+        ({"deck": "hurricane"}, "her wardroom .* on 'hurricane'"),
+        ({"partition": [0.3]}, "the hull's wardroom_m is .* give, with her bulkheads_m"),
+    ],
+)
+def test_a_wardroom_that_could_not_be_is_refused_in_words(change, words):
+    doc = yaml.safe_load((SHIPS / SEVENTY_FOUR).read_text("utf-8"))
+    doc["hull"]["wardroom_m"] |= change
+    with pytest.raises(ShipFileError, match=words):
+        ship_from_dict(doc, source="a test's")
 
 
 def test_her_rooms_figures_lie_within_her_and_in_their_order():
