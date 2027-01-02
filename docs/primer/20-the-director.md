@@ -50,7 +50,7 @@ The channel keeps the one rule with the director, and it does so by one rule: **
 
 | Order | Doubted when |
 |---|---|
-| `ship: ...` a new sail | she is put inside the lookout's horizon in clear daylight (she would have been seen coming up over it). A place on the land by the chart is no doubt but the form's refusal, the nearest water she floats in named, whatever the reason |
+| `ship: ...` a new sail | she is put inside the lookout's horizon in clear daylight, and no land hides her (she would have been seen coming up over it). A place on the land by the chart is no doubt but the form's refusal, the nearest water she floats in named, whatever the reason |
 | `mark: ...` | the mark is inside the horizon in clear daylight (it would have been in sight already) |
 | `weather: low ...` | the low is deeper than the season's floor for these waters (the climatology's table for the month and the box), or a deep low is put within three hundred kilometres out of a steady glass |
 | `weather: waypoint ...` | the waypoint moves the system faster than the season's lows move, or deepens a low below the floor |

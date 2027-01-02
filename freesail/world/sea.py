@@ -377,4 +377,6 @@ class Sea:
         refracted figure of the navigation tables), the eye lowered by half the sea's
         height for the trough it is in. Inert until 5b's sighting reads it."""
         eye = max(height_of_eye_m - 0.5 * self.reading().height_m, 1.0)
-        return 2.08 * math.sqrt(eye)
+        from freesail.world.geo import horizon_nm
+
+        return horizon_nm(eye)

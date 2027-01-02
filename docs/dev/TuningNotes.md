@@ -50903,6 +50903,55 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
 
+## Package 135, the frigate's trial, step 1: one picture's range moved (1 January 2027)
+
+**What a model is told of a ship far off, now that the frigate's shrouds are drawn.** From her
+quarterdeck the main shrouds stand before a broad slice of the horizon, and a ship a mile or more
+off can lie whole behind one of them. The telling said so, rightly of the picture ("this ship's
+own side or gear is in the way") and wrongly of a person, who moves their head. So the model's eye
+leans, 15 cm at a time and 60 at the most, to where the most of the ships in the frame stand clear
+of every rope (`leaned`, `client/painter.js`).
+
+**The pin.** "Clear by the eye" in `tests/test_picture_gl.py` stood at 2.4 miles, on the very bound
+of what the telling calls a ship and not a speck (`CLEAR_PX`, 20 pixels of her). The pixels of a
+frigate alone on the sea, 40 degrees on the bow, as the telling counts them:
+
+| Miles | 2.2 | 2.3 | 2.35 | 2.4 | 2.45 | 2.5 | 2.6 |
+|---|---|---|---|---|---|---|---|
+| Before | 28 | 21 | 22 | 21 | 21 | 20 | 18 |
+| With her shrouds, and the eye leaned | 29 | 22 | 23 | **18** | 20 | 20 | 19 |
+
+The bound lies between 2.4 and 2.6 miles in both, and a shift of the eye by a hand's breadth moves a
+ship at it by a pixel or two. The case is asked at 2.35 miles. The telling's own figures are as they
+were.
+
+## Package 135, the frigate's trial: where four small craft's jib stays land (1 January 2027)
+
+By the owner's word on the jibs (V-g81): the jib of the smack, the lugger and the two schooners
+goes out to a stay of its own at the bowsprit's end. Until then the lower mast's stays landed on
+the stem head, every one (the lead's ruling of 31 October), so that the jib lay on the forestay,
+over the fore staysail. The ruling stands for the forestay and the staysail on it, whose figures
+do not move.
+
+**The pins**, in `tests/test_view_geometry.py` (`STEM_TACKED`, and the two tests of the foremost
+lower mast's stays): the jib stay's foot, [x before her middle, height over the water] in metres,
+as drawn:
+
+| | The jib's stay, before | Now | The forestay, before and now |
+|---|---|---|---|
+| The smack | 6.15, 2.60 | 12.45, 2.22 | 6.15, 2.60 |
+| The lugger | 9.04, 2.83 | 18.04, 2.83 | 9.04, 2.83 |
+| The topsail schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+| The privateer schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+
+On five ships whose files give the jib's corners themselves, the same rule moves the jib's stay and not
+the sail, which the stay's foot now meets at its tack. No pin holds these: the foot's x before, now,
+and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13; the 64 37.17, 44.14,
+44.13; the 74 38.83, 46.05, 46.17; the three-decker 45.65, 53.95, 53.95.
+
+It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
+one stay is held by `tests/test_rigging.py`.
+
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 

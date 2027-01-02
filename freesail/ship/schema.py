@@ -154,7 +154,7 @@ before. No file carries it, and nothing acts on it for a lateen until the engine
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 # the profile's readers (package 75): pure, and importing this module only for its types
@@ -641,6 +641,11 @@ class HullSpec:
     # Package 90, stage 0: what she steers by, one of `HELM_KINDS`; a file that says nothing
     # steers by a wheel. Read by the helm's words since A3 (`evolutions.scripts.helm_words`).
     helm: str = HELM_WHEEL
+    # Package 135 (the frigate's trial): the walls across her as her plan has them, by the deck
+    # they stand on, each its x. A file that gives them, if only an empty list, has her open under
+    # her raised decks but for these, as she is drawn; one that says nothing is drawn walled where a
+    # deck ends over another. Drawn only.
+    bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -651,6 +656,8 @@ class HullSpec:
             state.pop("profile", None)
         if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
             state.pop("helm", None)
+        if state.get("bulkheads_m") is None:
+            state.pop("bulkheads_m", None)
         return state
 
 
@@ -662,6 +669,24 @@ class TopSpec:
     height_m: float
     breadth_m: float
     length_m: float
+
+
+@dataclass
+class ChannelSpec:
+    """A lower mast's channel (package 135, the frigate's trial): the plank on her side to which
+    its shrouds and its topmast's backstays are set up, and how many of each a side. `aft_m` and
+    `fore_m` are its ends' x, `height_m` its height above the deck; the ropes' sizes are their
+    girths in inches and the deadeye's its breadth, as the trade names them. Drawn only."""
+
+    aft_m: float
+    fore_m: float
+    height_m: float
+    shrouds: int
+    backstays: int
+    shroud_in: float
+    topmast_shroud_in: float
+    backstay_in: float
+    deadeye_in: float
 
 
 @dataclass
@@ -698,16 +723,19 @@ class SparSpec:
     heave_to_aback: bool | None = None
     # Package 135 (the deck view's places): a lower mast's top, where she has one.
     top: TopSpec | None = None
+    # Package 135 (the frigate's trial): a lower mast's channel, where her file gives one; a ship
+    # whose file gives none has no standing rigging drawn.
+    channel: ChannelSpec | None = None
     # Package 135 (carried fault 356): the height above the deck of what the lookout stands on,
     # on the one mast whose file names it; none, the topmast head (`lookout.masthead`).
     lookout_m: float | None = None
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, `heave_to_aback` (package 75), `top` and `lookout_m`
-        (package 135) only where the file gives them, so that a spar without them is pickled as
-        before."""
+        """Its state for the checkpoint, `heave_to_aback` (package 75), `top`, `channel` and
+        `lookout_m` (package 135) only where the file gives them, so that a spar without them is
+        pickled as before."""
         state = dict(self.__dict__)
-        for key in ("heave_to_aback", "top", "lookout_m"):
+        for key in ("heave_to_aback", "top", "channel", "lookout_m"):
             if state.get(key) is None:
                 state.pop(key, None)
         return state
@@ -2011,7 +2039,36 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         rudder=rudder,
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
         helm=helm,
+        bulkheads_m=_bulkheads(h, source),
     )
+
+
+def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `bulkheads_m` (package 135): {deck: [x, ...]}, aft to forward, each deck one of
+    her profile's and each x within it; None where the file says nothing."""
+    raw = h.get("bulkheads_m")
+    if raw is None:
+        return None
+    decks = (h.get("profile") or {}).get("decks_m") or {}
+    if not isinstance(raw, dict) or not set(raw) <= set(decks):
+        raise ShipFileError(
+            f"{source}: the hull's bulkheads_m is {raw!r}; give each deck of her profile that has "
+            "a wall across it, and where they stand: {upper: [-12.4]}."
+        )
+    out = []
+    for deck, at in raw.items():
+        ends = decks[deck][0][0], decks[deck][-1][0]
+        good = isinstance(at, list) and all(
+            isinstance(x, int | float) and not isinstance(x, bool) and ends[0] < x < ends[1]
+            for x in at
+        )
+        if not good or list(at) != sorted(set(at)):
+            raise ShipFileError(
+                f"{source}: the hull's bulkheads_m has {at!r} on the {_deck_name(deck)}; give each "
+                f"wall's x, aft to forward, within that deck ({ends[0]:g} to {ends[1]:g})."
+            )
+        out.append((deck, tuple(float(x) for x in at)))
+    return tuple(out)
 
 
 # The lines of the hull's profile (package 75; Build-Ships.md §5.1, §5.2), by key: the numbers
@@ -2502,6 +2559,7 @@ def _parse_spar(s: Any, i: int, source: str) -> SparSpec:
         horse_m=_num(s, "horse_m", where, source, required=False),
         heave_to_aback=_heave_to_aback(s, where, source),
         top=_top(s, where, source),
+        channel=_channel(s, where, source),
         lookout_m=_num(s, "lookout_m", where, source, required=False),
     )
 
@@ -2602,6 +2660,29 @@ def _check_top(s: SparSpec, spars: list[SparSpec], src: str) -> None:
         )
 
 
+def _check_channel(s: SparSpec, src: str) -> None:
+    """A channel is a lower mast's, its fore end before its after end; its mast has a top, to
+    which the rigging drawn goes up (package 135)."""
+    c = s.channel
+    if s.cls != "mast" or s.top is None:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a 'channel'; only a lower mast with a top has one."
+        )
+    if not c.aft_m < c.fore_m:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has its channel from aft_m = {c.aft_m:g} to fore_m = "
+            f"{c.fore_m:g}; its after end is abaft its fore end."
+        )
+    if c.shrouds < 3 or c.backstays < 0:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a channel of {c.shrouds} shrouds and {c.backstays} "
+            "backstays a side; give three shrouds or more, and no fewer than no backstays."
+        )
+    for key in ("shroud_in", "topmast_shroud_in", "backstay_in", "deadeye_in"):
+        if not getattr(c, key) > 0.0:
+            raise ShipFileError(f"{src}: spar '{s.id}' has a channel whose {key} is nothing.")
+
+
 def _check_lookout(spec: ShipSpec, src: str) -> None:
     """The lookout stands on one mast at most, above its foot and no higher than its head
     (package 135)."""
@@ -2644,6 +2725,30 @@ def _top(s: dict, where: str, source: str) -> TopSpec | None:
         )
     height, breadth, length = (_num(value, k, f"{where}'s top", source) for k in keys)
     return TopSpec(float(height), float(breadth), float(length))
+
+
+CHANNEL_KEYS = tuple(f.name for f in fields(ChannelSpec))
+
+
+def _channel(s: dict, where: str, source: str) -> ChannelSpec | None:
+    """A lower mast's channel (package 135), if the file gives one: its keys and no other;
+    `validate` holds it to the mast."""
+    value = s.get("channel")
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) != set(CHANNEL_KEYS):
+        raise ShipFileError(
+            f"{source}: {where} has channel = {value!r}; give its {', '.join(CHANNEL_KEYS)}, or "
+            "leave it out."
+        )
+    got = {k: _num(value, k, f"{where}'s channel", source) for k in CHANNEL_KEYS}
+    for key in ("shrouds", "backstays"):
+        if got[key] != int(got[key]):
+            raise ShipFileError(
+                f"{source}: {where}'s channel has {key} = {value[key]!r}; use a whole number."
+            )
+        got[key] = int(got[key])
+    return ChannelSpec(**got)
 
 
 def _parse_sail(s: Any, i: int, source: str) -> SailSpec:
@@ -2906,6 +3011,8 @@ def validate(spec: ShipSpec) -> None:
             )
         if s.top is not None:
             _check_top(s, spec.spars, src)
+        if s.channel is not None:
+            _check_channel(s, src)
         if s.rating_kn is None:
             s.rating_kn = DEFAULT_SPAR_RATING_KN[s.cls]
             missing_ratings.setdefault(("spar", s.cls, s.rating_kn), []).append(s.id)

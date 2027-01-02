@@ -857,6 +857,7 @@ class Squadron:
                 hostile = False
             if hostile:
                 enemies.append((sid, float(s["estimate_m"])))
+        shut_in = self._enemies_shut_in(world, [sid for sid, _ in enemies])
         close_nm = float(self.knob("convoy_close_nm", 4.0))
         cover_nm = float(self.knob("cover_nm", 2.0))
         nearest_nm = min((d for _, d in enemies), default=math.inf) / units.NAUTICAL_MILE
@@ -884,7 +885,7 @@ class Squadron:
             "enemies": enemies,
             "nearest_enemy_nm": nearest_nm,
             "enemy_in_sight": bool(enemies) and nearest_nm <= close_nm,
-            "enemy_lost": not enemies or nearest_nm > close_nm * 1.5,
+            "enemy_lost": (not enemies or nearest_nm > close_nm * 1.5) and not shut_in,
             "threatened": threatened,
             "astern": astern,
             "in_station": in_station and bool(self.off_station_m),
@@ -895,6 +896,28 @@ class Squadron:
             "in_port": bool(getattr(p, "in_port", "")),
             "stragglers": list(self.stragglers),
         }
+
+    def _enemies_shut_in(self, world: Any, seen: list[str]) -> bool:
+        """Whether an enemy the commander had in sight is shut in behind the land (package 154):
+        she is not lost for `sight.SHUT_IN_S`, so that the enemy is not signalled afresh each time
+        she opens."""
+        from freesail.world.sight import SHUT_IN_S
+
+        tick = int(world.clock.tick)
+        kept = self.__dict__.setdefault("enemies_in_mind", {})  # each: [last seen, shut in]
+        for sid in seen:
+            kept[sid] = [tick, False]
+        body = world if self.commander == PLAYER_ID else _body(world, self.commander)
+        here = getattr(body, "position", None)
+        look = getattr(world, "lookout", None)
+        eye_m = getattr(body, "eye_m", None) or getattr(look, "height_of_eye_m", 0.0)
+        for sid in [x for x in kept if x not in seen]:
+            last, behind = kept[sid]
+            if not behind and here is not None:
+                kept[sid][1] = behind = world.vessels.shut_in(world, here, float(eye_m), sid)
+            if not behind or tick - last >= SHUT_IN_S:
+                del kept[sid]
+        return any(behind for _, behind in kept.values())
 
     def _behind(self, world: Any, vid: str) -> bool:
         body = _body(world, vid)

@@ -604,6 +604,35 @@ def test_a_painters_page_that_never_answers_is_bounded_and_a_late_picture_costs_
         canvas.close()
 
 
+def test_the_new_views_first_picture_waits_as_the_browsers_start_does_and_no_later_one(tmp_path):
+    """A browser that draws by software builds the view's programs as it first draws by them, so
+    that on a loaded machine the first picture of a game was refused at ten seconds (package 135,
+    the frigate's trial). It is waited for as the browser's start and the first chart are, once: a
+    first picture that takes three seconds of a wait of one is drawn, and the second is late."""
+    import shutil
+
+    pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+    from freesail.ui import painter as painter_mod
+
+    client = tmp_path / "client"
+    client.mkdir()
+    for name in painter_mod.PAGE_FILES:
+        if name != "painter.js":
+            shutil.copy(painter_mod.CLIENT_DIR / name, client / name)
+    (client / "painter.js").write_text(STUB_PAINTER_JS, encoding="utf-8")
+    canvas = painter_mod.Chromium(client_dir=client)
+    try:
+        plain = canvas.draw({"view": "ok"}, 5.0)
+        if isinstance(plain, str) and "could not be started" in plain:
+            pytest.skip(f"no browser for the painter here ({canvas.last_error[:120]})")
+        first = canvas.draw({"view": "loop", "gl": True}, 1.0)
+        assert isinstance(first, dict), first
+        again = canvas.draw({"view": "loop", "gl": True}, 1.0)
+        assert again == painter_mod.LATE_WORDS.format(wait=1.0)
+    finally:
+        canvas.close()
+
+
 def test_the_new_views_picture_is_waited_for_longer_and_a_held_painter_reads_nothing(monkeypatch):
     """Nudge 446: the new view's picture of the ship is waited for ten seconds, the plain one and
     the chart five as before; and while the painter's page is held, a picture is refused before her
