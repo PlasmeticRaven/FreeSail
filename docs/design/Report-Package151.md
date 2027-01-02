@@ -664,3 +664,11 @@ half hours the clock passed since the model's horizon are given to that look in 
 (`Harness._bells_in_a_boat_since_the_horizon`; the horizon's tick is kept beside its mark).
 Test: a turn opened five minutes before the bell and held, the answer five seconds after it;
 the line taken out, it fails. `freesail/agents/harness.py` is shared ground.
+THE OWNER ANSWERED (2 January 2027, 04:36 UTC, through the lead: "Yes, the three wordings are
+approved."): a ship bilged and lost aground is "the <ship> is lost on the ground", inside the
+same release line. `REASON_LOST_AGROUND` holds those words; the test that waited has lost its
+mark and asserts the sentence whole, once each, for the Nancy's captain and her officer: the
+reason as every door prints it and the outside door's own sentence ("The station is released:
+stood down by the world: the Nancy is lost on the ground. The game is saved; nothing more is
+asked of you here."). The reason for a ship that goes down is untouched. The terminal door's
+line was not driven by a test: it prints the same reason.

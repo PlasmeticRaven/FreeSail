@@ -96,27 +96,28 @@ def test_216_the_stations_of_a_ship_bilged_ashore_are_let_go_once_each(lost_on_t
     assert len([e for e in hull.log if e.kind == "agent.stopped"]) == 2
 
 
-def test_216_the_reason_for_a_ship_lost_aground_is_one_constant_in_one_place():
-    """The look is built and the words are not: a ship lost on the ground is told by
-    `REASON_LOST_AGROUND`, which holds the approved reason until the owner's answer."""
-    import inspect
-
-    from freesail.world import crews
-
-    assert crews.REASON_GONE_DOWN == "has gone down"
-    src = inspect.getsource(crews._stations_end_with_her)
-    assert src.count("REASON_LOST_AGROUND") == 1 and 'how = "' not in src
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="WAITING FOR THE OWNER'S WORD (put by the lead, 2 January 2027): what a model is "
-    "told of a ship bilged and lost on the ground. Red for the reason only; the lead's order.",
-)
-def test_216_a_model_whose_ship_is_bilged_ashore_is_not_told_she_has_gone_down(
+def test_216_a_model_whose_ship_is_bilged_ashore_is_told_she_is_lost_on_the_ground(
     lost_on_the_manacles,
 ):
-    cap, off, _hull = lost_on_the_manacles
+    """The owner's words of 2 January 2027, through the lead: inside the same release line that
+    carries "the <ship> has gone down" for one that founders, a ship bilged and lost aground is
+    "the <ship> is lost on the ground". Whole, once, for her captain and her officer: the reason
+    as every door prints it, and the outside door's own sentence."""
+    from freesail.world import crews
+
+    cap, off, hull = lost_on_the_manacles
+    assert crews.REASON_GONE_DOWN == "has gone down"
+    assert crews.REASON_LOST_AGROUND == "is lost on the ground"
     for station in (cap, off):
-        assert station.h.agent.released
-        assert "has gone down" not in station.h.agent.released_reason
+        a = station.h.agent
+        assert a.released
+        assert a.released_reason == "stood down by the world: the Nancy is lost on the ground"
+        seat = SimpleNamespace(phase="station", harness=station.h, words="")
+        assert remote.Desk.released_words(None, seat) == (
+            "The station is released: stood down by the world: the Nancy is lost on the ground. "
+            "The game is saved; nothing more is asked of you here."
+        )
+    stopped = [e.text for e in hull.log if e.kind == "agent.stopped"]
+    assert len(stopped) == 2
+    assert all("stood down by the world: the Nancy is lost on the ground." in t for t in stopped)
+    assert not any("gone down" in t for t in stopped)
