@@ -51283,6 +51283,7 @@ lines, and for no open boat. Four tests held the old rule.
 | `test_any_other_ships_light_is_what_it_was`, now `test_any_other_ship_has_the_skys_light_in_her_shadows` | the brig's picture the same with the sky's light and without | most of her deck has over 0.85 of the flat light, a twentieth of what is seen of her less, and none more than 1.12 of it |
 | `test_a_model_aboard_another_ship_is_served_no_road_of_hers` (`tests/test_her_wake.py`) | aboard the brig no road at all | her own, and no other's |
 | `test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture`, now `test_a_model_aboard_each_ship_has_her_own_wake_in_its_picture` (`tests/test_picture_gl.py`) | the brig's picture with no water of hers | with her own |
+| `test_the_frigates_file_alone_gives_her_rooms_with_their_source` (`tests/test_rooms.py`) | her file gives every one of `CABIN_KEYS` | every one but `lockers`, which is for a ship whose deck's line ends short of her stern |
 
 And `chromium()` (`tests/test_ship_gl.py`) starts Playwright once in a process: a test with a browser
 of its own beside its module's was skipped now and then, as if there were none.

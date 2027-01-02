@@ -50,8 +50,8 @@ def test_the_frigates_file_alone_gives_her_rooms_with_their_source():
     given = {p.name: load_spec(p).hull.cabin_m for p in _files()}
     assert {name for name, rooms in given.items() if rooms} == {FRIGATE}
     rooms = dict(given[FRIGATE])
-    assert list(rooms) == list(CABIN_KEYS)
-    assert all(len(rooms[k]) == len(words) for k, words in CABIN_KEYS.items())
+    assert list(rooms) == [k for k in CABIN_KEYS if k != "lockers"], "hers begin at her deck's end"
+    assert all(len(rooms[k]) == len(CABIN_KEYS[k]) for k in rooms)
     # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
     assert (
         rooms["partition"][0] > 0
@@ -235,6 +235,81 @@ def test_they_are_drawn_for_an_eye_that_sees_into_them_and_no_other(tmp_path):
     assert seen == {"cabin", "gallery", "coach", "astern", "abeam", "far", "speck"}
     down = {k for k, v in _rooms(tmp_path, body, cleared=True).items() if v}
     assert down == seen | {"gun_deck"}, "her bulkheads down, the cabin is seen from the gun deck"
+
+
+# -- any other ship (the groundwork for every ship) ------------------------------------------------
+
+# a captain's cabin for the razee, whose captain lives on her quarterdeck under the roundhouse:
+# where it might be, for the code to be tried by and no reading of her sheets
+RAZEE = {
+    "bulkheads_m": {"quarterdeck": [-17.6]},
+    "cabin_m": {
+        "deck": "quarterdeck",
+        "wall": [-20.9],
+        "partition": [0.4],
+        "doors": [1.5, 1.2],
+        "lockers": [-25.0],
+    },
+}
+
+
+def _with(path: str, keys: dict) -> Any:
+    doc = yaml.safe_load((SHIPS / path).read_text("utf-8"))
+    doc["hull"] |= keys
+    return ship_from_dict(doc, source="a test's")
+
+
+@needs_node
+def test_her_captains_rooms_are_on_the_deck_her_file_names(tmp_path):
+    """The razee's: on her quarterdeck, under the roundhouse, with the stern windows and the gallery
+    that are at its height; inside her, walked from the windows to her side's own gallery and out by
+    the door, and her guns on that deck stand in it with their ports open."""
+    from test_ship_gl_depth import _state
+
+    data = _guns(_state(_with("razee-44.yaml", RAZEE), 60.0), "run_out")
+    assert data["graph"]["hull"]["cabin_m"]["deck"] == ["quarterdeck"]
+    got = _node(
+        tmp_path,
+        {**data, "cleared": False},
+        HEADER
+        + """
+  const W = Q.within(R, R.open), G = S.gallery, out = [], from = Q.start(R);
+  W.faces.forEach(f => f.pts.forEach(([x, y, z]) => { const a = Math.abs(y);
+    const side = S.side(Math.max(x, S.stern(z) + 0.02), z);
+    const box = a < G.form.face(x, z) + 0.001 && x > S.stern(z) && x < G.x[1];
+    if (![x, y, z].every(isFinite) || (a > side + 0.02 ? !box : x < S.stern(z) - 0.001)
+      || x > S.fore + 1e-6 || z > S.head(x) + 0.04) out.push([f.what, x, y, z]); }));
+  const go = (...m) => m.reduce((p, s) => Q.walk(R, p, s[0], s[1]), from);
+  const way = (S.way[0] + S.way[1]) / 2 - from[0];
+  return {out: out.slice(0, 4), deck: S.deck(-21), eye: from[2], start: Q.may(R, from[0], from[1]),
+    sills: S.sternLights.map(w => w[2]), lights: S.galleryLights.length, panes: R.panes.length,
+    marks: o.figures.filter(f => ['light', 'gallery'].includes(f.part) && !f.undrawn).length,
+    ports: [...new Set(R.open.map(h => h.deck))], aft: go([-9, 0]), side: go([way, 0], [0, 9]),
+    names: [go([-9, 0]), go([way, 0], [0, 9]), go([0.5, 0.4], [20, 0])].map(p => Q.named(R, p))};
+""",
+    )
+    assert got["out"] == [] and got["start"] and got["marks"] == 0
+    assert got["eye"] - got["deck"] == pytest.approx(1.65, abs=0.05) and got["eye"] > 5.4
+    assert got["sills"] == [4.62] * 5 and got["panes"] == 5 + 2 * got["lights"] == 11
+    assert got["ports"] == ["quarterdeck"] and got["aft"][0] < -26.4 and got["side"][1] > 4.2
+    assert got["names"] == [
+        "in her great cabin",
+        "in her starboard quarter gallery",
+        "in her captain's bed place",
+    ]
+
+
+@pytest.mark.parametrize(
+    "keys, words",
+    [
+        ({"cabin_m": {**RAZEE["cabin_m"], "deck": "poop"}}, "on 'poop'; her profile's decks_m has"),
+        ({"cabin_m": {**RAZEE["cabin_m"], "deck": "upper"}}, "abaft the walls of her upper deck"),
+        ({"cabin_m": {"deck": "quarterdeck", "wall": [-20.9]}}, "wall, partition, doors at the"),
+    ],
+)
+def test_keys_that_could_not_be_hers_are_refused_in_words(keys, words):
+    with pytest.raises(ShipFileError, match=words):
+        _with("razee-44.yaml", {**RAZEE, **keys})
 
 
 # -- the stand -----------------------------------------------------------------------------------

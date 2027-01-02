@@ -2084,7 +2084,8 @@ def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...
 
 
 # What a hull's `cabin_m` gives of her captain's rooms (package 135, the trial's step 4), each with
-# what its figures are, in metres.
+# what its figures are, in metres. The first three must be there; the others are given where she has
+# them, and with them `deck`, the name of the deck her captain lives on, where it is not the upper.
 CABIN_KEYS: dict[str, tuple[str, ...]] = {
     # the great cabin's own wall; before it the coach and the bed place, to `bulkheads_m`'s
     "wall": ("x",),
@@ -2099,7 +2100,10 @@ CABIN_KEYS: dict[str, tuple[str, ...]] = {
     "gallery_lights": ("x aft", "x fore", "z aft", "z fore", "z top", "number"),
     # the foot of the lower finishing under each gallery
     "gallery_foot": ("z",),
+    # where the lockers under her stern windows begin, where that is not her deck's after end
+    "lockers": ("x",),
 }
+CABIN_MUST = ("wall", "partition", "doors")
 
 
 # What a hull's `gunroom_m` gives of her gunroom (package 135, the trial's step 4, part B), on her
@@ -2143,15 +2147,24 @@ DRAWN_WITHIN: tuple[str, ...] = ("bulkheads_m", "cabin_m", "gunroom_m", "galley_
 
 
 def _room(
-    h: dict, source: str, name: str, keys: dict[str, tuple[str, ...]], needs: str = ""
+    h: dict,
+    source: str,
+    name: str,
+    keys: dict[str, tuple[str, ...]],
+    needs: str = "",
+    must: tuple[str, ...] = (),
 ) -> dict[str, list] | None:
     """The hull's `name`, each of `keys` with its figures as the file has them, for a hull with what
-    it `needs`; None where the file says nothing."""
+    it `needs`; None where the file says nothing. `must`: those that are to be there, where not all
+    are."""
     raw = h.get(name)
     if raw is None:
         return None
-    good = isinstance(raw, dict) and set(raw) == set(keys) and (not needs or h.get(needs))
+    good = isinstance(raw, dict) and set(must or keys) <= set(raw) <= set(keys)
+    good = good and (not needs or bool(h.get(needs)))
     for key, words in keys.items():
+        if good and key not in raw:
+            continue
         at = raw.get(key) if good else None
         good = (
             isinstance(at, list)
@@ -2161,30 +2174,42 @@ def _room(
         if not good:
             each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in keys.items())
             besides = f", with her {needs}," if needs else ""
+            least = f", and {', '.join(must)} at the least" if must else ""
             raise ShipFileError(
                 f"{source}: the hull's {name} is {raw!r}; give{besides} each of {{{each}}}, in "
-                "metres."
+                f"metres{least}."
             )
     return raw
 
 
 def _figures(raw: dict, keys: dict) -> tuple[tuple[str, tuple[float, ...]], ...]:
-    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys)
+    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys if key in raw)
 
 
-def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
-    """The hull's `cabin_m`: each of `CABIN_KEYS` with its figures, for a hull with walls of her own
-    and a stern gallery to light; None where the file says nothing."""
-    raw = _room(h, source, "cabin_m", CABIN_KEYS, "bulkheads_m")
+def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
+    """The hull's `cabin_m`: those of `CABIN_KEYS` it gives, with their figures, and its `deck`, for
+    a hull with walls of her own on that deck; None where the file says nothing."""
+    given = h.get("cabin_m")
+    named = isinstance(given, dict) and "deck" in given
+    deck = given["deck"] if named else "upper"
+    if named:
+        h = {**h, "cabin_m": {k: v for k, v in given.items() if k != "deck"}}
+    raw = _room(h, source, "cabin_m", CABIN_KEYS, "bulkheads_m", CABIN_MUST)
     if raw is None:
         return None
-    walls = [x for deck, at in h["bulkheads_m"].items() if deck == "upper" for x in at]
+    decks = (h.get("profile") or {}).get("decks_m") or {}
+    if named and (not isinstance(deck, str) or deck not in decks):
+        raise ShipFileError(
+            f"{source}: her captain's rooms (cabin_m, deck) are on {deck!r}; her profile's decks_m "
+            f"has {', '.join(decks) or 'none'}."
+        )
+    walls = [x for word, at in h["bulkheads_m"].items() if word == deck for x in at]
     if not walls or not raw["wall"][0] < min(walls):
         raise ShipFileError(
             f"{source}: the great cabin's wall (cabin_m, wall) is at {raw['wall'][0]!r}; it stands "
-            "abaft the walls of her upper deck (bulkheads_m)."
+            f"abaft the walls of her {_deck_name(deck)} (bulkheads_m)."
         )
-    return _figures(raw, CABIN_KEYS)
+    return ((("deck", (str(deck),)),) if named else ()) + _figures(raw, CABIN_KEYS)
 
 
 def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:

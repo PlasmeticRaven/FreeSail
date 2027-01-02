@@ -39,7 +39,7 @@
 
   // half the breadth of her stem's apron (judgement)
   var APRON_M = 0.42;
-  // a deck that ends within this of the rail's ends is shut in by her stern or her bows
+  // a deck that ends within this of the rail's ends is shut in by her bows
   var SHUT_M = 4;
   // a mast that comes up through a deck close by its open end (the main mast through the quarterdeck,
   // her profile, ZAZ2561): so near its end, the deck is carried past the mast by this; and the coat of
@@ -70,16 +70,29 @@
   }
 
   /** The stretches of the deck `low` that lie under the deck `high` and are open: [aft, fore] each,
-   *  from wall to wall, and to the high deck's own ends; those shut in at both ends by her walls or by
-   *  her bow or stern are her rooms, and are left dark until they are drawn. */
-  function openUnder(low, high, walls, ends) {
+   *  from wall to wall, and to the high deck's own ends where the low one goes on beyond them; those shut
+   *  in at both ends by her walls or by her bow or stern are her rooms, and are left dark until they are
+   *  drawn. */
+  function openUnder(low, high, walls) {
     var a = Math.max(low[0][0], high[0][0]), b = Math.min(low[low.length - 1][0], high[high.length - 1][0]);
     var cuts = [a].concat(walls.filter(function (x) { return x > a && x < b; }), [b]), out = [];
     for (var i = 1; i < cuts.length; i++) {
-      var aft = i === 1 && a > ends[0] + SHUT_M, fore = i === cuts.length - 1 && b < ends[1] - SHUT_M;
+      var aft = i === 1 && high[0][0] > low[0][0] + 0.5, fore = i === cuts.length - 1 && high[high.length - 1][0] < low[low.length - 1][0] - 0.5;
       if (aft || fore) out.push([cuts[i - 1], cuts[i], aft, fore]);
     }
     return out;
+  }
+
+  /** Whether any of her deck `word` is open to the sky, so that it, and what of it is under the deck over
+   *  it, is seen from without. */
+  function seen(decks, word) {
+    var L = decks[word], runs = [[L[0][0], L[L.length - 1][0]]];
+    Object.keys(decks).forEach(function (w) {
+      var H = decks[w], a = H[0][0] - 0.5, b = H[H.length - 1][0] + 0.5, mid = (Math.max(a, L[0][0]) + Math.min(b, L[L.length - 1][0])) / 2;
+      if (w === word || !(at(H, mid) > at(L, mid) + 1)) return;
+      runs = [].concat.apply([], runs.map(function (r) { return [[r[0], Math.min(r[1], a)], [Math.max(r[0], b), r[1]]]; })).filter(function (r) { return r[1] > r[0]; });
+    });
+    return runs.length > 0;
   }
 
   function laid(hull, masts) {
@@ -101,8 +114,8 @@
         if (high === low) return;
         var L = decks[low], H = decks[high], mid = (Math.max(L[0][0], H[0][0]) + Math.min(L[L.length - 1][0], H[H.length - 1][0])) / 2;
         if (!(at(H, mid) > at(L, mid) + 1) || words.some(function (w) { return w !== low && w !== high && decks[w][0][0] < mid && decks[w][decks[w].length - 1][0] > mid && at(decks[w], mid) > at(L, mid) + 0.5 && at(decks[w], mid) < at(H, mid) - 0.5; })) return;
-        openUnder(L, H, walls, ends).forEach(function (run) {
-          if (low !== "upper") return; // her lower deck is not seen from without
+        openUnder(L, H, walls).forEach(function (run) {
+          if (!seen(decks, low)) return; // a deck all covered is not seen from without
           var first = faces.length;
           // the open end carried past a mast that comes up through it there
           [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
@@ -154,7 +167,7 @@
     masts.forEach(function (m) {
       words.forEach(function (w) {
         var D = decks[w], x = m.x(at(D, m.x(0))), z = at(D, x);
-        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] - NEAR_END_M - 1 || x > D[D.length - 1][0] + NEAR_END_M + m.r) return;
+        if (!seen(decks, w) || z < m.low - 0.3 || z > m.high || x < D[0][0] - NEAR_END_M - 1 || x > D[D.length - 1][0] + NEAR_END_M + m.r) return;
         for (var i = 0; i < 10; i++) {
           var p = (Math.PI * i) / 5, q = (Math.PI * (i + 1)) / 5, n = (p + q) / 2, foot = m.r + COAT_WIDE_M, top = m.r + 0.015, hx = m.x(z + COAT_HIGH_M);
           face([[x + foot * Math.cos(p), foot * Math.sin(p), z], [x + foot * Math.cos(q), foot * Math.sin(q), z], [hx + top * Math.cos(q), top * Math.sin(q), z + COAT_HIGH_M], [hx + top * Math.cos(p), top * Math.sin(p), z + COAT_HIGH_M]], [0.92 * Math.cos(n), 0.92 * Math.sin(n), 0.39], "coat");
@@ -171,15 +184,15 @@
   /** Whether there is something true behind a port of the deck `word` at `x`: the open air, where no
    *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
   function trueBehind(hull, word, x, rooms) {
-    if (rooms && word === "upper" && x < rooms.shape.fore) return true;
-    var decks = hull.profile.decks_m, L = decks[word], rail = hull.profile.rail_m, over = [];
+    if (rooms && word === rooms.shape.on && x < rooms.shape.fore) return true;
+    var decks = hull.profile.decks_m, L = decks[word], over = [];
     if (!L) return false;
     Object.keys(decks).forEach(function (w) {
       var H = decks[w];
       if (w !== word && H[0][0] <= x && H[H.length - 1][0] >= x && at(H, x) > at(L, x) + 1) over.push(H);
     });
     return over.every(function (H) {
-      return word === "upper" && openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
+      return seen(decks, word) && openUnder(L, H, (hull.bulkheads_m || {})[word] || []).some(function (r) { return r[0] < x && x < r[1]; });
     });
   }
 
@@ -262,10 +275,16 @@
     return out;
   }
 
+  /** `figures` without the plain marks of her stern's lights and the boxes of her galleries, which are drawn
+   *  from her own shape (`Galleries`). */
+  function marked(figures) {
+    return figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
+  }
+
   /** Her captain's rooms taken into her skeleton `out`: their windows, and her walls up or down. */
   function fitted(out, inside, ports, rooms) {
     rooms.open = ports.holes.filter(function (h) { return Rooms.opensIn(rooms, h); });
-    out.figures = ports.figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
+    out.figures = marked(ports.figures);
     out.holes = ports.holes.concat(rooms.holes);
     out.holesKey += "|" + rooms.key;
     out.inside.key += "|" + rooms.key;
