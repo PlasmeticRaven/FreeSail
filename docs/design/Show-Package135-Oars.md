@@ -8,9 +8,8 @@ named. Four taste calls are yours, in part 2.*
 return. It runs on the game's clock. You see it on your own ship, in your boat and on every ship near
 enough for her sweeps to be counted. Nothing that moves a ship or a boat was touched.
 
-**GitHub's Linux run on this is red, and it needs a word from you or the ships session.** Every test passed.
-What failed is the step after them, your ten-second limit for a model's picture: the first picture from a
-ship's deck took 10.46 s. It is not this work that made it slow (part 5). I did not run it again.
+**Nothing is asked of you about GitHub's run.** All its tests passed but the time of a model's first picture, 10.46 s
+against ten; you had already ruled that the ten may have exceptions (V-g90), and the mended test comes in at the join.
 
 ## 1. Pictures
 
@@ -124,13 +123,14 @@ sweeps out. Only the first is near ten seconds: for it the painter starts its br
 | Here, the trunk, three times | 6.22, 5.48 and 5.98 s |
 | Here, this branch, turn about with it | 5.45, 4.84 and 5.36 s |
 
-So the first picture was at the limit on GitHub's machines before this came, and other branches will fail it
-too, now and then. The four pictures after it took 3.5 to 6.1 s there.
+The first picture was at the limit on GitHub's machines before this came. By the mended test
+(`claude/ships-rooms-glass`) it may take thirty seconds, and each after it ten; these times are within both.
+The four pictures after it took 3.5 to 6.1 s there.
 
 ## 6. What is left, or wrong
 
-- **GitHub's run is red** on the time of a model's first picture, as above. Whether that stands in the way of a
-  merge, and whether the first picture is to be made quicker, is not mine to say.
+- **GitHub's run stands as red** on the time of that first picture, by the test as it was. It was not run again: the
+  ships session has the mended test, and this branch takes it in when it joins.
 - **No men are drawn,** at the sweeps or in the boat. The brief has the men in a boat going with their oars,
   but the view draws no man in a boat today, so there was nobody to move.
 - **With the clock very fast the stroke is a flicker.** At 60 times, a sweep makes 16 strokes a second.
