@@ -15560,6 +15560,8 @@ class SendBoatScript(Script):
 
     def words(self) -> dict[str, Any]:
         back = "veered astern on her painter again" if self.towed else "hoisted in"
+        if self.ports is not None and getattr(self.ports.boat, "lost", None):
+            back = "is left there"  # her ship gone down meanwhile (carried fault 641)
         return {
             "boat": self.boat_name,
             "boat_cap": _cap(self.boat_name),

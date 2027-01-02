@@ -136,6 +136,59 @@ def stood_down_in_the_tick(hull: Any, station: str) -> None:
         give(hull, station)
 
 
+def given_before_the_look(hull: Any, station: str, why: str) -> None:
+    """The minute's keeping of the director's seats is about to look at a station of a hull
+    that is NOT the one followed (another ship's captain; the player's own ship while he is in
+    his launch). In play that hull's second is a part of the followed hull's and comes before
+    the look: a sample the station was given in this second was counted by it. A replay by
+    the acts gives a station's acts between two ticks, so the look came first, found the
+    budget unspent, and the seat "ended, its station released" a minute late where the play
+    said its budget was spent (carried fault 658). Here the replay gives the station's acts of
+    this second that came before the look: all but its release, which is the look's own.
+
+    ONLY IN A SECOND WHERE THE LOOK ITSELF STOOD THE STATION DOWN (`why`: the words of the
+    seat's budget spent, which the release then carries). A tick's number is on two kinds of
+    act: what the station was given IN the second, which the look counted, and what its door
+    sent AFTER the whole second, which the look never saw. Where the look stood the station
+    down, everything before that release in the record is of the first kind. In any other
+    second nothing is given here: an order its door sent between two ticks at a whole minute
+    was given before the look, and stood before lines it followed in the play (package 152's
+    scene and the officer's reader's, both on 261b5c7b2); and so was one sent by a station
+    that then stood down by its own word in the same reply."""
+    give = getattr(_IN_THE_TICK, "before", None)
+    if give is not None:
+        give(hull, station, why)
+
+
+# The word on an act made inside the World's second (carried fault 669; `_entry`)
+IN_THE_SECOND = "in_second"
+
+
+def second_of(world: Any) -> str:
+    """The hull whose second the World is inside now, by her id (`World.tick` says it while
+    it runs: the followed hull's, and within it each other hull's in her turn; not the hull
+    that is merely current, which the followed hull's second makes of another when it writes
+    into her); "" between two ticks."""
+    from freesail.world.hulls import world_of
+
+    d = getattr(world_of(world), "__dict__", {})
+    return str(d.get("_second_of") or "") if d.get("_in_a_second") else ""
+
+
+def hulls_second_ended(world: Any) -> None:
+    """The second of a hull that is NOT the one followed has ended, inside the followed hull's
+    (`World.tick`). In play what her stations were given in it (a turn opened: the officer
+    woken as his captain comes aboard) stands in the record before whatever the followed hull
+    writes later in that second (the launch's minute line). A replay by the acts gave a
+    station's acts between two ticks, after all of it (carried fault 669). Here the replay
+    gives her stations' acts of this second that say they were made inside it
+    (`IN_THE_SECOND`), where the play had them. Nothing in play, and nothing for a save of
+    before, whose acts do not say."""
+    give = getattr(_IN_THE_TICK, "ended", None)
+    if give is not None:
+        give(world)
+
+
 def hull_id_of(world: Any) -> str:
     """The hull a station acts on, by id: "" for the followed hull (the player's ship), so
     that every entry of hers reads as it did; another hull's id for a station on her
@@ -204,6 +257,14 @@ def _entry(world: Any, station: str, kind: str, payload: Any) -> None:
     hid = hull_id_of(world)
     if hid:
         entry["ship"] = hid
+    whose = second_of(world)
+    if whose:
+        # one word more (carried fault 669): the act was made INSIDE the World's second, and
+        # not by a door between two ticks; the word is the hull whose second it was (her own,
+        # or another's: a station is woken by what another hull does in hers). A tick's
+        # number is on both kinds, and only this says which; a save of before has no such
+        # word and is replayed as it was.
+        entry[IN_THE_SECOND] = whose
     world.station_acts.append(entry)
 
 
