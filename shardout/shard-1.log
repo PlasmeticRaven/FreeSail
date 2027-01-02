@@ -1,0 +1,754 @@
+bringing up nodes...
+bringing up nodes...
+
+F............................F.......................................... [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+....FFFF.FFFFFFFFF.F.FF............F.................................... [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+.x...................................................................... [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+___________________ test_the_sampled_sweep_is_the_known_list ___________________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+sampled = Audit(findings={'p-undated:nation': Finding(check='p', key='p-undated:nation', basis='mechanical', words="`nation` is ...1 June 1805): Britain at war with', 'cadiz 1814-07-01: The nations as she sailed (1 June 1805): Britain at war with']})
+
+    def test_the_sampled_sweep_is_the_known_list(sampled):
+        """The ratchet: every finding of the sampled sweep is in the known list, and every
+        listed finding but those only the full sweep makes is found, each within its ceiling.
+        A new finding fails here with its words: own it in the list or mend it; a finding
+        mended takes its entry out. The two roads agree on every whole-world day."""
+        known = A.load_known()
+        new = A.unlisted(sampled, known)
+>       assert not new, "findings the known list lacks:\n" + "\n".join(f.line() for f in new)
+E       AssertionError: findings the known list lacks:
+E         [c] c-unclassed:captains:service.batavian-republic.#.until: a key of the data that carries a year or a date and is in no row of the classing; 1792-1825; 1
+E         [c] c-unclassed:captains:service.france.#.until: a key of the data that carries a year or a date and is in no row of the classing; 1792-1825; 1
+E       assert not [Finding(check='c', key='c-unclassed:captains:service.batavian-republic.#.until', basis='mechanical', words='a key of ...(1796, 7, 1), datetime.date(1793, 5, 26), datetime.date(1808, 12, 5), datetime.date(1810, 12, 31)}, count=1, worst=[])]
+
+tests/test_range_audit.py:1283: AssertionError
+________________ test_the_full_sweep_is_the_known_list_exactly _________________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tree = Tree(nations=Nations(nations={'britain': Nation(id='britain', name='Britain', adjective='British', people='the English... object at 0x7f67623f6f50>, data=PosixPath('/home/user/FreeSail/data'), code=PosixPath('/home/user/FreeSail/freesail'))
+
+    def test_the_full_sweep_is_the_known_list_exactly(tree):
+        """The ratchet, whole: the full sweep's findings are the known list's, no more and no
+        fewer, each of the years listed and within its ceiling; the two roads agree on every
+        whole-world day."""
+        audit = A.run(full=True, tree=tree)
+        known = A.load_known()
+        new = A.unlisted(audit, known)
+>       assert not new, "findings the known list lacks:\n" + "\n".join(f.line() for f in new)
+E       AssertionError: findings the known list lacks:
+E         [c] c-unclassed:captains:service.batavian-republic.#.until: a key of the data that carries a year or a date and is in no row of the classing; 1792-1825; 1
+E         [c] c-unclassed:captains:service.france.#.until: a key of the data that carries a year or a date and is in no row of the classing; 1792-1825; 1
+E       assert not [Finding(check='c', key='c-unclassed:captains:service.batavian-republic.#.until', basis='mechanical', words='a key of ...794, 11, 6), datetime.date(1820, 10, 14), datetime.date(1809, 7, 25), datetime.date(1810, 12, 31)}, count=1, worst=[])]
+
+tests/test_range_audit.py:1494: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[augusta] ____________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'augusta'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'augusta'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 815.6608989736334
+E       assert 815.6608989736334 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[sciacca] ____________
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'sciacca'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'sciacca'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 814.6955475885477
+E       assert 814.6955475885477 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+_________ test_a_boat_pulling_for_the_quay_at_every_port[villefranche] _________
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'villefranche'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'villefranche'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 385.1916988297123
+E       assert 385.1916988297123 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+________ test_a_boat_pulling_for_the_quay_at_every_port[civita-vecchia] ________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'civita-vecchia'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'civita-vecchia'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 1200.8234023209618
+E       assert 1200.8234023209618 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+_________ test_a_boat_pulling_for_the_quay_at_every_port[la-rochelle] __________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'la-rochelle'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'la-rochelle'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+>           assert came_to == "beyond", came_to
+E           AssertionError: beach
+E           assert 'beach' == 'beyond'
+E             
+E             - beyond
+E             + beach
+
+tests/test_boat_to_the_quay.py:129: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[cagliari] ___________
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'cagliari'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'cagliari'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 2217.8009901461373
+E       assert 2217.8009901461373 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+____________ test_a_boat_pulling_for_the_quay_at_every_port[bougie] ____________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'bougie'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'bougie'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 1804.906691300795
+E       assert 1804.906691300795 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[funchal] ____________
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'funchal'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'funchal'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 442.38664133297334
+E       assert 442.38664133297334 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+____________ test_a_boat_pulling_for_the_quay_at_every_port[dover] _____________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'dover'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'dover'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 468.9342232132041
+E       assert 468.9342232132041 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[alghero] ____________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'alghero'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'alghero'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+>       assert came_to in ("quay", "beach"), came_to
+E       AssertionError: beyond
+E       assert 'beyond' in ('quay', 'beach')
+
+tests/test_boat_to_the_quay.py:135: AssertionError
+________ test_a_boat_pulling_for_the_quay_at_every_port[gulf-of-palmas] ________
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'gulf-of-palmas'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'gulf-of-palmas'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+>           assert came_to == "beyond", came_to
+E           AssertionError: quay
+E           assert 'quay' == 'beyond'
+E             
+E             - beyond
+E             + quay
+
+tests/test_boat_to_the_quay.py:129: AssertionError
+_________ test_a_boat_pulling_for_the_quay_at_every_port[pantelleria] __________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'pantelleria'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'pantelleria'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 324.7888485008667
+E       assert 324.7888485008667 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+__________ test_a_boat_pulling_for_the_quay_at_every_port[marseille] ___________
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'marseille'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'marseille'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 1014.7055144807649
+E       assert 1014.7055144807649 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[le-havre] ___________
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'le-havre'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'le-havre'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+>       assert came_to in ("quay", "beach"), came_to
+E       AssertionError: beyond
+E       assert 'beyond' in ('quay', 'beach')
+
+tests/test_boat_to_the_quay.py:135: AssertionError
+_________ test_a_boat_pulling_for_the_quay_at_every_port[san-fiorenzo] _________
+[gw1] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'san-fiorenzo'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'san-fiorenzo'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 281.9619160868384
+E       assert 281.9619160868384 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+________ test_a_boat_pulling_for_the_quay_at_every_port[porto-ferrajo] _________
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'porto-ferrajo'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'porto-ferrajo'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+            assert came_to == "beyond", came_to
+            told = [t for t in _said(boat, "boat.mark") if "lies beyond" in t][-1]
+            assert f"the landing at {port.name} lies beyond, bearing " in told, told
+            assert B._oars(boat).stroke == 0.0 and not B._oars(boat).pulling_for
+            return
+        # every other port: she has landed, at the quay or on the beach before the town
+        assert came_to in ("quay", "beach"), came_to
+        off = bearing_and_distance(boat.position, port.shore.position)[1]
+>       assert off <= (B.QUAY_M + 1.0 if came_to == "quay" else B.BEACH_NM * 1852.0), off
+E       AssertionError: 225.811104471875
+E       assert 225.811104471875 <= 201.0
+
+tests/test_boat_to_the_quay.py:137: AssertionError
+___________ test_a_boat_pulling_for_the_quay_at_every_port[mogador] ____________
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+pid = 'mogador'
+
+    @pytest.mark.parametrize("pid", PORTS)
+    def test_a_boat_pulling_for_the_quay_at_every_port(pid):
+>       _the_boat_pulls_for_the_quay(pid)
+
+tests/test_boat_to_the_quay.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pid = 'mogador'
+
+    def _the_boat_pulls_for_the_quay(pid):
+        w, ship, boat, came_to, port = _pulled_for_the_quay(pid, _anchorages()[pid])
+        if pid in NO_BOAT:
+            assert came_to == "no boat"
+            return
+        if pid in NOT_REACHED:
+            assert came_to == "not reached"
+            return
+        if pid in BEYOND:
+>           assert came_to == "beyond", came_to
+E           AssertionError: quay
+E           assert 'quay' == 'beyond'
+E             
+E             - beyond
+E             + quay
+
+tests/test_boat_to_the_quay.py:129: AssertionError
+xdist groups: 27 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 302
+============================= slowest 40 durations =============================
+1701.35s call     tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+681.85s call     tests/test_known_truths.py::test_truth_7b_94_a_directed_voyage_saved_replays_to_the_same_log@test_known_truths.py::directed_day
+577.36s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-25]
+574.12s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-20-38]
+536.89s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-12-heading]
+531.96s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12-heading]
+461.53s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-20-38]
+451.34s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-rules]
+385.02s call     tests/test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_shore
+371.74s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[31]
+354.43s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12]
+347.33s call     tests/test_nobody_commanding.py::test_truth_7_1128_she_goes_on_her_way_and_is_not_on_the_shore_in_a_day
+324.90s setup    tests/test_known_truths.py::test_truth_7b_90_the_quiet_passage_raises_no_gale_above_the_briefs_force@test_known_truths.py::directed_day
+236.05s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo
+222.66s call     tests/test_known_truths.py::test_truth_7_177_the_surgeon_returns_the_lightly_hurt_in_hours_and_days_and_not_the_badly
+218.65s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-lorient-an anchorage]
+210.40s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-lorient-ordinary]
+207.37s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-ordinary]
+191.72s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-an anchorage]
+164.89s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-rules]
+162.85s call     tests/test_health.py::test_foul_water_puts_men_on_the_sick_list_at_the_morning_report
+162.34s call     tests/test_known_truths.py::test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the_land
+156.97s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-ferrol-ordinary]
+152.51s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-rochefort-ordinary]
+151.00s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[transcript-an order his seat refuses]
+143.76s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-ordinary]
+142.94s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-false-colours-fake]
+137.74s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[three-decker-brest-ordinary]
+135.49s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-an anchorage]
+130.16s call     tests/test_known_truths.py::test_truth_7_498_the_business_carries_the_alfaques_salt_to_barcelona
+119.61s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n2]
+115.82s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-a station]
+112.44s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-ferrol-ordinary]
+109.19s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-rules]
+103.78s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_paused]
+100.07s call     tests/test_known_truths.py::test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads_back_unchanged
+94.42s call     tests/test_known_truths.py::test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth_shows_the_prizes
+91.87s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 working]
+91.80s call     tests/test_pinned_sky.py::test_a_game_begun_in_the_rain_has_none_of_it_nine_hours_on
+85.74s call     tests/test_range_audit.py::test_the_list_is_the_same_whatever_the_seed_draws@test_range_audit.py::sampled
+=========================== short test summary info ============================
+FAILED tests/test_range_audit.py::test_the_sampled_sweep_is_the_known_list@test_range_audit.py::sampled
+FAILED tests/test_range_audit.py::test_the_full_sweep_is_the_known_list_exactly@test_range_audit.py::sampled
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[augusta]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[sciacca]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[villefranche]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[civita-vecchia]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[la-rochelle]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[cagliari]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[bougie]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[funchal]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[dover]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[alghero]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[gulf-of-palmas]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[pantelleria]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[marseille]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[le-havre]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[san-fiorenzo]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[porto-ferrajo]
+FAILED tests/test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port[mogador]
+19 failed, 3812 passed, 1 xfailed in 5718.11s (1:35:18)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 7769 of 19195 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
