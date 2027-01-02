@@ -691,3 +691,19 @@ their rule says what this leaves. A man ashore whose ship is gone has no way off
 his own; a new command given him there is the director's `command:` and was not tried from
 the shore. The wind's own lines (a gust, a squall) are still written in her log, being the
 weather's.
+
+**The join with the trunk's fifteenth merge (587809b65; 2 January 2027), above piece (a).** By
+git nothing met: `agents/harness.py`, `core/replay.py`, `world/boats.py`, `world/dealings.py`,
+`world/movement.py`, `world/people.py` and `world/ships.py` were merged by it without a
+conflict. By hand, three things. (1) The ships session's `boats.gone_down` is called where
+`crews` said the same rule a second time in two lines (`_foundered_and_not_gone`,
+`_sank_while_followed_and_is_left`). (2) PIECE (a) MEETS THEIR BOAT: with him ashore her launch
+is away at the quay when she sinks; given up at the next minute, as (a) first had it, the boat
+never came back and was away for ever. Now she is not given up from the shore while her boat is
+away (`crews._left`): the launch pulls back to where she lay and finds none, by their rule
+("The launch found no Amazon: she has gone down. She pulled back, and lies at the quay at
+Falmouth."), and she goes the minute after. Between her sinking and that, her bells are struck
+still: said, and not mended. (3) `come aboard` from the quay is refused by their rule ("The
+Amazon has gone down: there is no ship to go aboard of."), which (a)'s list had left as
+theirs. The scene's tests hold all three. NOT LOOKED AT: which of her named men were in the
+boat and what the registry keeps of them once she is given up.

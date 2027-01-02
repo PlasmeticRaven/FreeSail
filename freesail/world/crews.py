@@ -794,8 +794,9 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
 def _sank_while_followed_and_is_left(world: Any, crew: Any) -> bool:
     """A hull that has foundered (and is not bilged where she lies: aground she is a wreck
     there still), is not the hull followed, AND HAS NOT THE PLAYER'S PERSON IN HER."""
-    extra = getattr(getattr(crew, "ship", None), "extra", None) or {}
-    if not extra.get("foundered") or extra.get("aground"):
+    from freesail.world.boats import gone_down  # (the ships session's one rule, fault 641)
+
+    if not gone_down(crew):
         return False
     return not getattr(crew, "is_followed", False) and not _he_is_in_her(world, crew)
 
@@ -845,8 +846,9 @@ def _foundered_and_not_gone(first: Any) -> bool:
 
     if first is None or gone(first):
         return False
-    extra = getattr(getattr(first, "ship", None), "extra", None) or {}
-    return bool(extra.get("foundered")) and not extra.get("aground")
+    from freesail.world.boats import gone_down  # (the ships session's one rule, fault 641)
+
+    return gone_down(first)
 
 
 def _left(world: World, first: Any) -> bool:
@@ -858,7 +860,14 @@ def _left(world: World, first: Any) -> bool:
     and what her second still does for the game is `World._second`'s to say."""
     if _he_is_in_her(world, first):
         return False
-    return not first.is_followed or _he_is_ashore(world)
+    if not first.is_followed:
+        return True
+    # (her boat away on the shore's errand comes back to where she lay first, and is a boat of
+    # no ship there with her men ashore, by the ships session's rule, `Dealings._boat_back`:
+    # given up before that, the men in her boat were discharged with the ship as if they had
+    # gone down in her)
+    boat = getattr(getattr(first, "dealings", None), "boat", None)
+    return _he_is_ashore(world) and not getattr(boat, "away", False)
 
 
 def _he_is_ashore(world: Any) -> bool:

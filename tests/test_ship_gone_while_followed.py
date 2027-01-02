@@ -9,8 +9,9 @@ he has left her and she goes (`crews._left`); the shared parts of her second run
 whole game runs in them (`World._second_of_a_ship_gone`), and nothing of her own.
 
 Her end is the game's own (`Water._founder`) at a tick, in the game and in each replay of it.
-What her boat away at the quay does, and `come aboard` from the quay, are the ships session's
-(carried fault 641) and are not asserted here.
+HER BOAT AWAY COMES BACK FIRST: the launch that landed him pulls back to where she lay and
+finds none (the ships session's rule, carried fault 641: "found no Amazon"), and she is given
+up the minute after; `come aboard` from the quay is refused by the same rule.
 """
 
 from __future__ import annotations
@@ -44,10 +45,12 @@ def _ashore_when_she_sinks(m):
 
 def _stands(w) -> dict:
     first, him = w.first_hull, players_person(w)
-    after = [e for e in first.log if e.tick > SUNK + 60]
+    back = [e.tick for e in first.log if e.kind == "boat.no_ship"]
+    after = [e for e in first.log if back and e.tick > back[0] + 60]
     return {
         "gone": gone(first),
         "followed": str(w.followed) == str(first.id),
+        "her boat found none": len(back),
         "hulls": sorted(w.hulls),
         "he is": (him.name, him.aboard, str(him.hull or ""), him.ashore_at) if him else None,
         "hers after": sorted({e.kind for e in after if e.kind in HERS}),
@@ -62,6 +65,7 @@ def test_she_goes_though_followed_and_nothing_of_her_own_is_done_after(monkeypat
     assert _stands(w) == {
         "gone": True,
         "followed": True,
+        "her boat found none": 1,
         "hulls": [str(first.id)],
         "he is": ("Captain Bowen", False, "", "quay"),
         "hers after": [],
@@ -70,6 +74,13 @@ def test_she_goes_though_followed_and_nothing_of_her_own_is_done_after(monkeypat
     }
     assert first.ship.extra["foundered"] == SUNK
     assert w.submit("the ship").text == "The ship: The Amazon has gone down."
+    (found,) = [e.text for e in first.log if e.kind == "boat.no_ship"]
+    assert found == (
+        "The launch found no Amazon: she has gone down. She pulled back, and lies at the quay "
+        "at Falmouth."
+    )
+    aboard = w.submit("come aboard")
+    assert aboard.kind == "order.rejected" and "The Amazon has gone down" in aboard.text
     people = w.submit("who is aboard").text
     assert people == "The people: Captain Bowen: ashore at Falmouth, on the quay."
     # the clock and the shore go on: he walks to the tavern, and is the player's person still
