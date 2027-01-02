@@ -731,3 +731,74 @@ def test_583_looking_away_from_a_second_ship_he_commands_does_not_give_her_up():
     w.run(180)
     assert str(fly.id) in w.hulls and players_person(w) is him
     assert him in list(w.registry.persons()) and str(him.hull) == str(fly.id)
+
+
+# -- player B on 85cfece85, weighed a must: the player is looking at another ship ALREADY when
+# the ship he is in founders, and she is not his first. Followed from elsewhere she has a parent,
+# her vessel was marked done as she sank, and she was given up with him in her. ----------------
+
+
+def _aboard_the_fly(command: bool):
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    assert w.submit("come alongside the Fly").kind == "boat.alongside"
+    him = players_person(w)
+    for _ in range(120):
+        w.run(30)
+        if str(him.hull) == str(fly.id):
+            break
+    assert str(him.hull) == str(fly.id)
+    if command:
+        assert w.submit("take command of her").kind == "ship.taken_up"
+    w.run(60)
+    return w, fly, him
+
+
+def _she_goes_down(w, hull) -> None:
+    from freesail.world.water import WaterState
+
+    with w.as_hull(hull):
+        hull.water._founder(WaterState(), w.clock.tick)  # (her end by the test's hand)
+
+
+@pytest.mark.parametrize("command", [True, False], ids=["his second command", "a ship he visits"])
+def test_583_looking_away_before_she_founders_does_not_give_up_the_ship_he_is_in(command):
+    """`follow Amazon` FIRST, then the Fly founders with him aboard her: she is kept and he is
+    in the registry, the player's person, through twenty minutes of it; `follow Fly` takes the
+    player back; he takes to a boat, and then she goes. The same whether he commands her or is
+    a visitor aboard her: the rule asks where his person is, and nothing else."""
+    w, fly, him = _aboard_the_fly(command)
+    fid, vessel = str(fly.id), w.hulls[str(fly.id)].__dict__["vessel"]
+    w.follow(w.first_hull.ship.name)
+    w.run(30)
+    _she_goes_down(w, w.hulls[fid])
+    for _ in range(7):
+        w.run(180)
+        assert fid in w.hulls and vessel in w.vessels.vessels
+        assert players_person(w) is him and him in list(w.registry.persons())
+        assert str(him.hull) == fid
+    w.follow("Fly")
+    assert str(w.followed) == fid
+    for words in ("go to the boat", "out oars", "give way"):
+        assert w.submit(words).kind != "order.rejected", words
+    w.run(240)
+    assert fid not in w.hulls and vessel.done and vessel not in w.vessels.vessels
+    assert players_person(w) is him and him in list(w.registry.persons())
+    assert B.is_boat(w.own) and str(him.hull) == str(w.own.id)
+
+
+def test_583_a_ship_foundered_with_nobody_of_the_players_in_her_goes_as_before():
+    """The same branch, and the player's person NOT in her: the Fly, given him and not yet
+    boarded, founders while the Amazon is followed. She is out of the world at the next look
+    of the sea's, her vessel done and off the list, as before this."""
+    from tests.test_ship_changed import fly_given_at_falmouth
+
+    w, fly = fly_given_at_falmouth()
+    him, fid = players_person(w), str(fly.id)
+    vessel = w.hulls[fid].__dict__["vessel"]
+    _she_goes_down(w, w.hulls[fid])
+    w.run(180)
+    assert fid not in w.hulls and vessel.done and vessel not in w.vessels.vessels
+    assert players_person(w) is him and str(him.hull) == str(w.first_hull.id)
