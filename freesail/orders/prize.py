@@ -203,17 +203,20 @@ def sail_words(verb: str, words: str) -> str:
 
 
 def _boat_ready(world: Any, mark: Any = None) -> None:
-    """Her boat to hand for what crosses to the `mark`, and a sea she can live in
+    """A boat of hers to hand for what crosses to the `mark`, and a sea it can live in
     (`boats.refuse_the_sea`, as every boat put on the water is asked); nothing is asked of the
-    sea where the two lie grappled, for her people step over the rail."""
-    from freesail.world.boats import refuse_the_sea
+    sea where the two lie grappled, for her people step over the rail. One boat lost is that boat
+    and no other (carried fault 682): she wants one only when none is left."""
+    from freesail.world.boats import boats_she_has, mark_lost, refuse_the_sea
 
     dealings = getattr(world, "dealings", None)
     boat = getattr(dealings, "boat", None)
     if boat is None:
         return
     if getattr(boat, "lost", None):
-        raise OrderError("The boat is lost; nothing crosses to her without one.")
+        mark_lost(world.ship, boat)
+        if not boats_she_has(world.ship):
+            raise OrderError("The boat is lost; nothing crosses to her without one.")
     if getattr(boat, "away", False):
         name = str(getattr(boat, "boat_name", "the boat") or "the boat")
         raise OrderError(f"{name[:1].upper()}{name[1:]} is away; wait for her.")

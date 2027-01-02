@@ -35,6 +35,7 @@ __all__ = [
     "ClearForActionScript",
     "HeaveMarkScript",
     "MakeSignalScript",
+    "SecureFromActionScript",
     "SecureGunsScript",
 ]
 
@@ -63,6 +64,33 @@ def _quarters(ship: Ship) -> Any:
     return quarters_of(ship)
 
 
+# What clearing for action does to her, in its order (`ClearForActionScript`)
+CLEARED_PARTS = ("bulkheads", "galley", "decks", "boats")
+
+
+def parts_cleared(ship: Ship) -> list[str]:
+    """The parts of her that stand cleared for action now: all of them in a ship that is cleared,
+    some where the clearing or the undoing of it was left off in the middle, or none."""
+    extra = getattr(ship, "extra", None) or {}
+    some = extra.get("cleared_parts")
+    if some is not None:
+        return [p for p in CLEARED_PARTS if p in some]
+    return list(CLEARED_PARTS) if extra.get("cleared") else []
+
+
+def _now_cleared(ship: Ship, parts: list[str]) -> None:
+    """Those parts stand cleared, and no others. She is `cleared` once all are, till none is."""
+    if len(parts) == len(CLEARED_PARTS):
+        ship.extra["cleared"] = True
+    if not parts:
+        ship.extra.pop("cleared", None)
+        ship.extra.pop("cleared_boat", None)
+    if 0 < len(parts) < len(CLEARED_PARTS):
+        ship.extra["cleared_parts"] = parts
+    else:
+        ship.extra.pop("cleared_parts", None)
+
+
 class _QuartersScript(PhasedScript):
     """The common ground: the quarters, the guns, and the beat as a phase."""
 
@@ -83,6 +111,33 @@ class _QuartersScript(PhasedScript):
 
     def _guns(self) -> list[Any]:
         return list(getattr(self.ship, "guns", {}).values())
+
+    def _guns_secured(self) -> None:
+        """Every gun housed and its fire held, and the company back under the watch bill."""
+        for g in self._guns():
+            g.cast_loose = False
+            g.run_out = False
+            g.primed = False
+        battery = self.ship.extra.get("battery")
+        if battery is not None:
+            from freesail.combat.guns import FireMode
+
+            battery.mode = FireMode.HOLD
+            battery.word = None
+            battery.held_by_order = ""  # secured, not held: a later engage opens fire
+            battery.single = []
+            # practice and resupply: the dumb show ends with the guns secured, and a mark
+            # for practice is given up with them (a sail engaged is kept, as it was)
+            if battery.exercise:
+                battery.end_exercise()
+            from freesail.combat.marks import is_mark
+
+            if is_mark(battery.target):
+                battery.target = None
+                battery.target_words = ""
+        q = _quarters(self.ship)
+        if q is not None and q.at_quarters:
+            q.stand_down()
 
     def _turn_up(self) -> None:
         """All hands turned up by the drum, as by the captain's own call (the runner does
@@ -107,7 +162,7 @@ class ClearForActionScript(_QuartersScript):
     own."""
 
     DEFAULTS = {"quarters": 90.0}
-    SHARES = {"bulkheads": 0.35, "galley": 0.1, "decks": 0.35, "boats": 0.2}
+    SHARES = {"bulkheads": 0.35, "galley": 0.1, "decks": 0.35, "boats": 0.2}  # `CLEARED_PARTS`
 
     def check(self, words: dict[str, Any]) -> str | None:
         if self.ship.extra.get("cleared") and (_quarters(self.ship) or None) is not None:
@@ -126,10 +181,14 @@ class ClearForActionScript(_QuartersScript):
         return super().phase_s(name)
 
     def begin(self, words: dict[str, Any]) -> None:
-        phases = [] if self.ship.extra.get("cleared") else ["bulkheads", "galley", "decks", "boats"]
-        self.start_phases([*phases, "quarters"])
+        if self.params.get("left_off"):
+            self.note("Securing from action is left off; what was put back is cleared again.")
+        done = parts_cleared(self.ship)
+        self.start_phases([*(p for p in CLEARED_PARTS if p not in done), "quarters"])
 
     def end_phase(self, name: str) -> None:
+        if name in CLEARED_PARTS:
+            _now_cleared(self.ship, [*parts_cleared(self.ship), name])
         if name == "bulkheads":
             self.note("The bulkheads are down and the cabin furniture struck below.")
         elif name == "galley":
@@ -139,8 +198,10 @@ class ClearForActionScript(_QuartersScript):
         elif name == "boats":
             from freesail.world.boats import clearing_tows
 
-            self.ship.extra["cleared"] = True
-            self.note(_boats_cleared_words(self.ship, clearing_tows(self.ship)))
+            hoisted = clearing_tows(self.ship)
+            if hoisted == "towed":
+                self.ship.extra["cleared_boat"] = True  # hers to hoist in again after the action
+            self.note(_boats_cleared_words(self.ship, hoisted))
         elif name == "quarters":
             self._beat()
 
@@ -175,9 +236,8 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
     if getattr(spec, "oars", None) is not None:
         return "The boat is clear."  # a boat's own clearing: she carries no boats of her own
     boats = list(getattr(spec, "boats", None) or [])
-    lost = _lost_boat(ship)
-    if lost is not None:
-        boats = [b for b in boats if b.id != lost.id]
+    lost = _lost_boats(ship)
+    boats = [b for b in boats if b not in lost]
     said: list[str] = []
     if hoisted in _CLEARING_TOW_WORDS:
         from freesail.world.boats import errands_boat
@@ -205,8 +265,8 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
             if len(towed) == 1
             else "the boats towing astern on their painters"
         )
-    if lost is not None:
-        said.append(f"{lost.name} lost")
+    if lost:
+        said.append(f"{_names(lost)} lost")
     if not said:
         return "The ship is clear."
     head = "; ".join(said)
@@ -218,9 +278,8 @@ def _boats_all_astern(ship: Ship) -> bool:
     time, the owner's B-1) and none is on the booms: then clearing for action has no boat to
     secure. A ship with a boat on the booms, or with none, clears as she always did."""
     boats = list(getattr(getattr(ship, "spec", None), "boats", None) or [])
-    lost = _lost_boat(ship) if boats else None
-    if lost is not None:
-        boats = [b for b in boats if b.id != lost.id]
+    lost = _lost_boats(ship)
+    boats = [b for b in boats if b not in lost]
     return bool(boats) and all(getattr(b, "towed", False) for b in boats)
 
 
@@ -229,17 +288,15 @@ def _names(boats: list[Any]) -> str:
     return " and ".join(b.name for b in boats)
 
 
-def _lost_boat(ship: Ship) -> Any:
-    """Her boat lost, her file's entry for it, or None (package 90, the lead's nudge 77, item 1:
-    the ship's `BoatState.lost`, through the World her standing runtime holds)."""
-    from freesail.evolutions.scripts import _world_of
+def _lost_boats(ship: Ship) -> list[Any]:
+    """Her boats lost, her file's entries for them (package 90, the lead's nudge 77, item 1;
+    `world.boats.lost_boats`)."""
+    from freesail.world.boats import lost_boats
 
-    if not isinstance(getattr(ship, "extra", None), dict):
-        return None  # a ship alone, with no World about her (truth 7-786's)
-    dealings = getattr(_world_of(ship), "dealings", None)
-    if dealings is None or not dealings.boat.lost:
-        return None
-    return dealings.boat_spec()
+    lost = lost_boats(ship)
+    if not lost:
+        return []
+    return [b for b in getattr(getattr(ship, "spec", None), "boats", None) or [] if b.id in lost]
 
 
 def _crews_present_share(ship: Ship) -> float:
@@ -310,34 +367,104 @@ class SecureGunsScript(_QuartersScript):
         self.start_phases(["secure"])
 
     def end_phase(self, name: str) -> None:
-        for g in self._guns():
-            g.cast_loose = False
-            g.run_out = False
-            g.primed = False
-        battery = self.ship.extra.get("battery")
-        if battery is not None:
-            from freesail.combat.guns import FireMode
-
-            battery.mode = FireMode.HOLD
-            battery.word = None
-            battery.held_by_order = ""  # secured, not held: a later engage opens fire
-            battery.single = []
-            # practice and resupply: the dumb show ends with the guns secured, and a mark
-            # for practice is given up with them (a sail engaged is kept, as it was)
-            if battery.exercise:
-                battery.end_exercise()
-            from freesail.combat.marks import is_mark
-
-            if is_mark(battery.target):
-                battery.target = None
-                battery.target_words = ""
-        q = _quarters(self.ship)
-        if q is not None and q.at_quarters:
-            q.stand_down()
+        self._guns_secured()
 
     def words(self) -> dict[str, Any]:
         loaded = sum(1 for g in self._guns() if g.loaded)
         return {"loaded": loaded}
+
+
+class SecureFromActionScript(_QuartersScript):
+    """Secure from action: all that `ClearForActionScript` did, undone (the owner's V-g96). Phases:
+    `guns`, where a gun is cast loose or the hands are at quarters, with nobody left the mark; then
+    what was cleared and is not yet put back: `boats` (the boat that the clearing hoisted out, left
+    astern where she cannot be hoisted in now), `decks`, `galley`, `bulkheads`. Left off in the
+    middle, what is put back stays so (`parts_cleared`): to clear again has that to do, and to
+    secure again the rest. So with a clearing left off for it. It is the carpenter's, the cook's and
+    the day men's work: it holds neither the ship nor her guns, and she is tacked, hove to or
+    anchored meanwhile (the play reader's must on 891eb7bc5: each waited for its end); and it is
+    left off where her guns are wanted (`Runner.leave_off_securing`)."""
+
+    DEFAULTS = {"guns": 120.0, "boats": 360.0}
+    holds_subject = False
+
+    def _in_the_guns(self) -> bool:
+        q = _quarters(self.ship)
+        return bool(q is not None and q.at_quarters) or any(g.cast_loose for g in self._guns())
+
+    def check(self, words: dict[str, Any]) -> str | None:
+        runner = self.ship.extra.get("evolutions")
+        if any(
+            i.evo.id == "secure_from_action" and i.script is not self
+            for i in getattr(runner, "instances", None) or []
+        ):
+            return "the hands are at it already"
+        if self.params.get("left_off"):
+            return None  # the clearing was left off for it, whatever there is to put back
+        if not parts_cleared(self.ship) and not self._in_the_guns():
+            return "she is not cleared for action, nor her hands at quarters"
+        return None
+
+    def phase_s(self, name: str) -> float:
+        if name == "guns":
+            return super().phase_s(name) / _crews_present_share(self.ship)
+        if name == "boats":
+            return super().phase_s(name) if self._boat_waits() == "" else 0.0
+        share = ClearForActionScript.SHARES[name] * clear_seconds(self.ship)
+        return self.timing_value(f"{name}_s", share)
+
+    def _boat_waits(self) -> str | None:
+        """Why the boat that the clearing hoisted out cannot be hoisted in now, "" where she can;
+        None where there is none (never hoisted out by it, or aboard, lost or away since)."""
+        from freesail.evolutions.scripts import _world_of
+        from freesail.world.boats import errands_boat, hoist_in_refused, placed_already
+
+        world, boat = _world_of(self.ship), errands_boat(self.ship)
+        dealings = getattr(world, "dealings", None)
+        if not self.ship.extra.get("cleared_boat") or boat is None or dealings is None:
+            return None
+        if not placed_already(self.ship, dealings, towed=True):
+            return None
+        return hoist_in_refused(world, self.ship, dealings)
+
+    def begin(self, words: dict[str, Any]) -> None:
+        if self.params.get("left_off"):
+            self.note("Clearing for action is left off.")
+        left = reversed(parts_cleared(self.ship))
+        self.start_phases([*(["guns"] if self._in_the_guns() else []), *left])
+
+    def end_phase(self, name: str) -> None:
+        if name == "guns":
+            from freesail.combat.action import give_up_the_mark
+            from freesail.combat.guns import battery_of
+
+            self._guns_secured()
+            battery = battery_of(self.ship)
+            if battery is not None:
+                give_up_the_mark(self.ship, battery)
+                battery.engaged = None
+            self.note("The guns are secured, and the hands from quarters.")
+            return
+        if name == "boats":
+            from freesail.world.boats import errands_boat, take_aboard
+
+            waits = self._boat_waits()
+            if waits is not None:
+                boat = errands_boat(self.ship).name
+                boat = f"{boat[:1].upper()}{boat[1:]}"
+                if waits:
+                    self.note(f"{boat} is left towing astern: {waits}.")
+                else:
+                    take_aboard(self.ship)
+                    self.note(f"{boat} hoisted in and griped on the booms.")
+            self.ship.extra.pop("cleared_boat", None)  # aboard, or the deck's to hoist in later
+        elif name == "decks":
+            self.note("The decks dried down; the match tubs and the shot garlands struck below.")
+        elif name == "galley":
+            self.note("The galley fire is lit.")
+        elif name == "bulkheads":
+            self.note("The bulkheads are up, and the cabin furniture in its place.")
+        _now_cleared(self.ship, [p for p in parts_cleared(self.ship) if p != name])
 
 
 class MakeSignalScript(PhasedScript):
@@ -475,6 +602,7 @@ ACTION_SCRIPTS: dict[str, type[PhasedScript]] = {
     "clear_for_action": ClearForActionScript,
     "cast_loose_guns": CastLooseScript,
     "secure_guns": SecureGunsScript,
+    "secure_from_action": SecureFromActionScript,
     "make_signal": MakeSignalScript,
     "answer_private_signal": AnswerPrivateScript,
     "heave_mark": HeaveMarkScript,

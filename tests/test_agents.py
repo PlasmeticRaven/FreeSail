@@ -1934,7 +1934,7 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     # (answer_private_signal.yaml; 115 before it)
     # ... and package 90's ship's sweeps got out and laid in (A7: out_sweeps.yaml, in_sweeps.yaml;
     # 116 before them)
-    assert "118 evolutions; the list about" in contents
+    assert "119 evolutions; the list about" in contents
     # the ship's papers are a topic beside the ship (package 35), listed with their handles;
     # practice and resupply (package 86's fold-in): the gunner's account the eleventh (10
     # before it; 73 added none)
