@@ -618,6 +618,8 @@ SHIP_WORK_WORDS = {
     "heave_mark": ("heave a mark", "heaving a mark"),  # file
     "heave_short": ("heave short", "heaving short"),
     "heave_to": ("heave to", "heaving to"),
+    # package 90, A7: a ship's own sweeps
+    "in_sweeps": ("lay the sweeps in", "laying the sweeps in"),  # file
     "jury_mast": ("rig a jury mast", "rigging a jury mast"),  # file
     "lay_out_kedge": ("lay out the kedge", "laying out the kedge"),  # file
     "let_go_anchor": ("let go the anchor", "letting go the anchor"),  # file
@@ -627,6 +629,7 @@ SHIP_WORK_WORDS = {
     # package 136: the reply to the private signal, its own work (the signal hands, at once)
     "answer_private_signal": ("answer the private signal", "answering the private signal"),  # file
     "moor": ("moor", "mooring"),
+    "out_sweeps": ("get the sweeps out", "getting the sweeps out"),  # file
     "plug_shot_hole": ("plug the shot holes", "plugging the shot holes"),  # file
     # package 115 D's, joined at the merge: named by its verb's own words
     "relieving_tackles": ("rig the relieving tackles", "rigging the relieving tackles"),
@@ -634,6 +637,7 @@ SHIP_WORK_WORDS = {
     "repair_wheel": ("repair the wheel", "repairing the wheel"),
     "rig_preventers": ("rig preventers", "rigging preventers"),
     "scud": ("scud", "scudding"),
+    "secure_from_action": ("secure from action", "securing from action"),  # file
     "secure_guns": ("secure the guns", "securing the guns"),  # file
     "send_boat": ("send the boat", "sending the boat"),  # file
     "send_down_topgallant_masts": ("send down topgallant masts", "sending down topgallant masts"),
@@ -656,8 +660,9 @@ SHIP_WORK_WORDS = {
     "weigh_anchor": ("weigh anchor", "weighing anchor"),
 }
 # those marked "file": 24, then 26 with package 90's boat's two works, then 27 with package 136's
-# reply to the private signal
-SHIP_WORK_FILES = 27
+# reply to the private signal, then 29 with a ship's sweeps got out and laid in (package 90, A7),
+# then 30 with the order that undoes clearing for action (680)
+SHIP_WORK_FILES = 30
 # A part's work whose verb is no name of it (the whole-change review of 80e703c7, sailing-5, and
 # the last list's 9): the words before the part's name in both forms, on the part named; the
 # clearing of a wreck by its own words (the review of 0dcdb8cf, F4: with none of its own it was
@@ -911,7 +916,7 @@ def standing_worlds(tmp_path_factory):
     w.submit("let go the anchor")
     w.run(600)
     out = {"brig": replay.write_checkpoint(w, d / "brig.checkpoint")}
-    for key, stem in (("bilander", "bilander"), ("74", "seventy-four")):
+    for key, stem in (("bilander", "bilander"), ("74", "seventy-four"), ("xebec", "xebec")):
         out[key] = replay.write_checkpoint(
             make_world(7, f"data/ships/{stem}.yaml", Scenario()), d / f"{key}.checkpoint"
         )
@@ -1115,6 +1120,16 @@ STANDS = {
         "the yard's.",
         "hoists in a boat lost",
     ),
+    # package 90, A7: a wind got up, and she sails faster than she can be pulled, while her sweeps'
+    # getting out lies held
+    ("out_sweeps", "she sails faster than sweeps"): (
+        "xebec",
+        None,
+        _nothing,
+        lambda w: setattr(w.ship.dyn, "u", 3.0),
+        "Could not get the sweeps out: she has more way on her than sweeps can give her.",
+        "runs them out",
+    ),
 }
 # The scripts a post can hold whose beginning nothing in the world makes false while they lie held:
 # their `Script.standing` is the base's None, and why.
@@ -1127,6 +1142,8 @@ NOTHING_STANDS = {
     "holes the world adds are more work, not less",
     # package 115 D's, joined at the merge
     "repair_wheel": "the wheel is made good by this work alone; held, it is still shot away",
+    "secure_from_action": "what stands cleared is put back by this work alone, and the clearing "
+    "leaves it off; its boat is asked for as she is to be hoisted in",
     "secure_guns": "its own going secures the guns; none is cast loose but by work at quarters",
     "send_boat": "it reads a port and a boat, which nothing takes away; it holds the boat",
     "serve_small_arms": "the arms are served out by this work alone, which holds them",
@@ -1185,7 +1202,8 @@ def test_every_script_a_post_can_hold_states_what_must_still_be_true_or_why_noth
     adds the relieving tackles to those that state it (the wheel repaired while they lie held;
     before, named with a reason) and the wheel's repair to those named with a reason. Package 90's
     boat adds her two works to those that state it (`veer the boat astern`, `hoist in the boat`:
-    the boat stove or lost while they lie held)."""
+    the boat stove or lost while they lie held), and a ship's sweeps one (`out sweeps`: she gathers
+    more way than sweeps can give)."""
     from freesail.evolutions.scripts import Script
 
     can = _scripts_a_post_can_hold()
@@ -1271,6 +1289,8 @@ def _effect(world, eid: str, sid: str | None):
         return [(h.key, h.breaks_out) for h in _locker(world).made]
     if eid == "relieving_tackles":
         return sorted(k for k in ship.extra if k.startswith("helm_"))
+    if eid == "out_sweeps":
+        return ship.extra["sweeps"].out if "sweeps" in ship.extra else False
     if eid in ("veer_boat_astern", "hoist_in_boat"):
         return B.errands_boat(ship).towed  # her place: in tow or on the booms
     sail = ship.sails[sid]

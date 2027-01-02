@@ -578,6 +578,16 @@ class Message:
     thing: str = ""
 
 
+def _ship_is_no_more(hulls: dict[str, Any], home: Any) -> bool:
+    """Whether a man's own ship is not among the hulls, or is the game's first hull gone from
+    the sea and kept (`hulls.gone`): one of hers rescued aboard another had his move never
+    finished, "on his way already" for good (carried fault 508's trap, for the first hull)."""
+    from freesail.world.hulls import gone
+
+    hull = hulls.get(str(home or ""))
+    return hull is None or gone(hull)
+
+
 def _unused(wanted: str, taken: set[str]) -> str:
     """`wanted`, or it with a count after it, so that it is no id of `taken`."""
     out, n = wanted, 2
@@ -894,37 +904,76 @@ class People:
         those in her come aboard there, said to that deck with what became of their ship. Who
         commands a boat of a ship that is gone is the owner's first check, and not built here;
         a boat of hers away to the shore, or to a ship gone too: one line, not built."""
-        from freesail.world.movement import hull_of, put_aboard
+        from freesail.world.boats import gone_down
+        from freesail.world.movement import boat_without_her_ship, hull_of, put_aboard
 
         world = self.world
         state = getattr(getattr(world, "dealings", None), "boat", None)
+        if state is not None and state.away and state.hull:
+            # manned and away as a hull of her own: she is a boat of no ship from here, and
+            # whoever is senior in her has her (carried fault 584)
+            name = str(getattr(getattr(world, "ship", None), "name", "") or "ship")
+            extra = getattr(getattr(world, "ship", None), "extra", None) or {}
+            boat_without_her_ship(world, world, name, bool(extra.get("foundered")))
+            return
         if state is None or not state.away or state.errand != "to_ship":
             return
         target = hull_of(world, state.to_hull)
+        # whoever her boat has, hers or another ship's man carried in her (player A's should
+        # at 7db3ffae2: our lieutenant in her boat stayed "in the boat" for good while her
+        # gunner beside him came aboard): by the boat's own list, his id and his ship
+        aboard = set(state.each("people"))
         in_her = [
             p
-            for p in self.people
-            if p.home == self.hull_id
-            and p.hull is None
+            for p in self.registry.persons()
+            if p.hull is None
             and p.where == "boat"
             and not getattr(p, "dead", False)
+            and (
+                (p.id, str(p.home)) in aboard or ((p.id, None) in aboard and p.home == self.hull_id)
+            )
         ]
-        if target is None or str(target.id) == self.hull_id or not in_her:
+        # THE HANDS IN HER, the same (player A's should on (6) and (7) together: twelve hands
+        # on loan to us in her boat vanished without a line where named people came aboard):
+        # into that ship's watches, each carrying whose books he is on (`Sailor.books`: the
+        # lost ship's, or the ship's they were going home to)
+        from freesail.world.musters import join, keep_books
+
+        men = list(getattr(state, "hands", ()) or ())
+        ours = target is not None and str(target.id) == self.hull_id
+        if target is None or ours or gone_down(target) or not (in_her or men):
             return
         her = str(getattr(getattr(world, "ship", None), "name", "") or "the other ship")
         sank = bool((getattr(getattr(world, "ship", None), "extra", None) or {}).get("foundered"))
         for p in in_her:
             put_aboard(world, p, target, "quarterdeck", by=f"the {her}'s boat", said=False)
+        if men:
+            keep_books(men, self.hull_id)
+            join(target, men, came_from=self.hull_id)
+            state.hands = ()
         who = [f"{p.name}, {p.role}" if p.role else p.name for p in in_her]
-        names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
-        comes = "comes" if len(who) == 1 else "come"
+        came = ""
+        if who:
+            names = who[0] if len(who) == 1 else f"{', '.join(who[:-1])}, and {who[-1]}"
+            came = f"{names}, {'comes' if len(who) == 1 else 'come'} aboard"
+        if men:
+            from freesail.world.dealings import _count_words
+
+            n = _count_words(len(men), "hand")
+            verb = "comes" if len(men) == 1 else "come"
+            hands = f"{n} of hers {verb} into our watches, on her books"
+            came = f"{came}, and {hands}" if came else hands
         gone = "has gone down" if sank else "is gone from these waters"
         target.record(
             Severity.URGENT,
             "person.off_her_boat",
-            f"The {her}'s boat is alongside: {names}, {comes} aboard. The {her} {gone} "
-            "behind them.",
-            data={"ship": self.hull_id, "people": [p.id for p in in_her], "sank": sank},
+            f"The {her}'s boat is alongside: {came}. The {her} {gone} behind them.",
+            data={
+                "ship": self.hull_id,
+                "people": [p.id for p in in_her],
+                "hands": len(men),
+                "sank": sank,
+            },
         )
 
     def _others_in_her_at_her_end(self) -> list[Person]:
@@ -981,7 +1030,30 @@ class People:
                 text,
                 data={"ship": self.hull_id, "people": [p.id for p in theirs], "sank": sank},
             )
+        self._lent_hands_at_her_end(her, sank)
         return others
+
+    def _lent_hands_at_her_end(self, her: str, sank: bool) -> None:
+        """Another ship's HANDS in her watches when she ends (package 151, S-B; the lead's ruling
+        of 1 January 2027): they are that ship's people, named or not, and her deck is told of
+        them by their number: "Twenty of ours lent to the Juno are lost with her."."""
+        from freesail.world.dealings import _count_words
+        from freesail.world.movement import hull_of
+
+        mine = getattr(hull_of(self.world, self.hull_id), "dealings", None)
+        for lender in list(getattr(mine, "hands_of", None) or {}):
+            n = len(mine.hands_here_of(lender))
+            deck = hull_of(self.world, lender)
+            if not n or deck is None:
+                continue
+            fate = "lost with her" if sank else "gone in her, and no boat will fetch them"
+            verb = "is" if n == 1 else "are"
+            deck.record(
+                Severity.URGENT,
+                "company.lost" if sank else "company.gone",
+                f"{_count_words(n, '').capitalize()} of ours lent to the {her} {verb} {fate}.",
+                data={"ship": self.hull_id, "hands": n, "sank": sank},
+            )
 
     # -- building -------------------------------------------------------------------
 
@@ -1730,7 +1802,28 @@ class People:
             # whoever is aboard her and not of her company (package 151, step 1: a visitor who
             # held no station was in no list of his host's, and nobody could find him)
             out.append(f"{self.visitor_words(p)}: {place_words(p.where)}.")
+        out.extend(self._hands_of_others())
         return out
+
+    def _hands_of_others(self) -> list[str]:
+        """Another ship's HANDS in her watches, lent to her or taken off their ship (package
+        151, S-B): "Twenty hands of the Juno's are in her watches, on their own ship's books."
+        One line a ship; none where she has none."""
+        from freesail.world.dealings import _count_words
+        from freesail.world.movement import hull_of
+
+        dealings = getattr(hull_of(self.world, self.hull_id), "dealings", None)
+        lines = []
+        for theirs in getattr(dealings, "hands_of", None) or {}:
+            n = len(dealings.hands_here_of(theirs))
+            if n:
+                her = self._her_name(theirs)
+                verb = "is" if n == 1 else "are"
+                lines.append(
+                    f"{_count_words(n, 'hand').capitalize()} of {her}'s {verb} in her watches, "
+                    "on their own ship's books."
+                )
+        return lines
 
     def _a_boat(self) -> Any:
         """This hull where she is a ship's boat manned as a hull of her own; None for a ship."""
@@ -2168,7 +2261,7 @@ class People:
         # told he was sent for and never came, and every later word for him was refused as "on
         # his way already": the rescue of carried fault 508 left him where he stood
         hulls = getattr(self.world, "hulls", None) or {}
-        left = [p for p in self.visitors() if hulls and str(p.home or "") not in hulls]
+        left = [p for p in self.visitors() if hulls and _ship_is_no_more(hulls, p.home)]
         for p in [*self.people, *left]:
             if p.mirror is None and p.occupied_until is not None and now >= p.occupied_until:
                 was = p.occupied_with

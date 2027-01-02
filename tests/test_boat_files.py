@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from freesail.ship.loader import load_ship
+from freesail.ship.loader import load_ship, load_spec
 from tests.test_brains import world_at
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -226,32 +226,49 @@ def test_a_towing_boat_she_has_not_got_and_a_bearing_that_is_none_are_said():
 
 
 @pytest.mark.parametrize(
-    "order, said",
+    "order, goes",
     [
-        ("send the cutter ashore", "'go to the first cutter' takes the first cutter out manned."),
-        ("send the gig ashore", "She carries no gig."),
-        ("send the launch ashore", None),
-        ("send the boat ashore", None),
+        # the launch went for every one of them once and said so, for one boat stood for all
+        # (the owner, 5 December 2026); each has her hull since, and is usable as her own thing
+        # (the owner, 31 December 2026)
+        ("send the boat ashore", "the launch"),
+        ("send the launch ashore", "the launch"),
+        ("send the cutter ashore", "the first cutter"),
+        ("send the first cutter ashore", "the first cutter"),
+        ("send the second cutter ashore with the purser", "the second cutter"),
+        ("send the jolly boat to the quay", "the jolly boat"),
+        ("send the barge ashore for the prices", "the barge"),
+        ("send a pinnace ashore", "the pinnace"),
+        ("send the gig ashore", None),
+        ("send the long-boat ashore", None),
     ],
 )
-def test_an_errand_says_which_boat_goes_where_another_was_named(order, said):
-    """One boat stands for all in the script's errands (the owner, 5 December 2026); `send the
-    cutter ashore` sent the launch and did not say so."""
+def test_the_boat_an_errand_names_by_the_name_her_list_gives_is_the_one_that_goes(order, goes):
+    """Carried faults 631 and 664: `the boats` lists "the first cutter" and `go to the first cutter`
+    took her, and `send the first cutter ashore` was no order the ship understood. No boat goes in
+    another's place in silence: where the order names a boat she has not, it is refused."""
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
     w = at_anchor_in(CARRICK_ROAD)
-    began = len(w.log)
     told = w.submit(order)
-    lines = [e.text for e in list(w.log)[began:] if e.kind == "boat.stands"]
-    if told.kind == "order.rejected":
-        assert "gig" in order  # no form of the order has her name
+    if goes is None:
+        name = order.removeprefix("send the ").removesuffix(" ashore").replace("-", " ")
+        assert told.kind == "order.rejected"
+        assert f"She carries no {name}" in told.text.replace("-", " "), told.text
+        assert not w.dealings.boat.away
         return
-    want = (
-        []
-        if said is None
-        else [f"The launch goes: she stands for all her boats in an errand. {said}"]
-    )
-    assert lines == want
+    assert told.kind != "order.rejected", told.text
+    assert w.dealings.boat.away and w.dealings.boat.boat_name == goes
+
+
+def test_every_boat_of_every_ship_has_her_name_in_the_order():
+    from freesail.orders.vocabulary import load_vocabulary
+
+    forms = load_vocabulary().phrase_to_verb
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        for boat in load_spec(str(path)).boats or ():
+            form = f"send {boat.name.lower().replace('-', ' ')} ashore"
+            assert forms.get(form) == "send the boat", (path.name, form)
 
 
 @pytest.mark.parametrize("ship", CARRIERS)
@@ -294,13 +311,17 @@ def test_the_load_names_the_players_ship_and_no_other(where):
     boats = [b for s in (ship.ship, harpy.ship) for b in s.spec.boats]
     for b in boats:
         b.file = None
-    said = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
-    assert all(b.file for b in boats)
+    for s in (ship.ship, harpy.ship):
+        del s.__dict__["guns"]  # and as she was before ships carried guns (carried fault 625)
+    said = give_what_is_missing(w)
+    assert all(b.file for b in boats) and ship.ship.guns == harpy.ship.guns == {}
     if where == "an observer":
         assert said == []
         return
-    assert len(said) == 1 and f"every boat of the {ship.ship.name} can be now" in said[0], said
-    assert harpy.ship.name not in said[0]
+    guns, boats_said = said
+    assert guns.endswith(f"before ships carried guns: the {ship.ship.name} carries none.")
+    assert f"every boat of the {ship.ship.name} can be now" in boats_said, said
+    assert not any(harpy.ship.name in t for t in said)
 
 
 def test_the_load_says_which_of_her_boats_is_left_out():
@@ -313,3 +334,15 @@ def test_the_load_says_which_of_her_boats_is_left_out():
     last.length_ft += 1.0  # no boat of her file's today
     (said,) = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
     assert f"every boat of the {w.ship.name} but {last.name} can be now" in said, said
+
+
+def test_the_grammar_names_her_boats_once_and_not_every_form_with_each():
+    """GitHub on 664: 209 forms of one verb made the page a model reads a result longer."""
+    from freesail.orders.vocabulary import load_vocabulary
+
+    verb = load_vocabulary().verbs["send the boat"]
+    told = verb.other_forms()
+    assert "send the jolly boat ashore" in verb.synonyms and "send the boat ashore" in told
+    assert "send the jolly boat ashore" not in told
+    assert told.endswith("; and for 'the boat', her name: " + ", ".join(verb.boats) + ")")
+    assert all(told.count(name) == 1 for name in ("jolly boat", "pinnace", "gig")), told

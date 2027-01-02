@@ -409,18 +409,46 @@ def test_the_ten_minutes_are_begun_afresh_when_the_sea_gets_up_again():
 
 
 def test_the_boat_lost_is_named_and_not_the_one_asked_for():
-    """The launch swamped, `go to the jolly boat` said that the jolly boat was lost."""
+    """The launch swamped, `go to the jolly boat` said that the jolly boat was lost. Moved, old
+    beside new (carried fault 682): old, "The launch is lost: swamped on the ..., and one boat
+    stands for all of hers here: nobody mans the jolly boat"; new, the launch is lost, and the jolly
+    boat is hers and is manned."""
     w, ship = _falmouth()
     assert w.submit("go to the launch").kind == "person.aboard"
     _sea(w, "very heavy")
     w.run((B.LIVES_MIN + 1) * MIN)
     _sea(w, "moderate")
-    told = w.submit("go to the jolly boat")
-    assert told.kind == "order.rejected"
-    assert (
-        "The launch is lost: swamped on the" in told.text and "nobody mans the jolly" in told.text
-    )
-    assert "The jolly boat is lost" not in told.text
+    told = w.submit("go to the launch")
+    assert told.kind == "order.rejected" and "The launch is lost: swamped on the" in told.text
+    assert w.submit("go to the jolly boat").kind == "person.aboard"
+
+
+@pytest.mark.parametrize("when", ["before the order", "as he pulls for her"])
+def test_his_ship_gone_down_while_he_is_in_her_boat_is_told_by_her_name_and_hoists_no_boat(when):
+    """In the launch as his own ship foundered he read "A frigate has gone down", an enemy's line;
+    and `come alongside` hoisted the launch into her, where he had the command of her again and set
+    her topsails."""
+    w, ship = _falmouth()
+    w.submit("go to the boat")
+    boat = w.own
+    assert boat is not ship
+    w.run(MIN)
+    late = when != "before the order"
+    if late:
+        assert w.submit("come alongside").kind != "order.rejected"
+    ship.water.state.tons = 1.2 * ship.water.founder_t()
+    w.run(2 * MIN)
+    name = ship.ship.name.removeprefix("the ")
+    assert _said(w, "ship.gone_down") == [
+        f"The {name} has gone down; her people are in the water and her boats."
+    ]
+    assert not _said(w, "action.enemy_sunk")
+    lying = f"The {name} has gone down; lying on the oars where she was."
+    assert (lying in _said(w, "boat.mark")) == late
+    told = w.submit("come alongside")
+    assert told.kind == "order.rejected" and "there is no ship to come alongside of" in told.text
+    w.run(10 * MIN)
+    assert w.own is boat and ship.ship.extra["foundered"]
 
 
 @pytest.mark.parametrize("ship", ["afloat", "going down"])
@@ -458,3 +486,98 @@ def test_the_directors_boat_is_asked_of_the_sea_as_every_boat_is():
     said = w.world_order('person: "Mr Veale" goes aboard the Harpy by the boat').text
     assert "very heavy sea" in said and not w.own.dealings.boat.away, said
     assert harpy.dealings is not None
+
+
+def test_his_ship_sunk_in_the_road_while_he_is_ashore_takes_no_boat_in():
+    """Player B's second scene (nudge 1031): her launch, come back from landing him, was "alongside
+    from the shore and hoisted in" to a ship under the sea."""
+    from tests.test_ground import FRIGATE
+    from tests.test_ports import CARRICK_ROAD, at_anchor_in
+
+    w = at_anchor_in(CARRICK_ROAD, ship=FRIGATE)
+    w.submit("go ashore")
+    w.run(40 * MIN)
+    him, well = w.people.captain, w.own.water
+    assert him.where == "shore" and w.own.dealings.boat.away
+    well.state.tons = 1.2 * well.founder_t()
+    w.run(MIN)
+    refused = w.submit("return aboard")
+    assert refused.kind == "order.rejected" and "has gone down: there is no ship" in refused.text
+    w.run(60 * MIN)
+    (line,) = _said(w, "boat.no_ship")
+    assert line.startswith(
+        "The launch found no Amazon: she has gone down. She pulled back, and lies"
+    )
+    assert line.endswith("at the quay at Falmouth.")
+    assert not [e for e in w.log if "hoisted in" in e.text and e.tick > refused.tick]
+    assert him.where == "shore" and not him.aboard and w.own.dealings.boat.lost
+
+
+@pytest.mark.parametrize("who", ["the boat empty", "her lieutenant in the boat"])
+def test_her_boat_back_from_another_ship_finds_her_gone_and_goes_back_to_that_ship(who):
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    own, mate = w.own, w.world_order('person: make "Mr Veale", a gentleman, 30; comes aboard')
+    assert mate.kind != "order.rejected", mate.text
+    veale = next(p for p in w.people.people if p.name == "Mr Veale")
+    w.submit("send the boat to the Harpy with Mr Veale")
+    w.run(12 * MIN)
+    assert veale.hull == str(harpy.id)
+    if who != "the boat empty":
+        own.dealings.boat.people = [veale.id]
+        own.dealings.boat.people_of = (str(own.id),)
+        veale.hull, veale.where, veale.aboard = None, "boat", False
+    own.water.state.tons = 1.2 * own.water.founder_t()
+    w.run(40 * MIN)
+    (line,) = _said(own, "boat.no_ship")
+    assert line.endswith("She pulled back, and lies alongside the Harpy.")
+    assert veale.hull == str(harpy.id) and not _said(own, "boat.alongside")
+
+
+def _a_visitor_in_the_harpy():
+    """Our ship and the Harpy in company, our captain a visitor aboard the Harpy."""
+    w, harpy = _with_a_consort(sea=True)
+    ours = w.own
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.submit("send the boat to the Harpy with me")
+    for _ in range(25):
+        w.run(MIN)
+        if w.people.captain.hull == str(harpy.id):
+            break
+    assert w.people.captain.hull == str(harpy.id), w.people.captain.hull
+    return w, harpy, ours
+
+
+@pytest.mark.parametrize("when", ["before the order", "as the boat pulls"])
+def test_no_boat_takes_him_home_to_a_ship_under_the_sea(when):
+    """The play reader's second must on 712c8c940: a visitor in the Harpy as his own ship went down
+    was put aboard her under the sea by her own boat, and his orders were taken there."""
+    w, harpy, ours = _a_visitor_in_the_harpy()
+    well = ours.water
+    if when == "before the order":
+        well.state.tons = 1.2 * well.founder_t()
+        w.run(2 * MIN)
+        said = w.submit("come aboard")
+        assert said.kind == "order.rejected"
+        assert "your own ship, has gone down: there is no ship to go back to." in said.text
+    else:
+        assert w.submit("come aboard").kind != "order.rejected"
+        w.run(MIN)
+        well.state.tons = 1.2 * well.founder_t()
+    w.run(40 * MIN)
+    him = w.people.captain
+    assert him.hull != str(ours.id) and him.hull == str(harpy.id), (him.hull, him.where)
+
+
+def test_no_boat_is_sent_to_a_ship_that_has_gone_down_with_anybody():
+    w, harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.world_order('person: make "Mr Veale", a gentleman, 30; comes aboard')
+    w.submit("send the boat to the Harpy with Mr Veale")
+    w.run(MIN)
+    harpy.water.state.tons = 1.2 * harpy.water.founder_t()
+    w.run(40 * MIN)
+    veale = next(p for p in w.people.people if p.name == "Mr Veale")
+    assert veale.hull == str(w.own.id) and veale.aboard, (veale.hull, veale.where)
+    again = w.submit("send the boat to the Harpy with Mr Veale")
+    assert again.kind == "order.rejected", again.text

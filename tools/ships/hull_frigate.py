@@ -310,7 +310,10 @@ FORM = {
         "transom_hb_m": [3.21, 3.96],
         "round_up_m": 0.12,  # sourced: the wing transom's 0.40 ft
         "galleries_m": [[-23.99, -20.67, 2.62, 4.11]],  # sourced: the one tier, ZAZ2587 and ZAZ2559
-        "lights_m": [[3.22, 4.01, 5, 2.6]],  # judged: no stern elevation on the sheets (§5.6)
+        # judged, no sheet of hers showing her stern from astern: as high as her own gallery's
+        # lights (ZAZ2587, ZAZ2559), at the mean of the upper counter's round-up, and their number
+        # and breadth the Aigle's, a 36 drawn in 1798 (ZAZ2596; the owner's V-g92; §5.6)
+        "lights_m": [[3.14, 4.11, 5, 2.8]],
     },
     "head": "figure",  # judged: the knee is drawn blank; its reach is head_m's, sourced
 }
@@ -497,6 +500,79 @@ NOTES = {
 REPORT: list[str] = []
 
 
+# Her captain's rooms (package 135, the trial's step 4; `ship.schema.CABIN_KEYS`), off the web's
+# picture of her own plan of the upper deck, ZAZ2564, at 30 px to the metre by its ports (each
+# figure to 0.05 m), and of her inboard profile, ZAZ2561, at 24 px. They stand by the hull, in the
+# draught's own frame, and not by the file's ports, which are judged and stand some 1.8 m forward of
+# the sheet's: so the great cabin has its own length and its own breadth of her, and the rooms
+# before it are the longer for it (judgement).
+CABIN: dict[str, list[float]] = {
+    "wall": [-19.1],  # 3.72 m abaft the mizzen's centre on the sheet, which is at -15.38
+    "partition": [0.39],  # the coach to larboard of it, with the mizzen; the bed place to starboard
+    "doors": [1.58, 1.37],  # the same four pairs, two to a wall
+    "rudder_head": [-22.81, 0.57, 2.78],  # drawn in red over the deck's end (ZAZ2561)
+    # the quarter gallery's three lights and the finishing under it, both draughts (pages-zaz2587.md
+    # §5.6: 5.6 ft abaft AP to 2.7 ft before it; foot 10.0 ft aft, 9.6 fore; top 13.2; foot 5.7 ft)
+    "gallery_lights": [-23.62, -21.09, 3.05, 2.93, 4.02, 3],
+    "gallery_foot": [1.74],
+}
+CABIN_NOTE = (
+    "Her captain's rooms: the great cabin's wall, the coach and the bed place before it and their "
+    "doors (ZAZ2564, which names them; a pair of doors a side in each wall), the cover of the "
+    "rudder's head (ZAZ2561), and the quarter galleries' three lights and lower finishing "
+    "(ZAZ2587, ZAZ2559; docs/design/ships-design/pages-zaz2587.md §5.6). Read and cited, Crown "
+    "copyright; the places by her hull and not by the file's ports, which stand forward of the "
+    "sheet's (judgement). Drawn only."
+)
+
+
+# Her gunroom (the same step, part B; `ship.schema.GUNROOM_KEYS`), off the web's picture of her own
+# plan of the lower deck, ZAZ2563, which names every cabin on it, at 27.7 px to the metre, her main
+# mast's centre on it being at -2.87: in the draught's own frame, as her captain's rooms are.
+GUNROOM: dict[str, list[float]] = {
+    # the sheet draws no wall across here; the captain's pantry opens forward of this line, so that
+    # his steward has not to come through the gunroom (judgement)
+    "wall": [-8.92],
+    # larboard from aft the purser, the third lieutenant and the master; starboard the surgeon, the
+    # first and the second lieutenant
+    "cabins_aft": [-16.25, -10.83, 2.31, 2.92, 3],
+    # larboard the lieutenant of marines, starboard their captain. Before the wall, and not drawn,
+    # the captain's clerk, the boatswain, the gunner and the carpenter
+    "cabins_fore": [-10.83, -8.92, 3.12, 3.23, 1],
+    "bins": [-20.5, -17.6, 2.2],
+    "hatch": [-11.5, -10.37, 0.71],  # "Hatch to the Fishroom", a ladder through it (ZAZ2561)
+    "pantry": [-10.2, 1.03],
+    "tiller": [-16.09],  # off her inboard profile, ZAZ2561, which draws it under the beams
+}
+GUNROOM_NOTE = (
+    "Her gunroom on the lower deck: the officers' cabins along her side, four to a side of it, the "
+    "bread bins, the hatch to the fish room and the captain's pantry (ZAZ2563, which names them "
+    "all), and the tiller over its after end (ZAZ2561). Its fore wall is drawn on neither and is "
+    "judgement. Read and cited, Crown copyright. Drawn only."
+)
+# What stands under her forecastle (`ship.schema.GALLEY_KEYS`), off her own plan of the upper deck,
+# ZAZ2564, at the same scale, and her inboard profile, ZAZ2561, at 24.3 px to the metre. By her hull
+# again, and not by the file's fore mast, which stands 2.6 m abaft the sheet's
+# (docs/design/ships-design/pages-zaz2587.md §8): so it comes up between the stove and the fore
+# bitts.
+GALLEY: dict[str, list[float]] = {
+    "stove": [11.25, 13.01, 0.76, 1.39],
+    "funnel": [12.25],
+    "bitts_aft": [9.34, 10.21, 1.81, 1.0],
+    "bitts_fore": [14.85, 15.72, 1.54, 0.7],
+    "bowsprit_heel": [17.86],
+    "manger": [19.5, 19.87, 2.89],
+    # on no sheet of hers; before the stove and by its fire, clear of her guns and the bitts
+    # (judgement)
+    "sick_berth": [14.55, 15.5, 1.72, 0.98],
+}
+GALLEY_NOTE = (
+    "Under her forecastle: the stove and its funnel, the riding bitts, the bowsprit's heel and the "
+    "manger (ZAZ2564 and ZAZ2561; read and cited, Crown copyright); and the sick berth's screens, "
+    "on no sheet of hers, where there is room for them by the fire (judgement). Drawn only."
+)
+
+
 def sill(deck: str, x: float) -> float:
     """A port gun's height: the sill of its deck's triple at its own x (Build-Ships.md §5.3), for
     `frigate_armament`. A gun off every triple is refused, never placed between two."""
@@ -507,9 +583,25 @@ def sill(deck: str, x: float) -> float:
 
 
 def add_her_lines(hull: dict, notes: dict) -> None:
-    """Her profile, form and marks into her hull mapping, last of its keys, and their notes into
+    """Her walls, and her profile, form and marks last, into her hull mapping, and their notes into
     her hull notes; her drawn figures into `REPORT` and the generator's stderr. Nothing else of the
     hull changes (§5.0 principle 8)."""
+    # Her walls across (package 135, the frigate's trial), off her own plan of the upper deck,
+    # ZAZ2564, and her inboard profile, ZAZ2561: one before the captain's rooms, between her second
+    # and third ports from aft, 1.2 to 1.3 m before the mizzen's centre on both; none under the
+    # quarterdeck before it, and none under the forecastle. By the file's ports, which stand closer
+    # than the draught's: midway between her second's and her third's (judgement).
+    aft = sorted(x for x, _sill, _hb in PORTS["upper"])
+    hull["bulkheads_m"] = {"upper": [round((aft[1] + aft[2]) / 2, 2)]}
+    notes["bulkheads_m"] = (
+        "The wall across her before the captain's rooms, between her second and third ports from "
+        "aft (ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only."
+    )
+    # her captain's rooms (package 135, the trial's step 4)
+    hull["cabin_m"] = CABIN
+    notes["cabin_m"] = CABIN_NOTE
+    hull["gunroom_m"], notes["gunroom_m"] = GUNROOM, GUNROOM_NOTE
+    hull["galley_m"], notes["galley_m"] = GALLEY, GALLEY_NOTE
     hull["profile"] = g.hull_profile(
         RAIL,
         BREADTH,

@@ -50903,95 +50903,94 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
 
-## A ship weighed gathers way before her after sails are filled (carried fault 613, 1 January 2027)
+## Package 135, the frigate's trial, step 1: one picture's range moved (1 January 2027)
 
-Lying to the tide with the wind abeam a square-rigged ship was "paid off" at once: her after yards
-were braced up and her spanker set with no way on her, she luffed, and was driven ashore sternmost.
-Now the after yards wait, braced in to lift, till she has two knots (`after_way_kn`), or ten minutes
-(`after_wait_s`), in `data/evolutions/get_under_way.yaml`; and she is "under way" when they are
-filled. Thirteen departures of six kinds of ship: five lost before, none since.
+**What a model is told of a ship far off, now that the frigate's shrouds are drawn.** From her
+quarterdeck the main shrouds stand before a broad slice of the horizon, and a ship a mile or more
+off can lie whole behind one of them. The telling said so, rightly of the picture ("this ship's
+own side or gear is in the way") and wrongly of a person, who moves their head. So the model's eye
+leans, 15 cm at a time and 60 at the most, to where the most of the ships in the frame stand clear
+of every rope (`leaned`, `client/painter.js`).
 
-**The pinned days, sailed whole on Linux (26 tests) and here:** twenty-two unmoved, the merchant
-passage's and the schooner's among them, for a fore-and-after gets under way as she did. Moved:
+**The pin.** "Clear by the eye" in `tests/test_picture_gl.py` stood at 2.4 miles, on the very bound
+of what the telling calls a ship and not a speck (`CLEAR_PX`, 20 pixels of her). The pixels of a
+frigate alone on the sea, 40 degrees on the bow, as the telling counts them:
 
-| The day | Before | Now |
-|---|---|---|
-| The naval cruise: under way; the pilot aboard | 6834; 7920 | the same |
-| the pilot left | 10980 | 11040 |
-| the admiral's cutter within hail; the letter read | 91210; 91270 | 91025; 91085 |
-| the Palinure sighted; chased; spoken | 103560; 103561; 108093 | 103560; 103561; 107784 |
-| she is out of sight | 112020 | 119820 |
-| lines; digest | 2194; `d6bf34f5296b8d4d` | 2303; `dade143655fbc1ed` |
-| Port Mahon to Bona: let go | 212,725 in 12.9 fathoms | 212,820 in 10.1 fathoms |
+| Miles | 2.2 | 2.3 | 2.35 | 2.4 | 2.45 | 2.5 | 2.6 |
+|---|---|---|---|---|---|---|---|
+| Before | 28 | 21 | 22 | 21 | 21 | 20 | 18 |
+| With her shrouds, and the eye leaned | 29 | 22 | 23 | **18** | 20 | 20 | 19 |
 
-**Bona's floor moves with it, 10.5 fathoms to 10.** She leaves Port Mahon some 220 metres ahead of
-where she was and comes into the road 130 to 190 metres to the shoaler side of her old track; each
-cast of the last half hour is two fathoms less, the same book gives the same order by a fresh cast
-under seventeen fathoms, and she lets go in four times the water she draws (4.6 m).
+The bound lies between 2.4 and 2.6 miles in both, and a shift of the eye by a hand's breadth moves a
+ship at it by a pixel or two. The case is asked at 2.35 miles. The telling's own figures are as they
+were.
 
-**Seen in the cruise and not of this mend:** a tack that waits behind the log's heaving is carried
-out after `wear at the hour` has put her on that very tack, and she misses stays by it (115,912 and
-159,482). It is kin to carried fault 618, the trim that waits behind a wear.
+## Package 135, the frigate's trial: where four small craft's jib stays land (1 January 2027)
 
-## A trim that waited its turn is for the wind she has then (carried fault 618, 1 January 2027)
+By the owner's word on the jibs (V-g81): the jib of the smack, the lugger and the two schooners
+goes out to a stay of its own at the bowsprit's end. Until then the lower mast's stays landed on
+the stem head, every one (the lead's ruling of 31 October), so that the jib lay on the forestay,
+over the fore staysail. The ruling stands for the forestay and the staysail on it, whose figures
+do not move.
 
-Yards and sheets ordered while the hands were wearing or tacking her were carried out after it with
-the angles worked out before it. Now the angles are asked again as the work begins
-(`orders/verbs.to_the_wind_now`, in `evolutions/runner._begin`). Each day sailed whole with the
-mend and without, nothing else changed:
+**The pins**, in `tests/test_view_geometry.py` (`STEM_TACKED`, and the two tests of the foremost
+lower mast's stays): the jib stay's foot, [x before her middle, height over the water] in metres,
+as drawn:
 
-| The day | Without | With |
-|---|---|---|
-| The naval cruise, from 115,995 | worn at the chase's end, her sheets trimmed for the wind before: aback 4 times, 9 sails backed, 3 boxings off | none of any |
-| lines; digest | 2303; `dade143655fbc1ed` | 2269; `fec40df3764cc96b` |
-| the Palinure out of sight | 119820 | 118680 |
-| The station's gale, at 52,660 | boxed off and sharp up, six yards braced square | 49 to 54 degrees |
-| lines; aback | 1752; 70 | 1759; 70 |
-| Port Mahon to Bona | aback at 169,774; let go at 212,820 in 10.1 fathoms | let go at 204,303 in 7.5 |
-| Out of Falmouth (truth 7-621's game), seeds 11, 23, 31 and 42 | | the same to the place |
-| the same, seed 7 | stands east after 1 h 10 min | after 1 h 40 min, by the chance of a tack |
-
-**Bona's floor moves again, 10 fathoms to 7, and should be looked at.** Her book orders the anchor
-by account under four tenths of a mile from the road with a cast under seventeen fathoms, and asks
-no depth beyond that; its own note, from Berard 1837, p. 131, has the roads in fourteen, and the
-chart has seven at the road's mark. She comes in by another track and is ordered by the cast of
-thirteen (eleven and three quarters before); in the seven minutes the work takes her she runs six
-hundred metres over ground that rises five fathoms, where on the old track it rose two. She lies in
-seven and a half, 2.3 cables from the mark, where she lay in ten, 2.1 cables from it: three times
-the water she draws, and never aground. It is the book's order on that ground, and no fault of her
-coming sooner; an order given farther off would put her in Berard's fourteen.
-
-## Which tack a ship is cast on (carried fault 617, 1 January 2027)
-
-With no tack named a ship was cast on the starboard, always, whatever land lay there. 617's first
-rule cast her as she lay to the tide, and the chart's reader and player B sent it back together:
-with the wind abaft her beam she sheers over the stream, the bow it is on is chance, and a frigate
-that came clean away from Dover was put ashore; and a person's tack was held for a stern-board she
-would not have made. Now, for a square-rigged ship (`GetUnderWayScript`):
-
-- **the wind four to seven points on one bow** (`cast_enough_points`, `cast_points`): cast as she
-  lies, or held for a person's other tack, as before;
-- **nearer her head than four points, or seven and more from it**, her head paid off already: either
-  tack is open to her. The one named; else the one her course is on; else the one with the more
-  water before her by the chart, close-hauled, to three miles, in one and a half times her draught
-  (`_clear_run_nm`: the chart every ship has, asked from her own anchorage). With the wind on her
-  other quarter her helm brings it across the stern.
-- A person who names a tack that has water for less than a mile, where the other has a mile more,
-  is told how much each has as the work begins, and obeyed.
-
-Ashore within twenty-five minutes of weighing, 12 knots, 12 June, nobody steering after:
-
-| Departures | Number | Trunk | Now |
+| | The jib's stay, before | Now | The forestay, before and now |
 |---|---|---|---|
-| A frigate from Dover's road, wind SSW, SW and WSW, seven hours of the day, plain and `and steer S` | 42 | 8 | 0 |
-| A frigate from Dover, Ceuta, Gibraltar, Falmouth and Lisbon, eight winds, 09:00, plain | 40 | 25 | 13 |
-| The brig, the same | 40 | 23 | 14 |
-| The 74, the same | 40 | 24 | 17 |
+| The smack | 6.15, 2.60 | 12.45, 2.22 | 6.15, 2.60 |
+| The lugger | 9.04, 2.83 | 18.04, 2.83 | 9.04, 2.83 |
+| The topsail schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+| The privateer schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
 
-Of the 162, forty-three are saved that were lost on the trunk, and seven lost that were not, each a
-plain order with no course: Falmouth, the frigate in the wind at SE and at W, and the 74 at SE;
-Lisbon, the 74 at SW and at W; Dover, the brig at SE; Ceuta, the brig at NE. Most that are lost
-still are large ships in Falmouth's and Lisbon's narrows with no course given.
+On five ships whose files give the jib's corners themselves, the same rule moves the jib's stay and not
+the sail, which the stay's foot now meets at its tack. No pin holds these: the foot's x before, now,
+and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13; the 64 37.17, 44.14,
+44.13; the 74 38.83, 46.05, 46.17; the three-decker 45.65, 53.95, 53.95.
+
+It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
+one stay is held by `tests/test_rigging.py`.
+
+## Package 135, the frigate's trial, step 4: three pins moved by her rooms (2 January 2027)
+
+Her captain's rooms are drawn (`client/rooms.js`), so that there is something true behind two gun
+ports a side that were painted dark for want of it, and an eye has somewhere to be in the cabin.
+
+| The test | Old | New |
+|---|---|---|
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`) | 11 holes a side on her gun deck, four ports dark | 13 a side, none dark |
+| `test_the_page_is_told_where_the_player_stands` (`tests/test_deck_places.py`), gone below | none: she was not seen from the cabin | `{"place": "cabin"}`, aboard a ship whose file gives her rooms |
+| `without_the_drawing` (`tests/test_hull_frigate.py`) | leaves out `bulkheads_m` | leaves out `cabin_m` with it: both are drawn only |
+
+What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.
+
+## Package 135, the frigate's trial, step 4, part B: five pins moved (2 January 2027)
+
+Her gunroom, her galley and her sick berth are drawn (`client/below.js`), and what is under her
+forecastle is that room's own to draw. The first two lines are older: her stern windows were made
+larger by the owner's word (V-g92), and their pins were left behind by it until now.
+
+| The test | Old | New |
+|---|---|---|
+| `test_her_form_and_marks_are_the_notes` (`tests/test_hull_frigate.py`), the note's `lights_m` | `[[3.22, 4.01, 5, 2.6]]` | `[[3.14, 4.11, 5, 2.8]]`, as her file |
+| `test_the_stern_lights_stand_on_the_stern_above_the_upper_counter`, the lights' foot | the upper counter at the middle line, 3.22 m | the same line at its mean across her, two thirds of its round-up of 0.12 m lower, 3.14 m |
+| `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |
+| `test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing` (`tests/test_rooms.py`), aft from the gun deck with her bulkheads down | the middle of the picture brighter by 15 in the mean (it is 14 since the two lights meet with no line) | its brightest twentieth, her stern windows, brighter by 40 |
+
+## Package 135, the frigate's trial, step 4: a model's picture from her rooms (2 January 2027)
+
+The lead's nudge 1091 gives the words, and `ship_view` asked in one of her rooms is answered with a
+picture from there. One test asked it in her cabin and expected to be refused.
+
+| The test | Old | New |
+|---|---|---|
+| `test_the_tool_asks_the_picture_from_where_the_station_stands` (`tests/test_picture_gl.py`), gone below | in her cabin: "She is seen from the deck or the boat; ...", and no picture asked | in her cabin the picture is asked from there (`{"place": "cabin"}`); the refusal, to the letter, in her hold, which has nothing drawn |
+
+`tests/test_below.py` holds the refusal to the letter in every place below aboard a brig and a
+seventy-four, whose files give no rooms, and aboard her for the orbit, for her hold, and in a game
+that draws her from off her alone.
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 
@@ -51051,3 +51050,345 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 | The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
 
 The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
+
+## Carried fault 578: a far ship in a light air (1 January 2027)
+
+`POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
+25 knots, and is 0.5, 2, 4, 6, 8, 15 and 25. In less than eight knots she made what she makes in eight,
+three to five knots in a flat calm. Every row is the balance of her sails and her hull, as the old
+ones are, and no row of eight knots or over is changed. Half a knot is the least air the game has
+(`Wind.MIN_SPEED`). The floor of one knot is taken from what she makes.
+
+The mean of the 21 ships, knots, wind on the beam: old / new / the same ship sailed near.
+
+| Wind | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Her way | 4.14 / 0.26 / 0.08 | 4.14 / 1.04 / 1.02 | 4.14 / 2.09 / 2.07 | 4.14 / 3.12 / 3.09 | 4.14 / 4.14 / 4.10 |
+
+Every ship and every point of sailing: docs/design/Report-Fault578-LightAirs.md.
+
+**No pinned day moves.** The known truths whole, with the slow ones, and every slow test with another
+ship in it were run with a count of each time a far ship's speed is asked in under eight knots of
+wind: twenty tests ask it, two of them this fault's own, and all pass as they stood.
+
+**Two pins move.** One is a list of the winds. `tests/test_bilander.py`,
+`test_her_polar_as_measured_and_tuned_...`, holds the angle she beats at in every wind her rows are
+drawn at: old, 60 degrees in each of three winds; new, 60 degrees in each of seven. Her rows at 8, 15
+and 25 knots, which the rest of the test holds, are as they were.
+
+The other is the floor of a knot, which is gone. In `tests/test_brains.py`,
+`test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail`, a merchant schooner is
+given a tenth of her way, in 14 knots of wind, so that a brig-sloop comes up with her. She made one
+knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1,860), takes
+possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
+and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
+so its last state moves from his turning to the frigate to his going on.
+
+## A ship aground towed off by her boat (carried fault 630, the owner's wish of 1 January 2027)
+
+A man at an oar gives some 50 newtons at no way (Rankine 1859, art. 83), a launch of ten oars half a
+kilonewton; sand holds a frigate by fifteen for each centimetre of water she lacks. So the boat waits
+till the ground bears nothing of her, a foot of tide before she would be called afloat where she
+lies, and draws her then. What else it does, each rule from a bank where it did harm:
+
+- **Never to less water by the datum than where she lay** as the boat took hold, but for two inches
+  (`LIP_M`, 0.05 m, some four minutes of the flood: no bottom is level, and held to the very figure
+  she was never drawn at all on the plainest bank), nor more than 0.1 m (`DIP_M`) less than the best
+  she has had since. So whatever the tide does she is not left by it for her boat. (A cutter was
+  drawn up a bank as fast as the tide made on it, and lay there five hours.)
+- **The way is chosen by a cable's soundings** (`Ground.water_to`), and by where the stream, the wind
+  and the boat would take her for the ten minutes after she floats (`_carried`), with half a foot to
+  a foot and a half to spare however her head lies. Where no way is clear she is not drawn, and
+  where there is no better water about her the order is refused.
+- **The line is led from her stern** where the way lies abaft her beam, which it does for most ships
+  that ran on going ahead: from the stem her head was swung round as she floated and her stern went on
+  the bank again.
+- **For ten minutes after she floats her people sound every half minute** and point for the best
+  water, or lie on their oars and let the stream take her by (`way_clear`): held on the old bearing
+  she was kept crabbing along the bank.
+- **The stream is taken off the boat's pull** as the wind is, by the hull's own resistance: a knot on
+  her side is some fifty launches' pull. She is drawn at 0.25 m/s by half a kilonewton, and by less as
+  the square root of it. With a kedge laid out, what of the boat's pull lies along its cable helps it.
+
+Alone and with the boat from the same spot, the flood making:
+
+| | Places | Sooner | The same | Later | Not off | Refused |
+|---|---|---|---|---|---|---|
+| The play reader's on Falmouth bank, as it was (a51a9d7ca; cutter, frigate; two knots of wind or less) | 51 | 40 | 0 | 4, by 15 to 41 minutes | 7 | |
+| The play reader's second draw, Falmouth bank and Plymouth, now | 216 | 116, the middle one by 17 minutes | 73 | 0 | 0 | 5 |
+| Forty of the ships session's (and the brig; airs of nothing and three knots, four headings), off and ten minutes clear | 40 | 21, the middle one by 17 minutes | 7 | 2, by 2 and 13 minutes | 0 | 10 |
+
+Of the 216, 21 more float in neither case within the 200 minutes, and one is got off by the boat alone.
+Ships took the ground again 458 times with the boat for 422 without it. Of those 216, 51 were refused
+at first for the last figure of a sum (`HAIR_M`): better water by less than nothing. The forty were
+taken before that hair, and most of their ten refused are likely the same.
+
+The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
+was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
+these trials. An anchor ready, or a sail, is the captain's part, and the primer says so.
+
+## Package 90, step A7: a ship's own sweeps (1 January 2027)
+
+No equation is changed and no figure of a ship's file. A sweep is an oar of `physics/oars.py` with the
+pull and the power of its `men_each` men; the xebec's sixteen of three are her file's since her builder.
+
+**What the xebec makes** (flat calm, sails in, the men not relieved): 2.34 knots after ten minutes,
+2.09 at one hour, 1.87 at two, 1.71 at three, 1.58 at four. Truth 7-1188 holds it as a band, two to
+three knots after twenty minutes and under 0.95 of that before noon.
+
+**The figures judged, and why:**
+
+| Where | Figure | Reason |
+|---|---|---|
+| `sweep_scripts.OUTRUN_KN` | 4.5 kn | the best-manned galley's league and a half in the first hour (Forfait 1788 p. 126): with more way than that on her, sweeps are no help |
+| `sweep_scripts.TOO_MUCH_WIND_KN` | 17 kn | a fresh breeze: the sea is too broken to keep them in the water; the period's accounts have them in calms and light airs |
+| `sweep_scripts.LIGHT_AIR_KN`, `ships.SWEEPING_WIND_KN` | 3 kn | Beaufort's light air, at the most: the wind a captain gets them out in, and a course is steered whatever the wind |
+| `ships.SWEEPING_HOURS` | 2 h | a far ship's men are relieved every four hours; the middle of it |
+| `out_sweeps.yaml`, `in_sweeps.yaml` | 180 s, 90 s | cast loose, run out and manned; laid in and lashed |
+| `sweep_scripts.STATIONS` | marines, waisters, afterguard, forecastle | the soldiers first (the xebec's design §6), the men who know the ropes last |
+
+**The pins moved, old beside new:**
+
+| Test | Old | New | Why |
+|---|---|---|---|
+| `test_sweeps.py`, each form of the two orders | refused: "Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes." | carried out | they are worked now |
+| `test_sweeps.py`, the xebec among the committed ships | the same refusal | the sweeps got out | the same |
+| `test_agents.py`, the library's evolutions | 116 | 118 | `out_sweeps.yaml`, `in_sweeps.yaml` |
+| `test_held_work.py`, `SHIP_WORK_FILES` | 27 | 29 | the same two works |
+| `test_sweeps.py`, the ten other ships that list sweeps (V-g72) | "She carries no sweeps." | seven get them out; the lugger, the topsail schooner and the frigate "carries no sweeps as she is now fitted" | their files list them now |
+| `test_probes_90.py`, the files that carry the `sweeps` key | the xebec's alone | eleven | the same |
+| `test_harbour.py`, the cutter's fits offered | `carronades`, `long guns` | those two, each `, without sweeps`, and `unarmed, with sweeps` | the choice is made where a fit is |
+| `test_ships_in_sight.py`, the fields served of another ship | none of sweeps | `sweeps.number`, `.out`, `.manned`, `.stroke`, while they are out | an eye sees them out |
+| `test_hull_brig.py`, the brig against git | no sweeps in her file | 16, and 16 on her fit | her file lists them |
+| `test_hull_cutter.py`, the same | none | 8, and 8 on both armed fits | the same |
+| `test_hull_frigate.py`, the same | none | 20, and none on her fit | the same; hers are by choice |
+| `test_bill_marines_and_flag.py`, the fits that ship sweeps | the xebec's five | and those of eight more files | the same |
+| `test_diana.py`, every evolution against her watches | 116: 88 numbered and manned whole, 28 all hands | 118: 90 and 28 | the two works |
+| `test_hands.py`, the evolutions that want no hands of the bill | 3 | and `in_sweeps` | the men at them lay them in |
+| `test_hands.py`, `test_settee.py`, all hands called until manned | `send_boat` | and `out_sweeps` | a watch is too few for 48 men |
+| `test_hands.py`, work that wants more than the schooner's watch | `back_anchor`, `cat_and_fish_anchor` | and `out_sweeps` | 48 by the file; the ship's own number when ordered |
+| `test_older_checkpoints.py`, what the load says of a kept save | no line of sweeps | the cutter's and the brig's are given theirs, and told of it | `core/gained.py` |
+| `test_checkpoint.py`, the lines said of a playtest save opened | 4 | 5 | the same |
+| `test_polacre.py`, every evolution against her watches: the trader's watch of six | 116: 60 manned whole, 28 short, 28 all hands | 118: 61, 29 and 28 | the two works: none wanted to lay them in, and 48 by the file to get them out |
+| `test_polacre.py`, the same, the polacre of war's watch of 31 | 88, none short, 28 | 89, 1 short, 28 | the same; her own twelve sweeps want 36 |
+
+**The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
+table and above the section in their files; the men to a sweep are a judgement in every row, the
+period's running from one to five. With five men to each of her sixteen, the brig makes 2.99 knots
+fresh by the law as it stands, beside Smyth's "Brigs of 386 tons have been swept at 3 knots or more"
+(*The Sailor's Word-Book*, 1867, SWEEPS); no figure was tuned to it.
+
+### The readers' four musts on step A7 (1 January 2027)
+
+No figure of the sweeps is changed, and no pin. Old is `d2733a6c5`.
+
+**A course in a calm at her sweeps.** No wind, its last air from 225 degrees; the brig and the xebec,
+heads 0, 120, 225 and 300, courses 185, 200, 255 and 270; off her course by more than six degrees
+after forty minutes.
+
+| The two orders | Old | New |
+|---|---|---|
+| `sweep her`, then the course at once | 10 of 32 | 0 of 32 |
+| the course, then `sweep her` at once | 10 of 32 | 0 of 32 |
+| the course, and `sweep her` a minute after | 10 of 32 | 0 of 32 |
+| `sweep her`, and the course when they pull | 0 of 32 | 0 of 32 |
+
+**The brig off the Manacles** (50.03 N, 5.05 W, two in the morning, no wind): left alone, aground in an
+hour and a half here; with `sweep her` and `steer 150`, in either order, she is a mile and three
+quarters to the southward in an hour, and eight miles clear at six o'clock.
+
+**A privateer xebec three miles to the east of a becalmed merchant brig,** the last air from 225:
+
+| Minutes | Old: how far off | Her head | New: how far off | Her head |
+|---|---|---|---|---|
+| 45 | 1.57 miles | 292 | 1.55 | 277 |
+| 60 | 1.07 | 292 | 1.04 | 280 |
+| 90 | 0.35 | 243 | 0.05 | 292 |
+| 105 | 0.14 | 284 | alongside | |
+
+**Judged:** under one knot of wind (Beaufort's calm) there is nothing to be full and by of, and with no
+course given her she is steadied as her head lies; the men lie on the sweeps from 17 knots of wind, the
+figure at which they were refused already.
+
+### Her way taken off her at her sweeps (step A7's second successor, 1 January 2027)
+
+Old is `84c51b0cc`. One figure is new, `stem_tide_calm_kn` in `data/evolutions/come_to_anchor.yaml`,
+0.2 knots (judgement): a ship pulled in by her sweeps in a light air, three knots at the most, is
+brought to head a stream over that. One without sweeps heads it over 1.5 knots, as before.
+
+Twelve captains on the last legs into Falmouth on the flood, the wind 2.5 knots from four quarters,
+brig, xebec and cutter, on the join with Falmouth's way in (`9e21b90df`) and the sailing fixes
+(`ddc4675d6`), neither of them in this line; the minutes from the order to anchor to the letting go:
+
+| Her helm | Let go | Minutes | Ashore |
+|---|---|---|---|
+| old: after the sails are shortened, for the wind, the sweeps pulling | 10 | 5 to 12 | 1 |
+| at the order, for the wind, the pilot kept silent for the trial | 9 | 4 to 12 | 3 |
+| at the order, for the stream, the pilot's courses taken | 11 | 4 to 11 | 0 |
+| at the order, for the stream, her helm held whatever he gives her (kept) | 12 | 4 to 5 | 0 |
+
+The brig in open water off Falmouth, heading the stream with the wind aft: 9.4 minutes with her
+spanker kept, 7.8 with it brailed up with the rest.
+
+Two tests of step A7's own are changed, and no other pin: the scene of a captain's ship anchored from
+her sweeps has the men lying on them, where they pulled; and a player at anchor is refused `give way`,
+where the deck was told once that they pulled her round.
+
+**With the far ships' rows in light airs (carried fault 578) one scene waits longer, and nothing it
+holds is changed.** The brig into Falmouth, the wind west at 2.5 knots: the pilot's cutter reached her
+at the pace a far ship had in a light air, which was too fast.
+
+| | Without 578 | With it |
+|---|---|---|
+| The pilot aboard | 31 minutes | 51 |
+| Given her to take in | 39 | 103 |
+| She is told to anchor | 132 | 198 |
+| And lets go | 136 | 202 |
+
+`test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
+150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## Carried fault 682: one boat lost is one boat (2 January 2027)
+
+Her dealings keep one record of a boat for all she has, and it was asked whichever was named: the
+frigate's launch cut adrift, `send the cutter ashore` said the first cutter was lost and `go to the
+barge` the barge, and with five on her booms she had none to send till a yard had built a launch.
+Each boat lost is kept now by her own name (`world.boats.lost_boats`, in the ship's `extra`), and
+the next of those she has does her work: the largest the heavy work, the one her people can spare the
+errands. A ship of one boat is as she was, to the letter. A boat AWAY still keeps the others aboard,
+and it is said so: one boat of hers is out at a time.
+
+**Nineteen tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
+boat is used by nobody, stands. Old: her others were used by nobody either.
+
+| Test | Old | New |
+|---|---|---|
+| `test_boat_in_a_sea`: the boat lost is named | the launch swamped, `go to the jolly boat` refused | `go to the launch` refused; the jolly boat manned |
+| `test_boat_towed`: stove as she tows | three orders refused | the punt goes ashore in her stead |
+| the same: clearing, her boat lost | "The punt griped fast on the booms; the boat lost" | "The punt hoisted out and towing astern on her painter; the boat lost" |
+| the same: clearing, the brig | "The boats griped fast on the booms; the launch lost" | "The cutter hoisted out and towing astern ...; the jolly boat griped fast on the booms; the launch lost" |
+| the same: no kedge by a lost boat | refused with five on the booms | the barge lays it out; refused with none left |
+| the same: what is served | the lost boat alone | the lost boat, and the punt aboard |
+| the same: cut adrift at home | her record names no boat | it names her |
+| the same: the two orders refused | the punt on the booms | none left |
+| `test_boat_director`, `test_boat_hull`: lost till the yard replaces her | the cutter, with a punt | the lugger, of one boat |
+| `test_company_moved`, `test_visitor_ashore` | one boat lost | every boat lost |
+| truths 7-615, 7-616, 7-624: nothing paid with no boat to go | the cutter's boat lost, her punt idle | both lost; with the punt left she goes for the goods |
+| `test_the_boat_is_one`, two: the long-boat is the one lost | the jolly boat not named in the words | "the long-boat lost: ...; the jolly boat at the booms" |
+| `test_director`: an order through the first hull | "lost already" with five of six left | with none left |
+| `test_whose_books` (package 151's, met at the join): a lost boat is not sent to another ship | one boat stove, and none of the six goes to her | every boat stove, one by one; and the one named of them refused each time |
+
+## Carried fault 680: the counts of works, with the order that undoes clearing for action (2 January 2027)
+
+`secure_from_action` is one evolution more, of one hand. `test_agents.py`, the library's evolutions:
+118, now 119. `test_diana.py`, every evolution against her watches: 118 (90 numbered and manned
+whole, 28 all hands), now 119 (91 and 28). `test_polacre.py`, the same: 118, now 119, short for 29 and
+for 1 as before. `test_held_work.py`, `SHIP_WORK_FILES`: 29 with the sweeps, now 30.
+
+## A model's picture, its time in the page: the owner's figure for the pilot's (2 January 2027)
+
+`tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`, by the lead's word (nudge
+1111), being other than its mover: **old 1.5 seconds, new 3 seconds.** The old was the pilot's
+proposal under V-g28. The owner's own (V-g87): "no longer than 10 seconds, and preferring less than
+5, less than 3 being ideal". What it protects, a picture from off her within the owner's ideal where
+the browser draws by software, is kept.
+
+It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runners (1.77, 2.37, 1.46).
+On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
+rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
+fault 689: no picture was drawn after it to the end of the game. It is opened again now.
+
+
+## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
+
+**The lateen's row before the wind: tried, and left as it was.** Her design's X3 has her lose more
+of her best dead before the wind than the brig does (Forfait 1788 p. 129; Fincham 1843 p. 59), and
+was held on this step for the lateen's row to be tuned (`data/sail_classes.yaml`). The far ships'
+table fails it. The ship a player sails does not, and did not before this step. Each ship sailed
+under plain sail for twenty minutes on each course, her way at 179 degrees off over her best from 80
+to 120:
+
+| | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| xebec, sailed | 0.691 | 0.708 | 0.775 |
+| merchant xebec, sailed | 0.691 | 0.709 | 0.770 |
+| brig, sailed | 0.686 | 0.765 | 0.868 |
+| xebec, the far ships' table | 0.759 | 0.771 | 0.821 |
+| brig, the far ships' table | 0.681 | 0.723 | 0.806 |
+
+Two rows were tried that bring the table right, by the drag at 60, 75 and 90 degrees (0.92, 1.12 and
+1.20 as it is). A sail held aback meets the wind at the same angles as one before it, and so both
+move the heaving to, the lying to and the wearing of the polacre and the tartane:
+
+| The row | The far xebec's share, 8, 15, 25 kn | The 52 tests that the wide one had moved when its run was stopped, a third through |
+|---|---|---|
+| as it is | 0.759, 0.771, 0.821 | all pass |
+| 0.92, 1.12, 0.80 | 0.703, 0.717, 0.768 | 15 fail |
+| 0.86, 0.92, 0.86 | 0.697, 0.711, 0.761 | 22 and more fail |
+
+**`scripts.FORESAIL_OFF_POINTS`, two points.** A ship of whole lateens alone with her foremost off
+her is kept two points freer than six. At one point the xebec went astern in 35 knots in gusts, at
+two she kept four knots, at three she all but stopped.
+
+**`scripts.FILLS_RAD`, eight degrees.** Her sheets are eased to that by degrees, no nearer the wind
+she has than this. At twenty she went astern again for 12 to 17 minutes; at none her mainsail was
+pressed aback for a moment, and the deck was told so.
+
+**Her three lateens shifted for the small ones, by the wind,** in gusts of three tenths. Old: all
+three at once as the hands served, and no sail on her for eighteen minutes.
+
+| | Winds | Trials | Astern | Least way |
+|---|---|---|---|---|
+| xebec and trader, to the small suit | 20, 28, 35, 42 kn, two seeds | 16 | none | 3.1 to 6.5 kn |
+| xebec and trader, back to the large | 10, 15, 20, 25 kn | 8 | none | 1.7 to 4.3 kn |
+| xebec on a course 60 to 100 degrees off | 20, 35 kn | 8 | none | 3.5 to 7.3 kn |
+| the same, held to her course | 20, 30, 38 kn, 70 and 90 off | 6 | 7 to 14 minutes each | |
+
+**Played roughly** (`tools/rough_play.py`). The xebec and the trader, three hours each: the wind wandering from 12 to 42 knots
+in gusts of three tenths, and every one to twenty-five minutes an order taken at random from
+`reduce sail` (three times as often as another), `set plain sail`, `take in the mizen`, `take in the
+mainsail`, `shift the lateens for the small lateens`, `set the storm canvas` and `shift the foresail
+for the small foresail`; four games in ten on a course 70 to 135 degrees off.
+
+| | Games | With sternway for more than a minute | Without a sail for more than a minute |
+|---|---|---|---|
+| as first built | 24 | 14, the longest 25 minutes | 2 |
+| as it is, the same games | 24 | 3 | 2 |
+| as it is, other games | 48 | 1 | 2 |
+| as it is, two dozen more | 24 | none | 2 |
+
+What each of those was about is in the step's report.
+
+**The beam ends, in 35 knots and gusts of three tenths on a course 70 degrees off,** an hour and a
+quarter, three seeds: left under her large suit 8, 3 and 5 times, and heeled to 51 degrees; her suit
+shifted for the small one 1, 0 and 0, and to 41.
+
+**Pins moved,** all of ships of whole lateens:
+
+| Test | Old | New |
+|---|---|---|
+| `test_lateen_gale.py`, no head yards | under her mizen alone in 35 knots she came into irons of herself | she holds three knots; the test puts her in irons |
+| the same, the foresail shifted in its own words | "With the foresail off she has no sail before her mainsail: 'bear away two points' keeps her full ..." | "Brail up the mizen with it, or her head comes up." |
+| the same, her storm canvas by its name | `set the storm canvas` refused, "None of them is bent" | it shifts and sets them |
+| the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
+| `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
+| the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |
+
+## Package 135, the frigate's quarter galleries from outside: four pins moved (2 January 2027)
+
+Her galleries have their draught's shape (`client/galleries.js`; the owner's V-g107), and the tests
+of her rooms that had the old box's numbers in them read the new shape. What they hold is as it was.
+
+| The test (`tests/test_rooms.py`) | Old | New |
+|---|---|---|
+| `test_the_rooms_lie_within_her` | within the box: under 4.92 m from the middle line, from -23.81 to -20.67 m along her | within the gallery's own face at each height, and before her stern |
+| `test_a_person_goes_to_every_window_and_through_no_wall`, the step to a gallery's door | 0.65 m forward of the lockers, for a door at -21.75 to -21.05 m | to the middle of the door as it is laid, -22.01 to -21.31 m |
+| `test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from`, a gallery's light | its middle at (-22.3, 4.92, 3.52), its half breadth 0.3 | at (-22.35, 4.59, 3.5), 0.24 |
+| `test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them` | every spot looked at, within 12 levels | those in the ports, within 12: not her new rails, which a frigate with no rooms has not, nor her planking, which has their shadow (15 levels). A board planted in the port is caught |
+
+And `test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds`, for a reader to pass by name:
+**old, five pictures within 10 s each; new, the first within 30 (the painter's `START_WAIT_S`, which the
+owner was told of in V-g90: "the 10 second limit can have exceptions and it doesn't need to be a
+blocker"), the four after it within 10 as they were.** The first counts the browser's start: 10.24 s on
+one of GitHub's runners and 10.64 beside a reader's probes, and those after it 3.5 to 5.9. Found by the
+view's reader and by GitHub's run of eabeeaf7d, whose only failure it was.

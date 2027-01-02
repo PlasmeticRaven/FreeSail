@@ -45,8 +45,10 @@ def test_every_kept_save_answers_the_page_and_sails_a_minute(name):
     else:
         header, world = replay.read_checkpoint(path)
         # and of her boats, every one of which has a hull of her own since 1 January 2027: not
-        # counted here, for not every kept ship's had none (`test_boat_files.py` holds them)
-        said = [w for w in header["given"] if "could be taken as a vessel" not in w]
+        # counted here, for not every kept ship's had none (`test_boat_files.py` holds them); nor
+        # are her sweeps, which not every ship carries (`test_sweeps.py`)
+        since = ("could be taken as a vessel", "own sweeps could be got out")
+        said = [w for w in header["given"] if not any(s in w for s in since)]
     assert len(said) == (name in BEFORE_GUNS)
     if said:
         assert said[0].endswith(f"carried guns: the {world.ship.name} carries none.")

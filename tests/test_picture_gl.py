@@ -10,7 +10,8 @@ view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `gl
 - **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
   on it; the lead's ruling 3); by night it is measured and said, the floor there the lead's.
 - **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started:
-  the owner's limit, measured with the machine to itself (a pace test; nudge 427).
+  the owner's limit, measured with the machine to itself (a pace test; nudge 427). And from her
+  deck within the owner's ten seconds by the clock (V-g87), whichever way one looks.
 - **Its frame, by the lead's ruling 9:** a ship between the eye and her drawn where she is, and
   the caption saying one lies between; a night signal of hers still alive taken into the frame
   whole; the caption in a band of its own above the view.
@@ -22,11 +23,13 @@ the picture is today's, which the last test asserts.
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 import json
 import math
 import re
 import statistics
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -52,7 +55,13 @@ from tests.test_brains import put  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OFF_CARTAGENA = (37.530, -0.985)  # three miles south of the harbour's mouth, the pilot's pose
 BETWEEN = "another ship lies between the eye and her"
-BUDGET_MS = 1500.0  # V-g28's budget for the picture, in the page
+# the picture, in the page: the owner's ideal (V-g87: "no longer than 10 seconds, and preferring
+# less than 5, less than 3 being ideal"). Old: 1,500, the budget the pilot proposed under V-g28
+BUDGET_MS = 3000.0
+# the owner's bound on any picture a model asks for, by the clock (V-g87: "no longer than 10
+# seconds, and preferring less than 5, less than 3 being ideal": the five and the three are aims,
+# in docs/design/Plan-Package135-Frigate.md, and are not asserted)
+OWNERS_S = 10.0
 CRUISE = "patrolling off Cartagena within 5 miles"
 # her heel turns a star's height by its cosine and her rail's offset: the frame's top and the
 # highest star are compared to within this (judgement: a few centimetres at the heel served)
@@ -339,9 +348,11 @@ def test_by_day_and_at_dusk_the_picture_passes_the_pictures_floors(painter, hour
 
 @pytest.mark.pace
 def test_the_picture_is_drawn_within_its_budget(painter):
-    """V-g28's budget: the picture drawn in the page in 1.5 s at most (the median of three, on a
-    painter already started; its browser's start and the coast's first reading are not the
-    picture's).
+    """The picture drawn in the page in 3 s at most, the owner's ideal (V-g87), where the browser
+    draws by software (the median of three, on a painter already started; its browser's start and
+    the coast's first reading are not the picture's). Moved, old beside new: old, 1.5 s, which the
+    pilot proposed (V-g28) before the owner gave a figure. With her rooms a runner drew it in
+    1.77 s; beside the same ship without them, on one machine, 0.69 s for 0.65.
 
     The time is the page's own clock's, which runs on while other programs hold the cores:
     beside a shard's workers it read them and not the picture. So it is a pace test, run apart
@@ -358,9 +369,210 @@ def test_the_picture_is_drawn_within_its_budget(painter):
     assert statistics.median(times) <= BUDGET_MS, times
 
 
+@pytest.mark.pace
+def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_brig):
+    """The owner (V-g87): "for model pictures we should aim for no longer than 10 seconds". From
+    her deck, a brig in sight, on five bearings all round, by the browser that draws by software:
+    the longest of them by the clock, from the asking to the picture in hand. The first, for which
+    the painter starts its browser and makes the view's programs, may be waited for up to thirty,
+    once (V-g90: "the 10 second limit can have exceptions"). A pace test, as the one above it."""
+    painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    took = {}
+    try:
+        for facing in ("0", "40", "135", "225", "270"):
+            t0 = time.monotonic()
+            pic = painter.paint_for(
+                with_a_brig, _seat(with_a_brig), SHIP, facing, "now", "", {"deck": True}
+            )
+            took[facing] = round(time.monotonic() - t0, 2)
+            assert not isinstance(pic, str) and pic.from_deck, (pic, painter.canvas)
+            drew = _drawn_or_skip(painter.record(pic.id) or {})
+            assert drew["by"] in ("card", "software")
+    finally:
+        painter.close()
+    from freesail.ui.painter import START_WAIT_S
+
+    first, *after = took.values()
+    assert first <= START_WAIT_S and max(after) <= OWNERS_S, took
+
+
+def test_a_page_that_crashes_is_opened_again_and_the_picture_drawn(monkeypatch):
+    """Found by drawing the same picture fifty times: once the page crashed ("Target crashed"), and
+    the painter drew no picture after it, whoever asked, to the end of the game. The page is crashed
+    here under a picture of the ship, and then under the chart, which the page that is gone held."""
+    from freesail.agents.pictures import CHART
+    from freesail.ui.painter import Chromium
+
+    crash, real = [], Chromium._ask
+
+    def _ask(page, script, what):
+        if crash:
+            crash.pop()
+            with contextlib.suppress(Exception):  # it says "aborted", and the page is gone
+                page.goto("chrome://crash")
+        return real(page, script, what)
+
+    monkeypatch.setattr(Chromium, "_ask", staticmethod(_ask))
+    w = _world(12)
+    w.run(60)
+    painter = Painter(gl=True, wait_s=60.0)
+    try:
+        for view in (SHIP, CHART):
+            before = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not isinstance(before, str), before
+            crash.append(True)
+            again = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not crash and not isinstance(again, str), again
+            assert again.data == before.data  # the same picture to the byte
+    finally:
+        painter.close()
+
+
 # ---------------------------------------------------------------------------
 # The frame (the lead's ruling 9)
 # ---------------------------------------------------------------------------
+
+
+def test_what_lasts_of_a_ship_is_made_once_and_not_for_every_picture(painter):
+    """Each request brings its ship read anew, and the page took her for another ship: her hull's
+    shapes, her mesh and the six maps of the sky she sees were made for every picture, a third of
+    its time where the browser draws by software. Counted by the maps, whatever way she is looked
+    at, whatever the hour and her heading."""
+    w, other = _world(12), _world(18, heading=215.0)
+    w.run(60)
+    other.run(240)
+    for facing in ("90", "135", "270"):  # what of her hull lasts is known from the third on
+        _pic, rec = _paint(painter, w, facing)
+    made = _drawn_or_skip(rec)["sky_maps"]
+    assert made >= 1
+    for world, facing in ((w, "20"), (other, "300"), (w, "90")):
+        _pic, rec = _paint(painter, world, facing)
+        assert _drawn_or_skip(rec)["sky_maps"] == made, facing
+
+
+def test_a_picture_is_the_same_whatever_was_drawn_before_it(painter):
+    """The painter keeps its canvas from picture to picture (package 135, the frigate's trial: the
+    view's programs, made anew for each, were two thirds of a picture's time). A picture drawn
+    first by a painter just started, and by one that has drawn others of another hour and heading,
+    is the same to the last pixel: her flags' cloth, the sun's and the sky's maps, the ships in
+    sight and the coast are its own."""
+    w, other = _world(12), _world(18, heading=215.0)
+    w.run(60)
+    other.run(240)
+    new = Painter(gl=True, wait_s=60.0)
+    try:
+        pic, rec = _paint(new, w, "90")
+        _drawn_or_skip(rec)
+        first = _pixels(pic.data)
+    finally:
+        new.close()
+    for facing in ("300", "45"):
+        assert not np.array_equal(_pixels(_paint(painter, other, facing)[0].data), first)
+    assert np.array_equal(_pixels(_paint(painter, w, "90")[0].data), first)
+
+
+# the painter's own page, telling what it draws of the water about her; and, in the same page, one
+# scene that has watched her from the order on, drawn twice a second a little behind the clock, as
+# the player's page is, and then at the picture's own moment
+WATCHED_JS = """() => {
+  const W = window.Water, about = W.about, paint = window.FreeSailPainter.paint;
+  let last = null;
+  W.about = function () { return (last = about.apply(this, arguments)); };
+  window.FreeSailPainter.paint = async (req) => {
+    const P = window.Projection, drawing = JSON.parse(JSON.stringify(req.ship));
+    const page = window.Scene.make({ship: () => drawing, sw: {on: true, sea: true, wake: true},
+      graphs: {}, wall: () => 0});
+    const sk = window.Inside.opened(drawing, P.buildSkeleton(drawing, req.snapshot));
+    const draw = (s, t) => page.compose(s, sk, t, {live: true});
+    last = null;
+    for (const s of req.watched) for (const late of [0.6, 0.1]) draw(s, s.tick - late);
+    draw(req.snapshot, req.snapshot.tick);
+    const watched = last;
+    last = null;
+    const got = await paint(req);
+    got.record.gl.water = {watched, drawn: last};
+    return got;
+  };
+}"""
+
+
+class _Watched(Chromium):
+    """The painter's own browser, with a page beside it that has watched her (`seen`)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.seen: list[dict[str, Any]] = []
+
+    def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
+        return super().draw(request | {"watched": self.seen}, wait_s)
+
+    def _serve(self, page: Any) -> None:
+        page.evaluate(WATCHED_JS)
+        super()._serve(page)
+
+
+def test_in_a_models_picture_her_wake_is_the_way_she_has_come():
+    """The view's reader (2 January 2027): each picture is drawn by a page that has watched
+    nothing, and through a wear it had her wake dead straight astern. At 40, 80 and 120 seconds of
+    a wear in still water, the road the painter draws is the one drawn by a page that has watched
+    her from the order on, and it is her own track by the integrator."""
+    from test_her_wake import _wearing
+
+    from freesail.api import queries
+
+    canvas = _Watched()
+    p = Painter(canvas=canvas, gl=True, wait_s=240.0, orbit=ORBIT)
+    w = _wearing()
+    began, track, bent = w.clock.tick, {}, []
+    try:
+        for t in range(1, 121):
+            w.run(1)
+            d = w.ship.dyn
+            track[w.clock.tick] = (d.y, d.x)
+            if t not in (40, 80, 120):
+                canvas.seen.append(json.loads(json.dumps(queries.snapshot(w))))
+                continue
+            _, rec = _paint(p, w, "90")
+            water = _drawn_or_skip(rec)["water"]
+            drawn, watched = water["drawn"], water["watched"]
+            assert drawn == watched, "one wake, whoever draws it"
+            north, east = track[w.clock.tick]
+            c, s = math.cos(d.heading), math.sin(d.heading)
+            for x, y, _astern, _v, age, _run in drawn["road"][2:]:
+                whole = math.floor(w.clock.tick - age)
+                if whole <= began:
+                    continue
+                f = w.clock.tick - age - whole
+                n, e = (
+                    a + (b - a) * f for a, b in zip(track[whole], track[whole + 1], strict=True)
+                )
+                n, e = n - north, e - east
+                assert math.hypot(x - (n * c + e * s), y - (e * c - n * s)) < 1.5, (t, age)
+            bent.append([round(q) for q in drawn["road"][-1][:2]])
+    finally:
+        p.close()
+    # ahead and to starboard of her middle, its far end: never astern of her and no more
+    assert all(y > 150 for _x, y in bent) and bent[0][0] < -100 < bent[2][0], bent
+
+
+def test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture():
+    """The captain of a brig near her asks a picture of his own ship, the frigate in it or not:
+    nothing is drawn of a wake, his ship's or hers; the frigate's own captain has hers."""
+    from test_her_wake import _three_ships
+
+    w = _three_ships()
+    p = Painter(canvas=_Watched(), gl=True, wait_s=240.0, orbit=ORBIT)
+    drawn = {}
+    try:
+        for hull in w.hulls.values():
+            pic = p.paint_for(w, Seat(hull, hull.id, "captain"), SHIP, "90", "now")
+            assert not isinstance(pic, str), (pic, p.last_fault)
+            gl = _drawn_or_skip(p.record(pic.id) or {})
+            assert gl["ships"] == 2, gl
+            drawn[hull.ship.name] = gl["water"]["drawn"]
+    finally:
+        p.close()
+    assert drawn["X"] is None and drawn["Amazon"]["road"] != drawn["Consort"]["road"]
 
 
 def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):
@@ -1079,7 +1291,8 @@ MILE = 1852.0
         ("frigate-36", [("frigate", 40.0, 1.9 * MILE)], "40", {}, "shown", "is in the picture."),
         ("frigate-36", [("frigate", 40.0, 7 * MILE)], "43", {"glass": "high"}, "far", "so faint"),
         # on 76163b37, looking blind: standing clear, found at once and refused by one line for all
-        ("frigate-36", [("frigate", 40.0, 2.4 * MILE)], "40", {}, "shown", "is in the picture."),
+        # (at 2.4 miles until her shrouds were drawn: on the very bound, TuningNotes, package 135)
+        ("frigate-36", [("frigate", 40.0, 2.35 * MILE)], "40", {}, "shown", "is in the picture."),
         ("frigate-36", [("frigate", 40.0, 5.4 * MILE)], "40", {"glass": "low"}, "shown", "is in"),
     ],
     ids=[
@@ -1224,10 +1437,92 @@ def test_the_tool_asks_the_picture_from_where_the_station_stands():
             w.submit(order)
         tools.ship_view(w, station)
         assert kept.asked[-1]["aim"]["stand"]["place"] == place, (order, station)
+    # in the cabin, whose rooms the frigate's file has to draw (old: refused, as in the hold; the
+    # lead's nudge 1091, and `tests/test_below.py` for what is asked from each room)
     w.submit("go below")
+    tools.ship_view(w, "captain")
+    assert kept.asked[-1]["aim"]["stand"]["place"] == "cabin"
+    w.submit("go to the hold")
     asked = len(kept.asked)
     assert "She is seen from the deck" in tools.ship_view(w, "captain")
     assert len(kept.asked) == asked
+
+
+# each drawing of a part of the frame (`only`) made twice: whole, and then over a canvas all magenta
+# by itself. Within its part the two are to be one, and beyond it the magenta is to stand
+PARTS_JS = """() => {
+  const G = window.ShipGL, render = G.render, paint = window.FreeSailPainter.paint;
+  let parts = [];
+  const read = (gl, w, h) => {
+    const got = new Uint8Array(4 * w * h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, got);
+    return new Uint32Array(got.buffer);
+  };
+  G.render = function (c, sk, facing, heel, o) {
+    if (!o.only) return render.apply(this, arguments);
+    const gl = c.__shipgl.gl, w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    render.call(this, c, sk, facing, heel, Object.assign({}, o, {only: null}));
+    const whole = read(gl, w, h);
+    gl.clearColor(1, 0, 1, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const magenta = read(gl, w, h)[0];
+    const made = render.apply(this, arguments), part = read(gl, w, h);
+    let within = 0, off = 0, beyond = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (h - 1 - y) * w + x;
+      if (x >= o.only[0] && x < o.only[2] && y >= o.only[1] && y < o.only[3]) {
+        within++;
+        if (part[i] !== whole[i]) off++;
+      } else if (part[i] !== magenta) beyond++;
+    }
+    parts.push({of: w * h, within, off, beyond, wide: o.only[2] - o.only[0] === w});
+    return made;
+  };
+  window.FreeSailPainter.paint = async (req) => {
+    parts = [];
+    // what is asked is where it draws, not how soon: drawn twice and read back, each drawing takes
+    // many times what it does, and on a slow machine the telling's share of the time ran out
+    const got = await paint(Object.assign({}, req, {tell_by: 0}));
+    const gl = got.record && got.record.gl;
+    if (gl && gl.in_frame) gl.in_frame.parts = parts;
+    return got;
+  };
+}"""
+
+
+class _Parted(Chromium):
+    """The painter's own browser, each part of a frame that it draws held beside the whole."""
+
+    def _serve(self, page: Any) -> None:
+        page.evaluate(PARTS_JS)
+        super()._serve(page)
+
+
+@pytest.mark.parametrize("aloft", [False, True], ids=["from her deck", "past her own topsail"])
+def test_the_telling_draws_what_it_looks_at_alone_and_as_the_whole_picture_has_it(looker, aloft):
+    """GitHub's check on the frigate's trial: with the trial a drawing from her deck costs three
+    times what it did, and the time for the telling ran out with ships untold. Each of its
+    drawings is of what is looked at alone: about the ships, or a strip along the horizon."""
+    w = _sees("frigate-36.yaml", [("merchant brig", 0.0 if aloft else 40.0, 900)])
+    aim = {}
+    if aloft:
+        w.submit("set plain sail")
+        w.run(700)
+        aim = {"stand": {"place": "tops", "mast": "fore.mast"}}
+    facing = "0" if aloft else "40"
+    plain, _ = _from_her_deck(looker, w, facing, **aim)
+    p = Painter(canvas=_Parted(), wait_s=240.0, gl=True, orbit=ORBIT)
+    try:
+        framed, _ = _from_her_deck(p, w, facing, **aim)
+    finally:
+        p.close()
+    parts = framed.pop("parts")
+    assert len(parts) >= 2 and all(d["off"] == 0 and d["beyond"] == 0 for d in parts), parts
+    assert all(0 < d["within"] < d["of"] / 4 for d in parts), parts
+    assert sum(d["wide"] for d in parts) == (2 if aloft else 0), parts  # the horizon's
+    # and nothing beyond a part is looked at: magenta there tells no other tale
+    assert framed | {"costs": 0} == plain | {"costs": 0}
 
 
 def test_the_telling_of_who_is_in_it_never_costs_the_picture(looker, monkeypatch):

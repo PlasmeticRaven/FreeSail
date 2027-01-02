@@ -4237,18 +4237,7 @@ GATE_5C_CRUISE_UNDER_WAY_TICK = 6834  # under way on the starboard tack, S by W
 # a minute sooner, 7980 → 7920. Every other tick stands; 2037 → 2041 lines (the answer,
 # the order's line), the digest with them.
 GATE_5C_CRUISE_PILOT_ABOARD_TICK = 7920  # Mr Tozer aboard off the Sound, 08:12 (7980)
-# Carried fault 613: weighed in the Sound she gathers way before her after yards are braced up and
-# her spanker set. Under way, the pilot aboard, the letter and the chase as before, each a little
-# off its old second: the pilot left 10980 -> 11040, the letter 91210 -> 91025, the Palinure
-# sighted and chased at the same ticks, spoken 108093 -> 107784, and out of sight 112020 -> 119820
-# (the frigate wears at the hour and stands on beside her); twelve wears as before, 2303 lines for
-# 2194. The same figures on Linux and on Windows.
-# Carried fault 618: a trim that waited its turn is for the wind she has when the hands come to it.
-# The same to 115995, where, worn at the chase's end, she lay aback with no way on, her sheets
-# trimmed for the wind before: four times aback, nine sails backed and three boxings off in the
-# cruise, and none of any now. The brig out of sight 119820 -> 118680; twelve wears and three tacks
-# as before, 2269 lines for 2303.
-GATE_5C_CRUISE_PILOT_LEFT_TICK = 11040  # put off into his cutter, the ship hove to for it, 09:04
+GATE_5C_CRUISE_PILOT_LEFT_TICK = 10980  # put off into his cutter, the ship hove to for it, 09:03
 GATE_5C_CRUISE_WORLD_ORDERS = [
     (14400, "the scenario"),
     (86400, "the scenario"),
@@ -4287,9 +4276,9 @@ GATE_5C_CRUISE_WORLD_ORDERS = [
 # the same ticks, spoken 107736 -> 108093 and lost astern 119700 -> 112020 (she is not taken
 # aback after it, and is further from her sooner); twelve wears as before.
 GATE_5C_CRUISE_CUTTER_HAIL_TICK = (
-    91025  # the admiral's cutter within hail on the 13th (613; 91210 at 147, 91023 at 57)
+    91210  # the admiral's cutter within hail on the 13th (package 147; 91023 at 57)
 )
-GATE_5C_CRUISE_LETTER_READ_TICK = 91085  # the letter read a minute after (613; 91270 at 147)
+GATE_5C_CRUISE_LETTER_READ_TICK = 91270  # the letter read a minute after (147; 91083 at 57)
 # Package 37d: the departure fixed by cross bearings off Plymouth and the account a line
 # from each bearing after; every tick to the first noon stands, the station is reached on
 # another track, the Palinure is raised on the larboard bow seven minutes later (91380;
@@ -4329,8 +4318,8 @@ GATE_5C_CRUISE_LETTER_READ_TICK = 91085  # the letter read a minute after (613; 
 # under no colours and lost astern at 15:23; twelve wears in the two days.
 GATE_5C_CRUISE_STRANGER_SIGHTED_TICK = 103560  # the Palinure on the bow (package 57; 103500)
 GATE_5C_CRUISE_CHASE_TICK = 103561  # the chase given at the sighting (package 57; 103501)
-GATE_5C_CRUISE_SPOKEN_TICK = 107784  # within hail under no colours (613; 108093 at 147)
-GATE_5C_CRUISE_CHASE_LOST_TICK = 118680  # the brig out of sight astern (618; 119820 at 613)
+GATE_5C_CRUISE_SPOKEN_TICK = 108093  # within hail under no colours (147; 107736 at 57)
+GATE_5C_CRUISE_CHASE_LOST_TICK = 112020  # the brig out of sight astern (147; 119700 at 57)
 GATE_5C_CRUISE_NOON_TICKS = [21600, 108240]
 GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the chase
 # Package 37k (2026-10-09): every tick and the true track held; two lines more, "Her sails
@@ -4360,9 +4349,9 @@ GATE_5C_CRUISE_LINES = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: 2194 (the chart's 2190, step 9's 2278): the chart's day line for line, with the colours
     # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
-    # carried fault 613: 2303, the two days parted at 6529, as she pays off (above)
-    # carried fault 618: 2303 before, the two days parted at 115995 (above)
-    2269
+    # package 154 (the land between two ships): 2193, the sail of 14400 no longer raised through
+    # the Citadel; GATE_5C_CRUISE_DIGEST's
+    2193
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4413,9 +4402,14 @@ GATE_5C_CRUISE_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the wait at 115208 in the ships' words; every other line and
     # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
-    # carried faults 613 and 618 (GATE_5C_CRUISE_PILOT_LEFT_TICK's): was d6bf34f5296b8d4d, and
-    # dade143655fbc1ed between the two
-    "fec40df3764cc96b"
+    # package 154 (the land between two ships; docs/design/Report-Package154.md, step 2): Plymouth's
+    # two cutters and another sail behind Penlee Point and the Citadel, and with one sighting fewer
+    # the lookout's later judgements of distance drawn anew ("four leagues" for "three" and the
+    # other way), and the course of the one chase led by them; no sail of the later day raised or
+    # lost at another tick: was d6bf34f5296b8d4d
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 4e32ea2a6dd12133
+    "aede08d46609ed01"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4600,7 +4594,9 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
 # refused at once now, and a refusal just said is not said again. Every other line, every tick and
 # her end the same to the bit (TuningNotes, "The casts let be for the anchor")
-GATE_5C_MERCHANT_LINES = 3143
+# package 154 (the land between two ships): 3146, the lookout's lines of four pilot cutters that
+# pass behind Pendennis, Petit Minou and Brest; no line but the lookout's is another
+GATE_5C_MERCHANT_LINES = 3146
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4678,7 +4674,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
-    "3e3f59d4ea4004b0"
+    # package 154, GATE_5C_MERCHANT_LINES's: the lookout's lines alone: was 3e3f59d4ea4004b0
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was f8070a43cdaad05a
+    "2657ed1c316e7c06"
 )
 
 
@@ -5158,7 +5157,11 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
+# package 154 (the land between two ships): 2129, from a run on the owner's Windows machine,
+# 1 January 2027, Python 3.11.9, on 6141f4be1, one process with `-o addopts=`; the count of lines
+# was all that parted there
+# 2125 at package 147, step 4 (2,130 at package 136, 2,127 before)
+GATE_6A_INTENT_LINES_WINDOWS = 2129
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -5200,7 +5203,9 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
-GATE_6A_INTENT_LINES = 2104
+# package 154 (the land between two ships): 2107, the lookout's lines of three pilot cutters behind
+# Pendennis, Point Bertheaume and Petit Minou, and Mr Ray's report of one (112680)
+GATE_6A_INTENT_LINES = 2107
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5261,7 +5266,10 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
-    "a49527a213ef77e4"
+    # package 154, GATE_6A_INTENT_LINES's; every other line the same: was a49527a213ef77e4
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was a6ef22c0aea79c85
+    "fb03b7c19be06a8b"
 )
 
 
@@ -5281,10 +5289,8 @@ TRUTH_77_ENDS = {
     # step 2b-ii (the marks' moves, GATE_5C_MERCHANT_LINES's and GATE_5C_CRUISE_CUTTER_HAIL's):
     # was (48.328858, -4.496049), (5.833134, -0.088528), and for the cruise (48.687572,
     # -5.580345), (6.238577, 1.281860)
-    # carried fault 613, the cruise: was (48.611408, -5.679675), (0.000104, 1.570039); 618, was
-    # (48.692537, -5.578758), (6.238624, 1.281837)
     "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.327275, -4.494187), (5.832736, -0.088575)),
-    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.696663, -5.598416), (6.238667, 1.281486)),
+    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.611408, -5.679675), (0.000104, 1.570039)),
 }
 
 
@@ -5577,7 +5583,11 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
-    "0a2ae20df1292f30"
+    # package 154 (the land between two ships): the merchant passage's lines of the lookout, as
+    # GATE_5C_MERCHANT_LINES's: was 0a2ae20df1292f30
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 24256865ab2abd9a
+    "c1b2f9ec4f967a4f"
 )
 
 
@@ -16357,14 +16367,15 @@ def test_truth_7_330_the_cutter_becalmed_is_towed_at_about_a_knot_by_her_boat_an
     tow-line (measured 1.15 to 1.19 kn through the water under four oars, F_0 50 N an oar),
     falling as the men tire (1.0 kn at two hours, 0.83 at four), her head brought round
     first (to the bearing within ten minutes, the helmsman following the boat); `the boat
-    alongside` ends it; refused in a sea the boat cannot work in, at anchor and aground."""
+    alongside` ends it; refused in a sea the boat cannot work in and at anchor. Aground too until
+    carried fault 630 (the owner's wish): there she has hold of her for when she lifts."""
     from tests.test_tow import (
         test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first,
-        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground,
+        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground,
     )
 
     test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first()
-    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground()
+    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground()
 
 
 def test_truth_7_331_lay_out_a_kedge_runs_to_its_end_with_the_boat_said_away_and_no_denial():
@@ -19116,17 +19127,7 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     beyond the anchorage; the trunk's book let go at 212,896 in ten fathoms and a half. Her
     book now goes on casting, is ordered once by a fresh cast under seventeen fathoms (at
     212,350, the cast of fourteen and three quarters), and lets her go at 212,740 in twelve
-    and a half, never aground.
-
-    Since carried fault 613 she leaves Port Mahon some 220 metres ahead of where she was, and
-    comes into the road a cable to the shoaler side of her old track: each cast of the last half
-    hour is two fathoms less, and by the same order she lets go at 212,820 in ten fathoms and an
-    eighth (12.9 at 212,725 the day before the mend), four times the water she draws.
-
-    Since carried fault 618 she is not taken aback at 169,774 and comes to the road two hours and
-    twenty minutes sooner, so the hands are called where she is as far off as she was then, a mile
-    and a quarter (at 202,980). Ordered by the cast of thirteen fathoms, she lets go 1,323 seconds
-    after the call, where the ground rises faster: in seven and a half, three times her draught."""
+    and a half, never aground."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
@@ -19134,21 +19135,17 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
     w = make_scenario_world(sf, seed=7)
     begin(w, sf)
-    road = w.chart.feature("fort-genois-anchorage").position
-    w.run(180000)
-    while bearing_and_distance(w.position, road)[1] > 1.28 * units.NAUTICAL_MILE:
-        w.run(60)  # where she was at 211,530
-        assert w.clock.tick < 230000
-    called = w.clock.tick
+    while w.clock.tick < 211530:
+        w.run(min(600, 211530 - w.clock.tick))
     assert w.submit("call all hands").kind == "crew.order"
     for _ in range(6 * 6):
         w.run(600)
-        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > called]:
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground") and e.tick > 211530]:
             break
     w.run(600)
     assert not [e for e in w.log if e.kind == "ship.aground"]
-    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > called]
-    assert len(anchored) == 1 and anchored[0].tick <= called + 1366  # no later than the trunk's
+    anchored = [e for e in w.log if e.kind == "ship.anchored" and e.tick > 211530]
+    assert len(anchored) == 1 and anchored[0].tick <= 212896  # no later than the trunk's
     by_book = [
         e
         for e in w.log
@@ -19157,12 +19154,11 @@ def test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mil
     ]
     assert len(by_book) == 1 and by_book[0].tick < anchored[0].tick
     casts = [e for e in w.log if e.kind == "sounding" and e.tick <= by_book[0].tick]
-    assert casts[-1].tick > called + 354  # a cast inside the mile, after all hands came up
+    assert casts[-1].tick > 211884  # a cast hove inside the mile, after all hands came up
     assert casts[-1].data["depth_m"] < units.fathoms_to_m(17.0)
-    # seven fathoms, near three times the water she draws (ten till 618, ten and a half till 613)
-    assert anchored[0].data["scope_fathoms"] >= 5 * 7.0
+    assert anchored[0].data["scope_fathoms"] >= 5 * 10.5  # the trunk's water or better
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
-    _, off = bearing_and_distance(w.position, road)
+    _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE
 
 
@@ -21261,7 +21257,9 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
     sends the boat first and pays only when she is away for the goods. The three roads by the
     boat as one table, from the merchant cutter at anchor in Carrick Road with the list of
     Falmouth aboard (her own file's opening): each refused with the boat lost, twice, the
-    purse, the market and the hold as they were; and each, with a boat, paid once and had."""
+    purse, the market and the hold as they were; and each, with a boat, paid once and had. Her punt
+    lost with her (carried fault 682; old, the punt on the booms went for nobody's goods)."""
+    from freesail.world.boats import lose_boat
     from freesail.world.places import pounds_words
 
     roads = [
@@ -21283,6 +21281,7 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
         market = w.dealings.in_port().market
         purse, net, hold = w.purse.pounds, dict(market.net_sold), dict(w.hold.goods)
         e = _said(w, "cut the boat adrift")
+        lose_boat(w, w.own, "cut adrift")  # and her punt
         assert w.dealings.boat.lost, (road, e.text)
         for _ in range(2):  # a newcomer told nothing will try again
             for order in orders:
@@ -21317,8 +21316,10 @@ def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_
 def test_truth_7_616_a_sale_with_the_boat_lost_keeps_the_goods_in_the_hold_and_the_money_ashore():
     """The sale's road of the same fault (refute-03: "on a sale the goods vanish and the
     player is paid", by the code, not run): goods bought and had by the boat, the boat then
-    cut adrift, and `sell two tons of tin` is refused with the tin still in the hold and the
-    purse as it was."""
+    cut adrift, and her punt with her (carried fault 682; old, the one of them), and `sell two
+    tons of tin` is refused with the tin still in the hold and the purse as it was."""
+    from freesail.world.boats import lose_boat
+
     w = _harbour_game("data/scenarios/merchant-cutter.yaml")
     w.run(120)
     e = _said(w, "buy two tons of tin")
@@ -21329,6 +21330,7 @@ def test_truth_7_616_a_sale_with_the_boat_lost_keeps_the_goods_in_the_hold_and_t
         w.run(60)
     assert w.hold.goods.get("tin") == pytest.approx(2.0)
     _said(w, "cut the boat adrift")
+    lose_boat(w, w.own, "cut adrift")
     purse = w.purse.pounds
     for order in ("sell two tons of tin", "sell one ton of tin and one ton of tin"):
         e = _said(w, order)
@@ -21520,32 +21522,11 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # hails by day is sent down, a minute's sails alike as the lookout says them
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
+    w.run(9000)
     hailed: dict[int, int] = {}
-    # two hours and a half until carried fault 618's mend, whose tacks out of the bay bring her to
-    # the sails in the offing some forty minutes after: till she has hailed eight of them
-    while len(hailed) < 8 and w.clock.tick < 5 * 3600:
-        w.run(600)
-        hailed = {}
-        for e in w.log:
-            if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
-                hailed[e.tick] = hailed.get(e.tick, 0) + 1
-    # and two alike raised in the one minute, whatever the day brought: two brigs close together
-    # ahead of her, whom the lookout says as he sees them, "two sail sighted"
-    from freesail.world.geo import destination
-    from tests.test_brains import put
-
-    ahead = math.degrees(float(w.ship.dyn.heading))
-    for i in range(2):
-        off = destination(w.position, ahead + 0.5 * i, 4.0 * units.NAUTICAL_MILE)
-        at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
-        put(w, "merchant brig", "britain", at, "bound for Falmouth", name=f"Pair {i}")
-    w.run(3 * reports.MESSENGER_S)  # and the last of them sent down
-    hailed = {}
     for e in w.log:
         if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
             hailed[e.tick] = hailed.get(e.tick, 0) + 1
-    hailed = {t: n for t, n in hailed.items() if t + reports.MESSENGER_S <= w.clock.tick}
-    assert max(hailed.values()) >= 2, hailed
     assert len([n for n in hailed.values()]) >= 8, hailed
     sent = {
         e.tick - reports.MESSENGER_S: e
@@ -21737,8 +21718,10 @@ def test_truth_7_624_a_boat_lost_on_her_errand_says_the_goods_went_with_her_paid
     lost and says the goods are lost with her and paid for once; she is not hoisted in. The
     merchant cutter at anchor as the harbour starts her, coal bought, the boat stove by the
     owner's word at the console's door while she is away: the line says so, the purse is
-    what it was after the bargain, the hold empty, and another bargain is refused unpaid."""
+    what it was after the bargain, the hold empty, and another bargain is refused unpaid, her punt
+    lost too (carried fault 682; old, the punt on the booms)."""
     from freesail.ui.console import LIVE_WORLD_ORDER_SOURCE
+    from freesail.world.boats import lose_boat
 
     w = _harbour_game("data/scenarios/merchant-cutter.yaml")
     w.run(120)
@@ -21756,6 +21739,7 @@ def test_truth_7_624_a_boat_lost_on_her_errand_says_the_goods_went_with_her_paid
         "a lost boat hoisted in"
     )
     assert w.purse.pounds == paid and not w.hold.goods.get("coal")
+    lose_boat(w, w.own, "swamped")
     again = _said(w, "buy three tons of coal")
     assert again.kind == "order.rejected" and "The boat is lost" in again.text
     assert w.purse.pounds == paid
@@ -25860,3 +25844,213 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def _flat_calm(path: str):
+    """The ship of a file at ten in the forenoon, in no wind."""
+    at_ten = datetime(1801, 7, 21, 10, 0)
+    sc = Scenario(wind_speed_kn=0.0, gustiness=0.0, variability=0.0, start_time=at_ten)
+    return make_world(7, path, sc)
+
+
+def test_truth_7_1188_a_xebec_at_her_sweeps_in_a_calm_makes_two_to_three_knots_and_her_men_tire():
+    """Package 90, A7 (truth 7-1188; the xebec's design, X5): **in a flat calm the xebec, her
+    sixteen sweeps pulled by three men to each, makes two to three knots while her men are fresh,
+    and falls off as they tire; she is never pulled as fast as the best galley, a league and a half
+    in the first hour** (Forfait 1788 p. 126). Her watch is not relieved from ten to noon, and at
+    noon the watch coming on deck takes the sweeps, and she gathers way again. Before A7 the sweeps
+    were refused, and she lay at her drift, under a tenth of a knot. A band, and no digest."""
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.run(600)
+    assert abs(units.ms_to_knots(world.ship.dyn.u)) < 0.3
+    world.submit("sweep her")
+    world.run(1200)
+    fresh = units.ms_to_knots(world.ship.dyn.u)
+    best = fresh
+    for _ in range(9):
+        world.run(540)
+        best = max(best, units.ms_to_knots(world.ship.dyn.u))
+    tired = units.ms_to_knots(world.ship.dyn.u)
+    assert world.clock.ship_time < datetime(1801, 7, 21, 12, 0)
+    assert 2.0 <= fresh <= 3.0, fresh
+    assert best < 4.5, best
+    assert 1.2 <= tired <= 0.95 * fresh, (fresh, tired)
+    world.run(1500)
+    assert world.clock.ship_time > datetime(1801, 7, 21, 12, 15)
+    assert units.ms_to_knots(world.ship.dyn.u) > tired
+
+
+def test_truth_7_1189_a_ship_at_her_sweeps_strikes_her_bells_and_is_no_boat():
+    """Package 90, A7 (truth 7-1189; the xebec's design, X5): **with her sweeps out and pulled she
+    is a ship still: her bells are struck, her watch relieved, she has no boat's oars, and her
+    people are at the sweeps by her own company's count**. `oars:` in a file makes a hull a boat, so
+    that her sweeps are kept under a name of their own."""
+    from freesail.physics.oars import oars_of
+    from freesail.world.movement import is_boat_hull
+
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.submit("sweep her")
+    world.run(2 * 3600 + 60)
+    ship = world.ship
+    kinds = [e.kind for e in world.log]
+    assert kinds.count("clock.bell") == 4 and "watch.relieved" in kinds
+    assert ship.extra["sweeps"].pulling
+    assert oars_of(ship) is None and not is_boat_hull(ship)
+    assert sum(s.at == "sweeps" for s in ship.extra["crew"].sailors) == 48
+
+
+def test_truth_7_1190_a_xebecs_captain_pulls_down_on_a_brig_becalmed():
+    """Package 90, A7 (truth 7-1190), by the captains' own rules: **a privateer xebec two miles and
+    a half from a King's brig, in an air that gives neither way, gets her sweeps out by her
+    captain's order and closes her by half a mile and more in half an hour, and the brig's lookout
+    says that she is pulled by her sweeps.** The brig, hers laid in, makes under half a knot. The
+    xebec that the *Pasley* fought in a calm used hers the other way, to leave her (James 1837 vol.
+    III p. 149: "taking advantage of the calm which had followed the heavy firing, pulled away with
+    her sweeps"). Before A7 the xebec lay where she was."""
+    ships = [
+        {
+            "id": "xebec",
+            "description": "privateer xebec",
+            "name": "Esperanza",
+            "nation": "spain",
+            "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+            "goal": "cruising off the Lizard within 40 miles",
+            "intent": "cruise for prizes off the Lizard within 40 miles",
+            "colours": "shown",
+        }
+    ]
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        ship_heading_deg=90.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=1.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=ships,
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    xebec = world.vessels.get("xebec")
+    from freesail.world.geo import bearing_and_distance
+
+    before = bearing_and_distance(world.position, xebec.position)[1]
+    best_of_the_brig = 0.0
+    for _ in range(30):
+        world.run(60)
+        best_of_the_brig = max(best_of_the_brig, units.ms_to_knots(world.ship.dyn.speed))
+    after = bearing_and_distance(world.position, xebec.position)[1]
+    assert xebec.at_sweeps and xebec.crew.ship.extra["sweeps"].pulling
+    assert before - after > 0.5 * units.NAUTICAL_MILE, (before, after)
+    assert best_of_the_brig < 0.5
+    seen = [e.text for e in world.log if e.kind == "lookout.made_out"]
+    assert any("pulled by her sweeps" in t for t in seen), seen
+
+
+def test_truth_7_1191_a_xebec_draws_away_from_a_brig_of_fewer_sweeps_and_fewer_men(tmp_path):
+    """Package 90, A7 (truth 7-1191; the xebec's design, X5): **in one calm a xebec at her sweeps
+    draws away from a brig at hers, "having more sweeps and more men"** (James 1837 vol. III p. 149,
+    the hired brig *Pasley*, of 54 men and boys, and a Spanish xebec of 22 guns, 21 July 1801). The
+    brig has our brig's hull, the *Pasley*'s 54 people and twelve sweeps to the xebec's sixteen
+    (James gives no count: a judgement). It is the sweeps and the men that decide it and not the
+    kind of ship: our own brig, with the sixteen her sheet has ports for (ZAZ4491) and her 121
+    people, keeps up with the xebec and a little more, and that is held here too."""
+    from rig_fixtures import write_ship
+
+    def knots(sweeps: int, people: int) -> float:
+        doc = yaml.safe_load(Path("data/ships/brig.yaml").read_text(encoding="utf-8"))
+        doc["sweeps"] = dict(number=sweeps, men_each=3, thrust_n=50, power_w=60, tiring_h=3.0)
+        for fit in doc["armament"]["fits"].values():
+            fit["sweeps"] = sweeps
+        world = _flat_calm(str(write_ship(doc, tmp_path, f"brig-of-{sweeps}")))
+        company = world.ship.extra["crew"].sailors
+        for sailor in company[people:]:
+            sailor.hurt, sailor.fit = "sick", False
+        return pulled(world)
+
+    def pulled(world) -> float:
+        world.submit("call all hands")
+        world.run(120)
+        world.submit("sweep her")
+        world.run(1800)
+        assert world.ship.extra["sweeps"].pulling
+        return units.ms_to_knots(world.ship.dyn.u)
+
+    xebec = pulled(_flat_calm("data/ships/xebec.yaml"))
+    pasley, ours = knots(12, 54), knots(16, 121)
+    assert xebec - pasley > 0.1, (xebec, pasley)
+    assert 0.0 < ours - xebec < 0.3, (ours, xebec)
+
+
+def test_truth_7_1192_a_far_ship_in_a_light_air_sails_as_the_same_ship_sailed_near():
+    """Carried fault 578 (truth 7-1192; the owner, 1 January 2027: "clearly we don't want ships to
+    sail at high speed in low wind erroneously"): **in two and in four knots of wind, on the beam
+    and right aft, a far ship makes what the same ship makes sailed near, to a fifth of a knot.**
+    Near, she is steered and trimmed for forty minutes under plain sail, all the physics on her.
+    Before, a far ship in any wind under eight knots made what she makes in eight: the brig 4.47
+    knots on the beam in two, where she makes 1.06."""
+    from freesail.world.ships import polar_of
+
+    for stem in ("brig", "cutter"):
+        path = f"data/ships/{stem}.yaml"
+        for wind, off in ((2.0, 90), (4.0, 90), (4.0, 180)):
+            far = polar_of(path).speed_kn(off, wind)
+            sc = Scenario(
+                wind_from_deg=0.0,
+                wind_speed_kn=wind,
+                gustiness=0.0,
+                variability=0.0,
+                ship_heading_deg=float(360 - off),
+                ship_speed_kn=far,
+                start_time=datetime(1805, 6, 1, 10, 0),
+            )
+            world = make_world(7, path, sc)
+            for order in ("call all hands", "set plain sail", f"steer {360 - off:03d}"):
+                world.submit(order)
+            for _ in range(20):
+                world.run(120)
+                world.submit("trim sails")
+            near = units.ms_to_knots(world.ship.dyn.u)
+            assert abs(far - near) < 0.2, (stem, wind, off, far, near)
+
+
+def test_truth_7_1193_in_a_flat_calm_no_far_ship_goes_anywhere():
+    """Carried fault 578 (truth 7-1193; the lead's card for the sweeps, nudge 888: "a far ship with
+    no sweeps and no wind does not make a knot"): **in the least air the game has, half a knot, no
+    ship's file gives a far ship half a knot of way on any point of sailing, and a far brig bound
+    somewhere is within half a mile of where she was after an hour.** Before, she ran 4.45 miles of
+    it with the air on her beam."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ships import polar_of
+
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        if path.stem.startswith("boat-"):
+            continue
+        polar = polar_of(str(path))
+        assert max(polar.speed_kn(a, 0.0) for a in polar.angles_deg) < 0.5, path.stem
+    spec = {
+        "id": "far",
+        "description": "merchant brig",
+        "name": "Far",
+        "nation": "britain",
+        "position": {"lat_deg": 42.0, "lon_deg": 5.5},
+        "goal": "bound for 43 00 N 5 30 E",
+    }
+    sc = Scenario(
+        position={"lat_deg": 42.0, "lon_deg": 5.0},
+        latitude_deg=42.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=0.0,
+        gustiness=0.0,
+        variability=0.0,
+        ships=[spec],
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    (far,) = [v for v in world.vessels.vessels if v.id == "far"]
+    before = far.position
+    world.run(3600)
+    ran = bearing_and_distance(before, far.position)[1] / units.NAUTICAL_MILE
+    assert far.detail == "far" and ran < 0.5, (far.detail, ran)

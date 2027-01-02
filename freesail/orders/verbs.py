@@ -136,7 +136,7 @@ def _execute(
         return storm.set_storm_staysails(ship, order, vocab)  # package 37p
     if order.verb in sweeps.SWEEP_VERBS:
         _no_stray_modifiers(order, set())
-        return sweeps.execute(ship, order)  # nudge 180, X5: known, refused in words till A7
+        return sweeps.execute(ship, order)  # package 90, A7
     if order.verb == "trim":
         return _trim(ship, order, vocab, skip, group=group)
     if order.verb == "sheet home":
@@ -431,16 +431,42 @@ def _sail_evolution(
         sails = [sail for sail in sails if not sail.flying]
     if not sails:
         raise errors.NothingToDoError(f"Every sail of the {res.name} was already ordered.")
+    # a suit shifted for another, each sail named with the one bent for it (package 90, A8)
+    bend_for: dict[str, str] = {}
+    bending: list[Sail] = []
+    if verb == "shift" and params.get("for"):
+        suit = _a_suit_for_another(ship, sails, str(params["for"]))
+        if suit:
+            sails, bend_for = [old for old, _ in suit], {old.id: new.id for old, new in suit}
+    elif verb == "set":
+        suit = _shifted_to_be_set(ship, sails)
+        bend_for = {old.id: new.id for old, new in suit}
+        bending = _set_when_shifted(ship, sails) if suit else []
+        rest = [sl for sl in sails if sl.id not in bend_for.values() and sl not in bending]
+        shifted = [old for old, _ in suit]
+        # those she has only to set go up first where she stands under no other than those to be
+        # shifted, which wait for them (`scripts.ShiftScript.holds`)
+        stands = [sl for sl in ship.sails.values() if sl.is_set]
+        sails = rest + shifted if stands and all(s in shifted for s in stands) else shifted + rest
     started: list[dict[str, Any]] = []
     texts: list[str] = []
     failed: list[str] = []
     failed_ids: list[str] = []
     # a take-in or a furl countermands the setting of its sail in hand or waiting: belayed first,
     # said once; a sail it leaves furled is done, one half set is taken in from where it is
-    countermanded = _countermand_the_set(ship, sails, verb, vocab) or _countermand_the_taking_in(
-        ship, sails, verb, vocab
+    countermanded = (
+        _countermand_the_set(ship, sails, verb, vocab)
+        or _countermand_the_taking_in(ship, sails, verb, vocab)
+        or _countermand_the_shifts(ship, sails, verb)
     )
-    checks = {sail.id: _sail_check(ship, sail, verb, order, mapping, vocab) for sail in sails}
+    if verb in ("take in", "furl"):
+        _left_in_by_their_shifts(ship, sails)
+    checks = {
+        sail.id: None
+        if verb == "set" and sail.id in bend_for
+        else _sail_check(ship, sail, verb, order, mapping, vocab)
+        for sail in sails
+    }
     belayed_words = ""
     if countermanded:
         from freesail.orders.work import _line as belay_line
@@ -480,7 +506,12 @@ def _sail_evolution(
     extra, call = _hands_params(
         ship,
         order,
-        [mapping[evolution_key(sail, mapping, sail_room, ship)] for sail in to_start],
+        [
+            scripts.SHIFT_SAIL
+            if sail.id in bend_for
+            else mapping[evolution_key(sail, mapping, sail_room, ship)]
+            for sail in to_start
+        ],
         _group_label(verb, res.name, group) if len(to_start) > 1 else None,
     )
     params.update(extra)
@@ -490,8 +521,14 @@ def _sail_evolution(
             failed.append(reason)
             failed_ids.append(sail.id)
             continue
-        evo = mapping[evolution_key(sail, mapping, sail_room, ship)]
         p = dict(params)
+        if sail.id in bend_for:
+            evo = scripts.SHIFT_SAIL
+            p |= {"sail": sail.id, "for": bend_for[sail.id]}
+            if verb == "set":
+                p[scripts.AND_SET] = True
+        else:
+            evo = mapping[evolution_key(sail, mapping, sail_room, ship)]
         if verb in SAIL_SCRIPT_VERBS:
             p["sail"] = sail.id
         if verb == "shake out" and order.modifiers.get("close"):
@@ -499,7 +536,7 @@ def _sail_evolution(
         if verb == "reef" and order.modifiers.get("close"):
             p["reefs"] = sail.reef_bands - sail.reefs  # every band still out: close reefed
         first_words = ""
-        if verb == "set":
+        if verb == "set" and sail.id not in bend_for:
             try:
                 here = frozenset(st["subject"] for st in started)
                 first, first_words = _taken_in_first(ship, sail, vocab, skip, group, here)
@@ -556,6 +593,12 @@ def _sail_evolution(
             raise OrderError(failed[0][0].upper() + failed[0][1:].rstrip(".") + ".")
         raise OrderError(f"Nothing done: {errors.sentence_list(failed)}.")
     text = _summarise(ship, verb, res.name, started, texts, failed)
+    if bending:
+        from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+        names = errors.join_names([f"the {part_name(ship, sl.id)}" for sl in bending], "and")
+        said = f"{names[0].upper()}{names[1:]} will be set when it is bent."
+        ship.note("notable", "evolution.waiting", said, bending[0].id)
     data = {
         "verb": verb,
         "level": 1,
@@ -604,6 +647,82 @@ def evolution_key(
     if not sail_room and "whole_lateen" in mapping and scripts.is_whole_lateen(sail):
         return "whole_lateen"
     return "flying" if sail.flying and "flying" in mapping else sail.cls
+
+
+def _bent_for(ship: Ship, sail: Sail) -> Sail | None:
+    """The sail bent in this one's place, or None."""
+    return next(
+        (
+            other
+            for other in ship.sails.values()
+            if other is not sail
+            and other.state is not SailState.UNBENT
+            and scripts._in_each_others_place(sail, other)
+        ),
+        None,
+    )
+
+
+def _in_their_turn(pairs: list[tuple[Sail, Sail]]) -> list[tuple[Sail, Sail]]:
+    """Each sail to be unbent and the one to be bent for it, in the order a ship of lateens shifts
+    them (package 90, A8): her largest first, to smaller ones for her relief, and to larger ones
+    because the small mainsail alone has not the drive to keep way on her in a moderate breeze
+    while her foresail is off; but any that are in before those she stands under."""
+    return sorted(pairs, key=lambda pair: (pair[0].is_set, -pair[0].area_m2))
+
+
+def _a_suit_for_another(ship: Ship, named: list[Sail], wanted: str) -> list[tuple[Sail, Sail]]:
+    """`shift the lateens for the small lateens`, and back again (package 90, A8): each sail bent
+    and the one of the suit wanted that is bent in its place, in the order they are shifted. Empty
+    where the words wanted name one sail or none, which are the script's to read as before."""
+    words = wanted.split()
+    bare = " ".join(words[1:]) if words[:1] in (["large"], ["great"], ["big"], ["whole"]) else ""
+    for phrase in (wanted, bare):
+        try:
+            ids = resolve.resolve(ship, phrase, None, "shift").ids if phrase else []
+        except OrderError:
+            continue
+        suit = [ship.sails[i] for i in ids if i in ship.sails]
+        if len(suit) < 2:
+            continue
+        pairs = [(old, new) for new in suit if (old := _bent_for(ship, new)) is not None]
+        asked = {sl.id for sl in named}
+        if not any(asked & {old.id, new.id} for old, new in pairs):
+            if all(new.state is not SailState.UNBENT for new in suit):
+                raise OrderError(f"The {' '.join(words)} are bent already.")
+            continue
+        return _in_their_turn([p for p in pairs if asked & {p[0].id, p[1].id}])
+    return []
+
+
+def _set_when_shifted(ship: Ship, sails: list[Sail]) -> list[Sail]:
+    """Of sails ordered set, those being bent in another's place now that were to be left furled as
+    that other was: set when they are bent (package 90, A8), so that the next shift does not find
+    her under none."""
+    runner, found = ship.extra.get("evolutions"), []
+    for inst in getattr(runner, "instances", None) or ():
+        target = getattr(inst.script, "target", None) if inst.evo.id == scripts.SHIFT_SAIL else None
+        if target is not None and target in sails:
+            inst.params[scripts.AND_SET] = True
+            inst.script.set_it_too()
+            found.append(target)
+    return found
+
+
+def _shifted_to_be_set(ship: Ship, sails: list[Sail]) -> list[tuple[Sail, Sail]]:
+    """Of sails ordered set together, those that lie in the sail room with a smaller lateen bent in
+    their place, in a ship of whole lateens with no reef (package 90, A8): `set plain sail` shifts
+    the small lateens for them, as it would shake nothing out. Refused before, with "the fore
+    lateen is unbent; there is no sail on the yard. Bend one first", she stayed under her small
+    lateens for good once a captain by the rules had shortened sail."""
+    from freesail.orders import storm
+
+    if len(sails) < 2 or not storm.whole_lateens_unreefed(ship):
+        return []
+    lying = {sl.id for sl in storm.in_place_spares(ship, sails)} - storm._in_hand(ship)
+    pairs = [(_bent_for(ship, sl), sl) for sl in sails if sl.id in lying]
+    busy = storm._in_hand(ship)
+    return _in_their_turn([(old, new) for old, new in pairs if old and old.id not in busy])
 
 
 def _sail_params(order: Order) -> dict[str, Any]:
@@ -732,6 +851,59 @@ def _countermand_the_set(
     return runner.belay(ship, setting)
 
 
+def _countermand_the_shifts(ship: Ship, sails: list[Sail], verb: str) -> list[dict[str, Any]]:
+    """A set given while the shift of its sail for a smaller waits its turn belays that shift
+    (package 90, A8): the later order countermands the earlier, as above. Before, `set plain sail`
+    in the midst of her shortening left two orders waiting for each lateen, and one of them set the
+    large mizen beside the small. One begun goes on, and is said (`_sail_check`)."""
+    if verb != "set":
+        return []
+    waiting = [i for i in scripts.lateen_shifts(ship) if i.waiting and i.subject in sails]
+    return ship.extra["evolutions"].belay(ship, waiting) if waiting else []
+
+
+def shifts_to_larger(ship: Ship) -> list[Any]:
+    """The work on hand that shifts a small lateen for a large one, begun or waiting."""
+    larger = []
+    for inst in scripts.lateen_shifts(ship):
+        target = scripts._sail_named(ship, inst.params.get("for"))
+        if target is not None and target.area_m2 > inst.subject.area_m2:
+            larger.append(inst)
+    return larger
+
+
+def call_off_shifts_to_larger(ship: Ship) -> list[dict[str, Any]]:
+    """`shorten sail` given while small lateens wait their turn to be shifted for the large ones:
+    those shifts belayed (package 90, A8)."""
+    waiting = [i for i in shifts_to_larger(ship) if i.waiting]
+    return ship.extra["evolutions"].belay(ship, waiting) if waiting else []
+
+
+def _left_in_by_their_shifts(ship: Ship, sails: list[Sail]) -> None:
+    """A lateen brailed up while another is shifted, ordered taken in: it is not set again with that
+    one (package 90, A8), and the deck is told so."""
+    for inst in scripts.lateen_shifts(ship):
+        brailed = getattr(inst.script, "brailed", None)
+        if brailed in sails and brailed.state is SailState.IN_THE_GEAR:
+            inst.script.leave_it_in()
+            name = resolve.the(ship, brailed.id)
+            said = f"{name[0].upper()}{name[1:]} stays in when {resolve.the(ship, inst.subject_id)}"
+            ship.note("notable", "evolution.step", f"{said} is shifted.", brailed.id)
+
+
+def _in_a_shift(ship: Ship, sail: Sail, verb: str) -> str | None:
+    """A sentence where a whole lateen is being shifted, or is brailed up for another's shift, and
+    the order would have it shifted or set over that (package 90, A8), else None."""
+    name = resolve.the(ship, sail.id)
+    for inst in scripts.lateen_shifts(ship):
+        if inst.subject is sail:
+            return f"{name} is being shifted already"
+        if verb == "set" and getattr(inst.script, "brailed", None) is sail and not sail.is_set:
+            other = resolve.the(ship, inst.subject_id)
+            return f"{name} is brailed up while {other} is shifted, and is set again after it"
+    return None
+
+
 def _countermand_the_taking_in(
     ship: Ship, sails: list[Sail], verb: str, vocab: Vocabulary
 ) -> list[dict[str, Any]]:
@@ -839,6 +1011,8 @@ def _sail_check(
     standing) and refuses with its own sentence.
     """
     name = resolve.the(ship, sail.id)
+    if verb in ("shift", "set") and (said := _in_a_shift(ship, sail, verb)) is not None:
+        return said
     if sail.wrecked and verb != "unbend":
         # the refusal is the way out (package 30b): the wreck is cut away, or the sail cut
         # out of it and unbent; the spar is shifted for a spare
@@ -1500,6 +1674,20 @@ def trim_yards_for_the_course(ship: Ship) -> Result:
     return _trim(ship, order, vocab)
 
 
+def trim_sheets_for_the_course(ship: Ship) -> None:
+    """Her sheets trimmed by the watch for the wind she will have on the course the helm steers for,
+    as `trim_yards_for_the_course` has her yards (package 90, A8); nothing where none can be."""
+    from freesail.orders import grammar
+
+    vocab = load_vocabulary()
+    order = grammar.parse(ship, "trim the sheets", vocab)
+    order.modifiers[POINT] = THE_COURSE
+    try:
+        _trim(ship, order, vocab)
+    except OrderError:
+        return
+
+
 def yards_wanted_for_the_course(ship: Ship) -> dict[str, float]:
     """Where each mast's lowest working square yard would stand braced for the course the helm
     steers for (signed radians, + braced up for the starboard tack), by `_trim`'s own
@@ -1540,79 +1728,6 @@ def course_steered_for(ship: Ship) -> float | None:
 POINT_SIDE_CLEAR = math.radians(5.0)
 
 
-def _braced_for(
-    ship: Ship, rig: list[Spar], awa: float, close: bool, lateen: bool, head_sharper: bool
-) -> tuple[dict[str, float], dict[str, Spar], bool, float | None]:
-    """The angle from square each yard of the `rig` takes for an apparent wind `awa` off the bow
-    (`close`, close hauled whatever her way; `lateen`, a whole lateen hull by the wind), the lowest
-    yard of each mast, whether she is on a wind by them, and how far the yards are staggered."""
-    from freesail.physics.sails import SAIL_CLASSES
-
-    targets: dict[str, float] = {}
-    wants: dict[str, float] = {}
-    for yard in rig:
-        sail = ship.sail_of(yard)
-        cls = SAIL_CLASSES.get(sail.cls if sail else "square") or SAIL_CLASSES["square"]
-        chord = min(max(awa - cls.peak_alpha, 0.0), math.pi / 2)
-        want = math.pi / 2 - chord
-        if close or lateen:
-            want = math.pi / 2  # braced up by level, whatever her way now (package 44)
-        targets[yard.id] = min(want, yard.brace_limit)
-        wants[yard.id] = want
-    # on a wind: the lowest yard of every mast wants to go sharper than it can (package
-    # 37p: the lowest of each mast, so that a fore-and-after whose yards begin at the
-    # topsail is judged by it, where before only a course yard was read); not by a
-    # yard under the bowsprit, which no mast carries (package 75;
-    # docs/design/Design-ShipsEngineExtensions.md §4.2)
-    lowest: dict[str, Spar] = {}
-    for yard in rig:
-        if ship.under_bowsprit(yard):
-            continue
-        mast = ship.mast_of(yard)
-        key = mast.id if mast is not None else yard.id
-        if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
-            lowest[key] = yard
-    on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
-    staggered: float | None = None
-    if on_a_wind:
-        # the period's trim (package 37p): each level braced in from the one below,
-        # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
-        # in heavy weather the lowest yards eased a step as well
-        if yard_trim.heavy_weather_trim(ship):
-            targets = yard_trim.eased_lowest(ship, targets)
-        if not lateen:
-            # a hull with a whole lateen set, by the wind, has each square yard as sharp
-            # as its rigging allows, as `brace sharp up` has it: her topsail on a pole over
-            # her tréou's yard was braced in from it, 56 degrees for its 58
-            targets = yard_trim.by_level(ship, targets)
-        targets, staggered = yard_trim.stagger(ship, targets, head_sharper)
-    return targets, lowest, on_a_wind, staggered
-
-
-def to_the_wind_now(ship: Ship, params: dict[str, Any], yard_id: str) -> dict[str, Any]:
-    """A brace "to the wind" whose turn has come, for the wind she has: as it was ordered, but
-    where she has gone round meanwhile and the wind is on her other side. `trim sails` given with a
-    course she must be worn for waited behind the wear, and braced her then for the tack she had
-    left (carried fault 618): taken aback, she lay so till she was trimmed again."""
-    d = ship.dyn
-    if (
-        params.get("mode") != "to the wind"
-        or params.get("point")
-        or params.get("tack") == d.tack
-        or d.apparent_wind_speed < 0.5
-    ):
-        return params
-    rig = [y for y in ship.spars.values() if y.is_yard and not (y.wrecked or y.sent_down)]
-    targets, *_ = _braced_for(
-        ship, rig, abs(d.apparent_wind_angle), False, _lateen_hull_by_the_wind(ship), False
-    )
-    if yard_id not in targets:
-        return params
-    target = yard_trim.signed(targets, 1.0 if d.tack == "starboard" else -1.0)[yard_id]
-    deg = round(units.rad_to_deg(target), 2)
-    return {**params, "target_deg": deg, "target_angle": target, "tack": d.tack}
-
-
 def _trim(
     ship: Ship,
     order: Order,
@@ -1634,6 +1749,7 @@ def _trim(
     yards up to `AFTER_YARDS_SHARPER_DEG` sharper than the head yards as their rigging
     allows, or the after yards eased that much with 'head yards sharper' (spec 3b §2.2,
     Fincham arts. 94 and 96)."""
+    from freesail.physics.sails import SAIL_CLASSES
 
     named_sheets: list[Sail] | None = None  # "trim the jib": that sail's sheet only
     point = order.modifiers.get(POINT) if order.verb == "trim" else None
@@ -1714,10 +1830,32 @@ def _trim(
             for y in ship.spars.values()
             if y.is_yard and y.id not in ordered and not (y.wrecked or y.sent_down)
         ]
+        targets: dict[str, float] = {}
+        wants: dict[str, float] = {}
         lateen_by_the_wind = point is None and _lateen_hull_by_the_wind(ship)
-        targets, lowest, on_a_wind, staggered = _braced_for(
-            ship, rig, awa, point == "close hauled", lateen_by_the_wind, head_sharper
-        )
+        for yard in rig:
+            sail = ship.sail_of(yard)
+            cls = SAIL_CLASSES.get(sail.cls if sail else "square") or SAIL_CLASSES["square"]
+            chord = min(max(awa - cls.peak_alpha, 0.0), math.pi / 2)
+            want = math.pi / 2 - chord
+            if point == "close hauled" or lateen_by_the_wind:
+                want = math.pi / 2  # braced up by level, whatever her way now (package 44)
+            targets[yard.id] = min(want, yard.brace_limit)
+            wants[yard.id] = want
+        # on a wind: the lowest yard of every mast wants to go sharper than it can (package
+        # 37p: the lowest of each mast, so that a fore-and-after whose yards begin at the
+        # topsail is judged by it, where before only a course yard was read); not by a
+        # yard under the bowsprit, which no mast carries (package 75;
+        # docs/design/Design-ShipsEngineExtensions.md §4.2)
+        lowest: dict[str, Spar] = {}
+        for yard in rig:
+            if ship.under_bowsprit(yard):
+                continue
+            mast = ship.mast_of(yard)
+            key = mast.id if mast is not None else yard.id
+            if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
+                lowest[key] = yard
+        on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
         # her yards stand sharp up as `brace sharp up` or a tack leaves them, every yard at its
         # limit for this tack (within half a degree), and this trim will brace the upper ones
         # in: said in its line (package 133, carried fault 37)
@@ -1726,6 +1864,18 @@ def _trim(
             and len(rig) > len(lowest)
             and all(abs(sign * y.brace_limit - y.brace_angle) <= units.deg_to_rad(0.5) for y in rig)
         )
+        if on_a_wind:
+            # the period's trim (package 37p): each level braced in from the one below,
+            # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
+            # in heavy weather the lowest yards eased a step as well
+            if yard_trim.heavy_weather_trim(ship):
+                targets = yard_trim.eased_lowest(ship, targets)
+            if not lateen_by_the_wind:
+                # a hull with a whole lateen set, by the wind, has each square yard as sharp
+                # as its rigging allows, as `brace sharp up` has it: her topsail on a pole over
+                # her tréou's yard was braced in from it, 56 degrees for its 58
+                targets = yard_trim.by_level(ship, targets)
+            targets, staggered = yard_trim.stagger(ship, targets, head_sharper)
         targets = {yid: angle for yid, angle in targets.items() if yid in ordered}
         signed = yard_trim.signed(targets, sign)
         too_far = _yard_refusals(ship, signed)
@@ -1760,7 +1910,6 @@ def _trim(
                 "target_angle": target,
                 "mode": "to the wind",
                 "tack": d.tack if point is None else ("starboard" if sign > 0 else "larboard"),
-                **({"point": point} if point is not None else {}),
                 **extra,
             }
             waiting = in_hand.get(yard.id)
@@ -3093,10 +3242,12 @@ def manoeuvre_for_course(ship: Ship, evolution: str, params: dict[str, Any]) -> 
 
 
 def _drop_course_pending(ship: Ship) -> None:
-    """Let go the course held for want of way (`navigation.keep_course_pending`)."""
+    """Let go the course held for want of way (`navigation.keep_course_pending`), and the one kept
+    for her sweeps."""
     extra = getattr(ship, "extra", None)
     if isinstance(extra, dict):
         extra.pop("course_pending", None)
+        extra.pop("course_for_her_sweeps", None)
 
 
 def _a_routines_order(ship: Ship) -> bool:
@@ -3141,6 +3292,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # of way is given up for it (package 37m; an order reckoned in points from her
         # course leaves it)
         _drop_course_pending(ship)
+    else:
+        # one kept for her sweeps is the last she was given, and this is a later
+        ship.extra.pop("course_for_her_sweeps", None)
 
     if verb == "keep her full":
         dyn.helm_mode = HelmMode.FULL_AND_BY
@@ -3277,6 +3431,9 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     if judged is not None:
         # steered into the wind's eye as given (she will be taken aback), or round by the
         # stern for a fore-and-after, her boom coming over: said, and notable for the eye
+        from freesail.orders.navigation import hold_for_her_sweeps
+
+        hold_for_her_sweeps(ship, judged.not_laid)
         text = f"{text[:-1]}; {judged.words}."
         data["judged"] = judged.branch
         if judged.branch == "aback":

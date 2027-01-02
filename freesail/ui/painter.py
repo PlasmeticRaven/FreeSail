@@ -56,7 +56,8 @@ PAGE = "painter.html"
 # How long the first picture waits for the browser to start and its page to load, in real
 # seconds (judgement: the browser starts in a fraction of a second warm and a few seconds
 # cold, measured in the seats' plan, item 7; thirty is a machine that is slow to start one).
-# Every later picture waits `pictures.PAINT_WAIT_S`.
+# Every later picture waits `pictures.PAINT_WAIT_S`, or the new view's `pictures.PAINT_WAIT_GL_S`;
+# the new view's first waits this long too, as the first chart does (`Chromium.draw`).
 START_WAIT_S = 30.0
 
 # The page's own bound on a paint, as a share of the tool's wait (the lead's nudge 258, item 3):
@@ -160,6 +161,10 @@ FROM = {
     "tops": "from her {mast} top",
     "masthead": "from her masthead",
     "stern sheets": "from her stern sheets",
+    "cabin": "from her great cabin",
+    "gunroom": "from her gunroom",
+    "galley": "from her galley",
+    "sick berth": "from her sick berth",
 }
 
 
@@ -173,8 +178,12 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     (clockwise from her bow), `glass` (0 the eye, 1 and 2 the glass's powers), `words` and, with a
     thing named, `name` and `target` {dist_m, high_m}; or the words why not. A thing is named as
     `take a bearing of` names it (`Lookout.find`), and only one in sight answers. `stand` is where
-    the asker stands (`world.stands.served`), her quarterdeck where it is not said."""
+    the asker stands (`world.stands.pictured`), her quarterdeck where it is not said. In a room of
+    hers the glass is put to a window or an open port, and what is named is in sight by one: looking
+    where there is none he has the naked eye, and nothing out there answers (the lead's nudge
+    1091)."""
     from freesail.agents.pictures import NotInSight
+    from freesail.world.stands import looks_out
 
     stand = aim.get("stand") or {"place": "quarterdeck"}
     at = _from(stand)
@@ -183,6 +192,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     glass = GLASSES[str(aim.get("glass") or "").strip().lower()]
     if not named:
         deg, said = _looking(facing, str((snap.get("ship") or {}).get("tack") or ""))
+        if glass and not looks_out(world.ship, stand["place"], deg, snap.get("guns") or []):
+            glass = 0
         power = _POWERS[glass or 0]
         return {
             "deck": deck,
@@ -212,6 +223,8 @@ def _aimed(world: Any, facing: str, aim: dict[str, Any], snap: Any) -> dict[str,
     else:
         turn = (s.bearing_deg - math.degrees(float(ship.heading))) % 360.0
         dist, high, name = float(s.distance_m), _MARK_HIGH_M, s.feature.name
+    if deck and not looks_out(ship, stand["place"], turn, snap.get("guns") or []):
+        return f"Nothing in sight answers to '{named}'"
     if glass is None:
         # the stronger glass that holds the whole of her; a mark by the weaker
         room = 2.0 * math.tan(math.radians(_EYE_FOV_DEG / 2)) * dist * 0.9
@@ -458,6 +471,7 @@ class Painter:
         from freesail.agents.agent import DIRECTOR
         from freesail.api import queries, sail_keys, viewer_coast, viewer_ships
         from freesail.ui.server import ship_drawing
+        from freesail.world import stands
 
         # asked before anything is read: a picture that cannot be drawn costs the World nothing
         held = getattr(self.canvas, "held", None)
@@ -479,6 +493,9 @@ class Painter:
             most = viewer_ships.most_pictured(world)  # the world's own, not the page's setting
             snap = queries.snapshot(world, most)
             in_sight = viewer_ships.how_many_in_sight(world)
+            if deck and stands.room_named((aim or {}).get("stand")):
+                in_sight = 0  # below he is told of those he sees, and not of what the deck has
+            cleared = stands.bulkheads_down(world.ship)
             if aim:
                 aimed = _aimed(world, facing, aim, snap)
                 if isinstance(aimed, str):
@@ -528,6 +545,7 @@ class Painter:
         }
         if gl:
             request["gl"] = True
+            request["cleared"] = cleared  # her bulkheads are down, as the page is told
             request["graphs"] = graphs
             request["coast"], coast_fault = _coast_read(asked)
             if self.orbit and not getattr(seat, "afloat", False):
@@ -546,6 +564,12 @@ class Painter:
             if self.canvas.wants_chart(key):
                 request["chart"] = queries.chart_block(world)
         made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
+        if isinstance(made, str) and getattr(self.canvas, "renewed", lambda: False)():
+            # its page crashed under it and a new one is open: asked once more, and the game's
+            # chart handed over again, which went with the page that held it
+            if view == P.CHART and request.get("chart_key"):
+                request["chart"] = queries.chart_block(world)
+            made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
         if isinstance(made, str):
             return made
         url = str(made.get("png") or "")
@@ -653,9 +677,11 @@ class Chromium:
         self._ready = threading.Event()
         self._why_not = ""  # why no browser draws: none could be started, or it stopped
         self._chart_key = ""  # the chart the page holds
+        self._gl_asked = False  # whether the new view has been asked for a picture of this browser
         self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
         self._late_asked = 0.0  # when it was asked, by the monotonic clock
         self._late_said = False  # that its browser has stopped, on the server's window
+        self._renewed = False  # its page crashed, and a new one is open (`renewed`)
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
         # the browser's or the page's own words for the last failure, for the owner and a
@@ -665,6 +691,13 @@ class Chromium:
 
     def wants_chart(self, key: str) -> bool:
         return bool(key) and key != self._chart_key
+
+    def renewed(self) -> bool:
+        """Whether the last picture was lost to a crash of the page and a new page is open, asked
+        once: the picture may be asked for again. A page that had crashed drew nothing more, and
+        every model went without a picture to the end of the game."""
+        said, self._renewed = self._renewed, False
+        return said
 
     def held(self) -> str:
         """Why no picture can be drawn just now, "" where one can: the page is still held by a
@@ -699,6 +732,12 @@ class Chromium:
         if request.get("chart") is not None:
             # the game's chart goes to the page once, with its first chart: waited for as
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
+            wait_s = max(wait_s, self.start_wait_s)
+        if request.get("gl") and not self._gl_asked:
+            # and so is the view's own start, once, with its first picture: a browser that draws by
+            # software builds each of the view's programs as it first draws by it, which is most of
+            # that picture's time (on a loaded machine ten seconds were not enough; package 135)
+            self._gl_asked = True
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
         asked = time.monotonic()
@@ -765,14 +804,7 @@ class Chromium:
                 self._why_not = f"No browser could be started to draw it (tried {which})"
                 self._stop(None, pw)
                 return
-            page = browser.new_page(viewport={"width": 1280, "height": 900})
-            # nothing but the page's own files (the lead's nudge 258, hardening)
-            page.route("**/*", self._gate)
-            page.goto((self.client_dir / PAGE).as_uri())
-            page.wait_for_function(
-                "window.FreeSailPainter && window.FreeSailPainter.ready",
-                timeout=self.start_wait_s * 1000.0,
-            )
+            page = self._open(browser)
             self.which = which
         except Exception as e:  # noqa: BLE001 - said once, for every picture after
             self.last_error = str(e)[:500]
@@ -786,6 +818,22 @@ class Chromium:
         finally:
             self._why_not = self._why_not or "The painter's browser has stopped"
             self._stop(browser, pw)
+
+    def _open(self, browser: Any) -> Any:
+        """The painter's page, opened and ready."""
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        # nothing but the page's own files (the lead's nudge 258, hardening)
+        page.route("**/*", self._gate)
+        page.goto((self.client_dir / PAGE).as_uri())
+        page.wait_for_function(
+            "window.FreeSailPainter && window.FreeSailPainter.ready",
+            timeout=self.start_wait_s * 1000.0,
+        )
+        return page
+
+    @staticmethod
+    def _ask(page: Any, script: str, what: list[Any]) -> Any:
+        return page.evaluate(script, what)
 
     def _gate(self, route: Any) -> None:
         """Every request of the painter's page refused but its own files (nudge 258)."""
@@ -812,11 +860,22 @@ class Chromium:
                     t0 = time.perf_counter()
                     # as one string the page parses: Playwright's own passing of a value
                     # took seconds over the chart's many points
-                    page.evaluate(CHART_JS, [json.dumps(chart), ms])
+                    self._ask(page, CHART_JS, [json.dumps(chart), ms])
                     self.chart_s = time.perf_counter() - t0
                     self._chart_key = str(request.get("chart_key") or "")
-                done.set_result(page.evaluate(PAINT_JS, [json.dumps(request), ms]))
+                done.set_result(self._ask(page, PAINT_JS, [json.dumps(request), ms]))
             except Exception as e:  # noqa: BLE001 - the tool's words say why
+                if "crashed" not in str(e):
+                    done.set_exception(e)
+                    continue
+                # the page is gone, and draws nothing more: another, in the same browser, before
+                # the picture's asker is told, who may ask again (`renewed`)
+                try:
+                    page = self._open(page.context.browser)
+                except Exception:  # noqa: BLE001 - the browser went with it: stopped, and said
+                    done.set_exception(e)
+                    return
+                self._chart_key, self._gl_asked, self._renewed = "", False, True
                 done.set_exception(e)
 
     @staticmethod

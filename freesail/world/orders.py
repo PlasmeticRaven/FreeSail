@@ -93,6 +93,7 @@ import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
@@ -808,7 +809,9 @@ def director_grant(world: Any) -> dict[str, Any]:
     own ship, `seats_on_the_players_ship`, true unless he says otherwise), the scenario's
     `director:` block: {models: [names], seats: n, seats_in_voyage: m}; empty where the
     owner gave none."""
-    sc = getattr(world, "scenario", None)
+    # (kept on the game's first hull, whichever is followed: read of a ship the captain visits,
+    # every seat was refused for want of a grant the owner had given; carried fault 684)
+    sc = getattr(getattr(world_of(world), "first_hull", None) or world, "scenario", None)
     grant = getattr(sc, "director", None) or {}
     return dict(grant) if isinstance(grant, dict) else {}
 
@@ -841,24 +844,25 @@ def _seat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if vessel is not None:
             _touch(world, "seat", ships=[str(vessel.id)])
         else:
-            _touch_seat(world, "seat", who)
+            _touch_seat(world, "seat", who, body)
         return seats.again(world, body)
     m = seats._SEAT.match(" ".join(str(body).split()))
     if m is not None:
-        _touch_seat(world, "seat", m.group("who"))
+        _touch_seat(world, "seat", m.group("who"), body)
     return seats.hold(world, body)
 
 
-def _touch_seat(world: Any, key: str, who: str) -> None:
+def _touch_seat(world: Any, key: str, who: str, order: str) -> None:
     """A seat, or its giving up, says whom it is for by the seats' own reading (`seats.
     _resolve`): a station of another ship is hers; a station of this ship is this ship's; the
     voice of a person is his (aboard this ship it is done aboard her; ashore, and no man of
     her company, it is the world's). Words the seats cannot read name nothing here: the
-    seats' own refusal follows, in their own order (the consent record before the ship)."""
+    seats' own refusal follows, in their own order (the consent record before the ship). In a
+    replay whom the `order` was for is as the play read it (carried fault 691)."""
     from freesail.world import seats
 
     try:
-        target = seats._resolve(world, who)
+        target = seats._resolve(world, who, seats._played_words(world, order))
     except WorldOrderError:
         return
     if target.get("ship"):
@@ -869,7 +873,7 @@ def _touch_seat(world: Any, key: str, who: str) -> None:
         aboard = bool(target.get("aboard", True))
         _touch(world, key, hull=world if aboard else None, persons=() if aboard else [person])
     else:
-        _touch(world, key, hull=world)
+        _touch(world, key, hull=target.get("hull") or world)
 
 
 def _unseat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
@@ -884,7 +888,7 @@ def _unseat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if vessel is not None:
             _touch(world, "unseat", ships=[str(vessel.id)])
         else:
-            _touch_seat(world, "unseat", who)
+            _touch_seat(world, "unseat", who, body)
     return seats.give_up(world, body)
 
 
@@ -4859,8 +4863,11 @@ def _lacks_boat(world: Any) -> str | None:
     boats = getattr(getattr(world.ship, "spec", None), "boats", None) or []
     if dealings is None or not boats:
         return "she carries no boat"
+    from freesail.world.boats import boats_she_has, mark_lost
+
     state = dealings.boat
-    if state.lost:
+    mark_lost(world.ship, state)
+    if not boats_she_has(world.ship):
         return f"the boat is lost already ({state.lost_words})"
     return None
 
@@ -5328,6 +5335,20 @@ def _horizon(world: Any) -> tuple[float | None, bool]:
     return reach, daylight == "day" and vis >= CLEAR_NM
 
 
+def _a_sail_seen(world: Any, pos: Any, nm: float) -> bool:
+    """Whether the lookout would have a sail put at a place in sight, by the one rule
+    (`sight.sees`): none that the land shuts in, who comes out from behind it as any does."""
+    from freesail.world.sight import BEYOND, SHUT_IN, ground_of, sees
+
+    conditions = getattr(world, "conditions", None)
+    vis = conditions.visibility_nm if conditions is not None else None
+    sail = SimpleNamespace(height_m=SAIL_HEIGHT_M, deck_m=0.0, seen_within_nm=None, position=pos)
+    tide_m = float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    eye_m, ground = world.lookout.height_of_eye_m, ground_of(getattr(world, "chart", None))
+    has = sees(eye_m, sail, nm, vis, str(world.daylight), world.position, ground, tide_m)
+    return has not in (BEYOND, SHUT_IN)
+
+
 def _doubt_ship(world: Any, body: str) -> str | None:
     from freesail.world.geo import bearing_and_distance
     from freesail.world.ships import place_position
@@ -5353,7 +5374,7 @@ def _doubt_ship(world: Any, body: str) -> str | None:
     if reach is None or here is None or not clear:
         return None
     nm = bearing_and_distance(here, pos)[1] / units.NAUTICAL_MILE
-    if nm <= reach:
+    if _a_sail_seen(world, pos, nm):
         return (
             f"a sail put on the sea {nm:.1f} miles off is inside the lookout's horizon "
             f"({reach:.0f} miles in this visibility, by day): she would have been seen coming "

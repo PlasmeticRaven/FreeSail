@@ -499,11 +499,13 @@ class FarCaptain(Judgement):
             # brain stands in when the door is silent, as the near captain does
             return
         p = perceive_vessel(world, self.vessel, self)
+        self._watch_the_land(p)
         self._read_trend(p)
         if self.state is None:
             self._enter(self._first_state(p))
         self._transitions(p)
         self._work(p)
+        self._watch_the_land(p)  # one taken in hand this minute
         # the signals (package 71): the flying hoists of the sail in sight read, answered
         # and obeyed; the private signal; the colours by doctrine
         from freesail.world import signalling
@@ -797,8 +799,9 @@ class FarCaptain(Judgement):
         elif state == "keeping station" and self.intent is not None and self.intent.kind == "fish":
             self._fishing(p)
         elif state in ("investigating a stranger", "chasing"):
-            if self._stranger is None or not any(
-                s.get("id") == self._stranger for s in p.strangers
+            if self._stranger is None or (
+                not any(s.get("id") == self._stranger for s in p.strangers)
+                and self._shut_in(self._stranger, p.tick) is None
             ):
                 near = self._nearest_stranger(p)
                 self._stranger = near.get("id") if near else None

@@ -420,17 +420,18 @@ def _by_the_boat(
     (`Dealings.send_boat_to`): the first away now, each after it as she is back; every man
     told off out of her muster from the order (her watches as they stand)."""
     from freesail.orders.errors import OrderError
+    from freesail.world.boats import lost_boats
     from freesail.world.musters import take_out
 
     loads = _loads(men, persons)
     (first_men, first_persons), rest = loads[0], loads[1:]
-    boat = giver.dealings.boat
-    if boat.lost:
+    boat = giver.dealings.boat_spec()
+    lost = lost_boats(giver.ship).get(getattr(boat, "id", ""))
+    if lost:
         # in the dealings' own words (`Dealings._send_boat`); the road to another hull has no
         # check of its own of a boat lost, and the lead's ruling keeps that road as it is
         raise TransferError(
-            f"{boat.boat_name[:1].upper()}{boat.boat_name[1:]} was "
-            f"{boat.lost_words or boat.lost}; a new one is the yard's."
+            f"{boat.name[:1].upper()}{boat.name[1:]} was {lost['words']}; a new one is the yard's."
         )
     try:
         sent, _ = giver.dealings.send_boat_to(
@@ -523,6 +524,14 @@ def boat_lost(root: Any, giver: Any, state: Any) -> str:
         return any(p.id == i and (home in two if of is None else home == of) for i, of in aboard)
 
     persons = [p for p in everyone if p.hull is None and p.where == "boat" and was_in_her(p)]
+    # whose books each is on, read before he joins the ship that picks him up (`Sailor.books`:
+    # hands taken off, or ours coming home, were in no log and no muster when the boat was lost)
+    from freesail.world.musters import books_of
+
+    whose: dict[str, int] = {}
+    for s in men:
+        if books_of(s):
+            whose[books_of(s)] = whose.get(books_of(s), 0) + 1
     if men:
         bound = str(getattr(state, "to_hull", "") or "")
         join(nearer, men, came_from=str(giver.id) if nearer is not giver else bound)
@@ -542,6 +551,18 @@ def boat_lost(root: Any, giver: Any, state: Any) -> str:
             data={"from": str(giver.id), "hands": len(men), "persons": [p.name for p in persons]},
         )
         parts.append(f"{picked} picked up by {where}")
+        for their_id, n in whose.items():
+            theirs = hull_of(root, their_id)
+            if theirs is None or theirs is nearer:
+                continue  # picked up by their own ship: home, and her line above says it
+            theirs.record(
+                Severity.URGENT,
+                "company.picked_up",
+                f"{_count_words(n).capitalize()} of ours, in the {_name(giver)}'s boat when she "
+                f"was lost, {'is' if n == 1 else 'are'} picked up by the {_name(nearer)}: in her "
+                "watches as they stand, and on our books still.",
+                data={"by": str(nearer.id), "hands": n, "boat_of": str(giver.id)},
+            )
     if waiting:
         parts.append(f"{_count_words(len(waiting))} told off for her stand down")
     return ("; " + "; ".join(parts)) if parts else ""
@@ -603,11 +624,12 @@ def say_came_aboard(
 def _the_other(root: Any, here: Any) -> Any:
     """Aboard the receiving ship with no ship named: the one other ship of his within a boat's
     pull; refused in words where there is none, or more than one."""
+    from freesail.world.hulls import gone as _gone
     from freesail.world.movement import BOAT_BETWEEN_NM
 
     near = []
     for hull in (getattr(root, "hulls", None) or {}).values():
-        if hull is here or not _his_to_man(root, hull) or _is_boat(hull):
+        if hull is here or not _his_to_man(root, hull) or _is_boat(hull) or _gone(hull):
             continue
         metres = _between_m(here, hull)
         if metres is not None and metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:

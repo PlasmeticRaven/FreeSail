@@ -417,6 +417,9 @@ WELFARE_UNATTENDED_REAL_S = 600
 # game still, in which her rules' captain was not told, and did her business
 WITH_THE_SHIP = "with the ship"
 HER_CAPTAIN_TOLD = "her rules' captain told"
+# and where he is seated again while he visits another ship: that she is his again as he comes home
+# (carried fault 426). One seated so before it carries `WITH_THE_SHIP`, which gave him nothing there
+HIS_AS_HE_COMES_HOME = "with the ship, as he comes home"
 # What the act of any other station seated again carries (package 152, 31 December 2026): that the
 # line says the deck is gone, or that its model has again what it held as the game was closed. An
 # act with neither is of a game from before, and its line is as it was
@@ -728,6 +731,8 @@ class Harness:
     # question of the captain's last landed in an open turn, and that word.
     _built = 0
     _horizon_built = 0
+    _built_tick = -1  # the tick of the newest sample built, and of the horizon's (fault 657)
+    _horizon_tick = -1
     _word_built = 0
     _word_in_turn: str | None = None
     # The detectors (items 5, 6, 19): the nudge that travels with the result of the order
@@ -778,6 +783,10 @@ class Harness:
     # replay: our officer, who goes into a prize with his seat, before the next who has our watch
     # (`restore`; the lead's nudges 529 and 530)
     _waits_as: str = ""
+    # the name a taken captain's is kept by in her `agents`, beside the prize master's, who has the
+    # station (`prizes._taken_captains_seat`; carried fault 504); "" for every other
+    _kept_as: str = ""
+    _kept_at: int = 0  # (and the second she was taken)
     # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
@@ -1190,6 +1199,8 @@ class Harness:
         if cap is None:
             return
         a = self.agent
+        if self._kept_as and a.released:
+            return  # let go, and a prize master has her since: it says nothing of who has her
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
         told = cap.her_captain_is_back()
@@ -1699,7 +1710,11 @@ class Harness:
             # the human's answer, or the driver's ten real minutes (`check_unattended`)
             return
         if a.standing_by:
-            ended = self._waiting_reason() if a.word is not None else self._stand_by_ended(new)
+            ended = (
+                self._waiting_reason()
+                if a.word is not None
+                else self._stand_by_ended(new + self._the_bell_in_a_boat())
+            )
             if ended is None:
                 return
             self._resume_from_stand_by(ended)
@@ -1801,6 +1816,59 @@ class Harness:
                 if e.actor != self.actor and p.samples_kind(e.kind):
                     return f"a line of the station's: {e.text}"
         return None
+
+    def _the_bell_in_a_boat(self) -> list[Event]:
+        """A BOAT STRIKES NO BELL (package 82), and a stand-by "until eight bells" is ended by
+        the bell's line in the log of the station's hull: a model stationed in a boat was never
+        woken (carried fault 657). The half hour is the clock's, which a man in a boat knows as
+        well as one aboard: the bell his stand-by waits for is given to the stand-by here, for
+        this tick, in no log and in no sample; the wake's words are the stand-by's own."""
+        world = self.world
+        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+            return []
+        bells = world.clock.bells_struck()
+        if bells is None or self.__dict__.get("_boat_bell_tick") == world.clock.tick:
+            return []  # (once a tick, as a line of the log is new once)
+        self.__dict__["_boat_bell_tick"] = world.clock.tick
+        return [
+            Event(
+                world.clock.tick,
+                world.clock.ship_time,
+                Severity.ROUTINE,
+                "clock.bell",
+                "",
+                data={"bells": bells},
+            )
+        ]
+
+    def _bells_in_a_boat_since_the_horizon(self) -> list[Event]:
+        """THE BELL STRUCK WHILE THE MODEL'S ANSWER WAS ON ITS WAY, IN A BOAT (the officer's
+        reader on 379fea5fa, a should of fault 657's own hunk): aboard, the bell's line is in
+        the log since the horizon and a stand-by just taken for it ends at once (`_in_flight`);
+        a boat's log has none, the bell was missed, and "until five bells" was then four hours
+        more. The half hours the clock passed since the horizon are given to that look, as
+        `_the_bell_in_a_boat` gives the tick's, in no log and in no sample."""
+        world = self.world
+        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+            return []
+        now, since = int(world.clock.tick), int(self._horizon_tick)
+        if since < 0 or since >= now:
+            return []
+        from datetime import timedelta
+
+        from freesail import units
+
+        found: list[Event] = []
+        at = world.clock.ship_time
+        first = since + 1 + (-(at - timedelta(seconds=now - since - 1)).second) % 60
+        for tick in range(first, now + 1, 60):
+            when = at - timedelta(seconds=now - tick)
+            bells = units.bells_at(when)
+            if bells is not None:
+                found.append(
+                    Event(tick, when, Severity.ROUTINE, "clock.bell", "", data={"bells": bells})
+                )
+        return found
 
     def _stand_by_ended(self, new: list[Event]) -> str | None:
         sb = self.agent.stand_by
@@ -2124,6 +2192,7 @@ class Harness:
         # the director's own acts echo no more here than at a tick (68): its words given for a
         # captain nobody holds are an urgent line where they are heard (carried fault 346)
         lines = [world.log[i] for i in range(start, len(world.log)) if not self._own_echo(i)]
+        lines += self._bells_in_a_boat_since_the_horizon()
         urgent = self._urgent_in(lines)
         if urgent is not None:
             return f"an urgent event: {urgent.text} ({_stamp(urgent)}, {IN_FLIGHT})"
@@ -2346,6 +2415,7 @@ class Harness:
         drop = set(id(e) for e in routine[:omitted])
         lines = [_log_line(e, world) for e in kept if id(e) not in drop]
         self._built += 1
+        self._built_tick = int(self.world.clock.tick)
         a = self.agent
         sample = Sample(
             tick=world.clock.tick,
@@ -2811,6 +2881,7 @@ class Harness:
         a.samples += 1
         self._horizon = self._latest  # what the model's reply to this turn has read
         self._horizon_built = self._built
+        self._horizon_tick = self._built_tick
         if self.conversation:
             content = {"reason": reason, "question": sample.question, "notices": sample.notices}
             self.turns.append(Turn(DATA, {k: v for k, v in content.items() if v}))
@@ -3027,6 +3098,7 @@ class Harness:
             # the model's next request carries every turn before these results
             self._horizon = self._latest
             self._horizon_built = self._built
+            self._horizon_tick = self._built_tick
             self._place_books(len(self.turns) - 1)
             if self.conversation and any(
                 r.get("name") == "answer" and "args" in r for r in results
@@ -3211,6 +3283,7 @@ class Harness:
         # (the MCP bridge's "it is past now"), so a stand-by out of turn measures from here
         self._horizon = self._latest
         self._horizon_built = self._built
+        self._horizon_tick = self._built_tick
         a = self.agent
         tick = self.world.clock.tick
         if a.released:
@@ -3850,6 +3923,7 @@ class Harness:
         written now; or `HER_CAPTAIN_TOLD`, of a game played before that, whose captain seated
         again had her only from his first order. An entry with neither is of an older game, in
         which her rules' captain was not told that he was there and went on as if nobody were.
+        Of one seated again on a visit, `HIS_AS_HE_COMES_HOME` (carried fault 426).
         Each is replayed as it was played. At any other station it carries `GONE_SAID` or
         `AS_IT_HELD`; and "stand_down" how the station was let go where no model chose it
         (`agent.LINE_LOST` and its fellows), which is the log's words for it."""
@@ -3887,9 +3961,10 @@ class Harness:
             return self._reseat_now(
                 reason,
                 by,
-                told=note in (WITH_THE_SHIP, HER_CAPTAIN_TOLD),
-                ship=note == WITH_THE_SHIP,
-                said=note in (GONE_SAID, AS_IT_HELD, WITH_THE_SHIP),
+                told=note in (WITH_THE_SHIP, HER_CAPTAIN_TOLD, HIS_AS_HE_COMES_HOME),
+                ship=note in (WITH_THE_SHIP, HIS_AS_HE_COMES_HOME),
+                said=note in (GONE_SAID, AS_IT_HELD, WITH_THE_SHIP, HIS_AS_HE_COMES_HOME),
+                away=note == HIS_AS_HE_COMES_HOME,
                 as_it_held=note == AS_IT_HELD,
             )
         if act == "asked":
@@ -4763,7 +4838,9 @@ class Harness:
 
         captains = not self.conversation and own_post(self)[1].name == CAPTAIN
         kept = AS_IT_HELD if self._has_again(identity) and not afresh else GONE_SAID
-        self.door_act("reseat", identity, door, note=WITH_THE_SHIP if captains else kept)
+        if captains:
+            kept = WITH_THE_SHIP if self._is_captains else HIS_AS_HE_COMES_HOME
+        self.door_act("reseat", identity, door, note=kept)
         name = self.station.name  # his own again, where he was a visitor and is home
         return f"The {name} takes the station again, the {ordinal_words(a.seatings)} seating."
 
@@ -4824,10 +4901,18 @@ class Harness:
         ship: bool = False,
         said: bool = False,
         as_it_held: bool = False,
+        away: bool = False,
     ) -> None:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
+        if self.model_name != identity:
+            # What lay unread in the station's notices when it was released was said to the
+            # model that held it then, and is read to no other (carried fault 652: notices
+            # are read at a sample and a released station has none, so "You are killed: ..."
+            # lay there and was the first thing the next model seated was told). The same
+            # model seated again still has them: they were its own.
+            a.notices = []
         self._take_up_the_holders_journal()
         left = a.released_reason
         was = self.model_name
@@ -4943,6 +5028,10 @@ class Harness:
         )
         if ship and self._is_captains:  # (home, and not still a visitor aboard another)
             self._has_the_ship()
+        elif away:
+            # her deck is his as it was before he was let go here: he can order nothing of her from
+            # another ship, and has her as he comes home, and not from his first order there
+            a.deck, a.deck_tick, a.deck_stamp = True, world.clock.tick, world.clock.stamp()
         self._seen_log = len(world.log)
         self._sample_seen = len(world.log)
         # her rules' captain is told that his station is held again, as at the first seating: he
@@ -6118,7 +6207,10 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
     the restored journal is replaced by the replayed one entry for entry."""
     out: list[Harness] = []
     seated: dict[str, tuple[int, int, int]] = {}  # when each was, by its identity
-    for record in data.get("agents") or []:
+    # in the order they were seated, in which they are sampled: the save has last one whose seat was
+    # moved since, in a ship that was taken or with its man on a visit, and the lines of one second
+    # came the other way about from the first (carried fault 672)
+    for record in sorted(data.get("agents") or [], key=_seated_at):
         station = Station.load(record["station"])
         # one seated there before it, whose seat went with its man since: this one waits its turn
         before = world.agents.pop(station.name, None)

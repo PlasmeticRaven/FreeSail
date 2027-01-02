@@ -53,6 +53,91 @@ hull:
     max_angle_deg: 35
     rate_deg_s: 3.0
     span_m: 4.6
+  # The wall across her before the captain's rooms, between her second and third ports from aft (ZAZ2564, ZAZ2561); none else on her upper deck. Drawn only.
+  bulkheads_m:
+    upper:
+    - -12.4
+  # Her captain's rooms: the great cabin's wall, the coach and the bed place before it and their doors (ZAZ2564, which names them; a pair of doors a side in each wall), the cover of the rudder's head (ZAZ2561), and the quarter galleries' three lights and lower finishing (ZAZ2587, ZAZ2559; docs/design/ships-design/pages-zaz2587.md §5.6). Read and cited, Crown copyright; the places by her hull and not by the file's ports, which stand forward of the sheet's (judgement). Drawn only.
+  cabin_m:
+    wall:
+    - -19.1
+    partition:
+    - 0.39
+    doors:
+    - 1.58
+    - 1.37
+    rudder_head:
+    - -22.81
+    - 0.57
+    - 2.78
+    gallery_lights:
+    - -23.62
+    - -21.09
+    - 3.05
+    - 2.93
+    - 4.02
+    - 3
+    gallery_foot:
+    - 1.74
+  # Her gunroom on the lower deck: the officers' cabins along her side, four to a side of it, the bread bins, the hatch to the fish room and the captain's pantry (ZAZ2563, which names them all), and the tiller over its after end (ZAZ2561). Its fore wall is drawn on neither and is judgement. Read and cited, Crown copyright. Drawn only.
+  gunroom_m:
+    wall:
+    - -8.92
+    cabins_aft:
+    - -16.25
+    - -10.83
+    - 2.31
+    - 2.92
+    - 3
+    cabins_fore:
+    - -10.83
+    - -8.92
+    - 3.12
+    - 3.23
+    - 1
+    bins:
+    - -20.5
+    - -17.6
+    - 2.2
+    hatch:
+    - -11.5
+    - -10.37
+    - 0.71
+    pantry:
+    - -10.2
+    - 1.03
+    tiller:
+    - -16.09
+  # Under her forecastle: the stove and its funnel, the riding bitts, the bowsprit's heel and the manger (ZAZ2564 and ZAZ2561; read and cited, Crown copyright); and the sick berth's screens, on no sheet of hers, where there is room for them by the fire (judgement). Drawn only.
+  galley_m:
+    stove:
+    - 11.25
+    - 13.01
+    - 0.76
+    - 1.39
+    funnel:
+    - 12.25
+    bitts_aft:
+    - 9.34
+    - 10.21
+    - 1.81
+    - 1.0
+    bitts_fore:
+    - 14.85
+    - 15.72
+    - 1.54
+    - 0.7
+    bowsprit_heel:
+    - 17.86
+    manger:
+    - 19.5
+    - 19.87
+    - 2.89
+    sick_berth:
+    - 14.55
+    - 15.5
+    - 1.72
+    - 0.98
   # Her side, decks and ports, drawn only (Build-Ships.md §5.1, §5.7): the Amazon class's own lines, ZAZ2587 and ZAZ2559 (RMG, read and cited, Crown copyright), each a check on the other, with the frames ZAZ2588 and ZAZ2560 and the inboard profiles ZAZ2589 and ZAZ2561; docs/design/ships-design/pages-zaz2587.md gives every figure with its mark. x forward of the middle of WL1, z above WL1 at each station, metres. WL1, the top green line, is taken as the load line: judgement, no sheet labels it. Plainly, recorded, not moved (§5.0 principles 5 and 8; the lead, 2026-10-31): she is drawn at the sheet's length and depth (the note's §4.3, §9.1), beside the length and draught above, and the masts and guns keep their places on her, the sheet's being the note's §5.8 and §7. Steel's 36, her stand-in until these were read, stands beside them as a check, old beside new (the note's §9.2).
   profile:
     # The top of the side from the upper of the two horns the draughts draw at the taffrail (their names judgement), along the quarterdeck's rail, the scroll down to the waist, the waist rail, the scroll up to the forecastle and its rail to the stem head: measured on ZAZ2589, checked on ZAZ2561, ZAZ2588 and ZAZ2560 and the draughts (±0.05 ft, and ±0.15 ft for WL1's own fit; the waist's top ±0.15 ft, the inboard sheets' heavy line there taken for the rail by judgement, the note's §3.3).
@@ -133,7 +218,7 @@ hull:
         transom_hb_m: [3.21, 3.96]
         round_up_m: 0.12
         galleries_m: [[-23.99, -20.67, 2.62, 4.11]]
-        lights_m: [[3.22, 4.01, 5, 2.6]]
+        lights_m: [[3.14, 4.11, 5, 2.8]]
       # A figure on the knee of the head: judgement, her type certainly carrying one (§5.0 principle 9, §5.7); ZAZ2587 and ZAZ2559 draw the knee blank, with no figure.
       head: figure
     # Each line's rung (Build-Ships.md §5.0 principles 3 and 4): sourced, measured on the class's own draughts; judged, a judgement at its weakest point, which the line's note names.
@@ -161,7 +246,7 @@ hull:
       form.stern.lights_m: judged
       form.head: judged
 spars:
-# fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.1 ft below the cap: a third of the topmast's 47.3 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
+# fore lower mast: 79 ft heel to head (Luce: 9/10 of the main), 65 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.1 ft below the cap: a third of the topmast's 47.3 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel 24 ft long with 12 deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 55 kn -> 456.8 kN.
 - id: fore.mast
   class: mast
   x_m: 14.0
@@ -172,6 +257,16 @@ spars:
     height_m: 15.79
     breadth_m: 4.81
     length_m: 3.61
+  channel:
+    aft_m: 6.59
+    fore_m: 13.9
+    height_m: 1.55
+    shrouds: 9
+    backstays: 3
+    shroud_in: 9.5
+    topmast_shroud_in: 6.0
+    backstay_in: 6.0
+    deadeye_in: 14
 # fore topmast: 47 ft (Luce: 3/5 of the main mast), 34 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib, flying_jib in 40 kn -> 189.8 kN.
 - id: fore.topmast
   class: topmast
@@ -222,7 +317,7 @@ spars:
   height_m: 38.3
   brace_limit_deg: 68
   rating_kn: 3.2
-# main lower mast: 88 ft heel to head (Luce: (LWL + breadth)/2), 74 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 14.6 ft below the cap: a third of the topmast's 52.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 669.1 kN.
+# main lower mast: 88 ft heel to head (Luce: (LWL + breadth)/2), 74 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 14.6 ft below the cap: a third of the topmast's 52.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel 28 ft long with 13 deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn -> 669.1 kN.
 - id: main.mast
   class: mast
   x_m: -2.0
@@ -233,6 +328,16 @@ spars:
     height_m: 18.05
     breadth_m: 5.34
     length_m: 4.01
+  channel:
+    aft_m: -10.68
+    fore_m: -2.14
+    height_m: 1.55
+    shrouds: 9
+    backstays: 4
+    shroud_in: 9.5
+    topmast_shroud_in: 6.0
+    backstay_in: 6.0
+    deadeye_in: 14
 # main topmast: 53 ft (Luce: 3/5 of the main mast), 38 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn -> 261.9 kN.
 - id: main.topmast
   class: topmast
@@ -283,7 +388,7 @@ spars:
   height_m: 43.1
   brace_limit_deg: 70
   rating_kn: 4.1
-# mizzen lower mast: 76 ft heel to head (Luce: 13/15 of the main), 64 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 12.7 ft below the cap: a third of the topmast's 37.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn -> 362.2 kN.
+# mizzen lower mast: 76 ft heel to head (Luce: 13/15 of the main), 64 ft above the deck. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 12.7 ft below the cap: a third of the topmast's 37.6 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel 13.5 ft long with 8 deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail, mizzen.topgallant_staysail in 55 kn -> 362.2 kN.
 - id: mizzen.mast
   class: mast
   x_m: -16.0
@@ -294,6 +399,16 @@ spars:
     height_m: 15.64
     breadth_m: 3.82
     length_m: 2.86
+  channel:
+    aft_m: -20.25
+    fore_m: -16.13
+    height_m: 1.75
+    shrouds: 6
+    backstays: 2
+    shroud_in: 6.5
+    topmast_shroud_in: 4.5
+    backstay_in: 4.5
+    deadeye_in: 10
 # mizzen topmast: 38 ft (Luce: 3/5 of the main mast), 25 ft of it above the lower cap. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail, mizzen.topgallant_staysail in 40 kn -> 123.6 kN.
 - id: mizzen.topmast
   class: topmast
@@ -3273,3 +3388,10 @@ boats:
   crew: 7
   tons: 0.2
   file: data/ships/boat-jolly-boat-20.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Row ports 'cut through the sides of frigates, sloops, and small vessels, one between each port in midships' (Steel 1805); ten of the twelve spaces between her thirteen ports a side (JUDGEMENT). None is noted on her class's sheets, and a great frigate seldom rowed (Willaumez 1831, AVIRON), so she has them only when they are asked for. No fit ships them: '<fit>, with sweeps' does.
+sweeps:
+  number: 20
+  men_each: 4
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

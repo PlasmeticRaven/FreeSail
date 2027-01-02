@@ -56,7 +56,9 @@ The one-shot orders ride over them:
 | `fire No. 3 gun` / `fire the bow chaser` / `fire the swivels` | a gun by its number or its place, once |
 | `fire a shot across her bows` / `fire a gun to leeward` | the ranging or the signal shot: strikes nothing, and her log says so |
 | `cease firing` | the firing's doctrine back to hold; the mark is kept |
-| `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill |
+| `disengage` / `engage nothing` / `break off the action` | the fire held, the marines' and the small arms' with it, and nobody is the mark any longer; the helm, the sails and the guns are as they stand, and another may be engaged at once |
+| `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill; piped down alone, the guns hold their fire and are as they stand until secured, and the mark is kept |
+| `secure from action` / `stand down from action` / `un-clear for action` | all that `clear for action` did, undone: the guns secured and the hands from quarters, nobody the mark, the boat it hoisted out hoisted in again where her way and the sea allow, the decks dried, the galley fire lit, the bulkheads up; some quarter of an hour in a frigate. She is worked meanwhile as ever. Should the enemy come back, `beat to quarters`, `cast loose the guns` or `engage` leaves it off at once. Until it is given she is cleared still, and the drum alone has her ready |
 | `strike the colours` | never refused; the consequence told |
 
 A gun captain fires at nothing beyond his gun's throw (a 12-pounder carronade's random shot is 800 yards, a long 3-pounder's 1,200, a swivel's 400), whatever the order.

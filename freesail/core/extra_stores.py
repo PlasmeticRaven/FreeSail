@@ -136,6 +136,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("freesail.combat.guns", "'battery'"): (WORLD, "plugs"),
     ("freesail.combat.hits", "'boats_stove'"): (WORLD, "world 0"),
+    ("freesail.world.boats", "'boats_lost'"): (WORLD, "boat lost"),
     ("freesail.combat.hits", "'damage'"): (WORLD, "plugs"),
     ("freesail.combat.hits", "'helm_lost'"): (
         WANTING,
@@ -170,6 +171,8 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.crew.health", "'health'"): (WORLD, "plugs"),
     ("freesail.crew.quarters", "'quarters'"): (WORLD, "plugs"),
     ("freesail.evolutions.action_scripts", "'cleared'"): (WORLD, "orders"),
+    ("freesail.evolutions.action_scripts", "'cleared_boat'"): (WORLD, "cleared"),
+    ("freesail.evolutions.action_scripts", "'cleared_parts'"): (WORLD, "put back"),
     ("freesail.evolutions.repair_scripts", "'helm_by_tackles'"): (
         WANTING,
         "her helm lost and the relieving tackles rove",
@@ -261,6 +264,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("freesail.orders.navigation", "HELD_FOR_SAIL_LAST"): (WORLD, "practice"),
     ("freesail.orders.navigation", "STERN_WATCH"): (WORLD, "plugs"),
+    ("freesail.orders.navigation", "SWEEPS_COURSE"): (WORLD, "sweeps"),
     ("freesail.orders.resolve", "'orders.nouns'"): (WORLD, "practice"),
     ("freesail.orders.station", "'station'"): (WORLD, "scenario captive.yaml 600"),
     ("freesail.orders.storm", "KEPT"): (WANTING, "a gale with the jibs kept on her"),
@@ -270,6 +274,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.physics.hull", "'hull'"): (WORLD, "plugs"),
     ("freesail.physics.integrate", "'by_hand'"): (WANTING, "the yards braced by hand"),
     ("freesail.physics.oars", "'oars'"): (WORLD, "boat"),
+    ("freesail.physics.oars", "SWEEPS"): (WORLD, "sweeps"),
     ("freesail.physics.sails", "'by_hand_full'"): (WANTING, "the yards braced by hand, full"),
     ("freesail.physics.sails", "'helm_mark'"): (WORLD, "boarding"),
     ("freesail.physics.sails", "'helm_mark_alone'"): (WORLD, "boarding"),

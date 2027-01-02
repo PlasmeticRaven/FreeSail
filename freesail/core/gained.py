@@ -118,6 +118,35 @@ def _boats_given(world: Any) -> None:
                 script.ports = getattr(hull, "dealings", None)
 
 
+def _prize_crews_given(world: Any) -> None:
+    """A PRIZE'S CREW CARRY THEIR CAPTOR'S BOOKS (package 151; player A's musts B and C on
+    4e66a5657). A game saved before whose books a man is on was kept on the man has a prize
+    crew on no books: opened by its checkpoint, `for our hands` found none of ours in her, and
+    when she foundered nothing was said of them, while the same save replayed by its acts had
+    them on our books: one save, two games. Each man in a prize's muster who carries no books
+    is given her captor's; and a prize taken as a far record and made a hull with her own
+    company for a crew is manned as she should have been (`prizes.man_her_hull`). There is
+    nothing to tell."""
+    from freesail.world import prizes
+
+    for hull in _hulls(world):
+        vessel = hull.__dict__.get("vessel")
+        record = prizes.record_of(vessel)
+        extra = getattr(getattr(hull, "ship", None), "extra", None)
+        if not record or not prizes.is_prize(vessel) or extra is None:
+            continue
+        try:
+            prizes.man_her_hull(world, vessel, hull)
+        except Exception:  # noqa: BLE001  (a save too old to be manned so is left as it was)
+            pass
+        if extra.get("prisoners") is None:
+            continue  # her own company work her still: they are hers
+        captor = str(record.get("captor") or "")
+        for man in getattr(extra.get("crew"), "sailors", None) or ():
+            if captor and not getattr(man, "books", ""):
+                man.books = captor
+
+
 def _players_ship(world: Any) -> Any:
     """The ship the player is of: the one followed, or hers whose boat is; None for an observer."""
     hulls = world.__dict__.get("hulls") or {}
@@ -155,6 +184,40 @@ def _boats_hulls_given(world: Any) -> str:
     return said
 
 
+def _sweeps_given(world: Any) -> str:
+    """Each ship saved before her file said what sweeps she carries (1 January 2027) is given what
+    it says now, by the fit she has, or by her file's own where she was saved before ships had
+    fits. `out sweeps` was refused her ("She carries no sweeps") for as long as the game was played.
+    The player's own ship is named where she carries some now, "" where she does not, and no other
+    is, as with the boats (`_boats_hulls_given`): the line named a French brig about under British
+    colours (the play reader, 1 January 2027)."""
+    from freesail.physics.oars import sweeps_carried
+    from freesail.ship.loader import load_spec
+
+    hers, said = _players_ship(world), ""
+    for ship in ships_of(world):
+        spec = getattr(ship, "spec", None)
+        if spec is None or getattr(spec, "sweeps", None) is not None:
+            continue
+        try:
+            filed = load_spec(spec.source)
+        except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+            continue
+        if filed.sweeps is None:
+            continue
+        spec.sweeps = filed.sweeps
+        if filed.armament is not None and spec.armament is not None:
+            for name, fit in spec.armament.fits.items():
+                if name in filed.armament.fits:
+                    fit.sweeps = filed.armament.fits[name].sweeps
+        elif filed.armament is not None:
+            fitted = filed.armament.fit()
+            ship.sweeps_shipped = bool(fitted is not None and fitted.sweeps)
+        if ship is hers and sweeps_carried(ship):
+            said = str(ship.name)
+    return said
+
+
 def _and(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}"
 
@@ -183,25 +246,30 @@ def _carriages_given(world: Any) -> None:
 
 
 def give_what_is_missing(world: Any) -> list[str]:
-    """Each ship and each nation given what she lacks, and the scenario; the lines that say so."""
+    """Each ship and each nation given what she lacks, and the scenario; the lines that say so,
+    which name the player's own ship and no other (carried fault 625)."""
     _scenarios_given(world)
     _carriages_given(world)
     _captains_given(world)
     _business_given(world)
     _boats_given(world)
+    _prize_crews_given(world)
     said = [NATIONS_WORDS] if _nations_given(world) else []
     for g in SHIPS_GAINED:
         lacking = [s for s in ships_of(world) if g.attribute not in s.__dict__]
         for ship in lacking:
             setattr(ship, g.attribute, g.given())
-        if lacking:
-            names = [f"the {s.name}" for s in lacking]
-            said.append(
-                g.words.format(ships=f"{_and(names)} {'carries' if len(names) == 1 else 'carry'}")
-            )
+        hers = _players_ship(world)
+        if any(ship is hers for ship in lacking):
+            said.append(g.words.format(ships=f"the {hers.name} carries"))
     if boats := _boats_hulls_given(world):
         said.append(
             "This game was saved before every boat of a ship could be taken as a vessel: "
             f"{boats} can be now ('the boats' lists them)."
+        )
+    if gained := _sweeps_given(world):
+        said.append(
+            "This game was saved before a ship's own sweeps could be got out: "
+            f"the {gained} has hers now ('out sweeps')."
         )
     return said

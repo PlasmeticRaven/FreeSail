@@ -126,6 +126,8 @@ def _sighting(e: Any) -> str | None:
     where = str(d.get("relative") or "").strip()
     tail = f", {where}" if where else ""
     name = str(d.get("name") or "")
+    if d.get("opens"):
+        return _lower_first(e.text).rstrip(".")  # one he had, opening of the land (package 154)
     if seen_as == "sail":
         return f"a sail sighted{tail}"
     if seen_as == "danger":
@@ -146,11 +148,15 @@ def _wind_shift(e: Any) -> str | None:
 
 
 def _made_out(e: Any) -> str | None:
+    if (e.data or {}).get("over_land"):
+        return _lower_first(e.text).rstrip(".")
     return f"the sail made out: {_lower_first(e.text)}"
 
 
 def _sail_lost(e: Any) -> str | None:
     words = str((e.data or {}).get("words") or "the sail")
+    if (e.data or {}).get("shut_in"):
+        return f"{_lower_first(words)} shut in behind the land"
     return f"{_lower_first(words)} lost sight of"
 
 
@@ -563,10 +569,12 @@ def _boats_report(world: Any, boat: Any, now: int) -> None:
                 ashore = []
             if not ashore:
                 continue
+            # on the beach before the town where the shore met her first (carried fault 585)
+            where = "beach" if (e.data or {}).get("beach") else "quay"
             root.record(
                 Severity.NOTABLE,
                 REPORT_BOAT,
-                f"The boat came in to the quay at {_port_name(root, port)}; the coxswain "
+                f"The boat came in to the {where} at {_port_name(root, port)}; the coxswain "
                 f"reports: {_ships_state(root)}.",
                 data={
                     "port": port,

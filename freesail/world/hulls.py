@@ -93,6 +93,7 @@ PER_SHIP_FIELDS: tuple[str, ...] = (
     "glass",
     "conditions",
     "_last_conditions",
+    "_fog_said",
     # the sea and her motion (spec M5 §4)
     "sea",
     "motion",
@@ -226,6 +227,20 @@ def at_rest(handle: Any) -> Iterator[Any]:
         yield world
 
 
+GONE = "gone_from_the_sea"
+
+
+def gone(hull: Any) -> bool:
+    """THE ONE QUESTION (package 151, carried fault 583; the lead's ruling of 1 January 2027):
+    whether a hull is gone from the sea and the game though her object is kept. Only the game's
+    FIRST hull is ever so: a ship that founders gives up her World and leaves `World.hulls`
+    (`crews.release_done`), but the first hull holds the sea's list of vessels and the
+    director's station, and stays, out of sight, marked here. Every reader that means "is she
+    afloat and in the game" asks this, and most ask it through `movement.hull_of`, which
+    answers None for her as for any ship gone."""
+    return bool(getattr(hull, "__dict__", {}).get(GONE))
+
+
 def players_id(world: Any) -> str:
     """The id of the player's ship now (package 60; `docs/design/Design-ShipBought.md` §2):
     the hull `World.players` names, the first hull's `own_id()` until the player takes
@@ -298,6 +313,8 @@ class Hull:
     # properties over per-ship fields) is reached through `__getattr__`, which runs it with
     # this hull current (`World.as_hull`), so that `self.<per-ship field>` inside the World's
     # text reads and writes hers. Nothing of the World's text moves for it.
+
+    _fog_said: Any = None  # a hull's of a checkpoint from before each had her own
 
     def __getattr__(self, name: str) -> Any:
         if name.startswith("__") or "world" not in self.__dict__ or name in PER_SHIP_FIELDS:
@@ -386,25 +403,31 @@ class Hull:
             return float(dyn.y)
         return float(getattr(self.ship, "y", 0.0))
 
-    def _on_the_weathers_plane_km(self) -> tuple[float, float]:
-        """Her place on the weather's plane (`World.weather_plane`; carried fault 574): her own
-        easting and northing for the game's first hull, whose frame it is, and for a hull on the
-        endless plane."""
+    def _on_the_weathers_plane(self) -> tuple[float, float]:
+        """Her place on the weather's plane in metres (`World.weather_plane`; carried fault 574):
+        for the game's first hull, whose frame it is, her own easting and northing and the stated
+        current's run; a hull's own on the endless plane."""
         world = getattr(self, "world", None)
         first, pos = getattr(world, "first_hull", self), getattr(self, "_position", None)
-        if pos is not None and (first is not self or is_observer(self)):
-            plane = world.weather_plane(pos)
-            if plane is not None:
-                return plane[0] / 1000.0, plane[1] / 1000.0
-        return self.ship_x / 1000.0, self.ship_y / 1000.0
+        if first is self and not is_observer(self):
+            east, north = getattr(world, "__dict__", {}).get("_set_run_m", (0.0, 0.0))
+            return self.ship_x + east, self.ship_y + north
+        plane = world.weather_plane(pos) if pos is not None else None
+        return plane if plane is not None else (self.ship_x, self.ship_y)
+
+    @property
+    def sun_x(self) -> float:
+        """Metres east of where the game began, which the sun is worked from (carried fault 573):
+        her own easting is counted from where she was made, and a boat had the sun of the start."""
+        return self._on_the_weathers_plane()[0]
 
     @property
     def ship_x_km(self) -> float:
-        return self._on_the_weathers_plane_km()[0]
+        return self._on_the_weathers_plane()[0] / 1000.0
 
     @property
     def ship_y_km(self) -> float:
-        return self._on_the_weathers_plane_km()[1]
+        return self._on_the_weathers_plane()[1] / 1000.0
 
     @property
     def position(self) -> Any:

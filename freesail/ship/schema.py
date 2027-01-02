@@ -154,7 +154,7 @@ before. No file carries it, and nothing acts on it for a lateen until the engine
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 # the profile's readers (package 75): pure, and importing this module only for its types
@@ -318,6 +318,10 @@ GUN_KEYS = (
 # word a scenario or a description gives for her fit, and a file may give as its default;
 # `ArmamentSpec.fit` gives None for it, as for a file with no armament.
 UNARMED = "unarmed"
+# A fit named with its sweeps or without them (package 90, A7; the owner's V-g72: "it should at
+# least be optional to have them"): `amazon class 1795, with sweeps`; `unarmed, without sweeps`.
+WITH_SWEEPS = ", with sweeps"
+WITHOUT_SWEEPS = ", without sweeps"
 FIT_KEYS = (
     "source",
     "guns",
@@ -637,6 +641,19 @@ class HullSpec:
     # Package 90, stage 0: what she steers by, one of `HELM_KINDS`; a file that says nothing
     # steers by a wheel. Read by the helm's words since A3 (`evolutions.scripts.helm_words`).
     helm: str = HELM_WHEEL
+    # Package 135 (the frigate's trial): the walls across her as her plan has them, by the deck
+    # they stand on, each its x. A file that gives them, if only an empty list, has her open under
+    # her raised decks but for these, as she is drawn; one that says nothing is drawn walled where a
+    # deck ends over another. Drawn only.
+    bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # Package 135 (the trial's step 4): her captain's rooms on that deck, abaft the aftmost of those
+    # walls, as her plan has them: `CABIN_KEYS`, each with its figures. Drawn only.
+    cabin_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # and in the same way her gunroom on her lower deck, with its officers' cabins (`GUNROOM_KEYS`),
+    # and what stands on her upper deck under the forecastle, her galley and her sick berth
+    # (`GALLEY_KEYS`). Drawn only.
+    gunroom_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    galley_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -647,6 +664,9 @@ class HullSpec:
             state.pop("profile", None)
         if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
             state.pop("helm", None)
+        for drawn in DRAWN_WITHIN:
+            if state.get(drawn) is None:
+                state.pop(drawn, None)
         return state
 
 
@@ -658,6 +678,24 @@ class TopSpec:
     height_m: float
     breadth_m: float
     length_m: float
+
+
+@dataclass
+class ChannelSpec:
+    """A lower mast's channel (package 135, the frigate's trial): the plank on her side to which
+    its shrouds and its topmast's backstays are set up, and how many of each a side. `aft_m` and
+    `fore_m` are its ends' x, `height_m` its height above the deck; the ropes' sizes are their
+    girths in inches and the deadeye's its breadth, as the trade names them. Drawn only."""
+
+    aft_m: float
+    fore_m: float
+    height_m: float
+    shrouds: int
+    backstays: int
+    shroud_in: float
+    topmast_shroud_in: float
+    backstay_in: float
+    deadeye_in: float
 
 
 @dataclass
@@ -694,16 +732,19 @@ class SparSpec:
     heave_to_aback: bool | None = None
     # Package 135 (the deck view's places): a lower mast's top, where she has one.
     top: TopSpec | None = None
+    # Package 135 (the frigate's trial): a lower mast's channel, where her file gives one; a ship
+    # whose file gives none has no standing rigging drawn.
+    channel: ChannelSpec | None = None
     # Package 135 (carried fault 356): the height above the deck of what the lookout stands on,
     # on the one mast whose file names it; none, the topmast head (`lookout.masthead`).
     lookout_m: float | None = None
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, `heave_to_aback` (package 75), `top` and `lookout_m`
-        (package 135) only where the file gives them, so that a spar without them is pickled as
-        before."""
+        """Its state for the checkpoint, `heave_to_aback` (package 75), `top`, `channel` and
+        `lookout_m` (package 135) only where the file gives them, so that a spar without them is
+        pickled as before."""
         state = dict(self.__dict__)
-        for key in ("heave_to_aback", "top", "lookout_m"):
+        for key in ("heave_to_aback", "top", "channel", "lookout_m"):
             if state.get(key) is None:
                 state.pop(key, None)
         return state
@@ -984,7 +1025,7 @@ class FitSpec:
     # None, as the marines are.
     trimmers: dict[str, int] | None = None
     # package 90, stage 0 (the xebec's design §6): the sweeps she ships when she carries this fit,
-    # of the file's `sweeps:`; None, no sweeps on this fit. Read by nothing yet (step A7). Left
+    # of the file's `sweeps:`; None, no sweeps on this fit (`physics.oars.sweeps_carried`). Left
     # out of the pickle while None, as the marines are.
     sweeps: int | None = None
 
@@ -997,6 +1038,27 @@ class FitSpec:
             if state.get(key) is None:
                 state.pop(key, None)
         return state
+
+
+def fit_and_sweeps(name: str | None) -> tuple[str, bool | None]:
+    """A fit's words as its name ("" for the file's default) and whether she is to have her sweeps:
+    True and False where the words say so, None where they do not and the fit's own number
+    stands."""
+    words = str(name or "").strip()
+    for tail, have in ((WITH_SWEEPS, True), (WITHOUT_SWEEPS, False)):
+        if f", {words}".endswith(tail):  # "with sweeps" alone is her file's default, with them
+            return f", {words}".removesuffix(tail).removeprefix(", "), have
+    return words, None
+
+
+def sweeps_options(spec: Any) -> list[str]:
+    """The other way each fit of a file with sweeps may be had, for whoever lists the fits: with
+    them where the fit ships none, and she unarmed, and without them where it does."""
+    if spec.sweeps is None or spec.armament is None:
+        return []
+    fits = spec.armament.fits.values()
+    named = [f.name + (WITHOUT_SWEEPS if f.sweeps else WITH_SWEEPS) for f in fits]
+    return [*named, UNARMED + WITH_SWEEPS]
 
 
 @dataclass
@@ -1024,7 +1086,7 @@ class ArmamentSpec:
     def fit(self, name: str | None = None) -> FitSpec | None:
         """The fit named, else the default; None for `UNARMED`, named or by default (package
         75: she carries no guns, as a ship whose file lists no armament)."""
-        key = str(name or self.default)
+        key = fit_and_sweeps(name)[0] or self.default
         if key == UNARMED:
             return None
         if key not in self.fits:
@@ -1119,8 +1181,8 @@ class SweepsSpec:
     engine's note §5): how many, the men at each, and for a man the law of the boats' oars
     (package 82): the pull he sustains on the loom at no way (`thrust_n`), the power he
     delivers over hours (`power_w`) and the hours at the sweeps that halve his strength
-    (`tiring_h`). A ship's and never a boat's: the boats pull `oars:`. Read by nothing yet
-    (step A7 builds the thrust and the orders)."""
+    (`tiring_h`). A ship's and never a boat's: the boats pull `oars:`. Read by
+    `physics/oars.py` (`sweeps_of`), and by her orders (`orders/sweeps.py`)."""
 
     number: int
     men_each: int
@@ -1986,7 +2048,185 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         rudder=rudder,
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
         helm=helm,
+        bulkheads_m=_bulkheads(h, source),
+        cabin_m=_cabin(h, source),
+        gunroom_m=_gunroom(h, source),
+        galley_m=_galley(h, source),
     )
+
+
+def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `bulkheads_m` (package 135): {deck: [x, ...]}, aft to forward, each deck one of
+    her profile's and each x within it; None where the file says nothing."""
+    raw = h.get("bulkheads_m")
+    if raw is None:
+        return None
+    decks = (h.get("profile") or {}).get("decks_m") or {}
+    if not isinstance(raw, dict) or not set(raw) <= set(decks):
+        raise ShipFileError(
+            f"{source}: the hull's bulkheads_m is {raw!r}; give each deck of her profile that has "
+            "a wall across it, and where they stand: {upper: [-12.4]}."
+        )
+    out = []
+    for deck, at in raw.items():
+        ends = decks[deck][0][0], decks[deck][-1][0]
+        good = isinstance(at, list) and all(
+            isinstance(x, int | float) and not isinstance(x, bool) and ends[0] < x < ends[1]
+            for x in at
+        )
+        if not good or list(at) != sorted(set(at)):
+            raise ShipFileError(
+                f"{source}: the hull's bulkheads_m has {at!r} on the {_deck_name(deck)}; give each "
+                f"wall's x, aft to forward, within that deck ({ends[0]:g} to {ends[1]:g})."
+            )
+        out.append((deck, tuple(float(x) for x in at)))
+    return tuple(out)
+
+
+# What a hull's `cabin_m` gives of her captain's rooms (package 135, the trial's step 4), each with
+# what its figures are, in metres.
+CABIN_KEYS: dict[str, tuple[str, ...]] = {
+    # the great cabin's own wall; before it the coach and the bed place, to `bulkheads_m`'s
+    "wall": ("x",),
+    # the wall fore and aft between those two: how far to starboard of the middle line
+    "partition": ("y",),
+    # a pair of doors each side in both walls: its middle, off the middle line, and its breadth
+    "doors": ("y", "breadth"),
+    # the cover of the rudder's head: its middle, its breadth, its top
+    "rudder_head": ("x", "breadth", "z"),
+    # the lights of each quarter gallery: their after end and fore end, the foot at each, their
+    # top, and how many
+    "gallery_lights": ("x aft", "x fore", "z aft", "z fore", "z top", "number"),
+    # the foot of the lower finishing under each gallery
+    "gallery_foot": ("z",),
+}
+
+
+# What a hull's `gunroom_m` gives of her gunroom (package 135, the trial's step 4, part B), on her
+# lower deck, both sides of her alike; y is from her middle line.
+GUNROOM_KEYS: dict[str, tuple[str, ...]] = {
+    # the wall across its fore end
+    "wall": ("x",),
+    # the officers' cabins along her side, in two runs, the after one and the fore one: each run's
+    # ends, how far off the middle line its inner wall is at each, and how many cabins it has
+    "cabins_aft": ("x aft", "x fore", "y aft", "y fore", "number"),
+    "cabins_fore": ("x aft", "x fore", "y aft", "y fore", "number"),
+    # the bread bins right aft: their ends, and their inner side
+    "bins": ("x aft", "x fore", "y"),
+    # the hatch in its deck, with the ladderway over it: its ends, and its half breadth
+    "hatch": ("x aft", "x fore", "y"),
+    # the captain's pantry, built out from the wall: its after side, and its half breadth
+    "pantry": ("x", "y"),
+    # the tiller, which sweeps under the deck over: how far forward of the rudder it reaches
+    "tiller": ("x",),
+}
+# What a hull's `galley_m` gives of her upper deck under the forecastle.
+GALLEY_KEYS: dict[str, tuple[str, ...]] = {
+    # the stove: its ends, its half breadth, its height over the deck; and its funnel's middle
+    "stove": ("x aft", "x fore", "y", "height"),
+    "funnel": ("x",),
+    # the riding bitts, after and fore: the after side of the cross-piece, the fore side of the
+    # posts, the cross-piece's half breadth, and how far off the middle line each post stands
+    "bitts_aft": ("x aft", "x fore", "y", "y post"),
+    "bitts_fore": ("x aft", "x fore", "y", "y post"),
+    # where the bowsprit's heel is
+    "bowsprit_heel": ("x",),
+    # the boards of the manger, across her bows: on the middle line, and at her side
+    "manger": ("x middle", "x side", "y side"),
+    # the sick berth's canvas screens, on her starboard side: the one athwart its after end, and
+    # the one along it, at that end and forward of the bitts
+    "sick_berth": ("x aft", "x fore", "y aft", "y fore"),
+}
+# What her file gives of her within, which the views draw by and nothing else reads: a hull without
+# one is saved as before it, and a ship saved before one has it from her file (`core.replay`).
+DRAWN_WITHIN: tuple[str, ...] = ("bulkheads_m", "cabin_m", "gunroom_m", "galley_m")
+
+
+def _room(
+    h: dict, source: str, name: str, keys: dict[str, tuple[str, ...]], needs: str = ""
+) -> dict[str, list] | None:
+    """The hull's `name`, each of `keys` with its figures as the file has them, for a hull with what
+    it `needs`; None where the file says nothing."""
+    raw = h.get(name)
+    if raw is None:
+        return None
+    good = isinstance(raw, dict) and set(raw) == set(keys) and (not needs or h.get(needs))
+    for key, words in keys.items():
+        at = raw.get(key) if good else None
+        good = (
+            isinstance(at, list)
+            and len(at) == len(words)
+            and all(isinstance(v, int | float) and not isinstance(v, bool) for v in at)
+        )
+        if not good:
+            each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in keys.items())
+            besides = f", with her {needs}," if needs else ""
+            raise ShipFileError(
+                f"{source}: the hull's {name} is {raw!r}; give{besides} each of {{{each}}}, in "
+                "metres."
+            )
+    return raw
+
+
+def _figures(raw: dict, keys: dict) -> tuple[tuple[str, tuple[float, ...]], ...]:
+    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys)
+
+
+def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `cabin_m`: each of `CABIN_KEYS` with its figures, for a hull with walls of her own
+    and a stern gallery to light; None where the file says nothing."""
+    raw = _room(h, source, "cabin_m", CABIN_KEYS, "bulkheads_m")
+    if raw is None:
+        return None
+    walls = [x for deck, at in h["bulkheads_m"].items() if deck == "upper" for x in at]
+    if not walls or not raw["wall"][0] < min(walls):
+        raise ShipFileError(
+            f"{source}: the great cabin's wall (cabin_m, wall) is at {raw['wall'][0]!r}; it stands "
+            "abaft the walls of her upper deck (bulkheads_m)."
+        )
+    return _figures(raw, CABIN_KEYS)
+
+
+def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `gunroom_m`: each of `GUNROOM_KEYS` with its figures, on a lower deck of hers."""
+    raw = _room(h, source, "gunroom_m", GUNROOM_KEYS)
+    if raw is None:
+        return None
+    _on_her(h, source, "gunroom_m", ("lower", "upper"))
+    along = [raw["bins"][0], raw["bins"][1], *raw["cabins_aft"][:2], *raw["cabins_fore"][:2]]
+    if along != sorted(along) or not raw["cabins_fore"][1] <= raw["wall"][0]:
+        raise ShipFileError(
+            f"{source}: her gunroom (gunroom_m) is, from aft, her bread bins, the after cabins, "
+            f"the fore ones and its wall; these run {along!r} to {raw['wall'][0]!r}."
+        )
+    return _figures(raw, GUNROOM_KEYS)
+
+
+def _galley(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `galley_m`: each of `GALLEY_KEYS` with its figures, under a forecastle of hers."""
+    raw = _room(h, source, "galley_m", GALLEY_KEYS)
+    if raw is None:
+        return None
+    _on_her(h, source, "galley_m", ("upper", "forecastle"))
+    after = h["profile"]["decks_m"]["forecastle"][0][0]
+    if not after < raw["stove"][0] < raw["stove"][1] < raw["manger"][0]:
+        raise ShipFileError(
+            f"{source}: her stove (galley_m, stove) is at {raw['stove'][:2]!r}; it stands under "
+            f"her forecastle, which begins at {after:g}, and abaft the manger, at "
+            f"{raw['manger'][0]!r}."
+        )
+    return _figures(raw, GALLEY_KEYS)
+
+
+def _on_her(h: dict, source: str, name: str, decks: tuple[str, str]) -> None:
+    """Refuse `name` where her profile has not both the deck it stands on and the one over it."""
+    profile = h.get("profile")
+    has = (profile.get("decks_m") if isinstance(profile, dict) else None) or {}
+    if not all(has.get(deck) for deck in decks):
+        raise ShipFileError(
+            f"{source}: the hull's {name} stands on her {decks[0]} deck under her {decks[1]}; her "
+            f"profile's decks_m has {', '.join(has) or 'neither'}."
+        )
 
 
 # The lines of the hull's profile (package 75; Build-Ships.md §5.1, §5.2), by key: the numbers
@@ -2477,6 +2717,7 @@ def _parse_spar(s: Any, i: int, source: str) -> SparSpec:
         horse_m=_num(s, "horse_m", where, source, required=False),
         heave_to_aback=_heave_to_aback(s, where, source),
         top=_top(s, where, source),
+        channel=_channel(s, where, source),
         lookout_m=_num(s, "lookout_m", where, source, required=False),
     )
 
@@ -2577,6 +2818,29 @@ def _check_top(s: SparSpec, spars: list[SparSpec], src: str) -> None:
         )
 
 
+def _check_channel(s: SparSpec, src: str) -> None:
+    """A channel is a lower mast's, its fore end before its after end; its mast has a top, to
+    which the rigging drawn goes up (package 135)."""
+    c = s.channel
+    if s.cls != "mast" or s.top is None:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a 'channel'; only a lower mast with a top has one."
+        )
+    if not c.aft_m < c.fore_m:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has its channel from aft_m = {c.aft_m:g} to fore_m = "
+            f"{c.fore_m:g}; its after end is abaft its fore end."
+        )
+    if c.shrouds < 3 or c.backstays < 0:
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a channel of {c.shrouds} shrouds and {c.backstays} "
+            "backstays a side; give three shrouds or more, and no fewer than no backstays."
+        )
+    for key in ("shroud_in", "topmast_shroud_in", "backstay_in", "deadeye_in"):
+        if not getattr(c, key) > 0.0:
+            raise ShipFileError(f"{src}: spar '{s.id}' has a channel whose {key} is nothing.")
+
+
 def _check_lookout(spec: ShipSpec, src: str) -> None:
     """The lookout stands on one mast at most, above its foot and no higher than its head
     (package 135)."""
@@ -2619,6 +2883,30 @@ def _top(s: dict, where: str, source: str) -> TopSpec | None:
         )
     height, breadth, length = (_num(value, k, f"{where}'s top", source) for k in keys)
     return TopSpec(float(height), float(breadth), float(length))
+
+
+CHANNEL_KEYS = tuple(f.name for f in fields(ChannelSpec))
+
+
+def _channel(s: dict, where: str, source: str) -> ChannelSpec | None:
+    """A lower mast's channel (package 135), if the file gives one: its keys and no other;
+    `validate` holds it to the mast."""
+    value = s.get("channel")
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) != set(CHANNEL_KEYS):
+        raise ShipFileError(
+            f"{source}: {where} has channel = {value!r}; give its {', '.join(CHANNEL_KEYS)}, or "
+            "leave it out."
+        )
+    got = {k: _num(value, k, f"{where}'s channel", source) for k in CHANNEL_KEYS}
+    for key in ("shrouds", "backstays"):
+        if got[key] != int(got[key]):
+            raise ShipFileError(
+                f"{source}: {where}'s channel has {key} = {value[key]!r}; use a whole number."
+            )
+        got[key] = int(got[key])
+    return ChannelSpec(**got)
 
 
 def _parse_sail(s: Any, i: int, source: str) -> SailSpec:
@@ -2881,6 +3169,8 @@ def validate(spec: ShipSpec) -> None:
             )
         if s.top is not None:
             _check_top(s, spec.spars, src)
+        if s.channel is not None:
+            _check_channel(s, src)
         if s.rating_kn is None:
             s.rating_kn = DEFAULT_SPAR_RATING_KN[s.cls]
             missing_ratings.setdefault(("spar", s.cls, s.rating_kn), []).append(s.id)
