@@ -397,6 +397,14 @@ CLASSING: tuple[Row, ...] = (
         "record's years regardless (nothing in play does either yet)",
     ),
     Row("signals-words", "signals/*/*.yaml", (*SOURCE_PATHS, "*.source"), WORDS, "a source"),
+    # -- the captains' tables
+    Row(
+        "hail-service",
+        "captains/hail.yaml",
+        ("service.*.#.until",),
+        CALENDAR,
+        "`hail._service_row` by the running day: whose service a man of war says she is on",
+    ),
     # -- the chart's features
     Row(
         "lights-years",

@@ -1067,7 +1067,6 @@ class People:
             for p in self.people:
                 self.registry.adopt(p, self.hull_id)
             return
-        used: set[str] = set()
         for post, sailor in crew.posts.items():
             name = _address(post, sailor.name)
             person = Person(
@@ -1079,26 +1078,10 @@ class People:
             )
             if post == "master" and nav is not None:
                 person.mirror = nav.master
-            used.add(sailor.id)
             self.people.append(person)
         # the roles beyond the posts, each drawn from his station in id order
         counts: dict[str, int] = {}
-        for role_spec in spec.people if spec is not None else []:
-            from freesail.crew.model import Rating, Station
-
-            station = Station(role_spec.station)
-            wanted = Rating(role_spec.rating) if role_spec.rating else None
-            pool = [
-                s
-                for s in crew.by_station.get(station, [])
-                if s.id not in used and (wanted is None or s.rating is wanted)
-            ]
-            if not pool:
-                pool = [s for s in crew.by_station.get(station, []) if s.id not in used]
-            if not pool:
-                continue
-            sailor = pool[0]
-            used.add(sailor.id)
+        for role_spec, sailor in _beyond_the_posts(crew, spec):
             n = counts.get(role_spec.role, 0) + 1
             counts[role_spec.role] = n
             pid = role_spec.role.replace(" ", "_").replace("'", "") + (f"_{n}" if n > 1 else "")
@@ -2450,6 +2433,40 @@ class People:
                 {"origin": message.origin, "place": captain.where},
             )
         ]
+
+
+def _beyond_the_posts(crew: Any, spec: Any) -> list[tuple[Any, Any]]:
+    """(the role, the sailor) for each of the ship file's people who holds no post, drawn from the
+    station the file gives in id order."""
+    from freesail.crew.model import Rating, Station
+
+    used = {s.id for s in crew.posts.values()}
+    found = []
+    for role in spec.people if spec is not None else []:
+        pool = [s for s in crew.by_station.get(Station(role.station), []) if s.id not in used]
+        wanted = Rating(role.rating) if role.rating else None
+        pool = [s for s in pool if wanted is None or s.rating is wanted] or pool
+        if pool:
+            used.add(pool[0].id)
+            found.append((role, pool[0]))
+    return found
+
+
+def no_two_of_a_name(crew: Any, spec: Any) -> None:
+    """The people that a ship's file names by their post or their role given a surname each of their
+    own: one whose surname another before him has changes names with the first of the hands whose
+    surname none of them has (a brig's master and her carpenter were both Mr Pope)."""
+    people = [*crew.posts.values(), *(s for _role, s in _beyond_the_posts(crew, spec))]
+    ids = {s.id for s in people}
+    hands = [s for s in crew.sailors if s.id not in ids]
+    taken: set[str] = set()
+    for one in people:
+        if one.name.split()[-1] in taken:
+            all_theirs = taken | {s.name.split()[-1] for s in people}
+            other = next((h for h in hands if h.name.split()[-1] not in all_theirs), None)
+            if other is not None:
+                one.name, other.name = other.name, one.name
+        taken.add(one.name.split()[-1])
 
 
 def _address(role: str, name: str) -> str:
