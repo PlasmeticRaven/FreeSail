@@ -50994,3 +50994,46 @@ knot, the floor, and makes 0.53 to 0.59 now. He engages her at tick 1,680 (old 1
 possession at 1,920 (2,100), is on passage at 2,160 (2,340), turns to the frigate at 2,220 (2,400)
 and goes on his way at 2,280 (2,460). The same story, three minutes sooner; the test stops at 2,400,
 so its last state moves from his turning to the frigate to his going on.
+
+## A ship aground towed off by her boat (carried fault 630, the owner's wish of 1 January 2027)
+
+A man at an oar gives some 50 newtons at no way (Rankine 1859, art. 83), a launch of ten oars half a
+kilonewton; sand holds a frigate by fifteen for each centimetre of water she lacks. So the boat waits
+till the ground bears nothing of her, a foot of tide before she would be called afloat where she
+lies, and draws her then. What else it does, each rule from a bank where it did harm:
+
+- **Never to less water by the datum than where she lay** as the boat took hold, but for two inches
+  (`LIP_M`, 0.05 m, some four minutes of the flood: no bottom is level, and held to the very figure
+  she was never drawn at all on the plainest bank), nor more than 0.1 m (`DIP_M`) less than the best
+  she has had since. So whatever the tide does she is not left by it for her boat. (A cutter was
+  drawn up a bank as fast as the tide made on it, and lay there five hours.)
+- **The way is chosen by a cable's soundings** (`Ground.water_to`), and by where the stream, the wind
+  and the boat would take her for the ten minutes after she floats (`_carried`), with half a foot to
+  a foot and a half to spare however her head lies. Where no way is clear she is not drawn, and
+  where there is no better water about her the order is refused.
+- **The line is led from her stern** where the way lies abaft her beam, which it does for most ships
+  that ran on going ahead: from the stem her head was swung round as she floated and her stern went on
+  the bank again.
+- **For ten minutes after she floats her people sound every half minute** and point for the best
+  water, or lie on their oars and let the stream take her by (`way_clear`): held on the old bearing
+  she was kept crabbing along the bank.
+- **The stream is taken off the boat's pull** as the wind is, by the hull's own resistance: a knot on
+  her side is some fifty launches' pull. She is drawn at 0.25 m/s by half a kilonewton, and by less as
+  the square root of it. With a kedge laid out, what of the boat's pull lies along its cable helps it.
+
+Alone and with the boat from the same spot, the flood making:
+
+| | Places | Sooner | The same | Later | Not off | Refused |
+|---|---|---|---|---|---|---|
+| The play reader's on Falmouth bank, as it was (a51a9d7ca; cutter, frigate; two knots of wind or less) | 51 | 40 | 0 | 4, by 15 to 41 minutes | 7 | |
+| The play reader's second draw, Falmouth bank and Plymouth, now | 216 | 116, the middle one by 17 minutes | 73 | 0 | 0 | 5 |
+| Forty of the ships session's (and the brig; airs of nothing and three knots, four headings), off and ten minutes clear | 40 | 21, the middle one by 17 minutes | 7 | 2, by 2 and 13 minutes | 0 | 10 |
+
+Of the 216, 21 more float in neither case within the 200 minutes, and one is got off by the boat alone.
+Ships took the ground again 458 times with the boat for 422 without it. Of those 216, 51 were refused
+at first for the last figure of a sum (`HAIR_M`): better water by less than nothing. The forty were
+taken before that hair, and most of their ten refused are likely the same.
+
+The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
+was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
+these trials. An anchor ready, or a sail, is the captain's part, and the primer says so.
