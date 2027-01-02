@@ -51349,3 +51349,29 @@ at the pace a far ship had in a light air, which was too fast.
 
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## The join of the three: carried faults 571 and 650, 500 to 629, and 613, 617 and 618 (2 January 2027)
+
+Three lines sailed apart and joined (`docs/design/Report-JoinOfThree.md`, with why each new figure is
+the truer). Each day below was sailed on the joined tree; the sections above have each line's own.
+
+| Pin | The trunk | The join |
+|---|---|---|
+| The trial `anchor-tideway`, the rules captain | aground at 2 h 07 m | never aground; at anchor within Falmouth's mouth at 6 h 16 m |
+| The trial `long-passage`, the rules captain | not finished, aground | not finished, never aground (the same at salts 0, 1 and 2) |
+| The trial `gale-sea-room`, the share of the day on her station | 0.866 | 0.953 |
+| The trial `errand`, the scripted captain: the first day within the ground | 0.77 | 0.82 |
+| The trial `fight-equal`, the rules captain: hits | 27 | 26 |
+| The trial `landfall-haze`, and the merchant in thick weather: ended | 12900 | 13680 |
+| The King's ship on her station in a gale: lines; digest | 1752; `f124558b58d8c6d5` | 1455; `acc9110ee6f8b25f` |
+| The same off a lee shore: lines | 1594 | 1596 |
+| The naval cruise: lines; digest | 2194; `d6bf34f5296b8d4d` | 2237; `22957759f8085c6b` |
+| her end: place; heading; way | 48.6114 N 5.6797 W; 0.0001; 1.5700 | 48.7027 N 5.6386 W; 0.0006; 1.5696 |
+| The merchant passage: lines; digest | 3143; `3e3f59d4ea4004b0` | 3144; `ba419436dbd60e67` |
+| The first action, seed 1: the privateer strikes | 6780 | 4980 |
+| Port Mahon to Bona, all hands called: the seed; let go | 7; ten and a half fathoms | 3; ten fathoms, its floor seven |
+
+**One figure read anew:** `WATER_AT_KN`, three and six knots, the ways through the water at which a
+course is asked for its water with the tide, and `WATER_TIDE_KN`, a quarter of a knot, the least tide
+that is counted. Judgements. Her way at the moment was tried beside them and dropped: of the first 49
+of the road's 108 games twelve more went ashore, for she has a knot or two then and five in a minute.
