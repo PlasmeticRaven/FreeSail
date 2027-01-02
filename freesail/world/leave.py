@@ -1597,27 +1597,23 @@ def _the_same_sail(ship: Any, order: Any, told: Any, by: str = "") -> bool:
         return order.verb == "engage" and bool(told.object) and gunnery.her_is(ship, whom)
     if "our" in _norm(more).split() and "our" not in _norm(whom).split():
         return False  # one of our own is never what "the frigate" left open
-    if _said_more_fully(more, whom) and not _a_friend_of_his_choosing(ship, more, whom):
+    if _said_more_fully(more, whom) and not _only_a_friend(ship, more):
         return True
     return _one_he_may_mean(ship, order.verb, more, whom, by)
 
 
-def _a_friend_of_his_choosing(ship: Any, more: str, whom: str) -> bool:
-    """Whether the officer's words have a friend, and nobody else, where the captain's had not: told
-    "engage the brig", with a French brig and a British about, "the British brig" is no more said of
-    her but the captain's own choice (the officer's reader: the guns were laid on the friend)."""
+def _only_a_friend(ship: Any, more: str) -> bool:
+    """Whether the officer's words have a friend, and nobody else. Told "engage the brig", with a
+    French brig and a British about, "the British brig" is no more said of her but a choice of his
+    own (the officer's reader: the guns were laid on the friend). Where the captain's words have
+    none but her, she is the one they may mean (`_one_he_may_mean`), and she is taken."""
     from freesail.combat.guns import battery_of
-    from freesail.orders import gunnery
     from freesail.orders.prompt import world_of
 
     world = world_of(ship)
     lookout = getattr(world, "lookout", None)
-    if lookout is None:
-        return False
     mark = getattr(battery_of(ship), "target", None)
-    if not lookout.only_friends(more, world, mark):
-        return False
-    return gunnery.names_nobody(whom) or not lookout.only_friends(whom, world, mark)
+    return lookout is not None and lookout.only_friends(more, world, mark)
 
 
 def _said_more_fully(more: str, whom: str) -> bool:
