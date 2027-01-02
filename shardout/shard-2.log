@@ -1,0 +1,146 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+.........................F.............................................. [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_ test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again[after-20 samples] _
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_a_seat_whose_ship_is_take0')
+budget = '20 samples', order = 'after'
+
+    @pytest.mark.parametrize("budget", ["20 samples", "1 hours"])
+    @pytest.mark.parametrize("order", ["after", "before"])
+    def test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again(tmp_path, budget, order):
+        """The door's reader (VERDICT-88). Her captain's session had dropped when she was taken, and
+        the director's `seat again:` was carried out, given before the taking or after it: the model
+        was told that it was taken again under the seat, and nothing counted it from there, two hours
+        on and more, for the seat went on finding the station she was taken from."""
+>       g, renard, her_seat, answered = _dropped_and_taken(tmp_path, budget, order)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_taken_captains_seat.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_a_seat_whose_ship_is_take0')
+budget = '20 samples', order = 'after'
+
+    def _dropped_and_taken(tmp_path: Any, budget: str, order: str) -> tuple[Any, ...]:
+        """Two doors of one model: hers under a seat of the director's at the Renard's captain's
+        station, ours our officer's. She strikes, her captain's door closes, and she is taken, our
+        officer her prize master, whose door closes too. The director's `seat again:` is given
+        `order` "before" she is taken or "after" it, and its answer is returned."""
+        yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+        yes.write(tmp_path / "consent")
+        g = Game(tmp_path, first_action())
+        w = g.world
+        w.consent_records_dir = str(tmp_path / "consent")
+        w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+        e = w.world_order(f"seat: {ONE} as captain of Renard for {budget}", "the director")
+        assert e.data.get("result") == "done", e.text
+        hers = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
+        ours = GameClient("http://localhost:8000", "officer", http=g.http)
+        for client in (hers, ours):
+            assert client.station(ONE, "api")["phase"] == remote.STATION
+        renard = next(h for h in w.hulls.values() if getattr(h.ship, "name", "") == "Renard")
+        her_seat, our_seat = renard.agents["captain"], w.agents["officer of the watch"]
+        idle = Reply(calls=(call("stand_by", until="a notable event"),))
+        fired, lent, answered = 0, False, None
+        while KEPT not in renard.agents:
+            g.world.tick()
+            t = w.clock.tick
+>           assert t < 2400
+E           assert 2400 < 2400
+
+tests/test_taken_captains_seat.py:341: AssertionError
+xdist groups: 36 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 414
+============================= slowest 40 durations =============================
+1627.83s call     tests/test_sail_keys.py::test_nothing_served_holds_a_vessels_id_or_a_name_the_deck_has_not_had
+1056.16s call     tests/test_known_truths.py::test_truth_7_294_the_frigate_sails_from_gibraltar_to_port_mahon_by_her_short_book
+552.02s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-20-38]
+511.66s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-rules]
+459.08s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12-heading]
+422.62s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[101]
+377.36s call     tests/test_known_truths.py::test_truth_7_499_the_frigate_sails_from_port_mahon_to_tarragonas_road_by_her_short_book
+288.50s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_793_a_day_of_the_owners_sea_lays_no_passage_again_and_again
+267.76s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-spar-rules]
+252.72s call     tests/test_known_truths.py::test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_and_hails_home
+250.39s setup    tests/test_captain_trials.py::test_the_station_is_to_seaward_of_its_place_and_the_stranger_is_chased@test_captain_trials.py::station_stranger
+241.52s call     tests/test_known_truths.py::test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_the_hour
+235.12s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-20-38]
+226.62s call     tests/test_each_boat.py::test_the_yard_builds_the_largest_first_and_each_once
+208.05s setup    tests/test_captain_trials.py::test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it@test_captain_trials.py::station_lee_shore
+193.87s call     tests/test_ship_gl_ships.py::test_the_deck_underfoot_is_never_seen_through_on_any_ship@test_ship_gl_ships.py::gl_browser
+169.45s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-a key the door refuses]
+162.93s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-lorient-ordinary]
+146.28s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-an anchorage]
+140.49s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-rochefort-ordinary]
+138.58s call     tests/test_mends_109.py::test_every_form_of_the_directors_table_dry_runs_as_it_is_performed
+132.15s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n0]
+129.58s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-consort-fake]
+125.66s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[fight-equal-rules]
+113.96s call     tests/test_chart_audit.py::test_the_full_sweep_is_the_known_list_exactly
+112.84s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[frigate-lorient-ordinary]
+111.52s call     tests/test_checkpoint.py::test_a_checkpoint_that_does_not_belong_is_passed_over_for_the_replay@test_checkpoint.py::saved
+104.18s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-rochefort-ordinary]
+102.49s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_silent]
+98.85s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the typed prompt]
+95.29s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 light]
+91.23s setup    tests/test_known_truths.py::test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours@test_known_truths.py::gate_5b_schooner
+90.07s call     tests/test_browser_probe.py::test_the_plan_is_played_and_every_line_is_as_the_plan_expects[boat-and-visitor]@test_browser_probe.py::probe_browser
+89.45s call     tests/test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left_on_the_old_tack[polacre-17-kn]
+88.33s call     tests/test_known_truths.py::test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_the_ordnance_free
+82.04s call     tests/test_whose_books.py::test_a_save_after_a_recall_goes_on_to_the_same_end_by_all_three_roads[taking off]
+81.27s call     tests/test_known_truths.py::test_truth_7_448_every_line_typed_ashore_and_below_is_answered_in_the_page
+80.32s call     tests/test_captains_leave_153.py::test_a_yes_that_is_no_leave_is_said_to_be_none_to_both[before4-were said more than five minutes ago]
+76.79s call     tests/test_captain_away.py::test_fault_426_seated_again_aboard_us_he_has_her_as_he_comes_home[another]
+76.22s call     tests/test_known_truths.py::test_truth_7_399_the_recorded_passages_name_their_sails_as_before
+=========================== short test summary info ============================
+FAILED tests/test_taken_captains_seat.py::test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again[after-20 samples]
+1 failed, 3180 passed in 5648.29s (1:34:08)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 8485 of 19911 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
