@@ -2124,6 +2124,8 @@ CABIN_KEYS: dict[str, tuple[str, ...]] = {
     "gallery_foot": ("z",),
     # where the lockers under her stern windows begin, where that is not her deck's after end
     "lockers": ("x",),
+    # under a flush deck, the skylight in it: its ends, its half breadth, and its coaming's height
+    "skylight": ("x_aft", "x_fore", "half_breadth", "height"),
 }
 CABIN_MUST = ("wall", "doors")
 # What a ship of the line's `wardroom_m` gives of the one room under her captain's, on the deck next
@@ -2290,6 +2292,12 @@ def _aft(
         raise ShipFileError(
             f"{source}: {its} ({name}, wall) is at {wall!r}; it {stands} the walls of her "
             f"{_deck_name(deck)} (bulkheads_m)."
+        )
+    sky = raw.get("skylight")
+    if sky and not (sky[0] < sky[1] < min(walls) and sky[2] > 0 and sky[3] > 0):
+        raise ShipFileError(
+            f"{source}: her cabin's skylight (cabin_m, skylight) is {sky!r}; give its after end, "
+            "its fore end abaft the fore wall, its half breadth and its height, in metres."
         )
     return ((("deck", (str(deck),)),) if named else ()) + _figures(raw, keys)
 

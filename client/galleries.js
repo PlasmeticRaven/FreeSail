@@ -75,8 +75,9 @@
   }
 
   /** The shape of the tier `tier` ([after end, fore end, low, high]) of the hull `hull`. `lights`: [after
-   *  end, fore end, the foot aft, the foot forward, the top, how many]; `foot`, the finishing's. */
-  function shape(hull, tier, lights, foot) {
+   *  end, fore end, the foot aft, the foot forward, the top, how many]; `foot`, the finishing's; `feet`,
+   *  whether her rails rise as the lights' feet do, which are then her own sheet's. */
+  function shape(hull, tier, lights, foot, feet) {
     var P = hull.profile, side = Projection.drawnSideAt(hull), proud;
     var line = sternLine(P);
     var stern = function (z) { return at(line, z); };
@@ -87,6 +88,7 @@
       if (D[0][0] <= a && D[D.length - 1][0] >= b) sheer = Math.min(sheer, (at(D, b) - at(D, a)) / 5);
     });
     var R = Math.max(RISES * sheer, Math.min(sheer, -STEEPEST)), top = lights[4], sill = (lights[2] + lights[3]) / 2, zm = (top + sill) / 2;
+    if (feet && lights[2] > lights[3]) R = (lights[3] - lights[2]) / (lights[1] - lights[0]);
     // her stern's rake over the lights, from above the knuckle that may be at their foot
     var k = (stern(lerp(sill, top, 0.3)) - stern(lerp(sill, top, 1.7))) / (1.4 * (top - sill));
     var half = (k * (top - sill)) / 2, u0 = lights[0] + half, u1 = lights[1] - half, um = (u0 + u1) / 2;
@@ -200,7 +202,7 @@
       // a tier over another has no finishing, and what a room within it has for a floor (`ring` 0, at its
       // foot) is between the top of the one below and its own lights, where the deck comes out to it
       if (below) foot = base - RAIL_M - (base - RAIL_M - lerp(below.top + 0.05, base, 0.4)) / TIERS[0][0];
-      var Q = shape(hull, [tier[0], fore, tier[2], high], lights, foot);
+      var Q = shape(hull, [tier[0], fore, tier[2], high], lights, foot, !!(said.lights || [])[i]);
       if (below) Q.foot = null; // no finishing of its own
       Q.index = i;
       Q.band = band;
@@ -347,9 +349,8 @@
    *  that rooms of hers have behind them, whose windows are those rooms' to draw; the others are blind.
    *  `what`: the words of a gallery, a window and a rail. */
   function outsides(faces, hull, open, what) {
-    var all = tiers(hull);
-    if (!all.length) return;
-    [1, -1].forEach(function (sign) {
+    var all = tiers(hull), line = sternLine(hull.profile);
+    if (all.length) [1, -1].forEach(function (sign) {
       all.forEach(function (Q) {
         outside(faces, Q, sign, what.gallery);
         if (open.tiers.indexOf(Q.index) < 0) Q.lights.forEach(function (w) {
@@ -362,7 +363,7 @@
     });
     (hull.profile.form.stern.lights_m || []).forEach(function (band, k) {
       if (open.bands.indexOf(k) >= 0) return;
-      var stern = all[0].stern, foot = band[0], top = band[1], n = unit([foot - top, 0, stern(top) - stern(foot)]), clear = 0;
+      var stern = function (z) { return at(line, z); }, foot = band[0], top = band[1], n = unit([foot - top, 0, stern(top) - stern(foot)]), clear = 0;
       // flat, each, and clear of her stern about a knuckle that may be there
       var on = function (z) { return lerp(stern(foot), stern(top), (z - foot) / (top - foot)); };
       for (var i = 0; i <= 20; i++) clear = Math.max(clear, on(lerp(foot, top, i / 20)) - stern(lerp(foot, top, i / 20)));
@@ -371,7 +372,7 @@
         bars(faces, w, function (y, z) { return [on(z) - clear - 0.02, y, z]; }, n, PANES, what.sash);
       });
     });
-    if (!hull.quarters_m || !hull.quarters_m.rails || hull.quarters_m.rails[0]) rails(faces, all, hull, what.rails);
+    if (all.length && (!hull.quarters_m || !hull.quarters_m.rails || hull.quarters_m.rails[0])) rails(faces, all, hull, what.rails);
   }
 
   /** The rails that her draught has beside her gallery's: across her stern, two carried round from it and

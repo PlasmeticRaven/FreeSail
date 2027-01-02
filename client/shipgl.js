@@ -1765,14 +1765,15 @@
   var CUT = { side: 1, band: 1, wale: 1 };
 
   /** What is left of a flat piece (its points each a vertex of the faces' layout) outside the hole
-   *  `quad` (its corners' [x, z], or with `u` 1 their [y, z], turning one way): convex pieces, its
-   *  points between laid along its own edges. */
-  function outOf(piece, quad, u) {
+   *  `quad` (its corners' [x, z], or with `u` 1 their [y, z], or with `w` 1 their [x, y], turning one
+   *  way): convex pieces, its points between laid along its own edges. */
+  function outOf(piece, quad, u, w) {
     u = u || 0;
+    w = w || 2;
     var rest = piece, out = [];
     for (var k = 0; k < quad.length && rest.length; k++) {
       var a = quad[k], b = quad[(k + 1) % quad.length], kept = [], gone = [];
-      var on = function (v) { return (b[0] - a[0]) * (v[2] - a[1]) - (b[1] - a[1]) * (v[u] - a[0]); };
+      var on = function (v) { return (b[0] - a[0]) * (v[w] - a[1]) - (b[1] - a[1]) * (v[u] - a[0]); };
       for (var i = 0; i < rest.length; i++) {
         var p = rest[i], q = rest[(i + 1) % rest.length], dp = on(p), dq = on(q);
         (dp >= 0 ? gone : kept).push(p);
@@ -1789,7 +1790,8 @@
   }
 
   /** Her hull's faces with her open ports cut out of her side (`skeleton.holes`: `Inside.opened`), and
-   *  her stern's windows out of her stern (those `across` her). */
+   *  her stern's windows out of her stern (those `across` her), and a skylight out of her deck (`down`, at
+   *  the height `z`). */
   function cutOut(fill, figs, holes) {
     if (!holes || !holes.length) return fill;
     var out = new Grow(FILL_FLOATS), F = FILL_FLOATS;
@@ -1800,7 +1802,7 @@
       var pieces = [tri];
       if (f && CUT[f.part]) {
         holes.forEach(function (h) {
-          if (h.across || h.sign * y <= 0 || h.quad[1][0] <= lo || h.quad[0][0] >= hi) return;
+          if (h.across || h.down || h.sign * y <= 0 || h.quad[1][0] <= lo || h.quad[0][0] >= hi) return;
           pieces = [].concat.apply([], pieces.map(function (p) { return outOf(p, h.quad); }));
         });
       } else if (f && f.part === "transom") {
@@ -1808,6 +1810,11 @@
         holes.forEach(function (h) {
           if (!h.across || h.quad[2][1] <= low + 1e-6 || h.quad[0][1] >= top - 1e-6) return;
           pieces = [].concat.apply([], pieces.map(function (p) { return outOf(p, h.quad, 1); }));
+        });
+      } else if (f && f.part === "deck") {
+        holes.forEach(function (h) {
+          if (!h.down || h.quad[1][0] <= lo || h.quad[0][0] >= hi || Math.abs((tri[0][2] + tri[1][2] + tri[2][2]) / 3 - h.z) > 0.5) return;
+          pieces = [].concat.apply([], pieces.map(function (p) { return outOf(p, h.quad, 0, 1); }));
         });
       }
       pieces.forEach(function (p) {

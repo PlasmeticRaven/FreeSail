@@ -48,7 +48,7 @@ def _rooms(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
 
 def test_the_frigates_file_gives_her_rooms_with_their_source():
     rooms = dict(load_spec(SHIPS / FRIGATE).hull.cabin_m)
-    assert list(rooms) == [k for k in CABIN_KEYS if k != "lockers"], "hers begin at her deck's end"
+    assert list(rooms) == [k for k in CABIN_KEYS if k not in ("lockers", "skylight")]
     assert all(len(rooms[k]) == len(CABIN_KEYS[k]) for k in rooms)
     # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
     assert (
@@ -297,9 +297,68 @@ def test_her_captains_rooms_are_on_the_deck_her_file_names(tmp_path):
     ]
 
 
+# and one under the brig's flush deck, with a skylight: made up in the same way
+BRIG = {
+    "bulkheads_m": {"lower": [-5.6]},
+    "cabin_m": {
+        "deck": "lower",
+        "wall": [-7.9],
+        "partition": [0.3],
+        "doors": [1.15, 0.72],
+        "lockers": [-11.6],
+        "skylight": [-10.6, -9.1, 0.55, 0.35],
+    },
+}
+
+
+def _brig() -> dict:
+    from test_ship_gl_depth import _state
+
+    doc = yaml.safe_load((SHIPS / "brig.yaml").read_text("utf-8"))
+    upper = doc["hull"]["profile"]["decks_m"]["upper"]
+    doc["hull"]["profile"]["decks_m"]["lower"] = [
+        [x, round(z - 1.95, 2)] for x, z in upper if -12.9 < x < 0
+    ]
+    doc["hull"] |= BRIG
+    return _guns(_state(ship_from_dict(doc, source="a test's"), 60.0), "run_out")
+
+
+@needs_node
+def test_a_cabin_under_a_flush_deck_has_its_day_by_a_skylight(tmp_path):
+    """The brig's: nothing of it out of her side or her stern; the day falls under the skylight and
+    fails away from it; it is looked down into from her deck and not from the sea; and clearing for
+    action strikes nothing, for no gun is on that deck."""
+    data = _brig()
+    got = _node(
+        tmp_path,
+        {**data, "cleared": True},
+        HEADER
+        + """
+  const W = Q.within(R, R.open), out = [], K = S.sky, from = Q.start(R);
+  W.faces.forEach(f => f.pts.forEach(([x, y, z]) => { const a = Math.abs(y);
+    const well = a < K.half + 0.08 && x > K.x[0] - 0.08 && x < K.x[1] + 0.08 && z < K.high + 0.01;
+    if (![x, y, z].every(isFinite) || a > S.side(x, z) + 0.02 || x < S.stern(z) - 0.001
+      || x > S.fore + 1e-6 || (z > S.head(x) + 0.04 && !well)) out.push([f.what, x, y, z]); }));
+  const day = (cls, by) => { const all = W.faces.filter(f => f.cls === cls && by(f.pts[0][0]));
+    return all.reduce((a, f) => a + f.light[0][0], 0) / all.length; };
+  return {out: out.slice(0, 4), cleared: R.cleared, holes: R.holes.length, panes: R.panes.length,
+    open: R.open.length, eye: from[2] - S.deck(from[0]), head: S.head(from[0]) - from[2],
+    under: day('chart', x => x < S.wall), away: day('boards', x => x > S.wall + 1),
+    above: Q.sees(R, [-5, 2, 3.2]), sea: Q.sees(R, [-30, 0, 1]), abeam: Q.sees(R, [-10, 9, 1.2]),
+    named: Q.named(R, from)};
+""",
+    )
+    assert got["out"] == [] and got["cleared"] is False and got["named"] == "in her great cabin"
+    assert got["holes"] == 1 and got["panes"] == 2 and got["open"] == 0
+    assert 1.5 < got["eye"] <= 1.65 and got["head"] > 0.09
+    assert got["under"] > 0.7 > 2 * got["away"] > 0.3, "the chart on the table, the coach's deck"
+    assert got["above"] and not got["sea"] and not got["abeam"]
+
+
 @pytest.mark.parametrize(
     "keys, words",
     [
+        ({"cabin_m": {**RAZEE["cabin_m"], "skylight": [-16, -19, 0.5, 0.3]}}, "give its after end"),
         ({"cabin_m": {**RAZEE["cabin_m"], "deck": "poop"}}, "on 'poop'; her profile's decks_m has"),
         ({"cabin_m": {**RAZEE["cabin_m"], "deck": "upper"}}, "abaft the walls of her upper deck"),
         ({"cabin_m": {"deck": "quarterdeck", "wall": [-20.9]}}, "wall, doors at the"),
@@ -569,6 +628,27 @@ def test_none_of_her_cloth_or_cordage_hangs_in_the_rooms(look):
     assert set().union(*below) <= {"spar", "gun", "hull", "sail"}
     assert sum(k.get("sail", 0) for k in below) < 10 and sum(k.get("gun", 0) for k in below) > 1000
     assert above["sail"] > 1000
+
+
+def test_a_skylight_is_let_into_her_deck(look):
+    """Her deck has a hole of the skylight's own length and breadth; no other part of her has."""
+    got = look(
+        **_brig(),
+        raw="""(a) => {
+  const s = Projection.buildSkeleton(a.graph, a.snap), o = Inside.opened(a.graph, s);
+  const whole = Object.assign({}, o, {holes: o.holes.filter(h => !h.down)}), F = 18;
+  const area = sk => { const m = ShipGL.meshOf(sk, {}), f = m.hull.fill.a, sum = {};
+    for (let i = 0; i < m.hull.fill.n; i += 3 * F) { const g = sk.figures[f[i + 13] - 1];
+      const e = [1, 2].map(k => [0, 1, 2].map(j => f[i + k * F + j] - f[i + j]));
+      const n = [0, 1, 2].map(j => e[0][(j + 1) % 3] * e[1][(j + 2) % 3]
+        - e[0][(j + 2) % 3] * e[1][(j + 1) % 3]);
+      if (g) sum[g.part] = (sum[g.part] || 0) + Math.hypot(...n) / 2; }
+    return sum; };
+  const was = area(whole), is = area(o);
+  return Object.keys(was).map(k => [k, was[k] - is[k]]).filter(q => Math.abs(q[1]) > 1e-3); }""",
+    )
+    assert [part for part, _ in got] == ["deck"]
+    assert got[0][1] == pytest.approx(1.5 * 1.1, abs=0.01)
 
 
 def test_by_day_the_light_comes_in_at_her_stern_and_by_night_there_is_the_lamp(look):
