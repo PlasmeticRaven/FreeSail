@@ -4,7 +4,7 @@ On `claude/pkg-90-lateen-gale`. The newest section is the last.
 
 ## Built (2027-01-01, 19:10 UTC; what ran, 2027-01-02, 01:25 UTC)
 
-**Not named yet.** It stands above the trunk's twelfth merge. The next merge is to be taken in, for it brings the far ships' rows in light airs (carried fault 578), and then GitHub's check is to be run.
+**Not named yet: its checks are running.** It has the trunk's thirteenth merge (`44a10808d`) in, which brings the night signals and the far ships' rows in light airs (carried fault 578). Only the tuning notes met, and both sides' sections are kept; no file of code or of tests was changed on both sides.
 
 ### What a player has
 
@@ -57,8 +57,9 @@ It takes about six minutes with four at a time on four cores. A game is its seed
 |---|---|---|
 | Every file that sails a ship of lateens, and `test_trials_144.py`, slow ones too | `696eff669` | 1,889 passed, none failed |
 | The 98 of `test_trials_144.py` in that run, its pinned days among them | `696eff669` | all passed, and no pin is moved there |
-| The mends' three slow files, the captains' trials and the trim's order, slow ones too | `696eff669` | running |
-| GitHub's fast tests, whole, on Linux | the hash to be named | not yet |
+| The mends' three slow files, the captains' trials and the trim's order, slow ones too | the merge | not yet: a run on `696eff669` was stopped after 8 passes and no failure, to be done again with the light airs in |
+| The files that sail a ship of lateens, and `test_trials_144.py`, slow ones too | the merge | not yet |
+| GitHub's fast tests, whole, on Linux | the merge | running |
 
 ### For a reader's eye
 
