@@ -329,7 +329,7 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 ## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
 
-**Not named yet: its checks are running.** It is the sweeps with the trunk's thirteenth merge (`44a10808d`) in, as the lead asked (nudge 1070). It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+**Named: `629438f6dd502eae21f448f170a5146e1c48982f`, on `claude/pkg-90-sweeps-alone`.** It is the sweeps with the trunk's thirteenth merge (`44a10808d`) in, as the lead asked (nudge 1070). The chart's reader has passed it whole, both changed tests by name (VERDICT-51), and the lead's 27 long days pass on it with no pinned day moved (nudge 1079). The commits above it are of this report alone. It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
 
 **This is the line without the sailing fixes** (the lead's nudge 1069), on `claude/pkg-90-sweeps-alone`. It was made above the trunk's twelfth merge (`1499aedb1`) as `35d1eaf07`, which was green on GitHub (16,682 passed) and passed the lead's 27 long days with no pinned day moved; the thirteenth merge is taken in above that. Neither `ddc4675d6` nor `5effe8227` is in it or among its ancestors. They are not undone: they come by a join of their own. What that changes is under "Without the sailing fixes", below. The old line, `claude/pkg-90-sweeps`, is left as it is; its `38c4c5044` had the fixes in it, was green on GitHub and passed the lead's 27 long days.
 
@@ -405,7 +405,7 @@ No test catches the other two. With them forgotten, a brig told to `give way` wh
 
 ### With the far ships' rows in light air (carried fault 578)
 
-The two meet in the files only at the end of the known truths and of the tuning notes, and every line of both is kept. In the sailing they meet once. The far pilot's cutter no longer runs in a light air, so he boards the brig of one scene later, and she is told to anchor after 198 minutes where it was 132. She still lets go four minutes after. The test looks for the order for 240 minutes, where it was 150, and what it holds is unchanged. The figures are in the tuning notes, for a reader.
+The two meet in the files only at the end of the known truths and of the tuning notes, and every line of both is kept. In the sailing they meet once. The far pilot's cutter no longer runs in a light air, so he boards the brig of one scene later, and she is told to anchor after 198 minutes where it was 132. She still lets go four minutes after. **The cutter's true pace is twenty minutes of that, by the chart's reader. The rest is a fault of the trunk's, now carried fault 677:** he boards after her captain has laid his last leg, and is not given the conn for 52 minutes. It is the chart session's to mend, with its way into Falmouth, and not here. The test looks for the order for 240 minutes, where it was 150, and what it holds is unchanged. The figures are in the tuning notes, for a reader.
 
 Truth 7-1190's words are mended with it: its brig was said to carry no sweeps. She has hers laid in.
 
@@ -414,10 +414,18 @@ Truth 7-1190's words are mended with it: its brig was said to carry no sweeps. S
 | Tests | On | Result |
 |---|---|---|
 | GitHub's fast tests, whole, on Linux | `35d1eaf07` | 16,682 passed, 370 skipped, 1 expected failure |
-| GitHub's fast tests, whole, on Linux | the join | running |
+| GitHub's fast tests, whole, on Linux | the join | green: 16,694 passed, 370 skipped, 1 expected failure |
 | The sweeps' files and the anchor's, slow ones too | `35d1eaf07`'s code | 252 passed |
-| The mends' files, the captains' trials and `test_trials_144.py`, slow ones too | the join | running |
+| `test_trials_144.py`, its pinned days among them, slow ones too | the join | 98 passed, and no pin is moved there |
+| The sweeps' file and the anchor's two, slow ones too | the join | 252 passed |
+| The mends' files and the captains' trials, slow ones too | the join | 124 passed |
+| The lead's 27 long days, on the lead's runner | the join | 27 passed |
 | The new and changed tests, on the old code | `84c51b0cc` | 19 of 20 fail there; the one that passes is a captain in distress, who laid them in already |
 | Lint and format | the join | clean |
 
-**To the lead: the 27 long days on your runner, please,** as on the last.
+### Two shoulds of the chart's reader, for a later hash
+
+- No pilot's cutter comes off to a ship making less than a knot, so a ship becalmed off a port gets no pilot.
+- A captain does not anchor for a foul tide that he cannot stem: the cutter off the Lizard.
+
+The cutter on the Black Rock, in a light air off Falmouth, was ruled no must, and does not hold this hash.
