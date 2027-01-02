@@ -50964,3 +50964,16 @@ ports a side that were painted dark for want of it, and an eye has somewhere to 
 | `without_the_drawing` (`tests/test_hull_frigate.py`) | leaves out `bulkheads_m` | leaves out `cabin_m` with it: both are drawn only |
 
 What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.
+
+## Package 135, the frigate's trial, step 4, part B: four pins moved (2 January 2027)
+
+Her gunroom, her galley and her sick berth are drawn (`client/below.js`), and what is under her
+forecastle is that room's own to draw. The first two lines are older: her stern windows were made
+larger by the owner's word (V-g92), and their pins were left behind by it until now.
+
+| The test | Old | New |
+|---|---|---|
+| `test_her_form_and_marks_are_the_notes` (`tests/test_hull_frigate.py`), the note's `lights_m` | `[[3.22, 4.01, 5, 2.6]]` | `[[3.14, 4.11, 5, 2.8]]`, as her file |
+| `test_the_stern_lights_stand_on_the_stern_above_the_upper_counter`, the lights' foot | the upper counter at the middle line, 3.22 m | the same line at its mean across her, two thirds of its round-up of 0.12 m lower, 3.14 m |
+| `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |

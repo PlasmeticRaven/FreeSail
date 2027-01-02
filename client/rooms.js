@@ -687,7 +687,7 @@
       var m = f.pts.reduce(function (a, p) { return [a[0] + p[0] / f.pts.length, a[1] + p[1] / f.pts.length, a[2] + p[2] / f.pts.length]; }, [0, 0, 0]);
       var here = o.room(m), back = here.back;
       f.light = f.pts.map(function (q) {
-        if (f.glows) return [1.1, 1.6, 0]; // embers, lit by themselves
+        if (f.glows) return [0.5, 1, 0]; // a fire's own light
         // a corner taken a little in from its own edge and off its face, so that it is in its own room
         var p = [q[0] + (m[0] - q[0]) * 0.1 + f.n[0] * 0.03, q[1] + (m[1] - q[1]) * 0.1 + f.n[1] * 0.03, q[2] + (m[2] - q[2]) * 0.1 + f.n[2] * 0.03], sum = 0;
         o.sources.forEach(function (w) {

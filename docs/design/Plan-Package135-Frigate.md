@@ -290,8 +290,8 @@ one with the gun deck, its doors, tables and cot struck below. It came cheaply, 
 asks it of the ship, as `clear for action` leaves her (`stands.bulkheads_down`).
 
 **A model's picture from below is as it was.** It can be the same view, and the road is open
-(`client/painter.js` leaves the rooms out by one word). By the lead's ruling it goes in only after
-the owner has seen this.
+(`client/painter.js` leaves the shut rooms out by one word). The owner has seen this; it waits for
+the words a model is to be given with it.
 
 **What it costs,** milliseconds a frame, she alone in the sea, two runs of each in turn. All of it
 is drawn by software, on four cores with nothing beside; a card takes a small part of this, and has
@@ -352,25 +352,94 @@ and sink. Five or six are told and then no more. In a calm they are long and smo
 breeze's own sea takes half of them, and a gale nearly all. The arms, the bow wave, the foam and the
 slick are as they were to the last figure, by the maps of the old shader and the new.
 
-### Part B: what each other room would take
+### Part B: her gunroom, her galley and her sick berth (the owner's V-g89)
 
-By the same road: figures in her file with their source, the faces in `client/rooms.js`, and the
-place named in `freesail/world/stands.py`. The cabin was the long one, since its windows had to be
-cut and seen through both ways. Against it:
+![The gunroom from both its ends and an officer's cabin; the galley by day and by night; the sick
+berth; and what is under her forecastle](pictures/package135-frigate/step4-below.webp)
 
-| Room | What is known | What it would take |
+"I'm happy for the builder to go on with the gunroom, sick berth, and galley." They are
+`client/below.js`, made with what the cabin is made with, from two more keys in her file,
+`gunroom_m` and `galley_m`. `go to the gunroom`, `go to the galley` and `go to the sick berth` put
+the eye there, and the wheel steps in each as in the cabin.
+
+**The gunroom** is by her own plan of the lower deck (ZAZ2563). Four cabins a side open on it, each
+by its own door, and a person can step into every one; the words under the view then say whose it
+is: the surgeon's, the first lieutenant's, the purser's. Right aft are the bread bins, amidships the
+hatch to the fish room with the ladder up through the deck over, and the captain's pantry. The
+mizzen is stepped on this deck, and the tiller sweeps under the beams abaft it, so that one stoops
+there. **The sheet draws no wall across its fore end.** It is put where the pantry's door says it
+was, which opens forward of it. So the clerk, the boatswain, the gunner and the carpenter, whom the
+sheet names next before, have their cabins outside it, and those are not drawn. It is on the water's
+own level and has no window: lamps burn there by day, and a little day comes down the ladder. There
+is nothing to look out by, and so no glass.
+
+**Under her forecastle** stand the stove, the riding bitts, the bowsprit's heel and the manger, by
+her plan of the upper deck and her profile (ZAZ2564, ZAZ2561). The fire burns at the stove's fore
+end. The sick berth is on no sheet of hers: canvas to starboard, before the stove and by its fire,
+three cots forward of a gun and the surgeon's table abaft it (judgement). All of it is open to the
+waist, and so is seen from her deck, by day and by night; a model's picture from her deck has it as
+the player's has. Cleared for action the fire is out, and the canvas and the cots are struck below.
+The glass is there as in the cabin, and goes to an open port.
+
+**Her fore mast stands 2.6 m abaft the sheet's** (pages-zaz2587.md §8, known since), so that it
+comes up between the stove and the fore bitts and not before them. Nothing meets for it.
+
+**What they cost.** By software, 916 by 412: her deck 147 to 158 ms a frame before and after, the
+orbit's usual range 81 to 89 before and 86 to 91 after, which is within the runs' own difference.
+In the gunroom 22, since nothing outside it is drawn; in the sick berth 111, in the galley 182.
+
+**Mended with it:** the mizzen in the captain's coach was three centimetres through, its thickness
+taken from the first piece of it that the view draws. It is a mast's breadth now, and a test holds
+every mast within her to it.
+
+**Left till they are asked for:** the cockpit (ZAZ2562 names none; it would be the space on her
+after platform between the store rooms, judgement), the sail room and the hold.
+
+### For any other ship: what is general, what her file must say, what is the frigate's alone
+
+"Then we'll probably be clear to try bringing every ship up to the same spec, where possible."
+Nothing of that is begun. This is what stands in its way, by the files as they are today.
+
+**General already: any hull, from her file as it stands.**
+
+- Her bow wave, her wake and her wet side (`client/water.js`, `freesail/physics/her_wake.py`): made
+  from her lines and her way, and tried on a brig's, a cutter's, a xebec's, the razee's and the 74's
+  for their lines at the water. They are **switched on by `bulkheads_m`**, which only the frigate
+  has, and have been looked at on no other.
+- The light: the sun's shadows, the sky's maps, a room's own day and lamps (`Rooms.make`'s
+  `reckon`), and the way a space of hers is stood in, walked and seen into (`Below.spaces`).
+- What a room is furnished with: tables, chairs, cots, lanterns, a mast that comes through.
+
+**What her own file must say first.** Without it she is drawn as she was, to the last triangle.
+
+| Key | What it gives | Who has it |
 |---|---|---|
-| The gunroom and the officers' cabins | the most of them all. ZAZ2563 names every cabin: to larboard from aft the purser, the third lieutenant, the master, the marines' lieutenant, the captain's clerk and the boatswain; to starboard the surgeon, the first and the second lieutenant, the marines' captain, the gunner and the carpenter; a bread bin a side right aft | a third of the cabin: a long room with a table between two rows of six doors; a lamp, and the day down the hatch |
-| The sick berth and the galley | ZAZ2564 for the place, under the forecastle | a third, and the two together: the gun deck forward is drawn already, and they want the stove, the screen and the cots; the day comes in at the ports |
-| The cockpit | ZAZ2562, the orlop, **names none**: it would be the space on her after platform between the steward's, the slop and the captain's and lieutenants' store rooms (judgement) | a fifth: a low place by lantern light, a table and chests |
-| The sail room | ZAZ2562 names two, both forward: one on the middle line over the magazine, one to larboard | a tenth: bins and rolled sails by a lantern |
-| The hold | ZAZ2562 for the well and the main hatch, ZAZ2561 for its height | a quarter: casks in tiers on the ballast |
+| a lower mast's `top` and `channel` | shrouds, ratlines, deadeyes, backstays, the top itself | the frigate both; eleven others a `top` alone; the xebecs, the tartanes, the polacres, the cutter and the lugger neither |
+| `bulkheads_m` | open under her raised decks, ports that are holes, the sky's light in her shadows, and the water about her | the frigate alone. An empty list is enough where she has no walls |
+| a deck over another (`decks_m`) | somewhere to be below | the 64, the 74 and the three-decker; the razee but for her lower deck, and so for a gunroom; the bilander and the polacres a quarterdeck alone. **The brigs, the schooners, the corvette, the cutter, the lugger and the xebecs give one deck,** and would want the one below it from their own sheets |
+| `cabin_m`, `gunroom_m`, `galley_m` | her rooms | the frigate alone. Each is a plan to be read, some twenty figures |
 
-**What I would build:** the gunroom, and the sick berth with the galley. They have daylight, people
-and things that differ, and the gun deck between is there to be walked. **What I would leave till
-they are asked for:** the sail room and the hold, which are dark and alike, and where little is
-done that wants looking at. The cockpit is between the two, and is worth its fifth if the surgeon's
-work is to be seen.
+A ship of the line has these by the frigate's road, once her sheets are read. A small craft's cabin
+is under her deck and would have its day from over it, by a skylight (judgement, for her own sheets
+to say): a window of another kind, which is not built.
+
+**Still the frigate's alone, in the code.**
+
+| Where | What | To make it any ship's |
+|---|---|---|
+| `client/rooms.js`, `shapeOf` | the way into each quarter gallery, at -21.75 to -21.05 | a figure of `cabin_m`, or the middle of her gallery's own lights |
+| `client/rooms.js`, `furnish`, `start` | the cabin's table, chairs, desk and sideboard, the coach's table, the captain's cot, the lamp, and where he first stands, each at its own x and y | placed by the room's own walls and windows, as `client/below.js` places everything, with the frigate's pictures to hold it to. It is the one large piece |
+| `client/rooms.js`, `lit`, `clear` | where a gallery ends and the cabin begins, by `half` and -20.5 | from the gallery's own box |
+| `client/rooms.js` | one tier of stern lights, one gallery a side, the cabin on the upper deck under a quarterdeck | a list of tiers and the deck's name from her file: the 64 and the 74 have two tiers, the three-decker three |
+| `client/rooms.js`, `client/below.js` | the coach to larboard with the mizzen in it; a stove with its fire forward; a sick berth to starboard | a word in her file where her sheet differs |
+| `client/below.js`, `BERTHS` | whose each cabin is | her file's own list |
+| `client/rigging.js` | the ropes' sizes are the file's, but some parts are judged on her: the cross-trees, the eyes over the masthead, the lower yards' height under the top | looked at on each rig, and a figure given where it is wrong |
+
+**In what order, if it is wanted:** the cabin placed by its own walls first, since every later
+ship leans on it. Then the razee, which is the nearest to her: her raised decks, one tier of
+lights and one gallery a side are in her file already. Then the 64 and the 74 together, for their
+two tiers. The brigs and the schooners by themselves, when a skylight is built. The lateen craft's
+standing rigging is of another kind, and would want its own.
 
 ### How long a model's picture may take (the owner's V-g87)
 

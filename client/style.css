@@ -300,8 +300,8 @@ main {
 .ship-view .rigging.blanket_grey { fill: #8b8674; }
 .ship-view .rigging.stove { fill: #4d4944; }
 .ship-view .rigging.copper { fill: #9c6138; }
-.ship-view .rigging.ember { fill: #c9401a; }
-.ship-view .rigging.flame { fill: #f59a34; }
+.ship-view .rigging.ember { fill: #d94a1c; }
+.ship-view .rigging.flame { fill: #ffa63c; }
 /* and what of them is seen from without: her galleries and the bars of their windows */
 .ship-view .rigging.gallery { fill: #5c4735; }
 .ship-view .rigging.finishing { fill: #47372a; }
