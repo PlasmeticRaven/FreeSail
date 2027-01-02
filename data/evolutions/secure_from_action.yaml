@@ -1,0 +1,26 @@
+# Secure from action (scripted, SecureFromActionScript in evolutions/action_scripts.py): all that
+# `clear for action` did, undone (the owner, 2 January 2027: "an order that also un-does all of the
+# results of clearing for action"). The guns secured, the hands from quarters and nobody the guns'
+# mark; the boat that the clearing hoisted out hoisted in again, where her way and the sea allow;
+# the decks dried down and the match tubs and the garlands struck below; the galley fire lit; the
+# bulkheads up and the cabin furniture in its place. She is then no longer cleared, and to clear
+# her again is the whole work again. Before it, a ship once cleared was cleared for ever.
+#
+# The phases take what the clearing of each took, by her length (judgement: fewer hands, and no
+# haste); the guns what `secure the guns` takes, the boat what `hoist in the boat` takes.
+id: secure_from_action
+verb: secure_from_action
+work: secure from action
+applies_to: {class: ship}
+script: secure_from_action
+preconditions: []
+timing:
+  guns_s: 120        # as secure_guns.yaml
+  boats_s: 360       # as hoist_in_boat.yaml: hauled alongside, and hoisted in
+on_start: {log: "Secure from action! Up bulkheads; light the galley fire; dry down the decks."}
+on_complete: {log: "Secured from action: the ship is as she was before.", kind: ship.secured_from_action, severity: notable}
+on_fail: {log: "Could not secure from action: {reason}.", kind: evolution.failed, severity: notable}
+# crew: the carpenter's crew, the cook and the idlers, day men, with the watch on deck at the decks;
+# as with secure_guns the evolution asks one hand, and the script has the time
+crew: {hands: 1, rating: ordinary, stations: [afterguard, waisters, forecastle, quarterdeck]}
+source: "clear_for_action.yaml's work undone, its times by the same judgement; no source of the period found for the order's own words"
