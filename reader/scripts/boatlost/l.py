@@ -108,3 +108,13 @@ if M=='swamp':
     w,ship=_falmouth(); q(w,'go to the launch'); _sea(w,'very heavy'); w.run((B.LIVES_MIN+1)*60); _sea(w,'moderate'); print(list(ship.ship.extra.get('boats_lost') or {}),ship.dealings.boat.boat_id,w.people.captain.where); q(w,'the boats','the boat','go to the jolly boat','where am i')
 if M=='tow2':
     w=sail(0.5); q(w,'furl all sail'); w.run(600); q(w,'cut the boat adrift'); w.run(5); q(w,'tow her with the launch','tow her with the boat'); w.run(1200); print(bs(w)); q(w,'the boat','cast off the tow','stop towing','recall the boat'); w.run(900); print(bs(w)); q(w,'the boat'); log(w,2000,'boat|tow',n=150)
+if M=='prize4':
+    def take(w): 
+        q(w,'take possession of the Ariel'); w.run(5); q(w,'take the prisoners aboard'); print('     ',bs(w)['rec'],bs(w)['lost'])
+    for n in (0,1,5,6): print('## lost',n); w,v=struck(n); take(w)
+    print('## taken, then all lost: prisoners, burning'); w,v=struck(0); q(w,'take possession of the Ariel'); w.run(5); [B.lose_boat(w,w.own,'cut adrift') for _ in range(6)]; q(w,'take the prisoners aboard','burn the prize')
+    print('## one lost: burning'); w,v=struck(1); take(w); q(w,'burn the prize')
+    print('## the barge out on an errand to the Harpy, lost on the way, the launch lost before'); 
+    for before in (0,1):
+        w,v=struck(before); p=destination(w.position,180,900); w.world_order(f'ship: a brig-sloop "Harpy" of Britain at {int(p.lat_deg)} {(p.lat_deg%1)*60:.2f} N {int(-p.lon_deg)} {(-p.lon_deg%1)*60:.2f} W, bound for Falmouth, intent: bound for Falmouth','t'); w.run(30); w.world_order('ship "Harpy": order heave to','t'); w.run(30); q(w,'send the barge to the Harpy with the purser'); w.run(400); print('     ',bs(w)['rec']); q(w,'take possession of the Ariel'); print(w.world_order('aboard: the boat gone adrift','t').text[:130]); w.run(5); print('     ',bs(w)['rec'],bs(w)['lost']); take(w); q(w,'the boat','the boats',n=420)
+
