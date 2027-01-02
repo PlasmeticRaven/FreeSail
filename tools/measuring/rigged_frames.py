@@ -13,8 +13,8 @@ calls handed over, which no card helps with) and how much the drawing's after it
 when a snapshot is new, and what was drawn: bare (the switches
 of the rigging and of the sky's light off), rigged, with the ratlines of the ships within 300 m
 alone, open under her decks and at her ports, then with the sky's light in her own shadows, and
-then with her bow wave, her wake and her wet side, as the view has it. It opens no game and writes
-nothing.
+then with her bow wave, her wake and her wet side, as the view has it, from her great cabin too. It
+opens no game and writes nothing.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ SCRIPTS = (
     "projection.js",
     "shipview.js",
     "rigging.js",
+    "rooms.js",
     "inside.js",
     "water.js",
     "shipgl.js",
@@ -60,7 +61,9 @@ JS = r"""(a) => {
       return {skeleton: s, mesh: G.meshOf(s, {}), heel: 0.08, heading: i * 0.9, at};
     });
     const theirs = performance.now() - t;
-    for (const eye of ['orbit', 'deck']) {
+    // from off her and from her deck; and, with all of it, from her great cabin looking aft
+    const eyes = ['orbit', 'deck'].concat(how === 'and the water' && sk.rooms ? ['cabin'] : []);
+    for (const eye of eyes) {
       const o = {mesh, others, light: a.sun, wind: 8, haze: 20000};
       o.skyLight = how === 'and the sky\'s light' || how === 'and the water';
       // eight knots, and straight on for the whole of her road as the game keeps it
@@ -69,7 +72,10 @@ JS = r"""(a) => {
         [s / 4.1, -s * Math.cos(0.06), -s * Math.sin(0.06), 4.1]);
       o.pxRatio = window.devicePixelRatio;
       if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
-      else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
+      else if (eye === 'deck')
+        o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
+      else o.deck = {at: window.Rooms.start(sk.rooms), turn: 180 * rad, rise: -6 * rad,
+        fov: 64 * rad};
       const ms = [], own = [], px = new Uint8Array(4), gl = cv.getContext('webgl2');
       for (let i = 0; i < a.frames + 3; i++) {
         // the eye turned a little each frame; her shadows' map drawn anew, as in a seaway

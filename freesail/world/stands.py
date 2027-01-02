@@ -4,6 +4,10 @@
 page for the player, a model's picture for its station. Whatever keeps that record later answers
 here, and the views change by nothing but the places' names.
 
+Below, the page alone has a view, and of the captain's rooms alone, aboard a ship whose file has
+them to draw (`at_the_page`; package 135, the trial's step 4). A model's picture asked from below
+is as it was.
+
 The eye itself is the views' (`ShipGL.placeEye`): a stand says the place, and the height for the
 masthead alone, which is the lookout's own and read from the one place that has it
 (`lookout.masthead`).
@@ -23,6 +27,8 @@ EYES: dict[str, str] = {
     "tops": "tops",
     "masthead": "masthead",
 }
+# The places below that have rooms drawn of them (`client/rooms.js`), for the page
+ROOMS: dict[str, str] = {"cabin": "cabin"}
 # A manned boat has one place to look from, whatever it is called aboard a ship
 IN_A_BOAT = "stern sheets"
 
@@ -73,9 +79,36 @@ def players(world: Any) -> Stand | None:
     stand = where(world, person)
     if stand is not None and hulls and shown is not None and stand.hull != str(shown.id):
         return nobodys
-    if knowledge.all_known(root) and (stand is None or stand.place not in EYES):
+    if knowledge.all_known(root) and (stand is None or not seen_from(root, stand)):
         return nobodys
     return stand
+
+
+def has_rooms(ship: Any) -> bool:
+    """Whether her file gives her captain's rooms, so that the page can draw them."""
+    hull = getattr(getattr(ship, "spec", None), "hull", None)
+    return getattr(hull, "cabin_m", None) is not None
+
+
+def seen_from(world: Any, stand: Stand) -> bool:
+    """Whether the page has a view from `stand`: on deck or aloft, or in rooms of hers drawn."""
+    return stand.place in EYES or (stand.place in ROOMS and has_rooms(world.ship))
+
+
+def at_the_page(world: Any) -> dict[str, Any] | None:
+    """The player's stand as the page is served it: `served`'s, or the room below he is in, aboard a
+    ship whose rooms are drawn; and with it `cleared`, while she is cleared for action and the
+    bulkheads of those rooms are down."""
+    stand = players(world)
+    out = served(world, stand)
+    if not has_rooms(world.ship):
+        return out
+    if out is None and stand is not None and stand.place in ROOMS:
+        out = {"place": ROOMS[stand.place]}
+    battery = (getattr(world.ship, "extra", None) or {}).get("battery")
+    if out is not None and getattr(battery, "cleared", False):
+        out["cleared"] = True
+    return out
 
 
 def served(world: Any, stand: Stand | None) -> dict[str, Any] | None:

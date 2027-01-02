@@ -642,6 +642,9 @@ class HullSpec:
     # her raised decks but for these, as she is drawn; one that says nothing is drawn walled where a
     # deck ends over another. Drawn only.
     bulkheads_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    # Package 135 (the trial's step 4): her captain's rooms on that deck, abaft the aftmost of those
+    # walls, as her plan has them: `CABIN_KEYS`, each with its figures. Drawn only.
+    cabin_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
@@ -652,8 +655,9 @@ class HullSpec:
             state.pop("profile", None)
         if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
             state.pop("helm", None)
-        if state.get("bulkheads_m") is None:
-            state.pop("bulkheads_m", None)
+        for drawn in ("bulkheads_m", "cabin_m"):
+            if state.get(drawn) is None:
+                state.pop(drawn, None)
         return state
 
 
@@ -2015,6 +2019,7 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
         helm=helm,
         bulkheads_m=_bulkheads(h, source),
+        cabin_m=_cabin(h, source),
     )
 
 
@@ -2044,6 +2049,54 @@ def _bulkheads(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...
             )
         out.append((deck, tuple(float(x) for x in at)))
     return tuple(out)
+
+
+# What a hull's `cabin_m` gives of her captain's rooms (package 135, the trial's step 4), each with
+# what its figures are, in metres.
+CABIN_KEYS: dict[str, tuple[str, ...]] = {
+    # the great cabin's own wall; before it the coach and the bed place, to `bulkheads_m`'s
+    "wall": ("x",),
+    # the wall fore and aft between those two: how far to starboard of the middle line
+    "partition": ("y",),
+    # a pair of doors each side in both walls: its middle, off the middle line, and its breadth
+    "doors": ("y", "breadth"),
+    # the cover of the rudder's head: its middle, its breadth, its top
+    "rudder_head": ("x", "breadth", "z"),
+    # the lights of each quarter gallery: their after end and fore end, the foot at each, their
+    # top, and how many
+    "gallery_lights": ("x aft", "x fore", "z aft", "z fore", "z top", "number"),
+    # the foot of the lower finishing under each gallery
+    "gallery_foot": ("z",),
+}
+
+
+def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
+    """The hull's `cabin_m`: each of `CABIN_KEYS` with its figures, for a hull with walls of her own
+    and a stern gallery to light; None where the file says nothing."""
+    raw = h.get("cabin_m")
+    if raw is None:
+        return None
+    good = isinstance(raw, dict) and set(raw) == set(CABIN_KEYS) and h.get("bulkheads_m")
+    for key, words in CABIN_KEYS.items():
+        at = raw.get(key) if good else None
+        good = (
+            isinstance(at, list)
+            and len(at) == len(words)
+            and all(isinstance(v, int | float) and not isinstance(v, bool) for v in at)
+        )
+        if not good:
+            each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in CABIN_KEYS.items())
+            raise ShipFileError(
+                f"{source}: the hull's cabin_m is {raw!r}; give, with her bulkheads_m, each of "
+                f"{{{each}}}, in metres."
+            )
+    walls = [x for deck, at in h["bulkheads_m"].items() if deck == "upper" for x in at]
+    if not walls or not raw["wall"][0] < min(walls):
+        raise ShipFileError(
+            f"{source}: the great cabin's wall (cabin_m, wall) is at {raw['wall'][0]!r}; it stands "
+            "abaft the walls of her upper deck (bulkheads_m)."
+        )
+    return tuple((key, tuple(float(v) for v in raw[key])) for key in CABIN_KEYS)
 
 
 # The lines of the hull's profile (package 75; Build-Ships.md §5.1, §5.2), by key: the numbers

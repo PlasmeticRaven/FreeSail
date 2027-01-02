@@ -57,6 +57,28 @@ hull:
   bulkheads_m:
     upper:
     - -12.4
+  # Her captain's rooms: the great cabin's wall, the coach and the bed place before it and their doors (ZAZ2564, which names them; a pair of doors a side in each wall), the cover of the rudder's head (ZAZ2561), and the quarter galleries' three lights and lower finishing (ZAZ2587, ZAZ2559; docs/design/ships-design/pages-zaz2587.md §5.6). Read and cited, Crown copyright; the places by her hull and not by the file's ports, which stand forward of the sheet's (judgement). Drawn only.
+  cabin_m:
+    wall:
+    - -19.1
+    partition:
+    - 0.39
+    doors:
+    - 1.58
+    - 1.37
+    rudder_head:
+    - -22.81
+    - 0.57
+    - 2.78
+    gallery_lights:
+    - -23.62
+    - -21.09
+    - 3.05
+    - 2.93
+    - 4.02
+    - 3
+    gallery_foot:
+    - 1.74
   # Her side, decks and ports, drawn only (Build-Ships.md §5.1, §5.7): the Amazon class's own lines, ZAZ2587 and ZAZ2559 (RMG, read and cited, Crown copyright), each a check on the other, with the frames ZAZ2588 and ZAZ2560 and the inboard profiles ZAZ2589 and ZAZ2561; docs/design/ships-design/pages-zaz2587.md gives every figure with its mark. x forward of the middle of WL1, z above WL1 at each station, metres. WL1, the top green line, is taken as the load line: judgement, no sheet labels it. Plainly, recorded, not moved (§5.0 principles 5 and 8; the lead, 2026-10-31): she is drawn at the sheet's length and depth (the note's §4.3, §9.1), beside the length and draught above, and the masts and guns keep their places on her, the sheet's being the note's §5.8 and §7. Steel's 36, her stand-in until these were read, stands beside them as a check, old beside new (the note's §9.2).
   profile:
     # The top of the side from the upper of the two horns the draughts draw at the taffrail (their names judgement), along the quarterdeck's rail, the scroll down to the waist, the waist rail, the scroll up to the forecastle and its rail to the stem head: measured on ZAZ2589, checked on ZAZ2561, ZAZ2588 and ZAZ2560 and the draughts (±0.05 ft, and ±0.15 ft for WL1's own fit; the waist's top ±0.15 ft, the inboard sheets' heavy line there taken for the rail by judgement, the note's §3.3).

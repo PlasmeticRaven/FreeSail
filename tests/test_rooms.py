@@ -1,0 +1,400 @@
+"""Her captain's rooms (package 135, the frigate's trial, step 4; the owner's V-g85 and V-g88;
+docs/design/Plan-Package135-Frigate.md; `client/rooms.js`, `ShipGL`'s `roomOf`).
+
+- **Her file** gives them (`cabin_m`), the frigate's alone, each figure with its source; one that
+  could not be is refused in words, and a ship saved before them has them from her file.
+- **The rooms** lie within her: no corner of them outside her side, her stern or her galleries, nor
+  through the deck over; five stern lights and three to a gallery, where she is filed to have them.
+- **A person in them** goes to every window's glass, into both galleries and both rooms before the
+  cabin, and through no wall and no table.
+- **The day** falls off from the windows, and is less in the rooms before the cabin.
+- **The page** is told where he is, and of her bulkheads down; a model's picture from below is as
+  it was. `go to the cabin` puts the eye there, and `come on deck` takes it out.
+- **Through the glass** is what the deck sees looking aft, and nothing left out of it ("nothing
+  should be extraneously hidden in the cabin view, except what the hull actually hides"). From
+  without, near her windows, one sees in; from far off they are shut and dark, and by night they
+  have the lamp's colour when she shows lights. Drawn for no eye that cannot see them.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+import yaml
+from test_inside import _guns
+from test_rigging import FRIGATE, _files, _node, needs_node
+from test_ship_gl_depth import CLIENT, SHIPS, VIEW_SCRIPTS, _sails_set
+
+from freesail.core import replay
+from freesail.ship.loader import load_ship, load_spec, ship_from_dict
+from freesail.ship.schema import CABIN_KEYS, ShipFileError
+
+HEADER = "const I = require(d.inside), Q = require(d.inside.replace('inside.js', 'rooms.js'));\n"
+HEADER += "const sk = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, sk, !!d.cleared);\n"
+HEADER += "const R = o.rooms, S = R && R.shape;\n"
+
+
+def _rooms(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
+    return _node(tmp_path, {**_guns(_sails_set(FRIGATE, True), guns), **extra}, HEADER + body)
+
+
+# -- her file ------------------------------------------------------------------------------------
+
+
+def test_the_frigates_file_alone_gives_her_rooms_with_their_source():
+    given = {p.name: load_spec(p).hull.cabin_m for p in _files()}
+    assert {name for name, rooms in given.items() if rooms} == {FRIGATE}
+    rooms = dict(given[FRIGATE])
+    assert list(rooms) == list(CABIN_KEYS)
+    assert all(len(rooms[k]) == len(words) for k, words in CABIN_KEYS.items())
+    # the coach to larboard with the mizzen, the bed place to starboard (ZAZ2564)
+    assert (
+        rooms["partition"][0] > 0
+        and rooms["wall"][0] < dict(load_spec(SHIPS / FRIGATE).hull.bulkheads_m)["upper"][0]
+    )
+    text = (SHIPS / FRIGATE).read_text("utf-8")
+    note = text[: text.index("  cabin_m:")].rstrip().splitlines()[-1]
+    assert "ZAZ2564" in note and "ZAZ2561" in note and "Drawn only" in note
+
+
+@pytest.mark.parametrize(
+    "change, words",
+    [
+        ({"wall": [-5.0]}, "stands abaft the walls of her upper deck"),
+        ({"doors": [1.5]}, "give, with her bulkheads_m, each of"),
+        ({"wall": "aft"}, "give, with her bulkheads_m, each of"),
+        ({"chart_room": [1.0]}, "give, with her bulkheads_m, each of"),
+    ],
+)
+def test_rooms_that_could_not_be_are_refused_in_words(change, words):
+    doc = yaml.safe_load((SHIPS / FRIGATE).read_text("utf-8"))
+    doc["hull"]["cabin_m"] |= change
+    with pytest.raises(ShipFileError, match=words):
+        ship_from_dict(doc, source="a test's")
+
+
+def test_a_ship_saved_before_her_rooms_has_them_from_her_file():
+    spec = load_ship(SHIPS / FRIGATE).spec
+    filed, spec.hull.cabin_m = spec.hull.cabin_m, None
+    assert "cabin_m" not in spec.hull.__getstate__()
+    walls = spec.hull.bulkheads_m
+    replay._tops_now(SimpleNamespace(spec=spec))
+    assert spec.hull.cabin_m == filed is not None and spec.hull.bulkheads_m == walls
+
+
+# -- the rooms -----------------------------------------------------------------------------------
+
+
+@needs_node
+@pytest.mark.parametrize("cleared", [False, True])
+def test_the_rooms_lie_within_her(tmp_path, cleared):
+    """Every corner of every face: inside her side or a gallery's box, before her stern, over the
+    deck and under the one above (by a plank's breadth and the lap of one face behind another)."""
+    got = _rooms(
+        tmp_path,
+        """
+  const W = Q.within(R, R.open), G = S.gallery, out = [], n = {};
+  W.faces.forEach(f => { n[f.cls] = (n[f.cls] || 0) + 1; f.pts.forEach(p => {
+    const [x, y, z] = p, a = Math.abs(y), aft = Math.max(x, S.stern(z) + 0.02);
+    const side = S.side(aft, z), box = a < G.out && x > G.x[0] && x < G.x[1];
+    const without = a > side + 0.02 ? !box : x < S.stern(z);
+    if (!p.every(isFinite) || without || x > S.fore || z > S.head(x) + 0.04
+      || z < S.deck(Math.max(x, S.end)) - 0.06) out.push([f.cls, p]); }); });
+  return {out: out.slice(0, 5), n, faces: W.faces.length, lamp: W.lamp,
+    light: W.faces.every(f => f.light.length === f.pts.length && f.light.flat().every(isFinite)),
+    lights: [S.sternLights, S.galleryLights], sides: [S.stern(3.6), G.out]};
+""",
+        cleared=cleared,
+    )
+    assert got["out"] == [] and got["light"]
+    stern, gallery = got["lights"]
+    hull = _sails_set(FRIGATE, True)["graph"]["hull"]
+    low, high, number, half = hull["profile"]["form"]["stern"]["lights_m"][0]
+    assert len(stern) == number and all(w[2:] == [low, high] for w in stern)
+    assert max(abs(y) for w in stern for y in w[:2]) < half
+    aft, fore, _, _, top, each = hull["cabin_m"]["gallery_lights"]
+    assert len(gallery) == each and all(aft < w[0] < w[1] < fore and w[3] == top for w in gallery)
+    # cleared for action, her doors, her tables and the captain's cot are struck below
+    assert ("door" in got["n"]) is not cleared and ("linen" in got["n"]) is not cleared
+    assert got["n"]["seat"] and got["n"]["timber"]  # the lockers, and the mizzen through the coach
+
+
+@needs_node
+def test_her_windows_are_windows_and_her_walls_come_down(tmp_path):
+    body = """
+  const count = (o) => { const n = {}; o.inside.faces.forEach(f => n[f.cls] = (n[f.cls] || 0) + 1);
+    return {walls: n.wall || 0, sash: n.sash || 0, doors: n.door || 0}; };
+  const hers = f => f.part === 'light' || f.part === 'gallery';
+  const again = I.opened(d.graph, sk, !!d.cleared), holes = (test) => o.holes.filter(test).length;
+  return {...count(o), marks: o.figures.filter(f => hers(f) && !f.undrawn).length,
+    panes: R.panes.length, across: holes(h => h.across), ways: holes(h => h.sign && !h.port),
+    key: o.holesKey, kept: o.figures.every((f, i) => !hers(f) || f === again.figures[i])};
+"""
+    plain, cleared = _rooms(tmp_path, body), _rooms(tmp_path, body, cleared=True)
+    for got in (plain, cleared):
+        assert got["marks"] == 0 and got["kept"], "no dark mark is left, and her hull is kept"
+        assert got["across"] == 5 and got["panes"] == 11 and got["ways"] == 2 and got["sash"] > 100
+    assert plain["walls"] == 1 and plain["doors"] > 0
+    assert cleared["walls"] == 0 and cleared["doors"] == 0 and cleared["key"] != plain["key"]
+
+
+@needs_node
+def test_a_person_goes_to_every_window_and_through_no_wall(tmp_path):
+    got = _rooms(
+        tmp_path,
+        """
+  const at = (p) => [+p[0].toFixed(2), +p[1].toFixed(2)], from = Q.start(R);
+  const go = (...steps) => steps.reduce((p, s) => Q.walk(R, p, s[0], s[1]), from);
+  // to each stern light's glass, clear of the table, and to each gallery's
+  const glass = S.sternLights.map(w => { const y = (w[0] + w[1]) / 2;
+    return at(go([-2.1, 0], [0, y - 1.15], [-3, 0])); });
+  const into = [1, -1].map(s => at(go([-2.1, 0], [0, s > 0 ? 1 : -4], [0.65, 0], [0, s * 8])));
+  return {from: at(from), eye: from[2] - S.deck(from[0]), held: Q.holds(R, from), glass, into,
+    wall: at(go([0.45, -0.9], [6, 0])), bed: at(go([0.3, 0.4], [6, 0])),
+    coach: at(go([0.15, 0], [0, -2.7], [6, 0])), table: at(go([0.15, 0], [0, -1.1], [-6, 0])),
+    stern: S.stern(3.7), fore: S.fore, out: S.gallery.out, wallX: S.wall, part: S.partition};
+""",
+    )
+    assert got["held"] and got["eye"] == pytest.approx(1.65)
+    for (x, y), want in zip(got["glass"], (-2.08, -1.04, 0, 1.04, 2.08), strict=True):
+        assert x - got["stern"] < 0.45 and abs(y - want) < 0.1, got["glass"]
+    for (x, y), sign in zip(got["into"], (1, -1), strict=True):
+        assert 4.2 < sign * y < got["out"] and -22 < x < -21, got["into"]
+    assert got["wall"][0] < got["wallX"], "stopped by the wall between the doors"
+    assert got["wallX"] < got["bed"][0] < got["fore"] and got["bed"][1] > got["part"]
+    assert got["wallX"] < got["coach"][0] < got["fore"] and got["coach"][1] < got["part"]
+    assert got["table"][0] > -20.6, "and by the table"
+
+
+@needs_node
+def test_the_day_falls_off_from_the_windows(tmp_path):
+    """The share of the day on the lockers, on the cabin's deck far forward and in the coach; more
+    in the coach with its ports open; less under the table than beside it. And the lamp's, by it and
+    far from it."""
+    body = """
+  const W = Q.within(R, R.open), mean = (test, k) => { let s = 0, n = 0;
+    W.faces.forEach(f => f.pts.forEach((p, i) => { if (f.n[2] > 0.9 && test(p, f.cls)) {
+      s += f.light[i][k]; n++; } })); return s / n; };
+  const floor = (x0, x1, y0, y1) => (p, c) => /square|boards/.test(c) && p[0] > x0 && p[0] < x1
+    && p[1] > y0 && p[1] < y1;
+  return {seat: mean((p, c) => c === 'seat', 0), fore: mean(floor(-19.6, -19.1, 2, 4), 0),
+    coach: mean(floor(-16, -12.5, -4, -1), 0), under: mean(floor(-21.2, -20.7, -0.6, 0.6), 0),
+    beside: mean(floor(-21.2, -20.7, 1.4, 2.4), 0), lamp: mean((p, c) => c === 'chart', 1),
+    dark: mean(floor(-16, -12.5, -4, -1), 1)};
+"""
+    got, open_ = _rooms(tmp_path, body), _rooms(tmp_path, body, guns="run_out")
+    assert got["seat"] > got["fore"] + 0.05 > got["coach"] + 0.1
+    assert open_["coach"] > got["coach"] + 0.02
+    assert got["under"] < got["beside"] - 0.03
+    assert got["lamp"] > 0.7 and got["dark"] < 0.1
+
+
+@needs_node
+def test_they_are_drawn_for_an_eye_that_sees_into_them_and_no_other(tmp_path):
+    body = """
+  const eyes = {cabin: Q.start(R), gallery: [-21.4, 4.5, 3.7], coach: [-15, -2, 3.4],
+    astern: [-40, 3, 4], abeam: [-22, 20, 5], far: [-100, 0, 4], quarterdeck: [-12, 0, 5.6],
+    gun_deck: [-8, 0, 3.2], forecastle: [14, 0, 5.3], ahead: [60, 0, 5]};
+  const out = {}; Object.keys(eyes).forEach(k => out[k] = Q.sees(R, eyes[k])); return out;
+"""
+    seen = {k for k, v in _rooms(tmp_path, body).items() if v}
+    assert seen == {"cabin", "gallery", "coach", "astern", "abeam"}
+    down = {k for k, v in _rooms(tmp_path, body, cleared=True).items() if v}
+    assert down == seen | {"gun_deck"}, "her bulkheads down, the cabin is seen from the gun deck"
+
+
+# -- the stand -----------------------------------------------------------------------------------
+
+
+def test_the_page_is_told_of_the_cabin_and_a_models_picture_is_not():
+    """Aboard the frigate the page's stand is the cabin, with her bulkheads down or standing; the
+    stand a model's picture is drawn from is none there, as it was; aboard a ship whose file gives
+    no rooms the page's is none too. What is seen of the ships, the sea and the sky is served the
+    same below as on deck."""
+    from test_crews import world_at
+
+    from freesail.api import queries
+    from freesail.world import stands
+
+    w = world_at(49.5, -5.5)
+    w.run(5)
+    on_deck = queries.snapshot(w)
+    assert on_deck["stand"] == {"place": "quarterdeck"}
+    w.submit("go to the cabin")
+    below = queries.snapshot(w)
+    assert below["stand"] == {"place": "cabin"}
+    without = ("ships", "seaway", "sun", "weather", "wind", "lights", "wake")
+    assert {k: below.get(k) for k in without} == {k: on_deck.get(k) for k in without}
+    assert stands.served(w, stands.players(w)) is None, "a model's picture has no stand there"
+    w.ship.extra["battery"].cleared = True
+    assert queries.snapshot(w)["stand"] == {"place": "cabin", "cleared": True}
+    w.ship.extra["battery"].cleared = False
+    w.ship.spec.hull.cabin_m = None
+    assert queries.snapshot(w)["stand"] is None
+
+
+# -- the drawing ---------------------------------------------------------------------------------
+
+# a picture from a place aboard, or from off her, with a brig astern; and with `bare`, from the same
+# place, all of it but the ship
+LOOK = """(a) => {
+  const P = Projection, G = ShipGL, rad = Math.PI / 180, cv = document.getElementById('gl')
+    || document.body.appendChild(Object.assign(document.createElement('canvas'),
+      {id: 'gl', width: 720, height: 450}));
+  cv.style.width = '720px'; cv.style.height = '450px';
+  const s = P.buildSkeleton(a.graph, a.snap), o = Inside.opened(a.graph, s, !!a.cleared);
+  const mesh = G.meshOf(o, {}), t = P.buildSkeleton(a.brig.graph, a.brig.snap);
+  const others = [{skeleton: t, mesh: G.meshOf(t, {}), heel: 0.05, heading: 1.2,
+    at: [-260, 18, 0]}];
+  const none = Object.assign({}, s, {figures: []}), empty = G.meshOf(none, {});
+  return a.views.map(v => { const how = {light: v.sun || a.sun, wind: 7, haze: 20000,
+      others: v.alone ? [] : others, lanterns: v.lanterns || null, finish: true, preserve: true,
+      rooms: v.rooms, mesh: v.bare ? empty : mesh};
+    how.deck = {at: v.at || Rooms.start(o.rooms), turn: v.turn * rad, rise: (v.rise || 0) * rad,
+      fov: (v.fov || 64) * rad};
+    const r = G.render(cv, v.bare ? none : o, 0, v.heel || 0, how);
+    return r ? cv.toDataURL() : String(G.failed(cv)); });
+}"""
+
+
+@pytest.fixture(scope="module")
+def look():
+    from test_ship_gl import DAY_SUN, chromium, decode
+
+    hers, brig = _sails_set(FRIGATE, True), _sails_set("brig.yaml", True)
+    for browser in chromium():
+        pg = browser.new_page()
+        errors: list[str] = []
+        pg.on("pageerror", lambda e, kept=errors: kept.append(str(e)))
+        pg.on("console", lambda m, kept=errors: kept.append(m.text) if m.type == "error" else None)
+        pg.set_content("<html><body></body></html>")
+        pg.add_style_tag(path=str(CLIENT / "style.css"))
+        for name in VIEW_SCRIPTS:
+            pg.add_script_tag(path=str(CLIENT / name))
+
+        def seen(*views: dict, pg: Any = pg, errors: Any = errors, **extra: Any) -> list:
+            data = {**hers, "brig": brig, "sun": DAY_SUN, "views": list(views), **extra}
+            out = [decode(u)[..., :3].astype(float) for u in pg.evaluate(LOOK, data)]
+            assert not errors, errors
+            return out
+
+        yield seen
+
+
+AFT = {"turn": 180.0, "rise": -2.0}
+
+
+def test_through_the_glass_is_what_the_deck_sees_and_nothing_is_left_out(look):
+    """The owner (V-g88): "the windows show the same view outside that the deck would looking
+    astern." From the middle of the cabin, near the glass: what is between the bars is, pixel for
+    pixel, what is seen from that place with no ship about it at all, less the twentieth that the
+    glass takes; and wherever the brig astern is in the one she is in the other."""
+    here = {**AFT, "at": [-23.6, 0.6, 3.75]}
+    within, bare, empty, clear = look(
+        here, {**here, "bare": True}, {**here, "alone": True}, {**here, "bare": True, "alone": True}
+    )
+    glass = np.abs(empty - 0.95 * clear).max(axis=2) < 3
+    assert glass.mean() > 0.3, glass.mean()
+    assert (np.abs(within - 0.95 * bare).max(axis=2) < 4)[glass].mean() > 0.995
+    brig = np.abs(bare - clear).max(axis=2) > 20
+    assert (brig & glass).sum() > 250, "she is seen astern"
+    assert (np.abs(within - empty).max(axis=2) > 12)[brig & glass].mean() > 0.99
+
+
+def test_by_day_the_light_comes_in_at_her_stern_and_by_night_there_is_the_lamp(look):
+    night = [0.3, -0.4, -0.87]
+    day, dark, unlit = look(
+        {"turn": 40.0, "rise": -12.0, "at": [-22.1, -2.9, 3.72]},
+        {"turn": 40.0, "rise": -12.0, "at": [-22.1, -2.9, 3.72], "sun": night},
+        {"turn": 180.0, "rise": 0.0, "at": [-24.0, 0.0, 3.75], "sun": night},
+    )
+    assert day.mean() > 95 and np.ptp(day.mean(axis=2)) > 100
+    # by night warm where the lamp falls, and dark away from it, and outside darker still
+    warm = dark[..., 0] - dark[..., 2]
+    assert np.percentile(warm, 90) > 40 and np.percentile(dark.mean(axis=2), 5) < 40
+    assert np.median(unlit.mean(axis=2)) < 45
+
+
+def test_from_without_one_sees_in_near_her_and_by_night_her_windows_have_the_lamps_colour(look):
+    """From twelve metres astern: by day what is within shows through the glass, in place of the
+    dark marks; told to draw no rooms, or from far off, they are shut and dark; by night they are
+    the lamp's colour, and shut and dark again on a ship that shows no lights."""
+    night, astern = [0.3, -0.4, -0.87], {"turn": 0.0, "rise": -1.0, "fov": 30, "at": [-37, 0, 4.2]}
+    day, shut, lit, glow, none = look(
+        astern,
+        {**astern, "rooms": False},
+        {**astern, "sun": night, "lanterns": "stern lantern"},
+        {**astern, "sun": night, "lanterns": "stern lantern", "rooms": False},
+        {**astern, "sun": night, "rooms": False},
+    )
+    changed = np.abs(day - shut).max(axis=2) > 12
+    assert 0.02 < changed.mean() < 0.2, "her windows alone"
+    assert day[changed].mean() > shut[changed].mean() + 25
+    lamp = glow[changed][:, 0] - glow[changed][:, 2]
+    assert np.median(lamp) > 25 and np.median(none[changed]) < 30
+    assert (lit[changed][:, 0] - lit[changed][:, 2]).max() > 60
+
+
+def test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing(look):
+    """From her quarterdeck and from her gun deck the picture is the same whether the rooms may be
+    drawn or not; with her bulkheads down, the gun deck looks aft to her stern windows."""
+    for at, turn in (([-12.0, 0.0, 5.6], 20.0), ([-8.0, 0.6, 3.2], 180.0)):
+        one = {"at": at, "turn": turn}
+        a, b = look(one, {**one, "rooms": False})
+        assert np.array_equal(a, b)
+    gun_deck = {"at": [-8.0, 0.6, 3.2], "turn": 180.0, "rise": -3.0}
+    (walled,), (down,) = look(gun_deck), look(gun_deck, cleared=True)
+    middle = np.s_[150:300, 250:470]
+    assert down[middle].mean() > walled[middle].mean() + 15
+
+
+def test_going_to_the_cabin_puts_the_eye_in_it_and_coming_on_deck_takes_it_out(tmp_path):
+    """The page itself, from the deck's view: told in the caption, walked by the wheel to the glass
+    and back to the table by a double-click; its button says the cabin while he is there."""
+    from test_ship_gl import chromium, held_game, open_page
+
+    for g in held_game(tmp_path):
+        for browser in chromium():
+            pg = open_page(browser, g, "?view=webgl&deck=1")
+
+            def order(text: str, page: Any = pg, game: Any = g) -> None:
+                with game.driver.lock:
+                    said = game.world.submit(text)
+                    assert said.kind != "order.rejected", said.text
+                    snap = json.loads(json.dumps(game.driver.snapshot()))
+                page.evaluate("s => { FreeSailApp.take(s); FreeSailApp.drawShip(); }", snap)
+
+            def caption(page: Any = pg) -> str:
+                return page.inner_text("#ship-caption")
+
+            assert "from her deck, looking ahead" in caption()
+            order("go to the cabin")
+            assert "in her great cabin, looking astern" in caption()
+            assert pg.inner_text("#btn-view-deck") == "leave the cabin"
+            box = pg.locator("#ship-gl").bounding_box()
+            pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            first = pg.evaluate("FreeSailApp.roomEye()")
+            for _ in range(20):
+                pg.mouse.wheel(0, -100)
+            pg.wait_for_function("FreeSailApp.roomEye()[0] < -23.8", timeout=20000)
+            pg.mouse.dblclick(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            assert pg.evaluate("FreeSailApp.roomEye()") == first
+            order("come on deck")
+            assert "from her deck, looking ahead" in caption()
+            assert pg.evaluate("FreeSailApp.roomEye()") is None
+            assert pg.inner_text("#btn-view-deck") == "leave the deck" and not pg.errors
+            pg.close()
+
+
+def test_her_rooms_are_of_the_order_of_her_hull():
+    """Her great cabin by the file: a little over three metres of deck, some eight across."""
+    hull = load_spec(SHIPS / FRIGATE).hull
+    rooms, decks = dict(hull.cabin_m), hull.profile.decks_m
+    deck = dict(decks)["upper"] if not isinstance(decks, dict) else decks["upper"]
+    assert 3.0 < rooms["wall"][0] - deck[0][0] < 4.0
+    assert math.isclose(rooms["doors"][1], 1.37)

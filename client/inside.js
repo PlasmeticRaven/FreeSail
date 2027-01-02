@@ -13,13 +13,16 @@
  * - her own walls (`wall`), from the deck they stand on to the one above;
  * - the sill, the top, the cheeks and the frame of each open port, which is a hole in her side
  *   (`holes`, cut by `ShipGL`) wherever there is something true behind it (V-g79).
+ * Where her file gives her captain's rooms (`cabin_m`), they are `rooms` (`client/rooms.js`), her stern
+ * lights and her galleries' are windows and no longer marks, and the ports with a room behind them
+ * are holes too. `cleared`: she is cleared for action, and her walls are down.
  * Any other ship's skeleton as it was. The plain view keeps the made-up walls: its painter's order has
  * no place for what is within her, and its eye, level with the sea, sees little of it.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"));
-  else root.Inside = factory(root.Projection);
-})(typeof self !== "undefined" ? self : this, function (Projection) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./rooms.js"));
+  else root.Inside = factory(root.Projection, root.Rooms);
+})(typeof self !== "undefined" ? self : this, function (Projection, Rooms) {
   "use strict";
   // the deck's planks and its beams (Steel's for a 36-gun frigate are of this order; judgement), her
   // plan's beams on the upper deck 1.3 m apart (ZAZ2564, drawn in red); her side's own thickness, in
@@ -156,7 +159,8 @@
 
   /** Whether there is something true behind a port of the deck `word` at `x`: the open air, where no
    *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
-  function trueBehind(hull, word, x) {
+  function trueBehind(hull, word, x, rooms) {
+    if (rooms && word === "upper" && x < rooms.shape.fore) return true;
     var decks = hull.profile.decks_m, L = decks[word], rail = hull.profile.rail_m, over = [];
     if (!L) return false;
     Object.keys(decks).forEach(function (w) {
@@ -173,7 +177,7 @@
    *  behind it is a hole {sign, quad ([x, z] of its corners, the sill's two first)}, for `ShipGL` to
    *  cut out of the side it is in, its own dark face left out; and its sill, its top, its two cheeks
    *  and its frame within. A port shut, or one with nothing drawn behind it, is as it was. */
-  function portsOf(graph, sk) {
+  function portsOf(graph, sk, rooms) {
     var holes = [], faces = [], ports = graph.ports || [];
     var sideAt = Projection.drawnSideAt(graph.hull);
     var figures = sk.figures.map(function (f) {
@@ -187,9 +191,9 @@
       }
       if (f.kind !== "hull" || f.part !== "port" || f.cls !== "open") return f;
       var mid = (f.pts[0][0] + f.pts[1][0]) / 2, port = ports.filter(function (p) { return Math.abs(p.x_m - mid) < 0.05 && Math.abs(p.sill_m - f.pts[0][2]) < 0.3; })[0];
-      if (!port || !trueBehind(graph.hull, port.deck, mid)) return f;
+      if (!port || !trueBehind(graph.hull, port.deck, mid, rooms)) return f;
       var sign = f.side === "starboard" ? 1 : -1, p = f.pts, inner = p.map(function (q) { return [q[0], q[1] - sign * THROUGH_M, q[2]]; });
-      holes.push({ sign: sign, quad: p.map(function (q) { return [q[0], q[2]]; }) });
+      holes.push({ sign: sign, port: true, quad: p.map(function (q) { return [q[0], q[2]]; }) });
       var ways = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]];
       for (var i = 0; i < 4; i++) {
         var j = (i + 1) % 4, n = ways[i];
@@ -204,7 +208,18 @@
   }
 
   var KEPT = typeof WeakMap === "function" ? new WeakMap() : null; // once a hull
-  function opened(graph, sk) {
+  // a figure left out, the same one from snapshot to snapshot, so that her hull's mesh is kept
+  var LEFT = typeof WeakMap === "function" ? new WeakMap() : null;
+  function leftOut(f) {
+    var g = LEFT && LEFT.get(f);
+    if (!g) {
+      g = Object.assign({}, f, { undrawn: true });
+      if (LEFT) LEFT.set(f, g);
+    }
+    return g;
+  }
+
+  function opened(graph, sk, cleared) {
     var hull = graph.hull;
     if (!hull.bulkheads_m || !hull.profile || !hull.profile.decks_m) return sk;
     var masts = mastsOf(sk), key = JSON.stringify([hull.bulkheads_m, masts.map(function (m) { return [Math.round(m.x(0) * 100), Math.round(m.high * 100)]; })]);
@@ -213,14 +228,24 @@
       inside = Object.assign(laid(hull, masts), { key: key });
       if (KEPT) KEPT.set(hull, inside);
     }
-    var ports = portsOf(graph, sk);
-    return Object.assign({}, sk, {
+    var rooms = Rooms ? Rooms.of(graph, sk, cleared) : null, ports = portsOf(graph, sk, rooms);
+    var out = Object.assign({}, sk, {
       figures: ports.figures,
       opened: true,
       holes: ports.holes,
       holesKey: ports.key,
       inside: { key: inside.key + ports.key, faces: inside.faces.concat(ports.faces), ropes: [] },
     });
+    if (!rooms) return out;
+    rooms.open = ports.holes.filter(function (h) { return h.quad[0][0] < rooms.shape.fore; });
+    out.figures = ports.figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
+    out.holes = ports.holes.concat(rooms.holes);
+    out.holesKey += "|" + rooms.key;
+    out.inside.key += "|" + rooms.key;
+    // her walls down, where she is cleared; else the doors in the one that is seen from the gun deck
+    out.inside.faces = (rooms.cleared ? inside.faces.filter(function (f) { return f.cls !== "wall"; }) : inside.faces).concat(ports.faces, rooms.shell);
+    out.rooms = rooms;
+    return out;
   }
 
   return { opened: opened };

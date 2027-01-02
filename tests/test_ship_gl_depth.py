@@ -64,6 +64,7 @@ VIEW_SCRIPTS = (
     "projection.js",
     "shipview.js",
     "rigging.js",
+    "rooms.js",
     "inside.js",
     "water.js",
     "shipgl.js",

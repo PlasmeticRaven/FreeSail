@@ -271,9 +271,29 @@ main {
 .ship-view .rigging.deckhead { fill: #cdbf9f; }
 .ship-view .rigging.beam { fill: #b9a987; }
 .ship-view .rigging.wall { fill: #c9b892; }
+/* her captain's rooms (client/rooms.js): plain paint and mahogany (judgement) */
+.ship-view .rigging.panel { fill: #e2dac4; }
+.ship-view .rigging.dado { fill: #a9b3a0; }
+.ship-view .rigging.rail { fill: #efe9d8; }
+.ship-view .rigging.head { fill: #e6e0cf; }
+.ship-view .rigging.light_square { fill: #cdbf9c; }
+.ship-view .rigging.dark_square { fill: #55604f; }
+.ship-view .rigging.door, .ship-view .rigging.wood, .ship-view .rigging.cover { fill: #7c4a2c; }
+.ship-view .rigging.locker { fill: #8a5836; }
+.ship-view .rigging.seat, .ship-view .rigging.leather { fill: #6e2f27; }
+.ship-view .rigging.chart { fill: #efe4c4; }
+.ship-view .rigging.ink { fill: #4a4438; }
+.ship-view .rigging.linen { fill: #e9e4d6; }
+.ship-view .rigging.cord { fill: #b7a888; }
+.ship-view .rigging.lamp { fill: #e9d9a8; }
+.ship-view .rigging.iron { fill: #2a2622; stroke: #1b1917; }
+/* and what of them is seen from without: her galleries and the bars of their windows */
+.ship-view .rigging.gallery { fill: #5c4735; }
+.ship-view .rigging.finishing { fill: #47372a; }
+.ship-view .rigging.sash { fill: #d8cdb0; }
+.ship-view .rigging.moulding { fill: #8d7450; }
 .ship-view .rigging.deadeye { fill: var(--hull-far); }
 .ship-view .rigging.standing, .ship-view .rigging.ratline { stroke: #26211b; }
-.ship-view .rigging.iron { stroke: #1b1917; }
 .ship-view .rigging.lanyard { stroke: #6f6350; }
 .ship-view .flag { stroke: var(--rope); stroke-width: 0.4px; vector-effect: non-scaling-stroke; }
 .ship-view .flag.colour-red { fill: var(--flag-red); }

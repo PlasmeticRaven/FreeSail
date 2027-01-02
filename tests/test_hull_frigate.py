@@ -507,11 +507,12 @@ def without_the_drawing(doc):
     """Her document with what her lines may touch taken out: the profile, and each gun's `deck`
     and `height_m`. Each height is read by nothing in the engine (Build-Ships.md §5.3), so every
     key the physics, the gunnery or the crew reads remains, calibres and numbers and places. And
-    a lower mast's `top` and `channel` and her `bulkheads_m` (package 135), read by the views and
-    the eye in them alone; and the colour of a set of guns' carriages (the owner's V-g80), read by
-    the views alone."""
+    a lower mast's `top` and `channel`, her `bulkheads_m` and her `cabin_m` (package 135), read by
+    the views and the eye in them alone; and the colour of a set of guns' carriages (the owner's
+    V-g80), read by the views alone."""
     doc["hull"].pop("profile", None)
-    doc["hull"].pop("bulkheads_m", None)  # her walls, drawn only (package 135)
+    for walls in ("bulkheads_m", "cabin_m"):  # her walls and her rooms, drawn only (package 135)
+        doc["hull"].pop(walls, None)
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
         mast.pop("channel", None)
