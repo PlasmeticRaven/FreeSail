@@ -2274,13 +2274,19 @@ PINS: dict[tuple[str, str], Any] = {
     # count or a state exact, a figure in its band (`_within`, `_tick`), by the lead's ruling
     # of 12 December (A2; docs/dev/TuningNotes.md, package 144, old beside new)
     ("anchor-tideway", "rules"): _pins(
-        # the rules-based captain has the intent alone, and anchors by the outer road at 5 h 49 m,
-        # where the end finds her at half past four. Until carried fault 650 she was aground in the
-        # harbour at 2 h 07 m and lay there to her limit: her first course, for the marks to
-        # seaward, was refused her in the first minute for want of room to wear, and she was kept
-        # by the wind towards the land; now she is worn round for it at once
-        lambda r: r["ended_by"] == "at anchor off falmouth-outer-road",
-        lambda r: r["ended_tick"] == 37800,  # the hour the end asks for, she lying there already
+        # the rules-based captain has the intent alone and no pilot, and is at anchor within the
+        # harbour's mouth at 6 h 16 m, in six fathoms and a half, four cables north-east of the
+        # Black Rock and a mile below the mark in Carrick Road; there the limit finds her, never
+        # aground. OLD: aground at 2 h 07 m, and there to
+        # her limit: her first course, for the marks to seaward, was refused her for want of room to
+        # wear, and she was kept by the wind towards the land (650), and later stood on by his glass
+        # into the Manacles (569). Each of those mended by itself moved it: with 650 she lay by the
+        # outer road from 5 h 49 m; with 569 she struck the Black Rock at 8 h 03 m, which the port's
+        # own track is laid over (carried fault 566, the chart's: 87 metres from its middle). On
+        # the join she is off the harbour two hours sooner, with the day before her; the rock hailed
+        # at five cables, she is worn for it, put about again, and goes by to the east, never nearer
+        # than 518 metres
+        _limit,
         _grounded(0),
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is None,
     ),
