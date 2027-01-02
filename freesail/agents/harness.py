@@ -6143,7 +6143,10 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
     the restored journal is replaced by the replayed one entry for entry."""
     out: list[Harness] = []
     seated: dict[str, tuple[int, int, int]] = {}  # when each was, by its identity
-    for record in data.get("agents") or []:
+    # in the order they were seated, in which they are sampled: the save has last one whose seat was
+    # moved since, in a ship that was taken or with its man on a visit, and the lines of one second
+    # came the other way about from the first (carried fault 672)
+    for record in sorted(data.get("agents") or [], key=_seated_at):
         station = Station.load(record["station"])
         # one seated there before it, whose seat went with its man since: this one waits its turn
         before = world.agents.pop(station.name, None)
