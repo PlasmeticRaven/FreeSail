@@ -431,6 +431,14 @@ decides. The whole table is in `docs/dev/TuningNotes.md`, "one picture's range m
 - A model's picture from her deck, drawn by software on the reader's machine: 1.64 and 1.59 s at
   the median of five bearings against the trunk's 1.44 and 1.55, and looking to larboard 3.0 to
   3.4 s against 1.7 to 1.9 (about 1.9 without the sky's light). No limit is set for this picture.
+- **The first picture after a painter's start takes longer,** and every later one less. Drawn by
+  software here, with other programs on every core, she from abeam: 2.1 to 2.5 s on the trunk and
+  3.4 to 3.9 s with the trial for the first; 1.6 to 2.0 s on the trunk and 0.6 to 0.8 s for the next.
+  The browser builds each of the view's programs as it first draws by it, and there are more of
+  them: the rigging, the sky and the water have about a third each. On a loaded machine at GitHub
+  the first passed the ten seconds a picture is waited for, and two tests were refused it. So a
+  painter's first picture by the new view is waited for as its browser's start and its first chart
+  are, thirty seconds, once (`freesail/ui/painter.py`, `Chromium.draw`); every later one as before.
 - A strange frigate's whole rigging goes at once at 1,500 m, which is plain through the
   twenty-times glass.
 - Going astern, her wave is still laid by her stem.
