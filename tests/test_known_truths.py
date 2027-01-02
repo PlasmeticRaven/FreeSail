@@ -16379,14 +16379,15 @@ def test_truth_7_330_the_cutter_becalmed_is_towed_at_about_a_knot_by_her_boat_an
     tow-line (measured 1.15 to 1.19 kn through the water under four oars, F_0 50 N an oar),
     falling as the men tire (1.0 kn at two hours, 0.83 at four), her head brought round
     first (to the bearing within ten minutes, the helmsman following the boat); `the boat
-    alongside` ends it; refused in a sea the boat cannot work in, at anchor and aground."""
+    alongside` ends it; refused in a sea the boat cannot work in and at anchor. Aground too until
+    carried fault 630 (the owner's wish): there she has hold of her for when she lifts."""
     from tests.test_tow import (
         test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first,
-        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground,
+        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground,
     )
 
     test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first()
-    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground()
+    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground()
 
 
 def test_truth_7_331_lay_out_a_kedge_runs_to_its_end_with_the_boat_said_away_and_no_denial():

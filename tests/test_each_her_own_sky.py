@@ -244,3 +244,35 @@ def test_a_consort_by_her_plan_reads_a_night_signal_by_the_sky_where_she_is(rain
     assert w.conditions.visibility_nm > 3.0
     seen = [x for x in S.vessel_locker(consort).log if x["kind"].startswith("signal.")]
     assert bool(seen) == read, seen
+
+
+def test_a_ship_gone_while_she_is_shut_in_is_answered_of_as_before(west_of_the_lizard):
+    """The view's reader: she was no more answered of as shut in, and so the deck could tell that
+    something had become of her behind the head."""
+    w = west_of_the_lizard
+    brig = _put(w, "Nancy", OPEN)
+    w.run(60)
+    brig.position = Position(*EAST)
+    w.run(60)
+    before = w.lookout.shut_in_words(w)
+    assert "is shut in behind the land, last seen bearing" in before
+    brig.done = True
+    w.run(60)
+    assert w.vessels.get(brig.id) is None
+    assert w.lookout.shut_in_words(w) == before
+
+
+def test_guns_are_not_seen_run_out_on_a_deck_behind_the_land(west_of_the_lizard, monkeypatch):
+    """The view's reader: seen with her guns in, and then only by her topsails, an enemy was told
+    to run out her guns."""
+    from freesail.world.lookout import Lookout
+    from freesail.world.sight import TOPSAILS
+
+    w = west_of_the_lizard
+    brig = _put(w, "Nancy", OPEN)
+    w.run(60)
+    fid = f"sail:{brig.id}"
+    w.lookout.__dict__.setdefault("_ready_said", {})[fid] = {"guns": False}
+    monkeypatch.setattr(Lookout, "has_of", lambda *a: TOPSAILS)
+    w.run(60)
+    assert w.lookout.sail_of(brig.id) is not None and fid not in w.lookout._ready_said

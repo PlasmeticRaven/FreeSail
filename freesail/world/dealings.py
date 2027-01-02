@@ -3301,8 +3301,30 @@ class Dealings:
             lines.extend(self._boat_back(port))
         return lines
 
+    def _no_ship_to_come_back_to(self, where: str) -> str:
+        """Her errand's boat comes back to where her ship lay, and she has gone down (carried fault
+        641: she was "hoisted in", and whoever was in her put aboard, under the sea): the boat is
+        no ship's from then, and lies where she pulled back to. Returns the line."""
+        name, ship = self.boat.boat_name, self.world.ship.name.removeprefix("the ")
+        self.boat = BoatState(
+            boat_name=name,
+            boat_id=self.boat.boat_id,
+            lost="left without a ship",
+            lost_tick=int(self.world.clock.tick),
+            lost_words=f"left {where}, her ship gone down",
+        )
+        head = f"{name[:1].upper()}{name[1:]}"
+        return f"{head} found no {ship}: she has gone down. She pulled back, and lies {where}."
+
     def _boat_back(self, port: Port) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        from freesail.world.boats import gone_down
+
         world = self.world
+        if gone_down(world):
+            for p in self._of_the_boat():
+                p.aboard, p.hull, p.where, p.port = False, None, "shore", port.id
+            text = self._no_ship_to_come_back_to(f"at {port.shore.name}")
+            return [(Severity.URGENT, "boat.no_ship", text, {"port": port.id})]
         name = self.boat.boat_name
         head = f"{name[:1].upper()}{name[1:]}"
         lines: list[tuple[Severity, str, str, dict[str, Any]]] = [
@@ -3414,7 +3436,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.boats import refuse_the_sea
+        from freesail.world.boats import gone_down, refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3432,6 +3454,8 @@ class Dealings:
         her = _named(world, target, said)
         if str(getattr(target, "id", "")) == str(self.hull_id):
             raise OrderError("The boat is sent to another ship, not to her own.")
+        if gone_down(target):
+            raise OrderError(f"The {her} has gone down: there is no ship to send the boat to.")
         refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
@@ -3654,6 +3678,7 @@ class Dealings:
         persons carried put aboard her (`movement.put_aboard`, their stations following)
         and the persons fetched stepping into the boat; back, the boat alongside her own
         ship and hoisted in, whoever is in her aboard again."""
+        from freesail.world.boats import gone_down
         from freesail.world.movement import hull_name, hull_of, put_aboard
 
         world = self.world
@@ -3661,6 +3686,8 @@ class Dealings:
         if not self.boat.away or self.boat.errand != "to_ship":
             return
         target = hull_of(world, job.payload.get("hull"))
+        if gone_down(target):
+            target = None  # sunk while the boat pulled to her: no ship lies there
         name = self.boat.boat_name
         head = f"{name[:1].upper()}{name[1:]}"
         everyone = list(registry.persons() if registry is not None else [])
@@ -3770,6 +3797,15 @@ class Dealings:
                 )
             ]
             own = world.own
+            if gone_down(own) and target is not None:
+                # her people to the ship she came from, and the boat left lying by her
+                for p in (in_boat(pid, of) for pid, of in self.boat.each("people")):
+                    if p is not None:
+                        put_aboard(world, p, target, "deck", by="the boat", said=False)
+                by = f"alongside the {(self.boat.to_name or 'other ship').removeprefix('the ')}"
+                text = self._no_ship_to_come_back_to(by)
+                self._record(Severity.URGENT, "boat.no_ship", text, {"ship": to_hull})
+                return
             if self.boat.hands:
                 # hands she could not put aboard the other ship, into their own watches again
                 from freesail.world.musters import join
@@ -4382,7 +4418,11 @@ class Dealings:
         quay (`BoatState.fetching`); refused in words when she does not lie there or the
         boat is away."""
         from freesail.orders.errors import OrderError
+        from freesail.world.boats import gone_down
 
+        if gone_down(self.world):
+            ship = self.world.ship.name.removeprefix("the ")
+            raise OrderError(f"The {ship} has gone down: there is no ship to go aboard of.")
         port = self.ports.get(person.port or "")
         here = self.in_port()
         if port is None or here is None or here.id != port.id:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import math
 import random
+import re
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +21,7 @@ import pytest
 from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
-from freesail.world import orders, sight
+from freesail.world import geo, orders, sight
 from freesail.world import ships as S
 from freesail.world.chart import load_chart
 from freesail.world.geo import Position, bearing_and_distance, destination
@@ -44,11 +45,11 @@ def _world(hour: int = 10):
     return make_world(7, "data/ships/frigate-36.yaml", sc)
 
 
-def _put(world, name: str, pos: Position):
+def _put(world, name: str, pos: Position, nation: str = "britain"):
     spec = {
         "description": "merchant brig",
         "name": name,
-        "nation": "britain",
+        "nation": nation,
         "position": pos,
         "goal": "bound for Falmouth",
     }
@@ -116,11 +117,89 @@ def test_the_doubt_of_a_ship_put_into_the_world_reaches_as_far(hour, visibility_
     assert orders._horizon(w) == (pytest.approx(edge), clear)
 
 
+@pytest.mark.parametrize("lon, doubted", [(-5.17, False), (-5.275, True)], ids=["behind", "open"])
+def test_a_ship_put_behind_a_head_is_not_doubted_and_in_plain_sight_is(lon, doubted):
+    """The view's reader of the third join: a brig put into the world behind the Lizard was said to
+    be "inside the lookout's horizon" and to appear from nothing, while the lookout had her shut in
+    and never saw her. On the open side she is doubted as before, in the same words."""
+    from freesail.agents import director as D
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(
+        49.97, -5.24, "data/ships/frigate-36.yaml", datetime(1805, 6, 12, 10, 0), climatology=True
+    )
+    w.run(60)
+    where = f"49 58.2 N {int(-lon)} {(-lon - int(-lon)) * 60:.1f} W"
+    order = f'ship: a brig "Nancy" of Britain at {where}, bound for Falmouth'
+    said = D.direct(w, order, by="the test")
+    nancy = w.vessels.find("Nancy")
+    if doubted:
+        assert nancy is None and re.fullmatch(
+            r"Doubted, not performed: a sail put on the sea 1\.[34] miles off is inside the "
+            r"lookout's horizon \(\d+ miles in this visibility, by day\): she would have been seen "
+            r"coming up over it, and appears from nothing.*",
+            said,
+            re.S,
+        )
+        return
+    assert said.startswith("Done:") and nancy is not None, said
+    w.run(120)
+    assert not [s for s in w.lookout.sightings if s.feature.modern == nancy.id]
+    assert w.vessels.shut_in(w, w.position, w.lookout.height_of_eye_m, nancy.id)
+
+
 def test_no_weather_known_leaves_the_horizon():
     assert sight.reach_nm(25.0, 16.0, None, "day") == pytest.approx(2.08 * 9.0)
 
 
 THE_HORIZONS_NAMES = {"horizon_nm", "HORIZON_NM_PER_ROOT_METRE"}
+THE_REACHS_NAMES = {"reach_nm"}  # of `sight`: how far, and nothing of the land between
+
+
+def _calls_the_reach(source: str) -> bool:
+    """Whether a file's code takes `sight.reach_nm`, brought in by its name or read of `sight`. A
+    port's reach and the tide's are called by the same word, and are no sight of a ship."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").endswith("sight"):
+            if any(a.name in THE_REACHS_NAMES for a in node.names):
+                return True
+        elif isinstance(node, ast.Attribute) and node.attr in THE_REACHS_NAMES:
+            if isinstance(node.value, ast.Name) and node.value.id == "sight":
+                return True
+    return False
+
+
+def _has_the_figure(source: str) -> bool:
+    """Whether a file's code has the horizon's figure written out."""
+    figure = geo.HORIZON_NM_PER_ROOT_METRE
+    return any(
+        isinstance(n, ast.Constant) and isinstance(n.value, float) and abs(n.value - figure) < 0.005
+        for n in ast.walk(ast.parse(source))
+    )
+
+
+def test_who_may_ask_how_far_without_asking_of_the_land():
+    """The director's doubt of a ship put behind a head came through here (the view's reader): it
+    took the reach alone. `orders` takes it still for the figure in the doubt's words and for a mark
+    put into the world, which is no ship; any other who wants it is to ask `sight.sees`."""
+    sources = {
+        path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+        for path in sorted((ROOT / "freesail").rglob("*.py"))
+    }
+    assert {n for n, s in sources.items() if _calls_the_reach(s)} == {"freesail/world/orders.py"}
+    assert {n for n, s in sources.items() if _has_the_figure(s)} == {"freesail/world/geo.py"}
+
+
+@pytest.mark.parametrize(
+    "copy",
+    [
+        "from freesail.world.sight import reach_nm as far",
+        "from freesail.world import sight\nfar = sight.reach_nm(30.0, 20.0, None, 'day')",
+    ],
+)
+def test_a_call_of_the_reach_is_caught(copy):
+    assert _calls_the_reach(copy) and not _calls_the_reach("x = port.reach_nm")
+    assert _has_the_figure("far = 2.08 * (eye ** 0.5)")
 
 
 def _names_the_horizon(source: str) -> bool:
@@ -820,3 +899,123 @@ def test_a_lookout_of_an_older_checkpoint_has_no_sail_shut_in():
     old.__setstate__(pickle.loads(pickle.dumps(state)))
     look.chart = chart
     assert old._shut_in == {} and old._land_said == {} and not old.shut_in("x")
+
+
+# ---------------------------------------------------------------------------
+# The chase in hand and the flagship, shut in behind a head (player A, 2 January 2027)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def a_chase_shut_in():
+    """The Fly chased and gone behind the Lizard, and the Nancy, a brig too, in the open."""
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(
+        49.97, -5.24, "data/ships/frigate-36.yaml", datetime(1805, 6, 12, 10, 0), climatology=True
+    )
+    fly = _put(w, "Fly", Position(49.955, -5.22), nation="france")
+    nancy = _put(w, "Nancy", Position(49.945, -5.25))
+    w.run(60)
+    near = w.lookout.sail_of(fly.id)
+    told = w.submit(f"give chase to the brig bearing {units.point_name(near.bearing_deg / 57.3)}")
+    assert told.data.get("id") == fly.id, told.text
+    fly.position = Position(49.97, -5.17)
+    w.run(60)
+    assert w.lookout.shut_in(fly.id) and w.lookout.sail_of(nancy.id) is not None
+    return w, fly, nancy
+
+
+def test_a_chase_shut_in_is_given_to_no_other_sail(a_chase_shut_in):
+    w, fly, nancy = a_chase_shut_in
+    helm = w.ship.dyn.target_heading
+    for order, answer in (
+        ("give chase", "The chase is shut in behind the land and is not given up yet"),
+        ("give chase to the brig", "brig is shut in behind the land, last seen bearing"),
+        ("make her out", "brig is shut in behind the land, last seen bearing"),
+    ):
+        said = w.submit(order)
+        assert said.kind == "order.rejected" and answer in said.text, said.text
+        assert w.ship.dyn.target_heading == helm
+    said = w.submit("what is the bearing of the chase")
+    assert "not in sight; the " in said.text and "brig is shut in" in said.text, said.text
+    # the other by what is hers alone, her whole line, is the one meant, and is the chase then
+    (item,) = w.lookout.strangers(w, float(w.ship.heading))["items"]
+    hers = f"the brig {item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+    assert w.submit(f"give chase to {hers}").data["id"] == nancy.id
+    assert w.submit("give chase").data["id"] == nancy.id
+
+
+def test_a_chase_that_opens_is_the_chase_again(a_chase_shut_in):
+    w, fly, _nancy = a_chase_shut_in
+    fly.position = Position(49.955, -5.22)
+    w.run(60)
+    assert w.submit("give chase").data["id"] == fly.id
+
+
+IN_COMPANY = """
+name: a consort outside the head
+seed: 7
+start: 1805-06-12T10:00
+position: {{lat_deg: 50.149, lon_deg: -5.032}}
+region: channel-west
+nation: britain
+ship: {{file: data/ships/frigate-36.yaml, name: Amazon, heading_deg: 90}}
+wind: {{from_deg: 0, knots: 12, gustiness: 0.0, variability: 0.0}}
+ports: [falmouth, plymouth, brest]
+ships:
+  - id: medusa
+    description: frigate
+    name: Medusa
+    nation: britain
+    position: {{lat_deg: 50.120, lon_deg: {lon}}}
+    goal: in company with the ship
+    intent: cruise off the Lizard within 10 miles
+    heading_deg: 90
+    squadron: channel
+squadrons:
+  - {{id: channel, name: the Channel squadron, kind: squadron, commander: the ship,
+      members: [the ship, medusa], formation: line abreast, interval_cables: 4}}
+"""
+
+
+def _in_company(tmp_path, lon):
+    from freesail.world.scenarios import load_scenario, make_scenario_world
+
+    path = tmp_path / "company.yaml"
+    path.write_text(IN_COMPANY.format(lon=lon), encoding="utf-8")
+    w = make_scenario_world(load_scenario(path))
+    w.submit("let go the best bower")
+    w.run(60)
+    return w, next(h for h in w.hulls.values() if h.ship.name == "Medusa")
+
+
+def test_a_consort_whose_flagship_lies_behind_a_head_stands_round_to_her(tmp_path):
+    """At anchor inside Falmouth, the Medusa outside St Anthony's Head, in our squadron: four hours
+    on she was five miles off, holding the course she had. She steers for where we were."""
+    w, medusa = _in_company(tmp_path, -4.965)
+    w.run(600)
+    off = bearing_and_distance(medusa.position, w.position)
+    held = medusa.ship.extra["station"]
+    assert held["mind"]["behind"] and w.vessels.shut_in(w, medusa.position, 40.0, "the ship")
+    lines = [e.text for e in medusa.log if e.kind == "station.kept"]
+    assert lines and all(
+        t.startswith("Keeping station on Amazon: she is shut in behind the land.") for t in lines
+    )
+    # the nearest that she will lie to the wind on the side we are, and no word of our place now
+    turn = units.wrap_pi(math.radians(held["ordered"] - off[0]))
+    assert abs(math.degrees(turn)) < 70.0
+    assert not any("bears" in t for t in lines)
+    w.run(3000)
+    assert bearing_and_distance(medusa.position, w.position)[1] < 0.75 * off[1]
+
+
+def test_our_deck_is_told_when_a_consort_shut_in_is_let_go(tmp_path):
+    w, medusa = _in_company(tmp_path, -5.005)
+    fid = f"sail:{medusa.vessel.id}"
+    assert any(s.feature.id == fid for s in w.lookout.sightings)
+    w.lookout._shut_in[fid] = w.lookout._sails_seen.pop(fid)
+    w.lookout._announced[fid] = (w.clock.tick - sight.SHUT_IN_S) // 60
+    lines = w.lookout._behind_the_land(w, {}, [])
+    assert [t for _s, _k, t, _d in lines][0].endswith(" is out of sight.")
+    assert not w.lookout.shut_in(medusa.vessel.id)

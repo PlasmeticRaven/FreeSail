@@ -390,7 +390,8 @@ The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five
 
 ## 1. What of the sighting is replaced, and what is left
 
-- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and the director's doubt of a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **The one rule is whole only with the bundle above this join:** who saw a ship fire under false colours, a ship that strikes, where a prize lies and the guns' mark go by a distance of their own until it is in.
 - **Left as it was:** the horizon's own sum (`geo.horizon_nm`), which the rule reads; what is heard in a fog; and the chart's marks, land and lights (`Chart.in_sight`), which ask nothing of the land between (fault 647, the owner's to say).
 
 ## 2. Where the two met
@@ -405,15 +406,45 @@ The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five
 
 In `tests/test_signal_guns.py`: a consort sailed by her plan reads no night signal through a headland, and reads it in the open; a light that opens of a ship shut in is not known for hers. In `tests/test_sight.py`: the captor fills away first. Each is red without its lines. No new sentence is said.
 
+**The director's doubt (the view's reader's must).** As first named, this join said of the doubt what was not so: `orders._doubt_ship` asked the reach alone and never the land. A brig put behind the Lizard was "inside the lookout's horizon" and doubted as appearing from nothing, and the lookout had her shut in and never saw her. The doubt asks `sight.sees` now for a sail's height at the place given, and is silent where she is beyond or shut in; put in plain sight she is doubted as before, in the same words. In `tests/test_sight.py`, both sides of the head.
+
+**What still goes by range alone where a ship is asked after,** searched for through the game's files:
+
+- Mended in the bundle above this join, and not in it: who witnessed a shot, the guns' mark, far ships' fire, colours seen to come down, a prize's place, and a far ship's distance told when she is asked for by her name.
+- Left: a ship within four cables is said to be within hail, with her course and her colours, whatever hides her (`ships._promote_and_hail`); her voice carries there and her colours do not. And the director's doubt of a mark put into the world (`orders._doubt_mark`), which is no ship and goes with fault 647.
+
 ## 4. Runs
 
 On the joined tree, Python 3.11, the slow ones in: the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, the fight, the far fight, the prizes, the primer, the lead's guards, the twelve pinned days and truth 77: **2372 passed, none failed**, and no pin moved by the join. Not run: the whole suite, Windows, and any test in a browser.
 
 ---
 
+# The fourth join: the trunk at its fifteenth merge, with the tow off the ground
+
+The trunk at `587809b65` under the third join and the mend of the director's doubt.
+
+- **In lines,** one place: two imports of `freesail/world/boats.py`, both kept.
+- **In meaning,** two things, both left:
+  - The tow off the ground reckons how a ship goes once she floats by the tide's stream, the wind and the boat. A current the scenario states is not in that reckoning. It carries no ship while the ground holds her (carried fault 573's ruling), and it takes her as she lifts: in such a scenario her people may choose a way that the current spoils.
+  - A boat pulling back to her ship is told when she has gone down, though land or weather hides her. The same is told to whoever is in the boat as the ship founders.
+
+## Player A's two musts
+
+- **A chase shut in behind a head was given to another sail.** With the Fly chased round the Lizard and hidden, and a merchant brig in the open, "give chase", "give chase to the brig", "make her out" and "the bearing of the chase" all took the merchant. The sail last chased is the chase in hand while the lookout keeps her as shut in (`Lookout.chase_shut_in`), and these are answered of her, in sentences already served; so is "lay her aboard" with nobody named. The other sail is chased by what is hers alone, or by her whole line. A captain by the rules goes by his own judgement of his chase, as before.
+- **A consort whose flagship lay behind a head held on for hours.** Her station is kept now on where the flagship would be: where the lookout last had her, carried on by her course and way for half an hour, and from then where that leaves her (`orders/station.py`). Of a flagship hidden from the first it is where she lay as the station was taken up. She says only that the flagship is shut in, and the course she steers. Lost in the weather or over the horizon, a flagship is not steered for, as before. In the player's scene at Falmouth she is a mile and a half off in an hour, where she was five and a half; sent east in a wind from the westward, she is as far off as on the trunk for two hours and nearer by up to a mile after, and takes the ground in the fourth hour as she does there.
+- **Our deck is told of a consort let go.** A sail shut in for half an hour is let go without a word; one of ours is now said to be out of sight.
+
+Left, of that reader's shoulds: a sail said to open clear with no "shut in" before it; a night signal read twice in the minute she opens; "the sail" for a frigate the boat went to, hidden from our deck, which the bundle above calls what she was made out to be.
+
+**The guard (the view's reader).** `tests/test_sight.py` lists who may take `sight.reach_nm`, which asks nothing of the land: `orders.py` alone. It refuses the horizon's figure written out, too. A plain distance compared it cannot catch.
+
+**`World.first_hull_gone`** is called by nobody yet, and nothing is wrong by it today: a first ship that founders is kept by the World as a hull lost, and the weather stands on by her (player B's nineteen hours). It is for the day she is let go altogether, package 151's fourth part.
+
+---
+
 # Steps 2b and 3, with carried faults 554, 575 and 619
 
-One bundle, above the third join, by the lead's word of 1 January 2027, 10:20 UTC.
+One bundle, above the fourth join, by the lead's word of 1 January 2027, 10:20 UTC.
 
 ## 1. Each ship by the sky of her own place (575)
 
