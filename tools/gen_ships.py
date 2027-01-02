@@ -1145,6 +1145,94 @@ LOOKOUTS = {
 }
 
 
+# A ship's own sweeps (package 90, A7), by file: how many, both sides together; the men to each;
+# whether her fits ship them (`True`) or she has them only where her fit says "with sweeps"
+# (`False`: the owner's V-g72, "if we can reasonably show a ship could use sweeps, then it should
+# at least be optional to have them"); and what shows it. The table with every source, and the
+# ships that have none, is docs/design/Report-Package90-Sweeps.md's. The men to a sweep are
+# JUDGEMENT in every row: the period's run from one, in luggers, to five.
+SWEEPS = {
+    "brig": (
+        16,
+        3,
+        True,
+        "eight sweep ports a side on her class's own sheet (ZAZ4491, measured); the Navy's "
+        "brigs at their sweeps, the Rambler twenty hours (James 1837 vol. V)",
+    ),
+    "cutter": (
+        8,
+        2,
+        True,
+        "four sweep ports a side on her own sheet (ZAZ6381, measured); the cutter Entreprenante"
+        " 'manned her starboard sweeps' (James 1837 vol. V)",
+    ),
+    "lugger": (
+        18,
+        1,
+        True,
+        "the French lugger privateer Princesse Caroline, six 4-pounders and 38 men, 'rowing "
+        "eighteen oars' (Naval Chronicle XV, 1806); a chasse-marée 'by the aid of her sweeps' "
+        "(James 1837 vol. III). None is drawn on her own sheet, whose rail has uprights that "
+        "may be tholes (JUDGEMENT)",
+    ),
+    "privateer-schooner": (
+        12,
+        2,
+        True,
+        "sweeps 'very common' in the Baltimore clippers and popular with privateersmen "
+        "(Chapelle 1930 p. 13); the Grecian's twelve, six a side. The Lynx's own draught shows "
+        "none (JUDGEMENT)",
+    ),
+    "topsail-schooner": (
+        12,
+        2,
+        False,
+        "as the privateer's of the same hull; a trader sails without them, for they 'would only"
+        " be used in small vessels with large crews' (Chapelle 1930 p. 13)",
+    ),
+    "hermaphrodite-brig": (
+        22,
+        3,
+        True,
+        "eleven small ports a side on her own lines (ZAZ6177, measured); the Pictou's 22 "
+        "sweeps, eleven oar-ports a side (Chapelle 1930). No account has her sweep",
+    ),
+    "corvette-20": (
+        14,
+        3,
+        True,
+        "a small square opening between each pair of ports on her own plan, seven or eight a "
+        "side, read as sweep ports (JUDGEMENT); ships of her force at their sweeps, the Cyane "
+        "and the Renard (James 1837 vols. IV and V). No account has her row",
+    ),
+    "polacre-of-war": (
+        12,
+        3,
+        True,
+        "a Spanish polacre privateer of 14 guns and 72 men hauling off in a calm as her "
+        "consorts did, with sweeps and boats (James 1837 vol. IV p. 185); the number one "
+        "between each pair of her seven ports a side (JUDGEMENT)",
+    ),
+    "coastguard-tartane": (
+        24,
+        1,
+        True,
+        "a tartan privateer of 1804, of 4 long guns, 'rowing 24 oars' (Naval Chronicle XVII, 1807, "
+        "p. 274; Marshall 1827, Supplement I p. 384), with twice her people",
+    ),
+    "frigate-36": (
+        20,
+        4,
+        False,
+        "row ports 'cut through the sides of frigates, sloops, and small vessels, one between "
+        "each port in midships' (Steel 1805); ten of the twelve spaces between her thirteen "
+        "ports a side (JUDGEMENT). None is noted on her class's sheets, and a great frigate "
+        "seldom rowed (Willaumez 1831, AVIRON), so she has them only when they are asked for",
+    ),
+}
+# A man at a sweep pulls by the boats' law (`freesail/physics/oars.py`), the xebec's figures.
+SWEEP_MAN = {"thrust_n": 50, "power_w": 60, "tiring_h": 3.0}
+
 # The sets of guns a navy supplied, by file and fit, and what says so (the owner's V-g80: a set from
 # "the Admiralty", read as any state's navy, is red-carriaged; every other, and a set not here, has
 # plain wood). It is the set's and not the ship's: a prize keeps the carriages she was taken with.
@@ -1212,6 +1300,7 @@ class Builder:
         self.hold_note: str = ""
         self.boat_notes: dict[tuple[str, ...], str] = {}
         self.oars_note: str = ""
+        self.sweeps_notes: dict[str, str] = {}
         self.timing_note: str = ""
         self.hands_note: str = ""
         # package 75 (SW-4; Build-Ships.md §9.2): each lower mast's channel as (fore end,
@@ -1253,6 +1342,17 @@ class Builder:
             "and aft "
             f"(Steel 1794 vol. I, TOPS){words}."
         )
+
+    def channel(self, mast, *, mast_ft, ends_ft, above_m, words="", **rig):
+        """A lower mast's `channel` (package 135, the frigate's trial): her draught's, its ends
+        `ends_ft` and its mast `mast_ft` in feet from the after perpendicular, carried by as much
+        as her file's mast stands from the draught's, so that it lies to its mast as the draught
+        has it; `above_m` its height above the deck; `rig` the rest of its figures
+        (`schema.ChannelSpec`). `words` the sources. The note follows the mast's own."""
+        spar = next(s for s in self.doc["spars"] if s["id"] == mast)
+        aft, fore = (round(spar["x_m"] + (x - mast_ft) * FT, 2) for x in ends_ft)
+        spar["channel"] = {"aft_m": aft, "fore_m": fore, "height_m": above_m, **rig}
+        self.notes[mast] = f"{self.notes[mast]} {words}"
 
     def sail(self, id, cls, note=None, **kw):
         d = {"id": id, "class": cls}
@@ -1682,6 +1782,23 @@ class Builder:
         spars[mast]["lookout_m"] = round(height_m, 2)
         self.notes[mast] = f"{self.notes[mast]} Her lookout stands at {words}."
 
+    def sweeps(self, stem):
+        """Her own sweeps (package 90, A7), by `SWEEPS`, where she has a row there; the xebec's are
+        her own module's."""
+        if stem not in SWEEPS:
+            return
+        number, men, shipped, why = SWEEPS[stem]
+        self.doc["sweeps"] = {"number": number, "men_each": men, **SWEEP_MAN}
+        self.sweeps_notes = {
+            "section": "Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a "
+            f"hull a boat; the men to each JUDGEMENT. {why[0].upper()}{why[1:]}."
+        }
+        if shipped:
+            for fit in self.doc["armament"]["fits"].values():
+                fit["sweeps"] = number
+        else:
+            self.sweeps_notes["section"] += " No fit ships them: '<fit>, with sweeps' does."
+
     def carriages(self, stem):
         """Each set of hers that a navy supplied (`NAVY_SUPPLIED`) told to be red-carriaged, after
         its source, with what says so noted above."""
@@ -1694,8 +1811,10 @@ class Builder:
             )
 
     def dump(self, path, header):
-        self.lookout(os.path.splitext(os.path.basename(path))[0])
-        self.carriages(os.path.splitext(os.path.basename(path))[0])
+        stem = os.path.splitext(os.path.basename(path))[0]
+        self.lookout(stem)
+        self.carriages(stem)
+        self.sweeps(stem)
         self.whole_ship_groups()
         self.rate_spars()
         text = yaml.safe_dump(self.doc, sort_keys=False, allow_unicode=True, width=100)
@@ -1731,6 +1850,7 @@ class Builder:
         in_gear = False
         in_pumps = False
         in_armament = False
+        in_sweeps = False
         fit_name = ""
         gear_notes = getattr(self, "gear_notes", {})
         pump_notes = getattr(self, "pump_notes", {})
@@ -1788,6 +1908,17 @@ class Builder:
                 out.append("# " + self.hold_note)
             if line.startswith("oars:") and self.oars_note:
                 out.append("# " + self.oars_note)
+            # a ship's own sweeps (package 90): the section, its keys and each fit's number
+            in_sweeps = line.startswith("sweeps:") or (in_sweeps and line.startswith("  "))
+            if line.startswith("sweeps:"):
+                note = self.sweeps_notes.get("section")
+            elif in_sweeps and (m := re.match(r"^  (\w+):", line)):
+                note = self.sweeps_notes.get(m.group(1))
+            else:
+                fit_line = in_armament and re.match(r"^      sweeps: \d+$", line)
+                note = self.sweeps_notes.get("fit") if fit_line else None
+            if note:
+                out.append(" " * (len(line) - len(line.lstrip())) + "# " + note)
             # the ship's own timing figures (package 75, B7), noted as the hold is
             if line.startswith("timing:") and getattr(self, "timing_note", ""):
                 out.append("# " + self.timing_note)
@@ -2636,6 +2767,22 @@ def frigate(out_dir="data/ships"):
         )
         bs_size = 6.0 if name != "mizzen" else 4.5
         b.sided(f"{name}.topmast.backstay", "backstay", top, rating=rope_kn(bs_size, 2))
+        channel = FRIGATE_CHANNELS[name]
+        b.channel(
+            lower,
+            mast_ft=channel["mast_ft"],
+            ends_ft=channel["ends_ft"],
+            above_m=channel["above_m"],
+            shrouds=shroud_count,
+            backstays=channel["deadeyes"] - shroud_count,
+            shroud_in=shroud_size,
+            topmast_shroud_in=bs_size,
+            backstay_in=bs_size,
+            deadeye_in=FRIGATE_DEADEYE_IN[name],
+            words=f"Her channel {channel['ends_ft'][1] - channel['ends_ft'][0]:g} ft long with "
+            f"{channel['deadeyes']} deadeyes a side, off her draught (ZAZ2587, ZAZ2559), carried "
+            "with her mast; what is a backstay's judged (Steel 1794 vol. II); drawn only.",
+        )
 
     g = geom["mizzen"]
     b.spar(
@@ -3343,6 +3490,23 @@ def frigate(out_dir="data/ships"):
 # in the references). Sail centres are carried aft with the mast as they rise.
 FRIGATE_RAKE_DEG = {"fore": 1.5, "main": 2.5, "mizzen": 4.5}
 FRIGATE_DECK_M = 1.8  # deck_height_m of the frigate's hull block, for the rake offset
+
+# Her channels (package 135, the frigate's trial), off her own draughts ZAZ2587 and ZAZ2559
+# (docs/design/ships-design/pages-zaz2587.md sections 5.7 and 5.8): each mast's place at the upper
+# deck and its channel's ends, in feet from the after perpendicular (the ends good to a foot), and
+# the deadeyes drawn on it. The shrouds are the file's own, the rest of the deadeyes backstays': on
+# the fore nine and the three pair of topmast backstays Steel's table gives a 36-gun ship (1794 vol.
+# II); on the main a fourth, taken for a topgallant backstay (judgement); on the mizzen the two the
+# draught has abaft the channel, taken as one with it, 2.5 ft longer for them (judgement). The
+# channels stand about 11 ft above the load line, over the upper deck's ports; the mizzen's by as
+# much more as those ports rise aft (judgement). Deadeyes: Steel's table, 14 inches on the fore
+# shrouds; the mizzen's 10 judgement, by her shrouds' size.
+FRIGATE_CHANNELS = {
+    "fore": {"mast_ft": 126.32, "ends_ft": (102.0, 126.0), "above_m": 1.55, "deadeyes": 12},
+    "main": {"mast_ft": 62.47, "ends_ft": (34.0, 62.0), "above_m": 1.55, "deadeyes": 13},
+    "mizzen": {"mast_ft": 21.44, "ends_ft": (7.5, 21.0), "above_m": 1.75, "deadeyes": 8},
+}
+FRIGATE_DEADEYE_IN = {"fore": 14, "main": 14, "mizzen": 10}
 
 
 def raked_x(mast_x_m, rake_deg, centre_height_m, deck_m=FRIGATE_DECK_M):

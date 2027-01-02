@@ -26,7 +26,8 @@ from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
 from freesail.evolutions.scripts import lateens_shifting
-from freesail.physics.oars import oars_of
+from freesail.physics import her_wake
+from freesail.physics.oars import SWEEPS, oars_of, sweeps_carried
 from freesail.physics.sails import SAIL_CLASSES
 from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
@@ -202,6 +203,23 @@ def _sail_state(s: Sail) -> str:
     return "wrecked" if s.wrecked else s.state.value
 
 
+def sweeps_block(ship: Any) -> dict[str, Any] | None:
+    """A ship's own sweeps for the views, in the shape of a boat's oars, with the men to each:
+    half of them a side. None for a ship that carries none as she is fitted, and for a boat."""
+    carried = sweeps_carried(ship)
+    if not carried:
+        return None
+    sweeps = ship.extra.get(SWEEPS)
+    return {
+        "number": carried,
+        "out": bool(sweeps is not None and sweeps.out),
+        "manned": int(sweeps.manned) if sweeps is not None else 0,
+        "stroke": float(sweeps.stroke) if sweeps is not None else 0.0,
+        "hours": round(float(sweeps.hours), 2) if sweeps is not None else 0.0,
+        "men_each": int(ship.spec.sweeps.men_each),
+    }
+
+
 def oars_block(ship: Any) -> dict[str, Any] | None:
     """A boat's oars for the views: how many, out or laid in, the men at them, their stroke, and
     the hours they have pulled; None for a ship."""
@@ -295,6 +313,10 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
         # package 135 (the deck view's places): where the player stands in the ship shown, for the
         # view from her deck; None where the ship is not seen from it, or he is in another
         "stand": stands.served(world, stands.players(world)),
+        # package 135 (the frigate's trial): the way she has come through the water, metres about
+        # herself, for the WebGL view to draw her wake along; only for a ship drawn with one, and
+        # only where it is known (`physics.her_wake`)
+        **her_wake.served(ship, world.clock.tick),
     }
     # On the sphere the ship's plane metres from the start are the truth's track, and the
     # chart is drawn about the reckoning; they leave the snapshot with the position.
@@ -352,6 +374,9 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
     oars = oars_block(ship)  # package 82: a boat's oars, drawn from her thwarts by the view
     if oars is not None:
         out["oars"] = oars
+    sweeps = sweeps_block(ship)  # package 90, A7: a ship's own, never a boat's oars
+    if sweeps is not None:
+        out["sweeps"] = sweeps
     served = served_boats(ship)
     if served:
         # package 90, the lead's nudge 88, item 1: whether each boat is in tow now
@@ -470,8 +495,9 @@ def agents_state(world: World) -> list[dict[str, Any]]:
     return [agent.snapshot() for agent in world.agents.values()]
 
 
-def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
+def _spar_entry(s: Spar, tops: dict[str, Any], channels: dict[str, Any]) -> dict[str, Any]:
     top = tops.get(s.id)  # a lower mast's, from her file (package 135): none where she has none
+    channel = channels.get(s.id)  # and its channel (the frigate's trial)
     return {
         "id": s.id,
         "class": s.cls,
@@ -486,6 +512,7 @@ def _spar_entry(s: Spar, tops: dict[str, Any]) -> dict[str, Any]:
         "rating_kn": s.rating_kn,
         "rigged_out": s.rigged_out,  # studding sail booms, a driver's boom; true for the rest
         **({"top": asdict(top)} if top is not None else {}),
+        **({"channel": asdict(channel)} if channel is not None else {}),
     }
 
 
@@ -653,17 +680,21 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
             # and the view draws her boards, and a thwart to each pair of her oars
             hull["open"] = {"oars": int(ship.spec.oars.number)}
         hull["stations"] = [_station_entry(s) for s in drawn_stations(h)]
+        walls = getattr(h, "bulkheads_m", None)  # package 135: only where her file says
+        if walls is not None:
+            hull["bulkheads_m"] = {deck: list(at) for deck, at in walls}
     # package 81 (Design-ViewerAction.md §7): each gun placed by the one rule, or why not, and
     # each port of the hull with the guns that stand in it; its charge the fit's (package 75,
     # SW-1)
     fit = getattr(ship, "fit_spec", None)
     action = viewer_guns.served(profile, ship.guns.values(), getattr(fit, "charges", None))
     tops = {s.id: s.top for s in ship.spec.spars if s.top is not None}
+    channels = {s.id: s.channel for s in ship.spec.spars if s.channel is not None}
     return {
         "name": ship.name,
         "rig": ship.spec.rig,
         "hull": hull,
-        "spars": [_spar_entry(s, tops) for s in ship.spars.values()],
+        "spars": [_spar_entry(s, tops, channels) for s in ship.spars.values()],
         "sails": [_sail_entry(s) for s in ship.sails.values()],
         "lines": [_line_entry(ln) for ln in ship.lines.values()],
         "groups": {g: list(m) for g, m in ship.groups.items()},

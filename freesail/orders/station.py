@@ -389,11 +389,12 @@ def _offset(world: Any, spec: dict[str, Any], flag: str, flag_course: float) -> 
 
 
 def _course_clamped(world: Any, course_deg: float) -> tuple[float, str]:
-    """Never nearer the wind than she lies close-hauled, on the tack that points nearer."""
-    from freesail.evolutions.scripts import close_hauled_true_angle
+    """Never nearer the wind than she lies close-hauled, on the tack that points nearer; anywhere
+    at her sweeps in a calm."""
+    from freesail.evolutions.scripts import closest_she_is_steered
 
     wind_from = units.rad_to_deg(float(world.wind.direction_from)) % 360.0
-    closest = units.rad_to_deg(close_hauled_true_angle(world.ship))
+    closest = units.rad_to_deg(closest_she_is_steered(world.ship))
     off = units.rad_to_deg(units.wrap_pi(math.radians(course_deg - wind_from)))
     if abs(off) >= closest:
         return course_deg % 360.0, ""

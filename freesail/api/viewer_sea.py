@@ -49,6 +49,8 @@ import weakref
 from datetime import timedelta
 from typing import Any
 
+from freesail.physics.her_wake import water_way
+
 SEA_EASE_S = 20.0
 CROSS_SEA_RAD = math.radians(5 * 11.25)
 SEA_TRAINS = ("sea", "swell")
@@ -332,19 +334,6 @@ def _follow(world: Any, ship: Any, carries: Any, carry: SeaCarry) -> None:
         if apart is not None:
             carry.laid_from(carries[last], int(world.clock.tick), apart)
     lent.followed = weakref.ref(ship)
-
-
-def water_way(ship: Any) -> tuple[float, float]:
-    """Her way through the water, metres a second north and east: her headway and leeway, with
-    nothing of the stream."""
-    dyn = getattr(ship, "dyn", None)
-    if dyn is None:
-        return (0.0, 0.0)
-    h = float(dyn.heading)
-    return (
-        round(float(dyn.u) * math.cos(h) - float(dyn.v) * math.sin(h), 6),
-        round(float(dyn.u) * math.sin(h) + float(dyn.v) * math.cos(h), 6),
-    )
 
 
 def seaway(world: Any, ship: Any | None = None) -> dict[str, Any] | None:

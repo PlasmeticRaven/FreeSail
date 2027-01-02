@@ -274,7 +274,7 @@ def test_guns_are_not_seen_run_out_on_a_deck_behind_the_land(west_of_the_lizard,
     w.run(60)
     fid = f"sail:{brig.id}"
     w.lookout.__dict__.setdefault("_ready_said", {})[fid] = {"guns": False}
-    monkeypatch.setattr(Lookout, "has_of", lambda *a: TOPSAILS)
+    monkeypatch.setattr(Lookout, "has_of", lambda *a, **k: TOPSAILS)
     w.run(60)
     assert w.lookout.sail_of(brig.id) is not None and fid not in w.lookout._ready_said
 

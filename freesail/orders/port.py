@@ -146,7 +146,7 @@ _TO_SHIP_FIRST = re.compile(
 def _sent_to(phrase: str, rest: str) -> re.Match[str] | None:
     """The words of `send the boat to the <ship> ...` read (`ship`, `with`, `before`, `carry`,
     `fetch`), or None where they name no ship to send her to (the shore's errands)."""
-    text = " ".join(f"{phrase} {rest}".split())
+    text = " ".join(f"{_as_the_boat(phrase)} {rest}".split())
     for lead in ("send the boat ashore", "send a boat ashore", "send the boat", "send a boat"):
         if text.lower().startswith(lead):
             text = text[len(lead) :].strip()
@@ -240,35 +240,6 @@ def _no_such_ship(world: Any, name: str) -> None:
     raise OrderError(
         f"No ship in sight or on this sea answers to '{name}'; the boat is not sent. "
         "('send the boat ashore' sends her to the quay.)"
-    )
-
-
-def _another_goes(world: Any, ports: Any, phrase: str) -> None:
-    """`send the cutter ashore` where it is the launch that goes, for one boat stands for all in
-    the errands of the script (the owner, 5 December 2026): the log says so, and how the one
-    named is had. It was said nowhere, and the launch came back from it."""
-    from freesail.core.events import Severity
-    from freesail.world import boats
-
-    m = re.match(r"send (?:the|a) (.+?)(?: ashore\b.*| (?:to|for|with)\b.*)?$", phrase.lower())
-    goes = ports.boat_spec()
-    if m is None or m[1] in ("boat", "boats") or goes is None:
-        return
-    named = boats.boat_named(world.own, m[1])
-    if named is goes:
-        return
-    name = f"{goes.name[:1].upper()}{goes.name[1:]}"
-    how = (
-        f"She carries no {m[1]}."
-        if named is None
-        else f"'go to {named.name}' takes {named.name} out manned."
-        if getattr(named, "file", None)
-        else ""
-    )
-    world.record(
-        Severity.ROUTINE,
-        "boat.stands",
-        f"{name} goes: she stands for all her boats in an errand. {how}".strip(),
     )
 
 
@@ -602,6 +573,13 @@ def _beyond_her_pumps(hull: Any) -> bool:
     return st is not None and getattr(st, "pumps_lost_tick", None) is not None
 
 
+def _as_the_boat(phrase: str) -> str:
+    """The words of `send the <boat> ...`, whichever of hers it names, as `send the boat ...`: which
+    boat goes is read apart (`_boat_sent_by_name`), and what she is sent for is read the same."""
+    named = r"^(send|away|man|lower) (?:the|a) .+?(?= ashore\b| to\b| with\b| for\b| in\b|$)"
+    return re.sub(named, r"\1 the boat", phrase)
+
+
 def _boat_sent_by_name(ship: Any, order: Any) -> Any:
     """The boat of hers that `send the <boat> ...` names ("send the long-boat ashore"), or None
     where the order says only "the boat"; refused in words for a boat she does not carry."""
@@ -610,7 +588,8 @@ def _boat_sent_by_name(ship: Any, order: Any) -> Any:
     from freesail.world.boats import boat_named
 
     low = " ".join(str(order.said or order.text or "").lower().split())
-    m = re.match(r"send (?:the |a )?(?P<boat>[a-z' -]+?) (?:ashore|to|with|for|in)\b", low)
+    said = r"(?:send|away|man|lower) (?:the |a )?(?P<boat>[a-z' -]+?)"
+    m = re.match(said + r"(?:$| (?:ashore|to|with|for|in)\b)", low)
     key = m.group("boat").strip() if m else ""
     if not key or key == "boat":
         return None
@@ -668,7 +647,7 @@ def execute(ship: Any, order: Order) -> Result:
             # ashore` sent the jolly boat): her record takes the boat named, for the order
             # given in this second (`Dealings.boat_spec`)
             ports.__dict__["_boat_named"] = (named.id, int(world_of(ship).clock.tick))
-        phrase = order.verb_phrase
+        phrase = _as_the_boat(order.verb_phrase)
         words = rest
         for lead in ("with the", "with", "for"):
             if phrase.endswith(" " + lead):
@@ -696,14 +675,12 @@ def execute(ship: Any, order: Order) -> Result:
                 text, data = ports.send_hands_home(target, carrying, fetching, said=said)
             else:
                 text, data = ports.send_boat_to(target, carrying, fetching, said=said)
-            _another_goes(world_of(ship), ports, phrase)
             return (
                 "evolution.started",
                 text,
                 {"verb": verb, "level": 1, "subjects": ["the boat"]} | data,
             )
         text, data = ports.send_boat(words)
-        _another_goes(world_of(ship), ports, phrase)
         return (
             "evolution.started",
             text,

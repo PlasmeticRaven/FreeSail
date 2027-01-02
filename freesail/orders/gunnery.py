@@ -30,6 +30,8 @@
     fire the poop carronades        the lower, the upper (or main) and the gun deck, the
                                     quarterdeck and the forecastle guns, the poop
     cease firing                    the firing's doctrine back to hold; the mark is kept
+    disengage                       the fire held, the marines' and the small arms' with it, and
+                                    nobody left the mark; helm, sails and guns as they stand
     strike the colours              never refused: the colours come down, the guns fall silent
                                     and she lies to; the consequence told (what follows is 74's)
 
@@ -142,6 +144,7 @@ GUNNERY_VERBS: tuple[str, ...] = (
     "fire on the roll",
     "fire",
     "cease firing",
+    "disengage",
     "strike the colours",
     "guns before sail",
     "sail before guns",
@@ -430,6 +433,8 @@ def _execute(ship: Any, order: Order) -> Result:
         return _strike(ship, battery, said)
     if verb == "cease firing":
         return _cease(ship, battery)
+    if verb == "disengage":
+        return _disengage(ship, battery, said)
     # practice and resupply: the cask over the side, and the gunner's filling, are no work
     # of the gun crews'
     if verb == "heave a cask overboard":
@@ -1480,6 +1485,41 @@ def _cease(ship: Any, battery: Battery) -> Result:
         "Cease firing: the guns are loaded and run out and no gun fires but at the word.",
         {"verb": "cease firing", "level": 1},
     )
+
+
+def _disengage(ship: Any, battery: Battery, said: str) -> Result:
+    """`disengage` (the owner, 2 January 2027: "clear whatever is engaged"): `cease firing` keeps
+    the mark, and a later "fire as they bear" went back to her. Nobody is the mark after it, no
+    side of the guns is the engaged one, and the fire is held; whether a later `engage` opens is
+    as it would have been (`held_by_order` is not touched). Her helm, her sails and her guns are
+    as they stand."""
+    from freesail.combat.action import give_up_the_mark
+
+    data: dict[str, Any] = {"verb": "disengage", "level": 1, "target": battery.target}
+    was = battery.target is not None
+    her = re.sub(r"^an? ", "the ", battery.target_words or "her")
+    if was and not names_nobody(said) and not _names_the_cask(ship, said):
+        # another ship named is not the one engaged: nothing is broken off by a mistake. The words
+        # are read and not obeyed (`given`): a friend engaged in error is the one to be let go
+        try:
+            other = _mark(ship, said, given=False)[0]
+        except OrderError:  # several, or a friend, or nobody in sight
+            other = None
+        if other != battery.target:
+            raise OrderError(f"She is engaged with {her}: say 'disengage' to leave off with her.")
+    guns, arms = give_up_the_mark(ship, battery)
+    battery.engaged = None
+    battery.single = []
+    battery.across_bows = False
+    held = " and ".join(w for w, on in (("the guns", guns), ("the small arms", arms)) if on)
+    if was:
+        then = (
+            f"{held} hold their fire, and have no mark now" if held else "the guns have no mark now"
+        )
+        text = f"Disengage from {her}: {then}."
+    else:
+        text = f"Nothing is engaged; {held} hold their fire." if held else "Nothing is engaged."
+    return "guns.disengage", text, data | {"guns": guns, "small_arms": arms}
 
 
 def _strike(ship: Any, battery: Battery, said: str) -> Result:

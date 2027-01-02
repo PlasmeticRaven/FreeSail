@@ -50903,6 +50903,55 @@ digests `8325f8d7...` and `ba062f9d...` become `908db138...` and `d3a50f6b...`, 
 **Pins that move by design:** `HEIGHTS` in `tests/test_deck_places.py`, whose old figures stand
 beside the new as `RIG`; and the schooner's in `tests/test_lookout.py`, 25 to 32 m, now 19 to 20.
 
+## Package 135, the frigate's trial, step 1: one picture's range moved (1 January 2027)
+
+**What a model is told of a ship far off, now that the frigate's shrouds are drawn.** From her
+quarterdeck the main shrouds stand before a broad slice of the horizon, and a ship a mile or more
+off can lie whole behind one of them. The telling said so, rightly of the picture ("this ship's
+own side or gear is in the way") and wrongly of a person, who moves their head. So the model's eye
+leans, 15 cm at a time and 60 at the most, to where the most of the ships in the frame stand clear
+of every rope (`leaned`, `client/painter.js`).
+
+**The pin.** "Clear by the eye" in `tests/test_picture_gl.py` stood at 2.4 miles, on the very bound
+of what the telling calls a ship and not a speck (`CLEAR_PX`, 20 pixels of her). The pixels of a
+frigate alone on the sea, 40 degrees on the bow, as the telling counts them:
+
+| Miles | 2.2 | 2.3 | 2.35 | 2.4 | 2.45 | 2.5 | 2.6 |
+|---|---|---|---|---|---|---|---|
+| Before | 28 | 21 | 22 | 21 | 21 | 20 | 18 |
+| With her shrouds, and the eye leaned | 29 | 22 | 23 | **18** | 20 | 20 | 19 |
+
+The bound lies between 2.4 and 2.6 miles in both, and a shift of the eye by a hand's breadth moves a
+ship at it by a pixel or two. The case is asked at 2.35 miles. The telling's own figures are as they
+were.
+
+## Package 135, the frigate's trial: where four small craft's jib stays land (1 January 2027)
+
+By the owner's word on the jibs (V-g81): the jib of the smack, the lugger and the two schooners
+goes out to a stay of its own at the bowsprit's end. Until then the lower mast's stays landed on
+the stem head, every one (the lead's ruling of 31 October), so that the jib lay on the forestay,
+over the fore staysail. The ruling stands for the forestay and the staysail on it, whose figures
+do not move.
+
+**The pins**, in `tests/test_view_geometry.py` (`STEM_TACKED`, and the two tests of the foremost
+lower mast's stays): the jib stay's foot, [x before her middle, height over the water] in metres,
+as drawn:
+
+| | The jib's stay, before | Now | The forestay, before and now |
+|---|---|---|---|
+| The smack | 6.15, 2.60 | 12.45, 2.22 | 6.15, 2.60 |
+| The lugger | 9.04, 2.83 | 18.04, 2.83 | 9.04, 2.83 |
+| The topsail schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+| The privateer schooner | 14.34, 2.67 | 17.72, 3.90 | 14.34, 2.67 |
+
+On five ships whose files give the jib's corners themselves, the same rule moves the jib's stay and not
+the sail, which the stay's foot now meets at its tack. No pin holds these: the foot's x before, now,
+and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13; the 64 37.17, 44.14,
+44.13; the 74 38.83, 46.05, 46.17; the three-decker 45.65, 53.95, 53.95.
+
+It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
+one stay is held by `tests/test_rigging.py`.
+
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 
@@ -51037,3 +51086,124 @@ taken before that hair, and most of their ten refused are likely the same.
 The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
 was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
 these trials. An anchor ready, or a sail, is the captain's part, and the primer says so.
+
+## Package 90, step A7: a ship's own sweeps (1 January 2027)
+
+No equation is changed and no figure of a ship's file. A sweep is an oar of `physics/oars.py` with the
+pull and the power of its `men_each` men; the xebec's sixteen of three are her file's since her builder.
+
+**What the xebec makes** (flat calm, sails in, the men not relieved): 2.34 knots after ten minutes,
+2.09 at one hour, 1.87 at two, 1.71 at three, 1.58 at four. Truth 7-1188 holds it as a band, two to
+three knots after twenty minutes and under 0.95 of that before noon.
+
+**The figures judged, and why:**
+
+| Where | Figure | Reason |
+|---|---|---|
+| `sweep_scripts.OUTRUN_KN` | 4.5 kn | the best-manned galley's league and a half in the first hour (Forfait 1788 p. 126): with more way than that on her, sweeps are no help |
+| `sweep_scripts.TOO_MUCH_WIND_KN` | 17 kn | a fresh breeze: the sea is too broken to keep them in the water; the period's accounts have them in calms and light airs |
+| `sweep_scripts.LIGHT_AIR_KN`, `ships.SWEEPING_WIND_KN` | 3 kn | Beaufort's light air, at the most: the wind a captain gets them out in, and a course is steered whatever the wind |
+| `ships.SWEEPING_HOURS` | 2 h | a far ship's men are relieved every four hours; the middle of it |
+| `out_sweeps.yaml`, `in_sweeps.yaml` | 180 s, 90 s | cast loose, run out and manned; laid in and lashed |
+| `sweep_scripts.STATIONS` | marines, waisters, afterguard, forecastle | the soldiers first (the xebec's design §6), the men who know the ropes last |
+
+**The pins moved, old beside new:**
+
+| Test | Old | New | Why |
+|---|---|---|---|
+| `test_sweeps.py`, each form of the two orders | refused: "Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes." | carried out | they are worked now |
+| `test_sweeps.py`, the xebec among the committed ships | the same refusal | the sweeps got out | the same |
+| `test_agents.py`, the library's evolutions | 116 | 118 | `out_sweeps.yaml`, `in_sweeps.yaml` |
+| `test_held_work.py`, `SHIP_WORK_FILES` | 27 | 29 | the same two works |
+| `test_sweeps.py`, the ten other ships that list sweeps (V-g72) | "She carries no sweeps." | seven get them out; the lugger, the topsail schooner and the frigate "carries no sweeps as she is now fitted" | their files list them now |
+| `test_probes_90.py`, the files that carry the `sweeps` key | the xebec's alone | eleven | the same |
+| `test_harbour.py`, the cutter's fits offered | `carronades`, `long guns` | those two, each `, without sweeps`, and `unarmed, with sweeps` | the choice is made where a fit is |
+| `test_ships_in_sight.py`, the fields served of another ship | none of sweeps | `sweeps.number`, `.out`, `.manned`, `.stroke`, while they are out | an eye sees them out |
+| `test_hull_brig.py`, the brig against git | no sweeps in her file | 16, and 16 on her fit | her file lists them |
+| `test_hull_cutter.py`, the same | none | 8, and 8 on both armed fits | the same |
+| `test_hull_frigate.py`, the same | none | 20, and none on her fit | the same; hers are by choice |
+| `test_bill_marines_and_flag.py`, the fits that ship sweeps | the xebec's five | and those of eight more files | the same |
+| `test_diana.py`, every evolution against her watches | 116: 88 numbered and manned whole, 28 all hands | 118: 90 and 28 | the two works |
+| `test_hands.py`, the evolutions that want no hands of the bill | 3 | and `in_sweeps` | the men at them lay them in |
+| `test_hands.py`, `test_settee.py`, all hands called until manned | `send_boat` | and `out_sweeps` | a watch is too few for 48 men |
+| `test_hands.py`, work that wants more than the schooner's watch | `back_anchor`, `cat_and_fish_anchor` | and `out_sweeps` | 48 by the file; the ship's own number when ordered |
+| `test_older_checkpoints.py`, what the load says of a kept save | no line of sweeps | the cutter's and the brig's are given theirs, and told of it | `core/gained.py` |
+| `test_checkpoint.py`, the lines said of a playtest save opened | 4 | 5 | the same |
+| `test_polacre.py`, every evolution against her watches: the trader's watch of six | 116: 60 manned whole, 28 short, 28 all hands | 118: 61, 29 and 28 | the two works: none wanted to lay them in, and 48 by the file to get them out |
+| `test_polacre.py`, the same, the polacre of war's watch of 31 | 88, none short, 28 | 89, 1 short, 28 | the same; her own twelve sweeps want 36 |
+
+**The ten ships' counts and men** (`tools/gen_ships.py`, `SWEEPS`) each have their source in the tool's
+table and above the section in their files; the men to a sweep are a judgement in every row, the
+period's running from one to five. With five men to each of her sixteen, the brig makes 2.99 knots
+fresh by the law as it stands, beside Smyth's "Brigs of 386 tons have been swept at 3 knots or more"
+(*The Sailor's Word-Book*, 1867, SWEEPS); no figure was tuned to it.
+
+### The readers' four musts on step A7 (1 January 2027)
+
+No figure of the sweeps is changed, and no pin. Old is `d2733a6c5`.
+
+**A course in a calm at her sweeps.** No wind, its last air from 225 degrees; the brig and the xebec,
+heads 0, 120, 225 and 300, courses 185, 200, 255 and 270; off her course by more than six degrees
+after forty minutes.
+
+| The two orders | Old | New |
+|---|---|---|
+| `sweep her`, then the course at once | 10 of 32 | 0 of 32 |
+| the course, then `sweep her` at once | 10 of 32 | 0 of 32 |
+| the course, and `sweep her` a minute after | 10 of 32 | 0 of 32 |
+| `sweep her`, and the course when they pull | 0 of 32 | 0 of 32 |
+
+**The brig off the Manacles** (50.03 N, 5.05 W, two in the morning, no wind): left alone, aground in an
+hour and a half here; with `sweep her` and `steer 150`, in either order, she is a mile and three
+quarters to the southward in an hour, and eight miles clear at six o'clock.
+
+**A privateer xebec three miles to the east of a becalmed merchant brig,** the last air from 225:
+
+| Minutes | Old: how far off | Her head | New: how far off | Her head |
+|---|---|---|---|---|
+| 45 | 1.57 miles | 292 | 1.55 | 277 |
+| 60 | 1.07 | 292 | 1.04 | 280 |
+| 90 | 0.35 | 243 | 0.05 | 292 |
+| 105 | 0.14 | 284 | alongside | |
+
+**Judged:** under one knot of wind (Beaufort's calm) there is nothing to be full and by of, and with no
+course given her she is steadied as her head lies; the men lie on the sweeps from 17 knots of wind, the
+figure at which they were refused already.
+
+### Her way taken off her at her sweeps (step A7's second successor, 1 January 2027)
+
+Old is `84c51b0cc`. One figure is new, `stem_tide_calm_kn` in `data/evolutions/come_to_anchor.yaml`,
+0.2 knots (judgement): a ship pulled in by her sweeps in a light air, three knots at the most, is
+brought to head a stream over that. One without sweeps heads it over 1.5 knots, as before.
+
+Twelve captains on the last legs into Falmouth on the flood, the wind 2.5 knots from four quarters,
+brig, xebec and cutter, on the join with Falmouth's way in (`9e21b90df`) and the sailing fixes
+(`ddc4675d6`), neither of them in this line; the minutes from the order to anchor to the letting go:
+
+| Her helm | Let go | Minutes | Ashore |
+|---|---|---|---|
+| old: after the sails are shortened, for the wind, the sweeps pulling | 10 | 5 to 12 | 1 |
+| at the order, for the wind, the pilot kept silent for the trial | 9 | 4 to 12 | 3 |
+| at the order, for the stream, the pilot's courses taken | 11 | 4 to 11 | 0 |
+| at the order, for the stream, her helm held whatever he gives her (kept) | 12 | 4 to 5 | 0 |
+
+The brig in open water off Falmouth, heading the stream with the wind aft: 9.4 minutes with her
+spanker kept, 7.8 with it brailed up with the rest.
+
+Two tests of step A7's own are changed, and no other pin: the scene of a captain's ship anchored from
+her sweeps has the men lying on them, where they pulled; and a player at anchor is refused `give way`,
+where the deck was told once that they pulled her round.
+
+**With the far ships' rows in light airs (carried fault 578) one scene waits longer, and nothing it
+holds is changed.** The brig into Falmouth, the wind west at 2.5 knots: the pilot's cutter reached her
+at the pace a far ship had in a light air, which was too fast.
+
+| | Without 578 | With it |
+|---|---|---|
+| The pilot aboard | 31 minutes | 51 |
+| Given her to take in | 39 | 103 |
+| She is told to anchor | 132 | 198 |
+| And lets go | 136 | 202 |
+
+`test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
+150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.

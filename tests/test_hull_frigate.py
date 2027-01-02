@@ -35,6 +35,7 @@ from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import half_breadth_at_sill, interp, rail_at, sill_at
 from tests.test_boat_files import boats_files_taken_out
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -507,11 +508,14 @@ def without_the_drawing(doc):
     """Her document with what her lines may touch taken out: the profile, and each gun's `deck`
     and `height_m`. Each height is read by nothing in the engine (Build-Ships.md §5.3), so every
     key the physics, the gunnery or the crew reads remains, calibres and numbers and places. And
-    a lower mast's `top` (package 135), read by the views and the eye in it alone; and the colour of
-    a set of guns' carriages (the owner's V-g80), read by the views alone."""
+    a lower mast's `top` and `channel` and her `bulkheads_m` (package 135), read by the views and
+    the eye in them alone; and the colour of a set of guns' carriages (the owner's V-g80), read by
+    the views alone."""
     doc["hull"].pop("profile", None)
+    doc["hull"].pop("bulkheads_m", None)  # her walls, drawn only (package 135)
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
+        mast.pop("channel", None)
     for fit in doc["armament"]["fits"].values():
         fit.pop("carriages", None)
         for gun in fit["guns"]:
@@ -562,6 +566,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(spec):
     for sid in ITEM_37:
         spars_new[sid]["rating_kn"] = spars_old[sid]["rating_kn"]
     assert boats_files_taken_out(old, new) == ["barge", "pinnace", "second_cutter", "jolly_boat"]
+    # Package 90, step A7, old beside new: twenty sweeps she may ship and by her fit does not
+    assert sweeps_taken_out(new) == (20, {})
     assert without_the_drawing(new) == without_the_drawing(old)
 
 

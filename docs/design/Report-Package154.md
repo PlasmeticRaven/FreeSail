@@ -564,3 +564,26 @@ At anchor in Carrick Road in a fog of a cable, a French brig-sloop engaged at a 
 ## 4. Runs
 
 Python 3.11, the slow ones in: a ship hidden and not told of, each ship's own sky, sight, both fights, the captains by the rules and away from their ships, boarding, the prizes, the director, the signals, the lookout, ships in sight, a sail by her name and her keys, the squadrons, the boats, the ground and the tow, the hails, the facade's readers, friend and foe, the hulls, the dumb show, package 148's seats, the primer, one water, the lead's guards, the twelve pinned days, truth 77 and truth 7-149: **2847 passed, none failed.** No pin is moved. Two tests added while it ran (the boat sent to a ship shut in, and our prize hailed) were run by themselves, and passed. Not run: the whole suite, Windows, and any test in a browser.
+
+---
+
+# The bundle's join with the trunk at its twenty-third merge
+
+The bundle's successor (`63d103f94`, with the view's mend and the moved scene above it) and the trunk, with the view's reader's last must mended.
+
+## 1. What met
+
+- **In lines,** one place: `combat/action.py`, `_watch_changed_hands`, and the trunk's `give_up_the_mark`, which `disengage` shares. The trunk's function is kept. What the mark was called is taken before it, for the line that tells of it, and nothing is told of a ship nobody here sees.
+- **In behaviour:** `disengage from` a mark that is out of sight, by her kind or her name, is answered "She is engaged with the merchant brig: say 'disengage' to leave off with her." The bare word leaves off with her. Left as it is.
+
+## 2. One rule for a ship only heard, or seen by her light alone
+
+No range at all, and no quarter, in `the enemy` and `the range`; not the ear's guess, said to be one. The lookout gives no distance of a drum or of a light, and the light is not known for hers, so a figure beside them would be the truth's. That she has struck is told of a ship herself in sight. (Section 1 of the successor.)
+
+## 3. One assertion moved, old beside new
+
+`tests/test_crews.py`, a station by kind: a French lugger thirty-five miles off, whom nobody aboard has seen or heard of. `keep station two cables astern of the Belle`, by her true name: old, the order was taken and the ship steered for her; new, it is refused as a name that is no ship's (the successor's section 1, by a name nobody has learnt). By her kind she was refused already, and is still.
+
+## 4. Runs
+
+Python 3.11, the slow ones in, on this join's code: the files of the successor's run, with the observer, the company moved, truth 7-320, the captains, the crews, between hulls, the hail from afar, the boat of a ship that is gone, `disengage` and the far fight's last list: **3156 passed, none failed.** Of these 1,015 passed on a scratch join whose code is this one's to the letter, and were not run twice. No pinned day is moved. Player B's scene in the fog, played with its save, as on the successor. Not run: the whole suite, Windows, and any test in a browser.

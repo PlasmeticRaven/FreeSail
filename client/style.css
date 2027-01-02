@@ -260,6 +260,21 @@ main {
 .ship-view .top { stroke-width: 0.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .top.platform { fill: var(--deck); stroke: var(--deck); }
 .ship-view .top.rim { fill: var(--spar); stroke: var(--spar); }
+/* package 135, the frigate's trial: her standing rigging and her tops, in the WebGL view alone */
+.ship-view .rigging.channel { fill: var(--wale); }
+.ship-view .rigging.timber { fill: var(--spar); }
+.ship-view .rigging.boards { fill: var(--deck); }
+.ship-view .rigging.apron { fill: #4a3a2c; }
+.ship-view .rigging.coat { fill: #2c2620; }
+.ship-view .rigging.reveal { fill: #7a5a3c; }
+.ship-view .rigging.frame { fill: #6b4f35; }
+.ship-view .rigging.deckhead { fill: #cdbf9f; }
+.ship-view .rigging.beam { fill: #b9a987; }
+.ship-view .rigging.wall { fill: #c9b892; }
+.ship-view .rigging.deadeye { fill: var(--hull-far); }
+.ship-view .rigging.standing, .ship-view .rigging.ratline { stroke: #26211b; }
+.ship-view .rigging.iron { stroke: #1b1917; }
+.ship-view .rigging.lanyard { stroke: #6f6350; }
 .ship-view .flag { stroke: var(--rope); stroke-width: 0.4px; vector-effect: non-scaling-stroke; }
 .ship-view .flag.colour-red { fill: var(--flag-red); }
 .ship-view .flag.colour-white { fill: var(--flag-white); }

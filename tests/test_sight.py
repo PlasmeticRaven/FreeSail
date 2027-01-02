@@ -606,7 +606,7 @@ def test_a_boat_pulls_for_where_her_ship_was_last_seen_and_not_for_the_truth(mon
     oars, ship = oars_of(w.own.ship), w.hulls[oars_of(w.own.ship).pulling_for["hull"]]
     assert oars.pulling_for["in_sight"]
     answer = {"is": lost}
-    monkeypatch.setattr(S.Vessels, "look_for", lambda *a: answer["is"])
+    monkeypatch.setattr(S.Vessels, "look_for", lambda *a, **k: answer["is"])
     w.run(60)
     last = Position(*oars.pulling_for["last_seen"])
     assert not oars.pulling_for["in_sight"]
@@ -871,7 +871,7 @@ def test_her_topsails_over_the_land_are_said_and_nothing_of_her_deck(monkeypatch
     c = _Scene()
     c.minutes(OFF_THE_POINT, 2)
     c.said()
-    monkeypatch.setattr(S.Vessels, "look_for", lambda *a: sight.TOPSAILS)
+    monkeypatch.setattr(S.Vessels, "look_for", lambda *a, **k: sight.TOPSAILS)
     glassed = []
     monkeypatch.setattr(type(c.look), "_glass_line", lambda *a: glassed.append(1))
     monkeypatch.setattr(type(c.look), "_making_ready", lambda *a: glassed.append(1) or [])
