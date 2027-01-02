@@ -13,9 +13,8 @@
  * - `within(rooms)`: the rooms themselves, made when first looked into: {faces, each of its corners
  *   with the day's light and the lamp's that reach it (`light`: [day, lamp, 1 on the lamp itself and -1
  *   close under the deck over]), lamp (where it hangs)}.
- * - `sees(rooms, eye, px)`: how far they are drawn for an eye (in her own axes), 1 whole to 0 not at
- *   all: in them, or outside where her windows are large enough in the picture to be looked into;
- *   `start(rooms)`, `walk(rooms, at, dx, dy)`: where a person stands in them at first,
+ * - `sees(rooms, eye)`: whether an eye (in her own axes) sees into them: in them, or outside on the
+ *   side a window looks to; `start(rooms)`, `walk(rooms, at, dx, dy)`: where a person stands in them at first,
  *   and where a step takes them, past no wall and through no table.
  *
  * The day's light is reckoned once, for every corner: from each window and open port by how much of
@@ -47,10 +46,8 @@
   var TUBE_IN_M = 0.03, TUBE_BY = 0.12;
   // the longest piece the light is reckoned over
   var PIECE_M = 0.4;
-  // how many pixels high a window is from without when the rooms behind it are drawn whole, and when
-  // they are let go (judgement: of so small a thing nobody can tell); and how far abaft or outside of
-  // her windows the eye is when it looks in by them
-  var SEEN_PX = 3, GONE_PX = 1.5, OUT_M = 0.1;
+  // how far abaft or outside of her windows the eye is when it looks in by them
+  var OUT_M = 0.1;
   // what a room gives back of its own light, by the room: the cabin, a gallery, the rooms before it
   var BACK = { cabin: 0.46, gallery: 0.5, fore: 0.26 };
   // the lamp: lit by night, the height it hangs at, and the distance at which its light is halved
@@ -681,20 +678,13 @@
     return at[0] < rooms.shape.wall ? "in her great cabin" : at[1] < rooms.shape.partition ? "in her coach" : "in her captain's bed place";
   }
 
-  /** How far the rooms are drawn for an eye at `eye`, from 1, whole, to 0, not at all (their windows
-   *  then shut and dark): whole from within, and from without, on the side a window looks to, at any
-   *  range where a window is more than SEEN_PX high, `px` being the pixels that a metre a metre off
-   *  takes; below that the dark glass takes over by degrees, and has the whole where a window's height
-   *  is GONE_PX. Turning about her at one range never turns them out. */
-  function sees(rooms, eye, px) {
-    if (holds(rooms, eye)) return 1;
-    var S = rooms.shape, G = S.gallery, light = S.sternLights[0];
-    if (rooms.cleared && eye[0] > S.fore - 0.1 && eye[0] < 2 && eye[2] > S.deck(eye[0]) && eye[2] < S.head(Math.min(eye[0], -3)) + 0.3) return 1;
-    var off = Infinity, near = function (p) { var d = sub(eye, p); off = Math.min(off, Math.sqrt(dot(d, d))); };
-    if (eye[0] < S.stern(3.3) - OUT_M) near([S.stern(3.6), 0, 3.6]);
-    if (Math.abs(eye[1]) > G.out + OUT_M) near([-22.3, eye[1] > 0 ? G.out : -G.out, 3.5]);
-    var high = ((light[3] - light[2]) * (px || Infinity)) / off, k = Math.min(1, Math.max(0, (high - GONE_PX) / (SEEN_PX - GONE_PX)));
-    return off === Infinity ? 0 : k * k * (3 - 2 * k);
+  /** Whether the eye at `eye` sees into them: from within, or from without on the side a window looks
+   *  to, at whatever range (the owner's V-g93: nothing seen goes out). */
+  function sees(rooms, eye) {
+    if (holds(rooms, eye)) return true;
+    var S = rooms.shape, G = S.gallery;
+    if (rooms.cleared && eye[0] > S.fore - 0.1 && eye[0] < 2 && eye[2] > S.deck(eye[0]) && eye[2] < S.head(Math.min(eye[0], -3)) + 0.3) return true;
+    return eye[0] < S.stern(3.3) - OUT_M || Math.abs(eye[1]) > G.out + OUT_M;
   }
 
   /** Where a person's glass is put to look from `eye` along `way` (a unit vector, her axes): to the

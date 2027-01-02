@@ -228,10 +228,10 @@ def test_they_are_drawn_for_an_eye_that_sees_into_them_and_no_other(tmp_path):
     astern: [-40, 3, 4], abeam: [-22, 20, 5], far: [-100, 0, 4], speck: [-500, 0, 4],
     quarterdeck: [-12, 0, 5.6], gun_deck: [-8, 0, 3.2], forecastle: [14, 0, 5.3],
     ahead: [60, 0, 5]};
-  const out = {}; Object.keys(eyes).forEach(k => out[k] = Q.sees(R, eyes[k], 500) > 0); return out;
+  const out = {}; Object.keys(eyes).forEach(k => out[k] = Q.sees(R, eyes[k])); return out;
 """
     seen = {k for k, v in _rooms(tmp_path, body).items() if v}
-    assert seen == {"cabin", "gallery", "coach", "astern", "abeam", "far"}
+    assert seen == {"cabin", "gallery", "coach", "astern", "abeam", "far", "speck"}
     down = {k for k, v in _rooms(tmp_path, body, cleared=True).items() if v}
     assert down == seen | {"gun_deck"}, "her bulkheads down, the cabin is seen from the gun deck"
 
@@ -521,7 +521,7 @@ def test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from(ring)
     within = {"", "her stern"} | ring.within
     seen: dict[str, int] = {}
     for got in ring(views):
-        assert got["rooms"] == 1 and got["none"] == 0, got["name"]
+        assert got["rooms"] and not got["none"], got["name"]
         clear = [i for i, w in enumerate(got["words"]) if w in within and w not in ring.always]
         if len(clear) < 3 or got["name"][1] > 100:
             continue  # something of hers stands before it, or its edges are all there is of it
@@ -544,22 +544,22 @@ def test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_i
         assert apart <= 12, (got["name"], got["open"], got["shut"], got["words"])
 
 
-def test_the_rooms_go_by_degrees_and_only_where_a_window_is_a_speck(tmp_path):
-    """Turning about her at one range never turns them out; drawing off, they go between three
-    pixels of a window's height and one and a half, and not at one stroke."""
+@needs_node
+def test_nothing_of_the_rooms_goes_out_with_range_or_bearing(tmp_path):
+    """The owner (V-g93, and after it: "could we try not culling the cabin anywhere in visual
+    range"): from abaft her stern or outside her galleries, all round and at whatever range, they
+    are seen into; from ahead within her breadth there is no window to see by."""
     got = _rooms(
         tmp_path,
         """
-  const px = 566, at = (r, deg) => Q.sees(R, [-22.3 + r * Math.cos(deg * Math.PI / 180),
-    r * Math.sin(deg * Math.PI / 180), 12], px);
-  const round = r => [...Array(31).keys()].map(i => at(r, 30 + 5 * i));
-  return {usual: round(82), far: round(170), off: [170, 200, 240, 280, 320, 360, 400].map(r =>
-    at(r, 86)), glass: Q.sees(R, [-22, 2000, 5], 9000)};
+  const at = (r, deg) => Q.sees(R, [r * Math.cos(deg * Math.PI / 180),
+    r * Math.sin(deg * Math.PI / 180), 12]);
+  const ring = r => [...Array(34).keys()].map(i => at(r, 15 + 10 * i));
+  return {round: [30, 82, 117, 460, 3000].map(ring),
+    ahead: at(60, 0)};
 """,
     )
-    assert set(got["usual"]) == set(got["far"]) == {1} and got["glass"] == 1
-    assert got["off"][0] == 1 and got["off"][-1] == 0 and got["off"] == sorted(got["off"])[::-1]
-    assert sum(0 < v < 1 for v in got["off"]) >= 3
+    assert all(all(ring) for ring in got["round"]) and not got["ahead"]
 
 
 def test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing(look):
