@@ -2315,7 +2315,7 @@
   var ROAD_FS = [
     "#version 300 es",
     HER_WAVE,
-    "in vec2 vSQ; in vec3 vVA; uniform vec2 uEnd;",
+    "in vec2 vSQ; in vec3 vVA; uniform vec2 uEnd; uniform float uWindMs;",
     // one arm of a wake at `x` metres astern of what raised it, `q` from the road: the crests at its
     // edge, which lie at 54.7 degrees to the road and stand still to her, the wave there two thirds
     // of the one that keeps pace with her
@@ -2326,8 +2326,15 @@
     "  float hb = bowOf(vVA.x); float lean = 1.0 + uHull.w * sign(vSQ.y); float old = exp(-max(vVA.y, 0.0) / 50.0);",
     "  float xb = vSQ.x + uHull.x; float xs = vSQ.x + uHull.y;",
     "  float h = arm(xb, q, hb * lean, k0, lam) + arm(xs, q, 0.6 * hb, k0, lam);",
-    // the waves that follow her square across the road, between the arms
-    "  if (xs > 0.0) h += 0.3 * hb * pow(1.0 + xs / lam, -0.6) * (1.0 - exp(-xs / 4.0)) * cos(k0 * xs) * (1.0 - smoothstep(0.6, 1.0, q / (uHull.z + " + ARM.toFixed(5) + " * xs)));",
+    // the waves that follow her square across the road, between the arms. They go at her own way, and
+    // so stand still to her; but the water goes aft through them, and what breaks them into lengths and
+    // makes them swell and sink lies in the water, by the metres she had run there, as the foam does
+    // (the owner's V-g94). Five or six are told and no more; in a calm they are long and smooth, and
+    // the wind's own sea goes over them, half of them lost to a fresh breeze and nearly all to a gale
+    // (judgement, all of it)
+    "  if (xs > 0.0) { float p = 0.62 * cells(vec2(vVA.z / 16.0, vSQ.y / 9.0 + 700.0), 32) + 0.38 * cells(vec2(vVA.z / 8.0, vSQ.y / 4.0 + 900.0), 64);",
+    "    float lengths = mix(0.55 + 0.45 * p, 1.5 * smoothstep(0.32, 0.72, p), smoothstep(1.0, 5.0, uWindMs)); float lost = 1.0 / (1.0 + uWindMs * uWindMs / 30.0);",
+    "    h += 0.3 * hb * lost * lengths * pow(1.0 + xs / lam, -0.6) * (1.0 - smoothstep(3.0, 7.0, xs / lam)) * (1.0 - exp(-xs / 4.0)) * cos(k0 * xs) * (1.0 - smoothstep(0.6, 1.0, q / (uHull.z + " + ARM.toFixed(5) + " * xs))); }",
     // the first crests of her bow's arm break, and no others
     "  float e = (q - " + ARM.toFixed(5) + " * xb - 0.3) / (0.5 + 0.1 * lam); float young = xb > 0.0 ? exp(-e * e) * exp(-xb / (0.45 * lam + 5.0)) * smoothstep(0.3 * lam, lam, xb) : 0.0;",
     "  float crest = 1.25 * foamy(vVA.x) * lean * young * smoothstep(0.1, 0.9, cos(1.5 * k0 * (0.57735 * q - 0.8165 * xb)));",
@@ -3996,7 +4003,10 @@
         gl.uniform1f(gl.getUniformLocation(q[0], "uTexel"), 1 / (m.box[2] * m.px[0]));
         gl.uniform2f(gl.getUniformLocation(q[0], "uBow"), w.v > 1e-3 ? w.share : 0, w.most);
         // the road's last sixty metres, or half of what there is of it astern of her
-        if (q[0] === c.road) gl.uniform2f(gl.getUniformLocation(q[0], "uEnd"), w.end - Math.min(60, 0.5 * (w.end + line.aft)), w.end);
+        if (q[0] === c.road) {
+          gl.uniform2f(gl.getUniformLocation(q[0], "uEnd"), w.end - Math.min(60, 0.5 * (w.end + line.aft)), w.end);
+          gl.uniform1f(gl.getUniformLocation(q[0], "uWindMs"), w.wind);
+        }
         if (q[0] === c.side) {
           gl.uniform4f(gl.getUniformLocation(q[0], "uHull"), line.fore, -line.aft, line.half, w.lean);
           gl.uniform1fv(gl.getUniformLocation(q[0], "uHb"), w.breadths);
@@ -5298,6 +5308,19 @@
     return t;
   }
 
+  /** The hook a test reads the water by: the map of it about her and astern in the last draw on
+   *  `canvas`: {width, height, box ([x, y, 1 / length, 1 / breadth], her axes), data (four to a texel:
+   *  how high her waves raise it there in metres, the foam, and the slick)}; null with none drawn. */
+  function waterMap(canvas) {
+    var c = canvas.__shipgl;
+    if (!c || c.lost || !c.water || !c.water.far.box) return null;
+    var gl = c.gl, m = c.water.far, data = new Float32Array(4 * m.px[0] * m.px[1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, m.fbo);
+    gl.readPixels(0, 0, m.px[0], m.px[1], gl.RGBA, gl.FLOAT, data);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { width: m.px[0], height: m.px[1], box: m.box, data: data };
+  }
+
   /** What draws on `canvas`, in one word and with no name: "card", or "software" where the browser
    *  has none to draw by; "" before the first draw. */
   function drawnBy(canvas) {
@@ -5370,6 +5393,7 @@
     pressedOf: pressedOf,
     figureAt: figureAt,
     drawnBy: drawnBy,
+    waterMap: waterMap,
     passes: passes,
     wordsOf: wordsOf,
     boundsOf: boundsOf,

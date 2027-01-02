@@ -90,6 +90,12 @@ def has_rooms(ship: Any) -> bool:
     return getattr(hull, "cabin_m", None) is not None
 
 
+def bulkheads_down(ship: Any) -> bool:
+    """Whether the bulkheads of her captain's rooms are down, as `clear for action` takes them down
+    (`evolutions.action_scripts`, which says so of her whole clearing at once)."""
+    return bool((getattr(ship, "extra", None) or {}).get("cleared"))
+
+
 def seen_from(world: Any, stand: Stand) -> bool:
     """Whether the page has a view from `stand`: on deck or aloft, or in rooms of hers drawn."""
     return stand.place in EYES or (stand.place in ROOMS and has_rooms(world.ship))
@@ -105,8 +111,8 @@ def at_the_page(world: Any) -> dict[str, Any] | None:
         return out
     if out is None and stand is not None and stand.place in ROOMS:
         out = {"place": ROOMS[stand.place]}
-    if out is not None and (getattr(world.ship, "extra", None) or {}).get("cleared"):
-        out["cleared"] = True  # as `clear for action` leaves her (`evolutions.action_scripts`)
+    if out is not None and bulkheads_down(world.ship):
+        out["cleared"] = True
     return out
 
 

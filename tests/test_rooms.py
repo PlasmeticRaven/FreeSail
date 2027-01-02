@@ -266,9 +266,9 @@ def test_the_page_is_told_of_the_cabin_and_a_models_picture_is_not():
 @needs_node
 def test_cleared_for_action_by_the_order_her_bulkheads_are_down_in_the_page(tmp_path):
     """Through the game: `clear for action` is given and worked, and what the page is served says
-    so, on the quarterdeck and in the cabin; drawn from that, the rooms have no wall, no door, no table
-    and no cot. Before it there are all of them. (The page was first told by a field of her guns'
-    that nothing in the game sets, and she stood as in peace.)"""
+    so, on the quarterdeck and in the cabin; drawn from that, the rooms have no wall, no door, no
+    table and no cot. Before it there are all of them. (The page was first told by a field of her
+    guns' that nothing in the game sets, and she stood as in peace.)"""
     from own_page import PageClient
     from test_crews import world_at
 

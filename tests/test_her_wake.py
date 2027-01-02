@@ -18,6 +18,7 @@ docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass
 
 from __future__ import annotations
 
+import base64
 import math
 import pickletools
 from collections import Counter
@@ -347,7 +348,7 @@ def test_nothing_of_her_place_is_asked_for_or_told(tmp_path):
         graph=data["graph"],
     )
     assert got[0] == got[1]
-    known = "key road end line breadths heading at v bow share most wave lean wet"
+    known = "key road end line breadths heading at v bow share most wave wind lean wet"
     assert set(got[0]) == set(known.split())
     assert got[0]["at"] == [3, 4], "metres from where the game began to keep her road"
 
@@ -478,6 +479,75 @@ def test_the_foam_lies_along_the_way_she_came_and_goes_no_farther_than_it_is_kno
     assert straight[0] > 400 and straight[1] == 0, white
     assert round_[0] == 0 and round_[1] > 400, white
     assert unknown[2] < 10, white
+
+
+MAP = """(a) => {
+  const P = Projection, G = ShipGL, cv = Object.assign(document.createElement('canvas'),
+    {width: 64, height: 40});
+  document.body.appendChild(cv);
+  const s = Inside.opened(a.graph, P.buildSkeleton(a.graph, a.snap)), mesh = G.meshOf(s, {});
+  const v = a.v, came = [...Array(68).keys()].map(i => 5 * i).map(d => [d / v, -d, 0, v]);
+  const packed = (f) => { const b = new Uint8Array(f.buffer); let s = '';
+    for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+    return btoa(s); };
+  return a.shots.map(([t, wind]) => {
+    const snap = {tick: t, wind: {mean_speed: wind}, ship: {heading: 0, heel: 0,
+      speed_through_water: v, leeway: 0}, wake: {run: (v * t) % 512, at: [(v * t) % 64, 0],
+      road: came}};
+    G.render(cv, s, 0, 0, {mesh, deck: {at: [-30, 0, 12], turn: Math.PI, rise: 0, glass: 0},
+      water: Water.about(a.graph, snap, t, null), light: a.sun, shadow: false, wind: 4,
+      haze: 30000});
+    const m = G.waterMap(cv), line = Water.lineOf(a.graph.hull);
+    return {w: m.width, h: m.height, box: m.box, data: packed(m.data), aft: line.aft,
+      half: line.half}; });
+}"""
+
+
+def test_the_waves_that_follow_her_stand_and_the_water_goes_through_them(water_page):
+    """The owner (V-g94): "totally static ... surely they should be rippling or moving somehow?"
+    Steady at ten knots: along the middle of her road the crests that follow her stay where they
+    are to her, a wave's length apart, and how high each is at a place fixed to her changes from
+    second to second, as the water goes aft through it. Five or six are told, and then no more; the
+    wind's sea goes over them, in a gale nearly all. Her bow's and her stern's arms, the foam and
+    the slick have nothing of this in them: they are the same to the last figure."""
+    from test_ship_gl import DAY_SUN
+
+    v = 10 * 0.5144
+    shots = [[50, 5.0], [51, 5.0], [53, 5.0], [56, 5.0], [50, 0.0], [50, 15.0], [50, 1e6]]
+    data = _guns(_sails_set(FRIGATE, False), "secured")
+    got = water_page.evaluate(MAP, {**data, "sun": DAY_SUN, "v": v, "shots": shots})
+    maps = [
+        np.frombuffer(base64.b64decode(m["data"]), np.float32).reshape(m["h"], m["w"], 4)
+        for m in got
+    ]
+    x = got[0]["box"][0] + (np.arange(got[0]["w"]) + 0.5) / got[0]["w"] / got[0]["box"][2]
+    y = got[0]["box"][1] + (np.arange(got[0]["h"]) + 0.5) / got[0]["h"] / got[0]["box"][3]
+    k0, astern = 9.81 / v**2, got[0]["aft"] - x  # metres abaft her counter
+    lam = 2 * math.pi / k0
+    none = maps[6][..., 0]  # with a wind that leaves none of them
+    square = [m[..., 0] - none for m in maps]
+    middle = np.abs(y).argmin()
+
+    def told(h: np.ndarray, n: int) -> tuple[float, float]:
+        """The `n`th wave astern along the middle: how high, and how far off its place."""
+        here = np.abs(astern - n * lam) < lam / 2
+        c, s = (float(np.mean(h[middle, here] * f(k0 * astern[here]))) for f in (np.cos, np.sin))
+        return 2 * math.hypot(c, s), math.atan2(s, c) / k0
+
+    for n in (2, 3, 4):
+        highs, off = zip(*(told(h, n) for h in square[:4]), strict=True)
+        assert max(highs) > 0.02 and max(highs) - min(highs) > 0.25 * max(highs), (n, highs)
+        crests = [o for o, high in zip(off, highs, strict=True) if high > 0.3 * max(highs)]
+        assert max(map(abs, crests)) < 0.12 * lam, (n, off)
+    first, far = told(square[0], 2)[0], np.abs(square[0][:, astern > 7.5 * lam]).max()
+    assert far < 0.02 * max(first, 0.02), "no ladder to the horizon"
+    most = [float(h.std()) for h in (square[4], square[0], square[5])]
+    assert most[0] > 1.3 * most[1] > 1.3 * 2.0 * most[2] > 0, (most, "calm, a breeze, a gale")
+    # and nothing else is touched
+    for m in maps[4:]:
+        assert np.array_equal(m[..., 1:3], maps[0][..., 1:3]), "the foam and the slick"
+    beyond = np.abs(y)[:, None] > got[0]["half"] + 0.36 * np.maximum(astern, 0)[None, :] + 0.3
+    assert np.abs(square[4][beyond]).max() < 1e-6 and np.abs(none[beyond]).max() > 0.05, "the arms"
 
 
 def test_her_bow_wave_and_her_wet_side(water_page):
