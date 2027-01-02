@@ -574,9 +574,16 @@ def test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_i
     for x, side in ((-14.0, 5.15), (-17.5, 4.75)):
         views += _ring(f"a port at {x}", [x, side, 5.35], -90.0, (3.0,), 0.35)
         views += _ring(f"a port at {x}", [x, side, 5.35], 90.0, (18.0,), 0.35)
+    looked = 0
     for got in ring(views, bare=True):
-        apart = np.abs(np.subtract(got["open"], got["shut"])).max()
+        # what is in the port: her rails are drawn with her galleries, and so not aboard the one
+        # with no rooms, and her planking beside it has their shadow
+        off = np.abs(np.subtract(got["open"], got["shut"])).max(axis=1)
+        inside = [not w.startswith(("a rail of hers", "hull ")) for w in got["words"]]
+        looked += sum(inside)
+        apart = max([0, *off[inside]])
         assert apart <= 12, (got["name"], got["open"], got["shut"], got["words"])
+    assert looked > 4 * len(views), "and most of what is looked at is in them"
 
 
 @needs_node

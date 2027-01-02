@@ -58,7 +58,7 @@
     panel: "the cabin's side", dado: "the cabin's side", rail: "the cabin's side", head: "the deck over, from beneath", beam: "a deck beam",
     boards: "the deck", light_square: "a painted floor cloth", dark_square: "a painted floor cloth", door: "a door", locker: "a locker under the stern windows",
     seat: "a locker under the stern windows", wood: "furniture", leather: "furniture", chart: "a chart", lamp: "a lamp", cover: "the cover of the rudder's head",
-    linen: "the captain's cot", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern",
+    linen: "the captain's cot", mast: "the mizzen mast", sash: "a window's bars", gallery: "her quarter gallery", finishing: "the finishing under her quarter gallery", board: "her stern", rails: "a rail of hers",
   };
 
   function at(points, x) {
@@ -217,7 +217,7 @@
       // and the way in from the cabin, through her side
       holes.push({ sign: sign, quad: [[S.way[0], S.way[2]], [S.way[1], S.way[2]], [S.way[1], S.way[3]], [S.way[0], S.way[3]]] });
     });
-    Galleries.rails(shell, Q, hull, WHAT.gallery);
+    Galleries.rails(shell, Q, hull, WHAT.rails);
     // the doors of the fore bulkhead as they are seen from the gun deck, shut
     if (!cleared) [-1, 1].forEach(function (sign) {
       var g = [sign * S.doors[0] - S.doors[1] / 2, sign * S.doors[0] + S.doors[1] / 2], z0 = S.deck(S.fore) + 0.01;
