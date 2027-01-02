@@ -95,4 +95,20 @@ Each was sailed on this line above the trunk 587809b65, and the whole of them ag
 
 ## What ran, and what did not
 
-@RAN@
+On this tree, above aa2c68df7:
+
+| Tests | Where | Result |
+|---|---|---|
+| GitHub's whole run 357, the slow tier, six Linux shards | 77456f6cb, this tree but for these pages | 19,283 passed, 8 skipped, 10 expected failures, **2 failed** (below) |
+| the same, the fast tier on Windows, three shards | the same | 16,868 passed, 1 expected failure, none failed |
+| the same, the pace tests by themselves | the same | 17 passed |
+| my course tests, package 134's and the sweeps' own files, the fights and their saves, the two that ask for a ship by name or a friend from a foe (12 files, slow ones too) | here, a frozen copy | 543 passed |
+| the moved truths: the cruise, the merchant passage, the intent, the first action, Bona, Tarragona, 7-341, 7-621 | the same | 17 passed |
+| `test_captain_trials.py` and `test_trials_144.py` whole | the same | 106 passed |
+| the fifteen guards, lint and format | here | passed |
+
+On the join before the sweeps were beneath it: the road out of Falmouth and Plymouth, 108 games on each of four trees; the long passage at salts 1 and 2; Bona at five seeds on the trunk and five on the join; the pilot given a frigate off Bertheaume at 29 moments of one flood (carried fault 683), 28 at the berth and one aground on the trunk, 29 at the berth on the join.
+
+**The two that failed are one page's, and I do not know why.** `test_page_present.py::test_a_page_slow_to_draw_keeps_to_the_present`, its two WebGL cases: a picture was of a moment 380 ms old where 350 is the bound, and 1,413 where 600 is. They failed on GitHub in runs 352, 353, 355 and 357, all on this session's branches, the first two before the three lines met; the trunk's four scheduled runs of late December and 1 January passed them. Here they pass on the trunk and on this tree alike, twice each, and with five busy processes beside them three times on the trunk and twice on this tree. The join changes no file of `client/` nor of `freesail/api/`, and the game's pace is the trunk's (757 and 482 ticks a second in the merchant passage and the cruise, 705 and 494 on the trunk). The same file on the trunk as it stands, on GitHub, would say whose it is.
+
+**Not run here:** the slow tier on Windows, which has not seen the long passage's row nor the tideway's; the 27 long days; the ships session's 24 starts off Lisbon and package 134's 102 on this tree. The last three are others' to sail.
