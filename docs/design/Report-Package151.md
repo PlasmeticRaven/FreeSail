@@ -806,3 +806,21 @@ the quay never pulls back (player B's should; where she is the hull followed it 
 followed, is kept (player B's should; a ship followed goes for the game's first ship only);
 looking at another ship his words from the quay go to that ship's deck. Her end in the scenes
 is by the test's hand: no replay of them.
+**Carried fault 676 (2 January 2027; player B): `follow` is replayed to the hull the play
+followed.** He commands a second ship and the player gives `follow Amazon`, his first: the line
+of it in the save names her by her id, and the game's first hull's id is "the ship", which as
+words means the player's ship NOW. The replay gave those words to `World.follow` and followed
+his second ship: the save followed the Amazon by its checkpoint and the other by the transcript
+and by the acts. `World.follow` takes the hull's id beside the words (`hull_id`), and the
+replay gives the id the line holds (`core/world.py`, `core/replay.py`: both shared ground, a
+few lines each). Nothing of what a player types is read otherwise. Tests,
+`tests/test_follow_replayed.py`: `follow Amazon` and then `follow the ship` with a second ship
+his, each to the same hull and the same logs by the checkpoint, the transcript and the acts;
+the id not given, both fail. Not tried: a save of before this with such a follow in it (its
+line has the same id, so by reading it replays right now where it went wrong).
+SUCCESSOR (the door's reader on 24076cc25, one rare must): where she is GONE IN THE REPLAY and
+was afloat in play when he followed her, her id found her gone, `World.follow` refused, and the
+load ended with "No ship followed: the Amazon is gone from the sea", by both roads, where on
+the trunk the same save opened. Her id is taken only where she is not gone (`hulls.gone`); the
+words are read otherwise, as before: the save opens, says that she went down in the replay,
+and offers the moment before. Test by both roads; the look out, both fail.

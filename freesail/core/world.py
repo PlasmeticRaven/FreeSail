@@ -782,13 +782,16 @@ class World:
         ship is the player's)."""
         return self.__dict__["_own"].vessels
 
-    def follow(self, words: str, source: str = "the driver") -> Event:
+    def follow(self, words: str, source: str = "the driver", hull_id: str = "") -> Event:
         """`follow "X"` (package 84, step 10; 82's §11): the drivers' centre moves to the
         hull named, the player's ship by her name or 'the ship', another ship's hull by her
         name (made in the far shape when she has none); the World's names read her by
         default from here, the promotion's range and the lookout's are hers, and her log is
         the one the drivers show. A driver's line, journaled and replayed; refused in words
-        (a `ValueError`) for a ship not on the sea or one with no captain of her own."""
+        (a `ValueError`) for a ship not on the sea or one with no captain of her own.
+        `hull_id`: the hull itself by her id, which a replay gives from the line the play wrote
+        (carried fault 676: the game's first hull's id is "the ship", and those words mean the
+        player's ship NOW: with a second ship his, the replay of `follow Amazon` followed her)."""
         from freesail.world.orders import WorldOrderError, hull_named
 
         self._refuse_if_stopped()
@@ -807,8 +810,14 @@ class World:
                 f"Following no ship: {self.view_words}.",
                 {"ship": None, "name": "nobody"},
             )
+        by_id = self.hulls.get(str(hull_id)) if hull_id else None
+        if by_id is not None and by_id.__dict__.get("gone_from_the_sea"):  # (`hulls.gone`)
+            # gone in this replay where the play had her afloat (the door's reader on
+            # 24076cc25): by her id the follow was refused and the load ended there, where the
+            # words had opened it and said that she went down in the replay. The words, then.
+            by_id = None
         try:
-            hull = hull_named(self, words)
+            hull = by_id if by_id is not None else hull_named(self, words)
         except WorldOrderError as e:
             raise ValueError(str(e)) from None
         if hull is self:
