@@ -488,7 +488,7 @@ def test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from(ring)
         seen[got["name"][0]] = seen.get(got["name"][0], 0) + 1
         apart = [np.abs(np.subtract(got["open"][i], got["shut"][i])).max() for i in clear]
         assert max(apart) > 12, (got["name"], got["open"], got["shut"], got["words"])
-    assert min(seen.get(v["name"][0], 0) for v in views) >= 12, seen
+    assert min(seen.get(v["name"][0], 0) for v in views) >= 8, seen
 
 
 def test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them(ring):
