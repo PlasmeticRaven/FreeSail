@@ -3237,6 +3237,11 @@ class World:
                     else:
                         severity, kind, text, subject, data = note
                         self.record(severity, kind, text, subject=subject, data=data)
+            # and the keeper of her water holds her as she lies: her sails taken in and no way
+            # on her (`Water._hold_foundered`); without it she kept the way she had as she sank
+            water = getattr(self, "water", None)
+            if water is not None:
+                water.tick()
         if followed:
             self._tick_vessels()
         self.dealings.tick()

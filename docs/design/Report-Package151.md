@@ -781,7 +781,9 @@ not, followed or not, the second piece (a) gave a hull followed and given up
 (`_second_of_a_ship_gone`): the shared parts where she is the hull followed; her people's
 moves and her dealings; while she is kept, THE EVOLUTIONS IN HAND with no physics (her boat's
 errand is one, and it is how he is landed and how her launch comes back to find no ship) and
-her stations' samples; and nothing else of hers. The reading `the ship` says she has gone down
+her stations' samples, and the keeper of her water, who holds her as she lies (first left out:
+the wider run caught it, `tests/test_water.py`, a foundered cutter keeping a knot and a half of
+way with her sails set); and nothing else of hers. The reading `the ship` says she has gone down
 from the same second. `core/world.py` (shared core) and `api/readings.py`. Tests,
 `tests/test_ship_gone_while_followed.py`: no bell or other line of her work between her
 sinking and her launch's coming back, with the launch's errand whole; and with him aboard her
