@@ -2,7 +2,7 @@ PASS. Package 153's second bundle, 0730e82d812dfd7cd8813df8aa1ef037583ba24f, on 
 
 Python 3.11.18. Eight test files that bear on it pass here, the passed-by-name ones among them. Scripts: `reader/scripts/bundle2/`. The trunk's side is d33026f59 throughout.
 
-**527, the dice.** Thirteen ships of eight nations put on the sea, 16 to 264 people each, every sailor laid beside the same one on d33026f59: nothing of any of them differs but the name, where the nation's list is not the file's. The names, and the people on deck by name and post, are all as I passed them on c3b3930d6. There the skill had moved in nine of the thirteen: in every one of a French frigate's 264, and in 148 of a British corvette's 167.
+**527, the dice.** Thirteen ships of seven nations put on the sea, 16 to 264 people each, every sailor laid beside the same one on d33026f59: nothing of any of them differs but the name, where the nation's list is not the file's. The names, and the people on deck by name and post, are all as I passed them on c3b3930d6. There the skill had moved in nine of the thirteen: in every one of a French frigate's 264, and in 148 of a British corvette's 167.
 
 **`convoy-six` is back.** Compared with the names struck out of both, nothing differs, the course among it. The same for `captive`, `encounter` and `prize-home`, and for `first-action` but for the name of the one killed.
 
