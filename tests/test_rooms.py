@@ -259,11 +259,51 @@ def test_the_page_is_told_of_the_cabin_and_a_models_picture_is_not():
     without = ("ships", "seaway", "sun", "weather", "wind", "lights", "wake")
     assert {k: below.get(k) for k in without} == {k: on_deck.get(k) for k in without}
     assert stands.served(w, stands.players(w)) is None, "a model's picture has no stand there"
-    w.ship.extra["battery"].cleared = True
-    assert queries.snapshot(w)["stand"] == {"place": "cabin", "cleared": True}
-    w.ship.extra["battery"].cleared = False
     w.ship.spec.hull.cabin_m = None
     assert queries.snapshot(w)["stand"] is None
+
+
+@needs_node
+def test_cleared_for_action_by_the_order_her_bulkheads_are_down_in_the_page(tmp_path):
+    """Through the game: `clear for action` is given and worked, and what the page is served says
+    so, on the quarterdeck and in the cabin; drawn from that, the rooms have no wall, no door, no table
+    and no cot. Before it there are all of them. (The page was first told by a field of her guns'
+    that nothing in the game sets, and she stood as in peace.)"""
+    from own_page import PageClient
+    from test_crews import world_at
+
+    from freesail.ui.server import Driver, create_app
+
+    w = world_at(49.5, -5.5)
+    w.run(5)
+    driver = Driver(w)
+    driver.hold()
+
+    def rooms() -> tuple[dict, dict]:
+        with PageClient(create_app(driver)) as client:
+            snap, ship = client.get("/api/state").json(), client.get("/api/ship").json()
+        data = {"graph": ship, "snap": snap, "inside": str(CLIENT / "inside.js")}
+        body = "const n = {}; [...Q.within(R, R.open).faces, ...o.inside.faces].forEach(f =>"
+        body += " [f.cls, f.what].forEach(k => n[k] = (n[k] || 0) + 1)); return n;"
+        cleared = bool(snap["stand"].get("cleared"))
+        return snap["stand"], _node(tmp_path, {**data, "cleared": cleared}, HEADER + body)
+
+    down = {"wall", "door", "linen"}
+    w.submit("go to the cabin")
+    stand, seen = rooms()
+    assert stand == {"place": "cabin"} and down <= set(seen), seen
+    w.submit("come on deck")
+    assert w.submit("clear for action").kind != "order.rejected"
+    for _ in range(120):
+        w.run(30)
+        if w.ship.extra.get("cleared"):
+            break
+    assert rooms()[0] == {"place": "quarterdeck", "cleared": True}
+    w.submit("go to the cabin")
+    stand, seen_cleared = rooms()
+    assert stand == {"place": "cabin", "cleared": True}
+    assert not down & set(seen_cleared), seen_cleared
+    assert seen_cleared.get("furniture", 0) < seen["furniture"] / 2, (seen, seen_cleared)
 
 
 # -- the drawing ---------------------------------------------------------------------------------

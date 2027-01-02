@@ -105,9 +105,8 @@ def at_the_page(world: Any) -> dict[str, Any] | None:
         return out
     if out is None and stand is not None and stand.place in ROOMS:
         out = {"place": ROOMS[stand.place]}
-    battery = (getattr(world.ship, "extra", None) or {}).get("battery")
-    if out is not None and getattr(battery, "cleared", False):
-        out["cleared"] = True
+    if out is not None and (getattr(world.ship, "extra", None) or {}).get("cleared"):
+        out["cleared"] = True  # as `clear for action` leaves her (`evolutions.action_scripts`)
     return out
 
 
