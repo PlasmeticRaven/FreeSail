@@ -1,0 +1,19 @@
+--- a/freesail/world/crews.py
++++ b/freesail/world/crews.py
+@@ -1033,7 +1033,6 @@
+                 give_up_the_first_hull(world, crew)
+             continue
+         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
+-        _stood_down_as_she_is_hoisted_in(world, crew)
+         people = getattr(crew, "people", None)
+         if people is not None and hasattr(people, "discharge"):
+             people.discharge()
+@@ -1045,6 +1044,8 @@
+         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
+         v.crew = None
+         world.hulls.pop(str(v.id), None)
++        # (her hull out of the game first: between seconds `when_whole` does it now)
++        _stood_down_as_she_is_hoisted_in(world, crew)
+     left_out.looked_over(world)
+     world.sea_vessels.crewed_ids = _crew_ids(world)
+ 
