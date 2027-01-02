@@ -104,3 +104,22 @@ def test_a_game_saved_while_he_is_ashore_goes_on_by_every_road(sunk, tmp_path):
     for copy in copies:
         assert copy.log.digest() == w.log.digest()
         assert copy.people.captain.where == w.people.captain.where
+
+
+def test_any_boat_she_carries_is_sent_to_another_ship_with_a_person_named():
+    """The play reader on the tow's join: "the boat" and the launch alone were taken with an officer
+    named; the barge was no order that the ship understood."""
+    from tests.test_boat_in_a_sea import _with_a_consort
+
+    w, _harpy = _with_a_consort(sea=True)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.world_order('person: make "Mr Veale", a gentleman, 30; comes aboard')
+    none = w.submit("send the barge to the Harpy with Mr Veale")
+    assert (
+        none.kind == "order.rejected" and "She carries no barge; the boat is not sent." in none.text
+    )
+    sent = w.submit("send the punt to the Harpy with Mr Veale")
+    assert sent.kind != "order.rejected", sent.text
+    w.run(60)
+    (away,) = [e.text for e in w.log if "away for the Harpy with Mr Veale" in e.text]
+    assert away.startswith("The punt away for the Harpy with Mr Veale;"), away

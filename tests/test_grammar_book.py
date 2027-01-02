@@ -54,15 +54,25 @@ def primer() -> str:
 
 def test_the_grammar_page_names_every_verb_and_synonym_of_the_vocabulary(grammar):
     """Every verb the ship takes, with every synonym, is a line of the order language or
-    of the book's orders; the readings' asking forms are the readings part's."""
+    of the book's orders; the readings' asking forms are the readings part's. A form that has a
+    boat's own name for "the boat" is there as the plain form and, once, her name (fault 664)."""
     vocab = load_vocabulary()
     page = grammar
     for name, spec in vocab.verbs.items():
         if spec.level == "driver" or name in vocab.readings:
             continue
         assert f"  {name}" in page, name
+        plain = {
+            f.replace(f" {a} boat", f" {a} {b}"): f
+            for f in (name, *spec.synonyms)
+            for a in ("the", "a")
+            for b in spec.boats
+            if f" {a} boat" in f
+        }
         for syn in spec.synonyms:
-            assert syn in page, (name, syn)
+            assert plain.get(syn, syn) in page, (name, syn)
+        if spec.boats:
+            assert f"for 'the boat', her name: {', '.join(spec.boats)})" in page, name
 
 
 def test_the_grammar_page_lists_every_reading_with_what_it_answers(grammar):
