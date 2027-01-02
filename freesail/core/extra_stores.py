@@ -136,6 +136,7 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("freesail.combat.guns", "'battery'"): (WORLD, "plugs"),
     ("freesail.combat.hits", "'boats_stove'"): (WORLD, "world 0"),
+    ("freesail.world.boats", "'boats_lost'"): (WORLD, "boat lost"),
     ("freesail.combat.hits", "'damage'"): (WORLD, "plugs"),
     ("freesail.combat.hits", "'helm_lost'"): (
         WANTING,

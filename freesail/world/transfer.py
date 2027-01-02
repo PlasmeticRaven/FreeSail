@@ -420,17 +420,18 @@ def _by_the_boat(
     (`Dealings.send_boat_to`): the first away now, each after it as she is back; every man
     told off out of her muster from the order (her watches as they stand)."""
     from freesail.orders.errors import OrderError
+    from freesail.world.boats import lost_boats
     from freesail.world.musters import take_out
 
     loads = _loads(men, persons)
     (first_men, first_persons), rest = loads[0], loads[1:]
-    boat = giver.dealings.boat
-    if boat.lost:
+    boat = giver.dealings.boat_spec()
+    lost = lost_boats(giver.ship).get(getattr(boat, "id", ""))
+    if lost:
         # in the dealings' own words (`Dealings._send_boat`); the road to another hull has no
         # check of its own of a boat lost, and the lead's ruling keeps that road as it is
         raise TransferError(
-            f"{boat.boat_name[:1].upper()}{boat.boat_name[1:]} was "
-            f"{boat.lost_words or boat.lost}; a new one is the yard's."
+            f"{boat.name[:1].upper()}{boat.name[1:]} was {lost['words']}; a new one is the yard's."
         )
     try:
         sent, _ = giver.dealings.send_boat_to(

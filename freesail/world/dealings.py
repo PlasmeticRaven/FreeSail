@@ -328,6 +328,10 @@ class Dealings:
                 self.jobs = [j for j in self.jobs if all(j is not g for g in gone)]
                 for job in gone:
                     self._apply_job(job)
+        if self.boat.lost:
+            from freesail.world.boats import mark_lost
+
+            mark_lost(world.ship, self.boat)  # of a game saved before each was kept by her name
         if self._tows_a_boat():
             # package 90, A4: a boat towed astern, in tow or not, for her drag on the ship
             from freesail.world.boats import keep_in_tow, stove_in_tow
@@ -2374,10 +2378,19 @@ class Dealings:
         from freesail.orders.errors import OrderError
         from freesail.world import boats as B
 
-        if not self.boat.lost:
+        world = self.world
+        B.mark_lost(world.ship, self.boat)
+        lost = B.lost_boats(world.ship)
+        if not lost:
             name = self.boat.boat_name or "the boat"
             raise OrderError(f"{name[:1].upper()}{name[1:]} is not lost; she wants no new one.")
-        world = self.world
+        # the largest of those lost that is not building already (carried fault 682)
+        building = {j.payload.get("boat") for j in self.jobs if j.kind == "yard"}
+        wanted = [b for b in world.ship.spec.boats if b.id in lost and b.id not in building]
+        if not wanted:
+            names = " and ".join(w["name"] for w in lost.values())
+            raise OrderError(f"A new boat for {names} is building already.")
+        boat = max(wanted, key=lambda b: (b.tons, b.length_ft))
         kind = port.dockyard.kind
         cost = 0.0 if kind == "yard" else B.NEW_BOAT_POUNDS
         now = world.clock.tick
@@ -2393,14 +2406,14 @@ class Dealings:
                 now + int(B.NEW_BOAT_HOURS * 3600),
                 "yard",
                 port.id,
-                {"item": "boat", "qty": 1.0, "words": "a boat", "cost": cost},
+                {"item": "boat", "qty": 1.0, "words": "a boat", "cost": cost, "boat": boat.id},
                 hull=self.hull_id,
             )
         )
         how = "by demand on the King's yard" if kind == "yard" else f"for {pounds_words(cost)}"
         text = (
-            f"Demanded a boat {how} at {port.name}, for {self.boat.boat_name} "
-            f"{self.boat.lost}; she will be alongside in {_hours_words(B.NEW_BOAT_HOURS)}."
+            f"Demanded a boat {how} at {port.name}, for {boat.name} {lost[boat.id]['how']}; "
+            f"she will be alongside in {_hours_words(B.NEW_BOAT_HOURS)}."
         )
         return text, {"item": "boat", "cost": cost}
 
@@ -2619,13 +2632,19 @@ class Dealings:
                 # a new boat for one lost (package 82, item 4): hers again, at the booms, and
                 # not in tow, whatever her place was when the old was lost (the owner's B-1 of
                 # 2026-12-05: a boat's `towed` is her place now, and she is hoisted in)
-                name = self.boat.boat_name or "the boat"
+                from freesail.world.boats import lost_boats, mark_lost
+
+                mark_lost(ship, self.boat)
+                made = job.payload.get("boat") or self.boat.boat_id
                 boats = getattr(ship.spec, "boats", None) or []
-                new = next((b for b in boats if b.id == self.boat.boat_id), None)
-                new = new or self.boat_spec()
-                if new is not None and getattr(new, "towed", False):
-                    new.towed = False
-                self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
+                new = next((b for b in boats if b.id == made), None) or self.boat_spec()
+                name = new.name if new is not None else self.boat.boat_name or "the boat"
+                if new is not None:
+                    lost_boats(ship).pop(new.id, None)
+                    if getattr(new, "towed", False):
+                        new.towed = False
+                if self.boat.lost and (new is None or self.boat.boat_id == new.id):
+                    self.boat = self._boat_home()  # the record was of this one, and no other out
                 done = (
                     f"a new {name.removeprefix('the ')} came off from the yard and was hoisted in"
                 )
@@ -2759,9 +2778,10 @@ class Dealings:
         one it names: sent on an errand, veered astern, manned by her name), else the boat of
         her heavy work, her largest (`boats.errands_boat`), or, asked for a `light` errand (a
         letter, an officer, the prices), the boat her people can spare (`boats.light_boat`)."""
-        from freesail.world.boats import errands_boat, light_boat
+        from freesail.world.boats import errands_boat, light_boat, mark_lost
 
         ship = self.world.ship
+        mark_lost(ship, self.boat)
         if self.boat.away and self.boat.boat_id:
             boats = getattr(getattr(ship, "spec", None), "boats", None) or []
             out = next((b for b in boats if b.id == self.boat.boat_id), None)
@@ -2829,7 +2849,7 @@ class Dealings:
         """Start the boat's evolution (`data/evolutions/send_boat.yaml`) on its errand; `of`, the
         ship each of `people` is of, where a visitor may be among them."""
         from freesail.orders.errors import OrderError
-        from freesail.world.boats import refuse_the_sea
+        from freesail.world.boats import lost_boats, refuse_the_sea
 
         world = self.world
         # goods go in her largest boat; a person, a letter or the prices in the boat her people
@@ -2837,12 +2857,12 @@ class Dealings:
         boat = self.boat_spec(light=not carrying)
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
-        if self.boat.lost:
+        lost = lost_boats(world.ship).get(boat.id)
+        if lost:
             # the boat's own words begin with her name and "lost" (`BoatState.words`): said
             # once ("The boat is lost: cut adrift on the 12th; ..."), not twice
             head = f"{boat.name[:1].upper()}{boat.name[1:]}"
-            why = self.boat.lost_words or self.boat.lost
-            raise OrderError(f"{head} is lost: {why}; a new one is the yard's.")
+            raise OrderError(f"{head} is lost: {lost['words']}; a new one is the yard's.")
         if self.boat.away:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
         refuse_the_sea(world, world.own, boat, errand=True)
@@ -3436,7 +3456,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.boats import gone_down, refuse_the_sea
+        from freesail.world.boats import boats_she_has, gone_down, lost_boats, refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3445,6 +3465,10 @@ class Dealings:
         boat = self.boat_spec(light=not (hands or loads or take))
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
+        lost = lost_boats(world.ship).get(boat.id)
+        if lost and boats_she_has(world.ship):  # named, and lost, where she has others
+            head = f"{boat.name[:1].upper()}{boat.name[1:]}"
+            raise OrderError(f"{head} is lost: {lost['words']}; a new one is the yard's.")
         if self.boat.away:
             raise OrderError(f"{boat.name[:1].upper()}{boat.name[1:]} is away already.")
         if target is None or getattr(target, "position", None) is None or world.position is None:
@@ -4275,14 +4299,21 @@ class Dealings:
         boat = self.boat_spec()
         if boat is None:
             return {"words": "no boat: the ship's file lists none", "away": False}
-        if not self.boat.away:
+        words = self._boat_words()
+        if self.boat.lost:
+            if boat.id != self.boat.boat_id:  # another of hers does her work now
+                other = BoatState(boat_name=boat.name)
+                towed = bool(getattr(boat, "towed", False))
+                words += f"; {other.words(towed, towed and self._towed_too_fast())}"
+        elif not self.boat.away:
             self.boat.boat_name = boat.name
+            words = self._boat_words()
         return {
-            "words": self._boat_words(),
+            "words": words,
             "away": self.boat.away,
             "errand": self.boat.errand,
             "phase": self.boat.phase,
-            "boat": boat.id,
+            "boat": self.boat.boat_id if self.boat.lost else boat.id,
             "manned": bool(self.boat.hull),  # package 82, item 4
             "lost": self.boat.lost,
         }
@@ -4291,11 +4322,17 @@ class Dealings:
         boats = getattr(getattr(self.world.ship, "spec", None), "boats", None) or []
         if not boats:
             return "she carries no boats"
+        from freesail.world.boats import boats_she_has, lost_boats, mark_lost
+
+        mark_lost(self.world.ship, self.boat)
         words = ", ".join(
-            f"{b.name} ({b.length_ft:g} ft, {b.oars} oars, {b.crew} hands)" for b in boats
+            f"{b.name} ({b.length_ft:g} ft, {b.oars} oars, {b.crew} hands)"
+            for b in boats_she_has(self.world.ship) or boats
         )
-        if self.boat.lost or self.boat.hull:
-            words += f"; {self.boat.words()}"  # lost, or manned as a hull (package 82)
+        for lost in lost_boats(self.world.ship).values():
+            words += f"; {lost['name']} lost: {lost['words']}; a new one is the yard's"
+        if self.boat.hull:
+            words += f"; {self.boat.words()}"  # manned as a hull (package 82)
         return words
 
     # -- people in places (package 53; spec M7b §14) ---------------------------------------

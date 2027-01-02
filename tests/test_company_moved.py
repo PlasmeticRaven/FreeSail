@@ -128,10 +128,12 @@ def test_hands_who_come_aboard_join_the_watches_as_they_stand():
 
 def test_a_lost_boat_carries_nobody():
     """Item 4: the giving ship's boat lost (swamped) is refused in words as the dealings
-    refuse it, and stays lost."""
+    refuse it, and stays lost. Both of hers (carried fault 682; old, the one of them, and her punt
+    on the booms was used by nobody)."""
     from freesail.world.boats import lose_boat
 
     w, cutter, fly, me = cutter_and_the_fly_taken_up()
+    lose_boat(w, cutter, "swamped")
     lose_boat(w, cutter, "swamped")
     hands = len(TR._hands(cutter))
     e = w.submit("transfer two hands from the Sherbourne to the Fly")

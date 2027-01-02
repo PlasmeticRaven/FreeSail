@@ -15119,13 +15119,15 @@ class LayOutKedgeScript(_AnchorScript):
             return "she carries no boat to lay it out with"
         if self.ports.boat.away:
             return f"{boat.name} is away"
-        if self.ports.boat.lost:
+        from freesail.world.boats import lost_boats
+
+        lost = lost_boats(self.ship).get(boat.id)
+        if lost:
             # a boat lost (swamped, cut adrift, or stove by a shot as she towed: the lead's
             # nudge 77, item 1) lays out no kedge till the yard replaces her, as she is sent on
             # no errand (`Dealings`) and manned by nobody (`boats.man_boat`); in the errands'
             # words, the yard's new one said (the lead's reader at nudge 86)
-            why = self.ports.boat.lost_words or self.ports.boat.lost
-            return f"{boat.name} is lost: {why}; a new one is the yard's"
+            return f"{boat.name} is lost: {lost['words']}; a new one is the yard's"
         from freesail.world.boats import too_much_sea
 
         sea = too_much_sea(world, world.own, boat)

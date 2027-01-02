@@ -51037,3 +51037,29 @@ taken before that hair, and most of their ten refused are likely the same.
 The one later by thirteen minutes was off twelve minutes sooner than alone, and five minutes after
 was set by a stream of a knot and a quarter on the next lip: nobody made sail or let go an anchor in
 these trials. An anchor ready, or a sail, is the captain's part, and the primer says so.
+
+## Carried fault 682: one boat lost is one boat (2 January 2027)
+
+Her dealings keep one record of a boat for all she has, and it was asked whichever was named: the
+frigate's launch cut adrift, `send the cutter ashore` said the first cutter was lost and `go to the
+barge` the barge, and with five on her booms she had none to send till a yard had built a launch.
+Each boat lost is kept now by her own name (`world.boats.lost_boats`, in the ship's `extra`), and
+the next of those she has does her work: the largest the heavy work, the one her people can spare the
+errands. A ship of one boat is as she was, to the letter. A boat AWAY still keeps the others aboard,
+and it is said so: one boat of hers is out at a time.
+
+**Twelve tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
+boat is used by nobody, stands. Old: her others were used by nobody either.
+
+| Test | Old | New |
+|---|---|---|
+| `test_boat_in_a_sea`: the boat lost is named | the launch swamped, `go to the jolly boat` refused | `go to the launch` refused; the jolly boat manned |
+| `test_boat_towed`: stove as she tows | three orders refused | the punt goes ashore in her stead |
+| the same: clearing, her boat lost | "The punt griped fast on the booms; the boat lost" | "The punt hoisted out and towing astern on her painter; the boat lost" |
+| the same: clearing, the brig | "The boats griped fast on the booms; the launch lost" | "The cutter hoisted out and towing astern ...; the jolly boat griped fast on the booms; the launch lost" |
+| the same: no kedge by a lost boat | refused with five on the booms | the barge lays it out; refused with none left |
+| the same: what is served | the lost boat alone | the lost boat, and the punt aboard |
+| the same: cut adrift at home | her record names no boat | it names her |
+| the same: the two orders refused | the punt on the booms | none left |
+| `test_boat_director`, `test_boat_hull`: lost till the yard replaces her | the cutter, with a punt | the lugger, of one boat |
+| `test_company_moved`, `test_visitor_ashore` | one boat lost | every boat lost |
