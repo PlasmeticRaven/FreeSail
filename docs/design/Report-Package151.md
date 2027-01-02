@@ -856,3 +856,16 @@ its kept saves (`tests/test_older_checkpoints.py`) counts every checkpoint in
 `tests/fixtures/saves`, ten, and the three trunk-made saves of this package lay there. They are
 in a folder of their own now, `tests/fixtures/saves/first-ship-sunk/`; the bytes are the same.
 
+
+**The door's reader's shoulds on d79acd3c0 (2 January 2027), one small commit above it.** (1) A
+SHIP HE VISITS THAT FOUNDERS IN THE REPLAY ALONE: she is kept with him in her, so the load goes
+on (truth 7-998 stops it for a ship lost any other way); it said only that her log was another
+game's. `replay._ships_foundered` now takes the ship his person is in as well as his own and
+the game's first, and says of her what it says of those, in the loader's own words ("At
+Forenoon watch (10:18), tick 1094, the X went down in the replay. ... To take the game up
+before she went down in the replay, load it with --until 600, ..."); for a ship he visits it
+does not stop the load. Test by both roads in `tests/test_ship_lost_in_the_replay.py`.
+`core/replay.py` is shared ground. (2) Two docstrings of the trunk-save tests said "by both
+roads" of what the join narrowed; they say what is held now. NOT DONE, the reader's third
+should: by the journal alone an older save with a model officer aboard the sunk first ship
+leaves his station held and not told (the trunk's too).
