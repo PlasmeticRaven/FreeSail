@@ -46,6 +46,12 @@ begin** (the lead, nudge 1089): she shows that the general work is general.
 
 **Whether and when a session is launched is the owner's word to the lead, direct.**
 
+**Beside them, the sweeps and the oars that move** (the owner, V-g101 and V-g102: "they should be able
+to run together"): a ship's own sweeps drawn, which they are not today, and they and a boat's oars
+pulling in time with the stroke. It goes BESIDE THE RAZEE, who carries no sweeps, so that the two
+meet in as little as can be; it is then there for the brigs, the corvette, the cutter and the xebecs
+as each comes to her turn. It counts as one of the two sessions at a time.
+
 ## For each ship, in order
 
 1. A small sheet of her references, and what is judged where there is none, **to the owner before
