@@ -313,3 +313,23 @@ def test_nothing_under_her_forecastle_stands_up_through_it(tmp_path):
 """,
     )
     assert over == []
+
+
+@needs_node
+def test_no_rope_of_her_guns_comes_out_through_her_side(tmp_path):
+    """The breeching's bight of her aftmost guns did, a light dash on her wale under the port, where
+    her quarter draws in below it (seen by the ships session, 2 January 2027; in every picture)."""
+    out = _node(
+        tmp_path,
+        _guns(_sails_set(RAZEE, True), "secured"),
+        """
+  const s = P.buildSkeleton(d.graph, d.snap), side = P.drawnSideAt(d.graph.hull), out = [];
+  let ropes = 0;
+  s.figures.filter(f => f.ropes).forEach(f => f.ropes().forEach(r => { ropes++;
+    // all of it but its last run, over the gun
+    const p = r.of === 'breeching' ? r.pts.slice(0, -1) : r.pts;
+    if (p.some(q => side(q[0], q[2]) - Math.abs(q[1]) < 0.015)) out.push([f.id, r.of]); }));
+  return {ropes, out};
+""",
+    )
+    assert out["ropes"] > 100 and out["out"] == []

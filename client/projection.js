@@ -5397,6 +5397,7 @@
   var SLIDE_OF_PIVOT = 1.3; // a pivot's slide, of its gun's length
   var WITHIN_MOST_M = 3; // no thing is looked for a place within her side farther in than this
   var BOLT_CLEAR_M = 0.12; // a breeching's ring bolt in her side, this far from its port's edge
+  var ROPE_M = 0.025; // a breeching's own thickness
   var ROPE_STEPS = 10; // the breeching's bight on each side, in so many straight lines
 
   /** Triangles in a gun's own axes: each corner's place and its face's normal. */
@@ -5820,6 +5821,14 @@
       Object.keys(sizes).forEach(function (w) {
         if (!gun.deck || w === gun.deck) portHalf = Math.max(portHalf, sizes[w][0] / 2);
       });
+      var sideAt = drawnSideAt(hull);
+      /** The point `p` of a rope kept within her side, where that draws in under the port, as at her
+       *  quarter; its end at the ring bolt (`k` 0) only where her side is steep. */
+      function inboard(p, k) {
+        var hb = sideAt(p[0], p[2]), steep = hb - sideAt(p[0], p[2] - 0.1) > 0.06;
+        if (Math.abs(p[1]) > hb - ROPE_M && (k || steep)) p[1] = Math.sign(p[1]) * (hb - (steep ? 4 : 2) * ROPE_M);
+        return p;
+      }
       var own = dot(sub(v(breech.at[0], breech.at[1], 0), v(m.at[0], m.at[1], 0)), d), was = back(H);
       var inn = runIn(), home = dot(sub(v(inn[0], inn[1], 0), v(m.at[0], m.at[1], 0)), d);
       function at(u, s, up) {
@@ -5847,11 +5856,12 @@
         var sag = Math.sqrt(0.375 * slack * Math.max(now, 0.3)), bow = Math.min(0.3, 0.2 * slack), run = [];
         for (var k = 0; k <= ROPE_STEPS; k++) {
           var w = k / ROPE_STEPS, q = lerp(fast, cheek, w), hang = 4 * w * (1 - w);
-          run.push(v(q[0] + d[1] * s * bow * hang, q[1] - d[0] * s * bow * hang, Math.max(q[2] - sag * hang, Math.min(z + 0.03, q[2]))));
+          var lies = v(q[0] + d[1] * s * bow * hang, q[1] - d[0] * s * bow * hang, Math.max(q[2] - sag * hang, Math.min(z + 0.03, q[2])));
+          run.push(port ? inboard(lies, k) : lies);
         }
         run.push(at(own - 0.84 * c, 0, h));
         lines.push({ of: "breeching", pts: run });
-        lines.push({ of: "tackle", pts: [at(ut, across, ht), at(own - was + H.aft + 0.2 * (H.fore - H.aft), by, H.foot + 0.25 * (H.high - H.foot))] });
+        lines.push({ of: "tackle", pts: [port ? inboard(at(ut, across, ht), 0) : at(ut, across, ht), at(own - was + H.aft + 0.2 * (H.fore - H.aft), by, H.foot + 0.25 * (H.high - H.foot))] });
       });
       return lines;
     }
