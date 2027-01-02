@@ -991,3 +991,12 @@ out, all four fail. And sampled at its own times, every ten minutes to the end: 
 before the mend too (a stand-in that never acts is paused after an hour, afloat or sunk alike,
 which is what stopped mine at eight bells when I first looked), so those two cases hold it and
 are not red without.
+
+**One thing more of 690's own rule (player B on 0a8b98898, a should).** Under the sea she still
+"swings to the ebb. Riding by the best bower": the tide's minute writes it, and it runs for
+every hull. `World._tick_tide` stops short of her ground tackle for a ship gone down. Test:
+at anchor in Carrick Road through a turn of the tide, afloat she swings once and says so; gone
+down, nothing is said. LISTED from the same verdict and not mended: `the anchor`, `the guns`,
+`the hands on deck`, `the stores` and `the boats` read her as afloat to a captain aboard; and
+the orders of her deck, which wait for the owner's sentences.
+

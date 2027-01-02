@@ -1619,6 +1619,11 @@ class World:
         depth = self.chart.depth_at(pos) if self.chart is not None else None
         extra["water_depth_m"] = None if depth is None else depth + state.height_m
         extra["bottom"] = self.chart.bottom_near(pos) if self.chart is not None else ""
+        if extra.get("foundered") and not extra.get("aground"):
+            # gone down (carried fault 690; player B on 0a8b98898): an hour under the sea her log
+            # had "The cable slack at the turn; she swings to the ebb. Riding by the best bower"
+            self._tide_was_flood = None
+            return
         tackle = extra.get("ground_tackle")
         if not tackle or not tackle.at_anchor():
             self._tide_was_flood = None
