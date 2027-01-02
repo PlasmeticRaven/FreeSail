@@ -1080,14 +1080,18 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name, world) or ""
-            if not director_seat and seats_mod.seat_gone_with_her_boat(
-                parent, vessel_id, name, model_name
-            ):
-                # the seat this model has at that name went with its boat (her coxswain's,
-                # she hoisted in): its door is not admitted under it at the ship's station of
-                # the name, and where that is the player's own it is refused as a session of
-                # the harbour's is (the lead's must of 2 January 2027)
-                self._check_player_station(parent, world, name)
+            if not director_seat and not vessel_id:
+                from freesail.world.crews import stood_down_as_she_was_hoisted_in
+
+                if seats_mod.seat_gone_with_her_boat(
+                    parent, vessel_id, name, model_name
+                ) or stood_down_as_she_was_hoisted_in(parent, name, model_name):
+                    # the seat this model has at that name went with its boat (her coxswain's,
+                    # she hoisted in), or it sat there and was stood down as she was hoisted
+                    # in and the seat has ended since: its door is not admitted at the ship's
+                    # station of the name, and where that is the player's own it is refused as
+                    # a session of the harbour's is (the lead's musts of 2 January 2027)
+                    self._check_player_station(parent, world, name)
             if not director_seat and door == "api":
                 # a door that spends the owner's key, for a model whose seat at this station
                 # ended when its session dropped and is kept for the director: admitted so,

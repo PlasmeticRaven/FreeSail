@@ -1091,10 +1091,35 @@ def _stood_down_as_she_is_hoisted_in(world: World, hull: Any) -> None:
             return
         for h in seated:
             if not h.agent.released:
+                # (its leaving is kept on the game by the harness, her hull being gone: the
+                # desk reads it there, `stood_down_as_she_was_hoisted_in`)
                 h.stand_down(why, by="the world")
 
     if seated:
         world.when_whole(stand_them_down, "a boat's stations stood down as she is hoisted in")
+
+
+def stood_down_as_she_was_hoisted_in(world: Any, station: str, identity: str) -> bool:
+    """Whether this identity was stood down by the world from a station of that name in a boat,
+    as she was hoisted in (`_stood_down_as_she_is_hoisted_in`; read off the leavings the game
+    keeps of a ship that is gone). Its seat ends at the next minute's look, and from then a door
+    of its own that named the station and no ship was a door with no seat: it was seated at the
+    SHIP's station of the name, the player's own captain's, with no seat and no budget (the
+    door's reader's must on 08dde8dae, 2 January 2027). The desk asks it as it asks a session
+    of the harbour's (`agents.remote.Desk.station`)."""
+    from freesail.world.hulls import world_of
+
+    said = HOISTED_IN_WORDS.format(boat="")  # (" is hoisted in": the boat's name before it)
+    for kept in getattr(world_of(world), "leavings_kept", None) or ():
+        left = kept.get("leaving") or {}
+        if (
+            left.get("identity") == identity
+            and str(kept.get("station") or "").startswith(f"{station} of the ")
+            and str(left.get("reason") or "").startswith("stood down by the world: the ")
+            and str(left.get("reason") or "").endswith(said.removeprefix("the "))
+        ):
+            return True
+    return False
 
 
 def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:

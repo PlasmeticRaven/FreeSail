@@ -122,3 +122,46 @@ def test_one_who_only_commanded_her_is_not_stood_down(tmp_path):
     _aboard_again(g, ship)
     assert not [e for e in w.log.all() if "hoisted in" in e.text and "stood down" in e.text]
     assert all(not x.agent.released for x in ship.agents.values())
+
+
+# ---------------------------------------------------------------------------
+# The door that comes after (the door's reader's must on 08dde8dae, 2 January 2027)
+# ---------------------------------------------------------------------------
+
+HELD_BY_THE_PLAYER = "This station is held by the player."
+
+
+@pytest.mark.parametrize("after", [5, 61, 1800], ids=["the seat standing", "61 s", "half an hour"])
+@pytest.mark.parametrize("door", ["api", "runner", "mcp"])
+def test_no_door_of_its_own_comes_to_the_players_captains_after_it(tmp_path, door, after):
+    """The model stood down as she was hoisted in. Its seat ends at the minute's look, and a
+    door of its own naming `captain` was from then a door with no seat: seated at the SHIP's
+    captain, the player's own, with no seat and no budget. By each door the desk has (a program
+    that spends the owner's key, the local runner's, a chat's bridge), while the seat stands, a
+    minute on and half an hour on: refused in the desk's own words, and nobody seated."""
+    g, ship, boat, h, _b = _seated_at_her_coxswains(tmp_path)
+    w = g.world
+    _aboard_again(g, ship)
+    g.driver.tick(after)
+    assert (FIRST in director_seats(w)) is (after < 60)
+    asked = g.http.post("/api/agents/captain", json={"model_name": WEIGHTS, "door": door})
+    assert asked.status_code == 409, asked.text
+    assert HELD_BY_THE_PLAYER in asked.text
+    assert "captain" not in ship.agents, "a model sits at the player's own station"
+    assert not [e for e in w.inputs if "seat_admitted" in e and e["tick"] > h.agent.released_tick]
+
+
+def test_another_models_door_is_asked_as_any_door_is(tmp_path):
+    """The refusal is of the model that sat in her, for the station it sat at: it is read off
+    what the game keeps of its leaving, and of nobody else's."""
+    g, ship, boat, h, _b = _seated_at_her_coxswains(tmp_path)
+    w = g.world
+    _aboard_again(g, ship)
+    g.driver.tick(61)
+    assert crews.stood_down_as_she_was_hoisted_in(w, "captain", WEIGHTS)
+    assert not crews.stood_down_as_she_was_hoisted_in(w, "captain", "another model")
+    assert not crews.stood_down_as_she_was_hoisted_in(w, "master", WEIGHTS)
+    kept = [k for k in w.leavings_kept if k["leaving"]["identity"] == WEIGHTS]
+    assert [(k["station"], k["leaving"]["reason"]) for k in kept] == [
+        ("captain of the Amazon's launch", WHY)
+    ]
