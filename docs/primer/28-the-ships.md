@@ -103,7 +103,7 @@ A light frigate of the Danish navy, built at Copenhagen in 1804, taken by Spain 
 Her Danish captain of 1807 found her stiff, and said she steered splendidly and ran ten to eleven knots with the wind two or three points abaft the beam in a fresh breeze; she does. She is a light ship with a small rudder, and slack in stays, which her people know: when her way is spent in going about they haul the after yards with the wind ahead, not a point on the bow, and `the ship` says so. So under all plain sail she stays in a working breeze and in a fresh one, but slowly where her way is spent before her head is through: in twelve knots of wind in five minutes and more; in fifteen in about three and a half from seventy degrees off the wind and in five to six from nearer it; in twenty and twenty-five in about four. She comes out of stays near the wind with a knot or two of way: let her gather way, full and by, before you put her about again. In a fresh breeze keep her jib on her: `shorten sail` leaves it on her, and taken in she gripes up past her helm and will not be held until it is set again. Her lee ports shut at eighteen and a half degrees of heel, so her carronades fight in any breeze she carries topgallants in. At the rig's distance the tops call her "a ship", as they would a frigate; within a mile and a half she is "a corvette", and a scenario names her by "corvette" or "ship-sloop".
 
 ```
-python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 293
+python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 270
 ```
 
 ## The tartanes
@@ -130,7 +130,7 @@ leave the lateens in stays
 **Her boat.** Her one boat, a yawl of fifteen feet, starts griped on the booms, as every ship's does (chapter 26). Her design tows her astern on passage: `veer the boat astern` does it, and clearing for action does it where her way and the sea allow. In tow she drags on her the more the harder she is driven; `the boat` says *the boat towing astern on her painter*. Driven too fast, the boat sheers about astern and ships water, and the log asks you to shorten sail to ease her. Towing, `go to the boat` hauls her alongside and mans her, and is refused while the ship has way on (*heave to or shorten sail before the boat is hauled alongside and manned*); back aboard, she is veered astern on her painter again. From the booms she is hoisted out, as every ship's boat is, and `hoist in the boat` hoists her in from the tow.
 
 ```
-python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 293
+python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 270
 ```
 
 ## The xebecs
@@ -158,11 +158,11 @@ The *San Antonio* is a trader of the Mediterranean, 25 metres by 7½, of sixteen
 
 **Her square sails come in fast.** With no cap or top in the way, the upper yards are let go together and come down upon the yard below, *amener en paquet*, and are in sooner so than if each were clewed up in its own place.
 
-**Going about** she takes some eight minutes, tacking or wearing. In a moderate breeze she tacks by the head; from a fresh breeze up she comes round by gathering sternway. Unlike the xebec she heaves to, her main topsail to the mast, though the trader's sixteen are a quarter of an hour about it in a breeze of fifteen knots. The navy's polacre has twelve sweeps, and the trader none.
+**Going about** she takes some eight minutes, tacking or wearing. In a moderate breeze she tacks by the head; from a fresh breeze up she may miss stays, and is brought round by wearing. Unlike the xebec she heaves to, her main topsail to the mast, though the trader's sixteen are a quarter of an hour about it in a breeze of fifteen knots. The navy's polacre has twelve sweeps, and the trader none.
 
 ```
-python -m freesail.ui.console data/ships/xebec.yaml --seed 7 --wind 0,15 --heading 293
-python -m freesail.ui.console data/ships/polacre-of-war.yaml --seed 7 --wind 0,15 --heading 293
+python -m freesail.ui.console data/ships/xebec.yaml --seed 7 --wind 0,15 --heading 270
+python -m freesail.ui.console data/ships/polacre-of-war.yaml --seed 7 --wind 0,15 --heading 270
 ```
 
 ## The *Purísima Concepción*

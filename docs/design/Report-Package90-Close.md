@@ -34,27 +34,31 @@ of faults of every ship, and rides by itself.
 ## 3. Its truths, and where they stand
 
 The plan would have them moved into `tests/test_known_truths.py` at the close. **They are left where
-they are**, by the lead's word (nudge 1124). Each runs today in its ship's own test file under its number; moving them would change no
-behaviour, and would ask one more run of the whole suite to show it.
+they are**, by the lead's word (nudge 1124). Each in the table runs today in the file named, under its
+number; moving them would change no behaviour, and would ask one more run of the whole suite to show it.
+The table is read off the tests themselves, number by number, and not off the plan's ranges.
 
 | Numbers | What | File |
 |---|---|---|
 | 7-660 to 7-665 | the *Diana* | `tests/test_diana.py` |
-| 7-670, 7-672 | the whole lateen | `tests/test_known_truths.py`, `tests/test_lateen_whole.py` |
-| 7-680 | the Spanish list's nation | `tests/test_diana.py`, `tests/test_tartane.py` |
-| 7-681 to 7-689, 7-695 | the tartanes | `tests/test_tartane.py` |
-| 7-720 to 7-725 | the polacres | `tests/test_polacre.py` |
-| X1, X2, X4, X8; 7-1020 to 7-1022 | the xebecs | `tests/test_xebec.py` |
+| 7-670 to 7-672 | the whole lateen | `tests/test_known_truths.py` |
+| 7-680 | the Spanish list's nation | `tests/test_probes_90.py` |
+| 7-681, 7-683 to 7-685, 7-687 to 7-689, 7-695 | the tartanes | `tests/test_tartane.py` |
+| 7-720, 7-722 to 7-725 | the polacres | `tests/test_polacre.py` |
+| X1, X2, X4, X8 by letter; 7-1020 to 7-1022 | the xebecs | `tests/test_xebec.py` |
+| 7-1194 to 7-1198 | the xebecs in a gale and before the wind (X6, X3), come with A8 | `tests/test_xebec.py` |
 | 7-735 to 7-739 | the *Concepción* | `tests/test_concepcion.py` |
 | 7-741 to 7-745 | `shorten sail` with canvas standing | `tests/test_shorten_sail_refusal.py` |
-| 7-1188 to 7-1190 | the sweeps (the xebec's X5) | `tests/test_known_truths.py` |
+| 7-1188 to 7-1191 | the sweeps (the xebec's X5) | `tests/test_known_truths.py` |
+| 7-1192, 7-1193 | a far ship in a light air and in a calm, come with the sweeps | `tests/test_known_truths.py` |
 
-**Numbers given and not used**, free again if the lead will have them: 7-671, 7-673 to 7-679, 7-690 to
-7-694, 7-696 to 7-699, 7-726 to 7-734 (the xebec's went by letter), 7-740, 7-746 to 7-749.
-**Of the xebec's nine, not written as truths:** X3, that she loses more before the wind than the brig,
-which failed narrowly when she was built; X6, her small suit in a gale, which A8's own file holds
-(`tests/test_lateen_gale.py`); X7, her labour, held in part; X9, that nothing else moves, which was a
-check at her merge.
+**Three are not written, and are left** (section 5): 7-682 and 7-721, that the tartane and the polacre
+lie a point nearer the wind than a square-rigger, and 7-686, the tartane in a gale. They waited on A8,
+which is in.
+**Numbers given and not used**, free again if the lead will have them: 7-666 to 7-669, 7-673 to 7-679,
+7-690 to 7-694, 7-696 to 7-699, 7-726 to 7-734 (the xebec's went by letter), 7-740, 7-746 to 7-749.
+**Of the xebec's nine, not written as truths:** X7, her labour, held in part; X9, that nothing else
+moves, which was a check at her merge.
 
 ## 4. The papers
 
@@ -68,7 +72,10 @@ check at her merge.
 
 ## 5. What is left, each by its number
 
-**Of these ships:** 61 (three things of a lateen's probe), 71 (the tartane lies to one gale in three),
+**Three truths to write:** 7-682, 7-686 and 7-721, as section 3 says.
+
+**Of these ships:** 695 (begun close to the wind with no course given, the polacres, the tartane and the
+*Diana* go astern for an hour or more; found by the closing's reader), 61 (three things of a lateen's probe), 71 (the tartane lies to one gale in three),
 118 (her note misstates her wale), 218 (told a useless order when she goes astern), 233 (the scudding
 xebec warned without end), 362 (a refused xebec's `wear ship`; built, stopped, not merged).
 
