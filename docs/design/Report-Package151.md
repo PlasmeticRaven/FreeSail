@@ -882,3 +882,27 @@ few lines each). Nothing of what a player types is read otherwise. Tests,
 his, each to the same hull and the same logs by the checkpoint, the transcript and the acts;
 the id not given, both fail. Not tried: a save of before this with such a follow in it (its
 line has the same id, so by reading it replays right now where it went wrong).
+
+**Carried fault 692 (2 January 2027; player B on d79acd3c0): a ship is not given up while the
+player's person is in a boat of hers.** He says `go ashore`; her launch pulls for the shore
+with him in her; the player gives `follow Raven`; his ship founders. On that errand he is in no
+hull (`where` "boat"), so `crews._he_is_in_her` said no, and she was given up at the next
+minute with her boat and him in it: three hours on he was "in the boat, pulling for the shore"
+and every order of his refused; his second ship the same; the trunk too. Three things, all in
+`freesail/world/crews.py`: (1) `_he_is_in_her` is true of a man in her boat on an errand
+(`Dealings._of_the_boat`), as of a man aboard her; (2) her vessel's end is held off while he is
+in her boat as it is with him aboard her, and for his first ship too (done, she had no second
+of her own and her boat stood still on its errand): her boat lands him, and she goes the
+minute after; (3) one name, `_her_boat_is_on_an_errand` (away, and not manned as a hull of her
+own: she is a boat of no ship, 584). FIRST BUILT WIDER, and narrowed: "not left while her boat
+is on ANY errand, whatever hull is followed" held a ship whose boat lay alongside another for
+ten minutes under the sea with her log running, and the focused run caught it (truth 7-998,
+`..._his_own_ship_lost_in_both_and_he_aboard_another_goes_on`, two cases). Tests, `tests/test_in_her_boat_when_she_founders.py`: his first ship and his second,
+looking at his own ship and at another: landed on the quay, the player's person, in the
+registry, `where am I` and `go to the tavern` answered; the mend out, the two looked-away fail.
+LEFT, and listed: looked away from, she goes the minute after he is landed and her launch at
+the quay never pulls back (player B's should; where she is the hull followed it does, piece
+(a)); his second ship, sunk with him ashore from her while SHE is the hull
+followed, is kept (player B's should; a ship followed goes for the game's first ship only);
+looking at another ship his words from the quay go to that ship's deck. Her end in the scenes
+is by the test's hand: no replay of them.
