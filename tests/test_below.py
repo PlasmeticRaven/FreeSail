@@ -63,8 +63,9 @@ def _below(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
 )
 def test_the_frigates_file_gives_them_with_their_sources(name, keys, sheets):
     room = dict(getattr(load_spec(SHIPS / FRIGATE).hull, name))
-    assert list(room) == list(keys)
-    assert all(len(room[k]) == len(words) for k, words in keys.items())
+    hers = {k: words for k, words in keys.items() if k != "fore_hatch"}  # she has one hatch there
+    assert list(room) == list(hers)
+    assert all(len(room[k]) == len(words) for k, words in hers.items())
     text = (SHIPS / FRIGATE).read_text("utf-8")
     note = text[: text.index(f"  {name}:")].rstrip().splitlines()[-1]
     assert all(sheet in note for sheet in sheets) and "judgement" in note and "Drawn only" in note

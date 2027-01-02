@@ -10,6 +10,8 @@ docs/design/Brief-Package135-Razee.md, docs/design/Show-Package135-Razee.md).
 - **Her gunroom** has neither bins nor tiller, twelve cabins each by its owner's name, and a person
   walks into every one of them; **her sick berth's** cots hang abaft the gun in it, clear of its way
   in. A file that gives what could not be is refused in words.
+- **A save of hers from before** (a real one, of October 2026) opens with all of it from her file,
+  her lower deck too, and nothing said of her decks is otherwise.
 """
 
 from __future__ import annotations
@@ -22,9 +24,10 @@ import pytest
 import yaml
 from test_inside import _guns
 from test_rigging import _node, needs_node
-from test_ship_gl_depth import SHIPS, _sails_set
+from test_ship_gl_depth import ROOT, SHIPS, _sails_set
 
 from freesail.combat.places import covered_decks
+from freesail.core import replay
 from freesail.ship.loader import load_spec, ship_from_dict
 from freesail.ship.profile import deck_at, interp
 from freesail.ship.schema import DRAWN_WITHIN, ShipFileError
@@ -227,3 +230,14 @@ def test_a_channel_with_no_places_of_its_own_is_saved_as_before_it(spec):
     frigate = load_spec(SHIPS / "frigate-36.yaml")
     assert all("at_m" not in s.channel.__getstate__() for s in frigate.spars if s.channel)
     assert all("at_m" in s.channel.__getstate__() for s in spec.spars if s.channel)
+
+
+def test_a_save_of_hers_from_before_opens_with_her_rooms_and_their_decks(spec):
+    save = ROOT / "tests/fixtures/saves/pre-ruling-13-razee-as-razeed-1795.checkpoint"
+    saved = replay.read_checkpoint(save)[1].ship.spec
+    for key in DRAWN_WITHIN:
+        assert getattr(saved.hull, key) == getattr(spec.hull, key), key
+    assert saved.hull.profile.decks_m == spec.hull.profile.decks_m
+    assert covered_decks(SimpleNamespace(spec=saved)) == {"upper"}
+    channels = {s.id: s.channel for s in spec.spars if s.channel is not None}
+    assert {s.id: s.channel for s in saved.spars if s.channel is not None} == channels
