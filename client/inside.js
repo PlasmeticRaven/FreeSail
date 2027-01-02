@@ -108,10 +108,11 @@
         openUnder(L, H, walls, ends).forEach(function (run) {
           if (low === "lower") return; // her lower deck is not seen from without
           var first = faces.length;
-          // the open end carried past a mast that comes up through it there
+          // the open end carried past a mast that comes up through it there; one that stands before its
+          // end is clear of it (the razee's mizen, before her roundhouse: ZAZ2371's note)
           [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
             if (!run[e[0]]) return;
-            var x = run[e[1]], z = at(H, x), near = masts.filter(function (m) { return m.high > z && m.low < z && Math.abs(m.x(z) - x) < m.r + NEAR_END_M; })[0];
+            var x = run[e[1]], z = at(H, x), near = masts.filter(function (m) { return m.high > z && m.low < z && e[2] * (x - m.x(z)) >= 0 && Math.abs(m.x(z) - x) < m.r + NEAR_END_M; })[0];
             var past = near ? near.x(z) + e[2] * (near.r + PAST_MAST_M) : x;
             if (!near || e[2] * (past - x) <= 0) return;
             var a = Math.min(x, past), b = Math.max(x, past), ya = wide(a, z), yb = wide(b, z);
@@ -158,7 +159,7 @@
     masts.forEach(function (m) {
       words.forEach(function (w) {
         var D = decks[w], x = m.x(at(D, m.x(0))), z = at(D, x);
-        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] - NEAR_END_M - 1 || x > D[D.length - 1][0] + NEAR_END_M + m.r) return;
+        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] || x > D[D.length - 1][0]) return;
         for (var i = 0; i < 10; i++) {
           var p = (Math.PI * i) / 5, q = (Math.PI * (i + 1)) / 5, n = (p + q) / 2, foot = m.r + COAT_WIDE_M, top = m.r + 0.015, hx = m.x(z + COAT_HIGH_M);
           face([[x + foot * Math.cos(p), foot * Math.sin(p), z], [x + foot * Math.cos(q), foot * Math.sin(q), z], [hx + top * Math.cos(q), top * Math.sin(q), z + COAT_HIGH_M], [hx + top * Math.cos(p), top * Math.sin(p), z + COAT_HIGH_M]], [0.92 * Math.cos(n), 0.92 * Math.sin(n), 0.39], "coat");
