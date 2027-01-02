@@ -47,6 +47,7 @@
   var TUBE_IN_M = 0.03, TUBE_BY = 0.12;
   // how high a low gallery's ceiling goes up into its roof at her side (`Galleries`' own, less its boards)
   var VAULT_M = 0.33;
+  var ROUND_M = 0.35; // how much of a finishing's fore end comes round into her side
   // a skylight: the thickness of its coaming, how steeply its two lids slope up to the ridge, the breadth
   // of a pane, and how far the day in the well of it falls short of the open sky's (judgement, all)
   var COAMING_M = 0.06, LID_RISES = 0.55, LID_PANE_M = 0.24, WELL_DAY = 0.5;
@@ -197,6 +198,9 @@
     if (!Q) return S;
     // the door into each gallery, in her side, where there is a floor beyond it
     var fore = Math.min(Q.ring(0, 1).x[1], Q.x(Q.edge(Q.top - 0.15), Q.top - 0.15)) - 0.12;
+    // a wardroom's deck lies as low as the gallery's finishing, which has come round into her side at its
+    // fore end: the door's foot stands abaft of that
+    if (mess) fore = Math.min(fore, Q.ring(0, 1).x[1] - ROUND_M);
     S.way = [fore - 0.7, fore, S.deck(fore - 0.35) + 0.02, S.deck(fore - 0.35) + S.door + 0.04];
     // one that lies low for her deck, its ceiling under the door's head: it is open up into its roof, the
     // door is as low as that leaves it, and one steps down to its own floor (the razee's)
@@ -445,7 +449,7 @@
         sheet(faces, [x0, x1], [0, r], holes, place, n, "dado");
         sheet(faces, [x0, x1], [r, 1], holes, place, n, "panel");
         faces.slice(first).forEach(function (f) { f.lining = true; }); // never seen from behind (`ShipGL`)
-        var clear = steps(x0, x1, [].concat.apply([], cut.map(function (c) { return [c[0], c[1]]; })), 9), i;
+        var clear = steps(x0, x1, [].concat.apply([], cut.map(function (c) { return [c[0], c[1]]; })), S.mess ? PIECE_M : 9), i; // a wardroom's as long as her side curves
         for (i = 1; i < clear.length; i++) {
           var m = (clear[i] + clear[i - 1]) / 2;
           if (holes.some(function (h) { return m > h[0] && m < h[1] && h[2] < r && h[3] > r; })) continue;
@@ -548,11 +552,13 @@
 
     // the galleries, each with its lights, the finishing's floor and sides, and a seat right aft
     if (Q) [1, -1].forEach(function (sign) {
-      var T = Galleries.THICK_M, hi = Q.top - 0.06, lo = Q.base, low = Q.ring(0, 0.96), ua = Q.aft + 0.3, uf = Q.round;
+      var T = Galleries.THICK_M, hi = Q.top - 0.06, lo = Q.base, low = Q.ring(0, 0.96), ua = Q.aft + 0.3;
+      // a wardroom's, whose lights come right up to where its fore end comes round: clear of that
+      var clear = S.mess ? 0.25 : 0, uf = Math.min(Q.round, Q.fore - clear);
       var inner = function (x, z) { return sign * (Q.side(x, z) + 0.03); };
       var face = function (u, v) { return Q.point(sign, u, v, T); }, by = function (t) { return [lerp(ua, uf, t), lo]; };
       // what is under the lights, in to the finishing's own floor
-      var foot = function (t) { var x = lerp(Math.max(low.x[0], Q.ends[0] + 0.9), low.x[1] - 0.08, t), s = (x - low.x[0]) / (low.x[1] - low.x[0]); return Q.on(sign, low, s, T); };
+      var foot = function (t) { var x = lerp(Math.max(low.x[0], Q.ends[0] + 0.9), low.x[1] - 0.08 - clear, t), s = (x - low.x[0]) / (low.x[1] - low.x[0]); return Q.on(sign, low, s, T); };
       var floor = foot(0.5)[2], edge = function (t, v) { var a = foot(t), b = face.apply(null, by(t)); return [0, 1, 2].map(function (i) { return lerp(a[i], b[i], v); }); };
       sheet(faces, [ua, uf], [lo, hi], Q.lights, face, [0, -sign, 0], "panel", WHAT.gallery);
       sheet(faces, [0, 1], [0, 1], [], edge, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
