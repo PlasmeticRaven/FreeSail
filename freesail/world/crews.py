@@ -956,6 +956,17 @@ def release_done(world: World) -> None:
             v.sunk = int(crew.ship.extra.get("foundered") or world.clock.tick)
             v.struck = False
             v.done = True
+        if crew is not None and v.done and crew is not first and _he_is_in_her(world, crew):
+            # EVERY SHIP HE IS IN, NOT HIS FIRST ALONE (player B on 85cfece85, weighed a must
+            # by the lead, 2 January 2027): the player was looking at another ship ALREADY when
+            # his second command foundered with him aboard. Followed from elsewhere she has a
+            # parent, so the keeper of her water marked her vessel done as she sank, and this
+            # branch gave up every vessel done: the ship out of the world within three minutes
+            # and Captain Bowen out of the registry with her, and nothing told him. She is not
+            # done while he is in her: kept on the sea's list as the ship is that foundered
+            # while she was followed, and given up by the look above once he has left her.
+            v.done = False
+            continue
         if crew is None or not v.done:
             continue
         if first is not None and crew is first:
