@@ -2509,7 +2509,9 @@ def _ship_or_that_she_is_gone(world: Any) -> str:
     from freesail.world.hulls import gone
 
     hull = getattr(world, "own", None)
-    if hull is not None and gone(hull):
+    extra = getattr(getattr(world, "ship", None), "extra", None) or {}
+    sunk = bool(extra.get("foundered")) and not extra.get("aground")  # kept still, fault 690
+    if hull is not None and (gone(hull) or sunk):
         name = str(getattr(getattr(world, "ship", None), "name", "") or "ship")
         return f"The {name.removeprefix('the ')} has gone down."
     return ship_words(world)

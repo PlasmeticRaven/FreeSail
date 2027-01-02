@@ -770,3 +770,25 @@ its kept saves (`tests/test_older_checkpoints.py`) counts every checkpoint in
 `tests/fixtures/saves`, ten, and the three trunk-made saves of this package lay there. They are
 in a folder of their own now, `tests/fixtures/saves/first-ship-sunk/`; the bytes are the same.
 
+
+**Carried fault 690 (2 January 2027; player B on d79acd3c0): her own work is done with from
+the second she founders, while she is kept still.** A ship that founders is not given up at
+once where he is aboard her, in her boat, or her boat is not yet back; and in those minutes, or
+for as long as he stays aboard her, she struck her bell, called "Idlers up.", kept her watches
+and her reckoning, and `the ship` read her guns and "264 souls by the muster". `World._second`
+now gives a hull that has gone down (foundered, and not bilged where she lies), given up or
+not, followed or not, the second piece (a) gave a hull followed and given up
+(`_second_of_a_ship_gone`): the shared parts where she is the hull followed; her people's
+moves and her dealings; while she is kept, THE EVOLUTIONS IN HAND with no physics (her boat's
+errand is one, and it is how he is landed and how her launch comes back to find no ship) and
+her stations' samples; and nothing else of hers. The reading `the ship` says she has gone down
+from the same second. `core/world.py` (shared core) and `api/readings.py`. Tests,
+`tests/test_ship_gone_while_followed.py`: no bell or other line of her work between her
+sinking and her launch's coming back, with the launch's errand whole; and with him aboard her
+an hour, none, the reading, and he takes to her launch and she goes; the change out, both fail.
+LEFT, AND SAID: an order of her deck given aboard her while she is kept is still ACCEPTED (its
+evolution runs, since the boat's must): to refuse it wants a sentence, and a model may be at a
+station there, so the words are the owner's; who is aboard reads her officers at their posts,
+for her people are hers until she is given up (who is saved); the wind's and the sky's lines
+are written in her log still, being the weather's. A save of before this in which a ship lay
+foundered and kept replays without the lines she wrote then, as under any change of rule.

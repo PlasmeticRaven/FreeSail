@@ -3013,7 +3013,14 @@ class World:
         # weather, the sea and the tide, the other sail, the ports, the people's moves ashore,
         # a court sitting, the seats, and the director. HER OWN SHIP's WORK IS DONE WITH: she
         # does not sail, fight, leak, keep a reckoning, a routine, a watch, a bell or a book.
-        lost = followed and self.own.__dict__.get("gone_from_the_sea", False)  # (`hulls.GONE`)
+        # AND FROM THE SECOND SHE FOUNDERS, WHILE SHE IS KEPT STILL (carried fault 690; player B
+        # on d79acd3c0): with him aboard her, in her boat, or her boat not yet back, she is not
+        # given up for minutes or for good, and under the sea her bell was struck, "Idlers
+        # up." was called and she swung to the ebb. Whether or not she is the hull followed.
+        extra = getattr(self.ship, "extra", None) or {}
+        sunk = bool(extra.get("foundered")) and not extra.get("aground")  # (`boats.gone_down`)
+        given_up = bool(self.own.__dict__.get("gone_from_the_sea", False))  # (`hulls.GONE`)
+        lost = sunk or (followed and given_up)
         if followed:
             self.clock.advance()
             if self._scenario_order_i < len(self._scenario_orders):
@@ -3051,7 +3058,7 @@ class World:
             # the tide once a minute (spec M5 §16), before the ship feels the stream
             self._tick_tide()
         if lost:
-            self._second_of_a_ship_gone()
+            self._second_of_a_ship_gone(followed, given_up)
             return
         if "jibs_kept" in getattr(self.ship, "extra", ()):
             # a jib `shorten sail` left on her, seen through by the hands on a ship whose
@@ -3211,17 +3218,33 @@ class World:
         for agent in list(self.agents.values()):
             agent.on_tick()
 
-    def _second_of_a_ship_gone(self) -> None:
-        """What is left of the second of a hull followed and gone, after the clock, the world
-        orders and the weather (`_second`): the shared parts in the order the whole second has
-        them, and nothing of her own."""
-        self._tick_vessels()
+    def _second_of_a_ship_gone(self, followed: bool, given_up: bool) -> None:
+        """What is left of the second of a hull gone down (given up, or foundered and kept
+        still), after the clock, the world orders and the weather (`_second`): the shared parts
+        in the order the whole second has them where she is the hull followed; her boat's errand
+        and her people's moves, which are how he leaves her; her stations' samples while she is
+        kept, and the director's alone once she is given up; and nothing of her own work."""
+        if not given_up:
+            # the evolutions in hand while she is kept, and no physics: HER BOAT'S ERRAND is one
+            # (`send_boat`), and it is how he is landed and how her launch comes back to find
+            # no ship; with the rest of her second silenced it stood still at the quay for good
+            runner = (getattr(self.ship, "extra", None) or {}).get("evolutions")
+            if runner is not None:
+                runner.step(self.ship, 1.0, self.wind)
+                for note in self.ship.drain_notes():
+                    if len(note) == 3:
+                        self.record(*note)
+                    else:
+                        severity, kind, text, subject, data = note
+                        self.record(severity, kind, text, subject=subject, data=data)
+        if followed:
+            self._tick_vessels()
         self.dealings.tick()
-        if self.ports.world is self:
+        if followed and self.ports.world is self:
             self.ports.tick()
         for severity, kind, text, data in self.people.tick(self.clock.tick):
             self.record(severity, kind, text, data=data)
-        if self.clock.ship_time.second == 0:
+        if followed and self.clock.ship_time.second == 0:
             if self.__dict__.get("court_martial"):
                 from freesail.world.court import minute as court_minute
 
@@ -3233,7 +3256,7 @@ class World:
         from freesail.agents.agent import DIRECTOR
 
         director = self.agents.get(DIRECTOR)
-        if director is not None:
+        if director is not None and followed:
             # her bell, for the director's stand-by (as `Vessels._director_in_a_hull_gone` has
             # it where another hull is followed): said while a director is there to hear it
             bells = self._bells_struck()
@@ -3244,7 +3267,9 @@ class World:
                     f"{units.format_bells(bells).capitalize()}.",
                     data={"bells": bells},
                 )
-            director.on_tick()
+        for station, agent in list(self.agents.items()):
+            if station == DIRECTOR or not given_up:
+                agent.on_tick()
 
     def run(self, ticks: int) -> None:
         for _ in range(ticks):
