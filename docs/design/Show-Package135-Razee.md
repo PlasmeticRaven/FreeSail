@@ -91,7 +91,7 @@ By software with no card, 1280 by 900, on four cores with nothing beside; the mi
 | and the longest after it | 0.6 s | 3.9 s | |
 | A model's picture from her deck, the longest | 0.7 s | 1.1 s | |
 
-Two runs of one thing differ by a fifth. **A picture is inside your ten seconds and under five, and not
+One run of each; within a run single frames spread widely (from off her, 211 to 388 ms now). **A picture is inside your ten seconds and under five, and not
 always under three.** No card has been timed.
 
 ## How it is held
