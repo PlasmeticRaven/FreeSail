@@ -217,8 +217,9 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
     # written before the stamp: one line says so, and the game is this build's from here
     assert report.build is None and report.checkpoint_build is None
     # and one for each thing that was given the game because it lacked it (carried fault 226)
-    # (three, and four since every boat has a hull of her own, 1 January 2027)
-    assert len(report.words) == 4 and report.words[0].startswith(
+    # (three, and four since every boat has a hull of her own, 1 January 2027; five since she has
+    # her sweeps, package 90's step A7)
+    assert len(report.words) == 5 and report.words[0].startswith(
         "The checkpoint was written by another build (unstamped, before 37d) and is read by "
         f"this one ({world_mod.BUILD_NAME}, rules "
     )
@@ -229,6 +230,10 @@ def test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass(name, tmp
     assert report.words[3] == (
         "This game was saved before every boat of a ship could be taken as a vessel: every boat "
         f"of the {world.ship.name} can be now ('the boats' lists them)."
+    )
+    assert report.words[4] == (
+        "This game was saved before a ship's own sweeps could be got out: "
+        f"the {world.ship.name} has hers now ('out sweeps')."
     )
     assert station in report.transcripts and station in world.agents
     here = replay_mod.build_stamp()

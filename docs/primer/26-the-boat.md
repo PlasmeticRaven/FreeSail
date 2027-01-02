@@ -52,7 +52,7 @@ The letters that come off to the ship come as things too: by the boat from the q
 
 ## The tow
 
-Becalmed, or in an air too light to steer by, `tow her with the boat` hoists the boat out and manned for the tow, the hawser's bight to her stern-sheets and the boat a line's length ahead pulling with every oar (Luce 1866, 'Boats', 'Towing': "the heaviest boats should always be nearest the tow"). `tow her with the boat to the NE`, or a bearing in degrees, says the direction; ahead when none is said. **The ship's head comes round first**, in a few minutes, the helmsman following the boat, and then she gathers way against her resistance: about a knot for a cutter or a lugger, and for a frigate under her launch alone a little under a knot, in each case falling as the men tire by the hour, which the log says once an hour ("the boat's people are tiring; her way is falling"). `the boat alongside` ends it: the line cast off, the boat hoisted in, the ship's way left to die. The tow is refused in a sea the boat cannot work in, at anchor ("weigh first") and aground, and it ends of itself if the ship comes to an anchor or takes the ground. The kedge (chapter 13) is laid out by the boat as before, and she is said away with it until she is hoisted in.
+Becalmed, or in an air too light to steer by, `tow her with the boat` hoists the boat out and manned for the tow, the hawser's bight to her stern-sheets and the boat a line's length ahead pulling with every oar (Luce 1866, 'Boats', 'Towing': "the heaviest boats should always be nearest the tow"). `tow her with the boat to the NE`, or a bearing in degrees, says the direction; ahead when none is said. **The ship's head comes round first**, in a few minutes, the helmsman following the boat, and then she gathers way against her resistance: about a knot for a cutter or a lugger, and for a frigate under her launch alone a little under a knot, in each case falling as the men tire by the hour, which the log says once an hour ("the boat's people are tiring; her way is falling"). `the boat alongside` ends it: the line cast off, the boat hoisted in, the ship's way left to die. The tow is refused in a sea the boat cannot work in and at anchor ("weigh first"), and it ends of itself if the ship comes to an anchor or takes the ground; of a ship aground already the boat has hold for when she lifts (chapter 13). The kedge (chapter 13) is laid out by the boat as before, and she is said away with it until she is hoisted in.
 
 ```
 # rejected: tow her with the boat to the moon
@@ -60,11 +60,34 @@ Becalmed, or in an air too light to steer by, `tow her with the boat` hoists the
 
 ## A ship's sweeps
 
-A ship may carry sweeps of her own: long oars worked from her deck through small ports between the guns, to move her in a calm by her own people rather than by her boat. Her file says how many she carries and how many men work each, and each of her fits how many it ships. `out sweeps` (or `out the sweeps`, `man the sweeps`, `get out the sweeps`, `run out the sweeps`, `sweep her`) and `in sweeps` (or `in the sweeps`, `lay in the sweeps`, `get in the sweeps`, `take in the sweeps`) are orders the ship knows, and **working the sweeps is not yet in the game**: each is refused, and the refusal says what she carries (*Her sixteen sweeps, three men to each, are kept lashed inboard this cruise; in a calm she lies at her drift till a wind comes.*). A ship whose file lists none is told so (*She carries no sweeps.*), as is one whose fit ships none (*She carries no sweeps as she is now fitted.*); a boat is told that she pulls her oars, whose orders are the boat's above. Meanwhile the tow is the way to move a ship in a calm.
+Some ships carry sweeps of their own: long oars worked from the deck through small ports between the guns, to move her in a calm by her own people and not by her boat. Steel's word for the ports is that through them "the sweeps are worked to row them along in a calm or light wind". Her file says how many she carries and how many men pull each. The reading `the sweeps` says how yours are.
+
+| Ship | Her sweeps, both sides together | Men to each |
+|---|---|---|
+| Xebec, brig-sloop | 16 | 3 |
+| Cutter | 8 | 2 |
+| Privateer schooner | 12 | 2 |
+| Hermaphrodite brig | 22 | 3 |
+| Corvette | 14 | 3 |
+| Polacre of war | 12 | 3 |
+| Guarda-costa tartane | 24 | 1 |
+| Lugger, as a privateer | 18 | 1 |
+| Lugger as a coaster, topsail schooner, frigate | only if you ask: 18, 12, 20 | 1, 2, 4 |
+
+**You choose when you choose her fit**, in the scenario's `fit` or on the harbour's list: after the fit's name come the words *with sweeps* or *without sweeps*. `fit: amazon class 1795, with sweeps` gives the frigate her twenty, `fit: carronades, without sweeps` leaves the cutter's ashore, and `fit: with sweeps` alone is her usual fit with them. The ships not in the table have none: the razee, the two-deckers and the three-decker were too big to row, and of the merchant brig, the merchant xebec, the bilander, the smack, the trading tartane and the trading polacre nothing found says that they did. A ship without them answers the orders below with *She carries no sweeps.*, and for her the tow is the way. A game saved before ships had their sweeps gives her hers when you open it, by her fit, and says so.
+
+**In a calm, `sweep her`.** The hands cast the sweeps loose and run them out, in two or three minutes, and pull as soon as they are manned. `out sweeps` (or `man the sweeps`, `ship the sweeps`, `get the sweeps out`) does the same and leaves the men lying on them till you say. Then the words are the boat's: `give way` is the full stroke, `easy all` half of it, `lie on your sweeps` stops her and keeps the men where they are, and `in sweeps` lays them in and gives you your people back. `belay the sweeps` stops the work half done. She is steered as she always is, by `steer` and a course, and in a calm she may be steered anywhere, straight into what air there is too; a chase is steered for where she bears. A course you give while the sweeps are being got out, or gave her before, is hers when they begin to pull. Her sails may be set or in.
+
+**To stop her, give the order you would give without them.** `come to an anchor`, `heave to`, `lie a-try`, `back and fill`, `moor` and `lay out the kedge` all want her way off her, and the men lie on their sweeps for any of them and say so. Coming to her anchor in a light air, her helm is put down at once and she is brought to head the stream, if there is any; she lets go in four or five minutes. The men are still at the sweeps, and the work is short of them: `in sweeps` frees their hands. Her helm is kept for her anchor till she lets go; to steer her elsewhere, `belay coming to anchor` first, and `give way` pulls her on. At her anchor they lie, and are not pulled again until she is got under way.
+
+**What she makes, and for how long.** The xebec makes something over two knots with her men fresh, and the others about the same, and under two when they have been at it for two hours: they tire as a boat's crew does. When the watch is changed, the men coming on deck take the sweeps and she picks up again. The sweeps are for calms and light airs. With a breeze that sails her faster than she can be pulled, or one too fresh for them to be worked in, the men lie on them, and the ship says so; in a fresh breeze they are refused. They are yours to lay in: at anchor or hove to with the sweeps still pulling, you are told of it once.
+
+**The men are the price.** Forty-eight of the xebec's people are at her sweeps, most of a watch, and while they are there they are not at the sails: an order to set one goes short of hands and says where they are (*Only nine hands to the foresail; the rest are at the sweeps.*), or waits for them. Beat to quarters, and every man who has a gun goes to it; the sweeps keep the hands that the guns can spare, soldiers among them, and the ship tells you how many sweeps are still pulled (*Thirty-four hands go from the sweeps to their guns, and fourteen the guns can spare take their place: eight of her sixteen sweeps manned*). No gun is robbed for a sweep. When the guns are secured, `man the sweeps` fills them again.
+
+**Other ships do the same.** A captain becalmed in a ship with sweeps, bound somewhere or with an enemy in sight, gets them out, and your lookout says of her that she is *pulled by her sweeps*. On 21 July 1801 the British brig *Pasley* fought a Spanish xebec till the wind fell with the firing; the xebec ceased her fire and pulled away with her sweeps, the *Pasley* used hers, and the xebec, "having more sweeps and more men out-pulled the British brig" (James). In the game a privateer may pull down on you in a calm, run out her guns, think better of it and pull away again, and if your ship carries no sweeps you have your guns and your boat.
 
 ```
 # rejected: out sweeps
-# rejected: man the sweeps
 ```
 
 ## Aboard another ship
