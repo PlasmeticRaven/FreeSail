@@ -240,9 +240,18 @@ class PlugShotHoleScript(PhasedScript):
             return False
         return any(lk.kind in ("the ground", "a seam") for lk in water.leaks())
 
+    def _holes_first(self) -> list[dict[str, Any]]:
+        """The holes this order is for: all of them, but that one to stop the leak leaves those high
+        and dry while the ground's leak or a seam lets in water (the play reader: four dry holes
+        were plugged, forty minutes of it, before the leak that was sinking her)."""
+        holes = _holes(self.ship)
+        if self.params.get("verb") == "stop the leak" and self._leaks_to_caulk():
+            return [h for h in holes if float(h.get("z_m", 1.0)) < WET_HOLE_M]
+        return holes
+
     def check(self, words: dict[str, Any]) -> str | None:
         ship = self.ship
-        holes = _holes(ship)
+        holes = self._holes_first()
         verb = str(self.params.get("verb") or "plug the shot holes")
         if holes:
             if shot_plugs(ship).count <= 0:
@@ -262,7 +271,7 @@ class PlugShotHoleScript(PhasedScript):
 
     def begin(self, words: dict[str, Any]) -> None:
         ship = self.ship
-        holes = _holes(ship)
+        holes = self._holes_first()
         if holes:
             # the worst leak first: the holes under water by their rate, then the dry ones
             holes.sort(key=lambda h: (-_hole_rate(ship, h), float(h.get("z_m", 0.0))))
