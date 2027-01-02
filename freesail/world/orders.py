@@ -844,24 +844,25 @@ def _seat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if vessel is not None:
             _touch(world, "seat", ships=[str(vessel.id)])
         else:
-            _touch_seat(world, "seat", who)
+            _touch_seat(world, "seat", who, body)
         return seats.again(world, body)
     m = seats._SEAT.match(" ".join(str(body).split()))
     if m is not None:
-        _touch_seat(world, "seat", m.group("who"))
+        _touch_seat(world, "seat", m.group("who"), body)
     return seats.hold(world, body)
 
 
-def _touch_seat(world: Any, key: str, who: str) -> None:
+def _touch_seat(world: Any, key: str, who: str, order: str) -> None:
     """A seat, or its giving up, says whom it is for by the seats' own reading (`seats.
     _resolve`): a station of another ship is hers; a station of this ship is this ship's; the
     voice of a person is his (aboard this ship it is done aboard her; ashore, and no man of
     her company, it is the world's). Words the seats cannot read name nothing here: the
-    seats' own refusal follows, in their own order (the consent record before the ship)."""
+    seats' own refusal follows, in their own order (the consent record before the ship). In a
+    replay whom the `order` was for is as the play read it (carried fault 691)."""
     from freesail.world import seats
 
     try:
-        target = seats._resolve(world, who)
+        target = seats._resolve(world, who, seats._played_words(world, order))
     except WorldOrderError:
         return
     if target.get("ship"):
@@ -887,7 +888,7 @@ def _unseat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if vessel is not None:
             _touch(world, "unseat", ships=[str(vessel.id)])
         else:
-            _touch_seat(world, "unseat", who)
+            _touch_seat(world, "unseat", who, body)
     return seats.give_up(world, body)
 
 
@@ -4862,8 +4863,11 @@ def _lacks_boat(world: Any) -> str | None:
     boats = getattr(getattr(world.ship, "spec", None), "boats", None) or []
     if dealings is None or not boats:
         return "she carries no boat"
+    from freesail.world.boats import boats_she_has, mark_lost
+
     state = dealings.boat
-    if state.lost:
+    mark_lost(world.ship, state)
+    if not boats_she_has(world.ship):
         return f"the boat is lost already ({state.lost_words})"
     return None
 

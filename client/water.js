@@ -178,8 +178,9 @@
 
   /** What `ShipGL` draws of the water about her at `t`: {key, road, end (the metres astern at which
    *  the road is drawn no more), line, heading, at (metres north and east since the game began to
-   *  keep her road, so that the foam lies still in the water as she goes by), v, bow, wave, lean (to
-   *  starboard more than nought), wet}. `sea`: `ShipGL.seawayAt`'s. */
+   *  keep her road, so that the foam lies still in the water as she goes by), v, bow, wave, wind (its
+   *  mean, metres a second, whose own sea goes over the waves that follow her), lean (to starboard
+   *  more than nought), wet}. `sea`: `ShipGL.seawayAt`'s. */
   function about(graph, snap, t, sea) {
     var way = wayOf(snap), heading = snap.ship.heading, v = Math.hypot(way[0], way[1]), line = lineOf(graph.hull);
     var served = (snap.wake || {}).road || [], come = roadOf(snap, t, way), laid = road(come, heading, way, line.fore + 12);
@@ -187,10 +188,10 @@
     var lean = LEAN_BY_HEEL * Math.sin(snap.ship.heel || 0) + (v > LEAST_MS ? (LEAN_BY_LEEWAY * across) / v : 0);
     lean = Math.max(-LEAN_MOST, Math.min(LEAN_MOST, lean));
     var roll = ((((snap.seaway || {}).motion || {}).roll_deg || 0) * Math.PI) / 180;
-    var heel = snap.ship.heel || 0, bow = bowWave(v), wave = waveM(v);
+    var heel = snap.ship.heel || 0, bow = bowWave(v), wave = waveM(v), wind = (snap.wind && snap.wind.mean_speed) || 0;
     return {
       // what its maps are kept by: the clock to a fifth of a second, the road served, and she
-      key: [snap.tick, Math.round(t * 5), (snap.wake || {}).run, served.length, served[served.length - 1], line.half.toFixed(2), heading.toFixed(3), v.toFixed(2), lean.toFixed(2), heel.toFixed(2)].join("|"),
+      key: [snap.tick, Math.round(t * 5), (snap.wake || {}).run, served.length, served[served.length - 1], line.half.toFixed(2), heading.toFixed(3), v.toFixed(2), lean.toFixed(2), heel.toFixed(2), wind.toFixed(1)].join("|"),
       road: laid,
       end: Math.min(laid[laid.length - 1][2], ROAD_M),
       line: line,
@@ -202,6 +203,7 @@
       share: BOW_SHARE / (2 * G_MS2),
       most: BOW_MOST_M,
       wave: wave,
+      wind: wind,
       lean: lean,
       wet: Math.min(WET_M + (sea && sea.waves ? WET_BY_SEA * sea.waves.high : 0) + line.half * Math.sin(Math.abs(roll)), WET_MOST_M),
     };

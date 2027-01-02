@@ -175,6 +175,7 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     'pull for the sail bearing NE'). A sail the deck knows by the name comes before any other
     called so, near as she may lie."""
     from freesail.world import boats
+    from freesail.world.hulls import gone
     from freesail.world.lookout import sail_known_as
     from freesail.world.ships import name_hidden
 
@@ -183,8 +184,8 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     low = rest.lower().removeprefix("the ").strip(" .")
     for h in (getattr(world, "hulls", None) or {}).values():
         hid = str(getattr(h, "id", "") or "")
-        if h is world.own or name_hidden(hid) or (known and hid != known):
-            continue
+        if h is world.own or name_hidden(hid) or (known and hid != known) or gone(h):
+            continue  # (her own; a name hidden; or the game's first hull gone from the sea)
         if boats.hull_name_of(h).lower().removeprefix("the ") == low:
             return h, None
     if v is None:
@@ -522,6 +523,9 @@ def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
     named = boats.boat_named(hull, said)
     if named is mine:
         return ""
+    lost = boats.lost_boats(hull.ship).get(getattr(named, "id", ""))
+    if lost:
+        return f"{named.name[:1].upper()}{named.name[1:]} is lost: {lost['words']}."
     if named is None:
         return f"She carries no {said}; {mine.name} stands for all her boats here."
     other = f"{named.name[:1].upper()}{named.name[1:]}"
@@ -550,7 +554,8 @@ def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
     not_hers = _not_her_boat(hull, said)
     if not_hers:
         named = boats.boat_named(hull, said)
-        if verb == "veer the boat astern" and getattr(named, "file", None):
+        lost = getattr(named, "id", "") in boats.lost_boats(hull.ship)
+        if verb == "veer the boat astern" and getattr(named, "file", None) and not lost:
             # she can be had all the same: by him who goes in her
             not_hers = f"{not_hers[:-1]}, and 'go to {named.name}' takes her out manned."
         raise OrderError(not_hers)

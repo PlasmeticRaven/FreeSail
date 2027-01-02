@@ -10,7 +10,8 @@ view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `gl
 - **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
   on it; the lead's ruling 3); by night it is measured and said, the floor there the lead's.
 - **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started:
-  the owner's limit, measured with the machine to itself (a pace test; nudge 427).
+  the owner's limit, measured with the machine to itself (a pace test; nudge 427). And from her
+  deck within the owner's ten seconds by the clock (V-g87), whichever way one looks.
 - **Its frame, by the lead's ruling 9:** a ship between the eye and her drawn where she is, and
   the caption saying one lies between; a night signal of hers still alive taken into the frame
   whole; the caption in a band of its own above the view.
@@ -22,11 +23,13 @@ the picture is today's, which the last test asserts.
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 import json
 import math
 import re
 import statistics
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -52,7 +55,13 @@ from tests.test_brains import put  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OFF_CARTAGENA = (37.530, -0.985)  # three miles south of the harbour's mouth, the pilot's pose
 BETWEEN = "another ship lies between the eye and her"
-BUDGET_MS = 1500.0  # V-g28's budget for the picture, in the page
+# the picture, in the page: the owner's ideal (V-g87: "no longer than 10 seconds, and preferring
+# less than 5, less than 3 being ideal"). Old: 1,500, the budget the pilot proposed under V-g28
+BUDGET_MS = 3000.0
+# the owner's bound on any picture a model asks for, by the clock (V-g87: "no longer than 10
+# seconds, and preferring less than 5, less than 3 being ideal": the five and the three are aims,
+# in docs/design/Plan-Package135-Frigate.md, and are not asserted)
+OWNERS_S = 10.0
 CRUISE = "patrolling off Cartagena within 5 miles"
 # her heel turns a star's height by its cosine and her rail's offset: the frame's top and the
 # highest star are compared to within this (judgement: a few centimetres at the heel served)
@@ -339,9 +348,11 @@ def test_by_day_and_at_dusk_the_picture_passes_the_pictures_floors(painter, hour
 
 @pytest.mark.pace
 def test_the_picture_is_drawn_within_its_budget(painter):
-    """V-g28's budget: the picture drawn in the page in 1.5 s at most (the median of three, on a
-    painter already started; its browser's start and the coast's first reading are not the
-    picture's).
+    """The picture drawn in the page in 3 s at most, the owner's ideal (V-g87), where the browser
+    draws by software (the median of three, on a painter already started; its browser's start and
+    the coast's first reading are not the picture's). Moved, old beside new: old, 1.5 s, which the
+    pilot proposed (V-g28) before the owner gave a figure. With her rooms a runner drew it in
+    1.77 s; beside the same ship without them, on one machine, 0.69 s for 0.65.
 
     The time is the page's own clock's, which runs on while other programs hold the cores:
     beside a shard's workers it read them and not the picture. So it is a pace test, run apart
@@ -356,6 +367,62 @@ def test_the_picture_is_drawn_within_its_budget(painter):
         _pic, rec = _paint(painter, w, facing)
         times.append(_drawn_or_skip(rec)["total_ms"])
     assert statistics.median(times) <= BUDGET_MS, times
+
+
+@pytest.mark.pace
+def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_brig):
+    """The owner (V-g87): "for model pictures we should aim for no longer than 10 seconds". From
+    her deck, a brig in sight, on five bearings all round, by the browser that draws by software:
+    the longest of them by the clock, from the asking to the picture in hand, and the first, for
+    which the painter starts its browser and makes the view's programs. A pace test, as the one
+    above it."""
+    painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    took = {}
+    try:
+        for facing in ("0", "40", "135", "225", "270"):
+            t0 = time.monotonic()
+            pic = painter.paint_for(
+                with_a_brig, _seat(with_a_brig), SHIP, facing, "now", "", {"deck": True}
+            )
+            took[facing] = round(time.monotonic() - t0, 2)
+            assert not isinstance(pic, str) and pic.from_deck, (pic, painter.canvas)
+            drew = _drawn_or_skip(painter.record(pic.id) or {})
+            assert drew["by"] in ("card", "software")
+    finally:
+        painter.close()
+    assert max(took.values()) <= OWNERS_S, took
+
+
+def test_a_page_that_crashes_is_opened_again_and_the_picture_drawn(monkeypatch):
+    """Found by drawing the same picture fifty times: once the page crashed ("Target crashed"), and
+    the painter drew no picture after it, whoever asked, to the end of the game. The page is crashed
+    here under a picture of the ship, and then under the chart, which the page that is gone held."""
+    from freesail.agents.pictures import CHART
+    from freesail.ui.painter import Chromium
+
+    crash, real = [], Chromium._ask
+
+    def _ask(page, script, what):
+        if crash:
+            crash.pop()
+            with contextlib.suppress(Exception):  # it says "aborted", and the page is gone
+                page.goto("chrome://crash")
+        return real(page, script, what)
+
+    monkeypatch.setattr(Chromium, "_ask", staticmethod(_ask))
+    w = _world(12)
+    w.run(60)
+    painter = Painter(gl=True, wait_s=60.0)
+    try:
+        for view in (SHIP, CHART):
+            before = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not isinstance(before, str), before
+            crash.append(True)
+            again = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not crash and not isinstance(again, str), again
+            assert again.data == before.data  # the same picture to the byte
+    finally:
+        painter.close()
 
 
 # ---------------------------------------------------------------------------
@@ -1367,7 +1434,12 @@ def test_the_tool_asks_the_picture_from_where_the_station_stands():
             w.submit(order)
         tools.ship_view(w, station)
         assert kept.asked[-1]["aim"]["stand"]["place"] == place, (order, station)
+    # in the cabin, whose rooms the frigate's file has to draw (old: refused, as in the hold; the
+    # lead's nudge 1091, and `tests/test_below.py` for what is asked from each room)
     w.submit("go below")
+    tools.ship_view(w, "captain")
+    assert kept.asked[-1]["aim"]["stand"]["place"] == "cabin"
+    w.submit("go to the hold")
     asked = len(kept.asked)
     assert "She is seen from the deck" in tools.ship_view(w, "captain")
     assert len(kept.asked) == asked

@@ -128,10 +128,12 @@ def test_hands_who_come_aboard_join_the_watches_as_they_stand():
 
 def test_a_lost_boat_carries_nobody():
     """Item 4: the giving ship's boat lost (swamped) is refused in words as the dealings
-    refuse it, and stays lost."""
+    refuse it, and stays lost. Both of hers (carried fault 682; old, the one of them, and her punt
+    on the booms was used by nobody)."""
     from freesail.world.boats import lose_boat
 
     w, cutter, fly, me = cutter_and_the_fly_taken_up()
+    lose_boat(w, cutter, "swamped")
     lose_boat(w, cutter, "swamped")
     hands = len(TR._hands(cutter))
     e = w.submit("transfer two hands from the Sherbourne to the Fly")
@@ -754,7 +756,8 @@ def test_he_knows_of_his_own_ships_and_of_a_sail_in_sight_whose_name_is_made_out
     for spec in (
         'ship: a brig "Hind" of Britain at 50 09.8 N 5 02.2 W, bound for Falmouth, '
         "intent: bound for Falmouth",
-        'ship: a lugger "Kestrel" of Britain at 50 07.2 N 4 58.5 W, bound for Falmouth, '
+        # open of the harbour's mouth (at 4 58.5 W, where she lay, St Anthony's ground hides her)
+        'ship: a lugger "Kestrel" of Britain at 50 07.2 N 5 01.2 W, bound for Falmouth, '
         "intent: bound for Falmouth",
         'ship: a brig "Falmouth" of Britain at 49 00 N 6 30 W, bound for Plymouth, '
         "intent: bound for Plymouth",
@@ -789,6 +792,14 @@ def test_he_knows_of_his_own_ships_and_of_a_sail_in_sight_whose_name_is_made_out
         assert f"You know of no ship called the {name} hereabouts." in e.text, e.text
     e = w.submit("transfer two hands to the Hind")
     assert "The Hind is not yours to man" in e.text, e.text
+    # the lugger gone behind St Anthony's ground: no sail he has in sight
+    lugger = w.sea_vessels.find("Kestrel")
+    if lugger.crew is not None and lugger.crew.awake:
+        K.demote(w, lugger)
+    lugger.position = parse_position("50 07.2 N 4 58.5 W")
+    w.run(60)
+    e = w.submit("transfer two hands to the lugger")
+    assert "You know of no ship called the lugger hereabouts." in e.text, e.text
     # the Hind gone out of sight: met and gone, and he knows of her no longer
     hind = w.sea_vessels.find("Hind")
     if hind.crew is not None and hind.crew.awake:
