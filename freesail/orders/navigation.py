@@ -2287,6 +2287,37 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     return _miles_or_cables(ahead), best, what
 
 
+def _far_m(shaped: dict[str, Any]) -> float:
+    """How far off the place shaped for is, in metres."""
+    return float(shaped.get("distance_nm") or math.inf) * units.NAUTICAL_MILE
+
+
+def water_on_the_course(ship: Any, judged: Judgement, course: float, far_m: float) -> Any:
+    """Said after a course shaped (radians) that has not water for her as far as the place, or as
+    far as is looked for (carried fault 675): how far it has, and the nearest course that has more,
+    by the chart at her own account with the tide her master allows (`_water_for_her`): (the words,
+    the data), or None. The line's dangers were said before and the way clear of them was not: in
+    Carrick Road, Ushant shaped for, "the line crosses the Black Rock". Nothing is turned: the
+    helm has the course ordered, and the other is the captain's to give (milestone 5's rule)."""
+    asked = _water_by_the_chart(ship)
+    if asked is None or judged.instead or judged.refused:
+        return None
+    water, here, reach = asked
+    off = water(here, course)
+    if off >= far_m or _miles_or_cables(off) == _miles_or_cables(reach):
+        return None  # as far as the place, or as is looked for, in the words it would be said in
+    found = _water_for_her(ship, course, course)
+    if found is None or found[1] == units.wrap_2pi(course):
+        return None  # (the course itself: she has the water for it when she has worn)
+    _, clear, what = found
+    near = "is" if what.startswith("the nearest") else "has"
+    words = (
+        f"She has water on it for {_miles_or_cables(off)}; {units.format_heading(clear)} {near} "
+        f"{what.rstrip(',')}, by the chart."
+    )
+    return words, {"for_m": round(off), "course_deg": round(units.rad_to_deg(clear), 1)}
+
+
 def _miles_or_cables(metres: float) -> str:
     """'2 miles', 'half a mile', 'four cables', 'less than a cable': a stretch of water ahead."""
     from freesail.world.reckoning import miles_words, number_words
@@ -2492,8 +2523,12 @@ def _shape_the_way(ship: Any, nav: Any, dest: str, via: list[str]) -> Result:
     nav.set_way(first[0], first[1], first[2], heading, rest)
     judged = judge_course(ship, heading, helm_order=False)
     helm_text, helm_data = give_judged_course(ship, judged, heading)
+    other = water_on_the_course(ship, judged, heading, _far_m(shaped))
     if judged.branch != "helm" or judged.instead:
         words = words.rstrip(".") + f". {judged.words}."
+    if other is not None:
+        words = words.rstrip(".") + f". {other[0]}"
+        shaped["water"] = other[1]
     data = {"verb": "shape a course for", "level": 1, "place": first[0], "heading": heading}
     data |= shaped
     data["helm"] = helm_data
@@ -2834,10 +2869,14 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
         # put about or worn for the tack that points nearer it when that is the other
         judged = judge_course(ship, heading, helm_order=False)
         helm_text, helm_data = give_judged_course(ship, judged, heading)
+        other = water_on_the_course(ship, judged, heading, _far_m(shaped))
         if judged.branch != "helm" or judged.instead:
             # the judgement as a sentence of its own after the course's, so that the
             # allowance's sentence keeps its full stop (package 37m's held course)
             words = words.rstrip(".") + f". {judged.words}."
+        if other is not None:
+            words = words.rstrip(".") + f". {other[0]}"
+            shaped["water"] = other[1]
         data = {"verb": verb, "level": 1, "place": rest, "heading": heading} | shaped
         data["helm"] = helm_data
         if judged.branch != "helm":

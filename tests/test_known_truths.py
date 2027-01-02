@@ -4688,7 +4688,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
     # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 3e3f59d4ea4004b0
-    "ba419436dbd60e67"
+    # carried fault 675: the course that has water named in seven of the answers off Bertheaume,
+    # words alone, every other line the same: was ba419436dbd60e67
+    "8104f30d36ebf276"
 )
 
 
@@ -5311,7 +5313,9 @@ GATE_6A_INTENT_DIGEST = (
     # a49527a213ef77e4
     # carried fault 500: was 76ff503d78afcd41
     # carried fault 567 (one hash with 500, 599, 602, 614 and 629): was 44e5f4da31a9c14b
-    "f1ca00b232ceaffc"
+    # carried fault 675: the same in one answer, coming to the road of Bertheaume, words alone:
+    # was f1ca00b232ceaffc
+    "b29513b9b2bcd873"
 )
 
 
@@ -5643,7 +5647,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
     # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 0a2ae20df1292f30
-    "a6408223f31c1a4e"
+    # carried fault 675: the seven answers, as GATE_5C_MERCHANT_DIGEST's: was a6408223f31c1a4e
+    "3308aca030de95b6"
 )
 
 
