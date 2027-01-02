@@ -765,6 +765,11 @@ def replay(
         for e in data.get("inputs") or []
         if "after_last_word" in e
     }
+    if any("first_hull_given_up" in e for e in data.get("inputs") or []):
+        # she was given up at a load, and not when she went: held until that input
+        from freesail.world.crews import FIRST_HULL_HELD
+
+        world.__dict__[FIRST_HULL_HELD] = True
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -1216,7 +1221,11 @@ def replay(
         # of the ship he was first seated in, by the station he had there, which another may hold
         by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
-            hull = world.hulls.get(hid) if hid else world
+            # THE SAVE'S FIRST BLOCK IS THE GAME'S FIRST SHIP'S, whichever hull the drivers follow
+            # (carried fault 656): read by the World it was the hull followed, and with the
+            # captain in a boat at the save's end his ship's stations were never handed back:
+            # driven by the replay for good, and no door could take one
+            hull = world.hulls.get(hid) if hid else world.first_hull
             if hull is None:
                 continue
             records = {
@@ -1363,6 +1372,7 @@ INPUT_KINDS = frozenset(
         "seat_attended",
         "seat_door",
         "seats_unattended",
+        "first_hull_given_up",
         "seat_spent",
         "player_word",
         "binding",
@@ -1529,6 +1539,16 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
 
         world.inputs.append(dict(entry))
         unattended_again(world, entry["seats_unattended"])
+        return
+    if "first_hull_given_up" in entry:
+        # the game's first ship, foundered under an older build that never gave her up, was
+        # kept no longer from the load of its checkpoint (`crews`,
+        # `first_hull_kept_no_longer_at_the_load`): held until here in this replay, and from
+        # here given up by this build's rule
+        from freesail.world.crews import first_hull_given_up_again
+
+        world.inputs.append(dict(entry))
+        first_hull_given_up_again(world)
         return
     if "seat_attended" in entry:
         # a session took the station again, and the seat's hours run on (carried fault 580)
@@ -2740,6 +2760,10 @@ def _not_there_words(
     if not boat:
         return said
     ours, held = getattr(first, "stations", None), getattr(first, "agents", None) or {}
+    from freesail.world.hulls import gone as gone_from_the_sea
+
+    if gone_from_the_sea(first):
+        ours = None  # no station is offered aboard a ship gone from the sea
     free = [
         s
         for s in stations
@@ -3070,7 +3094,17 @@ def _parting_words(
             ship = _the(name) if name else "another ship"
             if hull is not None:
                 ship = _ship_name(world, str(f["ship"]), hull)
-            if hull is not None:
+            from freesail.world.hulls import gone as gone_from_the_sea
+
+            if hull is not None and gone_from_the_sea(hull):
+                # the game's first hull, kept and gone (carried fault 583): a save of a build
+                # from before it may have him aboard her after she sank
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, after she had gone "
+                    "down: she is gone in this one, and a ship gone takes nobody aboard. What "
+                    "you ordered there is given to the boat or the ship you are in instead"
+                )
+            elif hull is not None:
                 f["why"] = (
                     f"in the game as it was played you were with {ship}, and in the replay you "
                     "were not. You are kept where the save has you, and what you "
@@ -3654,6 +3688,13 @@ def load_report(
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
                 )
             else:
+                # the game's first ship, foundered under a build that never gave her up, is kept
+                # no longer from here (`crews`): AFTER the log was held to its digest, for the
+                # giving up writes in her launch's log (the door's reader on c3f756b24: written
+                # before, the checkpoint "could not be read")
+                from freesail.world.crews import first_hull_kept_no_longer_at_the_load
+
+                first_hull_kept_no_longer_at_the_load(world)
                 stamp = stamp_of(data)
                 written_by = stamp_of(header)
                 report = LoadReport(
