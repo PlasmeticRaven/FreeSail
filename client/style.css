@@ -287,6 +287,21 @@ main {
 .ship-view .rigging.cord { fill: #b7a888; }
 .ship-view .rigging.lamp { fill: #e9d9a8; }
 .ship-view .rigging.iron { fill: #2a2622; stroke: #1b1917; }
+/* and below (client/below.js): the gunroom's painted deal, her side within, the galley's stove and its
+   fire, the sick berth's canvas */
+.ship-view .rigging.bulk { fill: #d6ccb0; }
+.ship-view .rigging.side_within { fill: #c7b995; }
+.ship-view .rigging.lid { fill: #7d3a2a; }
+.ship-view .rigging.canvas { fill: #d8d0b8; }
+.ship-view .rigging.dark { fill: #14110e; }
+.ship-view .rigging.brick { fill: #775848; }
+.ship-view .rigging.oak { fill: #7d6a50; }
+.ship-view .rigging.blanket { fill: #5f6b78; }
+.ship-view .rigging.blanket_grey { fill: #8b8674; }
+.ship-view .rigging.stove { fill: #4d4944; }
+.ship-view .rigging.copper { fill: #9c6138; }
+.ship-view .rigging.ember { fill: #c9401a; }
+.ship-view .rigging.flame { fill: #f59a34; }
 /* and what of them is seen from without: her galleries and the bars of their windows */
 .ship-view .rigging.gallery { fill: #5c4735; }
 .ship-view .rigging.finishing { fill: #47372a; }

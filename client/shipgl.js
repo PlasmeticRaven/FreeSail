@@ -1745,7 +1745,7 @@
       for (var i = 1; i + 1 < f.pts.length; i++) {
         [0, i, i + 1].forEach(function (j) {
           var p = f.pts[j], l = room ? f.light[j] : NO_LIGHT;
-          fill.push([p[0], p[1], p[2], c[0], c[1], c[2], c[3], l[0], l[1], l[2], 0, 0, 0, numOf(f.what), n[0], n[1], n[2], SOLID]);
+          fill.push([p[0], p[1], p[2], c[0], c[1], c[2], f.lining ? 0 : c[3], l[0], l[1], l[2], 0, 0, 0, numOf(f.what), n[0], n[1], n[2], SOLID]);
         });
       }
     });
@@ -1835,15 +1835,20 @@
     return { fill: fill, stroke: new Grow(SEG_FLOATS), clear: new Grow(SEG_FLOATS), rods: new Grow(ROD_FLOATS), rodList: [], base: 0, words: [] };
   }
 
-  /** Her captain's rooms as a part of `mesh`, for an eye at `eye` (in her own axes) that sees into
-   *  them; null for one that does not. Made when first they are looked into, and kept with them. */
-  function roomOf(mesh, eye) {
-    var rooms = mesh.rooms;
-    if (!rooms || !eye || !root.Rooms.sees(rooms, eye)) return null;
-    var made = root.Rooms.within(rooms, rooms.open || []);
-    made.part = made.part || laidStanding({ faces: made.faces, ropes: [] }, true);
-    mesh.room = made.part;
-    return made;
+  /** Each space of hers (`Below.spaces`: her captain's rooms, her gunroom, what is under her
+   *  forecastle) that an eye at `eye` (in her own axes) sees into, as a part of `mesh`: {space, part,
+   *  lamps}. Made when first it is looked into, and kept with it. From within a space with its doors
+   *  shut that one alone. `open`: those open to her deck alone, which are in every view of it. */
+  function roomsOf(mesh, eye, open) {
+    var seen = !eye ? [] : (mesh.spaces || []).filter(function (s) { return (s.open || !open) && s.sees(eye); });
+    var shut = seen.filter(function (s) { return (s.closed || (s.rooms && !s.rooms.cleared)) && s.holds(eye); })[0];
+    seen = (shut ? [shut] : seen).map(function (s) {
+      var made = s.made();
+      made.part = made.part || laidStanding({ faces: made.faces, ropes: [] }, true);
+      return { space: s, part: made.part, lamps: made.lamps };
+    });
+    mesh.room = seen.length ? seen.map(function (r) { return r.part; }) : null;
+    return seen;
   }
 
   // the lamp's light in her captain's rooms by night, and how bright the day in them is drawn for the
@@ -1945,8 +1950,9 @@
       inside: !skeleton.inside ? null : prev && prev.inside && prev.insideKey === skeleton.inside.key ? prev.inside : laidStanding(skeleton.inside),
       insideKey: skeleton.inside ? skeleton.inside.key : null,
       // her captain's rooms (`client/rooms.js`): the glass of their windows, and the rooms themselves
-      // once they have been looked into (`roomOf`)
+      // once they have been looked into (`roomsOf`)
       panes: !skeleton.rooms ? null : prev && prev.panes && prev.rooms === skeleton.rooms && prev.panesKey === skeleton.holesKey ? prev.panes : laidPanes(skeleton.rooms),
+      spaces: skeleton.spaces || null,
       panesKey: skeleton.holesKey || "",
       rooms: skeleton.rooms || null,
       room: null,
@@ -2526,16 +2532,20 @@
     "#version 300 es",
     "in vec3 aPos; in vec4 aCol; in vec3 aOut; in vec3 aNrm;",
     COMMON,
-    "out vec3 vCol; out vec3 vLit; out vec3 vNrm; out vec3 vW;",
-    "void main() { vW = world(aPos, 0.0); gl_Position = place(aPos, 0.0, 0.0); vCol = aCol.rgb; vLit = aOut; vNrm = turned(heelP(aNrm, 0.0)); }",
+    "out vec3 vCol; out vec3 vLit; out vec3 vNrm; out vec3 vW; out float vBack;",
+    "void main() { vW = world(aPos, 0.0); gl_Position = place(aPos, 0.0, 0.0); vCol = aCol.rgb; vBack = 1.0 - aCol.a; vLit = aOut; vNrm = turned(heelP(aNrm, 0.0)); }",
   ].join("\n");
   var ROOM_FS = [
     "#version 300 es",
     "precision highp float;",
-    "in vec3 vCol; in vec3 vLit; in vec3 vNrm; in vec3 vW; out vec4 outColour;",
+    "in vec3 vCol; in vec3 vLit; in vec3 vNrm; in vec3 vW; in float vBack; out vec4 outColour;",
     "uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uRoomLamp; uniform float uDay;",
+    "uniform vec3 uToViewer; uniform float uOrbit; uniform vec3 uEyeW;",
     SHADOWED,
     "void main() { vec3 n = normalize(vNrm); float s = max(dot(n, uSun), 0.0); ",
+    // the lining of her side (`vBack`) is seen from behind only by a crack in her side, a hair's
+    // breadth, where a port is cut from it: it is as dark as she is there, and no light shows through
+    "  if (vBack > 0.5 && dot(n, uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer) < -0.2) { outColour = vec4(0.02, 0.018, 0.016, 1.0); return; }",
     // close under the deck over, the sun's map is read a little lower: it would leak through a plank
     "  if (s > 0.0) s *= sunlit(vW - vec3(0.0, 0.0, 0.1 * clamp(-4.0 * vLit.z, 0.0, 1.0)), n);",
     "  vec3 rgb = vCol * (uAmb * vec3(1.05, 1.0, 0.91) * uDay * vLit.x + uSunCol * s * 1.2 + uRoomLamp * vLit.y);",
@@ -3348,9 +3358,10 @@
     gl.bindTexture(gl.TEXTURE_2D, null);
     gl.activeTexture(gl.TEXTURE0);
     // the glass of her windows shades nothing, and her rooms only what is in them
+    var rooms = view.rooms || [], isRoom = function (p) { return rooms.some(function (r) { return r.on === p; }); };
     var solids = parts.filter(function (p) { return p !== view.panes; });
     if (sh) clothUp = shadowPass(c, solids, view);
-    var sky6 = view.opened && view.light && !view.mode ? skyPass(c, solids.filter(function (p) { return p !== view.room; }), view) : null;
+    var sky6 = view.opened && view.light && !view.mode ? skyPass(c, solids.filter(function (p) { return !isRoom(p); }), view) : null;
     var water = view.water && view.orbit && view.sea && !view.mode ? waterPass(c, view.water) : null;
     [[NEAR_UNIT, "near"], [FAR_UNIT, "far"]].forEach(function (q) {
       gl.activeTexture(gl.TEXTURE0 + q[0]);
@@ -3474,15 +3485,23 @@
     }
     // the day in her captain's rooms, and their lamp, lit by night; seen from without where she
     // shows lights, a ship that shows none having her deadlights shipped (judgement)
-    var roomLamp = L && (view.inboard || view.shows) ? scale3(ROOM_LAMP, smooth(0.45, 0.8, L.night)) : [0, 0, 0];
-    function roomUniforms(prog) {
+    var night = L ? smooth(0.45, 0.8, L.night) : 0;
+    var roomLamp = L && (view.inboard || view.shows) ? scale3(ROOM_LAMP, night) : [0, 0, 0];
+    /** The lamps of a space of hers as they burn now, by day and by night as it has them. */
+    function lampsOf(r) {
+      if (r.space.id === "cabin") return roomLamp;
+      var by = r.space.lit, aboard = view.aboard || view.shows;
+      return L ? scale3(ROOM_LAMP, by[0] * (1 - night) + (aboard ? by[1] * night : 0)) : [0, 0, 0];
+    }
+    function roomUniforms(prog, r) {
       uniforms(prog);
+      if (r.space.closed) gl.uniform3f(gl.getUniformLocation(prog, "uSunCol"), 0, 0, 0); // no sun comes in
       if (!L) {
         gl.uniform3f(gl.getUniformLocation(prog, "uAmb"), 1, 1, 1);
         gl.uniform3f(gl.getUniformLocation(prog, "uSunCol"), 0, 0, 0);
       }
-      gl.uniform3fv(gl.getUniformLocation(prog, "uRoomLamp"), roomLamp);
-      gl.uniform1f(gl.getUniformLocation(prog, "uDay"), L ? ROOM_DAY : 1);
+      gl.uniform3fv(gl.getUniformLocation(prog, "uRoomLamp"), lampsOf(r));
+      gl.uniform1f(gl.getUniformLocation(prog, "uDay"), L ? ROOM_DAY * (r.space.day || 1) : 1);
     }
     function drawn(b) {
       if (!b || !b.count) return;
@@ -3502,7 +3521,7 @@
       }
       parts.forEach(function (p, k) {
         // the glass and the rooms have programs of their own in the look, and the glass no number
-        if (p === view.panes || (p === view.room && !view.mode) || !p[which] || !p[which].count) return;
+        if (p === view.panes || (!view.mode && isRoom(p)) || !p[which] || !p[which].count) return;
         if (k === 1 && view.noCloth) { // her sails are in the second of her parts (`partsOf`)
           by(roomed(c, name));
           gl.uniform4fv(gl.getUniformLocation(prog, "uNoCloth"), view.noCloth.slice(0, 4));
@@ -3601,9 +3620,11 @@
     }
     gl.depthMask(true);
     pass("fill", "fill");
-    if (view.room && !view.mode && later(c, "room", ROOM_VS, ROOM_FS)) {
-      roomUniforms(c.room);
-      drawn(view.room.fill);
+    if (rooms.length && !view.mode && later(c, "room", ROOM_VS, ROOM_FS)) {
+      rooms.forEach(function (r) {
+        roomUniforms(c.room, r);
+        drawn(r.on.fill);
+      });
     }
     pass("stroke", "stroke");
     if (sh || view.standing) pass("rod", "rod"); // the spars as round things, each over its own stroke
@@ -3659,7 +3680,7 @@
         drawn(part.fill);
       };
       (view.others || []).forEach(function (s) { if (s.panes) glassOf(s.panes, s, false); });
-      if (view.panes) glassOf(view.panes, null, !!view.room);
+      if (view.panes) glassOf(view.panes, null, view.cabin);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
@@ -3682,8 +3703,9 @@
         gl.bufferData(gl.ARRAY_BUFFER, view.smoke.data, gl.DYNAMIC_DRAW);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, view.smoke.n);
       }
-      if (view.room && roomLamp[0] > 0.05) {
-        // the lamp's own glow in her captain's rooms
+      rooms.forEach(function (r) {
+        // the lamps' own glow in her rooms
+        if (lampsOf(r)[0] < 0.05) return;
         uniforms(c.lamp);
         gl.uniform1f(gl.getUniformLocation(c.lamp, "uSizeM"), 0.9);
         gl.uniform1f(gl.getUniformLocation(c.lamp, "uCore"), 0.05);
@@ -3692,9 +3714,9 @@
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.bindVertexArray(c.lampVao);
         gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(heeled(view.lampAt, hc, hs, 0)), gl.DYNAMIC_DRAW);
-        gl.drawArrays(gl.POINTS, 0, 1);
-      }
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], r.lamps.map(function (l) { return heeled(l, hc, hs, 0); }))), gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.POINTS, 0, r.lamps.length);
+      });
       if (L && L.lamps.length) {
         // her lanterns' glows, 8 + 40 x night pixels across with their core, over all, hidden
         // where a nearer face is
@@ -5096,33 +5118,52 @@
       });
     }
     if (!opts.mode) c.mesh = mesh;
-    // her captain's rooms, where the eye is in them or sees in by their windows (`opts.rooms` false:
-    // never), and that eye in her own axes
-    var eyed = null, inRooms = null;
+    // her rooms, where the eye is in them or sees into them (`opts.rooms` false: those alone that are
+    // open to her deck), and that eye in her own axes
+    var eyed = null, rooms = [];
     mesh.room = null;
-    if (mesh.rooms && !opts.mode && opts.rooms !== false) {
+    if (mesh.spaces && !opts.mode) {
       if (opts.deck) eyed = opts.deck.at;
       else if (!opts.orbit) eyed = heeled([FAR_EYE_M * Math.cos(facing), FAR_EYE_M * Math.sin(facing), 0], Math.cos(heel || 0), -Math.sin(heel || 0), 0);
       else {
         var from = orbitOf(skeleton, facing, heel, opts.orbit, 0);
         eyed = from && heeled([from.eye[0], from.eye[1], from.eye[2] - (opts.heave || 0)], Math.cos(heel || 0), -Math.sin(heel || 0), 0);
       }
-      inRooms = roomOf(mesh, eyed);
-      if (inRooms && c.roomPart && c.roomPart !== inRooms.part && c.roomPart.__on && c.roomPart.__on.serial === c.serial) {
-        // the rooms as they were before a port of theirs was opened or shut
-        release(c.roomPart.__on.list);
-        c.roomPart.__on = null;
-      }
-      if (inRooms) c.roomPart = inRooms.part;
+      rooms = roomsOf(mesh, eyed, opts.rooms === false);
+      c.roomParts = c.roomParts || {};
+      rooms.forEach(function (r) {
+        var old = c.roomParts[r.space.id];
+        if (old && old !== r.part && old.__on && old.__on.serial === c.serial) {
+          // the room as it was before a port of it was opened or shut
+          release(old.__on.list);
+          old.__on = null;
+        }
+        c.roomParts[r.space.id] = r.part;
+      });
+    }
+    var cabin = rooms.filter(function (r) { return r.space.id === "cabin"; })[0];
+    var held = rooms.filter(function (r) { return r.space.holds(eyed); })[0];
+    if (held && held.space.closed) {
+      // nothing without is seen from it, and so nothing without is drawn
+      opts = Object.assign({}, opts, { others: [], coast: null, water: null, waves: null, smoke: null, flashes: null, lanterns: null, signalLamps: null, cloth: null, shadow: false, haze: 0, skyLight: false });
     }
     var v = viewOf(c, skeleton, mesh, facing, heel);
     v.panes = mesh.panes ? uploaded(c, mesh.panes) : null;
-    v.room = mesh.room ? uploaded(c, mesh.room) : null;
-    v.lampAt = inRooms ? inRooms.lamp : null;
-    v.within = !!inRooms && root.Rooms.holds(mesh.rooms, eyed);
-    v.inboard = v.within || (!!inRooms && eyed[0] > mesh.rooms.shape.fore - 0.1 && Math.abs(eyed[1]) < mesh.rooms.shape.gallery.out);
+    v.rooms = rooms.map(function (r) { return { space: r.space, lamps: r.lamps, on: uploaded(c, r.part) }; });
+    v.cabin = !!cabin;
+    v.lampAt = cabin ? cabin.lamps[0] : null;
+    v.close = !!held; // in a room what is near is a wall or a window
+    v.within = !!cabin && held === cabin;
+    v.aboard = !!opts.deck;
+    v.inboard = v.within || (!!cabin && eyed[0] > mesh.rooms.shape.fore - 0.1 && Math.abs(eyed[1]) < mesh.rooms.shape.gallery.out);
     v.shows = !!opts.lanterns;
-    v.noCloth = mesh.room ? root.Rooms.under(mesh.rooms) : null;
+    v.noCloth = cabin ? root.Rooms.under(mesh.rooms) : null;
+    if (held && held.space.closed) {
+      var only = v.parts.map(function (p, k) { return k; }).filter(function (k) { return v.parts[k] === v.rooms[0].on; });
+      v.shifts = only.map(function (k) { return v.shifts[k]; });
+      v.parts = only.map(function (k) { return v.parts[k]; });
+      v.panes = null;
+    }
     // the ships in sight (step 6, the pilot's: `opts.others`, each {skeleton, mesh, heel,
     // heading, at, lanterns, cloth, key}), each mesh's parts on the card while she is drawn, and
     // let go from it when she is not; her span taken into the depths'
@@ -5175,7 +5216,7 @@
       reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
     });
     var orbit = opts.deck && !opts.mode ? deckOf(opts.deck, heel, opts.heave, reach) : opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
-    if (orbit && v.within) orbit.clip[0] = ROOM_NEAR_M; // in a room what is near is a wall or a window
+    if (orbit && v.close) orbit.clip[0] = ROOM_NEAR_M;
     // the far plane held where another drawing had it (`opts.far`), whatever is left out of this one
     if (orbit && opts.far) orbit.clip[1] = Math.max(orbit.clip[1], opts.far);
     // the scene's eye in the fixed view (step 6, the pilot's): in perspective from `opts.eye`
@@ -5230,7 +5271,7 @@
       // the map kept while her mesh, her heel, the sun and her flags' cloth are as they were: a
       // turn of the view draws no new one
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
-      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), cloth ? c.clothMoves || 0 : -1, shadow.px, mesh.room ? 1 : 0].join("|");
+      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), cloth ? c.clothMoves || 0 : -1, shadow.px, rooms.map(function (r) { return r.space.id; }).join()].join("|");
     }
     // the seaway (step 8): her heave as her height, and the waves in the orbit's sea
     v.heave = opts.mode ? 0 : opts.heave || 0;
@@ -5249,7 +5290,7 @@
     v.only = opts.mode ? null : opts.only || null;
     v.light = light;
     v.shadow = shadow;
-    v.sea = sea;
+    v.sea = held && held.space.closed ? null : sea;
     v.orbit = orbit;
     v.haze = haze;
     v.flashes = flashes;
@@ -5259,7 +5300,7 @@
     if (opts.finish) c.gl.finish();
     var t3 = now();
     c.last = { skeleton: skeleton, view: v, drawn: ++c.drawn };
-    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, skyMaps: c.skyDrawn || 0, rooms: !!inRooms, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: v.bounds, box: v.box, near: v.span[0], far: v.span[1], curve: v.curve, mesh: mesh, light: light, shadow: !!shadow, skyMaps: c.skyDrawn || 0, rooms: !!cabin, spaces: rooms.map(function (r) { return r.space.id; }), orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, farPlane: orbit ? orbit.clip[1] : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** A framebuffer of `w` by `h` with a colour and a depth of its own, kept on the context by

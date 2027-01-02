@@ -644,7 +644,7 @@
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
       deck: deck,
-      rooms: false, // her captain's rooms are for an eye at the page (`client/rooms.js`)
+      rooms: false, // her shut rooms are for an eye at the page (`client/rooms.js`, `client/below.js`)
       water: made.water,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,

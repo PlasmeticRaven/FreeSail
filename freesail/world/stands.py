@@ -4,9 +4,9 @@
 page for the player, a model's picture for its station. Whatever keeps that record later answers
 here, and the views change by nothing but the places' names.
 
-Below, the page alone has a view, and of the captain's rooms alone, aboard a ship whose file has
-them to draw (`at_the_page`; package 135, the trial's step 4). A model's picture asked from below
-is as it was.
+Below, the page alone has a view, and of those rooms alone that the ship's own file has to draw
+(`ROOMS`, `at_the_page`; package 135, the trial's step 4): her captain's, her gunroom, and under her
+forecastle her galley and her sick berth. A model's picture asked from below is as it was.
 
 The eye itself is the views' (`ShipGL.placeEye`): a stand says the place, and the height for the
 masthead alone, which is the lookout's own and read from the one place that has it
@@ -27,8 +27,14 @@ EYES: dict[str, str] = {
     "tops": "tops",
     "masthead": "masthead",
 }
-# The places below that have rooms drawn of them (`client/rooms.js`), for the page
-ROOMS: dict[str, str] = {"cabin": "cabin"}
+# The places below that have rooms drawn of them (`client/rooms.js`, `client/below.js`), for the
+# page: each by the page's name for it and by what of her file it is drawn from
+ROOMS: dict[str, tuple[str, str]] = {
+    "cabin": ("cabin", "cabin_m"),
+    "gunroom": ("gunroom", "gunroom_m"),
+    "galley": ("galley", "galley_m"),
+    "sick_berth": ("sick berth", "galley_m"),
+}
 # A manned boat has one place to look from, whatever it is called aboard a ship
 IN_A_BOAT = "stern sheets"
 
@@ -84,10 +90,16 @@ def players(world: Any) -> Stand | None:
     return stand
 
 
-def has_rooms(ship: Any) -> bool:
-    """Whether her file gives her captain's rooms, so that the page can draw them."""
+def room_at(ship: Any, place: str) -> str | None:
+    """The page's name for the room at `place` aboard `ship`, where her file gives it to draw."""
+    name, given = ROOMS.get(place, ("", ""))
     hull = getattr(getattr(ship, "spec", None), "hull", None)
-    return getattr(hull, "cabin_m", None) is not None
+    return name if given and getattr(hull, given, None) is not None else None
+
+
+def has_rooms(ship: Any) -> bool:
+    """Whether her file gives any room of hers, so that the page can draw it."""
+    return any(room_at(ship, place) for place in ROOMS)
 
 
 def bulkheads_down(ship: Any) -> bool:
@@ -98,19 +110,20 @@ def bulkheads_down(ship: Any) -> bool:
 
 def seen_from(world: Any, stand: Stand) -> bool:
     """Whether the page has a view from `stand`: on deck or aloft, or in rooms of hers drawn."""
-    return stand.place in EYES or (stand.place in ROOMS and has_rooms(world.ship))
+    return stand.place in EYES or room_at(world.ship, stand.place) is not None
 
 
 def at_the_page(world: Any) -> dict[str, Any] | None:
-    """The player's stand as the page is served it: `served`'s, or the room below he is in, aboard a
-    ship whose rooms are drawn; and with it `cleared`, while she is cleared for action and the
-    bulkheads of those rooms are down."""
+    """The player's stand as the page is served it: the room he is in, aboard a ship that has it to
+    draw, or `served`'s; and with it `cleared`, while she is cleared for action and the bulkheads of
+    those rooms are down. In the galley of any other ship he looks out on deck, as `served` has."""
     stand = players(world)
     out = served(world, stand)
     if not has_rooms(world.ship):
         return out
-    if out is None and stand is not None and stand.place in ROOMS:
-        out = {"place": ROOMS[stand.place]}
+    room = room_at(world.ship, stand.place) if stand is not None else None
+    if room is not None:
+        out = {"place": room}
     if out is not None and bulkheads_down(world.ship):
         out["cleared"] = True
     return out

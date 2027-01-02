@@ -663,9 +663,10 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
         walls = getattr(h, "bulkheads_m", None)  # package 135: only where her file says
         if walls is not None:
             hull["bulkheads_m"] = {deck: list(at) for deck, at in walls}
-        cabin = getattr(h, "cabin_m", None)  # and her captain's rooms (the trial's step 4)
-        if cabin is not None:
-            hull["cabin_m"] = {key: list(at) for key, at in cabin}
+        for rooms in ("cabin_m", "gunroom_m", "galley_m"):  # and her rooms (the trial's step 4)
+            given = getattr(h, rooms, None)
+            if given is not None:
+                hull[rooms] = {key: list(at) for key, at in given}
     # package 81 (Design-ViewerAction.md §7): each gun placed by the one rule, or why not, and
     # each port of the hull with the guns that stand in it; its charge the fit's (package 75,
     # SW-1)

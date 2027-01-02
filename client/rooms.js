@@ -139,12 +139,7 @@
       gallery: { x: [Math.min.apply(null, xs), Math.max.apply(null, xs)], out: box.pts[0][1], z: [tier[2], tier[3]], foot: C.gallery_foot[0], top: L[4] },
     };
     // the mast that comes down through them, which the view draws from the quarterdeck up
-    skeleton.figures.forEach(function (f) {
-      if (f.kind !== "spar" || f.cls !== "mast" || !f.pts) return;
-      var a = f.pts[0][2] < f.pts[1][2] ? f.pts[0] : f.pts[1], b = a === f.pts[0] ? f.pts[1] : f.pts[0], up = (b[0] - a[0]) / (b[2] - a[2] || 1);
-      var x = a[0] + up * (S.head(a[0]) - a[2]);
-      if (x > S.wall && x < S.fore && (!S.mast || a[2] < S.mast.low)) S.mast = { low: a[2], x: function (z) { return a[0] + up * (z - a[2]); }, r: (b[2] - a[2]) * MAST_RADIUS };
-    });
+    S.mast = mastIn(skeleton, S.wall, S.fore, S.head);
     S.sternLights = [];
     for (var i = 0; i < band[2]; i++) {
       var y = -band[3] + sbay * (i + 0.5);
@@ -158,6 +153,22 @@
     // the door into each gallery, in her side
     S.way = [-21.75, -21.05, S.deck(-21.4) + 0.02, S.deck(-21.4) + DOOR_M + 0.04];
     return S;
+  }
+
+  /** The lower mast that stands between `x0` and `x1` where it comes up through the deck over
+   *  (`head`, by x), as her spars have it from its foot as drawn to its cap: {low, x (by height), r};
+   *  null for none. */
+  function mastIn(skeleton, x0, x1, head) {
+    var by = {}, found = null;
+    skeleton.figures.forEach(function (f) {
+      if (f.kind === "spar" && f.cls === "mast" && f.pts) (by[f.id] = by[f.id] || []).push(f.pts[0], f.pts[1]);
+    });
+    Object.keys(by).forEach(function (id) {
+      var p = by[id].sort(function (q, w) { return q[2] - w[2]; }), a = p[0], b = p[p.length - 1], up = (b[0] - a[0]) / (b[2] - a[2] || 1);
+      var x = a[0] + up * (head(a[0]) - a[2]);
+      if (x > x0 && x < x1) found = { low: a[2], x: function (z) { return a[0] + up * (z - a[2]); }, r: (b[2] - a[2]) * MAST_RADIUS };
+    });
+    return found;
   }
 
   /** A window's bars, both faces of each, over [u0, u1, v0, v1]. */
@@ -323,7 +334,7 @@
     var key = open.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100); }).join();
     if (rooms.made && rooms.made.key === key) return rooms.made;
     var S = rooms.shape, faces = [], G = S.gallery, ports = portsIn(rooms, open), tables = [], stands = [], deckAt = function (x) { return S.deck(Math.max(x, S.end)); };
-    var ends = [S.wall, S.fore];
+    var ends = [S.wall, S.fore], put = joiner(faces, tables, stands, deckAt, S.head);
 
     /** The lining of her side from `x0` to `x1`, each side, its rail and what is under it. */
     function lining(x0, x1, zone) {
@@ -338,8 +349,10 @@
         });
         var r = RAIL_AT_M / (S.head(x0) - deckAt(x0));
         var n = unit([(S.side(x1, 3) - S.side(x0, 3)) / (x0 - x1 || 1) * -1 * 0, -sign, 0]);
+        var first = faces.length;
         sheet(faces, [x0, x1], [0, r], holes, place, n, "dado");
         sheet(faces, [x0, x1], [r, 1], holes, place, n, "panel");
+        faces.slice(first).forEach(function (f) { f.lining = true; }); // never seen from behind (`ShipGL`)
         var clear = steps(x0, x1, [].concat.apply([], cut.map(function (c) { return [c[0], c[1]]; })), 9), i;
         for (i = 1; i < clear.length; i++) {
           var m = (clear[i] + clear[i - 1]) / 2;
@@ -438,7 +451,6 @@
       // the door itself, folded back against the cabin's side
       if (!rooms.cleared) leafAt([S.way[1] + 0.02, S.way[1] + 0.68], function (x) { return sign * (S.lined(x, S.way[3]) - 0.03); }, S.way[2], DOOR_M - 0.02, [0, -sign, 0]);
     });
-    function lerp(a, b, t) { return a + (b - a) * t; }
     /** A door's leaf along x at the y `y(x)` gives, seen from the cabin. */
     function leafAt(X, y, z0, high, n) {
       sheet(faces, X, [z0, z0 + high], [], function (x, z) { return [x, y(x), z]; }, n, "door", null, 0.5);
@@ -448,12 +460,8 @@
     }
 
     if (S.mast) {
-      for (var k8 = 0; k8 < 10; k8++) mastFace((Math.PI * k8) / 5, (Math.PI * (k8 + 1)) / 5);
+      round(faces, S.mast.x, 0, S.mast.r, S.deck(S.mast.x(1.8)), S.head(S.mast.x(4)) + 0.02, "timber", WHAT.mast);
       stands.push([S.mast.x(2.5) - S.mast.r, S.mast.x(2.5) + S.mast.r, -S.mast.r, S.mast.r]);
-    }
-    function mastFace(p, q) {
-      var m = (p + q) / 2;
-      sheet(faces, [0, 1], [S.deck(S.mast.x(1.8)), S.head(S.mast.x(4)) + 0.02], [], function (u, z) { var w = lerp(p, q, u); return [S.mast.x(z) + S.mast.r * Math.cos(w), S.mast.r * Math.sin(w), z]; }, [Math.cos(m), Math.sin(m), 0], "timber", WHAT.mast);
     }
 
     if (!rooms.cleared) furnish();
@@ -503,25 +511,25 @@
 
       // plain things, few and large (judgement, all of them): the cabin's table under its lamp, with
       // a chart on it, and three chairs; a desk by her larboard side; a sideboard between the doors
-      table([-20.95, 0.0], [0.95, 1.7], 0.76, "wood");
+      put.table([-20.95, 0.0], [0.95, 1.7], 0.76, "wood");
       var t0 = deckAt(-20.95) + 0.762;
       faces.push({ pts: [[-21.3, -0.62, t0], [-20.65, -0.5, t0], [-20.78, 0.36, t0], [-21.43, 0.24, t0]], n: [0, 0, 1], cls: "chart", what: WHAT.chart });
       [[0.18, 0.5], [0.42, 0.25], [0.66, 0.62]].forEach(function (l, i) {
         var a = [lerp(-21.28, -20.72, l[0]), lerp(-0.55, 0.28, 0.08)], c = [lerp(-21.38, -20.82, l[1]), lerp(-0.55, 0.28, 0.95)], w = 0.006 + 0.002 * i;
         faces.push({ pts: [[a[0] - w, a[1], t0 + 0.003], [a[0] + w, a[1], t0 + 0.003], [c[0] + w, c[1], t0 + 0.003], [c[0] - w, c[1], t0 + 0.003]], n: [0, 0, 1], cls: "ink", what: WHAT.chart });
       });
-      chair([-20.3, 0.4], [-1, 0]);
-      chair([-20.3, -0.45], [-1, 0]);
-      chair([-21.6, 0.0], [1, 0]);
-      table([-19.72, -3.35], [0.62, 1.15], 0.78, "wood", true);
+      put.chair([-20.3, 0.4], [-1, 0]);
+      put.chair([-20.3, -0.45], [-1, 0]);
+      put.chair([-21.6, 0.0], [1, 0]);
+      put.table([-19.72, -3.35], [0.62, 1.15], 0.78, "wood", true);
       box(faces, [-19.98, -19.6], [-3.9, -3.72], [deckAt(-19.7) + 0.78, deckAt(-19.7) + 1.06], "wood", WHAT.wood, "-z");
-      chair([-20.35, -3.25], [1, 0]);
-      solid([-19.54, -19.14], [-0.78, 0.78], [0, 0.92], "wood", WHAT.wood);
+      put.chair([-20.35, -3.25], [1, 0]);
+      put.solid([-19.54, -19.14], [-0.78, 0.78], [0, 0.92], "wood", WHAT.wood);
       // the coach: a longer table for company; the bed place: a cot slung from the beams, and a chest
-      table([-17.6, -2.0], [1.9, 0.9], 0.74, "wood");
-      [[-17.9, -1.2], [-17.2, -1.2], [-17.9, -2.8], [-17.2, -2.8]].forEach(function (c) { chair(c, [0, c[1] < -2 ? 1 : -1]); });
-      cot([-17.3, 2.1]);
-      solid([-18.7, -17.75], [3.25, 3.8], [0, 0.55], "wood", WHAT.wood);
+      put.table([-17.6, -2.0], [1.9, 0.9], 0.74, "wood");
+      [[-17.9, -1.2], [-17.2, -1.2], [-17.9, -2.8], [-17.2, -2.8]].forEach(function (c) { put.chair(c, [0, c[1] < -2 ? 1 : -1]); });
+      put.cot([-17.3, 2.1]);
+      put.solid([-18.7, -17.75], [3.25, 3.8], [0, 0.55], "wood", WHAT.wood);
     }
     /** A leaf along x, its upper half in six lights. */
     function glazed(X, y, z0, n) {
@@ -530,6 +538,19 @@
       sheet(faces, X, [z0 + 0.01, z0 + DOOR_M], lights, function (x, z) { return [x, y, z]; }, n, "door", null, 0.5);
       sheet(faces, [X[0] + 0.1, X[1] - 0.1], [z0 + 0.1, z0 + DOOR_M * 0.4], [], function (x, z) { return [x, y + n[1] * 0.012, z]; }, n, "panel", WHAT.door, 0.5);
     }
+    // the lamp, slung from a beam over the table
+    var lamp = put.lantern(-20.95, 0, 0.52);
+
+    lit(faces, rooms, ports, tables, lamp);
+    rooms.stands = stands;
+    rooms.made = { key: key, faces: faces, lamp: lamp };
+    return rooms.made;
+  }
+
+  /** What stands in a room, put there by plain names: each adds its faces to `faces`, what it shades
+   *  to `tables` ([x0, x1, y0, y1, its top]) and where nobody can walk for it to `stands`. `deckAt` and
+   *  `headAt`: the deck and the deck over, by x. */
+  function joiner(faces, tables, stands, deckAt, headAt) {
     function solid(x, y, h, cls, what) {
       var z = deckAt((x[0] + x[1]) / 2);
       box(faces, x, y, [z + h[0], z + h[1]], cls, what, "-z");
@@ -558,32 +579,45 @@
       });
       stands.push([c[0] - s, c[0] + s, c[1] - s, c[1] + s]);
     }
-    function cot(c) {
-      var z = deckAt(c[0]), x = [c[0] - 0.95, c[0] + 0.95], y = [c[1] - 0.38, c[1] + 0.38];
-      box(faces, x, y, [z + 0.62, z + 0.98], "linen", WHAT.linen);
-      box(faces, [x[0] + 0.05, x[0] + 0.5], [y[0] + 0.07, y[1] - 0.07], [z + 0.98, z + 1.06], "linen", WHAT.linen, "-z");
+    /** A cot slung fore and aft at `c`, 1.9 m long and 0.76 broad unless told; `cover`, the class of
+     *  a blanket on a shallower one. */
+    function cot(c, long, half, cover) {
+      long = (long || 1.9) / 2;
+      half = half || 0.38;
+      var what = cover ? "a cot" : WHAT.linen, z = deckAt(c[0]), x = [c[0] - long, c[0] + long], y = [c[1] - half, c[1] + half];
+      box(faces, x, y, [z + (cover ? 0.74 : 0.62), z + 0.98], "linen", what);
+      if (cover) box(faces, [x[0] + 0.5, x[1] - 0.03], [y[0] - 0.012, y[1] + 0.012], [z + 0.84, z + 1.0], cover, what, "-z");
+      box(faces, [x[0] + 0.05, x[0] + 0.5], [y[0] + 0.07, y[1] - 0.07], [z + 0.98, z + 1.06], "linen", what, "-z");
       [x[0], x[1]].forEach(function (a) {
-        [-0.34, 0, 0.34].forEach(function (d) {
-          var p = [a, c[1] + d, z + 0.98], q = [a, c[1], S.head(a) - 0.1];
-          faces.push({ pts: [[p[0], p[1] - 0.008, p[2]], [p[0], p[1] + 0.008, p[2]], [q[0], q[1] + 0.008, q[2]], [q[0], q[1] - 0.008, q[2]]], n: [a < c[0] ? -1 : 1, 0, 0], cls: "cord", what: WHAT.linen });
+        [0.04 - half, 0, half - 0.04].forEach(function (d) {
+          var p = [a, c[1] + d, z + 0.98], q = [a, c[1], headAt(a) - 0.1];
+          faces.push({ pts: [[p[0], p[1] - 0.008, p[2]], [p[0], p[1] + 0.008, p[2]], [q[0], q[1] + 0.008, q[2]], [q[0], q[1] - 0.008, q[2]]], n: [a < c[0] ? -1 : 1, 0, 0], cls: "cord", what: what });
         });
       });
       tables.push([x[0], x[1], y[0], y[1], z + 0.98]);
       stands.push([x[0], x[1], y[0], y[1]]);
     }
-
-    // the lamp, slung from a beam over the table
-    var lamp = [-20.95, 0, S.head(-20.95) - 0.52];
-    box(faces, [lamp[0] - 0.08, lamp[0] + 0.08], [-0.08, 0.08], [lamp[2] - 0.1, lamp[2] + 0.1], "lamp", WHAT.lamp);
-    box(faces, [lamp[0] - 0.1, lamp[0] + 0.1], [-0.1, 0.1], [lamp[2] + 0.1, lamp[2] + 0.14], "iron", WHAT.lamp);
-    box(faces, [lamp[0] - 0.1, lamp[0] + 0.1], [-0.1, 0.1], [lamp[2] - 0.13, lamp[2] - 0.1], "iron", WHAT.lamp);
-    box(faces, [lamp[0] - 0.006, lamp[0] + 0.006], [-0.006, 0.006], [lamp[2] + 0.14, S.head(lamp[0]) - 0.02], "iron", WHAT.lamp, "-z+z");
-
-    lit(faces, rooms, ports, tables, lamp);
-    rooms.stands = stands;
-    rooms.made = { key: key, faces: faces, lamp: lamp };
-    return rooms.made;
+    /** A lantern slung from the deck over at (x, y), its middle `down` under it: where it is. */
+    function lantern(x, y, down) {
+      var at = [x, y, headAt(x) - down];
+      box(faces, [x - 0.08, x + 0.08], [y - 0.08, y + 0.08], [at[2] - 0.1, at[2] + 0.1], "lamp", WHAT.lamp);
+      box(faces, [x - 0.1, x + 0.1], [y - 0.1, y + 0.1], [at[2] + 0.1, at[2] + 0.14], "iron", WHAT.lamp);
+      box(faces, [x - 0.1, x + 0.1], [y - 0.1, y + 0.1], [at[2] - 0.13, at[2] - 0.1], "iron", WHAT.lamp);
+      box(faces, [x - 0.006, x + 0.006], [y - 0.006, y + 0.006], [at[2] + 0.14, headAt(x) - 0.02], "iron", WHAT.lamp, "-z+z");
+      return at;
+    }
+    return { solid: solid, table: table, chair: chair, cot: cot, lantern: lantern };
   }
+
+  /** A mast, or any round timber that stands: its middle by height `x(z)`, off the middle line by `y`. */
+  function round(faces, x, y, r, z0, z1, cls, what) {
+    for (var k = 0; k < 10; k++) face((Math.PI * k) / 5, (Math.PI * (k + 1)) / 5);
+    function face(p, q) {
+      var m = (p + q) / 2;
+      sheet(faces, [0, 1], [z0, z1], [], function (u, z) { var w = lerp(p, q, u); return [x(z) + r * Math.cos(w), y + r * Math.sin(w), z]; }, [Math.cos(m), Math.sin(m), 0], cls, what);
+    }
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
 
   // -- the light ------------------------------------------------------------------------------
 
@@ -632,24 +666,47 @@
       }
       return 1;
     }
+    reckon(faces, {
+      sources: sources, lamps: [lamp], tables: tables, clear: clear,
+      room: function (m) {
+        var out = Math.abs(m[1]) > half && m[0] < -20.5;
+        return { back: out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? BACK.cabin : BACK.fore, lamp: m[0] < S.wall && !out ? 0.1 : 0.02 };
+      },
+      near: function (q) { return q[2] > S.head(Math.max(q[0], S.end)) - 0.3; },
+    });
+  }
+
+  /** The day and the lamps at every corner of `faces` (`light`, at the head of this file). `o`:
+   *  {sources (each window: its middle, the way it looks in, its area), lamps (each where it hangs, and
+   *  4th its strength for 1), tables, clear (how much of the way between two places is open, past walls,
+   *  and with its third argument past tables), room (by a face's middle: what the room gives back of its
+   *  day, `back`, and of its lamps, `lamp`), near (whether a corner is close under the deck over)}. */
+  function reckon(faces, o) {
+    var tables = o.tables;
     faces.forEach(function (f) {
       var m = f.pts.reduce(function (a, p) { return [a[0] + p[0] / f.pts.length, a[1] + p[1] / f.pts.length, a[2] + p[2] / f.pts.length]; }, [0, 0, 0]);
-      var out = Math.abs(m[1]) > half && m[0] < -20.5, back = out ? BACK.gallery : m[0] < S.wall || rooms.cleared ? BACK.cabin : BACK.fore;
+      var here = o.room(m), back = here.back;
       f.light = f.pts.map(function (q) {
+        if (f.glows) return [1.1, 1.6, 0]; // embers, lit by themselves
         // a corner taken a little in from its own edge and off its face, so that it is in its own room
         var p = [q[0] + (m[0] - q[0]) * 0.1 + f.n[0] * 0.03, q[1] + (m[1] - q[1]) * 0.1 + f.n[1] * 0.03, q[2] + (m[2] - q[2]) * 0.1 + f.n[2] * 0.03], sum = 0;
-        sources.forEach(function (w) {
+        o.sources.forEach(function (w) {
           var d = sub(w.at, p), r2 = dot(d, d), r = Math.sqrt(r2), a = dot(d, f.n) / r, b = -dot(d, w.n) / r;
           // past the edge of its own face a little of the light still comes, given back from near by
           a = Math.max(a, 0) + 0.12 * Math.max(0, 1 - Math.abs(a));
-          if (a <= 0 || b <= 0 || !clear(p, w.at, true)) return;
+          var open = a <= 0 || b <= 0 ? 0 : o.clear(p, w.at, true);
+          if (!open) return;
           // the sky through the upper part of it, the sea through the lower
-          sum += ((w.area * a * b) / (Math.PI * Math.max(r2, 0.25))) * (d[2] > 0 ? 1 : 0.7);
+          sum += ((w.area * a * b) / (Math.PI * Math.max(r2, 0.25))) * (d[2] > 0 ? 1 : 0.7) * open;
         });
         // and under a table less of what the room gives back
         var under = tables.some(function (T) { return p[2] < T[4] - 0.02 && p[0] > T[0] - 0.05 && p[0] < T[1] + 0.05 && p[1] > T[2] - 0.05 && p[1] < T[3] + 0.05; }) ? 0.62 : 1;
-        var l = sub(lamp, p), ll = Math.sqrt(dot(l, l)), k = Math.max(dot(l, f.n) / (ll || 1), 0), by = clear(p, lamp, true) * (k * 0.85 + 0.15) / (1 + (ll * ll) / (LAMP_HALF_M * LAMP_HALF_M));
-        return [back * under + (1.12 - back) * (1 - Math.exp(-3.6 * sum)), by + (m[0] < S.wall && !out ? 0.1 : 0.02), f.cls === "lamp" ? 1 : q[2] > S.head(Math.max(q[0], S.end)) - 0.3 ? -1 : 0];
+        var by = 0;
+        o.lamps.forEach(function (lamp) {
+          var l = sub(lamp, p), ll = Math.sqrt(dot(l, l)), k = Math.max(dot(l, f.n) / (ll || 1), 0);
+          by += o.clear(p, lamp, true) * (k * 0.85 + 0.15) / (1 + (ll * ll) / (LAMP_HALF_M * LAMP_HALF_M)) * (lamp.length > 3 ? lamp[3] : 1);
+        });
+        return [back * under + (1.12 - back) * (1 - Math.exp(-3.6 * sum)), by + here.lamp, f.cls === "lamp" ? 1 : o.near(q) ? -1 : 0];
       });
     });
   }
@@ -761,5 +818,8 @@
     return stand(rooms, x, y);
   }
 
-  return { of: of, within: within, holds: holds, named: named, sees: sees, under: under, start: start, walk: walk, may: may, toPane: toPane, opensIn: opensIn };
+  // what the rooms below her cabin are made with too (`client/below.js`)
+  var make = { at: at, sub: sub, dot: dot, unit: unit, steps: steps, lerp: lerp, sheet: sheet, box: box, leaves: leaves, round: round, mastIn: mastIn, joiner: joiner, reckon: reckon, PLANK_M: PLANK_M, BEAM_DEEP_M: BEAM_DEEP_M, BEAM_WIDE_M: BEAM_WIDE_M, BEAM_APART_M: BEAM_APART_M, LINING_M: LINING_M, LAP_M: LAP_M, EYE_M: EYE_M, BODY_M: BODY_M, DOOR_M: DOOR_M };
+
+  return { make: make, of: of, within: within, holds: holds, named: named, sees: sees, under: under, start: start, walk: walk, may: may, toPane: toPane, opensIn: opensIn };
 });

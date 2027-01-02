@@ -15,14 +15,16 @@
  *   (`holes`, cut by `ShipGL`) wherever there is something true behind it (V-g79).
  * Where her file gives her captain's rooms (`cabin_m`), they are `rooms` (`client/rooms.js`), her stern
  * lights and her galleries' are windows and no longer marks, and the ports with a room behind them
- * are holes too. `cleared`: she is cleared for action, and her walls are down.
+ * are holes too. `cleared`: she is cleared for action, and her walls are down. Every space of hers that
+ * can be stood in is in `spaces` (`client/below.js`); what is under her forecastle, where her file says
+ * what stands there, is that space's own to draw, and is left out of `inside`.
  * Any other ship's skeleton as it was. The plain view keeps the made-up walls: its painter's order has
  * no place for what is within her, and its eye, level with the sea, sees little of it.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./rooms.js"));
-  else root.Inside = factory(root.Projection, root.Rooms);
-})(typeof self !== "undefined" ? self : this, function (Projection, Rooms) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./projection.js"), require("./rooms.js"), require("./below.js"));
+  else root.Inside = factory(root.Projection, root.Rooms, root.Below);
+})(typeof self !== "undefined" ? self : this, function (Projection, Rooms, Below) {
   "use strict";
   // the deck's planks and its beams (Steel's for a 36-gun frigate are of this order; judgement), her
   // plan's beams on the upper deck 1.3 m apart (ZAZ2564, drawn in red); her side's own thickness, in
@@ -97,7 +99,8 @@
         var L = decks[low], H = decks[high], mid = (Math.max(L[0][0], H[0][0]) + Math.min(L[L.length - 1][0], H[H.length - 1][0])) / 2;
         if (!(at(H, mid) > at(L, mid) + 1) || words.some(function (w) { return w !== low && w !== high && decks[w][0][0] < mid && decks[w][decks[w].length - 1][0] > mid && at(decks[w], mid) > at(L, mid) + 0.5 && at(decks[w], mid) < at(H, mid) - 0.5; })) return;
         openUnder(L, H, walls, ends).forEach(function (run) {
-          if (low !== "upper") return; // her lower deck is not seen: its hatches are for the rooms' step
+          if (low !== "upper") return; // her lower deck is not seen from without
+          var first = faces.length;
           // the open end carried past a mast that comes up through it there
           [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
             if (!run[e[0]]) return;
@@ -116,7 +119,10 @@
           }
           // the breast beam along an open end, up to the deck's own top
           [[run[2], run[0], 1], [run[3], run[1], -1]].forEach(function (e) {
-            if (e[0]) beam(e[1] + (e[2] * BEAM_WIDE_M) / 2, at(H, e[1]) + 0.02, PLANK_M + BEAM_DEEP_M * 1.3, BEAM_WIDE_M / 2);
+            if (!e[0]) return;
+            var from = faces.length;
+            beam(e[1] + (e[2] * BEAM_WIDE_M) / 2, at(H, e[1]) + 0.02, PLANK_M + BEAM_DEEP_M * 1.3, BEAM_WIDE_M / 2);
+            faces.slice(from).forEach(function (f) { f.breast = true; });
           });
           // where her bows shut the run in, her stem's apron, the broad timber that stands across the
           // angle of her sides there
@@ -136,6 +142,8 @@
             }
             face(right.concat(left), [x === run[0] ? 1 : -1, 0, 0], "wall");
           });
+          // what a room there would draw of it in its own light: all but the breast beam
+          if (high === "forecastle") faces.slice(first).forEach(function (f) { f.forward = f.cls !== "boards" && !f.breast; });
         });
       });
     });
@@ -236,7 +244,21 @@
       holesKey: ports.key,
       inside: { key: inside.key + ports.key, faces: inside.faces.concat(ports.faces), ropes: [] },
     });
-    if (!rooms) return out;
+    if (rooms) {
+      fitted(out, inside, ports, rooms);
+      out.rooms = rooms;
+    }
+    var spaces = Below ? Below.spaces(graph, sk, !!cleared, rooms, ports.holes) : [];
+    if (!spaces.length) return out;
+    out.spaces = spaces;
+    var forward = spaces.some(function (s) { return s.id === "forecastle"; });
+    if (forward) out.inside.faces = out.inside.faces.filter(function (f) { return !f.forward; });
+    spaces.forEach(function (s) { out.inside.faces = out.inside.faces.concat(s.shell); });
+    return out;
+  }
+
+  /** Her captain's rooms taken into her skeleton `out`: their windows, and her walls up or down. */
+  function fitted(out, inside, ports, rooms) {
     rooms.open = ports.holes.filter(function (h) { return Rooms.opensIn(rooms, h); });
     out.figures = ports.figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
     out.holes = ports.holes.concat(rooms.holes);
@@ -244,8 +266,6 @@
     out.inside.key += "|" + rooms.key;
     // her walls down, where she is cleared; else the doors in the one that is seen from the gun deck
     out.inside.faces = (rooms.cleared ? inside.faces.filter(function (f) { return f.cls !== "wall"; }) : inside.faces).concat(ports.faces, rooms.shell);
-    out.rooms = rooms;
-    return out;
   }
 
   return { opened: opened };

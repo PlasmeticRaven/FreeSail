@@ -69,8 +69,10 @@ OPENED = """
   if (o === s) return {same: true};
   const dark = o.figures.filter(f => f.part === 'port' && f.cls === 'open' && !f.undrawn);
   const booms = o.figures.filter(f => f.cls === 'studdingsail_boom' && /lower/.test(f.id));
-  const cls = {}; o.inside.faces.forEach(f => cls[f.cls] = (cls[f.cls] || 0) + 1);
+  const cls = {}, fore = (o.spaces || []).filter(s => s.id === 'forecastle');
+  o.inside.faces.forEach(f => cls[f.cls] = (cls[f.cls] || 0) + 1);
   return {same: false, holes: o.holes.filter(h => h.port).map(h => [h.sign, h.quad]), cls,
+    fore: fore.map(s => s.made().faces.filter(f => f.cls === 'deckhead').length),
     booms: booms.map(f => f.pts.map(p => p[1])),
     dark: dark.map(f => (f.pts[0][0] + f.pts[1][0]) / 2),
     open: s.figures.filter(f => f.part === 'port' && f.cls === 'open').length,
@@ -99,7 +101,10 @@ def test_each_open_port_with_something_true_behind_it_is_a_hole(tmp_path):
     assert len(got["booms"]) == 2
     for inner, outer in got["booms"]:  # from her side outward, none of them within her
         assert abs(inner) > 4.0 and inner * outer > 0 and abs(outer) > 10.0
-    assert got["cls"]["wall"] == 1 and got["cls"]["beam"] > 30 and got["cls"]["deckhead"] > 10
+    # her quarterdeck's underside here (8 lengths), and her forecastle's in the room it is over
+    # (`client/below.js`; old: both here, 17)
+    assert got["cls"]["wall"] == 1 and got["cls"]["beam"] > 30 and got["cls"]["deckhead"] == 8
+    assert len(got["fore"]) == 1 and got["fore"][0] > 10
 
 
 @needs_node

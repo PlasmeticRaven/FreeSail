@@ -1826,13 +1826,13 @@ def _rig_word_now(vessel: Any) -> None:
 
 
 def _walls_now(spec: Any) -> None:
-    """The walls under her raised decks (package 135, the frigate's trial), and her captain's rooms
-    among them, as her file gives them now, for a ship saved before them: she is drawn by them, and
-    nothing else reads them."""
+    """The walls under her raised decks (package 135, the frigate's trial), and her rooms among them
+    (`ship.schema.DRAWN_WITHIN`), as her file gives them now, for a ship saved before them: she is
+    drawn by them, and nothing else reads them."""
     from freesail.ship.loader import load_spec
+    from freesail.ship.schema import DRAWN_WITHIN as drawn
 
     hull = getattr(spec, "hull", None)
-    drawn = ("bulkheads_m", "cabin_m")
     if hull is None or all(getattr(hull, k, None) is not None for k in drawn):
         return
     try:
