@@ -770,3 +770,16 @@ its kept saves (`tests/test_older_checkpoints.py`) counts every checkpoint in
 `tests/fixtures/saves`, ten, and the three trunk-made saves of this package lay there. They are
 in a folder of their own now, `tests/fixtures/saves/first-ship-sunk/`; the bytes are the same.
 
+
+**Carried fault 676 (2 January 2027; player B): `follow` is replayed to the hull the play
+followed.** He commands a second ship and the player gives `follow Amazon`, his first: the line
+of it in the save names her by her id, and the game's first hull's id is "the ship", which as
+words means the player's ship NOW. The replay gave those words to `World.follow` and followed
+his second ship: the save followed the Amazon by its checkpoint and the other by the transcript
+and by the acts. `World.follow` takes the hull's id beside the words (`hull_id`), and the
+replay gives the id the line holds (`core/world.py`, `core/replay.py`: both shared ground, a
+few lines each). Nothing of what a player types is read otherwise. Tests,
+`tests/test_follow_replayed.py`: `follow Amazon` and then `follow the ship` with a second ship
+his, each to the same hull and the same logs by the checkpoint, the transcript and the acts;
+the id not given, both fail. Not tried: a save of before this with such a follow in it (its
+line has the same id, so by reading it replays right now where it went wrong).
