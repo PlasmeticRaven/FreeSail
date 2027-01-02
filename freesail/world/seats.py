@@ -1348,16 +1348,19 @@ def gone_with_her_boat(world: Any, seat: dict[str, Any]) -> bool:
     ship has too, ordered in the boat by an older game): its key is the ship's captain's
     (`own/captain`), and a door naming `captain` was admitted under it AT THE SHIP's CAPTAIN,
     the player's own station (found with carried fault 687; the lead's must of 2 January
-    2027). `match` never returns it, and the desk refuses its door (`seat_gone_with_her_boat`)."""
+    2027; so on every build since a boat was a hull). `match` never returns it, and the desk
+    refuses its door (`seat_gone_with_her_boat`). A seat of a game from before the hull was
+    kept on it (carried fault 651) is told by its own words: it is said as the captain of
+    another hull than the player's ship, which is where it is read to be."""
     from freesail.agents.agent import CAPTAIN
 
-    return (
-        bool(seat.get("hull"))
-        and not seat.get("ship")
-        and not seat.get("person")
-        and seat.get("station") == CAPTAIN
-        and hull_of_seat(world, seat) is None
-    )
+    if seat.get("ship") or seat.get("person") or seat.get("station") != CAPTAIN:
+        return False
+    if seat.get("hull"):
+        return hull_of_seat(world, seat) is None
+    ship = hull_of_seat(world, seat) or world  # (with no hull written: the player's ship)
+    said, hers = str(seat.get("what") or ""), _own_station(ship, CAPTAIN)["what"]
+    return bool(said) and said != hers and not said.startswith(f"{hers} (")
 
 
 def seat_gone_with_her_boat(world: Any, ship: str, station: str, model: str) -> bool:

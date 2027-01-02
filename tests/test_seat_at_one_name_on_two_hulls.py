@@ -136,6 +136,9 @@ def test_where_the_ships_captain_may_be_seated_it_has_a_key_of_its_own(tmp_path,
     second = f"{ship.id}/captain"
     held = director_seats(w)
     assert list(held) == [FIRST, second]
+    assert not seats.gone_with_her_boat(w, held[FIRST])  # (her hull is in the game)
+    assert not seats.gone_with_her_boat(w, held[second])
+    assert not seats.gone_with_her_boat(w, {k: v for k, v in held[second].items() if k != "hull"})
     assert (held[FIRST]["hull"], held[FIRST]["what"]) == (boat.id, COXSWAINS)
     assert (held[second]["hull"], held[second]["what"]) == (ship.id, "captain of Amazon")
     assert seats.unseat_keys(w, "unseat: captain") == ([second], "")
@@ -157,13 +160,19 @@ def test_a_door_in_the_launch_is_seated_at_her_coxswains(tmp_path):
     assert "The Amazon's launch: a ship's boat of the Amazon's" in told
 
 
-def test_the_door_that_comes_after_she_is_hoisted_in_is_refused_and_seated_nowhere(tmp_path):
+@pytest.mark.parametrize("kept", [True, False], ids=["its hull kept", "a game of before"])
+def test_the_door_that_comes_after_she_is_hoisted_in_is_refused_and_seated_nowhere(tmp_path, kept):
+    """`kept` False: the seat as a game from before carried fault 651 has it, with no hull
+    written on it: told by its words alone, and refused the same."""
     g, ship, boat = _in_the_launch(tmp_path)
     w = g.world
     _done(g, _seat("coxswain"))
+    if not kept:
+        del director_seats(w)[FIRST]["hull"]
     _aboard_again(g, ship)
     seat = director_seats(w)[FIRST]
-    assert seats.hull_of_seat(w, seat) is None and seats.gone_with_her_boat(w, seat)
+    assert not kept or seats.hull_of_seat(w, seat) is None
+    assert seats.gone_with_her_boat(w, seat)
     assert seats.match(w, "", "captain", WEIGHTS, ship) is None
     was = json.loads(json.dumps(seat))
     _client, told = _door(g, "captain")
@@ -172,6 +181,8 @@ def test_the_door_that_comes_after_she_is_hoisted_in_is_refused_and_seated_nowhe
     assert director_seats(w)[FIRST] == was  # not admitted, not moved to the ship, not renamed
     assert not [e for e in w.inputs if "seat_admitted" in e]
     assert not [x for x in _seat_lines(w) if "admitted" in x]
+    if not kept:
+        return  # (the seat was altered by hand: a replay would make it as this build does)
     # and the game as saved replays to the same by both roads
     data = json.loads(json.dumps(w.save()))
     for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
