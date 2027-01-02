@@ -135,3 +135,21 @@ def test_the_boat_in_tow_is_the_one_hoisted_in_though_the_yard_has_sent_a_larger
     assert _said(w, "hoist in the boat", 900).kind != "order.rejected"
     assert not barge.towed and B.errands_boat(w.ship).id == "launch"
     assert any(e.text == "The barge hoisted in and griped on the booms." for e in w.log)
+
+
+@pytest.mark.parametrize("lost", [1, 6])
+def test_a_prize_is_taken_in_any_boat_she_has_left(lost):
+    """The play reader's must on 6e44f142a: her launch cut adrift and five boats on the booms,
+    `take possession` and `take the prisoners aboard` were refused, the boat being lost."""
+    from tests.test_prizes import _struck_brig
+
+    w, _, _ = _struck_brig()
+    for _ in range(lost):
+        B.lose_boat(w, w.own, "cut adrift")
+    took = _said(w, "take possession of her")
+    if lost == 6:
+        assert took.kind == "order.rejected" and "The boat is lost; nothing crosses" in took.text
+        return
+    assert took.kind == "prize.taken", took.text
+    aboard = _said(w, "take the prisoners aboard")
+    assert aboard.kind == "prize.prisoners_aboard", aboard.text
