@@ -1,0 +1,22 @@
+Juno 0.7 nm 153° ([('juno', 'on the starboard bow', 'eight cables')], [])
+   > 60 send the boat to the Juno with the boatswain -> Order: send the boat to the Juno with the boatswain.
+   .. 360 Juno 0.8 nm 150° ([('juno', 'right astern', 'nine cables')], []) | The boat: the launch away to the Juno, pulling for the Juno.
+   .. 660 Juno 0.9 nm 142° ([('juno', 'on the starboard quarter', 'nine cables')], []) | The boat: the launch away to the Juno, pulling for the Juno.
+   .. 960 Juno 1.0 nm 139° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling for the Juno.
+   .. 1260 Juno 1.1 nm 139° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 1560 Juno 1.2 nm 139° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 1860 Juno 1.2 nm 139° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 2160 Juno 1.3 nm 137° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 2460 Juno 1.3 nm 133° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms.
+   .. 2760 Juno 1.4 nm 129° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms.
+   .. 3060 Juno 1.4 nm 125° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms.
+   .. 3360 Juno 1.5 nm 122° ([('juno', 'on the starboard quarter', 'two miles')], []) | The boat: the launch at the booms.
+   .. 3660 Juno 1.5 nm 118° ([('juno', 'on the starboard quarter', 'two miles')], []) | The boat: the launch at the booms.
+   .. 3960 Juno 1.5 nm 118° ([('juno', 'on the starboard quarter', 'two miles')], []) | The boat: the launch at the booms.
+   .. 4260 Juno 1.4 nm 123° ([('juno', 'on the starboard quarter', 'two miles')], []) | The boat: the launch at the booms.
+       60 [Amazon] The launch away for the Juno with Mr Kemp; alongside her in some 16 minutes, back in some 37.
+       1012 [Amazon] The launch alongside the Juno.
+       1012 [Amazon] Mr Kemp went aboard the frigate.
+       1020 [Amazon] Mr Kemp, boatswain, is aboard the frigate still; she is a mile off now, beyond a boat's pull.
+       2264 [Amazon] The launch alongside from the Juno and hoisted in.
+       1012 [Juno] Mr Kemp came aboard from the Amazon's boat.

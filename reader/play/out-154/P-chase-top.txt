@@ -1,0 +1,37 @@
+== Fly 2.9 nm 103° ; Nancy 2.5 nm 152°
+    [world] 60 Fly north north east -> rth north east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Nancy east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+   > 180 give chase to the brig right ahead, bearing E by S, distant three miles -> Gave chase to a brig right ahead, bearing E by S. Helm ordered: steer E by S (103°).
+  chased ['sail:fly']
+   .. 780 Fly 2.1 nm 86° ; Nancy 2.4 nm 147° | helm 0.0010648813886555985 | chased ['sail:fly'] | shut in []
+       900 lookout.made_out | The brig on the larboard bow shows her topsails over the land, from the masthead.
+   .. 1020 Fly 2.0 nm 73° ; Nancy 2.3 nm 147° | helm 0.0002524251101486511 | chased ['sail:fly'] | shut in ['sail:fly']
+   > 1020 give chase -> Gave chase to a brig on the starboard bow, bearing SE by S. Helm ordered: steer SE by S (147°).
+   > 1020 the strangers -> The strangers: a brig on the starboard bow, bearing SE by S, distant two miles: standing to the eastward (E), under plain sail; the brig is shut in behind the land, last seen bearing E by N.
+   > 1020 what is the bearing of the chase -> The bearing of the chase: SE by S (149°).
+   > 1020 the chase -> REFUSED 'the chase' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+   .. 1140 Fly 2.0 nm 69° ; Nancy 2.2 nm 144° | helm 0.024451904834756472 | chased ['sail:fly', 'sail:nancy'] | shut in ['sail:fly']
+   > 1140 give chase to the brig -> Gave chase to a brig right ahead, bearing SE by S, drawing forward 2 degrees since the last, the course led 34 degrees to larboard of her. Helm ordered: steer ESE (110°).
+   .. 1260 Fly 1.9 nm 65° ; Nancy 2.2 nm 142° | helm -0.0014696910311086317 | chased ['sail:fly', 'sail:nancy'] | shut in ['sail:fly']
+   > 1260 the glass on the brig -> The glass aloft makes out the brig on the starboard bow, bearing SE by S: a merchant brig, deep laden, standing to the eastward (E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war. At this distance the glass shows nothing of her work.
+   > 1260 the strangers -> The strangers: a merchant brig on the starboard bow, bearing SE by S, distant two miles: standing to the eastward (E), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war; the brig is shut in behind the land, last seen bearing E by N.
+   .. 1380 Fly 1.9 nm 62° ; Nancy 2.1 nm 142° | helm -0.0008385047784655668 | chased ['sail:fly', 'sail:nancy'] | shut in ['sail:fly']
+       1500 lookout.sail_lost | The brig on the larboard bow is shut in behind the land.
+       1860 lookout.made_out | The brig on the larboard bow, bearing NE, standing to the northward (NNE), under plain sail, shows French colours, the tricolour; she wears a pendant at the main: a man-of-war.
+   .. 1980 Fly 1.6 nm 43° ; Nancy 1.9 nm 140° | helm -0.000396841795691253 | chased ['sail:fly', 'sail:nancy'] | shut in []
+       2100 lookout.sighting | The brig opens clear of the land abeam to larboard.
+       2340 signal.private | The brig makes the private signal: a blue flag at the mizen topmast head.
+       2460 signal.private_reply | The brig makes a reply: a blue and white flag at the fore yardarm, with the ensign at the ensign staff.
+   .. 2580 Fly 1.6 nm 21° ; Nancy 1.4 nm 170° | helm -0.0004006305968684039 | chased ['sail:fly', 'sail:nancy'] | shut in []
+       2700 lookout.sighting | Gribbin Head bearing NE, distant ten leagues.
+       3120 signal.private | The merchant brig makes the private signal: a blue flag at the mizen topmast head.
+   .. 3180 Fly 1.9 nm 2° ; Nancy 0.8 nm 232° | helm -0.0004016566825263847 | chased ['sail:fly', 'sail:nancy'] | shut in []
+       3240 signal.private_reply | The brig makes a reply: a blue and white flag at the fore yardarm, with the ensign at the ensign staff.
+    [world] 3300 Fly south -> : not carried out: Fly's captain could not give it as said: She is aground; 'steer' must wait till she floats.
+   .. 3780 Fly 2.2 nm 348° ; Nancy 1.5 nm 296° | helm -0.0004000469167663312 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 4380 Fly 2.7 nm 339° ; Nancy 2.3 nm 317° | helm -0.00039562064081855394 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 4980 Fly 3.2 nm 332° ; Nancy 2.9 nm 314° | helm -0.0003886404271359848 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 5580 Fly 3.8 nm 327° ; Nancy 3.5 nm 312° | helm -0.0003786940951058294 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 6180 Fly 4.4 nm 324° ; Nancy 4.2 nm 310° | helm -0.0003659367012645389 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 6780 Fly 5.0 nm 321° ; Nancy 4.8 nm 309° | helm -0.000326347429644149 | chased ['sail:fly', 'sail:nancy'] | shut in []
+   .. 7380 Fly 5.6 nm 318° ; Nancy 5.4 nm 308° | helm -0.00027449505357491564 | chased ['sail:fly', 'sail:nancy'] | shut in []

@@ -1,0 +1,25 @@
+Medusa 2.3 nm 148° ; Gloire 2.7 nm 149° ; Fly 3.2 nm 150°
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Gloire east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Fly east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+       key 120 Medusa None -> sail-b96fbae0
+       key 120 Gloire None -> sail-afd3a0ab
+       key 120 Fly None -> sail-ea793062
+   .. 660 Medusa 2.5 nm 142° ; Gloire 3.1 nm 140° ; Fly 3.4 nm 146° ([('medusa', 'on the starboard quarter', 'three miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles')], [])
+   .. 1260 Medusa 2.8 nm 138° ; Gloire 3.6 nm 132° ; Fly 3.6 nm 143° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles')], [])
+       1860 lookout.sail_lost | The sail on the starboard quarter is shut in behind the land.
+   .. 1860 Medusa 3.0 nm 135° ; Gloire 4.2 nm 126° ; Fly 3.8 nm 140° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles')], ['sail:gloire'])
+    [world] 1860 Medusa west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Gloire west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Fly west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+       2460 lookout.sighting | The ship opens clear of the land on the starboard quarter.
+   .. 2460 Medusa 3.5 nm 131° ; Gloire 4.1 nm 126° ; Fly 3.6 nm 149° ([('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], [])
+   .. 3060 Medusa 4.0 nm 127° ; Gloire 3.5 nm 136° ; Fly 3.3 nm 164° ([('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles')], [])
+       3240 lookout.sail_lost | The sail on the starboard quarter is shut in behind the land.
+   .. 3660 Medusa 4.4 nm 123° ; Gloire 3.0 nm 148° ; Fly 3.2 nm 180° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'right astern', 'two miles')], ['sail:medusa'])
+       3900 signal.private | The ship makes the private signal: a yellow flag at the main yardarm.
+   .. 4260 Medusa 4.9 nm 121° ; Gloire 3.1 nm 154° ; Fly 3.7 nm 199° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], ['sail:medusa'])
+   .. 4860 Medusa 5.3 nm 119° ; Gloire 3.3 nm 143° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], ['sail:medusa'])
+       key 5040 Medusa sail-b96fbae0 -> sail-626d1e84
+   .. 5460 Medusa 5.8 nm 117° ; Gloire 3.8 nm 135° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], [])
+   .. 6060 Medusa 5.6 nm 116° ; Gloire 4.0 nm 139° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], [])

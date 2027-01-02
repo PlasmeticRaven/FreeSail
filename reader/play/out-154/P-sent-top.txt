@@ -1,0 +1,50 @@
+== wind (0, 12) Medusa 2.1 nm 153°
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+   .. 1560 Medusa 3.0 nm 128° ([('medusa', 'on the starboard quarter', 'three miles')], [])
+   .. 3060 Medusa 2.8 nm 126° ([], ['sail:medusa'])
+   .. 4560 Medusa 2.5 nm 127° ([('medusa', 'on the starboard quarter', 'three miles')], [])
+   .. 6060 Medusa 2.0 nm 139° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 7560 Medusa 1.3 nm 208° ([('medusa', 'on the larboard quarter', 'a mile')], [])
+   .. 9060 Medusa 1.6 nm 216° ([('medusa', 'right astern', 'two miles')], [])
+   .. 10560 Medusa 1.6 nm 215° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 12060 Medusa 1.2 nm 208° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 13560 Medusa 1.0 nm 169° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 15060 Medusa 1.1 nm 143° ([('medusa', 'abeam to larboard', 'a mile')], [])
+  our deck: [(660, 'Medusa is a straggler: two miles out of her station in the Channel squadron.'), (1800, 'The ship on the starboard quarter is shut in behind the land.'), (3120, 'The ship on the starboard quarter is shut in behind the land.'), (4320, 'The ship on the starboard quarter is shut in behind the land.')]
+       1860 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, 
+       1860 station.lost Keeping station on Amazon: she is shut in behind the land.
+       2280 lookout.sail_lost The ship on the larboard quarter is shut in behind the land.
+       2700 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N; two miles and a half astern of her station.
+       3060 station.lost Keeping station on Amazon: she is shut in behind the land.
+       4020 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N; two miles and a half astern of her station. The course WNW for the station, as near the w
+       4260 station.lost Keeping station on Amazon: she is shut in behind the land.
+       4500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N; two miles and a half astern of her station.
+       5100 station.lost Keeping station on Amazon: she is shut in behind the land.
+       5460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W two miles and a half, steering N by W; three miles astern of her station.
+== wind (250, 13) Medusa 2.0 nm 152°
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+   .. 1560 Medusa 3.4 nm 120° ([], ['sail:medusa'])
+   .. 3060 Medusa 5.3 nm 109° ([], [])
+   .. 4560 Medusa 4.9 nm 104° ([], [])
+   .. 6060 Medusa 3.7 nm 103° ([], [])
+   .. 7560 Medusa 4.5 nm 129° ([], [])
+   .. 9060 Medusa 3.5 nm 130° ([], ['sail:medusa'])
+   .. 10560 Medusa 3.4 nm 130° ([], ['sail:medusa'])
+   .. 12060 Medusa 4.0 nm 132° ([('medusa', 'on the larboard bow', 'three miles')], [])
+   .. 13560 Medusa 3.5 nm 122° ([], ['sail:medusa'])
+   .. 15060 Medusa 4.1 nm 126° ([], ['sail:medusa'])
+  our deck: [(660, 'Medusa is a straggler: two miles and a half out of her station in the Channel squadron.'), (960, 'The ship on the larboard quarter is shut in behind the land.'), (8760, 'The ship abeam to larboard is shut in behind the land.'), (10380, 'The ship on the larboard bow is shut in behind the land.'), (12360, 'The sail on the larboard bow is shut in behind the land.')]
+       1860 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, 
+       1860 station.lost Keeping station on Amazon: she is shut in behind the land.
+       2700 station.lost Keeping station on Amazon: she is not in sight from the masthead.
+       5340 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, 
+       8100 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW four miles, steering SSW; three miles and a half ahead of her station. Shorten sail: Not done: 'take in the studdingsai
+       8760 lookout.sail_lost The ship right ahead is shut in behind the land.
+       8940 station.lost Keeping station on Amazon: she is shut in behind the land.
+       10380 lookout.sail_lost The ship abeam to starboard is shut in behind the land.
+       11940 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW four miles, steering S by W; three miles and a half ahead of her station. The course NW ahead of her station, dropping 
+       12360 lookout.sail_lost The sail abeam to larboard is shut in behind the land.
+       12420 station.lost Keeping station on Amazon: she is shut in behind the land.
+       14100 station.lost Keeping station on Amazon: she is not in sight from the masthead.
+       14820 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W four miles, steering S by W; three miles and a half ahead of her station. The course NW ahead of her station, drop
+       14940 station.lost Keeping station on Amazon: she is shut in behind the land.

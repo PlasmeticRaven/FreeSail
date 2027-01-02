@@ -1,0 +1,70 @@
+['Amazon', 'Juno', 'Fly']
+   90 truth 118 deg 1.02 nm | state None | The strangers: no sail in sight.
+   540 truth 121 deg 0.97 nm | state None | The strangers: a frigate abeam to larboard, bearing NW, distant five cables: at anchor; British colours, the red ensign; she wears a pendant at the ma
+   990 truth 118 deg 0.96 nm | state None | The strangers: a frigate abeam to larboard, bearing NW by N, distant six cables: at anchor; British colours, the red ensign; she wears a pendant at th
+   1440 truth 117 deg 0.95 nm | state None | The strangers: a frigate abeam to larboard, bearing NNW, distant seven cables: at anchor; British colours, the red ensign; she wears a pendant at the 
+   1890 truth 115 deg 0.95 nm | state on passage | The strangers: a frigate on the larboard bow, bearing N by W, distant eight cables: at anchor; British colours, the red ensign; she wears a pendant at
+   2340 truth 116 deg 0.95 nm | state on passage | The strangers: a frigate abeam to larboard, bearing N by W, distant nine cables: at anchor; British colours, the red ensign; she wears a pendant at th
+   2790 truth 123 deg 0.80 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing SE by E, distant a mile: standing to the southward (S), under plain sail; French colours, 
+   3240 truth 121 deg 0.65 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing SE by E, distant nine cables: standing to the south-eastward (SE by S), under plain sail; 
+   3690 truth 109 deg 0.67 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing ESE, distant nine cables: standing to the south-eastward (SE by S), under plain sail; Fren
+   4140 truth 100 deg 0.63 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing E by S, distant nine cables: standing to the south-eastward (SE by S), under plain sail; F
+   4590 truth 91 deg 0.55 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing E, distant eight cables: standing to the south-eastward (SE by S), under plain sail; Frenc
+   5040 truth 79 deg 0.49 nm | state on passage | The strangers: a merchant brig abeam to larboard, bearing E by N, distant six cables: standing to the south-eastward (SE by S), under plain sail; Fren
+   5490 truth 68 deg 0.54 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing ENE, distant six cables: standing to the south-eastward (SE by S), under plain sail; F
+   5940 truth 62 deg 0.72 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE by E, distant nine cables: standing to the southward (S by W), under plain sail; Fr
+   6390 truth 57 deg 0.80 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE by E, distant a mile: standing to the southward (S by W), under plain sail; French 
+   6840 truth 54 deg 0.89 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE by E, distant a mile: standing to the southward (S by W), under plain sail; French 
+   7290 truth 51 deg 0.98 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE by E, distant a mile: standing to the southward (S by W), under plain sail; French 
+   7740 truth 48 deg 1.06 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE, distant a mile: standing to the southward (SSW), under plain sail; French colours,
+   8190 truth 45 deg 1.12 nm | state on passage | The strangers: a merchant brig on the larboard quarter, bearing NE, distant a mile: standing to the southward (SSW), under plain sail; French colours,
+   8640 truth 46 deg 0.66 nm | state on passage | The strangers: a merchant brig on the larboard bow, bearing NE, distant nine cables: standing to the southward (SSW), under plain sail; French colours
+       1830 [Juno] order.accepted By the captain, on passage: filling away (to make sail).
+       1830 [Juno] order.accepted By the captain, on passage: filling away (to make sail).
+       1830 [Juno] order.accepted By the captain, on passage: showing the private signal (a strange sail within signal distance).
+       1890 [Juno] captain.plan Captain Higgins's plan for cruise off the Lizard within 10 miles: 50 06.4 N 5 00.5 W; 50 05.2 N 5 00.5 W; 50 03.6 N 4 58.9 W; 49 58.0 N 5 03.5 W; 49 54.3 N 5 14.1 W; 49 5
+       1890 [Juno] order.rejected Captain's rule 'on passage': order not carried out ('shape a course for 50 06.4 N 5 00.5 W'): She is hove to; fill away before giving her a course.
+       1950 [Juno] order.accepted By the captain, on passage: answering the private signal (the challenge made to us).
+       2059 [Juno] order.accepted By standing order 'under way again': setting plain sail.
+       2070 [Juno] order.accepted By the captain, on passage: shaping a course for 50 06.4 n 5 00.5 w (filled away).
+       2070 [Juno] order.accepted By the captain, on passage: shaping a course for 50 06.4 n 5 00.5 w.
+       2370 [Juno] order.rejected Captain's rule 'on passage': order not carried out ('put her about'): She has not way enough on her to stay: 0.9 kn through the water.
+       2610 [Juno] order.accepted By the captain, on passage: shaping a course for 50 05.2 n 5 00.5 w.
+       2710 [Juno] order.accepted By standing order 'trim to the course': trimming sails.
+       3690 [Juno] order.accepted By the captain, on passage: heaving the lead (in soundings on the leg).
+       3810 [Juno] order.accepted By the captain, on passage: shaping a course for 50 03.6 n 4 58.9 w.
+       3901 [Juno] order.accepted By standing order 'trim to the course': trimming sails.
+       5310 [Juno] order.accepted By the captain, on passage: shaping a course for 49 58.0 n 5 03.5 w.
+       5430 [Juno] order.accepted By standing order 'trim to the course': trimming sails.
+       7110 [Juno] order.accepted By standing order 'tend the sheets': trimming the sheets.
+       7110 [Juno] order.accepted By standing order 'bearings': taking a bearing of the land.
+       7110 [Juno] order.accepted By standing order 'bearings': taking a fix.
+       7290 [Juno] order.accepted By the captain, on passage: heaving the deep sea lead (inside the hundred-fathom line).
+       8940 [Juno] prize.taken Possession is taken of the Fly (struck at far detail): Mr Higgins and eight hands put aboard her as her prize crew, her people, 16, prisoners confined below. The colours 
+       1830 [Fly] captain.plan Mr Hussey's plan for cruise off the Lizard within 10 miles: 50 05.2 N 5 00.5 W; 50 03.6 N 4 58.9 W; 49 58.0 N 5 03.5 W; 49 54.3 N 5 14.1 W; 49 53.7 N 5 26.7 W.
+       1830 [Fly] order.accepted By the captain, on passage: shaping a course for 50 05.2 n 5 00.5 w.
+       1830 [Fly] order.accepted By the captain, on passage: showing the private signal (a strange sail within signal distance).
+       2190 [Fly] order.accepted By the captain, on passage: answering the private signal (the challenge made to us).
+       2517 [Fly] order.accepted By standing order 'trim to the course': trimming sails.
+       3030 [Fly] order.accepted By the captain, on passage: shaping a course for 50 03.6 n 4 58.9 w.
+       3132 [Fly] order.accepted By standing order 'trim to the course': trimming sails.
+       3630 [Fly] order.accepted By the captain, on passage: heaving the lead (in soundings on the leg).
+       4830 [Fly] order.rejected Standing order 'tend the sheets': order not carried out ('trim the sheets'): Nothing to trim: no fore-and-aft sail is set.
+       4830 [Fly] order.accepted By standing order 'bearings': taking a bearing of the land.
+       4830 [Fly] order.accepted By standing order 'bearings': taking a fix.
+       5670 [Fly] order.accepted By the captain, on passage: shaping a course for 49 58.0 n 5 03.5 w.
+       5774 [Fly] order.accepted By standing order 'trim to the course': trimming sails.
+       7230 [Fly] order.accepted By the captain, on passage: heaving the deep sea lead (inside the hundred-fathom line).
+       7470 [Fly] order.rejected Standing order 'tend the sheets': order not carried out ('trim the sheets'): Nothing to trim: no fore-and-aft sail is set.
+       7470 [Fly] order.accepted By standing order 'bearings': taking a bearing of the land.
+       7470 [Fly] order.accepted By standing order 'bearings': taking a fix.
+       7470 [Fly] order.accepted By the captain, on passage: shaping a course for 49 58.0 n 5 03.5 w (the stream changed since the leg was laid: three quarters of a knot to the SSW now).
+       7527 [Fly] order.accepted By standing order 'trim to the course': trimming sails.
+       8940 [Fly] prize.possessed Taken possession of by the Juno's people: Mr Higgins has the command, eight of theirs work her; the company, 16, prisoners confined below. Her colours over ours. She is f
+       8970 [Fly] captain.state Mr Higgins: in company (carry the prize to Falmouth); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close a
+       8970 [Fly] order.accepted By the captain, in company: keeping your station (her station in the set).
+       8971 [Fly] order.accepted By standing order 'the offing': putting her about.
+       9000 [Fly] prize.parole_asked Mr Higgins, on the quarterdeck: Mr Hussey, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+       9000 [Fly] prize.parole_asked Mr Higgins, in the cabin: Mr Hurd, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+       9030 [Fly] captain.state Mr Higgins: evading (carry the prize to Falmouth); his book 'evading' loaded: trim to the course, tend the sheets, make all sail to haul off.
+       9030 [Fly] order.accepted By the captain, evading: shaping a course for 49 42.9 n 4 56.9 w (hauling off from a frigate, at anchor; British colours, the red ensign).

@@ -1,0 +1,10 @@
+== open Fly 1.2 nm 128°
+   > 90 take possession of her -> REFUSED No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+   Fly 2.0 nm 151°
+   > 990 take possession of her -> REFUSED No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+   > 990 the prize -> The prize: no prize.
+== behind Fly 2.1 nm 108°
+   > 90 take possession of her -> REFUSED No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+   Fly 3.3 nm 98°
+   > 990 take possession of her -> REFUSED No ship has struck to us within a boat's pull (1 mile); 'take possession of' wants a struck enemy close aboard, or a ship named.
+   > 990 the prize -> The prize: no prize.

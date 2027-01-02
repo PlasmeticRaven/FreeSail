@@ -1,0 +1,5 @@
+trunk 1980 ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], []) sail-ea9bfa33
+  played on: []
+   trunk.json checkpoint (([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], []), 'sail-ea9bfa33') | played on same as this tree's: True |  | []
+   trunk.json transcript (([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], []), 'sail-ea9bfa33') | played on same as this tree's: True |  | 
+   trunk.json acts (([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], []), 'sail-ea9bfa33') | played on same as this tree's: True |  | 

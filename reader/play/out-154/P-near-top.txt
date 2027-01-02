@@ -1,0 +1,48 @@
+== boat Juno 0.8 nm 148° ([('juno', 'on the starboard bow', 'eight cables')], [])
+     Juno 0.8 nm 152° ([('juno', 'on the starboard bow', 'eight cables')], [])
+   > 120 send the boat to the Juno with the boatswain -> Order: send the boat to the Juno with the boatswain.
+   > 120 send the boat to the frigate with the boatswain -> REFUSED The launch is away already.
+   .. 720 Juno 0.9 nm 141° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling for the Juno. | 
+   .. 1320 Juno 1.1 nm 141° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship. | 
+   .. 1920 Juno 1.1 nm 143° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch away to the Juno, pulling back to the ship. | 
+   .. 2520 Juno 1.2 nm 140° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms. | 
+   .. 3120 Juno 1.2 nm 130° ([], ['sail:juno']) | The boat: the launch at the booms. | 
+   .. 3720 Juno 1.3 nm 122° ([], ['sail:juno']) | The boat: the launch at the booms. | 
+       120 [Amazon] The launch away for the Juno with Mr Kemp; alongside her in some 17 minutes, back in some 39.
+       1126 [Amazon] The launch alongside the Juno.
+       1126 [Amazon] Mr Kemp went aboard the frigate.
+       1140 [Amazon] Mr Kemp, boatswain, is aboard the frigate still; she is a mile off now, beyond a boat's pull.
+       2432 [Amazon] The launch alongside from the Juno and hoisted in.
+       2760 [Amazon] The frigate on the starboard quarter is shut in behind the land.
+       1126 [Juno] Mr Kemp came aboard from the Amazon's boat.
+       3180 [Juno] The frigate abeam to larboard is shut in behind the land.
+== captain Juno 0.8 nm 148° ([('juno', 'on the starboard bow', 'eight cables')], [])
+     Juno 0.8 nm 152° ([('juno', 'on the starboard bow', 'eight cables')], [])
+   > 120 go to the boat -> REFUSED She has 2.1 knots of way on her; heave to or come to an anchor before the boat is hoisted out.
+   > 120 pull for the Juno -> REFUSED 'pull for the' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+   > 120 pull for the frigate -> REFUSED 'pull for the' is the boat's order: this hull has no oars. In the boat ('go to the boat'), the lug, the oars and the helm are hers.
+   .. 720 Juno 0.9 nm 141° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms. | 
+   .. 1320 Juno 1.1 nm 141° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms. | 
+   .. 1920 Juno 1.1 nm 143° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms. | 
+   .. 2520 Juno 1.2 nm 140° ([('juno', 'on the starboard quarter', 'a mile')], []) | The boat: the launch at the booms. | 
+   .. 3120 Juno 1.2 nm 130° ([], ['sail:juno']) | The boat: the launch at the booms. | 
+   .. 3720 Juno 1.3 nm 122° ([], ['sail:juno']) | The boat: the launch at the booms. | 
+       2760 [Amazon] The frigate on the starboard quarter is shut in behind the land.
+       3180 [Juno] The frigate abeam to larboard is shut in behind the land.
+== prize Fly 0.7 nm 148° ([('fly', 'on the starboard bow', 'eight cables')], [])
+     Fly 0.6 nm 152° ([('fly', 'on the starboard bow', 'seven cables')], [])
+   > 125 take possession of her -> Possession taken of the Fly: Mr Ward and 8 hands put aboard her, 16 of her people prisoners.
+   > 125 take possession of the Fly -> REFUSED The Fly is a prize already.
+   .. 725 Fly 0.6 nm 164° ([('fly', 'right astern', 'six cables')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+   .. 1325 Fly 0.6 nm 173° ([('fly', 'right astern', 'seven cables')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+   .. 1925 Fly 0.7 nm 183° ([('fly', 'right astern', 'seven cables')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+   .. 2525 Fly 0.7 nm 208° ([('fly', 'on the larboard quarter', 'seven cables')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+   .. 3125 Fly 0.9 nm 234° ([('fly', 'on the larboard quarter', 'nine cables')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+   .. 3725 Fly 1.4 nm 235° ([('fly', 'on the larboard quarter', 'two miles')], []) | The boat: the launch at the booms. | The prize: the Fly, taken possession of, under Mr Ward with a prize crew of eigh
+       125 [Amazon] Possession taken of the Fly: Mr Ward and 8 hands put aboard her, 16 of her people prisoners.
+       125 [Fly] Mr Ward of the Amazon takes the command of her as prize master.
+       125 [Fly] Taken possession of by the Amazon's people: Mr Ward has the command, eight of theirs work her; the company, 16, prisoners confined below. Her colours over ours. She is for Falmouth, in compa
+       240 [Fly] Mr Ward, in the cabin: Mr Hussey, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+       240 [Fly] Mr Ward, in the cabin: Mr Hurd, your sword, sir; I return it you. Will you give me your parole not to attempt the ship nor to leave her without my leave?
+       2040 [Fly] Mr Ward, in the cabin: Mr Hussey, I must have your answer, sir: your parole, or the gunroom under a sentry.
+       2040 [Fly] Mr Ward, in the cabin: Mr Hurd, I must have your answer, sir: your parole, or the gunroom under a sentry.

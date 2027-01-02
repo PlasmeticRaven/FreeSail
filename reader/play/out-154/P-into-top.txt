@@ -1,0 +1,584 @@
+== she at (50.1, -4.955) Medusa 3.2 nm 110°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Medusa 2.8 nm 134° ([('medusa', 'on the starboard quarter', 'three miles')], [])
+   .. 5100 Medusa 1.8 nm 131° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 6300 Medusa 1.7 nm 123° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 7500 Medusa 1.2 nm 128° ([('medusa', 'on the starboard quarter', 'a mile')], [])
+   .. 8700 Medusa 0.8 nm 112° ([('medusa', 'abeam to starboard', 'nine cables')], [])
+   .. 9900 Medusa 0.7 nm 84° ([('medusa', 'abeam to starboard', 'seven cables')], [])
+   .. 11100 Medusa 0.7 nm 84° ([('medusa', 'abeam to starboard', 'seven cables')], [])
+   .. 12300 Medusa 0.7 nm 84° ([('medusa', 'abeam to starboard', 'seven cables')], [])
+   .. 13500 Medusa 0.7 nm 79° ([('medusa', 'abeam to starboard', 'seven cables')], [])
+   .. 14700 Medusa 0.7 nm 78° ([('medusa', 'abeam to starboard', 'seven cables')], [])
+  our deck: [(660, 'Medusa is a straggler: three miles out of her station in the Channel squadron.'), (8640, 'Medusa has regained her station in the Channel squadron.'), (9180, 'Medusa has taken the ground.'), (11040, 'Medusa has taken the ground.'), (12540, 'Medusa has taken the ground.'), (13800, 'Medusa has taken the ground.')]
+   ## Medusa her log, each new word:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       63 ship.leeway Leeway 1° to starboard.
+       121 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       123 ship.leeway Leeway 6° to starboard.
+       183 ship.leeway Leeway 15° to starboard.
+       334 ship.leeway Leeway 63° to larboard.
+       394 ship.leeway Leeway 27° to larboard.
+       454 ship.leeway Leeway 13° to larboard.
+       468 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       514 ship.leeway Leeway 8° to larboard.
+       540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles and a half, steering N; three miles astern of her station. The course NW for the station, as near the wind as sh
+       577 ship.leeway Leeway 9° to larboard.
+       637 ship.leeway Leeway 12° to larboard.
+       1036 ship.tacked Tacked; braced up on the larboard tack, heading WNW (292°), full and by.
+       1108 ship.leeway Leeway 66° to starboard.
+       1168 ship.leeway Leeway 19° to starboard.
+       1201 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       1228 ship.leeway Leeway 8° to starboard.
+       1288 ship.leeway Leeway 14° to starboard.
+       1397 ship.leeway Leeway 65° to larboard.
+       1457 ship.leeway Leeway 47° to larboard.
+       1517 ship.leeway Leeway 43° to larboard.
+       1577 ship.leeway Leeway 21° to larboard.
+       1637 ship.leeway Leeway 10° to larboard.
+       1669 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       1697 ship.leeway Leeway 13° to larboard.
+       2062 ship.leeway Leeway 65° to starboard.
+       2100 lookout.sail_lost The cutter right ahead is out of sight.
+       2122 ship.leeway Leeway 54° to starboard.
+       2132 ship.tacked Tacked; braced up on the larboard tack, heading WNW (296°), full and by.
+       2182 ship.leeway Leeway 31° to starboard.
+       2220 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW four miles, steering N; three miles and a half astern of her station.
+       2242 ship.leeway Leeway 12° to starboard.
+       2302 ship.leeway Leeway 6° to starboard.
+       2362 ship.leeway Leeway 4° to starboard.
+       2641 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       2648 ship.leeway Leeway 5° to starboard.
+       2718 ship.leeway Leeway 7° to starboard.
+       2778 ship.leeway Leeway 40° to larboard.
+       2838 ship.leeway Leeway 17° to larboard.
+       2898 ship.leeway Leeway 8° to larboard.
+       2905 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       2958 ship.leeway Leeway 14° to larboard.
+       3053 ship.leeway Leeway 66° to starboard.
+       3630 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading WNW (292°).
+       3660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N; three miles astern of her station. The course NW by N for the station. Helm ordered: steer NW by N (324°
+       3675 ship.aback Her sails aback; she had no way on to lose.
+       3760 ship.leeway Leeway 64° to starboard.
+       3781 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       3793 ship.lifting Her sails lifting, the wind 45° on the larboard bow: keep her away, or she will be taken aback.
+       3820 ship.leeway Leeway 18° to starboard.
+       3880 ship.leeway Leeway 7° to starboard.
+       3940 ship.leeway Leeway 4° to starboard.
+       4381 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       4388 ship.leeway Leeway 5° to starboard.
+       4458 ship.leeway Leeway 7° to starboard.
+       4518 ship.leeway Leeway 39° to larboard.
+       4578 ship.leeway Leeway 16° to larboard.
+       4638 ship.leeway Leeway 8° to larboard.
+       4645 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       4698 ship.leeway Leeway 6° to starboard.
+       4758 ship.leeway Leeway 9° to starboard.
+       4818 ship.leeway Leeway 12° to starboard.
+       5033 ship.leeway Leeway 13° to starboard.
+       5093 ship.leeway Leeway 31° to starboard.
+       5460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW two miles, steering N; a mile and a half astern of her station. The course NW by N for the station.  (NW by N (325°): she is wear
+       5672 ship.aback Her sails aback; she had no way on to lose.
+       5848 ship.leeway Leeway 65° to starboard.
+       5852 ship.lifting Her sails lifting, the wind 38° on the larboard bow: keep her away, or she will be taken aback.
+       5908 ship.aback Her sails aback; she had no way on to lose.
+       6099 ship.leeway Leeway 63° to starboard.
+       6125 ship.boxed_off Boxed her off; braced sharp up on the larboard tack, full and by.
+       6159 ship.leeway Leeway 22° to starboard.
+       6181 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       6219 ship.leeway Leeway 13° to starboard.
+       6279 ship.leeway Leeway 5° to starboard.
+       6339 ship.leeway Leeway 4° to starboard.
+       6361 ship.put_about Put about: tacking, the coast 2 miles under her lee by the chart, where wearing would lose the ground.
+       6399 ship.leeway Leeway 13° to starboard.
+       6476 ship.leeway Leeway 61° to larboard.
+       6536 ship.leeway Leeway 25° to larboard.
+       6596 ship.leeway Leeway 11° to larboard.
+       6625 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       6656 ship.leeway Leeway 14° to larboard.
+       6773 ship.leeway Leeway 65° to starboard.
+       6833 ship.leeway Leeway 51° to starboard.
+       6923 ship.leeway Leeway 59° to starboard.
+       6983 ship.leeway Leeway 30° to starboard.
+       7043 ship.leeway Leeway 14° to starboard.
+       7103 ship.leeway Leeway 5° to starboard.
+       7159 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading NW by N (324°).
+       7163 ship.leeway Leeway 3° to starboard.
+       7201 ship.put_about Put about: tacking, the land about St Anthony's Head half a mile under her lee, where wearing would lose the ground.
+       7223 ship.leeway Leeway 4° to starboard.
+       7261 ship.put_about Put about: tacking, the land about St Anthony's Head half a mile under her lee, where wearing would lose the ground.
+       7283 ship.leeway Leeway 13° to starboard.
+       7370 ship.leeway Leeway 57° to larboard.
+       7430 ship.leeway Leeway 23° to larboard.
+       7490 ship.leeway Leeway 12° to larboard.
+       7500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile and a half, steering N; a mile astern of her station. The course NW by N for the station. 'Tack ship' will follow the
+       7550 ship.leeway Leeway 7° to larboard.
+       7576 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       7610 ship.leeway Leeway 13° to larboard.
+       7726 ship.leeway Leeway 63° to starboard.
+       7786 ship.leeway Leeway 44° to starboard.
+       7846 ship.leeway Leeway 36° to starboard.
+       7906 ship.leeway Leeway 17° to starboard.
+       7960 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°).
+       7966 ship.leeway Leeway 9° to starboard.
+       8026 ship.leeway Leeway 1° to starboard.
+       8086 ship.leeway Leeway 12° to starboard.
+       8109 ship.missed_stays Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets; ease off the spanker sheet.
+       8146 ship.leeway Leeway 18° to starboard.
+       8165 ship.fell_off Squared the yards; she fell off on the larboard tack, to try again or to wear.
+       8169 ship.lifting Her sails lifting, the wind 61° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+       8174 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       8206 ship.leeway Leeway 19° to starboard.
+       8221 ship.put_about Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+       8266 ship.leeway Leeway 17° to starboard.
+       8326 ship.leeway Leeway 15° to starboard.
+       8375 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       8394 ship.leeway Leeway 16° to starboard.
+       8454 ship.leeway Leeway 24° to starboard.
+       8514 ship.leeway Leeway 23° to starboard.
+       8574 ship.leeway Leeway 17° to starboard.
+       8581 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       8618 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       8641 ship.leeway Leeway 18° to starboard.
+       8701 ship.leeway Leeway 25° to starboard.
+       8761 ship.leeway Leeway 22° to starboard.
+       8821 ship.leeway Leeway 18° to starboard.
+       8856 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       8881 ship.leeway Leeway 19° to starboard.
+       8941 ship.leeway Leeway 26° to starboard.
+       9001 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       9001 ship.leeway Leeway 14° to starboard.
+       9060 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W eight cables, steering N; four cables astern of her station. The course NW for the station, as near the wind as she will lie. Helm
+       9061 ship.leeway Leeway 12° to starboard.
+       9121 ship.leeway Leeway 7° to starboard.
+       9161 ship.aground She has taken the ground forward, on good ground: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at five knots and a half, heeling 5 degrees, the tide rising.
+       9161 ship.leak The carpenter reports her strained on the ground and making water.
+       9180 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       10980 ship.afloat She is off, and afloat again on the flood.
+       10980 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       10980 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by S seven cables, steering N; three cables ahead of her station.
+       10982 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       10993 ship.aground She has taken the ground forward, on good ground: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at half a knot, heeling 5 degrees, the tide rising.
+       11040 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       12300 ship.afloat She is off, and afloat again on the flood.
+       12300 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       12302 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       12320 ship.leeway Leeway 44° to starboard.
+       12361 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       12362 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       12481 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       12507 ship.aground She has taken the ground aft, on good ground: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at one knot and a half, heeling 1 degrees, the tide rising.
+       12540 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       13383 ship.aback Her sails aback as she lies aground.
+       13680 ship.afloat She is off, and afloat again on the flood.
+       13680 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       13680 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by S seven cables, steering N; three cables ahead of her station. The course NW ahead of her station, dropping back, as near the w
+       13682 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       13747 ship.aground She has taken the ground aft, on good ground: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at one knot, heeling 2 degrees, the tide rising.
+       13800 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       13947 ship.aback Her sails aback as she lies aground.
+== she at (50.105, -4.93) Medusa 4.0 nm 101°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Medusa 4.2 nm 114° ([('medusa', 'on the starboard quarter', 'four miles')], [])
+   .. 5100 Medusa 3.5 nm 109° ([('medusa', 'abeam to starboard', 'four miles')], [])
+   .. 6300 Medusa 3.5 nm 104° ([('medusa', 'abeam to starboard', 'four miles')], [])
+   .. 7500 Medusa 2.9 nm 106° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 8700 Medusa 3.0 nm 105° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 9900 Medusa 2.8 nm 99° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 11100 Medusa 3.0 nm 105° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 12300 Medusa 2.9 nm 104° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 13500 Medusa 2.4 nm 97° ([('medusa', 'abeam to starboard', 'three miles')], [])
+   .. 14700 Medusa 2.2 nm 93° ([('medusa', 'abeam to starboard', 'two miles')], [])
+  our deck: [(660, 'Medusa is a straggler: three miles and a half out of her station in the Channel squadron.'), (13980, 'The ship abeam to starboard is shut in behind the land.')]
+   ## Medusa her log, each new word:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       63 ship.leeway Leeway 1° to starboard.
+       123 ship.leeway Leeway 6° to starboard.
+       272 ship.leeway Leeway 7° to starboard.
+       300 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by N four miles, steering N; four miles astern of her station.
+       332 ship.leeway Leeway 5° to starboard.
+       361 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       392 ship.leeway Leeway 13° to starboard.
+       488 ship.leeway Leeway 62° to larboard.
+       548 ship.leeway Leeway 22° to larboard.
+       608 ship.leeway Leeway 12° to larboard.
+       668 ship.leeway Leeway 7° to larboard.
+       677 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       728 ship.leeway Leeway 6° to starboard.
+       788 ship.leeway Leeway 10° to starboard.
+       848 ship.leeway Leeway 15° to starboard.
+       908 ship.leeway Leeway 23° to starboard.
+       968 ship.leeway Leeway 21° to starboard.
+       1195 ship.leeway Leeway 66° to starboard.
+       1637 ship.aback Her sails aback; she had no way on to lose.
+       1860 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears WNW four miles, steering N; four miles astern of her station.
+       1963 ship.leeway Leeway 64° to starboard.
+       2023 ship.leeway Leeway 18° to starboard.
+       2041 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       2100 lookout.sail_lost The sail on the larboard bow is out of sight.
+       2103 ship.leeway Leeway 16° to starboard.
+       2469 ship.leeway Leeway 65° to larboard.
+       2507 ship.tacked Tacked; braced up on the starboard tack, heading SSW (204°).
+       2741 ship.leeway Leeway 62° to larboard.
+       2801 ship.leeway Leeway 2° to larboard.
+       2861 ship.leeway Leeway 4° to starboard.
+       2921 ship.leeway Leeway 13° to starboard.
+       2981 ship.leeway Leeway 14° to starboard.
+       3041 ship.leeway Leeway 23° to starboard.
+       3248 ship.leeway Leeway 66° to starboard.
+       3417 ship.aback Her sails aback; she had no way on to lose.
+       3660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears WNW four miles, steering N; four miles astern of her station.
+       3732 ship.leeway Leeway 64° to starboard.
+       3792 ship.leeway Leeway 15° to starboard.
+       3841 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       3852 ship.leeway Leeway 7° to starboard.
+       3912 ship.leeway Leeway 12° to starboard.
+       3972 ship.leeway Leeway 1° to larboard.
+       4032 ship.leeway Leeway 58° to larboard.
+       4053 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       4092 ship.leeway Leeway 8° to larboard.
+       4152 ship.leeway Leeway 6° to starboard.
+       4212 ship.leeway Leeway 11° to starboard.
+       4272 ship.leeway Leeway 14° to starboard.
+       4332 ship.leeway Leeway 19° to starboard.
+       4392 ship.leeway Leeway 18° to starboard.
+       4452 ship.leeway Leeway 12° to starboard.
+       4512 ship.leeway Leeway 9° to starboard.
+       4572 ship.leeway Leeway 6° to starboard.
+       4583 ship.wore Wore ship; braced sharp up on the larboard tack, heading NW (318°), full and by.
+       4632 ship.leeway Leeway 5° to starboard.
+       4692 ship.leeway Leeway 4° to starboard.
+       4861 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       4868 ship.leeway Leeway 5° to starboard.
+       4936 ship.leeway Leeway 6° to starboard.
+       4996 ship.leeway Leeway 40° to larboard.
+       5056 ship.leeway Leeway 17° to larboard.
+       5116 ship.leeway Leeway 8° to larboard.
+       5124 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       5176 ship.leeway Leeway 6° to starboard.
+       5236 ship.leeway Leeway 9° to starboard.
+       5296 ship.leeway Leeway 14° to starboard.
+       5356 ship.leeway Leeway 20° to starboard.
+       5460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears WNW three miles and a half, steering N; three miles and a half astern of her station. The course NW for the station, as near the win
+       5719 ship.leeway Leeway 5° to starboard.
+       5913 ship.leeway Leeway 27° to larboard.
+       5973 ship.leeway Leeway 10° to larboard.
+       6033 ship.leeway Leeway 2° to starboard.
+       6093 ship.leeway Leeway 14° to starboard.
+       6154 ship.leeway Leeway 13° to starboard.
+       6214 ship.leeway Leeway 6° to starboard.
+       6289 ship.leeway Leeway 5° to starboard.
+       6374 ship.wore Wore ship; braced sharp up on the larboard tack, heading NW (318°), full and by.
+       6396 ship.leeway Leeway 4° to starboard.
+       6421 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       6456 ship.leeway Leeway 12° to starboard.
+       6516 ship.leeway Leeway 10° to starboard.
+       6576 ship.leeway Leeway 37° to larboard.
+       6636 ship.leeway Leeway 14° to larboard.
+       6696 ship.leeway Leeway 8° to larboard.
+       6723 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       6756 ship.leeway Leeway 13° to larboard.
+       6869 ship.leeway Leeway 67° to starboard.
+       7028 ship.leeway Leeway 64° to starboard.
+       7088 ship.leeway Leeway 26° to starboard.
+       7148 ship.leeway Leeway 10° to starboard.
+       7177 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°), full and by.
+       7208 ship.leeway Leeway 14° to starboard.
+       7260 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by N three miles and a half, steering N; three miles astern of her station. The course NW for the station, as near the wind as she
+       7539 ship.leeway Leeway 65° to larboard.
+       7599 ship.leeway Leeway 28° to larboard.
+       7639 ship.tacked Tacked; braced up on the starboard tack, heading S by W (196°), full and by.
+       7659 ship.leeway Leeway 15° to larboard.
+       7719 ship.leeway Leeway 8° to larboard.
+       7779 ship.leeway Leeway 5° to starboard.
+       7839 ship.leeway Leeway 9° to starboard.
+       7899 ship.leeway Leeway 14° to starboard.
+       7959 ship.leeway Leeway 19° to starboard.
+       8019 ship.leeway Leeway 34° to starboard.
+       8303 ship.leeway Leeway 10° to larboard.
+       8488 ship.leeway Leeway 35° to larboard.
+       8548 ship.leeway Leeway 8° to larboard.
+       8608 ship.leeway Leeway 6° to starboard.
+       8668 ship.leeway Leeway 17° to starboard.
+       8685 ship.lifting Her sails lifting, the wind 82° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+       8701 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       8728 ship.leeway Leeway 21° to starboard.
+       8754 ship.missed_stays Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets; ease off the spanker sheet.
+       8810 ship.fell_off Squared the yards; she fell off on the larboard tack, to try again or to wear.
+       8819 ship.aback Her sails aback; she had no way on to lose.
+       8873 ship.leeway Leeway 61° to starboard.
+       8933 ship.leeway Leeway 11° to starboard.
+       8993 ship.leeway Leeway 6° to starboard.
+       9060 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by N three miles and a half, steering N; three miles astern of her station. The course NW for the station, as near the wind as she
+       9103 ship.leeway Leeway 5° to starboard.
+       9163 ship.leeway Leeway 2° to starboard.
+       9274 ship.leeway Leeway 3° to starboard.
+       9301 ship.put_about Put about: wearing, she missed stays within the hour.
+       9334 ship.leeway Leeway 8° to larboard.
+       9394 ship.leeway Leeway 12° to larboard.
+       9454 ship.leeway Leeway 24° to larboard.
+       9514 ship.leeway Leeway 28° to larboard.
+       9574 ship.leeway Leeway 19° to larboard.
+       9634 ship.leeway Leeway 17° to larboard.
+       9694 ship.leeway Leeway 13° to larboard.
+       9754 ship.leeway Leeway 9° to larboard.
+       9783 ship.wore Wore ship; braced sharp up on the starboard tack, heading S (183°).
+       9814 ship.leeway Leeway 14° to larboard.
+       9918 ship.leeway Leeway 65° to starboard.
+       9978 ship.leeway Leeway 29° to starboard.
+       10038 ship.leeway Leeway 17° to starboard.
+       10098 ship.leeway Leeway 8° to starboard.
+       10113 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°), full and by.
+       10141 ship.put_about Put about: wearing, she missed stays within the hour.
+       10158 ship.leeway Leeway 6° to starboard.
+       10218 ship.leeway Leeway 18° to starboard.
+       10278 ship.leeway Leeway 20° to starboard.
+       10338 ship.leeway Leeway 9° to starboard.
+       10398 ship.leeway Leeway 3° to larboard.
+       10458 ship.leeway Leeway 15° to starboard.
+       10638 ship.leeway Leeway 52° to starboard.
+       10698 ship.leeway Leeway 15° to larboard.
+       10758 ship.leeway Leeway 17° to larboard.
+       10818 ship.leeway Leeway 7° to larboard.
+       10878 ship.leeway Leeway 4° to larboard.
+       10938 ship.leeway Leeway 3° to larboard.
+       11108 ship.leeway Leeway 2° to larboard.
+       11168 ship.leeway Leeway 7° to starboard.
+       11220 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by N three miles, steering N; two miles and a half astern of her station. The course NW for the station, as near the wind as she w
+       11228 ship.leeway Leeway 15° to starboard.
+       11288 ship.leeway Leeway 25° to starboard.
+       11348 ship.leeway Leeway 19° to starboard.
+       11408 ship.leeway Leeway 10° to starboard.
+       11468 ship.leeway Leeway 6° to starboard.
+       11528 ship.leeway Leeway 5° to starboard.
+       11618 ship.wore Wore ship; braced sharp up on the larboard tack, heading NW (318°), full and by.
+       11625 ship.leeway Leeway 4° to starboard.
+       11641 ship.put_about Put about: wearing, she missed stays within the hour.
+       11695 ship.leeway Leeway 3° to starboard.
+       11755 ship.leeway Leeway 4° to larboard.
+       11815 ship.leeway Leeway 13° to larboard.
+       11875 ship.leeway Leeway 27° to larboard.
+       11935 ship.leeway Leeway 22° to larboard.
+       11995 ship.leeway Leeway 18° to larboard.
+       12055 ship.leeway Leeway 14° to larboard.
+       12115 ship.leeway Leeway 10° to larboard.
+       12175 ship.leeway Leeway 7° to larboard.
+       12190 ship.wore Wore ship; braced sharp up on the starboard tack, heading S (183°).
+       12235 ship.leeway Leeway 5° to larboard.
+       12295 ship.leeway Leeway 13° to larboard.
+       12378 ship.leeway Leeway 62° to starboard.
+       12416 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°), full and by.
+       12421 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       12438 ship.leeway Leeway 14° to starboard.
+       12485 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       12498 ship.leeway Leeway 34° to starboard.
+       12558 ship.leeway Leeway 44° to starboard.
+       12618 ship.leeway Leeway 49° to starboard.
+       12660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W by N three miles, steering N; two miles and a half astern of her station.
+       12678 ship.leeway Leeway 51° to starboard.
+       12738 ship.leeway Leeway 37° to starboard.
+       12798 ship.leeway Leeway 13° to starboard.
+       12806 ship.boxed_off Boxed her off; braced sharp up on the larboard tack, full and by.
+       12858 ship.leeway Leeway 7° to starboard.
+       12918 ship.leeway Leeway 4° to starboard.
+       13021 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       13027 ship.leeway Leeway 5° to starboard.
+       13093 ship.leeway Leeway 4° to starboard.
+       13153 ship.leeway Leeway 48° to larboard.
+       13187 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       13213 ship.leeway Leeway 15° to larboard.
+       13273 ship.leeway Leeway 6° to larboard.
+       13333 ship.leeway Leeway 11° to larboard.
+       13436 ship.leeway Leeway 65° to starboard.
+       13495 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°), full and by.
+       13496 ship.leeway Leeway 14° to starboard.
+       13501 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       13556 ship.leeway Leeway 18° to starboard.
+       13564 ship.aback Taken aback: the sails pressed against the masts and she lost her way.
+       13616 ship.leeway Leeway 39° to starboard.
+       13778 ship.leeway Leeway 62° to starboard.
+       13807 ship.boxed_off Boxed her off; braced sharp up on the larboard tack, full and by.
+       13838 ship.leeway Leeway 20° to starboard.
+       13898 ship.leeway Leeway 7° to starboard.
+       13921 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       13958 ship.leeway Leeway 4° to starboard.
+       13980 station.lost Keeping station on Amazon: she is shut in behind the land.
+       14018 ship.leeway Leeway 9° to starboard.
+       14086 ship.leeway Leeway 59° to larboard.
+       14100 station.lost Keeping station on Amazon: she is shut in behind the land.
+       14128 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       14146 ship.leeway Leeway 18° to larboard.
+       14206 ship.leeway Leeway 6° to larboard.
+       14266 ship.leeway Leeway 12° to larboard.
+       14326 ship.leeway Leeway nil.
+       14386 ship.leeway Leeway 49° to starboard.
+       14411 ship.tacked Tacked; braced up on the larboard tack, heading NW (318°), full and by.
+       14446 ship.leeway Leeway 13° to starboard.
+       14460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears W two miles and a half, steering N; two miles astern of her station.
+       14461 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       14506 ship.leeway Leeway 5° to starboard.
+       14521 ship.put_about Put about: tacking, the coast 2 miles under her lee by the chart, where wearing would lose the ground.
+       14566 ship.leeway Leeway 11° to starboard.
+       14654 ship.leeway Leeway 63° to larboard.
+       14679 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+== she at (50.095, -4.98) Medusa 2.5 nm 124°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Medusa 2.7 nm 150° ([('medusa', 'on the starboard quarter', 'three miles')], [])
+   .. 5100 Medusa 1.6 nm 151° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 6300 Medusa 0.8 nm 140° ([('medusa', 'on the starboard quarter', 'a mile')], [])
+   .. 7500 Medusa 0.4 nm 68° ([('medusa', 'abeam to starboard', 'four cables')], [])
+   .. 8700 Medusa 0.9 nm 30° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 9900 Medusa 0.9 nm 30° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 11100 Medusa 1.0 nm 31° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 12300 Medusa 1.0 nm 31° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 13500 Medusa 1.0 nm 31° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 14700 Medusa 1.0 nm 31° ([('medusa', 'on the starboard bow', 'a mile')], [])
+  our deck: [(660, 'Medusa is a straggler: three miles out of her station in the Channel squadron.'), (6900, 'Medusa has regained her station in the Channel squadron.'), (8340, 'Medusa has taken the ground.'), (10860, 'Medusa has taken the ground.'), (12960, 'Medusa has taken the ground.'), (14400, 'Medusa has taken the ground.')]
+   ## Medusa her log, each new word:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       62 ship.put_about Put about: tacking, her sail is whole and the wind moderate.
+       63 ship.leeway Leeway 1° to starboard.
+       123 ship.leeway Leeway 15° to starboard.
+       367 ship.leeway Leeway 62° to larboard.
+       427 ship.leeway Leeway 22° to larboard.
+       470 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       487 ship.leeway Leeway 10° to larboard.
+       540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N; two miles and a half astern of her station. The course NW by N for the station. 'Tack ship' will follow 
+       547 ship.leeway Leeway 7° to larboard.
+       607 ship.leeway Leeway 15° to larboard.
+       1043 ship.tacked Tacked; braced up on the larboard tack, heading WNW (292°), full and by.
+       1113 ship.leeway Leeway 65° to starboard.
+       1173 ship.leeway Leeway 17° to starboard.
+       1233 ship.leeway Leeway 5° to starboard.
+       1293 ship.leeway Leeway 3° to starboard.
+       1561 ship.put_about Put about: tacking, the land about St Anthony's Head a mile under her lee, where wearing would lose the ground.
+       1567 ship.leeway Leeway 5° to starboard.
+       1636 ship.leeway Leeway 6° to starboard.
+       1696 ship.leeway Leeway 41° to larboard.
+       1756 ship.leeway Leeway 18° to larboard.
+       1816 ship.leeway Leeway 9° to larboard.
+       1827 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       1860 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles and a half, steering N; two miles and a half astern of her station. The course NNW for the station.  (NNW (338°): 
+       1876 ship.leeway Leeway 15° to larboard.
+       1975 ship.leeway Leeway 66° to starboard.
+       2100 lookout.sail_lost The cutter on the starboard bow is out of sight.
+       2551 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading W by N (287°).
+       2560 ship.aback Her sails aback; she had no way on to lose.
+       2644 ship.leeway Leeway 64° to starboard.
+       2701 ship.put_about Put about: tacking, the land about St Anthony's Head a mile under her lee, where wearing would lose the ground.
+       2704 ship.leeway Leeway 7° to starboard.
+       2764 ship.leeway Leeway 14° to starboard.
+       2863 ship.leeway Leeway 65° to larboard.
+       3012 ship.leeway Leeway 61° to larboard.
+       3072 ship.leeway Leeway 28° to larboard.
+       3132 ship.leeway Leeway 13° to larboard.
+       3173 ship.tacked Tacked; braced up on the starboard tack, heading S by W (189°).
+       3192 ship.leeway Leeway 10° to larboard.
+       3252 ship.leeway Leeway 7° to larboard.
+       3660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles and a half, steering N; two miles and a half astern of her station. The course NNW for the station.  (NNW (341°): 
+       3910 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading W by N (286°).
+       4010 ship.leeway Leeway 66° to starboard.
+       4021 ship.put_about Put about: tacking, the land about St Anthony's Head a mile under her lee, where wearing would lose the ground.
+       4070 ship.leeway Leeway 16° to starboard.
+       4130 ship.leeway Leeway 5° to starboard.
+       4190 ship.leeway Leeway 3° to starboard.
+       4561 ship.put_about Put about: tacking, the land about St Anthony's Head a mile under her lee, where wearing would lose the ground.
+       4568 ship.leeway Leeway 5° to starboard.
+       4638 ship.leeway Leeway 6° to starboard.
+       4698 ship.leeway Leeway 39° to larboard.
+       4758 ship.leeway Leeway 17° to larboard.
+       4818 ship.leeway Leeway 8° to larboard.
+       4824 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       4878 ship.leeway Leeway 14° to larboard.
+       4973 ship.leeway Leeway 66° to starboard.
+       5460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N a mile and a half, steering N; a mile and a half astern of her station. The course N by W for the station.  (N by W (346°): 
+       5549 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading WNW (287°).
+       5558 ship.aback Her sails aback; she had no way on to lose.
+       5682 ship.leeway Leeway 65° to starboard.
+       5685 ship.lifting Her sails lifting, the wind 44° on the larboard bow: keep her away, or she will be taken aback.
+       5742 ship.leeway Leeway 21° to starboard.
+       5802 ship.leeway Leeway 5° to starboard.
+       5821 ship.put_about Put about: tacking, the land a mile to leeward, where wearing would lose the ground.
+       5862 ship.leeway Leeway 4° to starboard.
+       5940 ship.leeway Leeway 3° to starboard.
+       6061 ship.put_about Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+       6070 ship.leeway Leeway 4° to starboard.
+       6130 ship.leeway Leeway 8° to starboard.
+       6190 ship.leeway Leeway 6° to starboard.
+       6250 ship.leeway Leeway 34° to larboard.
+       6310 ship.leeway Leeway 15° to larboard.
+       6370 ship.leeway Leeway 8° to larboard.
+       6372 ship.tacked Tacked; braced up on the starboard tack, heading S (183°).
+       6430 ship.leeway Leeway 12° to larboard.
+       6520 ship.leeway Leeway 64° to starboard.
+       6580 ship.leeway Leeway 45° to starboard.
+       6643 ship.leeway Leeway 54° to starboard.
+       6703 ship.leeway Leeway 33° to starboard.
+       6763 ship.leeway Leeway 17° to starboard.
+       6823 ship.leeway Leeway 7° to starboard.
+       6883 ship.leeway Leeway 1° to starboard.
+       6901 ship.put_about Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+       6922 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading N by W (354°).
+       6943 ship.leeway Leeway 5° to starboard.
+       7003 ship.leeway Leeway 13° to starboard.
+       7063 ship.leeway Leeway 13° to larboard.
+       7064 ship.missed_stays Missed stays: she fell off on the old tack. Up helm; square the yards; flatten in the head sheets; ease off the spanker sheet.
+       7119 ship.fell_off Squared the yards; she fell off on the larboard tack, to try again or to wear.
+       7128 ship.aback Her sails aback; she had no way on to lose.
+       7182 ship.leeway Leeway 49° to starboard.
+       7201 ship.put_about Put about: tacking, the land half a mile to leeward, where wearing would lose the ground.
+       7242 ship.leeway Leeway 6° to starboard.
+       7260 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W five cables, steering N; three cables astern of her station. The course N for the station. Helm ordered: steer N (0°).
+       7298 ship.lifting Her sails lifting, the wind 88° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+       7302 ship.leeway Leeway 4° to starboard.
+       7362 ship.leeway Leeway 1° to starboard.
+       7561 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       7565 ship.leeway Leeway 2° to starboard.
+       7625 ship.leeway Leeway 4° to starboard.
+       7688 ship.leeway Leeway 5° to starboard.
+       7748 ship.leeway Leeway 13° to starboard.
+       8225 ship.missed_stays Missed stays: she lies in irons, her head in the wind. Up helm; square the yards; flatten in the head sheets; ease off the spanker sheet.
+       8280 ship.fell_off Squared the yards; she fell off on the starboard tack, to try again or to wear.
+       8289 ship.aback Her sails aback; she had no way on to lose.
+       8321 ship.aground She has taken the ground aft, on mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at two knots, heeling 2 degrees, the tide rising.
+       8340 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       9960 ship.afloat She is off, and afloat again on the flood.
+       9960 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       9960 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SW by S nine cables, steering N; eight cables ahead of her station. The course N by W ahead of her station, dropping back. Helm orde
+       9962 ship.put_about Put about: tacking, the land about St Anthony's Head no distance under her lee, where wearing would lose the ground.
+       9962 ship.leeway Leeway 11° to starboard.
+       10022 ship.leeway Leeway 25° to larboard.
+       10082 ship.leeway Leeway 21° to larboard.
+       10156 ship.leeway Leeway 20° to larboard.
+       10250 ship.leeway Leeway 19° to larboard.
+       10261 ship.put_about Put about: tacking, the Black Rock a mile under her lee, where wearing would lose the ground.
+       10310 ship.leeway Leeway 10° to larboard.
+       10370 ship.leeway Leeway 7° to larboard.
+       10430 ship.leeway Leeway 16° to larboard.
+       10562 ship.leeway Leeway 58° to starboard.
+       10622 ship.leeway Leeway 22° to starboard.
+       10681 ship.put_about Put about: tacking, the Black Rock a mile under her lee, where wearing would lose the ground.
+       10682 ship.leeway Leeway 11° to starboard.
+       10707 ship.tacked Tacked; braced up for the course ordered on the larboard tack, heading NW by N (325°).
+       10742 ship.leeway Leeway 14° to starboard.
+       10785 ship.missed_stays Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.
+       10800 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SW by S a mile, steering N; nine cables ahead of her station. The course NNW ahead of her station, dropping back. Helm ordered: stee
+       10802 ship.leeway Leeway 24° to starboard.
+       10836 ship.aground She has taken the ground forward, on mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at no way, heeling 0 degrees, the tide rising.
+       10840 ship.fell_off Squared the yards; she fell off on the larboard tack, to try again or to wear.
+       10860 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       10885 ship.aback Her sails aback as she lies aground.
+       12900 ship.afloat She is off, and afloat again on the flood.
+       12900 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       12900 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SW by S a mile, steering N; nine cables ahead of her station. The course NNW ahead of her station, dropping back. Helm ordered: stee
+       12902 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       12903 ship.aground She has taken the ground forward, on mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at one knot, heeling 0 degrees, the tide rising.
+       12960 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).
+       14340 ship.afloat She is off, and afloat again on the flood.
+       14340 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sa
+       14342 ship.put_about Put about: tacking, the land no distance to leeward, where wearing would lose the ground.
+       14342 ship.aground She has taken the ground forward, on mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at one knot, heeling 0 degrees, the tide rising.
+       14400 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).

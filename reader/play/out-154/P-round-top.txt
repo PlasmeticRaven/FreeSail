@@ -1,0 +1,43 @@
+== Medusa 2.2 nm 286°
+   > 1500 steer north by east -> Helm ordered: steer N by E (11°).
+       1560 lookout.made_out | The ship on the larboard quarter, bearing W by S, standing to the eastward (E by S), under plain sail, shows British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+       1860 lookout.made_out | The ship on the larboard quarter, bearing W by S, is a frigate, standing to the eastward (E by N), under plain sail; British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+   .. 2400 Medusa 0.4 nm 286° ([('medusa', 'abeam to larboard', 'five cables')], [])
+       2640 squadron.in_station | Medusa has regained her station in the Channel squadron.
+   .. 3300 Medusa 0.7 nm 31° ([('medusa', 'right ahead', 'seven cables')], [])
+       3420 squadron.aground | Medusa has taken the ground.
+   .. 4200 Medusa 0.8 nm 48° ([('medusa', 'on the starboard bow', 'nine cables')], [])
+   .. 5100 Medusa 1.1 nm 59° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   .. 6000 Medusa 1.3 nm 66° ([('medusa', 'on the starboard bow', 'a mile')], [])
+   > 6000 heave to -> Order: heave to.
+       6060 squadron.straggler | Medusa is a straggler: a mile out of her station in the Channel squadron.
+   .. 6900 Medusa 1.4 nm 76° ([('medusa', 'abeam to starboard', 'a mile')], [])
+   .. 7800 Medusa 1.6 nm 85° ([('medusa', 'abeam to starboard', 'two miles')], [])
+   .. 8700 Medusa 1.7 nm 92° ([('medusa', 'abeam to starboard', 'two miles')], [])
+   .. 9600 Medusa 1.8 nm 98° ([('medusa', 'abeam to starboard', 'two miles')], [])
+   .. 10500 Medusa 1.8 nm 104° ([('medusa', 'abeam to starboard', 'two miles')], [])
+   ## Medusa her log:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       300 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by S two miles, steering E; two miles and a half astern of her station.
+       420 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by S two miles, steering E; two miles and a half astern of her station.
+       540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by S two miles, steering E; two miles and a half astern of her station.
+       660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by S two miles, steering E; two miles and a half astern of her station.
+       780 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station.
+       900 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station.
+       1020 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station. The course E by S for the station
+       1140 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station.
+       1260 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station.
+       1380 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles and a half astern of her station.
+       1500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E two miles, steering E; two miles astern of her station.
+       1620 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by N two miles, steering N by E; two miles and a half astern of her station. The course E by N for t
+       1740 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by N two miles, steering N; two miles astern of her station.
+       1860 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E by N a mile and a half, steering NNE; two miles astern of her station.
+       1980 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E a mile and a half, steering N by E; a mile and a half astern of her station.
+       2100 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E a mile, steering N; a mile and a half astern of her station.
+       2220 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears E eight cables, steering NNE; a mile astern of her station.
+       2460 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears ESE four cables, steering NNE; eight cables ahead of her station. The course E for the station. Helm o
+       2520 captain.road Captain Gibson, by the rule of the road: a frigate on the starboard bow, neither by the wind; we stand on.
+       2580 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SE two cables, steering NNE; six cables ahead of her station.
+       2700 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SW by W a cable, steering N by E; three cables ahead of her station. The course NE by E ahead of her s
+       2820 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears SW by W three cables, steering N by E; three cables ahead of her station. The course NE by N ahead of 
+       3420 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).

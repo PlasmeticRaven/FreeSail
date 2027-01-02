@@ -1,0 +1,49 @@
+== Medusa 1.6 nm 142° daylight night
+   > 60 hoist the lights -> The stern lantern hoisted (a stern lantern, as a ship in company shows); she may be seen at the range a light carries by night.
+    ain: hoisting the lights); her captain holds by it until 23:01 or the next order to her, then sails by his intent again.
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 23:01 or the next order to her, then sails by his intent again.
+       120 lookout.sighting | A light abeam to starboard, bearing SE by S.
+   .. 660 Medusa 1.7 nm 136° ([], [])
+   > 660 what is in sight -> What is in sight: a light on the starboard quarter, bearing SE; a light on the larboard quarter, bearing SW by S; the land about St Anthony's Head close aboard on the starboard bow, bearing NE by N, distant four cables; Pendennis Point bearing W by S, distant eight cables; St Anthony's Head bearing SE by E, distant a mile; Trefu
+   > 660 make the signal to tack -> Bend on the signal: four guns and two lights, one over the other: the fleet is to tack together (four guns and two lights, one over the other: the fleet is to tack together, the British night book; a minute to run it up).
+       661 signal.guns | Four guns are made ready for the signal (four guns and two lights, one over the other): cast loose, and loaded with powder alone, in about two minutes.
+       730 signal.made | The signal is up: four guns and two lights, one over the other: the fleet is to tack together.
+   .. 1260 Medusa 2.3 nm 126° ([], [])
+   > 1260 what is in sight -> What is in sight: a light on the larboard quarter, bearing SW by S; the land about St Anthony's Head close aboard on the starboard bow, bearing NE by N, distant four cables; Pendennis Point bearing W by S, distant eight cables; St Anthony's Head bearing SE by E, distant a mile; Trefusis Point bearing NNW, distant a mile; Falmout
+   > 1260 make the signal to tack -> Bend on the signal: four guns and two lights, one over the other: the fleet is to tack together (four guns and two lights, one over the other: the fleet is to tack together, the British night book; a minute to run it up).
+       1330 signal.made | The signal is up: four guns and two lights, one over the other: the fleet is to tack together.
+   .. 1860 Medusa 3.0 nm 119° ([], [])
+   > 1860 what is in sight -> What is in sight: a light on the larboard quarter, bearing SW by S; the land about St Anthony's Head close aboard on the starboard bow, bearing NE by N, distant four cables; Pendennis Point bearing W by S, distant eight cables; St Anthony's Head bearing SE by E, distant a mile; Trefusis Point bearing NNW, distant a mile; Falmout
+   > 1860 make the signal to tack -> Bend on the signal: four guns and two lights, one over the other: the fleet is to tack together (four guns and two lights, one over the other: the fleet is to tack together, the British night book; a minute to run it up).
+    [world] 1860 Medusa west ->  steering west); her captain holds by it until 23:31 or the next order to her, then sails by his intent again.
+       1930 signal.made | The signal is up: four guns and two lights, one over the other: the fleet is to tack together.
+   .. 2460 Medusa 2.8 nm 120° ([], [])
+   .. 3060 Medusa 2.0 nm 139° ([], [])
+   .. 3660 Medusa 1.6 nm 173° ([], [])
+   > 3660 what is in sight -> What is in sight: a light right astern, bearing S by E; a light on the larboard quarter, bearing SW by S; the land about St Anthony's Head close aboard on the starboard bow, bearing NE by N, distant four cables; Pendennis Point bearing W by S, distant eight cables; St Anthony's Head bearing SE by E, distant a mile; Trefusis Poin
+   > 3660 make the signal to tack -> Bend on the signal: four guns and two lights, one over the other: the fleet is to tack together (four guns and two lights, one over the other: the fleet is to tack together, the British night book; a minute to run it up).
+       3730 signal.made | The signal is up: four guns and two lights, one over the other: the fleet is to tack together.
+       3780 signal.answered | The light answers the signal: one light.
+       3960 signal.answered | The light answers the signal: one light.
+   .. 4260 Medusa 1.9 nm 210° ([], [])
+   .. 4860 Medusa 2.7 nm 231° ([], [])
+   .. 5460 Medusa 2.7 nm 232° ([], [])
+   ## Medusa her log:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       780 signal.seen The light makes a signal: four guns and two lights, one over the other.
+       840 signal.read The light's signal is four guns and two lights, one over the other: the fleet is to tack together.
+       1860 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       1860 signal.ordered Bend on the signal: one light: the signal seen and understood (to the signal read, the fleet is to tack together).
+       1932 signal.made The signal is up: one light: the signal seen and understood.
+       2700 signal.seen The light makes a signal: four guns and two lights, one over the other.
+       2700 signal.seen The light makes a signal: four guns and two lights, one over the other.
+       2760 signal.read The light's signal is four guns and two lights, one over the other: the fleet is to tack together.
+       2760 signal.read The light's signal is four guns and two lights, one over the other: the fleet is to tack together.
+       3660 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       3660 signal.ordered Bend on the signal: one light: the signal seen and understood (to the signal read, the fleet is to tack together).
+       3737 signal.made The signal is up: one light: the signal seen and understood.
+       3780 signal.seen The light makes a signal: four guns and two lights, one over the other.
+       3840 signal.read The light's signal is four guns and two lights, one over the other: the fleet is to tack together.
+       3840 signal.ordered Bend on the signal: one light: the signal seen and understood (to the signal read, the fleet is to tack together).
+       3918 signal.made The signal is up: one light: the signal seen and understood.
+       4920 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).

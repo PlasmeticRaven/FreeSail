@@ -1,0 +1,49 @@
+== she at (50.1, -4.955) Nancy 3.2 nm 110°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Nancy 6.4 nm 126° ([('nancy', 'on the starboard quarter', 'two leagues')], [])
+   .. 5100 Nancy 6.9 nm 136° ([('nancy', 'on the starboard quarter', 'two leagues')], [])
+   .. 6300 Nancy 7.6 nm 144° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 7500 Nancy 8.4 nm 151° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 8700 Nancy 9.4 nm 158° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 9900 Nancy 10.4 nm 163° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 11100 Nancy 11.6 nm 167° ([('nancy', 'on the starboard quarter', 'four leagues')], [])
+   .. 12300 Nancy 12.7 nm 170° ([('nancy', 'right astern', 'four leagues')], [])
+   .. 13500 Nancy 13.8 nm 172° ([('nancy', 'right astern', 'five leagues')], [])
+   .. 14700 Nancy 15.0 nm 173° ([('nancy', 'right astern', 'five leagues')], [])
+  our deck: []
+   ## Nancy her log, each new word:
+       60 captain.state Mr Brooks: on passage (bound for Falmouth); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, pilot water, the lead in pilot water, the anchorage, shorten s
+       2100 lookout.sail_lost The sail on the larboard quarter is out of sight.
+== she at (50.105, -4.93) Nancy 4.0 nm 101°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Nancy 6.6 nm 155° ([('nancy', 'on the starboard quarter', 'two leagues')], [])
+   .. 5100 Nancy 7.7 nm 163° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 6300 Nancy 8.8 nm 169° ([('nancy', 'right astern', 'three leagues')], [])
+   .. 7500 Nancy 10.1 nm 174° ([('nancy', 'right astern', 'four leagues')], [])
+   .. 8700 Nancy 11.3 nm 177° ([('nancy', 'right astern', 'four leagues')], [])
+   .. 9900 Nancy 12.6 nm 179° ([('nancy', 'right astern', 'four leagues')], [])
+   .. 11100 Nancy 13.9 nm 181° ([('nancy', 'right astern', 'five leagues')], [])
+   .. 12300 Nancy 15.1 nm 182° ([('nancy', 'right astern', 'five leagues')], [])
+   .. 13500 Nancy 16.3 nm 184° ([('nancy', 'right astern', 'six leagues')], [])
+   .. 14700 Nancy 16.3 nm 186° ([('nancy', 'right astern', 'six leagues')], [])
+  our deck: []
+   ## Nancy her log, each new word:
+== she at (50.095, -4.98) Nancy 2.5 nm 124°
+   > 2400 let go the best bower -> REFUSED she is aground
+  we are 50.14037442099501 -5.033912693857559 ['She took the ground on the ebb: she will not float before the flood, and the mas', "Order not carried out ('let go the best bower'): she is aground"]
+   .. 3900 Nancy 6.2 nm 119° ([('nancy', 'on the starboard quarter', 'two leagues')], [])
+   .. 5100 Nancy 6.6 nm 130° ([('nancy', 'on the starboard quarter', 'two leagues')], [])
+   .. 6300 Nancy 7.2 nm 139° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 7500 Nancy 7.9 nm 146° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 8700 Nancy 8.8 nm 154° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 9900 Nancy 9.8 nm 160° ([('nancy', 'on the starboard quarter', 'three leagues')], [])
+   .. 11100 Nancy 10.9 nm 164° ([('nancy', 'on the starboard quarter', 'four leagues')], [])
+   .. 12300 Nancy 12.0 nm 167° ([('nancy', 'on the starboard quarter', 'four leagues')], [])
+   .. 13500 Nancy 13.1 nm 170° ([('nancy', 'right astern', 'five leagues')], [])
+   .. 14700 Nancy 14.2 nm 172° ([('nancy', 'right astern', 'five leagues')], [])
+  our deck: []
+   ## Nancy her log, each new word:
+       60 captain.state Mr Brooks: on passage (bound for Falmouth); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, pilot water, the lead in pilot water, the anchorage, shorten s
+       2100 lookout.sail_lost The sail on the larboard quarter is out of sight.

@@ -1,0 +1,92 @@
+Medusa 2.3 nm 148° ; Gloire 2.7 nm 149° ; Fly 3.2 nm 150°
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Gloire east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Fly east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+       key 120 Medusa None -> sail-f8c1dd6f
+       key 120 Gloire None -> sail-e3b76268
+       key 120 Fly None -> sail-8025c7e4
+   .. 660 Medusa 2.5 nm 142° ; Gloire 3.1 nm 140° ; Fly 3.4 nm 146° ([('medusa', 'on the starboard quarter', 'three miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles')], [])
+   .. 1260 Medusa 2.8 nm 138° ; Gloire 3.6 nm 132° ; Fly 3.6 nm 143° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles')], [])
+   .. 1860 Medusa 3.0 nm 135° ; Gloire 4.2 nm 126° ; Fly 3.8 nm 140° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], [])
+    [world] 1860 Medusa west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Gloire west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Fly west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+   .. 2460 Medusa 3.5 nm 131° ; Gloire 4.1 nm 126° ; Fly 3.6 nm 149° ([('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], [])
+   .. 3060 Medusa 4.0 nm 127° ; Gloire 3.5 nm 136° ; Fly 3.3 nm 164° ([('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles')], [])
+   .. 3660 Medusa 4.4 nm 123° ; Gloire 3.0 nm 148° ; Fly 3.2 nm 180° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'right astern', 'two miles'), ('medusa', 'on the starboard quarter', 'four miles')], [])
+       3900 signal.private | The ship makes the private signal: a yellow flag at the main yardarm.
+   .. 4260 Medusa 4.2 nm 128° ; Gloire 3.1 nm 154° ; Fly 3.7 nm 199° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles'), ('medusa', 'on the starboard quarter', 'five miles')], [])
+   .. 4860 Medusa 3.8 nm 138° ; Gloire 3.3 nm 143° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the larboard quarter', 'three miles')], [])
+   .. 5460 Medusa 4.1 nm 132° ; Gloire 3.8 nm 135° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the larboard quarter', 'three miles')], [])
+   .. 6060 Medusa 4.2 nm 137° ; Gloire 4.0 nm 139° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the larboard quarter', 'three miles')], [])
+## Medusa hull True brain engaging
+      3660 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, 
+      3900 signal.private The ship makes the private signal: a yellow flag at the main yardarm.
+      3900 signal.ordered Bend on the signal: the private signal's reply, by the signal hands at once (a chequered flag at the mizen topmast head, with the ensign at the ensign staff; the table for June 1805).
+      3971 signal.made The signal is up: the private signal's reply.
+      4680 captain.state Captain Gibson: engaging (cruise off the Lizard within 10 miles); his book 'engaging' loaded: open fire, long shot, return her fire, she strikes, the colours.
+## Gloire hull True brain investigating a stranger
+      3660 captain.state Captain Willis: on passage (cruise off the Lizard within 10 miles); his book 'on passage' loaded: trim to the course, trim on a shift, tend the sheets, bearings, the morning sight, shorten s
+      3660 captain.plan Captain Willis's plan for cruise off the Lizard within 10 miles: 50 08 N 4 42 W; 49 52 N 5 06 W; 49 53.7 N 5 26.7 W.
+      3660 helm.set Shaped a course for 50° 08' N, 4° 42' W: E by N by account, 11 miles. Allowing the ebb, half a knot to the W by S, steer E by N to make it good; the allowance holds till the tide turns, abou
+      3660 signal.private_judged The brig-sloop of war makes no answer to the private signal: a man of war under our colours, held in doubt until she answers it or our hail.
+      3660 signal.ordered 'Make the signal' will follow 'tack ship', which the hands are still at (a yellow flag at the main yardarm; the table for June 1805).
+      3720 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      3720 helm.set Gave chase to a brig-sloop of war abeam to larboard, bearing WSW. Helm ordered: steer WSW (248°).
+      3894 signal.made The signal is up: the private signal.
+      4020 signal.private_reply The ship makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+      4020 signal.private_reply The brig makes a reply: a blue and white flag at the fore yardarm, with the ensign at the ensign staff.
+      4020 signal.private_judged The brig-sloop of war answers the private signal rightly, late: one of ours.
+      4020 signal.private_judged The frigate answers the private signal wrong: a stranger under false colours, an enemy.
+      4080 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4080 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line crosses the land about Manacle Point. Allowing the ebb, a quarter of a knot to the W by S, steer SW by W to ma
+      4140 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4200 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4200 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line crosses the land about Manacle Point. Allowing the ebb, a quarter of a knot to the W by S, steer SW by W to ma
+      4260 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4320 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4320 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line crosses the land about Manacle Point. Allowing the ebb, a quarter of a knot to the W by S, steer SW by W to ma
+      4380 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4440 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4440 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line crosses the land about Manacle Point. Allowing the ebb, a quarter of a knot to the W by S, steer SW by W to ma
+      4500 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4560 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4560 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Manacles within a mile and the line crosses the land about Manacle Point. Allowing the ebb, a quart
+      4620 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4680 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4680 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Manacles within nine cables and the line crosses the land about Manacle Point. Allowing the ebb, a 
+      4740 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4800 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4800 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Manacles within eight cables and the line crosses the land about Manacle Point. Allowing the ebb, a
+      4860 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      4920 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      4920 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Manacles within eight cables and the line crosses the land about Manacle Point. Allowing the ebb, a
+      4980 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5040 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5040 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Manacles within seven cables and the line crosses the land about Manacle Point. Allowing the ebb, a
+      5100 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5160 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5160 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within a mile and the Manacles within six cables and the line crosses the land 
+      5220 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5280 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5280 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within a mile and the Manacles within five cables and the line crosses the land
+      5340 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5400 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5400 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within nine cables and the Manacles within five cables and the line crosses the
+      5460 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5520 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5520 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within eight cables and the Manacles within four cables and the line crosses th
+      5580 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5640 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5640 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within eight cables and the Manacles within four cables and the line crosses th
+      5700 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5760 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5760 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Penwin and the Vaze within eight cables and the Manacles within four cables and the line crosses th
+      5820 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      5880 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      5880 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 22 miles; the line passes the Penwin and the Vaze within seven cables and the Manacles within three cables and the line crosses t
+      5940 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      6000 captain.state Captain Willis: keeping station (cruise off the Lizard within 10 miles); his book 'keeping station' loaded: wear at the hour, the offing, land ahead, land close ahead, by the wind, back to t
+      6000 helm.set Shaped a course for 49° 54' N, 5° 27' W: SW by W by account, 23 miles; the line passes the Penwin and the Vaze within seven cables and the Manacles within three cables and the line crosses t
+      6060 captain.state Captain Willis: investigating a stranger (cruise off the Lizard within 10 miles); his book 'investigating a stranger' loaded: close the stranger, more of her, trim to the course.
+      6060 captain.road Captain Willis, by the rule of the road: a frigate on the starboard bow, we are by the wind and stand on; she keeps clear.

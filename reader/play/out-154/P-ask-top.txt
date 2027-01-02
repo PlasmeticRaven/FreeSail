@@ -1,0 +1,55 @@
+Medusa 2.3 nm 148° ; Gloire 2.7 nm 149° ; Fly 3.2 nm 150°
+    [world] 60 Medusa east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Gloire east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+    [world] 60 Fly east ->  steering east); her captain holds by it until 10:31 or the next order to her, then sails by his intent again.
+       key 120 Medusa None -> sail-690a5b15
+       key 120 Gloire None -> sail-76e672f4
+       key 120 Fly None -> sail-3a615e8c
+   .. 660 Medusa 2.5 nm 142° ; Gloire 3.1 nm 140° ; Fly 3.4 nm 146° ([('medusa', 'on the starboard quarter', 'three miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles')], [])
+   .. 1260 Medusa 2.8 nm 138° ; Gloire 3.6 nm 132° ; Fly 3.6 nm 143° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles')], [])
+   > 1260 the strangers -> The strangers: a ship on the starboard quarter, bearing SE, distant three miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE by S, distant two miles: standing to the eastward (E), under plain sail; a ship on the starboard quarter, bearing SE, distant three miles: standing to the ea
+   > 1260 the bearing of the Medusa -> The bearing of the Medusa: SE (140°).
+   > 1260 where is the Medusa -> REFUSED Nobody aboard answers to 'the Medusa', and the chart has no mark of that name; 'the people' lists the people.
+   > 1260 give chase to the frigate -> REFUSED Nothing in sight answers to 'to the frigate'; the strangers: a ship on the starboard quarter, bearing SE, distant three miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE by S, distant two miles: standing to the eastward (E), under plain sail; a ship on the starboard quarter, beari
+   > 1260 the glass on the brig -> The glass aloft makes out the sail on the starboard quarter, bearing SE by S: a brig, standing to the eastward (E), under plain sail. At this distance the glass shows nothing of her work.
+   > 1260 make the private signal -> REFUSED There is no private signal aboard: the month's table is issued to the King's ships under seal, and this ship carries none (a merchantman, a privateer or a prize's want of it is the tell).
+   > 1260 engage the brig to larboard -> REFUSED The hands are not at quarters: beat to quarters (or clear for action) first, and cast loose the guns.
+   > 1260 hail the brig: What ship is that? -> REFUSED She is beyond hail, 36.0 cables off; within four cables she may be spoken by the trumpet.
+   > 1260 send the boat to the Medusa -> REFUSED The Medusa is three miles off, beyond a boat's pull (1 mile); close her first.
+   > 1260 lay her aboard: the brig -> REFUSED She is at anchor; 'steer' must wait till she weighs.
+       1860 lookout.sail_lost | The sail on the starboard quarter is shut in behind the land.
+   .. 1860 Medusa 3.0 nm 135° ; Gloire 4.2 nm 126° ; Fly 3.8 nm 140° ([('medusa', 'on the starboard quarter', 'three miles'), ('fly', 'on the starboard quarter', 'two miles')], ['sail:gloire'])
+   > 1860 the strangers -> The strangers: a ship on the starboard quarter, bearing SE, distant three miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE, distant two miles: standing to the eastward (E), under plain sail; the ship is shut in behind the land, last seen bearing SE by E.
+   > 1860 the bearing of the Medusa -> The bearing of the Medusa: SE (137°).
+   > 1860 where is the Medusa -> REFUSED Nobody aboard answers to 'the Medusa', and the chart has no mark of that name; 'the people' lists the people.
+   > 1860 give chase to the frigate -> REFUSED Nothing in sight answers to 'to the frigate'; the strangers: a ship on the starboard quarter, bearing SE, distant three miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE, distant two miles: standing to the eastward (E), under plain sail; the ship is shut in behind the land, last s
+   > 1860 the glass on the brig -> The glass aloft makes out the sail on the starboard quarter, bearing SE: a brig, standing to the eastward (E), under plain sail. At this distance the glass shows nothing of her work.
+   > 1860 make the private signal -> REFUSED There is no private signal aboard: the month's table is issued to the King's ships under seal, and this ship carries none (a merchantman, a privateer or a prize's want of it is the tell).
+   > 1860 engage the brig to larboard -> REFUSED The hands are not at quarters: beat to quarters (or clear for action) first, and cast loose the guns.
+   > 1860 hail the brig: What ship is that? -> REFUSED She is beyond hail, 38.0 cables off; within four cables she may be spoken by the trumpet.
+   > 1860 send the boat to the Medusa -> REFUSED The Medusa is three miles off, beyond a boat's pull (1 mile); close her first.
+   > 1860 lay her aboard: the brig -> REFUSED She is at anchor; 'keep her full and by' must wait till she weighs.
+    [world] 1860 Medusa west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Gloire west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+    [world] 1860 Fly west ->  steering west); her captain holds by it until 11:01 or the next order to her, then sails by his intent again.
+       2460 lookout.sighting | The ship opens clear of the land on the starboard quarter.
+   .. 2460 Medusa 3.5 nm 131° ; Gloire 4.1 nm 126° ; Fly 3.6 nm 149° ([('medusa', 'on the starboard quarter', 'four miles'), ('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'four miles')], [])
+   > 2460 the strangers -> The strangers: a ship on the starboard quarter, bearing SE, distant four miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE by S, distant two miles: standing to the westward (W), under plain sail; a ship on the starboard quarter, bearing SE by E, distant four miles: standing to the
+   > 2460 the bearing of the Medusa -> The bearing of the Medusa: SE (133°).
+   > 2460 where is the Medusa -> REFUSED Nobody aboard answers to 'the Medusa', and the chart has no mark of that name; 'the people' lists the people.
+   > 2460 give chase to the frigate -> REFUSED Nothing in sight answers to 'to the frigate'; the strangers: a ship on the starboard quarter, bearing SE, distant four miles: standing to the eastward (E), under plain sail; a brig on the starboard quarter, bearing SE by S, distant two miles: standing to the westward (W), under plain sail; a ship on the starboard quarter, bearin
+   > 2460 the glass on the brig -> The glass aloft makes out the sail on the starboard quarter, bearing SE by S: a brig, standing to the westward (W), under plain sail. At this distance the glass shows nothing of her work.
+   > 2460 make the private signal -> REFUSED There is no private signal aboard: the month's table is issued to the King's ships under seal, and this ship carries none (a merchantman, a privateer or a prize's want of it is the tell).
+   > 2460 engage the brig to larboard -> REFUSED The hands are not at quarters: beat to quarters (or clear for action) first, and cast loose the guns.
+   > 2460 hail the brig: What ship is that? -> REFUSED She is beyond hail, 36.1 cables off; within four cables she may be spoken by the trumpet.
+   > 2460 send the boat to the Medusa -> REFUSED The Medusa is three miles and a half off, beyond a boat's pull (1 mile); close her first.
+   > 2460 lay her aboard: the brig -> REFUSED She is at anchor; 'keep her full and by' must wait till she weighs.
+   .. 3060 Medusa 4.0 nm 127° ; Gloire 3.5 nm 136° ; Fly 3.3 nm 164° ([('fly', 'on the starboard quarter', 'two miles'), ('gloire', 'on the starboard quarter', 'three miles'), ('medusa', 'on the starboard quarter', 'four miles')], [])
+       3240 lookout.sail_lost | The sail on the starboard quarter is shut in behind the land.
+   .. 3660 Medusa 4.4 nm 123° ; Gloire 3.0 nm 148° ; Fly 3.2 nm 180° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'right astern', 'two miles')], ['sail:medusa'])
+       3900 signal.private | The ship makes the private signal: a yellow flag at the main yardarm.
+   .. 4260 Medusa 4.9 nm 121° ; Gloire 3.1 nm 154° ; Fly 3.7 nm 199° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], ['sail:medusa'])
+   .. 4860 Medusa 5.3 nm 119° ; Gloire 3.3 nm 143° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], ['sail:medusa'])
+       key 5040 Medusa sail-690a5b15 -> sail-a4f788b8
+   .. 5460 Medusa 5.8 nm 117° ; Gloire 3.8 nm 135° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], [])
+   .. 6060 Medusa 5.6 nm 116° ; Gloire 4.0 nm 139° ; Fly 4.2 nm 208° ([('gloire', 'on the starboard quarter', 'three miles'), ('fly', 'on the larboard quarter', 'two miles')], [])

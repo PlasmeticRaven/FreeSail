@@ -1,0 +1,54 @@
+== at (50.12, -4.965) Medusa 3.1 nm 124°
+   .. 1800 Medusa 2.9 nm 132° ([('medusa', 'on the starboard quarter', 'three miles')], [])
+   .. 3600 Medusa 1.6 nm 174° ([('medusa', 'right astern', 'two miles')], [])
+   .. 5400 Medusa 1.3 nm 166° ([('medusa', 'right astern', 'a mile')], [])
+   .. 7200 Medusa 0.9 nm 221° ([('medusa', 'on the larboard quarter', 'a mile')], [])
+   .. 9000 Medusa 1.1 nm 221° ([('medusa', 'right astern', 'a mile')], [])
+   .. 10800 Medusa 0.8 nm 204° ([('medusa', 'on the starboard bow', 'eight cables')], [])
+   .. 12600 Medusa 0.5 nm 177° ([('medusa', 'on the starboard bow', 'five cables')], [])
+   .. 14400 Medusa 0.5 nm 183° ([('medusa', 'on the starboard quarter', 'five cables')], [])
+[(660, 'Medusa is a straggler: two miles and a half out of her station in the Channel squadron.'), (7740, 'Medusa has regained her station in the Channel squadron.'), (12540, 'Medusa has taken the ground.')]
+   ## Medusa her log:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station. The course WNW for t
+       660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station. The course WNW for t
+       780 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station.
+       900 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station.
+       1020 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station. The course WNW for t
+       1140 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station. The course WNW for t
+       1260 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station.
+       1380 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W three miles, steering N by E; two miles and a half astern of her station.
+       1500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N by E; two miles and a half astern of her station. The course WNW for the st
+       1620 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N by E; two miles and a half astern of her station.
+       1740 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N by E; two miles and a half astern of her station.
+       1860 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N by E; two miles and a half astern of her station.
+       1980 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW three miles, steering N by E; three miles astern of her station.
+       2100 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW two miles and a half, steering N; two miles and a half astern of her station.
+       2220 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles and a half, steering N; two miles and a half astern of her station.
+== at (50.12, -5.0) Medusa 2.1 nm 145°
+   .. 1800 Medusa 2.1 nm 156° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 3600 Medusa 1.7 nm 166° ([('medusa', 'on the starboard quarter', 'two miles')], [])
+   .. 5400 Medusa 1.6 nm 174° ([('medusa', 'right astern', 'two miles')], [])
+   .. 7200 Medusa 1.3 nm 204° ([('medusa', 'on the larboard quarter', 'a mile')], [])
+   .. 9000 Medusa 0.7 nm 219° ([('medusa', 'right astern', 'seven cables')], [])
+   .. 10800 Medusa 0.5 nm 202° ([('medusa', 'on the starboard bow', 'five cables')], [])
+   .. 12600 Medusa 0.5 nm 197° ([('medusa', 'on the starboard bow', 'five cables')], [])
+   .. 14400 Medusa 0.5 nm 203° ([('medusa', 'right astern', 'five cables')], [])
+[(660, 'Medusa is a straggler: two miles out of her station in the Channel squadron.'), (8820, 'Medusa has regained her station in the Channel squadron.'), (9660, 'Medusa has taken the ground.')]
+   ## Medusa her log:
+       60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead
+       540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station. The course WNW for the station, a
+       660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station. The course WNW for the station, a
+       780 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station.
+       900 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station.
+       1020 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station.
+       1140 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station. The course WNW for the station, a
+       1260 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by N two miles, steering N by E; two miles astern of her station.
+       1380 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station. The course WNW for the station, as ne
+       1500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station.
+       1620 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station.
+       1740 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station.
+       1860 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station.
+       1980 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNW two miles, steering N by E; two miles astern of her station.
+       2100 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears N by W two miles, steering N; two miles astern of her station.
+       2220 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears N by W two miles, steering N; two miles astern of her station. The course ENE for the station, as near

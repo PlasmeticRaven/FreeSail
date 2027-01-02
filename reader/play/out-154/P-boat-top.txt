@@ -1,0 +1,41 @@
+== goes Juno 0.6 nm 140°
+   Juno 0.7 nm 150°
+   > 300 send the boat to the Juno with the boatswain -> Order: send the boat to the Juno with the boatswain.
+    [world] 300 Juno east -> t carried out: Juno's captain could not give it as said: She is hove to; fill away before giving her a course.
+   .. 900 Juno 0.7 nm 159° ([('juno', 'on the starboard quarter', 'seven cables')], []) | The boat: the launch away to the Juno, pulling for the Juno.
+   .. 1500 Juno 0.7 nm 168° ([('juno', 'on the starboard quarter', 'seven cables')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 2100 Juno 0.7 nm 176° ([('juno', 'right astern', 'eight cables')], []) | The boat: the launch away to the Juno, pulling back to the ship.
+   .. 2700 Juno 0.7 nm 192° ([('juno', 'right astern', 'eight cables')], []) | The boat: the launch at the booms.
+   .. 3300 Juno 0.7 nm 208° ([('juno', 'on the larboard quarter', 'eight cables')], []) | The boat: the launch at the booms.
+       300 [Amazon] The launch away for the Juno with Mr Kemp; alongside her in some 15 minutes, back in some 35.
+       1196 [Amazon] The launch alongside the Juno.
+       1196 [Amazon] Mr Kemp went aboard the frigate.
+       2392 [Amazon] The launch alongside from the Juno and hoisted in.
+       1196 [Juno] Mr Kemp came aboard from the Amazon's boat.
+== captain Juno 0.6 nm 140°
+   Juno 0.7 nm 150°
+   > 300 go to the boat -> The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+   > 300 pull for the Juno -> Pull for the Juno: the oars out, giving way together.
+   > 300 pull for the frigate -> Pull for the frigate: the oars out, giving way together.
+    [world] 300 Juno east -> t carried out: Juno's captain could not give it as said: She is hove to; fill away before giving her a course.
+   .. 900 Juno 0.1 nm 175° ([('juno', 'right ahead', 'a cable'), ('the ship', 'on the starboard quarter', 'seven cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 1500 Juno 0.0 nm 292° ([('juno', 'on the starboard bow', 'a cable'), ('the ship', 'abeam to starboard', 'eight cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 2100 Juno 0.0 nm 93° ([('juno', 'on the larboard quarter', 'a cable'), ('the ship', 'on the starboard quarter', 'eight cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 2700 Juno 0.0 nm 290° ([('juno', 'on the starboard bow', 'a cable'), ('the ship', 'on the starboard quarter', 'eight cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 3300 Juno 0.0 nm 268° ([('juno', 'right ahead', 'a cable'), ('the ship', 'abeam to starboard', 'eight cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 3900 Juno 0.0 nm 299° ([('juno', 'right ahead', 'a cable'), ('the ship', 'abeam to starboard', 'eight cables')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 4500 Juno 0.0 nm 287° ([('juno', 'right ahead', 'a cable'), ('the ship', 'on the starboard quarter', 'a mile')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 5100 Juno 0.0 nm 287° ([('juno', 'right ahead', 'a cable'), ('the ship', 'on the starboard quarter', 'a mile')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 5700 Juno 0.0 nm 159° ([('juno', 'on the starboard quarter', 'a cable'), ('the ship', 'on the starboard bow', 'two miles')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 6300 Juno 0.0 nm 158° ([('juno', 'on the larboard bow', 'a cable'), ('the ship', 'abeam to larboard', 'two miles')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 6900 Juno 0.0 nm 282° ([('juno', 'right ahead', 'a cable'), ('the ship', 'on the starboard quarter', 'two miles')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+   .. 7500 Juno 0.0 nm 134° ([('juno', 'on the larboard quarter', 'a cable'), ('the ship', 'right astern', 'two miles')], []) | The boat: the launch manned and away as a hull of her own, Captain Bowen in her.
+       300 [Amazon] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen.
+       300 [Amazon] Captain Bowen went down into the Amazon's launch.
+       4740 [Amazon] Captain Bowen, captain, is aboard the Amazon's launch still; she is a mile off now, beyond a boat's pull.
+       300 [the Amazon's launch] The Amazon's launch manned from the Amazon: the coxswain at the yoke lines, 10 oars; the oars in until 'give way'.
+       300 [the Amazon's launch] Captain Bowen came aboard from the Amazon.
+       300 [the Amazon's launch] Captain Bowen takes her.
+       300 [the Amazon's launch] The launch hoisted out and manned: her coxswain and 10 oarsmen in her, lying off the lee quarter by Captain Bowen. Captain Bowen went down into the Amazon's launch. The oars in.
+       300 [the Amazon's launch] Pull for the Juno: the oars out, giving way together.
+       300 [the Amazon's launch] Pull for the frigate: the oars out, giving way together.

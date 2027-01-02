@@ -1,0 +1,29 @@
+120 > give chase to the frigate -> Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (215°).
+120 > give chase to the frigate on the starboard bow, bearing SW by S, distant five cables -> Gave chase to a frigate on the starboard bow, bearing SW by S. Helm ordered: steer SW by S (215°).
+180 Lively[britain] 6.3 cables, told right ahead SW by S six cables britain ; Gloire[france] 5.6 cables, told right ahead SW by S five cables britain
+780 Lively[britain] 14.0 cables, told right ahead S by W a mile britain ; Gloire[france] 3.5 cables, told on the starboard bow SW three cables britain
+1380 Lively[britain] 17.4 cables, told unseen   None ; Gloire[france] 1.7 cables, told on the larboard quarter NE a cable None
+1980 Lively[britain] 8.5 cables, told on the larboard bow S nine cables None ; Gloire[france] 11.0 cables, told unseen   None
+2580 Lively[britain] 3.9 cables, told on the larboard quarter NE four cables None ; Gloire[france] 23.2 cables, told unseen   None
+3180 Lively[britain] 20.9 cables, told unseen   None ; Gloire[france] 41.6 cables, told unseen   None
+0 Sail ho! A frigate on the starboard bow, bearing SW, distant six cables.
+0 Sail ho! A frigate on the starboard bow, bearing SW by S, distant six cables.
+0 Godolphin Hill bearing N by E, distant 17 leagues.
+0 The Lizard lights bearing NNE, distant ten leagues.
+0 The glass on the frigate on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+0 The glass on the frigate on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+178 The frigate right ahead runs out her guns.
+300 The glass on the frigate right ahead: under way on the starboard tack, with the wind abeam.
+600 The glass on the frigate on the starboard bow: under way on the larboard tack, close-hauled; boxing off.
+900 The glass on the frigate on the starboard bow: wearing ship.
+960 The ship right ahead is out of sight.
+960 The land is out of sight.
+1320 The glass on the frigate on the larboard quarter: under way on the larboard tack, with the wind abeam.
+1980 The frigate right astern is out of sight.
+2040 The glass on the frigate on the larboard bow: under way on the larboard tack, with the wind abeam.
+2040 The frigate on the larboard bow stands towards us.
+2340 The frigate on the larboard bow beats to quarters: her drum is heard.
+2820 The frigate right astern is out of sight.
+digest 7caa27499b4d179a
+60 colours.changed The frigate shifts her colours: British colours, the red ensign.
+960 colours.hour The frigate hauls down her colours at sunset.
