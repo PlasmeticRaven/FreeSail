@@ -1510,9 +1510,10 @@ def _seated_captain(hull: Any) -> Any:
     return None if held is None or held.agent.released or held.agent.paused else held
 
 
-# Why the station is sampled, when its orders are changed: read by the model as the reason of its
-# turn and in the notice that ends a stand-by, so that the words are the owner's to settle, as the
-# sentence is.
+# The owner's words, approved on 1 and 2 January 2027: the sentence a captain is told, before the
+# orders themselves, and why the station is sampled, which the model reads as the reason of its turn
+# and in the notice that ends a stand-by
+ORDERS_CHANGED_SAID = "Your orders are changed: "
 ORDERS_CHANGED = "your orders are changed"
 
 
@@ -1525,7 +1526,7 @@ def _tell_her_captain(hull: Any, was: str) -> str:
     held, now = _seated_captain(hull), hull.captain.intent.words
     if held is None or now == was:
         return ""
-    held.add_word(f"Your orders are changed: {now}.", ORDERS_CHANGED)
+    held.add_word(f"{ORDERS_CHANGED_SAID}{now}.", ORDERS_CHANGED)
     return "it is put to whoever holds her captain's station, as orders changed"
 
 
