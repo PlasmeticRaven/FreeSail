@@ -1661,6 +1661,12 @@ verbs:
     synonyms: [cease fire, stop firing, check your fire, check fire, silence the guns, stop the firing]
     object: gunnery
     level: 1
+  disengage:
+    # the owner, 2 January 2027 (V-g91): the fire held AND nobody left the guns' mark
+    synonyms: [disengage her, disengage from, engage nothing, engage no one, engage nobody, break off the action,
+               break off the engagement, leave off the action, leave off engaging]
+    object: gunnery
+    level: 1
   strike the colours:
     synonyms: [strike our colours, strike colours, strike her colours, strike the ensign, strike to her, surrender, we strike]
     object: gunnery
