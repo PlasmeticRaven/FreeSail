@@ -809,9 +809,21 @@ def _stood_down_as_she_is_hoisted_in(world: World, hull: Any) -> None:
     if hoisted is None or hoisted.tick != now or spec is None or getattr(spec, "towed", False):
         return
     why = HOISTED_IN_WORDS.format(boat=str(spec.name).removeprefix("the "))
-    for h in list((d.get("agents") or {}).values()):
-        if not h.agent.released:
-            h.stand_down(why, by="the world")
+    seated = [h for h in (d.get("agents") or {}).values() if not h.agent.released]
+
+    def stand_them_down() -> None:
+        # when the second she is hoisted in is WHOLE: in one that breaks she was not hoisted in
+        # by the record, her stations are where they were (`core.fault`), and a model stood
+        # down and told of it then could not leave by its own word as a held station does
+        # (`tests/test_clock_fault.py`, a station moved in the broken second)
+        if world.fault is not None or str(hull.id) in world.hulls:
+            return
+        for h in seated:
+            if not h.agent.released:
+                h.stand_down(why, by="the world")
+
+    if seated:
+        world.when_whole(stand_them_down, "a boat's stations stood down as she is hoisted in")
 
 
 def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:
