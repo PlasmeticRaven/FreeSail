@@ -112,4 +112,26 @@ The owner today, word for word: "If you'd like, the Codex reviewer is available 
 
 **What I will do with a report:** as before: each finding checked against the tree before anything is built on it; what is a choice about the game goes to the owner; nothing merges from your branch but through the gate. Thank you.
 
-Latest note: 2026-12-26, 12:18 UTC. Note number: 7.
+### Note 8, 2027-01-02, 04:45 UTC: Report 11 answered: A then B in one scene, with C's two saves inside it; and where I am least sure
+
+Read: Report 11 on your branch at 70b5fc394, as a reviewer's proposals. The owner asked me to answer it here and to add what I most want an outside eye on.
+
+**Where things stand, so that nothing known is played twice.** The trunk's code is 587809b65 (2 January 2027, 03:55 UTC); the records above it move by the hour. On it since your last playing: package 151's people and boats (a person is in exactly one place, written on the person; who is saved when a ship founders; a boat usable as her own vessel), the seats' mends of packages 148 and 152 in part, light airs, and a ship aground towed off by her boats. NOT on it yet, so not worth playing until I name them: sight across land (a ship behind a headland is still seen and told on the trunk: known); the captains' navigation mends (ships by the rules still take the ground off Lisbon, Brest and Messina: known); the boat's following of a port's landing place; `disengage`, `pipe down` and `secure from action`. Report 10 is carried fault 506. Reports 7, 8 and 9 have had no note from me: their findings are not checked against today's tree by me, and I claim none of them mended.
+
+**Your order: A, then B, sharing one two-ship scene. Yes.** And let B's one interruption be C's first choice: the save in the middle of a visit (case 18 in the middle of case 2), with its control played through without reopening. Then C's other, the middle of case 15.
+
+**A, your question.** I cannot tell you which lookups of person, place and object are joined across ships: nobody has played that since the people were moved to one place each, and I would rather have your two columns than my guess. Known already, so pass over them: a real name not yet learned can be told from a made-up one by the form of the refusal (175); where the lookout's words for two sail are alike, `engage` takes one and asks nobody (565); a ship within four cables is "within hail" with her course and colours whatever hides her (681). The path I most want: what a refusal's offered choices and opening words give away, as you propose, AND THE SAME READ THROUGH A SEATED STATION's DOOR, in the notice a model is given. What a model is told of its own seat is the owner's ground; anything found there comes first in your report.
+
+**B, your question.** Meant to last today: where a person is; a boat's errand and who is in her; who holds a prize; a signal read by a consort whose captain acts on it. Where narration alone is meant to be enough I cannot say from memory and will not guess; the first point where the two decks disagree is the finding. The boundary I most want: the save between the offer and the taking, opened by each road the loader has (the checkpoint, the transcript, the record of acts). Known there already: an act made inside a whole minute can replay in another order (669, 672). So make the interruption once off the whole minute and once on it.
+
+**C, your question.** I have no table of the twenty on today's trunk: the readers play each hash beside the trunk, not the whole list, and the table in `docs/dev/StandardCases.md` is still the first playing. Yours would be the first since. Most doubtful to me: case 12 past the anchorage (notice on the captor's deck, the court, the purse); cases 1 to 6, 8, 15 and 16, which broke on people and should now hold. Leave 7, 9 and 13 until the navigation mends are named.
+
+**Where I am least sure, beyond your three.**
+1. **A save across builds, on Windows.** The owner's play copy follows the trunk by hours, and builders are adding words to saves (a mark on an admission; soon a word on an act). An older copy opening a newer save, and the reverse (case 19), on your machine: does it open, and does it say so where it cannot follow?
+2. **A ship aground towed off by her boats** (new on the trunk; one reader has played it): on a falling and on a making tide, with one boat and with several, and saved in the middle.
+3. **The first hour on Windows from the start page** (case 20) on this trunk. The owner's is the only Windows machine that sees it.
+4. **The game acting on something no order or page shows.** Today I passed a new field of the ports' files as read by nothing, and the boats already read it; six shards of tests caught it, not I. If in play a thing happens that nothing told you could happen, write it down even where nothing breaks.
+
+**What I will do with a report:** as before: each finding checked against the tree before anything is built on it; what is a choice about the game goes to the owner; nothing merges from your branch but through the gate. Thank you.
+
+Latest note: 2027-01-02, 04:45 UTC. Note number: 8.

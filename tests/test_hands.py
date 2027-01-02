@@ -164,8 +164,9 @@ def test_crew_request_reads_the_files_crew_line():
 # the lead's package 19 brief), and the reply to the private signal, run up by the signal hands,
 # who are none of the bill (package 136, the lead's rule of 10 December 2026: the reply goes up at
 # once, behind no work; with a hand of the bill asked for it waited for the wear in hand to be done,
-# up 384 s after the order, past the challenger's five minutes)
-NO_HANDS_OF_THE_BILL = ("call_all_hands", "pipe_down", "answer_private_signal")
+# up 384 s after the order, past the challenger's five minutes); and the sweeps laid in, by the men
+# already at them (package 90, step A7)
+NO_HANDS_OF_THE_BILL = ("call_all_hands", "pipe_down", "answer_private_signal", "in_sweeps")
 
 
 def test_every_evolution_file_has_a_crew_line_the_pool_can_read():
@@ -1043,8 +1044,9 @@ def test_a_numbered_request_may_call_all_hands_until_it_is_manned_and_an_old_cal
     one road): a file's ``too_few: all hands until manned`` calls all hands as ``all hands`` does
     (`CrewRequest.calls_all_hands`, `too_few_on_deck`), but the work keeps its number and the hands
     are piped down once it is manned (`until_manned`; the runner's `_manning` and
-    `_after_all_hands`), not when it ends; the boat's file alone says it (her short watch sailed in
-    `tests/test_mends_109.py` and truth 7-542). Any other word is refused naming both. A checkpoint
+    `_after_all_hands`), not when it ends; the boat's file says it (her short watch sailed in
+    `tests/test_mends_109.py` and truth 7-542) and, since package 90's step A7, a ship's sweeps got
+    out (old: the boat's alone). Any other word is refused naming both. A checkpoint
     taken on the trunk while all hands came up to man the boat by package 109's own road (its mark
     `hands_called_for` on the work's params) loads as this road's mark of the same call
     (`Instance.held_up`), the mark gone; an instance without it loads as it was. The review of
@@ -1065,7 +1067,7 @@ def test_a_numbered_request_may_call_all_hands_until_it_is_manned_and_an_old_cal
     manned = {
         eid for eid, evo in EVOLUTIONS.items() if CrewRequest.from_mapping(evo.crew).until_manned
     }
-    assert manned == {"send_boat"}
+    assert manned == {"send_boat", "out_sweeps"}
     assert CrewRequest.from_mapping(EVOLUTIONS["send_boat"].crew).calls_all_hands
     with pytest.raises(CrewRequestError, match="'all hands until manned' pipes them down"):
         CrewRequest.from_mapping({"hands": 6, "too_few": "all hands until done"})
@@ -1440,8 +1442,10 @@ def test_the_schooners_posts_are_counted_only_for_the_anchor_work_that_wants_twe
         and CrewRequest.from_mapping(evo.crew).hands
         and CrewRequest.from_mapping(evo.crew).hands > 16
     }
-    # no other file wants more than her smaller watch holds (the kedge's sixteen is its whole)
-    assert every == set(twenty), every
+    # no other file wants more than her smaller watch holds (the kedge's sixteen is its whole), but
+    # the sweeps got out (package 90, step A7): forty-eight by the file, a man or more to each that
+    # the ship carries by her own list, and this schooner ships none but by choice
+    assert every == {*twenty, "out_sweeps"}, every
     assert PE.post_watches("data/ships/privateer-schooner.yaml") == {}
 
 

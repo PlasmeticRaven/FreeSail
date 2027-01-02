@@ -607,9 +607,21 @@ Sixteen, one at a time (and one for 534, which is out). Fifteen were red: 517, a
 
 ## The second bundle joined with the trunk of 2 January 2027 (stages 26 and 27)
 
-Stage 28 had four tests red by this bundle. None of them is changed.
+Stage 28 had six tests red by this bundle. One pin of one of them is changed, by the lead's leave; the others stand as they were.
 
 - **`test_516_case_5_a_brigs_people_taken_off_...`.** The brig's master and her carpenter were both Mr Pope by 527's draw, and the test counts her people by their names. Mended on this side (above, under 527).
-- **`test_the_pilot_allows_for_the_set_..._on_the_flood[113000]`: aground.** It replays a game of October by its orders. An officer's `steer SSW`, refused in October because she was filling away, was taken in the replay by 522, and at second 113000, where the pilot is given the conn, she lay half a mile or so to the eastward. Mended on this side: the older game is replayed as it was answered (above, under 522), and the test passes as it stands.
-- **The grounding itself is no work of this bundle, and is a fault of the pilot's.** The game saved at 113000 by each build was opened by the other. From this bundle's place the trunk of d33026f59 puts her aground too, at the same second; from the trunk's place this bundle brings her to the berth. He rides out the flood, weighs, is taken aback again and again on his leg to the northward of the Mingan, and sags on to it on the first of the ebb. It wants a number of its own.
-- **Truths 7-590 and 7-591, a dated key with no class.** `service.*.until` in `data/captains/hail.yaml` (557) is read by the calendar, and has its row in `tools/audit_range.py` and in `docs/dev/RangeAudit.md`.
+- **`test_the_pilot_allows_for_the_set_..._on_the_flood[113000]`: aground.** It replays a game of October by its orders. An officer's `steer SSW`, refused in October because she was filling away, was taken in the replay by 522, and at second 113000, where the pilot is given the conn, she lay 630 metres to the northward. Mended on this side: the older game is replayed as it was answered (above, under 522), and the test passes as it stands.
+- **The grounding itself is no work of this bundle, and is a fault of the pilot's.** The game saved at 113000 by each build was opened by the other. From this bundle's place the trunk of d33026f59 puts her aground too, in the same minute; from the trunk's place this bundle brings her to the berth. He rides out the flood, weighs, is taken aback again and again on his leg to the northward of the Mingan, and sags on to it on the first of the ebb. It is numbered 683, the trunk's. SCENE683
+- **Truths 7-590 and 7-591, and the range audit's sampled and full sweeps: a dated key with no class.** `service.*.until` in `data/captains/hail.yaml` (557) is read by the calendar, and has its row in `tools/audit_range.py` and in `docs/dev/RangeAudit.md`.
+- **Truth 7-923, `convoy-station` under the rules-based captain.** The commodore signals "the ships astern to make more sail" at 18 minutes. The player's ship in a convoy could not see it: by 523 her own lookout reads for her now, and her captain makes sail.
+
+  | Sixteen hours | Old (the trunk) | New |
+  |---|---|---|
+  | minutes off her station, of 960 | 957 | 957 |
+  | cables off at the 1st, 2nd, 3rd and 4th hour | 39, 44, 40, 40 | 39, 49, 51, 51 |
+  | at the 5th, 8th, 12th and 16th | 84, 333, 642, 1000 | 54, 147, 222, 242 |
+  | the commodore's signals read | 0 | 1, at 0 h 19 m |
+  | signals answered | 0 | 5, by the other ships, at 0 h 20 m |
+  | the pin | the commodore's signals read: 0 | 1 |
+
+  The cost: from the second hour to the fourth she is five to twelve cables farther off than she was. From the fifth on she is nearer. That she keeps her station for three minutes of the sixteen hours is as it was. For the officer's reader to pass by name.
