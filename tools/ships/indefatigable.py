@@ -103,7 +103,7 @@ import math
 import os
 import re
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import gen_ships as g
 
@@ -805,6 +805,10 @@ class Particulars:
     lights: list
     marks: dict
     datum_line: list | None = None
+    # what she is drawn by (package 135), where her own sheets have been read for it: her channels
+    # by mast, and her walls and rooms, each {the hull's key: (its figures, its note)}
+    channels: dict = field(default_factory=dict)
+    rooms: dict = field(default_factory=dict)
 
     def water_ft(self, x_ft):
         """Her load water above K at `x_ft` forward of AP, feet."""
@@ -1298,6 +1302,146 @@ TONNE_OF_TON = 1.016
 RAZEE_MIDSHIP_SILL_M = (1.96, 0.03)
 RAZEE_OLD_UPPER_DECK_M = (3.66, 0.05)
 
+# ---------------------------------------------------------------------------
+# What the razee is drawn by within and aloft (package 135; the razee's alone)
+# ---------------------------------------------------------------------------
+#
+# Off the museum's pictures of her own sheets, each registered on what the file already has of it:
+# ZAZ2375 (quarterdeck and forecastle) on its first two ports, ZAZ2374 (gun deck) and ZAZ2373 (lower
+# deck) on their mast holes, 7.57 and 7.92 px to the foot, ZAZ2371 (the side) on two gun ports, 6.09
+# px. Each place to about half a foot, each breadth to a quarter. Read and cited, Crown copyright.
+# Drawn only: nothing of it sails or fights her.
+
+# Her decks' ends, ft from AP. ZAZ2375's quarterdeck runs aft to her stern, 5 ft 6 in abaft AP at
+# the middle line, and ZAZ2371 draws every deck of hers on to her stem; `DECKS_64` ends each where
+# it was measured, at 4 and at 145 ft. Carried on at the same height above K (judgement; measured
+# level to 150 ft: Ind §2.3.5), the fore ends short of her beakhead.
+RAZEE_QUARTERDECK_AFT_FT = -5.0
+RAZEE_DECKS_FORE_FT = 153.0
+# Her lower deck, the 64's orlop, ft above K (measured, 1280T: Ind §2.3.5, 18 ft 1 in at 2-6 ft, 16
+# ft 9 in at midships, 17 ft 1 in at 140-150 ft; ZAZ2371 draws it there within 3 in), from the wall
+# that shuts in its after end: 17.0 ft from AP on ZAZ2373, 16.8 on ZAZ2371. Her bread room is abaft
+# that wall, and is come to by a scuttle in the gun deck (ZAZ2374, which names it).
+RAZEE_LOWER_DECK_K_FT = [
+    (17.0, 18.08 + (16.75 - 18.08) * (17.0 - 4.0) / (80.0 - 4.0)),
+    (80.0, 16.75), (110.0, 16.75), (145.0, 17.08), (RAZEE_DECKS_FORE_FT, 17.08),
+]  # fmt: skip
+
+# Her channels (ZAZ2371, lowered: Ind §2.3.8): each's ends, ft from AP, the height of the line it is
+# drawn by above her datum, metres, taken at its middle, for it follows her sheer, and the
+# backstays' deadeyes the sheet shows abaft the shrouds', whose count is `SHROUDS`'. On the main and
+# the mizen the backstays' stand on stools of their own, the mizen's 6 to 8 ft abaft its channel and
+# over her first port: each is taken as one with the channel, which is so much the longer, the
+# mizen's as far as that port (judgement, as the frigate-36's mizen's). The deadeyes' breadth is
+# Steel's table's for a 64 (1794 vol. II): 16 in on the main shrouds (the fore's taken the same,
+# judgement), 10 on the mizen's.
+#
+# `at_ft`, each deadeye's place as the sheet draws it, from aft, to a third of a foot: bunched, so
+# that the chains go down clear of the gun deck's ports and the shrouds up clear of those over them.
+# The mizen's two backstays alone stand where there is room for them (the sheet's at 4.5 and 5.8).
+RAZEE_CHANNELS = {
+    "fore": {
+        "ends_ft": (115.3, 144.1), "above_m": -0.17, "backstays": 2, "deadeye_in": 16,
+        "at_ft": (
+            117.1, 118.5, 120.1, 122.1, 126.9, 128.9, 130.8, 132.8, 137.4, 139.1, 140.8, 142.6,
+        ),
+    },
+    "main": {
+        "ends_ft": (39.4, 71.8), "above_m": -0.21, "backstays": 3, "deadeye_in": 16,
+        "at_ft": (
+            40.1, 41.6, 44.0, 49.4, 51.0, 52.6, 54.1, 59.4, 61.2, 62.9, 64.5, 68.7, 70.3,
+        ),
+    },
+    "mizzen": {
+        "ends_ft": (8.6, 25.6), "above_m": 1.44, "backstays": 2, "deadeye_in": 10,
+        "at_ft": (9.2, 10.5, 11.9, 13.5, 15.1, 19.0, 20.7, 22.4, 24.0),
+    },
+}  # fmt: skip
+
+# Her walls: on her quarterdeck one before the captain's rooms, under her roundhouse's breast (23.3
+# ft, ZAZ2375), kept 5 cm within it so that the deck over stands on it; on her gun deck none at all,
+# from her stern to her bows (ZAZ2374).
+RAZEE_BULKHEADS = {"quarterdeck": [-17.33], "upper": []}
+
+# Her captain's rooms, a deck higher than the frigate-36's: on the quarterdeck, under the
+# roundhouse (ZAZ2375, which names the cabin, the coach and the bed place). The frigate's keys
+# (`ship.schema.CABIN_KEYS`) but for `rudder_head`: her rudder's head and its tiller are a deck
+# below, on the gun deck (ZAZ2374), and the sheet draws nothing of them in the cabin. Her mizen
+# stands before the coach, in the open, and not in it.
+RAZEE_CABIN = {
+    "wall": [-20.48],  # 12.8 ft from AP
+    "partition": [0.48],  # the coach to larboard of it, the bed place to starboard
+    "doors": [1.72, 1.31],  # a pair a side, the same in both walls
+    # the quarter gallery's three lights, raked and falling forward with her sheer (ZAZ2371): the
+    # one height of their top is the middle one's
+    "gallery_lights": [-26.03, -23.39, 4.52, 4.3, 5.39, 3],
+    "gallery_foot": [2.4],  # the lower finishing's, above its drop
+}
+RAZEE_CABIN_NOTE = (
+    "Her captain's rooms on the quarterdeck, under her roundhouse: the great cabin's wall, the "
+    "coach and the bed place before it and a pair of doors a side in each wall (ZAZ2375, which "
+    "names them), and the quarter galleries' three lights and lower finishing (ZAZ2371). Her "
+    "rudder's head and tiller are on the gun deck (ZAZ2374), not here. Read and cited, Crown "
+    "copyright. Drawn only."
+)
+
+# Her gunroom, which ZAZ2373 calls the mess room. Six cabins a side, the two aftmost standing
+# farther in: the two runs of `ship.schema.GUNROOM_KEYS`, the fore one straight where the sheet
+# bends it by 0.2 m at its middle (judgement). She has none of the frigate's `bins` and `tiller`:
+# her bread room is abaft the wall, and her tiller on the deck over.
+RAZEE_GUNROOM = {
+    # drawn by no sheet: put, as the frigate's, where the captain's pantry opens forward of it
+    # (judgement); it takes in all twelve cabins
+    "wall": [-7.34],
+    "cabins_aft": [-19.21, -15.38, 1.53, 2.38, 2],
+    "cabins_fore": [-15.38, -7.73, 2.8, 3.82, 4],
+    "hatch": [-12.29, -11.11, 0.78],  # "Ladder Way": through both decks (ZAZ2374, ZAZ2371)
+    "fore_hatch": [-10.73, -9.48, 0.78],  # the fish room's, flat in the deck before it
+    "pantry": [-9.32, 1.06],
+    # whose each cabin is, from aft (ZAZ2373, which names them all)
+    "berths": {
+        "larboard": [
+            "the purser's", "her third lieutenant's", "the master's",
+            "her lieutenant of marines'", "the captain's clerk's", "the boatswain's",
+        ],
+        "starboard": [
+            "the surgeon's", "her first lieutenant's", "her second lieutenant's",
+            "her captain of marines'", "the gunner's", "the carpenter's",
+        ],
+    },
+}  # fmt: skip
+# The step her mizen stands in on this deck: its ends, its half breadth and its height (ZAZ2373 and
+# ZAZ2371 alike, each measured by itself). The view draws the frigate's, 1.6 m long for her 2.3.
+RAZEE_MIZEN_STEP = [-17.59, -15.34, 0.26, 0.35]
+RAZEE_GUNROOM_NOTE = (
+    "Her gunroom on the lower deck, which its sheet calls the mess room: six cabins a side, the "
+    "ladderway and the captain's pantry (ZAZ2373, which names them all). Its fore wall is drawn on "
+    "no sheet and is judgement. Read and cited, Crown copyright. Drawn only."
+)
+
+# What stands on her gun deck under the forecastle (`ship.schema.GALLEY_KEYS`; ZAZ2374, the funnel
+# on ZAZ2375 too). The stove's height is the frigate-36's (judgement).
+RAZEE_GALLEY = {
+    "stove": [13.54, 15.32, 0.78, 1.39],
+    "funnel": [14.86],
+    "bitts_aft": [12.13, 13.09, 1.89, 1.02],
+    "bitts_fore": [17.16, 18.03, 1.58, 0.81],
+    "bowsprit_heel": [20.73],
+    "manger": [21.21, 22.22, 2.9],
+    # on no sheet of hers; before the stove and by its fire, clear of her twelfth gun and the bitts
+    # (judgement)
+    "sick_berth": [17.3, 17.81, 1.76, 1.09],
+}
+RAZEE_GALLEY_NOTE = (
+    "On her gun deck under the forecastle: the stove and its funnel, the riding bitts, the "
+    "bowsprit's heel and the manger (ZAZ2374, ZAZ2375; read and cited, Crown copyright); and the "
+    "sick berth's screens, on no sheet of hers, where there is room for them by the fire "
+    "(judgement). Drawn only."
+)
+# The rooms her file does not say yet: the schema has a cabin on the upper deck alone, with the
+# rudder's head in it. Package 135's groundwork makes it any deck's; when it is in, this is empty.
+RAZEE_ROOMS_WAITING = ("cabin_m",)
+
 
 def razeed(p64):
     """The razee of 1795 derived from the 64 as data (Indf §1.5): the dockyard's work applied by
@@ -1312,6 +1456,7 @@ def razeed(p64):
     p = the_heels_cut(p)
     p = the_mizen(p)
     p = her_hull(p)
+    p = the_view(p)
     check_derivation(p64, p)
     return p
 
@@ -1740,6 +1885,48 @@ def her_hull(p):
     )
 
 
+def the_view(p):
+    """Step 10: what she is drawn by within and aloft (package 135), off her own sheets: her decks
+    to their ends, her lower deck, her channels, her walls and her rooms. Drawn only. Her gun
+    deck's share under other decks, and the height of her uppermost deck wherever a gun of hers
+    stands, are as they were."""
+
+    def to(deck, aft=None, fore=None):
+        pts = list(p.decks[deck])
+        if aft is not None:
+            pts.insert(0, (aft, pts[0][1]))
+        if fore is not None:
+            pts.append((fore, pts[-1][1]))
+        return pts
+
+    decks = {
+        "lower": list(RAZEE_LOWER_DECK_K_FT),
+        "upper": to("upper", fore=RAZEE_DECKS_FORE_FT),
+        "quarterdeck": to("quarterdeck", aft=RAZEE_QUARTERDECK_AFT_FT),
+        "forecastle": to("forecastle", fore=RAZEE_DECKS_FORE_FT),
+        "roundhouse": list(p.decks["roundhouse"]),
+    }
+    notes = dict(p.profile_notes)
+    notes["decks_m"] += (
+        " Her quarterdeck is carried aft to her stern, 5 ft abaft AP (ZAZ2375), and her gun deck "
+        "and forecastle forward to 153 ft (ZAZ2371), each level from where it was measured "
+        "(judgement). Her lower deck is the 64's orlop (measured on 1280T; on ZAZ2371 within 3 "
+        "in), from the wall at 17 ft that shuts it in aft (ZAZ2373); it has no ports, and is drawn "
+        "only."
+    )
+    rooms = {
+        "bulkheads_m": (
+            RAZEE_BULKHEADS,
+            "The wall across her quarterdeck before the captain's rooms, under her roundhouse's "
+            "breast (ZAZ2375); none on her gun deck (ZAZ2374). Drawn only.",
+        ),
+        "cabin_m": (RAZEE_CABIN, RAZEE_CABIN_NOTE),
+        "gunroom_m": (RAZEE_GUNROOM, RAZEE_GUNROOM_NOTE),
+        "galley_m": (RAZEE_GALLEY, RAZEE_GALLEY_NOTE),
+    }
+    return replace(p, decks=decks, profile_notes=notes, channels=RAZEE_CHANNELS, rooms=rooms)
+
+
 def mast_head_k_ft(m):
     """A lower mast's head above K, feet, as `write()` stands it: its heel on its step and its
     length less any cut at the heel (the razee's; Indf §4.1)."""
@@ -1886,6 +2073,9 @@ def hull_block(p):
     ]
     sections = [pt(x, z) + [(hb + PLANK_FT) * FT] for x, z, hb in waterline_points()]
     channel_wales = [[x_m(x), pt(x, lo)[1], pt(x, hi)[1]] for x, lo, hi in p.channel_wale]
+    for key, (figures, words) in p.rooms.items():
+        if key not in RAZEE_ROOMS_WAITING:
+            hull[key], notes[key] = figures, words
     hull["profile"] = g.hull_profile(
         rail,
         breadth,
@@ -2241,6 +2431,24 @@ def write(out_dir, p):
         )
         bs_size = g.quarter((6.0 if name != "mizzen" else 4.5) * rope_scale)
         b.sided(f"{name}.topmast.backstay", "backstay", top, rating=g.rope_kn(bs_size, 2))
+        if name in p.channels:
+            ch = p.channels[name]
+            b.channel(
+                lower,
+                mast_ft=MIDSHIPS_FT + x_file / FT,  # the channel by her hull, as her mast is
+                ends_ft=ch["ends_ft"],
+                above_m=ch["above_m"],
+                shrouds=shrouds,
+                backstays=ch["backstays"],
+                shroud_in=shroud_size,
+                topmast_shroud_in=bs_size,
+                backstay_in=bs_size,
+                deadeye_in=ch["deadeye_in"],
+                at_m=[round(x_m(x), 2) for x in ch["at_ft"]],
+                words="Her channel, its height and its deadeyes' places off ZAZ2371, the "
+                "backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's "
+                "for a 64 (1794 vol. II); drawn only.",
+            )
 
     gz = geom["mizzen"]
     lift_size = mizzen_lift_in(rope_scale)

@@ -495,6 +495,11 @@ def agents_state(world: World) -> list[dict[str, Any]]:
     return [agent.snapshot() for agent in world.agents.values()]
 
 
+def _channel_entry(channel: Any) -> dict[str, Any]:
+    """A channel's figures, its deadeyes' own places only where her file has them."""
+    return {k: v for k, v in asdict(channel).items() if v is not None}
+
+
 def _spar_entry(s: Spar, tops: dict[str, Any], channels: dict[str, Any]) -> dict[str, Any]:
     top = tops.get(s.id)  # a lower mast's, from her file (package 135): none where she has none
     channel = channels.get(s.id)  # and its channel (the frigate's trial)
@@ -512,7 +517,7 @@ def _spar_entry(s: Spar, tops: dict[str, Any], channels: dict[str, Any]) -> dict
         "rating_kn": s.rating_kn,
         "rigged_out": s.rigged_out,  # studding sail booms, a driver's boom; true for the rest
         **({"top": asdict(top)} if top is not None else {}),
-        **({"channel": asdict(channel)} if channel is not None else {}),
+        **({"channel": _channel_entry(channel)} if channel is not None else {}),
     }
 
 

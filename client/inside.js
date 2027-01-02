@@ -46,6 +46,7 @@
   // her profile, ZAZ2561): so near its end, the deck is carried past the mast by this; and the coat of
   // tarred canvas round a mast where it passes a deck, its height and its breadth at the foot
   // (judgement)
+  var CLEAR_M = 0.2; // what lies on deck is kept this far from a wall
   var NEAR_END_M = 0.7, PAST_MAST_M = 0.35, COAT_HIGH_M = 0.3, COAT_WIDE_M = 0.13, MAST_RADIUS = 1 / 72;
 
   /** Her lower masts as they are drawn: each {x(z), r, low, high}. */
@@ -108,10 +109,11 @@
         openUnder(L, H, walls, ends).forEach(function (run) {
           if (low === "lower") return; // her lower deck is not seen from without
           var first = faces.length;
-          // the open end carried past a mast that comes up through it there
+          // the open end carried past a mast that comes up through it there; one that stands before its
+          // end is clear of it (the razee's mizen, before her roundhouse: ZAZ2371's note)
           [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
             if (!run[e[0]]) return;
-            var x = run[e[1]], z = at(H, x), near = masts.filter(function (m) { return m.high > z && m.low < z && Math.abs(m.x(z) - x) < m.r + NEAR_END_M; })[0];
+            var x = run[e[1]], z = at(H, x), near = masts.filter(function (m) { return m.high > z && m.low < z && e[2] * (x - m.x(z)) >= 0 && Math.abs(m.x(z) - x) < m.r + NEAR_END_M; })[0];
             var past = near ? near.x(z) + e[2] * (near.r + PAST_MAST_M) : x;
             if (!near || e[2] * (past - x) <= 0) return;
             var a = Math.min(x, past), b = Math.max(x, past), ya = wide(a, z), yb = wide(b, z);
@@ -160,7 +162,7 @@
     masts.forEach(function (m) {
       words.forEach(function (w) {
         var D = decks[w], x = m.x(at(D, m.x(0))), z = at(D, x);
-        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] - NEAR_END_M - 1 || x > D[D.length - 1][0] + NEAR_END_M + m.r) return;
+        if (w === "lower" || z < m.low - 0.3 || z > m.high || x < D[0][0] || x > D[D.length - 1][0]) return;
         for (var i = 0; i < 10; i++) {
           var p = (Math.PI * i) / 5, q = (Math.PI * (i + 1)) / 5, n = (p + q) / 2, foot = m.r + COAT_WIDE_M, top = m.r + 0.015, hx = m.x(z + COAT_HIGH_M);
           face([[x + foot * Math.cos(p), foot * Math.sin(p), z], [x + foot * Math.cos(q), foot * Math.sin(q), z], [hx + top * Math.cos(q), top * Math.sin(q), z + COAT_HIGH_M], [hx + top * Math.cos(p), top * Math.sin(p), z + COAT_HIGH_M]], [0.92 * Math.cos(n), 0.92 * Math.sin(n), 0.39], "coat");
@@ -228,6 +230,25 @@
     return { figures: figures, holes: holes, faces: faces, key: holes.map(function (h) { return h.sign * Math.round(h.quad[0][0] * 100) + "/" + Math.round(h.quad[0][1] * 100); }).join() };
   }
 
+  /** A yard sent down on deck with its sail, which the plain view lays by its mast, clear of a wall
+   *  that would stand across it there: moved along her to the side its middle is of (the razee's mizen
+   *  royal yard, before her captain's coach). */
+  function clearOfWalls(hull, figures) {
+    var walls = [];
+    Object.keys(hull.bulkheads_m).forEach(function (w) {
+      hull.bulkheads_m[w].forEach(function (x) { walls.push([x, at(hull.profile.decks_m[w], x)]); });
+    });
+    if (!walls.length) return figures;
+    return figures.map(function (f) {
+      if (f.kind !== "spar" || f.state !== "sent_down_flying" || f.pts.length !== 2) return f;
+      var a = Math.min(f.pts[0][0], f.pts[1][0]), b = Math.max(f.pts[0][0], f.pts[1][0]), z = f.pts[0][2];
+      var wall = walls.filter(function (w) { return a < w[0] && w[0] < b && z > w[1] && z < w[1] + 2; })[0];
+      if (!wall) return f;
+      var by = (a + b) / 2 > wall[0] ? wall[0] + CLEAR_M - a : wall[0] - CLEAR_M - b;
+      return Object.assign({}, f, { pts: f.pts.map(function (p) { return [p[0] + by, p[1], p[2]]; }) });
+    });
+  }
+
   var KEPT = typeof WeakMap === "function" ? new WeakMap() : null; // once a hull
   // a figure left out, the same one from snapshot to snapshot, so that her hull's mesh is kept
   var LEFT = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -252,6 +273,7 @@
       if (KEPT) KEPT.set(hull, inside);
     }
     var rooms = Rooms ? Rooms.of(graph, sk, cleared) : null, ports = portsOf(graph, sk, rooms);
+    ports.figures = clearOfWalls(hull, ports.figures);
     var out = Object.assign({}, sk, {
       figures: ports.figures,
       opened: true,

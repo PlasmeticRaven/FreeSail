@@ -63,8 +63,9 @@ def _below(tmp_path, body: str, guns: str = "secured", **extra) -> Any:
 )
 def test_the_frigates_file_gives_them_with_their_sources(name, keys, sheets):
     room = dict(getattr(load_spec(SHIPS / FRIGATE).hull, name))
-    assert list(room) == list(keys)
-    assert all(len(room[k]) == len(words) for k, words in keys.items())
+    hers = {k: words for k, words in keys.items() if k != "fore_hatch"}  # she has one hatch there
+    assert list(room) == list(hers)
+    assert all(len(room[k]) == len(words) for k, words in hers.items())
     text = (SHIPS / FRIGATE).read_text("utf-8")
     note = text[: text.index(f"  {name}:")].rstrip().splitlines()[-1]
     assert all(sheet in note for sheet in sheets) and "judgement" in note and "Drawn only" in note
@@ -474,6 +475,7 @@ def test_with_no_room_to_draw_ship_view_from_below_says_what_it_said(ship, place
     draws nothing from the deck; asleep; and for the ship from off her: the words of `knowledge`,
     to the letter, and the painter not asked."""
     from freesail.agents import tools
+    from freesail.world import stands
 
     w = _at_sea(ship)
     kept = _painted(w)
@@ -487,7 +489,8 @@ def test_with_no_room_to_draw_ship_view_from_below_says_what_it_said(ship, place
         + ": come on deck to see her."
     )
     asked = len(kept.asked)
-    drawn = ship == FRIGATE and place != "hold"
+    drawn = stands.room_at(w.ship, place.replace(" ", "_")) is not None
+    assert drawn or ship != FRIGATE or place == "hold"
     if not drawn:
         assert tools.ship_view(w, "captain") == said
         assert tools.ship_view(w, "captain", facing="180", glass="low") == said

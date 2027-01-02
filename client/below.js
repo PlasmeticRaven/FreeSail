@@ -48,8 +48,8 @@
   // stands this far abaft the rest of it, over so much to a side, sloped to it, with a door to a side in
   // it; each door's two edges from the middle line, and its height (judgement)
   var RECESS_M = 0.59, RECESS_HALF_M = [1.32, 1.77], GALLEY_DOOR_M = [0.1, 1.2], GALLEY_DOOR_HIGH_M = 1.62;
-  // her sheet bitts' posts: half their thickness (judgement); her bowsprit's half breadth of her beam
-  var SHEET_BITT_M = 0.14, BOWSPRIT_OF_BEAM = 0.0248;
+  // her sheet bitts' posts: half their thickness (judgement)
+  var SHEET_BITT_M = 0.14;
   // the bitts' height and their cross-pieces' foot and head (ZAZ2561), the manger's boards (judgement)
   var BITTS_M = [1.38, 0.36, 0.7], MANGER_M = 0.72;
 
@@ -224,11 +224,14 @@
       var lo = S.deck, hi = S.head, beams = [], x;
       for (x = S.wall - 0.55; x > S.aft + 0.4; x -= M.BEAM_APART_M) if (x + 0.15 < H[0] || x - 0.15 > H[1]) beams.push(x);
       hullWithin(faces, S, S.aft, S.wall, { boards: "boards", head: "deckhead", beam: "beam", side: "bulk" }, beams, []);
-      // her stern closes it, with the case about the rudder's head
+      // her stern closes it, or a wall of her own abaft which is her bread room; and where the tiller is
+      // over this deck, the case about the rudder's head
       sheet(faces, [-1, 1], [0, 1], [], function (t, v) { var z = lerp(lo(S.aft), hi(S.aft), v); return [S.aft + 0.01, t * (S.lined(S.aft, z) + M.LAP_M), z]; }, [1, 0, 0], "bulk", WHAT.side);
       [-1, 1].forEach(function (s) { box(faces, [S.aft, S.aft + 0.22], [s * 1.15 - 0.11, s * 1.15 + 0.11], [lo(S.aft), hi(S.aft)], "beam", WHAT.side, "-x-z+z"); });
-      box(faces, [S.aft, S.aft + 0.5], [-0.36, 0.36], [lo(S.aft), hi(S.aft)], "door", WHAT.trunk, "-x-z+z");
-      stands.push([S.aft, S.aft + 0.5, -0.36, 0.36]);
+      if (G.tiller) {
+        box(faces, [S.aft, S.aft + 0.5], [-0.36, 0.36], [lo(S.aft), hi(S.aft)], "door", WHAT.trunk, "-x-z+z");
+        stands.push([S.aft, S.aft + 0.5, -0.36, 0.36]);
+      }
 
       [1, -1].forEach(function (sign) {
         // the cabins, run by run: the wall before them with its doors, and the walls between
@@ -273,6 +276,7 @@
         }
 
         // the bread bins right aft, as high as a man's chest
+        if (!G.bins) return;
         var B = G.bins, top = lo(B[0]) + BIN_M, xs = B[0];
         while (xs > S.aft && S.lined(xs - 0.05, lo(xs) + 0.05) > B[2]) xs -= 0.05; // as far aft as her side leaves them room
         var along = P.add([xs, sign * B[2]], [B[1], sign * B[2]], { top: top }), athwart = P.add([B[1], sign * B[2]], [B[1], sign * S.lined(B[1], lo(B[1]) + 0.5)], { top: top });
@@ -293,13 +297,17 @@
       var cut = 0.18, corners = [[S.wall, -T[1]], [T[0] + cut, -T[1]], [T[0], -T[1] + cut], [T[0], T[1] - cut], [T[0] + cut, T[1]], [S.wall, T[1]]];
       for (var q = 1; q < corners.length; q++) standing(faces, P.add(corners[q - 1], corners[q]), lo, hi, "panel", WHAT.pantry);
 
-      // the hatch to the fish room, a grating over it, and the ladder up from beside it to the gun
-      // deck through the ladderway, with that deck's own deck over seen through it
-      var zh = lo(H[0]), ring = 0.1, Z = [zh, zh + 0.14];
-      [[[H[0] - ring, H[1] + ring], [-H[2] - ring, -H[2]]], [[H[0] - ring, H[1] + ring], [H[2], H[2] + ring]], [[H[0] - ring, H[0]], [-H[2], H[2]]], [[H[1], H[1] + ring], [-H[2], H[2]]]].forEach(function (c) { box(faces, c[0], c[1], Z, "beam", WHAT.hatch, "-z"); });
-      sheet(faces, [H[0], H[1]], [-H[2], H[2]], [], function (u, v) { return [u, v, zh + 0.06]; }, [0, 0, 1], "dark", WHAT.hatch);
-      for (x = H[0] + 0.07; x < H[1] - 0.04; x += 0.16) box(faces, [x, x + 0.06], [-H[2], H[2]], [zh + 0.07, zh + 0.11], "beam", WHAT.hatch, "-z-y+y");
-      for (x = -H[2] + 0.07; x < H[2] - 0.04; x += 0.16) box(faces, [H[0], H[1]], [x, x + 0.06], [zh + 0.07, zh + 0.105], "beam", WHAT.hatch, "-z-x+x");
+      // the hatch to the fish room (or the ladderway's, which goes on down), a grating over it, and the
+      // ladder up from beside it to the gun deck through the ladderway, with that deck's own deck over
+      // seen through it; and a second hatch before it, where she has one
+      var zh = lo(H[0]), ring = 0.1;
+      [H].concat(G.fore_hatch ? [G.fore_hatch] : []).forEach(function (H) {
+        var zh = lo(H[0]), Z = [zh, zh + 0.14];
+        [[[H[0] - ring, H[1] + ring], [-H[2] - ring, -H[2]]], [[H[0] - ring, H[1] + ring], [H[2], H[2] + ring]], [[H[0] - ring, H[0]], [-H[2], H[2]]], [[H[1], H[1] + ring], [-H[2], H[2]]]].forEach(function (c) { box(faces, c[0], c[1], Z, "beam", WHAT.hatch, "-z"); });
+        sheet(faces, [H[0], H[1]], [-H[2], H[2]], [], function (u, v) { return [u, v, zh + 0.06]; }, [0, 0, 1], "dark", WHAT.hatch);
+        for (var x = H[0] + 0.07; x < H[1] - 0.04; x += 0.16) box(faces, [x, x + 0.06], [-H[2], H[2]], [zh + 0.07, zh + 0.11], "beam", WHAT.hatch, "-z-y+y");
+        for (x = -H[2] + 0.07; x < H[2] - 0.04; x += 0.16) box(faces, [H[0], H[1]], [x, x + 0.06], [zh + 0.07, zh + 0.105], "beam", WHAT.hatch, "-z-x+x");
+      });
       var h0 = hi(H[0]), h1 = h0 + M.PLANK_M + 0.14, over = { x: [H[0] - 0.9, H[1] + 0.9], y: [-1.5, 1.5], z: h0 + 1.95 };
       [[[H[0], H[1]], [-H[2] - 0.05, -H[2]], "-y"], [[H[0], H[1]], [H[2], H[2] + 0.05], "+y"], [[H[0] - 0.05, H[0]], [-H[2], H[2]], "-x"], [[H[1], H[1] + 0.05], [-H[2], H[2]], "+x"]].forEach(function (c) { box(faces, c[0], c[1], [h0 - M.BEAM_DEEP_M, h1], "beam", WHAT.hatch, c[2]); });
       sheet(faces, over.x, over.y, [], function (u, v) { return [u, v, over.z]; }, [0, 0, -1], "deckhead", "the deck over the gun deck", 0.6);
@@ -322,7 +330,7 @@
 
       // the mizzen, stepped on this deck, and the tiller that sweeps under the beams abaft it, with
       // the sweep it runs on and the ropes that lead from it to her sides and so up to the wheel
-      var end = G.tiller[0];
+      var end = G.tiller ? G.tiller[0] : -Infinity; // none: nothing for him to stoop under
       if (S.mast) {
         var mx = S.mast.x(1), r0 = S.mast.r;
         M.round(faces, S.mast.x, 0, r0, lo(mx), hi(mx) + 0.02, "timber", WHAT.mizzen);
@@ -330,26 +338,28 @@
         stands.push([mx - 0.7, mx + 0.7, -0.3, 0.3]);
         end = Math.min(end, S.mast.x(1.5) - r0 - 0.35);
       }
-      var tz0 = function (tx) { return S.head(tx) + M.PLANK_M - TILLER_UNDER_M; }, from = S.aft + 0.4;
-      [[1, 0, "+y"], [-1, 0, "-y"], [0, 1, "+z"], [0, -1, "-z"]].forEach(function (e) {
-        sheet(faces, [from, end], [-1, 1], [], function (tx, v) {
-          var t = lerp(TILLER_M[0], TILLER_M[1], (tx - from) / (end - from));
-          return e[0] ? [tx, e[0] * t, tz0(tx) + v * t] : [tx, v * t, tz0(tx) + e[1] * t];
-        }, [0, e[0], e[1]], "wood", WHAT.tiller, 0.6);
-      });
-      faces.push({ pts: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) { return [end, c[0] * TILLER_M[1], tz0(end) + c[1] * TILLER_M[1]]; }), n: [1, 0, 0], cls: "iron", what: WHAT.tiller });
-      var pin = hull.cabin_m ? hull.cabin_m.rudder_head[0] : S.aft - 1.4, R = end - 0.18 - pin, most = Math.asin(Math.min(0.9, (G.cabins_aft[2] - 0.15) / R)), parts = 10;
-      for (k = 0; k < parts; k++) {
-        var w0 = lerp(-most, most, k / parts), w1 = lerp(-most, most, (k + 1) / parts), wm = (w0 + w1) / 2;
-        var arc = function (w, rr) { return [pin + rr * Math.cos(w), rr * Math.sin(w)]; };
-        [[R + 0.05, 1], [R - 0.05, -1]].forEach(function (e) {
-          var A = arc(w0, e[0]), B9 = arc(w1, e[0]), za = tz0(A[0]) + 0.1;
-          faces.push({ pts: [[A[0], A[1], za], [B9[0], B9[1], za], [B9[0], B9[1], za + 0.1], [A[0], A[1], za + 0.1]], n: [Math.cos(wm) * e[1], Math.sin(wm) * e[1], 0], cls: "beam", what: WHAT.sweep });
+      if (G.tiller) {
+        var tz0 = function (tx) { return S.head(tx) + M.PLANK_M - TILLER_UNDER_M; }, from = S.aft + 0.4;
+        [[1, 0, "+y"], [-1, 0, "-y"], [0, 1, "+z"], [0, -1, "-z"]].forEach(function (e) {
+          sheet(faces, [from, end], [-1, 1], [], function (tx, v) {
+            var t = lerp(TILLER_M[0], TILLER_M[1], (tx - from) / (end - from));
+            return e[0] ? [tx, e[0] * t, tz0(tx) + v * t] : [tx, v * t, tz0(tx) + e[1] * t];
+          }, [0, e[0], e[1]], "wood", WHAT.tiller, 0.6);
         });
-        var C = [arc(w0, R - 0.05), arc(w1, R - 0.05), arc(w1, R + 0.05), arc(w0, R + 0.05)];
-        faces.push({ pts: C.map(function (c) { return [c[0], c[1], tz0(c[0]) + 0.1]; }), n: [0, 0, -1], cls: "beam", what: WHAT.sweep });
-        var D0 = arc(w0, R + 0.08), D1 = arc(w1, R + 0.08), zr = tz0(D0[0]) + 0.05;
-        faces.push({ pts: [[D0[0], D0[1], zr], [D1[0], D1[1], zr], [D1[0], D1[1], zr + 0.035], [D0[0], D0[1], zr + 0.035]], n: [Math.cos(wm), Math.sin(wm), 0], cls: "cord", what: WHAT.rope });
+        faces.push({ pts: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) { return [end, c[0] * TILLER_M[1], tz0(end) + c[1] * TILLER_M[1]]; }), n: [1, 0, 0], cls: "iron", what: WHAT.tiller });
+        var pin = hull.cabin_m && hull.cabin_m.rudder_head ? hull.cabin_m.rudder_head[0] : S.aft - 1.4, R = end - 0.18 - pin, most = Math.asin(Math.min(0.9, (G.cabins_aft[2] - 0.15) / R)), parts = 10;
+        for (k = 0; k < parts; k++) {
+          var w0 = lerp(-most, most, k / parts), w1 = lerp(-most, most, (k + 1) / parts), wm = (w0 + w1) / 2;
+          var arc = function (w, rr) { return [pin + rr * Math.cos(w), rr * Math.sin(w)]; };
+          [[R + 0.05, 1], [R - 0.05, -1]].forEach(function (e) {
+            var A = arc(w0, e[0]), B9 = arc(w1, e[0]), za = tz0(A[0]) + 0.1;
+            faces.push({ pts: [[A[0], A[1], za], [B9[0], B9[1], za], [B9[0], B9[1], za + 0.1], [A[0], A[1], za + 0.1]], n: [Math.cos(wm) * e[1], Math.sin(wm) * e[1], 0], cls: "beam", what: WHAT.sweep });
+          });
+          var C = [arc(w0, R - 0.05), arc(w1, R - 0.05), arc(w1, R + 0.05), arc(w0, R + 0.05)];
+          faces.push({ pts: C.map(function (c) { return [c[0], c[1], tz0(c[0]) + 0.1]; }), n: [0, 0, -1], cls: "beam", what: WHAT.sweep });
+          var D0 = arc(w0, R + 0.08), D1 = arc(w1, R + 0.08), zr = tz0(D0[0]) + 0.05;
+          faces.push({ pts: [[D0[0], D0[1], zr], [D1[0], D1[1], zr], [D1[0], D1[1], zr + 0.035], [D0[0], D0[1], zr + 0.035]], n: [Math.cos(wm), Math.sin(wm), 0], cls: "cord", what: WHAT.rope });
+        }
       }
 
       // the officers' table between the mast and the hatch, their chairs (none at its fore end, which is the way across), and the chart and the log
@@ -361,7 +371,9 @@
       [[0.25, 0.7], [0.6, 0.35]].forEach(function (l) { faces.push({ pts: [[tm + 0.5, lerp(-0.34, 0.1, l[0]), tt + 0.003], [tm + 1.1, lerp(-0.26, 0.18, l[1]), tt + 0.003], [tm + 1.1, lerp(-0.26, 0.18, l[1]) + 0.014, tt + 0.003], [tm + 0.5, lerp(-0.34, 0.1, l[0]) + 0.014, tt + 0.003]], n: [0, 0, 1], cls: "ink", what: "the gunroom's chart" }); });
       box(faces, [tm - 0.75, tm - 0.5], [-0.3, 0.06], [tt, tt + 0.05], "leather", "the gunroom's log book", "-z");
 
-      var lamps = [put.lantern(tm - 0.25, 0, 0.4), put.lantern(G.cabins_aft[0] - 1.15, 1.35, 0.42)];
+      var lamps = [put.lantern(tm - 0.25, 0, 0.4), G.bins ? put.lantern(G.cabins_aft[0] - 1.15, 1.35, 0.42) : put.lantern(S.aft + 0.9, 0, 0.42)];
+      // and one beside the pantry, where the room runs on before the ladder
+      if (S.wall - H[1] > 3) lamps.push(put.lantern(S.wall - 1.7, (G.pantry[1] + inner(G.cabins_fore, S.wall - 1.7)) / 2, 0.42));
       M.reckon(faces, {
         // the day comes down the ladderway alone, and that from under the quarterdeck (judgement)
         sources: [-0.35, 0.35].map(function (v) { return { at: [(H[0] + H[1]) / 2, v, h0 + 0.05], n: [0, 0, -1], area: (H[1] - H[0]) * H[2] * 0.9 }; }),
@@ -401,13 +413,14 @@
         var run = p && runs.filter(function (q) { return p[0] > q[0] && p[0] < q[1] && Math.abs(p[1]) > inner(q, p[0]); })[0];
         if (!run) return "in her gunroom";
         var n = Math.min(run[4] - 1, Math.floor(((p[0] - run[0]) / (run[1] - run[0])) * run[4])) + (run === runs[1] ? runs[0][4] : 0);
-        return "in " + (BERTHS[p[1] > 0 ? 1 : 0][n] || "an officer's") + " cabin";
+        return "in " + ((G.berths || BERTHS)[p[1] > 0 ? 1 : 0][n] || "an officer's") + " cabin";
       },
       toPane: function () { return null; },
       window: function () { return null; },
     };
   }
-  // whose each cabin is, from aft, larboard and then starboard (ZAZ2563, which names them)
+  // whose each cabin is, from aft, larboard and then starboard, where her file says nothing of it: the
+  // frigate's (ZAZ2563, which names them)
   var BERTHS = [["the purser's", "her third lieutenant's", "the master's", "her lieutenant of marines'"], ["the surgeon's", "her first lieutenant's", "her second lieutenant's", "her captain of marines'"]];
 
   /** Whether a table stands in the way from `a` to `b`. */
@@ -449,7 +462,7 @@
       }));
     }, []);
     var key = (cleared ? "cleared" : "") + ports.map(function (p) { return p.open ? 1 : 0; }).join("");
-    var bow = bowspritOf(skeleton, hull.beam_m), B = G.sick_berth, V = G.stove, kept = null;
+    var bow = bowspritOf(skeleton), B = G.sick_berth, V = G.stove, kept = null, cotsAbaft = false;
     var guns = ports.map(function (p) { var m = (p.rect[0] + p.rect[1]) / 2, y = side(m, p.rect[2]); return p.sign > 0 ? [m - 0.45, m + 0.45, y - 3.0, y] : [m - 0.45, m + 0.45, -y, -y + 3.0]; });
 
     function made() {
@@ -608,11 +621,15 @@
         if (walled) return wards(end);
         var room = ports.filter(function (p) { return p.sign > 0 && p.rect[1] > B[0]; }).map(function (p) { return (p.rect[0] + p.rect[1]) / 2 + 0.62; });
         var c0 = room.length ? Math.max.apply(null, room) : B[1];
-        var long = Math.min(1.8, end - c0 - 0.1), cx = c0 + 0.08 + long / 2, wide = S.lined(cx + long / 2, lo(cx) + 0.8) - B[3] - 0.25, many = Math.max(1, Math.min(3, Math.floor(wide / 0.78)));
-        for (var i = 0; i < many; i++) put.cot([cx, B[3] + 0.3 + (wide / many) * (i + 0.5)], long, 0.31, "blanket_grey");
-        var gap = between(1, B[0]), tx = (Math.max(gap[0], B[0] + 0.1) + gap[1]) / 2, ty = S.lined(tx, lo(tx) + 0.8);
-        put.table([tx, ty - 0.55], [Math.min(0.7, gap[1] - B[0] - 0.25), 0.95], 0.74, "boards");
-        put.solid([tx - 0.26, tx + 0.26], [ty - 0.85, ty - 0.45], [0.74, 1.0], "wood", WHAT.medicine);
+        // forward of the last gun there, or where that leaves no man's length, abaft it
+        var before = end - c0 - 0.1 > 1.5 || !room.length, c1 = before ? end : c0 - 1.24, y9 = before ? B[3] + 0.3 : B[2] + 0.82;
+        cotsAbaft = !before;
+        if (!before) c0 = B[0];
+        var long = Math.min(1.8, c1 - c0 - 0.1), cx = c0 + 0.08 + long / 2, wide = S.lined(cx + long / 2, lo(cx) + 0.8) - y9 + 0.05, many = Math.max(1, Math.min(3, Math.floor(wide / 0.78)));
+        for (var i = 0; i < many; i++) put.cot([cx, y9 + (wide / many) * (i + 0.5)], long, 0.31, "blanket_grey");
+        var gap = before ? between(1, B[0]) : [c1 + 1.24, end], t0 = before ? Math.max(gap[0], B[0] + 0.1) : gap[0], tx = (t0 + gap[1]) / 2, ty = S.lined(tx, lo(tx) + 0.8);
+        put.table([tx, ty - 0.55], [Math.min(0.7, before ? gap[1] - B[0] - 0.25 : gap[1] - gap[0] - 0.06), 0.95], 0.74, "boards");
+        put.solid([tx - 0.26, tx + 0.26].map(function (x) { return Math.min(Math.max(x, t0 + 0.05), gap[1] - 0.05); }), [ty - 0.85, ty - 0.45], [0.74, 1.0], "wood", WHAT.medicine);
         lamps.push(put.lantern(end - 0.3, B[3] + 0.4, 0.4));
       }
       /** The sick berth of a ship of the line, as long as her bows and with guns in it: cots athwart
@@ -719,10 +736,13 @@
         return !(e[0] > S.aft + 0.5 && e[0] < S.fore + 1 && e[2] > S.head(e[0]) && Math.abs(e[1]) < side(e[0], e[2]) - 0.3);
       },
       start: function (place) {
-        var sickly = place === "sick berth", x = sickly ? B[1] + 0.5 : V[1] + 1.58, y = sickly ? B[3] + 0.5 : -1.75;
-        if (sickly && walled) { x = B[0] + 0.45; y = B[2] + 0.36; } // by its after end, inboard of the gun there, with the length of it before him
+        var sickly = place === "sick berth", x = sickly ? B[1] + 0.5 : V[1] + 1.58, y = sickly ? B[3] + 0.5 : -1.75, turn = sickly ? 16 : 152;
+        // in a ship of the line's by its after end, inboard of the gun there, with the length of it before him
+        if (sickly && walled) { x = B[0] + 0.45; y = B[2] + 0.36; }
+        // where the cots hang abaft the gun, at its other end, looking aft to them
+        if (sickly && !walled && made() && cotsAbaft) { x = G.manger[0] - 0.55; turn = 122; }
         var p = may(x, y) ? [x, y] : stepped(function () { return true; }, [x, y], 0, 0);
-        return { at: onDeck(S, p[0], p[1], eyeAt(p[0])), turn: (sickly ? 16 : 152) * RAD, rise: -13 * RAD };
+        return { at: onDeck(S, p[0], p[1], eyeAt(p[0])), turn: turn * RAD, rise: -13 * RAD };
       },
       walk: function (from, dx, dy) { var p = stepped(may, from, dx, dy); return onDeck(S, p[0], p[1], eyeAt(p[0])); },
       named: function (p) { return p && berthed(p[0], p[1]) ? "in her sick berth" : "in her galley"; },
@@ -773,11 +793,11 @@
   }
 
   /** The bowsprit's own line, carried in from where she draws it: {z (by x), up, r}; null for none. */
-  function bowspritOf(skeleton, beam) {
+  function bowspritOf(skeleton) {
     var f = skeleton.figures.filter(function (q) { return q.kind === "spar" && q.cls === "bowsprit" && q.pts; })[0];
     if (!f) return null;
     var p = f.pts, a = p[0][0] < p[1][0] ? p[0] : p[1], b = a === p[0] ? p[1] : p[0], up = (b[2] - a[2]) / (b[0] - a[0] || 1);
-    return { up: up, r: Math.round(beam * BOWSPRIT_OF_BEAM * 100) / 100, z: function (x) { return a[2] + up * (x - a[0]); } };
+    return { up: up, r: 0.29, z: function (x) { return a[2] + up * (x - a[0]); } };
   }
 
   // -- every space of hers --------------------------------------------------------------------

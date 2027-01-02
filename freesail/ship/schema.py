@@ -652,7 +652,7 @@ class HullSpec:
     # and in the same way her gunroom on her lower deck, with its officers' cabins (`GUNROOM_KEYS`),
     # and what stands on her upper deck under the forecastle, her galley and her sick berth
     # (`GALLEY_KEYS`). Drawn only.
-    gunroom_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
+    gunroom_m: tuple[tuple[str, tuple[Any, ...]], ...] | None = None
     galley_m: tuple[tuple[str, tuple[float, ...]], ...] | None = None
 
     def __getstate__(self) -> dict[str, Any]:
@@ -685,7 +685,9 @@ class ChannelSpec:
     """A lower mast's channel (package 135, the frigate's trial): the plank on her side to which
     its shrouds and its topmast's backstays are set up, and how many of each a side. `aft_m` and
     `fore_m` are its ends' x, `height_m` its height above the deck; the ropes' sizes are their
-    girths in inches and the deadeye's its breadth, as the trade names them. Drawn only."""
+    girths in inches and the deadeye's its breadth, as the trade names them. `at_m`, where her own
+    draught shows it, is each deadeye's x, from aft; a file that says nothing has them shared along
+    the channel, clear of the ports under it. Drawn only."""
 
     aft_m: float
     fore_m: float
@@ -696,6 +698,15 @@ class ChannelSpec:
     topmast_shroud_in: float
     backstay_in: float
     deadeye_in: float
+    at_m: tuple[float, ...] | None = None
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Its state for the checkpoint, `at_m` only where the file gives it, so that a channel
+        without it is pickled as before."""
+        state = dict(self.__dict__)
+        if state.get("at_m") is None:
+            state.pop("at_m", None)
+        return state
 
 
 @dataclass
@@ -2119,7 +2130,13 @@ GUNROOM_KEYS: dict[str, tuple[str, ...]] = {
     "pantry": ("x", "y"),
     # the tiller, which sweeps under the deck over: how far forward of the rudder it reaches
     "tiller": ("x",),
+    # a second hatch before the ladderway's, flat in the deck: its ends, and its half breadth
+    "fore_hatch": ("x aft", "x fore", "y"),
 }
+# What of these a file leaves out where she has none: a razee's bread room is abaft the gunroom's
+# after wall, and her tiller on the deck over. It may say besides whose each cabin is (`berths`),
+# from aft, by the side.
+GUNROOM_MAY_LACK = ("bins", "tiller", "fore_hatch")
 # What a hull's `galley_m` gives of her upper deck under the forecastle.
 GALLEY_KEYS: dict[str, tuple[str, ...]] = {
     # the stove: its ends, its half breadth, its height over the deck; and its funnel's middle
@@ -2161,17 +2178,17 @@ def _room(
     name: str,
     keys: dict[str, tuple[str, ...]],
     needs: str = "",
-    without: tuple[str, ...] = (),
+    may_lack: tuple[str, ...] = (),
 ) -> dict[str, list] | None:
     """The hull's `name`, each of `keys` with its figures as the file has them, for a hull with what
-    it `needs`; she may be `without` some of them. None where the file says nothing."""
+    it `needs`, but for what of them it `may_lack`; None where the file says nothing."""
     raw = h.get(name)
     if raw is None:
         return None
-    good = isinstance(raw, dict) and set(raw) <= set(keys) and (not needs or h.get(needs))
+    if isinstance(raw, dict):
+        keys = {k: words for k, words in keys.items() if k in raw or k not in may_lack}
+    good = isinstance(raw, dict) and set(raw) == set(keys) and (not needs or h.get(needs))
     for key, words in keys.items():
-        if good and key in without and key not in raw:
-            continue
         at = raw.get(key) if good else None
         good = (
             isinstance(at, list)
@@ -2181,7 +2198,7 @@ def _room(
         if not good:
             each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in keys.items())
             besides = f", with her {needs}," if needs else ""
-            least = f" (she may be without {', '.join(without)})" if without else ""
+            least = f" (she may be without {', '.join(may_lack)})" if may_lack else ""
             raise ShipFileError(
                 f"{source}: the hull's {name} is {raw!r}; give{besides} each of {{{each}}}, in "
                 f"metres{least}."
@@ -2208,19 +2225,40 @@ def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | 
     return _figures(raw, CABIN_KEYS)
 
 
-def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
-    """The hull's `gunroom_m`: each of `GUNROOM_KEYS` with its figures, on a lower deck of hers."""
-    raw = _room(h, source, "gunroom_m", GUNROOM_KEYS)
+_BERTHS_BY = ("larboard", "starboard")
+
+
+def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[Any, ...]], ...] | None:
+    """The hull's `gunroom_m`: each of `GUNROOM_KEYS` with its figures, on a lower deck of hers, and
+    whose each cabin is where the file says so."""
+    given, berths = h.get("gunroom_m"), None
+    if isinstance(given, dict) and "berths" in given:
+        berths = given["berths"]
+        h = {**h, "gunroom_m": {k: v for k, v in given.items() if k != "berths"}}
+    raw = _room(h, source, "gunroom_m", GUNROOM_KEYS, may_lack=GUNROOM_MAY_LACK)
     if raw is None:
         return None
     _on_her(h, source, "gunroom_m", ("lower", "upper"))
-    along = [raw["bins"][0], raw["bins"][1], *raw["cabins_aft"][:2], *raw["cabins_fore"][:2]]
+    along = [*raw.get("bins", ())[:2], *raw["cabins_aft"][:2], *raw["cabins_fore"][:2]]
     if along != sorted(along) or not raw["cabins_fore"][1] <= raw["wall"][0]:
         raise ShipFileError(
             f"{source}: her gunroom (gunroom_m) is, from aft, her bread bins, the after cabins, "
             f"the fore ones and its wall; these run {along!r} to {raw['wall'][0]!r}."
         )
-    return _figures(raw, GUNROOM_KEYS)
+    figures = _figures(raw, GUNROOM_KEYS)
+    if berths is None:
+        return figures
+    many = raw["cabins_aft"][4] + raw["cabins_fore"][4]
+    sides = [berths.get(side) if isinstance(berths, dict) else None for side in _BERTHS_BY]
+    if not all(
+        isinstance(names, list) and len(names) == many and all(isinstance(n, str) for n in names)
+        for names in sides
+    ):
+        raise ShipFileError(
+            f"{source}: her gunroom's berths are {berths!r}; give whose each cabin is, from aft, "
+            f"for {' and '.join(_BERTHS_BY)}, {many:g} a side."
+        )
+    return (*figures, ("berths", tuple(tuple(names) for names in sides)))
 
 
 def _galley(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
@@ -2228,7 +2266,7 @@ def _galley(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] |
     and of `GALLEY_BESIDES` what she has."""
     keys = {**GALLEY_KEYS, **GALLEY_BESIDES}
     may = (*GALLEY_ELSEWHERE, *GALLEY_BESIDES)
-    raw = _room(h, source, "galley_m", keys, without=may)
+    raw = _room(h, source, "galley_m", keys, may_lack=may)
     if raw is None:
         return None
     _on_her(h, source, "galley_m", ("upper", "forecastle"))
@@ -2867,6 +2905,18 @@ def _check_channel(s: SparSpec, src: str) -> None:
     for key in ("shroud_in", "topmast_shroud_in", "backstay_in", "deadeye_in"):
         if not getattr(c, key) > 0.0:
             raise ShipFileError(f"{src}: spar '{s.id}' has a channel whose {key} is nothing.")
+    at = c.at_m
+    if at is not None and not (
+        len(at) == c.shrouds + c.backstays
+        and list(at) == sorted(set(at))
+        and c.aft_m <= at[0]
+        and at[-1] <= c.fore_m
+    ):
+        raise ShipFileError(
+            f"{src}: spar '{s.id}' has a channel whose deadeyes stand at {list(at)!r} (at_m); give "
+            f"each of its {c.shrouds + c.backstays}, aft to forward, within the channel "
+            f"({c.aft_m:g} to {c.fore_m:g})."
+        )
 
 
 def _check_lookout(spec: ShipSpec, src: str) -> None:
@@ -2913,16 +2963,16 @@ def _top(s: dict, where: str, source: str) -> TopSpec | None:
     return TopSpec(float(height), float(breadth), float(length))
 
 
-CHANNEL_KEYS = tuple(f.name for f in fields(ChannelSpec))
+CHANNEL_KEYS = tuple(f.name for f in fields(ChannelSpec) if f.name != "at_m")
 
 
 def _channel(s: dict, where: str, source: str) -> ChannelSpec | None:
-    """A lower mast's channel (package 135), if the file gives one: its keys and no other;
-    `validate` holds it to the mast."""
+    """A lower mast's channel (package 135), if the file gives one: its keys and no other, and its
+    deadeyes' places (`at_m`) where it has them; `validate` holds it to the mast."""
     value = s.get("channel")
     if value is None:
         return None
-    if not isinstance(value, dict) or set(value) != set(CHANNEL_KEYS):
+    if not isinstance(value, dict) or set(value) - {"at_m"} != set(CHANNEL_KEYS):
         raise ShipFileError(
             f"{source}: {where} has channel = {value!r}; give its {', '.join(CHANNEL_KEYS)}, or "
             "leave it out."
@@ -2934,7 +2984,14 @@ def _channel(s: dict, where: str, source: str) -> ChannelSpec | None:
                 f"{source}: {where}'s channel has {key} = {value[key]!r}; use a whole number."
             )
         got[key] = int(got[key])
-    return ChannelSpec(**got)
+    at = value.get("at_m")
+    if at is not None:
+        if not isinstance(at, list):
+            raise ShipFileError(
+                f"{source}: {where}'s channel has at_m = {at!r}; give each deadeye's x."
+            )
+        at = tuple(_num({"at_m": x}, "at_m", f"{where}'s channel", source) for x in at)
+    return ChannelSpec(**got, at_m=at)
 
 
 def _parse_sail(s: Any, i: int, source: str) -> SailSpec:

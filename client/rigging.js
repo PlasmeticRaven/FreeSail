@@ -52,6 +52,7 @@
   // top, and moulded to the same depth"); the half breadth of a stay's heart, and how far up the stay
   // its collar holds it (judgement)
   var TIMBER_M = 3 * INCH, HEART_M = 0.17, COLLAR_M = 0.75;
+  var SHORT_CHAIN_M = 0.5;
   var CHANNEL_THICK_M = 0.1, CHANNEL_LEAST_M = 0.55, CLEAR_OF_RAIL_M = 0.12;
 
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -162,10 +163,12 @@
     return out;
   }
 
-  /** Her deadeyes' places along a channel, from its fore end aft, kept clear of her ports: a chain
-   *  that would cross a port is moved to its nearer edge. `slope(x, i)`: how the i-th leads there.
+  /** Her deadeyes' places along a channel, from its fore end aft: where her draught has them, and her
+   *  file says so (`at_m`); else shared along it and kept clear of her ports: a chain that would cross
+   *  a port is moved to its nearer edge. `slope(x, i)`: how the i-th leads there.
    *  `between`: her chains end between her tiers of ports, and none is left across a port's corner. */
   function deadeyesAt(row, n, ports, size, slope, r, between) {
+    if (row.at_m) return row.at_m.slice().sort(function (p, q) { return q - p; });
     var out = [], gap = (row.x_m[1] - row.x_m[0] - 0.3) / (n - 1), i, pass;
     /** `x` moved to the nearer edge of a port its chain would cross, by `room` beyond it: where at
      *  one of the heights given (shares of the port's own) it is nearer that edge than `near`. */
@@ -240,11 +243,11 @@
     return Object.assign({}, sk, { figures: figures, standing: laid.standing });
   }
 
-  /** The wale her chains are bolted to: the channel wale, in a ship with one under this channel
-   *  (a two-decker's, between her tiers of ports), or else the main wale. */
+  /** The wale her chains are bolted to: the channel wale, in a ship whose channel stands well over one
+   *  (a two-decker's, between her tiers of ports; the razee's mizen's: ZAZ2371); or the main wale. */
   function waleUnder(profile, row) {
     var upper = profile.channel_wales_m, mid = (row.x_m[0] + row.x_m[1]) / 2;
-    return upper && upper.length && along(upper, mid, 2) < row.z_m - 0.5 ? upper : profile.wales_m;
+    return upper && upper.length && row.z_m - along(upper, mid, 2) > SHORT_CHAIN_M ? upper : profile.wales_m;
   }
 
   function oneMast(graph, sk, spec, w, moved, sideAt, railAt) {
@@ -262,8 +265,9 @@
     var tm = st.topmast, rTm = tm ? (tm.b[2] - zTop) * MAST_RADIUS : 0.5 * rLow;
     // the lower mast abaft the topmast's heel, which stands before its head, both through the cap
     var back = [-(rHead + 1.1 * rTm), 0, 0];
-    // her channel lies to the mast as it is drawn
-    var ch = spec.channel, row = Object.assign({}, ch, { x_m: [ch.aft_m + back[0], ch.fore_m + back[0]], z_m: deck + ch.height_m, deadeye_m: ch.deadeye_in * INCH });
+    // her channel lies to the mast as it is drawn; but one whose deadeyes her draught places lies to her
+    // side, as they do between her ports
+    var ch = spec.channel, aft = ch.at_m ? 0 : back[0], row = Object.assign({}, ch, { x_m: [ch.aft_m + aft, ch.fore_m + aft], z_m: deck + ch.height_m, deadeye_m: ch.deadeye_in * INCH });
     moved[name + ".mast"] = function (pts) { return pts.map(function (p) { return add(p, back); }); };
     function axis(z) { return add(atZ(low.a, low.b, z), back); }
     function topmastAt(z) { return tm ? atZ(tm.a, tm.b, z) : atZ(low.a, low.b, z); }
@@ -316,7 +320,7 @@
         var run = led(w, start, head, yards, s, girth(isShroud ? row.shroud_in : row.backstay_in));
         (isShroud ? shrouds : backs).push(run);
         head = run[1];
-        // the chain, in the shroud's own line, to its bolt at the upper edge of her wale
+        // the chain, in the shroud's own line, to its bolt at the upper edge of the wale
         var d = unit(sub(head, foot)), zb = wale ? along(wale, x, 2) + 0.06 : row.z_m - 1.5;
         var bx = foot[0] - (d[0] / d[2]) * (foot[2] - zb), bolt = [bx, s * (sideAt(bx, zb) + 0.04), zb];
         w.rope(foot, bolt, 0.022, "iron");
