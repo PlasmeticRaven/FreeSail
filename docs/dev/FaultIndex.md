@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 116 | 91 | 49 | 37 | 142 |  | 435 |
+| OPEN | 114 | 91 | 49 | 37 | 142 |  | 433 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 85 | 2 | 2 | 2 | 5 | 100 | 196 |
+| MENDED | 87 | 2 | 2 | 2 | 5 | 100 | 198 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -716,9 +716,9 @@
 | 677 | a pilot who boards after the captain has laid his last leg is not given the conn: he stands idle, and she anchors outside or is taken back | OPEN | the chart session (with 566's way in; after the join of the three) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 678 | the frigate's spanker's foot is drawn down through her quarterdeck into the coach below (the view's drawing) | OPEN | the ships' line | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 679 | `pipe down` with a mark engaged sends the hands from quarters and leaves the guns to fire as they bear | MENDED: cd3b7468, merged (the twenty-third merge, f34c8b61) | the ships' line (after `disengage`) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 680 | once cleared for action a ship is cleared for ever: nothing takes `cleared` away (read in the code, not played) | OPEN | the ships' line (after 679) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 680 | once cleared for action a ship is cleared for ever: nothing takes `cleared` away (read in the code, not played) | MENDED: 46adb255, merged (the thirtieth merge, 23c2603a5) | the ships' line (after 679) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 681 | a ship within four cables is said to be within hail, with her course and colours, whatever hides her (a fog) | OPEN | package 154 (after its successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | OPEN | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | MENDED: 46adb255, merged (the thirtieth merge, 23c2603a5) | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 683 | the pilot puts a ship on the Mingan in the Goulet on the first of the ebb, from a start near a pinned test's | OPEN | the chart session (with the captains' navigation) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 684 | with the captain away from his ship the director's seat orders are refused in untrue words (no seats granted; an officer of the watch of the launch) | MENDED: 80f95b0a, merged (the twenty-second merge, ae4f154a) | package 152 (after 667's successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 685 | a consort keeping station on a ship at anchor behind land steers for her across the land (22 of 39 starts ashore) | OPEN | package 134 (after its second bundle) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
