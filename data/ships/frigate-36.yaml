@@ -3388,3 +3388,10 @@ boats:
   crew: 7
   tons: 0.2
   file: data/ships/boat-jolly-boat-20.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Row ports 'cut through the sides of frigates, sloops, and small vessels, one between each port in midships' (Steel 1805); ten of the twelve spaces between her thirteen ports a side (JUDGEMENT). None is noted on her class's sheets, and a great frigate seldom rowed (Willaumez 1831, AVIRON), so she has them only when they are asked for. No fit ships them: '<fit>, with sweeps' does.
+sweeps:
+  number: 20
+  men_each: 4
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

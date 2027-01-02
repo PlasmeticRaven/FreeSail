@@ -36,6 +36,7 @@ from freesail.ship.loader import load_ship
 from freesail.ship.profile import half_breadth_at_sill, interp, rail_at, sill_at
 from freesail.ship.schema import DRAWN_WITHIN
 from tests.test_boat_files import boats_files_taken_out
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -570,6 +571,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(spec):
     for sid in ITEM_37:
         spars_new[sid]["rating_kn"] = spars_old[sid]["rating_kn"]
     assert boats_files_taken_out(old, new) == ["barge", "pinnace", "second_cutter", "jolly_boat"]
+    # Package 90, step A7, old beside new: twenty sweeps she may ship and by her fit does not
+    assert sweeps_taken_out(new) == (20, {})
     assert without_the_drawing(new) == without_the_drawing(old)
 
 

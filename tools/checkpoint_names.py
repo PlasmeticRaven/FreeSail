@@ -21,7 +21,8 @@ frigate grappled and her deck boarded, the fight on, carried fault 142); and the
 orders (`orders_world`: the well sounded, cleared for action, hove to and filled away,
 the colours struck, carried fault 142's guard); and a lateen ship kept full and by
 (`lateens_world`: her sheets hauled in for the helm, package 90, X-9), and one taken
-aback on a course and told so (`astern_world`, carried fault 188). The list is
+aback on a course and told so (`astern_world`, carried fault 188); and a ship pulled
+under her own sweeps in a calm (`sweeps_world`, package 90, A7). The list is
 written from a long census (`LIST_RUN_S`, two hours of each scenario, where the
 fishermen's gear is out and the people's needs have come due) and the kin of every class
 it meets (`kin`); truth 7-606 (`tests/test_known_truths.py`) takes the short one
@@ -174,7 +175,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
     out += [("world", i) for i in range(len(WORLDS))]
     out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
-    out += [("lateens",), ("astern",), ("book",), ("spars",)]
+    out += [("lateens",), ("astern",), ("book",), ("spars",), ("sweeps",)]
     return out
 
 
@@ -515,6 +516,24 @@ def astern_world():
     return world
 
 
+def sweeps_world():
+    """The brig in a flat calm with her own sweeps got out and pulled (package 90, A7): the
+    sweeps are kept in her `extra` with the men at them, the boats' oars (`Oars`) under a key of
+    the ship's own; ten minutes. Then the men lie on them till she has lost her way, and she is
+    given a course too near the last of the wind, which is kept for her sweeps."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(7, str(ROOT / "data" / "ships" / "brig.yaml"), Scenario(wind_speed_kn=0.0))
+    world.submit("sweep her")
+    world.run(600)
+    world.submit("lie on your sweeps")
+    world.run(1200)
+    world.submit("steer 270")
+    world.run(60)
+    return world
+
+
 def census_of_orders():
     from freesail.core import replay
 
@@ -563,6 +582,7 @@ MADE = {
     "spars": ("the topgallant yards coming down", spars_world),
     "lateens": ("a lateen ship kept full and by", lateens_world),
     "astern": ("a lateen ship taken aback on her course", astern_world),
+    "sweeps": ("a ship under her own sweeps", sweeps_world),
 }
 
 
@@ -631,6 +651,8 @@ HELD: dict[str, str] = {
     ),
     "freesail.evolutions.scripts.LateenChange": "a manoeuvre's script, while the lateens shift",
     "freesail.evolutions.scripts.SetteeChange": "a manoeuvre's script, while the settee is changed",
+    "freesail.evolutions.sweep_scripts.OutSweepsScript": "a ship's sweeps, while they are got out",
+    "freesail.evolutions.sweep_scripts.InSweepsScript": "a ship's sweeps, while they are laid in",
 }
 
 # The game's classes that are in no checkpoint, by name, under the reason. A class goes here
@@ -770,6 +792,7 @@ LEFT_OFF: dict[str, tuple[str, ...]] = {
         "freesail.combat.action._LazyStream",
         "freesail.combat.far.FarShip",
         "freesail.combat.far.Round",
+        "freesail.combat.places.Place",
         "freesail.combat.shot.Ballistics",
         "freesail.core.moon.Moon",
         "freesail.evolutions.expr.Env",

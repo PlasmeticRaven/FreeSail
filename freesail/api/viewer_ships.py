@@ -24,7 +24,8 @@ What is served of each, the nearest first:
   `LINES_M` (the pilot's distance, the lead's nudge 203); her flags once the lookout has made out
   her colours (`COLOURS_MADE_OUT`: a nation not yet made out is in no answer, nudge 365); her
   lights and her night signals as she shows them, with neither their book nor their meaning
-  (the lead's ruling 8: reading a signal is a station's work with its book);
+  (the lead's ruling 8: reading a signal is a station's work with its book); her own sweeps, while
+  they are out, within `LINES_M` too;
 - her length and her roll's period as an eye times it (`ROLL_TIMED_S`) and as she was built
   (`_as_built`: nothing of the water in her), for riding the drawn sea.
 
@@ -187,6 +188,7 @@ SEEN: dict[str, Any] = {
     "dressed": None,
     "lights": None,
     "night_signals": dict.fromkeys(("shown", "since", "breaks_out")),
+    "sweeps": dict.fromkeys(("number", "out", "manned", "stroke")),  # package 90, A7
     # a boat's oars, as an eye has them: how many, out or laid in, and pulling
     "oars": dict.fromkeys(("number", "out", "manned", "stroke")),
 }
@@ -253,6 +255,10 @@ def _awake_snap(world: Any, hull: Any, range_m: float, made_out: int) -> dict[st
     action = queries._action_entries(hull, ship)
     for k in ("guns", "rounds", "damage"):
         out[k] = action[k]
+    # as thin as her lines, and counted as far; laid in, no eye tells that she has any
+    sweeps = queries.sweeps_block(ship) if range_m <= LINES_M else None
+    if sweeps is not None and sweeps["out"]:
+        out["sweeps"] = sweeps
     # her oars are as thin as her lines, and are made out as far
     oars = queries.oars_block(ship) if range_m <= LINES_M else None
     if oars is not None:
@@ -321,6 +327,10 @@ class _Copies:
             out["guns"] = viewer_guns.snapshot_guns(ship.guns.values(), ())
             out["rounds"] = []
             out["damage"] = {"holes": []}
+            sweeps = queries.sweeps_block(ship) if range_m <= LINES_M else None
+            if sweeps is not None and getattr(vessel, "at_sweeps", False):
+                n = sweeps["number"]
+                out["sweeps"] = {**sweeps, "out": True, "manned": n, "stroke": 1.0}
             return _seen(world, ship, out, range_m, made_out)
         finally:
             ship.extra.pop("signals", None)
