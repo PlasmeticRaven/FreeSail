@@ -94,3 +94,17 @@ if M=='prize3':
 if M=='prules':
     for lost in (0,1):
         w,v=struck(lost); t=w.clock.tick; print('## lost',lost,w.world_order('captain: cruise for prizes off the Lizard within 40 miles','t').text[:100]); w.run(3600); print('taken',[e.text[:110] for e in w.log if e.kind=='prize.taken'],w.captain.state); log(w,t,'order.(acc|rej).*|prize|boat',n=150)
+if M=='more':
+    from freesail.evolutions import action_scripts as AS
+    print('-- cleared with way on, the launch lost first'); w=make_world(7,FR,Scenario(start_time=datetime(1805,6,12,10,0),position={'lat_deg':49.5,'lon_deg':-5.5},region='channel-west',ports=['falmouth'],wind_from_deg=270,wind_speed_kn=6,initial_heading_deg=0) if 'initial_heading_deg' in Scenario.__dataclass_fields__ else Scenario(wind_speed_kn=6.0)); w.submit('set topsails'); w.run(900); print(w.readings.words('speed')); q(w,'cut the boat adrift','clear for action'); w.run(1400); print(bs(w),[e.text[:170] for e in w.log if 'the ship is clear' in e.text.lower()]); q(w,'cut the boat adrift'); w.run(5); print(bs(w)); t=w.clock.tick; q(w,'heave to'); w.run(300); q(w,'secure from action'); w.run(1700); print(bs(w),AS.parts_cleared(w.ship)); log(w,t,'step|secured|boat',n=200); q(w,'the boat')
+    print('-- cleared, the barge out, then secured with her there'); w=make_world(7,FR,Scenario(wind_speed_kn=6.0)); w.submit('set topsails'); w.run(900); q(w,'cut the boat adrift','clear for action'); w.run(1400); print(bs(w)); t=w.clock.tick; q(w,'heave to'); w.run(300); q(w,'secure from action'); w.run(1700); print(bs(w),AS.parts_cleared(w.ship)); log(w,t,'step|secured|boat',n=200)
+if M=='tow':
+    w=make_world(7,FR,Scenario(wind_speed_kn=0.5)); w.run(300); q(w,'tow her with the boat'); w.run(900); print(bs(w)); q(w,'cut the boat adrift'); w.run(30); print(bs(w)); q(w,'belay the tow','cast off the tow','the boat'); w.run(1500); print(bs(w)); q(w,'cut the boat adrift'); w.run(5); q(w,'tow her with the launch','tow her with the barge'); w.run(900); print(bs(w)); q(w,'the boat','tow her with the boat')
+if M=='stove': # towed barge stove by a shot; the launch lost
+    w=port(); q(w,'cut the boat adrift','veer the boat astern'); w.run(800); w.ship.extra['boats_stove']=('barge',); w.run(3); print(bs(w)); q(w,'the boat','the boats','send the boat ashore'); w.run(300); print(bs(w))
+    w=port(); w.ship.extra['boats_stove']=('launch',); print('-- launch stove on the booms'); q(w,'the boat','send the boat ashore','veer the boat astern','lay out a kedge'); print(bs(w))
+if M=='swamp':
+    from tests.test_boat_in_a_sea import _falmouth,_sea
+    w,ship=_falmouth(); q(w,'go to the launch'); _sea(w,'very heavy'); w.run((B.LIVES_MIN+1)*60); _sea(w,'moderate'); print(list(ship.ship.extra.get('boats_lost') or {}),ship.dealings.boat.boat_id,w.people.captain.where); q(w,'the boats','the boat','go to the jolly boat','where am i')
+if M=='tow2':
+    w=sail(0.5); q(w,'furl all sail'); w.run(600); q(w,'cut the boat adrift'); w.run(5); q(w,'tow her with the launch','tow her with the boat'); w.run(1200); print(bs(w)); q(w,'the boat','cast off the tow','stop towing','recall the boat'); w.run(900); print(bs(w)); q(w,'the boat'); log(w,2000,'boat|tow',n=150)
