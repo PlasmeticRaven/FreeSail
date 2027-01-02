@@ -1,0 +1,11 @@
+"""A save in the minute between her foundering and her being given up, opened by its checkpoint, played on, saved again, and opened by three roads: is it one game. window.py K DIR launch|other"""
+import sys; A=sys.argv[:]; sys.argv=[A[0],A[1],A[2],'none']; src=open(A[1]+'/boat-alone.py').read().split("def adrift()")[0]; exec(src)
+w,j=scene(alone=True,company=False)
+for k in range(900): w.world_order('aboard: a seam found working',source=knowledge.OWNER_SOURCE)
+say(w,'go to the launch')
+if A[3]=='other': say(w,'come alongside the Juno')
+else: say(w,'give way'); say(w,'steer east')
+while not w.first_hull.ship.extra.get('foundered'): w.run(1)
+w.run(5); f=O/'w.json'; replay.save_and_say(w,f); print('saved',w.clock.tick,'foundered',w.first_hull.ship.extra['foundered'])
+c=replay.load_report(f,ship_factory)[0]; c.run(300); print('opened by its checkpoint, five minutes on',at(c)); news(c,w.clock.tick-10,6); w.run(300); print('the game itself'); news(w,w.clock.tick-310,6)
+say(c,'the people'); save(c,'w-again'); print('ended well')
