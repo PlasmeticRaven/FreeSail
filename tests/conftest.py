@@ -1136,9 +1136,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 134: Bona's anchoring built, standing in, four cases (some 7 s each)
         "test_known_truths.py::test_truth_7_519_bona_anchors_by_her_book_once_in_good_water"
         "_however_her_hands_stand",
-        # and the reader's run sailed: seed 7, all hands called at 211530 (some 7 minutes)
-        "test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called"
-        "_before_the_mile",
+        # and the reader's run sailed: two seeds, all hands called a mile and six tenths off (some
+        # 7 minutes each); and her last morning built, off Cape de Garde, three cases (a minute)
+        "test_known_truths.py::test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile",
+        "test_known_truths.py::test_truth_7_519_bona_goes_on_from_the_first_mark_off_the_cape_to_the_road",
         # package 43b: the owner's wardroom save replayed to the Goulet, twice
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[113000]",
         "test_ports.py::test_the_pilot_allows_for_the_set_before_his_turn_in_the_goulet_on_the_flood[114000]",

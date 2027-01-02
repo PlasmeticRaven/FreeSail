@@ -299,6 +299,19 @@ def _chase_course(world: Any, sighting: Any) -> tuple[float, str, float]:
     return course, words, wanted
 
 
+def chase_course_now(world: Any, sighting: Any) -> float:
+    """The course `give chase` would steer now, asked and not ordered (carried fault 567): the
+    bearing he works the next lead from is left as his last order pegged it."""
+    chases = getattr(world.lookout, "_chases", None) or {}
+    pegged = chases.get(sighting.feature.id)
+    course, _, _ = _chase_course(world, sighting)
+    if pegged is None:
+        world.lookout._chases.pop(sighting.feature.id, None)
+    else:
+        world.lookout._chases[sighting.feature.id] = pegged
+    return course
+
+
 # ---------------------------------------------------------------------------
 # The helm through the wind (package 37m; the owner's ruling 3 of 2026-10-09, spec M6 §31,
 # decision 39): one judgement of a course against her head and the wind, shared by
@@ -432,6 +445,13 @@ class Judgement:
     helm_order: bool = False
     # a course across the eye held because her ordered sail is still making (package 133)
     for_sail: bool = False
+    # not given her: no room to wear for it nor to hope for a tack, and she is kept on her tack to
+    # claw off (carried fault 571: what waits or is held for the course before it is hers still)
+    refused: bool = False
+    # nor the course asked for, but the nearest with water for her (carried fault 650)
+    instead: bool = False
+    # a course held because there is no room to wear for it, till she has the way to stay (599)
+    no_room: bool = False
     # the course ordered (radians true) where she is not to be steered for it, the wind not letting
     # her lie it: kept for her sweeps (`hold_for_her_sweeps`; package 90, A7)
     not_laid: float | None = None
@@ -512,11 +532,17 @@ def manoeuvre_in_hand(ship: Any) -> Any:
     return None
 
 
+def tack_waiting(ship: Any) -> Any:
+    """A tack ordered that waits its turn behind other work (getting her under way), or None."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    waits = (i for i in getattr(runner, "instances", None) or () if i.evo.id == "tack")
+    return next((i for i in waits if i.waiting and i.script is not None), None)
+
+
 def judge_course(
     ship: Any,
     course: float,
     helm_order: bool,
-    points: bool = False,
     stay_kn: float = STAY_MIN_KN,
 ) -> Judgement:
     """`_judge_course`, a tack's or a wear's judgement carrying whose order the course was, so
@@ -524,8 +550,11 @@ def judge_course(
     (`course_manoeuvre_refused`; package 133, carried fault 29)."""
     from freesail.evolutions.sweep_scripts import about_to_pull
 
-    judged = _judge_course(ship, course, helm_order, points, stay_kn)
-    by_the_wind = judged.branch not in ("helm", "in_hand") and judged.crossing != "way"
+    judged = _judge_course(ship, course, helm_order, stay_kn)
+    by_the_wind = judged.branch not in ("helm", "in_hand") and judged.crossing not in (
+        "way",
+        TILL_ROUND,
+    )
     if by_the_wind and about_to_pull(ship):
         # her sweeps are being got out in a calm, and she will lie any course when they pull: it
         # is held for the two or three minutes it takes, and not judged by a wind there is not.
@@ -537,7 +566,8 @@ def judge_course(
             "there is too little wind to lay it by"
         )
         return Judgement("pending", course, words, crossing="sweeps", helm_order=helm_order)
-    if judged.full_and_by and judged.branch in ("full_and_by", "gybe", *COURSE_MANOEUVRES):
+    by_the_wind = judged.branch in ("full_and_by", "gybe", *COURSE_MANOEUVRES)
+    if judged.full_and_by and by_the_wind and not judged.refused:
         judged = replace(judged, not_laid=course)
     if judged.branch in COURSE_MANOEUVRES and judged.helm_order != helm_order:
         return replace(judged, helm_order=helm_order)
@@ -548,23 +578,24 @@ def _judge_course(
     ship: Any,
     course: float,
     helm_order: bool,
-    points: bool = False,
     stay_kn: float = STAY_MIN_KN,
+    sail_first: bool = True,
 ) -> Judgement:
     """The one judgement of a course (radians true) against her head and the wind.
 
-    `helm_order` is true for the helm's own orders (`steer`, the points orders), false for
-    a course shaped or a chase's; `points` for an order reckoned from her course in points
-    (`come up`, `bear away`, `steer two points off`). Laid and on the tack she is on, the
-    helm; across the wind's eye, put about when she has way enough to stay, else worn
-    (Luce 1866, ch. XXIV, 'Wearing': "when ... the vessel has not sufficient headway for
-    tacking"); through the wind's wake, worn if she has a square sail set (a square-rigged
-    ship, or a fore-and-after with her topsail set), gybed by the helm if a fore-and-after
-    with none; nearer the wind than she will lie, kept full and by on the
-    tack that points nearer it, put about or worn for that tack when it is the other; a
-    helm order in the wind's eye is steered as given, and the line says she will be taken
-    aback. A tack or a wear in hand takes a course on the tack she is going to (an order
-    reckoned in points is left to the helm there, as it always was)."""
+    `helm_order` is true for the helm's own orders (`steer`, the points orders), false for a
+    course shaped or a chase's. Laid and on the tack she is on, the helm; across the wind's eye,
+    put about when she has way enough to stay, else worn (Luce 1866, ch. XXIV, 'Wearing': "when
+    ... the vessel has not sufficient headway for tacking"); through the wind's wake, worn if she
+    has a square sail set (a square-rigged ship, or a fore-and-after with her topsail set), gybed
+    by the helm if a fore-and-after with none; nearer the wind than she will lie, kept full and by
+    on the tack that points nearer it, put about or worn for that tack when it is the other; a
+    helm order in the wind's eye is steered as given, and the line says she will be taken aback.
+    A tack or a wear in hand takes a course on the tack she is going to, and one on the tack
+    she is leaving is held till she has come round; an order in points with them, reckoned from the
+    course she was last given (`last_course_given`; carried fault 571: left to the helm it was said
+    and lost). `sail_first` is false where she cannot wait, with a shoal before her, for the sail
+    she is making to be set before she goes about."""
     from freesail.evolutions.scripts import (
         WATCH_BRACED,
         close_hauled_true_angle,
@@ -594,8 +625,6 @@ def _judge_course(
 
     in_hand = manoeuvre_in_hand(ship)
     if in_hand is not None:
-        if points:
-            return Judgement("helm", course)
         going_to = "larboard" if in_hand.script.sign > 0 else "starboard"
         if said_tack == going_to:
             doing = "going about" if in_hand.evo.id == "tack" else "wearing"
@@ -610,6 +639,15 @@ def _judge_course(
             sign = 1.0 if going_to == "larboard" else -1.0
             by_the_wind = units.wrap_2pi(wind_from + sign * closest)
             return Judgement("in_hand", by_the_wind, words, full_and_by=True, tack=going_to)
+        # on the tack she is leaving: not brought back half round, nor the order lost, as it was
+        # (the helm took it, and the manoeuvre ended on its own course): she goes round, and is
+        # judged for it then
+        doing = "being put about" if in_hand.evo.id == "tack" else "being worn"
+        words = (
+            f"{shown} lies on the tack she is leaving; she is {doing}, and it is given her when "
+            "she has come round"
+        )
+        return Judgement("pending", course, words, helm_order=helm_order, crossing=TILL_ROUND)
 
     if gathering_way(ship):
         # weighed and not yet under way (package 58b, item 4): the course is held while she
@@ -661,19 +699,67 @@ def _judge_course(
         crossing != "eye" and square
     )
     if blocked and wants_wear and speed > WEAR_FOR_IT_MIN_MS:
-        # no wear onto the land (package 88, item 2): kept full and by on her tack to claw off
-        # and gather the way to stay, and put about by tacking when she has it
-        lacks = "she has not way enough to stay, and " if crossing == "eye" else ""
+        # no wear onto the land (package 88, item 2): put about by the head for it, as `put her
+        # about` is there, where she has the way to stay (carried fault 599)
+        from freesail.evolutions.scripts import like_to_miss_stays
+
+        no_wear = f"there is no room to wear with {blocked}: she is"
+        # a tack missed already, or a main mast bare: a tack is no way round for her
+        may_stay = stay_kn != math.inf and not like_to_miss_stays(ship)
+        by_the_wind = wind_from + (1.0 if own == "larboard" else -1.0) * closest
+        has_way = may_stay and speed >= units.knots_to_ms(max(stay_kn, PENDING_STAY_KN))
+        # nor by the head for a course that has less water than she has by the wind
+        shoal_in = _leads_on_to(ship, by_the_wind, target) if has_way else ""
+        if has_way and not shoal_in:
+            way = "put about by the head" + (" for it" if laid else "")
+            words = f"{what}; {no_wear} {way}{tail}"
+            if tack_waiting(ship) is not None:
+                # ordered already: the course is that tack's, and no second follows it, which
+                # would bring her back again on to the land
+                return Judgement("in_hand", target, words, full_and_by, said_tack)
+            return Judgement("tack", target, words, full_and_by, said_tack)
+        # she has not: kept by the wind on her tack to claw off, if she has the water for it
+        # (carried fault 650: weighed in Carrick Road she was kept off the land under her lee by
+        # standing on to the land ahead of her)
+        found = _water_for_her(ship, by_the_wind, target)
+        if found is not None:
+            shoal_in, clear, water = found
+            # at once, and not when the sail she is making is set: on to the shoal she would be
+            judged = _judge_course(ship, clear, True, stay_kn, sail_first=False)
+            words = (
+                f"{what}; by the wind on the {own} tack she would be on the shoal in {shoal_in}, "
+                f"and she is given {units.format_heading(clear)}, {water} by the chart"
+            )
+            return replace(
+                judged, words=f"{words}: {judged.words}" if judged.words else words, instead=True
+            )
+        if not may_stay or shoal_in:
+            by_the_head = f"; by the head for it she would be on the shoal in {shoal_in}, and"
+            words = f"{what}{by_the_head if shoal_in else ';'} {no_wear} kept full and by on the "
+            words += f"{own} tack to claw off"
+            return Judgement("full_and_by", course, words, full_and_by=True, tack=own, refused=True)
+        # and till she has the way to stay the course is held for her (599; OLD: it was let go, so
+        # that a schooner given one course down the harbour as she weighed stood on to the shore)
         words = (
-            f"{what}; {lacks}there is no room to wear with {blocked}: she is kept full "
-            f"and by on the {own} tack to claw off"
+            f"{what}; she has not way enough to stay, and {no_wear} kept full and by on the "
+            f"{own} tack to claw off until she has, then put about"
         )
-        return Judgement("full_and_by", course, words, full_and_by=True, tack=own)
+        return Judgement(
+            "pending",
+            course,
+            words,
+            full_and_by,
+            own,
+            crossing="eye",
+            helm_order=helm_order,
+            no_room=True,
+        )
     if (
         crossing == "eye"
         and speed > WEAR_FOR_IT_MIN_MS
         and float(ship.dyn.u) > HEADWAY_TO_HOLD_MS
         and bool(ship.extra.get(WATCH_BRACED))
+        and sail_first
         and sail_still_making(ship)
     ):
         # the helm does not, of its own judgement, take her across the wind's eye for a course
@@ -789,39 +875,69 @@ def _judge_course(
     )
 
 
+def _goes_about_again_for(ship: Any, tack: Any, course: float) -> bool:
+    """Whether she will be put about or worn for the course when the `tack` in hand is done, and
+    wants way for it; a fore-and-after gybes for one by the stern, by the helm."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+
+    if _square_sail_set(ship):
+        return True
+    wind = getattr(world_of(ship), "wind", None)
+    if wind is None:
+        return False
+    wind_from = float(wind.direction_from)
+    by_the_wind = units.wrap_2pi(wind_from + tack.script.sign * close_hauled_true_angle(ship))
+    return _crosses(by_the_wind, course, wind_from, sails_wind_from(ship, wind_from)) == "eye"
+
+
 def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
     """Put a judgement other than the plain helm's into effect: (the helm's or the
     manoeuvre's own words, its data). A tack or a wear is ordered with the course it is
     for and ends by steering it (`evolutions.scripts.CourseToSteer`); refused, the order
     is refused with the judgement's words and the reason."""
-    from freesail.orders import handle, verbs
+    from freesail.orders import verbs
 
     if judged.branch == "in_hand":
-        inst = manoeuvre_in_hand(ship)
-        inst.script.give_course(units.rad_to_deg(judged.course), judged.full_and_by)
+        inst, course_deg = manoeuvre_in_hand(ship), units.rad_to_deg(judged.course)
+        if inst is None:  # it waits its turn: its own record has the course too, if it is refused
+            inst = tack_waiting(ship)
+            inst.params |= {"course_deg": course_deg, "full_and_by": judged.full_and_by}
+        inst.script.give_course(course_deg, judged.full_and_by)
         return "", {"verb": inst.evo.id, "in_hand": True}
     if judged.branch == "full_and_by":
-        _, text, data = handle(ship, "keep her full and by")
+        _, text, data = keep_her_by_the_wind(ship)
         hold_for_her_sweeps(ship, judged.not_laid)
         return text, data
     if judged.crossing == "sweeps":
-        _, text, data = handle(ship, "keep her full and by")
+        _, text, data = keep_her_by_the_wind(ship)
         hold_for_her_sweeps(ship, judged.course)
         return text, data | {"held_for": "sweeps"}
-    if judged.branch == "pending" and judged.crossing == "way":
-        # weighed and casting (package 58b, item 4): the helm is the evolution's while she
-        # casts, and the course is held for her, nothing ordered now
+    if judged.branch == "pending" and judged.crossing in ("way", TILL_ROUND):
+        # weighed and casting (package 58b, item 4), or going about or wearing: the helm is the
+        # evolution's till she has done, and the course is held for her, nothing ordered now
+        inst = manoeuvre_in_hand(ship)
+        if (
+            judged.crossing == TILL_ROUND
+            and inst is not None
+            and inst.evo.id == "tack"
+            and _goes_about_again_for(ship, inst, judged.course)
+        ):
+            # the course it was for is hers no longer: she ends by the wind, where she gathers way
+            # soonest to go about again (off for W by N she lay aback, and never did)
+            inst.script.give_course(units.rad_to_deg(judged.course), True)
         ship.extra[COURSE_PENDING] = {
             "course_deg": round(units.rad_to_deg(judged.course), 3),
             "helm_order": judged.helm_order,
-            "crossing": "way",
+            "crossing": judged.crossing,
             "waited_s": 0.0,
         }
-        return "", {"course_pending": ship.extra[COURSE_PENDING]["course_deg"], "held_for": "way"}
+        held = {"course_pending": ship.extra[COURSE_PENDING]["course_deg"]}
+        return "", held | {"held_for": judged.crossing}
     if judged.branch == "pending":
         # kept full and by on her tack, the course held till she has way (the helm's order
         # clears any intention held before it, and this one is held after it)
-        _, text, data = handle(ship, "keep her full and by")
+        _, text, data = keep_her_by_the_wind(ship)
         ship.extra[COURSE_PENDING] = {
             "course_deg": round(units.rad_to_deg(judged.course), 3),
             "helm_order": judged.helm_order,
@@ -829,6 +945,8 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
             "waited_s": 0.0,
             HELD_FOR_SAIL: judged.for_sail,
         }
+        if judged.no_room:
+            ship.extra[COURSE_PENDING][HELD_NO_ROOM] = True
         return text, data | {"course_pending": ship.extra[COURSE_PENDING]["course_deg"]}
     if judged.branch in COURSE_MANOEUVRES:
         params: dict[str, Any] = {"course_deg": round(units.rad_to_deg(judged.course), 3)}
@@ -973,12 +1091,221 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
     )
 
 
+def give_judged_course(ship: Any, judged: Judgement, course: float) -> tuple[str, dict[str, Any]]:
+    """A course (radians) shaped, a chase's or a station's, given her as it was judged: (the
+    helm's or the manoeuvre's own words, its data). It is the last she was given: what waits its
+    turn for another is belayed (`belay_for_a_later_course`), and what is held for her is let go.
+    One refused her for want of room to wear is none of hers, and belays and lets go nothing."""
+    if judged.refused:
+        return carry_out(ship, judged)
+    if judged.instead:
+        course = judged.course
+    let_go_held_course(ship)
+    waited = goings_about_waiting(ship)
+    if (
+        judged.branch == "in_hand"
+    ):  # the tack that waits has this course now, and is not for another
+        waited = [inst for inst in waited if inst is not tack_waiting(ship)]
+    if judged.branch == "helm":
+        _, text, data = steer_degrees(ship, units.rad_to_deg(course))
+    else:
+        text, data = carry_out(ship, judged)
+    belay_for_a_later_course(ship, waited, course)
+    text += hold_behind_work(ship, course, judged.helm_order, judged.branch)
+    return text, data
+
+
+def let_go_held_course(ship: Any) -> None:
+    """A course held for her (`COURSE_PENDING`), or kept for her sweeps (`SWEEPS_COURSE`), let go:
+    the captain has given her another, or ended her sailing. Every door by which he does it comes
+    here: an order to the helm (`verbs._put_the_helm`), a course shaped, a chase's, a station's
+    (`give_judged_course`), a manoeuvre by its name or an anchor (`manoeuvre_ordered`)."""
+    extra = getattr(ship, "extra", None)
+    if isinstance(extra, dict):
+        extra.pop(COURSE_PENDING, None)
+        extra.pop(SWEEPS_COURSE, None)
+
+
+def point_by_rule(ship: Any, order: Order) -> bool:
+    """Whether an order in points is a standing order's or a rule's, and no course the captain
+    gives. The starter book's "keep her full" (the wind forward of 55 degrees, bear away one point)
+    fires in every tack she makes, her sails shaking in the wind's eye: taken for a course it ended
+    each a point off the wind, and had a course of his held for her, or a wear for one, let go. The
+    rules captain bears away two points to keep clear of a sail (`captains`, the rule of the road),
+    and the tack for his leg, shaped in the same second, was belayed by it."""
+    from freesail.core.world import RULE_ACTOR_PREFIXES
+
+    actor = str((getattr(ship, "extra", None) or {}).get("order_actor") or "captain")
+    in_points = "points" in order.modifiers and "heading" not in order.modifiers
+    return in_points and actor.startswith(RULE_ACTOR_PREFIXES)
+
+
+# The orders by name that end her sailing for the course she was given, and why, in words.
+ENDS_HER_SAILING = {
+    "heave_to": "she is to be hove to",
+    "lie_a_try": "she is to lie a-try",
+    "scud": "she is to run before it",
+    "come_to_anchor": "she is to come to her anchor",
+    "let_go_anchor": "she is to come to her anchor",
+}
+
+
+def manoeuvre_ordered(ship: Any, evo: str) -> None:
+    """A manoeuvre ordered by its name, and taken: a course held for her is let go; and where it
+    ends her sailing, a tack or a wear for a course not yet begun is belayed."""
+    let_go_held_course(ship)
+    if evo in ENDS_HER_SAILING:
+        for inst in goings_about_waiting(ship):
+            belay_going_about(ship, inst, ENDS_HER_SAILING[evo])
+
+
+def last_course_given(ship: Any) -> float | None:
+    """What an order in points is reckoned from while she is being put about (radians): the course
+    held for her till she has come round, or the one she is being put about for; put about by name,
+    the course she will lie by the wind. None with no tack or wear in hand."""
+    inst = manoeuvre_in_hand(ship)
+    if inst is None:
+        return None
+    held = (ship.extra.get(COURSE_PENDING) or {}) if isinstance(ship.extra, dict) else {}
+    if held.get("crossing") == TILL_ROUND:
+        return math.radians(float(held["course_deg"]))
+    steer = getattr(inst.script, "steer", None)
+    if steer is not None and steer.given:
+        return float(steer.course)
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+
+    wind = getattr(world_of(ship), "wind", None)
+    if wind is None:
+        return None
+    lies = float(wind.direction_from) + inst.script.sign * close_hauled_true_angle(ship)
+    return units.wrap_2pi(lies)
+
+
+def goings_about_waiting(ship: Any) -> list[Any]:
+    """The tacks and the wears the helm's judgement ordered for a course and not begun: they wait
+    their turn, or the hands are still coming to their stations (`manoeuvre_in_hand` has the rest).
+    What a course given now comes after (`belay_for_a_later_course`)."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return [
+        i
+        for i in getattr(runner, "instances", None) or ()
+        if i.evo.id in COURSE_MANOEUVRES
+        and i.params.get("course_deg") is not None
+        and (i.waiting or getattr(i.script, "phase", "") == "ready")
+    ]
+
+
+def belay_for_a_later_course(ship: Any, waited: list[Any], course: float | None) -> None:
+    """The captain has given the helm an order, and it is taken: of the goings-about not begun when
+    it was given (`goings_about_waiting`, asked before it is carried out), each for another course
+    is belayed, and said. The last course given is the one she is left steering (carried fault 571;
+    the lead's ruling of 2027-01-01): left to wait, the wear for the course before it took her off
+    the later one, or was let go for a course she then did not steer. One for the same course waits
+    on. `course` (radians) is the course given, by the compass or in points from the one she steers;
+    None for full and by or a word to the wheel."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    now = "the helm has a later order"
+    if course is not None:
+        now = f"she is to steer {units.format_heading(course)}"
+    # the course, and what the going about ordered for it ends on (by the wind, if it is not laid)
+    given = [i.params["course_deg"] for i in goings_about_waiting(ship) if i not in waited]
+    given = [math.radians(float(x)) for x in given] + ([] if course is None else [course])
+    for inst in waited:
+        before = math.radians(float(inst.params["course_deg"]))
+        if any(abs(units.wrap_pi(x - before)) < SAME_COURSE_RAD for x in given):
+            continue
+        if inst in runner.instances:
+            belay_going_about(ship, inst, now)
+
+
+def belay_going_about(ship: Any, inst: Any, now: str) -> None:
+    """A tack or a wear for a course, not begun, belayed for what the captain has ordered since."""
+    before = math.radians(float(inst.params["course_deg"]))
+    words = f"Belayed the {inst.evo.id} for {units.format_heading(before)}, not begun"
+    ship.extra["evolutions"].belay_waiting(ship, inst, f"{words}: {now}.")
+
+
+def course_laid_meanwhile(ship: Any, params: dict[str, Any]) -> str | None:
+    """A tack or a wear ordered for a course has waited its turn behind other work, and the turn
+    has come. Where she has come round of herself meanwhile, or been boxed off, so that the helm
+    alone now lays the course, there is nothing to go about for: the helm is given the course, and
+    the words of it returned, for the runner to let the manoeuvre go. None where it is wanted
+    still, and always for a tack or a wear ordered by its name, which carries no course: that is
+    the captain's, and is done whatever she has done since.
+
+    Begun all the same, it took her round onto the tack she had left: a frigate weighed in Carrick
+    Road with a fair wind was steered SE by S, came round to it, and was then worn through west
+    and on to the mud (carried fault 571). Nearer the wind than she lies close-hauled her sails do
+    not draw, she gathers sternway, and the helm lays nothing: there the hands and the yards are
+    what she wants, and the manoeuvre is hers still, unless she is to be boxed off: that order came
+    after it, and fills her on the tack of her course, which is held for her till then.
+
+    The course is the last her captain gave her, whatever the helm holds: a later one belayed this
+    manoeuvre (`belay_for_a_later_course`), and what the helm holds is an earlier one's, or the
+    head a wear by name left her on. So it is given her always, and "she lays" is said of it."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+    from freesail.orders.verbs import lying_to
+
+    course_deg = params.get("course_deg")
+    wind = getattr(world_of(ship), "wind", None)
+    if course_deg is None or wind is None or lying_to(ship):
+        return None  # (nor is the helm to be given a course while she lies to)
+    course = math.radians(float(course_deg))
+    wind_from, head = float(wind.direction_from), float(ship.dyn.heading)
+    if _crosses(head, course, wind_from, sails_wind_from(ship, wind_from)):
+        return None
+    lies, wants = (units.wrap_pi(x - wind_from) for x in (head, course))
+    if lies * wants < 0.0 and math.pi - abs(wants) > 0.5 * units.POINT:
+        # across her stern still, by less than the helm wants the hands for (`WAKE_HELM_POINTS`):
+        # her yards stand for the old tack, and given the helm alone she was aback and ashore
+        return None
+    if abs(lies) < close_hauled_true_angle(ship) - 0.5 * units.POINT:
+        # (a helmsman's half point, or a ship full and by is found in irons)
+        if not _boxing_off(ship):
+            return None
+        shown = units.format_heading(course)
+        if not params.get("full_and_by"):  # which a ship boxed off is kept as it is
+            ship.extra[COURSE_PENDING] = {
+                "course_deg": float(course_deg),
+                "helm_order": bool(params.get(COURSE_HELM_ORDER)),
+                "crossing": TILL_BOXED_OFF,
+                "waited_s": 0.0,
+            }
+        return f"she lies on the tack for {shown}, and is brought to it when she is boxed off"
+    judged = judge_course(ship, course, helm_order=bool(params.get(COURSE_HELM_ORDER)))
+    if judged.branch not in ("helm", "full_and_by"):
+        return None  # casting, or in the wind's eye: as it was
+    if params.get("full_and_by") or judged.branch == "full_and_by":
+        keep_her_by_the_wind(ship)
+        return f"she lies by the wind on the {ship.dyn.tack} tack"
+    steer_degrees(ship, units.rad_to_deg(course))
+    return f"she lays {units.format_heading(course)} by the helm"
+
+
+def _boxing_off(ship: Any) -> bool:
+    """Whether she is being boxed off, or is to be."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(i.evo.id == "box_off" for i in getattr(runner, "instances", None) or ())
+
+
+# Two courses are one within this (judgement: under the quarter point, the least the card has, and
+# over the whole degree the helm is given).
+SAME_COURSE_RAD = math.radians(1.5)
+# In a held course's record, its `crossing`: held till she has been boxed off on to its tack; and
+# till the tack or the wear in hand is done, the course lying on the tack she is leaving.
+TILL_BOXED_OFF = "box_off"
+TILL_ROUND = "round"
 # In a held course's record: it is held after a tack of the helm's ordering missed stays, and she
 # is to be worn round for it (`course_tack_missed`), never put about a second time.
 PENDING_WEAR = "wear"
 # The mark, in a held course, that it is held because her ordered sail is still making (the
 # helm's own judgement of package 133, `_judge_course`), and not for want of way as before it.
 HELD_FOR_SAIL = "for_sail"
+# Held because there is no room to wear for it (carried fault 599): till she has the way to stay,
+# or after `STAY_WAIT_S` the room to wear.
+HELD_NO_ROOM = "no_room"
 # The mark, in `ship.extra`, that the last held course given her was one held for her sail:
 # set and let go as a held course is given (`keep_course_pending`), and asked when a tack of
 # the helm's misses stays (`course_tack_missed`).
@@ -1019,7 +1346,6 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     and made other days of them, 72 and 88 times aback for 8 and 29; in neither trial is a
     course ever held for her sail)."""
     from freesail.evolutions.scripts import _lugs_all, has_whole_lateen
-    from freesail.orders import handle
 
     extra = getattr(ship, "extra", None)
     course_deg = params.get("course_deg")
@@ -1027,6 +1353,8 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
         return
     if not extra.get(HELD_FOR_SAIL_LAST) or params.get(COURSE_NO_HEADWAY):
         return
+    if (extra.get(COURSE_PENDING) or {}).get("crossing") == TILL_ROUND:
+        return  # a later course is held for her, on the tack she has fallen off on
     if has_whole_lateen(ship) or _lugs_all(ship):
         return
     tackle = extra.get("ground_tackle")
@@ -1042,7 +1370,7 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
         # bringing her to as her tack missed).
         return
     try:
-        handle(ship, "keep her full and by")  # clears any course held before it
+        keep_her_by_the_wind(ship)  # clears any course held before it
     except OrderError:
         return  # the helm will not take it as she lies: nothing is held, as before the mend
     extra[COURSE_PENDING] = {
@@ -1089,6 +1417,58 @@ def _sail_still_making(ship: Any) -> bool:
     return sail_still_making(ship)
 
 
+def _way_to_go_about_again(ship: Any, pending: dict[str, Any], dt: float) -> bool:
+    """Come round, or boxed off, and the course held for her asked now: the helm alone lays it, or
+    she has the headway to be put about for it, as for a course held across the eye
+    (`PENDING_STAY_KN`; or `STAY_WAIT_S` with the way to wear). A tack leaves her with a knot or
+    two: worn in the same second she lay in irons going astern (carried fault 571's reader)."""
+    course = math.radians(float(pending["course_deg"]))
+    judged = judge_course(ship, course, helm_order=bool(pending["helm_order"]))
+    if judged.branch not in COURSE_MANOEUVRES:
+        return judged.branch != "pending"
+    ahead = float(ship.dyn.u)
+    if ahead > WEAR_FOR_IT_MIN_MS:
+        pending["waited_s"] = float(pending.get("waited_s", 0.0)) + dt
+    return ahead >= units.knots_to_ms(PENDING_STAY_KN) or (
+        ahead > WEAR_FOR_IT_MIN_MS and pending["waited_s"] >= STAY_WAIT_S
+    )
+
+
+def _one_by_name_waiting(ship: Any) -> bool:
+    """Whether a tack or a wear the captain ordered by its name waits its turn."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(
+        i.evo.id in COURSE_MANOEUVRES and i.params.get("course_deg") is None and i.waiting
+        for i in getattr(runner, "instances", None) or ()
+    )
+
+
+def hold_behind_work(ship: Any, course: float, helm_order: bool, branch: str) -> str:
+    """A course (radians) given while work of hers would take her off it: a tack or a wear ordered
+    by its name that waits its turn, and is never let go, or a boxing off, waiting or in hand, which
+    ends her by the wind. It is held too and given her again when that is done. What is said of it,
+    or nothing. One she is to be put about for (`branch`) waits behind the other already."""
+    extra = getattr(ship, "extra", None)
+    if not isinstance(extra, dict) or branch in COURSE_MANOEUVRES:
+        return ""
+    held = (extra.get(COURSE_PENDING) or {}).get("crossing")
+    if held not in (None, TILL_ROUND, TILL_BOXED_OFF):
+        return ""  # held for want of way; asked again when it is given her
+    if _one_by_name_waiting(ship):
+        till, said = TILL_ROUND, "when she has gone about by the order that waits"
+    elif _boxing_off(ship):
+        till, said = TILL_BOXED_OFF, "when she is boxed off"
+    else:
+        return ""
+    extra[COURSE_PENDING] = {
+        "course_deg": round(units.rad_to_deg(course), 3),
+        "helm_order": helm_order,
+        "crossing": till,
+        "waited_s": 0.0,
+    }
+    return f" It is given her again {said}."
+
+
 def keep_course_pending(ship: Any, dt: float) -> None:
     """Each tick (`evolutions.runner.Runner.step`): a course held for want of way is judged
     again once she has it: `PENDING_STAY_KN` to tack for a turn across the eye (or, after
@@ -1125,9 +1505,18 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     elif held_for_way:
         # held since the aweigh (package 58b, item 4): given when she has gathered way
         ready = not gathering_way(ship)
+    elif pending.get("crossing") == TILL_BOXED_OFF:
+        ready = not _boxing_off(ship) and float(ship.dyn.u) > STEERAGE_WAY_MS
+        ready = ready and _way_to_go_about_again(ship, pending, dt)
+    elif pending.get("crossing") == TILL_ROUND:
+        ready = manoeuvre_in_hand(ship) is None and not _one_by_name_waiting(ship)
+        ready = ready and _way_to_go_about_again(ship, pending, dt)
     elif pending["crossing"] == "eye":
         if speed > WEAR_FOR_IT_MIN_MS:
             pending["waited_s"] = float(pending.get("waited_s", 0.0)) + dt
+            if pending.get(HELD_NO_ROOM) and pending["waited_s"] >= STAY_WAIT_S:
+                if no_room_to_wear(ship):
+                    pending["waited_s"] = 0.0  # no room to wear for it yet: asked again then
         ready = speed >= units.knots_to_ms(PENDING_STAY_KN) or (
             speed > WEAR_FOR_IT_MIN_MS and pending["waited_s"] >= STAY_WAIT_S
         )
@@ -1189,7 +1578,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         extra.pop(HELD_FOR_SAIL_LAST, None)
     try:
         if judged.branch == "helm":
-            _, text, data = steer_degrees(ship, units.rad_to_deg(course))
+            _, text, data = steer_degrees(ship, units.rad_to_deg(judged.course))
         else:
             text, data = carry_out(ship, judged)
     except OrderError as exc:
@@ -1200,6 +1589,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
             ship.name,
         )
         return
+    text += hold_behind_work(ship, course, bool(pending["helm_order"]), judged.branch)
     said = judged.words or f"{units.format_heading(course)} is steered"
     head = "She has way on her now"
     if held_for_way:
@@ -1207,6 +1597,8 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         head = f"She has gathered way, {knots:.1f} knots, her sails drawing"
     elif by_her_sweeps:
         head = "Her sweeps pull her"
+    elif pending.get("crossing") in (TILL_ROUND, TILL_BOXED_OFF):
+        head = "She has come round" if pending["crossing"] == TILL_ROUND else "She is boxed off"
     ship.note(
         "notable",
         "helm.course_given",
@@ -1243,15 +1635,23 @@ STERN_WATCH = "stern_watch"  # `ship.extra`: the side the wind was last on, a pl
 BOW_CROSSED_DEG = 11.25
 
 
+# The anchor's work, in which she is not sailed (`_whole_ship_work`).
+ANCHOR_WORK = frozenset({"let_go_anchor", "weigh_anchor", "moor", "unmoor", "furl_all"})
+
+
 def _whole_ship_work(ship: Any) -> bool:
-    """A whole-ship evolution in hand (a tack, a wear, heaving to, getting under way, coming
-    to an anchor) or her lying to: the manoeuvre does its own sail work."""
+    """A manoeuvre of the whole ship in hand (a tack, a wear, heaving to, getting under way, coming
+    to an anchor) or her lying to: it does its own sail work. A signal making, the lead, the guns
+    cast loose are the ship's too, and work no sail: the King's cutter gybed in chase while her
+    private signal was going up, and nobody was told."""
+    from freesail.evolutions.scripts import HELM_MANOEUVRES
+
     extra = getattr(ship, "extra", None) or {}
     if "hove_to" in extra:
         return True
     runner = extra.get("evolutions")
     for inst in getattr(runner, "instances", None) or []:
-        if getattr(inst, "subject_id", None) not in ("ship", getattr(ship, "name", None)):
+        if inst.evo.id not in HELM_MANOEUVRES | ANCHOR_WORK:
             continue
         script = getattr(inst, "script", None)
         if inst.evo.id == "get_under_way" and getattr(script, "cast_done", False):
@@ -1311,7 +1711,8 @@ def watch_the_stern(ship: Any) -> None:
     lateens = [sl for sl in whole_lateens(ship) if sl.lug_side is not None and sl.lug_side != lee]
     sign = 1.0 if side == "starboard" else -1.0
     yards = _yards_aback_for(ship, sign)
-    if not lugs and not yards and not lateens:
+    heads = _head_sheets_to_windward(ship)
+    if not lugs and not yards and not lateens and not heads:
         return
     said = []
     if lugs:
@@ -1322,6 +1723,8 @@ def watch_the_stern(ship: Any) -> None:
         said.append(
             f"the yards are braced for the {old} tack, by the lee; brace them round when you will"
         )
+    if heads and not yards:
+        said.append("her head sheets are held to windward; trim the sheets when you will")
     booms = [sl.id for sl in boom_sails(ship)]
     data: dict[str, Any] = {
         "side": side,
@@ -1338,6 +1741,17 @@ def watch_the_stern(ship: Any) -> None:
         ship.name,
         data,
     )
+
+
+def _head_sheets_to_windward(ship: Any) -> list[Any]:
+    """The head sails set and sheeted still for the tack she has left: a fore-and-after gybed by the
+    helm is left so, and as the wind comes forward of the beam they lie aback and she gripes into
+    the wind. The King's cutter of the first action, in chase, lay aback so for half an hour
+    (carried fault 571's own course, given her at last)."""
+    from freesail.evolutions import trim as yard_trim
+    from freesail.evolutions.scripts import head_sails
+
+    return [sl for sl in head_sails(ship) if yard_trim.read_sheet(ship, sl).held_to_windward]
 
 
 def _against_their_masts(ship: Any, lugs: list[Any], verb: str) -> str:
@@ -1436,6 +1850,14 @@ def steer_degrees(ship: Any, degrees: float) -> Result:
     from freesail.orders import verbs
 
     return verbs.steer_as_given(ship, f"steer {degrees:.0f}")
+
+
+def keep_her_by_the_wind(ship: Any) -> Result:
+    """The helm put full and by for a course as it was judged: the helm's own doing, and no later
+    order of the captain's (`belay_for_a_later_course`)."""
+    from freesail.orders import verbs
+
+    return verbs.steer_as_given(ship, "keep her full and by")
 
 
 def _world_with_lookout(ship: Any) -> Any:
@@ -1678,6 +2100,10 @@ def lateen_strong_wind_kn(ship: Any) -> float | None:
 # `WEAR_ROOM` is the law's switch, for the bisection of what it moved (package 88).
 WEAR_ROOM = True
 LEE_HALF_DEG = 90.0
+WEARS_IN_M = 2.0 * units.CABLE  # the room to leeward a wear takes with the hands at it (judgement)
+# The ways at which a course's water is looked at with the tide the master allows, where he allows a
+# quarter of a knot or more (`_water_for_her`; judgement: under her topsails, and her plain sail)
+WATER_AT_KN, WATER_TIDE_KN = (3.0, 6.0), 0.25
 
 
 def _tack_regardless_nm(world: Any) -> float:
@@ -1748,6 +2174,177 @@ def no_room_to_wear(ship: Any) -> str:
     if not found:
         return ""
     return min(found)[1]
+
+
+def _water_by_the_chart(ship: Any) -> tuple[Any, Any, float] | None:
+    """What may be asked of the chart at her own account: (`water(from, heading)`, how far she has
+    water on a heading in metres, infinite past the reach; where she is by account; the reach, as
+    far as a shore is looked for under her lee, `_tack_regardless_nm`). None with no chart or no
+    account. With the tide: the ebb in Carrick Road, a knot and a quarter, set a frigate off the SSE
+    given her with two miles of water on to the Black Rock (the join of 650 with 613, on which she
+    gathers way sooner and runs on farther)."""
+    from freesail.orders.prompt import world_of
+    from freesail.world.geo import destination
+
+    world = world_of(ship)
+    chart, nav = getattr(world, "chart", None), getattr(world, "navigation", None)
+    hull = getattr(ship, "hull", None)
+    if None in (chart, nav, hull):
+        return None
+    try:
+        here = nav.account_now()
+    except Exception:  # noqa: BLE001 - an account not yet kept
+        here = None
+    if here is None:
+        return None
+    wants = float(hull.spec.draught_m) + 0.5  # at low water (judgement)
+    reach = _tack_regardless_nm(world) * units.NAUTICAL_MILE
+
+    tide = nav.tide_allowed()
+    knots, toward = float(tide.get("knots") or 0.0), math.radians(tide.get("toward_deg") or 0.0)
+
+    def water(pos: Any, heading: float) -> float:
+        """How far she has water on a heading, a cable off every danger and half a cable to either
+        side: as she makes it good with the tide her master allows, which sets her off it the more
+        the slower she goes, by both of `WATER_AT_KN`."""
+        ends: list[float] = []
+        for kn in WATER_AT_KN if knots >= WATER_TIDE_KN else ():
+            east = kn * math.sin(heading) + knots * math.sin(toward)
+            north = kn * math.cos(heading) + knots * math.cos(toward)
+            ends.append(clear(pos, units.rad_to_deg(math.atan2(east, north)) % 360.0))
+        return min(ends) if ends else clear(pos, units.rad_to_deg(heading) % 360.0)
+
+    def clear(pos: Any, way: float) -> float:
+        near = chart.dangers_ahead(pos, way, reach, units.CABLE, 0, wants)
+        ends = [max(r[1], 0.0) for r in near]
+        for side in (0.0, 0.5 * units.CABLE, -0.5 * units.CABLE):
+            shoal = chart.shoal_ahead(destination(pos, way + 90.0, side), way, reach, wants)
+            ends += [shoal[0]] if shoal else []
+        return min(ends, default=math.inf)
+
+    return water, here, reach
+
+
+def _leads_on_to(ship: Any, by_the_wind: float, course: float) -> str:
+    """Of a course she is to be put about for with no room to wear: in how far it has her on the
+    shoal by the chart, in words, where by the wind on the tack she is on she has more water; else
+    nothing (radians both). Off Port Mahon her book shaped W for the channel, the line crossing the
+    Isle Ayre a mile under her lee, and she was put about for it on to the island (599)."""
+    asked = _water_by_the_chart(ship)
+    if asked is None:
+        return ""
+    water, here, _ = asked
+    off = water(here, course)
+    return _miles_or_cables(off) if off < water(here, by_the_wind) else ""
+
+
+def _comes_round_for(ship: Any, to: float, wind_from: float) -> bool:
+    """Whether she is put about or worn for a course (radians), when her people can come to it, and
+    does not go to it by the helm alone from where she is."""
+    over = _crosses(float(ship.dyn.heading), to, wind_from, sails_wind_from(ship, wind_from))
+    return over == "eye" or (over == "wake" and _square_sail_set(ship))
+
+
+def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, float, str] | None:
+    """Kept by the wind on the tack she is on to claw off a shore she would be on another: (in how
+    far, in words; the course to give her, the nearest to the one wanted, both radians, that she
+    can lie and that has water for her; and what water, in words), by the chart at her own account
+    (`_water_by_the_chart`). None where she has the water to claw off, or no course is better, and
+    then she claws off.
+
+    A course the helm alone takes her to, laid on her tack or gybed for with no square sail set, is
+    looked at from where she is; any other from where a wear will have left her, two cables on by
+    the wind till the hands come to it and two to leeward (OLD: all of them from there; the wind at
+    NNW in Carrick Road, the one given her for Plymouth, which the helm laid, led on to the mud, and
+    a brig off the Gull rock with no topsail set yet gybed on to it): the nearest clear, and else
+    the one with the most water."""
+    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.orders.prompt import world_of
+    from freesail.world.geo import destination
+
+    asked, wind = _water_by_the_chart(ship), getattr(world_of(ship), "wind", None)
+    if asked is None or wind is None:
+        return None
+    water, here, reach = asked
+    ahead = water(here, by_the_wind)
+    if ahead == math.inf:
+        return None
+    wind_from = float(wind.direction_from)
+    lee = units.rad_to_deg(wind_from) + 180.0
+    worn = destination(
+        destination(here, units.rad_to_deg(by_the_wind) % 360.0, WEARS_IN_M), lee, WEARS_IN_M
+    )
+    least = close_hauled_true_angle(ship) + COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
+    best, most = None, ahead
+    for k in range(65):  # the course itself, and half a point to either side by turns
+        to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
+        if k and abs(units.wrap_pi(to - wind_from)) < least:
+            continue
+        found = water(worn if _comes_round_for(ship, to, wind_from) else here, to)
+        if found > most:
+            best, most = to, found
+        if found == math.inf:
+            break
+    if best is None:
+        return None
+    near = "the course itself," if best == units.wrap_2pi(course) else "the nearest to it"
+    what = f"{near} with {_miles_or_cables(reach)} of water for her"
+    if most < math.inf:
+        what = f"the most water for her, {_miles_or_cables(most)} of it,"
+    return _miles_or_cables(ahead), best, what
+
+
+def _far_m(shaped: dict[str, Any]) -> float:
+    """How far off the place shaped for is, in metres."""
+    return float(shaped.get("distance_nm") or math.inf) * units.NAUTICAL_MILE
+
+
+def water_on_the_course(ship: Any, judged: Judgement, course: float, far_m: float) -> Any:
+    """Said after a course shaped (radians) that has not water for her as far as the place, or as
+    far as is looked for (carried fault 675): how far it has, and the nearest course that has more,
+    by the chart at her own account with the tide her master allows (`_water_for_her`): (the words,
+    the data), or None. The line's dangers were said before and the way clear of them was not: in
+    Carrick Road, Ushant shaped for, "the line crosses the Black Rock". Nothing is turned: the
+    helm has the course ordered, and the other is the captain's to give (milestone 5's rule).
+
+    Of one she must come round for it says that the water is hers if she does so at once, and to
+    ask again when she has. (OLD, in Carrick Road, her people still at the anchor, she came round
+    minutes late and three cables off, and the 2 miles promised were a cable: the chart's reader.)
+    """
+    from freesail.orders.prompt import world_of
+
+    asked = _water_by_the_chart(ship)
+    if asked is None or judged.instead or judged.refused:
+        return None
+    water, here, reach = asked
+    off = water(here, course)
+    if off >= far_m or _miles_or_cables(off) == _miles_or_cables(reach):
+        return None  # as far as the place, or as is looked for, in the words it would be said in
+    found = _water_for_her(ship, course, course)
+    if found is None or found[1] == units.wrap_2pi(course):
+        return None  # (the course itself: she has the water for it when she has worn)
+    _, clear, what = found
+    near = "is" if what.startswith("the nearest") else "has"
+    words = (
+        f"She has water on it for {_miles_or_cables(off)}; {units.format_heading(clear)} {near} "
+        f"{what.rstrip(',')}, by the chart"
+    )
+    if _comes_round_for(ship, clear, float(world_of(ship).wind.direction_from)):
+        words += ", if she comes round for it at once: shape the course again when she has"
+    words += "."
+    return words, {"for_m": round(off), "course_deg": round(units.rad_to_deg(clear), 1)}
+
+
+def _miles_or_cables(metres: float) -> str:
+    """'2 miles', 'half a mile', 'four cables', 'less than a cable': a stretch of water ahead."""
+    from freesail.world.reckoning import miles_words, number_words
+
+    if metres >= 0.5 * units.NAUTICAL_MILE:
+        return miles_words(metres / units.NAUTICAL_MILE)
+    cables = int(metres / units.CABLE)
+    if cables == 0:
+        return "less than a cable"
+    return "a cable" if cables == 1 else f"{number_words(cables)} cables"
 
 
 def put_about_choice(ship: Any) -> tuple[str, str]:
@@ -1942,11 +2539,13 @@ def _shape_the_way(ship: Any, nav: Any, dest: str, via: list[str]) -> Result:
     words = words.rstrip(".") + then + (f" ({hands})" if hands else "") + "."
     nav.set_way(first[0], first[1], first[2], heading, rest)
     judged = judge_course(ship, heading, helm_order=False)
-    if judged.branch == "helm":
-        _, helm_text, helm_data = steer_degrees(ship, units.rad_to_deg(heading))
-    else:
-        helm_text, helm_data = carry_out(ship, judged)
+    helm_text, helm_data = give_judged_course(ship, judged, heading)
+    other = water_on_the_course(ship, judged, heading, _far_m(shaped))
+    if judged.branch != "helm" or judged.instead:
         words = words.rstrip(".") + f". {judged.words}."
+    if other is not None:
+        words = words.rstrip(".") + f". {other[0]}"
+        shaped["water"] = other[1]
     data = {"verb": "shape a course for", "level": 1, "place": first[0], "heading": heading}
     data |= shaped
     data["helm"] = helm_data
@@ -2286,13 +2885,15 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
         # than she will sail (as the pilot's course is said and not steered, package 35),
         # put about or worn for the tack that points nearer it when that is the other
         judged = judge_course(ship, heading, helm_order=False)
-        if judged.branch == "helm":
-            _, helm_text, helm_data = steer_degrees(ship, units.rad_to_deg(heading))
-        else:
-            helm_text, helm_data = carry_out(ship, judged)
+        helm_text, helm_data = give_judged_course(ship, judged, heading)
+        other = water_on_the_course(ship, judged, heading, _far_m(shaped))
+        if judged.branch != "helm" or judged.instead:
             # the judgement as a sentence of its own after the course's, so that the
             # allowance's sentence keeps its full stop (package 37m's held course)
             words = words.rstrip(".") + f". {judged.words}."
+        if other is not None:
+            words = words.rstrip(".") + f". {other[0]}"
+            shaped["water"] = other[1]
         data = {"verb": verb, "level": 1, "place": rest, "heading": heading} | shaped
         data["helm"] = helm_data
         if judged.branch != "helm":
@@ -2371,14 +2972,12 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
         who = lookout.sail_name(sighting.feature.id, sighting.feature.name)
         course, drift_words, wanted = _chase_course(world, sighting)
         judged = judge_course(ship, math.radians(course), helm_order=False)
-        if judged.branch == "helm":
-            _, helm_text, helm_data = steer_degrees(ship, course)
-        else:
+        helm_text, helm_data = give_judged_course(ship, judged, math.radians(course))
+        if judged.branch != "helm" or judged.instead:
             # the course lies across the wind from her head: put about, worn or gybed for
             # it, the manoeuvre ending on it (package 37m)
-            helm_text, helm_data = carry_out(ship, judged)
             drift_words += f"; {judged.words}"
-        if wanted != course and judged.crossing != "sweeps":
+        if wanted != course and judged.crossing != "sweeps" and not judged.refused:
             hold_for_her_sweeps(ship, math.radians(wanted))
         # one of ours, whom he has named for it, is said to be so
         whose = lookout.surely_ours(world, lookout._vessel(world, sighting))

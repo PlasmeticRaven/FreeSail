@@ -415,6 +415,37 @@ def test_a_station_intent_at_far_detail_keeps_the_station_off_the_place_to_seawa
     _ = destination
 
 
+def test_a_station_so_wide_that_part_of_it_is_off_his_chart_is_kept_where_he_has_one(far_only):
+    """Carried fault 629: ninety miles about the Lizard. Three of the sixteen bearings, about
+    north, are beyond the charts of the Channel's western region. OLD: the sea room there was read
+    as without end, and the game stopped before it began ("cannot convert float infinity to
+    integer"). NEW: no station is laid where he has no chart."""
+    w = world_at(49.5, -5.5)
+    lizard = w.chart.find_feature("the Lizard").position
+    beyond = [
+        i
+        for i in range(C.STATION_BEARINGS)
+        if w.chart.coast_distance(destination(lizard, 22.5 * i, 90.0 * units.NAUTICAL_MILE)) is None
+    ]
+    assert beyond == [0, 1, 15]
+    k = put(
+        w,
+        "frigate",
+        "britain",
+        "49 30 N 5 40 W",
+        "patrolling off the Lizard within 90 miles",
+        "keep the station off the Lizard within 90 miles",
+        name="Diamond",
+    )
+    w.run(600)
+    assert k.brain.history[0][1] == "keeping station"
+    mark = C.station_off(w, lizard, 90.0)
+    bearing, dist = bearing_and_distance(lizard, mark)
+    assert dist == pytest.approx(90.0 * units.NAUTICAL_MILE, rel=0.01)
+    assert round(bearing / 22.5) % 16 not in beyond
+    assert w.chart.coast_distance(mark)[0] > 60.0 * units.NAUTICAL_MILE
+
+
 def test_the_beating_verdict_is_one_rule_held_ten_minutes_with_a_band_between():
     """Package 43b: the trade trial's captain traded `on passage` and `beating` every two
     minutes as an evasion ended, the beating rule and the passage rule each giving the

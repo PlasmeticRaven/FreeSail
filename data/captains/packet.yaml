@@ -170,6 +170,7 @@ books:
     - 'standing order "the leg": every glass, if the distance to {mark} is over {reached} miles then shape a course for {mark}'
     - 'standing order "the lead": every 10 minutes then heave the lead'
     - 'standing order "bearings": every glass, if the land is in sight then take a bearing of the land; take a fix'
+    - 'standing order "tend the sheets": every glass, if the manoeuvre in hand is not hove to then trim the sheets'
     - 'standing order "the pilot boards": at the pilot''s hail then take in the {light_sail}; take the pilot'
   at anchor:
     - 'standing order "the tide to go in": at the turn to the flood, if the daylight is day and the visibility is not a mile and the visibility is not a cable then get under way on the {cast_in} tack and steer {course_in}'

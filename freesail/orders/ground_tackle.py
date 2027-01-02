@@ -210,6 +210,23 @@ def _refuse_unless_carried(ship: Any, name: str | None) -> None:
     raise OrderError(f"she carries {what}; her anchors are {tackle.names_words()}")
 
 
+def _tack_by_hand(ship: Any, tack: str) -> dict[str, Any]:
+    """What a tack to cast on carries where a person names it, and no book, rule or pilot: that
+    one did (`by_hand`), and `again` where the hands hold her at a short stay for that very order
+    (`GetUnderWayScript._held_for_the_tack`, carried fault 617)."""
+    from freesail.core.world import ORDER_ACTOR, RULE_ACTOR_PREFIXES
+
+    riding = ground_tackle(ship).riding_by()
+    held, scope = (riding.held_for if riding is not None else None) or ("", 0.0)
+    if riding is not None:
+        riding.held_for = None
+    extra = getattr(ship, "extra", None) or {}
+    if str(extra.get(ORDER_ACTOR) or "captain").startswith(RULE_ACTOR_PREFIXES):
+        return {}
+    there = riding is not None and abs(riding.scope_m - scope) < 1.0
+    return {"by_hand": True} | ({"again": True} if held == tack and there else {})
+
+
 def execute(ship: Any, order: Order) -> Result:
     """Carry out a ground-tackle order. The verb is the vocabulary's key."""
     verb = order.verb
@@ -329,6 +346,7 @@ def execute(ship: Any, order: Order) -> Result:
         m = _TACK_RE.search(low)
         if m:
             params["tack"] = "larboard" if m.group(1) == "port" else m.group(1)
+            params |= _tack_by_hand(ship, params["tack"])
             low = low[: m.start()] + " " + low[m.end() :]
         c = _COURSE_RE.search(low)
         if c:
@@ -377,6 +395,13 @@ def execute(ship: Any, order: Order) -> Result:
     # its wait for the anchor said in its own words, in place of the runner's; any other wait
     # behind work, the runner's (`Runner.start`)
     text = runner.start(ship, evo, verbs.SHIP_SUBJECT, params)
+    if evo in _BRINGS_HER_UP and evo != "moor":
+        # she is to lie there: no course is held for her, nor a tack or a wear waiting for one
+        # (`moor` is for a ship at her anchor; under way it is refused her when its turn comes, and
+        # had belayed the wear that was to take her off the shore)
+        from freesail.orders.navigation import manoeuvre_ordered
+
+        manoeuvre_ordered(ship, evo)
     if _waits_for_the_anchor(ship, runner, evo):
         notes = getattr(ship, "notes", None)
         if isinstance(notes, list):
