@@ -3,6 +3,7 @@ owner's two long games and the week's play of December 2026."""
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace as Of
 
 import pytest
@@ -114,10 +115,20 @@ def test_of_an_intent_changed_every_word_he_reads_is_the_same_and_no_captain_say
     turn = next(
         t for t in reversed(h.turns) if isinstance(t.content, dict) and t.content.get("word")
     )
-    assert turn.content["reason"] == ORDERS_CHANGED
+    # at the API door, the whole of his turn
+    assert turn.content["reason"] == ORDERS_CHANGED == "your orders are changed"
+    assert turn.content["word"] == "Your orders are changed: bound for Plymouth."
+    assert any(n.endswith(": your orders are changed.") for n in turn.content["notices"])
+    assert "orders, changed" not in json.dumps(turn.content)
+    # and at the chat door
     text = render_turn(turn)
     assert "\nYour orders are changed: bound for Plymouth.\n" in text
     assert "The captain tells you" not in text and "orders, changed" not in text
+    # another word with it is the captain's as it was
+    both = render_turn(
+        Turn(turn.role, {**turn.content, "word": "Well done.\n" + turn.content["word"]})
+    )
+    assert "\nThe captain tells you: Well done.\nYour orders are changed: bound" in both
     # to him in a boat of hers the same; to another station the captain's word is the captain's
     for you, his in (
         ("You: Captain Pope, captain of the X, in the cutter; the deck his", True),
