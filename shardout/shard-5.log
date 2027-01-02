@@ -1,0 +1,163 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+.x...................................................................... [  9%]
+...................F.................................................... [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+....................................x................................... [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_a_page_slow_to_draw_keeps_to_the_present[webgl] _____________
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+gl_browser = <Browser type=<BrowserType name=chromium executable_path=/opt/pw-browsers/chromium-1260/chrome-linux64/chrome> version=159.0.8154.112>
+gl_game = <test_pictures.LiveGame object at 0x7f603633ea10>
+query = '?view=webgl', which = 'ShipGL', slow_ms = 700
+
+    @pytest.mark.parametrize(
+        ("query", "which", "slow_ms"),
+        [
+            ("?view=webgl", "ShipGL", 700),
+            ("?view=webgl", "ShipGL", 1200),
+            ("?view=plain", "ShipView", 1500),
+        ],
+        ids=["webgl", "webgl slower", "plain"],
+    )
+    def test_a_page_slow_to_draw_keeps_to_the_present(gl_browser, gl_game, query, which, slow_ms):
+        """At sixty times, each picture is of the newest moment sent when it was begun, to the end of
+        the run as at its start; and a hold is shown as soon."""
+        d = gl_game.driver
+        sent: list[tuple[float, int]] = []
+    
+        def note(m: dict[str, Any]) -> None:
+            if m["type"] == "snapshot":
+                sent.append((time.time() * 1000, m["snapshot"]["tick"]))
+    
+        pg = open_page(gl_browser, gl_game, query)
+        d.add_listener(note)
+        try:
+            d.set_compression(60)
+            pg.evaluate(SLOW, [which, slow_ms])
+            d.go()
+            time.sleep(RUN_S)
+            d.hold()
+            held_at, held = sent[-1]
+            pg.wait_for_function("() => !window.FreeSailApp.state.driver.running", polling=100)
+            time.sleep(3 * slow_ms / 1000)
+            drawn = pg.evaluate("window.__drawn")
+            assert not pg.errors, pg.errors
+        finally:
+            d.hold()
+            d.remove_listener(note)
+            pg.close()
+        drawn.sort()
+        ran = [x for x in drawn if x[0] <= held_at]
+        assert len({n for _, n in sent}) >= 6 and len(ran) >= 6, (len(sent), len(ran))
+        late = [round(x) for x in lateness(sent, ran)]
+        assert max(late) <= ON_ITS_WAY * slow_ms, late
+        # the hold: shown by the first drawing begun once it had come, begun as soon as the one in hand
+        # had ended, and by every one after it. There may be none late: a page that has drawn the held
+        # moment has nothing more to draw
+        shown = [x[0] - held_at for x in drawn if x[1] == held and not x[2]]
+>       assert shown and shown[0] <= (1 + ON_ITS_WAY) * slow_ms, (held, held_at, drawn[-3:])
+E       AssertionError: (1212, 1798894112316.2935, [[1798894112586, 1200, True], [1798894113538, 1212, False], [1798894114557, 1212, False]])
+E       assert ([1221.70654296875, 2240.70654296875] and 1221.70654296875 <= ((1 + 0.5) * 700))
+
+tests/test_page_present.py:124: AssertionError
+xdist groups: 31 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 304
+============================= slowest 40 durations =============================
+2272.57s call     tests/test_sail_keys.py::test_nothing_served_holds_a_vessels_id_or_a_name_the_deck_has_not_had
+716.33s call     tests/test_known_truths.py::test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
+709.65s call     tests/test_known_truths.py::test_truth_7_623_recruits_are_numbered_after_every_man_the_books_have_borne
+581.17s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[lee-shore-rules]
+520.28s call     tests/test_known_truths.py::test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks
+515.67s call     tests/test_known_truths.py::test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about
+493.00s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12]
+430.82s setup    tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+423.32s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[9001]
+422.91s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12-heading]
+374.46s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-25]
+369.55s setup    tests/test_known_truths.py::test_truth_7b_103_the_frigates_provisions_fall_by_the_ration_and_short_allowance_halves_it@test_known_truths.py::needs_days
+365.04s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[casualty-spar-rules]
+337.93s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time
+330.32s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12-heading]
+274.77s call     tests/test_health.py::test_the_dead_are_buried_at_the_morning_report_and_not_in_action
+254.28s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[acts-a key the door refuses]
+232.69s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-25]
+182.66s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-lorient-ordinary]
+177.28s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-an anchorage]
+173.28s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-the typed prompt]
+166.66s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-ordinary]
+162.77s call     tests/test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted[n0]
+162.73s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-an anchorage]
+162.02s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-cadiz-ordinary]
+160.41s call     tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+154.26s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-brest-ordinary]
+145.36s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[fight-equal-rules]
+141.27s call     tests/test_captive.py::test_the_parole_refused_asked_again_after_a_glass_and_given_by_rule_after_a_watch
+138.79s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-lorient-ordinary]
+137.42s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-consort-fake]
+134.67s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_silent]
+128.69s call     tests/test_director_limits.py::test_every_form_given_to_the_players_own_ship_ends_done_doubted_or_refused
+123.41s setup    tests/test_captain_trials.py::test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits@test_captain_trials.py::trade_thick
+123.36s call     tests/test_crews.py::test_a_held_stations_own_course_ends_with_the_plans_last_mark_said_as_before
+111.26s call     tests/test_known_truths.py::test_truth_7_171_a_practice_forenoon_is_checkpointed_and_replayed
+110.90s call     tests/test_ground.py::test_a_kedge_laid_out_aground_and_hove_taut_heaves_her_off_before_the_flood_alone
+108.90s call     tests/test_pinned_sky.py::test_the_boat_has_her_ships_weather_after_a_run_really_sailed
+105.76s call     tests/test_captain_away.py::test_fault_426_seated_again_aboard_us_he_has_her_as_he_comes_home[another]
+100.00s call     tests/test_captain_away.py::test_fault_439_left_hove_to_she_is_kept_so_by_every_road_of_a_load
+=========================== short test summary info ============================
+FAILED tests/test_page_present.py::test_a_page_slow_to_draw_keeps_to_the_present[webgl]@test_page_present.py::gl_browser]
+1 failed, 3903 passed, 2 xfailed in 6790.91s (1:53:10)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 8211 of 19637 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
