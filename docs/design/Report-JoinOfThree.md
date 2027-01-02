@@ -62,7 +62,25 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 
 ## Pinned days that moved, laid once
 
-@PINS@
+Each was sailed on this line above the trunk @TRUNK@, by the seed and the hours of its test. "Old" is that trunk's own pin. The tests' comments have the whole of each.
+
+| Day | Old | New | Why the new is truer |
+|---|---|---|---|
+| the tideway, 7-923, the captain by the rules | aground at 2 h 07 m, and there to the limit | never aground; at anchor within Falmouth's mouth at 6 h 16 m | 650: her first course was refused her, and she was kept by the wind towards the land. 569: he fixes his place in time. Joined, she is off the harbour two hours sooner than with 569 alone, where she was lost on the Black Rock, and goes by it with 518 metres to spare |
+| the long passage, 7-923 | not finished, aground | not finished, **never aground**: at anchor two leagues below Lisbon, waiting for a flood by daylight | 500, 569 and the sailing fixes together. @SALTS@ |
+| the gale off Ushant, 7-923: the share of the day on her station | 0.866 | 0.953 | 567: told of Ushant a mile ahead, he takes its bearing at once |
+| the station gale, a captain's trial | 1,752 lines; on passage at 28,560 | 1,455; at 30,780 | the same; she is aback 28 times for 70. 567's day line for line, with one line of 571's in it |
+| the lee shore, a captain's trial | 1,594 lines | 1,596 | 571: boxed off, she is given the course shaped while she waited, and is told so |
+| the merchant in thick weather, and 7-923's landfall in haze, which is the same day | 430 lines, in port at 12,900 | 522, at 13,680 | 569, 602, 614: brought to for the deep-sea lead, he waits for that cast and not for any |
+| the errand, 7-923, a scripted captain: the first day within the ground | 0.77 | 0.82 | 599: the one course he orders is given her. His drill then leaves her to stand on, as it did |
+| the equal fight, 7-923: hits | 27 | 26 | 571: the chase he orders while she is being put about is given her as she comes round. It was lost, and she stood away from the enemy |
+| the naval cruise | 2,194 lines | 2,237 | 613 and 618: she gathers way sooner and is not taken aback. 571: a tack she had waited for, no longer wanted, is not begun; with 618 alone she was put about for it and missed stays |
+| the merchant passage | 3,143 lines | 3,144 | 571: gybed by the helm, she is told that her head sheets are to windward |
+| the schooner on an intent alone | 2,104 lines; the tin not sold in the 36 hours | 2,173; sold at 129,420 | 500 and 569 |
+| the first action, the truths of the privateer's strike | 101 minutes after the first shot | 65, at the same seed and in the same bands | 571: the course of her chase, given the King's cutter while she was in stays, was lost, and is hers as she comes round |
+| the squadron's truth of the far and the near | seed 7 | seed 3, its bound the same | 569: the cutter that does not always drop back to her station, told and not mended (seeds 4 and 5 passed it on the trunk) |
+| Bona, 7-519 | @BONA@ | | |
+
 
 ## What ran, and what did not
 

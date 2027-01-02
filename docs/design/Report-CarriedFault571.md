@@ -267,7 +267,7 @@ In that scene the two still pass on opposite courses eleven hundred metres apart
 
 | Truth | What it protects | The trunk | Now |
 |---|---|---|---|
-| 7-133, 7-148, 7-161, 7-183 | the privateer strikes, by the odds, within three quarters of an hour to three hours; no head in the wind's eye; the magazine; the carpenter and the pumps | asked at seed 7: struck at 6180 | asked at **seed 15**: 56 minutes after the first shot (52 on the trunk). Nothing else in them is changed |
+| 7-133, 7-148, 7-161, 7-183 | the privateer strikes, by the odds, within three quarters of an hour to three hours; no head in the wind's eye; the magazine; the carpenter and the pumps | asked at seed 7: struck at 6180 | asked at **seed 15**: 56 minutes after the first shot (52 on the trunk). Nothing else in them is changed. (On the join of the three they are asked at package 149's seed again, 1: `Report-JoinOfThree.md`) |
 | 7-622 | the guns answer true when secured after a fight | the enemy abeam by luck | the player steers N, then engages to starboard |
 | 7-629 | the rules captain's hold does not bind the player's engage | as above; first broadsides 3720, 3780, 3840 | he steers N; 2940, 3000 |
 | 7-898 b | her guns run out are said once | action begun at 781; "on the starboard quarter" | 721; "abeam to starboard"; once |
