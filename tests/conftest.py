@@ -1136,7 +1136,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 134: Bona's anchoring built, standing in, four cases (some 7 s each)
         "test_known_truths.py::test_truth_7_519_bona_anchors_by_her_book_once_in_good_water"
         "_however_her_hands_stand",
-        # and the reader's run sailed: two seeds, all hands called a mile and a quarter off (some
+        # and the reader's run sailed: two seeds, all hands called a mile and six tenths off (some
         # 7 minutes each); and her last morning built, off Cape de Garde, three cases (a minute)
         "test_known_truths.py::test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile",
         "test_known_truths.py::test_truth_7_519_bona_goes_on_from_the_first_mark_off_the_cape_to_the_road",

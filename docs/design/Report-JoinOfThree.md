@@ -173,7 +173,7 @@ What she lets go in, and when, seed by seed:
 
 ## The taken captain's seat (package 152's tests, moved at stage 35)
 
-The trunk's twenty-first to twenty-seventh merges brought `tests/test_taken_captains_seat.py`, written on the trunk's fight. They fight the scenario's first action as `strike_scene` does, and on this join that is at `FOUGHT_AT_SEED`, 11, for at the scenario's own seed, 7, the Renard has no broadside to strike to: here she strikes at 1440 and is taken at 1680, where the trunk's strikes at 1500 and is taken at 1920. Ten were red, seven by a stub that took no seed and three by the time of the fight. No word of the game's code is moved for them, and nothing of what each holds to is given up:
+The trunk's twenty-first to twenty-seventh merges brought `tests/test_taken_captains_seat.py`, written on the trunk's fight. They fight the scenario's first action as `strike_scene` does, and on this join that is at `FOUGHT_AT_SEED`, 11, for at the scenario's own seed, 7, the Renard has no broadside to strike to: here she strikes at 1440 and is taken at 1680, where the trunk's strikes at 1500 and is taken at 1920. Fourteen of them were red, and nothing else of 19,882 in the lead's whole run: ten by a stub that took no seed, and the four cases of `..._to_start_again` by a fight that did not end in time. No word of the game's code is moved for them, and nothing of what each holds to is given up:
 
 | Test | Old | New | What it holds to, as before |
 |---|---|---|---|
