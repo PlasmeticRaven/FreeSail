@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 117 | 91 | 51 | 36 | 137 |  | 432 |
-| IN HAND | 44 | 5 | 2 | 1 | 1 | 2 | 55 |
-| MENDED | 70 | 2 |  | 2 | 4 | 100 | 178 |
+| OPEN | 119 | 91 | 51 | 36 | 137 |  | 434 |
+| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
+| MENDED | 71 | 2 |  | 2 | 4 | 100 | 179 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 233 | 100 | 53 | 40 | 143 | 115 | 684 |
+| **All** | 238 | 100 | 53 | 40 | 143 | 115 | 689 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -700,7 +700,7 @@
 | 661 | `keep the fog signals` fires no gun and never did: the half hour's gun is a sound others hear, and nobody is told of guns for it | OPEN | package 153 (after its second bundle) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 662 | an officer told to engage is refused the answer `engage the nearer to starboard`, and one told only `lay her aboard` may not name a sail of its own choosing | OPEN | package 153 | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 663 | as she gets under way, the water before her on each tack is asked from the ship's true place and the true tide, never from her own account: a ship anchored in thick weather off a shore she has not made out is told how it lies | OPEN | the ships session (its next sailing hash) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
-| 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | OPEN | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | MENDED: 65baaf21, merged (the seventeenth merge, f4270229) | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 665 | a far ship hove to drifts a mile an hour to leeward in a flat calm (`LYING_TO_KN` whatever the wind) | OPEN | the ships' line (with 578's ground, the far ships' rows) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 666 | our officer put aboard a prize as prize master is stood down by a director's seat held at the taken ship's station, and nobody has the prize | IN HAND | package 152 (mended in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 667 | our officer under a director's seat of his own goes into a prize as prize master: his seat ends and he is sampled on under no budget, on the owner's key | OPEN | package 152 (its own small hash, next) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
@@ -721,6 +721,11 @@
 | 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | OPEN | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 683 | the pilot puts a ship on the Mingan in the Goulet on the first of the ebb, from a start near a pinned test's | OPEN | the chart session (with the captains' navigation) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 684 | with the captain away from his ship the director's seat orders are refused in untrue words (no seats granted; an officer of the watch of the launch) | OPEN | package 152 (after 667's successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 685 | a consort keeping station on a ship at anchor behind land steers for her across the land (22 of 39 starts ashore) | OPEN | package 134 (after its second bundle) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 686 | the guns and the small arms fire on a mark that fog or night hides, by her true place and range (the owner: not firing when a target is not in sight; aim at her last known position booked) | IN HAND | package 154 (its own hash above 681's) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record; the owner's word the same day) |
+| 687 | a model seated at a station of a boat's own is left there when she is hoisted in: held, neither released nor told (waits on the owner's word for what it is told) | OPEN | package 148 (with what is left of 660) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 688 | a rules' captain lays his plan once and not again when he makes the land wide of it: off Corunna his line crosses the land and he steers it till she strikes | OPEN | package 134 (after its second bundle, with 685) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | IN HAND | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
