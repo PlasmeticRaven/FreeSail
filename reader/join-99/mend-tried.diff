@@ -1,0 +1,13 @@
+--- a/freesail/orders/navigation.py
++++ b/freesail/orders/navigation.py
+@@ -2272,7 +2272,9 @@
+         to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
+         if k and abs(units.wrap_pi(to - wind_from)) < least:
+             continue
+-        by_the_helm = _crosses(float(ship.dyn.heading), to, wind_from, sails_from) is None
++        over = _crosses(float(ship.dyn.heading), to, wind_from, sails_from)
++        # (a fore-and-after, or one with no square sail set, gybes for it by the helm: from here too)
++        by_the_helm = over is None or (over == "wake" and not _square_sail_set(ship))
+         found = water(here if by_the_helm else worn, to)
+         if found > most:
+             best, most = to, found
