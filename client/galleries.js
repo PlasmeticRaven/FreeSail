@@ -37,6 +37,8 @@
   var STEEP_M = 0.012;
   // and how far it may swell past a rail's straight run
   var SWELL_M = 0.015;
+  // and how far a window in her quarter piece may stand clear of her stern
+  var PROUD_MOST_M = 0.1;
   // what her side may be hollow by before the gallery spans it
   var HOLLOW_M = 0.1;
   // the rise of its rails for the rise of her sheer there, which is never made steeper than this, nor
@@ -435,9 +437,31 @@
     for (var j = 1; j < rows.length; j++) strip(faces, 1, rows[j - 1], rows[j], "finishing", what);
   }
 
+  /** The window of the tier `Q` in the quarter piece, which goes on from her stern's row: its foot and its
+   *  head, where its plane is by height, the rail under it, and how far it stands clear of her stern. Flat,
+   *  as its frame is, and so clear of her stern about a knuckle that may be there. */
+  function windowOn(Q) {
+    var sill = Q.high(Q.aft, Q.lights[0][2]) + 0.02, head = Q.high(Q.aft, Q.lights[0][3]) - 0.02;
+    var knee = lerp(sill, head, 0.25), lean = (Q.stern(head) - Q.stern(knee)) / (head - knee), clear = 0, proud = 0, i, h;
+    for (i = 0; i <= 20; i++) { h = lerp(sill, head, i / 20); clear = Math.max(clear, Q.stern(knee) + lean * (h - knee) - Q.stern(h)); }
+    var at = function (z) { return Q.stern(knee) + lean * (z - knee) - clear; };
+    for (i = 0; i <= 20; i++) { h = lerp(sill, head, i / 20); proud = Math.max(proud, Q.stern(h) - at(h)); }
+    return { sill: sill, head: head, at: at, rail: Q.corner(Q.base)[1], proud: proud };
+  }
+
   /** The stern's quarter piece, which is the gallery's after end: from the counter up by its face, and in
    *  by a round to her side under the taffrail. */
   function piece(faces, all, sign, what) {
+    var windows = all.map(windowOn);
+    // built out to a window that would stand clear of her stern by more than a hand, and down to the rail
+    // under it
+    var aft = function (z) {
+      var x = all[0].stern(z);
+      windows.forEach(function (w) {
+        if (w.proud > PROUD_MOST_M && z < w.head && z > w.rail) x = Math.min(x, lerp(x, w.at(z), Math.min(1, (z - w.rail) / (w.sill - w.rail))));
+      });
+      return x;
+    };
     var Q = all[0], last = all[all.length - 1], rows = [], first = Q.ring(0, 1), crown = Q.crown;
     var comes = Math.min(COMES_IN_M, cm(LEFT * (crown - last.corner(last.top)[1])));
     var outAt = function (z) {
@@ -462,18 +486,15 @@
     levels.sort(function (a, b) { return b - a; });
     n = levels.length - 1;
     for (i = 0; i <= n; i++) {
-      var z = levels[i], x = Q.stern(z) - 0.03, side = Q.side(x, z), y = side + outAt(z);
+      var z = levels[i], x = aft(z) - 0.03, side = Q.side(x, z), y = side + outAt(z);
       rows.push([[x, side - 0.12, z], [x, y - 0.05, z], [x + 0.05, y, z], [x + PIECE_M, y, z], [x + PIECE_M, side - 0.06, z]].map(function (p) { return [p[0], sign * p[1], p[2]]; }));
     }
     for (i = 1; i <= n; i++) strip(faces, sign, rows[i - 1], rows[i], "gallery", what);
     // her stern's rows of lights go on into it (the *Aigle*): a blind one each, its glass painted
     all.forEach(function (Q) {
-      var sill = Q.high(Q.aft, Q.lights[0][2]) + 0.02, head = Q.high(Q.aft, Q.lights[0][3]) - 0.02;
-      // flat, as its frame is, and so clear of her stern about a knuckle that may be there
-      var knee = lerp(sill, head, 0.25), lean = (Q.stern(head) - Q.stern(knee)) / (head - knee), clear = 0;
-      for (i = 0; i <= 20; i++) { var h = lerp(sill, head, i / 20); clear = Math.max(clear, Q.stern(knee) + lean * (h - knee) - Q.stern(h)); }
+      var w = windows[Q.index], sill = w.sill, head = w.head;
       var place = function (s, t, off) {
-        var z = lerp(sill, head, t), x = Q.stern(knee) + lean * (z - knee) - clear, side = Q.side(x, z);
+        var z = lerp(sill, head, t), x = w.at(z), side = Q.side(x, z);
         return [x - 0.03 - off, sign * lerp(side + 0.05, side + outAt(z) - 0.14, s), z];
       };
       var quad = function (s0, s1, t0, t1, off, cls) {

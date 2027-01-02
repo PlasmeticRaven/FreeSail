@@ -484,10 +484,13 @@
         sheet(faces, [-K.half, K.half], [low, K.high], [], function (y, z) { return [x, y, z]; }, [i ? -1 : 1, 0, 0], "rail", WHAT.skylight);
       });
       faces.slice(well).forEach(function (f) { f.well = true; });
-      // and the timbers about it under her deck, as deep as her beams
-      var c = COAMING_M + 0.01, h = K.half, under = [low, Math.max(S.head(K.x[0]), S.head(K.x[1])) + 0.03];
-      [[[K.x[0] - c, K.x[0]], [-h - c, h + c], "+x"], [[K.x[1], K.x[1] + c], [-h - c, h + c], "-x"], [K.x, [-h - c, -h], "+y-x+x"], [K.x, [h, h + c], "-y-x+x"]].forEach(function (q) {
-        box(faces, q[0], q[1], under, "head", WHAT.beam, q[2] + "+z");
+      // and the timbers about it under her deck, as deep as her beams, their tops within its planks
+      var c = COAMING_M + 0.01, h = K.half, top = function (x) { return S.head(x) + 0.03; };
+      box(faces, [K.x[0] - c, K.x[0]], [-h - c, h + c], [low, top(K.x[0])], "head", WHAT.beam, "+x+z");
+      box(faces, [K.x[1], K.x[1] + c], [-h - c, h + c], [low, top(K.x[1])], "head", WHAT.beam, "-x+z");
+      [1, -1].forEach(function (sign) {
+        sheet(faces, K.x, [0, 1], [], function (x, t) { return [x, sign * (h + c), lerp(low, top(x), t)]; }, [0, sign, 0], "head", WHAT.beam);
+        sheet(faces, K.x, [0, 1], [], function (x, t) { return [x, sign * (h + c * t), low]; }, [0, 0, -1], "head", WHAT.beam);
       });
     }
     for (var b = S.fore - 0.65; b > aftTop + 0.5; b -= BEAM_APART_M) {
