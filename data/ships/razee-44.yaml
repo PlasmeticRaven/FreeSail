@@ -51,6 +51,41 @@ hull:
     max_angle_deg: 35
     rate_deg_s: 3.0
     span_m: 6.04
+  # The wall across her quarterdeck before the captain's rooms, under her roundhouse's breast (ZAZ2375); none on her gun deck (ZAZ2374). Drawn only.
+  bulkheads_m:
+    quarterdeck:
+    - -17.33
+    upper: []
+  # On her gun deck under the forecastle: the stove and its funnel, the riding bitts, the bowsprit's heel and the manger (ZAZ2374, ZAZ2375; read and cited, Crown copyright); and the sick berth's screens, on no sheet of hers, where there is room for them by the fire (judgement). Drawn only.
+  galley_m:
+    stove:
+    - 13.54
+    - 15.32
+    - 0.78
+    - 1.39
+    funnel:
+    - 14.86
+    bitts_aft:
+    - 12.13
+    - 13.09
+    - 1.89
+    - 1.02
+    bitts_fore:
+    - 17.16
+    - 18.03
+    - 1.58
+    - 0.81
+    bowsprit_heel:
+    - 20.73
+    manger:
+    - 21.21
+    - 22.22
+    - 2.9
+    sick_berth:
+    - 17.3
+    - 17.81
+    - 1.76
+    - 1.09
   # Her side, decks and ports (Indf §3; Build-Ships.md §5.1): x forward of the middle of the load line, z above her load water at each station, metres; every point measured on her draughts but where its line's note says judgement.
   profile:
     # The top of her side, from her taffrail to where it ends at the 64's beakhead bulkhead: her taffrail, the top of her stern's outline, on the 64's stern line 22 ft above WL1 and 10.25 ft abaft AP (measured on ZAZ2371 at 10.4 ft and 21.9 ft, ±0.2 ft; the line measured on 1407F); her roundhouse's rail 6 in above its deck from 7.3 ft abaft AP to its breast at the beam abaft the mizen, 23.3 ft from AP (ZAZ2371 draws the top of her side 0.2-0.5 ft above that deck at the stern, measured; forward of it the drawn top sweeps down fair, without a step, under the red deck from about AP forward, 38.7 ft above K at 4 ft from AP and 37.0 at the breast, to 36.8 at the mizen (measured, ±0.2 ft), with no rail drawn over the deck: a roundhouse's open rail, carried 6 in above the deck to the breast, judgement, over the drawn top forward of AP, since a deck stands under its rail; the step at the breast follows the warrant's beam, and no draught draws it), stepping down there to the quarterdeck rail, 4 ft 6 in above the quarterdeck (measured on ZAZ2371, not re-measured: Ind §2.3.5), to its breast at 74.4 ft; the waist top-side 30.8 ft above K (measured, 2371); the forecastle's rail from 118.5 ft as the quarterdeck's (judgement), to the 64's bulkhead at 153.3 ft (measured on 1407F), kept with her head and bowsprit and not measured on ZAZ2371 (judgement; Indf §3.5 items 3 and 9). Was, before her roundhouse was measured (2026-10-29): the quarterdeck rail aft to a taffrail 5 ft 6 in abaft AP (ZAZ2375's, the stern at her quarterdeck's height).
@@ -67,11 +102,12 @@ hull:
     wales_m: [[-24.08, 2.03, 2.76], [-23.77, 1.85, 2.76], [-23.16, 1.65, 2.76], [-22.56, 1.51, 2.76], [-21.95, 1.41, 2.7], [-19.81, 1.2, 2.5], [-18.29, 1.07, 2.36], [-15.24, 0.84, 2.13], [-12.19, 0.64, 1.93], [-9.14, 0.48, 1.77], [-6.1, 0.35, 1.64], [-3.05, 0.26, 1.55], [0.0, 0.21, 1.51], [3.05, 0.19, 1.5], [6.1, 0.22, 1.53], [9.14, 0.29, 1.61], [12.19, 0.4, 1.71], [15.24, 0.54, 1.85], [18.29, 0.73, 2.02], [19.81, 0.85, 2.13], [21.34, 0.98, 2.27], [22.86, 1.14, 2.44], [23.77, 1.25, 2.51], [24.38, 1.33, 2.6]]
     # The midship section, ZAZ1407's outermost (measured, 1407T, ±0.15 ft: Ind §2.3.2), with 4 1/2 in of plank.
     section_m: [[-5.07, 1.33], [-4.83, 3.28], [-4.57, 3.92], [-4.31, 4.35], [-4.07, 4.69], [-3.55, 5.14], [-3.06, 5.51], [-2.54, 5.84], [-2.05, 6.12], [-1.54, 6.36], [-1.05, 6.52], [-0.53, 6.64], [-0.01, 6.71], [1.73, 6.71], [2.21, 6.64], [2.73, 6.45], [3.25, 6.18], [3.74, 5.83], [4.26, 5.6], [5.26, 5.3], [6.02, 5.02]]
-    # Each deck at the middle line over its extent (the 64's, measured on 1280T: Ind §2.3.5): her gun deck the 64's lower deck; her quarterdeck the 64's upper deck to its breast at 74.4 ft and her forecastle from 118.5 ft (measured, ZAZ2375), the waist between them open but for the gangways along the sides; her roundhouse, over her cabin, the 64's quarterdeck kept from 7.3 ft abaft AP to the beam abaft the mizen, 23.3 ft from AP, to which ZAZ2371's N.B. has it shortened in December 1794 (read, tentative: Ind table V10) and which ZAZ2375 draws at 22.1-23.4 ft, under the coach's fore bulkhead (measured; judgement that it is the N.B.'s beam). ZAZ2371 draws that deck in red, as it draws her decks, from her stern within half a foot of the 64's quarterdeck height abaft 21 ft (measured), and on to the 64's roundhouse breast at 34.4 ft: the proposal of September 1794, before the warrant (judgement).
+    # Each deck at the middle line over its extent (the 64's, measured on 1280T: Ind §2.3.5): her gun deck the 64's lower deck; her quarterdeck the 64's upper deck to its breast at 74.4 ft and her forecastle from 118.5 ft (measured, ZAZ2375), the waist between them open but for the gangways along the sides; her roundhouse, over her cabin, the 64's quarterdeck kept from 7.3 ft abaft AP to the beam abaft the mizen, 23.3 ft from AP, to which ZAZ2371's N.B. has it shortened in December 1794 (read, tentative: Ind table V10) and which ZAZ2375 draws at 22.1-23.4 ft, under the coach's fore bulkhead (measured; judgement that it is the N.B.'s beam). ZAZ2371 draws that deck in red, as it draws her decks, from her stern within half a foot of the 64's quarterdeck height abaft 21 ft (measured), and on to the 64's roundhouse breast at 34.4 ft: the proposal of September 1794, before the warrant (judgement). Her quarterdeck is carried aft to her stern, 5 ft abaft AP (ZAZ2375), and her gun deck and forecastle forward to 153 ft (ZAZ2371), each level from where it was measured (judgement). Her lower deck is the 64's orlop (measured on 1280T; on ZAZ2371 within 3 in), from the wall at 17 ft that shuts it in aft (ZAZ2373); it has no ports, and is drawn only.
     decks_m:
-      upper: [[-23.16, 1.72], [0.0, 1.39], [19.81, 1.63]]
-      quarterdeck: [[-23.16, 3.9], [-1.71, 3.68]]
-      forecastle: [[11.73, 3.75], [19.81, 3.81]]
+      lower: [[-19.2, -0.56], [0.0, -0.77], [9.14, -0.71], [19.81, -0.53], [22.25, -0.52]]
+      upper: [[-23.16, 1.72], [0.0, 1.39], [19.81, 1.63], [22.25, 1.64]]
+      quarterdeck: [[-25.91, 3.89], [-23.16, 3.9], [-1.71, 3.68]]
+      forecastle: [[11.73, 3.75], [19.81, 3.81], [22.25, 3.82]]
       roundhouse: [[-26.61, 5.99], [-23.16, 6.01], [-17.28, 5.93]]
     ports_m:
       # Her gun deck's thirteen a side, the 64's lower-deck ports kept (ZAZ2374 marks the same thirteen within 0.4 ft: Ind §2.3.7): every sill measured on ZAZ1407 at full resolution and raised by her rise, the half-breadths the 64's (judgement on measured lines).
@@ -154,7 +190,7 @@ hull:
       form.stern.lights_m: judged
       form.head: judged
 spars:
-# fore lower mast 83 ft 4 in: the 64's 89 ft 7 in (Steel 1794 vol. I p. 49) cut 6 ft 3 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 12 ft 5 in by Steel's rule; its heel 9.67 ft above K and its place at the lower-deck partners 143.09 ft from AP, raking 0.3 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 12.4 ft below the cap: a third of the topmast's 53.0 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
+# fore lower mast 83 ft 4 in: the 64's 89 ft 7 in (Steel 1794 vol. I p. 49) cut 6 ft 3 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 12 ft 5 in by Steel's rule; its heel 9.67 ft above K and its place at the lower-deck partners 143.09 ft from AP, raking 0.3 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 12.4 ft below the cap: a third of the topmast's 53.0 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel, its height and its backstays' deadeyes off ZAZ2371, the backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's for a 64 (1794 vol. II); drawn only. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 19.22
@@ -165,6 +201,16 @@ spars:
     height_m: 15.13
     breadth_m: 5.38
     length_m: 4.04
+  channel:
+    aft_m: 10.76
+    fore_m: 19.54
+    height_m: -0.17
+    shrouds: 10
+    backstays: 2
+    shroud_in: 10.5
+    topmast_shroud_in: 6.5
+    backstay_in: 6.5
+    deadeye_in: 16
 # fore topmast 53 ft (Steel p. 49), its hoist above the lower cap the length less the lower mast head, its head 5 ft 11 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -215,7 +261,7 @@ spars:
   height_m: 41.32
   brace_limit_deg: 68
   rating_kn: 4.1
-# main lower mast 94 ft 5 in: the 64's 101 ft (Steel 1794 vol. I p. 49) cut 6 ft 7 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 14 ft by Steel's rule; its heel 7.15 ft above K and its place at the lower-deck partners 70.87 ft from AP, raking 1.4 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 14.0 ft below the cap: a third of the topmast's 58.5 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
+# main lower mast 94 ft 5 in: the 64's 101 ft (Steel 1794 vol. I p. 49) cut 6 ft 7 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 14 ft by Steel's rule; its heel 7.15 ft above K and its place at the lower-deck partners 70.87 ft from AP, raking 1.4 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 14.0 ft below the cap: a third of the topmast's 58.5 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel, its height and its backstays' deadeyes off ZAZ2371, the backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's for a 64 (1794 vol. II); drawn only. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -2.84
@@ -226,6 +272,16 @@ spars:
     height_m: 17.14
     breadth_m: 5.94
     length_m: 4.46
+  channel:
+    aft_m: -12.37
+    fore_m: -2.5
+    height_m: -0.21
+    shrouds: 10
+    backstays: 3
+    shroud_in: 10.5
+    topmast_shroud_in: 6.5
+    backstay_in: 6.5
+    deadeye_in: 16
 # main topmast 58 ft 6 in (Steel p. 49), its hoist above the lower cap the length less the lower mast head, its head 6 ft 6 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn.
 - id: main.topmast
   class: topmast
@@ -277,7 +333,7 @@ spars:
   height_m: 46.12
   brace_limit_deg: 70
   rating_kn: 5.3
-# mizzen lower mast 79 ft 3 in: the 64's 86 ft (Steel 1794 vol. I p. 49) cut 6 ft 9 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 9 ft 7 in by Steel's rule; its heel 10.35 ft above K and its place at the lower-deck partners 26.42 ft from AP, raking 2.15 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 9.6 ft below the cap: a third of the topmast's 43.5 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
+# mizzen lower mast 79 ft 3 in: the 64's 86 ft (Steel 1794 vol. I p. 49) cut 6 ft 9 in at the heel, the height of the 64's deck above the old upper deck at the mast (D19 (a): the kit's account, the cut measured on 1280T, Ind §3.3), its head 9 ft 7 in by Steel's rule; its heel 10.35 ft above K and its place at the lower-deck partners 26.42 ft from AP, raking 2.15 deg (measured, ZAZ1280: Ind §3.1). Its x_m its place at the datum, raked from the partners on her gun deck (D18 (c)), so that it stands where it did. Provisional (truth 9), see gen_ships.py. Her top at the hounds, 9.6 ft below the cap: a third of the topmast's 43.5 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel, its height and its backstays' deadeyes off ZAZ2371, the backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's for a 64 (1794 vol. II); drawn only. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.spanker, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
 - id: mizzen.mast
   class: mast
   x_m: -16.42
@@ -288,6 +344,16 @@ spars:
     height_m: 14.71
     breadth_m: 4.42
     length_m: 3.31
+  channel:
+    aft_m: -21.76
+    fore_m: -16.58
+    height_m: 1.44
+    shrouds: 7
+    backstays: 2
+    shroud_in: 7.0
+    topmast_shroud_in: 5.0
+    backstay_in: 5.0
+    deadeye_in: 10
 # mizzen topmast 43 ft 6 in (Steel p. 49), its hoist above the lower cap the length less the lower mast head, its head 4 ft 3 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail in 40 kn.
 - id: mizzen.topmast
   class: topmast
