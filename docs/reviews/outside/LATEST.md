@@ -1,5 +1,9 @@
 # Latest report
 
+**Report 11** · 2 January 2027 · [Three possible next reviews](2027-01-02-next-reviews.md)
+
+For the lead’s direction in ReviewerNotes.md. What can the other captain learn, which actions reach the other deck, and which standard journeys still need playing? Proposals only.
+
 **Report 10** · 26 December 2026 · [One long watch without minute-by-minute client turns](2026-12-26-direct-watch.md)
 
 A one-setting trial held a 135-second watch without an intermediate client turn. The report covers the tradeoff for early action and withdrawal.
