@@ -51217,3 +51217,10 @@ It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runne
 On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
 rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
 fault 689: no picture was drawn after it to the end of the game. It is opened again now.
+
+And `test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds`, for a reader to pass by name:
+**old, five pictures within 10 s each; new, the first within 30 (the painter's `START_WAIT_S`, which the
+owner was told of in V-g90: "the 10 second limit can have exceptions and it doesn't need to be a
+blocker"), the four after it within 10 as they were.** The first counts the browser's start: 10.24 s on
+one of GitHub's runners and 10.64 beside a reader's probes, and those after it 3.5 to 5.9. Found by the
+view's reader and by GitHub's run of eabeeaf7d, whose only failure it was.
