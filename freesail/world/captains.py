@@ -2935,6 +2935,14 @@ class Judgement:
         return not R.still(self.world, own, self._stranger, R.STRUCK)
 
 
+def _boat_away(world: Any) -> bool:
+    """Whether a boat of hers is away from her: on an errand, or a vessel by herself."""
+    boat = getattr(getattr(world, "dealings", None), "boat", None)
+    if boat is None or getattr(boat, "lost", False):
+        return False
+    return bool(getattr(boat, "away", False) or getattr(boat, "hull", ""))
+
+
 class Captain(Judgement):
     """The rules-based captain of the player's ship: named after the person who commands
     her, with the scenario's book or his intent; the state machine, the plan and the
@@ -3332,6 +3340,13 @@ class Captain(Judgement):
         self.over_head_order = " ".join(str(text).split())
         self.over_head_event = str(event or "")
 
+    def holds_her_hove_to(self) -> bool:
+        """Whether an order over his head has her hove to, and it holds."""
+        if self.over_head_until is None or till_he_is_back(self.over_head_until):
+            return False
+        said = self.over_head_order.lower()
+        return said.startswith(("heave to", "heave her to", "lie to", "bring her to"))
+
     def take_up_again(self) -> None:
         """The glass out (or the director's `carry on`): he commands again from where she
         is, his plan worked afresh at his next judgement, as at `captain: carry on`."""
@@ -3473,8 +3488,12 @@ class Captain(Judgement):
         transitions, and work the state."""
         world = self.world
         until = getattr(self, "over_head_until", None)
+        # hove to by order with a boat of hers away, she waits for it past her time
+        waits = until is not None and self.holds_her_hove_to() and _boat_away(world)
         if until is not None and (
-            world.clock.tick >= until or self._hold_event_came() or self._left_lying_no_longer()
+            (world.clock.tick >= until and not waits)
+            or self._hold_event_came()
+            or self._left_lying_no_longer()
         ):
             self.take_up_again()
         if not self.commands:
@@ -5608,10 +5627,34 @@ class Captain(Judgement):
             self.give(
                 "strike the colours", why="the water gaining on the pumps with an enemy at hand"
             )
+        self._stop_the_leak(water, tick, losing)
         self._repairs(p)
+
+    def _stop_the_leak(self, water: Any, tick: int, losing: bool) -> None:
+        """The carpenter set to the planks stove on the ground and the seams started, which no order
+        of his was given for (carried fault 535: a merchant brig off a rock at 4 knots went down in
+        six hours with her pumps manned and her carpenter idle). In any weather, for it is done
+        below; the shot holes under water first, which are `_repairs`', and which take him off it;
+        and in action only where the water gains on the pumps (`losing`), for it is four hands of
+        her guns' for hours, and a seam of a ton or two waits till they are secured."""
+        ship = self.world.ship
+        if self.state == "engaging" and not losing:
+            return
+        if tick - int(self._business.get("leak_tick", -(10**9))) < 600:
+            return
+        found = [lk for lk in water.leaks() if lk.kind in ("the ground", "a seam", "shot hole")]
+        if not found or any(lk.kind == "shot hole" for lk in found):
+            return
+        runner = ship.extra.get("evolutions")
+        if any(i.evo.id == "plug_shot_hole" for i in getattr(runner, "instances", None) or ()):
+            return
+        self._business["leak_tick"] = tick
+        self.give("stop the leak", why=found[0].words)
 
     def _repairs(self, p: Perception) -> None:
         from freesail.evolutions.repair_scripts import (
+            WET_HOLE_M,
+            caulking_in_hand,
             parted_running_lines,
             parted_standing_lines,
             sprung_spars,
@@ -5636,6 +5679,8 @@ class Captain(Judgement):
             if runner is not None
             else set()
         )
+        if caulking_in_hand(ship):
+            in_hand.discard("plug_shot_hole")  # hours of it: no hole and no spar waits for that
         if self.state == "hove to for weather" or float(p.wind_kn or 0.0) >= float(
             self._th("shorten_sail_kn", 30.0) or 30.0
         ):
@@ -5651,7 +5696,7 @@ class Captain(Judgement):
         holes = [
             h
             for h in (getattr(keeper, "holes", []) or [])
-            if not h.get("plugged") and float(h.get("z_m", 1.0)) < 0.3
+            if not h.get("plugged") and float(h.get("z_m", 1.0)) < WET_HOLE_M
         ]
         said = self._th("damage_priority", "the leak, the rigging, the guns")
         order = [x.strip() for x in str(said).split(",") if x.strip()]
@@ -5711,7 +5756,7 @@ class Captain(Judgement):
         all in hand; the rest of the sails bent again; and each sail bent again set where her
         sail as she carries it calls for it (`_set_again`). A spar she has no spare for is
         left as it is: a spare yard answers a topsail yard alone (`SPARE_YARD_ANSWERS`)."""
-        from freesail.evolutions.repair_scripts import _name
+        from freesail.evolutions.repair_scripts import _name, caulking_in_hand
         from freesail.evolutions.scripts import wrecks
         from freesail.ship.parts import SailState, Spar
 
@@ -5719,7 +5764,8 @@ class Captain(Judgement):
             return None
         from freesail.crew.model import Crew
 
-        instances = list(getattr(runner, "instances", []) or [])
+        caulking = caulking_in_hand(ship)
+        instances = [i for i in getattr(runner, "instances", []) or [] if i not in caulking]
         business = self._business
         hanging_now = [w for w in wrecks(ship) if isinstance(w, Spar)]
         crew = (getattr(ship, "extra", {}) or {}).get("crew")

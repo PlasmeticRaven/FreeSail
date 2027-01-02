@@ -251,7 +251,8 @@ _FORMS: tuple[tuple[str, re.Pattern[str]], ...] = (
 # capitals (the owner's second test, 2026-10-31: 'Hail the schooner' was refused as the
 # lookout's eleven times, and 'hail the schooner' taken); the addressee's capital still
 # tells a name from the lookout's words.
-_ADDRESSEE = r"(?P<rest>(?:her|him|them|the\s|an?\s|[A-Z]).*)"
+# (carried fault 543: a name in small letters is a name too, where a ship is known by it).
+_ADDRESSEE = r"(?P<rest>\S.*)"
 _HAIL = re.compile(rf"^(?i:hail)\s+{_ADDRESSEE}$")
 _SAY_TO = re.compile(rf"^(?i:say\s+to)\s+{_ADDRESSEE}$")
 # The words after 'the' that address the deck or a station, never a sail: a hail of these
@@ -381,12 +382,17 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
         # lesson 2: "hail The pilot's cutter is out of sight" is his report of her)
         return None
     cut = re.match(r"^(?P<who>[^:,]+?)\s*[:,]\s*(?P<words>.*)$", rest)
-    if m.re is _SAY_TO and _a_persons_name(ship, cut.group("who") if cut else tokens[0]):
+    if low.rstrip(",:") in ("her", "him", "them"):
+        # 'hail her Pilot cutter, we have no need': she is hailed, and all the rest is said
+        return tokens[0].rstrip(",:"), " ".join(tokens[1:]).strip(" ,:")
+    if m.re is _SAY_TO and _begins_with_a_person(ship, tokens):
         return None  # 'say to Pearce: well done' is said to Mr Pearce, whatever ship is the Pearce
+    if tokens[0][:1].islower() and low != "the" and not by_rig:
+        return _by_a_small_name(ship, rest, cut)
     if cut is not None and _names_a_sail(ship, cut.group("who"), by_rig):
-        return cut.group("who"), cut.group("words")
-    if low in ("her", "him", "them"):
-        return tokens[0], " ".join(tokens[1:]).strip(" ,:")
+        who = cut.group("who")
+        if not (_a_sails_word(who.lower()) and _names_a_sail_sooner(ship, who.split(), by_rig)):
+            return who, cut.group("words")
     if low != "the" and not by_rig:
         name = tokens[0].rstrip(",:")
         return (name, " ".join(tokens[1:]).strip(" ,:")) if _found_on_the_sea(ship, name) else None
@@ -404,6 +410,48 @@ def hail_parts(ship: Any, m: re.Match[str]) -> tuple[str, str] | None:
             n = _longest_sail_head(ship, tokens, n, last, by_rig)
             head = " ".join(tokens[:n]).rstrip(",:")
             return head, " ".join(tokens[n:]).strip(" ,:")
+    return None
+
+
+def _names_a_sail_sooner(ship: Any, tokens: list[str], by_rig: bool) -> bool:
+    """Whether a sail is named before the words end, which then run on into what is said to her:
+    'the brig we have seen a boat', and not 'the merchant brig' or 'the brig of war'."""
+    for n in range(2, len(tokens)):
+        if not " ".join(tokens[n : n + 3]).lower().startswith(_OF):
+            if _names_a_sail(ship, " ".join(tokens[:n]), by_rig):
+                return True
+    return False
+
+
+def _known_by_name(ship: Any, name: str) -> bool:
+    """Whether a ship is known by this whole name, in whatever letters: the lookout's name for a
+    sail in sight, or that of a ship on the sea whose name is not hidden from this deck."""
+    from freesail.world.lookout import sail_known_as
+    from freesail.world.ships import name_hidden
+
+    world = world_of(ship) if ship is not None else None
+    said = " ".join(name.lower().split())
+    if world is None or not said or said in _SAIL_WORDS:
+        return False
+    if sail_known_as(world, said) is not None:
+        return True
+    return any(
+        str(v.name).lower().removeprefix("the ") == said and not name_hidden(str(v.id))
+        for v in getattr(getattr(world, "vessels", None), "vessels", None) or ()
+        if not getattr(v, "done", False)
+    )
+
+
+def _by_a_small_name(ship: Any, rest: str, cut: re.Match[str] | None) -> tuple[str, str] | None:
+    """'hail archer: ...', 'hail archer what news': the ship known by the name, and the words; None
+    where none is, and the hail is the lookout's ('hail sail ho')."""
+    if cut is not None:
+        who = cut.group("who")
+        return (who, cut.group("words")) if _known_by_name(ship, who) else None
+    tokens = rest.split()
+    for n in range(min(4, len(tokens)), 0, -1):
+        if _known_by_name(ship, " ".join(tokens[:n])):
+            return " ".join(tokens[:n]), " ".join(tokens[n:])
     return None
 
 
@@ -431,16 +479,28 @@ def _found_on_the_sea(ship: Any, name: str) -> bool:
         return False
 
 
-def _a_persons_name(ship: Any, who: str) -> bool:
-    """Whether the words are a person's aboard, said without 'the', and no sail in sight is known
-    by them."""
+def _begins_with_a_person(ship: Any, tokens: list[str]) -> bool:
+    """Whether what is said is said to a person aboard, by name or by post, with whom the words
+    begin, and no sail is known by that name (carried fault 536: 'say to Mr Chambers Then pass the
+    word to him, ...' was taken for a hail to a ship, for the "him" before its comma)."""
     from freesail.world.lookout import sail_known_as
 
     world = world_of(ship) if ship is not None else None
     people = getattr(world, "people", None) if world is not None else None
-    if not hasattr(people, "answers_to") or str(who).lower().startswith(("the ", "a ", "an ")):
+    if not hasattr(people, "answers_to"):
         return False
-    return people.answers_to(str(who).rstrip(",:")) and sail_known_as(world, who) is None
+    head: list[str] = []
+    for token in tokens[:8]:
+        head.append(token.rstrip(",:.;!?"))
+        who = " ".join(head)
+        bare = who[4:] if who.lower().startswith("the ") else who
+        if bare.lower() not in ("the", "a", "an", "mr", "captain"):
+            aboard = people.answers_to(bare) or people.find_aboard(bare) is not None
+            if aboard and sail_known_as(world, bare) is None:
+                return True
+        if token != head[-1]:
+            break  # the name ends at its comma or its colon
+    return False
 
 
 def _a_sails_word(words: str) -> bool:
@@ -924,6 +984,50 @@ def signal_meant(ship: Any, text: str) -> tuple[str, Any, dict[str, Any]] | None
     return entry.book, entry.number or entry.meaning, dict(qualifiers)
 
 
+_LITTLE_WORDS = frozenset(
+    "a an and are as at be by for from i in is it my no of on or our she so that the their there "
+    "they this to us we with you your signal have has not do".split()
+)
+
+
+def _nearest_meanings(world: Any, books: Any, book: str, words: str, most: int = 3) -> str:
+    """The book's signals nearest the words he said, with their numbers, for the refusal of a
+    signal it has not got (carried fault 494); "" where none shares a word of weight. Two words are
+    one where they begin alike ("friendly" and "a friend", "landfall" and "land"). The number is
+    said only where it makes that signal as it is given: a commodore with a convoy has it read in
+    the convoy's book first, where No. 11 is the order to anchor and no land in sight."""
+
+    def stems(text: str) -> set[str]:
+        said = re.findall(r"[a-z]+", str(text).lower())
+        return {w[:6] for w in said if len(w) > 2 and w not in _LITTLE_WORDS}
+
+    def alike(a: str, b: str) -> bool:
+        return a[:5] == b[:5] or min(len(a), len(b)) > 3 and (a.startswith(b) or b.startswith(a))
+
+    said = stems(words)
+    scored = []
+    for i, e in enumerate(books.book(book)):
+        best = 0.0
+        for form in (e.meaning, *e.words):
+            has = stems(form)
+            shared = sum(any(alike(a, b) for b in has) for a in said)
+            if shared:
+                best = max(best, shared + shared / len(has | said))
+        if best:
+            scored.append((-best, i, e))
+    scored.sort(key=lambda x: x[:2])
+
+    def by_number(e: Any) -> bool:
+        found = _in_the_book(world, f"No. {e.number}", book) if e.number else None
+        return found is not None and found[0] is e
+
+    return "; ".join(
+        (f"No. {e.number}, " if by_number(e) else "") + f"'{_lower(e.meaning)}'"
+        for score, _, e in scored[:most]
+        if score <= scored[0][0] / 2
+    )
+
+
 def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Result:
     from freesail.world import movement
     from freesail.world import signals as S
@@ -952,6 +1056,18 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
             "to, anchor, the enemy in sight)",
             "convoy": "the convoy instructions' meanings",
         }[book]
+        near = _nearest_meanings(world, books, book, words)
+        if near:
+            raise OrderError(
+                f"'{words}' is no signal of the {books.nation} {book} book. The nearest in it: "
+                f"{near}. Say the meaning, or the number ('make the signal No. ...')."
+                if "No. " in near
+                else f"'{words}' is no signal of the {books.nation} {book} book. The nearest in "
+                f"it: {near}. Say the meaning."
+                if book in ("numerary", "convoy")
+                else f"'{words}' is no signal of the {books.nation} {book} book. The nearest in "
+                f"it: {near}."
+            )
         raise OrderError(
             f"'{words}' is no signal of the {books.nation} {book} book; say one of {hint}."
         )

@@ -110,6 +110,23 @@ def nation_in_words(nations: Any, words: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 
+def _beyond_hail(world: Any, vessel: Any) -> str:
+    """The trumpet does not carry to her, in what the deck knows: how far off the lookout judges
+    her, which is by eye, and not her true distance to a tenth of a cable (carried fault 531: four
+    cables by the lookout, and "beyond hail, 6.1 cables off")."""
+    sail = getattr(getattr(world, "lookout", None), "sightings", None) or ()
+    hers = next((s for s in sail if str(s.feature.modern) == str(vessel.id)), None)
+    words = "She is beyond hail: the trumpet carries four cables"
+    if hers is None:
+        return f"{words}."
+    from freesail.world.lookout import estimate_words
+
+    judged = estimate_words(hers.judged_m)
+    if hers.judged_m <= 1.15 * 4.0 * units.CABLE:
+        return f"{words}, and she lies farther off than she looks: {judged}, by the lookout's eye."
+    return f"{words}, and the lookout judges her {judged} off, by eye."
+
+
 def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[str, Any]]:
     """`hail her`, `hail the brig: what ship is that?`, `say to the Nancy: heave to`."""
     from freesail.world.ships import HAIL_NM
@@ -130,12 +147,8 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
     from freesail.world.geo import bearing_and_distance
 
     _, distance = bearing_and_distance(here, vessel.position)
-    cables = distance / units.CABLE
     if distance > HAIL_NM * units.NAUTICAL_MILE:
-        raise OrderError(
-            f"She is beyond hail, {cables:.1f} cables off; within four cables she may be "
-            "spoken by the trumpet."
-        )
+        raise OrderError(_beyond_hail(world, vessel))
     from freesail.world.service import service_role
 
     # her captain's role, else her service's (her papers first; package 121)
@@ -769,6 +782,10 @@ def of_one_company(world: Any, vessel: Any) -> bool:
 _ASKED_BACK = re.compile(r"(?<=[.!])\s+[^.!?]*\?$")
 
 
+def _is_a_pilots_boat(vessel: Any) -> bool:
+    return "-pilot-" in str(getattr(vessel, "id", ""))
+
+
 def answer_by_table(
     world: Any, vessel: Any, said: str, other_world: Any = None, known: bool = False
 ) -> str:
@@ -795,6 +812,8 @@ def answer_by_table(
         role = role_of_vessel(vessel, getattr(brain, "intent", None))
     if not role:
         role = "merchant"
+    if _is_a_pilots_boat(vessel):
+        role = "pilot"
     from freesail.world.signals import colours_of
 
     colours = colours_of(vessel if other_world is None else other_world.ship)
@@ -849,7 +868,7 @@ def _fills(
     navy = str((table.get("navy") or {}).get(nation) or "the {kind} {name}").format(
         kind=kind, name=name
     )
-    goal = str(getattr(vessel, "goal", "") or "")
+    goal = _her_errand(world, vessel, other_world)
     voyage, voyage_short, frm = _voyage_words(world, vessel, goal, port, lying)
     description = str(vessel.what or vessel.description or "")
     deep = "deep" in description or "laden" in description
@@ -864,10 +883,15 @@ def _fills(
     captor = str(prize.get("captor_name") or "her captor")
     if role == "prize-master" and prize.get("master"):
         captain = str(prize["master"])
+    if _is_a_pilots_boat(vessel):
+        name = name.removeprefix("the ").removeprefix("The ")
     days = str(1 + rng.randrange(9))
     news = nations.wars_words() if nations is not None else "no news"
+    whose, state_ship = _service_of(world, nation)
     return {
         "navy": navy,
+        "service": whose,
+        "state_ship": state_ship,
         "name": name,
         "port": frm or port,
         "voyage": voyage,
@@ -879,6 +903,44 @@ def _fills(
         "news": news[:1].upper() + news[1:],
         "kind": kind,
     }
+
+
+def _service_of(world: Any, nation: str) -> tuple[str, str]:
+    """("the Emperor's", "a ship of the Emperor's"): whose service a nation's man of war is on, and
+    what she calls herself, by the table and the scene's date (carried fault 557)."""
+    table = _table().get("service") or {}
+    today = world.clock.ship_time.date()
+    for row in table.get(nation) or table.get("other") or ():
+        if row.get("until") is None or today <= row["until"]:
+            return str(row["whose"]), str(row["ship"])
+    return "my country's", "a man of war"
+
+
+def _her_errand(world: Any, vessel: Any, other_world: Any) -> str:
+    """The voyage she is on, in the words of a goal: by her captain's intent where the ports of it
+    are known, else her goal's (carried fault 533: every trader of the world's trade is put on the
+    sea with the goal "bound for Falmouth", which her intent's plan takes the place of and her
+    answer to a hail did not)."""
+    captain = getattr(other_world, "captain", None) if other_world is not None else None
+    intent = getattr(captain, "intent", None)
+    if intent is None:
+        intent = getattr(getattr(vessel, "brain", None), "intent", None)
+    goal = str(getattr(vessel, "goal", "") or "")
+    if intent is None or not getattr(intent, "destination", ""):
+        return goal
+    if intent.kind in ("station", "fish"):
+        return goal  # the place of a station or of a fishing ground is no port she is bound for
+    ports = getattr(getattr(world, "ports", None), "ports", None) or {}
+    features = getattr(getattr(world, "chart", None), "features", None) or {}
+
+    def named(where: str) -> str:
+        found = ports.get(where) or features.get(where)
+        return str(getattr(found, "name", "") or "")
+
+    to, frm = named(intent.destination), named(str(intent.origin or ""))
+    if not to:
+        return goal
+    return f"trading {frm} to {to}" if frm and frm != to else f"bound for {to}"
 
 
 def _voyage_words(

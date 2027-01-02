@@ -126,6 +126,9 @@ PUMP_NUMBERS_POWER = 1.5
 # of it.
 FOUNDER_SHARE = 0.5
 SETTLING_SHARE = 0.6
+# She is said to settle no more when the water has fallen to four fifths of that (judgement: well
+# below the mark, so that a ship on the edge of it is not said to settle and to rise by turns).
+SETTLED_NO_MORE_SHARE = 0.8 * SETTLING_SHARE
 
 # -- the free surface -----------------------------------------------------------------------
 # The free surface's second moment `l b^3 / 12` over the volume of displacement (Rawson and
@@ -283,12 +286,10 @@ class Water:
         rate_m = float(extra.get("leak_m_per_h", 0.0) or 0.0)
         if rate_m > 0.0:
             if extra.get("aground"):
+                if rate_m != st.ground_rate_m_per_h and isinstance(extra["aground"], dict):
+                    # the bottom that made this leak; a later, softer one is not (fault 556)
+                    st.ground_rock = bool(extra["aground"].get("rock"))
                 st.ground_rate_m_per_h = rate_m
-                st.ground_rock = (
-                    bool(extra["aground"].get("rock"))
-                    if isinstance(extra["aground"], dict)
-                    else st.ground_rock
-                )
                 share = 1.0
                 words = (
                     "her planks stove on the rock"
@@ -532,8 +533,22 @@ class Water:
                 "like a log; the pumps cannot hold her unless the leak is stopped.",
                 data={"tons": round(st.tons, 1), "founder_t": round(founder, 1)},
             )
+        elif st.settling_said and st.tons <= SETTLED_NO_MORE_SHARE * founder:
+            self._settles_no_more(st)
         if st.tons >= founder:
             self._founder(st, tick)
+
+    def _settles_no_more(self, st: WaterState) -> None:
+        """The word that she was settling taken back (carried fault 529: a ship that her pumps had
+        saved was abandoned on it), and ready to be said again."""
+        st.settling_said = False
+        self.world.record(
+            Severity.NOTABLE,
+            "ship.settling_no_more",
+            "She is no longer settling: the water has fallen below the orlop, with "
+            f"{self.depth_m() / FOOT_M:.0f} feet in the well.",
+            data={"tons": round(st.tons, 1), "well_m": round(self.depth_m(), 2)},
+        )
 
     # -- foundering -----------------------------------------------------------------------
 
@@ -638,7 +653,8 @@ class Water:
         was = st.tons
         st.tons = 0.0
         st.feet_said = 0
-        st.settling_said = False
+        if st.settling_said:
+            self._settles_no_more(st)
         hull = self._hull()
         if hull is not None:
             hull.water_in_well_m = 0.0

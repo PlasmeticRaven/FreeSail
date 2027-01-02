@@ -381,6 +381,7 @@ THE_CLIENTS = "of the client that sat there, which says it anew as it sits, and 
 SAVE_RULINGS = {
     **dict.fromkeys(("format", "seed", "scenario", "ship_ref", "end_tick"), SAME),
     **dict.fromkeys(("world_order_door", "world_order_door_from", "wakes_below_from"), SAME),
+    "nations_names_from": SAME,
     "crewed_settings": SAME,
     **dict.fromkeys(("followed_body", "first_ship_foundered", "id", "name"), SAME),
     **dict.fromkeys(("journal", "inputs", "world_orders", "his_moves"), BEGINS),
@@ -704,6 +705,14 @@ def _waking_as_played(world: World, data: dict[str, Any]) -> None:
     world.wakes_below_from = int(data["end_tick"]) + 1 if mark is None else int(mark or 0)
 
 
+def _manned_as_played(world: World, data: dict[str, Any]) -> None:
+    """The names that ships were manned with in the game played (`World.nations_names_from`,
+    carried fault 527), by the same rule: a save with no mark is of a build where they were those
+    of her type's file, and its log and its orders name her people so."""
+    mark = data.get("nations_names_from")
+    world.nations_names_from = int(data["end_tick"]) + 1 if mark is None else int(mark or 0)
+
+
 def replay(
     data: dict[str, Any],
     ship_factory: ShipFactory | None = None,
@@ -745,6 +754,7 @@ def replay(
     else:
         world.world_order_door_from = int(data["end_tick"]) + 1
     _waking_as_played(world, data)
+    _manned_as_played(world, data)
     world.replayed_orders = {
         (int(o.get("tick") or 0), " ".join(str(o.get("order") or "").split())): str(
             o.get("result") or ""
@@ -3561,6 +3571,7 @@ def load_report(
                 # one loaded by replay does, so that its next save replays them alike
                 world.world_order_door_from = int(data["end_tick"]) + 1
             _waking_as_played(world, data)
+            _manned_as_played(world, data)
         except Exception as e:  # noqa: BLE001  (an import error, a class reshaped, a bad file)
             header, world = {}, None
             said = " ".join(str(e).split()) or "no words"

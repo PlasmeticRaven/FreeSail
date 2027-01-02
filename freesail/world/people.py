@@ -1430,6 +1430,10 @@ class People:
             return None
         bare = key.removeprefix("mr ").removeprefix("mister ")
         others = [p for p in self.registry.persons() if p.home != self.hull_id]
+        # one who is aboard here before another of his name elsewhere, as `where is` and `say to`
+        # find him (two Mr Popes of one brig, the one in our gunroom and the other on her deck)
+        here = {id(p) for p in self.registry.aboard(self.hull_id)}
+        others.sort(key=lambda p: id(p) not in here)
         for p in others:
             if _words(p.surname) == bare or bare in _bare_names(p):
                 return p

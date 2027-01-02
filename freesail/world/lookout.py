@@ -771,6 +771,7 @@ class Lookout:
                 self._sail_known[fid] = v.words_at(level)
             elif level > said:
                 self._sail_said[fid] = level
+                self._keep_called(fid)
                 self._sail_known[fid] = v.words_at(level)
                 out.append(
                     self._made_out_line(v, s, level, words, relative, glass=False, world=world)
@@ -786,6 +787,7 @@ class Lookout:
             if fid not in seen:
                 self._sail_said.pop(fid, None)
                 self._sail_known.pop(fid, None)
+                (self.__dict__.get("_sail_called") or {}).pop(fid, None)
                 # her name is lost with her (package 95): a sail lost in the night is a
                 # stranger at dawn, until she is closed and made out again
                 getattr(self, "_sail_ident", {}).pop(fid, None)
@@ -1154,6 +1156,10 @@ class Lookout:
         S.note_seen(reader, seen, tick)
         out = []
         for item in seen:
+            if item.kind == "signal.read" and S.commanded_by(world, str(v.id)):
+                # "the commodore makes a signal", which a captain is told to stand by for, asks
+                # for this, and nothing said it (carried fault 523)
+                item.data["commander"] = True
             severity = (
                 Severity.NOTABLE if item.read or item.kind != "signal.seen" else Severity.ROUTINE
             )
@@ -1368,6 +1374,7 @@ class Lookout:
         level, words = v.made_out(s.distance_m, glass=True)
         self._sail_said[s.feature.id] = max(level, self._sail_said.get(s.feature.id, 0))
         if level >= self._sail_said[s.feature.id]:
+            self._keep_called(s.feature.id)
             self._sail_known[s.feature.id] = v.words_at(level)
         if level == 0:
             text = (
@@ -1879,6 +1886,14 @@ class Lookout:
         whose = _ours(world, v, _deck_id(world))
         return f"The {v.name} is {whose}." if whose else ""
 
+    def _keep_called(self, fid: str) -> None:
+        """What she has been called till now, kept as she is made out for more."""
+        was = self._sail_known.get(fid)
+        if was:
+            kept = self.__dict__.setdefault("_sail_called", {})
+            if was not in kept.get(fid, ()):
+                kept[fid] = (*kept.get(fid, ()), was)
+
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
         """The sails among `sails` that answer to every clause said (the kind, the quarter,
         the bearing, the distance); [] when a clause leaves none or the words are a name
@@ -1886,7 +1901,11 @@ class Lookout:
         heading = _heading_deg(world, self)
         pool = list(sails)
         if said.kind:
-            pool = [s for s in pool if self._answers_kind(s, said.kind, world)]
+            # none by what she is known for now: one he has called so since she was sighted ("the
+            # lugger", made out since for a chasse-marée; carried fault 546)
+            pool = [s for s in sails if self._answers_kind(s, said.kind, world)] or [
+                s for s in sails if self._was_called(s, said.kind, world)
+            ]
         if said.quarter is not None and heading is not None:
             pool = [s for s in pool if _in_quarter(s.bearing_deg - heading, said.quarter)]
         if said.bearing_deg is not None:
@@ -1980,6 +1999,19 @@ class Lookout:
             and name_sure(world, v, _deck_id(world))
         )
         return 2 if sure != stranger else 1
+
+    def _was_called(self, s: Sighting, kind: tuple[str, ...], world: Any = None) -> bool:
+        """Whether the kind said is one she has been called by since she was sighted: of her rig and
+        her build, and never of colours she has hauled down since (carried fault 565)."""
+        called = (self.__dict__.get("_sail_called") or {}).get(s.feature.id, ())
+        nations = getattr(getattr(world, "nations", None), "nations", None) or {}
+        colours = {w for n in nations.values() for w in _kind_tokens(n.adjective)}
+        said = [w for w in kind if w not in colours]
+        if not said or not any(
+            set(said) <= set(_kind_tokens(words.split(",")[0])) for words in called
+        ):
+            return False
+        return all(self._answers_kind(s, (w,), world) for w in kind if w in colours)
 
     def _answers_kind(self, s: Sighting, kind: tuple[str, ...], world: Any = None) -> bool:
         """Whether every word of the kind said is among the words made out of her so far

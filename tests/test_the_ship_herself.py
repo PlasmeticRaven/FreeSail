@@ -109,7 +109,7 @@ def test_a_far_hull_is_told_as_herself_not_as_her_files_ship():
     words = R.ship_words(v.crew)
     assert words.startswith(
         "The ship: Nancy, a merchant brig; a merchantman of France. Her guns: 4 long 6-pounders. "
-        "Her people: 16 souls by the muster. Commanding: Mr Bradley, merchant; "
+        "Her people: 16 souls by the muster. Commanding: Mr Goff, merchant; "
     )
     assert "Industry" not in words and "Harpy" not in words and "Captain Pope" not in words
 

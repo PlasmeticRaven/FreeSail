@@ -722,6 +722,11 @@ class Dealings:
         cutter = self._cutter()
         if cutter is None or self.cutter_errand != "bring":
             why = "no pilot's boat is in sight"
+            if cutter is not None and self._boat_in_sight(cutter):
+                sent = self.ports.get(self.cutter_port or "")
+                whose = f"{sent.name} {sent.pilot.craft}" if sent is not None else "pilot's boat"
+                does = "is taking a pilot off" if self.cutter_errand else "is sent home already"
+                why = f"the {whose} in sight {does}"
             found = self.nearest()
             if found is not None:
                 port, _ = found
