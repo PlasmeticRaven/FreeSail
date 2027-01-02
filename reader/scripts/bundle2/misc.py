@@ -94,3 +94,16 @@ if m=='squad2':
     w=sq(); r=wo(w,'squadron: "the trade" of Britain under the Medea with the Harpy, bound for Falmouth' if len(sys.argv)>2 else 'squadron: "the trade" of Britain under the Medea with us, bound for Falmouth'); w.submit('set plain sail'); M=w.vessels.find('Medea'); wo(w,'ship "Medea": order heave to for a watch'); w.submit('heave to'); w.run(600)
     for o in ('make sail','tack','anchor'):
         t=w.clock.tick; wo(w,f'ship "Medea": order make the signal to {o}'); w.run(600); print('##',o,'apart %.1f nm'%(bearing_and_distance(w.position,(M.crew or M).position)[1]/1852),[i['words'][:60] for i in w.readings['strangers']['items']][:3]); log(w,t,'signal.(seen|read)',n=150)
+if m=='who':
+    from freesail.agents.agent import CAPTAIN
+    for actor in (None,'captain','the captain','the officer of the watch','the master',"captain's rule 'on passage'","standing order 'the leg'"):
+        for course in ('south','north'):
+            w=sea(FR,crewed={'cap':3}); w.submit('set plain sail'); w.submit('heave to'); w.run(1200); w.submit('fill away'); w.run(3)
+            e=w.submit(f'steer {course}',**({'actor':actor} if actor else {})); w.run(900); print(actor,'|',course,'->',e.kind,'|',e.text[:190],'| after',round(math.degrees(w.ship.heading)%360))
+if m=='model':
+    from tests.test_small_things_153 import _her_captain_seated
+    from tests.test_knowledge import Fake,call,reply
+    from freesail.agents.agent import SamplingPolicy,captain as cs
+    from freesail.agents.harness import Harness
+    w=sea(FR,crewed={'cap':3}); w.submit('set plain sail'); w.submit('heave to'); w.run(1200)
+    pol=SamplingPolicy.in_lockstep(600,'urgent','urgent'); h=Harness(w,cs(pol,36000,world=w),Fake([reply('',call('submit_order',text='fill away')),reply('',call('submit_order',text='steer south')),reply('',call('stand_by',until='eight bells'))])); h.model_name,h.door='the fake','runner'; h.start(); t=w.clock.tick; w.run(900); log(w,t,'fill|steer|tack',n=230)
