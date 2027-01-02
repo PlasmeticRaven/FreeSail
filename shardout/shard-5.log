@@ -1,0 +1,273 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  2%]
+........................................................................ [  4%]
+................................................................x....... [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+...........................x............................................ [ 18%]
+............x......................................x.................... [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+..............................................FFFF...................... [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..........................................................               [100%]
+=================================== FAILURES ===================================
+_____ test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second _____
+[gw0] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw0/test_a_far_captains_seat_spent0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3f5af29310>
+
+    def test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second(tmp_path, monkeypatch):
+        """Found with fault 667, and so before it: a ship's stations but the player's are sampled
+        before the minute's look in one tick. By the acts that sample came after the tick, so the
+        look found one too few, and the seat ended a minute later with other words."""
+>       world, renard = _under_the_directors_seat(tmp_path, monkeypatch, "15 samples", True, 1083)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_taken_captains_seat.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_taken_captains_seat.py:265: in _under_the_directors_seat
+    world, renard, _ = strike_scene(ticks)
+                       ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ticks = 1083, double = False
+
+    def strike_scene(ticks: int = 1620, double: bool = False) -> tuple[Any, Any, int]:
+        """The first action with the Renard's captain's station held by a fake that lends the deck to
+        his book at his first turn and stays at the station (her rules captain fighting her), and
+        stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
+        station strikes the colours. The cutter's officer stands by at each turn. Ended before the
+        cutter takes possession: struck at 1440 at `FOUGHT_AT_SEED`, ended at 1620 (at seed 7 struck
+        at 1680 and ended at 1860, and a minute sooner from package 149 on).
+    
+        He said nothing before, and after an hour of it her rules captain took her: he answered a
+        private signal forty minutes hauled down, and on the hands' delay at it hung whether the
+        sixth broadside was ever fired (carried fault 442, the captain away)."""
+        from freesail.world import crews
+    
+>       world = first_action(FOUGHT_AT_SEED)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: _under_the_directors_seat.<locals>.granted() takes 0 positional arguments but 1 was given
+
+tests/test_replies_placed.py:226: TypeError
+_ test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again[before-1 hours] _
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_a_seat_whose_ship_is_take0')
+budget = '1 hours', order = 'before'
+
+    @pytest.mark.parametrize("budget", ["20 samples", "1 hours"])
+    @pytest.mark.parametrize("order", ["after", "before"])
+    def test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again(tmp_path, budget, order):
+        """The door's reader (VERDICT-88). Her captain's session had dropped when she was taken, and
+        the director's `seat again:` was carried out, given before the taking or after it: the model
+        was told that it was taken again under the seat, and nothing counted it from there, two hours
+        on and more, for the seat went on finding the station she was taken from."""
+>       g, renard, her_seat, answered = _dropped_and_taken(tmp_path, budget, order)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_taken_captains_seat.py:371: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_a_seat_whose_ship_is_take0')
+budget = '1 hours', order = 'before'
+
+    def _dropped_and_taken(tmp_path: Any, budget: str, order: str) -> tuple[Any, ...]:
+        """Two doors of one model: hers under a seat of the director's at the Renard's captain's
+        station, ours our officer's. She strikes, her captain's door closes, and she is taken, our
+        officer her prize master, whose door closes too. The director's `seat again:` is given
+        `order` "before" she is taken or "after" it, and its answer is returned."""
+        yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+        yes.write(tmp_path / "consent")
+        g = Game(tmp_path, first_action())
+        w = g.world
+        w.consent_records_dir = str(tmp_path / "consent")
+        w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+        e = w.world_order(f"seat: {ONE} as captain of Renard for {budget}", "the director")
+        assert e.data.get("result") == "done", e.text
+        hers = GameClient("http://localhost:8000", "captain", http=g.http, ship="Renard")
+        ours = GameClient("http://localhost:8000", "officer", http=g.http)
+        for client in (hers, ours):
+            assert client.station(ONE, "api")["phase"] == remote.STATION
+        renard = next(h for h in w.hulls.values() if getattr(h.ship, "name", "") == "Renard")
+        her_seat, our_seat = renard.agents["captain"], w.agents["officer of the watch"]
+        idle = Reply(calls=(call("stand_by", until="a notable event"),))
+        fired, lent, answered = 0, False, None
+        while KEPT not in renard.agents:
+            g.world.tick()
+            t = w.clock.tick
+>           assert t < 2400
+E           assert 2400 < 2400
+
+tests/test_taken_captains_seat.py:341: AssertionError
+____ test_fault_667_our_officers_seat_goes_with_him_into_the_prize[1 hours] ____
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_fault_667_our_officers_se0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f43f6a8ecd0>
+budget = '1 hours'
+
+    @pytest.mark.parametrize("budget", ["33 samples", "1 hours"])
+    def test_fault_667_our_officers_seat_goes_with_him_into_the_prize(tmp_path, monkeypatch, budget):
+        """It ended at the minute after he went, "its station was released". A door started by hand
+        was asked on with no budget over it: eight hours played and twenty-five samples more, and
+        the director could not end it."""
+>       world, renard, his = _our_officer_goes(tmp_path, monkeypatch, budget)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_taken_captains_seat.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_taken_captains_seat.py:417: in _our_officer_goes
+    world, renard, _ = strike_scene(ticks)
+                       ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ticks = 1935, double = False
+
+    def strike_scene(ticks: int = 1620, double: bool = False) -> tuple[Any, Any, int]:
+        """The first action with the Renard's captain's station held by a fake that lends the deck to
+        his book at his first turn and stays at the station (her rules captain fighting her), and
+        stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
+        station strikes the colours. The cutter's officer stands by at each turn. Ended before the
+        cutter takes possession: struck at 1440 at `FOUGHT_AT_SEED`, ended at 1620 (at seed 7 struck
+        at 1680 and ended at 1860, and a minute sooner from package 149 on).
+    
+        He said nothing before, and after an hour of it her rules captain took her: he answered a
+        private signal forty minutes hauled down, and on the hands' delay at it hung whether the
+        sixth broadside was ever fired (carried fault 442, the captain away)."""
+        from freesail.world import crews
+    
+>       world = first_action(FOUGHT_AT_SEED)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: _our_officer_goes.<locals>.granted() takes 0 positional arguments but 1 was given
+
+tests/test_replies_placed.py:226: TypeError
+_ test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters[1 hours] _
+[gw3] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/popen-gw3/test_the_directors_seat_is_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f43f6ff92d0>
+budget = '1 hours'
+
+    @pytest.mark.parametrize("budget", ["28 samples", "1 hours"])
+    def test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters(
+        tmp_path, monkeypatch, budget
+    ):
+        """The door's reader (VERDICT-85). One model in both ships, hers under a seat of the director's:
+        the seat was found by her station's name, so our own officer was counted on under it as her
+        prize master, and stood down for a budget that was not his, and nobody had her."""
+>       world, renard = _under_the_directors_seat(tmp_path, monkeypatch, budget, comes=True)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_taken_captains_seat.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_taken_captains_seat.py:265: in _under_the_directors_seat
+    world, renard, _ = strike_scene(ticks)
+                       ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ticks = 1915, double = False
+
+    def strike_scene(ticks: int = 1620, double: bool = False) -> tuple[Any, Any, int]:
+        """The first action with the Renard's captain's station held by a fake that lends the deck to
+        his book at his first turn and stays at the station (her rules captain fighting her), and
+        stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
+        station strikes the colours. The cutter's officer stands by at each turn. Ended before the
+        cutter takes possession: struck at 1440 at `FOUGHT_AT_SEED`, ended at 1620 (at seed 7 struck
+        at 1680 and ended at 1860, and a minute sooner from package 149 on).
+    
+        He said nothing before, and after an hour of it her rules captain took her: he answered a
+        private signal forty minutes hauled down, and on the hands' delay at it hung whether the
+        sixth broadside was ever fired (carried fault 442, the captain away)."""
+        from freesail.world import crews
+    
+>       world = first_action(FOUGHT_AT_SEED)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: _under_the_directors_seat.<locals>.granted() takes 0 positional arguments but 1 was given
+
+tests/test_replies_placed.py:226: TypeError
+xdist groups: 32 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 311
+============================= slowest 40 durations =============================
+2536.44s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+536.12s call     tests/test_known_truths.py::test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about
+519.70s call     tests/test_known_truths.py::test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
+479.62s call     tests/test_known_truths.py::test_truth_7_623_recruits_are_numbered_after_every_man_the_books_have_borne
+431.43s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-fake]
+388.33s call     tests/test_captain_away.py::test_fault_439_for_twenty_hours_awake_and_asleep
+380.21s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12]
+356.75s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[7]
+349.36s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-25]
+344.83s setup    tests/test_known_truths.py::test_truth_7b_103_the_frigates_provisions_fall_by_the_ration_and_short_allowance_halves_it@test_known_truths.py::needs_days
+344.75s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12-heading]
+329.45s call     tests/test_known_truths.py::test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks
+325.51s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12-heading]
+271.94s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-fake]
+268.65s setup    tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+268.14s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time
+237.30s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-25]
+236.94s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door
+221.71s call     tests/test_health.py::test_the_dead_are_buried_at_the_morning_report_and_not_in_action
+172.21s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-cadiz-ordinary]
+170.66s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-rules]
+167.78s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-an anchorage]
+160.51s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-an anchorage]
+150.68s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[checkpoint-an order his seat refuses]
+147.01s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-fake]
+141.73s call     tests/test_director_limits.py::test_every_form_given_to_the_players_own_ship_ends_done_doubted_or_refused
+140.91s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-lorient-ordinary]
+138.48s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-ordinary]
+134.80s call     tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+109.58s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-brest-ordinary]
+108.05s call     tests/test_ground.py::test_a_kedge_laid_out_aground_and_hove_taut_heaves_her_off_before_the_flood_alone
+104.66s call     tests/test_captive.py::test_the_parole_refused_asked_again_after_a_glass_and_given_by_rule_after_a_watch
+97.83s call     tests/test_crews.py::test_a_held_stations_own_course_ends_with_the_plans_last_mark_said_as_before
+94.57s call     tests/test_known_truths.py::test_truth_7_171_a_practice_forenoon_is_checkpointed_and_replayed
+92.19s call     tests/test_director.py::test_every_world_order_form_has_examples_that_parse_and_that_the_game_performs
+87.16s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-lorient-ordinary]
+83.80s call     tests/test_captain_away.py::test_fault_439_at_anchor_in_port_she_lies_there_and_her_purse_is_let_alone
+81.76s setup    tests/test_captain_trials.py::test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits@test_captain_trials.py::trade_thick
+76.06s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[40 miles off-the typed prompt]
+70.78s setup    tests/test_ships_hierarchy.py::test_truth_75_the_cutters_beam_reach@test_ships_hierarchy.py::brig_polar
+=========================== short test summary info ============================
+FAILED tests/test_taken_captains_seat.py::test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second
+FAILED tests/test_taken_captains_seat.py::test_a_seat_whose_ship_is_taken_is_not_the_directors_to_start_again[before-1 hours]
+FAILED tests/test_taken_captains_seat.py::test_fault_667_our_officers_seat_goes_with_him_into_the_prize[1 hours]
+FAILED tests/test_taken_captains_seat.py::test_the_directors_seat_is_the_taken_models_and_not_the_prize_masters[1 hours]
+4 failed, 3074 passed, 4 xfailed in 7689.04s (2:08:09)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 8485 of 19911 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
