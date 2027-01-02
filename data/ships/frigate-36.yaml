@@ -159,7 +159,7 @@ hull:
         transom_hb_m: [3.21, 3.96]
         round_up_m: 0.12
         galleries_m: [[-23.99, -20.67, 2.62, 4.11]]
-        lights_m: [[3.22, 4.01, 5, 2.6]]
+        lights_m: [[3.14, 4.11, 5, 2.8]]
       # A figure on the knee of the head: judgement, her type certainly carrying one (§5.0 principle 9, §5.7); ZAZ2587 and ZAZ2559 draw the knee blank, with no figure.
       head: figure
     # Each line's rung (Build-Ships.md §5.0 principles 3 and 4): sourced, measured on the class's own draughts; judged, a judgement at its weakest point, which the line's note names.

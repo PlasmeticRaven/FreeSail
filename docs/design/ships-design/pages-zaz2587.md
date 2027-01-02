@@ -501,7 +501,12 @@ judgement.
 - **The stern lights: not on the sheets.** There is no stern elevation in the six, and the body
   plan's stern board shows none (read). **Judgement** in §8.5: a band from the upper counter at the
   middle line to the top of the gallery's aftmost light, by Steel's method, five lights as the 64
-  has on her own elevation; marked `judged`.
+  has on her own elevation; marked `judged`. **Moved on 2 January 2027** (package 135, the owner's
+  V-g92): from `[[3.22, 4.01, 5, 2.6]]` to `[[3.14, 4.11, 5, 2.8]]`, 79 cm high to 97. The first
+  took its foot at the middle line and its head at the side, and so left the counter's round-up out
+  of the height. They are now as high as her own gallery's lights, at the mean of the round-up; five
+  stands, and their breadth is taken from the *Aigle*, a 36 of 1798 whose sheet (ZAZ2596, Greenwich)
+  does draw her stern from astern. Judged still: it is another ship's.
 
 ### 5.7 The wales and the heights of breadth (measured)
 

@@ -161,14 +161,41 @@ def test_a_person_goes_to_every_window_and_through_no_wall(tmp_path):
 """,
     )
     assert got["held"] and got["eye"] == pytest.approx(1.65)
-    for (x, y), want in zip(got["glass"], (-2.08, -1.04, 0, 1.04, 2.08), strict=True):
-        assert x - got["stern"] < 0.45 and abs(y - want) < 0.1, got["glass"]
+    for (x, y), want in zip(got["glass"], (-2.24, -1.12, 0, 1.12, 2.24), strict=True):
+        assert x - got["stern"] < 0.45 and abs(y - want) < 0.2, got["glass"]
     for (x, y), sign in zip(got["into"], (1, -1), strict=True):
         assert 4.2 < sign * y < got["out"] and -22 < x < -21, got["into"]
     assert got["wall"][0] < got["wallX"], "stopped by the wall between the doors"
     assert got["wallX"] < got["bed"][0] < got["fore"] and got["bed"][1] > got["part"]
     assert got["wallX"] < got["coach"][0] < got["fore"] and got["coach"][1] < got["part"]
     assert got["table"][0] > -20.6, "and by the table"
+
+
+@needs_node
+def test_the_glass_is_put_to_the_pane_of_the_window_looked_at(tmp_path):
+    """From by the table, looking at each stern window's middle: the glass is at that window, within
+    its pane and clear of its bars, and so at each gallery's from the gallery; looking at the wall
+    between two windows, forward, or at a gallery's from the cabin, it is at his own eye."""
+    got = _rooms(
+        tmp_path,
+        """
+  const eye = Q.start(R), unit = v => v.map(x => x / Math.hypot(...v));
+  const at = (from, to) => Q.toPane(R, from, unit(to.map((v, i) => v - from[i])));
+  const mid = p => [0, 1, 2].map(i => p.pts.reduce((s, q) => s + q[i], 0) / 4);
+  const stern = R.panes.filter(p => p.n[0] < -0.5), sides = R.panes.filter(p => p.n[0] > -0.5);
+  const off = (p, q) => Math.abs([0, 1, 2].reduce((s, i) => s + (q[i] - p.pts[0][i]) * p.n[i], 0));
+  const each = (ps, from) => ps.map(p => { const q = at(from(p), mid(p));
+    return q && [off(p, q), Math.hypot(...[0, 1, 2].map(i => q[i] - mid(p)[i]))]; });
+  const between = mid(stern[1]).map((v, i) => (v + mid(stern[2])[i]) / 2);
+  return {stern: each(stern, () => eye), between: at(eye, between), ahead: at(eye, [-12, 1, 3.6]),
+    sides: each(sides, p => [-21.5, Math.sign(p.n[1]) * 4.3, 3.7]), far: at(eye, mid(sides[0])),
+    coach: at([-15, -2, 3.4], mid(stern[0]))};
+""",
+    )
+    assert len(got["stern"]) == 5 and len(got["sides"]) == 6
+    for off, moved in got["stern"] + got["sides"]:
+        assert off == pytest.approx(0.03, abs=0.005) and moved < 0.2
+    assert got["between"] is got["ahead"] is got["far"] is got["coach"] is None
 
 
 @needs_node
@@ -198,12 +225,13 @@ def test_the_day_falls_off_from_the_windows(tmp_path):
 def test_they_are_drawn_for_an_eye_that_sees_into_them_and_no_other(tmp_path):
     body = """
   const eyes = {cabin: Q.start(R), gallery: [-21.4, 4.5, 3.7], coach: [-15, -2, 3.4],
-    astern: [-40, 3, 4], abeam: [-22, 20, 5], far: [-100, 0, 4], quarterdeck: [-12, 0, 5.6],
-    gun_deck: [-8, 0, 3.2], forecastle: [14, 0, 5.3], ahead: [60, 0, 5]};
-  const out = {}; Object.keys(eyes).forEach(k => out[k] = Q.sees(R, eyes[k])); return out;
+    astern: [-40, 3, 4], abeam: [-22, 20, 5], far: [-100, 0, 4], speck: [-500, 0, 4],
+    quarterdeck: [-12, 0, 5.6], gun_deck: [-8, 0, 3.2], forecastle: [14, 0, 5.3],
+    ahead: [60, 0, 5]};
+  const out = {}; Object.keys(eyes).forEach(k => out[k] = Q.sees(R, eyes[k], 500) > 0); return out;
 """
     seen = {k for k, v in _rooms(tmp_path, body).items() if v}
-    assert seen == {"cabin", "gallery", "coach", "astern", "abeam"}
+    assert seen == {"cabin", "gallery", "coach", "astern", "abeam", "far"}
     down = {k for k, v in _rooms(tmp_path, body, cleared=True).items() if v}
     assert down == seen | {"gun_deck"}, "her bulkheads down, the cabin is seen from the gun deck"
 
@@ -243,10 +271,7 @@ def test_the_page_is_told_of_the_cabin_and_a_models_picture_is_not():
 # a picture from a place aboard, or from off her, with a brig astern; and with `bare`, from the same
 # place, all of it but the ship
 LOOK = """(a) => {
-  const P = Projection, G = ShipGL, rad = Math.PI / 180, cv = document.getElementById('gl')
-    || document.body.appendChild(Object.assign(document.createElement('canvas'),
-      {id: 'gl', width: 720, height: 450}));
-  cv.style.width = '720px'; cv.style.height = '450px';
+  const P = Projection, G = ShipGL, rad = Math.PI / 180, cv = document.getElementById('her-view');
   const s = P.buildSkeleton(a.graph, a.snap), o = Inside.opened(a.graph, s, !!a.cleared);
   const mesh = G.meshOf(o, {}), t = P.buildSkeleton(a.brig.graph, a.brig.snap);
   const others = [{skeleton: t, mesh: G.meshOf(t, {}), heel: 0.05, heading: 1.2,
@@ -280,20 +305,47 @@ def look():
         errors: list[str] = []
         pg.on("pageerror", lambda e, kept=errors: kept.append(str(e)))
         pg.on("console", lambda m, kept=errors: kept.append(m.text) if m.type == "error" else None)
-        pg.set_content("<html><body></body></html>")
+        pg.set_content("<canvas id='her-view' width=720 height=450></canvas>")
         pg.add_style_tag(path=str(CLIENT / "style.css"))
         for name in VIEW_SCRIPTS:
             pg.add_script_tag(path=str(CLIENT / name))
 
-        def seen(*views: dict, pg: Any = pg, errors: Any = errors, **extra: Any) -> list:
+        def seen(
+            *views: dict, pg: Any = pg, errors: Any = errors, raw: str = "", **extra: Any
+        ) -> list:
             data = {**hers, "brig": brig, "sun": DAY_SUN, "views": list(views), **extra}
-            got = pg.evaluate(LOOK, data)
+            got = pg.evaluate(raw or LOOK, data)
             assert not errors, errors
-            return got if extra.get("kinds") else [decode(u)[..., :3].astype(float) for u in got]
+            return (
+                got
+                if raw or extra.get("kinds")
+                else [decode(u)[..., :3].astype(float) for u in got]
+            )
 
         yield seen
 
 
+@pytest.fixture(scope="module")
+def ring(look):
+    """The frigate with her guns run out, looked at by `RING`; `within`, the words of what is in her
+    rooms, and `always`, of what of them is drawn whether they are or not."""
+
+    class Ring:
+        always = frozenset({"a window's bars", "a gun port's side", "a gun port's frame"})
+        within: frozenset[str]
+
+        def __call__(self, views, **extra):
+            data = _guns(_sails_set(FRIGATE, True), "run_out")
+            return look(*views, raw=RING, graph=data["graph"], snap=data["snap"], **extra)
+
+    got = Ring()
+    data = _guns(_sails_set(FRIGATE, True), "run_out")
+    got.within = frozenset(look(raw=WITHIN, graph=data["graph"], snap=data["snap"]))
+    return got
+
+
+WITHIN = """(a) => { const o = Inside.opened(a.graph, Projection.buildSkeleton(a.graph, a.snap));
+  return [...new Set(Rooms.within(o.rooms, o.rooms.open).faces.map(f => f.what))]; }"""
 AFT = {"turn": 180.0, "rise": -2.0}
 
 
@@ -302,7 +354,7 @@ def test_through_the_glass_is_what_the_deck_sees_and_nothing_is_left_out(look):
     astern." From the middle of the cabin, near the glass: what is between the bars is, pixel for
     pixel, what is seen from that place with no ship about it at all, less the twentieth that the
     glass takes; and wherever the brig astern is in the one she is in the other."""
-    here = {**AFT, "at": [-23.6, 0.6, 3.75]}
+    here = {**AFT, "at": [-23.6, 0.0, 3.6]}
     within, bare, empty, clear = look(
         here, {**here, "bare": True}, {**here, "alone": True}, {**here, "bare": True, "alone": True}
     )
@@ -367,6 +419,109 @@ def test_from_without_one_sees_in_near_her_and_by_night_her_windows_have_the_lam
     assert (lit[changed][:, 0] - lit[changed][:, 2]).max() > 60
 
 
+# openings of hers, each by an eye looking right at its middle from every side of it: what of her is
+# seen there (the words of the figures' numbers), and what colour, as she is drawn and shut (`rooms`
+# false) or as a frigate with no rooms at all (`bare`)
+RING = """(a) => {
+  const P = Projection, G = ShipGL, cv = document.getElementById('her-view');
+  const graph = JSON.parse(JSON.stringify(a.graph));
+  if (a.bare) delete graph.hull.cabin_m;
+  const hers = (g) => Inside.opened(g, P.buildSkeleton(g, a.snap));
+  const o = hers(a.graph), b = a.bare ? hers(graph) : o, mesh = G.meshOf(o, {});
+  const other = a.bare ? G.meshOf(b, {}) : mesh, gl = () => cv.getContext('webgl2');
+  const at = (x, y) => { const p = new Uint8Array(4); gl().readPixels(Math.round(x * cv.width),
+    Math.round(y * cv.height), 1, 1, gl().RGBA, gl().UNSIGNED_BYTE, p);
+    return [...p].slice(0, 3); };
+  const box = cv.getBoundingClientRect();
+  return a.views.map(v => {
+    const how = {light: a.sun, wind: 7, haze: 20000, finish: true, preserve: true,
+      deck: {at: v.at, turn: v.turn, rise: v.rise, fov: 0.7}};
+    const px = v.spots.map(s => [0.5 + s[0], 0.5 + s[1]]);
+    const two = G.render(cv, b, 0, 0, {...how, mesh: other, ...(a.bare ? {} : {rooms: false})});
+    const shut = px.map(p => at(...p)), one = G.render(cv, o, 0, 0, {...how, mesh});
+    const open = px.map(p => at(...p));
+    const words = px.map(p => { const f = G.figureAt(cv, p[0] * box.width, (1 - p[1]) * box.height);
+      return f ? f.words : ''; });
+    return {name: v.name, rooms: one.rooms, none: two.rooms, open, shut, words}; });
+}"""
+
+
+def _ring(name: str, at: list[float], base: float, ranges, half: float, step: int = 14):
+    """The views of one opening: `at` its middle, `base` the way it looks (degrees from ahead)."""
+    for r in ranges:
+        for off in range(-70, 71, step):
+            way = math.radians(base + off)
+            eye = [at[0] + r * math.cos(way), at[1] + r * math.sin(way), at[2] + 0.06 * r]
+            down = math.atan2(-0.06 * r, r)
+            # nine places about its middle, within the third of its half breadth, as it is seen
+            k = half / (2 * r * math.tan(0.35)) / 3
+            spots = [
+                [i * k * abs(math.cos(math.radians(off))) * 450 / 720, j * k]
+                for i in (-1, 0, 1)
+                for j in (-1, 0, 1)
+            ]
+            turn = way + math.pi
+            yield {"name": [name, r, off], "at": eye, "turn": turn, "rise": down, "spots": spots}
+
+
+# the orbit's nearest about her, the page's usual, and far off in it (`ORBIT_ZOOM`)
+RANGES = (18.0, 82.0, 150.0)
+
+
+def test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from(ring):
+    """The owner (V-g93): windows and ports went dark as the eye came a little forward of the beam.
+    A stern window, a light of a gallery and a port of the coach, by eyes ten degrees and four apart
+    all about each, from near to far: wherever nothing of hers stands before the opening, what is
+    behind it is seen, and never the dark that stands there when the rooms are not drawn."""
+    views = [
+        *_ring("a stern window", [-24.4, 0.0, 3.62], 180.0, RANGES, 0.4),
+        *_ring("a gallery's light", [-22.3, 4.92, 3.52], 90.0, RANGES, 0.3),
+        *_ring("a port of the coach", [-13.8, 5.45, 2.8], 90.0, RANGES, 0.4),
+    ]
+    within = {"", "her stern"} | ring.within
+    seen: dict[str, int] = {}
+    for got in ring(views):
+        assert got["rooms"] == 1 and got["none"] == 0, got["name"]
+        clear = [i for i, w in enumerate(got["words"]) if w in within and w not in ring.always]
+        if len(clear) < 3 or got["name"][1] > 100:
+            continue  # something of hers stands before it, or its edges are all there is of it
+        seen[got["name"][0]] = seen.get(got["name"][0], 0) + 1
+        apart = [np.abs(np.subtract(got["open"][i], got["shut"][i])).max() for i in clear]
+        assert max(apart) > 12, (got["name"], got["open"], got["shut"], got["words"])
+    assert min(seen.get(v["name"][0], 0) for v in views) >= 12, seen
+
+
+def test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them(ring):
+    """The owner (V-g93): "the rear two gun ports on the quarterdeck appear covered still from the
+    inside". They stand over the coach, and are no part of it: from inboard and from without, each
+    is as it is on a frigate with no rooms at all."""
+    views = []
+    for x, side in ((-14.0, 5.15), (-17.5, 4.75)):
+        views += _ring(f"a port at {x}", [x, side, 5.35], -90.0, (3.0,), 0.35)
+        views += _ring(f"a port at {x}", [x, side, 5.35], 90.0, (18.0,), 0.35)
+    for got in ring(views, bare=True):
+        apart = np.abs(np.subtract(got["open"], got["shut"])).max()
+        assert apart <= 12, (got["name"], got["open"], got["shut"], got["words"])
+
+
+def test_the_rooms_go_by_degrees_and_only_where_a_window_is_a_speck(tmp_path):
+    """Turning about her at one range never turns them out; drawing off, they go between three
+    pixels of a window's height and one and a half, and not at one stroke."""
+    got = _rooms(
+        tmp_path,
+        """
+  const px = 566, at = (r, deg) => Q.sees(R, [-22.3 + r * Math.cos(deg * Math.PI / 180),
+    r * Math.sin(deg * Math.PI / 180), 12], px);
+  const round = r => [...Array(31).keys()].map(i => at(r, 30 + 5 * i));
+  return {usual: round(82), far: round(170), off: [170, 200, 240, 280, 320, 360, 400].map(r =>
+    at(r, 86)), glass: Q.sees(R, [-22, 2000, 5], 9000)};
+""",
+    )
+    assert set(got["usual"]) == set(got["far"]) == {1} and got["glass"] == 1
+    assert got["off"][0] == 1 and got["off"][-1] == 0 and got["off"] == sorted(got["off"])[::-1]
+    assert sum(0 < v < 1 for v in got["off"]) >= 3
+
+
 def test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing(look):
     """From her quarterdeck and from her gun deck the picture is the same whether the rooms may be
     drawn or not; with her bulkheads down, the gun deck looks aft to her stern windows."""
@@ -413,12 +568,34 @@ def test_going_to_the_cabin_puts_the_eye_in_it_and_coming_on_deck_takes_it_out(t
             for _ in range(20):
                 pg.mouse.wheel(0, -100)
             pg.wait_for_function("FreeSailApp.roomEye()[0] < -23.8", timeout=20000)
+            # the glass, by its button and by its key: the wheel is its power while it is up, and
+            # he does not stir; it is at the pane; down, the wheel steps again (the owner's V-g89)
+            stood = pg.evaluate("FreeSailApp.roomEye()")
+            glass = pg.locator("#btn-view-glass")
+            assert glass.inner_text() == "the glass" and pg.evaluate("FreeSailApp.tubeAt()") is None
+            glass.click()
+            assert "through the glass, 8 times" in caption() and "its power" in hint()
+            assert glass.inner_text() == "put down the glass" and pg.is_visible("#ship-glass")
+            assert pg.evaluate("FreeSailApp.tubeAt()")[0] < stood[0] - 0.1
+            pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            pg.mouse.wheel(0, -100)
+            pg.wait_for_function(
+                "document.getElementById('ship-caption').textContent.includes('20 times')"
+            )
+            assert pg.evaluate("FreeSailApp.roomEye()") == stood
+            pg.keyboard.press("t")
+            assert "through the glass" not in caption() and "step toward" in hint()
+            pg.keyboard.press("t")
+            pg.mouse.dblclick(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            assert "through the glass" not in caption()
+            assert pg.evaluate("FreeSailApp.roomEye()") == stood, "down, and where he stood"
             pg.mouse.dblclick(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
             assert pg.evaluate("FreeSailApp.roomEye()") == first
             order("come on deck")
             assert "from her deck, looking ahead" in caption()
             assert pg.evaluate("FreeSailApp.roomEye()") is None
             assert pg.inner_text("#btn-view-deck") == "leave the deck" and not pg.errors
+            assert pg.is_hidden("#btn-view-glass"), "on deck the wheel is the glass"
             pg.close()
 
 

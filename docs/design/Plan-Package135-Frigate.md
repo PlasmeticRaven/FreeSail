@@ -304,7 +304,7 @@ second, when they are first looked into.
 the coach, on the trunk as here. The sails are not this work's: it is kept out of the rooms, and
 told.
 
-### Her stern windows: asked, and not changed
+### Her stern windows: asked, and made larger by the owner's word (V-g92)
 
 ![Her stern windows as filed, and as the sheets have them](pictures/package135-frigate/step4-windows-asked.webp)
 
@@ -324,8 +324,8 @@ metres by her own stations' spacing, ±5%; the *Aigle*'s by her breadth, ±5%):
 **So five stands, and 79 cm does not.** The old figure took the counter at its highest, in the
 middle, for the foot, and the gallery's top at the side for the head, and so left the round-up out
 of the height. By the sheets: `[[3.14, 4.11, 5, 2.8]]` for `[[3.22, 4.01, 5, 2.6]]`, which is 97 cm
-over 5.6 m. Beside it, if wanted, the blank light in each quarter piece, from the *Aigle*. The
-change waits for the owner's word, since it is how she looks from outside. The *Trincomalee*'s and the
+over 5.6 m. The owner: "yes, I think enlarge them as suggested." The blank light the *Aigle* has in
+each quarter piece is left out. The *Trincomalee*'s and the
 *Unicorn*'s cabins were not opened (the server refused more requests); nothing here rests on them.
 
 ### Part B: what each other room would take

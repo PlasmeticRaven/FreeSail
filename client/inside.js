@@ -193,7 +193,7 @@
       var mid = (f.pts[0][0] + f.pts[1][0]) / 2, port = ports.filter(function (p) { return Math.abs(p.x_m - mid) < 0.05 && Math.abs(p.sill_m - f.pts[0][2]) < 0.3; })[0];
       if (!port || !trueBehind(graph.hull, port.deck, mid, rooms)) return f;
       var sign = f.side === "starboard" ? 1 : -1, p = f.pts, inner = p.map(function (q) { return [q[0], q[1] - sign * THROUGH_M, q[2]]; });
-      holes.push({ sign: sign, port: true, quad: p.map(function (q) { return [q[0], q[2]]; }) });
+      holes.push({ sign: sign, port: true, deck: port.deck, quad: p.map(function (q) { return [q[0], q[2]]; }) });
       var ways = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]];
       for (var i = 0; i < 4; i++) {
         var j = (i + 1) % 4, n = ways[i];
@@ -237,7 +237,7 @@
       inside: { key: inside.key + ports.key, faces: inside.faces.concat(ports.faces), ropes: [] },
     });
     if (!rooms) return out;
-    rooms.open = ports.holes.filter(function (h) { return h.quad[0][0] < rooms.shape.fore; });
+    rooms.open = ports.holes.filter(function (h) { return Rooms.opensIn(rooms, h); });
     out.figures = ports.figures.map(function (f) { return f.kind === "hull" && (f.part === "light" || f.part === "gallery") ? leftOut(f) : f; });
     out.holes = ports.holes.concat(rooms.holes);
     out.holesKey += "|" + rooms.key;

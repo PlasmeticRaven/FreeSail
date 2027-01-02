@@ -310,7 +310,10 @@ FORM = {
         "transom_hb_m": [3.21, 3.96],
         "round_up_m": 0.12,  # sourced: the wing transom's 0.40 ft
         "galleries_m": [[-23.99, -20.67, 2.62, 4.11]],  # sourced: the one tier, ZAZ2587 and ZAZ2559
-        "lights_m": [[3.22, 4.01, 5, 2.6]],  # judged: no stern elevation on the sheets (§5.6)
+        # judged, no sheet of hers showing her stern from astern: as high as her own gallery's
+        # lights (ZAZ2587, ZAZ2559), at the mean of the upper counter's round-up, and their number
+        # and breadth the Aigle's, a 36 drawn in 1798 (ZAZ2596; the owner's V-g92; §5.6)
+        "lights_m": [[3.14, 4.11, 5, 2.8]],
     },
     "head": "figure",  # judged: the knee is drawn blank; its reach is head_m's, sourced
 }
