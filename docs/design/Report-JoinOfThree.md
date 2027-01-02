@@ -124,24 +124,34 @@ Laid line by line beside the join's: **in the merchant's and the schooner's days
 
 ## Bona's book (the chart's reader's must on the join, 2 January)
 
-The demonstration passage from Port Mahon to Bona is sailed by a book of orders, `data/scenarios/bona.orders`, and no captain. Nothing of the steering code is changed for this, and nothing of the join. The book had two faults, both the trunk's, and the join's ship comes to the land at another hour and by another track:
+The demonstration passage from Port Mahon to Bona is sailed by a book of orders, `data/scenarios/bona.orders`, and no captain. Nothing of the steering code is changed for this, and nothing of the join. The book had faults of its own, all the trunk's, and the join's ship comes to the land at another hour and by another track:
 
 - **A gap off Cape de Garde.** An hourly order shaped the course for a first mark till she was ten miles from a second; a ten-minute order took her on for the second once she was within twelve miles of it. The marks lie fifteen apart. Past the first she was told nothing for up to an hour, stood on south-eastward, and was then sent back to it. The trunk's ship was sent back too: at seed 8 she was turned at 180,000 s and by luck came within the twelve miles forty minutes later; the join's came no nearer than twelve and four tenths, and stood to and fro for eleven hours, into the night. *Now* the two orders meet at one distance, eighteen miles from the second mark, and the next two (on round the cape, and for the road) at the parallel of 37 degrees, so that wherever she is one of them has her.
+- **The same between the second mark and the road.** The ten-minute course for the second mark ended five miles short of it, ten from the first, and the course for the road began when she was within eight cables of it by account, or within three miles of the road. A ship who passed it wider was told nothing more. That lost **the trunk's own ship at seed 4**: from 184,800 s she had no course given her, stood on to the southward past the cape, and struck in the bight of the gulf nearly eight miles from the road.
 - **An anchoring that waited for the account.** It was ordered under seventeen fathoms and within four cables of the anchorage by account. With the account a quarter of a mile behind her she ran past casts of thirteen, eleven and nine fathoms with no order given, and let go in four, or struck. That is where the five fathoms of seeds 6 and 7 came from. *Now* the first cast under seventeen fathoms within a mile orders it, and the lead is going every two minutes from two miles off.
 
 What she lets go in, and when, seed by seed:
 
 | Seed | The trunk, 62f65e247 | The join by the old book (the chart's reader, on 8d12749ec) | The join by the book as mended |
 |---|---|---|---|
+| 1 | 11½ fathoms, 204,959 s | | **11**, 190,437 s |
+| 2 | 10, 198,655 | | **14½**, 188,263 |
+| 3 | 10½, 208,989 | | **12½**, 188,124 |
+| 4 | **aground**, 197,633 | | **15½**, 193,403 |
 | 5 | 7½ fathoms, 219,269 s | 7½ | **14**, 191,165 s |
 | 6 | 10½, 195,462 | 5½ | **11½**, 189,602 |
 | 7 | 13, 212,725 | 5 | **12½**, 186,922 |
 | 8 | 7, 197,013 | aground | **14**, 188,148 |
-| 9 | 8 (the reader's) | 8½ | **16½**, 184,134 |
+| 9 | 8½, 227,282 | 8½ | **16½**, 184,134 |
 | 10 | 9½, 195,775 | aground | **13½**, 189,948 |
 | 11 | 5½, 199,819 | aground | **10½**, 185,188 |
+| 12 | 7½, 194,633 | | **14½**, 187,545 |
+| 13 | 10, 218,859 | | **11½**, 199,030 |
+| 14 | 8, 199,943 | | **12**, 193,559 |
+| 15 | 5½, 213,689 | | **12**, 187,550 |
+| 16 | 8½, 199,187 | | **9½**, 187,746 |
 
-She comes in an hour and a half to eight hours sooner than the trunk's ship, in the forenoon. The last column is the join's own passage to 42 hours, before her new orders have anything to say, and from there by the book as mended. Seeds 1 to 4 and 12 to 16 on both trees are being sailed as this is named, and are told by message.
+**By the mended book she is at anchor at all sixteen, in nine and a half to sixteen and a half fathoms;** by the old one the trunk's ship is lost at one of them and lets go in less than seven at two more. She comes in from an hour to twelve hours sooner, between eight in the morning and noon or a little after. The last column is the join's own passage to 42 hours, before her new orders have anything to say, and from there by the book as mended. Seeds 8 and 10 were sailed whole from the start by it as well: the same passage to the metre to 80,000 s and beyond, 14½ fathoms at 188,142 s and 13 at 189,922, half a fathom and half a minute from the figures above, for an order read again at 42 hours has its clock from then. Her truth sails seeds 3 and 8 from the start too.
 
 **Her truth, 7-519,** is asked at seeds 3 and 8, all hands called as she comes in, and its bound on where she lies goes from six cables of the chart's mark to nine: the mark is in seven fathoms, and the fourteen where Berard has her anchor are four to ten cables from it on the side she comes in by. Beside it `test_truth_7_519_bona_goes_on_from_the_first_mark_off_the_cape_to_the_road` sets her down fifteen miles off at three in the morning, from the west, the north-west and the north: she is at her anchor in the forenoon, never worn and never tacked.
 
@@ -163,7 +173,7 @@ She comes in an hour and a half to eight hours sooner than the trunk's ship, in 
 
 ## What ran, and what did not
 
-**On the successor:** the fifteen guards, lint and format; `test_no_room_to_wear.py`, `test_queued_wear.py`, `test_sight.py` and `test_close_ahead.py`, 160 passed (the chase's scene after its mend); the merchant passage, the schooner's day and the cruise whole, laid line by line beside the join's, and truth 78; the officer's reader's games with the must mended and without (above), on the join before this merge. The captain's trials, the trials of 144, the road out's 108 games and GitHub's whole run go on it as it is named, and are told by message. **Not run:** Windows' slow tier, the long days, the ships session's 24 starts and package 134's 102, which were sailed on 8d12749ec (none of the 24 lost or aground; 6 of the 102 aground, as on package 134's line alone).
+**On the successor:** the fifteen guards, lint and format; `test_no_room_to_wear.py`, `test_queued_wear.py`, `test_sight.py` and `test_close_ahead.py`, 160 passed (the chase's scene after its mend); the merchant passage, the schooner's day and the cruise whole, laid line by line beside the join's, and truth 78; the officer's reader's games with the must mended and without (above), on the join before this merge. GitHub's whole run 359 went on it with carried fault 675 above (20ecb4580): on Linux 19,634 passed in the slow tier's six shards, the captain's trials and the trials of 144 among them, and 3 failed: truth 7-621 (above, mended since) and the page's two WebGL cases (below); on Windows' fast tier 17,204 passed and 7-621 failed. Four of its 17 pace tests, which judge nothing there, were under their 500 ticks a second (402 to 434): by turns on one machine the trunk, the join before stage 31 and this give the same pace within a twentieth. The road out's 108 games are told by message. **Not run:** Windows' slow tier, the long days, the ships session's 24 starts and package 134's 102, which were sailed on 8d12749ec (none of the 24 lost or aground; 6 of the 102 aground, as on package 134's line alone).
 
 On 8d12749ec, above aa2c68df7:
 
