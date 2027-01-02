@@ -572,12 +572,16 @@
    *  kept where it was led, and put back on deck, looking ahead, as he goes out. Null out of them. */
   function roomEye(stand, rooms) {
     if (!stand || stand.place !== "cabin" || !rooms) {
-      if (glView.room) deckHome();
+      if (glView.room) {
+        deckHome();
+        noticeGL(); // the words at the view's foot are the deck's again
+      }
       return null;
     }
     if (!glView.room) {
       glView.deck = { turn: Math.PI, rise: ROOM_RISE, glass: 0 };
       glView.room = root.Rooms.start(rooms);
+      noticeGL(); // and here the room's
     }
     // the rooms themselves may change about him (her bulkheads go down): where he is, if he may be
     glView.room = root.Rooms.walk(rooms, glView.room, 0, 0);

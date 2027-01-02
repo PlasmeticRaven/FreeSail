@@ -399,8 +399,12 @@ def test_going_to_the_cabin_puts_the_eye_in_it_and_coming_on_deck_takes_it_out(t
             def caption(page: Any = pg) -> str:
                 return page.inner_text("#ship-caption")
 
-            assert "from her deck, looking ahead" in caption()
+            def hint(page: Any = pg) -> str:
+                return page.inner_text("#ship-orbit-words")
+
+            assert "from her deck, looking ahead" in caption() and "the glass" in hint()
             order("go to the cabin")
+            assert "step toward what you look at" in hint(), "the words at its foot are the room's"
             assert "in her great cabin, looking astern" in caption()
             assert pg.inner_text("#btn-view-deck") == "leave the cabin"
             box = pg.locator("#ship-gl").bounding_box()
