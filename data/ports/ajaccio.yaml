@@ -41,6 +41,10 @@ shore:
   name: the mole of Ajaccio
   lat_deg: 41.9196
   lon_deg: 8.7376
+landing:                         # tools/landing_places.py
+  lat_deg: 41.91978
+  lon_deg: 8.73784
+  words: "the nearest the boat comes to the town's mark, 0.2 cables from it: a pull of 0.4 miles in a straight line"
 
 pilot:
   station: ajaccio-road

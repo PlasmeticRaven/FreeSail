@@ -62,6 +62,10 @@ shore:
   name: the quay at Morlaix
   lat_deg: 48.5780
   lon_deg: -3.8280
+landing:                         # tools/landing_places.py
+  lat_deg: 48.67534
+  lon_deg: -3.88375
+  words: "the nearest the boat comes to the town's mark, 62.4 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: morlaix-river

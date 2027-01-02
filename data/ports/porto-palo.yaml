@@ -48,6 +48,11 @@ shore:
   name: the beach under Cape Passaro
   lat_deg: 36.6800
   lon_deg: 15.1330
+landing:                         # tools/landing_places.py
+  lat_deg: 36.67752
+  lon_deg: 15.14033
+  by: [[36.66384, 15.13450], [36.67500, 15.14145]]
+  words: "the nearest the boat comes to the town's mark, 3.8 cables from it: a pull of 1.5 miles in 3 legs"
 
 pilot:
   station: porto-palo

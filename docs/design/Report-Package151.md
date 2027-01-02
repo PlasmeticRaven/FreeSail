@@ -732,3 +732,89 @@ half hours the clock passed since the model's horizon are given to that look in 
 (`Harness._bells_in_a_boat_since_the_horizon`; the horizon's tick is kept beside its mark).
 Test: a turn opened five minutes before the bell and held, the answer five seconds after it;
 the line taken out, it fails. `freesail/agents/harness.py` is shared ground.
+
+**What the join's focused run caught (2 January 2027): eight failures where the ships session's
+rule met this package's, none by git.** (4) THEIR REFUSALS STAND FOR THE FIRST SHIP AFTER SHE IS
+GIVEN UP TOO. Given up, she has no hull by her id, and `come alongside` from her launch and
+`come aboard` from another ship fell through to the older words ("The Amazon is gone: there is
+no ship of hers to come alongside", "your own ship has no hull on this sea to go back to"):
+three of the ships session's own tests failed. Both doors now ask first whether the ship meant
+is the game's first and has gone down, and say theirs (`boats.come_alongside`,
+`movement.come_aboard`; both files the ships session's ground, a few lines each). One test of
+mine asserted my words there and is moved, old beside new. (5) THE TRUNK'S SAVES OF THE NINTH
+MERGE NO LONGER REPLAY TO THEIR OWN LOG BY THE ROADS, ON THE TRUNK ITSELF: tried at 587809b65
+without this package, the save in her launch, opened by its checkpoint, played on and saved,
+differs by the transcript and by the acts at the line of tick 200 (the replay under the new rule
+says "The Amazon has gone down" in her launch where the older build wrote "A frigate has gone
+down"); and the save in which the older build hoisted him in to her cannot be played again by
+any road, the hoisting being refused. So the three tests on those saves hold, of the roads,
+THIS BUILD'S PART: the same state and the same log from the load on, for the two saves in her
+launch; and for the save hoisted in to her, its checkpoint alone. By the checkpoint all three
+open to the whole log they wrote, as before. (6) The test of an older game by its roads (the
+lead's condition 4) made its game by holding this build's rule off and hoisting him in; no
+build can hoist him in now, and it reads the trunk's own save of that game in its place.
+
+**The boat keeps the landing's own way (2 January 2027; the lead's order of 04:08, above the
+chart session's 207827bfd, merged into this line by the lead's exception).** Each port's file
+now has a `landing:` (a place at the water's edge, and the turnings `by` a boat comes to it by
+from the anchorage). `boats._mark_position` read the field already, so with the landings in the
+files the boat pulled STRAIGHT for the landing's place from where she lay, across whatever the
+way goes round, and the tests of 1 January, which measured from the town's mark, went red at
+every port. What was done, all in `freesail/world/boats.py`:
+
+- `_next_of_the_way` / `_kept_to`: the way is the anchorage, each turning in its order, the
+  landing, each leg straight. On a leg the coxswain steers for the leg's own line thirty metres
+  ahead of where she is abreast of it (`AHEAD_ON_THE_LEG_M`), rounds a turning within fifteen
+  metres or when she is abreast of it (`TURNING_M`), and steers for the landing itself at the
+  last. She joins the way at the leg nearest her when the order is given; the leg is kept in
+  her mark (`leg`), and a mark of an older save, which has none, joins the same way.
+  (First tried: straight for each turning in its order. From where she lies off her ship's
+  quarter, a cable from the anchorage, that line crossed ground the leg goes clear of: 11 ports
+  told the landing lay beyond. Then the leg's line sixty metres ahead: 4. Thirty: none.)
+- She lands when the landing itself is what he steers for, some thirty metres off it, with the
+  line she always said ("Alongside the quay at <port>; the oars tossed and laid in.").
+- HOME BY THE SAME WAY (`_home_by_the_way`): `come alongside` from a landing, her ship lying
+  within three cables of the port's anchorage, takes her back by the turnings reversed, by the
+  anchorage itself, and then to the ship where she swings; she is hoisted in alongside the ship
+  and at no turning. (Straight for the ship from the last turning left the way by as much as she
+  lies off her anchor: at Cadiz, over the ooze, touching sixteen times.)
+- Shoving off from the landing for home, her people turn her head for the way
+  (`_head_turned_for_the_way`): left to turn under oars from where she lay bows in, she swung
+  thirty metres off it and touched the sand beside the landing, five times at Angra and once or
+  twice at Catania, Leghorn and Pantelleria.
+- Off a way (a port with no landing, a `pull for` any other mark) everything is as it was: the
+  beach before the town, the shore that is not the town's, the rocks held short of.
+
+EVERY PORT, old beside new, by the same orders (a frigate anchored at the file's anchorage, `go
+to the boat`, `pull for the quay`; then `come alongside`, `out oars`, `give way`):
+
+| | 1 January, straight for the town's mark | now, by the landing's way |
+|---|---|---|
+| alongside the quay | 24 | 116 |
+| on the beach before the town | 66 | 0 |
+| told the landing lies beyond | 26 | 0 |
+| not reached | 3 (Arrecife, Djidjelli, Oristano) | 2 (Arrecife, Djidjelli: the anchorage itself is on charted rocks) |
+| not there in the test's two hours | | 1 (Porto Farina: six miles and a quarter; on the way, unhurt, within a cable) |
+| no boat out (the frigate will not lie there) | 8 | 8 |
+| home to her ship again | 88 of 90 (2 not tried) | 115 of 116 (Oristano, eight miles, not tried) |
+
+WHAT SHE DOES WHERE THE TIDE OF THE HOUR IS NOT THE DATUM: nothing was found of that kind. WHAT
+WAS FOUND, and is the chart session's to look at (no port's file was touched): ON THE WAY
+ITSELF, within five metres of it, she touches soft ground once and is shoved off by her people
+and comes to the landing, going at Cartagena (56 m past the first turning) and Licata (117 m
+short of the third), and coming home at Licata at the same place. The game's ground (`Chart.aground`, her length and draught) and the way's own
+reading of the chart (its least depth along a line) differ there. And NOT THE BOAT'S: the
+frigate takes the ground at the file's own anchorage at Genoa, Oporto, Paimboeuf, Palermo,
+Palma and Poole, as she did before the landings.
+
+TESTS, `tests/test_boat_to_the_quay.py`, laid again: every port by its class (slow tier; a
+sample of seven in the fast); the classes counted, the old numbers beside the new; the file's
+way is the way he keeps (read at every port); a pull saved between a turning and the landing
+comes to the same landing at the same second by the checkpoint, the transcript and the acts; an
+older mark joins the way. OFF A WAY, with the landing taken out of the port, the tests of 1
+January stand: told it lies beyond (Cadiz, Palma), a tide on the beach at Calais, the rocks at
+Maddalena (carried fault 608). MOVED, for a reader other than me to pass by name:
+`tests/test_boat_hull.py::the_cutters_boat_ashore_and_back` (truth 7b-114) measured her within
+200 m of Falmouth's TOWN mark; she now lies within 100 m of the LANDING, and within 385 m of
+the town's mark (the file says the landing is 0.9 cables from it). Carried fault 585: CLOSED
+as to the boat's part by this, but for the touches above and Porto Farina's two hours.

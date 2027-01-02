@@ -55,6 +55,11 @@ shore:
   name: the bridge by the castle
   lat_deg: 28.9580
   lon_deg: -13.5470
+landing:                         # tools/landing_places.py
+  lat_deg: 28.95602
+  lon_deg: -13.54247
+  by: [[28.96088, -13.53589]]
+  words: "the nearest the boat comes to the town's mark, 2.7 cables from it: a pull of 0.6 miles in 2 legs"
 
 pilot:
   station: puerto-de-naos

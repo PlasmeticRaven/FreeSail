@@ -46,6 +46,10 @@ shore:
   name: the marina of Lipari
   lat_deg: 38.4660
   lon_deg: 14.9550
+landing:                         # tools/landing_places.py
+  lat_deg: 38.46654
+  lon_deg: 14.95707
+  words: "the nearest the boat comes to the town's mark, 1.0 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: lipari-anchorage

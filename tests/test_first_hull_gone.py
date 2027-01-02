@@ -71,11 +71,14 @@ def test_583_his_ship_founders_behind_him_and_the_captain_has_her_launch(monkeyp
         "The Amazon has gone down. This is the Amazon's launch, a boat of no ship now"
     ), got["told"]
     assert f"{him.name} has her" in got["told"][0]
-    # (that his own ship is told to him as an enemy's, "A frigate has gone down", is carried
-    # fault 628, the ships session's, and not mended here)
-    # the orders that meant his ship say she is gone, and the boat is his to take anywhere
+    # the orders that meant his ship say she is gone, and the boat is his to take anywhere.
+    # (OLD BESIDE NEW: this asked "The Amazon is gone: there is no ship of hers to come
+    # alongside", this package's words for a boat of no ship. For a ship GONE DOWN the ships
+    # session's refusal stands, by the lead's ruling, and is said of her before and after she is
+    # given up; mine is still said of a ship gone otherwise, `test_boat_of_a_ship_that_is_gone`.)
     refused = w.submit("come alongside")
-    assert refused.kind == "order.rejected" and "The Amazon is gone" in refused.text, refused.text
+    assert refused.kind == "order.rejected", refused.text
+    assert "The Amazon has gone down: there is no ship to come alongside of." in refused.text
     assert "Helm ordered" in w.submit("steer east").text
     here = w.own.position
     w.run(120)
@@ -105,34 +108,17 @@ def test_583_a_checkpoint_in_her_launch_reads_back_the_same(tmp_path, monkeypatc
 
 def _an_older_game(m):
     """A game as a build from before it played it: she foundered and "never went", and the
-    captain in her launch came alongside and was hoisted in. The save."""
-    import pytest as _pytest
-
-    from freesail.world import crews, hulls
+    captain in her launch came alongside and was hoisted in. The save is the trunk's own, of its
+    ninth merge (`tests/fixtures/saves`, the fixture "hoisted-in-again"), without its checkpoint.
+    (It was made here by holding this build's rule off, until the ships session's refusal of
+    a boat to a ship gone down came to the trunk: this build can play no such game now.)"""
+    import json
+    from pathlib import Path
 
     _founders(m, at=SUNK)
-    with _pytest.MonkeyPatch.context() as old:
-        old.setattr(hulls, "gone", lambda hull: False)
-        release = crews.release_done
-
-        def never_marked(world):
-            first = world.__dict__.get("_own")
-            first.__dict__[hulls.GONE] = True  # (so that this build's branch does nothing)
-            try:
-                release(world)
-            finally:
-                first.__dict__.pop(hulls.GONE, None)
-
-        old.setattr(crews, "release_done", never_marked)
-        w = hove_to_world()
-        w.run(AWAY - w.clock.tick)
-        for words in ("go to the boat", "out oars", "give way", "steer north"):
-            assert w.submit(words).kind != "order.rejected", words
-        w.run(2 * SUNK - w.clock.tick)
-        assert "she is hoisted in" in w.submit("come alongside").text
-        w.run(1200)
-        assert str(w.followed) == str(w.first_hull.id) and len(w.hulls) == 1  # hoisted in
-        return _saved(w)
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    name = "trunk-ninth-merge-first-ship-sunk-hoisted-in-again.json"
+    return json.loads((saves / name).read_text())
 
 
 @pytest.mark.parametrize("road", ROADS)
@@ -523,23 +509,52 @@ def _logs(game) -> dict:
     return {hid: [(e.tick, e.kind, e.text) for e in h.log] for hid, h in game.hulls.items()}
 
 
-def _replays_to_its_own_log(w, tmp_path, name: str) -> None:
-    """Saved here, the game comes to the log it wrote by the transcript and by the acts, and
-    opens again by its checkpoint with nothing more given up."""
+def _state(game) -> tuple:
+    him = players_person(game)
+    return (
+        int(game.clock.tick),
+        gone(game.first_hull),
+        sorted(game.hulls),
+        str(game.followed),
+        str(him.hull) if him is not None else None,
+        [e for e in game.inputs if "first_hull_given_up" in e],
+    )
+
+
+def _replays_to_its_own_log(w, tmp_path, name: str, since: int, roads: bool = True) -> None:
+    """Saved here, a game whose beginning the trunk's ninth merge played opens again by its
+    checkpoint to the log it wrote, with nothing more given up; and by the transcript and by the
+    acts it comes to the same state, and to the same log FROM THE LOAD ON (`since`).
+
+    OLD BESIDE NEW. Until the trunk's fifteenth merge this asked the WHOLE log of each road, and
+    had it. The ships session's rule of a ship gone down (carried fault 641) then came to the
+    trunk: a replay under this build says "The Amazon has gone down" in her launch at the tick
+    she sinks, where the older build wrote "A frigate has gone down", and refuses the hoisting in
+    to her that the older build made. So the part the OLDER build played is another game's by
+    either road, on the trunk itself without this package (tried at 587809b65: the same first
+    line differs); what is held here is this build's part. `roads` False: the save in which the
+    older build hoisted him in to her, which no road of this build can play again: its
+    checkpoint is the way it opens, and only that is asked."""
     import json
 
     from freesail.api.session import ship_factory
 
     path = replay.save_to_file(w, tmp_path / f"{name}.json")
     data = json.loads(path.read_text())
-    want, inputs = _logs(w), [e for e in w.inputs if "first_hull_given_up" in e]
-    for road in ROADS:
+
+    def after(game) -> dict:
+        return {
+            hid: [(e.tick, e.kind, e.text) for e in h.log if e.tick > since]
+            for hid, h in game.hulls.items()
+        }
+
+    for road in ROADS if roads else ():
         copy = replay.replay(data, ship_factory, road=road)
-        assert _logs(copy) == want, road
-        assert gone(copy.first_hull) == gone(w.first_hull), road
+        assert _state(copy) == _state(w), road
+        assert after(copy) == after(w), road
     again, report = _opened(path)
     assert report.how == "checkpoint", report.words
-    assert [e for e in again.inputs if "first_hull_given_up" in e] == inputs
+    assert _logs(again) == _logs(w) and _state(again) == _state(w)
 
 
 def test_583_the_trunks_save_with_him_in_her_launch_opens_by_its_checkpoint(tmp_path, monkeypatch):
@@ -559,7 +574,7 @@ def test_583_the_trunks_save_with_him_in_her_launch_opens_by_its_checkpoint(tmp_
     w.run(600)
     assert w.submit("easy all").kind != "order.rejected"
     w.run(300)
-    _replays_to_its_own_log(w, tmp_path, "played-on")
+    _replays_to_its_own_log(w, tmp_path, "played-on", since=600)
 
 
 def test_583_the_trunks_save_with_him_hoisted_in_to_her_again_keeps_her_until_he_leaves(
@@ -581,12 +596,12 @@ def test_583_the_trunks_save_with_him_hoisted_in_to_her_again_keeps_her_until_he
     ]
     w.run(300)
     assert not gone(first)
-    _replays_to_its_own_log(w, tmp_path, "aboard-still")
+    _replays_to_its_own_log(w, tmp_path, "aboard-still", since=1600, roads=False)
     for words in ("go to the boat", "out oars", "give way", "steer north"):
         assert w.submit(words).kind != "order.rejected", words
     w.run(240)
     assert gone(first) and players_person(w) is him and B.is_boat(w.own)
-    _replays_to_its_own_log(w, tmp_path, "left-her-again")
+    _replays_to_its_own_log(w, tmp_path, "left-her-again", since=1600, roads=False)
 
 
 OFFICER = "in-her-launch-an-officer-aboard"
@@ -610,7 +625,7 @@ def test_583_the_trunks_save_with_an_officer_aboard_her_opens_and_his_station_is
     stopped = [e.text for e in first.log if e.kind == "agent.stopped"]
     assert len(stopped) == 1 and "the Amazon has gone down." in stopped[0], stopped
     w.run(300)
-    _replays_to_its_own_log(w, tmp_path, "the-officer-stood-down")
+    _replays_to_its_own_log(w, tmp_path, "the-officer-stood-down", since=600)
 
 
 @pytest.mark.parametrize("where", ["_said_as_it_left", "_release", "_save"])

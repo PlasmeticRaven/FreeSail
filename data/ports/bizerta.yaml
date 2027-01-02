@@ -50,6 +50,10 @@ shore:
   name: "the canal's mouth at Bizerta"
   lat_deg: 37.2740
   lon_deg: 9.8710
+landing:                         # tools/landing_places.py
+  lat_deg: 37.28418
+  lon_deg: 9.88493
+  words: "the nearest the boat comes to the town's mark, 9.0 cables from it: a pull of 1.1 miles in a straight line"
 
 pilot:
   station: bizerta-road

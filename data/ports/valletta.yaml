@@ -64,6 +64,10 @@ shore:
   name: the Marina of Valletta
   lat_deg: 35.8983
   lon_deg: 14.5129
+landing:                         # tools/landing_places.py
+  lat_deg: 35.89816
+  lon_deg: 14.51334
+  words: "the nearest the boat comes to the town's mark, 0.2 cables from it: a pull of 0.7 miles in a straight line"
 
 pilot:
   - pilot:

@@ -327,8 +327,12 @@ def the_cutters_boat_ashore_and_back():
         "Alongside the quay at Falmouth"
         in [x for x in boat.log if x.kind == "boat.at_quay"][0].text
     )
-    quay = w.dealings.ports["falmouth"].shore.position
-    assert bearing_and_distance(w.position, quay)[1] <= B.QUAY_M
+    # (the landing of the port's file, the water's edge, since the chart session's landings of
+    # 2 January 2027; before, within `B.QUAY_M` of the town's mark, `shore`, which its file
+    # says is 0.9 cables from the landing: so the second line, a cable more allowed her)
+    falmouth = w.dealings.ports["falmouth"]
+    assert bearing_and_distance(w.position, falmouth.landing.position)[1] <= B.QUAY_M / 2.0
+    assert bearing_and_distance(w.position, falmouth.shore.position)[1] <= B.QUAY_M + 185.0
     # the readings are his in the boat: her way, the wind at her, the ship a sail in sight
     assert w.readings["speed"] is not None and w.readings["speed"] != ship_speed
     sight = str(w.readings["in_sight"]["words"])

@@ -66,6 +66,11 @@ shore:
   name: the pier at St Peter Port
   lat_deg: 49.4555
   lon_deg: -2.5345
+landing:                         # tools/landing_places.py
+  lat_deg: 49.45478
+  lon_deg: -2.53090
+  by: [[49.45478, -2.53062]]
+  words: "the nearest the boat comes to the town's mark, 1.5 cables from it: a pull of 0.6 miles in 2 legs"
 
 pilot:
   station: the-little-russel

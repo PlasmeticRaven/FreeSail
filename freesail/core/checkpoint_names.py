@@ -286,6 +286,7 @@ ADMITTED: frozenset[tuple[str, str]] = frozenset(
         ("freesail.world.ports", "Dockyard"),
         ("freesail.world.ports", "Good"),
         ("freesail.world.ports", "Job"),
+        ("freesail.world.ports", "Landing"),
         ("freesail.world.ports", "Market"),
         ("freesail.world.ports", "PilotSpec"),
         ("freesail.world.ports", "Port"),

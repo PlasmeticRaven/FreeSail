@@ -1080,9 +1080,16 @@ def tick_boat(world: Any) -> None:
         )
         oars.stroke = 0.0
         return
+    landing = her_mark = target
+    if mark.get("home_from"):
+        target, mark = _home_by_the_way(world, hull, oars, mark, target)
+    if mark.get("quay"):
+        # the landing's own way (the chart session's `landing.by`): the turning she pulls for now
+        target, mark = _next_of_the_way(world, hull, oars, mark, landing)
     bearing, distance = _bearing_to(hull, target)
     if (
         mark.get("alongside")
+        and target is her_mark  # (the ship herself, and no turning of the way home)
         and distance <= ALONGSIDE_M
         and (ship_hull is not None or mark.get("board"))
     ):
@@ -1092,7 +1099,7 @@ def tick_boat(world: Any) -> None:
         else:
             hoist_in(world, hull)
         return
-    if mark.get("quay") and distance <= QUAY_M:
+    if mark.get("quay") and target is landing and distance <= QUAY_M:
         oars.pulling_for = _landed(hull, mark, beach=False)
         oars.stroke = 0.0
         hull.record(
@@ -1103,7 +1110,8 @@ def tick_boat(world: Any) -> None:
         )
         return
     if mark.get("quay") and _shoals_ahead(world, hull, bearing):
-        _at_the_shore(world, hull, oars, mark, target, name, distance)
+        # (short of a turning as short of the landing: what is said is of the landing itself)
+        _at_the_shore(world, hull, oars, mark, landing, name, _bearing_to(hull, landing)[1])
         return
     if (
         not mark.get("quay")
@@ -1114,6 +1122,144 @@ def tick_boat(world: Any) -> None:
         _holds_off_the_danger(hull, oars, name)
         return
     _steer(hull, bearing)
+
+
+# A turning of the landing's way is rounded within this of it (a judgement: three lengths of a
+# launch), and on a leg the coxswain steers for the leg's own line this far ahead of where she is
+# abreast of it (a judgement: the chart session keeps its way sixty metres off foul ground where
+# there is the room, and a boat that steered straight for the turning from where she lay off her
+# ship's quarter crossed ground the leg goes clear of).
+TURNING_M = 15.0
+AHEAD_ON_THE_LEG_M = 30.0
+
+
+def _next_of_the_way(
+    world: Any, hull: Any, oars: Any, mark: dict[str, Any], landing: Any
+) -> tuple[Any, dict[str, Any]]:
+    """THE LANDING'S OWN WAY (the chart session's `landing:` of each port's file, 207827bfd;
+    carried fault 585): from the anchorage, each turning of `by` in its order, then the landing,
+    each leg straight. Pulling for the quay she pulled straight for the landing's place from
+    where she lay, across whatever the way goes round. Now the coxswain keeps the way: on each
+    leg he steers for its line a little ahead of her, and for the landing itself at the last.
+    She joins the way at the leg nearest her when the order is given (at the anchorage, its
+    first; part of the way along, the leg she is on), kept in her mark as `leg`. Returns what
+    he steers for now (the landing's own place, the same object, once it is that)."""
+    port = _port_of(world, mark.get("quay"))
+    found = getattr(port, "landing", None)
+    start = getattr(getattr(port, "anchorage", None), "position", None)
+    if found is None or start is None:
+        return landing, mark
+    return _kept_to([start, *(getattr(found, "by", None) or ()), landing], hull, oars, mark)
+
+
+def _home_by_the_way(
+    world: Any, hull: Any, oars: Any, mark: dict[str, Any], ship_at: Any
+) -> tuple[Any, dict[str, Any]]:
+    """THE SAME WAY HOME: from the landing, the turnings in their order reversed, then her ship
+    where she lies (`come alongside` from a landing laid her course straight for the ship,
+    across the mole or the point the way had brought her round)."""
+    port = _port_of(world, mark.get("home_from"))
+    found = getattr(port, "landing", None)
+    if found is None:
+        return ship_at, mark
+    back = [found.position, *reversed(tuple(getattr(found, "by", None) or ()))]
+    anchorage = getattr(getattr(port, "anchorage", None), "position", None)
+    if anchorage is not None:
+        # by the anchorage itself, and from there to where she swings: the line from the last
+        # turning straight to the ship left the way by as much as she lies off it (at Cadiz,
+        # over the ooze the way goes clear of, touching sixteen times)
+        back.append(anchorage)
+    back.append(ship_at)
+    return _kept_to(back, hull, oars, mark)
+
+
+# Her ship lies at the port's anchorage, for the way home, within this of it (a judgement: a
+# ship swings a cable and more about her anchor).
+AT_HER_ANCHORAGE_M = 3.0 * units.CABLE
+
+
+def _lies_at_her_anchorage(ship_hull: Any, port: Any) -> bool:
+    from freesail.world.geo import bearing_and_distance
+
+    at = getattr(getattr(port, "anchorage", None), "position", None)
+    here = getattr(ship_hull, "position", None)
+    if at is None or here is None or getattr(port, "landing", None) is None:
+        return False
+    return bearing_and_distance(here, at)[1] <= AT_HER_ANCHORAGE_M
+
+
+def _head_turned_for_the_way(hull: Any, port: Any) -> None:
+    """Shoving off from the landing her people turn her head for the way she came by, as a boat
+    is turned at a quay: left to turn under oars from where she lay, bows in, she swung thirty
+    metres off the way and touched the sand beside the landing (five times at Angra)."""
+    from freesail.world.geo import bearing_and_distance
+
+    found = port.landing
+    first = next(iter(reversed(tuple(found.by or ()))), port.anchorage.position)
+    dyn = getattr(hull.ship, "dyn", None)
+    if dyn is None or bearing_and_distance(found.position, first)[1] <= 1.0:
+        return
+    dyn.heading = math.radians(bearing_and_distance(hull.position, first)[0]) % (2.0 * math.pi)
+    dyn.r = 0.0
+
+
+def _port_of(world: Any, pid: Any) -> Any:
+    ports = getattr(world, "ports", None)
+    return ports.ports.get(str(pid)) if ports is not None and pid else None
+
+
+def _kept_to(
+    way: list[Any], hull: Any, oars: Any, mark: dict[str, Any]
+) -> tuple[Any, dict[str, Any]]:
+    """What the coxswain steers for now to keep a way of straight legs, and her mark with the leg
+    she is on: the leg's own line `AHEAD_ON_THE_LEG_M` ahead of where she is abreast of it, and
+    the way's end itself (the same object) once that is nearer than that."""
+    from freesail.world.geo import bearing_and_distance, destination
+
+    legs = len(way) - 1
+    leg = mark.get("leg")
+    if leg is None or not 0 <= int(leg) < legs:
+        leg = _joins_the_way(hull.position, way)
+    leg = int(leg)
+    while True:
+        a, b = way[leg], way[leg + 1]
+        along_deg, length = bearing_and_distance(a, b)
+        to_deg, off = bearing_and_distance(a, hull.position)
+        # how far along the leg she is abreast of
+        made = off * math.cos(math.radians(to_deg - along_deg))
+        round_it = bearing_and_distance(hull.position, b)[1] <= TURNING_M or made >= length
+        if leg >= legs - 1 or not round_it:
+            break
+        leg += 1  # the turning rounded, or passed abreast: the next leg
+    if leg != mark.get("leg"):
+        mark = mark | {"leg": leg}
+        oars.pulling_for = mark
+    ahead = made + AHEAD_ON_THE_LEG_M
+    if ahead >= length or length <= 1.0:
+        return b, mark
+    return destination(a, along_deg, max(0.0, ahead)), mark
+
+
+def _joins_the_way(here: Any, points: list[Any]) -> int:
+    """The leg of a way (`points` in their order) nearest a position, by its number from 0: the
+    leg from `points[i]` to `points[i + 1]`."""
+    lat0 = math.radians(float(here.lat_deg))
+
+    def flat(p: Any) -> tuple[float, float]:
+        x = math.radians(float(p.lon_deg) - float(here.lon_deg)) * math.cos(lat0)
+        return x * 6371000.0, math.radians(float(p.lat_deg) - float(here.lat_deg)) * 6371000.0
+
+    best, nearest = 0, math.inf
+    for i in range(len(points) - 1):
+        (ax, ay), (bx, by) = flat(points[i]), flat(points[i + 1])
+        dx, dy = bx - ax, by - ay
+        along = (
+            0.0 if dx == dy == 0.0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / (dx**2 + dy**2)))
+        )
+        off = math.hypot(ax + along * dx, ay + along * dy)
+        if off < nearest:
+            best, nearest = i, off
+    return best
 
 
 # A boat pulling for the quay lands on the beach before the town when she is within this of the
@@ -1445,7 +1591,15 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
         # a boat whose ship is gone (carried fault 584) comes alongside a ship that is named
         from freesail.world.movement import late_ship
 
-        late = late_ship(world, hull)[1]
+        late_id, late = late_ship(world, hull)
+        first = getattr(_root(world), "first_hull", None)
+        if late and first is not None and str(first.id) == late_id and gone_down(first):
+            # the game's first ship, gone down and given up (package 151's 583): the ships
+            # session's refusal stands for her, as it does while she is not yet given up (641)
+            raise OrderError(
+                f"The {late} has gone down: there is no ship to come alongside of. "
+                "'Come alongside' with another ship's name, or pull for the land."
+            )
         if late:
             raise OrderError(
                 f"The {late} is gone: there is no ship of hers to come alongside. Say 'come "
@@ -1467,6 +1621,12 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     if oars is None:
         raise OrderError("She has no oars to pull with.")
     mark: dict[str, Any] = {"hull": str(target.id), "alongside": True}
+    landed_at = (oars.pulling_for or {}).get("landed")
+    home_port = _port_of(world, landed_at) if other is None else None
+    if home_port is not None and _lies_at_her_anchorage(ship_hull, home_port):
+        # from a landing, home to her own ship by the landing's way reversed
+        mark["home_from"] = str(landed_at)
+        _head_turned_for_the_way(hull, home_port)
     # her people's words for her (nudge 290): another ship by a name they have had, else as
     # their lookout makes her out
     said = _called_hull(world, hull, target, words) if other is not None else hull_name_of(target)

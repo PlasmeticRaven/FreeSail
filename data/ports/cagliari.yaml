@@ -44,6 +44,11 @@ shore:
   name: the Marina of Cagliari
   lat_deg: 39.2150
   lon_deg: 9.1110
+landing:                         # tools/landing_places.py
+  lat_deg: 39.19730
+  lon_deg: 9.12440
+  by: [[39.19190, 9.11813], [39.19694, 9.12440]]
+  words: "the nearest the boat comes to the town's mark, 12.3 cables from it: a pull of 1.1 miles in 3 legs; the sand dries 2 cables out"
 
 pilot:
   station: cagliari-road
