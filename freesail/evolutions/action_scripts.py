@@ -378,15 +378,25 @@ class SecureFromActionScript(_QuartersScript):
     what was cleared and is not yet put back: `boats` (the boat that the clearing hoisted out, left
     astern where she cannot be hoisted in now), `decks`, `galley`, `bulkheads`. Left off in the
     middle, what is put back stays so (`parts_cleared`): to clear again has that to do, and to
-    secure again the rest. So with a clearing left off for it."""
+    secure again the rest. So with a clearing left off for it. It is the carpenter's, the cook's and
+    the day men's work: it holds neither the ship nor her guns, and she is tacked, hove to or
+    anchored meanwhile (the play reader's must on 891eb7bc5: each waited for its end); and it is
+    left off where her guns are wanted (`Runner.leave_off_securing`)."""
 
     DEFAULTS = {"guns": 120.0, "boats": 360.0}
+    holds_subject = False
 
     def _in_the_guns(self) -> bool:
         q = _quarters(self.ship)
         return bool(q is not None and q.at_quarters) or any(g.cast_loose for g in self._guns())
 
     def check(self, words: dict[str, Any]) -> str | None:
+        runner = self.ship.extra.get("evolutions")
+        if any(
+            i.evo.id == "secure_from_action" and i.script is not self
+            for i in getattr(runner, "instances", None) or []
+        ):
+            return "the hands are at it already"
         if self.params.get("left_off"):
             return None  # the clearing was left off for it, whatever there is to put back
         if not parts_cleared(self.ship) and not self._in_the_guns():
