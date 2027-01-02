@@ -534,6 +534,57 @@ def test_below_the_glass_is_put_to_a_window_or_an_open_port_alone():
     assert looks_out(w.ship, "sick berth", 80.0, guns) and looks_out(w.ship, "galley", 110.0, guns)
     assert not looks_out(w.ship, "galley", 270.0, guns) and not looks_out(w.ship, "galley", 0, guns)
     assert not looks_out(w.ship, "gunroom", 90.0, guns) and looks_out(w.ship, "quarterdeck", 7, [])
+    # by her quarter galleries abeam, whatever her guns; and by nothing ahead
+    abeam = {
+        deg: looks_out(w.ship, "cabin", deg, []) for deg in (0, 30, 60, 90, 125, 235, 270, 300)
+    }
+    assert [deg for deg, out in abeam.items() if not out] == [0, 30], abeam
+
+
+@pytest.mark.parametrize("bears", [80.0, 275.0])
+def test_a_ship_on_the_beam_is_seen_from_the_cabin_and_past_a_gun_run_out(bears):
+    """The view's reader on cfc7b9a03 (carried fault 693 and its second finding): from the cabin a
+    ship abeam was refused by name, where a player has her from the quarter gallery; and from the
+    sick berth, her guns run out, the glass was put in the middle of the port, within the gun, and
+    every picture was black. To larboard a chain of her rigging stood before it besides."""
+    import io
+    import math
+
+    from PIL import Image
+    from test_brains import put
+    from test_picture_gl import CRUISE
+
+    from freesail import units
+    from freesail.agents import pictures as P
+    from freesail.agents import tools
+    from freesail.ui.painter import ORBIT, Painter
+    from freesail.world.geo import destination
+
+    w = _alone()
+    for order, s in (("beat to quarters", 60), ("cast loose the guns", 90), ("load", 200)):
+        w.submit(order)
+        w.run(s)
+    w.submit("run out the guns")
+    w.run(120)
+    head = math.degrees(w.ship.dyn.heading)
+    off = destination(w.position, head + bears, 5 * units.CABLE)
+    put(w, "merchant brig", "britain", {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}, CRUISE)
+    w.run(61)
+    painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    P.set_painter(w, painter)
+    try:
+        for place in ("cabin", "sick berth", "galley"):
+            w.submit(f"go to the {place}")
+            got = tools.ship_view(w, "captain", focused_on="the brig")
+            if "picture" not in got and "browser" in str(got).lower():
+                pytest.skip(str(got))
+            assert "picture" in got, (place, got)
+            assert "The one other ship in sight is in the picture." in got["words"], place
+            pic = list(painter._kept.values())[-1]
+            seen = np.asarray(Image.open(io.BytesIO(pic.data)).convert("RGB"))[40:]
+            assert seen.mean() > 120, (place, round(float(seen.mean())))
+    finally:
+        painter.close()
 
 
 def test_what_a_model_is_shown_below_is_what_a_player_has_there():
@@ -557,7 +608,7 @@ def test_what_a_model_is_shown_below_is_what_a_player_has_there():
 
         def seen(painter: Any = painter, **how: str) -> tuple[str, np.ndarray]:
             got = tools.ship_view(w, "captain", **how)
-            if "picture" not in got and "browser" in str(got).lower():
+            if "No browser c" in str(got):  # none to be started here; one that stops is a fault
                 pytest.skip(str(got))
             assert "picture" in got, got
             pic = list(painter._kept.values())[-1]

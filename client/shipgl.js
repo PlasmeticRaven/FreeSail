@@ -5279,7 +5279,9 @@
       reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
     });
     var orbit = opts.deck && !opts.mode ? deckOf(opts.deck, heel, opts.heave, reach) : opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
-    if (orbit && v.close) orbit.clip[0] = ROOM_NEAR_M;
+    // in a room what is close to him is drawn; but his glass put to a window or an open port
+    // (`deck.pane`) looks past what is close before it, as on deck: a chain of her rigging, a muzzle
+    if (orbit && v.close && !(opts.deck && opts.deck.pane && opts.deck.glass)) orbit.clip[0] = ROOM_NEAR_M;
     // the far plane held where another drawing had it (`opts.far`), whatever is left out of this one
     if (orbit && opts.far) orbit.clip[1] = Math.max(orbit.clip[1], opts.far);
     // the scene's eye in the fixed view (step 6, the pilot's): in perspective from `opts.eye`
@@ -5343,7 +5345,7 @@
     v.wind = opts.wind || 0;
     v.mode = opts.mode || 0;
     // the sky's light by what each place sees of it, on a ship drawn open under her decks (the trial's)
-    v.opened = !!skeleton.opened && opts.skyLight !== false;
+    v.opened = !!skeleton.lit && opts.skyLight !== false;
     v.skyKey = mesh.solid;
     // where she meets the water (`Water.about`'s), and the sky her wet side gives back
     v.water = opts.water || null;

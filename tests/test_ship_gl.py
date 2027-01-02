@@ -91,24 +91,35 @@ CAPTION_LEAST_PX = 9.0  # client/app.js's, the smallest the band's words are fit
 # ---------------------------------------------------------------------------
 
 
+_PLAYWRIGHT: list = []  # the one that runs in this process, while one does
+
+
 def chromium():
     """The suite's Chromium (the pre-installed browser; no download is made), started and
     closed: a generator for a module's fixture (tests/test_ship_gl_frame.py has its own, since
-    the conftest keys the slow tier by the file that defines a fixture)."""
+    the conftest keys the slow tier by the file that defines a fixture). Playwright starts once in
+    a thread: a test that opens a browser of its own beside its module's has a second one from the
+    same, and was skipped now and then, as with no browser, when the two fell to one worker."""
+    first = not _PLAYWRIGHT
     try:
-        pw = sync_api.sync_playwright().start()
+        pw = sync_api.sync_playwright().start() if first else _PLAYWRIGHT[0]
     except Exception as e:  # noqa: BLE001
         pytest.skip(f"Playwright could not start: {e}")
     try:
         browser = pw.chromium.launch(headless=True, executable_path=chromium_path())
     except Exception as e:  # noqa: BLE001
-        pw.stop()
+        if first:
+            pw.stop()
         pytest.skip(f"no browser for Playwright here: {e}")
+    if first:
+        _PLAYWRIGHT.append(pw)
     try:
         yield browser
     finally:
         browser.close()
-        pw.stop()
+        if first:
+            _PLAYWRIGHT.clear()
+            pw.stop()
 
 
 def held_game(where):

@@ -10,8 +10,8 @@ page and every picture draws the same one.
 - **What is kept:** a point each `POINT_M` of her run, for the last `ROAD_M` of it, by her headway
   and her leeway: where she was from where she is, when, and her way there. It is metres through
   the water about herself. It has no place in it, and nothing of the stream she is in.
-- **For whom:** a ship the new view draws the water about, which is one whose file gives the walls
-  under her decks (`bulkheads_m`), as the page has it (`client/inside.js`, `opened`).
+- **For whom:** a ship the new view draws the water about, which is any with a hull drawn from her
+  lines but an open boat, as the page has it (`client/inside.js`, `opened`: `stirs`).
 - **Where:** beside the World, never in it. No save has it, and nothing of the game reads it. A
   game loaded, and a hull worked by the second again after a time at far detail, begins anew; the
   page then draws no more of a wake than it can be sure of.
@@ -51,8 +51,9 @@ def water_way(ship: Any) -> tuple[float, float]:
 
 def has_one(ship: Any) -> bool:
     """Whether the new view draws the water about her."""
-    hull = getattr(getattr(ship, "spec", None), "hull", None)
-    return getattr(hull, "bulkheads_m", None) is not None
+    spec = getattr(ship, "spec", None)
+    lines = getattr(getattr(spec, "hull", None), "profile", None)
+    return lines is not None and getattr(spec, "oars", None) is None
 
 
 def keep(ship: Any, tick: int) -> None:

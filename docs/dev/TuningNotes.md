@@ -51259,3 +51259,30 @@ It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runne
 On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
 rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
 fault 689: no picture was drawn after it to the end of the game. It is opened again now.
+
+## Package 135, the frigate's quarter galleries from outside: four pins moved (2 January 2027)
+
+Her galleries have their draught's shape (`client/galleries.js`; the owner's V-g107), and the tests
+of her rooms that had the old box's numbers in them read the new shape. What they hold is as it was.
+
+| The test (`tests/test_rooms.py`) | Old | New |
+|---|---|---|
+| `test_the_rooms_lie_within_her` | within the box: under 4.92 m from the middle line, from -23.81 to -20.67 m along her | within the gallery's own face at each height, and before her stern |
+| `test_a_person_goes_to_every_window_and_through_no_wall`, the step to a gallery's door | 0.65 m forward of the lockers, for a door at -21.75 to -21.05 m | to the middle of the door as it is laid, -22.01 to -21.31 m |
+| `test_her_windows_and_ports_are_open_from_every_side_they_are_seen_from`, a gallery's light | its middle at (-22.3, 4.92, 3.52), its half breadth 0.3 | at (-22.35, 4.59, 3.5), 0.24 |
+| `test_the_quarterdecks_ports_over_the_coach_are_her_own_and_no_blind_stands_in_them` | every spot looked at, within 12 levels | those in the ports, within 12: not her new rails, which a frigate with no rooms has not, nor her planking, which has their shadow (15 levels). A board planted in the port is caught |
+
+## Package 135, the groundwork for every ship: her light and her water by her lines (2 January 2027)
+
+They were switched on by `bulkheads_m`, which the frigate alone has; now by a hull drawn from her
+lines, and for no open boat. Four tests held the old rule.
+
+| The test | Old | New |
+|---|---|---|
+| `test_any_other_ship_is_drawn_from_the_skeleton_she_was` (`tests/test_inside.py`) | the very skeleton | the very figures, with the two words `lit` and `stirs`; a boat's as it was |
+| `test_any_other_ships_light_is_what_it_was`, now `test_any_other_ship_has_the_skys_light_in_her_shadows` | the brig's picture the same with the sky's light and without | most of her deck has over 0.85 of the flat light, a twentieth of what is seen of her less, and none more than 1.12 of it |
+| `test_a_model_aboard_another_ship_is_served_no_road_of_hers` (`tests/test_her_wake.py`) | aboard the brig no road at all | her own, and no other's |
+| `test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture`, now `test_a_model_aboard_each_ship_has_her_own_wake_in_its_picture` (`tests/test_picture_gl.py`) | the brig's picture with no water of hers | with her own |
+
+And `chromium()` (`tests/test_ship_gl.py`) starts Playwright once in a process: a test with a browser
+of its own beside its module's was skipped now and then, as if there were none.
