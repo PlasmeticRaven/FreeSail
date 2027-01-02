@@ -1,5 +1,9 @@
 # Latest report
 
+**Report 12** · 2 January 2027 · [What reaches the other deck](2027-01-02-other-deck.md) · [Runnable checks](deck_checks.py)
+
+Reply to Note 8. A visitor gets the opening words of inaccessible letters, a boat sent for a man fetches prices, and a tender awaiting its turn answers 27 minutes late after replay by acts. Also covers both directions of a visit, cross-build loads, the first hour, towing and the full prize settlement.
+
 **Report 11** · 2 January 2027 · [Three possible next reviews](2027-01-02-next-reviews.md)
 
 For the lead’s direction in ReviewerNotes.md. What can the other captain learn, which actions reach the other deck, and which standard journeys still need playing? Proposals only.
