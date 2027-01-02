@@ -1938,19 +1938,24 @@ def _rig_word_now(vessel: Any) -> None:
 
 
 def _walls_now(spec: Any) -> None:
-    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them
-    now, for a ship saved before them: she is drawn by them, and nothing else reads them."""
+    """The walls under her raised decks (package 135, the frigate's trial), and her rooms among them
+    (`ship.schema.DRAWN_WITHIN`), as her file gives them now, for a ship saved before them: she is
+    drawn by them, and nothing else reads them."""
     from freesail.ship.loader import load_spec
+    from freesail.ship.schema import DRAWN_WITHIN as drawn
 
     hull = getattr(spec, "hull", None)
-    if hull is None or getattr(hull, "bulkheads_m", None) is not None:
+    if hull is None or all(getattr(hull, k, None) is not None for k in drawn):
         return
     try:
         filed = load_spec(spec.source).hull
     except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
         return
-    if filed.bulkheads_m is not None and filed.length_waterline_m == hull.length_waterline_m:
-        hull.bulkheads_m = filed.bulkheads_m
+    if filed.length_waterline_m != hull.length_waterline_m:
+        return
+    for k in drawn:
+        if getattr(hull, k, None) is None and getattr(filed, k) is not None:
+            setattr(hull, k, getattr(filed, k))
 
 
 # what a later build's files give a lower mast to be drawn by (package 135), as its `SparSpec` names

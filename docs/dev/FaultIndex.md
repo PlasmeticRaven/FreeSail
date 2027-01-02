@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 118 | 91 | 49 | 36 | 137 |  | 431 |
-| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 75 | 2 | 2 | 2 | 5 | 100 | 186 |
+| OPEN | 119 | 91 | 49 | 36 | 137 |  | 432 |
+| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
+| MENDED | 76 | 2 | 2 | 2 | 5 | 100 | 187 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 241 | 100 | 53 | 40 | 144 | 115 | 693 |
+| **All** | 242 | 100 | 53 | 40 | 144 | 115 | 694 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -725,11 +725,12 @@
 | 686 | the guns and the small arms fire on a mark that fog or night hides, by her true place and range (the owner: not firing when a target is not in sight; aim at her last known position booked) | IN HAND | package 154 (its own hash above 681's) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record; the owner's word the same day) |
 | 687 | a model seated at a station of a boat's own is left there when she is hoisted in: held, neither released nor told (waits on the owner's word for what it is told) | OPEN | package 148 (with what is left of 660) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 688 | a rules' captain lays his plan once and not again when he makes the land wide of it: off Corunna his line crosses the land and he steers it till she strikes | OPEN | package 134 (after its second bundle, with 685) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | IN HAND | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | MENDED: cfc7b9a0, merged (the twenty-fourth merge, 193244ae) | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 690 | a ship under the sea strikes her bell for as long as her boat is away (her own work goes on while she is foundered and kept) | OPEN | package 151 (after the landings) | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 691 | a director's seat ordered with the captain in the launch is replayed with another entry than was played (684's hash; state, seats and checkpoint right) | OPEN | package 152 (a small hash above its line) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 692 | a ship is given up while the player's person is in her boat on the way ashore, if the player is looking at another ship; he is never landed | OPEN | package 151 (next, before the landings) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 693 | a model in the frigate's cabin cannot look abeam, where a player can (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 694 | from the frigate's sick berth with her guns run out a model's picture through every glass is black (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
