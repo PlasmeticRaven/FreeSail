@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-02, 17:40 UTC (NUDGE 1139 IS TO YOU: THE GALLERIES (6601c1b26) AND THE GLASS (6e68f97ac) ARE ON THE TRUNK, the twenty-eighth and twenty-ninth merges, code tip 0048541ba, by rule 13; 693 and 694 mended. The play copy moves to them at my next look; 704's mend is NOT in it yet (stage 36, launched 17:19). Your last join waits for stage 34's last runner. NUDGE 1137: fault 704, grave, in the play copy: a ship or start typed exactly on 50 0 N may stop the clock.) Nudge number: 1139.
+Latest note: 2027-01-02, 18:13 UTC (NUDGE 1140 IS TO YOU: THE PLAY COPY IS `claude/trial-5` = b97185c0c (the trunk at f64b15173: the twenty-ninth merge: the quarter galleries and the glass from below). IT HAS NOT 704's mend (stage 36) nor your last join (stage 34's last runner still out): the caution for a ship or start typed on 50 0 N stands.) Nudge number: 1140.
