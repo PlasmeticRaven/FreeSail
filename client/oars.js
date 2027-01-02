@@ -38,7 +38,7 @@
       fore: 34 * DEG, aft: 30 * DEG, // how far the blade is carried before the beam and abaft it
       dip: 0.2, clear: 0.24, // the blade's end under the water in the pull and over it in the return
       within: 0.85, most: 1.05, without: 2.8, // the loom, of her half breadth there and at most; the rest, of the loom
-      loom: 0.032, shaft: 0.024, // their radii
+      grip: 0.019, loom: 0.032, shaft: 0.024, // the radii of what the hands hold, the loom and the shaft
       blade: 0.3, wide: 0.15, thick: 0.02, // the blade's length, of what is outboard; its breadth and thickness
       raised: 14 * DEG, lowered: -34 * DEG, // the steepest it is held in its rowlock
       words: "an oar",
@@ -48,7 +48,7 @@
       fore: 20 * DEG, aft: 18 * DEG,
       dip: 0.45, clear: 0.45,
       within: 0.62, most: 3.2, without: 2.7,
-      loom: 0.075, shaft: 0.05,
+      grip: 0.034, loom: 0.07, shaft: 0.05,
       blade: 0.3, wide: 0.26, thick: 0.035,
       raised: 10 * DEG, lowered: -32 * DEG,
       words: "a sweep",
@@ -286,7 +286,7 @@
     var faces = [], ropes = [];
     poses.forEach(function (p) {
       var K = KINDS[p.kind], what = sayOf(p), q = p.place, neck = lerp(p.root, p.tip, 0.28);
-      [[p.hand, lerp(p.hand, p.pivot, 0.3), K.shaft], [lerp(p.hand, p.pivot, 0.3), lerp(p.pivot, p.root, 0.12), K.loom], [lerp(p.pivot, p.root, 0.12), lerp(p.root, p.tip, 0.1), K.shaft]].forEach(function (r) {
+      [[p.hand, lerp(p.hand, p.pivot, 0.35), K.grip], [lerp(p.hand, p.pivot, 0.35), lerp(p.pivot, p.root, 0.12), K.loom], [lerp(p.pivot, p.root, 0.12), lerp(p.root, p.tip, 0.1), K.shaft]].forEach(function (r) {
         var pts = dryOf(r[0], r[1], p.water, water);
         if (pts) ropes.push({ a: pts[0], b: pts[1], r: r[2], cls: "oar", what: what });
       });
