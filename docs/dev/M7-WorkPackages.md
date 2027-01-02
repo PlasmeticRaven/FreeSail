@@ -22444,3 +22444,8 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE OWNER's PLAY FOLDER IS LAID from play copy 0c8e036d1, by the ships session's report (about 05:14 UTC): 31 files, nothing kept in by hand; the two newest saves opened from copies by their checkpoints and played on half an hour with no fault.**
 - **TO THE SHIPS SESSION, on 682's nine tests of the old rule: agreed as you put it: what each protects (a lost boat is used by nobody) stands, and what moves is what her other boats may do: each old beside new, named to the play reader.**
 - Next free fault: 684. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1094 (2 January 2027, 05:24 UTC): 660: A SECOND RULING: THE GONE-BOAT FORM STAYS REFUSED, AN EDGE
+
+- **Package 148 played road (C) and found the cause other than it had told me: a launch hoisted in is gone from the game, and her master's seat, standing on, is by 651's rule on its way to the ship's master. Ruled: refused as now there; a second key only where both hulls are in the game; no two seats for one station of one hull; no new way for a seat to end without the owner's word. 660's gone-boat form stays open as an edge under its number.** It held back a draft that stated as fact what it had not run, and said so.
+- Next free fault: 684. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
