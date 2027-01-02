@@ -47,6 +47,10 @@ shore:
   name: "the causeway of Sant'Antioco"
   lat_deg: 39.0660
   lon_deg: 8.4550
+landing:                         # tools/landing_places.py
+  lat_deg: 39.05588
+  lon_deg: 8.47626
+  words: "the nearest the boat comes to the town's mark, 11.6 cables from it: a pull of 3.9 miles in a straight line"
 
 pilot:
   station: gulf-of-palmas

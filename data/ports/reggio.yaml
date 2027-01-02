@@ -60,6 +60,10 @@ shore:
   name: the Marina of Reggio
   lat_deg: 38.1100
   lon_deg: 15.6520
+landing:                         # tools/landing_places.py
+  lat_deg: 38.11058
+  lon_deg: 15.65051
+  words: "the nearest the boat comes to the town's mark, 0.8 cables from it: a pull of 0.5 miles in a straight line"
 
 pilot:
   station: reggio-road

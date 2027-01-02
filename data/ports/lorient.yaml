@@ -63,6 +63,11 @@ shore:
   name: the quay at L'Orient
   lat_deg: 47.7480
   lon_deg: -3.3600
+landing:                         # tools/landing_places.py
+  lat_deg: 47.74958
+  lon_deg: -3.35070
+  by: [[47.74760, -3.34909], [47.74958, -3.35016]]
+  words: "the nearest the boat comes to the town's mark, 3.9 cables from it: a pull of 2.3 miles in 3 legs"
 
 pilot:
   station: groix-road

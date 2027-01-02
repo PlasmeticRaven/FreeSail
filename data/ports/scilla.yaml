@@ -56,6 +56,11 @@ shore:
   name: the beach of Scilla
   lat_deg: 38.2525
   lon_deg: 15.7140
+landing:                         # tools/landing_places.py
+  lat_deg: 38.25268
+  lon_deg: 15.71373
+  by: [[38.25394, 15.71327]]
+  words: "the nearest the boat comes to the town's mark, 0.2 cables from it: a pull of 0.2 miles in 2 legs"
 
 pilot:
   station: scilla-anchorage

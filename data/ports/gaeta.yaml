@@ -48,6 +48,11 @@ shore:
   name: the mole of Gaeta
   lat_deg: 41.2105
   lon_deg: 13.5800
+landing:                         # tools/landing_places.py
+  lat_deg: 41.21212
+  lon_deg: 13.58526
+  by: [[41.21212, 13.58550]]
+  words: "the nearest the boat comes to the town's mark, 2.6 cables from it: a pull of 0.5 miles in 2 legs"
 
 pilot:
   station: gaeta-road

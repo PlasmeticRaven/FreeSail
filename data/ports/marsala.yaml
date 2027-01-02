@@ -42,6 +42,10 @@ shore:
   name: Mr Woodhouse's mole
   lat_deg: 37.7860
   lon_deg: 12.4440
+landing:                         # tools/landing_places.py
+  lat_deg: 37.78517
+  lon_deg: 12.44354
+  words: "the nearest the boat comes to the town's mark, 0.5 cables from it: a pull of 1.8 miles in a straight line"
 
 pilot:
   station: marsala-road

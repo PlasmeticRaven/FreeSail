@@ -53,6 +53,11 @@ shore:
   name: the landing under the castle
   lat_deg: 36.9620
   lon_deg: 8.7560
+landing:                         # tools/landing_places.py
+  lat_deg: 36.96676
+  lon_deg: 8.75487
+  by: [[36.96892, 8.75960]]
+  words: "the nearest the boat comes to the town's mark, 2.9 cables from it: a pull of 1.1 miles in 2 legs"
 
 pilot:
   station: tabarka-road

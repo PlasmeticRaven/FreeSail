@@ -57,6 +57,11 @@ shore:
   name: the landing at Port Orotava
   lat_deg: 28.4144
   lon_deg: -16.5500
+landing:                         # tools/landing_places.py
+  lat_deg: 28.41872
+  lon_deg: -16.54854
+  by: [[28.41890, -16.54854]]
+  words: "the nearest the boat comes to the town's mark, 2.7 cables from it: a pull of 0.7 miles in 2 legs"
 
 pilot:
   station: orotava-road

@@ -41,6 +41,10 @@ shore:
   name: the mole of Augusta
   lat_deg: 37.2300
   lon_deg: 15.2210
+landing:                         # tools/landing_places.py
+  lat_deg: 37.22896
+  lon_deg: 15.21338
+  words: "the nearest the boat comes to the town's mark, 3.7 cables from it: a pull of 0.4 miles in a straight line"
 
 pilot:
   station: augusta-harbour

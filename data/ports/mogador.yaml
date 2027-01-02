@@ -73,6 +73,10 @@ shore:
   name: the landing by the sea gate
   lat_deg: 31.5110
   lon_deg: -9.7700
+landing:                         # tools/landing_places.py
+  lat_deg: 31.51471
+  lon_deg: -9.77499
+  words: "the nearest the boat comes to the town's mark, 2.7 cables from it: a pull of 1.3 miles in a straight line"
 
 pilot:
   - pilot:

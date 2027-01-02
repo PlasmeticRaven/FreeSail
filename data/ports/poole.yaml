@@ -45,6 +45,10 @@ shore:
   name: the quay at Poole
   lat_deg: 50.7125
   lon_deg: -1.9855
+landing:                         # tools/landing_places.py
+  lat_deg: 50.71024
+  lon_deg: -1.98436
+  words: "the nearest the boat comes to the town's mark, 1.4 cables from it: a pull of 0.8 miles in a straight line"
 
 pilot:
   station: studland-bay

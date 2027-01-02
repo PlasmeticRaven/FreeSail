@@ -53,6 +53,10 @@ shore:
   name: the mole of Corunna
   lat_deg: 43.3655
   lon_deg: -8.3885
+landing:                         # tools/landing_places.py
+  lat_deg: 43.36872
+  lon_deg: -8.39074
+  words: "the nearest the boat comes to the town's mark, 2.2 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: corunna-road
