@@ -21,7 +21,7 @@ import pytest
 from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
-from freesail.world import orders, sight
+from freesail.world import geo, orders, sight
 from freesail.world import ships as S
 from freesail.world.chart import load_chart
 from freesail.world.geo import Position, bearing_and_distance, destination
@@ -153,6 +153,53 @@ def test_no_weather_known_leaves_the_horizon():
 
 
 THE_HORIZONS_NAMES = {"horizon_nm", "HORIZON_NM_PER_ROOT_METRE"}
+THE_REACHS_NAMES = {"reach_nm"}  # of `sight`: how far, and nothing of the land between
+
+
+def _calls_the_reach(source: str) -> bool:
+    """Whether a file's code takes `sight.reach_nm`, brought in by its name or read of `sight`. A
+    port's reach and the tide's are called by the same word, and are no sight of a ship."""
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").endswith("sight"):
+            if any(a.name in THE_REACHS_NAMES for a in node.names):
+                return True
+        elif isinstance(node, ast.Attribute) and node.attr in THE_REACHS_NAMES:
+            if isinstance(node.value, ast.Name) and node.value.id == "sight":
+                return True
+    return False
+
+
+def _has_the_figure(source: str) -> bool:
+    """Whether a file's code has the horizon's figure written out."""
+    figure = geo.HORIZON_NM_PER_ROOT_METRE
+    return any(
+        isinstance(n, ast.Constant) and isinstance(n.value, float) and abs(n.value - figure) < 0.005
+        for n in ast.walk(ast.parse(source))
+    )
+
+
+def test_who_may_ask_how_far_without_asking_of_the_land():
+    """The director's doubt of a ship put behind a head came through here (the view's reader): it
+    took the reach alone. `orders` takes it still for the figure in the doubt's words and for a mark
+    put into the world, which is no ship; any other who wants it is to ask `sight.sees`."""
+    sources = {
+        path.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+        for path in sorted((ROOT / "freesail").rglob("*.py"))
+    }
+    assert {n for n, s in sources.items() if _calls_the_reach(s)} == {"freesail/world/orders.py"}
+    assert {n for n, s in sources.items() if _has_the_figure(s)} == {"freesail/world/geo.py"}
+
+
+@pytest.mark.parametrize(
+    "copy",
+    [
+        "from freesail.world.sight import reach_nm as far",
+        "from freesail.world import sight\nfar = sight.reach_nm(30.0, 20.0, None, 'day')",
+    ],
+)
+def test_a_call_of_the_reach_is_caught(copy):
+    assert _calls_the_reach(copy) and not _calls_the_reach("x = port.reach_nm")
+    assert _has_the_figure("far = 2.08 * (eye ** 0.5)")
 
 
 def _names_the_horizon(source: str) -> bool:

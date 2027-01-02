@@ -391,6 +391,7 @@ The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five
 ## 1. What of the sighting is replaced, and what is left
 
 - **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and the director's doubt of a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **The one rule is whole only with the bundle above this join:** who saw a ship fire under false colours, a ship that strikes, where a prize lies and the guns' mark go by a distance of their own until it is in.
 - **Left as it was:** the horizon's own sum (`geo.horizon_nm`), which the rule reads; what is heard in a fog; and the chart's marks, land and lights (`Chart.in_sight`), which ask nothing of the land between (fault 647, the owner's to say).
 
 ## 2. Where the two met
@@ -434,3 +435,7 @@ The trunk at `587809b65` under the third join and the mend of the director's dou
 - **Our deck is told of a consort let go.** A sail shut in for half an hour is let go without a word; one of ours is now said to be out of sight.
 
 Left, of that reader's shoulds: a sail said to open clear with no "shut in" before it; a night signal read twice in the minute she opens; "the sail" for a frigate the boat went to, hidden from our deck, which the bundle above calls what she was made out to be.
+
+**The guard (the view's reader).** `tests/test_sight.py` lists who may take `sight.reach_nm`, which asks nothing of the land: `orders.py` alone. It refuses the horizon's figure written out, too. A plain distance compared it cannot catch.
+
+**`World.first_hull_gone`** is called by nobody yet, and nothing is wrong by it today: a first ship that founders is kept by the World as a hull lost, and the weather stands on by her (player B's nineteen hours). It is for the day she is let go altogether, package 151's fourth part.
