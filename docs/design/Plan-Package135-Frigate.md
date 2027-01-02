@@ -4,20 +4,20 @@ Package 135, the owner's V-g50 (and V-g53, V-g62, V-g73 to V-g76 of
 `docs/design/Decisions-Package90-2026-11.md` on the ships session's branch). One ship, the 36-gun
 frigate (the *Amazon*, 1795), taken as far as it goes step by step and judged beside today's
 before any other ship is touched. Branch `pkg-135-frigate`, above the trunk of 1 January 2027 with
-the boat's view (978512eeb) under it. Steps 1 to 3 are named at **3feaec1bd**; step 4 is above it, on
-`pkg-135-rooms`.
+the boat's view (978512eeb) under it. Steps 1 to 3 are named at **3feaec1bd** and
+joined with a ship's own sweeps at 0a9fe775c; step 4 is above that, on `pkg-135-rooms`.
 
 **The slow tests on 3feaec1bd itself,** of the suite's 1,951 (GitHub's run is of the fast tier):
-711 were put to run on the builder's machine. Of the 240 in the 59 files that meet the view, the
-ships' files and the saves, none failed, and one, a pace test, was skipped beside the others. Of
-the 364 in `test_known_truths`, `test_knowledge`, `test_captain_away`, `test_captain_trials`,
+711 were run on the builder's machine. Of the 240 in the 59 files that meet the view, the ships'
+files and the saves, none failed, and one, a pace test, was skipped beside the others. Of the 364
+in `test_known_truths`, `test_knowledge`, `test_captain_away`, `test_captain_trials`,
 `test_prize_home`, `test_gained_since_october`, `test_boat_files`, `test_parity`, `test_server`
 and `test_world`, one failed: truth 7-284, whose bounds are counts of Python 3.11's and which
 refuses any other, and that machine has 3.13. The 107 in the other files that read a ship's file
-or the clock were still running when this was written. **The other 1,240, in 93 files, were not
-run on it.** They are the handling, the anchor, the prizes, the captains' trials, the lateen
-craft, and some of the saves and replays. The three steps change no force and no order; of the
-engine they touch how a ship's file and a save are read (`ship/schema.py`, `core/replay.py`).
+or the clock all passed. **The other 1,240, in 93 files, were not run on it.** They are the
+handling, the anchor, the prizes, the captains' trials, the lateen craft, and some of the saves
+and replays. The three steps change no force and no order; of the engine they touch how a ship's
+file and a save are read (`ship/schema.py`, `core/replay.py`).
 
 What the owner asked of it, and what this plan is held to: "a consistent visual style rather than
 aiming for incredible fine detailing and texture work"; "Windows and lighting will play a big
