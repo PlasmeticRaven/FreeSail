@@ -1890,7 +1890,17 @@
 
   /** A mesh's parts, as they are drawn and let go. */
   function partsOf(mesh) {
-    return [mesh.hull, mesh.rest].concat(mesh.standing || [], mesh.inside || [], mesh.panes || [], mesh.room || []);
+    return [mesh.hull, mesh.rest].concat(mesh.standing || [], mesh.inside || [], mesh.panes || [], mesh.room || [], mesh.oars || []);
+  }
+
+  /** Her oars or her sweeps as they are this moment (`skeleton.oars`, the scene's: client/oars.js), a
+   *  part of her mesh laid anew as they move, the last let go from the card. */
+  function oared(c, mesh, skeleton) {
+    var now = (mesh.names === skeleton.figures && skeleton.oars) || null, was = mesh.oars;
+    if (was ? was.key === (now && now.key) : !now) return;
+    if (was && was.__on && was.__on.serial === c.serial) release(was.__on.list);
+    mesh.oars = now ? laidStanding(now) : null;
+    if (now) mesh.oars.key = now.key;
   }
 
   /** The skeleton as a mesh: her lasting hull's figures (`hull`) and the rest (`rest`), each as
@@ -3394,7 +3404,7 @@
     var rooms = view.rooms || [], isRoom = function (p) { return rooms.some(function (r) { return r.on === p; }); };
     var solids = parts.filter(function (p) { return p !== view.panes; });
     if (sh) clothUp = shadowPass(c, solids, view);
-    var sky6 = view.opened && view.light && !view.mode ? skyPass(c, solids.filter(function (p) { return !isRoom(p); }), view) : null;
+    var sky6 = view.opened && view.light && !view.mode ? skyPass(c, solids.filter(function (p) { return !isRoom(p) && p !== view.oars; }), view) : null;
     var water = view.water && view.orbit && view.sea && !view.mode ? waterPass(c, view.water) : null;
     [[NEAR_UNIT, "near"], [FAR_UNIT, "far"]].forEach(function (q) {
       gl.activeTexture(gl.TEXTURE0 + q[0]);
@@ -4767,6 +4777,13 @@
     return m;
   }
 
+  /** The water's height at [x, y], her own axes as she lies upright, by `waves` (`seawayAt`'s). */
+  function heightOf(waves, x, y) {
+    var h = 0, w = waves.w;
+    for (var i = 0; i < waves.n; i++) h += w[4 * i + 3] * Math.cos(w[4 * i + 2] * (w[4 * i] * x + w[4 * i + 1] * y) + waves.ph[i]);
+    return h;
+  }
+
   /** How a boat in tow floats on the orbit's sea (`waves`, `seawayAt`'s): [x, height, slope, 1],
    *  the line that lies nearest the water along her, over her stations (her middle, the water
    *  there in metres, its slope), or null with no boat in tow. She is short beside the waves that
@@ -5181,6 +5198,7 @@
       });
     }
     if (!opts.mode) c.mesh = mesh;
+    oared(c, mesh, skeleton);
     // her rooms, where the eye is in them or sees into them (`opts.rooms` false: those alone that are
     // open to her deck), and that eye in her own axes
     var eyed = null, rooms = [];
@@ -5212,6 +5230,7 @@
     }
     var v = viewOf(c, skeleton, mesh, facing, heel);
     v.panes = mesh.panes ? uploaded(c, mesh.panes) : null;
+    v.oars = mesh.oars ? uploaded(c, mesh.oars) : null; // over the water, and no shade to her decks
     v.rooms = rooms.map(function (r) { return { space: r.space, lamps: r.lamps, spill: r.spill, on: uploaded(c, r.part) }; });
     v.cabin = !!cabin;
     v.lampAt = cabin ? cabin.lamps[0] : null;
@@ -5243,6 +5262,7 @@
       });
     });
     if (!opts.mode) c.others = kept;
+    others.forEach(function (o) { oared(c, o.mesh, o.skeleton); });
     v.others = others.map(function (o) {
       var at = [o.at[0], o.at[1], o.at[2] || 0];
       var sp = spanOf(o.skeleton, facing, o.heel, o.heading, at);
@@ -5334,7 +5354,7 @@
       // the map kept while her mesh, her heel, the sun and her flags' cloth are as they were: a
       // turn of the view draws no new one
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
-      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), cloth ? c.clothMoves || 0 : -1, shadow.px, rooms.map(function (r) { return r.space.id; }).join()].join("|");
+      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), cloth ? c.clothMoves || 0 : -1, shadow.px, rooms.map(function (r) { return r.space.id; }).join(), mesh.oars ? mesh.oars.key : ""].join("|");
     }
     // the seaway (step 8): her heave as her height, and the waves in the orbit's sea
     v.heave = opts.mode ? 0 : opts.heave || 0;
@@ -5507,6 +5527,8 @@
     coastMeshOf: coastMeshOf,
     seawayOf: seawayOf,
     seawayAt: seawayAt,
+    heightOf: heightOf,
+    seedOf: seedOf,
     afloatOf: afloatOf,
     ridingAt: ridingAt,
     nextRoll: nextRoll,
