@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 116 | 91 | 49 | 37 | 142 |  | 435 |
+| OPEN | 114 | 91 | 49 | 37 | 142 |  | 433 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 83 | 2 | 2 | 2 | 5 | 100 | 194 |
+| MENDED | 85 | 2 | 2 | 2 | 5 | 100 | 196 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -729,8 +729,8 @@
 | 690 | a ship under the sea strikes her bell for as long as her boat is away (her own work goes on while she is foundered and kept) | OPEN | package 151 (after the landings) | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 691 | a director's seat ordered with the captain in the launch is replayed with another entry than was played (684's hash; state, seats and checkpoint right) | MENDED: 475e228b, merged (the twenty-sixth merge, a411ff73) | package 152 (a small hash above its line) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 692 | a ship is given up while the player's person is in her boat on the way ashore, if the player is looking at another ship; he is never landed | OPEN | package 151 (next, before the landings) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 693 | a model in the frigate's cabin cannot look abeam, where a player can (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 694 | from the frigate's sick berth with her guns run out a model's picture through every glass is black (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 693 | a model in the frigate's cabin cannot look abeam, where a player can (the rooms' hash) | MENDED: 6e68f97a, merged (the twenty-ninth merge, 0048541b) | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 694 | from the frigate's sick berth with her guns run out a model's picture through every glass is black (the rooms' hash) | MENDED: 6e68f97a, merged (the twenty-ninth merge, 0048541b) | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 695 | by the guide's own console line a polacre gathers sternway for over an hour and `steer`, `tack ship`, `wear ship` do not get her out (the tartane and a xebec likewise) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 696 | a ship passing from near to far and back loses a blown-out sail, keeps reefs under "plain sail", and loses `heave to` | OPEN | not placed | later |  | entry says (the outside reviewer's Report 7; its checks run by the lead, 2 January 2027) |
 | 697 | the Windows test launcher's short result can carry the home folder's name in one spelling | OPEN | not placed | beside the gates |  | entry says (the outside reviewer's Report 8; its check run by the lead) |
