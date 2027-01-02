@@ -1017,8 +1017,17 @@ def replay(
                 and int(act["tick"]) == world.clock.tick
                 and int(act.get("after_inputs") or 0) <= i
             ):
-                if act.get(acts_mod.IN_THE_SECOND) != whose or _of_its_release(act):
-                    over.add(who)  # and nothing of that station's after it, out of its turn
+                if (
+                    act.get(acts_mod.IN_THE_SECOND) != whose
+                    or _of_its_release(act)
+                    or not any(kind in act for kind in ("line", "state", "note"))
+                ):
+                    # and nothing of that station's after it, out of its turn. An ORDER waits
+                    # for the two ticks' joint as it always has: the game's rules are written
+                    # for an order given there (a boat manned by a station's order has not the
+                    # second she was manned in, `Vessels.tick_crews`), and a seating, a
+                    # world's order and the rest with it
+                    over.add(who)
                 else:
                     acts_mod.give(world, act, driven_station, old_notes, k)
                     given.add(k)

@@ -817,9 +817,11 @@ def test_what_a_stopped_games_save_keeps_of_the_broken_second_is_the_list_of_it(
                 left.agents["watcher"].door_act(
                     "stand_down_note", "Enough for today.", "its own word"
                 )
-                # the copies' own salts, and the act's number, the second's reply having had one
+                # the copies' own salts, and the act's number, the second's reply having had one;
+                # and the word of whose second an act was made in (carried fault 669): the
+                # leaving inside the second says it, the door's between two seconds has none
                 apart = set(_apart(left.save(), copy.save()))
-                apart -= {"sail_salt", "agents[].door_seqs[]"}
+                apart -= {"sail_salt", "agents[].door_seqs[]", "station_acts[].in_second"}
             if not fired and t % 30 and "standing_orders[].fired" in apart:
                 fired = t
                 replay.save_to_file(copy, tmp_path / "game.json")
