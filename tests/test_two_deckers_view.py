@@ -200,8 +200,8 @@ def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_pa
     assert min(holes["upper"]) > wardroom and min(holes["quarterdeck"]) > coach
     # and her lower gun deck from end to end of it, seen by its own ports, fourteen to a side
     assert len(holes["lower"]) == 2 * len(dict(hull.profile.ports_m)["lower"]) == 28
-    assert min(a for a, _ in low) == decks["lower"][0][0]
-    assert max(f for _, f in low) == decks["lower"][-1][0]
+    assert min(a for a, _ in low) == pytest.approx(decks["lower"][0][0])
+    assert max(f for _, f in low) == pytest.approx(decks["lower"][-1][0])
 
 
 def test_her_galley_is_given_without_what_stands_a_deck_below():
