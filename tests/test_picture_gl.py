@@ -23,6 +23,7 @@ the picture is today's, which the last test asserts.
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 import json
 import math
@@ -54,7 +55,9 @@ from tests.test_brains import put  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OFF_CARTAGENA = (37.530, -0.985)  # three miles south of the harbour's mouth, the pilot's pose
 BETWEEN = "another ship lies between the eye and her"
-BUDGET_MS = 1500.0  # V-g28's budget for the picture, in the page
+# the picture, in the page: the owner's ideal (V-g87: "no longer than 10 seconds, and preferring
+# less than 5, less than 3 being ideal"). Old: 1,500, the budget the pilot proposed under V-g28
+BUDGET_MS = 3000.0
 # the owner's bound on any picture a model asks for, by the clock (V-g87: "no longer than 10
 # seconds, and preferring less than 5, less than 3 being ideal": the five and the three are aims,
 # in docs/design/Plan-Package135-Frigate.md, and are not asserted)
@@ -345,9 +348,11 @@ def test_by_day_and_at_dusk_the_picture_passes_the_pictures_floors(painter, hour
 
 @pytest.mark.pace
 def test_the_picture_is_drawn_within_its_budget(painter):
-    """V-g28's budget: the picture drawn in the page in 1.5 s at most (the median of three, on a
-    painter already started; its browser's start and the coast's first reading are not the
-    picture's).
+    """The picture drawn in the page in 3 s at most, the owner's ideal (V-g87), where the browser
+    draws by software (the median of three, on a painter already started; its browser's start and
+    the coast's first reading are not the picture's). Moved, old beside new: old, 1.5 s, which the
+    pilot proposed (V-g28) before the owner gave a figure. With her rooms a runner drew it in
+    1.77 s; beside the same ship without them, on one machine, 0.69 s for 0.65.
 
     The time is the page's own clock's, which runs on while other programs hold the cores:
     beside a shard's workers it read them and not the picture. So it is a pace test, run apart
@@ -386,6 +391,38 @@ def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_br
     finally:
         painter.close()
     assert max(took.values()) <= OWNERS_S, took
+
+
+def test_a_page_that_crashes_is_opened_again_and_the_picture_drawn(monkeypatch):
+    """Found by drawing the same picture fifty times: once the page crashed ("Target crashed"), and
+    the painter drew no picture after it, whoever asked, to the end of the game. The page is crashed
+    here under a picture of the ship, and then under the chart, which the page that is gone held."""
+    from freesail.agents.pictures import CHART
+    from freesail.ui.painter import Chromium
+
+    crash, real = [], Chromium._ask
+
+    def _ask(page, script, what):
+        if crash:
+            crash.pop()
+            with contextlib.suppress(Exception):  # it says "aborted", and the page is gone
+                page.goto("chrome://crash")
+        return real(page, script, what)
+
+    monkeypatch.setattr(Chromium, "_ask", staticmethod(_ask))
+    w = _world(12)
+    w.run(60)
+    painter = Painter(gl=True, wait_s=60.0)
+    try:
+        for view in (SHIP, CHART):
+            before = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not isinstance(before, str), before
+            crash.append(True)
+            again = painter.paint_for(w, _seat(w), view, "90" if view == SHIP else "", "now", "")
+            assert not crash and not isinstance(again, str), again
+            assert again.data == before.data  # the same picture to the byte
+    finally:
+        painter.close()
 
 
 # ---------------------------------------------------------------------------

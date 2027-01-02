@@ -564,6 +564,12 @@ class Painter:
             if self.canvas.wants_chart(key):
                 request["chart"] = queries.chart_block(world)
         made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
+        if isinstance(made, str) and getattr(self.canvas, "renewed", lambda: False)():
+            # its page crashed under it and a new one is open: asked once more, and the game's
+            # chart handed over again, which went with the page that held it
+            if view == P.CHART and request.get("chart_key"):
+                request["chart"] = queries.chart_block(world)
+            made = self.canvas.draw(request, self.gl_wait_s if gl else self.wait_s)
         if isinstance(made, str):
             return made
         url = str(made.get("png") or "")
@@ -675,6 +681,7 @@ class Chromium:
         self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
         self._late_asked = 0.0  # when it was asked, by the monotonic clock
         self._late_said = False  # that its browser has stopped, on the server's window
+        self._renewed = False  # its page crashed, and a new one is open (`renewed`)
         self.which = ""  # the browser started, in words
         self.chart_s = 0.0  # how long the page took to take the last chart, for a measure
         # the browser's or the page's own words for the last failure, for the owner and a
@@ -684,6 +691,13 @@ class Chromium:
 
     def wants_chart(self, key: str) -> bool:
         return bool(key) and key != self._chart_key
+
+    def renewed(self) -> bool:
+        """Whether the last picture was lost to a crash of the page and a new page is open, asked
+        once: the picture may be asked for again. A page that had crashed drew nothing more, and
+        every model went without a picture to the end of the game."""
+        said, self._renewed = self._renewed, False
+        return said
 
     def held(self) -> str:
         """Why no picture can be drawn just now, "" where one can: the page is still held by a
@@ -790,14 +804,7 @@ class Chromium:
                 self._why_not = f"No browser could be started to draw it (tried {which})"
                 self._stop(None, pw)
                 return
-            page = browser.new_page(viewport={"width": 1280, "height": 900})
-            # nothing but the page's own files (the lead's nudge 258, hardening)
-            page.route("**/*", self._gate)
-            page.goto((self.client_dir / PAGE).as_uri())
-            page.wait_for_function(
-                "window.FreeSailPainter && window.FreeSailPainter.ready",
-                timeout=self.start_wait_s * 1000.0,
-            )
+            page = self._open(browser)
             self.which = which
         except Exception as e:  # noqa: BLE001 - said once, for every picture after
             self.last_error = str(e)[:500]
@@ -807,10 +814,26 @@ class Chromium:
         finally:
             self._ready.set()
         try:
-            self._serve(page)
+            self._serve(browser, page)
         finally:
             self._why_not = self._why_not or "The painter's browser has stopped"
             self._stop(browser, pw)
+
+    def _open(self, browser: Any) -> Any:
+        """The painter's page, opened and ready."""
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        # nothing but the page's own files (the lead's nudge 258, hardening)
+        page.route("**/*", self._gate)
+        page.goto((self.client_dir / PAGE).as_uri())
+        page.wait_for_function(
+            "window.FreeSailPainter && window.FreeSailPainter.ready",
+            timeout=self.start_wait_s * 1000.0,
+        )
+        return page
+
+    @staticmethod
+    def _ask(page: Any, script: str, what: list[Any]) -> Any:
+        return page.evaluate(script, what)
 
     def _gate(self, route: Any) -> None:
         """Every request of the painter's page refused but its own files (nudge 258)."""
@@ -821,7 +844,9 @@ class Chromium:
         self.refused.append(url[:200])
         route.abort()
 
-    def _serve(self, page: Any) -> None:
+    def _serve(self, browser: Any, page: Any) -> None:
+        crashed: list[Any] = []
+        page.on("crash", lambda p: crashed.append(p))
         while True:
             job = self._jobs.get()
             if job is None:
@@ -837,11 +862,24 @@ class Chromium:
                     t0 = time.perf_counter()
                     # as one string the page parses: Playwright's own passing of a value
                     # took seconds over the chart's many points
-                    page.evaluate(CHART_JS, [json.dumps(chart), ms])
+                    self._ask(page, CHART_JS, [json.dumps(chart), ms])
                     self.chart_s = time.perf_counter() - t0
                     self._chart_key = str(request.get("chart_key") or "")
-                done.set_result(page.evaluate(PAINT_JS, [json.dumps(request), ms]))
+                done.set_result(self._ask(page, PAINT_JS, [json.dumps(request), ms]))
             except Exception as e:  # noqa: BLE001 - the tool's words say why
+                if not crashed and "crashed" not in str(e):
+                    done.set_exception(e)
+                    continue
+                # the page is gone, and draws nothing more: another, in the same browser, before
+                # the picture's asker is told, who may ask again (`renewed`)
+                try:
+                    page = self._open(browser)
+                except Exception:  # noqa: BLE001 - the browser went with it: stopped, and said
+                    done.set_exception(e)
+                    return
+                crashed.clear()
+                page.on("crash", lambda p: crashed.append(p))
+                self._chart_key, self._gl_asked, self._renewed = "", False, True
                 done.set_exception(e)
 
     @staticmethod
