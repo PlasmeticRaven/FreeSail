@@ -165,3 +165,74 @@ def test_another_models_door_is_asked_as_any_door_is(tmp_path):
     assert [(k["station"], k["leaving"]["reason"]) for k in kept] == [
         ("captain of the Amazon's launch", WHY)
     ]
+
+
+NO_STATION = "No station is offered in this session."
+
+
+@pytest.mark.parametrize("sat", [True, False], ids=["it sat in her", "no door had come"])
+@pytest.mark.parametrize("after", [5, 61, 1800], ids=["within the minute", "61 s", "half an hour"])
+@pytest.mark.parametrize("door", ["api", "runner", "mcp"])
+def test_with_the_player_at_another_post_its_door_is_refused_all_the_same(
+    tmp_path, door, after, sat
+):
+    """The door's reader's first should, the lead's must: the player seated as the officer of the
+    watch, so that the captain's station is not the player's. A door of the seat that went with
+    its boat was let in at the ship's captain with NO BUDGET (by the door that spends the owner's
+    key, uncounted), where the trunk had it under the seat's. Refused whoever holds the station,
+    in the desk's bare words, no existing sentence saying why truly."""
+    from test_seat_kept_while_he_is_away import _into_the_launch, _seated
+
+    from freesail.agents.remote import NO_STATION_WORDS, Desk
+    from freesail.agents.seat import seat_player
+
+    assert NO_STATION_WORDS == NO_STATION
+    g, ship, _ = _seated(tmp_path, "")
+    w = g.world
+    w.scenario.director["seats"] = 4
+    with g.driver.lock:
+        seat_player(w, "officer", door="console")
+    _into_the_launch(g, ship)
+    g.driver.tick(30)
+    _done(g, _seat("coxswain"))
+    if sat:
+        client = GameClient("http://localhost:8000", "captain", http=g.http)
+        b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+        read_whole(b, b.serve("state", {}))
+        read_whole(b, b.serve("state", {}))
+        b.serve("stand_by", UNTIL)
+        g.driver.tick(20)
+    _aboard_again(g, ship)
+    assert Desk._players_post(w) == (str(ship.id), "officer of the watch")
+    g.driver.tick(after)
+    asked = g.http.post("/api/agents/captain", json={"model_name": WEIGHTS, "door": door})
+    assert asked.status_code == 409, asked.text
+    assert asked.json()["detail"] == NO_STATION
+    assert "captain" not in ship.agents
+    assert not [e for e in w.inputs if "seat_admitted" in e and e["tick"] >= w.clock.tick - after]
+
+
+@pytest.mark.parametrize("road", ["checkpoint", replay.BY_TRANSCRIPT, replay.BY_ACTS])
+def test_it_holds_in_a_game_saved_and_opened_again(tmp_path, road):
+    """What the desk reads is in the save (the game's kept leavings): the game saved after the
+    seat has ended, opened again by each road, refuses the door the same."""
+    from test_mcp_server import Game
+
+    g, ship, boat, h, _b = _seated_at_her_coxswains(tmp_path)
+    w = g.world
+    _aboard_again(g, ship)
+    g.driver.tick(61)
+    assert not director_seats(w)
+    if road == "checkpoint":
+        path = replay.save_to_file(w, tmp_path / "game.json", checkpoint=True)
+        back, report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+    else:
+        data = json.loads(json.dumps(w.save()))
+        back = replay.replay(data, ship_factory, road=road)
+    assert crews.stood_down_as_she_was_hoisted_in(back, "captain", WEIGHTS)
+    again = Game(tmp_path / "again", world=back)
+    asked = again.http.post("/api/agents/captain", json={"model_name": WEIGHTS, "door": "api"})
+    assert asked.status_code == 409, asked.text
+    assert HELD_BY_THE_PLAYER in asked.text
+    assert "captain" not in back.agents

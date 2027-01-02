@@ -379,6 +379,9 @@ HARBOUR_KEPT_WORDS = (
 )
 # What a session's bridge is told while the harbour has not yet admitted its launch (it is
 # reading the program's own first report of the session, or has refused it).
+# The desk's refusal with no reason given (`Desk.released_words`; and a door come for a seat that
+# went with its boat, at the captain's of the player's ship, where no existing sentence says why).
+NO_STATION_WORDS = "No station is offered in this session."
 SEAT_GONE_WORDS = (
     "The seat this session was started for has been given up, so no station is taken in this "
     "session. Nothing more is asked of you here."
@@ -1092,6 +1095,13 @@ class Desk:
                     # station of the name, and where that is the player's own it is refused as
                     # a session of the harbour's is (the lead's musts of 2 January 2027)
                     self._check_player_station(parent, world, name)
+                    if name == CAPTAIN:
+                        # and the captain's of the player's ship whoever holds it (the player
+                        # at another post): it would sit there with no seat and no budget,
+                        # where the trunk had it under the seat's (the door's reader's first
+                        # should, the lead's must). No existing sentence says why truly, so
+                        # none is given: the desk's bare refusal
+                        raise DeskError(409, NO_STATION_WORDS)
             if not director_seat and door == "api":
                 # a door that spends the owner's key, for a model whose seat at this station
                 # ended when its session dropped and is kept for the director: admitted so,
@@ -2756,7 +2766,7 @@ class Desk:
     def released_words(self, seat: Seat) -> str:
         h = seat.harness
         if seat.phase == STOPPED or h is None:
-            return seat.words or "No station is offered in this session."
+            return seat.words or NO_STATION_WORDS
         return (
             f"The station is released: {full_stop(h.agent.released_reason)} The game is "
             "saved; nothing more is asked of you here."
