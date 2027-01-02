@@ -614,5 +614,10 @@ once he has left her. It asks where his person is and nothing else, so it is the
 ship he only visits (tried: a visitor aboard the Fly) and, by reading, a prize he is aboard.
 Tests in both orders: looking away after she founders (7e5b59ae4's two) and before (two new:
 his second command, a ship he visits; the branch's asking taken out, both fail); and a ship
-foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: any
-reason her vessel is done with him in her, not the foundering alone; no other was tried.
+foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: a ship
+that has FOUNDERED, and no other end. (First built for any reason her vessel was done: the
+focused run caught it, ten failures in `tests/test_ship_lost_in_the_replay.py`: truth 7-998
+marks the vessel of the ship he is in done in the replay, and the load must stop by that.
+Narrowed in the next commit; those pass again. What is left: a replay in which the ship he is
+in FOUNDERS where the play did not keeps her, as the play would, and is not stopped by this
+look; the log's digest is what would say so.)
