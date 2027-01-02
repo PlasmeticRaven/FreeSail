@@ -300,8 +300,8 @@ def test_her_captains_rooms_are_on_her_quarterdeck_with_her_galleries_as_her_sid
 
 @needs_node
 def test_nothing_under_her_forecastle_stands_up_through_it(tmp_path):
-    """Her after bitts stand under it, where the frigate's stand before hers: their knees began abaft
-    them, and rose 0.4 m through the deck over."""
+    """Her after bitts stand under it, where the frigate's stand before hers: their knees began
+    abaft them, and rose 0.4 m through the deck over."""
     over = _node(
         tmp_path,
         _guns(_sails_set(RAZEE, True), "run_out"),
