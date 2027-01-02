@@ -550,7 +550,7 @@ The view's reader's two musts on `888a5e5e9`, and what a search of every reading
 
 ## 2. Left, and listed
 
-- **The guns' mark is held to the one rule for the land alone; in fog and by night it is the truth's** (`combat/action.py`, `target_of`). The guns and the small arms go on firing at a mark that the fog or the night hides, by her true place and range. Whether they should is the owner's to say.
+- **The guns' mark is held to the one rule for the land alone; in fog and by night it is the truth's** (`combat/action.py`, `target_of`). The guns and the small arms go on firing at a mark that the fog or the night hides, by her true place and range. The owner has said they should not: carried fault 686, below.
 - **A member of our squadron out of sight:** the reading of the squadron, and the straggler's line, tell by the truth how far she is out of her station (`api/squadron_readings.py`, `_squadron`; `world/squadrons.py`, `_straggler_line`).
 - **A prize out of sight:** how many of her prize crew are left, and whether she is in company, are the truth's (`api/prize_readings.py`, `_prizes`).
 - **`hail the Renard`, typed at the prompt,** is answered of a sail where a ship is called so, and by the grammar of the hail where none is. A page and a station are refused at their door any name the deck has not had (`orders/signals.py`, `_names_a_sail`).
@@ -602,3 +602,21 @@ Above the bundle's successor. A ship within four cables was said to be within ha
 - **On a clear day nothing is changed.** A ship whose captain sails her whole, near us, goes by his own lookout as before.
 
 `tests/test_hail_unseen.py`; a save with a ship unseen within hail goes on the same by each of the three roads.
+
+---
+
+# Carried fault 686: no round at a ship that nobody aboard sees
+
+By the owner's word, 2 January 2027: "Agreed, visibility should matter for aiming ... for now, I am also OK with simply not firing when a target is not in sight." Above carried fault 681.
+
+- **One function says where the guns are laid,** `combat/action.py`, `aim_at`: where she is while the lookout has her by the one rule of sight, by night her light with the rest, and no land stands before her deck; and nowhere else. The great guns and the small arms take it, ours and every crewed ship's. It has no sum of its own.
+- **She stays the guns' mark,** and is fired on again as she shows.
+- **Two far ships** fight by the same rule: who has the other in sight fires, and who has not is silent, though she is fired on. Neither seeing, no round is fired.
+- **What the deck is told** is in words it had: the lookout's line that she is out of sight or shut in, and, asked the range, "the mark is out of the lookout's sight". As the mark is lost, and only if the guns were firing at her of themselves in the ten minutes before: "The guns hold their fire: the mark is out of sight.", once (`action.mark_lost`; the lead's word, 2 January 2027). It serves for the land as for the fog. Where the land stands before the deck and her topsails still show to the masthead, the guns are silent and she is not out of sight: nothing is said until she is.
+- A gun fired by name, with the mark hidden, throws its shot into the sea, as with no mark.
+
+`tests/test_guns_by_sight.py`: both ships in a fog and as it lifts; by night a mile and a half off, her light a mark and her hull none; the far ships, each way; a save by each road.
+
+**Not built: rounds laid on where she was last seen** (the owner's further thought). The lookout keeps that place already, with its bearing (`Lookout.last_place_of`, now for a ship behind the land alone), and `aim_at` would give it. What is wanted beside it: the chance of a hit is worked by range and aspect for a ship that is where the guns are laid, and would have to be lessened, to nothing, by how far she truly lies from that place; a limit to how long it is fired at; a line for the deck, for shot that nobody sees fall; and a word of it in the captains' rules, who would fire so or not. The far fight would want the same.
+
+**A ship that fires does not show herself by it.** By night the flashes of a far fight are told to our deck as far as fifteen miles (`far_action.FLASHES_SEEN_NM`), by a line of the log and no sighting. The rule of sight knows her lantern and her signals' lights, and not her guns. It asks for a ship's light in one place (`ships.light_has`), so a gun fired in the last minute could be a light there: a ship who opened fire would then be seen, and could be fired on. That makes new sightings by night, and is for a hash of its own.

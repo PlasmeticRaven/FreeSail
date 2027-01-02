@@ -324,6 +324,9 @@ class Battery:
     # the view alone, never by the rules
     rounds: tuple[tuple[str, int, float, bool], ...] = ()
     fired_tick: dict[str, int] | None = None
+    # whether the guns had a ship for their mark when last they looked (carried fault 686): a plain
+    # default, so that a battery pickled before it loads
+    mark_had: bool = False
 
     def __init__(self, ship: Any) -> None:
         self.ship = ship

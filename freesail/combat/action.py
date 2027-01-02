@@ -94,6 +94,9 @@ def tick_action(world: Any) -> None:
     target = target_of(world, battery.target) if battery.target else None
     if target is not None:
         battery.target_words = target.words
+        battery.mark_had = not marks.is_mark(target.id)
+    elif battery.mark_had:
+        _mark_lost(world, battery, tick)
     firer = _firer(world, ship)
     # the mark's relative bearing, kept for the runner's robbing of the guns (the crews
     # from the end that bears least; `Runner._rob_the_guns`)
@@ -151,6 +154,46 @@ def tick_action(world: Any) -> None:
 # -- the mark ---------------------------------------------------------------------------
 
 
+def _mark_lost(world: Any, battery: Battery, tick: int) -> None:
+    """The guns' mark goes out of sight: said once, and only of guns that were firing at her of
+    themselves (carried fault 686). While her topsails show over the land to the masthead alone she
+    is not out of sight, and nothing is said yet."""
+    v = R.ship_of(world, battery.target) if battery.target else None
+    if v is not None and _has(world, str(v.id)):
+        return
+    battery.mark_had = False
+    began, last = battery.opened_fire_at.get(battery.target or ""), battery.last_fired_tick
+    firing = battery.mode in (FireMode.AS_THEY_BEAR, FireMode.BY_DIVISIONS)
+    if v is None or not firing or began is None or last is None:
+        return
+    if last >= began and tick - last <= UNDER_FIRE_S:
+        world.record(
+            Severity.NOTABLE,
+            "action.mark_lost",
+            "The guns hold their fire: the mark is out of sight.",
+            data={"target": str(v.id), "unseen": True},
+        )
+
+
+def aim_at(world: Any, vessel: Any) -> Any:
+    """The place the guns and the small arms are laid on for a ship: where she is, while the
+    lookout has her by the one rule of sight, by night her light with the rest (the owner, 2
+    January 2027; carried fault 686), and no land stands before her deck (package 154). None
+    where nobody aboard sees her: no round is fired at her till she shows again. The one place the
+    aim is taken from: a mark made on where she was last seen would be given here. A deck with no
+    lookout lays them on where she is."""
+    look, here = getattr(world, "lookout", None), getattr(world, "position", None)
+    if vessel.position is None or here is None:
+        return None
+    eye_m = float(getattr(look, "height_of_eye_m", 0.0) or 0.0)
+    if not eye_m:
+        return vessel.position
+    sea = world.vessels  # a hull's is her view of the one sea, which answers
+    if getattr(sea, "sea", sea).land_between(world, here, eye_m, vessel):
+        return None
+    return None if look.has_of(world, vessel) in UNSEEN else vessel.position
+
+
 def target_of(world: Any, target_id: str) -> Target | None:
     """The mark's body and truth for this World's battery: a far vessel (her crewed World's
     ship when crewed), or the player's ship for a crewed World; a mark for practice
@@ -175,16 +218,12 @@ def target_of(world: Any, target_id: str) -> Target | None:
     else:
         body, tw = vessel, None
         heel = 0.0
-    pos = vessel.position
+    pos = aim_at(world, vessel)
     heading = math.radians(float(vessel.heading_deg))
     words = _words_for(world, target_id, _unnamed(world, vessel.name, target_id))
     nation = _nation_made_out(world, target_id)
     if pos is None:
         return None
-    eye_m = float(getattr(getattr(world, "lookout", None), "height_of_eye_m", 0.0) or 0.0)
-    # a hull's `vessels` is her view of the one sea, which answers
-    if eye_m and getattr(sea, "sea", sea).land_between(world, here, eye_m, vessel):
-        return None  # the land between: nothing bears on her till she opens (package 154)
     bearing, distance = bearing_and_distance(here, pos)
     length = float(getattr(getattr(body, "hull", None), "length", 0.0) or 0.0)
     if length <= 0.0:
