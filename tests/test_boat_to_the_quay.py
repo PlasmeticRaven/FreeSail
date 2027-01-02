@@ -46,7 +46,7 @@ NOT_THERE_IN_TWO_HOURS = {"porto-farina"}
 # the landing (a boat on mud takes no harm): the game's ground and the way's own reading of the
 # chart differ there, which is the chart session's to look at, and is said to the lead.
 TOUCHES_GOING = {"cartagena", "licata"}
-TOUCHES_COMING = {"angra", "catania", "leghorn", "licata", "pantelleria"}
+TOUCHES_COMING = {"licata"}
 # The way home not tried here, one line each: Oristano's landing is eight miles from its
 # anchorage, and the men are two hours at the oars going.
 NO_WAY_HOME_TRIED = {"oristano"}
@@ -180,9 +180,7 @@ def _the_boat_pulls_for_the_quay(pid):
     assert str(boat.id) not in w.hulls and w.own is ship, "she never came home to her ship"
     assert not _said(ship, "boat.lost") and not _said(boat, "ship.leak")
     coming = _touches(boat) - going
-    # (by the tide of the hour she leaves at: at Catania and Pantelleria she touched leaving at
-    # once and not ten minutes later; nowhere else at all, and nowhere more than twice)
-    assert coming <= (2 if pid in TOUCHES_COMING else 0), (pid, coming)
+    assert coming <= (1 if pid in TOUCHES_COMING else 0), (pid, coming)
 
 
 def test_the_ports_are_all_tried_and_their_classes_counted():

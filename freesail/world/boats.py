@@ -1188,6 +1188,21 @@ def _lies_at_her_anchorage(ship_hull: Any, port: Any) -> bool:
     return bearing_and_distance(here, at)[1] <= AT_HER_ANCHORAGE_M
 
 
+def _head_turned_for_the_way(hull: Any, port: Any) -> None:
+    """Shoving off from the landing her people turn her head for the way she came by, as a boat
+    is turned at a quay: left to turn under oars from where she lay, bows in, she swung thirty
+    metres off the way and touched the sand beside the landing (five times at Angra)."""
+    from freesail.world.geo import bearing_and_distance
+
+    found = port.landing
+    first = next(iter(reversed(tuple(found.by or ()))), port.anchorage.position)
+    dyn = getattr(hull.ship, "dyn", None)
+    if dyn is None or bearing_and_distance(found.position, first)[1] <= 1.0:
+        return
+    dyn.heading = math.radians(bearing_and_distance(hull.position, first)[0]) % (2.0 * math.pi)
+    dyn.r = 0.0
+
+
 def _port_of(world: Any, pid: Any) -> Any:
     ports = getattr(world, "ports", None)
     return ports.ports.get(str(pid)) if ports is not None and pid else None
@@ -1603,6 +1618,7 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     if home_port is not None and _lies_at_her_anchorage(ship_hull, home_port):
         # from a landing, home to her own ship by the landing's way reversed
         mark["home_from"] = str(landed_at)
+        _head_turned_for_the_way(hull, home_port)
     # her people's words for her (nudge 290): another ship by a name they have had, else as
     # their lookout makes her out
     said = _called_hull(world, hull, target, words) if other is not None else hull_name_of(target)

@@ -737,6 +737,10 @@ every port. What was done, all in `freesail/world/boats.py`:
   anchorage itself, and then to the ship where she swings; she is hoisted in alongside the ship
   and at no turning. (Straight for the ship from the last turning left the way by as much as she
   lies off her anchor: at Cadiz, over the ooze, touching sixteen times.)
+- Shoving off from the landing for home, her people turn her head for the way
+  (`_head_turned_for_the_way`): left to turn under oars from where she lay bows in, she swung
+  thirty metres off it and touched the sand beside the landing, five times at Angra and once or
+  twice at Catania, Leghorn and Pantelleria.
 - Off a way (a port with no landing, a `pull for` any other mark) everything is as it was: the
   beach before the town, the shore that is not the town's, the rocks held short of.
 
@@ -757,8 +761,7 @@ WHAT SHE DOES WHERE THE TIDE OF THE HOUR IS NOT THE DATUM: nothing was found of 
 WAS FOUND, and is the chart session's to look at (no port's file was touched): ON THE WAY
 ITSELF, within five metres of it, she touches soft ground once and is shoved off by her people
 and comes to the landing, going at Cartagena (56 m past the first turning) and Licata (117 m
-short of the third); coming home at Angra, Catania, Leghorn, Licata and Pantelleria (once or
-twice each). The game's ground (`Chart.aground`, her length and draught) and the way's own
+short of the third), and coming home at Licata at the same place. The game's ground (`Chart.aground`, her length and draught) and the way's own
 reading of the chart (its least depth along a line) differ there. And NOT THE BOAT'S: the
 frigate takes the ground at the file's own anchorage at Genoa, Oporto, Paimboeuf, Palermo,
 Palma and Poole, as she did before the landings.
