@@ -2,8 +2,6 @@
 
 *From her builder, on `claude/pkg-135-razee`, 2 January 2027. Nothing of it is merged.*
 
-> **Waiting for GitHub's Linux run** on what is shown here. This line goes when it is green.
-
 She has everything the frigate has: her rigging and tops, her decks open and her ports holes, her light
 and her water, her quarter galleries, and her cabin, gunroom, galley and sick berth. **She costs what the
 frigate costs to draw, and nothing that sails or fights her has moved.**
@@ -102,6 +100,9 @@ made. The frigate has the same. All of them are inside your ten seconds and unde
   work. The old build and this one, given the same orders, have her on the same heading, heel and speed
   after a quarter of an hour.
 - **An old save of hers,** a real one from October, opens with all of this.
+- **GitHub's Linux run** (d235d63ba): 17,195 tests passed and one failed, truth 7-186, which pairs her gun
+  deck with the 64's point for point and did not know of the deck's new end at her bows. That test is mended
+  since and passes here; nothing else has changed after the run, and the whole was not run again.
 - **The frigate is as the groundwork has her,** her rooms and rigging to the last face.
 
 ## Left, or wrong
