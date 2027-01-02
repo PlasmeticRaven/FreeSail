@@ -1728,6 +1728,83 @@ def course_steered_for(ship: Ship) -> float | None:
 POINT_SIDE_CLEAR = math.radians(5.0)
 
 
+def _braced_for(
+    ship: Ship, rig: list[Spar], awa: float, close: bool, lateen: bool, head_sharper: bool
+) -> tuple[dict[str, float], dict[str, Spar], bool, float | None]:
+    """The angle from square each yard of the `rig` takes for an apparent wind `awa` off the bow
+    (`close`, close hauled whatever her way; `lateen`, a whole lateen hull by the wind), the lowest
+    yard of each mast, whether she is on a wind by them, and how far the yards are staggered."""
+    from freesail.physics.sails import SAIL_CLASSES
+
+    targets: dict[str, float] = {}
+    wants: dict[str, float] = {}
+    for yard in rig:
+        sail = ship.sail_of(yard)
+        cls = SAIL_CLASSES.get(sail.cls if sail else "square") or SAIL_CLASSES["square"]
+        chord = min(max(awa - cls.peak_alpha, 0.0), math.pi / 2)
+        want = math.pi / 2 - chord
+        if close or lateen:
+            want = math.pi / 2  # braced up by level, whatever her way now (package 44)
+        targets[yard.id] = min(want, yard.brace_limit)
+        wants[yard.id] = want
+    # on a wind: the lowest yard of every mast wants to go sharper than it can (package
+    # 37p: the lowest of each mast, so that a fore-and-after whose yards begin at the
+    # topsail is judged by it, where before only a course yard was read); not by a
+    # yard under the bowsprit, which no mast carries (package 75;
+    # docs/design/Design-ShipsEngineExtensions.md §4.2)
+    lowest: dict[str, Spar] = {}
+    for yard in rig:
+        if ship.under_bowsprit(yard):
+            continue
+        mast = ship.mast_of(yard)
+        key = mast.id if mast is not None else yard.id
+        if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
+            lowest[key] = yard
+    on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
+    staggered: float | None = None
+    if on_a_wind:
+        # the period's trim (package 37p): each level braced in from the one below,
+        # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
+        # in heavy weather the lowest yards eased a step as well
+        if yard_trim.heavy_weather_trim(ship):
+            targets = yard_trim.eased_lowest(ship, targets)
+        if not lateen:
+            # a hull with a whole lateen set, by the wind, has each square yard as sharp
+            # as its rigging allows, as `brace sharp up` has it: her topsail on a pole over
+            # her tréou's yard was braced in from it, 56 degrees for its 58
+            targets = yard_trim.by_level(ship, targets)
+        targets, staggered = yard_trim.stagger(ship, targets, head_sharper)
+    return targets, lowest, on_a_wind, staggered
+
+
+def to_the_wind_now(ship: Ship, params: dict[str, Any], yard_id: str) -> dict[str, Any]:
+    """A brace "to the wind" whose turn has come, for the wind she has: as it was ordered, but
+    where she has gone about meanwhile (`gone_about`: tacked, worn or boxed off by order, as it
+    waited) and the wind is on her other side. `trim sails` given with a course she must be worn
+    for waited behind the wear, and braced her then for the tack she had left (carried fault 618):
+    taken aback, she lay so till she was trimmed again. A ship THROWN aback has the wind on her
+    other side too, and is not braced for it: a bilander with her fore topmast gone was, and lay in
+    sternway for three quarters of an hour (stage 21, truth 7-779)."""
+    d = ship.dyn
+    if (
+        params.get("mode") != "to the wind"
+        or not params.get("gone_about")
+        or params.get("point")
+        or params.get("tack") == d.tack
+        or d.apparent_wind_speed < 0.5
+    ):
+        return params
+    rig = [y for y in ship.spars.values() if y.is_yard and not (y.wrecked or y.sent_down)]
+    targets, *_ = _braced_for(
+        ship, rig, abs(d.apparent_wind_angle), False, _lateen_hull_by_the_wind(ship), False
+    )
+    if yard_id not in targets:
+        return params
+    target = yard_trim.signed(targets, 1.0 if d.tack == "starboard" else -1.0)[yard_id]
+    deg = round(units.rad_to_deg(target), 2)
+    return {**params, "target_deg": deg, "target_angle": target, "tack": d.tack}
+
+
 def _trim(
     ship: Ship,
     order: Order,
@@ -1749,7 +1826,6 @@ def _trim(
     yards up to `AFTER_YARDS_SHARPER_DEG` sharper than the head yards as their rigging
     allows, or the after yards eased that much with 'head yards sharper' (spec 3b §2.2,
     Fincham arts. 94 and 96)."""
-    from freesail.physics.sails import SAIL_CLASSES
 
     named_sheets: list[Sail] | None = None  # "trim the jib": that sail's sheet only
     point = order.modifiers.get(POINT) if order.verb == "trim" else None
@@ -1830,32 +1906,10 @@ def _trim(
             for y in ship.spars.values()
             if y.is_yard and y.id not in ordered and not (y.wrecked or y.sent_down)
         ]
-        targets: dict[str, float] = {}
-        wants: dict[str, float] = {}
         lateen_by_the_wind = point is None and _lateen_hull_by_the_wind(ship)
-        for yard in rig:
-            sail = ship.sail_of(yard)
-            cls = SAIL_CLASSES.get(sail.cls if sail else "square") or SAIL_CLASSES["square"]
-            chord = min(max(awa - cls.peak_alpha, 0.0), math.pi / 2)
-            want = math.pi / 2 - chord
-            if point == "close hauled" or lateen_by_the_wind:
-                want = math.pi / 2  # braced up by level, whatever her way now (package 44)
-            targets[yard.id] = min(want, yard.brace_limit)
-            wants[yard.id] = want
-        # on a wind: the lowest yard of every mast wants to go sharper than it can (package
-        # 37p: the lowest of each mast, so that a fore-and-after whose yards begin at the
-        # topsail is judged by it, where before only a course yard was read); not by a
-        # yard under the bowsprit, which no mast carries (package 75;
-        # docs/design/Design-ShipsEngineExtensions.md §4.2)
-        lowest: dict[str, Spar] = {}
-        for yard in rig:
-            if ship.under_bowsprit(yard):
-                continue
-            mast = ship.mast_of(yard)
-            key = mast.id if mast is not None else yard.id
-            if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
-                lowest[key] = yard
-        on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
+        targets, lowest, on_a_wind, staggered = _braced_for(
+            ship, rig, awa, point == "close hauled", lateen_by_the_wind, head_sharper
+        )
         # her yards stand sharp up as `brace sharp up` or a tack leaves them, every yard at its
         # limit for this tack (within half a degree), and this trim will brace the upper ones
         # in: said in its line (package 133, carried fault 37)
@@ -1864,18 +1918,6 @@ def _trim(
             and len(rig) > len(lowest)
             and all(abs(sign * y.brace_limit - y.brace_angle) <= units.deg_to_rad(0.5) for y in rig)
         )
-        if on_a_wind:
-            # the period's trim (package 37p): each level braced in from the one below,
-            # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
-            # in heavy weather the lowest yards eased a step as well
-            if yard_trim.heavy_weather_trim(ship):
-                targets = yard_trim.eased_lowest(ship, targets)
-            if not lateen_by_the_wind:
-                # a hull with a whole lateen set, by the wind, has each square yard as sharp
-                # as its rigging allows, as `brace sharp up` has it: her topsail on a pole over
-                # her tréou's yard was braced in from it, 56 degrees for its 58
-                targets = yard_trim.by_level(ship, targets)
-            targets, staggered = yard_trim.stagger(ship, targets, head_sharper)
         targets = {yid: angle for yid, angle in targets.items() if yid in ordered}
         signed = yard_trim.signed(targets, sign)
         too_far = _yard_refusals(ship, signed)
@@ -1910,6 +1952,7 @@ def _trim(
                 "target_angle": target,
                 "mode": "to the wind",
                 "tack": d.tack if point is None else ("starboard" if sign > 0 else "larboard"),
+                **({"point": point} if point is not None else {}),
                 **extra,
             }
             waiting = in_hand.get(yard.id)
@@ -3241,15 +3284,6 @@ def manoeuvre_for_course(ship: Ship, evolution: str, params: dict[str, Any]) -> 
     return _ship_evolution(ship, order, vocab, params)
 
 
-def _drop_course_pending(ship: Ship) -> None:
-    """Let go the course held for want of way (`navigation.keep_course_pending`), and the one kept
-    for her sweeps."""
-    extra = getattr(ship, "extra", None)
-    if isinstance(extra, dict):
-        extra.pop("course_pending", None)
-        extra.pop("course_for_her_sweeps", None)
-
-
 def _a_routines_order(ship: Ship) -> bool:
     """Whether the order in hand is a standing order's firing and nobody's own word (its actor,
     kept on the ship while its handler runs: `core.world.ORDER_ACTOR`)."""
@@ -3260,6 +3294,29 @@ def _a_routines_order(ship: Ship) -> bool:
 
 
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
+    """An order to the helm. One the captain gives (`judge`) is the last she has: what waits its
+    turn to go about for a course given before it is belayed once it is taken
+    (`navigation.belay_for_a_later_course`; carried fault 571). Not so a point by a rule, to
+    keep her sails full or clear of a sail: it is no course of his (`navigation.point_by_rule`)."""
+    from freesail.orders import navigation
+
+    by_rule = navigation.point_by_rule(ship, order)
+    if not judge or (by_rule and navigation.manoeuvre_in_hand(ship) is not None):
+        return _put_the_helm(ship, order, False)
+    waited = [] if by_rule else navigation.goings_about_waiting(ship)
+    kind, text, data = _put_the_helm(ship, order, judge)
+    given = data.get("course", data.get("target_heading"))
+    if waited:
+        navigation.belay_for_a_later_course(ship, waited, given)
+    if given is not None and order.verb not in HELM_VERBS and not by_rule:
+        text += navigation.hold_behind_work(ship, given, True, data.get("judged", ""))
+    return kind, text, data
+
+
+def _put_the_helm(ship: Ship, order: Order, judge: bool) -> Result:
+    from freesail.orders.navigation import last_course_given, let_go_held_course
+    from freesail.orders.prompt import world_of
+
     dyn = ship.dyn
     mods = order.modifiers
     verb = order.verb
@@ -3290,8 +3347,8 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     if "heading" in mods or verb == "keep her full" or verb in HELM_VERBS:
         # a course, full and by, or a word to the wheel: whatever course was held for want
         # of way is given up for it (package 37m; an order reckoned in points from her
-        # course leaves it)
-        _drop_course_pending(ship)
+        # course leaves it: she bears away to get the way)
+        let_go_held_course(ship)
     else:
         # one kept for her sweeps is the last she was given, and this is a later
         ship.extra.pop("course_for_her_sweeps", None)
@@ -3311,6 +3368,12 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     base = dyn.target_heading if dyn.helm_mode is HelmMode.HEADING else dyn.heading
     # Toward the wind is toward the side the wind is on.
     windward = 1.0 if dyn.tack == "starboard" else -1.0
+    given = last_course_given(ship) if judge and "heading" not in mods else None
+    if given is not None:
+        # going about or wearing: reckoned from the course she was last given, whose place it takes
+        base = given
+        wind = getattr(world_of(ship), "wind", None)
+        windward = 1.0 if units.wrap_pi(float(wind.direction_from) - base) > 0.0 else -1.0
 
     if verb == "steer":
         if "heading" in mods and "points" in mods:
@@ -3354,6 +3417,8 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     # put about or worn for that tack and kept full and by; in the wind's eye, steered as
     # given and warned; and the line says which
     judged = None
+    if given is not None:
+        let_go_held_course(ship)
     if judge:
         from freesail.orders import boat as boat_orders
         from freesail.orders.navigation import judge_course
@@ -3388,7 +3453,7 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
                 "tow": True,
             }
             return "helm.order", text, data
-        judged = judge_course(ship, target, helm_order=True, points="heading" not in mods)
+        judged = judge_course(ship, target, helm_order=True)
         if judged.branch == "helm":
             judged = None
     shown = units.format_heading(target)
@@ -4246,7 +4311,9 @@ def _ship_evolution(
     _settle_call(ship, call, True)
     if canvas[0]:
         text = canvas[0]  # the reefs and the heave-to behind them, in one line
-    _drop_course_pending(ship)  # a manoeuvre ordered gives up a course held for want of way
+    from freesail.orders.navigation import manoeuvre_ordered
+
+    manoeuvre_ordered(ship, evo)  # gives up a course held for her, or one she waits to go for
     if stays_kn is not None:
         _warn_lateen_in_stays(ship, stays_kn, params)  # package 90, A1c
     if order.verb_phrase.split()[0] in ("gybe", "jibe"):

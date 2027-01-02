@@ -34,7 +34,6 @@ from freesail.agents.fake import HANDOVER_ASKED, Fake  # noqa: E402
 from freesail.agents.model import DATA, Reply, ToolCall  # noqa: E402
 from freesail.agents.tools import parameters_schema, tool_names  # noqa: E402
 from freesail.core.events import Severity  # noqa: E402
-from tests.systems import as_pinned  # noqa: E402
 
 COURSES = sorted((ROOT / "data" / "regatta").glob("*.yaml"))
 GGUF = "Made-Up-Model-7B-Q4_K_M.gguf"
@@ -2223,13 +2222,6 @@ def _grounded(n: int) -> Any:
     return lambda row: len(row["groundings"]) == n
 
 
-def _grounded_by_system(*, linux: int, windows: int) -> Any:
-    """A count of groundings that is each system's own, pinned exactly for each and
-    written one beside the other (`tests/systems.py`, the lead's rule of 10 December; a
-    third system is held to the span of the two)."""
-    return lambda row: as_pinned(len(row["groundings"]), linux=linux, windows=windows)
-
-
 # The lead's ruling of 12 December 2026 (A2): a COUNT or a STATE is pinned exact (groundings,
 # hits, struck or not, brought up or not, which end ended the run); a FIGURE (a share, a
 # distance, tons, a tick after more than an hour of sailing) is held to a band about its
@@ -2282,10 +2274,20 @@ PINS: dict[tuple[str, str], Any] = {
     # count or a state exact, a figure in its band (`_within`, `_tick`), by the lead's ruling
     # of 12 December (A2; docs/dev/TuningNotes.md, package 144, old beside new)
     ("anchor-tideway", "rules"): _pins(
-        # the rules-based captain has the intent alone and anchors in no road of the orders;
-        # aground in the harbour at 2 h 07 m (the cable's mend, package 134, will move this)
+        # the rules-based captain has the intent alone and no pilot, and is at anchor within the
+        # harbour's mouth at 6 h 16 m, in six fathoms and a half, four cables north-east of the
+        # Black Rock and a mile below the mark in Carrick Road; there the limit finds her, never
+        # aground. OLD: aground at 2 h 07 m, and there to
+        # her limit: her first course, for the marks to seaward, was refused her for want of room to
+        # wear, and she was kept by the wind towards the land (650), and later stood on by his glass
+        # into the Manacles (569). Each of those mended by itself moved it: with 650 she lay by the
+        # outer road from 5 h 49 m; with 569 she struck the Black Rock at 8 h 03 m, which the port's
+        # own track is laid over (carried fault 566, the chart's: 87 metres from its middle). On
+        # the join she is off the harbour two hours sooner, with the day before her; the rock hailed
+        # at five cables, she is worn for it, put about again, and goes by to the east, never nearer
+        # than 518 metres
         _limit,
-        _grounded(1),
+        _grounded(0),
         lambda r: _m(r, "brought up in Carrick Road")["first_tick"] is None,
     ),
     ("casualty-leak", "rules"): _pins(
@@ -2320,22 +2322,29 @@ PINS: dict[tuple[str, str], Any] = {
         _limit,
         lambda r: _m(r, "she struck")["n"] == 0 and _m(r, "the enemy struck")["n"] == 0,
         # package 149: 20 before it. Other hands fall (by lot where the shot struck), so other guns
-        # fire at other ticks; the limit, and that nobody strikes, are as they were
-        lambda r: _m(r, "hits taken")["n"] == 27,
+        # fire at other ticks; the limit, and that nobody strikes, are as they were.
+        # 27 before carried fault 571: her captain gives chase while she is being put about, and
+        # the course was lost, so that she stood north from the enemy; now it is given her as she
+        # comes round, and the two meet two minutes sooner
+        lambda r: _m(r, "hits taken")["n"] == 26,
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        # a figure, baseline 0.866 (band 0.8487 to 0.8833): a long run's last digits are the
-        # machine's
-        _figure("on her station (within 15 miles of Ushant)", "share", 0.866, 3),
+        # a figure, baseline 0.953 (band 0.9339 to 0.9721): a long run's last digits are the
+        # machine's. 0.866 before carried fault 567: told of Ushant a mile ahead at 7260 he takes
+        # its bearing at once, and is aback 28 times for 85. (0.915 with carried fault 571 and
+        # without 567: that day's course lost behind a wear does not come in this one)
+        _figure("on her station (within 15 miles of Ushant)", "share", 0.953, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),
     ("landfall-haze", "rules"): _pins(
         lambda r: r["ended_by"].startswith("at anchor"),
-        # a tick after more than an hour, baseline 12900 (3 h 35 m): to two minutes, a long
-        # run's last digits being the machine's; which end ended it stays exact (above)
-        _tick(lambda r: r["ended_tick"], 12900),
+        # a tick after more than an hour, baseline 13680 (3 h 48 m; 12360 before carried faults 602
+        # and 614 and 12900 before 569, as the merchant's day in thick weather, which is the same
+        # day): to two minutes, a long run's last digits being the machine's; which end ended it
+        # stays exact (above)
+        _tick(lambda r: r["ended_tick"], 13680),
         _grounded(0),
     ),
     ("lee-shore", "rules"): _pins(
@@ -2346,24 +2355,20 @@ PINS: dict[tuple[str, str], Any] = {
         _figure("her nearest to Ushant", "least_nm", 3.07, 2),
     ),
     ("long-passage", "rules"): _pins(
-        # a figure, baseline 8.9 miles to go after about 186 hours (band 8.7 to 9.1): a long
-        # run's last digits are the machine's; not finished and grounded thrice stay exact
-        # (8.7 on Linux since package 90's X-9, in the band)
+        # States, the same on both systems (the lead's ruling of 1 January 2027, for carried fault
+        # 500): she does not arrive within the eight days, and she never takes the ground. With
+        # carried faults 500, 567, 569 and 599 and the sailing fixes of 613 and 618 joined she comes
+        # in past Cascais and São Julião and is at anchor within the river's mouth, in eight
+        # fathoms, two leagues below Lisbon, at 643676 (178 h 48 m). The flood of the night is let
+        # go by, his order being for daylight, and the limit finds her there. Sailed as on machines
+        # that differ in the last digit of a sine (`tools/last_place.py`, salts 0, 1 and 2) she ends
+        # at anchor in the same road, 7.1 to 7.9 miles to go, and never touches. OLD: aground under
+        # São Julião, within a cable of the track's own line, which beyond the mark there has three
+        # metres at the datum and half of it forty metres to one side (carried fault 566, the
+        # chart's, not mended); and before carried fault 569 8.9 miles to go, in a band, and her
+        # groundings counted for each system, one and one (three on Linux before package 90's X-9)
         lambda r: not r["finished"],
-        _row_figure("miles_to_go", 8.9, 1),
-        # Package 128, step 3: grounded thrice on Linux, once on Windows (the first at
-        # 641,349, 178 h 09 m), as whole-suite run 50209785101 read it there: the one test
-        # red on Windows in that run, the first time this passage was sailed on Windows
-        # (the slow tier runs there by the week and when asked). The same run passed the
-        # two lines above on Windows as they stand: not finished, and her miles to go
-        # within the band. A week of sailing is each machine's own in its last digits
-        # (carried fault 77), and here a count follows them. One reading on Windows.
-        # Package 90, X-9: once on Linux too, for three. A tack ordered with the wind abaft
-        # her beam luffs her up first (at 632,282), it ends three seconds later, and the two
-        # runs part from there. She first strikes at 640,564 for 640,585, both at five knots
-        # and a half, in one fathom for two, and bilges there (646,278) where she came off and
-        # struck twice more. Windows' one is from before X-9; it is not sailed there since.
-        _grounded_by_system(linux=1, windows=1),
+        _grounded(0),
     ),
     ("stranger-consort", "rules"): _pins(
         _limit,
@@ -2410,8 +2415,14 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("errand", "fake"): _pins(
         _limit,
-        # a figure, baseline 0.77 (band 0.75 to 0.79): a long run's last digits are the machine's
-        _figure("the first day within the ground", "share", 0.77, 2),
+        # a figure, baseline 0.82 (band 0.80 to 0.84; 0.77 before carried fault 599, 0.86 with it
+        # before the sailing fixes of 613, with which she is round sooner and in with the land an
+        # hour sooner): a long run's last digits are the machine's. The one course he orders, for
+        # Plymouth Sound at 36000, has no room to wear: she is put about for it at once, where it
+        # was let go and he tacked her eight minutes later for the land. Either way his drill orders
+        # nothing after two boards, and she stands on as it leaves her: to sea then, past Ushant;
+        # now in with the land, and aground by Looe from 71708
+        _figure("the first day within the ground", "share", 0.82, 2),
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(
