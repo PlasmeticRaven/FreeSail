@@ -133,6 +133,12 @@ For the ships session:
 - Besides `client/oars.js` and the oars' part of `projection.js`, I changed a few lines each in `shipgl.js`,
   `scene.js`, `app.js`, `style.css`, `index.html` and `painter.html`, and added one name to the scripts' list in
   `tests/test_ship_gl_depth.py` and in `tools/measuring/rigged_frames.py`. Nothing new is served.
+- Tests: the new file, and the files of what I changed, with their slow tests, pass here, but for one. That
+  one is on the trunk too: `test_a_page_slow_to_draw_keeps_to_the_present` (WebGL) measures time, and sits at
+  the edge of its limit on a machine with no card. It failed once here with other tests running beside it. Run
+  alone, this branch passed it three times in three, and the trunk failed it twice in three.
+- `tests/test_picture_told.py` now runs from the client's own folder, since `projection.js` needs the new file
+  beside it. What it checks is as it was.
 - I could not answer your message: this session is refused messages to a session on the owner's own
   computer. Your condition is kept: `freesail/` is not touched at all.
 - Seen, and not touched: the orbit's sea works out its depth "so that a crest hides what lies below it"
