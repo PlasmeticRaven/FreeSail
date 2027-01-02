@@ -1,0 +1,108 @@
+## merchant-xebec
+head 293 u 0.00 kn
+  > 0 what ship is this -> What ship is this: The ship: Nuestra Señora del Carmen, a Spanish merchant xebec, the same hull as the King's; a merchantman of Spain. She carries no guns. Her people: 18 souls by the muster. Commanding: Mr Lorente, by no book; nobody at the captain's station; the deck the player's.
+  > 0 the sails -> The sails: the fore lateen furled; the main lateen furled; the mizzen lateen furled.
+  > 0 set plain sail -> Order: set plain sail.
+    .. 300 head 286 u 1.08 kn
+    .. 600 head 303 u 0.14 kn
+    .. 900 head 306 u -0.59 kn
+       1 evolution.started Hands to the foresail sheet and tack.
+       1 evolution.waiting Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+       1 evolution.waiting Not hands enough on deck to set the mizen; the watch is setting the foresail.
+       73 evolution.short_handed Only five hands to the mainsail; the rest are setting the foresail.
+       73 evolution.started Hands to the mainsail sheet and tack.
+       74 evolution.step Cast off the gaskets and cleared away the brails of the foresail.
+       111 evolution.short_handed Only eight hands to the mizen; the rest are setting the mainsail.
+       111 evolution.started Hands to the mizen sheet and tack.
+       182 evolution.step Cast off the gaskets and cleared away the brails of the mizen.
+       226 evolution.step Cast off the gaskets and cleared away the brails of the mainsail.
+  > 900 full and by -> Helm ordered: keep her full and by.
+    .. 1200 head 278 u 5.90 kn
+    .. 1500 head 305 u 5.15 kn
+    .. 1800 head 305 u 5.22 kn
+    .. 2100 head 304 u 5.71 kn
+       901 evolution.started Man the foresail sheet.
+       901 evolution.waiting Trimming the sheets: not hands enough for all at once; the watch takes the sails in turn.
+       901 evolution.waiting Not hands enough on deck to trim the mizen; the watch is trimming the foresail.
+       992 evolution.started Man the mainsail sheet.
+       1012 helm.steady Steady, full and by, the wind 68° on the starboard bow.
+       1108 evolution.started Man the mizen sheet.
+       1133 evolution.started Man the foresail sheet.
+       1133 evolution.waiting Trimming the sheets: not hands enough for all at once; the watch takes the sails in turn.
+       1133 evolution.waiting Not hands enough on deck to trim the mizen; the watch is trimming the foresail.
+       1228 evolution.started Man the mainsail sheet.
+       1350 evolution.started Man the mizen sheet.
+   by the wind: head 304 u 5.71 kn
+  > 2100 tack ship -> Order: tack ship.
+    .. 2400 head 136 u 2.27 kn
+    .. 2700 head 42 u 1.81 kn
+    .. 3000 head 57 u 3.96 kn
+    .. 3300 head 63 u 5.61 kn
+    .. 3600 head 63 u 5.63 kn
+       2101 crew.all_hands All hands! (to tack ship)
+       2101 helm.order Ready about. Helm's a-lee; haul aft the mizen sheet; the foresail and the mainsail and the mizen to be shifted in stays.
+       2101 evolution.started All hands about ship.
+       2175 evolution.step Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       2551 evolution.step Shifted the mainsail; it stands to leeward of the mast.
+       2551 evolution.step Shift the foresail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       2891 evolution.step Shifted the foresail; it stands to leeward of the mast.
+       2891 evolution.step Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       3074 evolution.step Shifted the mizen; it stands to leeward of the mast.
+       3074 ship.tacked Tacked; full and by on the larboard tack, heading ENE (63°).
+       3093 helm.steady Steady on ENE (63°).
+  > 3600 wear ship -> Order: wear ship.
+    .. 3900 head 272 u 2.94 kn
+    .. 4200 head 317 u 0.59 kn
+    .. 4500 head 294 u 3.02 kn
+    .. 4800 head 293 u 5.44 kn
+    .. 5100 head 293 u 5.67 kn
+       3601 crew.all_hands All hands! (to wear ship)
+       3601 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the foresail and the mainsail and the mizen to be shifted with the wind aft.
+       3601 evolution.started Stations for wearing ship.
+       3695 evolution.step Wind aft. Shifted over the sheets.
+       3695 evolution.step Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       4067 evolution.step Shifted the mainsail; it stands to leeward of the mast.
+       4067 evolution.step Shift the foresail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       4076 evolution.step By the wind; she is worn when the foresail and the mizen are shifted, the foresail first.
+       4392 evolution.step Shifted the foresail; it stands to leeward of the mast.
+       4392 evolution.step Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       4565 evolution.step Shifted the mizen; it stands to leeward of the mast.
+       4584 helm.steady Steady on WNW (292°).
+  > 5100 wear ship and leave the lateens -> Order: wear ship and leave the lateens.
+    .. 5400 head 67 u 4.88 kn
+    .. 5700 head 67 u 4.04 kn
+    .. 6000 head 67 u 4.32 kn
+       5101 crew.all_hands All hands! (to wear ship)
+       5101 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the foresail and the mainsail and the mizen left on their masts; the small foresail and the small mainsail and the small mizen are not set and
+       5101 evolution.started Stations for wearing ship.
+       5189 evolution.step Wind aft. Shifted over the sheets; the lateens over against their masts.
+       5366 ship.wore Wore ship; full and by on the larboard tack, heading ENE (67°), the lateens on their masts.
+       5400 helm.steady Steady on ENE (67°).
+  > 6000 shift the foresail -> Order: shift the foresail.
+    .. 6300 head 72 u 2.82 kn
+    .. 6600 head 80 u 4.14 kn
+    .. 6900 head 67 u 3.78 kn
+       6001 crew.all_hands All hands! (to shift the foresail)
+       6001 evolution.started Shift the foresail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       6542 sail.dipped Shifted the foresail; it stands to leeward of the mast.
+  > 6900 heave to -> REFUSED Order not carried out ('heave to'): She will not lie to under her lateens: there is no sail to bring her to; 'take in the mizzen lateen' and 'take in the main lateen' let her pay off, then 'scud'.
+    .. 7200 head 67 u 4.36 kn
+    .. 7500 head 67 u 3.61 kn
+    .. 7800 head 67 u 3.71 kn
+    .. 8100 head 67 u 3.80 kn
+    .. 8400 head 67 u 3.91 kn
+  > 0 set plain sail -> Order: set plain sail.
+  > 600 reef the topsail -> REFUSED Order not carried out ('reef the topsail'): There is no such part as the topsail in this ship; did you mean the sails, the foresail or the fore sail? ('reef' was understood.)
+  > 600 reef the main topsail -> REFUSED Order not carried out ('reef the main topsail'): There is no such part as the main topsail in this ship; did you mean the main sail, the mainsail or the plain sail? ('reef' was understood.)
+  > 600 brace up sharp -> REFUSED Order not carried out ('brace up sharp'): 'brace' was understood, but not 'sharp'; did you mean 'trim sails head yards sharper'? (Punctuation and 'the' are ignored; the rest must be a part, a side, a heading or a modifier such as 'sharp up', 'one reef' or 'a fathom'.)
+  > 600 shift the foresail -> REFUSED Order not carried out ('shift the foresail'): The fore lateen: The foresail lies to leeward of its mast already.
+    .. 900 head 306 u -0.59 kn
+    .. 1200 head 302 u -0.83 kn
+  > 0 sweep her -> REFUSED Order not carried out ('sweep her'): She carries no sweeps.
+    .. 300 head 292 u -0.00 kn
+    .. 600 head 287 u -0.00 kn
+    .. 900 head 274 u -0.00 kn
+    .. 1200 head 249 u -0.00 kn
+    .. 1500 head 217 u -0.00 kn
+   in a calm: head 217 u -0.00 kn
+  > 1500 in sweeps -> REFUSED Order not carried out ('in sweeps'): She carries no sweeps.

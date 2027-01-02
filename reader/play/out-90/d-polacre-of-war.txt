@@ -1,0 +1,109 @@
+== polacre-of-war 0,10
+  way, steering west: head 269 u 1.37 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 262 u 3.03 kn
+  > 2100 tack ship -> Order: tack ship.
+       1 helm.order Luff up and brace up: she is brought by the wind to go about.
+       7 ship.leeway Leeway 4° to larboard.
+       62 helm.order Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the lateens to be shifted in stays.
+       67 ship.leeway Leeway 5° to larboard.
+       127 ship.leeway Leeway 8° to larboard.
+       429 ship.tacked Tacked; braced up on the larboard tack, heading NE by E (60°).
+   took 430 s head 56 u 0.24 kn
+   after 15 min head 60 u 2.66 kn
+  > 3430 wear ship -> Order: wear ship.
+       1 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the lateens to be shifted with the wind aft; brace in the after yards.
+       7 ship.leeway Leeway 4° to starboard.
+       67 ship.leeway Leeway 5° to larboard.
+       127 ship.leeway Leeway 7° to larboard.
+       187 ship.leeway Leeway 10° to larboard.
+       247 ship.leeway Leeway 8° to larboard.
+       324 ship.leeway Leeway 9° to larboard.
+       384 ship.leeway Leeway 7° to larboard.
+       444 ship.leeway Leeway 5° to larboard.
+       463 ship.wore Wore ship; braced sharp up on the starboard tack, heading WNW (294°).
+   took 470 s head 295 u 2.89 kn
+   after 15 min head 294 u 2.55 kn
+  > 4800 heave to -> Order: heave to.
+       15 ship.leeway Leeway 5° to larboard.
+       75 ship.leeway Leeway 11° to larboard.
+       120 ship.hove_to Hove to on the starboard tack, main topsail to the mast, helm a-lee.
+   took 120 s head 309 u 0.79 kn
+   after 15 min head 302 u -0.49 kn
+== polacre-of-war 0,15
+  way, steering west: head 270 u 2.09 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 261 u 4.62 kn
+  > 2100 tack ship -> Order: tack ship.
+       1 helm.order Luff up and brace up: she is brought by the wind to go about.
+       7 ship.leeway Leeway 4° to larboard.
+       61 helm.order Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the lateens to be shifted in stays.
+       67 ship.leeway Leeway 5° to larboard.
+       127 ship.leeway Leeway 3° to starboard.
+       380 ship.leeway Leeway 54° to starboard.
+       429 ship.tacked Tacked; braced up on the larboard tack, heading NE by E (60°).
+   took 430 s head 56 u 1.40 kn
+   after 15 min head 59 u 4.02 kn
+  > 3430 wear ship -> Order: wear ship.
+       1 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the lateens to be shifted with the wind aft; brace in the after yards.
+       6 ship.leeway Leeway 4° to starboard.
+       66 ship.leeway Leeway 1° to larboard.
+       126 ship.leeway Leeway 10° to larboard.
+       186 ship.leeway Leeway 20° to larboard.
+       246 ship.leeway Leeway 15° to larboard.
+       306 ship.leeway Leeway 13° to larboard.
+       366 ship.leeway Leeway 9° to larboard.
+       426 ship.leeway Leeway 5° to larboard.
+       486 ship.leeway Leeway 4° to larboard.
+       504 ship.wore Wore ship; braced sharp up on the starboard tack, heading WNW (294°).
+   took 510 s head 294 u 4.51 kn
+   after 15 min head 294 u 4.10 kn
+  > 4840 heave to -> Order: heave to.
+       470 ship.leeway Leeway 6° to larboard.
+       530 ship.leeway Leeway 9° to larboard.
+       590 ship.leeway Leeway 14° to larboard.
+       650 ship.leeway Leeway 20° to larboard.
+       682 ship.hove_to Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee.
+   took 690 s head 306 u 1.10 kn
+   after 15 min head 308 u 0.44 kn
+== polacre-of-war 0,20
+  way, steering west: head 270 u 2.69 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 262 u 6.02 kn
+  > 2100 tack ship -> Order: tack ship.
+       1 helm.order Luff up and brace up: she is brought by the wind to go about.
+       5 ship.leeway Leeway 4° to larboard.
+       70 helm.order Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the lateens to be shifted in stays.
+       70 ship.tack_warned The wind 21 knots, a fresh breeze: she may miss stays in it, and missing them she most often comes round by the stern; 'leave the lateens in stays', given now, leaves the
+       75 ship.leeway Leeway 5° to larboard.
+       233 ship.leeway Leeway 55° to larboard.
+       293 ship.leeway Leeway 16° to starboard.
+       353 ship.leeway Leeway 8° to starboard.
+       413 ship.leeway Leeway 5° to starboard.
+       512 ship.tacked Missed stays and wore round; braced up on the larboard tack, heading NE by E (61°).
+   took 520 s head 64 u 5.06 kn
+   after 15 min head 60 u 5.83 kn
+  > 3520 wear ship -> Order: wear ship.
+       1 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the lateens to be shifted with the wind aft; brace in the after yards.
+       3 ship.leeway Leeway 4° to starboard.
+       63 ship.leeway Leeway 3° to larboard.
+       123 ship.leeway Leeway 19° to larboard.
+       183 ship.leeway Leeway 15° to larboard.
+       243 ship.leeway Leeway 10° to larboard.
+       331 ship.leeway Leeway 11° to larboard.
+       391 ship.leeway Leeway 6° to larboard.
+       451 ship.leeway Leeway 5° to larboard.
+       547 ship.wore Wore ship; braced sharp up on the starboard tack, heading WNW (294°).
+   took 550 s head 296 u 5.53 kn
+   after 15 min head 294 u 5.56 kn
+  > 4970 heave to -> Order: heave to.
+       339 ship.leeway Leeway 5° to larboard.
+       442 ship.leeway Leeway 4° to larboard.
+       533 ship.leeway Leeway 5° to larboard.
+       593 ship.leeway Leeway 11° to larboard.
+       653 ship.leeway Leeway 18° to larboard.
+       713 ship.leeway Leeway 25° to larboard.
+       773 ship.hove_to Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee.
+       773 ship.leeway Leeway 34° to larboard.
+   took 780 s head 307 u 1.03 kn
+   after 15 min head 309 u 0.43 kn

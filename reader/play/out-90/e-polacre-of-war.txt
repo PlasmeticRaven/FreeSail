@@ -1,0 +1,51 @@
+== polacre-of-war shape the course first
+  > 0 steer west -> Helm ordered: steer W (270°).
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 270 u 2.09 kn
+   ten minutes on head 270 u 2.15 kn | thirty head 269 u 1.40 kn
+== polacre-of-war steer west at 300
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 289 u -0.50 kn | thirty head 277 u -0.97 kn
+== polacre-of-war take in the mizen
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 take in the mizzen lateen -> Order: take in the mizzen lateen.
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 270 u 1.70 kn | thirty head 265 u 1.31 kn
+== polacre-of-war wear's own advice
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 take in the mizzen lateen -> Order: take in the mizzen lateen.
+  > 1200 take in the mizzen topsail -> Order: take in the mizzen topsail.
+  > 1200 take in the main topsail -> Order: take in the main topsail.
+  > 1200 take in the main course -> Order: take in the main course.
+  > 1200 scud -> Order: scud.
+   ten minutes on head 196 u 4.30 kn | thirty head 196 u 4.62 kn
+== polacre-of-war box her off
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 box her off -> Order: box her off.
+   ten minutes on head 312 u -1.00 kn | thirty head 307 u -1.25 kn
+== polacre-of-war larboard course
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 steer southwest -> Helm ordered: steer SW (225°).
+   ten minutes on head 287 u 0.25 kn | thirty head 279 u 0.18 kn
+== polacre-of-war heave to, fill away
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 291 u -1.22 kn
+  > 1200 heave to -> Order: heave to.
+  > 2400 fill away -> Order: fill away.
+  > 2400 steer west -> REFUSED Order not carried out ('steer west'): She is hove to; fill away before giving her a course.
+   ten minutes on head 287 u 3.22 kn | thirty head 287 u 3.64 kn
+== polacre-of-war topsails first
+  > 0 set the jib -> Order: set the jib.
+  > 0 set the main topsail -> Order: set the main topsail.
+  > 0 steer west -> Helm ordered: steer W (270°).
+   at 20 min head 269 u 1.72 kn
+   ten minutes on head 270 u 1.72 kn | thirty head 264 u 1.31 kn
+== begun heading 270 at 20 min head 270 u 2.08 kn
+== begun heading 293 at 20 min head 291 u -1.22 kn
+== 10 knots, 293, at 30 min head 295 u -1.00 kn

@@ -1,0 +1,32 @@
+  way, steering west: head 270 u 1.97 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 263 u 4.37 kn
+  > 2100 take in the main topsail and the main topgallant -> Let go the main topsail halyards; hands to the clewlines and buntlines. Not done: the main topgallant is already furled.
+      83 evolution.step Lowered the main topsail down onto the yard below and clewed it up there.
+      83 sail.taken_in Took in the main topsail; lowered on the yard below, hanging in the gear.
+  way, steering west: head 270 u 1.97 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 263 u 4.37 kn
+  > 2100 take in the main topsail -> Order: take in the main topsail.
+      83 evolution.step Lowered the main topsail down onto the yard below and clewed it up there.
+      83 sail.taken_in Took in the main topsail; lowered on the yard below, hanging in the gear.
+  way, steering west: head 270 u 1.97 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 263 u 4.37 kn
+  > 2100 lower the upper sails -> REFUSED Order not carried out ('lower the upper sails'): There is no such part as the upper sails in this ship; did you mean the upper yards, the square sails or the head sails? ('take in' was understood.)
+  way, steering west: head 270 u 2.09 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 261 u 4.62 kn
+  > 2100 take in the main topsail and the main topgallant -> Let go the main topsail halyards; hands to the clewlines and buntlines. Not done: the main topgallant is already furled.
+      73 evolution.step Lowered the main topsail down onto the yard below and clewed it up there.
+      73 sail.taken_in Took in the main topsail; lowered on the yard below, hanging in the gear.
+  way, steering west: head 270 u 2.09 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 261 u 4.62 kn
+  > 2100 take in the main topsail -> Order: take in the main topsail.
+      73 evolution.step Lowered the main topsail down onto the yard below and clewed it up there.
+      73 sail.taken_in Took in the main topsail; lowered on the yard below, hanging in the gear.
+  way, steering west: head 270 u 2.09 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 261 u 4.62 kn
+  > 2100 lower the upper sails -> REFUSED Order not carried out ('lower the upper sails'): There is no such part as the upper sails in this ship; did you mean the upper yards, the square sails or the head sails? ('take in' was understood.)

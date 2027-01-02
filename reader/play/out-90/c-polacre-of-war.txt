@@ -1,0 +1,102 @@
+## polacre-of-war
+head 293 u 0.00 kn
+  > 0 what ship is this -> What ship is this: The ship: Angel de la Guarda, a polacre of war, the Spanish navy's, the same hull as the trader; a ship of the Spanish navy. Her guns: 6 long 4-pounders, 4 long 12-pounders, 2 long 24-pounders, 2 long 18-pounders. Her people: 71 souls by the muster. Commanding: Captain Lorente, by no book; nobody at the captain's station; the deck the player's.
+  > 0 the sails -> The sails: the jib furled; the main topsail furled; the mizzen topsail furled; the main course furled; the fore lateen furled; the mizzen lateen furled; the main topgallant furled; the fore staysail furled; the outer jib furled; the main staysail furled.
+  > 0 set plain sail -> Order: set plain sail.
+    .. 300 head 291 u 1.15 kn
+    .. 600 head 302 u -1.37 kn
+    .. 900 head 296 u -0.75 kn
+       1 evolution.started Clear away the jib; man the halyards.
+       1 evolution.started Hands aloft to loose the main topsail.
+       1 evolution.waiting Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+       1 evolution.waiting Not hands enough on deck to set the mainsail; the watch is setting the jib and the main topsail.
+       1 evolution.started Hands to the foresail sheet and tack.
+       1 evolution.waiting Not hands enough on deck to set the mizen; the watch is setting the jib, the main topsail and the foresail.
+       103 evolution.step Laid aloft and loosed the main topsail.
+       111 evolution.short_handed Only six hands to the mizen topsail; the rest are setting the main topsail and the foresail.
+       111 evolution.started Hands aloft to loose the mizen topsail.
+       113 evolution.step Cast off the gaskets and cleared away the brails of the foresail.
+       170 evolution.started Hands to the mizen sheet and tack.
+       283 evolution.step Cast off the gaskets and cleared away the brails of the mizen.
+       308 evolution.started Hands aloft to loose the mainsail.
+       331 evolution.step Laid aloft and loosed the mizen topsail.
+       410 evolution.step Laid aloft and loosed the mainsail.
+  > 900 full and by -> Helm ordered: keep her full and by.
+    .. 1200 head 311 u -0.88 kn
+    .. 1500 head 310 u -0.96 kn
+    .. 1800 head 312 u -1.00 kn
+    .. 2100 head 312 u -1.05 kn
+       901 evolution.started Man the main yard braces.
+       901 evolution.started Man the main topsail yard braces.
+       901 evolution.started Man the main topgallant yard braces.
+       901 evolution.short_handed Only seven hands to the mizzen topsail yard; the rest are bracing the main yard, the main topsail yard and the main topgallant yard.
+       901 evolution.started Man the mizzen topsail yard braces.
+   by the wind: head 312 u -1.05 kn
+  > 2100 tack ship -> REFUSED Order not carried out ('tack ship'): She has not way enough on her to stay: 1.1 kn through the water.
+    .. 2400 head 312 u -1.13 kn
+    .. 2700 head 302 u -1.03 kn
+    .. 3000 head 307 u -1.24 kn
+    .. 3300 head 306 u -1.00 kn
+    .. 3600 head 310 u -1.07 kn
+       2114 evolution.step Square away the after yards! Brace abox the main yards!
+       2114 evolution.started Box her off! Stand by the main braces.
+       2172 evolution.step Her head falls off.
+       2173 evolution.step Her after sails take. Let go and haul! Brace up for the starboard tack.
+       2231 ship.boxed_off Boxed her off; braced sharp up on the starboard tack, full and by.
+       2786 evolution.step Square away the after yards! Brace abox the main yards!
+       2786 evolution.started Box her off! Stand by the main braces.
+       2843 evolution.step Her head falls off.
+       2844 evolution.step Her after sails take. Let go and haul! Brace up for the starboard tack.
+       2902 ship.boxed_off Boxed her off; braced sharp up on the starboard tack, full and by.
+  > 3600 wear ship -> Order: wear ship.
+    .. 3900 head 310 u -1.03 kn
+    .. 4200 head 308 u -0.95 kn
+    .. 4500 head 312 u -0.84 kn
+    .. 4800 head 310 u -0.93 kn
+    .. 5100 head 310 u -0.97 kn
+       3601 crew.all_hands All hands! (to wear ship)
+       3601 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the lateens to be shifted with the wind aft; brace in the after yards.
+       3601 evolution.started Stations for wearing ship.
+       4501 evolution.failed Could not wear: she would not come round, nor pay off; 'take in the mizzen lateen', 'take in the mizzen topsail', 'take in the main topsail' and 'take in the main course' let her pay off, then 'scud'.
+  > 5100 heave to -> Order: heave to.
+    .. 5400 head 305 u -0.94 kn
+    .. 5700 head 301 u 1.58 kn
+    .. 6000 head 304 u 0.53 kn
+    .. 6300 head 305 u 0.30 kn
+    .. 6600 head 307 u 0.39 kn
+       5101 evolution.started Hands to close-reef the main topsail and reef the foresail, to heave to under her lying-to canvas; she is laid to when they are done, her main staysail set.
+       5101 crew.all_hands All hands! (to reef the main topsail)
+       5176 evolution.step Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+       5176 evolution.step Eased the foresail sheet and brailed it in.
+       5365 evolution.step Laid out and passed the earings of the main topsail.
+       5478 sail.reefed Reefed the main topsail; now set, 3 reefs.
+       5478 evolution.step Tied the points along the reef band of the foresail.
+       5553 evolution.step Hauled up the courses.
+       5553 evolution.step Braced the main topsail aback; hauled aft the head sheets; helm a-lee.
+       5553 evolution.step Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled aft the mizen sheet to lie to.
+       5553 evolution.started Hands to the after braces; heave to.
+       5785 ship.hove_to Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee.
+  > 0 set plain sail -> Order: set plain sail.
+  > 600 reef the topsail -> REFUSED Order not carried out ('reef the topsail'): The topsail could be the main topsail or the mizzen topsail; say which ('reef' was understood).
+  > 600 reef the main topsail -> Order: reef the main topsail.
+  > 600 brace up sharp -> REFUSED Order not carried out ('brace up sharp'): 'brace' was understood, but not 'sharp'; did you mean 'trim sails head yards sharper'? (Punctuation and 'the' are ignored; the rest must be a part, a side, a heading or a modifier such as 'sharp up', 'one reef' or 'a fathom'.)
+  > 600 shift the foresail -> REFUSED Order not carried out ('shift the foresail'): The fore lateen: The foresail lies to leeward of its mast already.
+    .. 900 head 296 u -0.75 kn
+    .. 1200 head 292 u -1.25 kn
+       601 crew.all_hands All hands! (to reef the main topsail)
+       601 evolution.short_handed Only 27 hands to the main topsail; the rest are setting the mizen topsail.
+       601 evolution.started All hands reef the main topsail.
+       686 evolution.step Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+       879 evolution.step Laid out and passed the earings of the main topsail.
+       988 sail.reefed Reefed the main topsail; now set, 1 reef.
+  > 0 sweep her -> Order: sweep her.
+    .. 300 head 293 u 1.32 kn
+    .. 600 head 293 u 2.12 kn
+    .. 900 head 293 u 2.16 kn
+    .. 1200 head 293 u 2.14 kn
+    .. 1500 head 293 u 2.11 kn
+       1 evolution.short_handed Only 31 hands to get the sweeps out; there are no more on deck.
+       1 evolution.started Hands to the sweeps! The twelve cast loose and run out.
+       146 ship.sweeps Ten of her twelve sweeps manned, three men to each, giving way together.
+   in a calm: head 293 u 2.11 kn
+  > 1500 in sweeps -> Order: in sweeps.

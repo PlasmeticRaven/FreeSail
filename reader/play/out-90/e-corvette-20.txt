@@ -1,0 +1,51 @@
+== corvette-20 shape the course first
+  > 0 steer west -> Helm ordered: steer W (270°).
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 270 u 3.78 kn
+   ten minutes on head 270 u 4.33 kn | thirty head 268 u 3.39 kn
+== corvette-20 steer west at 300
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 311 u -1.24 kn | thirty head 301 u -1.27 kn
+== corvette-20 take in the mizen
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 take in the mizzen lateen -> REFUSED Order not carried out ('take in the mizzen lateen'): There is no such part as the mizzen lateen in this ship; did you mean the mizzen vang, the mizzen mast or the mizzen sheet? ('take in' was understo
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 311 u -1.24 kn | thirty head 301 u -1.27 kn
+== corvette-20 wear's own advice
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 take in the mizzen lateen -> REFUSED Order not carried out ('take in the mizzen lateen'): There is no such part as the mizzen lateen in this ship; did you mean the mizzen vang, the mizzen mast or the mizzen sheet? ('take in' was understo
+  > 1200 take in the mizzen topsail -> Order: take in the mizzen topsail.
+  > 1200 take in the main topsail -> Order: take in the main topsail.
+  > 1200 take in the main course -> Order: take in the main course.
+  > 1200 scud -> Order: scud.
+   ten minutes on head 196 u 5.23 kn | thirty head 196 u 5.68 kn
+== corvette-20 box her off
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 box her off -> Order: box her off.
+   ten minutes on head 276 u 7.06 kn | thirty head 267 u 7.49 kn
+== corvette-20 larboard course
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 steer southwest -> Helm ordered: steer SW (225°).
+   ten minutes on head 311 u -1.24 kn | thirty head 305 u -1.23 kn
+== corvette-20 heave to, fill away
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 310 u -1.24 kn
+  > 1200 heave to -> Order: heave to.
+  > 2400 fill away -> Order: fill away.
+  > 2400 steer west -> REFUSED Order not carried out ('steer west'): She is hove to; fill away before giving her a course.
+   ten minutes on head 288 u 4.38 kn | thirty head 287 u 4.95 kn
+== corvette-20 topsails first
+  > 0 set the jib -> Order: set the jib.
+  > 0 set the main topsail -> Order: set the main topsail.
+  > 0 steer west -> Helm ordered: steer W (270°).
+   at 20 min head 270 u 3.82 kn
+   ten minutes on head 270 u 4.18 kn | thirty head 270 u 3.50 kn
+== begun heading 270 at 20 min head 270 u 4.42 kn
+== begun heading 293 at 20 min head 310 u -1.24 kn
+== 10 knots, 293, at 30 min head 293 u 2.20 kn

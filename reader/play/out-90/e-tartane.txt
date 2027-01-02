@@ -1,0 +1,51 @@
+== tartane shape the course first
+  > 0 steer west -> Helm ordered: steer W (270°).
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 270 u 2.45 kn
+   ten minutes on head 270 u 2.64 kn | thirty head 270 u 1.89 kn
+== tartane steer west at 300
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 298 u -1.08 kn | thirty head 286 u -1.33 kn
+== tartane take in the mizen
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 take in the mizzen lateen -> Order: take in the mizzen lateen.
+  > 1200 steer west -> Helm ordered: steer W (270°).
+   ten minutes on head 286 u -0.07 kn | thirty head 272 u 1.33 kn
+== tartane wear's own advice
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 take in the mizzen lateen -> Order: take in the mizzen lateen.
+  > 1200 take in the mizzen topsail -> REFUSED Order not carried out ('take in the mizzen topsail'): There is no such part as the mizzen topsail in this ship; did you mean the main topsail, the mizzen tack or the mizzen oste? ('take in' was unders
+  > 1200 take in the main topsail -> Order: take in the main topsail.
+  > 1200 take in the main course -> REFUSED Order not carried out ('take in the main course'): There is no such part as the main course in this ship; did you mean the mizen ourse, the mainsail ourse or the mizzen ourse? ('take in' was understoo
+  > 1200 scud -> Order: scud.
+   ten minutes on head 287 u -0.18 kn | thirty head 197 u 4.26 kn
+== tartane box her off
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 box her off -> Order: box her off.
+   ten minutes on head 298 u 4.20 kn | thirty head 289 u 4.51 kn
+== tartane larboard course
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 steer southwest -> Helm ordered: steer SW (225°).
+   ten minutes on head 302 u -1.14 kn | thirty head 277 u -1.28 kn
+== tartane heave to, fill away
+  > 0 set plain sail -> Order: set plain sail.
+   at 20 min head 298 u -1.18 kn
+  > 1200 heave to -> Order: heave to.
+  > 2400 fill away -> Order: fill away.
+  > 2400 steer west -> REFUSED Order not carried out ('steer west'): She is hove to; fill away before giving her a course.
+   ten minutes on head 285 u 3.25 kn | thirty head 285 u 3.86 kn
+== tartane topsails first
+  > 0 set the jib -> Order: set the jib.
+  > 0 set the main topsail -> Order: set the main topsail.
+  > 0 steer west -> Helm ordered: steer W (270°).
+   at 20 min head 270 u 1.99 kn
+   ten minutes on head 270 u 2.07 kn | thirty head 268 u 1.40 kn
+== begun heading 270 at 20 min head 270 u 2.46 kn
+== begun heading 293 at 20 min head 298 u -1.18 kn
+== 10 knots, 293, at 30 min head 300 u -1.08 kn

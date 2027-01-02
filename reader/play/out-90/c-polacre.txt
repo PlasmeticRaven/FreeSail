@@ -1,0 +1,105 @@
+## polacre
+head 293 u 0.00 kn
+  > 0 what ship is this -> What ship is this: The ship: San Antonio, a polacre, a Spanish trader of the Mediterranean; a merchantman of Spain. She carries no guns. Her people: 16 souls by the muster. Commanding: Mr Lorente, by no book; nobody at the captain's station; the deck the player's.
+  > 0 the sails -> The sails: the jib furled; the main topsail furled; the mizzen topsail furled; the main course furled; the fore lateen furled; the mizzen lateen furled; the main topgallant furled; the fore staysail furled; the outer jib furled; the main staysail furled.
+  > 0 set plain sail -> Order: set plain sail.
+    .. 300 head 290 u 1.32 kn
+    .. 600 head 303 u -0.79 kn
+    .. 900 head 295 u -0.92 kn
+       1 evolution.started Clear away the jib; man the halyards.
+       1 evolution.waiting Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+       1 evolution.waiting Not hands enough on deck to set the mizen topsail; the watch is setting the jib.
+       1 evolution.waiting Not hands enough on deck to set the mainsail; the watch is setting the jib.
+       1 evolution.short_handed Only three hands to the foresail; the rest are setting the jib.
+       1 evolution.started Hands to the foresail sheet and tack.
+       1 evolution.waiting Not hands enough on deck to set the mizen; the watch is setting the jib and the foresail.
+       83 evolution.short_handed Only three hands to the mizen; the rest are setting the foresail.
+       83 evolution.started Hands to the mizen sheet and tack.
+       116 evolution.step Cast off the gaskets and cleared away the brails of the foresail.
+       199 evolution.step Cast off the gaskets and cleared away the brails of the mizen.
+       236 evolution.short_handed Only six hands to the main topsail; there are no more on deck.
+       236 evolution.started Hands aloft to loose the main topsail.
+       399 evolution.step Laid aloft and loosed the main topsail.
+       726 evolution.short_handed Only six hands to the mizen topsail; there are no more on deck.
+       726 evolution.started Hands aloft to loose the mizen topsail.
+       889 evolution.step Laid aloft and loosed the mizen topsail.
+  > 900 full and by -> Helm ordered: keep her full and by.
+    .. 1200 head 277 u -0.44 kn
+    .. 1500 head 292 u -0.16 kn
+    .. 1800 head 315 u -0.82 kn
+    .. 2100 head 310 u -0.98 kn
+       901 evolution.waiting Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+       901 evolution.waiting Not hands enough on deck to brace the main topsail yard; the watch is setting the mizen topsail.
+       901 evolution.waiting Not hands enough on deck to brace the main topgallant yard; the watch is setting the mizen topsail.
+       901 evolution.waiting Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mizen topsail.
+       1214 evolution.short_handed Only six hands to the mainsail; there are no more on deck.
+       1214 evolution.started Hands aloft to loose the mainsail.
+       1378 evolution.step Laid aloft and loosed the mainsail.
+       1544 evolution.short_handed Only seven hands to the main yard; there are no more on deck.
+       1544 evolution.started Man the main yard braces.
+       1572 evolution.short_handed Only seven hands to the main topsail yard; there are no more on deck.
+       1572 evolution.started Man the main topsail yard braces.
+       1600 evolution.short_handed Only seven hands to the main topgallant yard; there are no more on deck.
+       1600 evolution.started Man the main topgallant yard braces.
+       1628 evolution.short_handed Only seven hands to the mizzen topsail yard; there are no more on deck.
+       1628 evolution.started Man the mizzen topsail yard braces.
+   by the wind: head 310 u -0.98 kn
+  > 2100 tack ship -> REFUSED Order not carried out ('tack ship'): She has not way enough on her to stay: 1.0 kn through the water.
+    .. 2400 head 309 u -0.98 kn
+    .. 2700 head 303 u -0.93 kn
+    .. 3000 head 304 u -0.93 kn
+    .. 3300 head 311 u -1.06 kn
+    .. 3600 head 308 u -0.99 kn
+  > 3600 wear ship -> Order: wear ship.
+    .. 3900 head 312 u -1.02 kn
+    .. 4200 head 307 u -0.88 kn
+    .. 4500 head 311 u -0.78 kn
+    .. 4800 head 310 u -0.87 kn
+    .. 5100 head 309 u -0.90 kn
+       3601 crew.all_hands All hands! (to wear ship)
+       3601 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the lateens to be shifted with the wind aft; brace in the after yards.
+       3601 evolution.started Stations for wearing ship.
+       4501 evolution.failed Could not wear: she would not come round, nor pay off; 'take in the mizzen lateen', 'take in the mizzen topsail', 'take in the main topsail' and 'take in the main course' let her pay off, then 'scud'.
+  > 5100 heave to -> Order: heave to.
+    .. 5400 head 306 u -0.91 kn
+    .. 5700 head 314 u -0.83 kn
+    .. 6000 head 307 u 1.14 kn
+    .. 6300 head 305 u 0.48 kn
+    .. 6600 head 306 u 0.39 kn
+       5101 evolution.started Hands to close-reef the main topsail and reef the foresail in turn, to heave to under her lying-to canvas; she is laid to when they are done, her main staysail set.
+       5101 crew.all_hands All hands! (to reef the main topsail)
+       5176 evolution.step Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+       5365 evolution.step Laid out and passed the earings of the main topsail.
+       5478 sail.reefed Reefed the main topsail; now set, 3 reefs.
+       5478 evolution.short_handed Only seven hands to the foresail; there are no more on deck.
+       5531 evolution.step Eased the foresail sheet and brailed it in.
+       5739 evolution.step Tied the points along the reef band of the foresail.
+       5791 evolution.short_handed Only six hands to heave to; there are no more on deck.
+       5791 evolution.step Hauled up the courses.
+       5791 evolution.step Braced the main topsail aback; hauled aft the head sheets; helm a-lee.
+       5791 evolution.step Set the main staysail, its sheet flat aft; eased the foresail sheet and hauled aft the mizen sheet to lie to.
+       5791 evolution.started Hands to the after braces; heave to.
+       6010 ship.hove_to Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee.
+  > 0 set plain sail -> Order: set plain sail.
+  > 600 reef the topsail -> REFUSED Order not carried out ('reef the topsail'): The topsail could be the main topsail or the mizzen topsail; say which ('reef' was understood).
+  > 600 reef the main topsail -> Order: reef the main topsail.
+  > 600 brace up sharp -> REFUSED Order not carried out ('brace up sharp'): 'brace' was understood, but not 'sharp'; did you mean 'trim sails head yards sharper'? (Punctuation and 'the' are ignored; the rest must be a part, a side, a heading or a modifier such as 'sharp up', 'one reef' or 'a fathom'.)
+  > 600 shift the foresail -> REFUSED Order not carried out ('shift the foresail'): The fore lateen: The foresail lies to leeward of its mast already.
+    .. 900 head 295 u -0.92 kn
+    .. 1200 head 293 u -1.21 kn
+       601 evolution.waiting 'Reef the main topsail' will follow 'set the main topsail', which the hands are still at.
+       726 evolution.short_handed Only six hands to the mizen topsail; there are no more on deck.
+       726 evolution.started Hands aloft to loose the mizen topsail.
+       726 crew.all_hands All hands! (to reef the main topsail)
+       726 evolution.short_handed Only three hands to the main topsail; the rest are setting the mizen topsail.
+       726 evolution.started All hands reef the main topsail.
+       882 evolution.step Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+       889 evolution.step Laid aloft and loosed the mizen topsail.
+  > 0 sweep her -> REFUSED Order not carried out ('sweep her'): She carries no sweeps.
+    .. 300 head 293 u -0.00 kn
+    .. 600 head 290 u -0.00 kn
+    .. 900 head 279 u -0.00 kn
+    .. 1200 head 245 u -0.00 kn
+    .. 1500 head 193 u -0.01 kn
+   in a calm: head 193 u -0.01 kn
+  > 1500 in sweeps -> REFUSED Order not carried out ('in sweeps'): She carries no sweeps.

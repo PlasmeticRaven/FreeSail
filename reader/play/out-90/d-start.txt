@@ -1,0 +1,36 @@
+== polacre-of-war
+    600 head 302 u -1.37 kn
+    1200 head 291 u -1.22 kn
+    1800 head 292 u -1.21 kn
+    2400 head 288 u -0.90 kn
+  > 2400 steer west -> Helm ordered: steer W (270°).
+    steer west: head 291 u -0.87 kn
+  > 3300 full and by -> Helm ordered: keep her full and by.
+    full and by: head 308 u -0.96 kn
+== polacre
+    600 head 303 u -0.79 kn
+    1200 head 293 u -1.21 kn
+    1800 head 292 u -0.92 kn
+    2400 head 286 u -0.99 kn
+  > 2400 steer west -> Helm ordered: steer W (270°).
+    steer west: head 285 u -0.43 kn
+  > 3300 full and by -> Helm ordered: keep her full and by.
+    full and by: head 307 u -0.88 kn
+== brig
+    600 head 293 u 3.41 kn
+    1200 head 294 u 3.89 kn
+    1800 head 293 u 4.40 kn
+    2400 head 293 u 3.75 kn
+  > 2400 steer west -> Helm ordered: steer W (270°).
+    steer west: head 270 u 7.74 kn
+  > 3300 full and by -> Helm ordered: keep her full and by.
+    full and by: head 289 u 4.32 kn
+== frigate-36
+    600 head 292 u 3.18 kn
+    1200 head 293 u 3.30 kn
+    1800 head 292 u 3.55 kn
+    2400 head 293 u 2.83 kn
+  > 2400 steer west -> Helm ordered: steer W (270°).
+    steer west: head 270 u 7.76 kn
+  > 3300 full and by -> Helm ordered: keep her full and by.
+    full and by: head 265 u 7.26 kn

@@ -1,0 +1,77 @@
+== xebec
+  way, steering west: head 269 u 2.19 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 301 u 5.98 kn
+  > 2100 heave to -> REFUSED Order not carried out ('heave to'): She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.
+  > 2100 shorten sail -> Order: shorten sail.
+  way, steering west: head 269 u 2.19 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 301 u 5.98 kn
+  > 2100 tack ship -> Order: tack ship.
+       1 helm.order Ready about. Helm's a-lee; haul aft the mizen sheet; the foresail and the mainsail and the mizen to be shifted in stays.
+       6 ship.leeway Leeway 6° to larboard.
+       66 ship.leeway Leeway 7° to larboard.
+       448 ship.tacked Tacked; full and by on the larboard tack, heading ENE (71°).
+   took 450 s head 74 u 0.24 kn
+   after 15 min head 61 u 5.57 kn
+  > 3450 wear ship -> Order: wear ship.
+       1 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the foresail and the mainsail and the mizen to be shifted with the wind aft.
+       6 ship.leeway Leeway 3° to starboard.
+       66 ship.leeway Leeway 3° to larboard.
+       126 ship.leeway Leeway 6° to larboard.
+       186 ship.leeway Leeway 7° to larboard.
+       246 ship.leeway Leeway 9° to larboard.
+       306 ship.leeway Leeway 15° to larboard.
+       366 ship.leeway Leeway 39° to larboard.
+       473 ship.leeway Leeway 61° to larboard.
+       533 ship.leeway Leeway 8° to larboard.
+       581 ship.wore Wore ship; full and by on the starboard tack, heading WNW (293°).
+   took 590 s head 297 u 4.53 kn
+   after 15 min head 293 u 5.36 kn
+  > 5240 heave to -> REFUSED Order not carried out ('heave to'): She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.
+== merchant-xebec
+  way, steering west: head 270 u 3.42 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 301 u 6.03 kn
+  > 2100 heave to -> REFUSED Order not carried out ('heave to'): She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.
+  > 2100 shorten sail -> Order: shorten sail.
+  way, steering west: head 270 u 3.42 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 301 u 6.03 kn
+  > 2100 tack ship -> Order: tack ship.
+       1 helm.order Ready about. Helm's a-lee; haul aft the mizen sheet; the foresail and the mainsail and the mizen to be shifted in stays.
+       6 ship.leeway Leeway 6° to larboard.
+       66 ship.leeway Leeway 7° to larboard.
+       239 ship.leeway Leeway 58° to starboard.
+       299 ship.leeway Leeway 9° to starboard.
+       443 ship.leeway Leeway 8° to starboard.
+       503 ship.leeway Leeway 7° to starboard.
+       569 ship.leeway Leeway 8° to starboard.
+       629 ship.leeway Leeway 15° to starboard.
+       835 ship.leeway Leeway 63° to starboard.
+       895 ship.leeway Leeway 7° to starboard.
+       955 ship.leeway Leeway 4° to starboard.
+       975 ship.tacked Tacked; full and by on the larboard tack, heading ENE (63°).
+   took 980 s head 63 u 5.81 kn
+   after 15 min head 63 u 4.89 kn
+  > 3980 wear ship -> Order: wear ship.
+       1 helm.order Stand by to wear ship. Up helm; ease off the mizen sheet; the foresail and the mainsail and the mizen to be shifted with the wind aft.
+       7 ship.leeway Leeway 3° to starboard.
+       67 ship.leeway Leeway 3° to larboard.
+       127 ship.leeway Leeway 6° to larboard.
+       225 ship.leeway Leeway 7° to larboard.
+       436 ship.leeway Leeway 8° to larboard.
+       496 ship.leeway Leeway 9° to larboard.
+       556 ship.leeway Leeway 12° to larboard.
+       840 ship.leeway Leeway 60° to larboard.
+       900 ship.leeway Leeway 8° to larboard.
+       958 ship.wore Wore ship; full and by on the starboard tack, heading WNW (292°).
+       960 ship.leeway Leeway 4° to larboard.
+   took 960 s head 292 u 4.80 kn
+   after 15 min head 292 u 5.56 kn
+  > 6140 heave to -> REFUSED Order not carried out ('heave to'): She will not lie to under her lateens: there is no sail to bring her to; 'scud' runs her before the wind instead.
+  way, steering west: head 270 u 4.77 kn
+  > 1200 full and by -> Helm ordered: keep her full and by.
+  by the wind: head 254 u 7.88 kn
+  > 0 sweep her -> REFUSED Order not carried out ('sweep her'): She carries no sweeps.
+  > 0 sweep her -> REFUSED Order not carried out ('sweep her'): She carries no sweeps.
