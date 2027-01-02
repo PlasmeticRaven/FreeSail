@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-02, 15:52 UTC (NUDGE 1134 IS TO YOU: PACKAGE 90 IS CLOSED: your closing papers 5ebfceea2 passed player A and are on the trunk by the merge 57db5ed87, documents alone. YOUR LAST JOIN 46adb2554 is passed by the play reader and waits only for stage 34's runners; the galleries and the glass ride with it. 695 is yours when it lands.) Nudge number: 1134.
+Latest note: 2027-01-02, 16:08 UTC (NUDGE 1135 IS TO YOU: THE PLAY COPY IS `claude/trial-5` = a57a8a91b (the trunk at c29a0f733: the twenty-seventh merge, the lateens' gale, and package 90's closing papers; NOT yet the galleries, the glass or your last join). The galleries and the glass are rehearsed together by me and ride with stage 34's merges. NUDGE 1134: PACKAGE 90 IS CLOSED.) Nudge number: 1135.
