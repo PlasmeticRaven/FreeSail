@@ -50952,6 +50952,45 @@ and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13;
 It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
 one stay is held by `tests/test_rigging.py`.
 
+## Package 135, the frigate's trial, step 4: three pins moved by her rooms (2 January 2027)
+
+Her captain's rooms are drawn (`client/rooms.js`), so that there is something true behind two gun
+ports a side that were painted dark for want of it, and an eye has somewhere to be in the cabin.
+
+| The test | Old | New |
+|---|---|---|
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`) | 11 holes a side on her gun deck, four ports dark | 13 a side, none dark |
+| `test_the_page_is_told_where_the_player_stands` (`tests/test_deck_places.py`), gone below | none: she was not seen from the cabin | `{"place": "cabin"}`, aboard a ship whose file gives her rooms |
+| `without_the_drawing` (`tests/test_hull_frigate.py`) | leaves out `bulkheads_m` | leaves out `cabin_m` with it: both are drawn only |
+
+What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.
+
+## Package 135, the frigate's trial, step 4, part B: five pins moved (2 January 2027)
+
+Her gunroom, her galley and her sick berth are drawn (`client/below.js`), and what is under her
+forecastle is that room's own to draw. The first two lines are older: her stern windows were made
+larger by the owner's word (V-g92), and their pins were left behind by it until now.
+
+| The test | Old | New |
+|---|---|---|
+| `test_her_form_and_marks_are_the_notes` (`tests/test_hull_frigate.py`), the note's `lights_m` | `[[3.22, 4.01, 5, 2.6]]` | `[[3.14, 4.11, 5, 2.8]]`, as her file |
+| `test_the_stern_lights_stand_on_the_stern_above_the_upper_counter`, the lights' foot | the upper counter at the middle line, 3.22 m | the same line at its mean across her, two thirds of its round-up of 0.12 m lower, 3.14 m |
+| `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |
+| `test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing` (`tests/test_rooms.py`), aft from the gun deck with her bulkheads down | the middle of the picture brighter by 15 in the mean (it is 14 since the two lights meet with no line) | its brightest twentieth, her stern windows, brighter by 40 |
+
+## Package 135, the frigate's trial, step 4: a model's picture from her rooms (2 January 2027)
+
+The lead's nudge 1091 gives the words, and `ship_view` asked in one of her rooms is answered with a
+picture from there. One test asked it in her cabin and expected to be refused.
+
+| The test | Old | New |
+|---|---|---|
+| `test_the_tool_asks_the_picture_from_where_the_station_stands` (`tests/test_picture_gl.py`), gone below | in her cabin: "She is seen from the deck or the boat; ...", and no picture asked | in her cabin the picture is asked from there (`{"place": "cabin"}`); the refusal, to the letter, in her hold, which has nothing drawn |
+
+`tests/test_below.py` holds the refusal to the letter in every place below aboard a brig and a
+seventy-four, whose files give no rooms, and aboard her for the orbit, for her hold, and in a game
+that draws her from off her alone.
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 
@@ -51207,3 +51246,16 @@ at the pace a far ship had in a light air, which was too fast.
 
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## A model's picture, its time in the page: the owner's figure for the pilot's (2 January 2027)
+
+`tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`, by the lead's word (nudge
+1111), being other than its mover: **old 1.5 seconds, new 3 seconds.** The old was the pilot's
+proposal under V-g28. The owner's own (V-g87): "no longer than 10 seconds, and preferring less than
+5, less than 3 being ideal". What it protects, a picture from off her within the owner's ideal where
+the browser draws by software, is kept.
+
+It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runners (1.77, 2.37, 1.46).
+On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
+rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
+fault 689: no picture was drawn after it to the end of the game. It is opened again now.

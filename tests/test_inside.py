@@ -69,8 +69,10 @@ OPENED = """
   if (o === s) return {same: true};
   const dark = o.figures.filter(f => f.part === 'port' && f.cls === 'open' && !f.undrawn);
   const booms = o.figures.filter(f => f.cls === 'studdingsail_boom' && /lower/.test(f.id));
-  const cls = {}; o.inside.faces.forEach(f => cls[f.cls] = (cls[f.cls] || 0) + 1);
-  return {same: false, holes: o.holes.map(h => [h.sign, h.quad]), cls,
+  const cls = {}, fore = (o.spaces || []).filter(s => s.id === 'forecastle');
+  o.inside.faces.forEach(f => cls[f.cls] = (cls[f.cls] || 0) + 1);
+  return {same: false, holes: o.holes.filter(h => h.port).map(h => [h.sign, h.quad]), cls,
+    fore: fore.map(s => s.made().faces.filter(f => f.cls === 'deckhead').length),
     booms: booms.map(f => f.pts.map(p => p[1])),
     dark: dark.map(f => (f.pts[0][0] + f.pts[1][0]) / 2),
     open: s.figures.filter(f => f.part === 'port' && f.cls === 'open').length,
@@ -85,21 +87,24 @@ def _guns(data: dict, state: str) -> dict:
 
 @needs_node
 def test_each_open_port_with_something_true_behind_it_is_a_hole(tmp_path):
-    """Every port with a gun run out at it, on both sides and both levels, but the two aftermost of
-    her gun deck each side, which are the captain's rooms'."""
+    """Every port with a gun run out at it, on both sides and both levels; the two aftermost of her
+    gun deck each side too, since her captain's rooms are drawn behind them (`test_rooms.py`; old:
+    those four dark)."""
     got = _node(tmp_path, _guns(_sails_set(FRIGATE, True), "run_out"), OPENED)
-    wall = dict(load_spec(SHIPS / FRIGATE).hull.bulkheads_m)["upper"][0]
     assert got["order"] and got["open"] == len(got["holes"]) + len(got["dark"])
-    assert len(got["dark"]) == 4 and all(x < wall for x in got["dark"])
+    assert got["dark"] == []
     for sign in (1, -1):
         quads = [q for s, q in got["holes"] if s == sign]
         gun_deck = [q for q in quads if q[0][1] < 3.0]  # her sills: 2.2 to 2.5 m, and over 3.9
-        assert len(gun_deck) == 11 and len(quads) == got["open"] / 2 - 2 >= 16
+        assert len(gun_deck) == 13 and len(quads) == got["open"] / 2 >= 18
     assert got["cls"]["reveal"] == got["cls"]["frame"] == 4 * len(got["holes"])
     assert len(got["booms"]) == 2
     for inner, outer in got["booms"]:  # from her side outward, none of them within her
         assert abs(inner) > 4.0 and inner * outer > 0 and abs(outer) > 10.0
-    assert got["cls"]["wall"] == 1 and got["cls"]["beam"] > 30 and got["cls"]["deckhead"] > 10
+    # her quarterdeck's underside here (8 lengths), and her forecastle's in the room it is over
+    # (`client/below.js`; old: both here, 17)
+    assert got["cls"]["wall"] == 1 and got["cls"]["beam"] > 30 and got["cls"]["deckhead"] == 8
+    assert len(got["fore"]) == 1 and got["fore"][0] > 10
 
 
 @needs_node
@@ -138,7 +143,7 @@ CUT = r"""(a) => {
     return out;
   };
   const w = read(whole), c = read(o), again = ShipGL.meshOf(o, {}, c.m);
-  const quads = o.holes.reduce((t, h) => t + (h.quad[1][0] - h.quad[0][0])
+  const quads = o.holes.filter(h => h.sign).reduce((t, h) => t + (h.quad[1][0] - h.quad[0][0])
     * (h.quad[3][1] - h.quad[0][1]), 0);
   return {whole: w.area, cut: c.area, quads, was: w.within, within: c.within,
     kept: again.kept && again.hull === c.m.hull, anew: !ShipGL.meshOf(whole, {}, c.m).kept};
