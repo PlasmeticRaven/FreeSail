@@ -3456,7 +3456,7 @@ class Dealings:
         before they are put aboard; `loads`, the loads still to go (hands, persons), each
         carried by the same two stages as she is back, until none is left."""
         from freesail.orders.errors import OrderError
-        from freesail.world.boats import boats_she_has, gone_down, lost_boats, refuse_the_sea
+        from freesail.world.boats import gone_down, lost_boats, refuse_the_sea
         from freesail.world.movement import BOAT_BETWEEN_NM
 
         world = self.world
@@ -3466,7 +3466,11 @@ class Dealings:
         if boat is None:
             raise OrderError("She carries no boat: the ship's file lists none.")
         lost = lost_boats(world.ship).get(boat.id)
-        if lost and boats_she_has(world.ship):  # named, and lost, where she has others
+        if lost:
+            # A LOST BOAT IS SENT NOWHERE (carried fault 15's new road, player B's evening: a
+            # boat stove or swamped was refused the shore and taken for another ship, and
+            # came back "at the booms", whole, to be manned): the shore's own refusal; and one
+            # boat lost is that boat and no other (carried fault 682)
             head = f"{boat.name[:1].upper()}{boat.name[1:]}"
             raise OrderError(f"{head} is lost: {lost['words']}; a new one is the yard's.")
         if self.boat.away:

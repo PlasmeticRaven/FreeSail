@@ -624,11 +624,12 @@ def say_came_aboard(
 def _the_other(root: Any, here: Any) -> Any:
     """Aboard the receiving ship with no ship named: the one other ship of his within a boat's
     pull; refused in words where there is none, or more than one."""
+    from freesail.world.hulls import gone as _gone
     from freesail.world.movement import BOAT_BETWEEN_NM
 
     near = []
     for hull in (getattr(root, "hulls", None) or {}).values():
-        if hull is here or not _his_to_man(root, hull) or _is_boat(hull):
+        if hull is here or not _his_to_man(root, hull) or _is_boat(hull) or _gone(hull):
             continue
         metres = _between_m(here, hull)
         if metres is not None and metres / units.NAUTICAL_MILE <= BOAT_BETWEEN_NM:

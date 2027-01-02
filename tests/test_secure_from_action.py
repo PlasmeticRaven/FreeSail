@@ -265,3 +265,23 @@ def test_ordered_twice_the_second_is_told_that_the_hands_are_at_it():
     w.submit("secure from action")
     w.run(60)
     assert "the hands are at it already" in w.submit("secure from action").text
+
+
+def test_the_view_has_her_walls_down_and_up_when_her_log_says_so():
+    """The door's reader on her rooms: the log had the bulkheads down some ten minutes before the
+    view had them so; and once cleared they were never up again. The same second now."""
+    from freesail.world.stands import bulkheads_down
+
+    w = _frigate()
+    for order, says, down in (
+        ("clear for action", "The bulkheads are down", True),
+        ("secure from action", "The bulkheads are up", False),
+    ):
+        assert bulkheads_down(w.ship) is not down
+        began = w.clock.tick
+        assert w.submit(order).kind != "order.rejected"
+        while bulkheads_down(w.ship) is not down and w.clock.tick < began + 1500:
+            w.run(1)
+        said = [e.tick for e in w.log if e.tick >= began and e.text.startswith(says)]
+        assert said == [w.clock.tick] or said == [w.clock.tick - 1], (order, said, w.clock.tick)
+        w.run(1400)

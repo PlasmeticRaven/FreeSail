@@ -51258,7 +51258,7 @@ the next of those she has does her work: the largest the heavy work, the one her
 errands. A ship of one boat is as she was, to the letter. A boat AWAY still keeps the others aboard,
 and it is said so: one boat of hers is out at a time.
 
-**Eighteen tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
+**Nineteen tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
 boat is used by nobody, stands. Old: her others were used by nobody either.
 
 | Test | Old | New |
@@ -51276,6 +51276,7 @@ boat is used by nobody, stands. Old: her others were used by nobody either.
 | truths 7-615, 7-616, 7-624: nothing paid with no boat to go | the cutter's boat lost, her punt idle | both lost; with the punt left she goes for the goods |
 | `test_the_boat_is_one`, two: the long-boat is the one lost | the jolly boat not named in the words | "the long-boat lost: ...; the jolly boat at the booms" |
 | `test_director`: an order through the first hull | "lost already" with five of six left | with none left |
+| `test_whose_books` (package 151's, met at the join): a lost boat is not sent to another ship | one boat stove, and none of the six goes to her | every boat stove, one by one; and the one named of them refused each time |
 
 ## Carried fault 680: the counts of works, with the order that undoes clearing for action (2 January 2027)
 
