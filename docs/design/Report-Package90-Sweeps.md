@@ -329,7 +329,7 @@ I wrote above that all hands are called where the watch is too few. They are cal
 
 ## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
 
-**Not named yet: GitHub's check of it is running.** It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+**Not named yet: it waits for the trunk's next merge,** which is to be taken in, and that hash named (the lead's nudge 1070). It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
 
 **This is the line without the sailing fixes** (the lead's nudge 1069), on `claude/pkg-90-sweeps-alone`, above the trunk's twelfth merge (`1499aedb1`). Neither `ddc4675d6` nor `5effe8227` is in it or among its ancestors. They are not undone: they come by a join of their own. What that changes is under "Without the sailing fixes", below. The old line, `claude/pkg-90-sweeps`, is left as it is; its `38c4c5044` had the fixes in it, was green on GitHub and passed the lead's 27 long days.
 
@@ -364,7 +364,19 @@ I wrote above that all hands are called where the watch is too few. They are cal
 | Mine, the same last legs from two in the afternoon, 2.5 knots, twelve captains | a xebec ashore; a brig never let go; the rest 5 to 12 minutes | twelve let go, 4 to 5 minutes after the order |
 | Mine, from three in the afternoon, 1.5 knots, twelve captains | not run | twelve let go, 4 to 6 minutes |
 
-All of these are on the join with Falmouth's way in (`9e21b90df`), as the reader had it, and with the sailing fixes. That way in is not on the trunk yet. **Without that join two of my twelve still fail, on this hash as on the last:** a cutter strikes the Black Rock, and a brig is steered back out by the pilot and is not told to anchor in two hundred minutes. That is the way in itself, and with the join both are well.
+All of these are on the join with Falmouth's way in (`9e21b90df`), as the reader had it, and with the sailing fixes. That way in is not on the trunk yet. What this line does without it is next.
+
+**Twenty-four captains into Falmouth, on this line and on the trunk (`1499aedb1`).** The same ships from the same starts: brig, xebec and cutter, the wind from four quarters, 2.5 knots at two in the afternoon and 1.5 knots at three. Each has ten hours to be at anchor, and one that strikes lies there for a tide. It is a measure of my own; the suite has two such brigs, in `tests/test_sweeps.py`.
+
+| | Trunk | With the sweeps |
+|---|---|---|
+| At anchor, and never touched | 14 | 23 |
+| Struck, and got off | 2 | 0 |
+| Struck, and on the ground a tide later | 3 | 1 |
+| Afloat and not at anchor in ten hours | 5 | 0 |
+| Foundered | 0 | 0 |
+
+The one that strikes with the sweeps in is not one of the trunk's: the cutter, the wind west at 2.5 knots, on the Black Rock. On the trunk she goes clear of it under sail, and a xebec and a brig strike it. With the chart session's way in (`9e21b90df`) joined to this line and nothing else changed, she anchors, and so do the trunk's three that were left on the ground. So it is the old track over the rock (carried fault 566), and it is mended there.
 
 ### What I tried and did not keep
 
