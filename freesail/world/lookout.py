@@ -314,6 +314,10 @@ def lead_words(words: str) -> str:
     return words
 
 
+# What of a hoist is the book's and not the eye's: kept from whoever could not read it
+UNREAD = ("meaning", "numbers", "form")
+
+
 def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     """A log line's data as any client is sent it (fault 93; the lead's nudge 189): a lookout's
     line holds what its words say, as the lookout judged it, and no more. A sighting's line, a
@@ -323,7 +327,12 @@ def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     lookout's bearing is the point in its words, its relative bearing (`relative`) and the eye's
     distance (`estimate`, `estimate_m`). A sail's true bearing stays, as the readings keep it
     (package 37j): she is no mark. The record keeps the truth for the director and a
-    developer's tools, so no log's digest moves. Any other line is sent as it is."""
+    developer's tools, so no log's digest moves. A signal seen and not read is sent without its
+    meaning, its numbers and the form of its book (`UNREAD`), which the record has beside what was
+    shown (carried fault 588). Any other line is sent as it is."""
+    hoist = data.get("hoist")
+    if kind == "signal.seen" and isinstance(hoist, dict) and not data.get("read"):
+        return {**data, "hoist": {k: v for k, v in hoist.items() if k not in UNREAD}}
     if not kind.startswith("lookout.") or "seen_as" not in data:
         return data
     sent = {k: v for k, v in data.items() if k != "distance_m"}
@@ -784,6 +793,8 @@ class Lookout:
                 getattr(self, "_colours_nation", {}).pop(fid, None)
                 getattr(self, "_glass_said", {}).pop(fid, None)
                 getattr(self, "_ready_said", {}).pop(fid, None)
+                lost = self.__dict__.setdefault("_sail_lost", {})
+                lost.setdefault(fid, []).append(int(world.clock.tick))
                 out.append(
                     (
                         Severity.ROUTINE,
@@ -819,10 +830,14 @@ class Lookout:
     def sighting(self, vessel_id: str, tick: int) -> int | None:
         """The tick this lookout raised a sail in the sighting that holds `tick` (the last
         raising at or before it), or None where she was never raised by then: what the door's
-        key of her is made from (`api.sail_keys`)."""
-        ticks = (self.__dict__.get("_sail_raised") or {}).get(f"sail:{vessel_id}") or ()
-        held = [t for t in ticks if t <= tick]
-        return held[-1] if held else None
+        key of her is made from (`api.sail_keys`). After she was lost it is the tick of that:
+        what is seen of her then, a light by night, is not known for that sail (carried fault
+        588)."""
+        fid = f"sail:{vessel_id}"
+        ticks = (self.__dict__.get("_sail_raised") or {}).get(fid) or ()
+        lost = (self.__dict__.get("_sail_lost") or {}).get(fid) or ()
+        held = [t for t in ticks if t <= tick] + [t for t in lost if t < tick]
+        return max(held) if held else None
 
     def _identify(self, world: Any, seen: dict[str, str]) -> None:
         """The deck learns a sail's name, and the lookout keeps it while she is in sight:

@@ -16340,14 +16340,15 @@ def test_truth_7_330_the_cutter_becalmed_is_towed_at_about_a_knot_by_her_boat_an
     tow-line (measured 1.15 to 1.19 kn through the water under four oars, F_0 50 N an oar),
     falling as the men tire (1.0 kn at two hours, 0.83 at four), her head brought round
     first (to the bearing within ten minutes, the helmsman following the boat); `the boat
-    alongside` ends it; refused in a sea the boat cannot work in, at anchor and aground."""
+    alongside` ends it; refused in a sea the boat cannot work in and at anchor. Aground too until
+    carried fault 630 (the owner's wish): there she has hold of her for when she lifts."""
     from tests.test_tow import (
         test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first,
-        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground,
+        test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground,
     )
 
     test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_round_first()
-    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground()
+    test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground()
 
 
 def test_truth_7_331_lay_out_a_kedge_runs_to_its_end_with_the_boat_said_away_and_no_denial():
@@ -25807,3 +25808,74 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def test_truth_7_1192_a_far_ship_in_a_light_air_sails_as_the_same_ship_sailed_near():
+    """Carried fault 578 (truth 7-1192; the owner, 1 January 2027: "clearly we don't want ships to
+    sail at high speed in low wind erroneously"): **in two and in four knots of wind, on the beam
+    and right aft, a far ship makes what the same ship makes sailed near, to a fifth of a knot.**
+    Near, she is steered and trimmed for forty minutes under plain sail, all the physics on her.
+    Before, a far ship in any wind under eight knots made what she makes in eight: the brig 4.47
+    knots on the beam in two, where she makes 1.06."""
+    from freesail.world.ships import polar_of
+
+    for stem in ("brig", "cutter"):
+        path = f"data/ships/{stem}.yaml"
+        for wind, off in ((2.0, 90), (4.0, 90), (4.0, 180)):
+            far = polar_of(path).speed_kn(off, wind)
+            sc = Scenario(
+                wind_from_deg=0.0,
+                wind_speed_kn=wind,
+                gustiness=0.0,
+                variability=0.0,
+                ship_heading_deg=float(360 - off),
+                ship_speed_kn=far,
+                start_time=datetime(1805, 6, 1, 10, 0),
+            )
+            world = make_world(7, path, sc)
+            for order in ("call all hands", "set plain sail", f"steer {360 - off:03d}"):
+                world.submit(order)
+            for _ in range(20):
+                world.run(120)
+                world.submit("trim sails")
+            near = units.ms_to_knots(world.ship.dyn.u)
+            assert abs(far - near) < 0.2, (stem, wind, off, far, near)
+
+
+def test_truth_7_1193_in_a_flat_calm_no_far_ship_goes_anywhere():
+    """Carried fault 578 (truth 7-1193; the lead's card for the sweeps, nudge 888: "a far ship with
+    no sweeps and no wind does not make a knot"): **in the least air the game has, half a knot, no
+    ship's file gives a far ship half a knot of way on any point of sailing, and a far brig bound
+    somewhere is within half a mile of where she was after an hour.** Before, she ran 4.45 miles of
+    it with the air on her beam."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ships import polar_of
+
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        if path.stem.startswith("boat-"):
+            continue
+        polar = polar_of(str(path))
+        assert max(polar.speed_kn(a, 0.0) for a in polar.angles_deg) < 0.5, path.stem
+    spec = {
+        "id": "far",
+        "description": "merchant brig",
+        "name": "Far",
+        "nation": "britain",
+        "position": {"lat_deg": 42.0, "lon_deg": 5.5},
+        "goal": "bound for 43 00 N 5 30 E",
+    }
+    sc = Scenario(
+        position={"lat_deg": 42.0, "lon_deg": 5.0},
+        latitude_deg=42.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=0.0,
+        gustiness=0.0,
+        variability=0.0,
+        ships=[spec],
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    (far,) = [v for v in world.vessels.vessels if v.id == "far"]
+    before = far.position
+    world.run(3600)
+    ran = bearing_and_distance(before, far.position)[1] / units.NAUTICAL_MILE
+    assert far.detail == "far" and ran < 0.5, (far.detail, ran)

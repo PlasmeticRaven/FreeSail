@@ -246,7 +246,9 @@ def _signals(world: Any, _: str | None) -> dict[str, Any] | None:
         "words": "; ".join(bits) if bits else "none",
         "flying": [h.to_dict() for h in flying],
         "read": [
-            {"tick": e["tick"], "by": e["by"], "kind": e["kind"], "meaning": e["meaning"]}
+            {"tick": e["tick"], "by": e["by"], "kind": e["kind"]}
+            # what a signal not read means is the record's, and not the deck's (588)
+            | ({"meaning": e["meaning"]} if e["kind"] != "signal.seen" else {})
             for e in recent
         ],
     }
