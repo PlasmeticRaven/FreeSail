@@ -5,8 +5,11 @@ docs/design/Brief-Package135-Razee.md, docs/design/Show-Package135-Razee.md).
   same, figure for figure, as a kept sum of it; her decks, which the casualties read for what is
   covered, say what they said; no gun's deck stands elsewhere.
 - **Her own sheets' figures** (ZAZ2371, ZAZ2373 to ZAZ2375): her lower deck under her gun deck and
-  with no port; her channels between her two rows of ports, with the deadeyes the side view shows;
+  with no port; her channels between her two rows of ports, each deadeye where the side view has it;
   her wall on the quarterdeck and none on the gun deck; what stands under her forecastle.
+- **Her gunroom** has neither bins nor tiller, twelve cabins each by its owner's name, and a person
+  walks into every one of them; **her sick berth's** cots hang abaft the gun in it, clear of its way
+  in. A file that gives what could not be is refused in words.
 """
 
 from __future__ import annotations
@@ -17,12 +20,14 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
-from test_ship_gl_depth import SHIPS
+from test_inside import _guns
+from test_rigging import _node, needs_node
+from test_ship_gl_depth import SHIPS, _sails_set
 
 from freesail.combat.places import covered_decks
-from freesail.ship.loader import load_spec
+from freesail.ship.loader import load_spec, ship_from_dict
 from freesail.ship.profile import deck_at, interp
-from freesail.ship.schema import DRAWN_WITHIN
+from freesail.ship.schema import DRAWN_WITHIN, ShipFileError
 
 RAZEE = "razee-44.yaml"
 # of her file before package 135, by `_sailed_and_fought`
@@ -138,3 +143,87 @@ def test_what_stands_under_her_forecastle_is_in_its_order_and_within_her(spec):
     gun = dict(profile.ports_m)["upper"][11][0]
     assert gun + 0.7 < room["sick_berth"][0]
     assert room["bitts_fore"][2] < room["sick_berth"][2]
+
+
+GANGS = """
+  const s = P.buildSkeleton(d.graph, d.snap), r = R.rigged(d.graph, d.snap, s, false), out = {};
+  r.standing.gangs.filter(g => g.side > 0 && !g.aloft).forEach(g =>
+    out[g.mast] = g.lines.filter(l => l[2]).map(l => l[0][0]));
+  const chains = r.standing.ropes.filter(q => q.cls === 'iron' && /^mizzen/.test(q.what || ''));
+  return {out, low: Math.min(...chains.map(q => Math.min(q.a[2], q.b[2])))};
+"""
+
+
+@needs_node
+def test_each_deadeye_is_drawn_where_her_sheet_has_it(spec, tmp_path):
+    got = _node(tmp_path, _sails_set(RAZEE, True), GANGS)
+    for s in spec.spars:
+        if s.channel is not None:
+            at = s.channel.at_m[s.channel.backstays :]  # her shrouds', fore of the backstays'
+            drawn = sorted(got["out"][s.id.split(".")[0]])
+            assert drawn == pytest.approx(list(at), abs=0.01), s.id
+    # her mizen's chains end on the channel wale under it, over her gun ports and not across them
+    sizes, ports = dict(spec.hull.profile.port_size_m), dict(spec.hull.profile.ports_m)
+    assert got["low"] > max(sill for _x, sill, _hb in ports["upper"][:3]) + sizes["upper"][1]
+
+
+WITHIN = """
+  const I = require(d.inside), o = I.opened(d.graph, P.buildSkeleton(d.graph, d.snap)), by = {};
+  o.spaces.forEach(s => by[s.id] = s);
+  const G = by.gunroom, F = by.forecastle, H = d.graph.hull.gunroom_m, names = [];
+  // from amidships a step at a time to each cabin's door, and in at it
+  const start = G.start('gunroom').at;
+  [-1, 1].forEach(sign => [H.cabins_aft, H.cabins_fore].forEach(run => {
+    const long = (run[1] - run[0]) / run[4];
+    for (let i = 0; i < run[4]; i++) {
+      const x = run[0] + long * i;
+      const inner = t => run[2] + (run[3] - run[2]) * (t - run[0]) / (run[1] - run[0]);
+      let best = null;
+      for (let t = x + 0.1; t < x + long - 0.1; t += 0.05) {
+        let p = [t, sign * (inner(t) - 0.5), 0];
+        for (let n = 0; n < 24; n++) p = G.walk(p, 0, sign * 0.05);
+        if (!best || Math.abs(p[1]) > Math.abs(best[1])) best = p;
+      }
+      names.push([G.named(best), Math.abs(best[1]) > inner(best[0]) + 0.2]);
+    }
+  }));
+  const f = F.made(), what = {};
+  G.made().faces.concat(f.faces).forEach(q => what[q.what] = (what[q.what] || 0) + 1);
+  const sick = F.start('sick berth').at;
+  return {start, names, what, sick, named: F.named(sick)};
+"""
+
+
+@needs_node
+def test_a_person_walks_into_each_of_her_twelve_cabins_by_its_owners_name(spec, tmp_path):
+    got = _node(tmp_path, _guns(_sails_set(RAZEE, True), "run_out"), WITHIN)
+    room = dict(spec.hull.gunroom_m)
+    assert "bins" not in room and "tiller" not in room
+    assert got["names"] == [
+        [f"in {whose} cabin", True] for side in room["berths"] for whose in side
+    ]
+    assert not {"a bread bin", "the tiller", "the tiller's sweep"} & set(got["what"])
+    assert got["named"] == "in her sick berth"
+
+
+@pytest.mark.parametrize(
+    "change, words",
+    [
+        (lambda d: d["hull"]["gunroom_m"]["berths"]["larboard"].pop(), "whose each cabin is"),
+        (lambda d: d["hull"]["gunroom_m"].pop("pantry"), "the hull's gunroom_m is .* give each of"),
+        (lambda d: d["spars"][0]["channel"]["at_m"].pop(), "give each of its 12, aft to forward"),
+        (lambda d: d["spars"][0]["channel"]["at_m"].reverse(), "give each of its 12"),
+        (lambda d: d["spars"][0]["channel"].update(at_m=4.0), "give each deadeye's x"),
+    ],
+)
+def test_what_could_not_be_is_refused_in_words(change, words):
+    doc = yaml.safe_load((SHIPS / RAZEE).read_text("utf-8"))
+    change(doc)
+    with pytest.raises(ShipFileError, match=words):
+        ship_from_dict(doc, source="a test's")
+
+
+def test_a_channel_with_no_places_of_its_own_is_saved_as_before_it(spec):
+    frigate = load_spec(SHIPS / "frigate-36.yaml")
+    assert all("at_m" not in s.channel.__getstate__() for s in frigate.spars if s.channel)
+    assert all("at_m" in s.channel.__getstate__() for s in spec.spars if s.channel)

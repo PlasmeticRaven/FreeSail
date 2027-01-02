@@ -1335,11 +1335,28 @@ RAZEE_LOWER_DECK_K_FT = [
 # mizen's as far as that port (judgement, as the frigate-36's mizen's). The deadeyes' breadth is
 # Steel's table's for a 64 (1794 vol. II): 16 in on the main shrouds (the fore's taken the same,
 # judgement), 10 on the mizen's.
+#
+# `at_ft`, each deadeye's place as the sheet draws it, from aft, to a third of a foot: bunched, so
+# that the chains go down clear of the gun deck's ports and the shrouds up clear of those over them.
+# The mizen's two backstays alone stand where there is room for them (the sheet's at 4.5 and 5.8).
 RAZEE_CHANNELS = {
-    "fore": {"ends_ft": (115.3, 144.1), "above_m": -0.17, "backstays": 2, "deadeye_in": 16},
-    "main": {"ends_ft": (39.4, 71.8), "above_m": -0.21, "backstays": 3, "deadeye_in": 16},
-    "mizzen": {"ends_ft": (8.6, 25.6), "above_m": 1.44, "backstays": 2, "deadeye_in": 10},
-}
+    "fore": {
+        "ends_ft": (115.3, 144.1), "above_m": -0.17, "backstays": 2, "deadeye_in": 16,
+        "at_ft": (
+            117.1, 118.5, 120.1, 122.1, 126.9, 128.9, 130.8, 132.8, 137.4, 139.1, 140.8, 142.6,
+        ),
+    },
+    "main": {
+        "ends_ft": (39.4, 71.8), "above_m": -0.21, "backstays": 3, "deadeye_in": 16,
+        "at_ft": (
+            40.1, 41.6, 44.0, 49.4, 51.0, 52.6, 54.1, 59.4, 61.2, 62.9, 64.5, 68.7, 70.3,
+        ),
+    },
+    "mizzen": {
+        "ends_ft": (8.6, 25.6), "above_m": 1.44, "backstays": 2, "deadeye_in": 10,
+        "at_ft": (9.2, 10.5, 11.9, 13.5, 15.1, 19.0, 20.7, 22.4, 24.0),
+    },
+}  # fmt: skip
 
 # Her walls: on her quarterdeck one before the captain's rooms, under her roundhouse's breast (23.3
 # ft, ZAZ2375), kept 5 cm within it so that the deck over stands on it; on her gun deck none at all,
@@ -1379,22 +1396,22 @@ RAZEE_GUNROOM = {
     "cabins_aft": [-19.21, -15.38, 1.53, 2.38, 2],
     "cabins_fore": [-15.38, -7.73, 2.8, 3.82, 4],
     "hatch": [-12.29, -11.11, 0.78],  # "Ladder Way": through both decks (ZAZ2374, ZAZ2371)
+    "fore_hatch": [-10.73, -9.48, 0.78],  # the fish room's, flat in the deck before it
     "pantry": [-9.32, 1.06],
-}
-# Whose each cabin is, from aft forward (ZAZ2373, which names them all).
-RAZEE_BERTHS = {
-    "larboard": [
-        "the purser's", "her third lieutenant's", "the master's", "her lieutenant of marines'",
-        "the captain's clerk's", "the boatswain's",
-    ],
-    "starboard": [
-        "the surgeon's", "her first lieutenant's", "her second lieutenant's",
-        "her captain of marines'", "the gunner's", "the carpenter's",
-    ],
+    # whose each cabin is, from aft (ZAZ2373, which names them all)
+    "berths": {
+        "larboard": [
+            "the purser's", "her third lieutenant's", "the master's",
+            "her lieutenant of marines'", "the captain's clerk's", "the boatswain's",
+        ],
+        "starboard": [
+            "the surgeon's", "her first lieutenant's", "her second lieutenant's",
+            "her captain of marines'", "the gunner's", "the carpenter's",
+        ],
+    },
 }  # fmt: skip
-# The hatch to the fish room, flat in the deck before the ladderway; and the step her mizen stands
-# in on this deck, its ends, its half breadth and its height (ZAZ2373 and ZAZ2371 alike).
-RAZEE_FISH_ROOM_HATCH = [-10.73, -9.48, 0.78]
+# The step her mizen stands in on this deck: its ends, its half breadth and its height (ZAZ2373 and
+# ZAZ2371 alike, each measured by itself). The view draws the frigate's, 1.6 m long for her 2.3.
 RAZEE_MIZEN_STEP = [-17.59, -15.34, 0.26, 0.35]
 RAZEE_GUNROOM_NOTE = (
     "Her gunroom on the lower deck, which its sheet calls the mess room: six cabins a side, the "
@@ -1421,10 +1438,9 @@ RAZEE_GALLEY_NOTE = (
     "sick berth's screens, on no sheet of hers, where there is room for them by the fire "
     "(judgement). Drawn only."
 )
-# The rooms her file does not say yet: today's schema has a cabin on the upper deck alone, with the
-# rudder's head in it, and a gunroom with bins and a tiller. Package 135's groundwork makes them any
-# ship's; when it is in, this is empty.
-RAZEE_ROOMS_WAITING = ("cabin_m", "gunroom_m")
+# The rooms her file does not say yet: the schema has a cabin on the upper deck alone, with the
+# rudder's head in it. Package 135's groundwork makes it any deck's; when it is in, this is empty.
+RAZEE_ROOMS_WAITING = ("cabin_m",)
 
 
 def razeed(p64):
@@ -2428,7 +2444,8 @@ def write(out_dir, p):
                 topmast_shroud_in=bs_size,
                 backstay_in=bs_size,
                 deadeye_in=ch["deadeye_in"],
-                words="Her channel, its height and its backstays' deadeyes off ZAZ2371, the "
+                at_m=[round(x_m(x), 2) for x in ch["at_ft"]],
+                words="Her channel, its height and its deadeyes' places off ZAZ2371, the "
                 "backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's "
                 "for a 64 (1794 vol. II); drawn only.",
             )

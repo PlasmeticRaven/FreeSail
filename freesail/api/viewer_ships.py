@@ -490,7 +490,7 @@ DRAWN: dict[str, Any] = {
             + ("rigged_out",)
         ),
         "top": dict.fromkeys(("height_m", "breadth_m", "length_m")),
-        "channel": dict.fromkeys(CHANNEL_KEYS),
+        "channel": dict.fromkeys((*CHANNEL_KEYS, "at_m")),
     },
     "sails": dict.fromkeys(
         ("id", "class", "roles", "area_m2", "x_m", "centre_height_m", "reef_bands", "reef_factor")
