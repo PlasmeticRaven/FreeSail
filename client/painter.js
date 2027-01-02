@@ -515,7 +515,7 @@
       turn = Math.atan2(y, x);
       rise = Math.atan2(t.high_m / 2 - at[2], Math.max(Math.hypot(x, y), 1));
     }
-    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0, cloth: 0, fov: out ? 0 : U.rad(ROOM_FOV_DEG), room: room };
+    return { at: at, turn: turn, rise: rise, glass: aim.glass || 0, cloth: 0, pane: out, fov: out ? 0 : U.rad(ROOM_FOV_DEG), room: room };
   }
   var RAIL_IN_M = 0.6; // an eye at her rail stands this far within her side (judgement)
 
