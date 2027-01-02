@@ -124,3 +124,40 @@ def test_piped_down_with_the_fire_held_already_it_is_said_as_it_was():
     w, _foe, _sloop, _battery = _in_action("cease firing")
     told = w.submit("pipe down")
     assert "piped down from quarters; the guns as they stand until secured." in told.text
+
+
+HELD = "The guns are held at your order: 'fire as they bear' to open."
+
+
+def _rounds(w) -> int:
+    return len([e for e in w.log if e.kind.startswith("guns.fired")])
+
+
+def test_sent_to_quarters_again_he_is_told_that_the_guns_are_held():
+    """The play reader's must on ec7376a53, and its scene: two minutes into a fight the hands piped
+    down, two minutes later the drum, and then ten minutes with the mark kept, the guns silent and
+    not a word of why. The drum says it now, as it does after `cease firing`, and the word opens
+    the fire."""
+    w, foe, _sloop, battery = _in_action()
+    w.run(120)
+    w.submit("pipe down")
+    w.run(120)
+    beat = w.submit("beat to quarters")
+    assert beat.text.startswith("Beat to quarters!") and beat.text.endswith(HELD)
+    fired = _rounds(w)
+    w.run(600)
+    assert _rounds(w) == fired and battery.target == foe.id
+    assert "held" not in w.submit("fire as they bear").text
+    assert battery.mode is FireMode.AS_THEY_BEAR and not battery.held_by_order
+
+
+def test_piped_down_with_no_fire_to_hold_the_drum_says_what_it_said():
+    """Never engaged, or her guns secured before the hands went down: nothing was held."""
+    w, _foe, _sloop, _battery = _in_action("secure the guns")
+    for _ in range(20):
+        w.run(60)
+        if not w.ship.extra["quarters"].at_quarters:
+            break
+    assert not any(g.cast_loose for g in w.ship.guns.values())
+    w.submit("pipe down")
+    assert HELD not in w.submit("beat to quarters").text
