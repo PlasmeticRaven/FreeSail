@@ -22532,3 +22532,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE CHART SESSION (06:51 UTC): the sixteenth merge is in the join of the three (77456f6cb, not named); its whole run began at 06:48; it names when the six Linux shards are read. Your 24 starts off Lisbon are wanted on it then.**
 - **GITHUB's run 53260226668 on the sixteenth merge, read at 07:12 UTC: all six jobs still running. STAGE 30: no runner back yet.**
 - Next free fault: 686. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1105 (2 January 2027, 07:14 UTC): PACKAGE 152's NEW TIP (858592ef5) NAMED AND WITH BOTH READERS; PACKAGE 154's BUNDLE: THE SIX PINS PASS, THE VIEW's READER HAS TWO MUSTS
+
+- **Package 152 named its new tip at 07:07 UTC: 858592ef5e459f2c1b8dc1d30cb3bf11f8321f5f: the join unchanged, 667, its successor 1dfac0a74, then 414 and 672 re-stacked with the same patch ids as the commits already read (checked by me). To the officer's reader and the door's reader on the successor's delta (six files; `core/replay.py` 26 lines). It joins the trunk, stage 30's tree, package 154's successor and 669's hash with no conflict by git.**
+- **Package 154's bundle 888a5e5e9: the chart's reader PASSES all six moved pins by name (VERDICT-52: 27 lines differ and nothing else; each new line true by its own sum of the chart's heights). The view's reader: NOT YET, two musts (VERDICT-77): the reading `the enemy` tells of a ship unseen; `take possession` of a ship nobody has in sight is answered by her name and state, and with no name, in a fog, IS OBEYED on a ship that struck unseen. Its builder has both. Player B's verdict by play is to come.**
+- Next free fault: 686. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
