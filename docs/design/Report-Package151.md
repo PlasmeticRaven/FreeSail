@@ -606,3 +606,20 @@ handed the stations of the save's first block back to the game by the hull the d
 followed, which was his boat: his ship's stations stayed driven by the replay for good, and no
 door could take one. The first block is the game's first ship's, whichever hull is followed
 (`core/replay.py`, one line).
+
+**Carried fault 668 (2 January 2027): a captain whose ship has left the sea commands none.**
+Player B's play: his second ship lost, he boarded his first, left to Mr Pearce. Her deck said
+"You are a visitor aboard the Amazon"; `take command of her` said "You command the Amazon
+already"; and the director's `command:` giving her to him changed nothing. The cause:
+`World.players` falls back on the game's first hull when the hull he took up is in the world no
+longer, and `command.take_up` read that for his command. Now `take_up` asks first whether the
+ship he took up is gone (`command._commands_none`): then he commands none, nothing of an old
+ship is settled, and the two rules that stood before answer him. Not given her: "The Amazon is
+not yours to take up again by your own word." Given her by an order: "Captain Bowen takes
+command of the Amazon." (the line names no ship left, there being none), her deck his, and a
+second taking answered "already", rightly. Scenes: `tests/test_command_after_a_ship_lost.py`
+(two; the fault put back fails both). Not tested: a replay of it (her end in the scene is by
+the test's hand). Left as found, and said: the visitor's refusal still ends "To your own ship
+you may hail, make a signal or send a letter" to a man who has no ship, and his boat is still
+named "the Fly's jolly boat"; `World.players` itself still answers the first hull for a man who
+commands none, and every other reader of it was left alone.
