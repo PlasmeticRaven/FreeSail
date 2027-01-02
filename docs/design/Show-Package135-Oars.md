@@ -1,9 +1,5 @@
 # The oars and the sweeps that move: for the owner's eye (package 135)
 
-> **NOT FINISHED YET.** GitHub's Linux run on this work is still going, and so are the last of the local
-> tests. This page is pushed early only so that it is not lost. When they have passed, this note is taken
-> out, and that push is the one that says the work is done.
-
 *2 January 2027. Branch `claude/pkg-135-oars`, from the trunk. Your words: "do the sweeps move at all? If
 not, they should be animated for ships and boats eventually" (V-g101). Nothing is merged and no hash is
 named. Four taste calls are yours, in part 2.*
@@ -11,6 +7,10 @@ named. Four taste calls are yours, in part 2.*
 **They move now.** A boat's oars and a ship's own sweeps are pulled by one stroke: catch, pull, feather,
 return. It runs on the game's clock. You see it on your own ship, in your boat and on every ship near
 enough for her sweeps to be counted. Nothing that moves a ship or a boat was touched.
+
+**GitHub's Linux run on this is red, and it needs a word from you or the ships session.** Every test passed.
+What failed is the step after them, your ten-second limit for a model's picture: the first picture from a
+ship's deck took 10.46 s. It is not this work that made it slow (part 5). I did not run it again.
 
 ## 1. Pictures
 
@@ -114,8 +114,23 @@ By software, with no card, the trunk and this turn about, twice each:
 So a frame costs the same. The first picture on a fresh page took some 0.3 s longer for the brig, and up
 to 0.1 s for the boat.
 
+**The limit that GitHub's run broke.** It times five pictures from the frigate's deck, a brig in sight and no
+sweeps out. Only the first is near ten seconds: for it the painter starts its browser.
+
+| The first picture from the deck | |
+|---|---|
+| GitHub, this branch | **10.46 s**, over the limit |
+| GitHub, `claude/ships-rooms-glass` the same day, with none of this work in it | **10.24 s**, over the limit |
+| Here, the trunk, three times | 6.22, 5.48 and 5.98 s |
+| Here, this branch, turn about with it | 5.45, 4.84 and 5.36 s |
+
+So the first picture was at the limit on GitHub's machines before this came, and other branches will fail it
+too, now and then. The four pictures after it took 3.5 to 6.1 s there.
+
 ## 6. What is left, or wrong
 
+- **GitHub's run is red** on the time of a model's first picture, as above. Whether that stands in the way of a
+  merge, and whether the first picture is to be made quicker, is not mine to say.
 - **No men are drawn,** at the sweeps or in the boat. The brief has the men in a boat going with their oars,
   but the view draws no man in a boat today, so there was nobody to move.
 - **With the clock very fast the stroke is a flicker.** At 60 times, a sweep makes 16 strokes a second.
