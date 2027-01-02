@@ -36,9 +36,9 @@
  * HOUSED_ABOVE_CAP_M, STEP_HOIST). The frame stays the ship file's rig at its hoists.
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.Projection = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./oars.js"));
+  else root.Projection = factory(root.Oars);
+})(typeof self !== "undefined" ? self : this, function (Oars) {
   "use strict";
 
   // Drawing constants: judgements that stand in for data the files do not carry.
@@ -233,7 +233,6 @@
 
   // -- vectors ----------------------------------------------------------------
 
-  var OAR_OUTBOARD_M = 2.6; // an oar's reach outboard of the gunwale, a 12 to 16 ft oar (judgement)
   function v(x, y, z) {
     return [x, y, z];
   }
@@ -2756,23 +2755,11 @@
       }
     });
 
-    // Package 82: a boat's oars, drawn from her thwarts while they are out (the snapshot's
-    // `oars` block): one line an oar, the loom inboard of the gunwale, the blade in the water
-    // under the stroke and lifted along the side lying on the oars; laid in, none is drawn.
-    var oars = snapshot && snapshot.oars;
-    if (oars && oars.out && oars.number > 0) {
-      var pulling = oars.manned > 0 && oars.stroke > 0;
-      for (var oi = 0; oi < oars.number; oi++) {
-        var oarSide = oi % 2 === 0 ? 1 : -1;
-        var ox = oarAt(hull, oi, oars.number);
-        var hb = profile ? drawnSideAt(hull)(ox, deck) : beam / 2;
-        var loom = v(ox, oarSide * (hb - 0.25), deck + 0.05);
-        var blade = pulling
-          ? v(ox - 0.6, oarSide * (hb + OAR_OUTBOARD_M), -0.25)
-          : v(ox, oarSide * (hb + OAR_OUTBOARD_M), deck + 0.15);
-        figures.push({ kind: "spar", id: "oar." + (oi + 1), cls: "oar", state: pulling ? "pulling" : "lying_on", side: oarSide > 0 ? "starboard" : "larboard", pts: [loom, blade], busy: false });
-      }
-    }
+    // Package 82: a boat's oars, drawn from her thwarts while they are out (the snapshot's `oars`), and
+    // from package 135 a ship's own sweeps (`sweeps`), by one stroke (client/oars.js); laid in, none is
+    // drawn. Here at the snapshot's own moment, on the flat water
+    var oars = oarPoses(graph, snapshot, (snapshot && snapshot.tick) || 0);
+    if (oars.length) figures.push.apply(figures, Oars.figuresOf(oars, snapshot));
     // package 81: the guns, the ports, the shot holes and the flags (Design-ViewerAction.md);
     // `options.outs` moves a gun's muzzle while it recoils or runs out between snapshots
     figures.push.apply(figures, actionFigures(graph, snapshot, hull, spars, options && options.outs, stayFoot));
@@ -2780,7 +2767,7 @@
     // tow (the boat's viewer list, Design-Package90-Boat.md §2.5, item 3)
     var tow = towedBoatFigures(graph, snapshot, hull);
     figures.push.apply(figures, tow.figures);
-    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame);
+    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame, oars.length ? Oars.reachOf(oars) : []);
     return { figures: figures, hull: hull, spars: spars, stays: stayFoot, frame: frame };
   }
 
@@ -2926,6 +2913,38 @@
   function oarAt(hull, i, n) {
     var pairs = Math.ceil(n / 2), span = (hull.length_waterline_m || 8) * 0.55;
     return pairs > 1 ? span * (0.5 - Math.floor(i / 2) / (pairs - 1)) : 0;
+  }
+
+  var OAR_PLACES = typeof WeakMap === "function" ? new WeakMap() : null; // where they are shipped, once a hull
+
+  /** Her oars or her sweeps as they are at the game's clock `t` in `water` (`Oars.posesOf`), from where
+   *  her hull has them shipped: a boat's at her gunwale by her thwarts, a ship's through small ports
+   *  between her guns; [] with none out. */
+  function oarPoses(graph, snapshot, t, water, ahead) {
+    var hull = graph.hull, profile = drawnProfile(hull);
+    if (!Oars || !Oars.served(snapshot)) return [];
+    var kept = (OAR_PLACES && OAR_PLACES.get(hull)) || {};
+    if (OAR_PLACES) OAR_PLACES.set(hull, kept);
+    return Oars.posesOf({
+      placesOf: function (kind, number) {
+        var key = kind + number, deck = hull.deck_height_m || 1.5, hb = (hull.beam_m || 8) / 2, decks = (profile && profile.decks_m) || {};
+        return kept[key] || (kept[key] = Oars.placesOf({
+          length: hull.length_waterline_m || 8,
+          side: profile ? drawnSideAt(hull) : function () { return hb; },
+          rail: profile ? drawnRailAt(hull) : function () { return { z: deck, hb: hb }; },
+          deck: function (x) { return decks.upper ? lineAt(decks.upper, x) : deck; },
+          ports: ((profile && (profile.ports_m || {}).upper) || []).map(function (p) { return p[0]; }),
+          portWide: ((profile && (profile.port_size_m || {}).upper) || [0])[0],
+          oarAt: function (i, n) { return oarAt(hull, i, n); },
+        }, kind, number));
+      },
+    }, snapshot, t, water, ahead);
+  }
+
+  /** The same for the WebGL view (`Oars.drawnOf`), or null with none out. */
+  function oarsDrawn(graph, snapshot, t, water, ahead) {
+    var poses = oarPoses(graph, snapshot, t, water, ahead);
+    return poses.length ? Oars.drawnOf(poses, snapshot, water, drawnProfile(graph.hull) ? drawnSideAt(graph.hull) : null) : null;
   }
 
   /** An open boat's inside over her boards: her thwarts and her stern sheets, each a plank from
@@ -6583,6 +6602,8 @@
     sheetDirection: sheetDirection,
     windVector: windVector,
     hullFigures: hullFigures,
+    oarPoses: oarPoses,
+    oarsDrawn: oarsDrawn,
     profileHull: profileHull,
     profileHullFigures: profileHullFigures,
     formHull: formHull,

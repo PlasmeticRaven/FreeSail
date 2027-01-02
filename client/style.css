@@ -24,6 +24,7 @@
   --under: #58686d;
   --under-line: #4b5a5f;
   --spar: #3b3128;
+  --oar: #b08a56;
   --spar-wrecked: #8c7f72;
   --canvas: #ece5d3;
   --canvas-edge: #6b6357;
@@ -333,6 +334,12 @@ main {
 .ship-view .spar.yard, .ship-view .spar.lug_yard, .ship-view .spar.lateen_yard { stroke-width: 1.9px; }
 .ship-view .spar.gaff, .ship-view .spar.boom, .ship-view .spar.sprit { stroke-width: 1.7px; }
 .ship-view .spar.studdingsail_boom { stroke-width: 1px; }
+/* package 135: an oar and a sweep (client/oars.js), plain ash: a line and a broader one for its blade in
+   the plain view, and in the WebGL view a thing of its own size */
+.ship-view .spar.oar, .ship-view .spar.sweep { stroke: var(--oar); stroke-width: 1.4px; }
+.ship-view .spar.oar_blade, .ship-view .spar.sweep_blade { stroke: var(--oar); stroke-width: 3.4px; stroke-linecap: butt; }
+.ship-view .rigging.oar { fill: var(--oar); stroke: var(--oar); }
+.ship-view .rigging.sweep_port { fill: var(--port); }
 .ship-view .spar.driver_yard { stroke-width: 1.2px; } /* package 75 (B5.5): Steel's driver yard, a light spar drawn with the driver */
 .ship-view .spar.wrecked { stroke: var(--spar-wrecked); stroke-dasharray: 5 4; }
 .ship-view .spar.sent_down { stroke-dasharray: 2 4; opacity: 0.5; }

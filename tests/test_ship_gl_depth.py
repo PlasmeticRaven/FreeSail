@@ -61,6 +61,7 @@ CLIENT = ROOT / "client"
 # the view's scripts as the page loads them, for every harness of a page of its own
 VIEW_SCRIPTS = (
     "units.js",
+    "oars.js",
     "projection.js",
     "shipview.js",
     "rigging.js",

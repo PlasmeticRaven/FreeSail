@@ -28,6 +28,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 CLIENT = ROOT / "client"
 SCRIPTS = (
     "units.js",
+    "oars.js",
     "projection.js",
     "shipview.js",
     "rigging.js",
