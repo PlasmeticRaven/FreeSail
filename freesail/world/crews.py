@@ -601,6 +601,9 @@ def promote(world: World, vessel: Any) -> CrewedWorld:
     rode = bool(vessel.plan) and vessel.plan[0][0] == "anchor"
     if vessel.crew is None:
         crew = make_hull(world, vessel)
+        from freesail.world.prizes import man_her_hull
+
+        man_her_hull(world, vessel, crew)  # a prize taken as a far record: her crew now
     elif vessel.crew.awake:
         return vessel.crew
     else:

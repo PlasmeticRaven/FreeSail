@@ -119,15 +119,22 @@ def test_the_captain_who_turns_in_from_the_deck_has_gone_below_like_any_other(fr
         w.submit("I have the deck")
     captain = _tired(w)
     e = w.submit("sleep")
-    given = from_where != "gunroom"  # below already, and the deck taken back there
+    # from the gunroom too, with the deck taken back there: nobody awake had it (fault 623)
     line = "; the deck is given to Mr Pearce. Your next order wakes you"
-    assert e.text.startswith("You turn in below, in the") and (line in e.text) is given, e.text
-    assert h.agent.deck is given and captain.needs.asleep
+    assert e.text.startswith("You turn in below, in the") and line in e.text, e.text
+    assert h.agent.deck and captain.needs.asleep
     w.run(5)
     w.submit("come on deck")
-    assert h.agent.deck is given  # awake and on deck, he takes nothing back by it
-    if given:
-        assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
+    assert h.agent.deck  # awake and on deck, he takes nothing back by it
+    assert w.submit("I have the deck").kind == "agent.deck" and not h.agent.deck
+
+
+def test_a_model_captain_asleep_below_with_the_deck_taken_back_gives_it_too():
+    """Carried fault 623, by the road of `stand by, asleep below until called`."""
+    w, h = _seated("go below", "I have the deck")
+    assert not h.agent.deck
+    assert w.needs.sleep_below(w.people.captain) == "; the deck is given to Mr Pearce"
+    assert h.agent.deck
 
 
 def _given(w) -> list[str]:
@@ -790,3 +797,17 @@ def test_a_yes_and_a_deck_given_below_are_the_same_in_a_game_saved_and_opened(
     ]
     again = [(e.tick, e.kind, e.text) for e in copy.log]
     assert tail and all(x in again for x in tail)
+
+
+# -- 521: which boat a leave is for --------------------------------------------------------------
+
+GOES = "The boat is the launch: she stands for all her boats here."
+
+
+@pytest.mark.parametrize("deck", [(), ("you have the deck", "you may work the ship")])
+def test_a_leave_to_move_a_boat_and_the_refusal_for_want_of_it_say_which_boat_goes(deck):
+    """Carried fault 521: "You may hoist out the cutter" was taken, and the cutter then refused."""
+    w, _h = _seated(*deck)
+    assert tools.judge(w, OFFICER, "hoist out the cutter")[1].endswith(GOES)
+    assert GOES in w.submit("you may hoist out the cutter").text
+    assert GOES not in w.submit("you may tack ship").text

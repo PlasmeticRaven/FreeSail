@@ -384,16 +384,43 @@ The trunk at `f96d78994` under the join at `027e2b891`. Git stopped in one file,
 
 ---
 
+# The third join: the trunk at its thirteenth merge, with the boats and the night signals
+
+The trunk at `44a10808d` under the second join, `3ff21339b`. Git stopped in five files.
+
+## 1. What of the sighting is replaced, and what is left
+
+- **Replaced by `sight.sees`, one rule:** whether a ship sees a ship, which the lookout's look, the far captains' look and a ship put into the world each reckoned for themselves; and whether a ship's light is seen by night, which the lookout's look and, since carried fault 589, a far consort each asked of `ships.light_seen`. That function is gone.
+- **Left as it was:** the horizon's own sum (`geo.horizon_nm`), which the rule reads; what is heard in a fog; and the chart's marks, land and lights (`Chart.in_sight`), which ask nothing of the land between (fault 647, the owner's to say).
+
+## 2. Where the two met
+
+- **A light by night (`ships.py`, `signalling.py`).** The far consort's look for a signal's lights (589) asked a distance and the weather. It asks `Vessels.look_for` now: her hull first, then her light as far as a lantern carries, and the land hides either. So a consort behind a head reads no night signal, sailed whole or by her plan; in the open both read it as far as before. `ships.light_has` is the light's part of the question, and the lookout's look asks it too.
+- **A ship shut in, and then her light (`lookout.py`), where git showed nothing.** By 588 what is seen of a ship after she is lost is not known for hers. By package 154 a ship shut in is not lost for half an hour, so her light, opening by night with her hull too far to be seen, would have had her sail's key. She is lost from that look: the lookout has a light and no more. A sail let go after the half hour is marked lost too. A ship whose hull opens is known again as before.
+- **The captor of a struck ship (`captains.py`).** The boats' side has him fill away first where he lies hove to and she is beyond a boat's pull; this side has him go by what he has of her. Both, so that he fills away for one he cannot see also.
+- **The coxswain (`boats.py`).** He looks for the ship he pulls for, and goes alongside her only as he sees her; and another ship's people are taken aboard though the boat's own ship is gone. Git had merged a use of `minute` where the other side had taken the name away: every boat with a mark would have stopped the game. It is put back.
+- **The tests of the night signals:** both sides' kept.
+
+## 3. Tests added
+
+In `tests/test_signal_guns.py`: a consort sailed by her plan reads no night signal through a headland, and reads it in the open; a light that opens of a ship shut in is not known for hers. In `tests/test_sight.py`: the captor fills away first. Each is red without its lines. No new sentence is said.
+
+## 4. Runs
+
+On the joined tree, Python 3.11, the slow ones in: the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, the fight, the far fight, the prizes, the primer, the lead's guards, the twelve pinned days and truth 77: **2372 passed, none failed**, and no pin moved by the join. Not run: the whole suite, Windows, and any test in a browser.
+
+---
+
 # Steps 2b and 3, with carried faults 554, 575 and 619
 
-One bundle, above the second join, by the lead's word of 1 January 2027, 10:20 UTC.
+One bundle, above the third join, by the lead's word of 1 January 2027, 10:20 UTC.
 
 ## 1. Each ship by the sky of her own place (575)
 
 - **A far captain looks by the weather and the daylight where he is,** and not by those of the ship the player follows (`World.air_of`, one answer for every ship; `perceive_vessel`, `Vessels.strangers_of`). In an observed world he no longer waits for the morning where the eye is.
 - **A ship is seen through the worse weather of the two places,** the eye's and hers, and no farther: in the lookout's look, the far captains', and every question of one ship asked through `Vessels.look_for`. From a clear sky a cutter in a mile's rain was seen at two miles, while she saw nobody. The air between the two is not asked: a shower that stands between two clear places hides nobody.
 - **What a signal is read by** (day, night or fog) is where the ship is that reads or makes it.
-- **A far ship and a light by night** is carried fault 589, the ships session's: no road for it is built here.
+- **A far consort reads a night signal (589)** by the sky of her own place too: her look for a light asks `Vessels.look_for`, as every look does, with herself as the looker.
 
 ## 2. The fights, the witnesses and a prize (step 2b, 554)
 

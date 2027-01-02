@@ -565,11 +565,11 @@ def test_a_captor_closes_a_struck_ship_by_what_he_has_of_her_and_not_by_the_trut
     monkeypatch.setattr(relations, "still", lambda *a, **k: True)
     monkeypatch.setattr(cap, "give", lambda order, why="": given.append(order))
 
-    def a_minute(strangers, tick):
+    def a_minute(strangers, tick, lying=""):
         given.clear()
         cap._business.pop("steered_tick", None)
         p = Perception.read(w)
-        p.strangers, p.tick, p.manoeuvre = strangers, tick, ""
+        p.strangers, p.tick, p.manoeuvre = strangers, tick, lying
         cap._take_possession(p)
         return list(given)
 
@@ -589,6 +589,9 @@ def test_a_captor_closes_a_struck_ship_by_what_he_has_of_her_and_not_by_the_trut
     (order,) = a_minute([], now)
     wanted = math.degrees(math.atan2(2.0, 1.0)) if behind_land else 90.0
     assert order.startswith("steer ") and abs(float(order.split()[1]) - wanted) <= 1.0
+    # lying hove to as she goes, he fills away first, as he does for one in sight
+    assert a_minute([], now, "hove to") == ["fill away"]
+    assert a_minute([item | {"estimate_m": 5000.0}], now, "hove to") == ["fill away"]
     # come to the place, and she is not there: nothing by her true place
     at = destination(w.position, 90.0, 50.0)
     cap._business["in mind"] |= {"at": (at.lat_deg, at.lon_deg), "speed_kn": 0.0}

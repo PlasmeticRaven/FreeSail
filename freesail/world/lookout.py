@@ -317,6 +317,10 @@ def lead_words(words: str) -> str:
     return words
 
 
+# What of a hoist is the book's and not the eye's: kept from whoever could not read it
+UNREAD = ("meaning", "numbers", "form")
+
+
 def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     """A log line's data as any client is sent it (fault 93; the lead's nudge 189): a lookout's
     line holds what its words say, as the lookout judged it, and no more. A sighting's line, a
@@ -326,7 +330,12 @@ def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     lookout's bearing is the point in its words, its relative bearing (`relative`) and the eye's
     distance (`estimate`, `estimate_m`). A sail's true bearing stays, as the readings keep it
     (package 37j): she is no mark. The record keeps the truth for the director and a
-    developer's tools, so no log's digest moves. Any other line is sent as it is."""
+    developer's tools, so no log's digest moves. A signal seen and not read is sent without its
+    meaning, its numbers and the form of its book (`UNREAD`), which the record has beside what was
+    shown (carried fault 588). Any other line is sent as it is."""
+    hoist = data.get("hoist")
+    if kind == "signal.seen" and isinstance(hoist, dict) and not data.get("read"):
+        return {**data, "hoist": {k: v for k, v in hoist.items() if k not in UNREAD}}
     if not kind.startswith("lookout.") or "seen_as" not in data:
         return data
     sent = {k: v for k, v in data.items() if k != "distance_m"}
@@ -768,7 +777,8 @@ class Lookout:
                 continue
             fid = s.feature.id
             if fid in fresh_ids and fid in self._shut_in:
-                self._forget(fid)  # shut in too long to be known again: hailed as a stranger
+                # shut in too long to be known again: hailed as a stranger
+                self._forget(fid, int(world.clock.tick))
             relative = relative_words(math.radians(s.bearing_deg) - heading)
             level, words = v.made_out(s.distance_m)
             said = self._sail_said.get(fid)
@@ -796,10 +806,10 @@ class Lookout:
             out.extend(self._signals_of(world, v, s, level))
             if not over_land:
                 out.extend(self._making_ready(world, v, s, level, relative))
-        out.extend(self._behind_the_land(world, seen))
+        out.extend(self._behind_the_land(world, seen, found))
         for fid, where in list(self._sails_seen.items()):
             if fid not in seen and fid not in self._shut_in:
-                self._forget(fid)
+                self._forget(fid, int(world.clock.tick))
                 out.append(
                     (
                         Severity.ROUTINE,
@@ -878,8 +888,8 @@ class Lookout:
             return None
         return destination(Position(*at), s.bearing_deg, s.judged_m), s.bearing_deg
 
-    def _forget(self, fid: str) -> None:
-        """A sail lost, and what the deck had of her with her."""
+    def _forget(self, fid: str, tick: int) -> None:
+        """A sail lost at `tick`, and what the deck had of her with her."""
         self._sail_said.pop(fid, None)
         self._sail_known.pop(fid, None)
         # her name is lost with her (package 95): a sail lost in the night is a
@@ -893,6 +903,8 @@ class Lookout:
         self._land_said.pop(fid, None)
         self._last_had.pop(fid, None)
         self._had_from.pop(fid, None)
+        # what is seen of her after this is not known for the sail that was lost (`sighting`)
+        self.__dict__.setdefault("_sail_lost", {}).setdefault(fid, []).append(tick)
 
     def _land_word(self, fid: str, state: str, tick: int) -> bool:
         """Whether the land's coming between, or her opening of it, is said now: a change from
@@ -937,13 +949,15 @@ class Lookout:
         return [(Severity.NOTABLE, "lookout.sighting", text, data | {"opens": True})]
 
     def _behind_the_land(
-        self, world: Any, seen: dict[str, str]
+        self, world: Any, seen: dict[str, str], found: list[Sighting]
     ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
         """The sails shut in behind the land: one in sight at the last look and hidden by it at
         this is not lost, and what the deck has of her is kept for `SHUT_IN_S` from the last sight
-        of her. What becomes of her behind it the lookout does not know."""
+        of her. What becomes of her behind it the lookout does not know; and a light that opens by
+        night, her hull too far to be seen, he does not know for hers (carried fault 588)."""
         out: list[tuple[Severity, str, str, dict[str, Any]]] = []
         tick = int(world.clock.tick)
+        lights = {s.feature.id for s in found if s.seen_as == "light"}
         for fid, where in self._sails_seen.items():
             if fid not in seen and fid not in self._shut_in:
                 v = world.vessels.get(fid.removeprefix("sail:"))
@@ -954,7 +968,9 @@ class Lookout:
             if fid in seen:
                 continue
             if tick - 60 * self._announced.get(fid, 0) >= SHUT_IN_S:
-                self._forget(fid)
+                self._forget(fid, tick)
+            elif fid.replace("sail:", "light:", 1) in lights:
+                self._forget(fid, tick)  # her light opens beyond her hull's loom: a light, no more
             elif self._land_word(fid, SHUT_IN, tick):
                 data = {"id": fid.removeprefix("sail:"), "words": where, "shut_in": True}
                 text = f"{where} is shut in behind the land."
@@ -976,10 +992,14 @@ class Lookout:
     def sighting(self, vessel_id: str, tick: int) -> int | None:
         """The tick this lookout raised a sail in the sighting that holds `tick` (the last
         raising at or before it), or None where she was never raised by then: what the door's
-        key of her is made from (`api.sail_keys`)."""
-        ticks = (self.__dict__.get("_sail_raised") or {}).get(f"sail:{vessel_id}") or ()
-        held = [t for t in ticks if t <= tick]
-        return held[-1] if held else None
+        key of her is made from (`api.sail_keys`). After she was lost it is the tick of that:
+        what is seen of her then, a light by night, is not known for that sail (carried fault
+        588)."""
+        fid = f"sail:{vessel_id}"
+        ticks = (self.__dict__.get("_sail_raised") or {}).get(fid) or ()
+        lost = (self.__dict__.get("_sail_lost") or {}).get(fid) or ()
+        held = [t for t in ticks if t <= tick] + [t for t in lost if t < tick]
+        return max(held) if held else None
 
     def _identify(self, world: Any, seen: dict[str, str]) -> None:
         """The deck learns a sail's name, and the lookout keeps it while she is in sight:

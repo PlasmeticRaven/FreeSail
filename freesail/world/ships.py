@@ -97,7 +97,8 @@ __all__ = [
 # a brig at six knots moves a cable in a minute, which is the sighting's precision; spec
 # M5 §30, the roll-up's cadence).
 VESSEL_TICK_S = 60
-# She has steerage way in the lightest air that moves her (judgement).
+# The least way she is reckoned to have when a meeting with a ship under way is worked out
+# (judgement). It is no floor under what she makes: in no wind she makes none (carried fault 578).
 VESSEL_MIN_SPEED_KN = 1.0
 # Within this a sail's rig is made out ("a brig"): the angle subtended by her masts is
 # what the glass measures in a chase (Luce 1866 ch. XXXIII, 'Chasing'), and three masts
@@ -142,7 +143,10 @@ NEAR_TURN_DEG_S = 1.0
 # The polar's grid: the angles off the true wind and the wind speeds the file is balanced
 # at; between them linear (judgement: the truths' polars are read every ten degrees).
 POLAR_ANGLES_DEG = tuple(range(40, 181, 10))
-POLAR_WINDS_KN = (8.0, 15.0, 25.0)
+# The light airs are drawn as the rest are (carried fault 578): with 8 knots the lightest, a ship
+# at far detail made her speed of 8 knots in any less, three to five knots in a flat calm. Half a
+# knot is the least air the game has (`physics.wind.Wind.MIN_SPEED`, a quarter of a metre a second).
+POLAR_WINDS_KN = (0.5, 2.0, 4.0, 6.0, 8.0, 15.0, 25.0)
 # Beating for a mark she holds her tack until she can lay the mark, and goes about when
 # the mark has drawn to the other bow by this part of her beating angle (judgement: a
 # pilot cutter beating up to a ship under way must go about as the ship crosses her,
@@ -1106,7 +1110,7 @@ class Vessel:
         cap = getattr(self, "pace_cap_kn", None)
         if cap is not None:
             kn = min(kn, float(cap))  # package 72: the set's pace, the slowest member's
-        return max(VESSEL_MIN_SPEED_KN, kn) if off >= self.polar.closest_deg else kn
+        return kn
 
     def _intercept(self, world: Any, target: Position) -> Position:
         """Where to steer for a ship under way: her position run on at her way over the
@@ -2609,8 +2613,6 @@ class Vessels:
         """What an eye at `pos` has of one vessel now, by `sight.sees`: of herself, or by night of
         the light she shows. The eye's own weather and light are `world`'s, or those of the place
         of the far ship that looks (`looker`)."""
-        from freesail.world.signals import LIGHT_SEEN_NM
-
         if pos is None or o.position is None:
             return BEYOND
         if looker is not None:
@@ -2622,8 +2624,8 @@ class Vessels:
         nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
         asked = (_air(world), eye_m, o, nm, vis_nm, daylight, pos, *_ground_and_tide(world))
         seen = _has_of(*asked)
-        if seen == BEYOND and daylight == "night" and _lights_of(o, self):
-            seen = _has_of(*asked, LIGHT_SEEN_NM)
+        if seen == BEYOND and daylight == "night":
+            seen = light_has(self, *asked)
         return seen
 
     def land_between(self, world: Any, pos: Any, eye_m: float, o: Any) -> bool:
@@ -2812,8 +2814,6 @@ class Vessels:
         """The vessels in sight from the masthead: within the horizon her rig's height
         and the eye give (truth 67), within the weather's visibility, by day; at night a
         sail is seen only close aboard, as the land is: `sight.sees`, the one rule."""
-        from freesail.world.signals import LIGHT_SEEN_NM
-
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
         air = _air(self.world)
         ground, tide_m = _ground_and_tide(self.world)
@@ -2845,11 +2845,7 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif (
-                daylight == "night"
-                and _lights_of(v, self)
-                and _has_of(*asked, LIGHT_SEEN_NM) not in UNSEEN
-            ):
+            elif daylight == "night" and light_has(self, *asked) not in UNSEEN:
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(
@@ -2926,6 +2922,15 @@ def _sound_of(v: Vessel, nm: float) -> str:
     if getattr(v, "under_orders_of", ""):
         return "a gun" if nm <= GUN_HEARD_NM else ""
     return "a drum" if nm <= BELL_HEARD_NM else ""
+
+
+def light_has(sea: Any, *asked: Any) -> str:
+    """What an eye has by night of the light a vessel shows, by the one rule (`_has_of`, and what it
+    is asked with): as far as a lantern carries (`signals.LIGHT_SEEN_NM`), within the weather of
+    the two places, and the land hides it as it does her. `BEYOND` where she shows none."""
+    from freesail.world.signals import LIGHT_SEEN_NM
+
+    return _has_of(*asked, LIGHT_SEEN_NM) if _lights_of(asked[2], sea) else BEYOND
 
 
 def _lights_of(v: Vessel, sea: Any = None) -> str:

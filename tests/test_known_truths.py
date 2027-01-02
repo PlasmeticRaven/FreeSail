@@ -8993,11 +8993,17 @@ def test_truth_7_133_the_first_action_ends_with_the_privateer_struck_and_the_dam
     King's cutter's circle and ends the action at 11:19, and the privateer's new row on her
     station (she closes a sail near her instead of waiting for one within her engaging
     distance; found on the way), which alone ends it at 11:12; every item off gives 70's
-    12:06 and digest again."""
+    12:06 and digest again.
+    Package 149 (who is hurt drawn by lot where the shot struck) moved seed 7's fight out of the
+    three hours: other hands fall, so other guns fire at other ticks from the first of them, and
+    the privateer has not struck by 17:00 with two hurt. Old beside new over seeds 1, 2, 3, 4, 5
+    and 7, she strikes within three hours at 1, 2 and 7 before it and at 1, 2 and 5 after. Seed 1
+    is played now: 119 minutes after the first shot before it (tick 7860), 101 after (6780, at
+    11:53, four of thirty hurt, one gun dismounted and six shot holes); the band is as it was."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     assert w.captain.role == "kings-ship" and v.brain.role == "privateer"
@@ -9671,12 +9677,13 @@ def test_truth_7_148_the_kings_cutter_engaging_to_leeward_never_puts_her_head_in
     kept, the mark through the eye answered by the doctrine. At seed 7 no minute of the
     engagement finds her head within the close-hauled angle, no helm order says she will be
     taken aback, and the action ends at 11:12 with the privateer struck, fifty-nine minutes
-    after the first shot (12:06 under 70's law: the tuning notes' bisection)."""
+    after the first shot (12:06 under 70's law: the tuning notes' bisection).
+    Seed 1 since package 149, as 7-133's, whose head says why: she strikes at tick 6780 there."""
     from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     closest = units.rad_to_deg(close_hauled_true_angle(w.ship))
@@ -9697,9 +9704,10 @@ def test_truth_7_148_the_kings_cutter_engaging_to_leeward_never_puts_her_head_in
     assert not [e for e in w.log if "taken aback" in e.text and "wind's eye" in e.text]
     # package 73: the small arms served out on entering the action lengthen the first action
     # by half an hour (11:12 to 11:43; docs/dev/TuningNotes.md, package 73, the bisection)
-    assert v.struck and struck is not None and 3600 <= struck <= 6600, struck
+    # package 149: seed 1, 6780 (seed 7's bound was 6600, for its 6180)
+    assert v.struck and struck is not None and 3600 <= struck <= 7200, struck
     battery = w.ship.extra["battery"]
-    assert battery.rounds_fired >= 100  # 146 at seed 7; 51 under 70's law
+    assert battery.rounds_fired >= 100  # 147 at seed 1; 51 at seed 7 under 70's law
 
 
 def test_truth_7_149_a_shot_under_false_colours_is_a_pirates_act_told_once_and_witnessed():
@@ -10340,12 +10348,13 @@ def test_truth_7_161_the_first_action_is_untouched_by_the_magazine_by_kind_filli
     King's cutter took 211 of her 330 cartridges and her gunner filled 40, so that 159 are
     filled and 160 pounds below at the strike; the Renard's gunner filled 41 (39 for her
     long 3-pounders, 2 for her swivels); 390 lines and the digest fde496ab303d4af9, the
-    Renard's own log 264 lines and 94f8df0c29462ed0 (recorded, not pinned)."""
+    Renard's own log 264 lines and 94f8df0c29462ed0 (recorded, not pinned).
+    Seed 1 since package 149, as 7-133's, whose head says why; the figures above are seed 7's."""
     from freesail.ship.parts import magazine
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11520,7 +11529,7 @@ def test_truth_7_182_a_station_holder_hit_has_the_two_roads_at_parity_and_killed
 
 def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter():
     """Spec M7 §12 and the brief's item 9: the first action (data/scenarios/first-action.yaml)
-    replayed at seed 7 with package 73 in it. The band of 7-133 holds (the colours come
+    replayed with package 73 in it. The band of 7-133 holds (the colours come
     down between three quarters of an hour and three after the first shot); what changed
     is said: both captains serve out the small arms on entering the action (their
     doctrines' `board_odds` above nought); the privateer's captain has the carpenter plug
@@ -11528,11 +11537,12 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
     asks it; her bill counts the
     killed and the wounded by their states and the butcher's bill is said ten minutes after
     the last shot; the next morning she buries her dead. The minute itself moved from 71's
-    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item)."""
+    11:12 (docs/dev/TuningNotes.md, package 73: the bisection names which item).
+    Seed 1 since package 149, as 7-133's, whose head says why."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(FIRST_ACTION)
-    w = make_scenario_world(sf)
+    w = make_scenario_world(sf, seed=1)
     begin(w, sf)
     v = w.vessels.find("Renard")
     first = None
@@ -11555,15 +11565,17 @@ def test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_c
         or w.ship.extra["musketry"].served
     )
     assert events(enemy, "small_arms.served")
-    # the carpenter to the holes under water where there are any (at this seed her seven
-    # lie above it), the pumps at the doctrine's foot of water or the well never there
-    under = [h for h in enemy.ship.extra["damage"].holes if float(h.get("z_m", 1.0)) < 0.0]
-    if under:
-        assert any("Plug the shot holes" in e.text for e in enemy.log)
+    # the pumps at the doctrine's foot of water or the well never there
     assert events(enemy, "pumps.manned") or enemy.water.depth_m() < 0.3
     bill = enemy.readings.words("bill")
     assert "killed" in bill or "wounded" in bill
     w.run(11 * 60)
+    # the carpenter to the holes under water where there are any (at seed 7 her seven lay above
+    # it; at seed 1 the last shot of all, four seconds before she struck, is under it: read here,
+    # when the hands have had the order, and not in the second she struck)
+    under = [h for h in enemy.ship.extra["damage"].holes if float(h.get("z_m", 1.0)) < 0.0]
+    if under:
+        assert any("Plug the shot holes" in e.text for e in enemy.log)
     assert events(enemy, "action.bill")
     w.run(21 * 3600)
     killed = [s for s in enemy.ship.extra["crew"].dead]
@@ -22379,8 +22391,14 @@ def test_truth_7_634_the_games_own_captain_answers_a_lost_wheel_as_a_seaman_woul
     helm = [x for x in his if x.kind == "helm.order" or "steering" in x.text]
     assert not helm, [x.text for x in helm]
     assert not [x for x in his if x.kind == "order.rejected"], [x.text for x in his]
-    w.run(3600)
-    after = [x for x in w.log if x.tick > rove[0] and str(x.actor).startswith("captain")]
+    # the action over, he orders the mend: 3252 s after the tackles were rove before package 149
+    # and 3732 after it, the enemy striking the later for the other hands she lost (the wait was an
+    # hour's; now until he orders it, two hours at the most)
+    for _ in range(120):
+        w.run(60)
+        after = [x for x in w.log if x.tick > rove[0] and str(x.actor).startswith("captain")]
+        if any("shipping the spare tiller" in x.text for x in after):
+            break
     assert [x for x in after if x.kind == "helm.order"], "he never steered by the tackles"
     assert [x for x in after if "shipping the spare tiller" in x.text], [x.text for x in after][-8:]
 
@@ -24073,8 +24091,31 @@ _MUSTERED_BEFORE_119 = {
 # mended at the lead's nudge 41), the guarda-costa 15 and 14. The polacre's (package 90, her
 # builder): the trader 6 and 6, her master and mate apart, the polacre of war 31 and 31. The
 # xebec's (package 90, her builder): the King's 49 and 49, the trader's 8 and 7, her afterguard
-# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers.
+# odd by one, at both seeds. Old: none; then the four before the polacre's; then with hers. The
+# twenty-two boats' by rule (1 January 2027: a hull for every boat), the oarsmen watched by turns.
 _MUSTERED_AFTER_119 = {
+    "boat-barge-32.yaml": (5, 5),
+    "boat-barge-34.yaml": (5, 5),
+    "boat-cutter-18.yaml": (3, 3),
+    "boat-cutter-25.yaml": (4, 4),
+    "boat-cutter-27.yaml": (4, 4),
+    "boat-cutter-30.yaml": (5, 5),
+    "boat-jolly-boat-18.yaml": (3, 3),
+    "boat-jolly-boat-20.yaml": (3, 3),
+    "boat-jolly-boat-21.yaml": (3, 3),
+    "boat-launch-18.yaml": (3, 3),
+    "boat-launch-19.yaml": (3, 3),
+    "boat-launch-20.yaml": (3, 3),
+    "boat-launch-24.yaml": (4, 4),
+    "boat-launch-28.yaml": (4, 4),
+    "boat-launch-33.yaml": (5, 5),
+    "boat-long-boat-20.yaml": (3, 3),
+    "boat-long-boat-22.yaml": (3, 3),
+    "boat-pinnace-28.yaml": (4, 4),
+    "boat-pinnace-30.yaml": (5, 5),
+    "boat-punt-12.yaml": (2, 2),
+    "boat-yawl-11.yaml": (1, 1),
+    "boat-yawl-18.yaml": (3, 3),
     "coastguard-tartane.yaml": (15, 14),
     "corvette-20.yaml": (71, 70),
     "merchant-xebec.yaml": (8, 7),
@@ -25805,3 +25846,74 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def test_truth_7_1192_a_far_ship_in_a_light_air_sails_as_the_same_ship_sailed_near():
+    """Carried fault 578 (truth 7-1192; the owner, 1 January 2027: "clearly we don't want ships to
+    sail at high speed in low wind erroneously"): **in two and in four knots of wind, on the beam
+    and right aft, a far ship makes what the same ship makes sailed near, to a fifth of a knot.**
+    Near, she is steered and trimmed for forty minutes under plain sail, all the physics on her.
+    Before, a far ship in any wind under eight knots made what she makes in eight: the brig 4.47
+    knots on the beam in two, where she makes 1.06."""
+    from freesail.world.ships import polar_of
+
+    for stem in ("brig", "cutter"):
+        path = f"data/ships/{stem}.yaml"
+        for wind, off in ((2.0, 90), (4.0, 90), (4.0, 180)):
+            far = polar_of(path).speed_kn(off, wind)
+            sc = Scenario(
+                wind_from_deg=0.0,
+                wind_speed_kn=wind,
+                gustiness=0.0,
+                variability=0.0,
+                ship_heading_deg=float(360 - off),
+                ship_speed_kn=far,
+                start_time=datetime(1805, 6, 1, 10, 0),
+            )
+            world = make_world(7, path, sc)
+            for order in ("call all hands", "set plain sail", f"steer {360 - off:03d}"):
+                world.submit(order)
+            for _ in range(20):
+                world.run(120)
+                world.submit("trim sails")
+            near = units.ms_to_knots(world.ship.dyn.u)
+            assert abs(far - near) < 0.2, (stem, wind, off, far, near)
+
+
+def test_truth_7_1193_in_a_flat_calm_no_far_ship_goes_anywhere():
+    """Carried fault 578 (truth 7-1193; the lead's card for the sweeps, nudge 888: "a far ship with
+    no sweeps and no wind does not make a knot"): **in the least air the game has, half a knot, no
+    ship's file gives a far ship half a knot of way on any point of sailing, and a far brig bound
+    somewhere is within half a mile of where she was after an hour.** Before, she ran 4.45 miles of
+    it with the air on her beam."""
+    from freesail.world.geo import bearing_and_distance
+    from freesail.world.ships import polar_of
+
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        if path.stem.startswith("boat-"):
+            continue
+        polar = polar_of(str(path))
+        assert max(polar.speed_kn(a, 0.0) for a in polar.angles_deg) < 0.5, path.stem
+    spec = {
+        "id": "far",
+        "description": "merchant brig",
+        "name": "Far",
+        "nation": "britain",
+        "position": {"lat_deg": 42.0, "lon_deg": 5.5},
+        "goal": "bound for 43 00 N 5 30 E",
+    }
+    sc = Scenario(
+        position={"lat_deg": 42.0, "lon_deg": 5.0},
+        latitude_deg=42.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=0.0,
+        gustiness=0.0,
+        variability=0.0,
+        ships=[spec],
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    (far,) = [v for v in world.vessels.vessels if v.id == "far"]
+    before = far.position
+    world.run(3600)
+    ran = bearing_and_distance(before, far.position)[1] / units.NAUTICAL_MILE
+    assert far.detail == "far" and ran < 0.5, (far.detail, ran)

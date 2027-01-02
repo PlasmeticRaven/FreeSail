@@ -222,3 +222,25 @@ def test_a_boat_pulls_for_a_ship_shut_in_where_she_was_last_seen(west_of_the_liz
     mark = w.own.ship.extra["oars"].pulling_for
     assert bearing_and_distance(Position(*mark["last_seen"]), Position(*OPEN))[1] < 0.3 * NM
     assert not mark["in_sight"]
+
+
+@pytest.mark.parametrize("rain, read", [(False, True), (True, False)], ids=["clear", "rain"])
+def test_a_consort_by_her_plan_reads_a_night_signal_by_the_sky_where_she_is(rain, read):
+    """Carried faults 575 and 589: two miles off by night, in clear weather, she reads it; in a
+    mile's rain of her own she does not, though it is clear where the signal is made."""
+    from freesail.world import signals as S
+    from tests.test_signal_guns import _company_by_night
+
+    w, consort = _company_by_night(2.0, lantern=False, heaves=False, near=False)
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.game_scenario.sky = None  # its pin is over every place
+    _rain_east_of(w, 1.8 if rain else 100.0)
+    at = consort.position
+    w.submit("make the signal to heave to")
+    for _ in range(10):
+        consort.position = at
+        w.run(60)
+    assert S.signal_lights(S.player_locker(w), int(w.clock.tick))
+    assert w.conditions.visibility_nm > 3.0
+    seen = [x for x in S.vessel_locker(consort).log if x["kind"].startswith("signal.")]
+    assert bool(seen) == read, seen

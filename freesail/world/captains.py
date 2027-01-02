@@ -3616,6 +3616,8 @@ class Captain(Judgement):
         rule: that is the owner's `resume` or his word."""
         if self.seated or self.state is None:
             return
+        from freesail.agents.watches import has_the_deck
+
         held = self._officer_held()
         if held is None:
             return
@@ -3623,7 +3625,8 @@ class Captain(Judgement):
         world = self.world
         wants = self.state not in CAPTAIN_ON_DECK_STATES
         actor = actor_for(self.state)
-        if wants and not a.deck and not a.deck_lost:
+        has_it = has_the_deck(world)  # the second officer may have it by the watch bill (572)
+        if wants and has_it is None and not a.deck_lost:
             try:
                 words = held.give_deck(by=self.name)
             except Exception:  # refused in words (no authority, paused): no deck by rule
@@ -3641,9 +3644,9 @@ class Captain(Judgement):
                     "state": self.state,
                 },
             )
-        elif not wants and a.deck:
+        elif not wants and has_it is not None:
             try:
-                words = held.take_deck(by=self.name)
+                words = has_it.take_deck(by=self.name)
             except Exception:
                 return
             world.record(
@@ -3653,7 +3656,7 @@ class Captain(Judgement):
                 f"{self.state}.)",
                 actor=actor,
                 data={
-                    "station": "officer of the watch",
+                    "station": has_it.station.name,
                     "deck": "taken",
                     "by": "rule",
                     "state": self.state,
@@ -6203,19 +6206,27 @@ class Captain(Judgement):
         boats_pull_m = BOAT_BETWEEN_NM * 0.8 * units.NAUTICAL_MILE
         seen = [s for s in p.strangers if str(s.get("id") or "") == str(mark)]
         if seen and seen[0].get("estimate_m") is not None:
-            distance = float(seen[0]["estimate_m"])
+            distance, order = float(seen[0]["estimate_m"]), None
         else:
             # not in sight (package 154): he stands for where she would be behind the land, or
             # where he last had her in the weather, and does nothing by her true place
-            bearing, off = bearing_and_distance(here, self._where_he_has_her(mark, p.tick) or here)
-            if off > boats_pull_m and p.tick - last_tick >= 180:
-                self._business["steered_tick"] = p.tick
-                self.give(f"steer {bearing:.0f}")
-            return
+            bearing, distance = bearing_and_distance(
+                here, self._where_he_has_her(mark, p.tick) or here
+            )
+            order = f"steer {bearing:.0f}"
         if distance > boats_pull_m:
-            if p.tick - last_tick >= 180:
-                self._business["steered_tick"] = p.tick
-                self.give(self._chase_order(p), why="to take possession of her")
+            if p.tick - last_tick < 180 or p.manoeuvre == "heaving to":
+                return
+            self._business["steered_tick"] = p.tick
+            if p.manoeuvre == "hove to":
+                # lying by her, and she has drifted out of his reach: filled away first, or the
+                # order to close her is refused every three minutes and he never has her
+                self._business["steered_tick"] = p.tick - 120
+                self.give("fill away", why="she is beyond a boat's pull")
+                return
+            self.give(order or self._chase_order(p), why="to take possession of her")
+            return
+        if order is not None:
             return
         lying = p.manoeuvre in ("hove to", "heaving to")
         if not lying:
@@ -6223,9 +6234,30 @@ class Captain(Judgement):
                 self._business["possession_hove"] = p.tick
                 self.give("heave to", why="within a boat's pull of the prize")
             return
+        if self._too_much_sea_to_take_her():
+            return
         if p.tick - int(self._business.get("possession_tick", -(10**9))) >= 180:
             self._business["possession_tick"] = p.tick
             self.give("take possession of her", why="she has struck")
+
+    def _too_much_sea_to_take_her(self) -> bool:
+        """Whether no boat can be sent to the struck ship for the sea, said once: he lies by her
+        till it goes down, and gives no order every three minutes that is refused."""
+        from freesail.world.boats import too_much_sea
+
+        world = self.world
+        dealings, hull = getattr(world, "dealings", None), getattr(world, "own", None)
+        boat = dealings.boat_spec() if dealings is not None else None
+        sea = too_much_sea(world, hull, boat) if boat is not None and hull is not None else ""
+        if sea and not self._business.get("possession_sea"):
+            world.record(
+                Severity.NOTABLE,
+                "captain.waits",
+                f"Too much sea to send {boat.name} to her ({sea}); we lie by her till it goes "
+                "down.",
+            )
+        self._business["possession_sea"] = bool(sea)
+        return bool(sea)
 
     def _vessel_of(self, vid: str) -> Any:
         world = self.world
