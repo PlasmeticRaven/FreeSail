@@ -2558,7 +2558,7 @@ The leaving inside the second says whose second it was; the door's, between two 
 **What ran (Python 3.11, stand-ins only; `--slow` in).** The guards and the 127 test files that touch the director's seats, the player's station at the desk, a boat's hoisting in or `release_done`, in parts:
 - On the FIRST join (the trunk's cd5a44b8a in my line, d615b5654): part one, 1,119 tests, 1,119 passed but 1 its own skip; part two, 4,027, all passed but 1 its own skip. Part three there was cut off by my own limit at 99 % with failures unnamed.
 - On the SECOND join (the trunk's a6d52d2ef, 0123bbdd3), the trunk having moved in `world/crews.py` and others: part three again in two: 722 of 722; and 3,175 with 4 FAILED, the four cases above. PARTS ONE AND TWO WERE NOT RUN AGAIN ON THE SECOND JOIN.
-- After the two tests were changed: RUNG
+- After the two tests were changed: the four files nearest the change (`test_ship_not_there.py`, `test_boat_hoisted_in_with_a_model_seated.py`, `test_clock_fault.py`, `test_seat_at_one_name_on_two_hulls.py`): 178 tests, 178 passed. The other files of part three's second half were NOT run again after the change (it is a change to two tests, and no code).
 - `ruff check .` clean on the second join.
 
 **NOT RUN:** the whole suite on one tree; the known-truths file; Windows; a boat lost, taken or towed with a model in her (not built).
