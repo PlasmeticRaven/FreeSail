@@ -10,10 +10,13 @@ from pathlib import Path
 import pytest
 import yaml
 
+from freesail.api.session import ship_factory
+from freesail.core import replay
 from freesail.world.chart import load_chart
 from freesail.world.geo import Position, bearing_and_distance, destination
 from freesail.world.ports import load_port, port_files
 from freesail.world.tide import load_tide
+from tests.test_ports import at_anchor_in
 from tools.landing_places import ASHORE_M, DRAWS_M, FLATS_M, STEP_M, high_water_m, written
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,3 +92,35 @@ def test_a_ports_file_is_written_once_and_its_landing_read(tmp_path, ports):
     path.write_text(yaml.safe_dump({**doc, "landing": {"lat_deg": 50.1}}), encoding="utf-8")
     with pytest.raises(ValueError, match="'landing' is a place"):
         load_port(path, ports[0])
+
+
+def test_a_game_saved_in_port_opens_with_its_landings_and_goes_on_the_same(tmp_path):
+    """A port is in every checkpoint of a game that has one, and its landing with it: the class is
+    admitted (`core/checkpoint_names.py`). By the checkpoint and by the journal, the one game."""
+    w = at_anchor_in({"lat_deg": 50.1620, "lon_deg": -5.0370}, heading=0.0, wind=0.0)
+    path = tmp_path / "falmouth.json"
+    replay.save_to_file(w, path)
+    opened, how = replay.load(path, ship_factory)
+    assert how == "checkpoint"
+    replayed = replay.replay(replay.load_file(path), ship_factory)
+    w.run(600)
+    for other in (opened, replayed):
+        landing = other.ports.ports["falmouth"].landing
+        assert landing == w.ports.ports["falmouth"].landing and landing is not None
+        other.run(600)
+        assert other.log.digest() == w.log.digest()
+
+
+def test_a_checkpoint_from_before_ports_had_landings_opens_with_none():
+    """The kept saves were written by older builds, whose ports had no such field: it is the class's
+    own, None, and the game sails on."""
+    had = 0
+    for path in sorted((ROOT / "tests" / "fixtures" / "saves").glob("*.checkpoint")):
+        _, world = replay.read_checkpoint(path)
+        ports = getattr(getattr(world, "ports", None), "ports", None) or {}
+        assert all(port.landing is None for port in ports.values()), path.name
+        assert all("landing" not in vars(port) for port in ports.values()), path.name
+        if ports and not had:
+            world.run(60)
+        had += bool(ports)
+    assert had >= 3

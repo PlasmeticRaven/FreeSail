@@ -1,6 +1,6 @@
 # Report: where a boat lands at each port (carried fault 585, the chart session's half)
 
-*The chart session, 1 January 2027. Data: `landing:` in the 127 files of `data/ports/`. Code: the field's reader in `freesail/world/ports.py` (`Port.landing`). Tools: `tools/landing_places.py`, `tools/water_ways.py`. Tests: `tests/test_landing_places.py`, truth 7-1204. Nothing in the game reads the field yet: the order `pull for the quay` is package 151's, on the trunk already, and it reads `shore:`.*
+*The chart session, 1 January 2027. Data: `landing:` in the 127 files of `data/ports/`. Code: the field's reader in `freesail/world/ports.py` (`Port.landing`). Tools: `tools/landing_places.py`, `tools/water_ways.py`. Tests: `tests/test_landing_places.py`, truth 7-1204 and four more. Nothing in the game reads the field yet: the order `pull for the quay` is package 151's, on the trunk already, and it reads `shore:`.*
 
 ## What was wrong
 
@@ -33,12 +33,24 @@ port; the town's mark given for the landing; the turnings left out; a landing ou
 To be run again, `python tools/landing_places.py --write`, when a port's anchorage, its town's mark, the ground between them or the tide's level there moves. **Three are coming:** Falmouth's anchorage moves with standard case 7's bundle; the ten harbours where the chart itself is wrong; and the gauges with no mean level of their own, whose tide stands metres too high over Sardinia,
 Naples and the Strait, so that low ground which is dry there reads as covered.
 
+## A saved game
+
+**The saves read every field a port has,** and the first hash of this (00d2a807) did not admit the new class to a checkpoint: every game saved on it with a port in it was refused its checkpoint and opened by its journal. The lead found it by three tests that I had not run. `Landing` is on the list now (`freesail/core/checkpoint_names.py`).
+
+| A game lying in Falmouth, its launch ordered out, saved by | opened by | How | The game fifteen minutes on |
+|---|---|---|---|
+| this build | this build | its checkpoint, and its journal | the same, to the line |
+| this build | the trunk before it | its journal: "Its checkpoint was not used: ... it holds a thing of a kind a checkpoint may not hold, 'Landing'" | the same, to the line |
+| the trunk before it | this build | its checkpoint, every port's landing None | the same, to the line |
+
+Two tests hold the first and the third: a game saved in port opens by both roads with its landings and goes on the same; and the kept saves of older builds open with none.
+
 ## The figures that are judgement
 
 A metre of water for a launch that draws two feet and a half; 0.8 m on a leg between the grid's places; a grid of twenty metres; sixty metres kept off foul ground where there is the room.
 
 ## What ran, and what did not
 
-Python 3.11, on this commit's own files. **Passed:** `tests/test_landing_places.py` (3); the fifteen guards; `tests/test_range_audit.py` (45); the chart's full audit (`test_the_full_sweep_is_the_known_list_exactly` and its neighbour); `tests/test_ports.py` by `-k refused` (4). The four plants were tried in the test's own process, each alone.
+Python 3.11, on this commit's own files. **Passed:** `tests/test_landing_places.py` (5); `tests/test_checkpoint.py`, `test_older_checkpoints.py` and `test_checkpoint_rulings.py` whole, slow ones in, with truth 7-606 in every world of it and the captain's run that is replayed to its digest (136 together); the fifteen guards. **On the first hash, and nothing since touches them:** `tests/test_range_audit.py` (45); the chart's full audit (2); `tests/test_ports.py` by `-k refused` (4). Four plants were tried in the truth's own process, each alone.
 
-**Not run:** the whole suite, and no day of the game was sailed: the field is read by nothing but its loader, so none can move. `tests/test_ports.py` whole was begun and not finished, for the machine was wanted.
+**Not run:** the whole suite. No day of the game was sailed for its own sake: nothing in the game reads the field but its loader and the saves.
