@@ -16,7 +16,13 @@ It is worked from her account, for her draught and half a metre at low water, a 
 |---|---|---|---|
 | ashore | 82 | 38 | **22** |
 
-Of the eighteen that struck the Black Rock in the middle column sixteen are saved, and two more that took the mud. Two are still lost on the rock and two are lost on the mud that were not, and those four are two scenes of one kind: the wind NNE, Plymouth shaped for, and the course named lies across the wind by the stern. It is looked at from where a wear will have left her, two cables on; but she is still getting under way, the wear waits four minutes for the hands, and she comes round three or four cables farther on, where the same course leads on to the rock. **The answer is good where it is given, and is to be asked again when she has come round:** it is a captain's to do, and the lookout hails the rock two cables before it.
+Of the eighteen that struck the Black Rock in the middle column sixteen are saved, and two more that took the mud. Two are still lost on the rock and two are lost on the mud that were not.
+
+**Of a course she must come round for, the answer says so (the chart's reader's must, 2 January).** In seven of the reader's 48 games out of Carrick Road, all for Plymouth, the course named lies across the wind by the stern, and she was told that it had "2 miles of water for her, by the chart". It was looked at from where a wear will have left her, two cables on. But she is still getting under way, the wear waits some minutes for the hands, and she comes round three or four cables farther on, where the same course leads on to the rock or the mud. The promise was not true. Now it reads:
+
+> She has water on it for two cables; SSE (152°) is the nearest to it with 2 miles of water for her, by the chart, if she comes round for it at once: shape the course again when she has.
+
+A course that the helm alone takes her to has no such words. **That is where the line falls:** 96 games from Carrick Road (six winds, both first orders, which sail alike, Ushant and Plymouth, three to five and a half minutes after aweigh), the course named steered. Of 62 told of another course, 34 went to it by the helm and 32 of those float; the other two were told of "a mile" and no more, and had six cables and a half. Of the 28 that had to come round 20 are lost, and every one of them now has the words. **What asking again is worth:** asked once more, as soon as she is round, two of those 20 are saved, eight strike ten to sixteen minutes later, and ten where and when they did; none that was safe is lost. (The reader, asking at eight and at sixteen minutes, floats six of the seven.) By then she is where she is, and the answer mostly finds Plymouth's course too near the wind and keeps her by it, and does not say what water she has so. The words are true now; that is left, and told to the lead.
 
 **A captain by the rules is not given it.** The lead asked whether he takes it. He does not, and I tried him with it: the frigate bound in from the outer mark and out from the berth, at Falmouth, Plymouth, Dartmouth and Brest, eight winds, five hours. Of 64 he puts 18 ashore when he does not steer it and 18 when he does, two saved and two lost. He sails by a track of marks and has his own answer to land ahead, and the nearest course with two miles of water is not the way along a track. Fifteen of the eighteen are going out, which is standard case 7's, and is mended there.
 
@@ -26,8 +32,8 @@ Of the eighteen that struck the Black Rock in the middle column sixteen are save
 
 | Day | Lines | The join's successor | With this | The answers that name a course |
 |---|---|---|---|---|
-| the merchant passage | 3,147 | `2bf763f0d7385661` | `eba8f4244b93eaff` | seven, off Bertheaume |
-| the same under the scripted captain, truth 78 | as it was | `c590c31c861dfa68` | `f2c51f7739c8db6e` | the same |
+| the merchant passage | 3,147 | `2bf763f0d7385661` | `2f7e824d03f32458` (`eba8f4244b93eaff` till one of them had the words of coming round) | seven, off Bertheaume |
+| the same under the scripted captain, truth 78 | as it was | `c590c31c861dfa68` | `128130acf158ed43` (`f2c51f7739c8db6e`) | the same |
 | the schooner on an intent alone | 2,175 | `363ab89ac555f600` | `dc32e9d887fb2e21` | one, coming to the same road |
 
 (Above the join as first named, 8d12749ec: `ba419436dbd60e67` to `8104f30d36ebf276`, `a6408223f31c1a4e` to `3308aca030de95b6`, `f1ca00b232ceaffc` to `b29513b9b2bcd873`.)

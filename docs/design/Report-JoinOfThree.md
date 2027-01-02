@@ -171,6 +171,19 @@ What she lets go in, and when, seed by seed:
 | `falmouth-to-corunna`, `gate-5b-passage`, `naval-cruise` | one mark by the clock, or the second from where the first ends | none |
 | `biscay-north`, `biscay-south`, `canaries`, `madeira`, `morocco`, `portugal`, the schooner's and the thick passage's, the gate's day | no course by the clock: each is given once, as she comes to a mark | no gap of this kind |
 
+## The taken captain's seat (package 152's tests, moved at stage 35)
+
+The trunk's twenty-first to twenty-seventh merges brought `tests/test_taken_captains_seat.py`, written on the trunk's fight. They fight the scenario's first action as `strike_scene` does, and on this join that is at `FOUGHT_AT_SEED`, 11, for at the scenario's own seed, 7, the Renard has no broadside to strike to: here she strikes at 1440 and is taken at 1680, where the trunk's strikes at 1500 and is taken at 1920. Ten were red, seven by a stub that took no seed and three by the time of the fight. No word of the game's code is moved for them, and nothing of what each holds to is given up:
+
+| Test | Old | New | What it holds to, as before |
+|---|---|---|---|
+| the stubs of the three helpers below | `granted()` | `granted(seed)`, handed on to the first action | the seat is given before the first tick of the same fight |
+| `test_the_taken_model_is_told_through_its_door`, and the two on a seat dropped before and after she is taken | the fight at seed 7, taken at 1920 | at 11, taken at 1680 | the model is told; the director does not start the seat again |
+| `_under_the_directors_seat` (the director's seat at the Renard's captain) | sailed to 1915 | to 1675 | five seconds before she is taken |
+| `_our_officer_goes` (our officer, her prize master) | sailed to 1935, he has been asked 32 times | to 1695, 31 times | fifteen seconds after he goes; four minutes sooner is one asking fewer |
+| `test_fault_667_our_officers_seat_goes_with_him_into_the_prize` | a budget of 33 samples; not more than 34; stands by to 2000 | 32; 33; 1760 | the budget ends one asking after he goes, and the seat with it; 80 seconds after she is taken, past the look |
+| `test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second` | her fifteenth sample falls at 1080; sailed to 1083 | at 1260; to 1263 | the sample that spends the budget falls in the very second of the minute's look (1260 is twenty-one minutes) |
+
 ## What ran, and what did not
 
 **On the successor:** the fifteen guards, lint and format; `test_no_room_to_wear.py`, `test_queued_wear.py`, `test_sight.py` and `test_close_ahead.py`, 160 passed (the chase's scene after its mend); the merchant passage, the schooner's day and the cruise whole, laid line by line beside the join's, and truth 78; the officer's reader's games with the must mended and without (above), on the join before this merge. GitHub's whole run 359 went on it with carried fault 675 above (20ecb4580): on Linux 19,634 passed in the slow tier's six shards, the captain's trials and the trials of 144 among them, and 3 failed: truth 7-621 (above, mended since) and the page's two WebGL cases (below); on Windows' fast tier 17,204 passed and 7-621 failed. Four of its 17 pace tests, which judge nothing there, were under their 500 ticks a second (402 to 434): by turns on one machine the trunk, the join before stage 31 and this give the same pace within a twentieth. The road out's 108 games were sailed again on the same: 38 ashore, and 22 where the captain steers the course that 675's answer names, each the same game for game as on 8d12749ec and 980be822f. **Not run:** Windows' slow tier, the long days, the ships session's 24 starts and package 134's 102, which were sailed on 8d12749ec (none of the 24 lost or aground; 6 of the 102 aground, as on package 134's line alone).
