@@ -169,6 +169,11 @@ SNAPSHOT_BLOCKS = {
     # her deck. The station is told where it is, and its own picture is drawn from there
     "stand": "the brief's line on where he is; the `ship_view` picture asked from_deck, drawn from "
     "the station's own place and saying which in its words",
+    # package 135, the frigate's trial: the way she has come through the water, for the view to lay
+    # her wake along; only for a ship drawn with one, and only where it is known. The station has
+    # her helm and her course in the log and the readings; the wake itself the picture's alone
+    "wake": "the readings `heading`, `course` and `speed`, and the log's lines of her helm; the "
+    "`ship_view` picture, her wake drawn along it",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the

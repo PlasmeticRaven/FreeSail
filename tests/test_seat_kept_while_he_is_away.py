@@ -256,15 +256,17 @@ def test_a_door_that_comes_while_he_is_away_is_seated_aboard_the_seats_ship(tmp_
 
 
 def test_a_seat_ordered_from_the_launch_whose_door_comes_when_he_is_back(tmp_path):
-    """The other way about: ordered while he is in his launch (the launch's station, as the
-    order reads the hull followed), its door come when he is aboard his ship again: it sits
-    at the ship's officer, and is counted there."""
+    """The other way about: ordered while he is in his launch, its door come when he is aboard
+    his ship again: it sits at the ship's officer, and is counted there. The order reads the
+    station from his ship (carried fault 684); until then it read the hull followed, and a seat
+    of an older game may be the launch's still, as the one here is made to be."""
     g, ship, _ = _seated(tmp_path, "")
     w = g.world
     boat = _into_the_launch(g, ship)
     g.driver.tick(60)
     _ordered(g, "500 samples")
-    assert director_seats(w)[KEY]["hull"] == boat.id
+    assert director_seats(w)[KEY]["hull"] == ship.id
+    director_seats(w)[KEY]["hull"] = boat.id  # as the order wrote it before
     g.driver.submit("come alongside")
     g.driver.tick(600)
     g.driver.submit("come aboard")

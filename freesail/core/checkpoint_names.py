@@ -193,6 +193,7 @@ ADMITTED: frozenset[tuple[str, str]] = frozenset(
         ("freesail.ship.schema", "AnchorSpec"),
         ("freesail.ship.schema", "ArmamentSpec"),
         ("freesail.ship.schema", "BoatSpec"),
+        ("freesail.ship.schema", "ChannelSpec"),
         ("freesail.ship.schema", "CrewSpec"),
         ("freesail.ship.schema", "FitSpec"),
         ("freesail.ship.schema", "GearSpec"),
