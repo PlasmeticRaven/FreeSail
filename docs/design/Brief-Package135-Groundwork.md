@@ -22,8 +22,8 @@ glass from below, in `client/below.js`, `client/shipgl.js`, `client/painter.js`,
 
 5. **The quarter galleries' outside, as made for the frigate (V-g105), for any ship that has them**
    (the owner, V-g106): from her file's own tiers, her stern's rake and her sheer, one tier or more.
-   What the owner chose on the frigate is the pattern. The frigate's own are done first, and the owner
-   has seen them.
+   What the owner chose on the frigate is the pattern (V-g107): with the rails across her stern and
+   along her quarter, where a ship's own sheet shows them.
 
 Leave for each ship's own session: her rooms' figures, her ropes' sizes, whose each cabin is.
 
