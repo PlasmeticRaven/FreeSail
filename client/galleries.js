@@ -343,9 +343,8 @@
    *  that a room of hers has behind them, whose windows are that room's to draw; the others are blind.
    *  `what`: the words of a gallery, a window and a rail. */
   function outsides(faces, hull, open, what) {
-    var all = tiers(hull);
-    if (!all.length) return;
-    [1, -1].forEach(function (sign) {
+    var all = tiers(hull), line = sternLine(hull.profile);
+    if (all.length) [1, -1].forEach(function (sign) {
       all.forEach(function (Q) {
         outside(faces, Q, sign, what.gallery);
         if (Q.index !== open.tier) Q.lights.forEach(function (w) {
@@ -358,7 +357,7 @@
     });
     (hull.profile.form.stern.lights_m || []).forEach(function (band, k) {
       if (k === open.band) return;
-      var stern = all[0].stern, foot = band[0], top = band[1], n = unit([foot - top, 0, stern(top) - stern(foot)]), clear = 0;
+      var stern = function (z) { return at(line, z); }, foot = band[0], top = band[1], n = unit([foot - top, 0, stern(top) - stern(foot)]), clear = 0;
       // flat, each, and clear of her stern about a knuckle that may be there
       var on = function (z) { return lerp(stern(foot), stern(top), (z - foot) / (top - foot)); };
       for (var i = 0; i <= 20; i++) clear = Math.max(clear, on(lerp(foot, top, i / 20)) - stern(lerp(foot, top, i / 20)));
@@ -367,7 +366,7 @@
         bars(faces, w, function (y, z) { return [on(z) - clear - 0.02, y, z]; }, n, PANES, what.sash);
       });
     });
-    if (!hull.quarters_m || !hull.quarters_m.rails || hull.quarters_m.rails[0]) rails(faces, all, hull, what.rails);
+    if (all.length && (!hull.quarters_m || !hull.quarters_m.rails || hull.quarters_m.rails[0])) rails(faces, all, hull, what.rails);
   }
 
   /** The rails that her draught has beside her gallery's: across her stern, two carried round from it and

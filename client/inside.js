@@ -298,7 +298,7 @@
     if (!Galleries || !Galleries.tiers(hull).length) return null;
     var kept = OUTER && OUTER.get(hull);
     if (!kept) {
-      kept = { key: "without", faces: [], ropes: [] };
+      kept = { key: "without " + JSON.stringify([hull.profile.form.stern.galleries_m, hull.profile.rail_m[0]]), faces: [], ropes: [] };
       Galleries.outsides(kept.faces, hull, { tier: -1, band: -1 }, { gallery: "her quarter gallery", sash: "a window's bars", rails: "a rail of hers" });
       if (OUTER) OUTER.set(hull, kept);
     }
