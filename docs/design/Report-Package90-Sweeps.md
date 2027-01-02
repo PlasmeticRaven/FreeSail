@@ -326,3 +326,79 @@ I wrote above that all hands are called where the watch is too few. They are cal
 - The braces wait for hands over and over in a light air, a line for each.
 - A far ship at her sweeps goes straight to windward in three knots of wind at her calm's pace, a little faster than one sailed near.
 - A small ship whose watch mans half her sweeps or more calls nobody from below for the rest.
+
+## The second successor: two musts and the play reader's line (2027-01-01, 18:31 UTC)
+
+**Not named yet: GitHub's check of it is running.** It stands above `84c51b0cc`, which the play reader passed and the chart's reader did not (the lead's nudges 1037 and 1041).
+
+**This is the line without the sailing fixes** (the lead's nudge 1069), on `claude/pkg-90-sweeps-alone`, above the trunk's twelfth merge (`1499aedb1`). Neither `ddc4675d6` nor `5effe8227` is in it or among its ancestors. They are not undone: they come by a join of their own. What that changes is under "Without the sailing fixes", below. The old line, `claude/pkg-90-sweeps`, is left as it is; its `38c4c5044` had the fixes in it, was green on GitHub and passed the lead's 27 long days.
+
+### The three, and what a player has now
+
+1. **Told to anchor, she stops and lets go.** The men lie on their sweeps at the order, and say why. In a light air her helm goes down at once, while the hands are still shortening sail, for it is not her sails that drive her. She is brought to head the stream if there is a fifth of a knot of it, and no sail is kept to bring her to.
+2. **A captain at his sweeps judges no leg of the way in by the wind.** So he gives the pilot the conn, which was the fifteenth place. `_leg_serves` and `_entry_stop_for` both ask `steered_anywhere`.
+3. **At her anchor the sweeps lie, whoever has her, until she is weighed.** `give way` and `sweep her` are refused there: "she lies at her anchor ('get under way' weighs it)". `out sweeps` gets them out to lie ready. A captain lays them in at anchor whatever he is about.
+
+### The must's kin
+
+**One rule answers for every work that wants her way off her.** Each work says so itself (`Script.wants_her_stopped`), and the rule that refuses `give way` in a fresh breeze reads it. The brig's way five minutes after the order, off Falmouth in two and a half knots of wind:
+
+| Order | Without sweeps | Old, pulled on | New |
+|---|---|---|---|
+| `heave to` | 0.59 kn | 1.46 | 0.70 |
+| `lie a-try` | 1.10 | 1.88 | 1.23 |
+| `back and fill` | 0.77 | 1.51 | 0.85 |
+| `let go the best bower` | 0.36 | 0.82 | 0.36 |
+| `lay out the kedge` | 1.30 | 1.89 | 1.33 |
+
+`moor` is the sixth. If the work is given up, the deck is told that the men lie on them still and that `give way` pulls her on. Getting under way wants no mend: the sweeps may pull while she weighs.
+
+**A boat wanted over the side** was refused with "heave to or come to an anchor", and a ship of lateens will not heave to. While the sweeps pull her the refusal says `lie on your sweeps`.
+
+### The reader's scenes, and mine
+
+| Scene | `84c51b0cc` | Now |
+|---|---|---|
+| The reader's script, captains on the last legs into Falmouth, one in the afternoon, 2.5 knots from four quarters: brig, xebec, cutter | a xebec and a brig ashore (the reader's figures) | twelve anchored, none ashore, none pulled at anchor |
+| The reader's script, a player's order in open water, 24 runs with sweeps | up to half a mile run on (the reader's figure) | let go in 3½ to 9 minutes, a sixth of a mile at the most |
+| Mine, the same last legs from two in the afternoon, 2.5 knots, twelve captains | a xebec ashore; a brig never let go; the rest 5 to 12 minutes | twelve let go, 4 to 5 minutes after the order |
+| Mine, from three in the afternoon, 1.5 knots, twelve captains | not run | twelve let go, 4 to 6 minutes |
+
+All of these are on the join with Falmouth's way in (`9e21b90df`), as the reader had it, and with the sailing fixes. That way in is not on the trunk yet. **Without that join two of my twelve still fail, on this hash as on the last:** a cutter strikes the Black Rock, and a brig is steered back out by the pilot and is not told to anchor in two hundred minutes. That is the way in itself, and with the join both are well.
+
+### What I tried and did not keep
+
+- **Rounded to for the wind, as a ship under sail is,** three of twelve were set on the banks of Carrick Road by the flood. That is why she heads the stream.
+- **The spanker kept,** as it is to bring a sailing ship to the wind: heading the stream with the wind aft, it drove the brig on at nine tenths of a knot, and she let go only when the work's time was out.
+
+### One edge you said not to build, and how I kept off it
+
+**The pilot goes on giving her courses while she rounds to. I have left him as the trunk has him.** But with his courses taken, one brig of 24 never let go and three took eleven minutes. So the anchoring holds its own helm, as its standing back for good water always has. That is only for a ship who came to it from her sweeps, in a calm. The deck is told once: "She is coming to her anchor: her helm is kept for S by W." **It holds against a player's own `steer` as well;** `belay coming to anchor` gives the player the helm again. A ship under sail has the trunk's fault still.
+
+### Without the sailing fixes
+
+**The code is the old line's less the fixes, and nothing else.** I joined `5effe8227` to this line in scratch, and the trunk to the old line. Every file was the same, but for the two where git stops: the tuning notes, and `freesail/evolutions/scripts.py`.
+
+**To whoever joins the fixes to the sweeps: three places in the getting under way are settled, and git shows only one.** They are in `GetUnderWayScript`, and the old line has them as they should be (`git show c33ae0fff:freesail/evolutions/scripts.py`):
+
+| Place | What it must ask |
+|---|---|
+| the course she fills on (`closest`, the conflict) | `closest_she_is_steered(self.ship)`, and then the fixes' `bring_to` |
+| `_say_what_lies_on_that_tack` | nothing to say where `steered_anywhere(self.ship)` |
+| `self.bring_to`, as she casts | never where `steered_anywhere(self.ship)` |
+
+No test catches the other two. With them forgotten, a brig told to `give way` while she weighs in a calm is steered off her course for about two minutes, and ends the same.
+
+**A ship without sweeps does as she did, by the code.** The rule, the helm held and the stream's preference all ask whether men have lain on their sweeps for the work, and a captain's two judgements ask whether sweeps are pulling her.
+
+### What ran
+
+| Tests | On | Result |
+|---|---|---|
+| GitHub's fast tests, whole, on Linux | this hash | running |
+| The sweeps' and the anchor's files, slow ones too | this hash's code | 252 passed |
+| The mends' files, the captains' trials and `test_trials_144.py`, slow ones too | this hash | running |
+| The new and changed tests, on the old code | `84c51b0cc` | 19 of 20 fail there; the one that passes is a captain in distress, who laid them in already |
+| Lint and format | this hash | clean |
+
+**To the lead: the 27 long days on your runner, please,** as on the last.

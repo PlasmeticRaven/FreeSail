@@ -99,7 +99,7 @@ def _out(ship: Any, pull: float | None) -> Result:
     if sweeps is not None and sweeps.out:
         if pull is not None:
             return stroke(ship, "give way")
-        if why := S.not_now(ship):
+        if why := S.not_now(ship, to_pull=False):
             raise OrderError(f"The sweeps are out already, and no help: {why}.")
         came = S.man_them(ship)
         if not came:
@@ -108,7 +108,7 @@ def _out(ship: Any, pull: float | None) -> Result:
             raise OrderError(f"The sweeps are out already, {why}.")
         said = f"{count_words(came)} hand{'s' if came != 1 else ''} more to the sweeps"
         return "ship.sweeps", f"{said[:1].upper()}{said[1:]}: {S.state_words(ship)}.", _data(ship)
-    if why := S.not_now(ship):
+    if why := S.not_now(ship, pull is not None):
         raise OrderError(f"The sweeps would be no help: {why}.")
     params = {} if pull is None else {"stroke": pull}
     return _start(ship, runner_of(ship), "out_sweeps", params)

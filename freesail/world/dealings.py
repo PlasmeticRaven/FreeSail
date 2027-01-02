@@ -1441,13 +1441,8 @@ class Dealings:
             lies = self._as_she_will_lie(wanted)
             if lies is not None:
                 wanted, words = lies, f"{words}, as near as she will lie"
-            from freesail.evolutions.sweep_scripts import anchoring_from_her_sweeps
             from freesail.orders.navigation import manoeuvre_in_hand
 
-            if anchoring_from_her_sweeps(ship):
-                # she rounds to, or stands back for good water: steered on for his mark the while,
-                # she never headed the stream, and the flood set her on the bank (package 90, A7)
-                return
             if manoeuvre_in_hand(ship) is not None:
                 # going about or wearing for his course: the manoeuvre has it, and he gives
                 # none over it (package 58b: cast the wrong way from her anchor, she was

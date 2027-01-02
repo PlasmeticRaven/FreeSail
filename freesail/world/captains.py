@@ -4002,15 +4002,10 @@ class Captain(Judgement):
         ship = self.world.ship
         return hasattr(ship, "sails") and steered_anywhere(ship)
 
-    def _anchoring_from_her_sweeps(self) -> bool:
-        from freesail.evolutions.sweep_scripts import anchoring_from_her_sweeps
-
-        return anchoring_from_her_sweeps(self.world.ship)
-
     def _sweeps(self, p: Perception) -> None:
         """Becalmed with somewhere to go, a ship that carries sweeps is pulled by them, in the wind
         a far one is (`ships.SWEEPING_WIND_KN`); they are laid in when a breeze comes or he wants
-        them no more (package 90, A7)."""
+        them no more, and whatever he is about at anchor (package 90, A7)."""
         from freesail.physics.oars import SWEEPS, sweeps_carried
         from freesail.world.ships import SWEEPING_WIND_KN
 
@@ -4020,6 +4015,7 @@ class Captain(Judgement):
         sweeps = ship.extra.get(SWEEPS)
         out = sweeps is not None and sweeps.out
         wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
+        wanted = wanted and not p.anchor_down
         if p.anchoring and wanted:
             return  # the men lie on them while she comes to (`Script.wants_her_stopped`)
         if wanted and p.wind_kn <= SWEEPING_WIND_KN:
@@ -4774,9 +4770,6 @@ class Captain(Judgement):
         if "ship.filled_away" in kinds and p.manoeuvre not in ("hove to", "heaving to"):
             if leg.kind != "out":
                 self._shape_leg()
-        if self._business.get("leg_to_shape") and not self._anchoring_from_her_sweeps():
-            self._business.pop("leg_to_shape")
-            self._shape_leg()
         if self._business.get("course_not_laid") and self._inner_leg():
             # a course not laid in pilot water (package 40c, the captain's trials: the
             # schooner beat up the Goulet and took the ground on the Fillettes). Most often
@@ -5191,9 +5184,6 @@ class Captain(Judgement):
             # the pilot has her (package 45), on any leg (45c: the owner's merchantman,
             # given to the pilot in the Goulet, was taken back from him by the captain's
             # course for the anchorage at his state's change, and stood out for the Iroise)
-            return
-        if self._anchoring_from_her_sweeps():
-            self._business["leg_to_shape"] = True  # given when her anchor is given up, if it is
             return
         if self._inner_leg():
             # the entry judged leg by leg (package 45, item 3a): the legs he can reach
