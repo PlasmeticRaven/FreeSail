@@ -1,0 +1,52 @@
+120 Medusa 1.6 nm 118° head 276 hidden 50.1365 -4.9951
+180 Medusa 1.5 nm 121° head 209 hidden 50.1361 -4.9977
+240 Medusa 1.5 nm 124° head 212 hidden 50.1353 -4.9986
+300 Medusa 1.5 nm 125° head 243 hidden 50.1348 -4.9995
+360 Medusa 1.5 nm 127° head 296 seen from her 50.1347 -5.0005
+420 Medusa 1.4 nm 127° head 327 seen from her 50.135 -5.0016
+480 Medusa 1.4 nm 126° head 318 seen from her 50.1358 -5.0031
+540 Medusa 1.3 nm 126° head 312 seen from her 50.1366 -5.0049
+600 Medusa 1.2 nm 127° head 310 seen from her 50.1374 -5.0072
+660 Medusa 1.1 nm 127° head 314 seen from her 50.1385 -5.0092
+720 Medusa 1.1 nm 127° head 314 seen from her 50.1385 -5.0092
+840 Medusa 1.1 nm 127° head 314 seen from her 50.1385 -5.0092
+960 Medusa 1.1 nm 127° head 314 seen from her 50.1385 -5.0092
+1080 Medusa 1.1 nm 127° head 314 seen from her 50.1385 -5.0092
+1200 Medusa 1.1 nm 126° head 314 seen from her 50.1385 -5.0092
+1320 Medusa 1.1 nm 126° head 314 seen from her 50.1385 -5.0092
+1440 Medusa 1.1 nm 126° head 314 seen from her 50.1385 -5.0092
+    60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sail for weather.
+    60 order.rejected Captain's rule 'in company': order not carried out ('keep your station'): The ship is in no squadron and no station has been given her; say 'keep station two cables astern of the <ship>' to name one.
+    61 order.accepted By standing order 'the offing': putting her about.
+    62 helm.order Luff up and brace up: she is brought by the wind to go about.
+    120 order.accepted By standing order 'land ahead': putting her about.
+    136 helm.order Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    180 order.accepted By standing order 'the station': keeping your station.
+    180 station.lost Keeping station on Amazon: she is shut in behind the land. The course NW by W for the station. Helm ordered: steer NW by W (309°).
+    300 order.accepted By standing order 'the station': keeping your station.
+    300 station.lost Keeping station on Amazon: she is shut in behind the land. The course NW for the station. Helm ordered: steer NW (313°).
+    360 order.rejected Captain's rule 'in company': order not carried out ('put her about'): She has not way enough on her to stay: 1.2 kn through the water.
+    420 order.accepted By standing order 'the station': keeping your station.
+    420 station.lost Keeping station on Amazon: she is shut in behind the land. Make all sail: Hands to the fore royal halyard; sway up the yard. Hands to the main royal halyard; sway up the yard. Hands to the mizzen royal halyard; sway up the yard. C
+    480 order.rejected Standing order 'land close ahead': order not carried out ('put her about'): She is not close-hauled; bring her by the wind before going about.
+    525 sail.set Set the flying jib.
+    525 sail.set Set the main staysail.
+    525 sail.set Set the main topmast staysail.
+    525 sail.set Set the middle staysail.
+    525 sail.set Set the main topgallant staysail.
+    525 sail.set Set the mizzen staysail.
+    525 sail.set Set the mizzen topmast staysail.
+    525 sail.set Set the mizzen topgallant staysail.
+    529 helm.steady Steady on NW (313°).
+    529 order.accepted By standing order 'trim to the course': trimming sails.
+    529 sail.trimmed Braced twelve yards to the wind, 105° on the larboard quarter, abaft the beam; trimming the sheets of the spanker, the fore topmast staysail and the jib; the sheets of the flying jib, the main staysail, the main topmast staysail, 
+    540 order.accepted By standing order 'the station': keeping your station.
+    540 station.lost Keeping station on Amazon: she is shut in behind the land.
+    579 sail.set Set the fore royal, flying.
+    579 sail.set Set the main royal, flying.
+    579 sail.set Set the mizzen royal, flying.
+    608 sail.trimmed Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 60° to 70° off the centreline.
+    658 ship.aground She has taken the ground forward, on good ground: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at seven knots, heeling 1 degrees, the tide falling.
+    660 order.accepted By standing order 'the station': keeping your station.
+    660 station.lost Keeping station on Amazon: she is shut in behind the land.
+    660 captain.state Captain Gibson: in distress (cruise off the Lizard within 10 miles).

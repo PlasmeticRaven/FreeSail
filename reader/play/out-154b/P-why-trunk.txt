@@ -1,0 +1,87 @@
+120 Medusa 1.6 nm 118° head 276 seen from her 50.1365 -4.9951
+180 Medusa 1.5 nm 121° head 209 seen from her 50.1361 -4.9977
+240 Medusa 1.5 nm 124° head 212 seen from her 50.1353 -4.9986
+300 Medusa 1.5 nm 125° head 243 seen from her 50.1348 -4.9995
+360 Medusa 1.5 nm 127° head 296 seen from her 50.1347 -5.0005
+420 Medusa 1.4 nm 127° head 331 seen from her 50.135 -5.0016
+480 Medusa 1.3 nm 126° head 324 seen from her 50.1359 -5.0031
+540 Medusa 1.3 nm 125° head 321 seen from her 50.1371 -5.005
+600 Medusa 1.1 nm 126° head 293 seen from her 50.1379 -5.0075
+660 Medusa 1.1 nm 128° head 293 seen from her 50.1385 -5.01
+720 Medusa 1.0 nm 131° head 257 seen from her 50.1387 -5.0127
+840 Medusa 0.9 nm 140° head 243 seen from her 50.1378 -5.0165
+960 Medusa 0.9 nm 150° head 251 seen from her 50.1367 -5.0206
+1080 Medusa 0.9 nm 163° head 252 seen from her 50.1358 -5.0254
+1200 Medusa 0.9 nm 176° head 252 seen from her 50.1348 -5.0303
+1320 Medusa 0.9 nm 188° head 252 seen from her 50.1338 -5.0352
+1440 Medusa 1.0 nm 198° head 252 seen from her 50.1328 -5.0402
+    60 captain.state Captain Gibson: in company (cruise off the Lizard within 10 miles); his book 'in company' loaded: the station, trim to the course, tend the sheets, the offing, land ahead, land close ahead, shorten sail for weather.
+    60 order.rejected Captain's rule 'in company': order not carried out ('keep your station'): The ship is in no squadron and no station has been given her; say 'keep station two cables astern of the <ship>' to name one.
+    61 order.accepted By standing order 'the offing': putting her about.
+    62 helm.order Luff up and brace up: she is brought by the wind to go about.
+    120 order.accepted By standing order 'land ahead': putting her about.
+    136 helm.order Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    180 order.accepted By standing order 'the station': keeping your station.
+    180 sail.out_of_station Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile and a half, steering NNE; two miles astern of her station. The course NW by W for the station. Helm ordered: steer NW by W (308°). She is out of he
+    300 order.accepted By standing order 'the station': keeping your station.
+    300 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile and a half, steering N by W; a mile and a half astern of her station. The course NW by N for the station. Helm ordered: steer NW by N (323°). Make 
+    360 order.rejected Captain's rule 'in company': order not carried out ('put her about'): She has not way enough on her to stay: 1.2 kn through the water.
+    420 order.accepted By standing order 'the station': keeping your station.
+    420 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile and a half, steering W by N; two miles astern of her station.
+    435 sail.set Set the flying jib.
+    435 sail.set Set the main staysail.
+    435 sail.set Set the main topmast staysail.
+    435 sail.set Set the middle staysail.
+    435 sail.set Set the main topgallant staysail.
+    435 sail.set Set the mizzen staysail.
+    435 sail.set Set the mizzen topmast staysail.
+    435 sail.set Set the mizzen topgallant staysail.
+    480 order.rejected Standing order 'land close ahead': order not carried out ('put her about'): She is not close-hauled; bring her by the wind before going about.
+    484 helm.steady Steady on NW by N (323°).
+    484 order.accepted By standing order 'trim to the course': trimming sails.
+    484 sail.trimmed Braced twelve yards to the wind, 113° on the larboard quarter, abaft the beam; trimming the sheets of the fore topmast staysail and the jib; the sheets of the spanker, the flying jib, the main staysail, the main topmast staysail, 
+    487 sail.set Set the fore royal, flying.
+    487 sail.set Set the main royal, flying.
+    487 sail.set Set the mizzen royal, flying.
+    530 sail.trimmed Trimmed the sheets of the fore topmast staysail and the jib; 60° off the centreline.
+    540 order.accepted By standing order 'the station': keeping your station.
+    540 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile and a half, steering SW by S; two miles ahead of her station. The course WNW for the station. Helm ordered: steer WNW (294°).
+    603 helm.steady Steady on WNW (294°).
+    603 order.accepted By standing order 'trim to the course': trimming sails.
+    603 sail.trimmed Braced twelve yards to the wind, 81° on the larboard bow; trimming the sheets of the spanker, the fore topmast staysail, the jib, the flying jib, the main staysail, the main topmast staysail and 5 more.
+    660 order.accepted By standing order 'the station': keeping your station.
+    660 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW by W a mile, steering S; a mile and a half ahead of her station. The course W by S ahead of her station, dropping back. Helm ordered: steer W by S (257°). Shor
+    684 sail.trimmed Trimmed the sheets of the mizzen topgallant staysail, the flying jib, the mizzen staysail, the fore topmast staysail, the main staysail, the mizzen topmast staysail, the main topgallant staysail, the middle staysail, the jib, the 
+    714 sail.taken_in Hauled down the flying jib.
+    731 helm.steady Steady on W by S (257°).
+    731 order.accepted By standing order 'trim to the course': trimming sails.
+    731 sail.trimmed Braced twelve yards to the wind, 54° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail, the jib, the main staysail, the main topmast staysail, the middle staysa
+    769 sail.taken_in Took in the fore royal; sent down on deck with its yard.
+    769 sail.taken_in Took in the main royal; sent down on deck with its yard.
+    769 sail.taken_in Took in the mizzen royal; sent down on deck with its yard.
+    780 order.accepted By standing order 'the station': keeping your station.
+    780 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NW a mile, steering ESE; a mile ahead of her station. The course NE ahead of her station, dropping back. Helm ordered: keep her full and by. (NE (43°) lies across
+    786 sail.taken_in Took in the fore topgallant; hanging in the gear.
+    786 sail.taken_in Took in the main topgallant; hanging in the gear.
+    786 sail.taken_in Took in the mizzen topgallant; hanging in the gear.
+    825 helm.steady Steady, full and by, the wind 45° on the larboard bow.
+    825 order.accepted By standing order 'trim to the course': trimming sails.
+    825 sail.trimmed Braced twelve yards to the wind, 46° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail, the jib, the main staysail, the main topmast staysail, the middle staysa
+    851 sail.trimmed Trimmed the sheets of the main topgallant staysail, the mizzen topgallant staysail, the jib, the mizzen staysail, the middle staysail, the mizzen topmast staysail, the main staysail, the fore topmast staysail, the main topmast sta
+    878 helm.kept_away Kept her away, the foresail lifting, the wind 44° on the larboard bow.
+    952 sail.trimmed Trimmed the sheets of the mizzen staysail, the middle staysail, the mizzen topmast staysail, the main topgallant staysail, the main staysail, the jib, the main topmast staysail, the mizzen topgallant staysail, the spanker and the 
+    1027 sail.reefed Reefed the fore topsail; now set, 1 reef.
+    1027 sail.reefed Reefed the main topsail; now set, 1 reef.
+    1027 sail.reefed Reefed the mizzen topsail; now set, 1 reef.
+    1140 order.accepted By standing order 'the station': keeping your station.
+    1140 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears N by W nine cables, steering SE by E; a mile ahead of her station. The course NE ahead of her station, dropping back. Helm ordered: keep her full and by. (NE (50°
+    1160 helm.steady Steady, full and by, the wind 46° on the larboard bow.
+    1160 order.accepted By standing order 'trim to the course': trimming sails.
+    1160 sail.trimmed Braced twelve yards to the wind, 47° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the main staysail, the middle staysail, the main topgallant staysail, the mizzen staysail and the mizzen topmast
+    1295 sail.trimmed Trimmed the sheets of the mizzen staysail, the main staysail, the main topgallant staysail, the middle staysail and the mizzen topmast staysail; 19° off the centreline.
+    1400 sail.reefed Reefed the fore topsail; now set, 2 reefs.
+    1400 sail.reefed Reefed the main topsail; now set, 2 reefs.
+    1400 sail.reefed Reefed the mizzen topsail; now set, 2 reefs.
+    1401 sail.reefed Reefed the foresail; now set, 1 reef.
+    1500 order.accepted By standing order 'the station': keeping your station.
+    1500 station.kept Keeping her station on Amazon in the Channel squadron: Amazon bears NNE a mile, steering SE; a mile and a half ahead of her station. The course NE by E ahead of her station, dropping back. Helm ordered: keep her full and by. (NE b
