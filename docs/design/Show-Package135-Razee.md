@@ -87,12 +87,14 @@ By software with no card, 1280 by 900, on four cores with nothing beside; the mi
 | From off her, far | 140 ms | 310 ms | 275 ms |
 | From her deck | 182 ms | 417 ms | 392 ms |
 | In her cabin | | 356 ms | 376 ms |
-| A model's picture from off her, the first | 4.0 s | 3.8 s | |
-| and the longest after it | 0.6 s | 3.9 s | |
+| A model's picture from off her, the first | 3.2 to 4.0 s | 3.8 to 4.0 s | 4.0 s |
+| the first from her other side, once | 0.5 s | 3.9 s | 4.7 s |
+| every one after that | 0.5 s | 0.6 to 0.7 s | 0.6 to 0.7 s |
 | A model's picture from her deck, the longest | 0.7 s | 1.1 s | |
 
-One run of each; within a run single frames spread widely (from off her, 211 to 388 ms now). **A picture is inside your ten seconds and under five, and not
-always under three.** No card has been timed.
+Within a run single frames spread widely (from off her, 211 to 388 ms now). **One picture in a game is
+slow that was not: the first from her other side,** when the programs that draw what is within her are
+made. The frigate has the same. All of them are inside your ten seconds and under five. No card has been timed.
 
 ## How it is held
 
