@@ -882,10 +882,10 @@ def test_a_ship_keeping_station_says_her_flag_is_shut_in():
     c.minutes(BEHIND_IT, 1)
     kind, words, _ = station._work(c.w, {"flag": c.brig.id, "called": "the Nancy"}, True)
     assert kind == "station.lost" and words.startswith("Keeping station on ")
-    assert words.endswith(": she is shut in behind the land.")
+    assert ": she is shut in behind the land." in words  # and the course she steers for it
     c.minutes((49.0, -5.1), 31)
     _, words, _ = station._work(c.w, {"flag": c.brig.id, "called": "the Nancy"}, True)
-    assert words.endswith(": she is not in sight from the masthead.")
+    assert ": she is not in sight from the masthead." in words  # and the course she steers for it
 
 
 def test_a_lookout_of_an_older_checkpoint_has_no_sail_shut_in():
@@ -998,7 +998,7 @@ def test_a_consort_whose_flagship_lies_behind_a_head_stands_round_to_her(tmp_pat
     off = bearing_and_distance(medusa.position, w.position)
     held = medusa.ship.extra["station"]
     assert held["mind"]["behind"] and w.vessels.shut_in(w, medusa.position, 40.0, "the ship")
-    lines = [e.text for e in medusa.log if e.kind == "station.kept"]
+    lines = [e.text for e in medusa.log if e.kind == "station.lost"]
     assert lines and all(
         t.startswith("Keeping station on Amazon: she is shut in behind the land.") for t in lines
     )
