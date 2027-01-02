@@ -614,8 +614,13 @@ once he has left her. It asks where his person is and nothing else, so it is the
 ship he only visits (tried: a visitor aboard the Fly) and, by reading, a prize he is aboard.
 Tests in both orders: looking away after she founders (7e5b59ae4's two) and before (two new:
 his second command, a ship he visits; the branch's asking taken out, both fail); and a ship
-foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: any
-reason her vessel is done with him in her, not the foundering alone; no other was tried.
+foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: a ship
+that has FOUNDERED, and no other end. (First built for any reason her vessel was done: the
+focused run caught it, ten failures in `tests/test_ship_lost_in_the_replay.py`: truth 7-998
+marks the vessel of the ship he is in done in the replay, and the load must stop by that.
+Narrowed in the next commit; those pass again. What is left: a replay in which the ship he is
+in FOUNDERS where the play did not keeps her, as the play would, and is not stopped by this
+look; the log's digest is what would say so.)
 
 **The third bundle (1 January 2027): three carried faults the door's reader found on the way,
 each numbered by the lead and given to this package after the successor.**
@@ -707,11 +712,3 @@ still: said, and not mended. (3) `come aboard` from the quay is refused by their
 Amazon has gone down: there is no ship to go aboard of."), which (a)'s list had left as
 theirs. The scene's tests hold all three. NOT LOOKED AT: which of her named men were in the
 boat and what the registry keeps of them once she is given up.
-
-foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: a ship
-that has FOUNDERED, and no other end. (First built for any reason her vessel was done: the
-focused run caught it, ten failures in `tests/test_ship_lost_in_the_replay.py`: truth 7-998
-marks the vessel of the ship he is in done in the replay, and the load must stop by that.
-Narrowed in the next commit; those pass again. What is left: a replay in which the ship he is
-in FOUNDERS where the play did not keeps her, as the play would, and is not stopped by this
-look; the log's digest is what would say so.)
