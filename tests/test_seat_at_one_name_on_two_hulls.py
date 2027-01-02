@@ -36,6 +36,7 @@ from test_directors_last_word import UNTIL, WEIGHTS  # noqa: E402
 from test_kept_seat import read_whole  # noqa: E402
 from test_seat_kept_while_he_is_away import _into_the_launch, _seated  # noqa: E402
 
+from freesail.agents import director as D  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.api.session import ship_factory  # noqa: E402
@@ -208,3 +209,40 @@ def test_the_book_of_ended_seats_keeps_the_second_key_and_it_is_held_again(tmp_p
     assert LAUNCHS in e.text, e.text
     assert list(director_seats(w)) == [FIRST, second] and not seats.ended_seats(w)
     assert director_seats(w)[FIRST]["what"] == SHIPS and "admitted" not in director_seats(w)[FIRST]
+
+
+def test_a_seat_whose_launch_is_gone_is_said_as_the_ships_once_its_door_is_admitted(tmp_path):
+    """Until its door comes the seat is said as it was ordered, in the launch. Admitted, its
+    model sits as the ship's master, and the director is told so: the admission's line, the
+    seats' list and the seat's own words, the same by every road of a save."""
+    g, ship, _ = _seated(tmp_path, "")
+    w = g.world
+    _into_the_launch(g, ship)
+    g.driver.tick(30)
+    _done(g, SEAT)
+    g.driver.submit("come alongside")
+    while w.own is not ship:
+        assert w.clock.tick < 6000, "he was to be aboard again within the hour"
+        g.driver.tick(1)
+    assert director_seats(w)[FIRST]["what"] == LAUNCHS
+    _door(g)
+    seat = director_seats(w)[FIRST]
+    assert "master" in ship.agents and seat["hull"] == ship.id
+    assert seat["what"] == SHIPS
+    said = [x for x in _seat_lines(w) if "door admitted" in x]
+    assert said == [f"The seat's door admitted: {WEIGHTS} as {SHIPS}, under its budget."], said
+    assert f"{WEIGHTS} as {SHIPS}, " in D.budget_words(w) and LAUNCHS not in D.budget_words(w)
+    g.driver.tick(120)
+    held = json.loads(json.dumps(director_seats(w)))
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert json.loads(json.dumps(director_seats(copy))) == held, road
+        assert _seat_lines(copy) == _seat_lines(w), road
+    e = _done(g, "unseat: master")
+    assert f"the director's seat at {SHIPS} given up" in e.text
+
+
+def _seat_lines(world: Any) -> list[str]:
+    return [x.text for x in D.log_of(world).entries if x.kind == "director.seat"]

@@ -1252,6 +1252,12 @@ def _at_the_hull_its_door_came_to(world: Any, seat: dict[str, Any]) -> None:
     the desk seats its door aboard her (`remote.Desk._aboard_the_seats_ship`)."""
     if seat.get("hull") and _hull_id(world) and hull_of_seat(world, seat) is None:
         seat["hull"] = _hull_id(world)
+        if seat.get("what") and not seat.get("ship") and not seat.get("person"):
+            # and it is said as the station it now is, in the words a seat ordered here has
+            # (`_own_station`): the director was told "the seat's door admitted: ... as the
+            # master of the Amazon's launch" of a model sitting as the ship's master, and read
+            # it so in the seats' list for as long as it sat (found with carried fault 660)
+            seat["what"] = _own_station(world, str(seat["station"]))["what"]
 
 
 def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None, bool]:
