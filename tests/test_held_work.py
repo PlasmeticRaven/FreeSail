@@ -634,6 +634,7 @@ SHIP_WORK_WORDS = {
     "repair_wheel": ("repair the wheel", "repairing the wheel"),
     "rig_preventers": ("rig preventers", "rigging preventers"),
     "scud": ("scud", "scudding"),
+    "secure_from_action": ("secure from action", "securing from action"),  # file
     "secure_guns": ("secure the guns", "securing the guns"),  # file
     "send_boat": ("send the boat", "sending the boat"),  # file
     "send_down_topgallant_masts": ("send down topgallant masts", "sending down topgallant masts"),
@@ -656,8 +657,8 @@ SHIP_WORK_WORDS = {
     "weigh_anchor": ("weigh anchor", "weighing anchor"),
 }
 # those marked "file": 24, then 26 with package 90's boat's two works, then 27 with package 136's
-# reply to the private signal
-SHIP_WORK_FILES = 27
+# reply to the private signal, then 28 with the order that undoes clearing for action (680)
+SHIP_WORK_FILES = 28
 # A part's work whose verb is no name of it (the whole-change review of 80e703c7, sailing-5, and
 # the last list's 9): the words before the part's name in both forms, on the part named; the
 # clearing of a wreck by its own words (the review of 0dcdb8cf, F4: with none of its own it was
@@ -1127,6 +1128,8 @@ NOTHING_STANDS = {
     "holes the world adds are more work, not less",
     # package 115 D's, joined at the merge
     "repair_wheel": "the wheel is made good by this work alone; held, it is still shot away",
+    "secure_from_action": "what stands cleared is put back by this work alone, and the clearing "
+    "leaves it off; its boat is asked for as she is to be hoisted in",
     "secure_guns": "its own going secures the guns; none is cast loose but by work at quarters",
     "send_boat": "it reads a port and a boat, which nothing takes away; it holds the boat",
     "serve_small_arms": "the arms are served out by this work alone, which holds them",
