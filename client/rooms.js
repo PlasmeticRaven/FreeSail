@@ -172,8 +172,9 @@
       stern: function (z) { return C.stern_gallery ? C.stern_gallery[0] : band < 0 ? Math.max(at(line, z), end - SEAT_M - LINING_M) : at(line, z); },
       // where the lining of her side stands: within the side, and aft where the stern closes it; a little
       // deeper on a deck above her upper, whose side the view lays in large pieces at her quarter, up to
-      // 14.3 cm within its own line (the razee's); and a wardroom, by its ports
-      lined: function (x, z) { return Math.max(side(x, z) - LINING_M - (on === "upper" && !mess ? 0 : 0.03), 0); },
+      // 14.3 cm within its own line (the razee's); and a wardroom's deeper again, where one looks along
+      // her side and a shut port's outline, drawn 12 cm nearer, would show through it
+      lined: function (x, z) { return Math.max(side(x, z) - LINING_M - (mess ? 0.1 : on === "upper" ? 0 : 0.03), 0); },
       // her quarter galleries' shape (`Galleries`), their ends along her and their widest half breadth
       gallery: Q && { form: Q, x: Q.ends, out: Q.most },
     };

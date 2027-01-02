@@ -340,7 +340,8 @@ ROOMS = """
       const box = a < G.out && x > G.x[0] - 0.6 && x < G.x[1];
       const aft = (box && S.walk ? S.walk : S).stern(z); // her quarter galleries run aft past it
       if (!p.every(isFinite) || (a > side + 0.03 && !box) || x < aft - 0.01
-        || x > S.fore + 0.01 || z > S.head(x) + (box ? 0.3 : 0.04) || z < S.deck(Math.max(x, S.end)) - 0.6)
+        || x > S.fore + 0.01 || z > S.head(x) + (box ? 0.3 : 0.04)
+        || z < S.deck(Math.max(x, S.end)) - 0.6)
         out.push([f.what, p.map(v => +v.toFixed(2))]); }); });
     const hits = R.stands.filter(t => !S.guns.includes(t) && S.guns.some(g =>
       t[1] > g[0] && t[0] < g[1] && t[3] > g[2] && t[2] < g[3]));

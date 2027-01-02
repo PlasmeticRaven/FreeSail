@@ -594,7 +594,8 @@ def test_her_stern_is_square_with_its_galleries_and_lights_as_measured(sixty_fou
     )
     assert s.transom_hb_m[1] == s64.transom_hb_m[1]
     assert s.transom_hb_m[0] == pytest.approx((9.69 + PLANK_FT) * FT, abs=0.01)  # was 10.81
-    lower = (x_of(-6.9), x_of(3.7), 12.7 * FT, 17.4 * FT)
+    # the lower tier's fore end off her class's sheer draught since package 135 (ZAZ1279; was 3.7)
+    lower = (x_of(-6.9), x_of(4.4), 12.7 * FT, 17.4 * FT)
     upper = (x_of(-8.2), x_of(-0.4), 19.9 * FT, 24.4 * FT)
     assert flat(s64.galleries_m) == pytest.approx([*lower, *upper], abs=0.01)
     bands = ((13.7 * FT, 16.9 * FT, 5, 10.79 * FT), (20.9 * FT, 23.5 * FT, 5, 9.60 * FT))

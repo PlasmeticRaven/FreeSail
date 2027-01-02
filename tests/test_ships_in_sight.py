@@ -74,7 +74,7 @@ SERVED = frozenset(
 )
 DRAWN = frozenset(
     """hull.length_waterline_m hull.beam_m hull.deck_height_m hull.stations hull.open.oars
-    hull.bulkheads_m hull.cabin_m hull.quarters_m
+    hull.bulkheads_m hull.cabin_m hull.wardroom_m hull.quarters_m
     hull.profile.rail_m hull.profile.breadth_m hull.profile.stem_m hull.profile.stern_m
     hull.profile.wales_m hull.profile.channel_wales_m hull.profile.head_m
     hull.profile.head_top_m hull.profile.head_spar_m hull.profile.section_m
@@ -102,6 +102,7 @@ WITHIN = (
     "guns",
     "bulkheads_m",
     "cabin_m",
+    "wardroom_m",
     "quarters_m",
     "decks_m",
     "ports_m",
