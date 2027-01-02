@@ -778,18 +778,17 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
             # (No sentence is put among its notices: a released station is not sampled again,
             # and notices are read at a sample, so it was never read. What a model is told is
             # the release's own line at its door, which gives this reason.)
-            try:
-                holder.stand_down(f"the {name} {how}", by="the world")
-            except Exception:  # noqa: BLE001  (a station already released)
-                pass
+            # (NOTHING FAILS HERE IN SILENCE, the door's reader on 85cfece85: an error in the
+            # standing down was passed over, and at the load of a save the officer stayed held
+            # in the ship gone, or was released with no line in her log. A station released
+            # already is passed by above, and `stand_down` itself returns for one; whatever else
+            # it meets stops the load, or the second, in its own words.)
+            holder.stand_down(f"the {name} {how}", by="the world")
         # the player's seat held in her, where it has not gone with his person to another
         # hull (`movement`'s seat follows him): ended with her too
         seat = crew.__dict__.get("player_seat")
         if seat is not None and hasattr(seat, "stand_down"):
-            try:
-                seat.stand_down(f"the {name} {how}", by="the world")
-            except Exception:  # noqa: BLE001  (a seat already stood down)
-                pass
+            seat.stand_down(f"the {name} {how}", by="the world")
 
 
 def _sank_while_followed_and_is_left(world: Any, crew: Any) -> bool:

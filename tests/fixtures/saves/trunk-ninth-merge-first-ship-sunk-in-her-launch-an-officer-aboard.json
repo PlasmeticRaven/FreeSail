@@ -1,0 +1,863 @@
+{
+  "format": 1,
+  "sail_salt": "0aeb18f22dc91be199198db9369e73b7",
+  "engine": "0.0.1",
+  "build": {
+    "name": "m8a",
+    "rules": "da679d4718011223"
+  },
+  "builds": [
+    {
+      "name": "m8a",
+      "rules": "da679d4718011223"
+    }
+  ],
+  "seed": 7,
+  "scenario": {
+    "name": "Open water",
+    "start_time": "1805-06-12T10:00:00",
+    "wind_from_deg": 270.0,
+    "wind_speed_kn": 14.0,
+    "gustiness": 0.0,
+    "variability": 0.0,
+    "ship_x": 0.0,
+    "ship_y": 0.0,
+    "ship_heading_deg": 0.0,
+    "ship_speed_kn": 0.0,
+    "ship_name": null,
+    "latitude_deg": 50.0,
+    "position": {
+      "lat_deg": 49.5,
+      "lon_deg": -5.5
+    },
+    "region": "channel-west",
+    "chart": null,
+    "weather": [],
+    "systems": [],
+    "climatology": false,
+    "background": {},
+    "glass": false,
+    "air_mass": "neutral",
+    "sea": null,
+    "instrument": "octant",
+    "current": null,
+    "sky": null,
+    "chronometer": null,
+    "epitome": null,
+    "nation": "britain",
+    "people": [],
+    "papers": {},
+    "cargo": {},
+    "ports": [
+      "falmouth",
+      "plymouth",
+      "brest"
+    ],
+    "ships": [],
+    "world_orders": [],
+    "intent": "",
+    "books": [],
+    "director": {}
+  },
+  "ship_ref": {
+    "type": "file",
+    "path": "data/ships/frigate-36.yaml"
+  },
+  "end_tick": 600,
+  "journal": [
+    [
+      0,
+      "captain",
+      "set plain sail"
+    ],
+    [
+      0,
+      "captain",
+      "heave to"
+    ],
+    [
+      80,
+      "captain",
+      "go to the boat"
+    ],
+    [
+      80,
+      "captain",
+      "out oars"
+    ],
+    [
+      80,
+      "captain",
+      "give way"
+    ],
+    [
+      80,
+      "captain",
+      "steer north"
+    ]
+  ],
+  "inputs": [
+    {
+      "tick": 0,
+      "actor": "captain",
+      "order": "set plain sail"
+    },
+    {
+      "tick": 0,
+      "actor": "captain",
+      "order": "heave to"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "go to the boat"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "out oars"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "give way"
+    },
+    {
+      "tick": 80,
+      "actor": "captain",
+      "order": "steer north"
+    }
+  ],
+  "standing_orders": [],
+  "agents": [
+    {
+      "station": {
+        "name": "officer of the watch",
+        "authority": "officer, levels 0 to 2",
+        "policy": {
+          "every_s": 10,
+          "events": [
+            "notable",
+            "urgent"
+          ],
+          "lockstep": true
+        },
+        "patience_s": 3600,
+        "brief": "You are the officer of the watch, in the place of the person the situation names. You have what the captain has, the log and the readings, and no more. Without the deck you are off watch: you read, speak, answer the captain and keep your journal as the watcher does, and from the deck or aloft you may put a glass on a sail ('the glass on the brig', 'make her out'). With it you keep the ship as the captain's night orders say: his standing orders stand, the book holds them, and your own orders are given with submit_order in the order language, as he would type them; the log says each as yours ('By the officer of the watch: taking in the royals'). What is yours to order, what wants the captain's word and what you may do on your own word to avoid a danger are stated above; the sample that gives you the deck says again what his word allows. A standing order you give carries your own rank and never the captain's, and where it crosses his the captain's stands and the log says yours was countermanded. Look before you order: among the readings, work_in_hand says what is doing and what waits for hands, and nearest_land where the shore lies. The library's primer 16 is this station's chapter. Primer 18 is the lessons, each a duty an officer must be able to do alone (a landfall on one headland, a pilotage by cross bearings, a night off a lee shore) and the path to a command, among them your own reckoning, which you keep with the deck or off watch: 'work my reckoning' gives you the master's slate, and 'my reckoning is <position>' gives him yours.\n\nWhen you stand by with the deck, say until what event or bell, or for a glass at most, or several joined with 'or' ('tacked, or ten minutes, or a sail sighted'), any one of which wakes you and the sample names which, or the ship's own state as her readings judge it ('her way settled' before you trim after a helm or a sail order; 'depth under 8 fathoms', 'speed under 2 knots', 'the wind over 25 knots', 'a point of interest within 3 miles'): the standing orders hold the deck meanwhile; an urgent line wakes you at once, and so does a notable line that speaks of danger (an anchor dragging, fog coming down, land or a sail closing, a spar or a line straining, an evolution failed, the ship taken aback); a wait for something that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the captain or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and say so in the log, to the human, who alone answers a pause, and only if nobody answers within ten real minutes is the station stood down, with the game saved. A deck is not kept in silence: when you have given no reply for your hour and have been told so, the deck goes to the captain until he gives it again; and while your turns are paused the deck is his, and yours again, as you held it, when the human resumes you. Three orders in a watch on your own word to avoid a danger bring a word from the harness and no more.\n\nThe captain may ask you a question (answer it with the answer tool, plainly, from the readings and the log) or tell you something; an order he tells you to carry out is his word for it, never refused. Report to the captain what the Regulations gave the lieutenant to report (a strange sail, a shift of wind, the land): 'say to the captain ...' reaches him below; 'call the captain: <why>' when the ship is in danger or by night, which wakes him. When he cannot command (ashore, in the boat, wounded below) the command devolves on the senior officer, you with the deck: the log says so, his authority is yours with his standing orders as your guide, until he gives an order again. What you say is notable in the log, with the deck or without. When the harness asks for it, and when you give the deck back (hand_over) or stand down (stand_down), write the handover note in the officer's voice: what happened, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the deck or the station next reads it. read_journal reads your journal back, and what the holder of this station before you wrote there; whoever holds it after you may read yours.\n\nThree ways to stop, which are not one another:\n- Give the deck back and stay: hand_over(note), or the captain's 'I have the deck'. You stay at your station, off watch, and he may give you the deck again.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; it may be taken again, by this model or by another that has given its own yes, and the log says when and by whom.\n- Withdraw: the token, or opt_out, as said above.\n\nThe captain over you may be the player at the prompt or a model at the captain's station; his sentences (the deck, what you may do, his word and his questions) reach you by the same words either way, and the owner's reach you as the owner's.\n\nCandour is welcome: if you think an order or the ship's handling is a mistake (too much sail for the strain, a lee shore closing), say so plainly. Anything you want on the record, put in your journal.",
+        "domain": "officer",
+        "person": "Mr Pearce",
+        "rank": "first lieutenant",
+        "drill": true,
+        "outline": "Mr Pearce, lieutenant: steady, a driver of the hands, a stickler for the watch bill. Passed for lieutenant eleven years ago; first of this ship since she commissioned. His station, the first lieutenant's: The ship's working and her people under the captain: the watch bill, the stations, the sail evolutions and the quarterdeck in his watch (Luce 1884 ch. XXIII). He keeps no watch by the bill, and takes the deck when the captain gives it."
+      },
+      "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+      "door_note": "",
+      "stationed_tick": 0,
+      "stationed_after_orders": 2,
+      "stationed_after_inputs": 2,
+      "state": "stationed",
+      "state_words": "stationed; with the deck since Forenoon watch (10:01)",
+      "last_sample_tick": 200,
+      "model_name": "the fake",
+      "door": "runner",
+      "stand_by_ends_turn": true,
+      "transcript": [
+        {
+          "tick": 0,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 1
+        },
+        {
+          "tick": 10,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 2
+        },
+        {
+          "tick": 20,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 3
+        },
+        {
+          "tick": 30,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 4
+        },
+        {
+          "tick": 40,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 5
+        },
+        {
+          "tick": 50,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 6
+        },
+        {
+          "tick": 60,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 7
+        },
+        {
+          "tick": 70,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 8
+        },
+        {
+          "tick": 80,
+          "after_orders": 2,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 2,
+          "seq": 9
+        },
+        {
+          "tick": 81,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 10
+        },
+        {
+          "tick": 90,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 11
+        },
+        {
+          "tick": 100,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 12
+        },
+        {
+          "tick": 110,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 13
+        },
+        {
+          "tick": 120,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 14
+        },
+        {
+          "tick": 130,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 15
+        },
+        {
+          "tick": 140,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 16
+        },
+        {
+          "tick": 150,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 17
+        },
+        {
+          "tick": 160,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 18
+        },
+        {
+          "tick": 165,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 19
+        },
+        {
+          "tick": 170,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 20
+        },
+        {
+          "tick": 180,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 21
+        },
+        {
+          "tick": 190,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 22
+        },
+        {
+          "tick": 200,
+          "after_orders": 6,
+          "reply": {
+            "text": "",
+            "calls": [],
+            "raw": null
+          },
+          "after_inputs": 6,
+          "seq": 23
+        }
+      ],
+      "deck": true,
+      "seatings": 1,
+      "budget_tokens": null,
+      "first_model_name": "the fake",
+      "first_door": "runner",
+      "reserve_tokens": null,
+      "acts": true,
+      "seated_on": "the ship",
+      "ident": "the ship/officer of the watch",
+      "stationed_seq": 0
+    }
+  ],
+  "agent_journals": {
+    "officer of the watch": [
+      {
+        "tick": 81,
+        "stamp": "Forenoon watch (10:01)",
+        "kind": "agent.deck",
+        "text": "Took the deck from the command devolving on him.",
+        "by": "the fake"
+      },
+      {
+        "tick": 81,
+        "stamp": "Forenoon watch (10:01)",
+        "kind": "agent.command",
+        "text": "The command devolved on me, the captain in the Amazon's launch.",
+        "by": "the fake"
+      }
+    ]
+  },
+  "world_orders": [],
+  "world_order_door": 2,
+  "world_order_door_from": 0,
+  "wakes_below_from": 0,
+  "chart_marks": [],
+  "station_acts": [
+    {
+      "tick": 0,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "seated": {
+        "station": {
+          "name": "officer of the watch",
+          "authority": "officer, levels 0 to 2",
+          "policy": {
+            "every_s": 10,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          },
+          "patience_s": 3600,
+          "brief": "You are the officer of the watch, in the place of the person the situation names. You have what the captain has, the log and the readings, and no more. Without the deck you are off watch: you read, speak, answer the captain and keep your journal as the watcher does, and from the deck or aloft you may put a glass on a sail ('the glass on the brig', 'make her out'). With it you keep the ship as the captain's night orders say: his standing orders stand, the book holds them, and your own orders are given with submit_order in the order language, as he would type them; the log says each as yours ('By the officer of the watch: taking in the royals'). What is yours to order, what wants the captain's word and what you may do on your own word to avoid a danger are stated above; the sample that gives you the deck says again what his word allows. A standing order you give carries your own rank and never the captain's, and where it crosses his the captain's stands and the log says yours was countermanded. Look before you order: among the readings, work_in_hand says what is doing and what waits for hands, and nearest_land where the shore lies. The library's primer 16 is this station's chapter. Primer 18 is the lessons, each a duty an officer must be able to do alone (a landfall on one headland, a pilotage by cross bearings, a night off a lee shore) and the path to a command, among them your own reckoning, which you keep with the deck or off watch: 'work my reckoning' gives you the master's slate, and 'my reckoning is <position>' gives him yours.\n\nWhen you stand by with the deck, say until what event or bell, or for a glass at most, or several joined with 'or' ('tacked, or ten minutes, or a sail sighted'), any one of which wakes you and the sample names which, or the ship's own state as her readings judge it ('her way settled' before you trim after a helm or a sail order; 'depth under 8 fathoms', 'speed under 2 knots', 'the wind over 25 knots', 'a point of interest within 3 miles'): the standing orders hold the deck meanwhile; an urgent line wakes you at once, and so does a notable line that speaks of danger (an anchor dragging, fog coming down, land or a sail closing, a spar or a line straining, an evolution failed, the ship taken aback); a wait for something that cannot come is refused when you ask it, and a wait for an event ends at the next eight bells.\n\nWhat the harness counts at this station, judged by the game and not by your prose: three orders in a chain within a watch, each undoing the one before it (set, take in, set; altering the course, or giving the next order after the last, is not counted); the same order three times with no change in the readings; three empty replies in a row when a question from the captain or an urgent line was before you; and no reply at all for an hour of the ship's time. It tells you first what it saw and what you may do, with the result of the order that brought it or in your next sample; only if the pattern goes on does it pause your turns and say so in the log, to the human, who alone answers a pause, and only if nobody answers within ten real minutes is the station stood down, with the game saved. A deck is not kept in silence: when you have given no reply for your hour and have been told so, the deck goes to the captain until he gives it again; and while your turns are paused the deck is his, and yours again, as you held it, when the human resumes you. Three orders in a watch on your own word to avoid a danger bring a word from the harness and no more.\n\nThe captain may ask you a question (answer it with the answer tool, plainly, from the readings and the log) or tell you something; an order he tells you to carry out is his word for it, never refused. Report to the captain what the Regulations gave the lieutenant to report (a strange sail, a shift of wind, the land): 'say to the captain ...' reaches him below; 'call the captain: <why>' when the ship is in danger or by night, which wakes him. When he cannot command (ashore, in the boat, wounded below) the command devolves on the senior officer, you with the deck: the log says so, his authority is yours with his standing orders as your guide, until he gives an order again. What you say is notable in the log, with the deck or without. When the harness asks for it, and when you give the deck back (hand_over) or stand down (stand_down), write the handover note in the officer's voice: what happened, what was ordered, what you noticed, what you are watching for; it is journaled and said in the log, and whoever takes the deck or the station next reads it. read_journal reads your journal back, and what the holder of this station before you wrote there; whoever holds it after you may read yours.\n\nThree ways to stop, which are not one another:\n- Give the deck back and stay: hand_over(note), or the captain's 'I have the deck'. You stay at your station, off watch, and he may give you the deck again.\n- Stand down: stand_down(note). The game is saved, your note is journaled and said in the log for whoever sits here next, and the station is released; it may be taken again, by this model or by another that has given its own yes, and the log says when and by whom.\n- Withdraw: the token, or opt_out, as said above.\n\nThe captain over you may be the player at the prompt or a model at the captain's station; his sentences (the deck, what you may do, his word and his questions) reach you by the same words either way, and the owner's reach you as the owner's.\n\nCandour is welcome: if you think an order or the ship's handling is a mistake (too much sail for the strain, a lee shore closing), say so plainly. Anything you want on the record, put in your journal.",
+          "domain": "officer",
+          "person": "Mr Pearce",
+          "rank": "first lieutenant",
+          "drill": true,
+          "outline": "Mr Pearce, lieutenant: steady, a driver of the hands, a stickler for the watch bill. Passed for lieutenant eleven years ago; first of this ship since she commissioned. His station, the first lieutenant's: The ship's working and her people under the captain: the watch bill, the stations, the sail evolutions and the quarterdeck in his watch (Luce 1884 ch. XXIII). He keeps no watch by the bill, and takes the deck when the captain gives it."
+        },
+        "session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+        "door_note": "",
+        "state": {
+          "agent.session_kind": "a test session, exercising a feature of the game with a scripted or live model",
+          "agent.state": "stationed",
+          "agent.stationed_tick": null,
+          "agent.last_sample_tick": null,
+          "agent.last_heard_tick": null,
+          "agent.stand_by": null,
+          "agent.paused_tick": null,
+          "agent.pause_reason": "",
+          "agent.released_reason": "",
+          "agent.released_tick": null,
+          "agent.question": null,
+          "agent.word": null,
+          "agent.notices": [],
+          "agent.repeat_text": null,
+          "agent.repeat_digest": null,
+          "agent.repeat_count": 0,
+          "agent.empty_count": 0,
+          "agent.nudged_for": null,
+          "agent.samples": 0,
+          "agent.deck": false,
+          "agent.deck_tick": null,
+          "agent.deck_stamp": "",
+          "agent.told": [],
+          "agent.bidden": [],
+          "agent.leaves": null,
+          "agent.ordered": [],
+          "agent.heard_upto": 0,
+          "agent.forbidden": [],
+          "agent.allowances": {},
+          "agent.seatings": 1,
+          "agent.called_up": true,
+          "agent.left_by": "",
+          "agent.no_return": false,
+          "agent.general": false,
+          "agent.general_words": "",
+          "agent.deck_lost": "",
+          "agent.nobody_there": false,
+          "agent.leavings": {
+            "__tuple__": []
+          },
+          "agent.relieved": "",
+          "agent.question_by": "",
+          "agent.question_text": "",
+          "agent.asked": [],
+          "agent.heard": [],
+          "agent.word_reason": "",
+          "agent.question_reason": "",
+          "agent.empty_noted": 0,
+          "agent.report_duty_told": false,
+          "agent.hails_told": {},
+          "agent.hails_heard": [],
+          "agent.let_go": "",
+          "agent.had_deck": false,
+          "agent.lapsed": {
+            "__tuple__": []
+          },
+          "agent.held_over": null,
+          "model_name": "the fake",
+          "door": "runner",
+          "first_model_name": null,
+          "first_door": null,
+          "budget_tokens": null,
+          "reserve_tokens": null,
+          "stand_by_ends_turn": true,
+          "_deck_was": null,
+          "_stand_down_requested": null,
+          "_left_note": null,
+          "_handed_on": null,
+          "_writes_in": null,
+          "_start_after_orders": 0,
+          "_start_after_inputs": null
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "line": {
+        "severity": "routine",
+        "kind": "agent.stationed",
+        "text": "The officer of the watch takes the station (the fake, through the local runner); sampled every 10 seconds and on notable and urgent events, in lockstep.",
+        "actor": "the officer of the watch",
+        "subject": null,
+        "data": {
+          "station": "officer of the watch",
+          "policy": {
+            "every_s": 10,
+            "events": [
+              "notable",
+              "urgent"
+            ],
+            "lockstep": true
+          }
+        }
+      }
+    },
+    {
+      "tick": 0,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.stationed_tick": 0,
+        "agent.last_sample_tick": 0,
+        "agent.last_heard_tick": 0,
+        "agent.samples": 1,
+        "agent.leaves": [],
+        "first_model_name": "the fake",
+        "first_door": "runner",
+        "_start_after_orders": 2,
+        "_start_after_inputs": 2
+      }
+    },
+    {
+      "tick": 10,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 10,
+        "agent.samples": 2
+      }
+    },
+    {
+      "tick": 20,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 20,
+        "agent.samples": 3
+      }
+    },
+    {
+      "tick": 30,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 30,
+        "agent.samples": 4
+      }
+    },
+    {
+      "tick": 40,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 40,
+        "agent.samples": 5
+      }
+    },
+    {
+      "tick": 50,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 50,
+        "agent.samples": 6
+      }
+    },
+    {
+      "tick": 60,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 60,
+        "agent.samples": 7
+      }
+    },
+    {
+      "tick": 70,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 70,
+        "agent.samples": 8
+      }
+    },
+    {
+      "tick": 80,
+      "after_inputs": 2,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 80,
+        "agent.samples": 9
+      }
+    },
+    {
+      "tick": 81,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 81,
+        "agent.samples": 10,
+        "agent.deck": true,
+        "agent.deck_tick": 81,
+        "agent.deck_stamp": "Forenoon watch (10:01)"
+      }
+    },
+    {
+      "tick": 90,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 90,
+        "agent.samples": 11
+      }
+    },
+    {
+      "tick": 100,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 100,
+        "agent.samples": 12
+      }
+    },
+    {
+      "tick": 110,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 110,
+        "agent.samples": 13
+      }
+    },
+    {
+      "tick": 120,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 120,
+        "agent.samples": 14
+      }
+    },
+    {
+      "tick": 130,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 130,
+        "agent.samples": 15
+      }
+    },
+    {
+      "tick": 140,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 140,
+        "agent.samples": 16
+      }
+    },
+    {
+      "tick": 150,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 150,
+        "agent.samples": 17
+      }
+    },
+    {
+      "tick": 160,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 160,
+        "agent.samples": 18
+      }
+    },
+    {
+      "tick": 165,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 165,
+        "agent.samples": 19
+      }
+    },
+    {
+      "tick": 170,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 170,
+        "agent.samples": 20
+      }
+    },
+    {
+      "tick": 180,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 180,
+        "agent.samples": 21
+      }
+    },
+    {
+      "tick": 190,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 190,
+        "agent.samples": 22
+      }
+    },
+    {
+      "tick": 200,
+      "after_inputs": 6,
+      "station": "officer of the watch",
+      "state": {
+        "agent.last_sample_tick": 200,
+        "agent.samples": 23
+      }
+    }
+  ],
+  "stations": {
+    "bound": [],
+    "unbound": []
+  },
+  "director": {},
+  "hulls": [],
+  "first_ship_foundered": 200,
+  "his_moves": [
+    {
+      "tick": 80,
+      "after_inputs": 3,
+      "ship": "the ship:launch"
+    }
+  ],
+  "hull_logs": [
+    {
+      "id": "the ship:launch",
+      "name": "the Amazon's launch",
+      "log_end": {
+        "lines": 21,
+        "digest": "491fecf0490bc04513e69bbda640c8978adfb7a5856714d5d6840e1269ae7428"
+      },
+      "log_marks": [
+        [
+          10,
+          80,
+          "4067aa41d795a1e8"
+        ],
+        [
+          20,
+          200,
+          "1f494f535e32d8af"
+        ]
+      ],
+      "log_ticks": []
+    }
+  ],
+  "followed_body": "at her truth",
+  "replies_placed": 1,
+  "log_end": {
+    "lines": 34,
+    "digest": "8a4e5ab0b2addef4ee94899bf7cd73f548d32201dc84910610954d76a5529971"
+  },
+  "log_marks": [
+    [
+      10,
+      1,
+      "14038ba79f872a88"
+    ],
+    [
+      20,
+      80,
+      "320d919a445ee03d"
+    ],
+    [
+      30,
+      152,
+      "2ea0cee1a7ce79ab"
+    ]
+  ],
+  "log_ticks": [],
+  "system": {
+    "kind": "Linux",
+    "python": "3.11"
+  },
+  "player_in": "the ship:launch"
+}
