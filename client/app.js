@@ -760,7 +760,9 @@
       // his glass is put to the pane he looks at: which way he looks, in her own axes as she heels
       var ahead = Math.cos(deck.rise), hc = Math.cos(besides.heel), hs = Math.sin(besides.heel);
       var acrossHer = ahead * Math.sin(deck.turn), up = Math.sin(deck.rise);
-      deck.at = glView.space.toPane(deck.at, [ahead * Math.cos(deck.turn), acrossHer * hc - up * hs, acrossHer * hs + up * hc]) || deck.at;
+      var pane = glView.space.toPane(deck.at, [ahead * Math.cos(deck.turn), acrossHer * hc - up * hs, acrossHer * hs + up * hc]);
+      deck.pane = !!pane;
+      deck.at = pane || deck.at;
       glView.tubeAt = deck.at;
     }
     var made = root.ShipGL.render(canvas, skeleton, facing, besides.heel, {
