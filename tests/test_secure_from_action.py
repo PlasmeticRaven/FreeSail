@@ -163,3 +163,28 @@ def test_a_captain_by_the_rules_puts_her_to_rights_after_his_action_if_she_was_c
     w.captain.give = lambda order, **_: given.append(order)
     w.captain._on_enter("on passage", "engaging")
     assert given[:2] == ["cease firing", "secure from action" if cleared else "secure the guns"]
+
+
+@pytest.mark.parametrize("road", ["checkpoint", "journal"])
+def test_a_save_made_while_she_is_put_to_rights_opens_and_she_ends_as_she_would_have(
+    road, tmp_path
+):
+    """The bulkheads still down: a checkpoint was refused for the work in hand, a kind it might not
+    hold."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = _frigate()
+    _given(w, "clear for action", 1000)
+    _given(w, "secure from action", 950)
+    path = tmp_path / "s.json"
+    replay.save_to_file(w, path)
+    if road == "journal":
+        path = path.rename(tmp_path / "alone.json")  # its checkpoint is not beside it
+    again, report = replay.load_report(path, ship_factory)
+    assert report.how == ("checkpoint" if road == "checkpoint" else "replay"), report.words
+    for world in (w, again):
+        assert parts_cleared(world.ship) == ["bulkheads"]
+        world.run(400)
+        assert parts_cleared(world.ship) == []
+    assert [e.text for e in again.log] == [e.text for e in w.log]
