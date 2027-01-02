@@ -7,6 +7,10 @@ docs/design/Brief-Package135-Razee.md, docs/design/Show-Package135-Razee.md).
 - **Her own sheets' figures** (ZAZ2371, ZAZ2373 to ZAZ2375): her lower deck under her gun deck and
   with no port; her channels between her two rows of ports, each deadeye where the side view has it;
   her wall on the quarterdeck and none on the gun deck; what stands under her forecastle.
+- **Her captain's rooms** are on her quarterdeck, under the roundhouse and abaft her mizen: a person
+  walks from the cabin into the coach, the bed place and both quarter galleries, stepping down into
+  these, and never out of her. Her galleries are as her side view has them, and no part of them is
+  drawn across her.
 - **Her gunroom** has neither bins nor tiller, twelve cabins each by its owner's name, and a person
   walks into every one of them; **her sick berth's** cots hang abaft the gun in it, clear of its way
   in. A file that gives what could not be is refused in words.
@@ -34,7 +38,7 @@ from freesail.ship.schema import DRAWN_WITHIN, ShipFileError
 
 RAZEE = "razee-44.yaml"
 # of her file before package 135, by `_sailed_and_fought`
-KEPT_SUM = "061f51a548f5eb1ea13d90697c7bca7e0561b1085938d213554e34df8deee48c"
+KEPT_SUM = "1a7c3fb74fdb0f455b7bcd52df1dfed3608b51ce40b4d2f8f2987981bc21ccaa"
 
 
 @pytest.fixture(scope="module")
@@ -43,11 +47,12 @@ def spec():
 
 
 def _sailed_and_fought(doc: dict) -> str:
-    """The sum of her file with what is only drawn left out: her rooms and walls, her channels, and
-    her decks, which are held by themselves below."""
+    """The sum of her file with what is only drawn left out: her rooms and walls, her channels, her
+    quarter galleries, and her decks, which are held by themselves below."""
     for key in DRAWN_WITHIN:
         doc["hull"].pop(key, None)
     doc["hull"]["profile"].pop("decks_m")
+    doc["hull"]["profile"]["form"]["stern"].pop("galleries_m")
     for spar in doc["spars"]:
         spar.pop("channel", None)
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
@@ -237,7 +242,57 @@ def test_a_save_of_hers_from_before_opens_with_her_rooms_and_their_decks(spec):
     saved = replay.read_checkpoint(save)[1].ship.spec
     for key in DRAWN_WITHIN:
         assert getattr(saved.hull, key) == getattr(spec.hull, key), key
-    assert saved.hull.profile.decks_m == spec.hull.profile.decks_m
+    assert saved.hull.profile == spec.hull.profile  # her decks, and her stern's galleries
     assert covered_decks(SimpleNamespace(spec=saved)) == {"upper"}
     channels = {s.id: s.channel for s in spec.spars if s.channel is not None}
     assert {s.id: s.channel for s in saved.spars if s.channel is not None} == channels
+
+
+CABIN = """
+  const I = require(d.inside), o = I.opened(d.graph, P.buildSkeleton(d.graph, d.snap));
+  const R9 = o.rooms;
+  const C = o.spaces.filter(s => s.id === 'cabin')[0], seen = {}, been = new Set(), names = {};
+  const key = p => Math.round(p[0] * 5) + ',' + Math.round(p[1] * 5), q = [C.start('cabin').at];
+  been.add(key(q[0]));
+  let out = 0;
+  while (q.length) {
+    const p = q.shift(), n = C.named(p);
+    names[n] = Math.min(names[n] || 9, +(p[2] - R9.shape.deck(p[0])).toFixed(2));
+    if (!C.holds(p)) out++;
+    for (const [x, y] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) {
+      const to = C.walk(p, x, y);
+      if (!been.has(key(to))) { been.add(key(to)); q.push(to); }
+    }
+  }
+  const all = o.inside.faces.concat(C.made().faces)
+    .filter(f => /quarter gallery/.test(f.what || ''));
+  const long = f => Math.max(...f.pts.map((p, i) => Math.hypot(...p.map((v, j) =>
+    v - f.pts[(i + 1) % f.pts.length][j]))));
+  const xs = [].concat(...all.map(f => f.pts.map(p => p[0]))), S = R9.shape;
+  return {names, out, on: S.on, mast: S.mast, cover: S.cover, galleries: all.length,
+    longest: Math.max(...all.map(long)), ends: [Math.min(...xs), Math.max(...xs)],
+    windows: R9.holes.filter(h => h.across).length};
+"""
+
+
+@needs_node
+def test_her_captains_rooms_are_on_her_quarterdeck_with_her_galleries_as_her_side_view_has(
+    spec, tmp_path
+):
+    got = _node(tmp_path, _guns(_sails_set(RAZEE, True), "run_out"), CABIN)
+    assert got["on"] == "quarterdeck" and got["mast"] is None and got["cover"] is None
+    assert got["out"] == 0 and got["windows"] == 5
+    assert set(got["names"]) == {
+        "in her great cabin",
+        "in her coach",
+        "in her captain's bed place",
+        "in her larboard quarter gallery",
+        "in her starboard quarter gallery",
+    }
+    # he stands at a man's height in them, and lower where he has stepped down into a gallery
+    assert got["names"]["in her coach"] == pytest.approx(1.65, abs=0.01)
+    assert 1.0 < got["names"]["in her larboard quarter gallery"] < 1.35
+    ((_aft, fore, _low, _high),) = spec.hull.profile.form.stern.galleries_m
+    taffrail = spec.hull.profile.stern_m[-1][0]  # as far aft as the quarter piece goes up
+    assert got["galleries"] > 500 and got["longest"] < 1.5
+    assert taffrail - 0.1 < got["ends"][0] and got["ends"][1] < fore + 0.2

@@ -1940,9 +1940,9 @@ def _rig_word_now(vessel: Any) -> None:
 def _walls_now(spec: Any) -> None:
     """The walls under her raised decks (package 135, the frigate's trial), and her rooms among them
     (`ship.schema.DRAWN_WITHIN`), as her file gives them now, for a ship saved before them: she is
-    drawn by them, and nothing else reads them. With her rooms the decks they stand on, where the
-    save has not all of them (the razee's lower deck): with them as her file has them now, what is
-    said of her decks is what it was."""
+    drawn by them, and nothing else reads them. With her rooms the decks they stand on and the form
+    of her stern, where the save has not all those decks (the razee's lower deck): with them as her
+    file has them now, what is said of her decks is what it was."""
     from freesail.ship.loader import load_spec
     from freesail.ship.schema import DRAWN_WITHIN as drawn
 
@@ -1957,8 +1957,9 @@ def _walls_now(spec: Any) -> None:
         return
     old, now = getattr(hull, "profile", None), filed.profile
     if old is not None and now is not None and not _decks(now) <= _decks(old):
-        if replace(old, decks_m=()) == replace(now, decks_m=()):  # the same side, the same ports
-            hull.profile = replace(old, decks_m=now.decks_m)
+        # the same side and the same ports; her stern's form comes with them, which is drawn by
+        if replace(old, decks_m=(), form=None) == replace(now, decks_m=(), form=None):
+            hull.profile = replace(old, decks_m=now.decks_m, form=now.form)
     for k in drawn:
         if getattr(hull, k, None) is None and getattr(filed, k) is not None:
             setattr(hull, k, getattr(filed, k))
