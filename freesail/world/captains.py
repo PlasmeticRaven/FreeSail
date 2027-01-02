@@ -3791,9 +3791,14 @@ class Captain(Judgement):
         world = self.world
         if old == "engaging" and state != "struck":
             # the action over (the mark struck, lost or out of range): the guns silent and
-            # secured, the hands back under the watch bill (package 70)
+            # secured, the hands back under the watch bill (package 70); and the ship as she was
+            # before, where she had been cleared for action. He beats to quarters for a fight
+            # and does not clear her of himself: a signal or another's order did (V-g96)
+            from freesail.evolutions.action_scripts import parts_cleared
+
+            cleared = bool(parts_cleared(world.ship))
             self.give("cease firing", why="the action over")
-            self.give("secure the guns", why="the action over")
+            self.give("secure from action" if cleared else "secure the guns", why="the action over")
             self._business.pop("engaged_side", None)
             self._business.pop("steered_for", None)
         if state == "hove to for weather":

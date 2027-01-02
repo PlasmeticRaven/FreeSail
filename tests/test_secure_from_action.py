@@ -151,3 +151,15 @@ def test_her_boat_that_cannot_be_hoisted_in_is_left_astern_and_said():
     assert errands_boat(w.ship).towed and "cleared_boat" not in w.ship.extra
     left = [e.text for e in w.log if "is left towing astern" in e.text]
     assert left and left[0].startswith("The launch is left towing astern: she has 6.8 knots"), left
+
+
+@pytest.mark.parametrize("cleared", [False, True])
+def test_a_captain_by_the_rules_puts_her_to_rights_after_his_action_if_she_was_cleared(cleared):
+    """He beats to quarters for a fight and never clears her of himself; a signal may have
+    ("Prepare for battle"), or the player. Then the action over, she is as she was before."""
+    w = _frigate()
+    _given(w, "clear for action" if cleared else "beat to quarters", 1000 if cleared else 120)
+    given: list[str] = []
+    w.captain.give = lambda order, **_: given.append(order)
+    w.captain._on_enter("on passage", "engaging")
+    assert given[:2] == ["cease firing", "secure from action" if cleared else "secure the guns"]
