@@ -1,0 +1,9 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+........                                                                 [100%]
+xdist groups: 7 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 15
+152 passed in 6269.22s (1:44:29)
+exit 0
