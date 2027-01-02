@@ -1,7 +1,7 @@
 """The standing rigging and the tops drawn whole (package 135, the frigate's trial;
 docs/design/Plan-Package135-Frigate.md, step 1; `client/rigging.js`, `ShipGL.draped`).
 
-- **Her channels**: in the frigate's file alone, by the generator; the deadeyes on each as many as
+- **Her channels**: in the frigate's file, by the generator; the deadeyes on each as many as
   her draught shows; refused in words where a file gives a channel it could not mean; given to a
   ship saved before them.
 - **A ship with no channel** is drawn from the very skeleton she was.
@@ -57,13 +57,14 @@ def _files():
     return sorted(p for p in SHIPS.glob("*.yaml"))
 
 
-def test_the_frigates_file_alone_gives_channels_and_each_has_her_draughts_deadeyes():
+def test_the_frigates_file_gives_channels_and_each_has_her_draughts_deadeyes():
     given = {}
     for path in _files():
         for s in load_spec(path).spars:
             if s.channel is not None:
                 given[path.name, s.id] = s.channel
-    assert set(given) == {(FRIGATE, f"{m}.mast") for m in DEADEYES}
+    # another ship whose file gives them gives all three, and has a test of her own
+    assert {(name, f"{m}.mast") for name, _ in given for m in DEADEYES} == set(given)
     for mast, n in DEADEYES.items():
         c = given[FRIGATE, f"{mast}.mast"]
         assert (c.shrouds, c.shrouds + c.backstays) == (SHROUDS[mast], n), mast
@@ -111,7 +112,8 @@ def test_a_ship_with_no_channel_is_drawn_from_the_skeleton_she_was(tmp_path, pat
         "return {same: r === s, as_many: r.figures.length === s.figures.length,"
         " order: r.figures.every((f, i) => f.id === s.figures[i].id)};",
     )
-    assert got == {"same": path != FRIGATE, "as_many": True, "order": True}
+    bare = not any(s.channel for s in load_spec(SHIPS / path).spars)
+    assert got == {"same": bare, "as_many": True, "order": True}
 
 
 COUNTED = """

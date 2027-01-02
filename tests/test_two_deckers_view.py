@@ -1,0 +1,131 @@
+"""The two-deckers in the richer view (package 135; docs/design/Show-Package135-TwoDeckers.md):
+the 74 *Bellerophon* of `seventy-four.yaml`.
+
+- **Her channels** are in her file, by the generator, each where her class's draught has it
+  (ZAZ1357): over the upper deck's ports, its shrouds as many as her file's gangs are; her backstays
+  by Steel's table for a 74. Her chains end on her channel wale and cross no port of either deck.
+  Given to a ship saved before them.
+- **Her braced sails lie over her lee rigging**, as the frigate's do: none of her shrouds goes
+  through a square sail of hers, from square to the sharpest her file allows.
+- **Her rooms' figures**, off the decks of the *Elephant*, lie within her: her walls across on their
+  decks, each room before her stern and abaft the next.
+"""
+
+from __future__ import annotations
+
+import importlib
+import sys
+from types import SimpleNamespace
+
+import pytest
+from test_rigging import COUNTED, THROUGH, _node, needs_node, rig_page  # noqa: F401
+from test_ship_gl_depth import SHIPS, _sails_set, _state
+
+from freesail.core import replay
+from freesail.ship.loader import load_ship, load_spec
+from freesail.ship.parts import SailState
+
+SEVENTY_FOUR = "seventy-four.yaml"
+# shrouds and backstays a side, by mast
+GANGS = {"fore": (10, 3), "main": (10, 4), "mizzen": (7, 2)}
+
+
+def _channels(spec):
+    return {s.id.split(".")[0]: s.channel for s in spec.spars if s.channel is not None}
+
+
+def test_her_channels_are_her_draughts_and_stand_over_her_upper_deck_ports():
+    spec = load_spec(SHIPS / SEVENTY_FOUR)
+    channels = _channels(spec)
+    assert {m: (c.shrouds, c.backstays) for m, c in channels.items()} == GANGS
+    hull = spec.hull
+    high = dict(hull.profile.port_size_m)["upper"][1]
+    for mast, c in channels.items():
+        stands = hull.deck_height_m + c.height_m
+        for x, sill, *_ in dict(hull.profile.ports_m)["upper"]:
+            if c.aft_m <= x <= c.fore_m:
+                assert stands > sill + high, (mast, x)
+        ids = {ln.id for ln in spec.lines}
+        assert {f"{mast}.shrouds.starboard", f"{mast}.topmast.backstay.larboard"} <= ids
+
+
+def test_a_74_saved_before_her_channels_has_them_from_her_file():
+    spec = load_ship(SHIPS / SEVENTY_FOUR).spec
+    filed = _channels(spec)
+    for s in spec.spars:
+        s.channel = None
+    replay._tops_now(SimpleNamespace(spec=spec))
+    assert _channels(spec) == filed and len(filed) == 3
+
+
+@needs_node
+def test_her_gangs_are_drawn_as_her_file_has_them(tmp_path):
+    got = _node(tmp_path, {**_sails_set(SEVENTY_FOUR, True), "fine": True}, COUNTED)
+    for mast, (shrouds, backstays) in GANGS.items():
+        for side in "sl":
+            assert got["n"][f"{mast} {side}"] == shrouds
+            # aloft: her backstays, and the topmast's own shrouds
+            assert got["n"][f"{mast} aloft {side}"] >= backstays + 3
+    assert got["ratlines"] > 1000
+
+
+CHAINS = """
+  const s = P.buildSkeleton(d.graph, d.snap), r = R.rigged(d.graph, d.snap, s, true);
+  return r.standing.ropes.filter(q => q.cls === 'iron').map(q => [q.what, q.a, q.b]);
+"""
+
+
+@needs_node
+def test_her_chains_end_on_her_channel_wale_and_cross_no_port(tmp_path):
+    profile = load_spec(SHIPS / SEVENTY_FOUR).hull.profile
+    sizes, ports = dict(profile.port_size_m), dict(profile.ports_m)
+    chains = [
+        sorted(ends, key=lambda p: p[2])
+        for what, *ends in _node(tmp_path, _sails_set(SEVENTY_FOUR, True), CHAINS)
+        if "shrouds" in what or "backstays" in what
+    ]
+    assert len(chains) == 2 * sum(a + b for a, b in GANGS.values())
+    for foot, head in chains:
+        for deck in ("lower", "upper"):
+            wide, high = sizes[deck]
+            for x, sill, *_ in ports[deck]:
+                low, top = max(sill, foot[2]), min(sill + high, head[2])
+                for z in (low, (low + top) / 2, top) if low < top else ():
+                    at = foot[0] + (head[0] - foot[0]) * (z - foot[2]) / (head[2] - foot[2])
+                    assert abs(at - x) > wide / 2, (deck, x, foot, head)
+
+
+@pytest.mark.parametrize("aback", [False, True], ids=["drawing", "aback"])
+@pytest.mark.parametrize("tack", ["starboard", "larboard"])
+def test_no_shroud_of_hers_goes_through_a_braced_sail(rig_page, tack, aback):  # noqa: F811
+    for share in (0.0, 0.5, 1.0):
+        ship, sign = load_ship(SHIPS / SEVENTY_FOUR), 1.0 if tack == "starboard" else -1.0
+        for s in ship.sails.values():
+            if s.cls == "square" and "sprit" not in s.id:
+                s.state, s.backed = SailState.SET, aback
+        for s in ship.spars.values():
+            if s.cls == "yard":
+                s.brace_angle = sign * share * s.brace_limit
+        awa = 20.0 if aback else 66.0 if share > 0.5 else 170.0
+        got = rig_page.evaluate(THROUGH, {**_state(ship, sign * awa, tack), "drape": True})
+        assert got["through"] == [] and got["sails"] >= 8, share
+
+
+def test_her_rooms_figures_lie_within_her_and_in_their_order():
+    sys.path.insert(0, str(SHIPS.parents[1] / "tools"))
+    sys.modules.setdefault("gen_ships", importlib.import_module("gen_ships"))
+    her = importlib.import_module("ships.bellerophon")
+    decks = {
+        k: (v[0][0], v[-1][0]) for k, v in load_spec(SHIPS / SEVENTY_FOUR).hull.profile.decks_m
+    }
+    for deck, walls in her.WALLS_FT.items():
+        at = [her.x_m(x) for x in walls]
+        assert at == sorted(at) and decks[deck][0] < at[0] and at[-1] < decks[deck][1]
+    captains, wardroom = her.CAPTAINS_FT, her.WARDROOM_FT
+    assert captains["screen"] < captains["wall"] < her.WALLS_FT["quarterdeck"][0]
+    assert decks["roundhouse"][0] < her.x_m(captains["screen"])
+    assert her.x_m(captains["wheel"]) < decks["roundhouse"][1], "the wheel is under the poop"
+    assert wardroom["aft"][0] < wardroom["rudder_head"][0] < wardroom["pantries"][0]
+    fore = her.UNDER_FORECASTLE_FT
+    assert decks["forecastle"][0] < her.x_m(fore["wall"]) == her.x_m(fore["stove"][0])
+    assert her.x_m(fore["sick_berth"][1]) < her.x_m(fore["beakhead"])

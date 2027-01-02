@@ -174,7 +174,7 @@ hull:
       form.stern.lights_m: judged
       form.head: sourced
 spars:
-# fore lower mast 95 ft 8 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 13 ft 3 in by Steel's rule; its heel 5.90 ft above the keel's top and its place at the upper deck 149.10 ft from AP, raking 0.0 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2), carried 1 ft 2 in aft of the sheer draught's place by the Arrogant alteration ZAZ1359 notes 'for the Bellerophon' (read: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.3 ft below the cap: a third of the topmast's 57.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
+# fore lower mast 95 ft 8 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 13 ft 3 in by Steel's rule; its heel 5.90 ft above the keel's top and its place at the upper deck 149.10 ft from AP, raking 0.0 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2), carried 1 ft 2 in aft of the sheer draught's place by the Arrogant alteration ZAZ1359 notes 'for the Bellerophon' (read: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 13.3 ft below the cap: a third of the topmast's 57.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel from 119 to 148 ft from AP with its deadeyes 16.8 ft above WL1 (measured on ZAZ1357: Bel §3.3); its backstays by Steel's table for a 74 (1794 vol. II); drawn only. Rating: fore.course, fore.topsail, fore.topgallant, fore.royal, fore.staysail, fore.topmast_staysail, jib in 55 kn.
 - id: fore.mast
   class: mast
   x_m: 19.84
@@ -185,6 +185,16 @@ spars:
     height_m: 18.15
     breadth_m: 5.87
     length_m: 4.4
+  channel:
+    aft_m: 10.66
+    fore_m: 19.5
+    height_m: 1.62
+    shrouds: 10
+    backstays: 3
+    shroud_in: 11.25
+    topmast_shroud_in: 7.0
+    backstay_in: 7.0
+    deadeye_in: 17
 # fore topmast 57 ft 9 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 6 ft 5 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: fore.topsail, fore.topgallant, fore.royal, fore.topmast_staysail, jib in 40 kn.
 - id: fore.topmast
   class: topmast
@@ -235,7 +245,7 @@ spars:
   height_m: 46.7
   brace_limit_deg: 68
   rating_kn: 5.1
-# main lower mast 108 ft (Lavery 1985 p. 19, Table 10, Dragon's, the main read as 36 yards (Bel-D §4.1)), its head 15 ft by Steel's rule; its heel 5.11 ft above the keel's top and its place at the upper deck 74.79 ft from AP, raking 1.44 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 15.0 ft below the cap: a third of the topmast's 64.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
+# main lower mast 108 ft (Lavery 1985 p. 19, Table 10, Dragon's, the main read as 36 yards (Bel-D §4.1)), its head 15 ft by Steel's rule; its heel 5.11 ft above the keel's top and its place at the upper deck 74.79 ft from AP, raking 1.44 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 15.0 ft below the cap: a third of the topmast's 64.8 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel from 39 to 74 ft from AP with its deadeyes 17.2 ft above WL1 (measured on ZAZ1357: Bel §3.3); its backstays by Steel's table for a 74 (1794 vol. II); drawn only. Rating: main.course, main.topsail, main.topgallant, main.royal, main.staysail, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 55 kn.
 - id: main.mast
   class: mast
   x_m: -2.81
@@ -246,6 +256,16 @@ spars:
     height_m: 20.83
     breadth_m: 6.59
     length_m: 4.94
+  channel:
+    aft_m: -13.72
+    fore_m: -3.05
+    height_m: 1.74
+    shrouds: 10
+    backstays: 4
+    shroud_in: 11.25
+    topmast_shroud_in: 7.0
+    backstay_in: 7.0
+    deadeye_in: 17
 # main topmast 64 ft 10 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 7 ft 2 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: main.topsail, main.topgallant, main.royal, main.topmast_staysail, middle_staysail, main.topgallant_staysail in 40 kn.
 - id: main.topmast
   class: topmast
@@ -297,7 +317,7 @@ spars:
   height_m: 53.3
   brace_limit_deg: 70
   rating_kn: 6.9
-# mizzen lower mast 93 ft 6 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 10 ft 5 in by Steel's rule; its heel 7.85 ft above the keel's top and its place at the upper deck 26.80 ft from AP, raking 2.91 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.4 ft below the cap: a third of the topmast's 47.7 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
+# mizzen lower mast 93 ft 6 in (Lavery 1985 p. 19, Table 10, Dragon's), its head 10 ft 5 in by Steel's rule; its heel 7.85 ft above the keel's top and its place at the upper deck 26.80 ft from AP, raking 2.91 deg (measured, ZAZ1357 and ZAZ1359: Bel §5.2). Provisional (truth 9), see gen_ships.py. Her top at the hounds, 10.4 ft below the cap: a third of the topmast's 47.7 ft athwart, three-fourths of that fore and aft (Steel 1794 vol. I, TOPS). Her channel from 11 to 24 ft from AP with its deadeyes 19.8 ft above WL1 (measured on ZAZ1357: Bel §3.3); its backstays by Steel's table for a 74 (1794 vol. II); drawn only. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.course, mizzen.staysail, mizzen.topmast_staysail in 55 kn.
 - id: mizzen.mast
   class: mast
   x_m: -17.43
@@ -308,6 +328,16 @@ spars:
     height_m: 18.53
     breadth_m: 4.84
     length_m: 3.63
+  channel:
+    aft_m: -22.25
+    fore_m: -18.28
+    height_m: 2.61
+    shrouds: 7
+    backstays: 2
+    shroud_in: 7.75
+    topmast_shroud_in: 5.25
+    backstay_in: 5.25
+    deadeye_in: 11
 # mizzen topmast 47 ft 8 in (Lavery 1985 Table 10), its hoist above the lower cap the length less the lower mast head, its head 4 ft 8 in by Steel's rule. Provisional (truth 9), see gen_ships.py. Rating: mizzen.topsail, mizzen.topgallant, mizzen.royal, mizzen.topmast_staysail in 40 kn.
 - id: mizzen.topmast
   class: topmast

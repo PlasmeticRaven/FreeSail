@@ -163,24 +163,34 @@
   }
 
   /** Her deadeyes' places along a channel, from its fore end aft, kept clear of her ports: a chain
-   *  that would cross a port is moved to its nearer edge. */
-  function deadeyesAt(row, n, ports, size, slope, r) {
-    var out = [], gap = (row.x_m[1] - row.x_m[0] - 0.3) / (n - 1);
-    for (var i = 0; i < n; i++) {
-      var x = row.x_m[1] - 0.15 - gap * i;
+   *  that would cross a port is moved to its nearer edge. `slope(x, i)`: how the i-th leads there.
+   *  `between`: her chains end between her tiers of ports, and none is left across a port's corner. */
+  function deadeyesAt(row, n, ports, size, slope, r, between) {
+    var out = [], gap = (row.x_m[1] - row.x_m[0] - 0.3) / (n - 1), i, pass;
+    /** `x` moved to the nearer edge of a port its chain would cross, by `room` beyond it: where at
+     *  one of the heights given (shares of the port's own) it is nearer that edge than `near`. */
+    function clear(x, k, heights, near, room) {
       (ports || []).forEach(function (p) {
-        var down = row.z_m - (p[1] + size[1] / 2), at = x + slope(x) * down, half = size[0] / 2 + 0.12;
-        if (Math.abs(at - p[0]) < half) x += (at >= p[0] ? 1 : -1) * (half - Math.abs(at - p[0]));
+        var half = size[0] / 2, off = function (h) { return x + slope(x, k) * (row.z_m - (p[1] + size[1] * h)) - p[0]; };
+        var way = off(0.5) >= 0 ? 1 : -1, least = Math.min.apply(null, heights.map(function (h) { return way * off(h); }));
+        if (least < half + near) x += way * (half + room - least);
       });
-      out.push(x);
+      return x;
     }
-    // no two nearer than their own breadth: those too near shared apart, the crowd's middle kept
+    for (i = 0; i < n; i++) out.push(clear(row.x_m[1] - 0.15 - gap * i, i, [0.5], 0.12, 0.12));
+    // no two nearer than their own breadth: those too near shared apart, the crowd's middle kept;
+    // and where that puts a chain back across a port, out of it again
     out.sort(function (p, q) { return q - p; });
-    for (var pass = 0; pass < 20; pass++) {
-      for (i = 1; i < out.length; i++) {
-        var short = 2.15 * r - (out[i - 1] - out[i]);
-        if (short > 1e-6) { out[i - 1] += short / 2; out[i] -= short / 2; }
+    for (var turn = 0; turn < (between ? 12 : 1); turn++) {
+      for (pass = 0; pass < 20; pass++) {
+        for (i = 1; i < out.length; i++) {
+          var short = 2.15 * r - (out[i - 1] - out[i]);
+          if (short > 1e-6) { out[i - 1] += short / 2; out[i] -= short / 2; }
+        }
       }
+      var were = out.slice();
+      if (between) out = out.map(function (x, k) { return clear(x, k, [0, 1], 0.01, 0.04); });
+      if (out.every(function (x, k) { return x === were[k]; })) break;
     }
     return out;
   }
@@ -230,6 +240,13 @@
     return Object.assign({}, sk, { figures: figures, standing: laid.standing });
   }
 
+  /** The wale her chains are bolted to: the channel wale, in a ship with one under this channel
+   *  (a two-decker's, between her tiers of ports), or else the main wale. */
+  function waleUnder(profile, row) {
+    var upper = profile.channel_wales_m, mid = (row.x_m[0] + row.x_m[1]) / 2;
+    return upper && upper.length && along(upper, mid, 2) < row.z_m - 0.5 ? upper : profile.wales_m;
+  }
+
   function oneMast(graph, sk, spec, w, moved, sideAt, railAt) {
     var name = spec.id.split(".")[0], st = sticksOf(sk, name);
     if (!st.mast) { // her mast gone by the board: her channel stands on her side still
@@ -261,13 +278,18 @@
 
     // the lower shrouds and, in the channel's after end, the backstays
     var n = row.shrouds + row.backstays, r = row.deadeye_m / 2, zHead = zTop + 0.3;
-    var slope = function (x) { return (x - axis(zHead)[0]) / (zHead - row.z_m); };
-    var xs = deadeyesAt(row, n, (graph.hull.profile.ports_m || {}).upper, (graph.hull.profile.port_size_m || {}).upper || [0.9, 0.8], slope, r);
+    var wale = waleUnder(graph.hull.profile, row), between = wale !== graph.hull.profile.wales_m;
+    var zBack = tm && between ? (st.topgallant_mast ? st.topgallant_mast.a[2] + 0.25 : tm.b[2] - 0.6) : 0;
+    var slope = function (x, i) {
+      if (zBack && i >= row.shrouds) return (x - topmastAt(zBack)[0]) / (zBack - row.z_m);
+      return (x - axis(zHead)[0]) / (zHead - row.z_m);
+    };
+    var xs = deadeyesAt(row, n, (graph.hull.profile.ports_m || {}).upper, (graph.hull.profile.port_size_m || {}).upper || [0.9, 0.8], slope, r, between);
     function outerAt(x) {
       var rail = railAt(x), need = (rHead + (rail.hb + CLEAR_OF_RAIL_M - rHead) * (zHead - row.z_m) / (zHead - rail.z));
       return Math.max(sideAt(x, row.z_m) + CHANNEL_LEAST_M, rail.z > row.z_m ? need : 0);
     }
-    var wale = graph.hull.profile.wales_m, wide = 0;
+    var wide = 0;
     for (var q = 0; q <= 6; q++) wide = Math.max(wide, outerAt(row.x_m[0] + ((row.x_m[1] - row.x_m[0]) * q) / 6) - sideAt(row.x_m[0] + ((row.x_m[1] - row.x_m[0]) * q) / 6, row.z_m));
     [1, -1].forEach(function (s) {
       function outer(x) { return sideAt(x, row.z_m) + wide; }

@@ -480,6 +480,84 @@ QUARTER_GALLERIES_FT = [(-8.5, 3.7, 14.5, 17.7), (-8.5, 3.7, 21.7, 24.6)]
 STERN_LIGHTS_FT = [(14.5, 17.7, 8, 12.0), (21.7, 24.6, 8, 10.6)]
 
 # ---------------------------------------------------------------------------
+# What is within her (package 135, the two-deckers; drawn only)
+# ---------------------------------------------------------------------------
+
+# Off the decks of the *Elephant*, 1786, of her own class and as built: the reverse of ZAZ1247
+# (Commons RMG J2938, the 3840-px picture, 6.913 px to the foot by the sheet's own scale of 170 ft),
+# every deck on the one sheet and every cabin named. Feet from AP along her, each deck registered on
+# its main mast, whose place on her class's draught is known at each (Bel §5.2); the fore and the
+# mizen then fall within 0.3 ft of Bel's, and her ports within 0.7 ft of her file's. Good to 0.3 ft,
+# the rooms' inner sides to 0.15 ft. Read and cited, Crown copyright, not copied. Breadths are from
+# the middle line.
+#
+# - The QUARTERDECK, under the poop: the captain's cabin from the screen bulkhead, which carries
+#   its stern windows with the open stern gallery abaft it, to a wall at 10.95 ft; the coach before
+#   it to a wall at 24.07 ft, all her breadth, close abaft the mizen; a pair of doors a side in
+#   each. Built out from the coach's wall a pantry to larboard and a small room to starboard, 20.8
+#   to 25.7 ft, 8.6 ft out from the middle line to her side. The wheel under the poop at 30.1 ft.
+# - The UPPER DECK: the wardroom from the stern to a wall at 23.97 ft, a pair of doors a side in it;
+#   no cabin drawn in it; about the mizen the lieutenants' pantry and the captain's, 17.36 to 21.7
+#   to 31.44 ft, 3.1 ft to a side; the rudder's head at 3.7 ft abaft AP. Under the forecastle a wall
+#   across her at 129.3 ft, the boatswain's cabin to larboard and the carpenter's to starboard
+#   before it to 135.7 ft, 12.5 ft out; the stove amidships from that wall to 136.4 ft, its chimney
+#   at 134.5; the topsail-sheet bitts about the fore mast; the beakhead's wall at 163.1 ft.
+# - The LOWER DECK, her gun deck: no wall on it; the tiller to 18.45 ft; the ladderway and the fish
+#   room's hatch, 33.8 to 44.2 ft; the main capstan at 51.6 and the jeer capstan at 107.3; the
+#   riding bitts, 124.05 to 127.4 and 134.8 to 138.1 ft, their cross-pieces 5.8 ft to a side; the
+#   manger's boards from 154.9 ft on the middle line to 159.25 at her side, 12.8 ft out.
+#
+# And off her class's inboard profile, ZAZ1359 (Commons RMG J3093, 19.7 px to the foot), a copy of
+# which was sent to Graves for the *Bellerophon* (Bel §5.2): the stern gallery's rail, leaning aft,
+# 11.6 ft abaft AP and 3.3 ft high, the poop carried out over it; a skylight on the poop over the
+# coach; the rudder's head 4.2 ft above the upper deck; the stove's height. Its rooms stand within
+# a foot of the *Elephant*'s, which are taken, as built.
+WALLS_FT = {"upper": (23.97, 129.3), "quarterdeck": (24.07,)}
+WALLS_NOTE = (
+    "The walls across her: on the upper deck the wardroom's and the one under the forecastle, "
+    "before the galley; on the quarterdeck the coach's, under the poop (the Elephant's decks as "
+    "built, 1786, of her class: the reverse of ZAZ1247, which names the rooms). None on her lower "
+    "deck. Drawn only."
+)
+CAPTAINS_FT = {
+    "screen": -5.49,  # the screen bulkhead, with the stern windows; the stern gallery abaft it
+    "wall": 10.95,
+    "doors": (6.0, 4.1),  # a pair a side in the cabin's wall: its middle, its breadth
+    "coach_doors": (6.5, 3.15),
+    "side_rooms": (20.8, 25.7, 8.6),  # the pantry to larboard, the small room to starboard
+    "wheel": 30.1,
+    "gallery_rail": (-11.6, 3.3),
+    "skylight": (11.8, 21.7, 1.55),  # its ends and its height on the poop; no sheet its breadth
+}
+WARDROOM_FT = {
+    "aft": (-6.84, -5.93),  # the deck's after end, on the middle line and at her side
+    "wall": 23.97,
+    "doors": (6.65, 4.2),
+    "pantries": (17.36, 21.7, 31.44, 3.1),  # the lieutenants', then the captain's about the mizen
+    "rudder_head": (-3.7, 2.35, 4.2),  # its hole in the deck: the middle, its half breadth; height
+}
+UNDER_FORECASTLE_FT = {
+    "wall": 129.3,
+    "cabins": (129.3, 135.7, 12.5),  # the boatswain's to larboard, the carpenter's to starboard
+    "stove": (129.3, 136.4, 3.2, 4.65),  # its height off ZAZ1359
+    "funnel": 134.5,
+    "sheet_bitts": (145.6, 152.1),  # the posts about the fore mast
+    "beakhead": 163.1,
+    # on no sheet of hers: canvas to starboard from the carpenter's cabin to the bows, by the
+    # fire, with two ports to light it (judgement: under the forecastle forward, where ships of the
+    # line had it from about 1798). Its ends, and its side from the middle line at each
+    "sick_berth": (136.0, 156.0, 7.5, 6.5),
+}
+LOWER_DECK_FT = {
+    "tiller": 18.45,
+    "ladder": (33.8, 44.2, 3.1),
+    "capstans": (51.6, 107.3),
+    "bitts_aft": (124.05, 127.4, 5.86, 3.0),  # cross-piece, posts' fore side, half length, post
+    "bitts_fore": (134.8, 138.1, 5.69, 3.0),
+    "manger": (154.9, 159.25, 12.8),
+}
+
+# ---------------------------------------------------------------------------
 # The rig (Bel-D §4.1-§4.3)
 # ---------------------------------------------------------------------------
 
@@ -681,6 +759,18 @@ CHANNELS_FT = {
 # The shrouds a side (the 64's count on ZAZ1407's main channel, ten, and the razee's mizen's seven:
 # judgement for her, her channels' deadeyes not counted).
 SHROUDS = {"fore": 10, "main": 10, "mizzen": 7}
+# What is set up in each channel besides, a side (package 135; drawn only): Steel's table for a
+# 74-gun ship of 1799 tons (1794 vol. II, OCR l. 23325, 23477, 23856) gives three pair of standing
+# topmast backstays on the fore and the main and one on the mizen; the main's fourth and the mizen's
+# second are taken for the topgallant's, as the frigate-36's are (judgement).
+BACKSTAYS = {"fore": 3, "main": 4, "mizzen": 2}
+# The deadeyes' breadth, inches: the main's 17 by Steel's table (l. 23432), 17 1/2 on her class's
+# draught (Bel §3.3); the fore's taken as the main's, their shrouds being one size in her file
+# (judgement: the draught's 11 in was read there too); the mizen's 11, the draught's 0.93 ft.
+DEADEYE_IN = {"fore": 17, "main": 17, "mizzen": 11}
+# How far a channel's plank lies under its deadeyes' middle, where Bel §3.3 took the channels'
+# heights: half a deadeye and its strap (judgement).
+CHANNEL_UNDER_DEADEYE_FT = {"fore": 0.85, "main": 0.85, "mizzen": 0.6}
 
 # The frigate-36's plain sail, m2, against which her rope is scaled (Bel-D §4.3).
 FRIGATE_PLAIN_SAIL_M2 = 1584.0
@@ -3785,6 +3875,22 @@ def write(out_dir):
         )
         bs_size = g.quarter((6.0 if name != "mizzen" else 4.5) * rope_scale)
         b.sided(f"{name}.topmast.backstay", "backstay", top, rating=g.rope_kn(bs_size, 2))
+        aft, fore, eyes = CHANNELS_FT[name]
+        b.channel(
+            lower,
+            mast_ft=x_ft,
+            ends_ft=(aft, fore),
+            above_m=round(z_m(eyes - CHANNEL_UNDER_DEADEYE_FT[name]) - DATUM, 2),
+            shrouds=shrouds,
+            backstays=BACKSTAYS[name],
+            shroud_in=shroud_size,
+            topmast_shroud_in=bs_size,
+            backstay_in=bs_size,
+            deadeye_in=DEADEYE_IN[name],
+            words=f"Her channel from {aft:g} to {fore:g} ft from AP with its deadeyes {eyes:g} ft "
+            "above WL1 (measured on ZAZ1357: Bel §3.3); its backstays by Steel's table for a 74 "
+            "(1794 vol. II); drawn only.",
+        )
 
     gz = geom["mizzen"]
     b.spar(
