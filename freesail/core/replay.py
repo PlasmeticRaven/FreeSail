@@ -1027,16 +1027,55 @@ def replay(
             acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
             given.add(k)
 
+    def give_at_her_seconds_end(hull: Any) -> None:
+        # the second of a hull that is not the one followed has ended
+        # (`acts.hulls_second_ended`): the acts of this tick that say they were made inside
+        # HER second, given now, where the play had them (carried fault 669). Not a station's
+        # release nor what follows it: a release inside the second is the World's own, made
+        # again by the World (`give_in_the_tick`) or given between the ticks as it was. An
+        # act that does not say so (a save of before; a door's reply), or says another
+        # hull's second, is not given here.
+        whose = acts_mod.second_of(hull)
+        over: set[tuple[str, str]] = set()
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            who = (str(act.get("ship") or ""), str(act.get("station") or ""))
+            if (
+                k not in given
+                and who not in over
+                and int(act["tick"]) == world.clock.tick
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                if (
+                    act.get(acts_mod.IN_THE_SECOND) != whose
+                    or _of_its_release(act)
+                    or not any(kind in act for kind in ("line", "state", "note"))
+                ):
+                    # and nothing of that station's after it, out of its turn. An ORDER waits
+                    # for the two ticks' joint as it always has: the game's rules are written
+                    # for an order given there (a boat manned by a station's order has not the
+                    # second she was manned in, `Vessels.tick_crews`), and a seating, a
+                    # world's order and the rest with it
+                    over.add(who)
+                else:
+                    acts_mod.give(world, act, driven_station, old_notes, k)
+                    given.add(k)
+            k += 1
+
     def run(stop: int, going_on: bool = False) -> None:
         before = getattr(acts_mod._IN_THE_TICK, "give", None)
         look = getattr(acts_mod._IN_THE_TICK, "before", None)
+        ended = getattr(acts_mod._IN_THE_TICK, "ended", None)
         acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
         acts_mod._IN_THE_TICK.before = give_before_the_look if station_acts else None
+        acts_mod._IN_THE_TICK.ended = give_at_her_seconds_end if station_acts else None
         try:
             _run(stop, going_on)
         finally:
             acts_mod._IN_THE_TICK.give = before
             acts_mod._IN_THE_TICK.before = look
+            acts_mod._IN_THE_TICK.ended = ended
 
     def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
@@ -1602,6 +1641,7 @@ class _Pickler(pickle.Pickler):
                 "_seated_over",
                 "_notes_left",
                 "_in_a_second",
+                "_second_of",
             ):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
