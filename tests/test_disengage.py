@@ -95,6 +95,32 @@ def test_it_is_an_order_for_the_book_and_may_be_given_with_the_hands_piped_down(
     w, _foe, _sloop, battery = _in_action()
     kept = w.submit('standing order "let her go": at the enemy strikes then disengage')
     assert kept.kind != "order.rejected", kept.text
-    w.submit("pipe down")  # the hands from quarters, and the guns left to fire as they bear
+    w.submit("pipe down")
     assert battery.target is not None
     assert w.submit("disengage").kind == "guns.disengage" and battery.target is None
+
+
+def test_the_hands_piped_down_the_guns_hold_their_fire_and_the_mark_is_kept():
+    """Carried fault 679: the hands were sent from quarters and the guns left to fire as they
+    bore. The mark stands for whoever goes to quarters again, and the word opens the fire."""
+    w, foe, _sloop, battery = _in_action("marines fire at will")
+    told = w.submit("pipe down")
+    assert told.text.startswith(
+        "The hands piped down from quarters; the guns hold their fire, and are as they stand until "
+        "secured."
+    )
+    arms = w.ship.extra["musketry"]
+    assert battery.mode is FireMode.HOLD and arms.mode == arms.small_arms_mode == "hold"
+    assert battery.target == foe.id
+    fired = len([e for e in w.log if e.kind.startswith("guns.fired")])
+    w.run(300)
+    assert len([e for e in w.log if e.kind.startswith("guns.fired")]) == fired
+    w.submit("beat to quarters")
+    w.submit("fire as they bear")
+    assert battery.mode is FireMode.AS_THEY_BEAR and battery.target == foe.id
+
+
+def test_piped_down_with_the_fire_held_already_it_is_said_as_it_was():
+    w, _foe, _sloop, _battery = _in_action("cease firing")
+    told = w.submit("pipe down")
+    assert "piped down from quarters; the guns as they stand until secured." in told.text

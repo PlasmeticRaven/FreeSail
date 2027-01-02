@@ -138,12 +138,21 @@ def pipe_down(ship: Ship, order: Order) -> Result:
     if busy:
         raise OrderError(busy)
     # at quarters (package 70): the company back under the watch bill first; the guns stay
-    # as they are (cast loose and loaded) until secured
+    # as they are (cast loose and loaded) until secured, and hold their fire, with no hands at
+    # them; the mark is kept for whoever goes to quarters again (carried fault 679)
     quarters = ship.extra.get("quarters")
-    stood_down = False
+    stood_down = held = False
     if quarters is not None and getattr(quarters, "at_quarters", False):
+        from freesail.combat.action import hold_the_fire
+        from freesail.combat.guns import battery_of
+
         quarters.stand_down()
         stood_down = True
+        battery = battery_of(ship)
+        if battery is not None:
+            held = any(hold_the_fire(ship, battery))
+            battery.single = []
+            battery.across_bows = False
     note = routine.pipe_down()
     ship.extra.pop(WATCH_CALLS, None)  # a watch still coming up goes below with the rest
     data: dict[str, Any] = {"verb": order.verb, "level": 1}
@@ -157,7 +166,8 @@ def pipe_down(ship: Ship, order: Order) -> Result:
     _severity, kind, text, _subject, note_data = note
     data.update(note_data)
     if stood_down:
-        text = "The hands piped down from quarters; the guns as they stand until secured. " + text
+        fire = "the guns hold their fire, and are" if held else "the guns"
+        text = f"The hands piped down from quarters; {fire} as they stand until secured. {text}"
         data["from_quarters"] = True
     return kind, text, data
 
