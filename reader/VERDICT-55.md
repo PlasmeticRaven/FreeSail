@@ -28,7 +28,7 @@ READ: `_crosses` can answer "eye", "wake" or nothing, and no more. So "crosses a
 
 ## (d) The ships still lost after a true answer: a should, and they do not hold the hash
 
-By rule 10 a must is an untrue claim on the ordinary road, a thing worse than the trunk, or a loss the change brings. The answer is true now and nothing is turned by it: the helm has what was ordered, and a player who heeds nothing fares exactly as before. OBSERVED: in five of the six games above I let her stand on unheeded; the trunk's ship is lost in all five and this one in four.
+By rule 10 a must is an untrue claim on the ordinary road, a thing worse than the trunk, or a loss the change brings. The answer is true now and nothing is turned by it: the helm has what was ordered, and a player who heeds nothing fares exactly as before. OBSERVED: in five of the six games above I let her stand on unheeded; the trunk's ship is lost in all five and this one in four. So one of them floats unheeded and strikes heeded; there are a few such among the games of Verdict 54 too, and many more the other way.
 
 What the words are worth, as I count it: of 20 games with them, 12 are lost when the first course is simply held and 11 when it is asked once more and that is steered. So your builder's own sentence is right: the promise is true, and the ships are mostly not saved by it. They are lost because she spends her sea room in the minutes before her people can come to the braces; that is weighing in a narrow road, and not this answer.
 
