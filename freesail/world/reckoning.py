@@ -3771,7 +3771,7 @@ class Navigation:
         """Today's noon by the sun on the ship's clock: the sun's meridian passage at her
         easting (`core.sun.Sun.transit`)."""
         world = self.world
-        return world._sun_now().transit(world.clock.ship_time, world.ship_x)
+        return world._sun_now().transit(world.clock.ship_time, world.sun_x)
 
     def _tick_noon(self) -> None:
         world = self.world

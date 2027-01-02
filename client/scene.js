@@ -12,7 +12,7 @@
  * signal's show, each ship in sight's skeleton and mesh, the seaway): the page keeps one for its
  * life; the painter makes one for each picture, so that the same state gives the same picture.
  * `env`: `ship()`, her drawing; `sw`, the parts' switches (`on`, `flash`, `smoke`, `light`,
- * `cloth`, `aback`, `hull`, `sea`, `ships`), read as they stand at each call; `graphs`, the ships
+ * `cloth`, `aback`, `hull`, `sea`, `ships`, `rigging`), read as they stand at each call; `graphs`, the ships
  * in sight's drawings by their keys; `wall()`, the page's own clock in seconds, for the cloth.
  */
 (function (root) {
@@ -23,6 +23,9 @@
   // the air's haze where no visibility is served (the pilot's scene's), in sea miles
   var SCENE_VISIBILITY_NM = 10;
   var SHIPS_LINES_M = 1500, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
+  // a ship in sight's ratlines, deadeyes and lanyards drawn within this (judgement: a ratline half
+  // an inch thick is a tenth of a pixel there, and her shrouds alone are what is seen)
+  var SHIPS_RATLINES_M = 300;
   // within this a ship in sight's guns are drawn as her own are, past it with fewer sides and no
   // tackle (judgement: a gun three metres long is there a dozen pixels to the naked eye)
   var SHIPS_GUNS_M = 300;
@@ -286,10 +289,13 @@
         if (!g || g.undrawn) return;
         var lines = s.range_m <= SHIPS_LINES_M, cloth = S.cloth && s.range_m <= SHIPS_CLOTH_M, guns = s.range_m <= SHIPS_GUNS_M ? "fine" : "far";
         if (s.seen === undefined) s.seen = JSON.stringify(s.snap);
-        var key = [lines, cloth, guns, S.aback, S.hull, s.seen].join("|");
+        var fine = s.range_m <= SHIPS_RATLINES_M, rigged = S.rigging && lines;
+        var key = [lines, cloth, guns, S.aback, S.hull, rigged, rigged && fine, s.seen].join("|");
         var k = shipsKept[s.key];
         if (!k || k.key !== key) {
           var sk = P.buildSkeleton(g, s.snap);
+          if (rigged) sk = root.Rigging.rigged(g, s.snap, sk, fine);
+          if (lines) sk = root.Inside.opened(g, sk);
           k = shipsKept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: S.hull, noLines: !lines, noFlags: cloth, guns: guns, aback: S.aback }) };
         }
         var o = { key: s.key, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.snap.lights && s.snap.lights !== "none" ? s.snap.lights : null, served: s, graph: g };
@@ -397,7 +403,15 @@
       var night = nightIn(snap, skeleton, t, !!opts.live, others, heel);
       if (night.flashes.length) flashes = flashes.concat(night.flashes);
       if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
-      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel };
+      return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel, water: waterIn(snap, skeleton, t, sea) };
+    }
+
+    // where she meets the water (package 135, the frigate's trial, step 3; client/water.js), all of
+    // it from her snapshot: nothing is kept here of an earlier picture
+    function waterIn(snap, skeleton, t, sea) {
+      var graph = env.ship();
+      if (!S.wake || !skeleton.opened || !root.Water || !graph) return null;
+      return root.Water.about(graph, snap, t, sea);
     }
 
     /** Her night signals alive at `t`, each one's whole show (its lanterns, its rockets' stars
