@@ -41,7 +41,10 @@ schooners; the brig and the merchant brig, and the two tartanes, differ in their
 | 8 | **the xebecs, the polacres, the tartanes** | 4 | Chapman's xebec, M6; little else | rigging of another kind; the most judgement, and so the last, and the most for the owner's eye |
 
 **Two sessions at a time at most,** since all write in the same few files of the page: the razee
-alone; then 2 with 3; 4 with 5; 6 with 7; 8.
+alone; then 2 with 3; 4 with 5; 6 with 7; 8. **The razee's hash is named and passed before 2 and 3
+begin** (the lead, nudge 1089): she shows that the general work is general.
+
+**Whether and when a session is launched is the owner's word to the lead, direct.**
 
 ## For each ship, in order
 
@@ -50,19 +53,28 @@ alone; then 2 with 3; 4 with 5; 6 with 7; 8.
 2. Built, in her own file wherever it can be. What only code can do is made for any ship.
 3. **A live preview to the owner, in a scenario with a sea.** What is taste goes to the owner as
    pictures side by side.
-4. One hash a session, one reader: the view's.
+4. **Her picture's time on a machine with no card, before she is named.** For a ship of the line it is
+   a condition of the name and not a note after it.
+5. One hash a session, one reader: the view's.
 
 ## What it adds
 
 - **To a save:** the frigate's rooms are 879 bytes of a checkpoint of 302,144, and they are figures of
   her file, not a new kind of thing a checkpoint must be allowed. A ship saved before hers is given
-  them from her file as she is opened. So for each of the others.
+  them from her file as she is opened. So for each of the others. **Read once, well:** the frigate's rooms
+  and the general work by two, the view's reader and the door's: a save from before opened by each
+  road, and a save made in a room opened by an older copy. After that each ship brings a test of an
+  old save of her own, and one reader.
 - **To the picture's time,** by software and with no card: the frigate's deck 147 to 158 ms a frame
   before her rooms and after; in the gunroom 22, in the sick berth 111, in the galley 182. **The
   ships of the line carry 64 to 112 guns to her 40 and have not been timed.** Each session times its own,
   for a laptop with no card, and says so before it is named. The owner's aim for a model's picture
   (under ten seconds, three the ideal) stands.
-- **To the game:** nothing. No figure that sails or fights her is touched, so no pinned day should move.
+- **To the game:** nothing, **and a test holds it, to be made with the general work:** every ship's
+  file with what is only drawn taken out (`ship.schema.DRAWN_WITHIN`, the tops, the channels, the
+  ropes' sizes) is the same, figure for figure, as a kept sum of it. A session whose hash moves a
+  figure that sails or fights a ship turns that test red, and no reader takes it on trust. The files
+  are written by `tools/gen_ships.py`, as ever.
 
 ## Not in it
 
