@@ -304,6 +304,30 @@ second, when they are first looked into.
 the coach, on the trunk as here. The sails are not this work's: it is kept out of the rooms, and
 told.
 
+### Her stern windows: asked, and not changed
+
+![Her stern windows as filed, and as the sheets have them](pictures/package135-frigate/step4-windows-asked.webp)
+
+They look small and high, from within and from astern. Her file has five, 79 cm high over 5.2 m, its
+own word for it *judged*. What the sheets say, each opened and read on 2 January 2027 (feet and
+metres by her own stations' spacing, ±5%; the *Aigle*'s by her breadth, ±5%):
+
+| Sheet | What it shows of them |
+|---|---|
+| The *Amazon*'s upper deck, ZAZ2564, and the *Emerald*'s, ZAZ2592 | the stern in plan as one thin curve: no timbers, no lights. Her cabin is 7.1 m broad within at its after end |
+| The *Amazon*'s profile, ZAZ2561, and the *Emerald*'s, ZAZ2589 and ZAZ2588 | no sill and no head. The upper counter's knuckle stands some 0.9 m over the gun deck, and the quarterdeck's aftmost beam some 1.05 m over that: the lights lie between. They cannot come down to the lockers, for below the knuckle the stern is the counter, drawn in under her |
+| The *Amazon*'s lines, ZAZ2587 and ZAZ2559 | her quarter gallery's lights, which the stern's go on from: 10.0 to 13.2 ft over the water, **0.97 m high**. Her upper counter: 3.04 m at its ends, rounded up to 3.22 m at the middle |
+| The *Aigle*, a 36 drawn in 1798, ZAZ2596 | **her stern from astern: five lights, 0.98 m high, over 5.6 m**, each 0.8 m broad, and a blank one in each quarter piece outside them |
+| The *Alexandria*, 32, drawn in 1804, ZAZ2594 | eight narrower lights, 0.9 to 1.0 m high, from quarter piece to quarter piece |
+| The *Surveillante* (ZAZ2608), the *Hebe* (ZAZ2585), the *Imperieuse* (ZAZ2583), all prizes | seven; five and two arched; six and two |
+
+**So five stands, and 79 cm does not.** The old figure took the counter at its highest, in the
+middle, for the foot, and the gallery's top at the side for the head, and so left the round-up out
+of the height. By the sheets: `[[3.14, 4.11, 5, 2.8]]` for `[[3.22, 4.01, 5, 2.6]]`, which is 97 cm
+over 5.6 m. Beside it, if wanted, the blank light in each quarter piece, from the *Aigle*. The
+change waits for the owner's word, since it is how she looks from outside. The *Trincomalee*'s and the
+*Unicorn*'s cabins were not opened (the server refused more requests); nothing here rests on them.
+
 ### Part B: what each other room would take
 
 By the same road: figures in her file with their source, the faces in `client/rooms.js`, and the
@@ -540,7 +564,8 @@ decides. The whole table is in `docs/dev/TuningNotes.md`, "one picture's range m
   3.4 s against 1.7 to 1.9 (about 1.9 without the sky's light). No limit is set for this picture.
 - **The first picture after a painter's start takes longer,** and every later one less. Drawn by
   software here, with other programs on every core, she from abeam: 2.1 to 2.5 s on the trunk and
-  3.4 to 3.9 s with the trial for the first; 1.6 to 2.0 s on the trunk and 0.6 to 0.8 s for the next.
+  3.4 to 3.9 s with the trial for the first; 1.6 to 2.0 s on the trunk and 0.6 to 0.8 s with the
+  trial for the next.
   The browser builds each of the view's programs as it first draws by it, and there are more of
   them: the rigging, the sky and the water have about a third each. On a loaded machine at GitHub
   the first passed the ten seconds a picture is waited for, and two tests were refused it. So a
