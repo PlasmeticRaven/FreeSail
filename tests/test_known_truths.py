@@ -4712,7 +4712,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # the two joined: was 2657ed1c316e7c06 with 154 alone, ba419436dbd60e67 with 571 alone
     # carried fault 675: the course that has water named in seven of the answers off Bertheaume,
     # words alone, every other line the same: was 2bf763f0d7385661
-    "eba8f4244b93eaff"
+    # the same: of a course she must come round for it says so, in one of the seven (110448): was
+    # eba8f4244b93eaff
+    "2f7e824d03f32458"
 )
 
 
@@ -5688,7 +5690,8 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # the two joined (the same place): was c1b2f9ec4f967a4f with 154 alone, a6408223f31c1a4e with
     # 571's line alone
     # carried fault 675: the seven answers, as GATE_5C_MERCHANT_DIGEST's: was c590c31c861dfa68
-    "f2c51f7739c8db6e"
+    # the same, one of them with the words of coming round for it: was f2c51f7739c8db6e
+    "128130acf158ed43"
 )
 
 

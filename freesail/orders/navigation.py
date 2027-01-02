@@ -2238,6 +2238,13 @@ def _leads_on_to(ship: Any, by_the_wind: float, course: float) -> str:
     return _miles_or_cables(off) if off < water(here, by_the_wind) else ""
 
 
+def _comes_round_for(ship: Any, to: float, wind_from: float) -> bool:
+    """Whether she is put about or worn for a course (radians), when her people can come to it, and
+    does not go to it by the helm alone from where she is."""
+    over = _crosses(float(ship.dyn.heading), to, wind_from, sails_wind_from(ship, wind_from))
+    return over == "eye" or (over == "wake" and _square_sail_set(ship))
+
+
 def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, float, str] | None:
     """Kept by the wind on the tack she is on to claw off a shore she would be on another: (in how
     far, in words; the course to give her, the nearest to the one wanted, both radians, that she
@@ -2267,15 +2274,13 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     worn = destination(
         destination(here, units.rad_to_deg(by_the_wind) % 360.0, WEARS_IN_M), lee, WEARS_IN_M
     )
-    sails_from, square = sails_wind_from(ship, wind_from), _square_sail_set(ship)
     least = close_hauled_true_angle(ship) + COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
     best, most = None, ahead
     for k in range(65):  # the course itself, and half a point to either side by turns
         to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
         if k and abs(units.wrap_pi(to - wind_from)) < least:
             continue
-        over = _crosses(float(ship.dyn.heading), to, wind_from, sails_from)
-        found = water(worn if over == "eye" or (over and square) else here, to)
+        found = water(worn if _comes_round_for(ship, to, wind_from) else here, to)
         if found > most:
             best, most = to, found
         if found == math.inf:
@@ -2300,7 +2305,14 @@ def water_on_the_course(ship: Any, judged: Judgement, course: float, far_m: floa
     by the chart at her own account with the tide her master allows (`_water_for_her`): (the words,
     the data), or None. The line's dangers were said before and the way clear of them was not: in
     Carrick Road, Ushant shaped for, "the line crosses the Black Rock". Nothing is turned: the
-    helm has the course ordered, and the other is the captain's to give (milestone 5's rule)."""
+    helm has the course ordered, and the other is the captain's to give (milestone 5's rule).
+
+    Of one she must come round for it says that the water is hers if she does so at once, and to
+    ask again when she has. (OLD, in Carrick Road, her people still at the anchor, she came round
+    minutes late and three cables off, and the 2 miles promised were a cable: the chart's reader.)
+    """
+    from freesail.orders.prompt import world_of
+
     asked = _water_by_the_chart(ship)
     if asked is None or judged.instead or judged.refused:
         return None
@@ -2315,8 +2327,11 @@ def water_on_the_course(ship: Any, judged: Judgement, course: float, far_m: floa
     near = "is" if what.startswith("the nearest") else "has"
     words = (
         f"She has water on it for {_miles_or_cables(off)}; {units.format_heading(clear)} {near} "
-        f"{what.rstrip(',')}, by the chart."
+        f"{what.rstrip(',')}, by the chart"
     )
+    if _comes_round_for(ship, clear, float(world_of(ship).wind.direction_from)):
+        words += ", if she comes round for it at once: shape the course again when she has"
+    words += "."
     return words, {"for_m": round(off), "course_deg": round(units.rad_to_deg(clear), 1)}
 
 

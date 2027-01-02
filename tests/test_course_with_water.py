@@ -21,9 +21,9 @@ TOLD = (
 )
 
 
-def _weighed() -> Any:
+def _weighed(wind: float = 337.5) -> Any:
     w = at_anchor_in(
-        CARRICK_ROAD, ship=FRIGATE, heading=337.5, wind=337.5, start=datetime(1805, 6, 14, 10, 0)
+        CARRICK_ROAD, ship=FRIGATE, heading=wind, wind=wind, start=datetime(1805, 6, 14, 10, 0)
     )
     w.submit("get under way")
     while w.at_anchor:
@@ -47,6 +47,44 @@ def test_the_course_that_has_water_is_named_beside_one_that_has_not(heeded):
     struck = events(w, "ship.aground")
     assert bool(struck) is not heeded
     assert heeded or "Black Rock" in struck[0].text
+
+
+@pytest.mark.parametrize("asked_again", [True, False])
+def test_of_a_course_she_must_be_worn_for_the_answer_says_to_ask_again_when_she_is_round(
+    asked_again,
+):
+    """The wind north and Plymouth shaped for, the nearest course with water lies across it by the
+    stern, and her people are at the anchor still. She is worn six minutes after, four cables on,
+    and the same course leads on to the shoal from there. OLD: "SSE is the nearest to it with 2
+    miles of water for her, by the chart.", no more, and she was aground in sixteen minutes, as she
+    is here if the captain does not ask again (the chart's reader, seven games of 48)."""
+    from freesail import units
+    from freesail.orders import navigation as N
+
+    w = _weighed(0.0)
+    told = w.submit("shape a course for Plymouth")
+    assert (
+        "with 2 miles of water for her, by the chart, if she comes round for it at once: shape "
+        "the course again when she has." in told.text
+    ), told.text
+    began, course = w.clock.tick, told.data["water"]["course_deg"]
+    w.submit(f"steer {course:.0f}")
+    w.run(10)
+    while (
+        N.COURSE_PENDING in w.ship.extra
+        or N.manoeuvre_in_hand(w.ship) is not None
+        or abs(units.wrap_pi(w.ship.dyn.heading - units.deg_to_rad(course))) > 0.14
+    ):
+        w.run(10)
+        assert w.clock.tick < began + 900
+    assert w.clock.tick > began + 240  # minutes, and not at once
+    if asked_again:
+        again = w.submit("shape a course for Plymouth")
+        other = again.data["water"]["course_deg"]
+        assert abs(other - course) > 5.0 and "if she comes round" not in again.text, again.text
+        w.submit(f"steer {other:.0f}")
+    w.run(1500)
+    assert bool(events(w, "ship.aground")) is not asked_again
 
 
 def test_with_water_as_far_as_is_looked_for_or_as_the_place_nothing_is_said():
