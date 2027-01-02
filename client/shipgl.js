@@ -641,14 +641,14 @@
   }
 
   /** A strip carried round her quarter to the middle line along the foot of her transom, as
-   *  `ruledTriangles` lays any other, where that is a square metre less than its ear-clip: the ear-clip
-   *  had laid chords across the side's round there, which stood within her and crossed the rooms she
-   *  has behind it (up to 0.43 m into the 74's wardroom, right across the 64's stern). Null else. */
+   *  `ruledTriangles` lays any other, where that is no more surface than its ear-clip: the ear-clip had
+   *  laid chords across the side's round there, which stood within her and crossed the rooms she has
+   *  behind it (up to 0.43 m into the 74's wardroom, right across the 64's stern). Null else. */
   function roundOf(pts) {
     var kept = roundKept && roundKept.get(pts);
     if (kept !== undefined) return kept;
     var laid = ruledTriangles(pts, true);
-    if (laid && areaOf(pts, trianglesOf(pts)) - areaOf(laid.pts, laid.tris) < 1) laid = null;
+    if (laid && areaOf(pts, trianglesOf(pts)) - areaOf(laid.pts, laid.tris) < -0.001) laid = null;
     if (laid) laid.clipped = true;
     if (roundKept) roundKept.set(pts, laid);
     return laid;
@@ -768,6 +768,30 @@
       return { pts: pts, tris: tris, clipped: !!r.clipped };
     });
   }
+
+  /** The pieces of her side thinner than `THIN_M` between two stations close together, by number, and for
+   *  each the points of a broad piece next to it, whose light it takes: by its own, which turns on a
+   *  hair, it stood out as a line down her side (the 74's under her main channel). */
+  function besideThin(figs, idx) {
+    var ends = {}, out = {};
+    idx.forEach(function (fi) {
+      var f = figs[fi];
+      if (!ruled(f) || !f.pts || f.pts.length < 3) return;
+      var x = f.pts.map(function (p) { return p[0]; });
+      ends[fi] = [Math.min.apply(null, x), Math.max.apply(null, x), f.part + f.side + (f.deck || "")];
+    });
+    Object.keys(ends).forEach(function (fi) {
+      var e = ends[fi], next = null;
+      if (e[1] - e[0] >= THIN_M) return;
+      Object.keys(ends).forEach(function (k) {
+        var q = ends[k];
+        if (next === null && q[2] === e[2] && q[1] - q[0] >= THIN_M && Math.min(Math.abs(q[0] - e[1]), Math.abs(e[0] - q[1])) < THIN_M) next = k;
+      });
+      if (next !== null) out[fi] = figs[next].pts;
+    });
+    return out;
+  }
+  var THIN_M = 0.1;
 
   // -- the mesh ------------------------------------------------------------------------------
 
@@ -1580,7 +1604,8 @@
     var stops = null; // her masts as the sails meet them (`sparStops`), when a sail is laid
     // her hull's light (step 3; V-g46, nudge 205): each figure flat by its own normal, the
     // pilot's, unless `opts.hull` is "smooth", step 1's light across her stations
-    var plates = seamed(figs, idx, !!(skeleton.rooms && skeleton.rooms.under));
+    var twoDecks = !!(skeleton.rooms && skeleton.rooms.under), plates = seamed(figs, idx, twoDecks);
+    var beside = twoDecks ? besideThin(figs, idx) : {};
     var normalAt = opts.hull === "smooth" ? ruledNormals(figs, idx, plates) : null;
     // the press, on unless `opts.aback` is false (a tester's `&aback=0`): with it off, her sails
     // are laid as step 1 laid them, the backed tint with them, as the pilot's were without it
@@ -1738,7 +1763,7 @@
         } else if (r) {
           // her side as form.py lays it, each point lit by the faces about it (smooth) or by its
           // figure's own normal (flat, the pilot's)
-          var flat = solid ? out : newell(pts);
+          var flat = solid ? out : newell(beside[fi] || pts);
           r.tris.forEach(function (t) {
             t.forEach(function (k) {
               var p = r.pts[k];
