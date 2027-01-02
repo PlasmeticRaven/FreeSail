@@ -262,15 +262,16 @@ def boat_named(ship_hull: Any, words: str = "") -> Any:
     boats = list(getattr(spec, "boats", None) or [])
     if not boats:
         return None
-    key = " ".join(str(words or "").lower().split()).removeprefix("the ").strip()
+    key = " ".join(str(words or "").lower().replace("-", " ").split()).removeprefix("the ").strip()
     if not key or key == "boat":
         with_file = [b for b in boats if getattr(b, "file", None)]
         if with_file and (not key or len(boats) == 1 or key == "boat"):
             named = [b for b in with_file if b.name.lower().removeprefix("the ") == "boat"]
             return named[0] if named else _spared(spec, with_file)
         return boats[0]
-    for b in boats:
-        if key in (b.id.lower().replace("_", " "), b.name.lower().removeprefix("the "), b.kind):
+    for b in boats:  # "the long boat" is the long-boat
+        names = (b.id.replace("_", " "), b.name.lower().removeprefix("the "), str(b.kind or ""))
+        if key in {n.lower().replace("-", " ") for n in names}:
             return b
     return None
 
@@ -470,6 +471,8 @@ def go_to_boat(world: Any, person: Any, words: str = "") -> tuple[str, str, dict
     from freesail.world.movement import hull_of, put_aboard
 
     here = hull_of(world, getattr(person, "hull", None))
+    if (boat := lying_for(world, person)) is not None:
+        return step_into_her(world, person, boat, home=False)
     if here is None or not getattr(person, "aboard", True):
         raise OrderError("You are not aboard any ship; the boat is hers to go down into.")
     if is_boat(here):
@@ -536,6 +539,81 @@ def go_to_boat(world: Any, person: Any, words: str = "") -> tuple[str, str, dict
         )
     else:
         hull.record(Severity.NOTABLE, "boat.commanded", f"{person.name} takes her.", data={})
+    return "person.aboard", text, data | {"boat": str(hull.id)}
+
+
+def step_ashore(world: Any, person: Any, hull: Any) -> tuple[str, str, dict[str, Any]]:
+    """`go ashore` from a manned boat at the quay, or on the beach under it (carried fault 664): he
+    could pull his own launch there and not step out of her. He is landed as her errand lands a
+    man, his station at home in his ship again and the drivers with it where she swims; the boat
+    lies where she is with her coxswain, for `come aboard` (`step_into_her`)."""
+    from freesail.world.movement import put_aboard, settle_boat
+
+    name = hull_name_of(hull)
+    mark = getattr(_oars(hull), "pulling_for", None) or {}
+    if not mark.get("landed"):
+        raise OrderError(f"{_cap(name)} is not at the quay. 'Pull for the quay', then 'go ashore'.")
+    ship_hull = ship_of(world, hull)
+    swims = ship_hull is not None and not gone_down(ship_hull)
+    dealings = (ship_hull if swims else hull).dealings
+    port = dealings.ports.get(str(mark["landed"]))
+    if port is None:
+        raise OrderError("There is no port at this landing to go ashore at.")
+    if dealings.stance(port) == "hostile":
+        raise OrderError(f"{port.name} is hostile to you; whoever landed there would be taken.")
+    if getattr(person, "occupied", False):
+        raise OrderError(f"You are at the {person.task}.")
+    if swims:
+        if getattr(_root(world), "followed", None) == hull.id and _players_person(world, person):
+            _root(world).follow_him(str(ship_hull.id), body=False)
+        put_aboard(world, person, ship_hull, "deck", by="the boat", said=False)
+    person.aboard, person.where = False, "shore"
+    person.port, person.ashore_at = port.id, "quay"
+    settle_boat(world, hull)
+    how = "up from the beach to" if mark.get("beach") else "at"
+    text = f"{person.name} went ashore {how} {port.shore.name}. {_cap(name)} lies there for him"
+    text = f"{text}, her coxswain in her: 'come aboard' takes him off in her."
+    hull.record(Severity.NOTABLE, "person.ashore", text, data={"port": port.id})
+    return "person.ashore", text, {"person": person.name, "port": port.id, "boat": str(hull.id)}
+
+
+def lying_for(world: Any, person: Any) -> Any:
+    """The manned boat lying at the port a man is ashore at, that he may step into: of the ship he
+    came ashore from or his own, or the boat he landed from, her ship gone; None for none."""
+    if getattr(person, "aboard", True) or str(getattr(person, "where", "")) != "shore":
+        return None
+    left, home = str(getattr(person, "left_hull", "") or ""), str(getattr(person, "home", "") or "")
+    for hull in (getattr(_root(world), "hulls", None) or {}).values():
+        if not is_boat(hull):
+            continue
+        mark = getattr(_oars(hull), "pulling_for", None) or {}
+        hers = str(hull.__dict__.get("boat_of") or "")
+        if mark.get("landed") == person.port and {str(hull.id), hers} & {left, home} - {""}:
+            return hull
+    return None
+
+
+def step_into_her(
+    world: Any, person: Any, hull: Any, home: bool
+) -> tuple[str, str, dict[str, Any]]:
+    """A man ashore into the boat that lies for him; with `home`, she pulls for her ship where she
+    swims. The drivers follow him."""
+    from freesail.world.movement import late_ship, put_aboard
+
+    _kind, _text, data = put_aboard(world, person, hull, BOAT_DECK, by="the boat", said=True)
+    if _players_person(world, person):
+        follow_boat(world, hull, person)
+    text = f"{person.name} went down into {hull_name_of(hull)} at the quay."
+    ship_hull = ship_of(world, hull)
+    if ship_hull is not None and not gone_down(ship_hull):
+        if home:
+            text = f"{text} {come_alongside(world, hull)}"
+    else:
+        her = hull_name_of(ship_hull) if ship_hull is not None else late_ship(world, hull)[1]
+        text = (
+            f"{text} The {her} is gone: 'come alongside the <ship>' puts you aboard a ship in "
+            "sight, and 'pull for' takes her where you will."
+        )
     return "person.aboard", text, data | {"boat": str(hull.id)}
 
 

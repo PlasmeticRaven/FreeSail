@@ -1123,6 +1123,15 @@ def _go_ashore_place(
         )
     found = find_port_place(port, words)
     if found is None:
+        from freesail.world.boats import lying_for, step_into_her
+
+        boat = lying_for(_game(world), person)
+        said = " ".join(words.lower().replace("-", " ").split()).removeprefix("the ")
+        if boat is not None and (
+            said == "boat" or said in hull_name(boat).lower().replace("-", " ")
+        ):
+            # down the steps into the boat that lies there for him, and she stays where she is
+            return step_into_her(_game(world), person, boat, home=False)
         names = ", ".join(p.name for p in port_places(port).values())
         raise OrderError(f"{port.name} has no '{words}'; its places are {names}.")
     if ashore_at(world, person) == found.id:
@@ -1142,6 +1151,11 @@ def go_ashore(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     ports = getattr(world, "dealings", None)
     if not person.aboard:
         raise OrderError(f"You are {where_words(world, person)} already.")
+    here = hull_of(world, getattr(person, "hull", None))
+    if here is not None and is_boat_hull(here):
+        from freesail.world.boats import step_ashore
+
+        return step_ashore(_game(world), person, here)
     if person.mirror is not None and person is not world.people.captain:
         raise OrderError(
             f"You keep the reckoning, {person.name}; the master does not leave the ship."
@@ -1189,8 +1203,10 @@ def by_waterman(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
 
 def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     """`come aboard`: the boat sent for him from the ship lying at his port."""
-    from freesail.world.boats import gone_down
+    from freesail.world.boats import gone_down, lying_for, step_into_her
 
+    if (boat := lying_for(_game(world), person)) is not None:
+        return step_into_her(_game(world), person, boat, home=True)
     ports = getattr(world, "dealings", None)
     in_boat = hull_of(world, getattr(person, "hull", None)) if person.aboard else None
     if in_boat is not None and is_boat_hull(in_boat):

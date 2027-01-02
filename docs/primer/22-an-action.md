@@ -56,6 +56,7 @@ The one-shot orders ride over them:
 | `fire No. 3 gun` / `fire the bow chaser` / `fire the swivels` | a gun by its number or its place, once |
 | `fire a shot across her bows` / `fire a gun to leeward` | the ranging or the signal shot: strikes nothing, and her log says so |
 | `cease firing` | the firing's doctrine back to hold; the mark is kept |
+| `disengage` / `engage nothing` / `break off the action` | the fire held, the marines' and the small arms' with it, and nobody is the mark any longer; the helm, the sails and the guns are as they stand, and another may be engaged at once |
 | `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill |
 | `strike the colours` | never refused; the consequence told |
 
