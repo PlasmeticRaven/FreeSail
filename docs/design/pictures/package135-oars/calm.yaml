@@ -1,0 +1,30 @@
+# A calm with the swell of the wind that has just died in it, to look at the sweeps and the oars by
+# (package 135, the oars; docs/design/Show-Package135-Oars.md): the brig-sloop, with a Spanish
+# privateer xebec a quarter of a mile off, who gets her own sweeps out after some fourteen minutes.
+#     py -m freesail.ui.server --scenario docs/design/pictures/package135-oars/calm.yaml
+name: A calm, to look at the sweeps
+seed: 7
+start: 1801-07-21T07:00
+position: {lat_deg: 49.60, lon_deg: -5.40}
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/brig.yaml
+wind:
+  gustiness: 0.0
+  variability: 0.0
+papers:
+  chart: {year: 1804}
+  almanac: 1801
+weather:
+  sea: true
+  wind:
+    - {at: 1801-07-21T07:00, from_deg: 270, knots: 16}
+    - {at: 1801-07-21T07:01, from_deg: 270, knots: 16}
+    - {at: 1801-07-21T07:04, from_deg: 270, knots: 0.8}
+    - {at: 1801-07-21T17:00, from_deg: 270, knots: 0.8}
+ships:
+  - {id: xebec, description: privateer xebec, name: Esperanza, nation: spain,
+     position: {lat_deg: 49.6018, lon_deg: -5.4040}, colours: shown,
+     goal: "cruising off the Lizard within 40 miles",
+     intent: "cruise for prizes off the Lizard within 40 miles"}
