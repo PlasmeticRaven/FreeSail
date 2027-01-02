@@ -2324,10 +2324,11 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        # a figure, baseline 0.915 (band 0.8967 to 0.9333): a long run's last digits are the
-        # machine's. 0.866 before carried fault 571: her captain shaped for the station with a wear
-        # for the course before it waiting its turn, and was worn away from the one he had given
-        _figure("on her station (within 15 miles of Ushant)", "share", 0.915, 3),
+        # a figure, baseline 0.953 (band 0.9339 to 0.9721): a long run's last digits are the
+        # machine's. 0.866 before carried fault 567: told of Ushant a mile ahead at 7260 he takes
+        # its bearing at once, and is aback 28 times for 85. (0.915 with carried fault 571 and
+        # without 567: that day's course lost behind a wear does not come in this one)
+        _figure("on her station (within 15 miles of Ushant)", "share", 0.953, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),
@@ -2410,13 +2411,14 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("errand", "fake"): _pins(
         _limit,
-        # a figure, baseline 0.86 (band 0.84 to 0.88; 0.77 before carried fault 599): a long run's
-        # last digits are the machine's. The one course he orders, for Plymouth Sound at 36000, has
-        # no room to wear: she is put about for it at once, where it was let go and he tacked her
-        # eight minutes later for the land. Either way his drill orders nothing after two boards,
-        # and she stands on as it leaves her: to sea then, past Ushant; now in with the land, and
-        # aground by Looe from 75494
-        _figure("the first day within the ground", "share", 0.86, 2),
+        # a figure, baseline 0.82 (band 0.80 to 0.84; 0.77 before carried fault 599, 0.86 with it
+        # before the sailing fixes of 613, with which she is round sooner and in with the land an
+        # hour sooner): a long run's last digits are the machine's. The one course he orders, for
+        # Plymouth Sound at 36000, has no room to wear: she is put about for it at once, where it
+        # was let go and he tacked her eight minutes later for the land. Either way his drill orders
+        # nothing after two boards, and she stands on as it leaves her: to sea then, past Ushant;
+        # now in with the land, and aground by Looe from 71708
+        _figure("the first day within the ground", "share", 0.82, 2),
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(
