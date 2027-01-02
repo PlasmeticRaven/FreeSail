@@ -330,6 +330,7 @@ FIT_KEYS = (
     "powder_barrels",
     "exercise_charges",
     "shot",
+    "carriages",  # the owner's V-g80: how the set's carriages are finished, by who supplied it
     "sweeps",  # package 90, stage 0: the sweeps she ships on this fit, of the file's `sweeps:`
     "marines",  # package 75, B1: the marines the bill keeps on this fit
     "trimmers",  # package 75, Phase 5 (the lead's ruling 13): the bill's trimmers on this fit
@@ -338,8 +339,14 @@ FIT_KEYS = (
 # she carries it (`crew.quarters`): the marines kept in their division (package 75, B1) and the
 # trimmers (Phase 5, the lead's ruling 13). Each is left out of a fit's pickle while None.
 FIT_OWN_BILL = ("marines", "trimmers")
-# A fit's keys left out of its pickle while None: the bill's own, and its sweeps (package 90).
-_FIT_LEFT_OUT_WHILE_NONE = (*FIT_OWN_BILL, "sweeps")
+# How a set of guns' carriages are finished (`carriages:` of a fit; the owner's V-g80), by who
+# supplied the set: a navy's are red; a set that says nothing has them in plain wood. A colour of
+# the owner's own choosing would be another word here.
+RED, WOOD = "red", "wood"
+CARRIAGES = (WOOD, RED)
+# A fit's keys left out of its pickle while None: the bill's own, its carriages' finish (V-g80),
+# and its sweeps (package 90).
+_FIT_LEFT_OUT_WHILE_NONE = (*FIT_OWN_BILL, "carriages", "sweeps")
 ARMAMENT_KEYS = ("default", "fits", "numbering")
 # How a file numbers its broadside guns (package 75, B7.d's stage 0: the 74's design,
 # docs/design/Design-Ship-Bellerophon.md §5.2 and §12.1 item 2): the one word an armament's
@@ -966,6 +973,10 @@ class FitSpec:
     charges: dict[tuple[str, float], float] | None = None
     powder_barrels: int = 0
     exercise_charges: int = 0
+    # the owner's V-g80: how the set's carriages are finished (`CARRIAGES`), by who supplied it; it
+    # goes with the guns, whoever holds the ship. None, plain wood. Read by the drawing alone. Left
+    # out of the pickle while None, as the marines are.
+    carriages: str | None = None
     # package 75, B1 (the lead's ruling (4) of 2026-11-13): the marines the quarter bill keeps in
     # their division at the beat when she carries this fit, where it differs from the bill's own
     # `marines` (the default fit's); None, the bill's. A plain default, left out of the pickle
@@ -1541,6 +1552,7 @@ def _parse_fit(name: str, raw: Any, source: str) -> FitSpec:
         exercise_charges=_count(
             raw.get("exercise_charges", 0), f"{where}'s charges for exercise", source
         ),
+        carriages=_carriages(raw.get("carriages"), where, source),
         # package 75, B1: no more than her marines (`validate`, which has the crew)
         marines=_count(raw["marines"], f"{where}'s marines kept in their division", source)
         if raw.get("marines") is not None
@@ -1552,6 +1564,17 @@ def _parse_fit(name: str, raw: Any, source: str) -> FitSpec:
         else None,
         # package 90, stage 0: of the file's `sweeps:` (`validate`, which has the section)
         sweeps=_fit_sweeps(raw.get("sweeps"), where, source),
+    )
+
+
+def _carriages(raw: Any, where: str, source: str) -> str | None:
+    """How a set's carriages are finished (the owner's V-g80), a word of `CARRIAGES`; none where
+    the fit does not say."""
+    if raw is None or raw in CARRIAGES:
+        return raw
+    raise ShipFileError(
+        f"{source}: {where}'s carriages are {raw!r}; say one of {', '.join(CARRIAGES)}, or leave "
+        "the key out for plain wood."
     )
 
 

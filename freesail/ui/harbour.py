@@ -607,6 +607,43 @@ JOB_REFUSED_WORDS = (
 REPORT_WAIT_S = 90.0
 
 
+# A door's program started so that it HEARS the harbour's Ctrl-C (carried fault 640). A process
+# whose own Ctrl-C is ignored hands that on to every program it starts: so does any job a
+# shell starts in the background, and so would a harbour started that way. Its doors then
+# never heard the stop, were ended when the stop's wait ran out, and went without their last
+# line (a station's "released the station" among them). Where the harbour's own Ctrl-C is
+# ignored, the door's program is started through one line that takes the default back and
+# becomes the program (the same process, the same number); elsewhere it is started as it was.
+_HEARS_CTRL_C = (
+    "import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); "
+    "os.execvp(sys.argv[1], sys.argv[1:])"
+)
+
+
+def _hearing_ctrl_c(
+    argv: list[str], env: dict[str, str] | None = None, cwd: Any = None
+) -> list[str]:
+    if sys.platform.startswith("win") or not argv:
+        return argv
+    try:
+        ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
+    except (ValueError, OSError):
+        ignored = False
+    if not ignored:
+        return argv
+    # A program that is not there is started as it was, so that the start is refused in
+    # words as it was (the door's reader's finding: through the line above it "started" and
+    # ended with a traceback of that line's own). Found as the start itself would find it:
+    # a bare name on the path the program is given, a path from where it is started.
+    prog = str(argv[0])
+    if os.sep in prog or (os.altsep and os.altsep in prog):
+        there = os.path.join(str(cwd), prog) if cwd is not None else prog
+        found = os.path.isfile(there) and os.access(there, os.X_OK)
+    else:
+        found = shutil.which(prog, path=os.pathsep.join(os.get_exec_path(env))) is not None
+    return [sys.executable, "-c", _HEARS_CTRL_C, *argv] if found else argv
+
+
 class Door:
     """The API door or the local runner, started with its own command line as a subprocess
     of the server (package 59, item 3): its output kept for the harbour's pane, a line
@@ -679,7 +716,7 @@ class Door:
                 self._job = _Job()
         try:
             self.proc = subprocess.Popen(
-                self.argv,
+                _hearing_ctrl_c(self.argv, env, cwd),
                 cwd=str(cwd),
                 stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -2013,7 +2050,38 @@ class Harbour:
     def _captains(world: Any) -> list[str]:
         """The other ships on the sea with a captain of their own (an intent or a free
         intent: a brain), by name: those whose captain's station a model's door may ask for
-        (the doors' `--ship`)."""
+        (the doors' `--ship`).
+
+        ONLY THOSE WHOSE NAME THE PLAYER's DECK HAS FOR CERTAIN (`lookout.name_sure`; carried
+        faults 636 and 649): the harbour's page draws a row for each, and it named an enemy
+        under false colours whom the lookout had only as "a frigate". For certain, and not by
+        her own word: a ship under the player's orders or of the player's own company, a
+        prize, a friend who answered the private signal right. A NAME HAILED ACROSS THE WATER
+        LISTS NOBODY (649): an honest stranger hailed was listed by her name and a liar, who
+        gives a name that is not hers, was not, so the list told the one from the other where
+        the deck cannot. AT THE OPENING the rule is the same, with one thing more (the door's
+        reader's should: the clock stands at tick 0 until the player starts it, and the page
+        may be read at leisure, so nothing is listed there by her nation): a ship whom an
+        order of the scenario's, due and not yet given because the clock has not run, puts
+        under the player's ship's orders is hers already (the tender a scenario gives is
+        seated before the clock runs). A ship not listed is seated by the director's own
+        order, or by a door that names her by hand: the game admits or refuses that as it
+        did."""
+        from freesail.world.lookout import name_sure
+
+        deck = str(getattr(getattr(world, "own", None), "id", "") or "")
+        tick = int(getattr(getattr(world, "clock", None), "tick", 0) or 0)
+        due = [
+            " ".join(str(text).lower().split())
+            for at, text in (getattr(world, "_scenario_orders", None) or [])[
+                int(getattr(world, "_scenario_order_i", 0) or 0) :
+            ]
+            if int(at) <= tick
+        ]
+
+        def ordered(name: str) -> bool:
+            return f'ship "{name.lower()}": under the orders of the ship' in due
+
         out: list[str] = []
         vessels = getattr(getattr(world, "vessels", None), "vessels", None) or []
         own = getattr(getattr(world, "vessel", None), "id", None)
@@ -2023,7 +2091,7 @@ class Harbour:
             if own is not None and getattr(v, "id", None) == own:
                 continue
             name = str(getattr(v, "name", "") or "")
-            if name and name not in out:
+            if name and name not in out and (name_sure(world, v, deck) or ordered(name)):
                 out.append(name)
         return out
 

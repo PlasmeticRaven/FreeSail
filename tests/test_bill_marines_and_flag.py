@@ -211,7 +211,10 @@ def test_a_fit_gives_its_own_marines_only_where_ruled_and_pickles_as_before_with
         assert fit.marines == given.get(name), name
         assert fit.sweeps == sweeps.get(name), name
         state = [k for k in fit.__getstate__() if k != "trimmers"]
-        want = FIT_STATE + (["marines"] if name in given else [])
+        # a set a navy supplied pickles how its carriages are finished (the owner's V-g80), and no
+        # other does (old: no fit had the word; tests/test_carriages.py has which)
+        want = FIT_STATE + (["carriages"] if fit.carriages is not None else [])
+        want += ["marines"] if name in given else []
         assert state == want + (["sweeps"] if name in sweeps else []), name
         again = pickle.loads(pickle.dumps(fit))
         assert again == fit and again.marines == fit.marines

@@ -164,7 +164,7 @@ Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[s
 
 
 def _placed(h: Any) -> Placed:
-    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at")}
+    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at", "_kept_as")}
     return h, h.world, h.station, h._home, h.journal, marks, getattr(h, "_acts_last", None)
 
 
@@ -281,7 +281,7 @@ def _there(
     for name, was in marks.items():
         if getattr(h, name, None) != was:
             setattr(h, name, was)
-    return str(station.name)
+    return str(marks["_kept_as"] or station.name)  # (a taken captain's beside the prize master's)
 
 
 def _seat_put_back(hull: Any, placed: Placed | None) -> None:
@@ -414,7 +414,8 @@ def _left_again(h: Any, kept: int, state: dict[str, Any] | None, named: str) -> 
             h._acts_last = state
         for act, reason, by, final in lefts:
             if act == "leave" and h.agent.released:
-                act = "left_after"
+                h.write_left_after(reason, by, final)
+                continue
             h.door_act(act, reason, by, final=final)
     except Exception:
         # not held again, whatever comes; and what it left by is kept on the game too, of the last

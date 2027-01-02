@@ -1233,6 +1233,54 @@ SWEEPS = {
 # A man at a sweep pulls by the boats' law (`freesail/physics/oars.py`), the xebec's figures.
 SWEEP_MAN = {"thrust_n": 50, "power_w": 60, "tiring_h": 3.0}
 
+# The sets of guns a navy supplied, by file and fit, and what says so (the owner's V-g80: a set from
+# "the Admiralty", read as any state's navy, is red-carriaged; every other, and a set not here, has
+# plain wood). It is the set's and not the ship's: a prize keeps the carriages she was taken with.
+# The sets left out, and the doubtful, are in docs/design/Report-Ships-Guns.md.
+NAVY_SUPPLIED = {
+    "brig": {"diligence class 1796": "the Navy's Diligence class (Winfield)"},
+    "corvette-20": {
+        "danish 1807": "the Danish navy's, as her papers of 1807 have her (Roos 1957 p. 94)",
+        "as captured 1809": "a navy's ship's, as she was taken (Winfield et al. 2023 p. 930, who "
+        "names no source for it)",
+        "carronadas de a 30 1810": "the Spanish navy's own plan of her (BVD 1037832)",
+        "1817": "the Spanish navy's, her armament of 1817 (Winfield et al. 2023 p. 930)",
+    },
+    "cutter": {"carronades": "the Admiralty's fit of 1805 (Winfield)"},
+    "frigate-36": {"amazon class 1795": "the Navy's Amazon class (Winfield p. 143)"},
+    "polacre-of-war": {
+        "spanish navy 1800": "the San Josef, 'the Spanish national polacre-ship' (James vol. 3)",
+        "spanish navy 1818": "the Spanish navy's Angel de la Guarda (Winfield et al. 2023)",
+    },
+    "razee-44": {
+        "as razeed 1795": "the Navy's establishment of her as a frigate (Winfield p. 99)",
+        "as carried 1796": "the Navy's, as Pellew had her at the Virginie (James vol. 1 p. 361)",
+    },
+    "seventy-four": {
+        "arrogant class 1793": "the Navy's establishment (James vol. 1, Abstract No. 1)",
+        "arrogant class 1795": "the Admiralty Order of 19 November 1794 (James vol. 1)",
+        "as the bellona 1812": "the Navy's, the Bellona's at Chatham (Lavery 1985 p. 22)",
+    },
+    "sixty-four": {
+        "ardent class 1784": "the Navy's Ardent class as built (Winfield p. 99)",
+        "ardent class 1794": "the Navy's Ardent class from 1794 (Winfield p. 99)",
+    },
+    "smack": {"culloden 1746": "the Navy's smack Culloden (Charnock 1802 vol. III p. 274)"},
+    "three-decker": {
+        "concepcion 1797": "the Spanish navy's establishment of 112 (Winfield et al. 2023 p. 407)",
+        "concepcion 1809": "the Spanish navy's, as altered at Ferrol (Winfield et al. 2023 p. 407)",
+    },
+    "topsail-schooner": {
+        "musquidobit 1813": "the Navy's arming of H.M. schooner Musquidobit (Winfield p. 335)",
+    },
+    "xebec": {
+        "cazador 1759": "the Spanish navy's Cazador class (Winfield et al. 2023)",
+        "regulation 1752": "the Spanish navy's Regulation of 1752 (Winfield et al. 2023)",
+        "regulation 1752, of 18": "the Spanish navy's Regulation of 1752 (Winfield et al. 2023)",
+        "africa 1799": "the Spanish navy's xebec África (James 1837 vol. II p. 365)",
+    },
+}
+
 
 class Builder:
     def __init__(self, name, rig, era_notes, hull, hull_notes=None):
@@ -1740,9 +1788,21 @@ class Builder:
         else:
             self.sweeps_notes["section"] += " No fit ships them: '<fit>, with sweeps' does."
 
+    def carriages(self, stem):
+        """Each set of hers that a navy supplied (`NAVY_SUPPLIED`) told to be red-carriaged, after
+        its source, with what says so noted above."""
+        fits = (self.doc.get("armament") or {}).get("fits") or {}
+        for name, why in NAVY_SUPPLIED.get(stem, {}).items():
+            source = {"source": fits[name].pop("source"), "carriages": "red"}
+            fits[name] = {**source, **fits[name]}
+            self.armament_notes[("fit", name, "carriages")] = (
+                f"Red, as a navy's are (the owner's V-g80): {why}."
+            )
+
     def dump(self, path, header):
         stem = os.path.splitext(os.path.basename(path))[0]
         self.lookout(stem)
+        self.carriages(stem)
         self.sweeps(stem)
         self.whole_ship_groups()
         self.rate_spars()
@@ -1814,9 +1874,10 @@ class Builder:
                 ):
                     # the magazine's keys (practice and resupply, between packages 72 and 73)
                     note = armament_notes.get(("magazine", fit_name, m.group(1)))
-                elif m := re.match(r"^      (marines|trimmers):", line):
+                elif m := re.match(r"^      (marines|trimmers|carriages):", line):
                     # a fit's own bill figures (package 75: B1's marines by fit; Phase 5's
-                    # trimmers by fit, the lead's ruling 13), `schema.FIT_OWN_BILL`
+                    # trimmers by fit, the lead's ruling 13), `schema.FIT_OWN_BILL`; and its
+                    # carriages (V-g80)
                     note = armament_notes.get(("fit", fit_name, m.group(1)))
                 if note:
                     out.append(" " * (len(line) - len(line.lstrip())) + "# " + note)

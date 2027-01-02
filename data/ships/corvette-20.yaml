@@ -2733,6 +2733,8 @@ armament:
     danish 1807:
       source: Roos 1957 p. 94 (her papers) and the caption of the drawing of her signed 'Thomsen pinx
         1809', p. 101 (Dia §4, §8); the owner's decision 7 (Plan-Package90.md §0)
+      # Red, as a navy's are (the owner's V-g80): the Danish navy's, as her papers of 1807 have her (Roos 1957 p. 94).
+      carriages: red
       guns:
       # The Danish fit's long 8-pounders in ports 10 and 1 (JUDGEMENT: no source places them), drawn as the long 9's pattern, about 23 cwt (JUDGEMENT); six men to the pair, Falconer's for a 9 (QUARTERS: D31 (c)).
       - id: gun.1.starboard
@@ -2985,6 +2987,8 @@ armament:
     # Twenty 24-pounder carronades, 'as captured' (Winfield p. 930; the book names no source for it).
     as captured 1809:
       source: Winfield et al. 2023, p. 930, her entry (VesselReferences-2026-11-Spanish.md §5, §17)
+      # Red, as a navy's are (the owner's V-g80): a navy's ship's, as she was taken (Winfield et al. 2023 p. 930, who names no source for it).
+      carriages: red
       guns:
       # A 24-pounder carronade a side in each of ports 1 to 10 (Winfield et al. 2023, p. 930), Adye's 24 of 13 cwt (p. 72; judgement, no source giving hers); four men to the pair (Douglas). Each gun's pounds as her navy named it (the owner's decision 9, Plan-Package90.md §0): a Spanish 30-pounder fires 30 Spanish pounds, about 30 1/2 English at the book's libra of 0.4608 kg (Winfield et al. 2023, pp. 41-46), a Danish 30-pounder about 33 English (Dia-D §17.1 question 2), the game's range and weight of broadside reading them a little light.
       - id: gun.1.starboard
@@ -3229,6 +3233,8 @@ armament:
     carronadas de a 30 1810:
       source: The Spanish navy's plan of her, 'the corvette of war la Diana, of 20 carronades of 30' (BVD
         record 1037832, PB-021); Winfield et al. 2023, p. 930
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's own plan of her (BVD 1037832).
+      carriages: red
       guns:
       # A 30-pounder carronade a side in each of ports 1 to 10 (the plan's port numbers, 1 aftmost), each on its port to the centimetre (package 81's checklist), the 32-pounder's pattern of 17 cwt 0 qr 14 lb (Adye 1804 p. 72; judgement, no source giving hers); four men to the pair (Douglas, art. 136: D31 (c)). Each gun's pounds as her navy named it (the owner's decision 9, Plan-Package90.md §0): a Spanish 30-pounder fires 30 Spanish pounds, about 30 1/2 English at the book's libra of 0.4608 kg (Winfield et al. 2023, pp. 41-46), a Danish 30-pounder about 33 English (Dia-D §17.1 question 2), the game's range and weight of broadside reading them a little light.
       - id: gun.1.starboard
@@ -3472,6 +3478,8 @@ armament:
     # Her armament of 1817 (Winfield p. 930): twelve long 12-pounders, eight 30-pounder carronades and four 3-pounder obuses, the obús carried as a carronade.
     '1817':
       source: Winfield et al. 2023, p. 930
+      # Red, as a navy's are (the owner's V-g80): the Spanish navy's, her armament of 1817 (Winfield et al. 2023 p. 930).
+      carriages: red
       guns:
       # The 1817 fit's four 3-pounder obuses (Winfield et al. 2023, p. 930), carried as carronades (Plan-Package90.md §0, Part E): two in the bow ports and two over the rail by the mizen, between ports 1 and 2 (JUDGEMENT, both places); about 3 cwt and two men to the pair (JUDGEMENT).
       - id: gun.1.starboard

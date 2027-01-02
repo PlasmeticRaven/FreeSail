@@ -751,7 +751,7 @@ TOWED_BY = {
     "lugger": ("boat", "boat-yawl-16", 5.4),
     "merchant-brig": ("long_boat", "boat-launch-20", 6.0),
     # package 90, the xebec's builder: her trader's yawl on its own file, as the tartane's
-    "merchant-xebec": ("boat", "boat-yawl-16", 5.4),
+    "merchant-xebec": ("boat", "boat-launch-18", 5.7),
     "polacre": ("long_boat", "boat-launch-19", 5.8),  # her 19-ft launch (package 90)
     "polacre-of-war": ("long_boat", "boat-launch-24", 6.6),  # her 24-ft launch (package 90)
     "privateer-schooner": ("long_boat", "boat-long-boat-20", 6.0),
@@ -778,8 +778,8 @@ def test_every_ship_starts_with_her_boat_aboard_and_is_towed_by_her_own_hull_or_
     for the frigate's, 5.4 for the cutter's and the lugger's yawl (and her two files' boat, on
     the same yawl's file). The polacre's two (package 90, her builder): her 19-ft and 24-ft
     launches, 5.8 and 6.6 knots (old: on the 25-ft launch's file, 6.7). The xebec's (package 90,
-    her builder): her launch on the 25-ft launch's own file, 6.7 knots, and her trader's yawl on
-    the yawl's, 5.4 (old: no rows)."""
+    her builder): her launch on the 25-ft launch's own file, 6.7 knots, and her trader's 18-ft
+    long-boat, 5.7 (old: a 16-ft yawl, 5.4, which could not carry her kedge)."""
     ship = load_ship(path)
     boat = B.errands_boat(ship)
     if path.stem not in TOWED_BY:
@@ -1175,9 +1175,10 @@ def test_each_ships_boats_are_understood_by_their_own_names_in_both_orders(path)
         said(f"hoist in {name}") == f"{name[:1].upper()}{name[1:]} is aboard, griped on the booms."
     )
     for other in others:
+        # (and since every boat has a hull of her own, how she is had: 1 January 2027)
         assert said(f"veer {other.name} astern") == (
             f"{other.name[:1].upper()}{other.name[1:]} stays griped on the booms; {name} stands "
-            "for all her boats here."
+            f"for all her boats here, and 'go to {other.name}' takes her out manned."
         )
     if "gig" not in {b.kind for b in ship.spec.boats} | {b.name for b in ship.spec.boats}:
         assert (

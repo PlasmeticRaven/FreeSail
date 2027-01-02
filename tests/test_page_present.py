@@ -215,10 +215,11 @@ def test_the_sun_is_eased_across_the_minutes_let_go_and_not_jumped(gl_browser, g
 
 
 def test_the_coast_is_carried_by_her_run_through_each_snapshot_let_go(gl_browser, gl_game):
-    """She runs ten seconds north, ten east and ten south at 6 knots, in three snapshots that come
-    together: the coast is where it was but for the ten seconds east, not half a minute south."""
+    """She runs ten seconds north, ten east and ten south at 3 metres a second, in three snapshots
+    that come together: the coast is where it was but for the ten seconds east, not half a minute
+    south."""
     base = gl_game.driver.snapshot()
-    base["ship"].update(heading=0.0, leeway=0.0, speed_through_water=6.0, held=False)
+    base["ship"].update(heading=0.0, leeway=0.0, speed_through_water=3.0, held=False)
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         pg.wait_for_function("() => !!window.FreeSailApp.coastDrawn()", polling=50)
@@ -239,7 +240,7 @@ def test_the_coast_is_carried_by_her_run_through_each_snapshot_let_go(gl_browser
         pg.close()
     assert now["tick"] == was["tick"] and was["at"] == pytest.approx([0, 0], abs=1e-6)
     # she heads south, so what lies ten seconds' run to the west of her is on her starboard side
-    assert now["at"] == pytest.approx([0, 10 * 6 * 1852 / 3600], abs=0.01)
+    assert now["at"] == pytest.approx([0, 30], abs=0.01)
 
 
 def test_a_game_that_sends_without_a_pause_is_drawn_all_the_same(gl_browser, gl_game):
