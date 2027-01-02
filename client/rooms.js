@@ -40,6 +40,8 @@
   // a person's glass at a window: how far within the pane it is put, and by how much of the window's
   // breadth and height he may look past its frame and still be taken to look out of it (judgement)
   var TUBE_IN_M = 0.03, TUBE_BY = 0.12;
+  // how high a low gallery's ceiling goes up into its roof at her side (`Galleries`' own, less its boards)
+  var VAULT_M = 0.33;
   // the longest piece the light is reckoned over
   var PIECE_M = 0.4;
   // how far abaft or outside of her windows the eye is when it looks in by them
@@ -142,8 +144,10 @@
       side: side,
       // the stern's line at a height, its outside and the lining
       stern: function (z) { return at(P.stern_m.map(function (p) { return [p[1], p[0]]; }).filter(function (p, i, all) { return !i || p[0] > all[i - 1][0]; }), z); },
-      // where the lining of her side stands: within the side, and aft where the stern closes it
-      lined: function (x, z) { return Math.max(side(x, z) - LINING_M, 0); },
+      // where the lining of her side stands: within the side, and aft where the stern closes it; a little
+      // deeper on a deck above her upper, whose side the view lays in large pieces at her quarter, up to
+      // 14.3 cm within its own line (the razee's)
+      lined: function (x, z) { return Math.max(side(x, z) - LINING_M - (on === "upper" ? 0 : 0.03), 0); },
       // her quarter galleries' shape (`Galleries`), their ends along her and their widest half breadth
       gallery: Q && { form: Q, x: Q.ends, out: Q.most },
     };
@@ -160,6 +164,12 @@
     // the door into each gallery, in her side, where there is a floor beyond it
     var fore = Math.min(Q.ring(0, 1).x[1], Q.x(Q.edge(Q.top - 0.15), Q.top - 0.15)) - 0.12;
     S.way = [fore - 0.7, fore, S.deck(fore - 0.35) + 0.02, S.deck(fore - 0.35) + S.door + 0.04];
+    // one that lies low for her deck, its ceiling under the door's head: it is open up into its roof, the
+    // door is as low as that leaves it, and one steps down to its own floor (the razee's)
+    if (S.way[3] > Q.high(fore, Q.top - 0.06) + 0.2) {
+      S.low = Q.ring(0, 0.96).v;
+      S.way[3] = Math.min(S.way[3], cm(Q.high(fore, Q.top + VAULT_M - 0.06) - 0.04));
+    }
     return S;
   }
 
@@ -388,7 +398,21 @@
       sheet(faces, [ua, uf], [lo, hi], Q.lights, face, [0, -sign, 0], "panel", WHAT.gallery);
       sheet(faces, [0, 1], [0, 1], [], edge, unit([0, -sign, 0.5]), "dado", WHAT.gallery);
       sheet(faces, [0, 1], [0, 1], [], function (t, w) { var p = foot(t); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [0, 0, 1], "boards", WHAT.gallery);
-      sheet(faces, [ua, uf], [0, 1], [], function (u, w) { var p = face(u, hi); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [0, 0, -1], "head", WHAT.gallery);
+      if (S.low === undefined) sheet(faces, [ua, uf], [0, 1], [], function (u, w) { var p = face(u, hi); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [0, 0, -1], "head", WHAT.gallery);
+      else {
+        // up into the roof, by its curve, and its two ends
+        var vault = function (u, a) {
+          var v = hi + VAULT_M * Math.sin(a), X = Q.x(u, v), Z = Q.z(u, v), y = inner(X, Z);
+          return [X, lerp(y, face(u, hi)[1], Math.cos(a)), Z];
+        };
+        for (var q = 0; q < 4; q++) {
+          var a0 = (Math.PI / 8) * q, a1 = a0 + Math.PI / 8, am = (a0 + a1) / 2;
+          sheet(faces, [ua, uf], [a0, a1], [], vault, [0, -sign * Math.cos(am), -Math.sin(am)], "head", WHAT.gallery);
+        }
+        [[ua, 1], [uf, -1]].forEach(function (e) {
+          sheet(faces, [0, 1], [0, Math.PI / 2], [], function (w, a) { var p = vault(e[0], a); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [e[1], 0, 0], "panel", WHAT.gallery);
+        });
+      }
       [[ua, 0, 1], [uf, 1, -1]].forEach(function (e) {
         sheet(faces, [0, 1], [lo, hi], [], function (w, v) { var p = face(e[0], v); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, [e[2], 0, 0], "panel", WHAT.gallery);
         sheet(faces, [0, 1], [0, 1], [], function (w, v) { var p = edge(e[1], v); return [p[0], lerp(inner(p[0], p[2]), p[1], w), p[2]]; }, unit([e[2], 0, 0.3]), "dado", WHAT.gallery);
@@ -399,7 +423,7 @@
         if (z >= p[2]) return Q.x(k ? uf : ua, lo) - Q.rake * (z - p[2]);
         return lerp(foot(k)[0], p[0], Math.max(0, z - foot(k)[2]) / (p[2] - foot(k)[2]));
       };
-      sheet(faces, [Q.x(ua, hi), Q.x(uf, lo)], [floor - 0.06, hi], [[S.way[0], S.way[1], floor - 1, S.way[3]]], function (x, z) {
+      sheet(faces, [Q.x(ua, hi), Q.x(uf, lo)], [floor - 0.06, hi + (S.low === undefined ? 0 : VAULT_M)], [[S.way[0], S.way[1], S.low === undefined ? floor - 1 : S.way[2], S.way[3]]], function (x, z) {
         x = Math.min(Math.max(x, ends(0, z)), ends(1, z)); // within its ends, as they lean and draw in
         z = Math.max(z, foot((x - foot(0)[0]) / (foot(1)[0] - foot(0)[0]))[2]);
         return [x, inner(x, z), z];
@@ -410,11 +434,12 @@
       sheet(faces, [S.way[0], S.way[1]], [0, 1], [], function (x, u) { return [x, sign * lerp(S.lined(x, S.way[3]) - 0.02, S.side(x, S.way[3]) + 0.04, u), S.way[3]]; }, [0, 0, -1], "rail", WHAT.door);
       // the step up into it, and the seat of it, across its after end
       var wm = (S.way[0] + S.way[1]) / 2, step = [sign * (S.lined(wm, floor) - 0.03), inner(wm, floor) + sign * 0.03];
-      box(faces, [S.way[0], S.way[1]], [Math.min(step[0], step[1]), Math.max(step[0], step[1])], [S.way[2] - 0.02, floor + 0.01], "rail", WHAT.door, "-x+x-z");
+      if (S.low === undefined) box(faces, [S.way[0], S.way[1]], [Math.min(step[0], step[1]), Math.max(step[0], step[1])], [S.way[2] - 0.02, floor + 0.01], "rail", WHAT.door, "-x+x-z");
+      else sheet(faces, [S.way[0], S.way[1]], [0, 1], [], function (x, u) { return [x, sign * lerp(S.lined(x, S.way[2]) - 0.02, S.side(x, S.way[2]) + 0.04, u), S.way[2]]; }, [0, 0, 1], "rail", WHAT.door);
       var sx = foot(0)[0] + 0.5, sy = [inner(sx, floor), foot(0.05)[1]];
       box(faces, [foot(0)[0] + 0.05, sx], [Math.min(sy[0], sy[1]), Math.max(sy[0], sy[1])], [foot(0)[2], floor + 0.4], "wood", WHAT.gallery, "-x-z");
       // the door itself, folded back against the cabin's side
-      if (!rooms.cleared) leafAt([S.way[1] + 0.02, S.way[1] + 0.68], function (x) { return sign * (S.lined(x, S.way[3]) - 0.03); }, S.way[2], S.door - 0.02, [0, -sign, 0]);
+      if (!rooms.cleared) leafAt([S.way[1] + 0.02, S.way[1] + 0.68], function (x) { return sign * (S.lined(x, S.way[3]) - 0.03); }, S.way[2], Math.min(S.door, S.way[3] - S.way[2]) - 0.02, [0, -sign, 0]);
     });
     /** A door's leaf along x at the y `y(x)` gives, seen from the cabin. */
     function leafAt(X, y, z0, high, n) {
@@ -794,8 +819,13 @@
     return stand(rooms, cm(rooms.shape.wall - 0.85), cm(rooms.shape.doors[0] - 0.43));
   }
   function stand(rooms, x, y) {
-    var S = rooms.shape;
-    return [x, y, S.deck(Math.max(x, S.end)) + EYE_M];
+    var S = rooms.shape, z = S.deck(Math.max(x, S.end));
+    if (S.low !== undefined) {
+      // down through the door to the gallery's own floor
+      var t = (Math.abs(y) - S.side(Math.max(x, S.stern(S.eye) + 0.1), S.eye) + 0.3) / 0.4;
+      z = lerp(z, S.gallery.form.high(x, S.low), Math.min(1, Math.max(0, t)));
+    }
+    return [x, y, z + EYE_M];
   }
 
   /** Whether a person may be at (x, y): on a deck of theirs, clear of its walls and of what stands on
