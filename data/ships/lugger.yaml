@@ -790,6 +790,7 @@ armament:
           round: 120
           grape: 18
           chain: 12
+      sweeps: 18
 # The hold (package 35, spec M5 §23): room for 50 tons of cargo beyond her own stores, 0.5 of the 101 tons burthen (a chasse-marée, a coaster deep in the hold: judgement; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 50
@@ -826,3 +827,10 @@ gear:
   name: the lines
   length_fathoms: 3600
   hooks: 2340
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. The French lugger privateer Princesse Caroline, six 4-pounders and 38 men, 'rowing eighteen oars' (Naval Chronicle XV, 1806); a chasse-marée 'by the aid of her sweeps' (James 1837 vol. III). None is drawn on her own sheet, whose rail has uprights that may be tholes (JUDGEMENT).
+sweeps:
+  number: 18
+  men_each: 1
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

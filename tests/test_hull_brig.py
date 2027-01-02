@@ -30,6 +30,7 @@ from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import deck_at, half_breadth_at_sill, interp, ports_of, rail_at, sill_at
 from tests.test_boat_files import boats_files_taken_out
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIG = "data/ships/brig.yaml"
@@ -618,6 +619,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(path):
     then = yaml.safe_load(before)
     _without_sw4_words(path, now, then)
     _without_item_37(now, then)
+    if path == BRIG:  # package 90, step A7: her sixteen sweeps; the merchant lists none
+        assert sweeps_taken_out(now) == (16, {"diligence class 1796": 16})
     # the merchant brig's long-boat has a file since every boat has one, one key and no other
     assert boats_files_taken_out(then, now) == ([] if path == BRIG else ["long_boat"])
     assert _without_the_drawing(now) == _without_the_drawing(then)

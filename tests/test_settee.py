@@ -250,7 +250,8 @@ def test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few():
     could not fill away by either watch of five and lay hove to (truth 7-704). The boat's build
     (package 90, the engine's `20afc0a5`) adds veering the boat astern and hoisting her in, eleven
     hands each, a watch short of eleven calling all hands for them, never "until manned": nobody
-    mans her, the hands hoist her out or in."""
+    mans her, the hands hoist her out or in. Package 90's step A7 adds getting a ship's sweeps out,
+    `until manned` as the boat's: a watch is too few for them in any ship that carries them."""
     from pathlib import Path
 
     calling = {eid for eid, evo in EVOLUTIONS.items() if "too_few" in evo.crew}
@@ -262,11 +263,13 @@ def test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few():
     # The boat's build adds veering her astern and hoisting her in. Old:
     # `... | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}`.
     boat = {"veer_boat_astern", "hoist_in_boat"}
-    others = {"send_boat", "let_go_anchor", "heave_to", "fill_away"}
+    # Step A7 adds the sweeps got out. Old: `... | boat` with `others` the four without them.
+    others = {"send_boat", "let_go_anchor", "heave_to", "fill_away", "out_sweeps"}
     assert calling == set(SETTEE_FILES) | others | boat
     for eid in SETTEE_FILES:
         assert not hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).until_manned, eid
     assert hands.CrewRequest.from_mapping(EVOLUTIONS["send_boat"].crew).until_manned
+    assert hands.CrewRequest.from_mapping(EVOLUTIONS["out_sweeps"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["let_go_anchor"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["heave_to"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["fill_away"].crew).until_manned
