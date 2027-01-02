@@ -481,6 +481,8 @@ A consort out of sight, whose name a stranger in sight has given for his own, is
 
 **A stranger on the bearing a ship was lost on** (the play reader of the second join). She was refused by every word, her own line too, till her colours were made out. Given by her whole line, her bearing and her distance, she is now the one meant, where that line was not the lost ship's as well.
 
+**Two shoulds of the view's reader of the third join.** A sail of whom only the topsails show is not seen to run out her guns. A ship gone from the sea while she is shut in is answered of as before, by what she was called as the land hid her, and the deck cannot tell that anything became of her.
+
 ## 5. The cost shown (step 3)
 
 `tools/sight_cost.py`, to be run again: two hundred ships about the Lizard, each looking once for every other, by the game's own function, with the land asked and with no ground to ask.

@@ -273,6 +273,13 @@ def _mind_of(world: Any, flag: str, held: dict[str, Any]) -> dict[str, Any] | No
     return _kept_in_mind(world, flag, there, float(body.heading_deg) % 360.0)
 
 
+def _hidden(mind: dict[str, Any], tick: int) -> str:
+    """What is said of a flag the land has taken from sight: shut in by it, for as long as a ship
+    so lost is looked for to open, and then no more than that she is not seen."""
+    behind = tick - mind["tick"] < SHUT_IN_S
+    return "shut in behind the land" if behind else "not in sight from the masthead"
+
+
 def _where_she_would_be(world: Any, flag: str, mind: dict[str, Any] | None) -> Any:
     """The flag's bearing and distance as the officer of the watch takes them to be, where the land
     and not the weather has taken her from sight (package 154; player A's must): by her last course
@@ -428,8 +435,8 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
     along = sx * ux + sy * uy  # the station ahead of her (+) or astern (-) by the flag's course
     tolerance = STATION_TOLERANCE_M
     straggle_m = (sq.straggler_nm if sq is not None else 1.0) * units.NAUTICAL_MILE
-    out = distance > straggle_m
     was_out = bool(held.get("out"))
+    out = distance > straggle_m if kept is None else was_out
     lines: list[str] = []
     data: dict[str, Any] = {
         "verb": "keep station",
@@ -542,8 +549,9 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         f", steering {units.point_name(math.radians(flag_course))}" if course_known else ""
     )
     if kept is not None:
-        # nothing of her place now is said, for nobody sees her
-        lines.append(f"Keeping station on {flag_name}: she is shut in behind the land.")
+        # nothing of her place now is said, for nobody sees her, nor that he is in his station
+        # or out of it
+        lines.append(f"Keeping station on {flag_name}: she is {_hidden(mind, tick)}.")
         data["shut_in"] = True
         del data["distance_m"], data["bearing_deg"]
         data["in_station"] = False
@@ -558,7 +566,9 @@ def _work(world: Any, spec: dict[str, Any], by_order: bool) -> Result:
         lines.append(sail_words)
     kind = "station.kept"
     notable = by_order or turned or bool(sail_words)
-    if out and not was_out:
+    if kept is not None:
+        kind = "station.lost"
+    elif out and not was_out:
         kind, notable = "sail.out_of_station", True
         lines.append("She is out of her station.")
     elif was_out and not out:

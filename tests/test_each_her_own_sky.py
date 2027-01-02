@@ -251,14 +251,15 @@ def test_a_ship_gone_while_she_is_shut_in_is_answered_of_as_before(west_of_the_l
     something had become of her behind the head."""
     w = west_of_the_lizard
     brig = _put(w, "Nancy", OPEN)
-    w.run(60)
-    brig.position = Position(*EAST)
-    w.run(60)
+    for at in (OPEN, EAST):
+        brig.position = Position(*at)
+        w.clock.tick += 60
+        w.lookout.look(w)
     before = w.lookout.shut_in_words(w)
     assert "is shut in behind the land, last seen bearing" in before
-    brig.done = True
-    w.run(60)
-    assert w.vessels.get(brig.id) is None
+    w.vessels.vessels.remove(brig)
+    w.clock.tick += 60
+    w.lookout.look(w)
     assert w.lookout.shut_in_words(w) == before
 
 
