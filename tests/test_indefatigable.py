@@ -579,8 +579,8 @@ def test_her_stern_is_square_with_its_galleries_and_lights_as_measured(sixty_fou
     13 ft 0 in at the knuckle, plank on; two tiers of quarter gallery (1407F), the upper deck's
     and the quarterdeck's, forward of her stern; two bands of five stern lights (ZAZ1953), within
     10 ft 9 in and 9 ft 7 in of the middle line, at the quarter gallery's lights' heights and
-    within the transom's face. The razee keeps the 64's stern up to her taffrail, and one tier
-    and one band, the 64's lower ones at her line (ZAZ2371, tentative), her cabin's under her
+    within the transom's face. The razee keeps the 64's stern up to her taffrail, and one tier,
+    her own sheet's (ZAZ2371), and one band, the 64's lower one at her line, her cabin's under her
     roundhouse; her transom at her taffrail, 22 ft above WL1 (ZAZ2371), is the outline's 9 ft
     8 in there (was 10 ft 10 in at her taffrail as filed before her roundhouse, 15.8 ft)."""
     s64, s = sixty_four.hull.spec.profile.form.stern, razee.hull.spec.profile.form.stern
@@ -600,9 +600,11 @@ def test_her_stern_is_square_with_its_galleries_and_lights_as_measured(sixty_fou
     bands = ((13.7 * FT, 16.9 * FT, 5, 10.79 * FT), (20.9 * FT, 23.5 * FT, 5, 9.60 * FT))
     assert flat(s64.lights_m) == pytest.approx(flat(bands), abs=0.01)
     assert [n for _lo, _hi, n, _hb in s64.lights_m] == [5, 5]
+    # her gallery's ends and heights off her own side view since package 135 (was: the 64's lower
+    # tier's at her line)
     ((x_aft, x_fore, z_low, z_high),) = s.galleries_m
-    assert (x_aft, x_fore) == s64.galleries_m[0][:2]
-    assert (z_low - lower[2], z_high - lower[3]) == pytest.approx((RISE_M, RISE_M), abs=0.02)
+    assert (x_aft, x_fore) == pytest.approx((x_of(-6.9), x_of(5.3)), abs=0.01)
+    assert (z_low, z_high) == pytest.approx((12.0 * FT + RISE_M, 16.4 * FT + RISE_M), abs=0.02)
     ((low, high, n, hb),) = s.lights_m
     assert (n, hb) == s64.lights_m[0][2:]
     assert (low - bands[0][0], high - bands[0][1]) == pytest.approx((RISE_M, RISE_M), abs=0.02)

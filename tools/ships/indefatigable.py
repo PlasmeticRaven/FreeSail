@@ -1364,25 +1364,34 @@ RAZEE_CHANNELS = {
 RAZEE_BULKHEADS = {"quarterdeck": [-17.33], "upper": []}
 
 # Her captain's rooms, a deck higher than the frigate-36's: on the quarterdeck, under the
-# roundhouse (ZAZ2375, which names the cabin, the coach and the bed place). The frigate's keys
-# (`ship.schema.CABIN_KEYS`) but for `rudder_head`: her rudder's head and its tiller are a deck
-# below, on the gun deck (ZAZ2374), and the sheet draws nothing of them in the cabin. Her mizen
-# stands before the coach, in the open, and not in it.
+# roundhouse (ZAZ2375, which names the cabin, the coach and the bed place). She has no `rudder_head`
+# there: her rudder's head and its tiller are a deck below, on the gun deck (ZAZ2374), and the sheet
+# draws nothing of them in the cabin. Her mizen stands before the coach, in the open, and not in it.
 RAZEE_CABIN = {
+    "deck": "quarterdeck",
     "wall": [-20.48],  # 12.8 ft from AP
     "partition": [0.48],  # the coach to larboard of it, the bed place to starboard
     "doors": [1.72, 1.31],  # a pair a side, the same in both walls
-    # the quarter gallery's three lights, raked and falling forward with her sheer (ZAZ2371): the
-    # one height of their top is the middle one's
-    "gallery_lights": [-26.03, -23.39, 4.52, 4.3, 5.39, 3],
-    "gallery_foot": [2.4],  # the lower finishing's, above its drop
+    "lockers": [-25.6],  # a foot before her deck's end, under the windows (judgement)
 }
 RAZEE_CABIN_NOTE = (
     "Her captain's rooms on the quarterdeck, under her roundhouse: the great cabin's wall, the "
     "coach and the bed place before it and a pair of doors a side in each wall (ZAZ2375, which "
-    "names them), and the quarter galleries' three lights and lower finishing (ZAZ2371). Her "
-    "rudder's head and tiller are on the gun deck (ZAZ2374), not here. Read and cited, Crown "
-    "copyright. Drawn only."
+    "names them); the lockers under the windows judgement. Her rudder's head and tiller are on the "
+    "gun deck (ZAZ2374), not here. Read and cited, Crown copyright. Drawn only."
+)
+# Her quarter gallery's one tier as ZAZ2371 draws it (±0.3 ft), in `QUARTER_GALLERIES_FT`'s form but
+# for its fore end, which is its base rail's, where the view takes it: 5.3 ft before AP, and 4.3 at
+# its middle, half a foot before the 64's lower tier on 1407F. Its rails stand 0.7 and 1.0 ft lower
+# at their middle than that tier's at her line.
+RAZEE_GALLERY_FT = (-6.9, 5.3, 12.0, 16.4)
+# Its three lights (`ship.schema.QUARTERS_KEYS`; the same sheet), raked with her stern, their feet
+# falling forward by one in nine as its rails do, the one height of their top the middle one's; and
+# the foot of the drop under the finishing. The sheet shows the rails along her quarter with them.
+RAZEE_QUARTERS = {"lights": [[-26.03, -23.39, 4.56, 4.26, 5.39, 3]], "foot": [2.36]}
+RAZEE_QUARTERS_NOTE = (
+    "Her quarter galleries' three lights and the foot of their lower finishing (ZAZ2371, at 6 px "
+    "to the foot). Read and cited, Crown copyright. Drawn only."
 )
 
 # Her gunroom, which ZAZ2373 calls the mess room. Six cabins a side, the two aftmost standing
@@ -1438,9 +1447,6 @@ RAZEE_GALLEY_NOTE = (
     "sick berth's screens, on no sheet of hers, where there is room for them by the fire "
     "(judgement). Drawn only."
 )
-# The rooms her file does not say yet: the schema has a cabin on the upper deck alone, with the
-# rudder's head in it. Package 135's groundwork makes it any deck's; when it is in, this is empty.
-RAZEE_ROOMS_WAITING = ("cabin_m",)
 
 
 def razeed(p64):
@@ -1923,8 +1929,21 @@ def the_view(p):
         "cabin_m": (RAZEE_CABIN, RAZEE_CABIN_NOTE),
         "gunroom_m": (RAZEE_GUNROOM, RAZEE_GUNROOM_NOTE),
         "galley_m": (RAZEE_GALLEY, RAZEE_GALLEY_NOTE),
+        "quarters_m": (RAZEE_QUARTERS, RAZEE_QUARTERS_NOTE),
     }
-    return replace(p, decks=decks, profile_notes=notes, channels=RAZEE_CHANNELS, rooms=rooms)
+    notes["form.stern"] += (
+        " Her gallery's ends and heights, as written, are her own sheet's (ZAZ2371, ±0.3 ft), its "
+        "fore end its base rail's, 1 ft before what it is at the middle; they were the 64's lower "
+        "tier's."
+    )
+    return replace(
+        p,
+        decks=decks,
+        galleries=[RAZEE_GALLERY_FT],
+        profile_notes=notes,
+        channels=RAZEE_CHANNELS,
+        rooms=rooms,
+    )
 
 
 def mast_head_k_ft(m):
@@ -2074,8 +2093,7 @@ def hull_block(p):
     sections = [pt(x, z) + [(hb + PLANK_FT) * FT] for x, z, hb in waterline_points()]
     channel_wales = [[x_m(x), pt(x, lo)[1], pt(x, hi)[1]] for x, lo, hi in p.channel_wale]
     for key, (figures, words) in p.rooms.items():
-        if key not in RAZEE_ROOMS_WAITING:
-            hull[key], notes[key] = figures, words
+        hull[key], notes[key] = figures, words
     hull["profile"] = g.hull_profile(
         rail,
         breadth,
