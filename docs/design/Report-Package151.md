@@ -583,3 +583,21 @@ that is not proved for every form, and its removal is the ships session's.
 
 The boat pulled for the quay at every port (127 scenes) is in the slow tier from here, and one
 port of each class stays in the fast tier (falmouth, plymouth, cadiz, arrecife, lisbon).
+
+**One commit more on the successor (2 January 2027; the door's reader on 85cfece85, two small
+things).** (1) NOTHING FAILS IN SILENCE WHERE HER STATIONS END WITH HER: the two `try ... except
+Exception: pass` round the standing down in `crews._stations_end_with_her` are gone. They
+guarded nothing (a station released already is passed by, and `stand_down` returns for one),
+and with an error planted in the harness the trunk's save opened and nothing was said. Now the
+error stops the load, as an error in the giving up does, in its own words; in play it stops
+the second it fell in. Tests, on the trunk's save with an officer of the watch's station
+aboard her (a third fixture, `...-in-her-launch-an-officer-aboard`): it opens by its
+checkpoint, the station stood down by the world with the one reason and one line in her log,
+and it replays to its own log by both roads; an error planted in each of `_said_as_it_left`,
+`_release` and `_save` stops the load (with the `try` put back all three fail). (2) THE
+FIXTURES WERE MADE AGAIN from a tree of the trunk's ninth merge at one plain path
+(`/tmp/freesail-trunk-ninth-merge`): the two checkpoints of 85cfece85 held the path of the
+temporary folder they were made in. The games are the same: each `.json` differs from its
+former self in `sail_salt` alone, and each checkpoint's header in `save` alone (the salt's).
+A test reads every rooted string in each checkpoint's bytes and holds it to that path. The
+former two checkpoints stay in the history of 85cfece85.
