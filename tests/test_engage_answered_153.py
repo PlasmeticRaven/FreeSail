@@ -167,6 +167,11 @@ def test_a_question_put_to_the_captain_is_not_the_officers_to_answer():
         ("lay her aboard: the brig-sloop", "lay her aboard: the British brig-sloop", False),
         # the captain's own choice stands, whoever she is
         ("engage the British brig-sloop", "engage the British brig-sloop to starboard", True),
+        (
+            "engage the British brig astern",
+            "engage the British brig-sloop astern to starboard",
+            True,
+        ),
     ],
 )
 def test_a_friend_is_nobodys_choice_but_the_captains(told, order, may):
