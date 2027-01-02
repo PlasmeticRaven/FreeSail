@@ -26,6 +26,7 @@ from freesail.core.clock import Clock
 from freesail.core.events import PLAYER_SUFFIX, Event, Log, Severity, station_actor
 from freesail.core.rng import Rng
 from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun, served_moment
+from freesail.physics import her_wake
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
 from freesail.ship.stub import NoReadingOfTheWind, OrderError, PointShip
 from freesail.world.geo import Position
@@ -3050,6 +3051,9 @@ class World:
                     self._nav_pending.append((kind, dict(data or {})))
                     continue
                 self.record(severity, kind, text, subject=subject, data=data)
+        # the way she has come through the water, for the view's wake (package 135): kept beside
+        # the World, in no save, and read by nothing of the game
+        her_wake.keep(self.ship, self.clock.tick)
         # the geographic frame (spec M5 §9): the tick's run turned to latitude and
         # longitude, then the chart's grounding check and the lookout (§11, §12)
         self._tick_geo()

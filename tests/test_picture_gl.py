@@ -401,6 +401,88 @@ def test_a_picture_is_the_same_whatever_was_drawn_before_it(painter):
     assert np.array_equal(_pixels(_paint(painter, w, "90")[0].data), first)
 
 
+# the painter's own page, telling what it draws of the water about her; and, in the same page, one
+# scene that has watched her from the order on, drawn twice a second a little behind the clock, as
+# the player's page is, and then at the picture's own moment
+WATCHED_JS = """() => {
+  const W = window.Water, about = W.about, paint = window.FreeSailPainter.paint;
+  let last = null;
+  W.about = function () { return (last = about.apply(this, arguments)); };
+  window.FreeSailPainter.paint = async (req) => {
+    const P = window.Projection, drawing = JSON.parse(JSON.stringify(req.ship));
+    const page = window.Scene.make({ship: () => drawing, sw: {on: true, sea: true, wake: true},
+      graphs: {}, wall: () => 0});
+    const sk = window.Inside.opened(drawing, P.buildSkeleton(drawing, req.snapshot));
+    const draw = (s, t) => page.compose(s, sk, t, {live: true});
+    for (const s of req.watched) for (const late of [0.6, 0.1]) draw(s, s.tick - late);
+    draw(req.snapshot, req.snapshot.tick);
+    const watched = last;
+    const got = await paint(req);
+    got.record.gl.water = {watched, drawn: last};
+    return got;
+  };
+}"""
+
+
+class _Watched(Chromium):
+    """The painter's own browser, with a page beside it that has watched her (`seen`)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.seen: list[dict[str, Any]] = []
+
+    def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any] | str:
+        return super().draw(request | {"watched": self.seen}, wait_s)
+
+    def _serve(self, page: Any) -> None:
+        page.evaluate(WATCHED_JS)
+        super()._serve(page)
+
+
+def test_in_a_models_picture_her_wake_is_the_way_she_has_come():
+    """The view's reader (2 January 2027): each picture is drawn by a page that has watched
+    nothing, and through a wear it had her wake dead straight astern. At 40, 80 and 120 seconds of
+    a wear in still water, the road the painter draws is the one drawn by a page that has watched
+    her from the order on, and it is her own track by the integrator."""
+    from test_her_wake import _wearing
+
+    from freesail.api import queries
+
+    canvas = _Watched()
+    p = Painter(canvas=canvas, gl=True, wait_s=240.0, orbit=ORBIT)
+    w = _wearing()
+    began, track, bent = w.clock.tick, {}, []
+    try:
+        for t in range(1, 121):
+            w.run(1)
+            d = w.ship.dyn
+            track[w.clock.tick] = (d.y, d.x)
+            if t not in (40, 80, 120):
+                canvas.seen.append(json.loads(json.dumps(queries.snapshot(w))))
+                continue
+            _, rec = _paint(p, w, "90")
+            water = _drawn_or_skip(rec)["water"]
+            drawn, watched = water["drawn"], water["watched"]
+            assert drawn == watched, "one wake, whoever draws it"
+            north, east = track[w.clock.tick]
+            c, s = math.cos(d.heading), math.sin(d.heading)
+            for x, y, _astern, _v, age, _run in drawn["road"][2:]:
+                whole = math.floor(w.clock.tick - age)
+                if whole <= began:
+                    continue
+                f = w.clock.tick - age - whole
+                n, e = (
+                    a + (b - a) * f for a, b in zip(track[whole], track[whole + 1], strict=True)
+                )
+                n, e = n - north, e - east
+                assert math.hypot(x - (n * c + e * s), y - (e * c - n * s)) < 1.5, (t, age)
+            bent.append([round(q) for q in drawn["road"][-1][:2]])
+    finally:
+        p.close()
+    # ahead and to starboard of her middle, its far end: never astern of her and no more
+    assert all(y > 150 for _x, y in bent) and bent[0][0] < -100 < bent[2][0], bent
+
+
 def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):
     """The view's reader (VERDICT-47): the picture given to a model, drawn by her served heel
     alone, was caught by no test; the page's own draw is held in test_seaway.py."""

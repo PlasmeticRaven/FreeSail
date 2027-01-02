@@ -1,10 +1,14 @@
 """Where she meets the water (package 135, the frigate's trial, step 3;
 docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass`).
 
-- **Her road** comes of her heading and her way through the water alone: straight astern at first,
-  bending as she turns, to windward of her as she makes leeway; the same however often it is drawn;
-  ageing while she lies still; begun again after a leap of the clock, not for a hair's step back.
-- **Nothing of her place** is in what the view is given, and a snapshot without one draws the same.
+- **Her road** is the way she has come through the water, kept by the game for every second of it
+  (`freesail/physics/her_wake.py`) and served with her: through a wear it is her own track, less the
+  stream's; in no save; for no other ship; and nothing of her place is in it.
+- **The view** reckons it from her snapshot alone and keeps nothing: in her own axes, between two
+  snapshots and a little before the last, to windward of her as she makes leeway, ageing while she
+  lies still, its foam still in the water. Where it is not known it goes no farther astern than a
+  straight line is sure of, and it dies away there. (The model's picture beside a page that has
+  watched her is in `test_picture_gl.py`.)
 - **Her waterline** is where the water reaches, heeled and with her bow wave up her flare: wider on
   the lee bow than on the weather one.
 - **The drawing**: no way on, no wave and no foam, the sea as it was to the last pixel; with way on,
@@ -15,6 +19,8 @@ docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass
 from __future__ import annotations
 
 import math
+from itertools import pairwise
+from typing import Any
 
 import numpy as np
 import pytest
@@ -29,31 +35,134 @@ def _road(tmp_path, body: str, **extra):
     return _node(tmp_path, {"water": str(CLIENT / "water.js"), **extra}, HEADER + body)
 
 
+def _wearing(water: tuple[float, float] = (0.0, 0.0), order: str = "wear ship") -> Any:
+    """The frigate under plain sail in a stream of `water` (east, north, m/s), just told `order`."""
+    from test_seaway import _pose
+
+    w = _pose(water)
+    w.submit("set plain sail")
+    w.run(1500)
+    w.submit(order)
+    return w
+
+
+def test_the_game_keeps_the_way_she_has_come_through_the_water_and_not_over_the_ground():
+    """A wear in a stream of two knots: each point served is where she was, by the integrator's own
+    track less the stream's (measured: within a metre)."""
+    from freesail.api import queries
+
+    east, north = water = (0.9, 0.5)
+    w = _wearing(water)
+    began, track = w.clock.tick, {}
+    for t in range(1, 121):
+        w.run(1)
+        d = w.ship.dyn
+        track[w.clock.tick] = (d.y - north * t, d.x - east * t)
+        if t not in (40, 80, 120):
+            continue
+        snap = queries.snapshot(w)
+        wake, here = snap["wake"], track[w.clock.tick]
+        assert set(wake) == {"run", "at", "road"} and len(wake["road"]) == 70
+        ages = [p[0] for p in wake["road"]]
+        assert ages == sorted(ages) and ages[0] < 5
+        for age, n, e, _v in wake["road"]:
+            whole = math.floor(w.clock.tick - age)
+            if whole <= began:
+                continue
+            f = w.clock.tick - age - whole
+            was = [a + (b - a) * f for a, b in zip(track[whole], track[whole + 1], strict=True)]
+            assert math.hypot(n - was[0] + here[0], e - was[1] + here[1]) < 1.5, (t, age)
+        steps = [math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in pairwise(wake["road"])]
+        assert min(steps) > 4.9 and max(steps) < 5.1
+    h, (_, n, e, _) = snap["ship"]["heading"], wake["road"][-1]
+    assert -n * math.sin(h) + e * math.cos(h) > 200, "she came from broad on her beam"
+
+
+def test_her_road_is_in_no_save_and_is_served_for_her_alone(tmp_path):
+    """A game taken up again knows nothing of the way she came, and begins; the brig in sight of
+    her is served with none, and so is a brig that is the player's own."""
+    from test_seaway import _pose
+
+    from freesail.api import queries
+    from freesail.core import replay
+
+    w = _pose()
+    w.run(120)
+    snap = queries.snapshot(w)
+    assert len(snap["wake"]["road"]) > 30 and snap["ships"]
+    assert all("wake" not in s for s in snap["ships"])
+    _, again = replay.read_checkpoint(replay.write_checkpoint(w, tmp_path / "her.checkpoint"))
+    assert "wake" not in queries.snapshot(again)
+    again.run(10)
+    assert queries.snapshot(again)["wake"]["road"][-1][0] == 9, "from its first second on"
+
+
+@pytest.mark.parametrize("order", ["wear ship", "tack"])
+def test_where_it_is_not_known_a_straight_line_is_sure_enough(order):
+    """`SURE_M` astern of her middle, through a wear and a tack, as long as she has way enough to
+    leave anything to see: a straight line by the way she has is within half her breadth of the way
+    she came (measured: 3.6 m in the wear, 5.9 m in the tack)."""
+    import re
+
+    from freesail.api import queries
+
+    sure = int(re.search(r"SURE_M = (\d+)", (CLIENT / "water.js").read_text("utf-8"))[1])
+    w, worst = _wearing(order=order), 0.0
+    for _ in range(100):
+        w.run(2)
+        snap = queries.snapshot(w)
+        north, east = snap["seaway"]["way"]
+        v = math.hypot(north, east)
+        if v < 1.2:  # the foam's own least (`foamy`, client/shipgl.js)
+            continue
+        _, n, e, _ = min(snap["wake"]["road"], key=lambda p: abs(math.hypot(p[1], p[2]) - sure))
+        worst = max(worst, abs(n * east - e * north) / v)
+    assert 1.0 < worst < w.ship.hull.spec.beam_m / 2 + 0.2, worst
+
+
+# the snapshot of a ship who came straight on by `way` for the whole of her road
+CAME = """
+  const came = (way, tick, heading) => {
+    const v = Math.hypot(way[0], way[1]), road = [];
+    for (let s = 5; s <= 350; s += 5) road.push([s / v, -way[0] / v * s, -way[1] / v * s, v]);
+    return {tick, ship: {heading: heading || 0}, seaway: {way},
+      wake: {run: 100, at: [3, 4], road}}; };
+  const at = (snap, t, ahead) => { const way = W.wayOf(snap);
+    return W.road(W.roadOf(snap, t, way), snap.ship.heading, way, ahead || 0); };
+"""
+
+
 @needs_node
-def test_her_road_lies_straight_astern_and_bends_as_she_turns(tmp_path):
+def test_her_road_is_what_is_served_in_her_own_axes_and_straight_on_where_none_is(tmp_path):
     got = _road(
         tmp_path,
-        """
-  const tr = W.track(); W.follow(tr, 0, [4, 0]);
-  const straight = W.road(tr, 0, [4, 0], 20);
-  let h = 0;
-  const way = () => [4 * Math.cos(h), 4 * Math.sin(h)];
-  for (let t = 1; t <= 60; t++) { h = 1.5 * t * rad; W.follow(tr, t, way()); }
-  return {straight, turned: W.road(tr, h, way(), 20)};
+        CAME
+        + """
+  const turned = {tick: 9, ship: {heading: 90 * rad}, seaway: {way: [0, 4]},
+    wake: {run: 0, at: [0, 0], road: [[5, 0, -20, 4], [10, -10, -36, 4], [20, -40, -46, 3]]}};
+  const none = {tick: 9, ship: {heading: 0}, seaway: {way: [4, 0]}};
+  const few = Object.assign({}, none, {wake: {run: 0, at: [0, 0], road: [[3, -9, 8, 4]]}});
+  const still = Object.assign({}, none, {seaway: {way: [0, 0]}});
+  return {straight: at(came([4, 0], 50), 50, 20), turned: at(turned, 9), none: at(none, 9),
+    few: at(few, 9), still: at(still, 9), sure: W.constants.SURE_M};
 """,
     )
     xs = [p[0] for p in got["straight"]]
-    assert xs[0] == pytest.approx(20) and xs == sorted(xs, reverse=True)
-    assert -350 < xs[-1] <= -335 and all(abs(p[1]) < 1e-6 for p in got["straight"])
-    # a quarter of a circle to starboard: she came from astern and to starboard of where she heads
-    turned = {round(p[2]): p for p in got["turned"]}
-    radius = 4 / math.radians(1.5)
-    x, y = turned[240][:2]
-    assert math.hypot(x + radius, y - radius) < 4.0, (
-        "the turn's beginning, its radius off both ways"
+    assert xs[0] == pytest.approx(20) and xs == sorted(xs, reverse=True) and xs[-1] == -350
+    assert all(abs(p[1]) < 1e-6 for p in got["straight"])
+    # heading east, she came from the south: to starboard of her, astern
+    assert [p[:2] for p in got["turned"][2:]] == [
+        pytest.approx(q) for q in ([-20, 0], [-36, 10], [-46, 40])
+    ]
+    assert [p[4] for p in got["turned"][2:]] == [5, 10, 20] and got["turned"][-1][3] == 3
+    sure = got["sure"]
+    assert got["none"][-1][:3] == pytest.approx([-sure, 0, sure]), "and no farther"
+    assert got["few"][2][:2] == pytest.approx([-9, 8])
+    far = got["few"][-1]
+    assert far[2] == pytest.approx(sure) and far[1] / far[0] == pytest.approx(-8 / 9), (
+        "on by its leg"
     )
-    far = got["turned"][-1]
-    assert far[1] > radius + 80 and far[0] == pytest.approx(x, abs=3.0), "and straight before it"
+    assert len(got["still"]) == 2, "her middle and no road"
 
 
 @needs_node
@@ -61,12 +170,11 @@ def test_her_road_lies_to_windward_as_she_makes_leeway(tmp_path):
     """Set five degrees to starboard of where she points, she leaves it on her larboard quarter."""
     got = _road(
         tmp_path,
-        """
-  const snap = {ship: {heading: 0.7, speed_through_water: 3.6, leeway: 5 * rad}};
-  const tr = W.track(), way = W.wayOf(snap); W.follow(tr, 0, way);
-  const by = {ship: snap.ship, seaway: {way: [1, 2]}};
-  return {v: Math.hypot(way[0], way[1]), road: W.road(tr, 0.7, way, 0),
-    served: W.wayOf(by), none: W.wayOf({ship: {}})};
+        CAME
+        + """
+  const by = {ship: {heading: 0.7, speed_through_water: 3.6, leeway: 5 * rad}}, way = W.wayOf(by);
+  return {v: Math.hypot(way[0], way[1]), road: at(came(way, 7, 0.7), 7),
+    served: W.wayOf(Object.assign({seaway: {way: [1, 2]}}, by)), none: W.wayOf({ship: {}})};
 """,
     )
     assert got["v"] == pytest.approx(3.6), "her speed is served in metres a second"
@@ -76,42 +184,39 @@ def test_her_road_lies_to_windward_as_she_makes_leeway(tmp_path):
 
 
 @needs_node
-def test_the_road_is_the_same_however_often_it_is_drawn_and_ages_while_she_lies_still(tmp_path):
+def test_between_two_snapshots_she_goes_on_and_the_water_lies_still(tmp_path):
+    """The page's clock runs a little behind the last snapshot and on past it: her road is drawn
+    from where she is then, each piece of it keeping its place in the water, its age by the clock
+    and its own figure of the metres run, which the foam's patterns go by. Lying still, it only
+    ages."""
     got = _road(
         tmp_path,
-        """
-  const at = (step) => { const tr = W.track(); W.follow(tr, 0, [3, 0]);
-    for (let t = step; t <= 40 + 1e-9; t += step) { const h = 0.02 * Math.floor(t / 10);
-      W.follow(tr, t, [3 * Math.cos(h), 3 * Math.sin(h)]); }
-    return W.road(tr, 0, [3, 0], 0).filter(p => p[2] >= 20 && p[2] < 100); };
-  // the metres run by then are the water's own: a piece of the road keeps its figure as she goes on
-  const on = W.track(); W.follow(on, 0, [3, 0]);
-  for (let t = 1; t <= 30; t++) W.follow(on, t, [3, 0]);
-  const mark = (p) => [Math.round(p[0] + on.at[0]), Math.round(p[5] * 1000) / 1000];
-  const early = W.road(on, 0, [3, 0], 0).map(mark);
-  for (let t = 31; t <= 45; t++) W.follow(on, t, [3, 0]);
-  const late = W.road(on, 0, [3, 0], 0).map(mark);
-  const tr = W.track(); W.follow(tr, 0, [3, 0]);
-  const was = W.road(tr, 0, [3, 0], 0)[5];
-  for (let t = 1; t <= 50; t++) W.follow(tr, t, [0, 0]);
-  const now = W.road(tr, 0, [0, 0], 0)[5];
-  W.follow(tr, 49.5, [3, 0]);
-  const kept = tr.t; W.follow(tr, 20, [0, 3]);
-  const back = tr.points[0].slice(0, 2); W.follow(tr, 500, [3, 0]);
-  const leapt = tr.points[0].slice(0, 2);
-  return {often: at(0.1), seldom: at(5), was, now, kept, back, leapt, early, late};
+        CAME
+        + """
+  const snap = came([3, 0], 50), by = (t) => { const c = W.roadOf(snap, t, [3, 0]);
+    return {at: c.at, run: c.run, road: W.road(c, 0, [3, 0], 0).slice(2).map(p =>
+      [c.at[0] + p[0], p[4] - t, p[5]])}; };
+  const laid = came([3, 0], 50); laid.seaway.way = [0, 0];
+  const rest = (t) => at(laid, t).slice(2).map(p => [p[0], p[4]]);
+  return {behind: by(48.5), now: by(50), on: by(52), rest: rest(50), later: rest(90)};
 """,
     )
-    often = np.array([p[:2] for p in got["often"]])
-    for p in got["seldom"]:
-        assert np.min(np.hypot(*(often - p[:2]).T)) < 3.0
-    assert got["now"][:2] == pytest.approx(got["was"][:2])
-    assert got["now"][4] == pytest.approx(got["was"][4] + 50, abs=1e-6)
-    early, late = dict(map(tuple, got["early"][2:])), dict(map(tuple, got["late"][2:]))
-    same = early.keys() & late.keys()
-    assert len(same) > 40 and all(early[x] == pytest.approx(late[x], abs=0.01) for x in same)
-    assert got["kept"] == 50, "a hair's step back of the page's clock begins nothing again"
-    assert got["back"] == pytest.approx([0, -5]) and got["leapt"] == pytest.approx([-5, 0])
+    now, behind, on = got["now"], got["behind"], got["on"]
+    assert now["at"] == [3, 4] and now["run"] == 100
+    assert behind["at"] == pytest.approx([-1.5, 4]) and behind["run"] == pytest.approx(95.5)
+    assert on["at"] == pytest.approx([9, 4]) and on["run"] == pytest.approx(106)
+    # past the tick her middle then is a point of the road too, and behind it none newer is
+    for other in (behind["road"], on["road"][1:]):
+        same = now["road"][-len(other) :]
+        assert np.allclose(np.array(other)[:, :2], np.array(same)[:, :2])
+        # (told from the last whole turn of the patterns)
+        turns = (np.array(other)[:, 2] - np.array(same)[:, 2]) / 512
+        assert np.allclose(turns, np.round(turns))
+    assert len(on["road"]) == len(now["road"]) + 1
+    assert [p[0] for p in got["rest"]] == [p[0] for p in got["later"]]
+    assert all(
+        b[1] == pytest.approx(a[1] + 40) for a, b in zip(got["rest"], got["later"], strict=True)
+    )
 
 
 @needs_node
@@ -121,18 +226,19 @@ def test_nothing_of_her_place_is_asked_for_or_told(tmp_path):
     data = _sails_set(FRIGATE, True)
     got = _road(
         tmp_path,
-        """
+        CAME
+        + """
   const ship = {heading: 1, heel: 0.1, speed_through_water: 3, leeway: 0.05};
-  const one = (extra) => { const tr = W.track(); tr.id = 1;
-    return W.about(tr, d.graph, {ship: Object.assign({}, ship, extra)}, 10, null); };
+  const one = (extra) => W.about(d.graph, Object.assign(came([2, 1], 10),
+    {ship: Object.assign({}, ship, extra)}), 10, null);
   return [one({}), one({lat_deg: 36.1, lon_deg: -5.4, position: [36.1, -5.4], x: 900, y: 70})];
 """,
         graph=data["graph"],
     )
     assert got[0] == got[1]
-    known = "key road line breadths heading at v bow share most wave lean wet"
+    known = "key road end line breadths heading at v bow share most wave lean wet"
     assert set(got[0]) == set(known.split())
-    assert got[0]["at"] == [0, 0], "metres from where the page began to look"
+    assert got[0]["at"] == [3, 4], "metres from where the game began to keep her road"
 
 
 @needs_node
@@ -171,9 +277,13 @@ SEA = """(a) => {
   const v = a.look.map((q, i) => q - a.eye[i]);
   const deck = {at: a.eye, turn: Math.atan2(v[1], v[0]),
     rise: Math.atan2(v[2], Math.hypot(v[0], v[1])), glass: 0};
+  // straight on for the whole of her road, or as `a.wake` has it
+  const came = (v) => [...Array(v > 0 ? 70 : 0).keys()].map(i => 5 * (i + 1))
+    .map(s => [s / v, -s, 0, v]);
   const shot = (v) => {
-    const snap = {ship: {heading: 0, heel: 0, speed_through_water: v, leeway: 0}};
-    const water = v === null ? null : Water.about(Water.track(), a.graph, snap, 50, null);
+    const snap = {tick: 50, ship: {heading: 0, heel: 0, speed_through_water: v, leeway: 0},
+      wake: a.wake === undefined ? {run: 0, at: [0, 0], road: came(v)} : a.wake};
+    const water = v === null ? null : Water.about(a.graph, snap, 50, null);
     const r = G.render(cv, s, 0, 0, {mesh, deck, water, light: a.sun, shadow: false, wind: 4,
       haze: 30000, finish: true, preserve: true});
     return r ? cv.toDataURL() : String(G.failed(cv));
@@ -195,11 +305,13 @@ def water_page():
         yield pg
 
 
-def _seen(page, eye: list[float], look: list[float], ways=None) -> list[np.ndarray]:
+def _seen(page, eye: list[float], look: list[float], ways=None, **wake) -> list[np.ndarray]:
     from test_ship_gl import DAY_SUN, decode
 
     data = _guns(_sails_set(FRIGATE, False), "secured")
-    got = page.evaluate(SEA, {**data, "sun": DAY_SUN, "eye": eye, "look": look, "ways": ways})
+    got = page.evaluate(
+        SEA, {**data, "sun": DAY_SUN, "eye": eye, "look": look, "ways": ways, **wake}
+    )
     return [decode(u)[..., :3] for u in got]
 
 
@@ -236,6 +348,25 @@ def test_no_hair_line_is_drawn_where_her_wave_passes_through_the_seas_level(wate
     bend = np.abs(hers[:, 4:] - 2 * hers[:, 2:-2] + hers[:, :-4])
     assert np.abs(hers).max() > 3.0, "her waves are there"
     assert bend.max() < 4.0, bend.max()
+
+
+def test_the_foam_lies_along_the_way_she_came_and_goes_no_farther_than_it_is_known(water_page):
+    """From high over her, her head to the right: come straight on, her road is white straight
+    astern; come round from starboard, it is white along that, and the water astern is bare. With
+    nothing known of the way she came it is bare astern of her altogether. One page draws all
+    three at one tick: its maps of the water are kept by the road too, not by the clock alone."""
+    eye, look, v = [-60.0, 0.1, 150.0], [-60.0, 0.0, 0.0], 8 * 0.5144
+    bend = [(s, 60 * math.sin(s / 60), 60 * (1 - math.cos(s / 60))) for s in range(5, 95, 5)]
+    bent = {"run": 0, "at": [0, 0], "road": [[s / v, -ahead, out, v] for s, ahead, out in bend]}
+    white = []
+    for wake in ({}, {"wake": bent}, {"wake": None}):
+        none, going = (p.mean(axis=2) for p in _seen(water_page, eye, look, [None, v], **wake))
+        foam = (going - none > 12)[:, :420]  # her counter is at 440
+        white.append([int(foam[260:305, :340].sum()), int(foam[305:].sum()), int(foam.sum())])
+    straight, round_, unknown = white
+    assert straight[0] > 400 and straight[1] == 0, white
+    assert round_[0] == 0 and round_[1] > 400, white
+    assert unknown[2] < 10, white
 
 
 def test_her_bow_wave_and_her_wet_side(water_page):

@@ -151,10 +151,10 @@ with her deck; the mark to reach for them is still the photograph of the *Hermio
 
 ## Step 3: where she meets the water: built
 
-By her true way through the water, her leeway and her heel, and by the waves the game serves. All
-of it comes of what the page has already. **Nothing new is served, and nothing that gives her
-place**: her road is kept in metres about herself, from wherever the page began to look, and a
-test holds that a snapshot with no place in it is drawn the same.
+By her true way through the water, her leeway and her heel, by the waves the game serves, and by
+the way she has come. **One thing new is served, and nothing that gives her place**: the last 340 m
+of her road through the water, in metres about herself (`wake`, below). A test holds that a
+snapshot with no place in it is drawn the same.
 
 1. **The bow wave.** A crest thrown from her stem that stands farther off her side as it goes aft,
    and breaks on its outer face while it is young, with a strip of broken water along her side
@@ -180,6 +180,31 @@ test holds that a snapshot with no place in it is drawn the same.
 eleven](pictures/package135-frigate/step3-softer.webp)
 
 (`step3-water.webp`, beside it, has her as she is on the trunk against the first drawing.)
+
+**The way she has come is the game's to keep, not the page's** (the view's reader, 2 January). Each
+page kept it for itself at first, from when it began to look. A model's picture is drawn by a page
+that has watched nothing, so its wake was dead straight astern in the middle of a wear, as it was
+on the player's page opened just after a turn. Now:
+
+- **The game keeps it,** a point every five metres for the last 340, by her headway and her leeway
+  each second (`freesail/physics/her_wake.py`): through a wear it is within a metre of her own
+  track. It is kept beside the World and **in no save**, and nothing of the game reads it.
+- **It is served with her,** as the snapshot's `wake`: where each point lies from her, how long ago
+  she was there, and her speed there. It is through the water, so it says nothing of the stream;
+  and it is served for the ship the snapshot is of and for no other, whose past course is nobody's
+  to know by it.
+- **The page keeps nothing** and reckons her wake from her snapshot alone, so that a page that has
+  watched her for an hour, one just opened and a model's picture draw the same one. A test holds
+  the model's picture to a page that has watched her, and both to her own track, at 40, 80 and 120
+  seconds of a wear.
+- **Where the way she came is not known** (a game just loaded, or a ship at far detail until this
+  moment), the water is drawn along her side, and astern of her no farther than a straight line is
+  sure of: 26 m from her middle, a little past her stern, where in her wear and in her tack it is
+  still within half her breadth of her road. From there it grows as she goes on, and its end dies
+  away and is not cut off.
+
+![A model's picture forty seconds into a wear, as it was and as it
+is](pictures/package135-frigate/step3-wear.webp)
 
 **How it is drawn.** Her road and the water along her side are drawn, five times a second, into
 two small maps seen from over her: how high she raises the water, how much foam is on it, and how
@@ -241,9 +266,14 @@ hers alone, and neither needs touching.
   guns' session's guns in every line.) **The page's own share is 2 to 7 ms of each**; the rest is
   the drawing, which a card takes over. The ratlines, deadeyes and lanyards are kept to the
   player's ship and those within 300 m; farther off they are thinner than a tenth of a pixel.
-  **By a card: owed.** This machine has none; the same command with `--headed` measures it on one
-  that has. On a machine with no card the sky's light is the dearest thing here for the player's
-  own ship, and the eleven others' rigging for the twelve.
+  **By a fast card** (the same command with `--headed`, one sitting, on a quiet machine), the whole
+  of it drawn: twelve frigates 9.2 ms from the orbit and 8.7 from her deck, against 3.9 and 4.5
+  with none of it; she alone 2.7 and 2.3. A frame at sixty a second has 16.7. The card's own part
+  is 2 ms of that at the most. The rest, up to 7 ms, is the page's share as the tool takes it: its
+  own lines and the calls handed over, with any wait there is to hand them over. It is about what
+  the cloud's machine gave. On a laptop it is not measured; and one sitting is too little to
+  compare the steps between by. On a machine with no card the sky's light is the dearest thing
+  here for the player's own ship, and the eleven others' rigging for the twelve.
   **An earlier form of this table was wrong for any other machine** (338 and 411 ms for the
   twelve, +65 and +67 %): the cloud machine's own browser draws by a quicker renderer than the one
   anyone has. Times by software are taken with the browser as downloaded (`--browser`).
@@ -273,9 +303,10 @@ hers alone, and neither needs touching.
   one; a checkpoint holds only the kinds of thing on a list, and her channel is now on it
   (`freesail/core/checkpoint_names.py`; without it a frigate's checkpoint was refused).
 - **The code:** three new files, `client/rigging.js`, `client/inside.js` and `client/water.js`,
-  hold the shapes; `client/shipgl.js` draws them, cuts the ports and lights her. Of
-  `client/projection.js`, two names already there are let out, the made-up walls are marked, and
-  the headsails' stays moved (below); none of the guns' functions is touched.
+  hold the shapes, and one, `freesail/physics/her_wake.py`, keeps the way she has come;
+  `client/shipgl.js` draws them, cuts the ports and lights her. Of `client/projection.js`, two
+  names already there are let out, the made-up walls are marked, and the headsails' stays moved
+  (below); none of the guns' functions is touched.
 
 ## Found beside it: two headsails on one stay
 
@@ -342,7 +373,7 @@ Steel's two books are the repository's own, long out of copyright.
 stand across her). Each is in a save only where a ship's file gives it, so that every other ship's
 save is byte for byte what it was; a frigate saved before them is given them from her file when
 she is taken up (`replay._tops_now`, `replay._walls_now`); and `ChannelSpec` is on the list of
-what a checkpoint may hold.
+what a checkpoint may hold. The way she has come, which her wake is drawn along, is in no save.
 
 **Its parts and their switches.** Each is a part of the harbour's view table and a word in a page's
 address, on by default, and each turns off what is named here and nothing else:

@@ -63,8 +63,10 @@ JS = r"""(a) => {
     for (const eye of ['orbit', 'deck']) {
       const o = {mesh, others, light: a.sun, wind: 8, haze: 20000};
       o.skyLight = how === 'and the sky\'s light' || how === 'and the water';
-      const road = W.track();
+      // eight knots, and straight on for the whole of her road as the game keeps it
       const ship = {heading: 0, heel: 0.06, speed_through_water: 4.1, leeway: 0.06};
+      const road = [...Array(70).keys()].map(i => 5 * (i + 1)).map(s =>
+        [s / 4.1, -s * Math.cos(0.06), -s * Math.sin(0.06), 4.1]);
       o.pxRatio = window.devicePixelRatio;
       if (eye === 'orbit') o.orbit = {tilt: 6 * rad, zoom: 0.9};
       else o.deck = {at: [-12, 0, 5.6], turn: 20 * rad, rise: 12 * rad, glass: 0};
@@ -72,8 +74,9 @@ JS = r"""(a) => {
       for (let i = 0; i < a.frames + 3; i++) {
         // the eye turned a little each frame; her shadows' map drawn anew, as in a seaway
         const t0 = performance.now();
-        // eight knots, the road and its maps drawn as the game's clock runs at sixty frames
-        if (how === 'and the water') o.water = W.about(road, a.graph, {ship}, i / 60, null);
+        // the road and its maps drawn as the game's clock runs at sixty frames
+        const now = {tick: 0, ship, wake: {run: 0, at: [0, 0], road}};
+        if (how === 'and the water') o.water = W.about(a.graph, now, i / 60, null);
         G.render(cv, sk, (100 + i * 0.2) * rad, 0.06 + i * 1e-4, o);
         const t1 = performance.now();
         if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);

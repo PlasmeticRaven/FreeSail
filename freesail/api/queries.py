@@ -26,6 +26,7 @@ from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
 from freesail.evolutions.scripts import lateens_shifting
+from freesail.physics import her_wake
 from freesail.physics.oars import oars_of
 from freesail.physics.sails import SAIL_CLASSES
 from freesail.ship.form import stations as drawn_stations
@@ -295,6 +296,10 @@ def snapshot(world: World, ships_most: int | None = None) -> dict[str, Any]:
         # package 135 (the deck view's places): where the player stands in the ship shown, for the
         # view from her deck; None where the ship is not seen from it, or he is in another
         "stand": stands.served(world, stands.players(world)),
+        # package 135 (the frigate's trial): the way she has come through the water, metres about
+        # herself, for the WebGL view to draw her wake along; only for a ship drawn with one, and
+        # only where it is known (`physics.her_wake`)
+        **her_wake.served(ship, world.clock.tick),
     }
     # On the sphere the ship's plane metres from the start are the truth's track, and the
     # chart is drawn about the reckoning; they leave the snapshot with the position.

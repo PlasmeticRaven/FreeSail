@@ -2219,7 +2219,7 @@
   var ROAD_FS = [
     "#version 300 es",
     HER_WAVE,
-    "in vec2 vSQ; in vec3 vVA;",
+    "in vec2 vSQ; in vec3 vVA; uniform vec2 uEnd;",
     // one arm of a wake at `x` metres astern of what raised it, `q` from the road: the crests at its
     // edge, which lie at 54.7 degrees to the road and stand still to her, the wave there two thirds
     // of the one that keeps pace with her
@@ -2252,7 +2252,8 @@
     "    float s = cells(vec2(u / 16.0, o * 0.95 + 200.0), 32) * 0.7 + 0.3 * cells(vec2(u / 4.0, o * 1.7 + 500.0), 128);",
     "    c += 0.72 * inn * smoothstep(0.44, 0.78, s) * (1.0 - exp(-since / 2.0)) * exp(-since / 36.0);",
     "    c = min(c, 0.82) * foamy(vVA.x) * smoothstep(0.0, 1.0, xs); }",
-    "  outHers = vec4(h, c + crest, slick, 1.0); }",
+    // and where the road is known no farther, it dies away and is not cut off
+    "  float fade = 1.0 - smoothstep(uEnd.x, uEnd.y, vSQ.x); outHers = vec4(vec3(h, c + crest, slick) * fade, 1.0); }",
   ].join("\n");
   // the water along her side: her half-breadths where it meets her, from her after end to her fore
   // end, her starboard side's and then her larboard's
@@ -3785,6 +3786,8 @@
         gl.uniform4f(gl.getUniformLocation(q[0], "uHull"), line.fore, line.aft, line.half, w.lean);
         gl.uniform1f(gl.getUniformLocation(q[0], "uTexel"), 1 / (m.box[2] * m.px[0]));
         gl.uniform2f(gl.getUniformLocation(q[0], "uBow"), w.v > 1e-3 ? w.share : 0, w.most);
+        // the road's last sixty metres, or half of what there is of it astern of her
+        if (q[0] === c.road) gl.uniform2f(gl.getUniformLocation(q[0], "uEnd"), w.end - Math.min(60, 0.5 * (w.end + line.aft)), w.end);
         if (q[0] === c.side) {
           gl.uniform4f(gl.getUniformLocation(q[0], "uHull"), line.fore, -line.aft, line.half, w.lean);
           gl.uniform1fv(gl.getUniformLocation(q[0], "uHb"), w.breadths);

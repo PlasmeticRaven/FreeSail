@@ -3,18 +3,23 @@
  * she has come through the water, her waterline, and the heights she raises on it. The shapes are
  * reckoned here; `ShipGL` draws them into its maps of the water about her and wets her side.
  *
- * All of it comes of what the page has already: her heading, her way through the water (the served
- * sea's `way`, or her speed and her leeway) and her heel. The road is kept in metres about herself,
- * from wherever the page began to look: no place is asked for, kept or told.
+ * All of it comes of her snapshot: her heading, her way through the water (the served sea's `way`,
+ * or her speed and her leeway), her heel, and the way she has come, which the game keeps by the
+ * second and serves (`wake`; freesail/physics/her_wake.py). Nothing is kept here from one picture
+ * to the next: a page that has watched her for an hour, one opened this moment and a model's
+ * picture draw one wake. It is metres about herself; no place is asked for, kept or told.
  *
- * - `track()`, `follow(track, t, heading, way)`: her road, carried on by the game's clock; begun, and
- *   begun again after a leap of the clock, as if she had come straight on by the way she has now.
- * - `road(track, heading, way, ahead)`: that road in her own axes (x forward, y to starboard), from
+ * - `roadOf(snap, t, way)`: her road at `t`, {at, run, points}: her middle's own figures, by which
+ *   the patterns of the foam lie still in the water (metres north and east, and the metres she has
+ *   run), and the road astern of it, the nearest first, each {at: metres north and east of her
+ *   middle, v: metres a second she made there, age: seconds since}. Past what is served, or where
+ *   nothing is (a game just loaded), it lies straight on astern as far as SURE_M and no farther.
+ * - `road(road, heading, way, ahead)`: that road in her own axes (x forward, y to starboard), from
  *   `ahead` metres before her middle to its end: each [x, y, metres astern of her middle, metres a
  *   second she made there, seconds since her middle was there, the metres she had run by then, which
  *   are the water's own and do not change as she goes on].
  * - `lineOf(hull)`: her waterline: its two ends, its half-breadths between them, its greatest.
- * - `about(track, graph, snap, t, sea)`: all that `ShipGL` is given of it for one picture.
+ * - `about(graph, snap, t, sea)`: all that `ShipGL` is given of it for one picture.
  * - `bowWave(speed)`: the height of her bow wave; `waveM(speed)`: the length of the waves that keep
  *   her company.
  * The waves are those of the deep water, as the seaway's are: one that keeps pace with a ship at v
@@ -25,11 +30,12 @@
 })(typeof self !== "undefined" ? self : this, function (Projection) {
   "use strict";
   var G_MS2 = 9.81;
-  // the road kept astern, a point every so many metres of it; and a leap of the game's clock past
-  // which the road between is not known, and is begun again, as it is where the clock goes back by
-  // more than the page's own easing of it (judgement, all four)
-  var ROAD_M = 340, POINT_M = 5, LEAP_S = 60, BACK_S = 2;
-  // the metres of her run over which the patterns laid along the road come round
+  // the road drawn astern; a point every so many metres of what is laid here; and how far astern of
+  // her middle a straight line is sure of where the way she came is not known, a little past a
+  // frigate's stern: in her wear and in her tack it is there within half her breadth of her road
+  // (measured: tests/test_her_wake.py)
+  var ROAD_M = 340, POINT_M = 5, SURE_M = 26;
+  // the metres of her run over which the patterns laid along the road come round (and the game's)
   var RUN_M = 512;
   // the half-breadths of her waterline told to the card, from end to end
   var BREADTHS = 33;
@@ -50,70 +56,59 @@
     return [v * Math.cos(to), v * Math.sin(to)];
   }
 
-  var tracks = 0; // each road a number of its own
-  function track() {
-    return { id: ++tracks, t: null, at: [0, 0], run: 0, points: [] };
-  }
-
-  /** Her road as it would be had she come straight on by `way`. */
-  function begun(tr, t, way) {
-    var v = Math.hypot(way[0], way[1]);
-    tr.t = t;
-    tr.at = [0, 0];
-    tr.run = 0;
-    tr.points = [];
-    if (v < LEAST_MS) return tr;
-    for (var s = POINT_M; s <= ROAD_M; s += POINT_M) tr.points.push([(-way[0] / v) * s, (-way[1] / v) * s, v, t - s / v, -s]);
-    return tr;
-  }
-
-  function follow(tr, t, way) {
-    if (tr.t === null || t < tr.t - BACK_S || t - tr.t > LEAP_S) return begun(tr, t, way);
-    if (t <= tr.t) return tr;
-    var dt = t - tr.t, v = Math.hypot(way[0], way[1]), from = tr.at;
-    tr.t = t;
-    if (v * dt < 1e-6) return tr;
-    tr.at = [from[0] + way[0] * dt, from[1] + way[1] * dt];
-    tr.run += v * dt;
-    var last = tr.points[0] || from, gone = Math.hypot(tr.at[0] - last[0], tr.at[1] - last[1]);
-    if (!tr.points.length) tr.points.unshift([from[0], from[1], v, t - dt, tr.run - v * dt]);
-    if (gone >= POINT_M) {
-      // the clock may run many metres between two pictures: a point for every few of them
-      var n = Math.floor(gone / POINT_M);
-      for (var i = 1; i <= n; i++) {
-        var f = (i * POINT_M) / gone;
-        tr.points.unshift([last[0] + (tr.at[0] - last[0]) * f, last[1] + (tr.at[1] - last[1]) * f, v, t - (1 - f) * Math.min(dt, gone / v), tr.run - (1 - f) * gone]);
+  function roadOf(snap, t, way) {
+    var v = Math.hypot(way[0], way[1]), wake = snap.wake || null, points = [], i;
+    // since the snapshot: she goes on by the way she has in it
+    var on = typeof snap.tick === "number" ? t - snap.tick : 0, at = [way[0] * on, way[1] * on], run = v * on;
+    var was = [{ at: [0, 0], v: v, age: 0 }].concat(((wake && wake.road) || []).map(function (p) {
+      return { at: [p[1], p[2]], v: p[3], age: p[0] };
+    }));
+    if (on < 0) {
+      // or before it (the page's clock runs a little behind): where she was then, on her road
+      for (i = 1; i < was.length && was[i].age <= -on; i++);
+      if (i < was.length) {
+        var a = was[i - 1], b = was[i], f = (-on - a.age) / Math.max(b.age - a.age, 1e-6);
+        at = [a.at[0] + (b.at[0] - a.at[0]) * f, a.at[1] + (b.at[1] - a.at[1]) * f];
+        run = -Math.hypot(at[0] - a.at[0], at[1] - a.at[1]);
+        for (var k = 1; k < i; k++) run -= Math.hypot(was[k].at[0] - was[k - 1].at[0], was[k].at[1] - was[k - 1].at[1]);
+        was = was.slice(i);
+      } else was = [];
+    }
+    var gone = 0, last = [0, 0];
+    was.forEach(function (p) {
+      var q = { at: [p.at[0] - at[0], p.at[1] - at[1]], v: p.v, age: p.age + on }, d = Math.hypot(q.at[0] - last[0], q.at[1] - last[1]);
+      if (d < 0.5) return;
+      points.push(q);
+      gone += d;
+      last = q.at;
+    });
+    // and past what is known, straight on, by the last leg of it or by the way she has
+    if (v >= LEAST_MS && gone < SURE_M) {
+      var n = points.length, from = n ? points[n - 1] : { at: [0, 0], v: v, age: 0 }, prev = n > 1 ? points[n - 2].at : [0, 0];
+      var leg = n ? [from.at[0] - prev[0], from.at[1] - prev[1]] : [-way[0], -way[1]], l = Math.hypot(leg[0], leg[1]), u = Math.max(from.v, LEAST_MS);
+      for (var s = 0, more = SURE_M - gone; s < more; ) {
+        s = Math.min(s + POINT_M, more);
+        points.push({ at: [from.at[0] + (leg[0] / l) * s, from.at[1] + (leg[1] / l) * s], v: from.v, age: from.age + s / u });
       }
     }
-    for (var k = 0, s = 0, p = tr.at; k < tr.points.length; k++) {
-      s += Math.hypot(tr.points[k][0] - p[0], tr.points[k][1] - p[1]);
-      p = tr.points[k];
-      if (s > ROAD_M) {
-        tr.points.length = k + 1;
-        break;
-      }
-    }
-    return tr;
+    return { at: [((wake && wake.at) || [0, 0])[0] + at[0], ((wake && wake.at) || [0, 0])[1] + at[1]], run: ((wake && wake.run) || 0) + run, points: points };
   }
 
-  function road(tr, heading, way, ahead) {
+  function road(come, heading, way, ahead) {
     var c = Math.cos(heading), s = Math.sin(heading), v = Math.hypot(way[0], way[1]), out = [];
     // told from the last whole RUN_M of them, over which the card's patterns come round
-    var base = Math.floor(tr.run / RUN_M) * RUN_M;
-    function put(p, astern, speed, age, run) {
-      var n = p[0] - tr.at[0], e = p[1] - tr.at[1];
-      out.push([n * c + e * s, -n * s + e * c, astern, speed, age, run - base]);
+    var base = Math.floor(come.run / RUN_M) * RUN_M;
+    function put(p, astern, speed, age) {
+      out.push([p[0] * c + p[1] * s, -p[0] * s + p[1] * c, astern, speed, age, come.run - astern - base]);
     }
     var on = v > 1e-6 ? [way[0] / v, way[1] / v] : [c, s];
-    put([tr.at[0] + on[0] * ahead, tr.at[1] + on[1] * ahead], -ahead, v, v > 1e-6 ? -ahead / v : 0, tr.run + ahead);
-    put(tr.at, 0, v, 0, tr.run);
-    var astern = 0, last = tr.at;
-    tr.points.forEach(function (p) {
-      var d = Math.hypot(p[0] - last[0], p[1] - last[1]);
-      if (d < 0.5) return;
-      astern += d;
-      put(p, astern, p[2], tr.t - p[3], p[4]);
-      last = p;
+    put([on[0] * ahead, on[1] * ahead], -ahead, v, v > 1e-6 ? -ahead / v : 0);
+    put([0, 0], 0, v, 0);
+    var astern = 0, last = [0, 0];
+    come.points.forEach(function (p) {
+      astern += Math.hypot(p.at[0] - last[0], p.at[1] - last[1]);
+      put(p.at, astern, p.v, p.age);
+      last = p.at;
     });
     return out;
   }
@@ -181,24 +176,27 @@
   // (judgement)
   var WET_M = 0.22, WET_BY_SEA = 0.55, WET_MOST_M = 2.4;
 
-  /** What `ShipGL` draws of the water about her at `t`: {key, road, line, heading, at (metres north
-   *  and east of where the page began to look, so that the foam lies still in the water as she goes
-   *  by), v, bow, wave, lean (to starboard more than nought), wet}. `sea`: `ShipGL.seawayAt`'s. */
-  function about(tr, graph, snap, t, sea) {
+  /** What `ShipGL` draws of the water about her at `t`: {key, road, end (the metres astern at which
+   *  the road is drawn no more), line, heading, at (metres north and east since the game began to
+   *  keep her road, so that the foam lies still in the water as she goes by), v, bow, wave, lean (to
+   *  starboard more than nought), wet}. `sea`: `ShipGL.seawayAt`'s. */
+  function about(graph, snap, t, sea) {
     var way = wayOf(snap), heading = snap.ship.heading, v = Math.hypot(way[0], way[1]), line = lineOf(graph.hull);
-    follow(tr, t, way);
+    var served = (snap.wake || {}).road || [], come = roadOf(snap, t, way), laid = road(come, heading, way, line.fore + 12);
     var across = -way[0] * Math.sin(heading) + way[1] * Math.cos(heading);
     var lean = LEAN_BY_HEEL * Math.sin(snap.ship.heel || 0) + (v > LEAST_MS ? (LEAN_BY_LEEWAY * across) / v : 0);
     lean = Math.max(-LEAN_MOST, Math.min(LEAN_MOST, lean));
     var roll = ((((snap.seaway || {}).motion || {}).roll_deg || 0) * Math.PI) / 180;
     var heel = snap.ship.heel || 0, bow = bowWave(v), wave = waveM(v);
     return {
-      key: [tr.id, Math.round(t * 5), heading.toFixed(3), v.toFixed(2), lean.toFixed(2), heel.toFixed(2)].join("|"),
-      road: road(tr, heading, way, line.fore + 12),
+      // what its maps are kept by: the clock to a fifth of a second, the road served, and she
+      key: [snap.tick, Math.round(t * 5), (snap.wake || {}).run, served.length, served[served.length - 1], line.half.toFixed(2), heading.toFixed(3), v.toFixed(2), lean.toFixed(2), heel.toFixed(2)].join("|"),
+      road: laid,
+      end: Math.min(laid[laid.length - 1][2], ROAD_M),
       line: line,
       breadths: breadthsAt(graph.hull, line, heel, bow, wave, lean),
       heading: heading,
-      at: tr.at,
+      at: come.at,
       v: v,
       bow: bow,
       share: BOW_SHARE / (2 * G_MS2),
@@ -209,5 +207,5 @@
     };
   }
 
-  return { about: about, wayOf: wayOf, track: track, follow: follow, road: road, lineOf: lineOf, breadthsAt: breadthsAt, bowWave: bowWave, waveM: waveM, constants: { ROAD_M: ROAD_M, POINT_M: POINT_M, LEAP_S: LEAP_S, BREADTHS: BREADTHS, LEAST_MS: LEAST_MS } };
+  return { about: about, wayOf: wayOf, roadOf: roadOf, road: road, lineOf: lineOf, breadthsAt: breadthsAt, bowWave: bowWave, waveM: waveM, constants: { ROAD_M: ROAD_M, POINT_M: POINT_M, SURE_M: SURE_M, RUN_M: RUN_M, BREADTHS: BREADTHS, LEAST_MS: LEAST_MS } };
 });
