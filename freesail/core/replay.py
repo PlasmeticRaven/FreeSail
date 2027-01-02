@@ -1971,6 +1971,8 @@ def _carried_on(old: Any, now: Any) -> Any:
     """The profile `old` with what `now` only draws farther: each deck that is the same line carried
     on beyond its ends, and the places of her quarter galleries, which the lights her file gives
     them stand in (the 74's and the 64's, package 135)."""
+    from freesail.ship.schema import with_galleries_of
+
     decks = dict(now.decks_m or ())
     lines = tuple(
         (
@@ -1979,11 +1981,7 @@ def _carried_on(old: Any, now: Any) -> Any:
         )
         for word, line in old.decks_m or ()
     )
-    stern, filed = (getattr(p.form, "stern", None) for p in (old, now))
-    if stern is None or filed is None or len(stern.galleries_m) != len(filed.galleries_m):
-        return replace(old, decks_m=lines)
-    form = replace(old.form, stern=replace(stern, galleries_m=filed.galleries_m))
-    return replace(old, decks_m=lines, form=form)
+    return replace(old, decks_m=lines, form=with_galleries_of(old.form, now.form))
 
 
 def _decks(profile: Any) -> set[str]:

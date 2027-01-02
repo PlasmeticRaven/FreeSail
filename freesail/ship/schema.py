@@ -154,7 +154,7 @@ before. No file carries it, and nothing acts on it for a lateen until the engine
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from typing import Any
 
 # the profile's readers (package 75): pure, and importing this module only for its types
@@ -578,6 +578,18 @@ class HullForm:
     fullness: tuple[float, float] | None = None
     stern: HullStern | None = None
     head: str | None = None
+
+
+def with_galleries_of(form: HullForm | None, filed: HullForm | None) -> HullForm | None:
+    """`form`, a ship's as she was saved, with her quarter galleries where her file has them now
+    (`filed`), which the lights it gives them stand in: with the 64's lower one as it was, her new
+    lights turned it inside out (package 135). As it is where either has no stern, or the file has
+    another number of tiers."""
+    if form is None or filed is None or form.stern is None or filed.stern is None:
+        return form
+    if len(form.stern.galleries_m) != len(filed.stern.galleries_m):
+        return form
+    return replace(form, stern=replace(form.stern, galleries_m=filed.stern.galleries_m))
 
 
 @dataclass(frozen=True)
