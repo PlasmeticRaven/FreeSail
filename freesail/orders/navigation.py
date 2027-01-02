@@ -2245,10 +2245,12 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     (`_water_by_the_chart`). None where she has the water to claw off, or no course is better, and
     then she claws off.
 
-    A course the helm alone lays is looked at from where she is; any other from where a wear will
-    have left her, two cables on by the wind till the hands come to it and two to leeward (OLD: all
-    of them from there; the wind at NNW in Carrick Road, the one given her for Plymouth, which the
-    helm laid, led on to the mud): the nearest clear, and else the one with the most water."""
+    A course the helm alone takes her to, laid on her tack or gybed for with no square sail set, is
+    looked at from where she is; any other from where a wear will have left her, two cables on by
+    the wind till the hands come to it and two to leeward (OLD: all of them from there; the wind at
+    NNW in Carrick Road, the one given her for Plymouth, which the helm laid, led on to the mud, and
+    a brig off the Gull rock with no topsail set yet gybed on to it): the nearest clear, and else
+    the one with the most water."""
     from freesail.evolutions.scripts import close_hauled_true_angle
     from freesail.orders.prompt import world_of
     from freesail.world.geo import destination
@@ -2265,15 +2267,15 @@ def _water_for_her(ship: Any, by_the_wind: float, course: float) -> tuple[str, f
     worn = destination(
         destination(here, units.rad_to_deg(by_the_wind) % 360.0, WEARS_IN_M), lee, WEARS_IN_M
     )
-    sails_from = sails_wind_from(ship, wind_from)
+    sails_from, square = sails_wind_from(ship, wind_from), _square_sail_set(ship)
     least = close_hauled_true_angle(ship) + COURSE_NOT_LAID_MARGIN_POINTS * units.POINT
     best, most = None, ahead
     for k in range(65):  # the course itself, and half a point to either side by turns
         to = units.wrap_2pi(course + (k + 1) // 2 * (0.5 if k % 2 else -0.5) * units.POINT)
         if k and abs(units.wrap_pi(to - wind_from)) < least:
             continue
-        by_the_helm = _crosses(float(ship.dyn.heading), to, wind_from, sails_from) is None
-        found = water(here if by_the_helm else worn, to)
+        over = _crosses(float(ship.dyn.heading), to, wind_from, sails_from)
+        found = water(worn if over == "eye" or (over and square) else here, to)
         if found > most:
             best, most = to, found
         if found == math.inf:
