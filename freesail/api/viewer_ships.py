@@ -51,6 +51,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from freesail.api import queries, sail_keys, viewer_flags, viewer_guns
+from freesail.ship.schema import CHANNEL_KEYS
 
 # Her roll as an eye with a watch has it, to the half second: to the hundredth it gave back the
 # stability her drawing leaves out (T = 2 pi k / sqrt(g GM), her beam being drawn).
@@ -468,6 +469,7 @@ DRAWN: dict[str, Any] = {
     "hull": {
         **dict.fromkeys(("length_waterline_m", "beam_m", "deck_height_m", "stations")),
         "open": dict.fromkeys(("oars",)),
+        "bulkheads_m": None,
         "profile": {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")
@@ -487,6 +489,7 @@ DRAWN: dict[str, Any] = {
             + ("rigged_out",)
         ),
         "top": dict.fromkeys(("height_m", "breadth_m", "length_m")),
+        "channel": dict.fromkeys(CHANNEL_KEYS),
     },
     "sails": dict.fromkeys(
         ("id", "class", "roles", "area_m2", "x_m", "centre_height_m", "reef_bands", "reef_factor")

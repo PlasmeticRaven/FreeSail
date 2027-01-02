@@ -1,6 +1,6 @@
 # Report: carried fault 675, the course that has water is named in the answer
 
-*The chart session, 2 January 2027. Above the join of the three (`Report-JoinOfThree.md`).*
+*The chart session, 2 January 2027. Above the join of the three (`Report-JoinOfThree.md`), and laid again above its successor, which has the trunk's twentieth merge in it.*
 
 **What was wrong.** `shape a course for` says what the line crosses and passes: "the line crosses the Black Rock". It did not say what course is clear of it. In Carrick Road, weighed with the wind at NNW, a captain who shapes for Ushant is steered for the rock. The answer says so and the lookout hails it three times, and he is left to find the way out by himself.
 
@@ -24,12 +24,16 @@ Of the eighteen that struck the Black Rock in the middle column sixteen are save
 
 **What moves:** words alone, in every day that shapes a course near a shore. Three pinned digests, each day sailed whole without it and with it and laid side by side; no line, tick or other word differs:
 
-| Day | Lines | Old | New | The answers that name a course |
+| Day | Lines | The join's successor | With this | The answers that name a course |
 |---|---|---|---|---|
-| the merchant passage | 3,144 | `ba419436dbd60e67` | `8104f30d36ebf276` | seven, off Bertheaume |
-| the same under the scripted captain, truth 78 | as it was | `a6408223f31c1a4e` | `3308aca030de95b6` | the same seven |
-| the schooner on an intent alone | 2,173 | `f1ca00b232ceaffc` | `b29513b9b2bcd873` | one, coming to the same road |
+| the merchant passage | 3,147 | `2bf763f0d7385661` | `eba8f4244b93eaff` | seven, off Bertheaume |
+| the same under the scripted captain, truth 78 | as it was | `c590c31c861dfa68` | `f2c51f7739c8db6e` | the same |
+| the schooner on an intent alone | 2,175 | `363ab89ac555f600` | `dc32e9d887fb2e21` | one, coming to the same road |
+
+(Above the join as first named, 8d12749ec: `ba419436dbd60e67` to `8104f30d36ebf276`, `a6408223f31c1a4e` to `3308aca030de95b6`, `f1ca00b232ceaffc` to `b29513b9b2bcd873`.)
 
 The captain's trials, the naval cruise and the others of the known truths that were sailed did not move.
 
-**What ran,** on a frozen copy of this tree: the twelve files that shape courses (via, the reckoning, the longitude, the captains, the orders, the ships, the course tests, the grammar's book), the fast tests, 1,010 passed; the captain's trials whole, the cruise, the merchant passage and the intent with their truths, 23, the three above laid; the fifteen guards. **Not run:** the slow tier whole, and the trials of 144 on it: a rules' captain's answers have the new words, and their rows pin counts and figures and no words.
+**With the join's successor beneath it,** a course she gybes for by the helm is looked at from where she is (the officer's reader's must), here as there. The three days were sailed again, and the officer's reader's 27 games off the Gull rock, the same as without this.
+
+**What ran,** on a frozen copy of 980be822f, above the join as first named: the twelve files that shape courses (via, the reckoning, the longitude, the captains, the orders, the ships, the course tests, the grammar's book), the fast tests, 1,010 passed; the captain's trials whole, the cruise, the merchant passage and the intent with their truths, 23, the three above laid; the fifteen guards. **Not run:** the slow tier whole, and the trials of 144 on it: a rules' captain's answers have the new words, and their rows pin counts and figures and no words.

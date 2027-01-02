@@ -3109,7 +3109,7 @@ def _grammar_topic() -> Topic:
     for name, spec in vocab.verbs.items():
         if spec.level == "driver" or spec.object == "standing" or name in generated:
             continue  # the standing dialect's sentences are below, with their grammar
-        syn = f" (also: {', '.join(spec.synonyms)})" if spec.synonyms else ""
+        syn = spec.other_forms()
         order.append(f"  {name}{syn}")
     order.append(
         "Belaying work: 'belay' said of a line is the line verb; said bare it "
@@ -3707,7 +3707,7 @@ def standing_dialect_lines(vocab: Any = None) -> list[str]:
     for name, spec in vocab.verbs.items():
         if spec.object != "standing" or name == "standing order":
             continue
-        syn = f" (also: {', '.join(spec.synonyms)})" if spec.synonyms else ""
+        syn = spec.other_forms()
         takes = "" if name in ("standing orders", "belay all standing orders") else ' "<name>"'
         book.append(f"  {name}{takes}{syn}")
     out += [

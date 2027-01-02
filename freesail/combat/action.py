@@ -617,6 +617,20 @@ def _hold_small_arms(ship: Any) -> bool:
     return bool(firing)
 
 
+def give_up_the_mark(ship: Any, battery: Battery) -> tuple[bool, bool]:
+    """Nobody is the guns' mark any more, and the fire laid on her is held, the marines' and the
+    small arms' with the guns'; (whether the guns were firing, or had a word waiting; whether the
+    others were). For a mark that has changed hands, and by the order `disengage`."""
+    guns = not (battery.mode is FireMode.HOLD and battery.word is None)
+    battery.target = None
+    battery.target_words = ""
+    battery.target_relative_rad = None
+    if guns:
+        battery.mode = FireMode.HOLD
+        battery.word = None
+    return guns, _hold_small_arms(ship)
+
+
 def _watch_changed_hands(world: Any, battery: Battery) -> None:
     """The battery's mark has changed hands since she was laid on (the module's head;
     `relations.changed_hands` tells her World): asked of her as she now is by the one answer
@@ -626,7 +640,6 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     standing "open fire" reading her range), the fire laid on her is held (the guns, and the marines
     and the small arms, who fire at the battery's mark), and the deck is told once; still a mark to
     her by the one answer, she stays the mark and the fire goes on."""
-    from freesail.combat.small_arms import Musketry
     from freesail.world import prizes as P
 
     extra = world.ship.extra
@@ -637,20 +650,8 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     judge = getattr(world, "captain", None)
     if R.still(world, _own_id(world), target, R.MARK, judge=judge):
         return
-    m = extra.get("musketry")
-    m = m if isinstance(m, Musketry) else None
-    guns = not (battery.mode is FireMode.HOLD and battery.word is None)
-    arms = m is not None and (m.mode != "hold" or (m.served and m.small_arms_mode != "hold"))
     # she is no mark: given up as the battery's mark, firing or not, so that nothing reads her
-    battery.target = None
-    battery.target_words = ""
-    battery.target_relative_rad = None
-    if guns:
-        battery.mode = FireMode.HOLD
-        battery.word = None
-    if arms:
-        m.mode = "hold"
-        m.small_arms_mode = "hold"
+    guns, arms = give_up_the_mark(world.ship, battery)
     v = R.ship_of(world, target)
     rec = P.record_of(v) if v is not None else None
     back = (rec or {}).get("retaken") or (rec or {}).get("restored")

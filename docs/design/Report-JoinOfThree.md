@@ -1,6 +1,6 @@
 # Report: the join of the three, the captain's last course, the captain coming in, and the sailing of a cast
 
-*The chart session, 2 January 2027, by the lead's order. One line above the trunk at aa2c68df7 (the sixteenth merge, with a ship's own sweeps) that holds, each merged by its hash and whole:*
+*The chart session, 2 January 2027, by the lead's order. One line above the trunk at 62f65e247 (the twentieth merge; first named above aa2c68df7, the sixteenth) that holds, each merged by its hash and whole:*
 
 | Hash | Whose | Carried faults | Its own report |
 |---|---|---|---|
@@ -8,7 +8,9 @@
 | e917538f5 | package 134 | 500, 567, 569, 599, 602, 614, 629 | `Report-CarriedFaults500-567-599-602.md` and the four it names |
 | 5effe8227 | the ships session | 613, 617, 618 | `docs/dev/TuningNotes.md`, three sections |
 
-Nothing of carried fault 663 or of standard case 7's bundle is in it. It was made above 44a10808d and has taken the trunk in twice since, with no change of its own but where the sweeps meet it (below). The physics and the trim are as those lines have them. **Why together:** the ships session sailed the long passage's last day 24 times on each tree from places a few metres apart. Lost: 6 on the older trunk, 20 with the sailing fixes alone, none with package 134's alone, none with the two. A ship that sails
+**Its successor, the same day:** 8d12749ec was named first. This is that, with the officer's reader's one must mended ("A gybe is the helm's too", below) and the trunk taken in at its twentieth merge (package 154's sight across land, the frigate's rigging, the tow, a boat's landing at the quay). The readers' delta is that one condition in `_water_for_her`, its test, and the pinned days that both the trunk and the join had moved ("Laid again above the twentieth merge", below).
+
+Nothing of carried fault 663 or of standard case 7's bundle is in it. It was made above 44a10808d and has taken the trunk in three times since, with no change of its own but where the sweeps meet it (below). The physics and the trim are as those lines have them. **Why together:** the ships session sailed the long passage's last day 24 times on each tree from places a few metres apart. Lost: 6 on the older trunk, 20 with the sailing fixes alone, none with package 134's alone, none with the two. A ship that sails
 better stands on to the rock sooner, where the captain does not see to it.
 
 ## The one place of the code where they meet
@@ -27,7 +29,7 @@ Package 134's builder proposed the same from reading, but that a ship like to mi
 **The course with water is looked at anew (650's own weakness, found here).** With 613 a ship pays off and gathers way sooner. In Carrick Road, 14 June, ten in the morning, the wind NE, a frigate given SSE "with 2 miles of water" ran on for three minutes while her hands were at the anchor, and the ebb set her across the Black Rock. Two things are changed in `_water_for_her`:
 
 - a course is looked at **along the way she makes good with the tide her master allows,** at three knots and at six;
-- one that the helm alone lays is looked at **from where she is,** and only one she must be worn for from where a wear will have left her.
+- one that the helm alone takes her to is looked at **from where she is,** and only one she must be worn for from where a wear will have left her. (As first named, 8d12749ec, this was so of a course on the tack she is on and not of one she gybes for: below.)
 
 **The owner's road out, counted:** the frigate in Carrick Road and in Plymouth Sound, 14 June at ten, twelve knots, six winds from NW round to ENE, `get under way` and the starboard tack by name, and three, four and five and a half minutes after aweigh `shape a course` for Ushant or for Plymouth; fifty minutes more. 108 games.
 
@@ -42,6 +44,12 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 **What is left of it is carried fault 675, and is taken first above this join,** by the lead's ruling: she has mostly paid off so soon that the helm lays the course shaped, and she is steered for it as ordered. The eight are all of that shape. She is not steered so in silence: the answer to the order says "the line crosses the Black Rock and the Manacles", or "passes the Black Rock within a cable", and the lookout hails the rock at eight cables, at five and at two, the first fourteen minutes before she strikes. These games give no order after the course, so they count a captain who hears none of it. That the master warns of such a line and does not turn her from it was the design of milestone 5 (`docs/dev/M5-WorkPackages.md`, the captain's chart in his hands), and 675 has to settle with it.
 
 **The officer's reader's shores,** a ship by the wind near a lee shore and one course shaped, by lot: 33 games of 240 come to this judgement. Ashore within the hour: 13 on 571 and 650 alone, 14 on the join, 12 of them the same.
+
+**A gybe is the helm's too (the officer's reader's must on 8d12749ec, 2 January).** A merchant brig off the Gull rock, the wind NW at thirty knots, her topsails ordered and none set yet, asks for Falmouth. By the wind she would be on the shoal in half a mile, and she was given S by W "with 2 miles of water for her", gybed for it by the helm, and was on the rock in 241 seconds; the trunk kept her by the wind and she struck at 2,731. With no square sail set she does not wear, and goes from where she is, but the water was looked for from four cables away. Now it is looked for from where she is. She is given SE, and is afloat an hour on. The reader's 27 games there (nine rigs and sails, three times of asking): of the 13 given a course so, 13 ashore in 241 to 421 seconds as named, **one now** (a tartane already close in, at 301 s; 361 as named). `test_no_room_to_wear.py` sails the brig and a cutter.
+
+*The search for the like:* `_water_for_her` is the only place in the game that looks for water from anywhere but where she is; what follows a course shaped (carried fault 675) asks by it, and is mended with it. The one other way round in it that is not a wear is a tack, put about by the head from nearly where she is, and looked at from the wear's place too. Looked at from her own place and from two cables on, the lesser taken, it changed none of the 129 games tried (the Gull rock's, 33 fore-and-afters', 69 of the tide), and it is left.
+
+*What else the mend moves:* nothing found. The reader's own lots, 33 games of fore-and-afters, 69 at all hours of the tide and 31 of three hours with a rules' captain, are the same game for game with it and without, 45 ashore of the 133, but one, a merchant brig's, who goes another way and is afloat on both.
 
 ## Where the sweeps meet it
 
@@ -93,9 +101,30 @@ Each was sailed on this line above the trunk 587809b65, and the whole of them ag
 
 **Known, and not pinned: Bona at seed 7.** She lets go in five fathoms and an eighth there, twice what she draws, and never touches; the truth holds seven. It is that seed's track and no trend: with no hands called the trunk lets go in 11½, 10, 10½, 10½ and 13 fathoms at seeds 1, 2, 3, 6 and 7, and this line in 10, 14, 10 and 11 at 1 to 4. Her book orders the anchor by her distance from the mark, and not by the water she is coming into.
 
+### Where package 154 meets it
+
+**A chase shut in behind the land, and a rock ahead.** Package 154 keeps a chase that the land hides: her captain stands on and looks for her to open, and an order to give chase meanwhile is refused. 567 (package 134) has him steer clear of a rock cried close ahead and then take his business up again. Together they lost the chase: off the Lizard, `test_close_ahead.py`'s frigate steered off the Stags with the brig hidden, gave chase at once, was refused, and never gave it again till her book's next turn, half an hour on, though the brig had opened meanwhile. Two lines in `Captain._bound_to` and `_stands_off`: a chase behind the land is where she would be by 154's own reckoning, and he goes on standing off till she opens or is lost. Now he gives chase in the minute that she opens. Neither tree puts the frigate ashore. The scene itself has moved: seeing the brig's topsails over the land, he chases her eighteen minutes sooner and along the shore, and steers off at the cry "close ahead", three cables from the Stags, where the first cry, at seven, found his course going clear of them. The test says so.
+
+### Laid again above the twentieth merge
+
+Package 154 and this join each moved these days, the one in the lookout's lines of sails behind the land, the other in how she sails. Each was sailed whole on the two together:
+
+| Day | The trunk | The join as first named | The two |
+|---|---|---|---|
+| the merchant passage: lines; digest | 3,146; `2657ed1c316e7c06` | 3,144; `ba419436dbd60e67` | 3,147; `2bf763f0d7385661` |
+| the same under the scripted captain, truth 78: digest | `c1b2f9ec4f967a4f` | `a6408223f31c1a4e` | `c590c31c861dfa68` |
+| the schooner on an intent alone | 2,107; `fb03b7c19be06a8b` | 2,173; `f1ca00b232ceaffc` | 2,175; `363ab89ac555f600` |
+| the naval cruise | 2,193; `aede08d46609ed01` | 2,237; `22957759f8085c6b` | 2,240; `7fa105db5463315b` |
+| the brig spoken; out of sight | 108,093 s; 112,020 | 107,784; 118,320 | 107,815; 118,260 |
+| the cruise's end | 48.6114 N 5.6797 W | 48.7027 N 5.6386 W | 48.7022 N 5.6390 W |
+
+Laid line by line beside the join's: **in the merchant's and the schooner's days nothing differs but the lookout's lines** of cutters that pass behind the land ("is shut in behind the land" for "is out of sight", or their topsails seen over it), and one report of such a cutter to the captain. In the cruise it is the same to 104,400 s. There a sail first called four leagues off is called three, the lookout's judgement of distance being drawn anew after one sighting fewer, and the chase is led by a degree the other way: the brig is spoken half a minute later. Package 154 by itself moved the trunk's cruise so, at the same place.
+
 ## What ran, and what did not
 
-On this tree, above aa2c68df7:
+**On the successor:** the fifteen guards, lint and format; `test_no_room_to_wear.py`, `test_queued_wear.py`, `test_sight.py` and `test_close_ahead.py`, 160 passed (the chase's scene after its mend); the merchant passage, the schooner's day and the cruise whole, laid line by line beside the join's, and truth 78; the officer's reader's games with the must mended and without (above), on the join before this merge. The captain's trials, the trials of 144, the road out's 108 games and GitHub's whole run go on it as it is named, and are told by message. **Not run:** Windows' slow tier, the long days, the ships session's 24 starts and package 134's 102, which were sailed on 8d12749ec (none of the 24 lost or aground; 6 of the 102 aground, as on package 134's line alone).
+
+On 8d12749ec, above aa2c68df7:
 
 | Tests | Where | Result |
 |---|---|---|
@@ -109,6 +138,6 @@ On this tree, above aa2c68df7:
 
 On the join before the sweeps were beneath it: the road out of Falmouth and Plymouth, 108 games on each of four trees; the long passage at salts 1 and 2; Bona at five seeds on the trunk and five on the join; the pilot given a frigate off Bertheaume at 29 moments of one flood (carried fault 683), 28 at the berth and one aground on the trunk, 29 at the berth on the join.
 
-**The two that failed are one page's, and I do not know why.** `test_page_present.py::test_a_page_slow_to_draw_keeps_to_the_present`, its two WebGL cases: a picture was of a moment 380 ms old where 350 is the bound, and 1,413 where 600 is. They failed on GitHub in runs 352, 353, 355 and 357, all on this session's branches, the first two before the three lines met; the trunk's four scheduled runs of late December and 1 January passed them. Here they pass on the trunk and on this tree alike, twice each, and with five busy processes beside them three times on the trunk and twice on this tree. The join changes no file of `client/` nor of `freesail/api/`, and the game's pace is the trunk's (757 and 482 ticks a second in the merchant passage and the cruise, 705 and 494 on the trunk). The same file on the trunk as it stands, on GitHub, would say whose it is.
+**The two that failed are one page's, and they fail on GitHub's Linux machines without this join.** `test_page_present.py::test_a_page_slow_to_draw_keeps_to_the_present`, its two WebGL cases: a picture was of a moment 380 ms old where 350 is the bound, and 1,413 where 600 is. Every whole run on Linux that carried the file and kept its records failed it, runs 349, 352, 353, 355 and 357, the first of them on carried fault 571 alone. The trunk has not been asked: its scheduled whole runs are on Windows, where the two pass, and its checks' machines have no browser and skip the file. Here they pass on the trunk and on this tree alike, twice each, and with five busy processes beside them three times on the trunk and twice on this tree. The join changes no file of `client/` nor of `freesail/api/`, and the game's pace is the trunk's (757 and 482 ticks a second in the merchant passage and the cruise, 705 and 494 on the trunk).
 
 **Not run here:** the slow tier on Windows, which has not seen the long passage's row nor the tideway's; the 27 long days; the ships session's 24 starts off Lisbon and package 134's 102 on this tree. The last three are others' to sail.

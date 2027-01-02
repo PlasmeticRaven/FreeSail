@@ -4333,8 +4333,10 @@ GATE_5C_CRUISE_LETTER_READ_TICK = 91085  # the letter read a minute after (613; 
 # under no colours and lost astern at 15:23; twelve wears in the two days.
 GATE_5C_CRUISE_STRANGER_SIGHTED_TICK = 103560  # the Palinure on the bow (package 57; 103500)
 GATE_5C_CRUISE_CHASE_TICK = 103561  # the chase given at the sighting (package 57; 103501)
-GATE_5C_CRUISE_SPOKEN_TICK = 107784  # within hail under no colours (613; 108093 at 147)
-GATE_5C_CRUISE_CHASE_LOST_TICK = 118320  # the brig out of sight astern (571; 118680 at 618)
+# (with package 154 joined: the sail first called four leagues off is called three, and the chase
+# led a degree the other way, 154's own move: 107784 -> 107815, 118320 -> 118260)
+GATE_5C_CRUISE_SPOKEN_TICK = 107815  # within hail under no colours (613; 108093 at 147)
+GATE_5C_CRUISE_CHASE_LOST_TICK = 118260  # the brig out of sight astern (571; 118680 at 618)
 GATE_5C_CRUISE_NOON_TICKS = [21600, 108240]
 GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the chase
 # Package 37k (2026-10-09): every tick and the true track held; two lines more, "Her sails
@@ -4364,10 +4366,14 @@ GATE_5C_CRUISE_LINES = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: 2194 (the chart's 2190, step 9's 2278): the chart's day line for line, with the colours
     # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
+    # package 154 (the land between two ships): 2193, the sail of 14400 no longer raised through
+    # the Citadel; GATE_5C_CRUISE_DIGEST's
     # carried fault 613: 2303, the two days parted at 6529, as she pays off (above)
     # carried fault 618: 2303 before, the two days parted at 115995 (above)
     # carried fault 571 with it: 2269 before, parted at 115751 (above)
-    2237
+    # the two joined: 2240, package 154's lines of the lookout in that day, and the chase from
+    # 104400 led by a degree less, as 154's own
+    2240
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4418,10 +4424,19 @@ GATE_5C_CRUISE_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the wait at 115208 in the ships' words; every other line and
     # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
+    # package 154 (the land between two ships; docs/design/Report-Package154.md, step 2): Plymouth's
+    # two cutters and another sail behind Penlee Point and the Citadel, and with one sighting fewer
+    # the lookout's later judgements of distance drawn anew ("four leagues" for "three" and the
+    # other way), and the course of the one chase led by them; no sail of the later day raised or
+    # lost at another tick: was d6bf34f5296b8d4d
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 4e32ea2a6dd12133
     # carried faults 613 and 618 (GATE_5C_CRUISE_PILOT_LEFT_TICK's): was d6bf34f5296b8d4d, and
     # dade143655fbc1ed between the two
     # carried fault 571 with them (the same place): was fec40df3764cc96b
-    "22957759f8085c6b"
+    # the two joined (GATE_5C_CRUISE_LINES's): was aede08d46609ed01 with 154 alone, 22957759f8085c6b
+    # with these three alone
+    "7fa105db5463315b"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4606,10 +4621,13 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
 # refused at once now, and a refusal just said is not said again. Every other line, every tick and
 # her end the same to the bit (TuningNotes, "The casts let be for the anchor")
+# package 154 (the land between two ships): 3146, the lookout's lines of four pilot cutters that
+# pass behind Pendennis, Petit Minou and Brest; no line but the lookout's is another
 # carried fault 571: 3144, with one line in, at 114603: the wind has come across her stern and her
 # head sheets are held to windward, which the deck said of lugs and yards alone; every other line,
 # every tick and her end the same
-GATE_5C_MERCHANT_LINES = 3144
+# the two joined: 3147, package 154's lines of the lookout and 571's one, no other line another
+GATE_5C_MERCHANT_LINES = 3147
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4687,10 +4705,14 @@ GATE_5C_MERCHANT_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
+    # package 154, GATE_5C_MERCHANT_LINES's: the lookout's lines alone: was 3e3f59d4ea4004b0
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was f8070a43cdaad05a
     # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 3e3f59d4ea4004b0
+    # the two joined: was 2657ed1c316e7c06 with 154 alone, ba419436dbd60e67 with 571 alone
     # carried fault 675: the course that has water named in seven of the answers off Bertheaume,
-    # words alone, every other line the same: was ba419436dbd60e67
-    "8104f30d36ebf276"
+    # words alone, every other line the same: was 2bf763f0d7385661
+    "eba8f4244b93eaff"
 )
 
 
@@ -5199,7 +5221,11 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
+# package 154 (the land between two ships): 2129, from a run on the owner's Windows machine,
+# 1 January 2027, Python 3.11.9, on 6141f4be1, one process with `-o addopts=`; the count of lines
+# was all that parted there
+# 2125 at package 147, step 4 (2,130 at package 136, 2,127 before)
+GATE_6A_INTENT_LINES_WINDOWS = 2129
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -5245,10 +5271,13 @@ GATE_6A_INTENT_SOLD_TICK = 129420
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
+# package 154 (the land between two ships): 2107, the lookout's lines of three pilot cutters behind
+# Pendennis, Point Bertheaume and Petit Minou, and Mr Ray's report of one (112680)
 # carried fault 569: 2162 (2104 before), another day from 18240, as her states' note above
 # carried fault 500: 2190, another end from 111240, as the same note
 # carried fault 567: 2173, another day from 17820, as the same note
-GATE_6A_INTENT_LINES = 2173
+# the two joined: 2175, that day with package 154's lines of the lookout, and no other line another
+GATE_6A_INTENT_LINES = 2175
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5309,13 +5338,17 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
+    # package 154, GATE_6A_INTENT_LINES's; every other line the same: was a49527a213ef77e4
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was a6ef22c0aea79c85
     # carried fault 569: the glass of an order that is the same on a new leg runs on: was
     # a49527a213ef77e4
     # carried fault 500: was 76ff503d78afcd41
     # carried fault 567 (one hash with 500, 599, 602, 614 and 629): was 44e5f4da31a9c14b
+    # the two joined: was fb03b7c19be06a8b with 154 alone, f1ca00b232ceaffc with 567's line alone
     # carried fault 675: the same in one answer, coming to the road of Bertheaume, words alone:
-    # was f1ca00b232ceaffc
-    "b29513b9b2bcd873"
+    # was 363ab89ac555f600
+    "dc32e9d887fb2e21"
 )
 
 
@@ -5338,9 +5371,10 @@ TRUTH_77_ENDS = {
     # carried fault 613, the cruise: was (48.611408, -5.679675), (0.000104, 1.570039); 618, was
     # (48.692537, -5.578758), (6.238624, 1.281837)
     # carried fault 571 with them (GATE_5C_CRUISE_PILOT_LEFT_TICK's): was (48.696663, -5.598416),
-    # (6.238667, 1.281486)
+    # (6.238667, 1.281486); with package 154 joined (GATE_5C_CRUISE_LINES's): was (48.702734,
+    # -5.638647), (0.000572, 1.569610)
     "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.327275, -4.494187), (5.832736, -0.088575)),
-    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.702734, -5.638647), (0.000572, 1.569610)),
+    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.702166, -5.638975), (0.000574, 1.569638)),
 }
 
 
@@ -5646,9 +5680,15 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
+    # package 154 (the land between two ships): the merchant passage's lines of the lookout, as
+    # GATE_5C_MERCHANT_LINES's: was 0a2ae20df1292f30
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 24256865ab2abd9a
     # carried fault 571: her head sheets' one line (GATE_5C_MERCHANT_LINES's): was 0a2ae20df1292f30
-    # carried fault 675: the seven answers, as GATE_5C_MERCHANT_DIGEST's: was a6408223f31c1a4e
-    "3308aca030de95b6"
+    # the two joined (the same place): was c1b2f9ec4f967a4f with 154 alone, a6408223f31c1a4e with
+    # 571's line alone
+    # carried fault 675: the seven answers, as GATE_5C_MERCHANT_DIGEST's: was c590c31c861dfa68
+    "f2c51f7739c8db6e"
 )
 
 

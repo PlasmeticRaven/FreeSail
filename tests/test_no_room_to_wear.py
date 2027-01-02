@@ -21,6 +21,7 @@ from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.evolutions import scripts
 from freesail.orders import navigation as N
+from tests.test_ports import world_at
 
 LAND = "the land a mile under her lee"
 BY_THE_STERN = "shape a course for 48 05 n 6 20 w"  # she heads NNW, the wind west: this lies SE
@@ -205,3 +206,29 @@ def test_she_is_not_put_about_by_the_head_on_to_the_land_she_had_no_room_to_wear
         assert not ashore and not tacked
     else:
         assert "put about by the head for it" in told and tacked and ashore, told
+
+
+@pytest.mark.parametrize(
+    ("ship", "sail", "knots"),
+    [("merchant-brig", "set the topsails", 30.0), ("cutter", "set plain sail", 22.0)],
+)
+def test_a_course_she_gybes_for_by_the_helm_has_water_from_where_she_is(ship, sail, knots):
+    """Off the Gull rock, the wind NW, by the wind with no square sail set yet: she would be on the
+    shoal, and is given the nearest course with water. With none set she does not wear: she gybes
+    by the helm from where she is, and the water was looked for from where a wear would have left
+    her. OLD: S by W, "with 2 miles of water for her", and on the rock in 241 seconds."""
+    w = world_at(
+        {"lat_deg": 50.1999, "lon_deg": -4.9029},
+        ship=f"data/ships/{ship}.yaml",
+        heading=23.0,
+        speed=4.0,
+        wind=315.0,
+        wind_kn=knots,
+    )
+    w.submit(sail)
+    w.run(240)
+    told = w.submit("shape a course for Falmouth").text
+    assert "she would be on the shoal in" in told and "of water for her by the chart" in told, told
+    assert not any(sl.is_set and sl.cls == "square" for sl in w.ship.sails.values())
+    w.run(900)
+    assert not [e for e in w.log if e.kind == "ship.aground"], told
