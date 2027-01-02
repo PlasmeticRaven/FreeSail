@@ -2921,8 +2921,8 @@
    *  her hull has them shipped: a boat's at her gunwale by her thwarts, a ship's through small ports
    *  between her guns; [] with none out. */
   function oarPoses(graph, snapshot, t, water, ahead) {
+    if (!Oars || !graph || !Oars.served(snapshot)) return [];
     var hull = graph.hull, profile = drawnProfile(hull);
-    if (!Oars || !Oars.served(snapshot)) return [];
     var kept = (OAR_PLACES && OAR_PLACES.get(hull)) || {};
     if (OAR_PLACES) OAR_PLACES.set(hull, kept);
     return Oars.posesOf({
