@@ -1382,7 +1382,11 @@ def test_getting_under_way_the_after_sail_bent_is_set_after_the_cast(tmp_path, b
     cast = _until(world, "right the helm", 3600)
     line = next(e.text for e in world.log if e.tick == cast and "right the helm" in e.text)
     name = "driver" if bent else "mizzen"
-    assert line.endswith(f"right the helm, brace round the head yards, set the {name}."), line
+    assert line.endswith("right the helm, brace round the head yards."), line
+    # (her after sail was set at the cast till carried fault 613; now when she has way on her)
+    way = _until(world, "She has way on her", 900)
+    line = next(e.text for e in world.log if e.tick == way and "She has way" in e.text)
+    assert line == f"She has way on her; brace up the after yards, set the {name}."
     assert after_sail.is_set
     if bent:
         assert world.ship.sails[COURSE].state is SailState.UNBENT

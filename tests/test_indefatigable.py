@@ -2560,7 +2560,11 @@ def test_the_64s_driver_is_brailed_at_up_helm_and_set_after_the_cast(tmp_path):
     assert world.submit("get under way").kind == "order.accepted"
     cast = _until(world, "right the helm", 3600)
     line = next(e.text for e in world.log if e.tick == cast and "right the helm" in e.text)
-    assert line.endswith("right the helm, brace round the head yards, set the driver."), line
+    assert line.endswith("right the helm, brace round the head yards."), line
+    # (her after sail was set at the cast till carried fault 613; now when she has way on her)
+    way = _until(world, "She has way on her", 900)
+    line = next(e.text for e in world.log if e.tick == way and "She has way" in e.text)
+    assert line == "She has way on her; brace up the after yards, set the driver."
     assert after.is_set and world.ship.sails["mizzen.course"].state is SailState.UNBENT
 
 

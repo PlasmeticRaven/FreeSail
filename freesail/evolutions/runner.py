@@ -193,6 +193,8 @@ HELD_BY_BELAY = "belay"
 # hands", the rest shifting a studding-sail boom): the hands go to working her, and the spar's
 # work is taken up again where it stood when they are free (`_try_resume`).
 SPAR_WORK_BELAYED = frozenset({"clear_wreck", "shift_spar", "jury_mast"})
+# The works that bring a ship round to her other tack by order (`Runner._gone_about`)
+GOING_ABOUT = frozenset({"tack", "wear", "wear_short_round", "boxhaul", "box_off"})
 # A spar's work held for her working is taken up again only when nothing has waited for hands or
 # gone on short for this long (`Runner._spar_work_waits`; JUDGEMENT: five minutes, the lead's list
 # of 2026-11-27, item 4: "twelve belays in one passage is a thrash: resume only when nothing has
@@ -1454,6 +1456,10 @@ class Runner:
             lying_to_hands_off(ship)
         if crew is not None and not self._take_hands(ship, inst, crew):
             return False
+        if inst.evo.id == "brace":
+            from freesail.orders.verbs import to_the_wind_now
+
+            inst.params = to_the_wind_now(ship, inst.params, inst.subject_id)
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
@@ -1979,8 +1985,18 @@ class Runner:
 
     # -- ending -----------------------------------------------------------------------
 
+    def _gone_about(self, inst: Instance) -> None:
+        """She has gone round by order: the braces that waited behind it are for the tack she is on
+        now (`orders.verbs.to_the_wind_now`, carried fault 618), which a ship thrown aback, or
+        falling off with sternway, has not come to by going about."""
+        if inst.evo.id in GOING_ABOUT:
+            for other in self.instances:
+                if other.waiting and other.evo.id == "brace":
+                    other.params = {**other.params, "gone_about": True}
+
     def _complete(self, ship: Ship, inst: Instance) -> None:
         self._remove(ship, inst)
+        self._gone_about(inst)
         key = inst.params.get("log_group")
         if key and isinstance(inst.subject, Spar):
             deg = abs(units.rad_to_deg(inst.subject.brace_angle))
