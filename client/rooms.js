@@ -172,8 +172,8 @@
       stern: function (z) { return C.stern_gallery ? C.stern_gallery[0] : band < 0 ? Math.max(at(line, z), end - SEAT_M - LINING_M) : at(line, z); },
       // where the lining of her side stands: within the side, and aft where the stern closes it; a little
       // deeper on a deck above her upper, whose side the view lays in large pieces at her quarter, up to
-      // 14.3 cm within its own line (the razee's)
-      lined: function (x, z) { return Math.max(side(x, z) - LINING_M - (on === "upper" ? 0 : 0.03), 0); },
+      // 14.3 cm within its own line (the razee's); and a wardroom, by its ports
+      lined: function (x, z) { return Math.max(side(x, z) - LINING_M - (on === "upper" && !mess ? 0 : 0.03), 0); },
       // her quarter galleries' shape (`Galleries`), their ends along her and their widest half breadth
       gallery: Q && { form: Q, x: Q.ends, out: Q.most },
     };
@@ -1047,7 +1047,7 @@
   /** Where a person stands as they come in: abaft the doors, by the table, the windows before them. */
   function start(rooms) {
     // where a gun stands by the cabin's door, before the sideboard between the two of them
-    if (rooms.shape.guns.length && !rooms.shape.mess) return stand(rooms, cm(rooms.shape.wall - 1.5), 0.3);
+    if (!rooms.shape.mess && rooms.shape.guns.some(function (g) { return g[0] < rooms.shape.wall; })) return stand(rooms, cm(rooms.shape.wall - 1.5), 0.3);
     var P = rooms.shape.pantries; // clear of the pantry, by the table's end
     if (P) return stand(rooms, cm(P[0] - 0.65), cm(P[2] + 0.35));
     return stand(rooms, cm(rooms.shape.wall - 0.85), cm(rooms.shape.doors[0] - 0.43));

@@ -172,6 +172,9 @@ POOP_MIDDLE_LINE_FT = [
 # 'BEAMS ... to round up', OCR l. 39678, the 80's and the 74's alike; read (OCR), garbled): the
 # deck at the side so much under its middle line (rule).
 POOP_ROUND_UP_FT = 10.0 / 12.0
+# So much lower at the side, it meets her raked stern that much farther forward: drawn from the
+# middle line's own end its planks came 7 cm out through her stern over her cabin's windows.
+POOP_AFT_AT_SIDE_FT = -10.9
 POOP_GREEN_BREAST_FT = 39.0
 
 # ---------------------------------------------------------------------------
@@ -1270,7 +1273,9 @@ def hull_block():
     mid_keel = keel_top_ft(MIDSHIPS_FT)
     section = [[z_m(h + mid_keel), (hb + PLANK_FT) * FT] for h, hb in SECTION_FT]
     decks = {word: [pt(x, z) for x, z in pts] for word, pts in DECKS_FT.items()}
-    decks["roundhouse"] = [pt(x, z - POOP_ROUND_UP_FT) for x, z in POOP_MIDDLE_LINE_FT]
+    decks["roundhouse"] = [
+        pt(max(x, POOP_AFT_AT_SIDE_FT), z - POOP_ROUND_UP_FT) for x, z in POOP_MIDDLE_LINE_FT
+    ]
     # carried aft as far as they go, on their own slopes, for what is drawn within her (package 135)
     for word, end_ft in DECKS_AFT_FT.items():
         (x0, z0), (x1, z1) = DECKS_FT[word][:2]

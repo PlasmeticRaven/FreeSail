@@ -53,6 +53,8 @@
   // its collar holds it (judgement)
   var TIMBER_M = 3 * INCH, HEART_M = 0.17, COLLAR_M = 0.75;
   var SHORT_CHAIN_M = 0.5;
+  // how far a deadeye's chain may come over a port's corner where her draught has the deadeye's place
+  var ACROSS_M = 0.06;
   var CHANNEL_THICK_M = 0.1, CHANNEL_LEAST_M = 0.55, CLEAR_OF_RAIL_M = 0.12;
 
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -288,7 +290,8 @@
       if (zBack && i >= row.shrouds) return (x - topmastAt(zBack)[0]) / (zBack - row.z_m);
       return (x - axis(zHead)[0]) / (zHead - row.z_m);
     };
-    var xs = deadeyesAt(row, n, (graph.hull.profile.ports_m || {}).upper, (graph.hull.profile.port_size_m || {}).upper || [0.9, 0.8], slope, r, between);
+    var tier = (graph.hull.profile.ports_m || {}).upper || [], tierSize = (graph.hull.profile.port_size_m || {}).upper || [0.9, 0.8];
+    var xs = deadeyesAt(row, n, tier, tierSize, slope, r, between);
     function outerAt(x) {
       var rail = railAt(x), need = (rHead + (rail.hb + CLEAR_OF_RAIL_M - rHead) * (zHead - row.z_m) / (zHead - rail.z));
       return Math.max(sideAt(x, row.z_m) + CHANNEL_LEAST_M, rail.z > row.z_m ? need : 0);
@@ -322,6 +325,11 @@
         head = run[1];
         // the chain, in the shroud's own line, to its bolt at the upper edge of the wale
         var d = unit(sub(head, foot)), zb = wale ? along(wale, x, 2) + 0.06 : row.z_m - 1.5;
+        // or, where her draught has a deadeye right over a port, a short one to its bolt over that
+        if (between && row.at_m) tier.forEach(function (p) {
+          var at = function (z) { return foot[0] - (d[0] / d[2]) * (foot[2] - z) - p[0]; }, top = p[1] + tierSize[1];
+          if (Math.min(Math.abs(at(top)), Math.abs(at(p[1]))) < tierSize[0] / 2 - ACROSS_M) zb = Math.max(zb, top + 0.1);
+        });
         var bx = foot[0] - (d[0] / d[2]) * (foot[2] - zb), bolt = [bx, s * (sideAt(bx, zb) + 0.04), zb];
         w.rope(foot, bolt, 0.022, "iron");
       });

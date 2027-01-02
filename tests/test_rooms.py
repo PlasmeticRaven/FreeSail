@@ -436,7 +436,8 @@ def test_every_ship_with_galleries_has_them_from_her_own_lines(tmp_path, path, t
         if i:
             below = got["tiers"][i - 1]
             assert t["base"] > below["top"] and t["fore"] < below["ahead"] + 0.02
-    lights = [[-25.5, -24.0, 4.5, 4.4, 5.3, 2]] + [None] * (tiers - 1)
+    hers = (data["graph"]["hull"].get("quarters_m") or {}).get("lights") or [None] * tiers
+    lights = [[-25.5, -24.0, 4.5, 4.4, 5.3, 2]] + [r and [*r[:5], int(r[5])] for r in hers[1:]]
     if path != FRIGATE:
         said = _with(path, {"quarters_m": {"lights": lights, "foot": [3.3], "rails": False}})
         data = _guns(_state(said, 60.0), "secured")
