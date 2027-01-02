@@ -1,0 +1,161 @@
+bringing up nodes...
+bringing up nodes...
+
+F....................................................................... [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+x....................................................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+............................x........................................... [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+...............................................................          [100%]
+=================================== FAILURES ===================================
+_ test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks _
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+    def test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks():
+        """A world with no followed hull (`ship: none`, `director: observe`) runs a day at
+        seed 7 with its business on and a director observing, the centre on the observer's
+        view and then on the hull the observer follows (the Medusa from eight in the
+        evening, woken under the cap as the followed hull); nothing pinned moved (the fast
+        tier and the known truths' slow tier, before and after: docs/dev/TuningNotes.md,
+        package 82, step 2)."""
+        from tests.test_observer import (
+            test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks,
+        )
+    
+>       test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks()
+
+tests/test_known_truths.py:15915: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_observer.py:304: in test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks
+    w, hull, before = a_day_observed()
+                      ^^^^^^^^^^^^^^^^
+tests/test_observer.py:299: in a_day_observed
+    w.run(int((hours - follow_at_hour) * 3600))
+freesail/core/world.py:3260: in run
+    self.tick()
+freesail/core/world.py:3016: in tick
+    self._second()
+freesail/core/world.py:3132: in _second
+    self._tick_vessels()
+freesail/core/world.py:2008: in _tick_vessels
+    lines = lines + self.vessels.tick(self)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+freesail/world/ships.py:2373: in tick
+    v.brain.tick()
+freesail/world/brains.py:513: in tick
+    signalling.far_minute(self, p)
+freesail/world/signalling.py:203: in far_minute
+    _see_lights(brain, locker, books, tick, heard)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+brain = <freesail.world.brains.FarCaptain object at 0x7f5792245710>
+locker = Locker(colours=Colours(state='shown', nation='france', since=0, fired_under_false=None, adjective='French', flag='the ... ready_at=0), 'handled': True}], flies=None, ordered_flags=[], dressed=False, dressed_since=0, day_said='', in_hand='')
+books = Books(root='france', nation='france', system='well-built', sources=["Audibert Ramatuelle, Cours élémentaire de tactiqu...swer_wait_s': 300}, carried_by=('kings-ship', 'cruiser', 'commodore'), answer_wait_s=300, forms={}, hoist_form='table')
+tick = 80820, heard = set()
+
+    def _see_lights(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: set) -> None:
+        """By night the far body reads the signal of a ship whose lights she sees beyond a hull's loom,
+        as the near body's lookout does (carried faults 559 and 589): as far as a light carries
+        and no land hides it (`Vessels.look_for`, the one rule). Before it a consort sailed by her plan
+        was deaf beyond a mile, and stood on while the others hove to. The ship she is under the orders
+        of is known by her title."""
+        from freesail.world.geo import bearing_and_distance
+        from freesail.world.sight import BEYOND, SHUT_IN
+    
+        vessel, root = brain.vessel, _root_world(brain)
+        orders_of = str(getattr(vessel, "under_orders_of", "") or "")
+        for o in root.vessels.vessels:
+            sid, other = str(o.id), getattr(o, "signals", None)
+            if o is vessel or o.done or sid in heard or other is None or not other.flying:
+                continue
+            hoists = S.flying_to_read(o, other, tick)
+            if not hoists:
+                continue
+>           has = root.vessels.look_for(root, vessel.position, float(vessel.eye_m), o)
+                  ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'HullView' object has no attribute 'look_for'
+
+freesail/world/signalling.py:230: AttributeError
+xdist groups: 28 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 295
+============================= slowest 40 durations =============================
+670.44s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[convoy-station-fake]
+653.86s call     tests/test_known_truths.py::test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo
+626.45s call     tests/test_known_truths.py::test_truth_7_623_recruits_are_numbered_after_every_man_the_books_have_borne
+573.89s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[errand-fake]
+518.16s call     tests/test_nobody_commanding.py::test_truth_7_1128_she_goes_on_her_way_and_is_not_on_the_shore_in_a_day
+488.26s call     tests/test_known_truths.py::test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about
+450.74s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[seventy-four-12]
+422.77s call     tests/test_known_truths.py::test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks
+372.15s setup    tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+367.12s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-25]
+362.97s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[brig-12-heading]
+347.46s setup    tests/test_known_truths.py::test_truth_7b_103_the_frigates_provisions_fall_by_the_ration_and_short_allowance_halves_it@test_known_truths.py::needs_days
+329.61s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-12-heading]
+328.78s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[9001]
+318.21s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time
+240.30s call     tests/test_health.py::test_the_dead_are_buried_at_the_morning_report_and_not_in_action
+239.55s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[cutter-25]
+207.65s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[landfall-haze-fake]
+207.41s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-rochefort-an anchorage]
+203.31s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-lorient-ordinary]
+190.48s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-consort-rules]
+180.31s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[razee-rochefort-an anchorage]
+178.10s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[transcript-an order his seat refuses]
+163.03s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[sixty-four-rochefort-ordinary]
+159.33s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-cadiz-ordinary]
+158.62s call     tests/test_stays_below.py::test_a_captain_nobody_plays_any_more_comes_on_deck_by_himself
+153.67s call     tests/test_regatta.py::test_truth_90_the_regatta_runs_the_5b_passage_under_the_rules_and_a_fake_and_scores_both@test_regatta.py::first_course_runs
+151.37s call     tests/test_director_limits.py::test_every_form_given_to_the_players_own_ship_ends_done_doubted_or_refused
+147.25s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat[stranger-false-colours]
+142.40s call     tests/test_captive.py::test_the_parole_refused_asked_again_after_a_glass_and_given_by_rule_after_a_watch
+138.48s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_seated_again]
+132.04s call     tests/test_sail_keys_orders.py::test_a_guess_reads_afterwards_as_a_name_of_no_ship_does[in sight-a station]
+124.63s call     tests/test_crews.py::test_a_held_stations_own_course_ends_with_the_plans_last_mark_said_as_before
+123.88s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-brest-ordinary]
+108.56s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-lorient-ordinary]
+103.90s setup    tests/test_captain_trials.py::test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits@test_captain_trials.py::trade_thick
+101.89s call     tests/test_ground.py::test_a_kedge_laid_out_aground_and_hove_taut_heaves_her_off_before_the_flood_alone
+96.30s call     tests/test_known_truths.py::test_truth_7_171_a_practice_forenoon_is_checkpointed_and_replayed
+93.25s call     tests/test_pinned_sky.py::test_the_boat_has_her_ships_weather_after_a_run_really_sailed
+91.86s call     tests/test_visitor_ashore.py::test_a_visiting_captain_turns_in_with_no_watch_to_hand_over_and_comes_home_with_his_deck
+=========================== short test summary info ============================
+FAILED tests/test_known_truths.py::test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks
+1 failed, 3012 passed, 2 xfailed in 5963.53s (1:39:23)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 8135 of 19561 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
