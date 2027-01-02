@@ -751,6 +751,14 @@ def demote(world: World, vessel: Any) -> None:
     world.sea_vessels.crewed_ids = _crew_ids(world)
 
 
+# What a model is told of why its station ended with its ship, inside the release's line: "the
+# <ship> <reason>". THE WORDS ARE THE OWNER'S, and there are two, each approved through the lead:
+# "has gone down" for a ship that founders (1 January 2027), and "is lost on the ground" for one
+# bilged and lost aground (2 January 2027: "Yes, the three wordings are approved.").
+REASON_GONE_DOWN = "has gone down"
+REASON_LOST_AGROUND = "is lost on the ground"
+
+
 def _stations_end_with_her(world: World, crew: Any) -> None:
     """The stations held aboard the game's first hull when she is gone end with her, as a
     station ends with a death: the station stood down by the world with the reason, which
@@ -769,7 +777,11 @@ def _stations_end_with_her(world: World, crew: Any) -> None:
     name = str(getattr(getattr(crew, "ship", None), "name", "") or "ship")
     if not (getattr(getattr(crew, "ship", None), "extra", None) or {}).get("foundered"):
         return
-    how = "has gone down"
+    # ONE PLACE TELLS A SHIP LOST ON THE GROUND FROM ONE THAT HAS GONE DOWN (the officer's
+    # reader on 379fea5fa, a must): bilged ashore, "lost where she lies", her stations are let
+    # go as rightly as a sunk ship's, but "has gone down" is untrue of her.
+    aground = bool(crew.ship.extra.get("aground"))
+    how = REASON_LOST_AGROUND if aground else REASON_GONE_DOWN
     with world.as_hull(crew):
         for station, holder in list((crew.__dict__.get("agents") or {}).items()):
             agent = getattr(holder, "agent", None)
