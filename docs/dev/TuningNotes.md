@@ -46570,7 +46570,7 @@ The anchoring is ordered once at every seed, and she is never aground. During th
 | The trunk's | ordered at 212,431; let go at 212,896 in 10½ fathoms |
 | This commit | casts at 211,920 to 212,280; ordered at 212,350 by the cast of 14¾; let go at 212,740 in 12½ fathoms, as without the call; never aground |
 
-`test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile` sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
+`test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile` (at seed 7; at 3 since the join of 571 with 613, January) sails it (some 7 minutes, in the slow tier) and fails on `6b38078a`'s book.
 
 The held line "the hands on deck are 252 hands, fresh, not under 200.", said once in every Bona run, goes with the guard. When the lead stops now, it says "not carried out; the anchor is down, riding by ...", once, and then once a watch while she lies there (fault 111's rule).
 

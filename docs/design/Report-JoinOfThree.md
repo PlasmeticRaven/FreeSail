@@ -57,7 +57,7 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 | `test_known_truths.py`, 7-341, the frigate among the Molène islands | she is never worn on to the land | ten in the evening | one in the morning, at slack water, every assertion as it was; and at ten, when six knots of flood set her on to the rocks, she is given a course with more water by the helm and is not worn then either. Sailed both ways at that hour she is aground in 14 and in 15 minutes |
 | `test_replies_placed.py`, a fight saved in the middle | the same people hurt by every road | saved at 1500 | at 1430: she strikes at 1440 at the seed where the fight is had |
 | the same, 7-905f | a sleeper falls asleep in the replay where he did in play | seven hours of sleep in the first action, to 1680 | six, to 1560: the first broadside is at 960 |
-| `test_taken_captains_seat.py`, the taken model's door | she is told through it that she is taken | the scenario's own seed, 7, where no broadside is fired now | the seed of its sister scenes, 11 |
+| `test_taken_captains_seat.py`, the taken model's door, and `test_seat_on_another_ship_replays.py`, an order sent after a whole minute | she is told through it that she is taken; the order is not given before the look | the scenario's own seed, 7, where no broadside is fired now | the seed of its sister scenes, 11 |
 | `test_sail_by_name.py`, the dusk fight `fe` | the enemy is had by every way of naming her | seed 7, where the two are now in sight by turns and never together | seed 2, both in sight from the 47th minute |
 
 ## Pinned days that moved, laid once
@@ -79,8 +79,10 @@ Each was sailed on this line above the trunk @TRUNK@, by the seed and the hours 
 | the schooner on an intent alone | 2,104 lines; the tin not sold in the 36 hours | 2,173; sold at 129,420 | 500 and 569 |
 | the first action, the truths of the privateer's strike | 101 minutes after the first shot | 65, at the same seed and in the same bands | 571: the course of her chase, given the King's cutter while she was in stays, was lost, and is hers as she comes round |
 | the squadron's truth of the far and the near | seed 7 | seed 3, its bound the same | 569: the cutter that does not always drop back to her station, told and not mended (seeds 4 and 5 passed it on the trunk) |
-| Bona at seed 7, 7-519 | lets go in ten fathoms and a half | in five and an eighth, twelve minutes sooner than with the sailing fixes alone (seven and a half), never aground | 571: worn for a course given up, and back again, she is now not. **Shallower, and not for the better:** the test held seven fathoms and holds twice her draught now. No trend: at seeds 1, 2, 3, 6 and 7 the trunk lets go in 11½, 10, 10½, 10½ and 13 fathoms, and this line at 1 to 4 in 10, 14, 10 and 11 |
+| Bona with all hands called, 7-519 | seed 7, lets go in ten fathoms and a half | **asked at seed 3:** ten fathoms, 1,307 s after the call, the bounds of seven fathoms and 1,366 s as they were | 571: at seed 7 she is spared a wear for a course given up, and the wear back, comes in twelve minutes sooner and on the shoaler side |
 
+
+**Known, and not pinned: Bona at seed 7.** She lets go in five fathoms and an eighth there, twice what she draws, and never touches; the truth holds seven. It is that seed's track and no trend: with no hands called the trunk lets go in 11½, 10, 10½, 10½ and 13 fathoms at seeds 1, 2, 3, 6 and 7, and this line in 10, 14, 10 and 11 at 1 to 4. Her book orders the anchor by her distance from the mark, and not by the water she is coming into.
 
 ## What ran, and what did not
 
