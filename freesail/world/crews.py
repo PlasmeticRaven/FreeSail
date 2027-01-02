@@ -752,12 +752,11 @@ def demote(world: World, vessel: Any) -> None:
 
 
 # What a model is told of why its station ended with its ship, inside the release's line: "the
-# <ship> <reason>". THE WORDS ARE THE OWNER'S. One reason is approved (1 January 2027): "has
-# gone down". For a ship bilged and lost on the ground the owner's answer is awaited (put by the
-# lead, 2 January 2027): until it comes `REASON_LOST_AGROUND` holds the approved reason and
-# nothing new, and `tests/test_model_captain_sunk.py` has the test that waits for it.
+# <ship> <reason>". THE WORDS ARE THE OWNER'S, and there are two, each approved through the lead:
+# "has gone down" for a ship that founders (1 January 2027), and "is lost on the ground" for one
+# bilged and lost aground (2 January 2027: "Yes, the three wordings are approved.").
 REASON_GONE_DOWN = "has gone down"
-REASON_LOST_AGROUND = REASON_GONE_DOWN
+REASON_LOST_AGROUND = "is lost on the ground"
 
 
 def _stations_end_with_her(world: World, crew: Any) -> None:

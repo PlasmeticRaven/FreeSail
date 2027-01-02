@@ -818,3 +818,12 @@ Maddalena (carried fault 608). MOVED, for a reader other than me to pass by name
 200 m of Falmouth's TOWN mark; she now lies within 100 m of the LANDING, and within 385 m of
 the town's mark (the file says the landing is 0.9 cables from it). Carried fault 585: CLOSED
 as to the boat's part by this, but for the touches above and Porto Farina's two hours.
+
+THE OWNER ANSWERED (2 January 2027, 04:36 UTC, through the lead: "Yes, the three wordings are
+approved."): a ship bilged and lost aground is "the <ship> is lost on the ground", inside the
+same release line. `REASON_LOST_AGROUND` holds those words; the test that waited has lost its
+mark and asserts the sentence whole, once each, for the Nancy's captain and her officer: the
+reason as every door prints it and the outside door's own sentence ("The station is released:
+stood down by the world: the Nancy is lost on the ground. The game is saved; nothing more is
+asked of you here."). The reason for a ship that goes down is untouched. The terminal door's
+line was not driven by a test: it prints the same reason.
