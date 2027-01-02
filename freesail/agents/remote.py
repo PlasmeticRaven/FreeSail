@@ -904,12 +904,35 @@ class Desk:
         return None
 
     @staticmethod
-    def _check_player_station(parent: World, world: Any, station: str) -> None:
-        player = getattr(parent, "player_seat", None)
-        if player is not None and not player.agent.released:
-            held = player.world is world and player.station.name == station
+    def _players_post(parent: World) -> tuple[str, str] | None:
+        """(the ship's id, the station's name) of the post the player is seated at, wherever in
+        the game the player is now, or None where the player has no seat below the captain's: on
+        a visit it is the post at home still, as a model's is (`movement.own_post`)."""
+        from freesail.world.hulls import world_of
+        from freesail.world.movement import own_post
+
+        hulls = (getattr(world_of(parent), "hulls", None) or {}).values()
+        for on in (parent, *hulls):
+            player = getattr(on, "player_seat", None)
+            if player is not None and not player.agent.released:
+                ship, post = own_post(player)
+                return str(ship), str(post.name)
+        return None
+
+    @classmethod
+    def _check_player_station(
+        cls, parent: World, world: Any, station: str, harbour: bool = True
+    ) -> None:
+        """Refused where the player sits at this station of this ship (carried fault 414: the
+        ship was compared with another object of hers and was never the same, so that a session
+        of the harbour's was let in; and a chat client's door was never asked). The captain's
+        of the player's ship, where the player has no other, is kept from a session of the
+        `harbour`'s alone: a model may take command from a chat."""
+        post = cls._players_post(parent)
+        if post is not None:
+            held = post == (harness_mod.hull_id_of(world), station)
         else:
-            held = world is parent and station == CAPTAIN
+            held = harbour and world is parent and station == CAPTAIN
         if held:
             raise DeskError(409, "This station is held by the player.")
 
@@ -1157,6 +1180,7 @@ class Desk:
                 return self._attach(seat, door, body) | (
                     {"reconnected": True} if reconnected else {}
                 )
+            self._check_player_station(parent, world, name, harbour=bool(launch))
             # the station's own harness, wherever its person is (package 82b)
             existing = home_harness(world, name)
             others = holder is None or existing is not holder.harness
