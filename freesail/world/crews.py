@@ -792,8 +792,6 @@ def _stood_down_as_she_is_hoisted_in(world: World, hull: Any) -> None:
     of a station nobody had released. One who only commanded her is home by then, his station
     with him (`boats.hoist_in`, `movement.put_aboard`), and is not here. Not a boat LOST or
     TAKEN, which the owner's words do not say, nor one towed and veered astern again."""
-    from freesail.core import acts
-
     d = getattr(hull, "__dict__", {})
     boat_id, ship = str(d.get("boat_id") or ""), world.hulls.get(str(d.get("boat_of") or ""))
     if not boat_id or ship is None:
@@ -814,8 +812,6 @@ def _stood_down_as_she_is_hoisted_in(world: World, hull: Any) -> None:
     for h in list((d.get("agents") or {}).values()):
         if not h.agent.released:
             h.stand_down(why, by="the world")
-            # (a replay by the acts gives the station's lines here, where they came)
-            acts.stood_down_in_the_tick(hull, h.station.name)
 
 
 def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:
