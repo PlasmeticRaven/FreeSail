@@ -51,11 +51,6 @@ shore:
   name: the dock under the walls
   lat_deg: 33.2585
   lon_deg: -8.5025
-landing:                         # tools/landing_places.py
-  lat_deg: 33.26300
-  lon_deg: -8.50044
-  by: [[33.26408, -8.49979]]
-  words: "the nearest the boat comes to the town's mark, 3.7 cables from it: a pull of 2.0 miles in 2 legs"
 
 pilot:
   station: mazagan-road

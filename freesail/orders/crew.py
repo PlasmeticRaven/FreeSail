@@ -138,12 +138,27 @@ def pipe_down(ship: Ship, order: Order) -> Result:
     if busy:
         raise OrderError(busy)
     # at quarters (package 70): the company back under the watch bill first; the guns stay
-    # as they are (cast loose and loaded) until secured
+    # as they are (cast loose and loaded) until secured, and hold their fire, with no hands at
+    # them; the mark is kept for whoever goes to quarters again (carried fault 679)
     quarters = ship.extra.get("quarters")
-    stood_down = False
+    stood_down = held = False
     if quarters is not None and getattr(quarters, "at_quarters", False):
+        from freesail.combat.action import hold_the_fire
+        from freesail.combat.guns import battery_of
+
         quarters.stand_down()
         stood_down = True
+        battery = battery_of(ship)
+        if battery is not None:
+            held = any(hold_the_fire(ship, battery))
+            if held:
+                # held by this order, as by `cease firing`: said when the hands are beaten to
+                # quarters again, and not a silent battery after the drum (the play reader's must)
+                from freesail.orders.gunnery import _order_hand
+
+                battery.held_by_order = _order_hand(ship) or "captain"
+            battery.single = []
+            battery.across_bows = False
     note = routine.pipe_down()
     ship.extra.pop(WATCH_CALLS, None)  # a watch still coming up goes below with the rest
     data: dict[str, Any] = {"verb": order.verb, "level": 1}
@@ -157,7 +172,8 @@ def pipe_down(ship: Ship, order: Order) -> Result:
     _severity, kind, text, _subject, note_data = note
     data.update(note_data)
     if stood_down:
-        text = "The hands piped down from quarters; the guns as they stand until secured. " + text
+        fire = "the guns hold their fire, and are" if held else "the guns"
+        text = f"The hands piped down from quarters; {fire} as they stand until secured. {text}"
         data["from_quarters"] = True
     return kind, text, data
 
@@ -226,7 +242,14 @@ def beat_to_quarters(ship: Ship, order: Order) -> Result:
     quarters = quarters_of(ship)
     if quarters is None:
         raise OrderError("She has no quarter bill: her file carries no guns.")
+    from freesail.evolutions.runner import LEFT_OFF_SECURING
+
+    runner = ship.extra.get("evolutions")
+    left_off = runner is not None and runner.leave_off_securing(ship)
     if quarters.at_quarters:
+        if left_off:  # before the hands were sent from their guns: they stay at them
+            data = {"verb": order.verb, "level": 1, "quarters": quarters.describe()}
+            return "crew.quarters", f"{LEFT_OFF_SECURING} The hands are at quarters still.", data
         raise OrderError("The hands are at quarters already.")
     routine = _routine(ship, order.verb)
     note = routine.call_all_hands("to beat to quarters", by_order=True)
@@ -237,6 +260,8 @@ def beat_to_quarters(ship: Ship, order: Order) -> Result:
     tick = int(world.clock.tick) if world is not None else 0
     lines = quarters.beat(tick)
     data: dict[str, Any] = {"verb": order.verb, "level": 1, "quarters": quarters.describe()}
+    if left_off:
+        lines.append(LEFT_OFF_SECURING)
     guns = [g for g in getattr(ship, "guns", {}).values() if g.serves]
     if guns and not any(g.cast_loose for g in guns):
         # the men at quarters, the guns still secured: casting loose is its own word (Falconer

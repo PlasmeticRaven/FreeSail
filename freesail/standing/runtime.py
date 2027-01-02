@@ -55,6 +55,7 @@ from freesail.orders import errors, resolve
 from freesail.orders import grammar as imperative
 from freesail.orders.errors import OrderError
 from freesail.orders.vocabulary import load_vocabulary, normalise
+from freesail.orders.work import AS_DONE
 from freesail.standing.book import Book
 from freesail.standing.rules import STANDING_DWELL_S, Rule
 
@@ -118,6 +119,7 @@ class Firing:
 # two orders on one thing as contrary, and these as not.
 GUNNERY_PARTS: dict[str, str] = {
     "engage": "the mark",
+    "disengage": "the mark",
     "load": "the charge",
     "run out the guns": "the ports",
     "run in the guns": "the ports",
@@ -238,6 +240,7 @@ FIGHT_SAID: dict[str, str] = {
     "cast off the grapnels": "casting off the grapnels",
     "boarders away": "the boarders away",
     "repel boarders": "repelling boarders",
+    **AS_DONE,  # package 90, A7: a ship's own sweeps
 }
 
 

@@ -48,10 +48,6 @@ shore:
   name: the landing in St Paul's Bay
   lat_deg: 35.9500
   lon_deg: 14.4000
-landing:                         # tools/landing_places.py
-  lat_deg: 35.94910
-  lon_deg: 14.40089
-  words: "the nearest the boat comes to the town's mark, 0.7 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: st-pauls-bay

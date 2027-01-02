@@ -43,10 +43,6 @@ shore:
   name: the landing at Villa Franca
   lat_deg: 43.7042
   lon_deg: 7.3112
-landing:                         # tools/landing_places.py
-  lat_deg: 43.70372
-  lon_deg: 7.31394
-  words: "the nearest the boat comes to the town's mark, 1.2 cables from it: a pull of 0.1 miles in a straight line"
 
 pilot:
   station: villefranche-road

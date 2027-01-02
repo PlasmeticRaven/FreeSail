@@ -388,18 +388,6 @@ class Spot:
         return "no depth given" if self.depth_m is None else fathoms_words(self.depth_m)
 
 
-@dataclass(frozen=True)
-class Landing:
-    """Where a boat lands at the port (`landing:` in its file, made by `tools/landing_places.py`;
-    carried fault 585): a place at the water's edge that a boat comes to from the anchorage, by the
-    turnings `by` in their order where the harbour bends, each leg straight and open. `Port.shore`
-    is the town."""
-
-    position: Position
-    by: tuple[Position, ...] = ()
-    words: str = ""  # what its file says of it: how far from the town, and why not nearer
-
-
 @dataclass
 class PilotSpec:
     station: str
@@ -565,9 +553,6 @@ class Port:
     # `places.port_places`): `places:` in the file, each {id, name, done, found, roles}. A
     # plain class default, so that a checkpoint from before loads.
     places: tuple[dict[str, Any], ...] = ()
-    # Where a boat lands (carried fault 585); None in a port file without it, and in a checkpoint
-    # from before, which this plain class default loads.
-    landing: Landing | None = None
     # The port's blockade station (package 72; spec M7 §22): `blockade_station:` in the file,
     # {feature, within_nm, source}, the inshore squadron's station off the port's approach
     # that the intent `blockade <port>` reads (the road itself lies behind the land from
@@ -876,27 +861,12 @@ def load_port(
         state=port_state,
         blockade=blockade,
         places=tuple(dict(x) for x in (doc.get("places") or []) if isinstance(x, dict)),
-        landing=_landing(doc.get("landing"), where),
         blockade_station=(
             dict(doc["blockade_station"]) if isinstance(doc.get("blockade_station"), dict) else None
         ),
         ordnance=ordnance.parse_block(doc.get("ordnance"), where),
         dated=tuple((key, rows) for key, rows in dated if _is_rows(doc.get(key), key)),
     )
-
-
-def _landing(raw: Any, where: str) -> Landing | None:
-    if raw is None:
-        return None
-    try:
-        at = Position(float(raw["lat_deg"]), float(raw["lon_deg"]))
-        by = tuple(Position(float(lat), float(lon)) for lat, lon in raw.get("by") or ())
-    except (KeyError, TypeError, ValueError, AttributeError) as e:
-        raise ValueError(
-            f"{where}: 'landing' is a place, lat_deg and lon_deg, and `by:`, the turnings on the "
-            f"way to it from the anchorage as [lat, lon] in their order ({e})"
-        ) from None
-    return Landing(at, by, str(raw.get("words") or ""))
 
 
 PORT_STATES = ("open", "blockaded")

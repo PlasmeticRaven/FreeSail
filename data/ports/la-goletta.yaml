@@ -56,10 +56,6 @@ shore:
   name: the canal of the Goletta
   lat_deg: 36.8180
   lon_deg: 10.3050
-landing:                         # tools/landing_places.py
-  lat_deg: 36.83390
-  lon_deg: 10.33146
-  words: "the nearest the boat comes to the town's mark, 15.9 cables from it: a pull of 1.3 miles in a straight line; the sand dries 1 cables out"
 
 pilot:
   station: tunis-road

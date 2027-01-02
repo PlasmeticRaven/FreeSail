@@ -57,10 +57,6 @@ shore:
   name: the beach before the city of Almería
   lat_deg: 36.8390
   lon_deg: -2.4640
-landing:                         # tools/landing_places.py
-  lat_deg: 36.83312
-  lon_deg: -2.46802
-  words: "the nearest the boat comes to the town's mark, 4.0 cables from it: a pull of 0.7 miles in a straight line"
 
 pilot:
   station: almeria-road

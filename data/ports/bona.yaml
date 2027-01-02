@@ -51,11 +51,6 @@ shore:
   name: the landing of Bona
   lat_deg: 36.9000
   lon_deg: 7.7600
-landing:                         # tools/landing_places.py
-  lat_deg: 36.90974
-  lon_deg: 7.77713
-  by: [[36.91010, 7.77758]]
-  words: "the nearest the boat comes to the town's mark, 10.1 cables from it: a pull of 2.3 miles in 2 legs"
 
 pilot:
   station: fort-genois-anchorage

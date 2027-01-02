@@ -81,10 +81,6 @@ shore:
   name: the mole of Santa Cruz
   lat_deg: 28.4670
   lon_deg: -16.2470
-landing:                         # tools/landing_places.py
-  lat_deg: 28.46790
-  lon_deg: -16.23983
-  words: "the nearest the boat comes to the town's mark, 3.8 cables from it: a pull of 0.5 miles in a straight line"
 
 pilot:
   station: santa-cruz-road

@@ -57,10 +57,6 @@ shore:
   name: the mole of Alicante
   lat_deg: 38.3450
   lon_deg: -0.4830
-landing:                         # tools/landing_places.py
-  lat_deg: 38.34592
-  lon_deg: -0.47360
-  words: "the nearest the boat comes to the town's mark, 2.6 cables from it: a pull of 1.0 miles in a straight line"
 
 pilot:
   station: alicante-road

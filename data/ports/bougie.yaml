@@ -47,10 +47,6 @@ shore:
   name: the beach of Bougie
   lat_deg: 36.7550
   lon_deg: 5.0860
-landing:                         # tools/landing_places.py
-  lat_deg: 36.75359
-  lon_deg: 5.10397
-  words: "the nearest the boat comes to the town's mark, 8.7 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: bougie-road

@@ -43,10 +43,6 @@ shore:
   name: the beach under Sciacca
   lat_deg: 37.5070
   lon_deg: 13.0810
-landing:                         # tools/landing_places.py
-  lat_deg: 37.50136
-  lon_deg: 13.07977
-  words: "the nearest the boat comes to the town's mark, 3.4 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: sciacca-road

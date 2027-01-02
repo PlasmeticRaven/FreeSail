@@ -1472,9 +1472,7 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
         words = low.removeprefix("steer ").strip()
         try:
             rad = units.parse_course(words)
-        except Exception:  # noqa: BLE001
-            rad = None
-        if rad is None:  # 'two points to starboard': read as no course, and the game stopped on it
+        except Exception:  # noqa: BLE001 - 'two points to starboard'
             m = re.match(r"(\w+) points? to (starboard|larboard|port)", words)
             if m is None:
                 return ""

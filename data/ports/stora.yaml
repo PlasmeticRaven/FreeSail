@@ -47,10 +47,6 @@ shore:
   name: the beach by the old magazines
   lat_deg: 36.9020
   lon_deg: 6.8800
-landing:                         # tools/landing_places.py
-  lat_deg: 36.90250
-  lon_deg: 6.88675
-  words: "the nearest the boat comes to the town's mark, 3.3 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: stora-anchorage

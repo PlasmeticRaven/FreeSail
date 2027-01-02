@@ -110,7 +110,9 @@ def test_her_long_boat_towing_astern_in_a_save_is_got_in_again(stem, order, tmp_
 def test_her_long_boat_cut_adrift_before_a_save_is_the_boat_lost_after_it(stem, tmp_path):
     """The second half of player B's must: "where the boat was CUT ADRIFT before the save, it
     is the jolly boat that is now said to be lost, and the long-boat that was cut adrift is in
-    tow again." Read back, the boat lost is her long-boat and nothing tows astern."""
+    tow again." Read back, the boat lost is her long-boat and nothing tows astern. Moved (carried
+    fault 682): old, the jolly boat not named at all; new, "...; the jolly boat at the booms", who
+    does the long-boat's work and is not the one lost."""
     from freesail.core import replay
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
@@ -124,9 +126,9 @@ def test_her_long_boat_cut_adrift_before_a_save_is_the_boat_lost_after_it(stem, 
     for game in (w, copy):
         game.run(120)
         said = game.readings.words("boat")
-        assert "long-boat lost" in said and "jolly" not in said, said
+        assert "long-boat lost" in said and said.endswith("; the jolly boat at the booms"), said
         assert not game.ship.extra.get("boat_in_tow")
-        assert B.state_boat(game.own).id == "long_boat"
+        assert list(B.lost_boats(game.ship)) == ["long_boat"]
 
 
 def test_a_boat_named_in_the_order_is_the_one_sent():
@@ -179,7 +181,8 @@ def test_the_errands_boat_home_the_boat_astern_is_the_one_meant_again(order):
     home; the long-boat still tows. Then `cut the long-boat adrift` was refused ("stays griped
     on the booms"), `cut the boat adrift` lost the JOLLY boat on the booms, the long-boat towed
     on, and `hoist in the boat` said "The long-boat is lost". Her record kept the jolly boat's
-    id after she was home. Each of the three loses the long-boat, and nothing tows."""
+    id after she was home. Each of the three loses the long-boat, and nothing tows. Moved (carried
+    fault 682): old, the jolly boat not named in the words at all; new, she is at the booms."""
     from tests.test_hands_lent_and_taken_off import boat_home
 
     w = _the_brig_beside_the_juno()
@@ -201,8 +204,8 @@ def test_the_errands_boat_home_the_boat_astern_is_the_one_meant_again(order):
         assert done.kind != "order.rejected", done.text
     w.run(120)
     said = w.readings.words("boat")
-    assert "long-boat lost" in said and "jolly" not in said, said
-    assert not w.ship.extra.get("boat_in_tow")
+    assert "long-boat lost" in said and said.endswith("; the jolly boat at the booms"), said
+    assert not w.ship.extra.get("boat_in_tow") and list(B.lost_boats(w.ship)) == ["long_boat"]
 
 
 def test_hoist_in_the_boat_after_an_errand_gets_the_long_boat_in():

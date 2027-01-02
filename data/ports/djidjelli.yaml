@@ -44,11 +44,6 @@ shore:
   name: the landing of Djidjelli
   lat_deg: 36.8210
   lon_deg: 5.7660
-landing:                         # tools/landing_places.py
-  lat_deg: 36.82532
-  lon_deg: 5.75836
-  by: [[36.83162, 5.76892], [36.82874, 5.75993]]
-  words: "the nearest the boat comes to the town's mark, 4.5 cables from it: a pull of 1.1 miles in 3 legs"
 
 pilot:
   station: djidjelli-anchorage

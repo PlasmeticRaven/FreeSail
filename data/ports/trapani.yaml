@@ -48,11 +48,6 @@ shore:
   name: the mole and the pratique office
   lat_deg: 38.0154
   lon_deg: 12.5155
-landing:                         # tools/landing_places.py
-  lat_deg: 38.01620
-  lon_deg: 12.51508
-  by: [[38.01422, 12.50594]]
-  words: "the nearest the boat comes to the town's mark, 0.5 cables from it: a pull of 1.1 miles in 2 legs"
 
 pilot:
   station: trapani-harbour

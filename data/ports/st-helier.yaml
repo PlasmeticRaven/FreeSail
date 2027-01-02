@@ -53,10 +53,6 @@ shore:
   name: the pier at St Helier
   lat_deg: 49.1825
   lon_deg: -2.1135
-landing:                         # tools/landing_places.py
-  lat_deg: 49.17341
-  lon_deg: -2.16233
-  words: "the nearest the boat comes to the town's mark, 19.9 cables from it: a pull of 0.8 miles in a straight line"
 
 pilot:
   station: st-aubins-road

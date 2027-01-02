@@ -464,7 +464,9 @@ def test_a_boat_towed_astern_stove_by_a_shot_is_cut_adrift_not_on_the_booms(tmp_
     she fills and her painter is cut, and she is lost by the road a boat swamped or cut adrift
     takes (`boats.stove_in_tow`, `lose_boat`): in tow no longer, used by nobody, and said so.
     The hit's data carries `towed`. The probe as filed, her boat on deck, is stove on the booms
-    as before, and not lost."""
+    as before, and not lost. Moved, old beside new (carried fault 682): old, she was lost and with
+    her the use of the punt, `send the boat ashore`, `lay out a kedge` and `go to the boat` refused;
+    new, the punt goes in her stead, and she is used by nobody as before."""
     said, data = {}, {}
     for towed in (True, False):
         w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=towed))
@@ -484,8 +486,10 @@ def test_a_boat_towed_astern_stove_by_a_shot_is_cut_adrift_not_on_the_booms(tmp_
                 "yard's."
             ]
             assert w.readings.words("boat").startswith("the boat lost: stove on the ")
-            for order in ("send the boat ashore", "lay out a kedge", "go to the boat"):
-                assert w.submit(order).kind == "order.rejected", order
+            assert [b.id for b in B.boats_she_has(w.ship)] == ["punt"]
+            assert w.submit("send the boat ashore").kind != "order.rejected"
+            w.run(2)
+            assert w.dealings.boat.away and w.dealings.boat.boat_id == "punt"
     assert said == {
         True: [
             "The boat is stove by a shot as she tows astern; she fills, and her painter is cut."
@@ -520,7 +524,12 @@ def test_clearing_for_action_her_boat_lost_says_no_boat_out(tmp_path):
         w.run(900)
         said[stove] = [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text.lower()]
     assert said == {
-        True: ["The punt griped fast on the booms; the boat lost; the ship is clear."],
+        # old, "The punt griped fast on the booms; ...": the clearing hoists out the boat of her
+        # heavy work, and that is the punt now (carried fault 682)
+        True: [
+            "The punt hoisted out and towing astern on her painter; the boat lost; the ship is "
+            "clear."
+        ],
         False: [
             "The punt griped fast on the booms; the boat towing astern on her painter; the ship "
             "is clear."
@@ -562,10 +571,18 @@ def test_on_a_committed_ship_a_lost_boat_lays_out_no_kedge(tmp_path):
     "Hoist out the launch; the kedge and a hawser into her.", the kedge let go 775 s on). Now it
     is refused at the order, as a lost boat is sent on no errand, in the errands' words: "...: the
     launch is lost: cut adrift on the 10th; a new one is the yard's" (the lead's reader at nudge
-    86; the third pass's ended "cut adrift on the 10th")."""
+    86; the third pass's ended "cut adrift on the 10th"). Moved, old beside new (carried fault
+    682): old, refused so with five boats on her booms; new, the largest of them lays it out, and
+    the refusal is of a ship with no boat left."""
     w = at_anchor_in(CARRICK_ROAD)
     assert w.submit("cut the boat adrift").kind != "order.rejected"
     w.run(1)
+    assert w.submit("lay out a kedge").kind != "order.rejected"
+    w.run(2)
+    assert w.dealings.boat.boat_id == "barge" and w.dealings.boat.errand == "laying out the kedge"
+    w = at_anchor_in(CARRICK_ROAD)
+    while B.boats_she_has(w.ship):
+        B.lose_boat(w, w.own, "cut adrift")
     r = w.submit("lay out a kedge")
     assert r.kind == "order.rejected"
     assert r.text.startswith("Order not carried out ('lay out a kedge'): the launch is lost: ")
@@ -593,7 +610,12 @@ def test_on_a_committed_ship_clearing_for_action_with_her_boat_lost(tmp_path):
     w.submit("clear for action")
     w.run(1200)
     said = [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text.lower()]
-    assert said == ["The boats griped fast on the booms; the launch lost; the ship is clear."]
+    # old, "The boats griped fast on the booms; the launch lost; ...": with the launch lost the
+    # cutter is the boat hoisted out (carried fault 682)
+    assert said == [
+        "The cutter hoisted out and towing astern on her painter; the jolly boat griped fast on "
+        "the booms; the launch lost; the ship is clear."
+    ]
     # in package 127's words; before it, "The rest of her boats are out and towing astern, the
     # launch lost; the ship is clear." (nudge 83)
 
@@ -624,7 +646,10 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
     every ship's boat served, and her place): each snapshot entry carries her `place`, "in_tow",
     then "lost" once stove (cut adrift) or cut adrift by order, where it carried `id` and
     `in_tow` alone. Her boat on deck was served nothing, neither on the graph nor the snapshot;
-    now she is served as every ship's boat is, `towed` false and her place "aboard"."""
+    now she is served as every ship's boat is, `towed` false and her place "aboard".
+
+    Moved again (carried fault 682): the boat cut adrift, the punt is the boat of her heavy work and
+    is served beside the one lost, where the one lost was served alone."""
     w = _at_sea(_probe(tmp_path))
     boat = {"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}
     assert queries.ship_graph(w.ship)["boats"] == [boat]
@@ -639,8 +664,12 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
     assert "boat_in_tow" not in w.ship.extra
     lost = _at_sea(_probe(tmp_path))
     assert lost.submit("cut the boat adrift").text.startswith("The boat cut adrift by order.")
-    assert queries.snapshot(lost)["boats"] == [{"id": "boat", "in_tow": False, "place": "lost"}]
-    assert queries.ship_graph(lost.ship)["boats"] == [boat]
+    assert queries.snapshot(lost)["boats"] == [
+        {"id": "boat", "in_tow": False, "place": "lost"},
+        {"id": "punt", "in_tow": False, "place": "aboard"},
+    ]
+    graph = queries.ship_graph(lost.ship)["boats"]
+    assert graph[0] == boat and [b["id"] for b in graph] == ["boat", "punt"]
     on_deck = _at_sea(_probe(tmp_path, towed=False))
     assert queries.ship_graph(on_deck.ship)["boats"] == [{**boat, "towed": False}]
     assert queries.snapshot(on_deck)["boats"] == [
@@ -683,14 +712,15 @@ def test_cut_adrift_before_she_was_ever_sent_her_boat_is_in_tow_no_longer(tmp_pa
     swamped) at home, never sent on an errand, her `BoatState` names no boat, and `keep_in_tow`
     took none for gone. She was kept in tow, `boat_in_tow` kept and her drag on the ship, a boat
     lost towing astern. Now the state that names none stands for her errands' boat, as the
-    dealings read it (`boats.errands_boat`): in tow no longer, her drag gone with her."""
+    dealings read it (`boats.errands_boat`): in tow no longer, her drag gone with her. Moved
+    (carried fault 682): lost, she is named in her state, where it named none."""
     w = _at_sea(_probe(tmp_path))
     w.submit("set plain sail")
     w.run(60)
     assert "boat_in_tow" in w.ship.extra and w.dealings.boat.boat_id == ""
     w.submit("cut the boat adrift")
     w.run(1)
-    assert w.dealings.boat.lost == "cut adrift" and w.dealings.boat.boat_id == ""
+    assert w.dealings.boat.lost == "cut adrift" and w.dealings.boat.boat_id == "boat"
     assert "boat_in_tow" not in w.ship.extra
 
 
@@ -847,8 +877,9 @@ def test_her_errands_start_from_where_she_is_and_bring_her_back_there(tmp_path):
 def test_the_two_orders_are_refused_in_words(tmp_path, monkeypatch):
     """Each refusal, at the order (the owner's B-4 to B-6): aboard already, towing already, the
     work in hand, more way than she is towed at (her yawl's 5.4 knots) or hauled alongside with
-    (3 knots), a sea she would swamp in (a short sea, for a boat under twenty feet), away, lost,
-    and a ship with no boat."""
+    (3 knots), a sea she would swamp in (a short sea, for a boat under twenty feet), away, lost
+    with no other left her (carried fault 682; old, with the punt on the booms), and a ship with no
+    boat."""
     from types import SimpleNamespace
 
     from freesail import units
@@ -898,6 +929,7 @@ def test_the_two_orders_are_refused_in_words(tmp_path, monkeypatch):
     lost = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
     lost.submit("cut the boat adrift")
     lost.run(1)
+    B.lose_boat(lost, lost.own, "cut adrift")  # the punt
     text = said(lost, "veer the boat astern")
     assert text.startswith("The boat is lost: cut adrift on the ") and text.endswith(
         "; a new one is the yard's."

@@ -440,26 +440,3 @@ def test_a_no_to_making_all_sail_is_no_no_to_one_sail():
     w.submit("you may set the jib")
     assert tools.may_give(w, OFFICER, "set the jib")
     assert not tools.may_give(w, OFFICER, "make all sail")
-
-
-def test_leave_for_a_part_ends_the_no_to_that_part():
-    """The officer's reader, 1 January 2027: "do not set the royals", "you may set the fore royal",
-    and he might set all three."""
-    w, h = _seated(*WHOLE)
-    w.submit("tell the officer do not set the royals")
-    w.submit("you may set the fore royal")
-    assert tools.may_give(w, OFFICER, "set the fore royal")
-    for order in ("set the main royal", "set the mizzen royal", "set the royals", "make all sail"):
-        assert not tools.may_give(w, OFFICER, order), order
-    w.submit("tell the officer you may set the main royal")
-    assert h.agent.forbidden == ["set the mizzen royal"]
-    w.submit("you may set the royals")
-    assert not h.agent.forbidden and tools.may_give(w, OFFICER, "make all sail")
-
-
-@pytest.mark.parametrize("lifts", ["set the topgallants and royals", "make all sail"])
-def test_leave_for_more_ends_the_whole_of_a_no(lifts):
-    w, h = _seated(*WHOLE)
-    w.submit("tell the officer do not set the royals")
-    w.submit(f"you may {lifts}")
-    assert not h.agent.forbidden

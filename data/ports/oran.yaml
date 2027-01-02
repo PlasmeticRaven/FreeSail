@@ -53,10 +53,6 @@ shore:
   name: the beach of the Blanquillo before Oran
   lat_deg: 35.7050
   lon_deg: -0.6450
-landing:                         # tools/landing_places.py
-  lat_deg: 35.71826
-  lon_deg: -0.68503
-  words: "the nearest the boat comes to the town's mark, 21.1 cables from it: a pull of 0.9 miles in a straight line"
 
 pilot:
   station: mers-el-kebir-road

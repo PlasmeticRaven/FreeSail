@@ -53,10 +53,6 @@ shore:
   name: the quay at Brixham
   lat_deg: 50.3960
   lon_deg: -3.5135
-landing:                         # tools/landing_places.py
-  lat_deg: 50.39870
-  lon_deg: -3.51237
-  words: "the nearest the boat comes to the town's mark, 1.7 cables from it: a pull of 0.9 miles in a straight line"
 
 pilot:
   station: torbay

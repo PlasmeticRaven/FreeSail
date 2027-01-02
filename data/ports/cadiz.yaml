@@ -72,10 +72,6 @@ shore:
   name: the mole of Cadiz by the Puerta del Mar
   lat_deg: 36.5345
   lon_deg: -6.2905
-landing:                         # tools/landing_places.py
-  lat_deg: 36.53468
-  lon_deg: -6.29028
-  words: "the nearest the boat comes to the town's mark, 0.2 cables from it: a pull of 1.1 miles in a straight line"
 
 pilot:
   station: cadiz-outer-road

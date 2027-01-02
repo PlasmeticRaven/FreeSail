@@ -326,11 +326,8 @@ def _carry_out(world: Any, person: Any, verb: str, rest: str) -> tuple[bool, str
         thing = _one(world, person, rest)
         return False, "", "" if thing is not None else "", thing, None
     if verb == "take":
-        # 'the letter from the Prince' is a letter's name before it is a letter and a place to
-        # take it from (carried fault 540: "the letter" alone was looked for, and named two)
         words = re.split(r"\s+from\s+", rest, maxsplit=1, flags=re.I)[0]
-        whole, _several = _pick(world, person, rest)
-        thing = whole or _one(world, person, words) or _one(world, person, rest)
+        thing = _one(world, person, words) or _one(world, person, rest)
         if thing is None:
             return False, "", "", None, None
         if TH._keeps(thing, person):
@@ -534,31 +531,11 @@ class Several(OrderError):
 # The rejected order's data that keeps the things a refusal named apart (package 109), so
 # that 'the first', 'the second' and 'the other' said after it take one of them.
 CHOICES = "choices"
-_ORDINAL_WORDS = (
-    *("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"),
-    *("tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth"),
-    *("seventeenth", "eighteenth", "nineteenth", "twentieth"),
-)
-_ORDINALS = {**{w: i for i, w in enumerate(_ORDINAL_WORDS)}, "last": -1}
 _ORDINAL = re.compile(
-    rf"^(?:the\s+)?(?P<ord>{'|'.join(_ORDINAL_WORDS)}|last|other|\d{{1,2}}(?:st|nd|rd|th))\b"
-    r"\s*(?P<rest>.*)$",
-    re.I,
+    r"^(?:the\s+)?(?P<ord>first|second|third|fourth|last|other)\b\s*(?P<rest>.*)$", re.I
 )
-# "letter No. 6", "the letter number 6"
-_NUMBERED = re.compile(r"^(?P<rest>.+?)\s+(?:no\.?|number)\s*(?P<n>\d{1,2})$", re.I)
+_ORDINALS = {"first": 0, "second": 1, "third": 2, "fourth": 3, "last": -1}
 _COUNT = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
-
-
-def _numbered(words: str) -> tuple[str, str] | None:
-    """(which of several, the noun) of 'the sixth letter', 'the 6th letter' or 'letter No. 6';
-    None where the words number nothing (carried fault 540: no number past the fourth was read)."""
-    said = " ".join(str(words).split())
-    m = _ORDINAL.match(said)
-    if m is not None:
-        return m.group("ord").lower(), m.group("rest").strip()
-    m = _NUMBERED.match(said)
-    return (f"{m['n']}th", m["rest"].strip()) if m is not None else None
 
 
 def _in_reach(world: Any, person: Any, things: list[Any]) -> list[Any]:
@@ -574,21 +551,20 @@ def _pick(world: Any, person: Any, words: str) -> tuple[Any, list[Any]]:
     of several within his reach."""
     from freesail.world import things as TH
 
-    numbered = _numbered(words)
-    if numbered is not None and person is not None:
-        which, noun = numbered
+    m = _ORDINAL.match(" ".join(str(words).split()))
+    if m is not None and person is not None:
+        noun = m.group("rest").strip()
         if noun:
             # the list he is SHOWN and the list he then counts by are one list (the play
             # reader's must on 5a1cf7c8: "the first letter" counted every ship's, where the
             # refusal had named this ship's)
-            found = TH.find(world, noun) or _by_part_of_its_name(world, person, noun)
-            cands = _several(world, person, found)
+            cands = _several(world, person, TH.find(world, noun))
         else:
             cands = _last_choices(world, person)
-        chosen = _by_ordinal(world, person, which, cands)
+        chosen = _by_ordinal(world, person, m.group("ord").lower(), cands)
         if chosen is not None:
             return chosen, []
-    found = TH.find(world, words) or _by_part_of_its_name(world, person, words)
+    found = TH.find(world, words)
     if len(found) <= 1:
         return (found[0] if found else None), []
     if person is None:
@@ -611,43 +587,6 @@ def _several(world: Any, person: Any, found: list[Any]) -> list[Any]:
     return near or [t for t in found if TH.of_this_ship(world, t, person)]
 
 
-def _by_part_of_its_name(world: Any, person: Any, words: str) -> list[Any]:
-    """The things in the person's reach whose listed name holds the words in their order, its noun
-    among them ('a sealed letter to the French admiral', of the one listed "... at Rochefort"; 'the
-    letter'; 'the gray blanket' for a grey one), where the words find nothing by the names a thing
-    is known by (carried fault 540: what a refusal lists is found by the words it lists)."""
-    from freesail.world import things as TH
-
-    if person is None:
-        return []
-
-    def bare(text: str) -> list[str]:
-        said = TH._bare(TH._key(_unaccented(text))).split()
-        return [_SPELT.get(w, w) for w in said if w not in TH._STATE_WORDS]
-
-    said = bare(words)
-    out = []
-    for t in TH.things_of(world):
-        listed = iter(bare(TH.name_words(t)))
-        # its noun: 'letter', of "a letter from the agent to the captain"
-        own = _BEFORE_ITS_NOUN_ENDS.split(TH._key(_unaccented(t.name)), maxsplit=1)[0].split()
-        noun = _SPELT.get(own[-1], own[-1]) if own else ""
-        if noun in said and all(w in listed for w in said):
-            out.append(t)
-    return _in_reach(world, person, out)
-
-
-_BEFORE_ITS_NOUN_ENDS = re.compile(r"\s(?:from|to|of|for|in|with|on|by|at)\s")
-_SPELT = {"gray": "grey"}
-
-
-def _unaccented(text: str) -> str:
-    import unicodedata
-
-    parts = unicodedata.normalize("NFKD", str(text))
-    return "".join(c for c in parts if not unicodedata.combining(c))
-
-
 def _by_ordinal(world: Any, person: Any, word: str, cands: list[Any]) -> Any:
     if len(cands) < 2:
         return None
@@ -655,9 +594,7 @@ def _by_ordinal(world: Any, person: Any, word: str, cands: list[Any]) -> Any:
         last = _last_handled(world, person, cands)
         others = [t for t in cands if t.id != last]
         return others[0] if len(others) == 1 else None
-    i = _ORDINALS[word] if word in _ORDINALS else int(word[:-2]) - 1
-    if i < 0 and word != "last":
-        return None  # "the 0th"
+    i = _ORDINALS[word]
     return cands[i] if -len(cands) <= i < len(cands) else None
 
 
@@ -790,7 +727,7 @@ def several_words(world: Any, person: Any, words: str, things: list[Any]) -> str
             first = " ".join(t.words.split()[:6])
             more = "..." if len(t.words.split()) > 6 else ""
             bits.append(f'beginning "{first}{more}"')
-        ordinal = f"the {_ORDINAL_WORDS[i]}" if i < len(_ORDINAL_WORDS) else ""
+        ordinal = ("the first", "the second", "the third", "the fourth")[i] if i < 4 else ""
         parts.append((f"{ordinal}, " if ordinal else "") + ", ".join(bits))
     said = " ".join(str(words).split())
     return (

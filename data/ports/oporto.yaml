@@ -53,11 +53,6 @@ shore:
   name: the quay of the Ribeira at Oporto
   lat_deg: 41.1405
   lon_deg: -8.6135
-landing:                         # tools/landing_places.py
-  lat_deg: 41.14370
-  lon_deg: -8.65939
-  by: [[41.14352, -8.66202]]
-  words: "the nearest the boat comes to the town's mark, 20.8 cables from it: a pull of 0.6 miles in 2 legs"
 
 pilot:
   station: oporto-road

@@ -63,11 +63,6 @@ shore:
   name: the quay at the Havre
   lat_deg: 49.4890
   lon_deg: 0.1050
-landing:                         # tools/landing_places.py
-  lat_deg: 49.48648
-  lon_deg: 0.10193
-  by: [[49.47964, 0.09279], [49.47874, 0.09611]]
-  words: "the nearest the boat comes to the town's mark, 1.9 cables from it: a pull of 1.8 miles in 3 legs"
 
 pilot:
   station: havre-great-road

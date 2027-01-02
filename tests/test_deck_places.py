@@ -151,7 +151,8 @@ def test_the_page_is_told_where_the_player_stands():
     assert w.submit("go aloft").text == "Captain Bowen went aloft into the tops."
     assert _stand(w) == {"place": "tops", "mast": "fore.mast"}
     assert w.submit("go below").kind != "order.rejected"
-    assert _stand(w) is None  # she is not seen from the cabin
+    # in the cabin, whose rooms are drawn (old: None, she was not seen from it: the trial's step 4)
+    assert _stand(w) == {"place": "cabin"}
     w.submit("come on deck")
     assert _stand(w) == {"place": "quarterdeck"}
 

@@ -28,10 +28,11 @@ import re
 from typing import Any
 
 from freesail import units
+from freesail.orders import sweeps
 from freesail.orders.errors import OrderError
 from freesail.orders.grammar import Order
 from freesail.orders.prompt import world_of
-from freesail.physics.oars import EASY, FULL, LYING_ON, oars_of, stroke_words
+from freesail.physics.oars import EASY, FULL, LYING_ON, oars_of, stroke_words, sweeps_carried
 
 __all__ = ["BOAT_VERBS", "SHIP_VERBS", "execute"]
 
@@ -88,6 +89,10 @@ def execute(ship: Any, order: Order) -> Result:
     if oars is None and verb == "come alongside":
         # from the ship: the tow ended and the boat hoisted in, or a manned boat recalled
         return _ship_order(world, verb, rest)
+    if oars is None and verb in sweeps.BOATS_WORDS and sweeps_carried(ship):
+        return sweeps.by_the_boats_words(ship, verb)  # her own sweeps (package 90, A7)
+    if oars is None and "sweeps" in order.verb_phrase:
+        sweeps.carries(ship)  # "lie on your sweeps", said to a ship that has none
     if oars is None:
         raise OrderError(
             f"'{order.verb_phrase}' is the boat's order: this hull has no oars. In the boat "
@@ -170,6 +175,7 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     'pull for the sail bearing NE'). A sail the deck knows by the name comes before any other
     called so, near as she may lie."""
     from freesail.world import boats
+    from freesail.world.hulls import gone
     from freesail.world.lookout import sail_known_as
     from freesail.world.ships import name_hidden
 
@@ -178,8 +184,8 @@ def sail_said(world: Any, rest: str) -> tuple[Any, Any]:
     low = rest.lower().removeprefix("the ").strip(" .")
     for h in (getattr(world, "hulls", None) or {}).values():
         hid = str(getattr(h, "id", "") or "")
-        if h is world.own or name_hidden(hid) or (known and hid != known):
-            continue
+        if h is world.own or name_hidden(hid) or (known and hid != known) or gone(h):
+            continue  # (her own; a name hidden; or the game's first hull gone from the sea)
         if boats.hull_name_of(h).lower().removeprefix("the ") == low:
             return h, None
     if v is None:
@@ -277,6 +283,10 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
             name = f"the {said}"
         else:
             if v is None or v.done:
+                look = getattr(world, "lookout", None)
+                behind = look.shut_in_words(world, rest) if look is not None else ""
+                if behind:
+                    raise OrderError(f"{behind[:1].upper()}{behind[1:]}.")
                 raise OrderError(
                     f"No sail or shore answers to {rest!r}; say 'the ship', 'the quay', a sail "
                     "by her name or as the lookout names her ('the brig on the larboard "
@@ -513,6 +523,9 @@ def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
     named = boats.boat_named(hull, said)
     if named is mine:
         return ""
+    lost = boats.lost_boats(hull.ship).get(getattr(named, "id", ""))
+    if lost:
+        return f"{named.name[:1].upper()}{named.name[1:]} is lost: {lost['words']}."
     if named is None:
         return f"She carries no {said}; {mine.name} stands for all her boats here."
     other = f"{named.name[:1].upper()}{named.name[1:]}"
@@ -541,7 +554,8 @@ def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
     not_hers = _not_her_boat(hull, said)
     if not_hers:
         named = boats.boat_named(hull, said)
-        if verb == "veer the boat astern" and getattr(named, "file", None):
+        lost = getattr(named, "id", "") in boats.lost_boats(hull.ship)
+        if verb == "veer the boat astern" and getattr(named, "file", None) and not lost:
             # she can be had all the same: by him who goes in her
             not_hers = f"{not_hers[:-1]}, and 'go to {named.name}' takes her out manned."
         raise OrderError(not_hers)

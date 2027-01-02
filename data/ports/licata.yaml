@@ -48,11 +48,6 @@ shore:
   name: the beach under the sea castle
   lat_deg: 37.1040
   lon_deg: 13.9370
-landing:                         # tools/landing_places.py
-  lat_deg: 37.09819
-  lon_deg: 13.94344
-  by: [[37.08902, 13.94209], [37.09027, 13.94344], [37.09279, 13.94232], [37.09603, 13.94277]]
-  words: "the nearest the boat comes to the town's mark, 4.7 cables from it: a pull of 1.8 miles in 5 legs"
 
 pilot:
   station: licata-road

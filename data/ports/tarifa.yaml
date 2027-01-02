@@ -48,10 +48,6 @@ shore:
   name: the sea gate of Tarifa
   lat_deg: 36.0125
   lon_deg: -5.6050
-landing:                         # tools/landing_places.py
-  lat_deg: 36.01040
-  lon_deg: -5.60255
-  words: "the nearest the boat comes to the town's mark, 1.7 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: tarifa-road

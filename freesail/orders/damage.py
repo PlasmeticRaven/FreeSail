@@ -167,10 +167,6 @@ def execute(ship: Any, order: Order) -> Result:
     # -- the carpenter's work -------------------------------------------------------------
     if verb in ("plug the shot holes", "stop the leak"):
         world = _world(ship, verb)
-        if verb == "plug the shot holes":
-            from freesail.evolutions.repair_scripts import leave_the_caulking
-
-            leave_the_caulking(ship)
         return _start(ship, "plug_shot_hole", "ship", {"verb": verb}, verb)
     if verb == "fother a sail":
         return _start(ship, "fother_sail", "ship", {}, verb)

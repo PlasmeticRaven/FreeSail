@@ -51,10 +51,6 @@ shore:
   name: the landing at Royan
   lat_deg: 45.6235
   lon_deg: -1.0290
-landing:                         # tools/landing_places.py
-  lat_deg: 45.61932
-  lon_deg: -1.03291
-  words: "the nearest the boat comes to the town's mark, 3.0 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: gironde-mouth

@@ -48,11 +48,6 @@ shore:
   name: the quay at Calais
   lat_deg: 50.9600
   lon_deg: 1.8520
-landing:                         # tools/landing_places.py
-  lat_deg: 50.96882
-  lon_deg: 1.84243
-  by: [[50.97170, 1.84043], [50.97026, 1.84243]]
-  words: "the nearest the boat comes to the town's mark, 6.4 cables from it: a pull of 0.5 miles in 3 legs; the sand dries 1 cables out"
 
 pilot:
   station: calais-road

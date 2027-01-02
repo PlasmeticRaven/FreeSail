@@ -54,10 +54,6 @@ shore:
   name: the quay of Paimboeuf
   lat_deg: 47.2876
   lon_deg: -2.0306
-landing:                         # tools/landing_places.py
-  lat_deg: 47.30669
-  lon_deg: -2.06077
-  words: "the nearest the boat comes to the town's mark, 16.8 cables from it: a pull of 0.3 miles in a straight line; the sand dries 2 cables out"
 
 pilot:
   station: st-nazaire-road

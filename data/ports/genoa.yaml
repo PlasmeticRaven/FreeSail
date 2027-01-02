@@ -52,10 +52,6 @@ shore:
   name: the Ponte Reale at Genoa
   lat_deg: 44.4120
   lon_deg: 8.9290
-landing:                         # tools/landing_places.py
-  lat_deg: 44.40802
-  lon_deg: 8.92233
-  words: "the nearest the boat comes to the town's mark, 3.7 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: genoa-road

@@ -53,11 +53,6 @@ shore:
   name: the mole of Naples
   lat_deg: 40.8480
   lon_deg: 14.2560
-landing:                         # tools/landing_places.py
-  lat_deg: 40.83510
-  lon_deg: 14.25885
-  by: [[40.83330, 14.25767]]
-  words: "the nearest the boat comes to the town's mark, 7.8 cables from it: a pull of 0.5 miles in 2 legs"
 
 pilot:
   station: naples-road

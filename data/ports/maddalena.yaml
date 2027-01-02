@@ -59,10 +59,6 @@ shore:
   name: the landing at the Cala Gavetta
   lat_deg: 41.2135
   lon_deg: 9.4065
-landing:                         # tools/landing_places.py
-  lat_deg: 41.21081
-  lon_deg: 9.40677
-  words: "the nearest the boat comes to the town's mark, 1.6 cables from it: a pull of 2.0 miles in a straight line"
 
 pilot:
   station: maddalena-road

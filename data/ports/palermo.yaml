@@ -49,11 +49,6 @@ shore:
   name: the landing steps by the pratique office
   lat_deg: 38.1241
   lon_deg: 13.3707
-landing:                         # tools/landing_places.py
-  lat_deg: 38.12518
-  lon_deg: 13.37528
-  by: [[38.12716, 13.37550]]
-  words: "the nearest the boat comes to the town's mark, 2.3 cables from it: a pull of 0.5 miles in 2 legs"
 
 pilot:
   station: palermo-road

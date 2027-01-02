@@ -64,11 +64,6 @@ shore:
   name: the quay of the arsenal at Rochefort
   lat_deg: 45.9370
   lon_deg: -0.9600
-landing:                         # tools/landing_places.py
-  lat_deg: 46.02388
-  lon_deg: -1.15939
-  by: [[46.02018, -1.15087], [46.02425, -1.15779]]
-  words: "the nearest the boat comes to the town's mark, 98.1 cables from it: a pull of 1.6 miles in 3 legs"
 
 pilot:
   station: aix-road

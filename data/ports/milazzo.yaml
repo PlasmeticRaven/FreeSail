@@ -40,10 +40,6 @@ shore:
   name: the landing at the lower town
   lat_deg: 38.2190
   lon_deg: 15.2420
-landing:                         # tools/landing_places.py
-  lat_deg: 38.21918
-  lon_deg: 15.24475
-  words: "the nearest the boat comes to the town's mark, 1.3 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: milazzo-road

@@ -34,7 +34,9 @@ from freesail.combat.ports import PORT_PLACES
 from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import half_breadth_at_sill, interp, rail_at, sill_at
+from freesail.ship.schema import DRAWN_WITHIN
 from tests.test_boat_files import boats_files_taken_out
+from tests.test_sweeps import sweeps_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -408,12 +410,15 @@ def test_the_transoms_edge_is_reported_beside_the_stern_board(spec, profile, not
 
 def test_the_stern_lights_stand_on_the_stern_above_the_upper_counter(profile):
     """§8.5, judged: Steel's stern is ended below by the counters, with the great cabin's windows
-    between them and the taffrail (OCR :15378-15382), so the band's foot is not under the upper
-    counter at the middle line, 10.57 ft above WL1 (§5.6), and it stands within the transom."""
+    between them and the taffrail (OCR :15378-15382), so the band's foot is the upper counter's
+    line, 10.57 ft above WL1 at the middle line (§5.6), and as it rounds down from there to her
+    quarters by the round-up, so at its mean, two thirds of it lower (old: at the middle line's own
+    height, before the owner's larger windows, V-g92); and it stands within the transom."""
     stern = profile.form.stern
     assert len(stern.lights_m) == 1
     low, high, count, half_breadth = stern.lights_m[0]
-    assert low == pytest.approx(10.57 * FT, abs=TO_THE_CM) and high > low and count == 5
+    counter = 10.57 * FT - 2 / 3 * stern.round_up_m
+    assert low == pytest.approx(counter, abs=TO_THE_CM) and high > low and count == 5
     assert half_breadth < stern.transom_hb_m[0]  # inside the stern at its narrowest
 
 
@@ -507,11 +512,15 @@ def without_the_drawing(doc):
     """Her document with what her lines may touch taken out: the profile, and each gun's `deck`
     and `height_m`. Each height is read by nothing in the engine (Build-Ships.md §5.3), so every
     key the physics, the gunnery or the crew reads remains, calibres and numbers and places. And
-    a lower mast's `top` (package 135), read by the views and the eye in it alone; and the colour of
-    a set of guns' carriages (the owner's V-g80), read by the views alone."""
+    a lower mast's `top` and `channel`, her `bulkheads_m` and her `cabin_m` (package 135), read by
+    the views and the eye in them alone; and the colour of a set of guns' carriages (the owner's
+    V-g80), read by the views alone."""
     doc["hull"].pop("profile", None)
+    for walls in DRAWN_WITHIN:  # her walls and her rooms, drawn only (package 135)
+        doc["hull"].pop(walls, None)
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
+        mast.pop("channel", None)
     for fit in doc["armament"]["fits"].values():
         fit.pop("carriages", None)
         for gun in fit["guns"]:
@@ -562,6 +571,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(spec):
     for sid in ITEM_37:
         spars_new[sid]["rating_kn"] = spars_old[sid]["rating_kn"]
     assert boats_files_taken_out(old, new) == ["barge", "pinnace", "second_cutter", "jolly_boat"]
+    # Package 90, step A7, old beside new: twenty sweeps she may ship and by her fit does not
+    assert sweeps_taken_out(new) == (20, {})
     assert without_the_drawing(new) == without_the_drawing(old)
 
 

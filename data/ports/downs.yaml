@@ -51,10 +51,6 @@ shore:
   name: the beach at Deal
   lat_deg: 51.2230
   lon_deg: 1.4040
-landing:                         # tools/landing_places.py
-  lat_deg: 51.22248
-  lon_deg: 1.40662
-  words: "the nearest the boat comes to the town's mark, 1.0 cables from it: a pull of 2.6 miles in a straight line"
 
 pilot:
   station: the-downs

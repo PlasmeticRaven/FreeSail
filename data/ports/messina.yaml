@@ -51,10 +51,6 @@ shore:
   name: the Marina of Messina
   lat_deg: 38.1935
   lon_deg: 15.5520
-landing:                         # tools/landing_places.py
-  lat_deg: 38.19276
-  lon_deg: 15.55727
-  words: "the nearest the boat comes to the town's mark, 2.5 cables from it: a pull of 0.1 miles in a straight line"
 
 pilot:
   - pilot:

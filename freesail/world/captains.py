@@ -77,6 +77,7 @@ from freesail.world.geo import (
     parse_position,
 )
 from freesail.world.service import free_intent_role
+from freesail.world.sight import SHUT_IN_S
 
 if TYPE_CHECKING:
     from freesail.world.regimes import BerthFigures
@@ -173,6 +174,8 @@ ACTOR_PREFIX = "captain's rule "
 # anchor let go at tick 0 is brought up in a minute or two) have taken effect before he
 # reads where she is (judgement).
 JUDGE_EVERY_S = 60
+# what he keeps of the stranger in hand against her going behind the land (package 154)
+IN_MIND = "in mind"
 JUDGE_FIRST_S = 300
 
 # A whole lateen's practice and its board on the bad hand (package 90, A1c; the lead's ruling of
@@ -397,11 +400,15 @@ def helm_in_action(
     beam law, 'as near the wind as she will lie' for the clamp, 'to keep the weather
     gage' or 'to take it'), and never a course across the eye: when the beam law wants
     the other tack the course is the close-hauled course on this one and the word says
-    'the mark through the eye', for the doctrine's `through_the_eye` to answer."""
+    'the mark through the eye', for the doctrine's `through_the_eye` to answer. `closest_deg`
+    under nought is a ship steered anywhere (`scripts.closest_she_is_steered`), pulled by her
+    sweeps in a calm: the beam law alone, for she has no gage to keep nor eye to cross."""
     sign = 1.0 if side == "starboard" else -1.0
     off = max(35.0, min(125.0, 90.0 + 55.0 * (1.0 - ratio)))
     course = (bearing_deg - sign * off) % 360.0
     word = ""
+    if closest_deg < 0.0:
+        return course, word
     point = units.rad_to_deg(units.POINT)
     edge = float(closest_deg) + ENGAGING_WIND_MARGIN_POINTS * point
     head_side = 1.0 if _signed_off(heading_deg, wind_from_deg) >= 0.0 else -1.0
@@ -596,6 +603,12 @@ IN_PORT_NM = 2.0
 # at the last anchorage he can reach. Six points: a square-rigged merchantman's full and
 # by with a little in hand for the stream (Fincham's "seldom within six points").
 ENTRY_POINTS = 6.0
+# A mark of a port's track that he must come up with (`Captain._makes_for_it`; carried fault
+# 500): he shapes for it till he is as near as the outer road is passed going out
+# (`Planner._port_track`), and not so near as the pilot's marks, whose legs are not beaten for
+# (`Captain._inner_leg`)
+MARK_COME_UP_WITH_NM = 0.6
+ROAD_COME_TO_NM = 1.0  # and so near the road he waits at, he lets go (`_lets_go_at`)
 
 # Sail after the gale (Part B item 5; 37p's open point): the wind under `sail_again_kn`
 # for `sail_again_minutes` and he makes sail again whatever his state; a head sail blown
@@ -643,6 +656,19 @@ RELAY_TURN_LEAST_S = 600  # ten minutes for the tide's turn (a course shaped at 
 # switch, for the bisection of what it moved (the tuning notes, package 88): off, she lies
 # aback with no way until something else pays her off, as before.
 ABACK_RECOVER = True
+# The states in which a captain becalmed has his ship pulled by her sweeps (`Captain._sweeps`): he
+# is bound somewhere, or after an enemy or from one.
+SWEEPING_STATES = frozenset(
+    {
+        "on passage",
+        "beating",
+        "running for shelter",
+        "investigating a stranger",
+        "chasing",
+        "evading",
+        "engaging",
+    }
+)
 ABACK_RECOVER_STATES = frozenset(
     {
         "on passage",
@@ -666,10 +692,23 @@ DANGER_AHEAD_STATES = frozenset(
     {"on passage", "beating", "keeping station", "in company", "running for shelter"}
 )
 DANGER_AHEAD_AGAIN_S = 600
+# The states in which the cry "close ahead" is answered by the helm (carried fault 567): those,
+# and the chase and the action, in which he steers by another ship. Off the Lizard a frigate
+# chasing a brig ran on the Stags eleven minutes after the first cry.
+CHASE_STATES = frozenset({"investigating a stranger", "chasing"})
+STANDS_OFF_STATES = DANGER_AHEAD_STATES | CHASE_STATES | {"evading", "engaging"}
 # A mark engaged and chased beyond the engaging distance is a chase whose staleness gives it up
 # (package 88, found on item 1; `Judgement._read_chase`): the law's switch for the bisection.
 ENGAGING_CHASE_STALE = True
 BOW_POINTS = 4  # on the bow: within four points of her head
+# Standing off the land or a danger cried "close ahead" (carried fault 567, `Captain._stands_off`),
+# judgements all: a line goes clear of the land the lookout sees by a cable, and of a danger's
+# extent by half of one; he knows where he is for five minutes after a fix (the books' own "every
+# 5 minutes" in pilot water); and the course he stands off by has the charted land this far off
+# it, and crosses no charted danger, for this far along it, in miles.
+CLEAR_OF_LAND_M, CLEAR_OF_DANGER_M = 1.0 * units.CABLE, 0.5 * units.CABLE
+FIXED_FOR_S = 300
+STAND_OFF_LAND_NM, STAND_OFF_RUN_NM = 0.25, 0.75
 # The span past the reach within which the nearest charted danger is tried along her track
 # (`_danger_ahead_by_chart`'s cheap test): the track's two cables abeam and a danger's own
 # extent, generously (judgement: two miles; no charted danger of the Channel's is a mile across).
@@ -1358,7 +1397,8 @@ def plain_position(p: Position) -> str:
 # intent's radius from the place with the most sea room about it, read on the chart in
 # his hands (the distance to the nearest shore at each of sixteen bearings, the farthest
 # taken; ties to the westward, the open Atlantic's side), as the squadron's station lay
-# to seaward of the Black Rocks.
+# to seaward of the Black Rocks. A point beyond the charts he carries is no station (carried
+# fault 629): ninety miles north of the Lizard is Wales, and his chart has nothing there.
 STATION_BEARINGS = 16
 
 
@@ -1368,14 +1408,12 @@ def station_off(world: Any, place: Position, radius_nm: float) -> Position:
     for i in range(STATION_BEARINGS):
         bearing_deg = 360.0 * i / STATION_BEARINGS
         there = destination(place, bearing_deg, radius_nm * units.NAUTICAL_MILE)
-        room = math.inf
+        room = 0.0
         if chart is not None:
-            try:
-                found = chart.coast_distance(there)
-            except Exception:  # noqa: BLE001 - beyond the chart's field
-                found = None
-            if found is not None:
-                room = float(found[0])
+            found = chart.coast_distance(there)
+            if found is None:
+                continue
+            room = float(found[0])
         # the room to the nearest league, and among equals the westward bearing (the
         # open Atlantic's side, where the squadron's station lay)
         west = -math.sin(math.radians(bearing_deg))
@@ -2328,6 +2366,73 @@ class Judgement:
     def _unspoken(self, p: Perception) -> list[dict[str, Any]]:
         return [s for s in p.strangers if not self._spoken(s)]
 
+    def _watch_the_land(self, p: Perception) -> None:
+        """The stranger in hand kept in mind (package 154): where she was, her head and her way
+        at each look that has her; and when the land comes between, that it is the land, so that
+        she is shut in and not lost for `sight.SHUT_IN_S`. What becomes of her behind it, whether
+        she is there still or gone over the horizon beyond, he is not told."""
+        sid, held = self._stranger, self._business.get(IN_MIND)
+        if sid is None:
+            self._business.pop(IN_MIND, None)
+            return
+        sid = str(sid)
+        vessels = getattr(self.world, "vessels", None)
+        vessels = getattr(vessels, "sea", vessels)  # a crewed hull's view of the one sea
+        if any(str(s.get("id") or "") == sid for s in p.strangers):
+            body = vessels.get(sid) if vessels is not None else None
+            if body is not None:
+                at = body.position
+                self._business[IN_MIND] = {
+                    "id": sid,
+                    "tick": p.tick,
+                    "at": (at.lat_deg, at.lon_deg),
+                    "heading_deg": float(body.heading_deg),
+                    "speed_kn": float(body.speed_kn),
+                    "shut_in": False,
+                }
+            return
+        if not held or held["id"] != sid:
+            self._business.pop(IN_MIND, None)
+        elif not held["shut_in"] and p.tick - held["tick"] <= 2 * JUDGE_EVERY_S:
+            # the first look without her: why, once
+            pos, eye_m = self._lookouts_eye()
+            held["shut_in"] = vessels.shut_in(self.world, pos, eye_m, sid)
+
+    def _lookouts_eye(self) -> tuple[Any, float]:
+        """Where her lookout looks from: her place and his eye over the water."""
+        vessel, look = getattr(self, "vessel", None), getattr(self.world, "lookout", None)
+        if vessel is not None:
+            return vessel.position, vessel.eye_m
+        return getattr(self.world, "position", None), float(getattr(look, "height_of_eye_m", 0.0))
+
+    def _shut_in(self, sid: Any, tick: int) -> dict[str, Any] | None:
+        """What he has in mind of a ship shut in behind the land, while he looks for her to open;
+        None for one in sight, lost, or never his."""
+        held = self._business.get(IN_MIND)
+        if not held or not held["shut_in"] or held["id"] != str(sid):
+            return None
+        return held if tick - held["tick"] < SHUT_IN_S else None
+
+    def reckoned(self, sid: Any, tick: int) -> tuple[Position, float, float] | None:
+        """Where a ship shut in behind the land would be by her last seen course and way, with
+        that way in metres a second east and north; None for any other."""
+        held = self._shut_in(sid, tick)
+        if held is None:
+            return None
+        ms, rad = units.knots_to_ms(held["speed_kn"]), math.radians(held["heading_deg"])
+        east, north = ms * math.sin(rad), ms * math.cos(rad)
+        since = tick - held["tick"]
+        return Position(*held["at"]).advanced(east * since, north * since), east, north
+
+    def _where_he_has_her(self, sid: Any, tick: int) -> Position | None:
+        """Where he takes a ship out of sight to be: reckoned on while the land shuts her in, and
+        where he last saw her when the weather or the night has her; None for one not his."""
+        reckoned = self.reckoned(sid, tick)
+        if reckoned is not None:
+            return reckoned[0]
+        held = self._business.get(IN_MIND)
+        return Position(*held["at"]) if held and held["id"] == str(sid) else None
+
     def _read_trend(self, p: Perception) -> str:
         """The weather's trend (package 45, Part B item 6): "worsening" when the glass is
         falling fast or the wind has risen by a force (`worsening_wind_kn`) within the
@@ -2664,6 +2769,8 @@ class Judgement:
         if name == "stranger lost":
             if self._stranger is None:
                 return not p.strangers
+            if self._shut_in(self._stranger, p.tick) is not None:
+                return False  # behind the land: he stands on, and looks for her to open
             return not any(
                 s.get("id") == self._stranger and not self._spoken(s) for s in p.strangers
             )
@@ -2729,7 +2836,9 @@ class Judgement:
         heading = b.get("course_heading_deg")
         closest = b.get("course_closest_deg")
         before = b.get("course_verdict")
-        if heading is None or closest is None or p.wind_from_deg is None:
+        if self._steered_anywhere():
+            verdict = "laid"  # at her sweeps in a calm (package 90, A7)
+        elif heading is None or closest is None or p.wind_from_deg is None:
             verdict = "not laid" if b.get("course_not_laid") else "laid"
         else:
             th = self.doctrine.threshold if self.doctrine else (lambda _k, d=None: d)
@@ -2759,6 +2868,11 @@ class Judgement:
         return p.tick - since >= float(th("beating_dwell_minutes", 10)) * 60.0
 
     # the hooks each body gives (the near body's are `Captain`'s own methods)
+
+    def _steered_anywhere(self) -> bool:
+        """Whether she goes where she is steered whatever the wind (`scripts.steered_anywhere`);
+        a far body's legs are its plan's, and ask nothing of the wind here."""
+        return False
 
     def _enter(self, state: str) -> None:  # pragma: no cover - the bodies' own
         raise NotImplementedError
@@ -2933,14 +3047,6 @@ class Judgement:
         if R.still(self.world, own, self._stranger, R.PRIZE):
             return True
         return not R.still(self.world, own, self._stranger, R.STRUCK)
-
-
-def _boat_away(world: Any) -> bool:
-    """Whether a boat of hers is away from her: on an errand, or a vessel by herself."""
-    boat = getattr(getattr(world, "dealings", None), "boat", None)
-    if boat is None or getattr(boat, "lost", False):
-        return False
-    return bool(getattr(boat, "away", False) or getattr(boat, "hull", ""))
 
 
 class Captain(Judgement):
@@ -3340,13 +3446,6 @@ class Captain(Judgement):
         self.over_head_order = " ".join(str(text).split())
         self.over_head_event = str(event or "")
 
-    def holds_her_hove_to(self) -> bool:
-        """Whether an order over his head has her hove to, and it holds."""
-        if self.over_head_until is None or till_he_is_back(self.over_head_until):
-            return False
-        said = self.over_head_order.lower()
-        return said.startswith(("heave to", "heave her to", "lie to", "bring her to"))
-
     def take_up_again(self) -> None:
         """The glass out (or the director's `carry on`): he commands again from where she
         is, his plan worked afresh at his next judgement, as at `captain: carry on`."""
@@ -3488,12 +3587,8 @@ class Captain(Judgement):
         transitions, and work the state."""
         world = self.world
         until = getattr(self, "over_head_until", None)
-        # hove to by order with a boat of hers away, she waits for it past her time
-        waits = until is not None and self.holds_her_hove_to() and _boat_away(world)
         if until is not None and (
-            (world.clock.tick >= until and not waits)
-            or self._hold_event_came()
-            or self._left_lying_no_longer()
+            world.clock.tick >= until or self._hold_event_came() or self._left_lying_no_longer()
         ):
             self.take_up_again()
         if not self.commands:
@@ -3508,6 +3603,7 @@ class Captain(Judgement):
         events = [world.log[i] for i in range(self._seen_log, len(world.log))]
         self._seen_log = len(world.log)
         p = Perception.read(world)
+        self._watch_the_land(p)
         self._read_trend(p)
         of_a_set = bool(getattr(getattr(world, "vessel", None), "squadron", ""))
         if self._business.get("parted") and self.state == "in company":
@@ -3525,6 +3621,7 @@ class Captain(Judgement):
             self._enter(self._first_state(p))
         self._transitions(p)
         self._work(p, events)
+        self._watch_the_land(p)  # one taken in hand this minute
         if self.state not in ("engaging", "struck"):
             self._rule_of_the_road(p)  # no giving way to an enemy in action (package 70)
         # the signals (package 71): what his people read this minute answered and obeyed,
@@ -3810,9 +3907,14 @@ class Captain(Judgement):
         world = self.world
         if old == "engaging" and state != "struck":
             # the action over (the mark struck, lost or out of range): the guns silent and
-            # secured, the hands back under the watch bill (package 70)
+            # secured, the hands back under the watch bill (package 70); and the ship as she was
+            # before, where she had been cleared for action. He beats to quarters for a fight
+            # and does not clear her of himself: a signal or another's order did (V-g96)
+            from freesail.evolutions.action_scripts import parts_cleared
+
+            cleared = bool(parts_cleared(world.ship))
             self.give("cease firing", why="the action over")
-            self.give("secure the guns", why="the action over")
+            self.give("secure from action" if cleared else "secure the guns", why="the action over")
             self._business.pop("engaged_side", None)
             self._business.pop("steered_for", None)
         if state == "hove to for weather":
@@ -3935,8 +4037,14 @@ class Captain(Judgement):
         if state not in ("at anchor", "in port", "in distress"):
             self._head_sails_straining(p, events)
             self._lateen_work(p)  # package 90, A1c: nothing on a hull with no whole lateen
+        # package 90, A7: nothing on a ship that carries none; in every state, for they are laid in
+        # where he wants them no more. Not asked at anchor, they pulled her round her anchor for as
+        # long as she lay there (the chart's reader, 1 January 2027)
+        self._sweeps(p)
         if ABACK_RECOVER and state in ABACK_RECOVER_STATES and self._aback_with_no_way(p, kinds):
             return  # boxing her off: the state's own work waits for her way
+        if DANGER_AHEAD and state in STANDS_OFF_STATES and self._stands_off(p, events):
+            return  # the land or a danger close ahead: her safety before his business
         if DANGER_AHEAD and state in DANGER_AHEAD_STATES and self._danger_ahead_by_chart(p):
             return  # put about for the land or a danger ahead by the chart
         if state == "hove to for weather":
@@ -3959,7 +4067,10 @@ class Captain(Judgement):
                 self._business["storm_jib_set"] = True
                 self.give("set the storm jib", why="to lie to under it")
         if state in ("on passage", "beating", "running for shelter"):
-            if self._casts(p, kinds):
+            # the deep-sea lead's cast, and not the hand lead's of his book (carried fault 602: he
+            # took its "no bottom at twenty fathoms" for the cast he had brought her to for)
+            had = {e.kind for e in events if e.kind == "sounding" and e.data.get("deep")}
+            if self._casts(p, had):
                 return  # brought to for the deep-sea lead: the leg waits for the cast
             self._passage(p, events, kinds)
         elif state == "in port":
@@ -3986,6 +4097,35 @@ class Captain(Judgement):
             self._business["brought_up"] = True
         if "ship.under_way" in kinds or "ship.aweigh" in kinds:
             self._business.pop("brought_up", None)
+
+    def _steered_anywhere(self) -> bool:
+        from freesail.evolutions.scripts import steered_anywhere
+
+        ship = self.world.ship
+        return hasattr(ship, "sails") and steered_anywhere(ship)
+
+    def _sweeps(self, p: Perception) -> None:
+        """Becalmed with somewhere to go, a ship that carries sweeps is pulled by them, in the wind
+        a far one is (`ships.SWEEPING_WIND_KN`); they are laid in when a breeze comes or he wants
+        them no more, and whatever he is about at anchor (package 90, A7)."""
+        from freesail.physics.oars import SWEEPS, sweeps_carried
+        from freesail.world.ships import SWEEPING_WIND_KN
+
+        ship = self.world.ship
+        if not sweeps_carried(ship) or any("sweeps" in w for w in p.work_in_hand):
+            return
+        sweeps = ship.extra.get(SWEEPS)
+        out = sweeps is not None and sweeps.out
+        wanted = self.state in SWEEPING_STATES and p.manoeuvre not in ("hove to", "heaving to")
+        wanted = wanted and not p.anchor_down
+        if p.anchoring and wanted:
+            return  # the men lie on them while she comes to (`Script.wants_her_stopped`)
+        if wanted and p.wind_kn <= SWEEPING_WIND_KN:
+            if (not out or sweeps.stroke <= 0.0) and p.tick >= self._business.get("sweeps_at", 0):
+                self._business["sweeps_at"] = p.tick + 600  # refused, not asked again at once
+                self.give("give way", why="becalmed: to pull her with the sweeps")
+        elif out and (not wanted or p.wind_kn >= SWEEPING_WIND_KN + 2.0):
+            self.give("in sweeps", why="she has a breeze" if wanted else "they are not wanted")
 
     def _aback_with_no_way(self, p: Perception, kinds: set[str]) -> bool:
         """The recovery when aback with no way (package 88, item 1; package 86's finding, the
@@ -4024,7 +4164,7 @@ class Captain(Judgement):
             b.pop("had_way", None)  # from the anchor or the ground she gathers way first
         elif p.headway:
             b["had_way"] = True
-        if p.headway or p.manoeuvre != "none" or not b.get("had_way"):
+        if p.headway or p.manoeuvre != "none" or not b.get("had_way") or self._steered_anywhere():
             b.pop("no_way_since", None)
             if p.headway and not p.square_none_drawing and "after_sail_in" in b:
                 self._course_resumed(b.pop("after_sail_in"))
@@ -4062,6 +4202,332 @@ class Captain(Judgement):
             return False
         b["boxing_off"] = True
         return True
+
+    def _stands_off(self, p: Perception, events: list[Any]) -> bool:
+        """The land or a danger close ahead on passage (carried fault 567): her safety before her
+        track. Where his course for the mark goes clear of what the lookout sees, it is the thing
+        his track is laid past, and he stands on. Else his account is wrong: he takes a bearing
+        and a fix, and shapes for the mark again if the line to it is clear from where he finds
+        himself; if it is not, or no fix is to be had, he brings her to the nearest course clear
+        of the land, the helm tacking her, wearing her or bearing up as she lies, and neither
+        strikes off a mark nor shapes for one till it is, or till the lookout has had nothing
+        ahead of her for his five looks; and not across a danger that he sees still, nor back
+        for a mark that she has gone by. True while she stands off. OLD: he shaped the course
+        again that he was on, for the same mark by the same account, and twelve ships of
+        thirty-two off Brest struck within five minutes of the cry."""
+        from freesail.world.lookout import LAND_AHEAD_URGENT_MIN
+
+        b, leg, lookout = self._business, self._bound_to(p), getattr(self.world, "lookout", None)
+        gone_by = "standing_off" in b and leg is not None and self._gone_by(leg)
+        if gone_by:
+            leg = self.legs[self.leg_i + 1]
+        for e in events:
+            if e.kind == "reckoning.fix":
+                b["fixed_tick"] = e.tick
+        ends = p.aground or p.anchor_down or p.anchoring or p.pilot_conn
+        if lookout is None or ends or p.heading_deg is None:
+            b.pop("standing_off", None)
+            return False
+        ahead, off = lookout.ahead, b.get("standing_off")
+        close = ahead is not None and ahead["minutes"] < LAND_AHEAD_URGENT_MIN
+        cried = ahead is not None and any(e.kind == "lookout.land_ahead" for e in events)
+        if off is None and not close and not cried:
+            return False
+        if off is not None:
+            what = off["what"]
+        else:
+            what = f"{ahead['name']} {'close ahead' if close else 'ahead'}"
+        self._finds_her_place(p, what)
+        turning = p.manoeuvre in ("tacking", "wearing")
+        at = self._lets_go_at(p, close) if leg is not None and leg.kind != "chase" else None
+        if at is not None:
+            # her anchor, and not the helm but to bring her head off the land while her light
+            # sails come in
+            if close and not turning:
+                course = units.point_name(math.radians(self._off_the_land(p, ahead["bearing_deg"])))
+                self.give(f"steer {course}", why=f"{what}: her head off it")
+            b.pop("standing_off", None)
+            self._comes_to(at, p)
+            return True
+        if off is None:
+            if leg is None:
+                begins = close  # by the eye alone
+            elif self.state == "beating":
+                # he is on a board, and not on the line to his mark: near enough, he goes about
+                if close and not turning and self._may_go_about(p, what):
+                    return True
+                begins = close
+            else:
+                # not yet close, he waits for a fix to say that the line to his mark is not clear
+                begins = (close or self._place_known()) and not self._serves(p, leg)
+            if not begins:
+                return False
+            off = b["standing_off"] = {"what": what}
+        for e in events:
+            # the helm taken for her track or the chase by his book the while: judged as his own
+            if "course_deg" in off and e.kind == "helm.set" and "heading" in (e.data or {}):
+                off["course_deg"] = units.rad_to_deg(float(e.data["heading"])) % 360.0
+        if turning:
+            return True
+        # nothing ahead of her: for what was ahead by the chart alone, its line or its time out
+        gone = not lookout.land_ahead and (p.tick >= off.get("till", 0) or self._line_clear(leg))
+        if leg is None:
+            over = gone
+        elif leg.kind == "chase" and self._shut_in(self._stranger, p.tick) is not None:
+            over = False  # he cannot give chase till she opens, or is lost
+        elif gone and self._goes_clear(p, leg.position, there=False):
+            over = True
+        else:
+            over = self._place_known() and self._serves(p, leg)
+        if over:
+            b.pop("standing_off")
+            self._business_resumed(p, leg, what, gone_by)
+            return True
+        on = off.get("course_deg")
+        if on is None or not self._runs_clear(p, on):
+            self._steer_clear(p, leg, off, close or on is None)
+        return True
+
+    def _may_go_about(self, p: Perception, what: str) -> bool:
+        """Beating, the land close ahead on this board: put about, unless it is refused her."""
+        return self.give("put her about", why=what).kind != "order.rejected"
+
+    def _bound_to(self, p: Perception) -> Leg | None:
+        """What he steers for, as a mark: in chase the stranger, by the course he would lead her
+        by from where he sees her, or where she would be behind the land; on his track the leg;
+        None where his business is at no one place (a station kept, an action)."""
+        if self.state in CHASE_STATES:
+            from freesail.orders.navigation import chase_course_now
+
+            for s in self.world.lookout.sightings:
+                if s.seen_as == "sail" and s.feature.modern == self._stranger:
+                    here = self.world.navigation.account_now()
+                    to = destination(here, chase_course_now(self.world, s), s.estimate_m or 0.0)
+                    return Leg("the chase", to, "chase")
+            # behind the land (package 154): where she would be, till she opens or is lost
+            held = self.reckoned(self._stranger, p.tick)
+            return Leg("the chase", held[0], "chase") if held is not None else None
+        if self.state not in DANGER_AHEAD_STATES or self.state == "keeping station":
+            return None
+        leg = self.legs[self.leg_i] if self.leg_i < len(self.legs) else None
+        return leg if leg is not None and leg.kind != "out" else None
+
+    def _lets_go_at(self, p: Perception, close: bool = False) -> int | None:
+        """The leg at which he lets go an anchor, she being come to it by his account, in water
+        whose bottom a cable of hers will reach, by the chart: the anchorage, or the road where he
+        waits for the tide or ends. From the last mark before that road he asks it of the road
+        itself, within a mile, for the two may be one place (Messina's lie a cable apart, and the
+        land two cables beyond them); and with the land close ahead, of the anchorage too,
+        whatever marks of the way in are still to come."""
+        from freesail.evolutions.scripts import cannot_anchor
+        from freesail.ship.parts import ground_tackle
+
+        for i, leg in enumerate(self.legs[self.leg_i :], self.leg_i):
+            if leg.kind == "to" and leg.port and (close or i == self.leg_i):
+                continue
+            dist = self._distance_by_account(leg)
+            if leg.kind not in ("road", "anchorage") or dist is None:
+                return None
+            at_road = leg.kind == "road" and i > self.leg_i
+            if dist > (ROAD_COME_TO_NM if at_road else leg.reached_nm):
+                return None
+            port = self._port_of(leg.port) if leg.port else None
+            waits = port is not None and not self._tide_serves(port, p, "enter")
+            if leg.kind == "anchorage" or waits or i == len(self.legs) - 1:
+                anchors = getattr(ground_tackle(self.world.ship), "anchors", ())
+                depth_m = self._water_here()
+                ok = any(cannot_anchor(self.world.ship, a, depth_m) is None for a in anchors)
+                return i if ok else None
+            if not close:
+                return None
+        return None
+
+    def _comes_to(self, i: int, p: Perception) -> None:
+        """Come to the road or the anchorage of a leg still to come: the marks before it done
+        with."""
+        if i > self.leg_i:
+            self.leg_i = i - 1
+            self._advance()
+        self._leg_reached(self.legs[i], p)
+        if self.state != "at anchor" and self.leg_i == i:
+            self._shape_leg()  # refused for the water that she is truly in
+
+    def _off_the_land(self, p: Perception, land_deg: float) -> float:
+        """The course that brings her head off the land by the helm alone, with no tack or wear:
+        of those on the tack she is on, the one that has the land nearest abeam."""
+        from freesail.evolutions.scripts import close_hauled_true_angle
+
+        land, head = math.radians(land_deg), math.radians(p.heading_deg or 0.0)
+        if p.wind_from_deg is None:
+            return (land_deg + 180.0) % 360.0
+        lies, wind = close_hauled_true_angle(self.world.ship), math.radians(p.wind_from_deg)
+        side = units.wrap_pi(wind - head) >= 0.0
+        best = (math.inf, p.heading_deg or 0.0)
+        for k in range(32):
+            off_wind = units.wrap_pi(wind - math.radians(k * 11.25))
+            if abs(off_wind) >= lies and (off_wind >= 0.0) == side:
+                off_land = abs(units.wrap_pi(math.radians(k * 11.25) - land))
+                best = min(best, (abs(off_land - math.pi / 2.0), k * 11.25))
+        return best[1]
+
+    def _business_resumed(
+        self, p: Perception, leg: Leg | None, what: str, gone_by: bool = False
+    ) -> None:
+        """Stood clear of the land or a danger: his own business taken up again at once, or left
+        to his book, which keeps a station or an action."""
+        if leg is None:
+            if self.state == "evading":
+                self._haul_off(p)
+        elif leg.kind == "chase":
+            self.give(self._chase_order(p), why=f"{what}, and the way to her clear")
+        elif gone_by:
+            self._leg_reached(self.legs[self.leg_i], p)
+        else:
+            self._shape_leg(why=f"{what}, and the line to it clear")
+
+    def _runs_clear(self, p: Perception, course_deg: float) -> bool:
+        """Whether a course has open water by the eye and clear water by the chart for the ten
+        minutes before her: the shore runs on past the point of it that is seen ahead."""
+        to = self._run_on(p, course_deg)
+        return self._goes_clear(p, to) and self._water_to(to)
+
+    def _goes_clear(self, p: Perception, to: Position, there: bool = True) -> bool:
+        """Whether the water is open toward a place by the eye, whatever his account is worth
+        (`Lookout.open_water`): for her ten minutes' run, or till she is there where he knows
+        how far off it is (`there`)."""
+        here = self.world.navigation.account_now()
+        line, dist_m = bearing_and_distance(here, to)
+        run_m = bearing_and_distance(here, self._run_on(p, line))[1]
+        reach_m = (min(dist_m, run_m) if there else run_m) + CLEAR_OF_LAND_M
+        return self.world.lookout.open_water(
+            math.radians(line), reach_m, CLEAR_OF_LAND_M, CLEAR_OF_DANGER_M
+        )
+
+    def _water_to(self, to: Position) -> bool:
+        """Whether, by the chart at his account, the run to a place has the land a quarter of a
+        mile off it, goes clear of every danger, and has a fathom under her, or no less than she
+        is in."""
+        from freesail.world.chart import ISLAND_KIND
+
+        chart, here = self.world.chart, self.world.navigation.account_now()
+        if not Planner(self.world).clear(here, to, STAND_OFF_LAND_NM, 0.0):
+            return False
+        land_m = STAND_OFF_LAND_NM * units.NAUTICAL_MILE
+        for f, off_m, _ in chart.line_passes(here, to, land_m):
+            room = land_m if f.kind == ISLAND_KIND else CLEAR_OF_DANGER_M
+            if off_m <= max(float(f.extent_m), units.CABLE) + room:
+                return False
+        figures, least = self._berth_figures(), chart.least_depth_along(here, to)
+        if figures is None or least is None:
+            return True
+        wants, now = figures.draught_m + units.FATHOM, self._water_here()
+        return least[0] + 0.01 >= (wants if now is None else min(wants, now))
+
+    def _water_here(self) -> float | None:
+        """The water at her account, by the chart at the datum, in metres."""
+        here = self.world.navigation.account_now()
+        found = self.world.chart.least_depth_along(here, here)
+        return None if found is None else found[0]
+
+    def _finds_her_place(self, p: Perception, what: str) -> None:
+        """A bearing and a fix, where he has had none within `FIXED_FOR_S` and sees the land."""
+        if not self._place_known() and p.land_in_sight:
+            self.give("take a bearing of the land", why=f"{what}: to know where she is")
+            if self.give("take a fix").kind == "reckoning.fix":
+                self._business["fixed_tick"] = p.tick
+
+    def _place_known(self) -> bool:
+        """Whether he has had a fix within `FIXED_FOR_S`."""
+        return self.world.clock.tick - self._business.get("fixed_tick", -(10**9)) <= FIXED_FOR_S
+
+    def _serves(self, p: Perception, leg: Leg) -> bool:
+        """Whether his course for the mark is one to stand on by: open by the eye, as far as the
+        mark where his place is known; and, his place known, crossing neither land nor danger by
+        the chart."""
+        known = self._place_known()
+        if not self._goes_clear(p, leg.position, there=known and leg.kind != "chase"):
+            return False
+        return not known or self._line_clear(leg)
+
+    def _gone_by(self, leg: Leg) -> bool:
+        """Whether, stood off her track, she would turn back for a mark of it: it is abeam, or it
+        bears abaft the beam of the track's next leg and the line from her to the mark after it
+        has the water (`_line_on_serves`)."""
+        if leg.kind != "to" or self.leg_i + 1 >= len(self.legs):
+            return False
+        if self._passed(leg) or not leg.port:
+            return self._passed(leg)
+        beyond, here = self.legs[self.leg_i + 1], self.world.navigation.account_now()
+        on, _ = bearing_and_distance(leg.position, beyond.position)
+        back, _ = bearing_and_distance(here, leg.position)
+        turned = abs(units.wrap_pi(math.radians(back - on))) > math.pi / 2.0
+        return turned and self._line_on_serves(leg, beyond)
+
+    def _line_clear(self, leg: Leg | None) -> bool:
+        """Whether the line to the mark crosses neither land nor danger, by the chart, and has
+        the water that a mark is struck off by (`_line_on_serves`)."""
+        if leg is None:
+            return True
+        here = self.world.navigation.account_now()
+        i = next((i for i, mark in enumerate(self.legs) if mark is leg), 0)
+        before = self.legs[i - 1] if i else None
+        return Planner(self.world).clear(here, leg.position, 0.0, 0.0) and self._line_on_serves(
+            before, leg
+        )
+
+    def _steer_clear(
+        self, p: Perception, leg: Leg | None, off: dict[str, Any], must: bool = True
+    ) -> None:
+        """The helm given a course to stand off by, tried a point at a time to either hand from
+        the one for his mark, or from her head where his place is not known: the nearest that she
+        can lie, that goes clear of what he sees and has clear water by the chart, and from whose
+        end the way to his mark opens, or else the nearest that is clear; with his place not
+        known, one with the land seen abeam or abaft it; where there is none, the land abeam."""
+        from freesail.evolutions.scripts import close_hauled_true_angle
+
+        here, known = self.world.navigation.account_now(), self._place_known()
+        head, lies = p.heading_deg or 0.0, close_hauled_true_angle(self.world.ship)
+        ahead = self.world.lookout.ahead
+        land = ahead["bearing_deg"] if ahead is not None else head
+        first, found, planner = head, None, Planner(self.world)
+        if known and leg is not None:
+            first = bearing_and_distance(here, leg.position)[0]
+        for k in (i * side for i in range(17) for side in (1, -1)):
+            tried = (round(first / 11.25) + k) * 11.25 % 360.0
+            if p.wind_from_deg is not None and (
+                abs(units.wrap_pi(math.radians(tried - p.wind_from_deg))) < lies
+            ):
+                continue
+            abaft = abs(units.wrap_pi(math.radians(tried - land))) >= math.pi / 2.0
+            if not (known or abaft) or not self._runs_clear(p, tried):
+                continue
+            to = self._run_on(p, tried)
+            if leg is None or not known or planner.clear(to, leg.position, 0.0, 0.0):
+                found = tried
+                break
+            found = tried if found is None else found
+        if found is None and not must:
+            return  # in narrow water none is clear: she holds the one she has, till it is close
+        course = self._off_the_land(p, land) if found is None else found
+        off["course_deg"] = course
+        point = units.point_name(math.radians(course))
+        chase = ", the chase left the while" if leg is not None and leg.kind == "chase" else ""
+        self.give(f"steer {point}", why=f"{off['what']}: to stand off{chase}")
+
+    def _run_on(self, p: Perception, course_deg: float) -> Position:
+        """Where she will be in ten minutes on a course, by his account: her way
+        (`STAND_OFF_RUN_NM` of it at the least), and the set that the lookout sees her make by
+        the land, or with none in sight the stream that he allows."""
+        run_s, tide = DANGER_AHEAD_AGAIN_S, p.tide_allowed or {}
+        own = max(STAND_OFF_RUN_NM, p.speed_kn * run_s / 3600.0) * units.NAUTICAL_MILE
+        to = destination(self.world.navigation.account_now(), course_deg, own)
+        if p.land_in_sight and self.world.lookout.set_seen is not None:
+            east, north = self.world.lookout.set_seen
+            return to.advanced(east * run_s, north * run_s)
+        if "toward_deg" not in tide:
+            return to
+        set_m = units.knots_to_ms(float(tide.get("knots") or 0.0)) * run_s
+        return destination(to, float(tide["toward_deg"]), set_m)
 
     def _danger_ahead_by_chart(self, p: Perception) -> bool:
         """The land or a danger ahead (package 88, item 2; 57's station gale and the
@@ -4110,6 +4576,8 @@ class Captain(Judgement):
             to_mark = self._distance_by_account(leg)
             if to_mark is not None and to_mark * units.NAUTICAL_MILE <= reach:
                 return False  # she is making for it
+            if leg.kind == "to" and leg.port and leg.reached_nm <= MARK_COME_UP_WITH_NM:
+                return False  # and for a mark two miles off he comes up with (`_makes_for_it`)
         what = ""
         # the lookout's first, by any light: the land on her bow (within `BOW_POINTS` of her
         # head) within the distance (the lee-shore trial: "the land close aboard on the
@@ -4163,7 +4631,14 @@ class Captain(Judgement):
         b["danger_ahead_tick"] = p.tick
         by = "" if p.land_in_sight else ", the land out of sight"
         e = self.give("put her about", why=f"{what}{by}")
-        return e.kind != "order.rejected"
+        if e.kind != "order.rejected":
+            return True
+        # refused, as it is to a ship that is not close-hauled: she is stood off it by the helm
+        # (carried fault 567; OLD: she stood on, and the order was given again in ten minutes)
+        if self.state == "keeping station" or leg is None:
+            return False
+        b["standing_off"] = {"what": f"{what}{by}", "till": p.tick + DANGER_AHEAD_AGAIN_S}
+        return self._stands_off(p, [])
 
     def _course_resumed(self, after_sail: list[str] | None) -> None:
         """Recovered from lying aback with no way (`_aback_with_no_way`): the driver he took
@@ -4779,7 +5254,12 @@ class Captain(Judgement):
                 self._shape_leg(why="she is about")
             if dist is not None:
                 self._ease_in(leg, dist, p)
-        if dist is not None and (dist <= leg.reached_nm or self._passed(leg)):
+        at = self._lets_go_at(p)
+        if at is not None and at > self.leg_i:
+            self._comes_to(at, p)
+            return
+        reached = dist is not None and (dist <= leg.reached_nm or self._passed(leg))
+        if reached and not self._makes_for_it(leg):
             self._leg_reached(leg, p)
             return
         if "lookout.land_ahead" in kinds and leg.kind != "out":
@@ -4889,7 +5369,10 @@ class Captain(Judgement):
 
     def _leg_serves(self, leg: Leg, p: Perception) -> bool:
         """Whether a leg of the inner track lies no nearer the wind than `ENTRY_POINTS`
-        (package 45, Part B item 3a), from the account to its mark."""
+        (package 45, Part B item 3a), from the account to its mark; every leg serves one pulled
+        by her sweeps in a calm, steered where he will (package 90, A7)."""
+        if self._steered_anywhere():
+            return True
         nav = getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
         if here is None or p.wind_from_deg is None:
@@ -4902,7 +5385,7 @@ class Captain(Judgement):
         """The inner track judged leg by leg from the one in hand (package 45, item 3a):
         the index of the last leg before the first that the wind will not serve, where
         she anchors if it is a port's road or anchorage; None when every leg serves."""
-        if p.wind_from_deg is None or not self.legs:
+        if p.wind_from_deg is None or not self.legs or self._steered_anywhere():
             return None
         nav = getattr(self.world, "navigation", None)
         at = nav.account_now() if nav is not None else None
@@ -4969,6 +5452,10 @@ class Captain(Judgement):
             pass  # a mark sailed by (package 45) is left on its hand, however far off
         elif leg.kind not in ("to", "out") or self.leg_i == 0 or leg.reached_nm > 1.0:
             return False
+        return self._abeam(leg)
+
+    def _abeam(self, leg: Leg) -> bool:
+        """Whether, by the account, the mark bears abaft the beam of the leg's own direction."""
         nav = getattr(self.world, "navigation", None)
         here = nav.account_now() if nav is not None else None
         if here is None:
@@ -4993,6 +5480,51 @@ class Captain(Judgement):
         near = WAY_PASSED_WITHIN_NM * units.NAUTICAL_MILE
         return dist <= near or off_the_line_m(start, leg.position, here) <= near
 
+    def _makes_for_it(self, leg: Leg) -> bool:
+        """Whether he stands on for a mark of a port's track that counts as reached (carried
+        fault 500). A mark is reached two miles off, so that a ship cuts the corner at it: it is
+        struck off so only where the line from her to the next has the water the track's own leg
+        has; else he makes for the mark itself, till that line serves or the mark is abeam.
+        Brest's last two marks before the road lie two miles apart: the second was struck off as
+        she came to the first, and the Didon was steered for the road over the shoal that it is
+        laid to clear."""
+        if leg.kind != "to" or not leg.port or self.leg_i + 1 >= len(self.legs):
+            return False
+        beyond = self.legs[self.leg_i + 1]
+        if self._abeam(leg) or self._line_on_serves(leg, beyond):
+            return False
+        if leg.reached_nm > MARK_COME_UP_WITH_NM:
+            self.legs[self.leg_i] = replace(leg, reached_nm=MARK_COME_UP_WITH_NM)
+            self._reload_leg_book()
+            self._shape_leg(why="to come up with it: the line on from here has not the water")
+        return True
+
+    def _water_and_dangers(self, a: Position, b: Position) -> tuple[Any, set[str]]:
+        """The least water of the line between two places, by the chart, and the charted dangers
+        that it passes within a cable."""
+        chart = self.world.chart
+        foul = {f.id for f, _, _ in chart.line_passes(a, b, units.CABLE)}
+        return chart.least_depth_along(a, b), foul
+
+    def _line_on_serves(self, mark: Leg | None, beyond: Leg) -> bool:
+        """Whether, by the chart at his account, the line to the leg after this one has the water
+        for her and clears the charted dangers, or is no worse than the track's own from the
+        mark."""
+        chart, nav = getattr(self.world, "chart", None), getattr(self.world, "navigation", None)
+        here = nav.account_now() if nav is not None else None
+        figures = self._berth_figures()
+        if chart is None or here is None or figures is None:
+            return True
+        its, its_foul = None, set()
+        mine, foul = self._water_and_dangers(here, beyond.position)
+        if mark is not None:
+            its, its_foul = self._water_and_dangers(mark.position, beyond.position)
+        wants = figures.draught_m + units.FATHOM
+        # (a centimetre's play: where the least is at the far end, both lines read it)
+        if mine is not None and mine[0] + 0.01 < (wants if its is None else min(wants, its[0])):
+            return False
+        return foul <= its_foul
+
     def _leg_reached(self, leg: Leg, p: Perception) -> None:
         world = self.world
         if leg.kind == "road":
@@ -5002,8 +5534,10 @@ class Captain(Judgement):
                 return
             port = self._port_of(leg.port)
             if port is not None and not self._tide_serves(port, p, "enter"):
+                why = f"the tide does not serve to enter {port.name}"
+                if self.give("come to an anchor", why=why).kind == "order.rejected":
+                    return  # the water too deep for her cable yet: he stands on for the road
                 self._waiting_at_road = True
-                self.give("come to an anchor", why=f"the tide does not serve to enter {port.name}")
                 self._enter("at anchor")
                 return
         stop_here = self._entry_stop is not None and self.leg_i == self._entry_stop
@@ -5055,14 +5589,21 @@ class Captain(Judgement):
         self._reload_leg_book()
 
     def _reload_leg_book(self) -> None:
-        """The state's book carries the leg's mark: on a new leg it is written again."""
+        """The state's book carries the leg's mark: on a new leg it is written again. An order
+        that is the same on the new leg keeps its glass: turned afresh at every mark, "every
+        glass, take a fix" never fell due where the marks lie close, which is a port's approach,
+        and a frigate came in upon Brest with no bearing for three quarters of an hour."""
         if self.state in ("on passage", "beating", "running for shelter"):
             runtime = getattr(self.world, "standing", None)
             if runtime is not None:
+                due = {r.text: r.next_due_tick for r in runtime.book.rules if r.book == self.state}
                 runtime.unload_book(self.state, actor_for(self.state), quiet=True)
                 lines = self._book_lines(self.state)
                 if lines:
                     runtime.load_book(self.state, lines, actor_for(self.state), quiet=True)
+                for r in runtime.book.rules:
+                    if r.book == self.state and due.get(r.text) is not None:
+                        r.next_due_tick = due[r.text]
 
     def _free(self, p: Perception) -> None:
         """A free intent (package 86's fold-in, the review's finding): no plan is laid, as
@@ -5443,9 +5984,9 @@ class Captain(Judgement):
         ratio = rng / max(wanted, 1.0)
         if p.wind_from_deg is None:
             return
-        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.evolutions.scripts import closest_she_is_steered
 
-        closest = units.rad_to_deg(close_hauled_true_angle(self.world.ship))
+        closest = units.rad_to_deg(closest_she_is_steered(self.world.ship))
         if HELM_IN_ACTION:
             course, word = helm_in_action(
                 p.heading_deg, p.wind_from_deg, closest, bearing, side, ratio, habit["side"]
@@ -5627,34 +6168,10 @@ class Captain(Judgement):
             self.give(
                 "strike the colours", why="the water gaining on the pumps with an enemy at hand"
             )
-        self._stop_the_leak(water, tick, losing)
         self._repairs(p)
-
-    def _stop_the_leak(self, water: Any, tick: int, losing: bool) -> None:
-        """The carpenter set to the planks stove on the ground and the seams started, which no order
-        of his was given for (carried fault 535: a merchant brig off a rock at 4 knots went down in
-        six hours with her pumps manned and her carpenter idle). In any weather, for it is done
-        below; the shot holes under water first, which are `_repairs`', and which take him off it;
-        and in action only where the water gains on the pumps (`losing`), for it is four hands of
-        her guns' for hours, and a seam of a ton or two waits till they are secured."""
-        ship = self.world.ship
-        if self.state == "engaging" and not losing:
-            return
-        if tick - int(self._business.get("leak_tick", -(10**9))) < 600:
-            return
-        found = [lk for lk in water.leaks() if lk.kind in ("the ground", "a seam", "shot hole")]
-        if not found or any(lk.kind == "shot hole" for lk in found):
-            return
-        runner = ship.extra.get("evolutions")
-        if any(i.evo.id == "plug_shot_hole" for i in getattr(runner, "instances", None) or ()):
-            return
-        self._business["leak_tick"] = tick
-        self.give("stop the leak", why=found[0].words)
 
     def _repairs(self, p: Perception) -> None:
         from freesail.evolutions.repair_scripts import (
-            WET_HOLE_M,
-            caulking_in_hand,
             parted_running_lines,
             parted_standing_lines,
             sprung_spars,
@@ -5679,8 +6196,6 @@ class Captain(Judgement):
             if runner is not None
             else set()
         )
-        if caulking_in_hand(ship):
-            in_hand.discard("plug_shot_hole")  # hours of it: no hole and no spar waits for that
         if self.state == "hove to for weather" or float(p.wind_kn or 0.0) >= float(
             self._th("shorten_sail_kn", 30.0) or 30.0
         ):
@@ -5696,7 +6211,7 @@ class Captain(Judgement):
         holes = [
             h
             for h in (getattr(keeper, "holes", []) or [])
-            if not h.get("plugged") and float(h.get("z_m", 1.0)) < WET_HOLE_M
+            if not h.get("plugged") and float(h.get("z_m", 1.0)) < 0.3
         ]
         said = self._th("damage_priority", "the leak, the rigging, the guns")
         order = [x.strip() for x in str(said).split(",") if x.strip()]
@@ -5756,7 +6271,7 @@ class Captain(Judgement):
         all in hand; the rest of the sails bent again; and each sail bent again set where her
         sail as she carries it calls for it (`_set_again`). A spar she has no spare for is
         left as it is: a spare yard answers a topsail yard alone (`SPARE_YARD_ANSWERS`)."""
-        from freesail.evolutions.repair_scripts import _name, caulking_in_hand
+        from freesail.evolutions.repair_scripts import _name
         from freesail.evolutions.scripts import wrecks
         from freesail.ship.parts import SailState, Spar
 
@@ -5764,8 +6279,7 @@ class Captain(Judgement):
             return None
         from freesail.crew.model import Crew
 
-        caulking = caulking_in_hand(ship)
-        instances = [i for i in getattr(runner, "instances", []) or [] if i not in caulking]
+        instances = list(getattr(runner, "instances", []) or [])
         business = self._business
         hanging_now = [w for w in wrecks(ship) if isinstance(w, Spar)]
         crew = (getattr(ship, "extra", {}) or {}).get("crew")
@@ -6173,19 +6687,31 @@ class Captain(Judgement):
         here = getattr(self.world, "position", None)
         if here is None or v.position is None:
             return
-        _, distance = bearing_and_distance(here, v.position)
         last_tick = int(self._business.get("steered_tick", -(10**9)))
-        if distance / units.NAUTICAL_MILE > BOAT_BETWEEN_NM * 0.8:
+        boats_pull_m = BOAT_BETWEEN_NM * 0.8 * units.NAUTICAL_MILE
+        seen = [s for s in p.strangers if str(s.get("id") or "") == str(mark)]
+        if seen and seen[0].get("estimate_m") is not None:
+            distance, order = float(seen[0]["estimate_m"]), None
+        else:
+            # not in sight (package 154): he stands for where she would be behind the land, or
+            # where he last had her in the weather, and does nothing by her true place
+            bearing, distance = bearing_and_distance(
+                here, self._where_he_has_her(mark, p.tick) or here
+            )
+            order = f"steer {bearing:.0f}"
+        if distance > boats_pull_m:
             if p.tick - last_tick < 180 or p.manoeuvre == "heaving to":
                 return
             self._business["steered_tick"] = p.tick
             if p.manoeuvre == "hove to":
                 # lying by her, and she has drifted out of his reach: filled away first, or the
-                # chase is refused every three minutes and he never has her
+                # order to close her is refused every three minutes and he never has her
                 self._business["steered_tick"] = p.tick - 120
                 self.give("fill away", why="she is beyond a boat's pull")
                 return
-            self.give(self._chase_order(p), why="to take possession of her")
+            self.give(order or self._chase_order(p), why="to take possession of her")
+            return
+        if order is not None:
             return
         lying = p.manoeuvre in ("hove to", "heaving to")
         if not lying:

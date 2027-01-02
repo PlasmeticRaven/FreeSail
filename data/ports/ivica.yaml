@@ -56,10 +56,6 @@ shore:
   name: the town of Ivica under its castle
   lat_deg: 38.9067
   lon_deg: 1.4360
-landing:                         # tools/landing_places.py
-  lat_deg: 38.90616
-  lon_deg: 1.43901
-  words: "the nearest the boat comes to the town's mark, 1.4 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: ivica-harbour-anchorage

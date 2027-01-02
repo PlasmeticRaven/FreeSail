@@ -61,10 +61,6 @@ shore:
   name: the beach of Rosas
   lat_deg: 42.2640
   lon_deg: 3.1730
-landing:                         # tools/landing_places.py
-  lat_deg: 42.26232
-  lon_deg: 3.17324
-  words: "the nearest the boat comes to the town's mark, 1.0 cables from it: a pull of 0.5 miles in a straight line"
 
 pilot:
   station: rosas-road

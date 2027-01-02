@@ -7,7 +7,6 @@ World and the Ship through their small interfaces.
 
 from __future__ import annotations
 
-import random
 from pathlib import Path
 from typing import Any
 
@@ -69,23 +68,6 @@ def make_world(seed: int, ship_path: str | Path, scenario: Scenario | None = Non
     return world
 
 
-def _crew_of_her_nation(world: World) -> Any:
-    """The crew section her company is mustered from: for a ship put on the sea of a nation, with
-    that nation's names (carried fault 527: a British sloop of the corvette's build was commanded
-    by Captain Salvador). The file's names where the nation has no list of its own, and for the
-    scenario's own ship, whose nation is read from them."""
-    from dataclasses import replace
-
-    crew = world.ship.spec.crew
-    vessel, parent = getattr(world, "vessel", None), getattr(world, "parent", None)
-    if parent is None:
-        return crew  # the scenario's own ship, a vessel on the sea as the others are
-    if int(world.clock.tick) < int(getattr(parent, "nations_names_from", 0) or 0):
-        return crew  # a game played before the rule: her people are those its log names
-    names = world.nations.names_list(str(vessel.nation)) if vessel is not None else ""
-    return replace(crew, names=names) if names and names != crew.names else crew
-
-
 def attach_crew(world: World) -> World:
     """Muster the ship's company and attach the watch routine, if the ship file has a crew."""
     ship = world.ship
@@ -94,18 +76,7 @@ def attach_crew(world: World) -> World:
         from freesail.crew.routine import Routine
 
         # The muster is a function of the seed, like everything else (spec M3 §2.4).
-        stream = world.rng.stream("muster")
-        before = stream.getstate()
-        ship.extra["crew"] = muster(ship.spec.crew, stream, ship_name=ship.name)
-        hers = _crew_of_her_nation(world)
-        if hers is not ship.spec.crew:
-            # the names alone, by a twin of the same draws: a list of another length moved every
-            # draw after it, so that her people's skill was other people's, and her day with it
-            twin = random.Random()
-            twin.setstate(before)
-            named = muster(hers, twin, ship_name=ship.name).sailors
-            for one, same in zip(ship.extra["crew"].sailors, named, strict=True):
-                one.name = same.name
+        ship.extra["crew"] = muster(ship.spec.crew, world.rng.stream("muster"), ship_name=ship.name)
         # a merchantman's master and mate: the watch each heads, from her people file (package 75,
         # the lead's ruling 11 of 2026-11-13; `crew.hands.post_watch`), set only where the file
         # gives one, so that every other crew is mustered and pickled as before

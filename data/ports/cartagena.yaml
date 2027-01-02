@@ -54,11 +54,6 @@ shore:
   name: the quay of Cartagena
   lat_deg: 37.6000
   lon_deg: -0.9860
-landing:                         # tools/landing_places.py
-  lat_deg: 37.59820
-  lon_deg: -0.98668
-  by: [[37.59550, -0.98895], [37.59640, -0.98782]]
-  words: "the nearest the boat comes to the town's mark, 1.1 cables from it: a pull of 0.5 miles in 3 legs"
 
 pilot:
   station: espalmador-grande

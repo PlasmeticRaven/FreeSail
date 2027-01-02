@@ -57,11 +57,6 @@ shore:
   name: the beach before Tangier
   lat_deg: 35.7860
   lon_deg: -5.8060
-landing:                         # tools/landing_places.py
-  lat_deg: 35.78926
-  lon_deg: -5.80533
-  by: [[35.78926, -5.79823]]
-  words: "the nearest the boat comes to the town's mark, 2.0 cables from it: a pull of 0.8 miles in 2 legs"
 
 pilot:
   station: tangier-road

@@ -19,6 +19,7 @@ from freesail.combat import guns as G
 from freesail.core import replay
 from freesail.core.world import Scenario
 from freesail.world import signals as S
+from freesail.world.geo import Position
 
 
 def _frigate(hour: int, minute: int = 0):
@@ -1001,3 +1002,114 @@ def test_a_signal_of_more_guns_has_the_rest_made_ready_beside_those_she_has():
     assert two.made_ready[:2] == one.made_ready
     told = [e.text for e in w.log if e.kind == "signal.guns"]
     assert told[1].startswith("Three more guns are made ready for the signal (five guns slow):")
+
+
+@pytest.mark.parametrize("lon, seen", [(-5.17, False), (-5.275, True)], ids=["behind", "open"])
+def test_a_consorts_answer_by_night_is_taken_in_the_open_and_not_through_a_headland(lon, seen):
+    """Carried fault 559 joined with package 154's land: we lie close west of the Lizard by night,
+    our signal up, and a consort shows her answer's light over a mile off. With the head between us
+    our lookout says nothing of her and the signal stays unanswered; open of it, it is answered."""
+    from tests.test_brains import put
+    from tests.test_known_truths import CUTTER, _sea_at
+
+    w = _sea_at(
+        49.97,
+        -5.24,
+        CUTTER,
+        datetime(1805, 6, 12, 23, 0),
+        climatology=True,
+        sky={"weather": "clear", "visibility": "the horizon"},
+        crewed={"cap": 1},
+    )
+    words, at = "bound for Falmouth", {"lat_deg": 49.97, "lon_deg": lon}
+    consort = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
+    w.run(60)
+    for ship in (w, consort.crew):
+        ship.submit("heave to")
+    w.submit("make the signal to tack")
+    w.run(180)
+    began, tick = len(w.log), int(w.clock.tick)
+    hers = S.vessel_locker(consort)
+    assert hers.lights == "none" and S.player_locker(w).flying_now(tick)
+    S.make_answer(hers, S.load_books("britain"), consort.id, tick, "her", light="night")
+    up, lights = 0, []
+    for _minute in range(10):
+        w.run(60)
+        up += bool(S.signal_lights(hers, int(w.clock.tick)))
+        lights += [s for s in w.lookout.sightings if s.feature.modern == consort.id]
+    assert up >= 2
+    answered = _said(w.log, began, "signal.answered")
+    if seen:
+        assert {s.seen_as for s in lights} == {"light"}
+        assert answered == ["The light answers the signal: one light."]
+    else:
+        assert not lights and not answered
+        assert not [e for e in list(w.log)[began:] if e.kind.startswith("lookout.sail")]
+
+
+@pytest.mark.parametrize("lon, read", [(-5.17, False), (-5.275, True)], ids=["behind", "open"])
+def test_a_consort_sailed_by_her_plan_reads_no_night_signal_through_a_headland(lon, read):
+    """Carried fault 589 joined with package 154's land: one rule answers for the far ship too.
+    She is within a light's reach on both sides of the Lizard, and reads it on the open one."""
+    from tests.test_brains import put
+    from tests.test_known_truths import CUTTER, _sea_at
+
+    w = _sea_at(
+        49.97,
+        -5.24,
+        CUTTER,
+        datetime(1805, 6, 12, 23, 0),
+        climatology=True,
+        sky={"weather": "clear", "visibility": "the horizon"},
+        crewed={"cap": 0},
+    )
+    words, at = "bound for Falmouth", {"lat_deg": 49.97, "lon_deg": lon}
+    consort = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
+    w.run(60)
+    assert consort.crew is None
+    w.submit("heave to")
+    w.world_order('ship "Harpy": under the orders of the ship')
+    w.submit("make the signal to heave to")
+    for _minute in range(10):
+        consort.position = Position(49.97, lon)
+        w.run(60)
+    assert S.signal_lights(S.player_locker(w), int(w.clock.tick))
+    seen = [x for x in S.vessel_locker(consort).log if x["kind"].startswith("signal.")]
+    assert bool(seen) == read, seen
+
+
+def test_a_light_that_opens_of_a_ship_shut_in_is_not_known_for_hers():
+    """Carried fault 588 joined with package 154's land: a sail lost behind a head is kept for half
+    an hour, and opened as herself. If it is her light alone that opens, her hull too far
+    to be seen by night, the lookout has a light and no more, and its key is not the sail's."""
+    from freesail.api import sail_keys
+    from tests.test_brains import put
+    from tests.test_known_truths import CUTTER, _sea_at
+
+    w = _sea_at(
+        49.97,
+        -5.24,
+        CUTTER,
+        datetime(1805, 6, 12, 23, 0),
+        climatology=True,
+        sky={"weather": "clear", "visibility": "the horizon"},
+        crewed={"cap": 0},
+    )
+    near = Position(49.97, -5.255)
+    words, at = "bound for Falmouth", {"lat_deg": near.lat_deg, "lon_deg": near.lon_deg}
+    consort = put(w, "brig-sloop", "britain", at, words, intent=words, name="Harpy")
+    w.run(60)
+    S.vessel_locker(consort).lights = "stern lantern"
+    for lon, seen_as in ((-5.255, "sail"), (-5.17, ""), (-5.275, "light")):
+        for _minute in range(2):
+            consort.position = Position(49.97, lon)
+            w.run(60)
+        now = [s.seen_as for s in w.lookout.sightings if s.feature.modern == consort.id]
+        assert now == ([seen_as] if seen_as else [])
+        key = sail_keys.key_of(w, consort.id)
+        if seen_as == "sail":
+            hers = key
+        elif not seen_as:
+            assert w.lookout.shut_in(consort.id) and key == hers
+        else:
+            assert not w.lookout.shut_in(consort.id) and key != hers

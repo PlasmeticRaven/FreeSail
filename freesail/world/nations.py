@@ -182,16 +182,6 @@ class Nations:
         """The nation a ship belongs to by the names list her company is drawn from."""
         return NAMES_TO_NATION.get(str(names_list), "britain")
 
-    def names_list(self, nation: str) -> str:
-        """The list a nation's people are named from (`nation_of_names` the other way about); ""
-        for a nation with none of its own, whose row has the English for want of one."""
-        for names, whose in NAMES_TO_NATION.items():
-            if whose == _key(nation):
-                return names
-        row = self.nations.get(_key(nation))
-        listed = str(getattr(row, "names", "") or "")
-        return listed if listed in NAMES_TO_NATION and listed != "english" else ""
-
     # -- the news ---------------------------------------------------------------------
 
     def declare_war(self, a: str, b: str, when: str = "", source: str = "the news") -> bool:

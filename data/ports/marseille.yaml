@@ -43,11 +43,6 @@ shore:
   name: the quay of the old port
   lat_deg: 43.2960
   lon_deg: 5.3760
-landing:                         # tools/landing_places.py
-  lat_deg: 43.29582
-  lon_deg: 5.36583
-  by: [[43.29924, 5.36039]]
-  words: "the nearest the boat comes to the town's mark, 4.4 cables from it: a pull of 0.8 miles in 2 legs"
 
 pilot:
   station: marseille-road

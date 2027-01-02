@@ -3320,14 +3320,11 @@ class Navigation:
         said = (
             f"{_head(found.feature.name)} bore {units.point_name(laid)}, {estimate} by estimation"
         )
-        if not is_a_charted_mark(found):
+        if found.seen_as in ("sail", "cask"):
             # a sail is no mark (package 37d): her bearing in words and data, the account
             # as it was (on the Harpy one bearing of a pilot's boat moved it ten miles);
             # her place is the truth's and is in no data; nor is the cask over the side for
-            # a mark (practice and resupply, between packages 72 and 73), nor a ship's light by
-            # night or a thing adrift (carried fault 509: a seventy-four's light moved it leagues)
-            if found.seen_as not in ("sail", "cask"):
-                said += "; it is none of the chart's, and the account stands"
+            # a mark (practice and resupply, between packages 72 and 73)
             return f"{said}.", {
                 "tick": world.clock.tick,
                 "id": found.feature.id,
@@ -3481,7 +3478,11 @@ class Navigation:
         from freesail.world.lookout import SHORE_ID
 
         lookout = self.world.lookout
-        marks = [s for s in lookout.sightings if is_a_charted_mark(s) and s.feature.id != SHORE_ID]
+        marks = [
+            s
+            for s in lookout.sightings
+            if s.seen_as in ("land", "light", "mark", "danger") and s.feature.id != SHORE_ID
+        ]
         marks.sort(key=lambda s: s.judged_m)
         return marks
 
@@ -3699,11 +3700,6 @@ class Navigation:
             raise OrderError(
                 f"{_head(name)} is not in sight to take a fix by; in sight: {in_sight}."
             )
-        if str(found.feature.id).startswith("light:"):
-            raise OrderError(
-                "That light is none of the chart's, and no mark for a fix. Name two charted "
-                "marks in sight."
-            )
         if found.seen_as == "sail":
             raise OrderError(
                 "A sail is no mark for a fix: her place is not on the chart. Name two charted "
@@ -3775,7 +3771,7 @@ class Navigation:
         """Today's noon by the sun on the ship's clock: the sun's meridian passage at her
         easting (`core.sun.Sun.transit`)."""
         world = self.world
-        return world._sun_now().transit(world.clock.ship_time, world.ship_x)
+        return world._sun_now().transit(world.clock.ship_time, world.sun_x)
 
     def _tick_noon(self) -> None:
         world = self.world
@@ -5717,16 +5713,6 @@ class Navigation:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def is_a_charted_mark(sighting: Any) -> bool:
-    """Whether what the lookout has in sight is on the master's chart, so that a bearing of it is a
-    bearing from a known place: the land, its lights, marks and dangers; never a sail, a ship's
-    light by night, a sound, the practice cask or a thing the world has put on the sea."""
-    from freesail.world.lookout import INTEREST_PREFIX
-
-    adrift = str(sighting.feature.id).startswith(("light:", INTEREST_PREFIX))
-    return sighting.seen_as in ("land", "light", "mark", "danger", "") and not adrift
 
 
 def _and(names: list[str]) -> str:

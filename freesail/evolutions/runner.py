@@ -193,6 +193,8 @@ HELD_BY_BELAY = "belay"
 # hands", the rest shifting a studding-sail boom): the hands go to working her, and the spar's
 # work is taken up again where it stood when they are free (`_try_resume`).
 SPAR_WORK_BELAYED = frozenset({"clear_wreck", "shift_spar", "jury_mast"})
+# The works that bring a ship round to her other tack by order (`Runner._gone_about`)
+GOING_ABOUT = frozenset({"tack", "wear", "wear_short_round", "boxhaul", "box_off"})
 # A spar's work held for her working is taken up again only when nothing has waited for hands or
 # gone on short for this long (`Runner._spar_work_waits`; JUDGEMENT: five minutes, the lead's list
 # of 2026-11-27, item 4: "twelve belays in one passage is a thrash: resume only when nothing has
@@ -484,7 +486,20 @@ class Instance:
 
 # The evolutions that are the gun crews' own work at quarters (package 70): the bill does
 # not rob the guns for them.
-QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
+QUARTERS_OWN = frozenset(
+    {"clear_for_action", "cast_loose_guns", "secure_guns", "secure_from_action"}
+)
+# Work that has at quarters the hands the guns leave it, and takes none from a gun: her sweeps
+# (package 90, A7; docs/design/Design-Ship-Xebec.md §6)
+LEFT_BY_THE_GUNS = frozenset({"out_sweeps"})
+
+# Work that undoes other work, by its evolution: each, ordered, leaves the other off where it is
+UNDOES = {
+    "clear_for_action": "secure_from_action",
+    "secure_from_action": "clear_for_action",
+}
+
+LEFT_OFF_SECURING = "Securing from action is left off."
 
 # The quarters whose hands keep their stations through an all-hands request at quarters
 # (package 75, B7.c, as mended at its review: Bel-D §6.7, "worked first by the trimmers and,
@@ -644,6 +659,13 @@ class Runner:
             if not head_and_after_yards(ship)[0]:
                 raise OrderError(no_head_yards_words(ship))
             inst.params[BOX_BEHIND_COMING_TO] = True
+        for other in [i for i in self.instances if i.evo.id == UNDOES.get(evo.id)]:
+            # clearing for action, and the undoing of it, each leave off the other at the order,
+            # what is done of it done (the owner's V-g96): neither waits for the other's end
+            self.belay(ship, [other])
+            inst.params["left_off"] = other.evo.id
+        if evo.id == "cast_loose_guns" and self.leave_off_securing(ship):
+            ship.note("routine", "evolution.belayed", LEFT_OFF_SECURING, None, {})
         # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
         # lie under: when the order is taken (it waits its turn, or begins), never when it is
         # refused; that work is not in its way
@@ -664,6 +686,10 @@ class Runner:
             and other is not inst
             and id(other) not in stopping
             and not self._settees_only(ship, inst, other)
+            # a shift of a lateen waiting its turn, for its own sail's taking in (package 90, A8)
+            and not (
+                getattr(other.script, "YIELDS_AT_THE_ORDER", False) and self._yields(other, inst)
+            )
         ]
         if self._ahead:
             # a kept jib at its dire line is not left standing behind work that has not begun
@@ -867,11 +893,22 @@ class Runner:
             from freesail.orders.navigation import keep_course_pending
 
             keep_course_pending(ship, dt)
+        if "course_for_her_sweeps" in ship.extra:
+            # the last course she was given and could not lie, hers when her sweeps pull her in a
+            # calm (package 90, A7)
+            from freesail.orders.navigation import take_up_for_her_sweeps
+
+            take_up_for_her_sweeps(ship)
         # the wind across the stern, a lug left against its mast or the yards by the lee:
         # said once a crossing, nothing ordered (package 58b, item 3)
         from freesail.orders.navigation import watch_the_stern
 
         watch_the_stern(ship)
+        if "sweeps" in ship.extra:
+            # her own sweeps out: the men at them (package 90, A7)
+            from freesail.evolutions.sweep_scripts import keep_at_the_sweeps
+
+            keep_at_the_sweeps(ship)
         # at quarters a hand whose work is done goes back to his gun (package 70, spec M7
         # §8a; `crew/quarters.py`)
         quarters = ship.extra.get("quarters")
@@ -949,6 +986,16 @@ class Runner:
         """The work in words as the log names it: 'reefing the mainsail', 'tacking ship'."""
         return self._doing(inst)
 
+    def leave_off_securing(self, ship: Ship) -> bool:
+        """Securing from action left off where it is, if it is in hand: her guns are wanted again,
+        by the drum, by `cast loose the guns` or by an order to engage or fire. What is put back is
+        put back, and she fights so. (The play reader's grave must on 891eb7bc5: the enemy back four
+        minutes after the action, the guns could not be cast loose till the last bulkhead was up,
+        and she struck without a round fired.)"""
+        insts = [i for i in self.instances if i.evo.id == "secure_from_action"]
+        self.belay(ship, insts)
+        return bool(insts)
+
     def belay(self, ship: Ship, insts: list[Instance]) -> list[dict[str, Any]]:
         """Belay work in hand or waiting at the captain's word (`belay <the work>`, `belay
         that`, `belay all work`; package 29c). Each is gone, not paused: its hands are
@@ -992,6 +1039,15 @@ class Runner:
             self._after_all_hands(ship, inst)
             out.append(entry)
         return out
+
+    def belay_waiting(self, ship: Ship, inst: Instance, words: str) -> None:
+        """Belay work that waits its turn and is not wanted now, saying why in `words`. Waiting, it
+        may have kept the hands up when the work before it ended (`_after_all_hands`): its call ends
+        with it, and they are piped down as that end would have piped them."""
+        belayed = self.belay(ship, [inst])
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
 
     def _hand_on(
         self,
@@ -1445,6 +1501,10 @@ class Runner:
             lying_to_hands_off(ship)
         if crew is not None and not self._take_hands(ship, inst, crew):
             return False
+        if inst.evo.id == "brace":
+            from freesail.orders.verbs import to_the_wind_now
+
+            inst.params = to_the_wind_now(ship, inst.params, inst.subject_id)
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
@@ -1636,6 +1696,31 @@ class Runner:
             ship.name,
             {"belayed": belayed, "for": "the anchor"},
         )
+
+    def _came_round_meanwhile(self, ship: Ship, inst: Instance) -> bool:
+        """A tack or a wear the helm's judgement ordered for a course, its turn come with the course
+        laid by the helm alone: let go and said so (`navigation.course_laid_meanwhile`; carried
+        fault 571). One ordered by its name is never let go here."""
+        if inst.evo.id not in ("tack", "wear"):
+            return False
+        from freesail.orders.navigation import course_laid_meanwhile
+
+        said = course_laid_meanwhile(ship, inst.params)
+        if said is None:
+            return False
+        self._remove(ship, inst)
+        data = {"evolution": inst.evo.id, "course_deg": inst.params["course_deg"]}
+        ship.note(
+            "notable",
+            "evolution.done_already",
+            f"The {inst.evo.id} is not wanted: {said}.",
+            inst.subject_id,
+            data | {"done_already": True},
+        )
+        # waiting its turn it kept the hands up when the work before it ended (`_box_not_wanted`)
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+        return True
 
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:
@@ -1831,6 +1916,8 @@ class Runner:
                     self._fail(ship, inst, reason)
                     self._course_held_again(ship, inst)
                 continue
+            if self._came_round_meanwhile(ship, inst):
+                continue
             self._begin(ship, inst)
 
     # -- stepping through a step list -----------------------------------------------
@@ -1943,8 +2030,18 @@ class Runner:
 
     # -- ending -----------------------------------------------------------------------
 
+    def _gone_about(self, inst: Instance) -> None:
+        """She has gone round by order: the braces that waited behind it are for the tack she is on
+        now (`orders.verbs.to_the_wind_now`, carried fault 618), which a ship thrown aback, or
+        falling off with sternway, has not come to by going about."""
+        if inst.evo.id in GOING_ABOUT:
+            for other in self.instances:
+                if other.waiting and other.evo.id == "brace":
+                    other.params = {**other.params, "gone_about": True}
+
     def _complete(self, ship: Ship, inst: Instance) -> None:
         self._remove(ship, inst)
+        self._gone_about(inst)
         key = inst.params.get("log_group")
         if key and isinstance(inst.subject, Spar):
             deg = abs(units.rad_to_deg(inst.subject.brace_angle))
@@ -2026,11 +2123,7 @@ class Runner:
         it to the end. Waiting, it kept the hands up when her heave-to or lie a-try ended (all
         hands work waiting its turn counts, `_after_all_hands`); belayed, its call ends, and they
         are piped down as that end would have piped them."""
-        belayed = self.belay(ship, [inst])
-        words = f"Belayed {self._doing(inst)}: she is hove to."
-        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
-        inst.held_up = inst.held_up or self._want(inst).all_hands
-        self._after_all_hands(ship, inst)
+        self.belay_waiting(ship, inst, f"Belayed {self._doing(inst)}: she is hove to.")
 
     def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
         """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand
@@ -2378,6 +2471,9 @@ class Runner:
         the 74's and the 64's mizzens too, cut at the mast, so that their work is as it was.
         Before, the tartane's watch of four set her great sail where ten are asked."""
         line = self._crew_line(ship, inst.evo)
+        number = inst.script.hands_wanted() if inst.script is not None else None
+        if number is not None:
+            return {**line, "hands": number}  # as many as this ship's work of it wants
         if (
             inst.evo.id in WHOLE_LATEEN_TOO_FEW
             and "too_few" not in line
@@ -2805,6 +2901,8 @@ class Runner:
             return got
         if inst.evo.id in QUARTERS_OWN:
             return got  # the guns' own work (cast loose, secured): the crews do it
+        if inst.evo.id in LEFT_BY_THE_GUNS:
+            return got
         if got.outcome == hands.ENOUGH:
             return got
         aloft = self._aloft(inst)
@@ -2880,6 +2978,8 @@ class Runner:
         (`_rob_the_guns`) and any not quartered; the helm, the powder, the carpenter's crew
         and the surgeon's mates keep their stations (`KEEP_THEIR_STATIONS`). Any other
         request, or one not at quarters, draws on the pool as it is."""
+        if inst.evo.id in LEFT_BY_THE_GUNS and _at_quarters(ship):
+            return [s for s in pool if s.quarters not in KEEP_THEIR_STATIONS]
         if not want.all_hands or not _at_quarters(ship) or inst.evo.id in QUARTERS_OWN:
             return pool
         return [s for s in pool if s.quarters not in KEEP_THEIR_STATIONS]
@@ -3379,6 +3479,11 @@ class Runner:
                 groups[key].append(item)
             named += 1
         phrases = [f"{verb} {_and(items)}".strip() for verb, items in groups.items()]
+        if "sweeps" in self.ship.extra:
+            from freesail.evolutions.sweep_scripts import men_at  # package 90, A7
+
+            if men_at(self.ship):
+                phrases.append("at the sweeps")
         if more:
             phrases.append("at other work")
         return _and(phrases, comma=True)

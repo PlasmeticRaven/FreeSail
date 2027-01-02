@@ -1111,6 +1111,15 @@ def _go_ashore_place(
         )
     found = find_port_place(port, words)
     if found is None:
+        from freesail.world.boats import lying_for, step_into_her
+
+        boat = lying_for(_game(world), person)
+        said = " ".join(words.lower().replace("-", " ").split()).removeprefix("the ")
+        if boat is not None and (
+            said == "boat" or said in hull_name(boat).lower().replace("-", " ")
+        ):
+            # down the steps into the boat that lies there for him, and she stays where she is
+            return step_into_her(_game(world), person, boat, home=False)
         names = ", ".join(p.name for p in port_places(port).values())
         raise OrderError(f"{port.name} has no '{words}'; its places are {names}.")
     if ashore_at(world, person) == found.id:
@@ -1130,6 +1139,11 @@ def go_ashore(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     ports = getattr(world, "dealings", None)
     if not person.aboard:
         raise OrderError(f"You are {where_words(world, person)} already.")
+    here = hull_of(world, getattr(person, "hull", None))
+    if here is not None and is_boat_hull(here):
+        from freesail.world.boats import step_ashore
+
+        return step_ashore(_game(world), person, here)
     if person.mirror is not None and person is not world.people.captain:
         raise OrderError(
             f"You keep the reckoning, {person.name}; the master does not leave the ship."
@@ -1177,8 +1191,10 @@ def by_waterman(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
 
 def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
     """`come aboard`: the boat sent for him from the ship lying at his port."""
-    from freesail.world.boats import gone_down
+    from freesail.world.boats import gone_down, lying_for, step_into_her
 
+    if (boat := lying_for(_game(world), person)) is not None:
+        return step_into_her(_game(world), person, boat, home=True)
     ports = getattr(world, "dealings", None)
     in_boat = hull_of(world, getattr(person, "hull", None)) if person.aboard else None
     if in_boat is not None and is_boat_hull(in_boat):
@@ -1189,6 +1205,14 @@ def come_aboard(world: Any, person: Any) -> tuple[str, str, dict[str, Any]]:
             # a visitor in another hull (package 82): her boat takes him home, where his
             # own ship lies within a boat's pull; else the words say the way
             home = hull_of(world, home_id)
+            first = getattr(_game(world), "first_hull", None)
+            if home is None and first is not None and str(first.id) == home_id and gone_down(first):
+                # the game's first ship, gone down and given up (package 151's 583): the ships
+                # session's refusal stands for her, as while she was not yet given up (641)
+                raise OrderError(
+                    f"The {hull_name(first)}, your own ship, has gone down: there is no ship to go "
+                    f"back to. You are aboard the {hull_name(hull_of(world, person.hull))}."
+                )
             if home is None:
                 raise OrderError(
                     f"You are aboard the {hull_name(hull_of(world, person.hull))}; your own "
@@ -1394,12 +1418,20 @@ def with_a_captain_at_load(world: Any) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def hull_of(world: Any, hull_id: str | None) -> Any:
-    """A hull of the one world by her id, or None (ashore, in a boat, a hull not made)."""
+def hull_of(world: Any, hull_id: str | None, kept: bool = False) -> Any:
+    """A hull of the one world by her id, or None (ashore, in a boat, a hull not made, or the
+    game's first hull gone from the sea: `hulls.gone`, whose object is kept and is answered
+    only to one who asks for it `kept`)."""
     if not hull_id:
         return None
     hulls = getattr(world, "hulls", None) or {}
-    return hulls.get(str(hull_id))
+    hull = hulls.get(str(hull_id))
+    if hull is not None and not kept:
+        from freesail.world.hulls import gone
+
+        if gone(hull):
+            return None
+    return hull
 
 
 def hull_name(hull: Any) -> str:

@@ -70,11 +70,6 @@ mooring:
 shore:
   feature: hugh-town
   name: the quay at Hugh Town
-landing:                         # tools/landing_places.py
-  lat_deg: 49.91677
-  lon_deg: -6.31745
-  by: [[49.91857, -6.31633], [49.91767, -6.31661]]
-  words: "the nearest the boat comes to the town's mark, 1.0 cables from it: a pull of 0.6 miles in 3 legs"
 
 pilot:
   station: st-marys-sound

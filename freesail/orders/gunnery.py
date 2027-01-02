@@ -30,6 +30,8 @@
     fire the poop carronades        the lower, the upper (or main) and the gun deck, the
                                     quarterdeck and the forecastle guns, the poop
     cease firing                    the firing's doctrine back to hold; the mark is kept
+    disengage                       the fire held, the marines' and the small arms' with it, and
+                                    nobody left the mark; helm, sails and guns as they stand
     strike the colours              never refused: the colours come down, the guns fall silent
                                     and she lies to; the consequence told (what follows is 74's)
 
@@ -142,6 +144,7 @@ GUNNERY_VERBS: tuple[str, ...] = (
     "fire on the roll",
     "fire",
     "cease firing",
+    "disengage",
     "strike the colours",
     "guns before sail",
     "sail before guns",
@@ -290,8 +293,22 @@ _WORD_NUMBERS = {
 
 
 def execute(ship: Any, order: Order) -> Result:
-    """An order of the gun deck, its answer made true of the guns (`_true_of_the_guns`)."""
-    return _true_of_the_guns(ship, order.verb, _execute(ship, order))
+    """An order of the gun deck, its answer made true of the guns (`_true_of_the_guns`). One that
+    wants them fired leaves off securing from action, and says so (`Runner.leave_off_securing`)."""
+    kind, text, data = _true_of_the_guns(ship, order.verb, _execute(ship, order))
+    if order.verb in _WANT_THE_GUNS:
+        from freesail.evolutions.runner import LEFT_OFF_SECURING
+
+        runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+        leave_off = getattr(runner, "leave_off_securing", None)
+        if leave_off is not None and leave_off(ship):
+            text = f"{text} {LEFT_OFF_SECURING}"
+    return kind, text, data
+
+
+_WANT_THE_GUNS = frozenset(
+    {"engage", "fire", "fire as they bear", "fire by divisions", "fire on the roll"}
+)
 
 
 # the orders that set the battery's standing intentions, whose answers say the guns' state
@@ -430,6 +447,8 @@ def _execute(ship: Any, order: Order) -> Result:
         return _strike(ship, battery, said)
     if verb == "cease firing":
         return _cease(ship, battery)
+    if verb == "disengage":
+        return _disengage(ship, battery, said)
     # practice and resupply: the cask over the side, and the gunner's filling, are no work
     # of the gun crews'
     if verb == "heave a cask overboard":
@@ -661,7 +680,9 @@ def _mark(ship: Any, words: str, given: bool = True) -> tuple[str, str]:
         raise OrderError("There is no sail in sight to engage: the ship sails alone.")
     items = list(lookout.strangers(world, float(ship.heading)).get("items") or [])
     if not items:
-        raise OrderError("There is no sail in sight to engage.")
+        behind = lookout.shut_in_words(world, None if words.lower().strip() in _HER else words)
+        also = f": {behind}" if behind else ""
+        raise OrderError(f"There is no sail in sight to engage{also}.")
     mark = getattr(battery_of(ship), "target", None)
 
     def struck(i: dict[str, Any]) -> bool:
@@ -835,16 +856,6 @@ def _load(ship: Any, battery: Battery, said: str) -> Result:
 def _run_out(ship: Any, battery: Battery, out: bool) -> Result:
     if battery.run_out_wanted == out:
         state = "run out as they are loaded" if out else "kept run in"
-        great = [g for g in ship.guns.values() if g.kind != "swivel"]
-        now = sum(1 for g in great if g.run_out)
-        if out and now < len(great):
-            # what was ordered is no answer to what they are (carried fault 539)
-            return (
-                "guns.run_out",
-                f"The guns are to be run out as they are loaded, by the order given already: {now} "
-                f"of {len(great)} are run out now.",
-                {"verb": "run out the guns", "level": 1, "run_out": now, "guns": len(great)},
-            )
         return (
             "guns.run_out",
             f"The guns are {state} already.",
@@ -991,29 +1002,6 @@ def _roll(ship: Any, battery: Battery, phrase: str) -> Result:
 # -- the one-shot orders -------------------------------------------------------------------
 
 
-# "a shot across her bows", "across the bows of the lugger", "across the Espi\u00e8gle's bows"
-_ACROSS = re.compile(
-    r"\bacross\s+(?:(?:her|his|the)\s+bows?\b(?:\s+of\s+(?P<of>.+))?|(?P<whose>.+?)(?:'s|s')?\s+bows?\b)"
-)
-
-
-def _whose_bows(ship: Any, words: str) -> str:
-    """The sail named by a shot across somebody's bows, by her id; "" for none named. Refused where
-    nothing in sight answers to the name (carried fault 539: no name was read at all)."""
-    from freesail.orders.prompt import world_of
-
-    m = _ACROSS.search(words)
-    named = (m["of"] or m["whose"] or "").strip(" .'") if m is not None else ""
-    world = world_of(ship)
-    lookout = getattr(world, "lookout", None)
-    if not named or named in ("our", "their") or lookout is None:
-        return ""
-    seen = lookout.find(named, world)
-    if seen is None or seen.seen_as != "sail":
-        raise OrderError(lookout.sail_refusal(named, float(ship.heading), world))
-    return str(seen.feature.modern)
-
-
 def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
     """What 'fire ...' names: {} for the word; {'side': ...} for a broadside by side;
     {'guns': [ids]} for a gun by number or place; {'across': True}, {'leeward': True}."""
@@ -1023,8 +1011,8 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
             w = w[len(lead) :]
     if not w or w in ("broadside", "all", "away", "the guns", "guns"):
         return {}
-    if _ACROSS.search(w) or w in ("warning shot", "a warning shot"):
-        return {"across": True, "of": _whose_bows(ship, w)}
+    if re.search(r"across\s+(?:her|his|the)\s+bows?", w) or w in ("warning shot", "a warning shot"):
+        return {"across": True}
     if "leeward" in w or "to lee" in w or w in ("gun to leeward", "a gun to leeward"):
         return {"leeward": True}
     if "windward" in w or "weather gun" in w:
@@ -1383,11 +1371,7 @@ def _fire(ship: Any, battery: Battery, said: str) -> Result:
         # a single gun, the shot to strike nothing: the chaser that bears, else the first
         # gun loaded on the engaged or the lee side
         gun = _a_gun_for_a_signal(
-            ship,
-            battery,
-            lee=bool(what.get("leeward")),
-            windward=bool(what.get("windward")),
-            side=_side_a_bow_lies(ship, str(what.get("of") or "")),
+            ship, battery, lee=bool(what.get("leeward")), windward=bool(what.get("windward"))
         )
         battery.serve_by_name(gun.id)
         battery.single.append(gun.id)
@@ -1454,21 +1438,7 @@ def _fire(ship: Any, battery: Battery, said: str) -> Result:
     return "guns.fire", f"Fire {which}: {len(ready)} guns ready to go together as they bear.", data
 
 
-def _side_a_bow_lies(ship: Any, sail: str) -> str:
-    """The side a sail in sight bears on; "" where none is named."""
-    from freesail.orders.prompt import world_of
-
-    lookout = getattr(world_of(ship), "lookout", None)
-    for s in getattr(lookout, "sightings", None) or ():
-        if sail and str(s.feature.modern) == sail:
-            relative = units.wrap_pi(math.radians(s.bearing_deg) - float(ship.heading))
-            return "starboard" if relative >= 0.0 else "larboard"
-    return ""
-
-
-def _a_gun_for_a_signal(
-    ship: Any, battery: Battery, lee: bool, windward: bool, side: str = ""
-) -> Gun:
+def _a_gun_for_a_signal(ship: Any, battery: Battery, lee: bool, windward: bool) -> Gun:
     guns = [g for g in ship.guns.values() if g.serves and g.cast_loose]
     if not guns:
         guns = [g for g in ship.guns.values() if g.serves]
@@ -1479,8 +1449,6 @@ def _a_gun_for_a_signal(
     if windward:
         lee_side = "larboard" if lee_side == "starboard" else "starboard"
     chasers = [g for g in guns if g.place in ("bow", "stern")]
-    if side:
-        lee_side, lee = side, True  # a ship named has the shot from the side she bears on
     if chasers and not lee:
         return chasers[0]
     on_side = [g for g in guns if g.side == lee_side] if lee else guns
@@ -1531,6 +1499,41 @@ def _cease(ship: Any, battery: Battery) -> Result:
         "Cease firing: the guns are loaded and run out and no gun fires but at the word.",
         {"verb": "cease firing", "level": 1},
     )
+
+
+def _disengage(ship: Any, battery: Battery, said: str) -> Result:
+    """`disengage` (the owner, 2 January 2027: "clear whatever is engaged"): `cease firing` keeps
+    the mark, and a later "fire as they bear" went back to her. Nobody is the mark after it, no
+    side of the guns is the engaged one, and the fire is held; whether a later `engage` opens is
+    as it would have been (`held_by_order` is not touched). Her helm, her sails and her guns are
+    as they stand."""
+    from freesail.combat.action import give_up_the_mark
+
+    data: dict[str, Any] = {"verb": "disengage", "level": 1, "target": battery.target}
+    was = battery.target is not None
+    her = re.sub(r"^an? ", "the ", battery.target_words or "her")
+    if was and not names_nobody(said) and not _names_the_cask(ship, said):
+        # another ship named is not the one engaged: nothing is broken off by a mistake. The words
+        # are read and not obeyed (`given`): a friend engaged in error is the one to be let go
+        try:
+            other = _mark(ship, said, given=False)[0]
+        except OrderError:  # several, or a friend, or nobody in sight
+            other = None
+        if other != battery.target:
+            raise OrderError(f"She is engaged with {her}: say 'disengage' to leave off with her.")
+    guns, arms = give_up_the_mark(ship, battery)
+    battery.engaged = None
+    battery.single = []
+    battery.across_bows = False
+    held = " and ".join(w for w, on in (("the guns", guns), ("the small arms", arms)) if on)
+    if was:
+        then = (
+            f"{held} hold their fire, and have no mark now" if held else "the guns have no mark now"
+        )
+        text = f"Disengage from {her}: {then}."
+    else:
+        text = f"Nothing is engaged; {held} hold their fire." if held else "Nothing is engaged."
+    return "guns.disengage", text, data | {"guns": guns, "small_arms": arms}
 
 
 def _strike(ship: Any, battery: Battery, said: str) -> Result:

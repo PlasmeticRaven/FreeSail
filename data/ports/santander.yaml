@@ -51,11 +51,6 @@ shore:
   name: the mole of Santander
   lat_deg: 43.4625
   lon_deg: -3.8050
-landing:                         # tools/landing_places.py
-  lat_deg: 43.46056
-  lon_deg: -3.80202
-  by: [[43.46056, -3.80078]]
-  words: "the nearest the boat comes to the town's mark, 1.7 cables from it: a pull of 0.2 miles in 2 legs"
 
 pilot:
   station: sardinero-road

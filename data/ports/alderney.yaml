@@ -55,11 +55,6 @@ shore:
   name: the pier at Braye
   lat_deg: 49.7240
   lon_deg: -2.1980
-landing:                         # tools/landing_places.py
-  lat_deg: 49.72436
-  lon_deg: -2.19939
-  by: [[49.72472, -2.19967]]
-  words: "the nearest the boat comes to the town's mark, 0.6 cables from it: a pull of 0.4 miles in 2 legs"
 
 pilot:
   station: braye-road

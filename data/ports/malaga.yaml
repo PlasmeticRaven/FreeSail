@@ -49,10 +49,6 @@ shore:
   name: the mole of Málaga
   lat_deg: 36.7210
   lon_deg: -4.4190
-landing:                         # tools/landing_places.py
-  lat_deg: 36.71658
-  lon_deg: -4.41653
-  words: "the nearest the boat comes to the town's mark, 2.9 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: malaga-road

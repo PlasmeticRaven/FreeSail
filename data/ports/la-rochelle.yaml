@@ -53,11 +53,6 @@ shore:
   name: the quay at La Rochelle
   lat_deg: 46.1591
   lon_deg: -1.1520
-landing:                         # tools/landing_places.py
-  lat_deg: 46.14516
-  lon_deg: -1.19809
-  by: [[46.14642, -1.22538], [46.14318, -1.20121]]
-  words: "the nearest the boat comes to the town's mark, 20.9 cables from it: a pull of 1.7 miles in 3 legs"
 
 pilot:
   station: chef-de-baie-road

@@ -53,11 +53,6 @@ shore:
   name: the beach of Collo
   lat_deg: 37.0040
   lon_deg: 6.5670
-landing:                         # tools/landing_places.py
-  lat_deg: 37.01111
-  lon_deg: 6.56993
-  by: [[37.01705, 6.58525], [37.01741, 6.57759]]
-  words: "the nearest the boat comes to the town's mark, 4.5 cables from it: a pull of 2.3 miles in 3 legs"
 
 pilot:
   station: collo-road

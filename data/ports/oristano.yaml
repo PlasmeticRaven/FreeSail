@@ -51,11 +51,6 @@ shore:
   name: the beach at the Torre Grande
   lat_deg: 39.9050
   lon_deg: 8.5220
-landing:                         # tools/landing_places.py
-  lat_deg: 39.87407
-  lon_deg: 8.54037
-  by: [[39.87340, 8.53820]]
-  words: "the nearest the boat comes to the town's mark, 20.4 cables from it: a pull of 6.5 miles in 2 legs"
 
 pilot:
   station: oristano-road

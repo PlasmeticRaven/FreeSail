@@ -42,10 +42,6 @@ shore:
   name: the Marina of Catania
   lat_deg: 37.5030
   lon_deg: 15.0870
-landing:                         # tools/landing_places.py
-  lat_deg: 37.50256
-  lon_deg: 15.09812
-  words: "the nearest the boat comes to the town's mark, 5.3 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: catania-road

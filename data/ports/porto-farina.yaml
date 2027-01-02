@@ -51,11 +51,6 @@ shore:
   name: the arsenal of Porto Farina
   lat_deg: 37.1700
   lon_deg: 10.1900
-landing:                         # tools/landing_places.py
-  lat_deg: 37.18960
-  lon_deg: 10.21616
-  by: [[37.17665, 10.28572], [37.18439, 10.28391], [37.18600, 10.27284]]
-  words: "the nearest the boat comes to the town's mark, 17.2 cables from it: a pull of 6.2 miles in 4 legs"
 
 pilot:
   station: porto-farina-road

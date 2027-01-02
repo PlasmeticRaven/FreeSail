@@ -54,11 +54,6 @@ shore:
   name: the quay at Boulogne
   lat_deg: 50.7260
   lon_deg: 1.5990
-landing:                         # tools/landing_places.py
-  lat_deg: 50.73039
-  lon_deg: 1.58315
-  by: [[50.74209, 1.56780], [50.74101, 1.57320], [50.73435, 1.57349]]
-  words: "the nearest the boat comes to the town's mark, 6.6 cables from it: a pull of 1.6 miles in 4 legs"
 
 pilot:
   station: boulogne-road

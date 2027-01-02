@@ -48,10 +48,6 @@ shore:
   name: the beach under the castle
   lat_deg: 32.2990
   lon_deg: -9.2410
-landing:                         # tools/landing_places.py
-  lat_deg: 32.29958
-  lon_deg: -9.24976
-  words: "the nearest the boat comes to the town's mark, 5.0 cables from it: a pull of 1.3 miles in a straight line"
 
 pilot:
   station: safi-road

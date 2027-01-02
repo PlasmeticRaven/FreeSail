@@ -75,10 +75,6 @@ shore:
   name: the quay at St Malo
   lat_deg: 48.6478
   lon_deg: -2.0262
-landing:                         # tools/landing_places.py
-  lat_deg: 48.64046
-  lon_deg: -2.04630
-  words: "the nearest the boat comes to the town's mark, 9.1 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: baie-de-la-fresnaye

@@ -94,11 +94,6 @@ shore:
   name: the quay at Roscoff
   lat_deg: 48.7258       # the town's quay on the harbour, under the church
   lon_deg: -3.9833
-landing:                         # tools/landing_places.py
-  lat_deg: 48.73786
-  lon_deg: -4.02009
-  by: [[48.73732, -4.02118]]
-  words: "the nearest the boat comes to the town's mark, 16.3 cables from it: a pull of 0.3 miles in 2 legs"
 
 pilot:
   station: batz-western-entrance

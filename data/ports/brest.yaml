@@ -52,11 +52,6 @@ mooring:
 shore:
   feature: brest-town
   name: the quay below the castle of Brest
-landing:                         # tools/landing_places.py
-  lat_deg: 48.38869
-  lon_deg: -4.49452
-  by: [[48.38167, -4.49696], [48.38419, -4.49614], [48.38851, -4.49506]]
-  words: "the nearest the boat comes to the town's mark, 1.8 cables from it: a pull of 3.3 miles in 4 legs"
 
 pilot:
   station: bertheaume-road

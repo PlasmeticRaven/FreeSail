@@ -60,10 +60,6 @@ shore:
   name: the landing under the old castle of Rabat
   lat_deg: 34.0320
   lon_deg: -6.8360
-landing:                         # tools/landing_places.py
-  lat_deg: 34.03364
-  lon_deg: -6.84653
-  words: "the nearest the boat comes to the town's mark, 7.7 cables from it: a pull of 1.0 miles in a straight line"
 
 pilot:
   station: rabat-road

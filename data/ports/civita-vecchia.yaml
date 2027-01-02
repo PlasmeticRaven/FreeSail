@@ -44,10 +44,6 @@ shore:
   name: the quay of Civita Vecchia
   lat_deg: 42.0945
   lon_deg: 11.7990
-landing:                         # tools/landing_places.py
-  lat_deg: 42.09406
-  lon_deg: 11.78497
-  words: "the nearest the boat comes to the town's mark, 6.3 cables from it: a pull of 0.0 miles in a straight line"
 
 pilot:
   station: civita-vecchia-road

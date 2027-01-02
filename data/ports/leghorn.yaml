@@ -44,11 +44,6 @@ shore:
   name: the mole of Leghorn
   lat_deg: 43.5510
   lon_deg: 10.3090
-landing:                         # tools/landing_places.py
-  lat_deg: 43.55031
-  lon_deg: 10.30458
-  by: [[43.56579, 10.29663], [43.56075, 10.30060]]
-  words: "the nearest the boat comes to the town's mark, 2.0 cables from it: a pull of 2.1 miles in 3 legs"
 
 pilot:
   station: leghorn-road

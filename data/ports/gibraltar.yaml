@@ -57,10 +57,6 @@ shore:
   name: the Old Mole
   lat_deg: 36.1445
   lon_deg: -5.3565
-landing:                         # tools/landing_places.py
-  lat_deg: 36.14508
-  lon_deg: -5.35954
-  words: "the nearest the boat comes to the town's mark, 1.5 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: gibraltar-road

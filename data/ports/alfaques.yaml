@@ -55,11 +55,6 @@ shore:
   name: La Rapita
   lat_deg: 40.6180
   lon_deg: 0.5930
-landing:                         # tools/landing_places.py
-  lat_deg: 40.61220
-  lon_deg: 0.59428
-  by: [[40.60770, 0.60211]]
-  words: "the nearest the boat comes to the town's mark, 3.5 cables from it: a pull of 2.7 miles in 2 legs"
 
 pilot:
   station: alfaques-outer-road

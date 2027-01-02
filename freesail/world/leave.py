@@ -1099,6 +1099,7 @@ _GUNS = frozenset({"fire", "fire as they bear", "fire on the roll", "fire by div
 _SILENCES = {
     "cease firing": _GUNS,
     "hold your fire": _GUNS,
+    "disengage": _GUNS | {"engage"},
     "marines hold your fire": frozenset({"marines fire by volley", "marines fire at will"}),
     "small arms hold your fire": frozenset({"small arms fire at will"}),
 }
@@ -1317,22 +1318,6 @@ def is_forbidden(ship: Any, vocab: Any, no: str, text: str) -> bool:
     if not _same(_on_the_tack_told(order, told), told):
         return False
     return _one_thing(ship, order, told) or of_one
-
-
-def still_forbidden(ship: Any, vocab: Any, no: str, given: str) -> list[str]:
-    """What is left of a no by leave for one order: the whole of it, where the no does not shut that
-    order; else the sails of it that he has not given leave for ("do not set the royals", "you may
-    set the fore royal": the main and the mizzen, which he had leave to set by it)."""
-    if not is_forbidden(ship, vocab, no, given):
-        return [no]
-    from freesail.evolutions.runner import part_name
-
-    order, hers, his = _read(ship, vocab, no), _gear(ship, no), _gear(ship, given)
-    if order is None or order.modifiers or not hers & his:
-        return []  # one thing under another name ("heave to"), or so many reefs: no part of it
-    left = hers - his
-    orders = {f"{order.verb} the {part_name(ship, p)}": p for p in sorted(left)}
-    return [x for x, p in orders.items() if _gear(ship, x) == {p}]
 
 
 @_remembered

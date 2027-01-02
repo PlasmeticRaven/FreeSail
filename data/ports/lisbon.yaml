@@ -55,11 +55,6 @@ shore:
   name: the quay of the Terreiro do Paço
   lat_deg: 38.7075
   lon_deg: -9.1365
-landing:                         # tools/landing_places.py
-  lat_deg: 38.70505
-  lon_deg: -9.13713
-  by: [[38.70469, -9.13736]]
-  words: "the nearest the boat comes to the town's mark, 1.5 cables from it: a pull of 3.9 miles in 2 legs"
 
 pilot:
   station: cascais-road

@@ -52,10 +52,6 @@ shore:
   name: the quay at Palais
   lat_deg: 47.3478
   lon_deg: -3.1530
-landing:                         # tools/landing_places.py
-  lat_deg: 47.34834
-  lon_deg: -3.15061
-  words: "the nearest the boat comes to the town's mark, 1.0 cables from it: a pull of 1.0 miles in a straight line"
 
 pilot:
   station: palais-road

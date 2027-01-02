@@ -46,10 +46,6 @@ shore:
   name: the quay of La Calle
   lat_deg: 36.8960
   lon_deg: 8.4430
-landing:                         # tools/landing_places.py
-  lat_deg: 36.90158
-  lon_deg: 8.44395
-  words: "the nearest the boat comes to the town's mark, 3.4 cables from it: a pull of 0.8 miles in a straight line"
 
 pilot:
   station: la-calle-road

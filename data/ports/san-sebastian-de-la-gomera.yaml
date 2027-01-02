@@ -65,10 +65,6 @@ shore:
   name: the beach by the old tower
   lat_deg: 28.0910
   lon_deg: -17.1110
-landing:                         # tools/landing_places.py
-  lat_deg: 28.08980
-  lon_deg: -17.11059
-  words: "the nearest the boat comes to the town's mark, 0.8 cables from it: a pull of 0.3 miles in a straight line"
 
 pilot:
   station: san-sebastian-gomera-road

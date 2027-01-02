@@ -64,10 +64,6 @@ mooring:
 shore:
   feature: falmouth-town
   name: the quay at Falmouth
-landing:                         # tools/landing_places.py
-  lat_deg: 50.15433
-  lon_deg: -5.06755
-  words: "the nearest the boat comes to the town's mark, 0.9 cables from it: a pull of 1.4 miles in a straight line"
 # The port's reach (package 45; freesail/world/ports.py IN_PORT_NM): at anchor within it
 # of the roads or the mooring she is in port and does her business from the road by the
 # boat. The outer road lies a mile and a half from the town's quay and Carrick Road a

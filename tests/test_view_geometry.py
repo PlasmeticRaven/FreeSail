@@ -6466,10 +6466,12 @@ STEM_TACKED = {
     BRIG: {"fore.storm_staysail"},
     MERCHANT_BRIG: {"fore.storm_staysail"},
     CUTTER: {"fore.staysail"},
-    LUGGER: {"jib", "storm_jib"},
-    SMACK: {"fore.staysail", "jib", "storm_jib"},
-    SCHOONER: {"fore.staysail", "jib", "storm_jib"},
-    PRIVATEER: {"fore.staysail", "jib", "storm_jib"},
+    # these four's jibs stood here too until the owner's "Definite yes on the jibs" (V-g81,
+    # 2027-01-01): each goes out to its own stay at the bowsprit's end (`on_its_own_stay`)
+    LUGGER: set(),  # no fore staysail
+    SMACK: {"fore.staysail"},
+    SCHOONER: {"fore.staysail"},
+    PRIVATEER: {"fore.staysail"},
     NEUFCHATEL: {"fore.staysail", "fore.storm_staysail"},  # her storm jib on the jib stay
     BILANDER: {"fore.storm_staysail"},  # her two head sails' stays to the bowsprit and jib-boom
     SEVENTY_FOUR: set(),  # cut from her file's corners, as the 64's (package 75, B7)
@@ -6717,6 +6719,14 @@ def off_her_side(point: list, rail: list) -> float:
     return min(from_segment(p, q) for p, q in zip(rail, rail[1:], strict=False))
 
 
+def on_its_own_stay(stay):
+    """Whether a stay of the foremost lower mast is a jib's, which goes out to the bowsprit's end
+    (V-g81), and not the forestay, which comes to the stem head (the lead's ruling of 2026-10-31)
+    with the staysail on it. A cutter's and a tartane's jib stays are no second stay of that mast's
+    from one head, and keep the landings they had."""
+    return stay in ("jib.stay", "outer_jib.stay")
+
+
 def her_tack(graph, stay):
     """The outermost tack of the head sails hanked to a stay, as her file has it."""
     deck = graph["hull"]["deck_height_m"]
@@ -6758,6 +6768,8 @@ def test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_ove
         foot = head
         if path in THROUGH_HER_STEM:  # at its sail's tack, on the spar (package 135, V-g48)
             foot = her_tack(graph, stay)
+        elif on_its_own_stay(stay) and len(stays) > 1:
+            foot = got["spars"]["bowsprit"]["b"]
         assert got["stays"][stay]["foot"] == pytest.approx(foot, abs=1e-9), stay
     tops = rail_tops(graph["hull"])
     rail = [(t[0], t[1]) for t in tops]
@@ -7164,10 +7176,14 @@ def test_with_no_profile_the_lines_come_down_as_before(tmp_path, case, tack):
     (bowsprit,) = [s for s in graph["spars"] if s["class"] == "bowsprit"]
     stem_x = min(hull["length_waterline_m"] / 2.0, bowsprit["x_m"])
     fore = max((s for s in graph["spars"] if s["class"] == "mast"), key=lambda s: s["x_m"])
+    hers = [q for q in graph["lines"] if q["class"] == "stay" and q["of"] == fore["id"]]
     for line in graph["lines"]:
         if line["class"] == "stay" and line["of"] == fore["id"]:
             stay = got["stays"][line["id"]]
-            assert stay["foot"] == pytest.approx([stem_x, 0.0, hull["deck_height_m"]]), line["id"]
+            foot = [stem_x, 0.0, hull["deck_height_m"]]
+            if on_its_own_stay(line["id"]) and len(hers) > 1:
+                foot = got["spars"]["bowsprit"]["b"]
+            assert stay["foot"] == pytest.approx(foot), line["id"]
             for sail in got["sails"].values():
                 if sail.get("stay") == line["id"] and not sail["cut"]:
                     want = [

@@ -217,18 +217,6 @@ def test_truth_7_1163_a_visitor_with_no_station_is_found_spoken_to_and_sent_for(
     assert "the carpenter, " in _spoken(w.own)[-1]  # our own has no ship named
 
 
-def test_of_two_men_of_one_name_the_one_aboard_here_is_he_who_speaks():
-    """Two of a brig's people have one name, and one of them is aboard us: the word the director
-    puts in that name's mouth is said where we hear it, by the one that is found and spoken to."""
-    w, her = _ships()
-    man, other = _of_hers(her, "carpenter"), _of_hers(her, "master")
-    other.name = man.name
-    movement.put_aboard(w, man, w.own, place="gunroom")
-    assert "a visitor aboard, in the gunroom" in w.submit(f"where is {man.name}").text
-    _say_as(w, f'say as {man.name}: "She is holed, sir."')
-    assert "the carpenter of the merchant brig, in the gunroom: She is holed" in _spoken(w.own)[-1]
-
-
 # -- the save -----------------------------------------------------------------------------------
 
 

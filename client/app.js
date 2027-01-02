@@ -173,7 +173,7 @@
   // the scene's eye: in perspective from SCENE_EYE_M beyond her middle, the air hazing what lies
   // beyond her. They cast no shadow (step 12's), nor are they lit by her lanterns. Its address
   // switch: `&ships=0` none drawn (the pilot's key e is not carried, nudge 206).
-  var glView = { on: false, key: false, canvas: null, snap: null, graph: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, filesWords: "" };
+  var glView = { on: false, key: false, canvas: null, snap: null, graph: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true, failed: false, coast: true, sea: true, rigging: true, meshRigging: null, filesWords: "" };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn more plainly.";
   var GL_FAILED_WORDS = "The new view of the ship would not start in this browser, so she is drawn more plainly.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn more plainly until it starts again.";
@@ -206,6 +206,9 @@
     glView.ships = on("ships");
     glView.coast = on("coast");
     glView.sea = on("sea");
+    glView.rigging = on("rigging");
+    glView.skyLight = on("sky");
+    glView.wake = on("wake");
   }
 
   /** Each part's setting, from the harbour's view table (step 3b), where the address has no
@@ -231,6 +234,12 @@
     if (!params.has("coast")) glView.coast = parts.coast !== false;
     // hash D's part (step 8): the seaway
     if (!params.has("sea")) glView.sea = parts.seaway !== false;
+    // the frigate's trial: her standing rigging and her tops
+    if (!params.has("rigging")) glView.rigging = parts.standing_rigging !== false;
+    // and the sky's light in her shadows
+    if (!params.has("sky")) glView.skyLight = parts.sky_light !== false;
+    // and where she meets the water
+    if (!params.has("wake")) glView.wake = parts.wake !== false;
   }
 
   function sunOf(text) {
@@ -547,9 +556,63 @@
   // power; a double-click looks ahead again with the naked eye. `&deck=1` opens it at first.
   var DECK_WORDS = "Drag to look round from the deck, the wheel to use the glass, a double-click to look ahead again.";
   var DECK_RISE = [U.rad(-80), U.rad(80)], DECK_WHEEL_PX = 60;
+  // in a room of hers (`client/rooms.js`, `client/below.js`; the trial's step 4) the eye stands as a person does,
+  // at first by the table and looking aft to the windows, and the wheel takes it a step toward what
+  // it looks at, and back: to a window's glass, into a gallery, through a door. `glView.room`: where
+  // it is, in her own axes, or null out of them; ROOM_FOV: a room is looked at with a wider lens
+  var ROOM_WORDS = "Drag to look round, the wheel to step toward what you look at and back, t for the glass, a double-click to stand where you came in.";
+  // and where there is nothing to look out by
+  var SHUT_WORDS = "Drag to look round, the wheel to step toward what you look at and back, a double-click to stand where you came in.";
+  // and the glass there has a way of its own (the owner's V-g89), a button and the key t: while it is
+  // up (`glView.tube`) the wheel is the glass's as on deck, and its last step back puts it down
+  // the page's names for those rooms (`world.stands.ROOMS`)
+  var ROOM_PLACES = ["cabin", "gunroom", "galley", "sick berth"];
+  var TUBE_WORDS = "The glass is up: drag to look round by it, the wheel for its power, a double-click or t to put it down.";
+  var ROOM_FOV = U.rad(64), ROOM_STEP_M = 0.3;
 
   function deckHome() {
     glView.deck = { turn: 0, rise: 0, glass: 0 };
+    glView.room = glView.space = glView.roomAt = null;
+    glView.tube = false;
+  }
+
+  /** The glass taken up in a room of hers, or put down where he stands. */
+  function tubeUp(up) {
+    if (!glView.on || !glView.room || (up && !glView.space.glass)) return;
+    glView.tube = up;
+    glView.deck.glass = up ? 1 : 0;
+    glView.roomTold = false; // the words at the view's foot say again which of the two the wheel is
+    noticeGL();
+    viewControls();
+    drawShip();
+  }
+
+  /** The eye in a room of hers (`spaces`, `Below.spaces`'s) as the snapshot's stand has it: brought
+   *  into it as he comes in, kept where it was led, and put back on deck, looking ahead, as he goes out.
+   *  Null out of them. */
+  function roomEye(stand, spaces) {
+    var space = stand && (spaces || []).filter(function (s) { return s.places.indexOf(stand.place) >= 0; })[0];
+    if (!space) {
+      if (glView.room) {
+        deckHome();
+        noticeGL(); // the words at the view's foot are the deck's again
+      }
+      return null;
+    }
+    if (!glView.room || glView.roomAt !== stand.place) {
+      var from = space.start(stand.place);
+      glView.deck = { turn: from.turn, rise: from.rise, glass: 0 };
+      glView.tube = false;
+      glView.space = space;
+      glView.room = from.at;
+      glView.roomAt = stand.place;
+      noticeGL(); // and here the room's
+      viewControls();
+    }
+    // the room itself may change about him (her bulkheads go down): where he is, if he may be
+    glView.space = space;
+    glView.room = space.walk(glView.room, 0, 0);
+    return glView.room;
   }
 
   function deckTurned(turn, rise) {
@@ -562,6 +625,7 @@
     var stand = standNow() || {};
     if (stand.place === "tops") return "from her " + (stand.mast || "fore").split(".")[0] + " top";
     var said = { deck: "from her forecastle", masthead: "from her masthead", "stern sheets": "from her stern sheets" };
+    if (glView.space) return glView.space.named(glView.room);
     return said[stand.place] || "from her deck";
   }
 
@@ -644,7 +708,6 @@
     if (glView.deck && !standNow()) glView.deck = null; // gone below: from off her again
     var band = $("ship-caption");
     band.hidden = false;
-    captionIn(band, info);
     viewControls();
     // laid over the view's own box, within the panel's border
     var holder = canvas.parentNode, panel = holder.getBoundingClientRect(), r = svg.getBoundingClientRect();
@@ -660,16 +723,21 @@
     var t0 = root.performance.now();
     // the same snapshot and the same hull: with the clock held, the drawing of a hull newly followed
     // comes after the snapshot that says he is in her, and is drawn on that same snapshot
-    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
+    var same = !outs && glView.snap === snap && glView.graph === state.ship && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback && glView.meshRigging === glView.rigging;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    if (!same && glView.rigging) skeleton = root.Rigging.rigged(state.ship, snap, skeleton, true);
+    var stand = standNow();
+    if (!same) skeleton = root.Inside.opened(state.ship, skeleton, !!(stand && stand.cleared));
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
     var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
     var orbit = glView.orbit || glView.deck ? glView.cam || (orbitHome(), glView.cam) : null;
-    var stand = standNow(), stood = glView.deck && root.ShipGL.placeEye(state.ship, skeleton, stand, glView.deck.turn, glView.deckSide);
+    var within = glView.deck ? roomEye(stand, skeleton.spaces) : (glView.room = glView.space = null);
+    var stood = within ? { at: within, side: 0 } : glView.deck && root.ShipGL.placeEye(state.ship, skeleton, stand, glView.deck.turn, glView.deckSide);
     glView.deckSide = stood ? stood.side : 0; // the side of a top or of a boom he is on, kept
-    var deck = stood ? Object.assign({ at: stood.at }, glView.deck) : null;
+    var deck = stood ? Object.assign({ at: stood.at, fov: within && !glView.tube ? ROOM_FOV : 0 }, glView.deck) : null;
+    captionIn(band, info);
     if (deck) facing = U.wrap2pi(deck.turn + Math.PI); // the light and the sea as this eye has them
     // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
     // clock as drawn
@@ -688,11 +756,21 @@
     glView.nightAlive = night.alive;
     glView.roundsAlive = scene.roundsAliveAt(besides.rounds.concat(besides.theirs), t);
     glView.seaDrawn = !!sea;
+    if (deck && glView.tube) {
+      // his glass is put to the pane he looks at: which way he looks, in her own axes as she heels
+      var ahead = Math.cos(deck.rise), hc = Math.cos(besides.heel), hs = Math.sin(besides.heel);
+      var acrossHer = ahead * Math.sin(deck.turn), up = Math.sin(deck.rise);
+      var pane = glView.space.toPane(deck.at, [ahead * Math.cos(deck.turn), acrossHer * hc - up * hs, acrossHer * hs + up * hc]);
+      deck.pane = !!pane;
+      deck.at = pane || deck.at;
+      glView.tubeAt = deck.at;
+    }
     var made = root.ShipGL.render(canvas, skeleton, facing, besides.heel, {
       mesh: mesh,
       pxRatio: dpr,
       light: glView.light ? sunVector(snap) : null,
       shadow: glView.shadow,
+      skyLight: glView.skyLight,
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
@@ -707,6 +785,7 @@
       eye: !orbit && (others.length || coast) ? SCENE_EYE_M : 0,
       hull: glView.hull,
       aback: glView.aback,
+      water: besides.water,
       heave: sea && orbit ? sea.heave : 0,
       waves: sea && orbit ? sea.waves : null,
     });
@@ -729,6 +808,7 @@
     glView.mesh = made.mesh;
     glView.meshCloth = glView.cloth;
     glView.meshAback = glView.aback;
+    glView.meshRigging = glView.rigging;
     glView.clothAt = t; // the game's clock as drawn: a frame draws again only as it moves
     // the SVG under the canvas: the sky and the action's layers, no figures, no caption
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
@@ -778,7 +858,7 @@
     box.hidden = !words;
     if (!how) return;
     var drawn = glView.on && !glView.none && !glView.lost && !!state.ship;
-    var orbitWords = !drawn ? "" : glView.deck ? (glView.deckTold ? "" : DECK_WORDS) : glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
+    var orbitWords = !drawn ? "" : glView.room ? (glView.roomTold ? "" : glView.tube ? TUBE_WORDS : glView.space.glass ? ROOM_WORDS : SHUT_WORDS) : glView.deck ? (glView.deckTold ? "" : DECK_WORDS) : glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
     if (how.textContent !== orbitWords) how.textContent = orbitWords;
     how.hidden = !orbitWords;
   }
@@ -795,11 +875,20 @@
     if (dk) {
       dk.hidden = !drawn;
       dk.disabled = !standNow();
-      var dkWords = glView.deck ? "leave the deck" : "from the deck";
+      var at = (standNow() || {}).place, below = ROOM_PLACES.indexOf(at) >= 0 ? at : "deck";
+      var dkWords = (glView.deck ? "leave the " : "from the ") + below;
       if (dk.textContent !== dkWords) dk.textContent = dkWords;
       dk.setAttribute("aria-pressed", glView.deck ? "true" : "false");
       var there = state.snapshot && state.snapshot.knowledge && state.snapshot.knowledge.place;
-      dk.title = glView.deck ? "back to the view from off her" : dk.disabled ? "you are " + (there || "not on deck") + ": she is seen from the deck" : "the view from where you stand in her, at a man's height, with a glass on the wheel";
+      dk.title = glView.deck ? "back to the view from off her" : dk.disabled ? "you are " + (there || "not on deck") + ": she is seen from the deck" : "the view from where you stand in her, at a man's height, " + (below !== "deck" ? "the wheel taking you a step" : "with a glass on the wheel");
+    }
+    var gs = $("btn-view-glass");
+    if (gs) {
+      gs.hidden = !drawn || !glView.room || !glView.space.glass;
+      var gsWords = glView.tube ? "put down the glass" : "the glass";
+      if (gs.textContent !== gsWords) gs.textContent = gsWords;
+      gs.setAttribute("aria-pressed", glView.tube ? "true" : "false");
+      gs.title = glView.tube ? "the glass is up, and the wheel is its power (t puts it down)" : "the glass to your eye: the wheel is its power while it is up (t)";
     }
     var eyeWords = glView.orbit ? "fixed view" : "orbit";
     if (eye.textContent !== eyeWords) eye.textContent = eyeWords;
@@ -818,6 +907,13 @@
       return glView.on && (glView.orbit || glView.deck) && !canvas.hidden && state.snapshot;
     }
     function told() {
+      if (glView.room) {
+        if (!glView.roomTold) {
+          glView.roomTold = true;
+          noticeGL();
+        }
+        return;
+      }
       if (glView.deck) {
         if (!glView.deckTold) {
           glView.deckTold = true;
@@ -841,7 +937,7 @@
       if (glView.deck) {
         // what is under the pointer stays under it: a pixel is its share of the height of view
         var power = glView.deck.glass ? root.ShipGL.GLASS_POWERS[glView.deck.glass - 1] : 1;
-        var px = root.ShipGL.DECK_FOV / power / Math.max(canvas.clientHeight, 1);
+        var px = (glView.room && !glView.tube ? ROOM_FOV : root.ShipGL.DECK_FOV) / power / Math.max(canvas.clientHeight, 1);
         deckTurned(-dx * px, dy * px);
         told();
         drawShip();
@@ -868,7 +964,18 @@
           if (Math.abs(wheeled) < DECK_WHEEL_PX) return;
           var step = wheeled < 0 ? 1 : -1;
           wheeled = 0;
+          if (glView.room && !glView.tube) {
+            var turn = glView.deck.turn;
+            glView.room = glView.space.walk(glView.room, step * ROOM_STEP_M * Math.cos(turn), step * ROOM_STEP_M * Math.sin(turn));
+            told();
+            drawShip();
+            return;
+          }
           glView.deck.glass = Math.min(root.ShipGL.GLASS_POWERS.length, Math.max(0, glView.deck.glass + step));
+          if (glView.room && !glView.deck.glass) {
+            tubeUp(false);
+            return;
+          }
           told();
           drawShip();
           return;
@@ -882,6 +989,10 @@
     );
     canvas.addEventListener("dblclick", function () {
       if (!orbiting()) return;
+      if (glView.room && glView.tube) {
+        tubeUp(false); // he stands where he stood
+        return;
+      }
       if (glView.deck) {
         deckHome();
         told();
@@ -1569,6 +1680,9 @@
       if (glView.orbit && !glView.cam) orbitHome();
       drawShip();
     });
+    $("btn-view-glass").addEventListener("click", function () {
+      tubeUp(!glView.tube);
+    });
     $("btn-view-deck").addEventListener("click", function () {
       if (glView.deck) glView.deck = null;
       else deckHome();
@@ -1735,6 +1849,10 @@
         startCloth();
         return;
       }
+      if (ev.key === "t" && glView.on && glView.room) {
+        tubeUp(!glView.tube);
+        return;
+      }
       if (glView.on && glView.deck && "[]\\".indexOf(ev.key) >= 0) {
         if (ev.key === "\\") deckHome();
         else deckTurned(ev.key === "]" ? U.POINT : -U.POINT, 0);
@@ -1874,6 +1992,10 @@
     flagsDrawn: flagsDrawn,
     shipsDrawn: shipsDrawn,
     parts: function () { return glView.parts || null; },
+    /** Where the eye stands in a room of hers (the trial's step 4), or null out of them. */
+    roomEye: function () { return glView.room; },
+    /** Where the glass is, taken up in a room of hers: at a pane, or at his eye. */
+    tubeAt: function () { return glView.tube ? glView.tubeAt : null; },
     // each built part on or off as this page holds it, its switch and its setting read
     /** The coast as the page holds it (step 7), for the tests: the tick it was read at, its
      *  rings, and its turn and place as last drawn; null before any is served. */
@@ -1902,6 +2024,9 @@
         ships: glView.ships,
         coast: glView.coast,
         sea: glView.sea,
+        rigging: glView.rigging,
+        sky: glView.skyLight,
+        wake: glView.wake,
       };
     },
   };

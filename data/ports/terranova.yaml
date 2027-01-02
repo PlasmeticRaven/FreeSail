@@ -43,10 +43,6 @@ shore:
   name: the caricatore under the Torre dell'Insegna
   lat_deg: 37.0660
   lon_deg: 14.2500
-landing:                         # tools/landing_places.py
-  lat_deg: 37.06326
-  lon_deg: 14.24541
-  words: "the nearest the boat comes to the town's mark, 2.7 cables from it: a pull of 1.5 miles in a straight line"
 
 pilot:
   station: terranova-road
