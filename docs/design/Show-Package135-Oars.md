@@ -1,5 +1,9 @@
 # The oars and the sweeps that move: for the owner's eye (package 135)
 
+> **NOT FINISHED YET.** GitHub's Linux run on this work is still going, and so are the last of the local
+> tests. This page is pushed early only so that it is not lost. When they have passed, this note is taken
+> out, and that push is the one that says the work is done.
+
 *2 January 2027. Branch `claude/pkg-135-oars`, from the trunk. Your words: "do the sweeps move at all? If
 not, they should be animated for ships and boats eventually" (V-g101). Nothing is merged and no hash is
 named. Four taste calls are yours, in part 2.*
