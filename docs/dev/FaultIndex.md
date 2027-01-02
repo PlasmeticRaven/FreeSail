@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 112 | 91 | 51 | 36 | 136 |  | 426 |
+| OPEN | 113 | 91 | 51 | 36 | 136 |  | 427 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
 | MENDED | 61 | 2 |  | 2 | 4 | 100 | 169 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 221 | 100 | 53 | 40 | 142 | 115 | 671 |
+| **All** | 222 | 100 | 53 | 40 | 142 | 115 | 672 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -708,6 +708,7 @@
 | 669 | the captain aboard again in a whole minute's second, his officer's model woken by it: by the acts the launch's line and the officer's turn stand the other way about | OPEN | package 148 or package 152 (the replay's road; after what they have) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 670 | an anchoring that gives up for too little water leaves her sails in the gear; she lies in irons and goes astern until she is ashore | OPEN | package 134 (bundle 2) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 671 | another ship's captain under a seat of samples, replayed by the acts: the spending sample in the same second as the look, and the director's log says "its station was released" for "the budget is spent" | IN HAND | package 152 (in 667's commit; not named) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 672 | two models aboard the ship that is taken: her log by the transcript has lines of one second in another order (a gap in 504's mend) | OPEN | package 152 (after 667 and 414) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
