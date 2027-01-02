@@ -164,3 +164,44 @@ def test_a_schooner_weighs_from_carrick_road_and_is_not_carried_on_to_the_shore(
     kinds = [e.kind for e in w.log.all()]
     assert kinds.count("ship.tacked") == tacked and "ship.aground" not in kinds
     assert w.position.lat_deg < 50.1424  # by the mark, and standing out
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_she_is_not_put_about_by_the_head_on_to_the_land_she_had_no_room_to_wear_over(
+    asked, monkeypatch
+):
+    """Truth 7-499's morning, built: standing out from Port Mahon on the larboard tack she is
+    given the channel between the islands, W, and the Isle Ayre lies a mile under her lee across
+    the line. There is no room to wear, and she was put about for it by the head, on to the island
+    in half an hour. The course is asked for its water first, and she claws off as she did before
+    carried fault 599. `asked` false is the judgement without that question."""
+    if not asked:
+        monkeypatch.setattr(N, "_leads_on_to", lambda *_: "")
+    w = make_world(
+        7,
+        "data/ships/frigate-36.yaml",
+        Scenario(
+            start_time=datetime(1809, 5, 12, 5, 20),
+            wind_from_deg=86.0,
+            wind_speed_kn=14.0,
+            gustiness=0.0,
+            variability=0.0,
+            position={"lat_deg": 39.858, "lon_deg": 4.315},
+            region="balearics",
+            ship_heading_deg=151.0,
+            ship_speed_kn=4.0,
+        ),
+    )
+    w.submit("keep her full and by")
+    w.submit("set plain sail")
+    w.run(1200)
+    told = w.submit("shape a course for 39 52 n 3 40 e").text
+    assert "no room to wear" in told and "crosses the land about the Isle Ayre" in told, told
+    w.run(2400)
+    ashore = [e for e in w.log if e.kind == "ship.aground"]
+    tacked = [e for e in w.log if e.kind == "ship.tacked"]
+    if asked:
+        assert "by the head for it she would be on the shoal in" in told, told
+        assert not ashore and not tacked
+    else:
+        assert "put about by the head for it" in told and tacked and ashore, told

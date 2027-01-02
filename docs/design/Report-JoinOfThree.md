@@ -15,12 +15,14 @@ better stands on to the rock sooner, where the captain does not see to it.
 
 `_judge_course` in `freesail/orders/navigation.py`: a course is shaped that she must be worn for, and there is no room to wear. 650 and 599 each had an answer. In order:
 
-1. **She can be put about by the head, and has three knots: she is** (599). A tack that waits already has the course, and is not belayed for it.
+1. **She can be put about by the head, has three knots, and the course has no less water than she has by the wind: she is** (599). A tack that waits already has the course, and is not belayed for it. The question of the water is the join's own (below).
 2. **By the wind on her own tack she would be on the shoal: she is given the nearest course with water for her instead,** and is told how far off the shoal is and how much water she has (650). Nothing is held behind it.
 3. **Else, if a tack is a way round for her, the course is held** till she has the way to stay, and she is kept by the wind meanwhile (599).
-4. **Else it is refused her,** and she is kept by the wind to claw off: a ship who has missed stays for it or is like to (571's `refused`, hers alone now).
+4. **Else it is refused her,** and she is kept by the wind to claw off: a ship who has missed stays for it or is like to, and one that would be put about on to a shoal (571's `refused`).
 
 Package 134's builder proposed the same from reading, but that a ship like to miss stays should claw off before 2 is asked. She wants 650's course the most of any, and had it in 723e4c131 as the officer's reader passed it.
+
+**Not put about by the head on to the land she had no room to wear over (599's own weakness, found here by truth 7-499).** Off Port Mahon at six in the morning the frigate's book shapes W for the channel between the islands. The line crosses the Isle Ayre, a mile under her lee, so there is no room to wear. On the trunk, with 571 and 650, and with the sailing fixes she is kept by the wind, drops the island, and is given the course an hour later. With 599 she was put about for it by the head, and took the ground on the island: at 5,799 s on package 134's line by itself, at 5,351 s on the join. Now the course is asked for its water before she is put about, by the same chart, tide and reach as 650's. With less than she has by the wind, she claws off as before, and is told: "by the head for it she would be on the shoal in a mile". `test_no_room_to_wear.py` sails it both ways.
 
 **The course with water is looked at anew (650's own weakness, found here).** With 613 a ship pays off and gathers way sooner. In Carrick Road, 14 June, ten in the morning, the wind NE, a frigate given SSE "with 2 miles of water" ran on for three minutes while her hands were at the anchor, and the ebb set her across the Black Rock. Two things are changed in `_water_for_her`:
 
@@ -51,6 +53,12 @@ Game by game, 52 that the trunk puts ashore are brought out, 30 go ashore on bot
 | the same, a course shaped as she weighs | she can stand out on what she is given | winds N, NNE, NE | NNE, NE, ENE, two of them games lost to the ebb before the mend; for Plymouth in a wind at N the helm lays it, and she is not worn |
 | the same, out of Plymouth Sound | she is not put ashore by a course shaped | four minutes after aweigh, both given the course itself | the brig, who has three knots, is put about for it by the head |
 | `test_no_room_to_wear.py`, the schooner in Carrick Road | she is not carried on to the shore | one tack, and out by the mark | sailed twice: with water for her by the wind, as it was; and by the chart's own water, where she is given SSE, runs out at three knots and a half, **is never put about,** and is out by the mark |
+
+| `test_known_truths.py`, 7-341, the frigate among the Molène islands | she is never worn on to the land | ten in the evening | one in the morning, at slack water, every assertion as it was; and at ten, when six knots of flood set her on to the rocks, she is given a course with more water by the helm and is not worn then either. Sailed both ways at that hour she is aground in 14 and in 15 minutes |
+| `test_replies_placed.py`, a fight saved in the middle | the same people hurt by every road | saved at 1500 | at 1430: she strikes at 1440 at the seed where the fight is had |
+| the same, 7-905f | a sleeper falls asleep in the replay where he did in play | seven hours of sleep in the first action, to 1680 | six, to 1560: the first broadside is at 960 |
+| `test_taken_captains_seat.py`, the taken model's door | she is told through it that she is taken | the scenario's own seed, 7, where no broadside is fired now | the seed of its sister scenes, 11 |
+| `test_sail_by_name.py`, the dusk fight `fe` | the enemy is had by every way of naming her | seed 7, where the two are now in sight by turns and never together | seed 2, both in sight from the 47th minute |
 
 ## Pinned days that moved, laid once
 
