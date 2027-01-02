@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2027-01-02, 09:11 UTC (NUDGE 1114: your mend of 680 at the cause is read and recorded; name the next join when 682's files have run: the play reader reads the delta there. NUDGE 1113: the play reader's two musts on 680. NUDGE 1112: your 664 and `disengage` are on the trunk, 8c5e1d439.) Nudge number: 1114.
+Latest note: 2027-01-02, 09:28 UTC (NUDGE 1115 IS TO YOU: THE JOIN OF THE THREE IS NAMED, 8d12749eceb12020ff6bc82d0ae8db73b180859f on `claude/charts-st-malo`: SAIL YOUR 24 STARTS ON IT beside the trunk and beside 5effe8227, by a scratch checkout, and tell me any start worse on the join than on both. 679's cd3b74682 is in stage 32 by its own hash. NUDGE 1114: your mend of 680 is read; name the next join when 682's files have run.) Nudge number: 1115.
