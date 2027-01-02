@@ -495,19 +495,33 @@ def state_word(gun: Any) -> str:
     return "run in"
 
 
+def carriages(ship: Any) -> dict[str, str]:
+    """The snapshot's `carriages` beside its `guns`: how the carriages of the set she carries are
+    finished, as her file's fit says it (the owner's V-g80; `schema.CARRIAGES`), on every kind of
+    gun of it; no key where they are plain wood."""
+    from freesail.ship.schema import WOOD
+
+    word = getattr(getattr(ship, "fit_spec", None), "carriages", None)
+    return {"carriages": word} if word and word != WOOD else {}
+
+
 def snapshot_guns(
-    guns: Iterable[Any], shut: Iterable[str], fired_tick: dict[str, int] | None = None
+    guns: Iterable[Any],
+    shut: Iterable[str],
+    fired_tick: dict[str, int] | None = None,
+    for_signal: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
     """The snapshot's `guns` (§7): each gun's state, whether loaded, its port shut by the sea,
     its rounds fired, a pivot's training, and the tick of its last round once it has fired one
-    (package 135, step 4: `Battery.fired_tick`)."""
+    (package 135, step 4: `Battery.fired_tick`). One made ready for a signal (`for_signal`) is run
+    out, for it fires (package 153)."""
     shut = set(shut)
     fired_tick = fired_tick or {}
     out = []
     for g in guns:
         e: dict[str, Any] = {
             "id": g.id,
-            "state": state_word(g),
+            "state": "run out" if g.id in for_signal and g.serves else state_word(g),
             "loaded": bool(g.loaded),
             "shut": g.id in shut,
             "fired": int(g.fired),

@@ -164,7 +164,7 @@ Held = tuple[dict[str, Any], dict[str, tuple[list[Placed], Placed | None, dict[s
 
 
 def _placed(h: Any) -> Placed:
-    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at")}
+    marks = {k: getattr(h, k, None) for k in ("no_post", "_let_go_at", "_kept_as")}
     return h, h.world, h.station, h._home, h.journal, marks, getattr(h, "_acts_last", None)
 
 
@@ -281,7 +281,7 @@ def _there(
     for name, was in marks.items():
         if getattr(h, name, None) != was:
             setattr(h, name, was)
-    return str(station.name)
+    return str(marks["_kept_as"] or station.name)  # (a taken captain's beside the prize master's)
 
 
 def _seat_put_back(hull: Any, placed: Placed | None) -> None:

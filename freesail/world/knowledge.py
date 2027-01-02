@@ -304,6 +304,14 @@ REACH: dict[str, str] = {
     "company.came_back": "aboard",
     "company.went_across": "aboard",
     "company.picked_up": "aboard",
+    # hands lent and taken off by the boat (package 151, S-B): each a line of the ship it is
+    # recorded in, heard aboard her as the company's other lines are
+    "company.lent": "aboard",
+    "company.taken_off": "aboard",
+    "company.went": "aboard",
+    "company.asked": "aboard",
+    "company.lost": "aboard",
+    "company.gone": "aboard",
     "ground.kedge_home": "deck",
     "ground.master": "deck",
     "spar.carried_away": "wakes",

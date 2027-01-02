@@ -155,6 +155,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 151: a boat pulled for the quay at every port of the files (127 scenes, some
+        # minutes); one port of each class stays in the fast tier beside it
+        "test_boat_to_the_quay.py::test_a_boat_pulling_for_the_quay_at_every_port",
         # carried fault 404: a convoy sailed in to the Start after her commodore, and a merchantman
         # of it crewed near the player (12 to 25 s each on four loaded cores)
         "test_company_left_asleep.py::test_fault_404_a_convoy_comes_in_after_her_commodore_and"

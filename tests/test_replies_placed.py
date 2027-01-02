@@ -210,13 +210,13 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
 # ---------------------------------------------------------------------------
 
 
-def strike_scene(ticks: int = 1620) -> tuple[Any, Any, int]:
+def strike_scene(ticks: int = 1620, double: bool = False) -> tuple[Any, Any, int]:
     """The first action with the Renard's captain's station held by a fake that lends the deck to
     his book at his first turn and stays at the station (her rules captain fighting her), and
     stands by at each turn until the cutter's sixth broadside; in the tick of a broadside then the
     station strikes the colours. The cutter's officer stands by at each turn. Ended before the
-    cutter takes possession (another package's): struck at 1440 at `FOUGHT_AT_SEED`, ended at
-    1620 (1680 and 1860 at seed 7, before).
+    cutter takes possession: struck at 1440 at `FOUGHT_AT_SEED`, ended at 1620 (at seed 7 struck
+    at 1680 and ended at 1860, and a minute sooner from package 149 on).
 
     He said nothing before, and after an hour of it her rules captain took her: he answered a
     private signal forty minutes hauled down, and on the hands' delay at it hung whether the
@@ -236,6 +236,8 @@ def strike_scene(ticks: int = 1620) -> tuple[Any, Any, int]:
         t = world.clock.tick
         now = any(e.kind == "action.fired" and e.tick == t for e in world.log.tail(12))
         fired += now
+        if double and now and fired == 1:
+            assert world.submit("double shot the guns").kind != "order.rejected"
         if cap.open_sample is not None and not cap.agent.released:
             if struck < 0 and fired >= 6 and now:
                 cap.deliver(Reply(calls=(call("submit_order", text="strike the colours"),)))
@@ -263,6 +265,35 @@ def test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its
     assert len(loaded.log) == len(world.log) and lines(loaded) == lines(world)
     assert lines(loaded.hulls[renard.id]) == lines(renard)
     assert loaded.state() == world.state()
+
+
+@pytest.mark.parametrize("road", ["the checkpoint", replay.BY_TRANSCRIPT, replay.BY_ACTS])
+def test_a_fight_saved_in_the_middle_is_the_plays_by_every_road(tmp_path, road):
+    """Carried fault 504's entry, and package 149: whoever is hurt by a shot is drawn by lot, and
+    the same people by every road, in a fight with a model at a station in each ship and double
+    shot in our guns; and the game goes on from there as the play does."""
+    world, renard, struck = strike_scene(1500, double=True)
+    assert struck < 0
+    hurt = [
+        (e.tick, e.text) for e in (*world.log, *renard.log) if e.kind.startswith(("crew", "health"))
+    ]
+    assert hurt and any("double-shotted" in e.text for e in world.log)
+    path = replay.save_to_file(world, tmp_path / "mid.json", checkpoint=road == "the checkpoint")
+    if road == "the checkpoint":
+        loaded, report = replay.load_report(path, ship_factory)
+        assert report.how == "checkpoint", report.words
+    else:
+        loaded = replay.replay(replay.load_file(path), ship_factory, road=road)
+    hers = loaded.hulls[renard.id]
+    for played, again in ((world, loaded), (renard, hers)):
+        assert lines(again) == lines(played)
+        assert again.state() == played.state()
+        men = [[(s.id, s.hurt) for s in w.ship.extra["crew"].sailors] for w in (played, again)]
+        assert men[0] == men[1]
+    if road == "the checkpoint":  # (a replay's stations wait for their models to come back)
+        world.run(300)
+        loaded.run(300)
+        assert lines(loaded) == lines(world) and lines(hers) == lines(renard)
 
 
 # ---------------------------------------------------------------------------
@@ -999,8 +1030,8 @@ def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
     "scene, slept",
     [
         ("the frigate", [540, 1320]),
-        # ([600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571: the shots that wake
-        # him begin a minute sooner)
+        # [600, 1320, 1380, 1500, 1560, 1680, 1800] till carried fault 571 and package 149: the
+        # shots that wake him begin a minute sooner, and none wakes him after 1680
         ("the first action", [600, 1200, 1320, 1380, 1500, 1560, 1680]),
     ],
 )
