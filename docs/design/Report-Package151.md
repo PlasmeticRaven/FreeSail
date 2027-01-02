@@ -601,3 +601,18 @@ temporary folder they were made in. The games are the same: each `.json` differs
 former self in `sail_salt` alone, and each checkpoint's header in `save` alone (the salt's).
 A test reads every rooted string in each checkpoint's bytes and holds it to that path. The
 former two checkpoints stay in the history of 85cfece85.
+
+**A third thing with those two (2 January 2027; player B on 85cfece85, weighed a must): the
+rule is true of every ship he is in.** The player was looking at another ship ALREADY when his
+second command foundered with him aboard: followed from elsewhere she has a parent, the keeper
+of her water marked her vessel done as she sank, and `release_done`'s branch for a ship that is
+not the first gave up every vessel done without asking where he was: the ship out of the world
+in three minutes and Captain Bowen out of the registry with her. Now that branch asks
+`_he_is_in_her` first, and a vessel done with him in her is not done: she is kept on the sea's
+list, as the ship is that foundered while she was followed, and is given up by the same look
+once he has left her. It asks where his person is and nothing else, so it is the same for a
+ship he only visits (tried: a visitor aboard the Fly) and, by reading, a prize he is aboard.
+Tests in both orders: looking away after she founders (7e5b59ae4's two) and before (two new:
+his second command, a ship he visits; the branch's asking taken out, both fail); and a ship
+foundered with nobody of the player's in her goes as before. WHAT "DONE" IS HELD OFF FOR: any
+reason her vessel is done with him in her, not the foundering alone; no other was tried.
