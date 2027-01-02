@@ -2356,21 +2356,19 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("long-passage", "rules"): _pins(
         # States, the same on both systems (the lead's ruling of 1 January 2027, for carried fault
-        # 500; laid with carried fault 569, which moves her week): she does not arrive, and she has
-        # taken the ground. She strikes coming in to the Tagus, under São Julião, within a cable of
-        # the track's own line; beyond the mark there that line has three metres at the datum and
-        # half of it forty metres to one side: carried fault 566, the chart's. (Since carried fault
-        # 567 she is by that mark, and strikes three miles farther in, set down on the shore as she
-        # gets under way from an anchor, at 645551 on Linux.) UNTIL IT IS MENDED
-        # THIS ROW HOLDS ALMOST NOTHING: a passage much worse than this one would pass it. With the
-        # track laid in water it goes red of itself, and is to be tightened to: finished, and never
-        # aground, on both systems and at the three salts of `tools/last_place.py`, which sails her
-        # as on machines that differ in the last digit of a sine. OLD: 8.9 miles to go, in a band,
-        # and her groundings counted for each system, one and one (three on Linux before package
-        # 90's X-9): a week of sailing is each machine's own in its last digits (carried faults 74
-        # and 77), and both figures followed one.
+        # 500): she does not arrive within the eight days, and she never takes the ground. With
+        # carried faults 500, 567, 569 and 599 and the sailing fixes of 613 and 618 joined she comes
+        # in past Cascais and São Julião and is at anchor within the river's mouth, in eight
+        # fathoms, two leagues below Lisbon, at 643676 (178 h 48 m). The flood of the night is let
+        # go by, his order being for daylight, and the limit finds her there. Sailed as on machines
+        # that differ in the last digit of a sine (`tools/last_place.py`, salts 0, 1 and 2) she ends
+        # at anchor in the same road, 7.1 to 7.9 miles to go, and never touches. OLD: aground under
+        # São Julião, within a cable of the track's own line, which beyond the mark there has three
+        # metres at the datum and half of it forty metres to one side (carried fault 566, the
+        # chart's, not mended); and before carried fault 569 8.9 miles to go, in a band, and her
+        # groundings counted for each system, one and one (three on Linux before package 90's X-9)
         lambda r: not r["finished"],
-        lambda r: len(r["groundings"]) > 0,
+        _grounded(0),
     ),
     ("stranger-consort", "rules"): _pins(
         _limit,
