@@ -1,0 +1,13 @@
+diff --git a/freesail/agents/tools.py b/freesail/agents/tools.py
+index d4f32458e..c42af3a08 100644
+--- a/freesail/agents/tools.py
++++ b/freesail/agents/tools.py
+@@ -1081,7 +1081,7 @@ def judge(world: World, station: str, text: str, danger: str = "") -> tuple[str,
+     granted = _granted(world, harness, order, spec, vocab)
+     if granted is True:
+         return text, "", GRANT
+-    if leave.covers(ship, vocab, reports.leaves_of(ship, agent), text, order):
++    if leave.covers(ship, vocab, reports.leaves_of(ship, agent), text, order, f"the {station}"):
+         # an order the captain told the station to carry out is his word for it (decision
+         # 63): never refused for what he was told to do
+         return text, "", TOLD
