@@ -2487,7 +2487,10 @@ Run on my line's tip 3b2c8e786 (the trunk at 49201bd2f with 651's mend, which to
 The leaving inside the second says whose second it was; the door's, between two seconds, has no such word. What the test protects is kept: at every other second the stopped game's save is set beside the same game's save a second earlier, and the word there must still fall under `fault.OF_THE_BROKEN_SECOND` or fail (it is taken off in the leaving's branch alone). `fault.OF_THE_BROKEN_SECOND` is not changed.
 
 **What ran (Python 3.11, stand-ins only).**
-- RUNWIDE
+- Before the narrowing (ee70ed7a8), the guards and every test file that reads the acts' record, without the known-truths file: 2,501 tests, 3 FAILED (the three named above), the rest passed.
+- After it, before the trunk was merged in: the guards, those files, and of the known-truths file the tests not named a truth's with the six truths that read the acts' record. (The filter was by name, so tests named `test_truth_...` in the OTHER files were left out of this run, all but truth 7-1137's; they had passed in the run before.) 2,144 tests: 2,141 passed, 1 skipped by its own mark, 2 FAILED, both of the pace (truth 51's floor of 500 ticks a second, on the day under systems and on the gate's day), on a machine running four workers and my plants. Run alone afterwards: my tree passed both, twice; the trunk's own tree of 8fc65dadf on the same machine FAILED one of the two each time (481 and 482 ticks a second). I read them as the machine's, not the mend's; the mend does add a mark set and taken off each second, and I did not measure its cost apart.
+- A door's station that ORDERS as its captain comes aboard (its reply after the whole second, an order and a stand-by), on the minute (aboard at 1,500) and off it (1,439), by a probe and not a test: by the transcript and by the acts, as played. Its order has no word, being the door's between two seconds.
+- RUNJOINED
 - Plants, each in a scratch copy, each CAUGHT: the hook never gives (the scene on the minute fails); the word not said for another hull's second (both scenes fail); the word not compared with the hull whose second ended (the scene off the minute fails); an order given inside the second again (truth 7-1137's two fail).
 - `ruff check` and `ruff format --check`: clean.
 
