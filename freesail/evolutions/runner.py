@@ -494,6 +494,8 @@ UNDOES = {
     "secure_from_action": "clear_for_action",
 }
 
+LEFT_OFF_SECURING = "Securing from action is left off."
+
 # The quarters whose hands keep their stations through an all-hands request at quarters
 # (package 75, B7.c, as mended at its review: Bel-D §6.7, "worked first by the trimmers and,
 # for the work on deck, the marines' division ... and takes from the guns ... only what its
@@ -657,6 +659,8 @@ class Runner:
             # what is done of it done (the owner's V-g96): neither waits for the other's end
             self.belay(ship, [other])
             inst.params["left_off"] = other.evo.id
+        if evo.id == "cast_loose_guns" and self.leave_off_securing(ship):
+            ship.note("routine", "evolution.belayed", LEFT_OFF_SECURING, None, {})
         # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
         # lie under: when the order is taken (it waits its turn, or begins), never when it is
         # refused; that work is not in its way
@@ -961,6 +965,16 @@ class Runner:
     def doing(self, inst: Instance) -> str:
         """The work in words as the log names it: 'reefing the mainsail', 'tacking ship'."""
         return self._doing(inst)
+
+    def leave_off_securing(self, ship: Ship) -> bool:
+        """Securing from action left off where it is, if it is in hand: her guns are wanted again,
+        by the drum, by `cast loose the guns` or by an order to engage or fire. What is put back is
+        put back, and she fights so. (The play reader's grave must on 891eb7bc5: the enemy back four
+        minutes after the action, the guns could not be cast loose till the last bulkhead was up,
+        and she struck without a round fired.)"""
+        insts = [i for i in self.instances if i.evo.id == "secure_from_action"]
+        self.belay(ship, insts)
+        return bool(insts)
 
     def belay(self, ship: Ship, insts: list[Instance]) -> list[dict[str, Any]]:
         """Belay work in hand or waiting at the captain's word (`belay <the work>`, `belay

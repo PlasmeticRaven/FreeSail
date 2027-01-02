@@ -188,3 +188,80 @@ def test_a_save_made_while_she_is_put_to_rights_opens_and_she_ends_as_she_would_
         world.run(400)
         assert parts_cleared(world.ship) == []
     assert [e.text for e in again.log] == [e.text for e in w.log]
+
+
+LEFT_OFF = "Securing from action is left off."
+
+
+def _loose(w) -> int:
+    return sum(g.cast_loose for g in w.ship.guns.values())
+
+
+@pytest.mark.parametrize("after_s", [60, 240])
+def test_the_enemy_back_while_she_is_put_to_rights_she_fights(after_s):
+    """The play reader's grave must on 891eb7bc5: the drum beaten again four minutes into it, the
+    guns could not be cast loose till the bulkheads were up, a quarter of an hour on, and she struck
+    with no round fired. What a captain by the rules orders as he engages (`Captain._engage_now`),
+    in its order, before the hands are sent from the guns and after."""
+    w = _frigate()
+    _given(w, "clear for action", 1000)
+    _given(w, "cast loose the guns", 90)
+    _given(w, "load with round shot", 300)
+    w.submit("secure from action")
+    w.run(after_s)
+    beat = w.submit("beat to quarters")
+    assert beat.kind == "crew.quarters" and LEFT_OFF in beat.text and _at_quarters(w)
+    left = parts_cleared(w.ship)
+    if not _loose(w):
+        assert w.submit("cast loose the guns").kind != "order.rejected"
+        w.run(150)
+    assert _loose(w) == 40
+    assert w.submit("engage a mark four cables on the starboard beam").kind == "guns.engage"
+    w.run(300)
+    assert battery_of(w.ship).rounds_fired > 0
+    assert _at_quarters(w) and _loose(w) == 40 and parts_cleared(w.ship) == left
+
+
+@pytest.mark.parametrize(
+    "order", ["cast loose the guns", "engage a mark four cables on the starboard beam"]
+)
+def test_her_guns_wanted_it_is_left_off_by_the_order_itself(order):
+    w = _frigate()
+    _given(w, "clear for action", 1000)
+    w.submit("secure from action")
+    w.run(300)
+    w.submit("beat to quarters")
+    w.submit("secure from action")
+    w.run(5)
+    told = w.submit(order)
+    assert told.kind != "order.rejected", told.text
+    w.run(2)
+    runner = w.ship.extra["evolutions"]
+    assert not [i for i in runner.instances if i.evo.id == "secure_from_action"]
+    assert any(LEFT_OFF in e.text for e in list(w.log)[-12:])
+
+
+@pytest.mark.parametrize("order", ["heave to", "wear ship", "let go the best bower"])
+def test_she_is_worked_while_the_carpenter_puts_up_her_bulkheads(order):
+    """The reader's other must: each waited ten minutes, to the end of it."""
+    w = _frigate()
+    w.submit("set the topsails")
+    w.run(300)
+    _given(w, "clear for action", 1000)
+    w.submit("secure from action")
+    w.run(200)
+    n = len(w.log)
+    assert w.submit(order).kind != "order.rejected"
+    w.run(30)
+    said = [e.text for e in list(w.log)[n:]]
+    assert not [t for t in said if "will follow" in t and "secure from action" in t], said
+    w.run(1300)
+    assert parts_cleared(w.ship) == []  # and the work went on beside it, to its end
+
+
+def test_ordered_twice_the_second_is_told_that_the_hands_are_at_it():
+    w = _frigate()
+    _given(w, "clear for action", 1000)
+    w.submit("secure from action")
+    w.run(60)
+    assert "the hands are at it already" in w.submit("secure from action").text
