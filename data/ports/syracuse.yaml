@@ -41,6 +41,11 @@ shore:
   name: the landing at Syracuse
   lat_deg: 37.0620
   lon_deg: 15.2930
+landing:                         # tools/landing_places.py
+  lat_deg: 37.06362
+  lon_deg: 15.30033
+  by: [[37.04940, 15.29808], [37.06128, 15.30191]]
+  words: "the nearest the boat comes to the town's mark, 3.6 cables from it: a pull of 1.5 miles in 3 legs"
 
 pilot:
   station: syracuse-harbour

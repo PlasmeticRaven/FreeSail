@@ -64,6 +64,10 @@ shore:
   name: the quay below Mahon
   lat_deg: 39.8885
   lon_deg: 4.2650
+landing:                         # tools/landing_places.py
+  lat_deg: 39.88904
+  lon_deg: 4.26547
+  words: "the nearest the boat comes to the town's mark, 0.4 cables from it: a pull of 0.7 miles in a straight line"
 
 pilot:
   station: mahon-outer-road

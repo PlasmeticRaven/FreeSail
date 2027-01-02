@@ -635,6 +635,10 @@ class World:
     # comes up by his own word (carried fault 314): nought, but in a game begun under a build
     # where every waking carried him up (`core.replay._waking_as_played`, `NeedsKeeper.wake`).
     wakes_below_from: int = 0
+    # The tick from which a ship put on the sea is manned with her nation's names (carried fault
+    # 527): nought, but in a game begun under a build that took them from her type's file, whose
+    # log and orders name her people so (`core.replay._manned_as_played`).
+    nations_names_from: int = 0
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.
     fault: fault_mod.Fault | None = None
@@ -3326,6 +3330,8 @@ class World:
             "world_order_door_from": int(self.__dict__.get("world_order_door_from") or 0),
             # the tick from which one who wakes by himself wakes in his berth (carried fault 314)
             "wakes_below_from": int(self.wakes_below_from),
+            # ...and that from which a ship is manned with her nation's names (carried fault 527)
+            "nations_names_from": int(self.nations_names_from),
             # the player's pencil on the chart (package 37n), for the chart alone; a replay
             # makes none of it, and the door that draws the chart takes it up from here
             "chart_marks": [dict(m) for m in self.chart_marks],

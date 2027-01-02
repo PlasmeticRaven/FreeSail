@@ -96,6 +96,19 @@ GRAVITY_M_S2 = 9.81
 # Hove off, she is moved this share of her length along the pull, where the water must be
 # deep enough for her or she stays (a kedge laid toward the shoal heaves her nowhere).
 HEAVE_OFF_STEP_FRACTION = 0.25
+# The boat that is to tow her off lies on her oars, the line taut, while the ground holds her by
+# more than this (judgement: some few times what the boats of any ship pull), so that her people
+# are fresh when she lifts.
+BOAT_WAITS_KN = 10.0
+# The way a boat draws a ship over ground that no longer bears her (judgement: half a knot, as she
+# tows a ship of any size from rest), by a launch of ten oars, and a less pull the less, as the
+# square root of it; and how much less water she may be drawn over than the best she has had, and
+# than she had where she lay (two inches: some four minutes of the flood, and no bottom is level).
+DRAWN_MS, DRAWN_BY_KN = 0.25, 0.5
+DIP_M, LIP_M, HAIR_M = 0.1, 0.05, 0.001
+# How long her boat's people look for her to be clear of the ground once she floats, and by what
+# steps of it: the stream has her, and the sail she has set, before the boat has given her way.
+CLEAR_FOR_S, CLEAR_STEP_S = 600.0, 15.0
 
 
 @dataclass
@@ -133,6 +146,13 @@ class Ground:
     # checkpoint written before it has neither, and reads these until it writes its own.
     _came_home_said = False
     _anchor_dist: dict[str, float] | None = None
+    # Whether the ground holds her by more than her boat would pull against (carried fault 630)
+    hard_on = False
+    drawn = False  # drawn off it by her boat since she took it
+    drawn_tick = -1
+    # The datum's depth under her where her boat took hold of her, and the best she has had since
+    lay_m: float | None = None
+    best_m: float | None = None
 
     def __init__(self, world: Any):
         self.world = world
@@ -265,7 +285,10 @@ class Ground:
         # the leak by the bottom's kind and the speed
         rate = LEAK_ROCK_M_PER_H if rock else LEAK_SOFT_M_PER_H
         rate *= (speed_kn / LEAK_REFERENCE_KN) ** 2
-        if extra is not None:
+        was = float(extra.get("leak_m_per_h", 0.0) or 0.0) if extra is not None else 0.0
+        if extra is not None and rate >= was:
+            # never less than she made before it: a soft touch cures no planks stove on a rock
+            # (carried fault 556)
             extra["leak_m_per_h"] = rate
         if rate > 0.02:
             how = "stove on the rock" if rock else "strained on the ground"
@@ -300,15 +323,20 @@ class Ground:
         world = self.world
         state = world.tide_state
         self.grounded = None
+        self.hard_on, towed, self.drawn = False, self.drawn, False
+        self.lay_m = self.best_m = None
         self._came_home_said = False
         self._anchor_dist = {}
         extra = getattr(world.ship, "extra", None)
         if extra is not None:
             extra.pop("aground", None)
         how = " on the flood" if state is not None and state.rising else ""
-        if kedged:
-            text = f"She is hove off by the kedge, and afloat again{how}."
-            world.record(Severity.NOTABLE, "ship.afloat", text, data={"kedged": True})
+        if kedged or towed:
+            by = "towed off by her boat" if not kedged else "hove off by the kedge"
+            by += " and her boat" if kedged and towed else ""
+            text = f"She is {by}, and afloat again{how}."
+            data = ({"kedged": True} if kedged else {}) | ({"towed": True} if towed else {})
+            world.record(Severity.NOTABLE, "ship.afloat", text, data=data)
         else:
             world.record(Severity.NOTABLE, "ship.afloat", f"She is off, and afloat again{how}.")
 
@@ -366,9 +394,17 @@ class Ground:
             heaving = bool(getattr(a, "heaving", False))
             came_home = came_home or (heaving and before is not None and dist < before - 0.01)
             self._anchor_dist[a.id] = dist
-        if pull_kn <= 0.0:
-            return
         grip = self.grip_kn(plain)
+        self.hard_on = grip > BOAT_WAITS_KN
+        boat, bearing = self.boat_kn()
+        if pull_kn <= 0.0:
+            if boat > grip:
+                self._drawn_along(boat, bearing)
+            return
+        # the boat's pull is worth what of it lies along the cables'
+        pull_kn += boat * math.cos(bearing - math.atan2(px, py))
+        px += boat * math.sin(bearing)
+        py += boat * math.cos(bearing)
         if pull_kn <= grip:
             if came_home and not self._came_home_said:
                 self._came_home_said = True
@@ -399,6 +435,282 @@ class Ground:
         dyn.x += sx
         dyn.y += sy
         self._afloat(kedged=True)
+
+    # -- towed off by her boat (carried fault 630) --------------------------------------------
+
+    def boat_kn(self) -> tuple[float, float]:
+        """The pull of the boat that tows her, in kilonewtons, and its bearing: her oars' at no way
+        (`boats._tow_tick`), less the wind's force on the ship against it. It is little: a man at
+        an oar gives some 53 foot-pounds a second (Rankine, A Manual of the Steam Engine, 1859,
+        art. 83, after Coulomb, Navier and Poncelet), and a launch of ten oars half a kilonewton,
+        where sand holds a frigate by fifteen for each centimetre of water she lacks. So no boat
+        drags a ship off, nor tows her against more than an air or a little stream; she has hold of
+        her, and draws her into her water when the ground bears nothing of her (`_drawn_along`). A
+        wind, a stream or a sail that helps is not counted: the ground's balance is as it was but
+        for the boat."""
+        tow = (getattr(self.world.ship, "extra", None) or {}).get("tow") or {}
+        boat = float(tow.get("force_n", 0.0) or 0.0) / 1000.0
+        bearing = float(tow.get("bearing_rad", 0.0))
+        return (self._less_what_sets(boat, bearing) if boat > 0.0 else 0.0), bearing
+
+    def _less_what_sets(self, boat: float, bearing: float, stream: bool = True) -> float:
+        """A boat's pull on a bearing, less what the wind on her and her sails, and the stream on
+        her bottom, have against it: a knot of stream on her side is fifty launches' pull."""
+        from freesail.physics.hull import resistance, sway_damping
+        from freesail.physics.sails import compute_sail_forces
+
+        ship = self.world.ship
+        heading = float(ship.dyn.heading)
+        f = compute_sail_forces(ship, self.world.wind)
+        off = units.wrap_pi(bearing - heading)
+        against = min(0.0, f.thrust_n * math.cos(off) + f.side_n * math.sin(off))
+        east, north = (getattr(ship, "extra", None) or {}).get("water") or (0.0, 0.0)
+        if stream:
+            # held by the ground, her way through the water is the stream's turned about
+            u = -(east * math.sin(heading) + north * math.cos(heading))
+            v = -(east * math.cos(heading) - north * math.sin(heading))
+            ahead, side = resistance(ship.hull, u), sway_damping(ship.hull, u, v)
+            against += min(0.0, ahead * math.cos(off) + side * math.sin(off))
+        return max(0.0, boat + against / 1000.0)
+
+    def sets_against(self, boat: float, bearing: float) -> str:
+        """What keeps a boat of this pull from drawing her on a bearing: 'the wind', 'the stream',
+        or nothing."""
+        if self._less_what_sets(boat, bearing, stream=False) <= 0.0:
+            return "the wind"
+        return "the stream" if self._less_what_sets(boat, bearing) <= 0.0 else ""
+
+    def _carried(self, boat: float, bearing: float) -> list[tuple[float, float]]:
+        """How she goes in each `CLEAR_STEP_S` of the `CLEAR_FOR_S` after she floats, in metres east
+        and north, by the stream, what sail she has, the wind and her boat, on the heading she
+        lies on."""
+        from freesail.physics.hull import resistance, surge_mass, sway_damping, sway_mass
+        from freesail.physics.sails import compute_sail_forces
+
+        ship, dt = self.world.ship, CLEAR_STEP_S
+        hull, heading = ship.hull, float(ship.dyn.heading)
+        f = compute_sail_forces(ship, self.world.wind)
+        off = units.wrap_pi(bearing - heading)
+        ahead = f.thrust_n + 1000.0 * boat * math.cos(off)
+        side = f.side_n + 1000.0 * boat * math.sin(off)
+        east, north = (getattr(ship, "extra", None) or {}).get("water") or (0.0, 0.0)
+        # the way she has: held by the ground, it is the stream's past her
+        u, v = float(ship.dyn.u), float(ship.dyn.v)
+        went = []
+        for _ in range(round(CLEAR_FOR_S / dt)):
+            # each force against her way taken at the end of the step, so that it only slows her
+            drag = abs(resistance(hull, u)) / max(abs(u), 1e-3)
+            grip = abs(sway_damping(hull, u, v)) / max(abs(v), 1e-3)
+            u = (u + ahead * dt / surge_mass(hull)) / (1.0 + drag * dt / surge_mass(hull))
+            v = (v + side * dt / sway_mass(hull)) / (1.0 + grip * dt / sway_mass(hull))
+            x = u * math.sin(heading) + v * math.cos(heading) + east
+            y = u * math.cos(heading) - v * math.sin(heading) + north
+            went.append((x * dt, y * dt))
+        return went
+
+    def _by_the_chart(self, at: Any) -> float | None:
+        """The least depth at the datum under her keel's three places, she lying at `at` on her
+        heading; None where the chart has nothing."""
+        ship = self.world.ship
+        half, heading = 0.5 * _length(ship), float(ship.heading)
+        hx, hy = math.sin(heading) * half, math.cos(heading) * half
+        keel = [self.world.chart.depth_at(at.advanced(k * hx, k * hy)) for k in (1.0, 0.0, -1.0)]
+        known = [d for d in keel if d is not None]
+        return min(known) if known else None
+
+    def _least_about(self, at: Any) -> float:
+        """The least depth at the datum half her length about a place, however her head lies."""
+        half, chart = 0.5 * _length(self.world.ship), self.world.chart
+        ring = [
+            chart.depth_at(at.advanced(half * math.sin(a), half * math.cos(a)))
+            for a in (math.radians(45.0 * i) for i in range(8))
+        ]
+        return min((d for d in ring if d is not None), default=math.inf)
+
+    def _dangers_near(self) -> list[Any]:
+        """The charted dangers within what her boat's people look over: a cable, and what the
+        stream may take her in `CLEAR_FOR_S`."""
+        return self.world.chart.dangers_about(
+            self.world.position, _length(self.world.ship) + 1000.0
+        )
+
+    def _she_may_lie(
+        self, there: Any, draught: float, tide_m: float, near: list[Any] | None = None
+    ) -> bool:
+        """Whether there is this water for her at a place, and no danger under her there."""
+        ship, chart = self.world.ship, self.world.chart
+        length, heel = _length(ship), _heel(ship)
+        if chart.aground(there, ship.heading, length, draught, heel, tide_m=tide_m):
+            return False
+        near = chart.dangers_about(there, length) if near is None else near
+        return not chart.danger_under(there, ship.heading, length, draught, tide_m, dangers=near)
+
+    def _drawn_along(self, boat: float, bearing: float) -> None:
+        """Her boat draws her over ground that bears nothing of her: a tick's way along the pull,
+        till she has her foot of water and is afloat; AND NEVER TO WHERE THERE IS LESS WATER THAN
+        WHERE SHE LAY as the boat took hold of her, by more than two inches, nor by more than a
+        hand's breadth less than she has had since: so she is never the later off for her boat by
+        more than some minutes (the play reader, 1 January 2027: four were drawn up a bank as fast
+        as the tide made on it, and left there)."""
+        world = self.world
+        ship = world.ship
+        way = DRAWN_MS * min(1.0, math.sqrt(boat / DRAWN_BY_KN))
+        dx, dy = way * math.sin(bearing), way * math.cos(bearing)
+        here, there = world.position, world.position.advanced(dx, dy)
+        under, then = self._by_the_chart(here), self._by_the_chart(there)
+        if under is None or then is None:
+            return
+        if self.lay_m is None:
+            self.lay_m = self.best_m = under
+        self.best_m = max(float(self.best_m or under), under)
+        if then < max(self.lay_m - LIP_M, self.best_m - DIP_M):
+            return
+        if not self._she_may_lie(there, _draught(ship), world.tide_height_m):
+            return
+        ship.dyn.x += dx
+        ship.dyn.y += dy
+        self.drawn, self.drawn_tick = True, int(world.clock.tick)
+
+    def water_to(
+        self, bearing: float, boat: float = DRAWN_BY_KN, near: list[Any] | None = None
+    ) -> tuple[bool, float] | None:
+        """The water for her on this bearing, as her boat's people find it with the lead: whether
+        she would go clear, and the mean of what she would have under her, in metres by the datum,
+        no more being counted than a fathom over what floats her. She is drawn along the bearing, a
+        cable at the most, till she floats; from there, for ten minutes, she goes as the stream, the
+        wind and the boat will have her (`_carried`). She stays where the water falls off, and
+        is not clear if she would take the ground again. None where there is not enough for her
+        close to, as the tide will have made when she lifts, or nowhere on it more than she has
+        had."""
+        world = self.world
+        ship, at = world.ship, world.position
+        step = HEAVE_OFF_STEP_FRACTION * _length(ship)
+        draught, tide_m = _draught(ship), world.tide_height_m
+        under = self._by_the_chart(at)
+        if under is None:
+            return None
+        near = self._dangers_near() if near is None else near
+        # the water she will have as it makes: what she lacks where she lies is not asked of it
+        rising = world.tide_state is not None and world.tide_state.rising
+        floats = draught - tide_m  # the datum's depth that floats her now
+        rise = max(0.0, floats - under) if rising else 0.0
+        floor = self.lay_m if self.lay_m is not None else under
+        enough = floats - rise + AFLOAT_MARGIN_M
+        ex, ny = math.sin(bearing), math.cos(bearing)
+        found, lies = [], under
+        for _ in range(max(1, round(units.CABLE / step))):
+            if lies >= enough:
+                break
+            there = at.advanced(step * ex, step * ny)
+            # a cast every quarter of the step: a lip between two deeps would hold her there
+            casts = [
+                self._by_the_chart(at.advanced(0.25 * i * step * ex, 0.25 * i * step * ny))
+                for i in (1, 2, 3, 4)
+            ]
+            d = casts[-1]
+            if None in casts or min(casts) < max(floor - LIP_M, lies - DIP_M):
+                break
+            # as the tide will have made, and a hair more: on a level bank the last figure of a sum
+            # is not what stops her
+            if not self._she_may_lie(there, draught, tide_m + rise + HAIR_M, near):
+                break
+            if d >= enough:
+                # afloat where she first has her foot of water, and the stream has her from there
+                short, far = 0.0, step
+                for _halved in range(6):
+                    mid = 0.5 * (short + far)
+                    deep = self._by_the_chart(at.advanced(mid * ex, mid * ny))
+                    short, far = (short, mid) if deep is None or deep >= enough else (mid, far)
+                there = at.advanced(far * ex, far * ny)
+            lies, at = d, there
+            found.append(min(lies, enough + units.FATHOM))
+        clear = lies >= enough
+        if clear:
+            carried = self._carried(boat, bearing)
+            for k, (dx, dy) in enumerate(carried):
+                at = at.advanced(dx, dy)
+                d = self._by_the_chart(at)
+                if d is None:
+                    break
+                # wherever she is taken (back over the place she lifted from, it may be, which has
+                # no more than floats her) and whichever way her head swings, half her foot of
+                # water, and a foot and a half by the end, for no such reckoning is exact
+                spare = AFLOAT_MARGIN_M * (0.5 + k / len(carried))
+                least = floats - rise + spare
+                lies_well = self._she_may_lie(at, draught, tide_m + rise, near)
+                if self._least_about(at) < least or not lies_well:
+                    clear = False
+                    break
+                found.append(min(d, enough + units.FATHOM))
+        had = under if self.best_m is None else max(under, self.best_m)
+        if not found or max(found) <= had + DIP_M:
+            return None
+        return clear, sum(found) / len(found)
+
+    def way_clear(self, boat: float, stern: bool) -> tuple[float | None, bool]:
+        """How her boat is to tow her clear of the ground, she being afloat: the bearing to pull on,
+        and whether to pull at all or to lie on her oars and let the stream have her. Of those her
+        line serves (abaft her beam from the stern, and before it from the stem), the one on which
+        she has the most water about her at the worst of the next five minutes, as her people find
+        it, and after that the most of it. (None, False) where the chart has nothing."""
+        heading, world = float(self.world.ship.dyn.heading), self.world
+        most = _draught(world.ship) + 2.0 * units.FATHOM - world.tide_height_m
+        ways = [math.radians(11.25 * i) for i in range(32)]
+        ways = [a for a in ways if (math.cos(a - heading) < -1e-9) == stern]
+        best: tuple[float, float, float | None] = (-math.inf, 0.0, None)
+        for a in (None, *ways):
+            at, had = world.position, []
+            carried = self._carried(0.0 if a is None else boat, a or 0.0)
+            for dx, dy in carried[: round(300.0 / CLEAR_STEP_S)]:
+                at = at.advanced(dx, dy)
+                had.append(min(most, self._least_about(at)))
+            worst, mean = min(had), sum(had) / len(had)
+            # she is pulled while it serves, and not left to the stream for a hand's breadth
+            if (worst, mean) > (best[0] + (DIP_M if best[2] is None else 0.0), best[1]):
+                best = (worst, mean, a)
+        return best[2], best[2] is not None
+
+    def to_deep_water(self, boat: float = 0.0) -> tuple[float, bool] | None:
+        """The bearing of the best water about her, to a point of the compass, as her boat finds it
+        with the lead, and whether she goes clear on it; of those her boat's pull (`boat`, in
+        kilonewtons) can draw her on against the wind and the stream, if there are any. None for
+        none."""
+        pull, near = boat if boat > 0.0 else DRAWN_BY_KN, self._dangers_near()
+        points = [math.radians(11.25 * i) for i in range(32)]
+        found = [
+            (w, -i) for i, b in enumerate(points) if (w := self.water_to(b, pull, near)) is not None
+        ]
+        if boat > 0.0:
+            serve = [f for f in found if self._less_what_sets(boat, points[-f[1]]) > 0.0]
+            found = serve or found
+        if not found:
+            return None
+        (clear, _mean), at = max(found)
+        return points[-at], clear
+
+    def boat_words(self, pull_kn: float, bearing: float) -> str:
+        """What the order to tow her off is answered with, by the wind and by the tide."""
+        if self._less_what_sets(pull_kn, bearing, stream=False) <= 0.0:
+            return (
+                "lies on her oars, the line taut. But with this wind on her no boat can stir her, "
+                "afloat or aground: 'lay out the kedge' has more force, the boat called alongside "
+                "first."
+            )
+        if self._less_what_sets(pull_kn, bearing) <= 0.0:
+            return (
+                "lies on her oars, the line taut. But the stream sets on her the other way, and no "
+                "boat can draw her against it till it slacks: 'lay out the kedge' has more force, "
+                "the boat called alongside first."
+            )
+        state = self.world.tide_state
+        if state is not None and state.rising:
+            return "lies on her oars, the line taut, to give way as she lifts: the tide is making."
+        return (
+            "lies on her oars, the line taut, to give way as she lifts. But the tide is not "
+            "making, and no boat will start her by pulling: "
+            "'lay out the kedge' has more force, the boat called alongside first, and the next "
+            "flood more than either."
+        )
 
 
 def _is_boat(ship: Any) -> bool:

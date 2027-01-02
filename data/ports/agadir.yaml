@@ -60,6 +60,11 @@ shore:
   name: the Fonte under the mountain
   lat_deg: 30.4200
   lon_deg: -9.6160
+landing:                         # tools/landing_places.py
+  lat_deg: 30.41756
+  lon_deg: -9.62040
+  by: [[30.41702, -9.62040]]
+  words: "the nearest the boat comes to the town's mark, 5.8 cables from it: a pull of 1.0 miles in 2 legs"
 
 pilot:
   station: agadir-road

@@ -41,6 +41,10 @@ shore:
   name: the old port of Bastia
   lat_deg: 42.6990
   lon_deg: 9.4485
+landing:                         # tools/landing_places.py
+  lat_deg: 42.69940
+  lon_deg: 9.45389
+  words: "the nearest the boat comes to the town's mark, 2.4 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: bastia-road

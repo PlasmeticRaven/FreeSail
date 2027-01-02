@@ -53,6 +53,11 @@ shore:
   name: the pier at Dover
   lat_deg: 51.1220
   lon_deg: 1.3160
+landing:                         # tools/landing_places.py
+  lat_deg: 51.12134
+  lon_deg: 1.32030
+  by: [[51.11846, 1.32489]]
+  words: "the nearest the boat comes to the town's mark, 1.7 cables from it: a pull of 0.5 miles in 2 legs"
 
 pilot:
   station: dover-road

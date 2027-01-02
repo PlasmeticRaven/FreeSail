@@ -49,6 +49,10 @@ shore:
   name: the landing at San Fiorenzo
   lat_deg: 42.68100
   lon_deg: 9.30778
+landing:                         # tools/landing_places.py
+  lat_deg: 42.68136
+  lon_deg: 9.30689
+  words: "the nearest the boat comes to the town's mark, 0.4 cables from it: a pull of 0.8 miles in a straight line"
 
 pilot:
   station: mortella-road

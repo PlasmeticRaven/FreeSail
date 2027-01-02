@@ -53,6 +53,10 @@ shore:
   name: the mole by the castle
   lat_deg: 28.6880
   lon_deg: -17.7640
+landing:                         # tools/landing_places.py
+  lat_deg: 28.68728
+  lon_deg: -17.75908
+  words: "the nearest the boat comes to the town's mark, 2.6 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: santa-cruz-de-la-palma-road

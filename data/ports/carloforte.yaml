@@ -60,6 +60,10 @@ shore:
   name: the marina of Carloforte
   lat_deg: 39.1450
   lon_deg: 8.3060
+landing:                         # tools/landing_places.py
+  lat_deg: 39.15296
+  lon_deg: 8.31206
+  words: "the nearest the boat comes to the town's mark, 5.5 cables from it: a pull of 1.6 miles in a straight line"
 
 pilot:
   station: carloforte-road

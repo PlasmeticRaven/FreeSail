@@ -47,6 +47,10 @@ shore:
   name: the quay at Setúbal
   lat_deg: 38.5225
   lon_deg: -8.8930
+landing:                         # tools/landing_places.py
+  lat_deg: 38.52028
+  lon_deg: -8.89362
+  words: "the nearest the boat comes to the town's mark, 1.4 cables from it: a pull of 0.5 miles in a straight line"
 
 pilot:
   station: sesimbra-road

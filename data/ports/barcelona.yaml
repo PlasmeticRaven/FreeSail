@@ -75,6 +75,11 @@ shore:
   name: the mole of Barcelona
   lat_deg: 41.3745
   lon_deg: 2.1882
+landing:                         # tools/landing_places.py
+  lat_deg: 41.37422
+  lon_deg: 2.18676
+  by: [[41.37314, 2.18604]]
+  words: "the nearest the boat comes to the town's mark, 0.7 cables from it: a pull of 1.0 miles in 2 legs"
 
 pilot:
   station: barcelona-road

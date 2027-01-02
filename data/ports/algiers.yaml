@@ -58,6 +58,10 @@ shore:
   name: the mole of Algiers
   lat_deg: 36.7850
   lon_deg: 3.0690
+landing:                         # tools/landing_places.py
+  lat_deg: 36.78480
+  lon_deg: 3.07237
+  words: "the nearest the boat comes to the town's mark, 1.6 cables from it: a pull of 2.4 miles in a straight line"
 
 pilot:
   station: algiers-road

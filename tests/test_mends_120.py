@@ -54,6 +54,14 @@ def _before_the_speakers_side(e):
     return dataclasses.replace(e, data={k: v for k, v in e.data.items() if k not in gone})
 
 
+def _mr_cannon(brig):
+    """The brig's mate, under the name these truths were written with. Her people are named from
+    the list of her own nation since package 153 (fault 527), and the mate drew another name."""
+    mate = next(p for p in brig.people.everyone if p.role == "mate")
+    mate.name = "Mr Cannon"
+    return mate
+
+
 def _say_as(w, who: str, words: str):
     w.world_order(f'say as {who}: "{words}"', "the director")
     # in the log of the hull he spoke in (package 153, fault 512: written in ours before)
@@ -240,7 +248,7 @@ def test_truth_7_709_aboard_another_ship_by_her_hull_whatever_his_name():
         return sent, out
 
     sent, out = views()
-    cannon = brig.people.find("Mr Cannon")
+    cannon = _mr_cannon(brig)
     assert cannon is not None and cannon.where == "quarterdeck"
     assert K.players_senses(w).spot[2] == "quarterdeck"  # on the frigate's quarterdeck
     _say_as(w, "Mr Cannon", "Fair wind for Falmouth.")
@@ -345,7 +353,7 @@ def test_truth_7_709_read_back_aboard_another_hull_then_brought_aboard_hers():
 
     w, _b, brig = _with_the_brig_x()
     d = Driver(w)
-    cannon = brig.people.find("Mr Cannon")
+    cannon = _mr_cannon(brig)
     assert K.players_senses(w).spot[1:] == (str(w.own.id), "quarterdeck")
     e = _say_as(w, "Mr Cannon", "Fair wind for Falmouth.")
     assert e.data[K.SAID_AT] == ["aboard", str(brig.own.id), "quarterdeck"]
@@ -368,7 +376,7 @@ def test_truth_7_709_read_back_a_namesake_of_his_trade_decides_nothing():
 
     w, _b, brig = _with_the_brig_x()
     d = Driver(w)
-    cannon = brig.people.find("Mr Cannon")
+    cannon = _mr_cannon(brig)
     _say_as(w, "Mr Cannon", "The brig is snug, sir.")
     cannon.where = "cabin"
     purser = next(p for p in w.people.everyone if p.role == "purser" and p.hull != brig.own.id)

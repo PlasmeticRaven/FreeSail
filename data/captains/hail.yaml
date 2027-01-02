@@ -48,34 +48,56 @@ navy:
   denmark: "His Danish Majesty's {kind} {name}"
   morocco: "the Emperor of Morocco's {kind} {name}"
 
+# Whose service a man of war is on, and what she calls herself, by her nation and the date of the
+# scene (carried fault 557: a French corvette answered "On the King's service"). Where a state
+# changed its head within the game's years, `until` is the last day of the words before; a nation
+# not here is served as `other`. From memory, as the rest of this file: the French Empire
+# proclaimed 18 May 1804, the Batavian Republic made the Kingdom of Holland 5 June 1806.
+service:
+  britain: [{whose: "the King's", ship: "a King's ship"}]
+  france:
+    - {until: 1804-05-17, whose: "the Republic's", ship: "a ship of the Republic"}
+    - {whose: "the Emperor's", ship: "a ship of the Emperor's"}
+  spain: [{whose: "the King's", ship: "a King's ship"}]
+  batavian-republic:
+    - {until: 1806-06-04, whose: "the Republic's", ship: "a ship of the Republic"}
+    - {whose: "the King's", ship: "a King's ship"}
+  united-states: [{whose: "the United States'", ship: "a public ship"}]
+  portugal: [{whose: "the Queen's", ship: "a Queen's ship"}]
+  denmark: [{whose: "the King's", ship: "a King's ship"}]
+  morocco: [{whose: "the Emperor's", ship: "a ship of the Emperor's"}]
+  sardinia: [{whose: "the King's", ship: "a King's ship"}]
+  naples: [{whose: "the King's", ship: "a King's ship"}]
+  other: [{whose: "my country's", ship: "a man of war"}]
+
 answers:
   kings-ship:
     what ship: "{navy}. And what ship is that?"
-    whence: "From {port}, on the King's service."
-    whither: "On the King's service; that is my business."
-    cargo: "No cargo: she is a King's ship."
+    whence: "From {port}, on {service} service."
+    whither: "On {service} service; that is my business."
+    cargo: "No cargo: she is {state_ship}."
     news: "{news}."
     captain: "{captain} commands her."
     days out: "{days} days from {port}."
-    heave to: "A King's ship heaves to for nobody: stand on."
+    heave to: "{state_ship} heaves to for nobody: stand on."
   cruiser:
     what ship: "{navy}. And what ship is that?"
-    whence: "From {port}, on the King's service."
-    whither: "On the King's service."
-    cargo: "No cargo: she is a King's ship."
+    whence: "From {port}, on {service} service."
+    whither: "On {service} service."
+    cargo: "No cargo: she is {state_ship}."
     news: "{news}."
     captain: "{captain} commands her."
     days out: "{days} days from {port}."
-    heave to: "A King's ship heaves to for nobody: stand on."
+    heave to: "{state_ship} heaves to for nobody: stand on."
   commodore:
     what ship: "{navy}, with a convoy under my orders. And what ship is that?"
     whence: "From {port} with the convoy."
-    whither: "With the convoy, on the King's service."
-    cargo: "No cargo: she is a King's ship."
+    whither: "With the convoy, on {service} service."
+    cargo: "No cargo: she is {state_ship}."
     news: "{news}."
     captain: "{captain} commands her."
     days out: "{days} days from {port}."
-    heave to: "A King's ship heaves to for nobody: stand on."
+    heave to: "{state_ship} heaves to for nobody: stand on."
   # package 74 (spec M7 §18): a prize under her prize crew answers whose prize she is
   prize-master:
     what ship: "The {name}, prize to the {captor}, {voyage}."
@@ -94,6 +116,16 @@ answers:
     news: "{news}."
     captain: "{captain}, master."
     days out: "{days} days from {port}."
+    heave to: "{heave_to}"
+  pilot:  # a port's pilot cutter or boat (package 153, carried fault 545): she named a port drawn
+    # from the merchants' table, and a lading
+    what ship: "The {name}."
+    whence: "From our station off the port."
+    whither: "Our station; we cruise for ships that want a pilot."
+    cargo: "Pilots, and nothing else."
+    news: "{news}."
+    captain: "{captain}."
+    days out: "We keep the sea off our own port."
     heave to: "{heave_to}"
   packet:
     what ship: "His Majesty's packet {name}, with the mails, {voyage}."

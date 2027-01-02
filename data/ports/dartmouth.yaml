@@ -65,6 +65,10 @@ shore:
   # listed buildings, list entry 1218121); its place by its street, good to some 50 m
   lat_deg: 50.3516
   lon_deg: -3.5780
+landing:                         # tools/landing_places.py
+  lat_deg: 50.35120
+  lon_deg: -3.57631
+  words: "the nearest the boat comes to the town's mark, 0.7 cables from it: a pull of 0.1 miles in a straight line"
 
 pilot:
   station: the-range-dartmouth
