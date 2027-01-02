@@ -50951,3 +50951,16 @@ and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13;
 
 It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
 one stay is held by `tests/test_rigging.py`.
+
+## Package 135, the frigate's trial, step 4: three pins moved by her rooms (2 January 2027)
+
+Her captain's rooms are drawn (`client/rooms.js`), so that there is something true behind two gun
+ports a side that were painted dark for want of it, and an eye has somewhere to be in the cabin.
+
+| The test | Old | New |
+|---|---|---|
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`) | 11 holes a side on her gun deck, four ports dark | 13 a side, none dark |
+| `test_the_page_is_told_where_the_player_stands` (`tests/test_deck_places.py`), gone below | none: she was not seen from the cabin | `{"place": "cabin"}`, aboard a ship whose file gives her rooms |
+| `without_the_drawing` (`tests/test_hull_frigate.py`) | leaves out `bulkheads_m` | leaves out `cabin_m` with it: both are drawn only |
+
+What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.

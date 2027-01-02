@@ -761,6 +761,7 @@
       // what it drew besides her, for the owner and the tests (never handed to a model)
       gl: {
         drawn: true,
+        by: G.drawnBy(gc), // the card or software, in one word
         ships: made.others.length,
         between: between,
         orbit: drawn.orbit || null,

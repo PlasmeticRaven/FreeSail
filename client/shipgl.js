@@ -5289,6 +5289,19 @@
     return t;
   }
 
+  /** What draws on `canvas`, in one word and with no name: "card", or "software" where the browser
+   *  has none to draw by; "" before the first draw. */
+  function drawnBy(canvas) {
+    var c = canvas.__shipgl;
+    if (!c || c.lost) return "";
+    if (!c.by) {
+      var told = c.gl.getExtension("WEBGL_debug_renderer_info");
+      var name = String(c.gl.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : c.gl.RENDERER));
+      c.by = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) ? "software" : "card";
+    }
+    return c.by;
+  }
+
   /** The figure under the point `x`, `y` (CSS pixels from the canvas's top left) in the last draw
    *  on `canvas`, from the pass of the figures' numbers: {figure, words}, or null over none; the
    *  words alone, and no figure, over her rigging and what is under her decks (`laidStanding`). */
@@ -5347,6 +5360,7 @@
     meshOf: meshOf,
     pressedOf: pressedOf,
     figureAt: figureAt,
+    drawnBy: drawnBy,
     passes: passes,
     wordsOf: wordsOf,
     boundsOf: boundsOf,

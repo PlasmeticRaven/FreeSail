@@ -1,8 +1,8 @@
-# The frigate's trial of a richer view: the plan of its three steps, and its pictures
+# The frigate's trial of a richer view: the plan of its steps, and its pictures
 
 Package 135, the owner's V-g50 (and V-g53, V-g62, V-g73 to V-g76 of
 `docs/design/Decisions-Package90-2026-11.md` on the ships session's branch). One ship, the 36-gun
-frigate (the *Amazon*, 1795), taken as far as it goes in three steps and judged beside today's
+frigate (the *Amazon*, 1795), taken as far as it goes step by step and judged beside today's
 before any other ship is touched. Branch `pkg-135-frigate`, above the trunk of 1 January 2027 with
 the boat's view (978512eeb) under it. **Nothing here is named.**
 
@@ -233,11 +233,111 @@ seaway already goes by.
 **What is left out:** the other ships in sight raise no water yet (theirs would need two maps each,
 and the way each of them makes); spray; and water on deck.
 
-## What it is planned for and does not build: her deck and her rooms
+## Step 4, part A: her great cabin (2 January 2027; the owner's V-g85 to V-g88)
 
-Her fittings, hatches, ladders, cabin windows and bulkheads come after her guns are right. Two
-choices above are made for them: step 2's sky maps light a room through its windows as they light
-a waist, and every new part is a plain shape in a list of its own, as a hatch or a ladder will be.
+**What the owner asked:** "a cabin interior and view with the stern windows and galleries, to see
+how interiors look and work in game", and then "the other interior spaces of the frigate that can
+be gone to currently in game", if they are reasonably to be had. This part is the cabin alone. The
+other rooms wait for the owner's word on it.
+
+![Six views: aft by day, forward, out of a gallery, in from outside, and two by night](pictures/package135-frigate/step4-cabin.webp)
+
+One game off Cartagena, drawn by the page's own code. In the first view the brig is laid astern by
+hand, 300 metres off, to show what the windows show. By night her stern lantern is hoisted.
+
+**How one goes there.** On the page, in the view from her deck, `go to the cabin` puts the eye in
+the cabin, standing by the table and looking aft to the windows. Dragging looks round. The wheel
+takes a step toward what is looked at, and back: to a window's glass, into a quarter gallery, into
+the coach or the captain's bed place. Walls, tables and lockers stop it. A double-click goes back
+to the table, and `come on deck` to the deck. She heels and rolls about it as she does about
+the deck's eye.
+
+**What is there, and how it is known:**
+
+| | |
+|---|---|
+| The cabin's wall, the coach and the bed place before it, a pair of doors a side in each wall | her own upper deck's plan, ZAZ2564, which names the three rooms: the coach to larboard with the mizzen mast in it, the bed place to starboard |
+| Five stern windows, and how they rake | her file, as it stood; no sheet of hers shows her stern from astern |
+| Two galleries, hollow, three lights to each, the finishing under them | ZAZ2587 and ZAZ2559 |
+| The cover over the rudder's head | ZAZ2561 |
+| The deck, its rise, and the deck over | her file, as it stood |
+| Guns | **none in the great cabin itself: her plan stands two a side before it, in the coach and the bed place,** and there they are |
+| Doors half glazed, painted panels, a chequered floor cloth, lockers under the windows, a table with a chart, chairs, a desk, a sideboard, a cot | judgement and taste, after such a cabin as it was described to me with the order; no sheet of hers shows any of it |
+
+Where her plan and her file's ports disagree (the ports stand some 1.8 metres farther forward than
+the sheet's), the wall is placed by her hull. The great cabin's shape is then true, and the coach
+is the longer for it. What the file had to be told is `cabin_m` in her hull; a game saved before
+it is given it from her file, as her walls are. It is drawn and nothing else reads it.
+
+**Through the glass** is what the deck sees looking aft: ships, land, lights, weather, the sea and
+her own wake, with nothing left out for being seen from below (V-g88). A test holds it pixel for
+pixel. From outside, within 60 metres and on the side they look to, one sees in through the same
+glass; from farther off the windows are glass shut and dark. By night they are the lamp's colour
+when she shows lights, and dark when she shows none, near and far alike.
+
+**The light.** By day each corner has its share of the sky from each window and each open port, so
+that it falls off forward and under the tables, and the sun itself comes in where it truly would.
+By night one lamp over the table. The strength of both is judgement, by eye.
+
+**Cleared for action,** her bulkheads are down in the game, and they are down here: the cabin is
+one with the gun deck, its doors, tables and cot struck below. It came cheaply, and is in.
+
+**A model's picture from below is as it was.** It can be the same view, and the road is open
+(`client/painter.js` leaves the rooms out by one word). By the lead's ruling it goes in only after
+the owner has seen this.
+
+**What it costs,** milliseconds a frame, she alone in the sea, two runs of each in turn. All of it
+is drawn by software, on four cores with nothing beside; a card takes a small part of this, and has
+not been timed yet. Two runs of the same code differ by as much as 80:
+
+| | Before | With her rooms |
+|---|---|---|
+| From her deck | 769, 847 | 786, 763 |
+| From off her | 574, 598 | 588, 612 |
+| In the cabin | | 773, 760 |
+
+Nothing of a room is drawn but for an eye in it or seeing into it. What is always drawn is the
+glass, its bars and the galleries' outsides. The rooms are made once, in about a sixth of a
+second, when they are first looked into.
+
+**Found in it, and not touched:** her spanker's foot is drawn down through the quarterdeck into
+the coach, on the trunk as here. The sails are not this work's: it is kept out of the rooms, and
+told.
+
+### Part B: what each other room would take
+
+By the same road: figures in her file with their source, the faces in `client/rooms.js`, and the
+place named in `freesail/world/stands.py`. The cabin was the long one, since its windows had to be
+cut and seen through both ways. Against it:
+
+| Room | What is known | What it would take |
+|---|---|---|
+| The gunroom and the officers' cabins | the most of them all. ZAZ2563 names every cabin: to larboard from aft the purser, the third lieutenant, the master, the marines' lieutenant, the captain's clerk and the boatswain; to starboard the surgeon, the first and the second lieutenant, the marines' captain, the gunner and the carpenter; a bread bin a side right aft | a third of the cabin: a long room with a table between two rows of six doors; a lamp, and the day down the hatch |
+| The sick berth and the galley | ZAZ2564 for the place, under the forecastle | a third, and the two together: the gun deck forward is drawn already, and they want the stove, the screen and the cots; the day comes in at the ports |
+| The cockpit | ZAZ2562, the orlop, **names none**: it would be the space on her after platform between the steward's, the slop and the captain's and lieutenants' store rooms (judgement) | a fifth: a low place by lantern light, a table and chests |
+| The sail room | ZAZ2562 names two, both forward: one on the middle line over the magazine, one to larboard | a tenth: bins and rolled sails by a lantern |
+| The hold | ZAZ2562 for the well and the main hatch, ZAZ2561 for its height | a quarter: casks in tiers on the ballast |
+
+**What I would build:** the gunroom, and the sick berth with the galley. They have daylight, people
+and things that differ, and the gun deck between is there to be walked. **What I would leave till
+they are asked for:** the sail room and the hold, which are dark and alike, and where little is
+done that wants looking at. The cockpit is between the two, and is worth its fifth if the surgeon's
+work is to be seen.
+
+### How long a model's picture may take (the owner's V-g87)
+
+"Let's say that for model pictures we should aim for no longer than 10 seconds, and preferring less
+than 5, less than 3 being ideal." Ten seconds is held by a pace test, by the clock, for her picture
+from her deck on five bearings, drawn by software, the painter's own start with it
+(`tests/test_picture_gl.py`). Five and three are aims, and no test asserts them. Here, with four
+other programs on the four cores: 5.6 seconds for the first, and 0.9 to 1.8 for those after it.
+The record of a picture now says what drew it, `card` or `software`.
+
+## What it is planned for and does not build: her deck
+
+Her fittings, hatches and ladders come after her guns are right. Two
+choices above are made for them: step 2's sky maps light what stands in a waist, and every new part
+is a plain shape in a list of its own, as a hatch or a ladder will be.
 
 ## For package 155, which draws marks and rocks in the same scene
 
@@ -363,6 +463,12 @@ Greenwich's model of a 36-gun frigate of about 1801; the *Hermione*'s tops and w
 Commons). All opened from here. They are cited and looked at; none is copied into the repository.
 Steel's two books are the repository's own, long out of copyright.
 
+For step 4, by the owner's leave (V-g86): the *Amazon*'s upper deck (ZAZ2564) and inboard profile
+(ZAZ2561), opened and measured; her lower deck (ZAZ2563) and her platforms and orlop (ZAZ2562),
+opened and read for part B; the lines ZAZ2587 and ZAZ2559 as they are read already in
+`docs/design/ships-design/pages-zaz2587.md`, §5.6. Where sheets disagree the *Amazon*'s rule, then
+her sister the *Emerald*'s.
+
 ## For the reader: what it is, in one place
 
 **Each step and the owner's word for it**, each given on a picture, old beside new:
@@ -393,8 +499,9 @@ address, on by default, and each turns off what is named here and nothing else:
 
 The walls under her raised decks and the ports have no switch: they are her shape.
 
-**What only the frigate has:** everything above, by two things in her file, a lower mast's `channel`
-and the hull's `bulkheads_m`. Every other ship is drawn from the very skeleton she was, and a test
+**What only the frigate has:** everything above, by three things in her file, a lower mast's
+`channel` and the hull's `bulkheads_m` and `cabin_m`. Every other ship is drawn from the very
+skeleton she was, and a test
 holds it, but for her headsails ("two headsails on one stay", above): a jib or a flying jib moved on
 eight others, and on five more the jib's stay alone.
 
@@ -407,7 +514,7 @@ it stands.
 
 **What it does not do:** the other ships in sight have the rigging, the walls and the ports if they
 are frigates, and neither the sky's maps nor the water; the fixed view from off her has no bow wave
-and no wake; nothing is drawn of the captain's rooms; no key leans the player's head past a shroud.
+and no wake; no key leans the player's head past a shroud.
 
 **One pin moved, old beside new,** for a reader to pass by name:
 

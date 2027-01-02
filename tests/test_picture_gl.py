@@ -10,7 +10,8 @@ view's own code (`client/scene.js`, `client/shipgl.js`; `client/painter.js`, `gl
 - **By day and at dusk it passes the pictures' floors** (`test_pictures`: not blank, dark strokes
   on it; the lead's ruling 3); by night it is measured and said, the floor there the lead's.
 - **Within V-g28's budget,** 1.5 s in the page for a picture on a painter already started:
-  the owner's limit, measured with the machine to itself (a pace test; nudge 427).
+  the owner's limit, measured with the machine to itself (a pace test; nudge 427). And from her
+  deck within the owner's ten seconds by the clock (V-g87), whichever way one looks.
 - **Its frame, by the lead's ruling 9:** a ship between the eye and her drawn where she is, and
   the caption saying one lies between; a night signal of hers still alive taken into the frame
   whole; the caption in a band of its own above the view.
@@ -27,6 +28,7 @@ import json
 import math
 import re
 import statistics
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -53,6 +55,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OFF_CARTAGENA = (37.530, -0.985)  # three miles south of the harbour's mouth, the pilot's pose
 BETWEEN = "another ship lies between the eye and her"
 BUDGET_MS = 1500.0  # V-g28's budget for the picture, in the page
+# the owner's bound on any picture a model asks for, by the clock (V-g87: "no longer than 10
+# seconds, and preferring less than 5, less than 3 being ideal": the five and the three are aims,
+# in docs/design/Plan-Package135-Frigate.md, and are not asserted)
+OWNERS_S = 10.0
 CRUISE = "patrolling off Cartagena within 5 miles"
 # her heel turns a star's height by its cosine and her rail's offset: the frame's top and the
 # highest star are compared to within this (judgement: a few centimetres at the heel served)
@@ -356,6 +362,30 @@ def test_the_picture_is_drawn_within_its_budget(painter):
         _pic, rec = _paint(painter, w, facing)
         times.append(_drawn_or_skip(rec)["total_ms"])
     assert statistics.median(times) <= BUDGET_MS, times
+
+
+@pytest.mark.pace
+def test_the_picture_from_her_deck_comes_within_the_owners_ten_seconds(with_a_brig):
+    """The owner (V-g87): "for model pictures we should aim for no longer than 10 seconds". From
+    her deck, a brig in sight, on five bearings all round, by the browser that draws by software:
+    the longest of them by the clock, from the asking to the picture in hand, and the first, for
+    which the painter starts its browser and makes the view's programs. A pace test, as the one
+    above it."""
+    painter = Painter(gl=True, orbit=ORBIT, wait_s=60.0)
+    took = {}
+    try:
+        for facing in ("0", "40", "135", "225", "270"):
+            t0 = time.monotonic()
+            pic = painter.paint_for(
+                with_a_brig, _seat(with_a_brig), SHIP, facing, "now", "", {"deck": True}
+            )
+            took[facing] = round(time.monotonic() - t0, 2)
+            assert not isinstance(pic, str) and pic.from_deck, (pic, painter.canvas)
+            drew = _drawn_or_skip(painter.record(pic.id) or {})
+            assert drew["by"] in ("card", "software")
+    finally:
+        painter.close()
+    assert max(took.values()) <= OWNERS_S, took
 
 
 # ---------------------------------------------------------------------------
