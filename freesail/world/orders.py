@@ -93,6 +93,7 @@ import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from freesail import units
@@ -5330,6 +5331,20 @@ def _horizon(world: Any) -> tuple[float | None, bool]:
     return reach, daylight == "day" and vis >= CLEAR_NM
 
 
+def _a_sail_seen(world: Any, pos: Any, nm: float) -> bool:
+    """Whether the lookout would have a sail put at a place in sight, by the one rule
+    (`sight.sees`): none that the land shuts in, who comes out from behind it as any does."""
+    from freesail.world.sight import BEYOND, SHUT_IN, ground_of, sees
+
+    conditions = getattr(world, "conditions", None)
+    vis = conditions.visibility_nm if conditions is not None else None
+    sail = SimpleNamespace(height_m=SAIL_HEIGHT_M, deck_m=0.0, seen_within_nm=None, position=pos)
+    tide_m = float(getattr(world, "tide_height_m", 0.0) or 0.0)
+    eye_m, ground = world.lookout.height_of_eye_m, ground_of(getattr(world, "chart", None))
+    has = sees(eye_m, sail, nm, vis, str(world.daylight), world.position, ground, tide_m)
+    return has not in (BEYOND, SHUT_IN)
+
+
 def _doubt_ship(world: Any, body: str) -> str | None:
     from freesail.world.geo import bearing_and_distance
     from freesail.world.ships import place_position
@@ -5355,7 +5370,7 @@ def _doubt_ship(world: Any, body: str) -> str | None:
     if reach is None or here is None or not clear:
         return None
     nm = bearing_and_distance(here, pos)[1] / units.NAUTICAL_MILE
-    if nm <= reach:
+    if _a_sail_seen(world, pos, nm):
         return (
             f"a sail put on the sea {nm:.1f} miles off is inside the lookout's horizon "
             f"({reach:.0f} miles in this visibility, by day): she would have been seen coming "

@@ -61,7 +61,7 @@ from typing import Any
 from freesail import units
 from freesail.world.chart import Feature, Sighting
 from freesail.world.geo import Position, bearing_and_distance
-from freesail.world.sight import BEYOND, sees
+from freesail.world.sight import BEYOND, SHUT_IN, ground_of, sees
 
 # The followed hull's vessel's id (package 84, step 7): the player's ship as a vessel of
 # the sea, the far brains' word for her since package 43 and the squadrons', the action's
@@ -99,6 +99,11 @@ VESSEL_TICK_S = 60
 # The least way she is reckoned to have when a meeting with a ship under way is worked out
 # (judgement). It is no floor under what she makes: in no wind she makes none (carried fault 578).
 VESSEL_MIN_SPEED_KN = 1.0
+# The wind a ship that carries sweeps pulls her way in, at the most: a light air (Beaufort's).
+SWEEPING_WIND_KN = 3.0
+# How long the men at a far ship's sweeps have been at them, for her pace: the watch relieves them
+# every four hours, and this is the middle of it (judgement).
+SWEEPING_HOURS = 2.0
 # Within this a sail's rig is made out ("a brig"): the angle subtended by her masts is
 # what the glass measures in a chase (Luce 1866 ch. XXXIII, 'Chasing'), and three masts
 # or two are told from the tops at four miles by day (judgement on the eye's power from a
@@ -641,6 +646,27 @@ def eye_height_m(ship_file: str) -> float:
         return 15.0
 
 
+@functools.lru_cache(maxsize=32)
+def deck_height_m(ship_file: str) -> float:
+    """The height of a vessel's deck above the water from her ship file (package 154)."""
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+
+    try:
+        return min(
+            float(Ship(load_spec(ship_file)).hull.spec.deck_height_m), rig_height_m(ship_file)
+        )
+    except Exception:  # as `rig_height_m`: a small vessel's
+        return 1.5
+
+
+def _ground_and_tide(world: Any) -> tuple[Any, float]:
+    """What the land's part of `sight.sees` is asked with: the chart's ground and the tide's
+    height over its datum at the ship followed, or at the hull that looks."""
+    chart = getattr(world, "chart", None)
+    return ground_of(chart), float(getattr(world, "tide_height_m", 0.0) or 0.0)
+
+
 # ---------------------------------------------------------------------------
 # The polar, drawn once from the file
 # ---------------------------------------------------------------------------
@@ -754,6 +780,35 @@ def _balanced_speed_ms(ship: Any, off_wind_deg: float, wind_kn: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@functools.lru_cache(maxsize=64)
+def sweeps_kn_of(ship_file: str, fit: str = "") -> float:
+    """What a ship's own sweeps give her in a calm, all manned, her men `SWEEPING_HOURS` at them:
+    the boats' law (`physics/oars.py`) against the hull's resistance. Nought for a ship that
+    carries none as she is fitted."""
+    from freesail.physics.hull import resistance
+    from freesail.physics.oars import oar_thrust, sweeps_of
+    from freesail.ship.graph import Ship
+    from freesail.ship.loader import load_spec
+
+    spec = load_spec(ship_file)
+    if spec.sweeps is None:
+        return 0.0
+    ship = Ship(spec, fit=fit or None)
+    sweeps = sweeps_of(ship)
+    if sweeps is None:
+        return 0.0
+    sweeps.out, sweeps.manned, sweeps.stroke = True, sweeps.number, 1.0
+    sweeps.hours = SWEEPING_HOURS
+    lo, hi = 0.0, ship.hull.hull_speed
+    for _ in range(14):
+        u = 0.5 * (lo + hi)
+        if oar_thrust(sweeps, u) + resistance(ship.hull, u) > 0.0:
+            lo = u
+        else:
+            hi = u
+    return round(units.ms_to_knots(0.5 * (lo + hi)), 2)
+
+
 @functools.lru_cache(maxsize=32)
 def polar_of(ship_file: str) -> Polar:
     """The polar drawn once from a ship file (spec M5 §25): plain sail, the yards and
@@ -815,6 +870,7 @@ class Vessel:
     sailing_factor: float = 1.0  # a dull sailer or a smart one, drawn once
     sail_state: str = "under plain sail"
     tack: float = 0.0  # the tack she is beating on: +1 starboard, -1 larboard, 0 none
+    at_sweeps: bool = False  # pulled by her own sweeps now (package 90, A7), for who sees her
     detail: str = "far"
     letter: Any = None  # a Message she carries for the ship (`carry a letter`)
     hailed: bool = False  # within hail once: the line said
@@ -930,6 +986,14 @@ class Vessel:
         return rig_height_m(self.ship_file)
 
     @property
+    def deck_m(self) -> float:
+        """Her deck above the water, which land between hides before it hides her masthead
+        (package 154); a vessel whose height is given, a boat, is hidden all at once."""
+        if self.height_override_m is not None:
+            return self.height_override_m
+        return deck_height_m(self.ship_file)
+
+    @property
     def eye_m(self) -> float:
         """Her lookout's eye above the water; a vessel whose height the scenario or a port gives
         looks out from that."""
@@ -997,6 +1061,11 @@ class Vessel:
         from freesail.world.brains import PLAYER_ID
         from freesail.world.hulls import players_id
 
+        # one gone behind the land is steered for where she would be by her last seen course and
+        # way, never by the truth (package 154)
+        reckoned = self.brain.reckoned(target_id, int(world.clock.tick)) if self.brain else None
+        if reckoned is not None:
+            return reckoned
         # the game's first hull is the player's ship until he takes command of another
         # (package 60): after it, a chase of hers steers for her own body, not his new ship
         if target_id == PLAYER_ID and players_id(world) == PLAYER_ID:
@@ -1023,10 +1092,17 @@ class Vessel:
         kn = self.polar.speed_kn(off, wind_kn) * self.sailing_factor
         if self.sail_state == "under reefed topsails":
             kn *= REEFED_FACTOR
+        if self._sweeping(wind_kn):
+            kn = max(kn, sweeps_kn_of(self.ship_file, str(getattr(self, "fit", "") or "")))
         cap = getattr(self, "pace_cap_kn", None)
         if cap is not None:
             kn = min(kn, float(cap))  # package 72: the set's pace, the slowest member's
         return kn
+
+    def _sweeping(self, wind_kn: float) -> bool:
+        """Whether she is pulled by her own sweeps in this wind (package 90, A7)."""
+        fit = str(getattr(self, "fit", "") or "")
+        return wind_kn <= SWEEPING_WIND_KN and sweeps_kn_of(self.ship_file, fit) > 0.0
 
     def _intercept(self, world: Any, target: Position) -> Position:
         """Where to steer for a ship under way: her position run on at her way over the
@@ -1070,8 +1146,8 @@ class Vessel:
         """The course she steers for a mark: the bearing when she can lay it at her
         beating angle or freer, else by the wind at that angle on the tack that points
         nearer, held until she can lay it."""
-        if self.pace_override_kn is not None:
-            return bearing_deg  # a boat pulls straight for her mark
+        if self.pace_override_kn is not None or self._sweeping(wind_kn):
+            return bearing_deg  # a boat pulls straight for her mark, and a ship at her sweeps
         beat = self.polar.beat_deg(wind_kn)
         theta = units.rad_to_deg(units.wrap_pi(math.radians(bearing_deg - wind_from_deg)))
         if abs(theta) >= beat:
@@ -1104,6 +1180,7 @@ class Vessel:
         wind_from, wind_ms = self._wind_at(world)
         wind_kn = units.ms_to_knots(wind_ms)
         self.sail_state = self._state_for(wind_kn, kind == "lie_to", kind == "anchor")
+        self.at_sweeps = kind not in ("lie_to", "anchor") and self._sweeping(wind_kn)
         if kind == "anchor":
             # at anchor (package 43, the brain's states): she rides head to wind, no way,
             # no drift, until her captain weighs
@@ -1244,7 +1321,12 @@ class Vessel:
         self._stream(world, dt)
 
     def _stream(self, world: Any, dt: float) -> None:
-        """The tide's stream over the ground (package 34), the same the player feels."""
+        """The tide's stream over the ground (package 34) and the current the scenario states
+        (carried fault 573), the same the player feels."""
+        stated = getattr(world, "stated_current", None)
+        east, north = stated() if stated is not None else (0.0, 0.0)
+        if east or north:
+            self.position = self.position.advanced(east * dt, north * dt)
         tide = getattr(world, "tide", None)
         if tide is None:
             return
@@ -1419,7 +1501,8 @@ class Vessel:
         if self.sail_state in ("lying to", "at anchor"):
             return self.sail_state
         point = units.point_name(math.radians(self.heading_deg))
-        return f"standing to the {_ward(self.heading_deg)} ({point}), {self.sail_state}"
+        pulled = ", pulled by her sweeps" if self.at_sweeps else ""
+        return f"standing to the {_ward(self.heading_deg)} ({point}), {self.sail_state}{pulled}"
 
     def colours_words(self) -> str:
         """Her colours as a lookout reads them (package 71): the nation SHOWN, which under
@@ -2477,6 +2560,7 @@ class Vessels:
         vis_nm = float(conditions.visibility_nm) if conditions is not None else None
         daylight = str(world.daylight)
         pos, eye = vessel.position, vessel.eye_m
+        ground, tide_m = _ground_and_tide(world)
         heading = math.radians(vessel.heading_deg)
         items: list[dict[str, Any]] = []
         self.player_shadow(world)  # the followed hull's vessel brought up to her truth
@@ -2484,7 +2568,7 @@ class Vessels:
         for o in others:
             bearing, distance = bearing_and_distance(pos, o.position)
             nm = distance / units.NAUTICAL_MILE
-            if sees(eye, o.height_m, nm, vis_nm, daylight, o.seen_within_nm) == BEYOND:
+            if sees(eye, o, nm, vis_nm, daylight, pos, ground, tide_m) in (BEYOND, SHUT_IN):
                 continue
             level, _ = o.made_out(distance, glass=(o.id == glass_for))
             shown = o.nation_shown  # package 71: the colours SHOWN, false or true
@@ -2509,6 +2593,27 @@ class Vessels:
             )
         items.sort(key=lambda s: s["estimate_m"])
         return items
+
+    def shut_in(self, world: Any, pos: Any, eye_m: float, vessel_id: str) -> bool:
+        """Whether the land, and not the horizon or the weather, hides a vessel now from an eye at
+        `pos` (package 154): asked of one who was in sight the minute before."""
+        o = self.get(vessel_id)
+        return o is not None and not o.done and self.look_for(world, pos, eye_m, o) == SHUT_IN
+
+    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any) -> str:
+        """What an eye at `pos` has of one vessel now, by `sight.sees`: of herself, or by night of
+        the light she shows."""
+        if pos is None or o.position is None:
+            return BEYOND
+        conditions = getattr(world, "conditions", None)
+        vis_nm = float(conditions.visibility_nm) if conditions is not None else None
+        nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
+        ground, tide_m = _ground_and_tide(world)
+        daylight = str(world.daylight)
+        seen = sees(eye_m, o, nm, vis_nm, daylight, pos, ground, tide_m)
+        if seen == BEYOND and daylight == "night":
+            seen = light_has(o, nm, vis_nm, self, eye_m, pos, ground, tide_m)
+        return seen
 
     def spoke(self, a: Vessel, b_id: str) -> None:
         """Two sail within hail of one another, one of them speaking the other (package
@@ -2688,14 +2793,15 @@ class Vessels:
         and the eye give (truth 67), within the weather's visibility, by day; at night a
         sail is seen only close aboard, as the land is: `sight.sees`, the one rule."""
         vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
+        ground, tide_m = _ground_and_tide(self.world)
         out: list[Sighting] = []
         for v in self.vessels:
             if v.done or v is viewer:
                 continue  # her own body is no sail of hers (package 84, step 7)
             bearing, distance = bearing_and_distance(pos, v.position)
             nm = distance / units.NAUTICAL_MILE
-            seen = sees(height_of_eye_m, v.height_m, nm, vis_nm, daylight, v.seen_within_nm)
-            if seen != BEYOND:
+            seen = sees(height_of_eye_m, v, nm, vis_nm, daylight, pos, ground, tide_m)
+            if seen not in (BEYOND, SHUT_IN):
                 out.append(Sighting(v.seen_as_feature(distance), bearing, distance, "sail"))
             elif vis_nm < 1.0 and _sound_of(v, nm):
                 # package 71 (spec M7 §5): in fog her bell at anchor, her gun or her drum under
@@ -2716,7 +2822,9 @@ class Vessels:
                         "sound",
                     )
                 )
-            elif daylight == "night" and light_seen(v, nm, visibility_nm, self):
+            elif daylight == "night" and light_has(
+                v, nm, vis_nm, self, height_of_eye_m, pos, ground, tide_m
+            ) not in (BEYOND, SHUT_IN):
                 # package 71 (spec M7 §5): her light seen at night beyond the hull's loom, at
                 # the range a lantern carries, as a sighting of its own
                 out.append(
@@ -2795,13 +2903,24 @@ def _sound_of(v: Vessel, nm: float) -> str:
     return "a drum" if nm <= BELL_HEARD_NM else ""
 
 
-def light_seen(v: Vessel, nm: float, visibility_nm: float | None, sea: Any) -> bool:
-    """Whether a light of hers is seen by night at this distance: as far as a lantern carries
-    (`signals.LIGHT_SEEN_NM`), within the visibility."""
+def light_has(
+    v: Vessel,
+    nm: float,
+    vis_nm: float | None,
+    sea: Any,
+    eye_m: float,
+    pos: Any,
+    ground: Any,
+    tide_m: float,
+) -> str:
+    """What an eye at `pos` has by night of the light a vessel shows, by `sight.sees`: as far as a
+    lantern carries (`signals.LIGHT_SEEN_NM`), within the visibility, and the land hides it as it
+    does her. `BEYOND` where she shows none."""
     from freesail.world.signals import LIGHT_SEEN_NM
 
-    vis_nm = math.inf if visibility_nm is None else float(visibility_nm)
-    return nm <= min(vis_nm, LIGHT_SEEN_NM) and bool(_lights_of(v, sea))
+    if not _lights_of(v, sea):
+        return BEYOND
+    return sees(eye_m, v, nm, vis_nm, "night", pos, ground, tide_m, LIGHT_SEEN_NM)
 
 
 def _lights_of(v: Vessel, sea: Any = None) -> str:

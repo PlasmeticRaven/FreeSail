@@ -4349,7 +4349,9 @@ GATE_5C_CRUISE_LINES = (
     # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined
     # tree: 2194 (the chart's 2190, step 9's 2278): the chart's day line for line, with the colours
     # hauled down at sunset (50841, 137217) and hoisted at sunrise (79272, 165827)
-    2194
+    # package 154 (the land between two ships): 2193, the sail of 14400 no longer raised through
+    # the Citadel; GATE_5C_CRUISE_DIGEST's
+    2193
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4400,7 +4402,14 @@ GATE_5C_CRUISE_DIGEST = (
     # package 90's ships and package 135's step 9 joined for the gate of milestone 8a, sailed on the
     # joined tree: step 9's day with the wait at 115208 in the ships' words; every other line and
     # figure the same. 13272069d20d01bd on the ships' side, a206011e25a47e32 on step 9
-    "d6bf34f5296b8d4d"
+    # package 154 (the land between two ships; docs/design/Report-Package154.md, step 2): Plymouth's
+    # two cutters and another sail behind Penlee Point and the Citadel, and with one sighting fewer
+    # the lookout's later judgements of distance drawn anew ("four leagues" for "three" and the
+    # other way), and the course of the one chase led by them; no sail of the later day raised or
+    # lost at another tick: was d6bf34f5296b8d4d
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 4e32ea2a6dd12133
+    "aede08d46609ed01"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4585,7 +4594,9 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124970  # (124710 at 98, step 5; 123272 at 45c,
 # a minute and a half behind the cast in hand and then failed ("she is at anchor already"); it is
 # refused at once now, and a refusal just said is not said again. Every other line, every tick and
 # her end the same to the bit (TuningNotes, "The casts let be for the anchor")
-GATE_5C_MERCHANT_LINES = 3143
+# package 154 (the land between two ships): 3146, the lookout's lines of four pilot cutters that
+# pass behind Pendennis, Petit Minou and Brest; no line but the lookout's is another
+GATE_5C_MERCHANT_LINES = 3146
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4663,7 +4674,10 @@ GATE_5C_MERCHANT_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 71b4e45674df76f9 with 313 alone, 01773d235488be99 with 356 alone
-    "3e3f59d4ea4004b0"
+    # package 154, GATE_5C_MERCHANT_LINES's: the lookout's lines alone: was 3e3f59d4ea4004b0
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was f8070a43cdaad05a
+    "2657ed1c316e7c06"
 )
 
 
@@ -5143,7 +5157,11 @@ GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110603]
 # bringing up, the boat for the prices. The run gives the count and not the lines: that the
 # three are the same three lookout lines is read from the count and from Linux, not from
 # a Windows log.
-GATE_6A_INTENT_LINES_WINDOWS = 2125  # package 147, step 4 (2,130 at package 136, 2,127 before)
+# package 154 (the land between two ships): 2129, from a run on the owner's Windows machine,
+# 1 January 2027, Python 3.11.9, on 6141f4be1, one process with `-o addopts=`; the count of lines
+# was all that parted there
+# 2125 at package 147, step 4 (2,130 at package 136, 2,127 before)
+GATE_6A_INTENT_LINES_WINDOWS = 2129
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -5185,7 +5203,9 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 135, step 9, with package 147's step 2b-ii taken in (10058c32), sailed on the joined tree:
 # 2104 (the chart's 2102, step 9's 2113): the chart's day line for line, with the colours hauled
 # down at sunset (54277) and hoisted at sunrise (82776)
-GATE_6A_INTENT_LINES = 2104
+# package 154 (the land between two ships): 2107, the lookout's lines of three pilot cutters behind
+# Pendennis, Point Bertheaume and Petit Minou, and Mr Ray's report of one (112680)
+GATE_6A_INTENT_LINES = 2107
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -5246,7 +5266,10 @@ GATE_6A_INTENT_DIGEST = (
     # carried fault 356 (package 135): the schooner's lookout on her main crosstrees, 19.7 m up for
     # 29.0: the height written beside each sighting, and no line, moment or word besides: was
     # 22afe7363d153f4c
-    "a49527a213ef77e4"
+    # package 154, GATE_6A_INTENT_LINES's; every other line the same: was a49527a213ef77e4
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was a6ef22c0aea79c85
+    "fb03b7c19be06a8b"
 )
 
 
@@ -5560,7 +5583,11 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # carried fault 356 (package 135), over 313's: the schooner's lookout on her main crosstrees,
     # 19.7 m up for 29.0: the height written beside each sighting, and no line, moment or word
     # besides: was 992d9707ce333a87 with 313 alone, 804f7e6a90da350e with 356 alone
-    "0a2ae20df1292f30"
+    # package 154 (the land between two ships): the merchant passage's lines of the lookout, as
+    # GATE_5C_MERCHANT_LINES's: was 0a2ae20df1292f30
+    # package 154, the join: "from the masthead" in the lines of topsails over the land, and the
+    # pilot cutter called what she was made out to be; no other line: was 24256865ab2abd9a
+    "c1b2f9ec4f967a4f"
 )
 
 
@@ -25808,6 +25835,145 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     assert any(
         e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
     ), [e.text for e in world.log[n:]]
+
+
+def _flat_calm(path: str):
+    """The ship of a file at ten in the forenoon, in no wind."""
+    at_ten = datetime(1801, 7, 21, 10, 0)
+    sc = Scenario(wind_speed_kn=0.0, gustiness=0.0, variability=0.0, start_time=at_ten)
+    return make_world(7, path, sc)
+
+
+def test_truth_7_1188_a_xebec_at_her_sweeps_in_a_calm_makes_two_to_three_knots_and_her_men_tire():
+    """Package 90, A7 (truth 7-1188; the xebec's design, X5): **in a flat calm the xebec, her
+    sixteen sweeps pulled by three men to each, makes two to three knots while her men are fresh,
+    and falls off as they tire; she is never pulled as fast as the best galley, a league and a half
+    in the first hour** (Forfait 1788 p. 126). Her watch is not relieved from ten to noon, and at
+    noon the watch coming on deck takes the sweeps, and she gathers way again. Before A7 the sweeps
+    were refused, and she lay at her drift, under a tenth of a knot. A band, and no digest."""
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.run(600)
+    assert abs(units.ms_to_knots(world.ship.dyn.u)) < 0.3
+    world.submit("sweep her")
+    world.run(1200)
+    fresh = units.ms_to_knots(world.ship.dyn.u)
+    best = fresh
+    for _ in range(9):
+        world.run(540)
+        best = max(best, units.ms_to_knots(world.ship.dyn.u))
+    tired = units.ms_to_knots(world.ship.dyn.u)
+    assert world.clock.ship_time < datetime(1801, 7, 21, 12, 0)
+    assert 2.0 <= fresh <= 3.0, fresh
+    assert best < 4.5, best
+    assert 1.2 <= tired <= 0.95 * fresh, (fresh, tired)
+    world.run(1500)
+    assert world.clock.ship_time > datetime(1801, 7, 21, 12, 15)
+    assert units.ms_to_knots(world.ship.dyn.u) > tired
+
+
+def test_truth_7_1189_a_ship_at_her_sweeps_strikes_her_bells_and_is_no_boat():
+    """Package 90, A7 (truth 7-1189; the xebec's design, X5): **with her sweeps out and pulled she
+    is a ship still: her bells are struck, her watch relieved, she has no boat's oars, and her
+    people are at the sweeps by her own company's count**. `oars:` in a file makes a hull a boat, so
+    that her sweeps are kept under a name of their own."""
+    from freesail.physics.oars import oars_of
+    from freesail.world.movement import is_boat_hull
+
+    world = _flat_calm("data/ships/xebec.yaml")
+    world.submit("sweep her")
+    world.run(2 * 3600 + 60)
+    ship = world.ship
+    kinds = [e.kind for e in world.log]
+    assert kinds.count("clock.bell") == 4 and "watch.relieved" in kinds
+    assert ship.extra["sweeps"].pulling
+    assert oars_of(ship) is None and not is_boat_hull(ship)
+    assert sum(s.at == "sweeps" for s in ship.extra["crew"].sailors) == 48
+
+
+def test_truth_7_1190_a_xebecs_captain_pulls_down_on_a_brig_becalmed():
+    """Package 90, A7 (truth 7-1190), by the captains' own rules: **a privateer xebec two miles and
+    a half from a King's brig, in an air that gives neither way, gets her sweeps out by her
+    captain's order and closes her by half a mile and more in half an hour, and the brig's lookout
+    says that she is pulled by her sweeps.** The brig, hers laid in, makes under half a knot. The
+    xebec that the *Pasley* fought in a calm used hers the other way, to leave her (James 1837 vol.
+    III p. 149: "taking advantage of the calm which had followed the heavy firing, pulled away with
+    her sweeps"). Before A7 the xebec lay where she was."""
+    ships = [
+        {
+            "id": "xebec",
+            "description": "privateer xebec",
+            "name": "Esperanza",
+            "nation": "spain",
+            "position": {"lat_deg": 49.60, "lon_deg": -5.4667},
+            "goal": "cruising off the Lizard within 40 miles",
+            "intent": "cruise for prizes off the Lizard within 40 miles",
+            "colours": "shown",
+        }
+    ]
+    sc = Scenario(
+        start_time=datetime(1801, 7, 21, 7, 0),
+        position={"lat_deg": 49.60, "lon_deg": -5.40},
+        latitude_deg=49.6,
+        region="channel-west",
+        nation="britain",
+        ship_heading_deg=90.0,
+        wind_from_deg=270.0,
+        wind_speed_kn=1.0,
+        gustiness=0.0,
+        variability=0.0,
+        papers={"chart": {"year": 1804}, "almanac": 1801},
+        ships=ships,
+    )
+    world = make_world(7, "data/ships/brig.yaml", sc)
+    xebec = world.vessels.get("xebec")
+    from freesail.world.geo import bearing_and_distance
+
+    before = bearing_and_distance(world.position, xebec.position)[1]
+    best_of_the_brig = 0.0
+    for _ in range(30):
+        world.run(60)
+        best_of_the_brig = max(best_of_the_brig, units.ms_to_knots(world.ship.dyn.speed))
+    after = bearing_and_distance(world.position, xebec.position)[1]
+    assert xebec.at_sweeps and xebec.crew.ship.extra["sweeps"].pulling
+    assert before - after > 0.5 * units.NAUTICAL_MILE, (before, after)
+    assert best_of_the_brig < 0.5
+    seen = [e.text for e in world.log if e.kind == "lookout.made_out"]
+    assert any("pulled by her sweeps" in t for t in seen), seen
+
+
+def test_truth_7_1191_a_xebec_draws_away_from_a_brig_of_fewer_sweeps_and_fewer_men(tmp_path):
+    """Package 90, A7 (truth 7-1191; the xebec's design, X5): **in one calm a xebec at her sweeps
+    draws away from a brig at hers, "having more sweeps and more men"** (James 1837 vol. III p. 149,
+    the hired brig *Pasley*, of 54 men and boys, and a Spanish xebec of 22 guns, 21 July 1801). The
+    brig has our brig's hull, the *Pasley*'s 54 people and twelve sweeps to the xebec's sixteen
+    (James gives no count: a judgement). It is the sweeps and the men that decide it and not the
+    kind of ship: our own brig, with the sixteen her sheet has ports for (ZAZ4491) and her 121
+    people, keeps up with the xebec and a little more, and that is held here too."""
+    from rig_fixtures import write_ship
+
+    def knots(sweeps: int, people: int) -> float:
+        doc = yaml.safe_load(Path("data/ships/brig.yaml").read_text(encoding="utf-8"))
+        doc["sweeps"] = dict(number=sweeps, men_each=3, thrust_n=50, power_w=60, tiring_h=3.0)
+        for fit in doc["armament"]["fits"].values():
+            fit["sweeps"] = sweeps
+        world = _flat_calm(str(write_ship(doc, tmp_path, f"brig-of-{sweeps}")))
+        company = world.ship.extra["crew"].sailors
+        for sailor in company[people:]:
+            sailor.hurt, sailor.fit = "sick", False
+        return pulled(world)
+
+    def pulled(world) -> float:
+        world.submit("call all hands")
+        world.run(120)
+        world.submit("sweep her")
+        world.run(1800)
+        assert world.ship.extra["sweeps"].pulling
+        return units.ms_to_knots(world.ship.dyn.u)
+
+    xebec = pulled(_flat_calm("data/ships/xebec.yaml"))
+    pasley, ours = knots(12, 54), knots(16, 121)
+    assert xebec - pasley > 0.1, (xebec, pasley)
+    assert 0.0 < ours - xebec < 0.3, (ours, xebec)
 
 
 def test_truth_7_1192_a_far_ship_in_a_light_air_sails_as_the_same_ship_sailed_near():

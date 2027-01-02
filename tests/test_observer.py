@@ -335,3 +335,63 @@ def test_a_game_saved_with_a_ship_followed_gives_the_observer_his_view_back(tmp_
         assert w.hulls.get(w.followed) is None
     assert opened.lookout.chart is opened.chart
     assert opened.log.digest() == played.log.digest()
+
+
+@pytest.mark.parametrize("miles, read", [(2.0, True), (4.0, False)], ids=["near", "far"])
+def test_a_night_signal_is_read_between_far_ships_in_a_world_with_no_ship_of_the_players(
+    tmp_path, miles, read
+):
+    """Truth 7-320's day, which failed: a far ship asks the one rule of sight of the hull followed,
+    whose `vessels` is a view of the sea when she is not the game's first hull; the view could not
+    answer, and the game stopped as soon as a far ship made a signal by night."""
+    from freesail.world import signals as S
+    from freesail.world.geo import Position, destination
+
+    text = Path(OBSERVED).read_text(encoding="utf-8").split("\nbusiness: on")[0]
+    text = text.replace("1805-06-12T04:00", "1805-06-12T23:00") + "\ncrewed: {cap: 1}\nships:\n"
+    ship = (
+        "  - {{id: {0}, description: {1}, name: {2}, nation: britain, position: {3}, "
+        'goal: "bound for Falmouth", intent: "bound for Falmouth", colours: shown}}\n'
+    )
+    for row in (
+        ("medusa", "frigate", "Medusa", "49 20 N 5 50 W"),
+        ("amazon", "frigate", "Amazon", "49 30 N 5 10 W"),
+        ("harpy", "brig-sloop", "Harpy", "49 32 N 5 10 W"),
+    ):
+        text += ship.format(*row)
+    sf = load_scenario(_write(tmp_path, text))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.follow("Medusa")
+    w.run(60)
+    amazon, harpy = w.sea_vessels.get("amazon"), w.sea_vessels.get("harpy")
+    assert w.followed == "medusa" and w.hulls["medusa"].awake
+    assert not w.hulls.get("amazon", amazon).__dict__.get("awake") and w.daylight == "night"
+    w.world_order('ship "Harpy": under the orders of the Amazon')
+    S.far_order_words(w, amazon, "make the signal to heave to")
+    lit = False
+    for _minute in range(5):
+        amazon.position = Position(49.5, -5.17)
+        harpy.position = destination(amazon.position, 0.0, miles * 1852.0)
+        w.run(60)
+        lit = lit or bool(S.signal_lights(S.vessel_locker(amazon), int(w.clock.tick)))
+    assert lit and w.daylight == "night"
+    seen = [x for x in S.vessel_locker(harpy).log if x["kind"].startswith("signal.")]
+    assert bool(seen) == read, seen
+
+
+def test_a_hulls_view_of_the_sea_answers_the_one_rule_of_sight_as_the_sea_does():
+    """Every question of sight that the sea's `Vessels` answers, a hull's view of it answers."""
+    from freesail.world.crews import HullView
+    from freesail.world.ships import Vessels
+
+    for name in ("look_for", "shut_in", "land_between"):
+        assert hasattr(HullView, name) == hasattr(Vessels, name), name
+    w, _ = observed_world()
+    w.follow("Medusa")
+    hull, sea = w.hulls["medusa"], w.sea_vessels
+    assert isinstance(hull.vessels, HullView)
+    for v in hull.vessels.vessels:
+        asked = (w, hull.position, 20.0)
+        assert hull.vessels.look_for(*asked, v) == sea.look_for(*asked, v)
+        assert hull.vessels.shut_in(*asked, v.id) == sea.shut_in(*asked, v.id)

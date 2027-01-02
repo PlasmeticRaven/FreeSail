@@ -864,7 +864,7 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **What was so** (the door's reader, beside VERDICT-90). Two models were aboard the ship that was taken. By the transcript her log had lines of the same second in another order, none of them lost: 36 of 208 in the play made for this. The taken captain's seat is kept last in her list of stations. The save lists them so, and the replay seated them in the list's order from the beginning, so the officer was sampled before the captain. **Our own ship had it too:** an officer of ours who goes into the prize is last of ours in the save, and a lookout seated after him was sampled first.
 
-**What is so now** (`agents/harness.py`, `restore`). A save's stations are seated in the order they were seated in play, which the save has always held. The list in the save is as it was, so a save made before this is mended as it is opened.
+**What is so now** (`agents/harness.py`, `restore`). A save's stations are seated in the order they were seated in play, which the save has always held. The list in the save is as it was. Opened by the transcript, a save made before this is mended; but the loader goes by the acts for another build's save, where 672 never showed, so a player's older save is changed in nothing (the door's reader, VERDICT-96).
 
 **Tests:** `tests/test_taken_captains_seat.py`.
 

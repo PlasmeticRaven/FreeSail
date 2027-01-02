@@ -1937,25 +1937,52 @@ def _rig_word_now(vessel: Any) -> None:
         vessel.kind = str(rig)
 
 
+def _walls_now(spec: Any) -> None:
+    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them
+    now, for a ship saved before them: she is drawn by them, and nothing else reads them."""
+    from freesail.ship.loader import load_spec
+
+    hull = getattr(spec, "hull", None)
+    if hull is None or getattr(hull, "bulkheads_m", None) is not None:
+        return
+    try:
+        filed = load_spec(spec.source).hull
+    except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
+        return
+    if filed.bulkheads_m is not None and filed.length_waterline_m == hull.length_waterline_m:
+        hull.bulkheads_m = filed.bulkheads_m
+
+
+# what a later build's files give a lower mast to be drawn by (package 135), as its `SparSpec` names
+# them: read from her file for a ship saved before them (`_tops_now`)
+DRAWN_ON_MASTS = ("top", "channel")
+
+
 def _tops_now(ship: Any) -> None:
     """The tops of a ship saved by a build that knew none (package 135), as her file gives them now:
     each on the lower mast it is filed on, where her mast still reaches above it. Without it a
-    frigate saved before them was refused `go aloft` as a ship with no tops. A file no longer
+    frigate saved before them was refused `go aloft` as a ship with no tops. Her channels (the
+    frigate's trial) in the same way, or she is drawn with no standing rigging. A file no longer
     there, or read no longer, leaves her as she was saved."""
     from freesail.ship.loader import load_spec
 
     spec = getattr(ship, "spec", None)
     masts = {s.id: s for s in getattr(spec, "spars", None) or () if s.cls == "mast"}
-    if not masts or any(getattr(s, "top", None) is not None for s in masts.values()):
+    _walls_now(spec)
+    has = {k: any(getattr(s, k, None) is not None for s in masts.values()) for k in DRAWN_ON_MASTS}
+    if not masts or all(has.values()):
         return
     try:
-        filed = {s.id: s.top for s in load_spec(spec.source).spars if s.top is not None}
+        filed = {s.id: s for s in load_spec(spec.source).spars if s.top is not None}
     except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
         return
-    for sid, top in filed.items():
+    for sid, now in filed.items():
         mast = masts.get(sid)
-        if mast is not None and (mast.height_m or 0.0) > top.height_m:
-            mast.top = top
+        if mast is None or not (mast.height_m or 0.0) > now.top.height_m:
+            continue
+        for key in (k for k, given in has.items() if not given):
+            if getattr(now, key) is not None:
+                setattr(mast, key, getattr(now, key))
 
 
 def _rebind(world: World, _seen: set[int] | None = None) -> None:
