@@ -31,6 +31,7 @@ from rig_fixtures import polacre_probe_doc, write_ship
 from freesail import units
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
+from freesail.evolutions import scripts
 from freesail.orders import storm
 from freesail.ship.parts import LineState, SailState
 from freesail.world.ships import description_key
@@ -83,7 +84,36 @@ def _in_the_gale(path: Path | str, kn: float = 35.0):
         if result.kind == "order.rejected":
             return world, result.text
         world.run(300)
+        _till_her_lateens_are_shifted(world)
     return world, None
+
+
+def _till_her_lateens_are_shifted(world, most: int = 4500) -> None:
+    """A ship of whole lateens shortens sail by shifting them for her small ones, one at a time and
+    twenty minutes to each (package 90, A8): run on till none is being shifted, and the road goes on
+    from what she stands under then."""
+    runner = world.ship.extra["evolutions"]
+    for _ in range(most):
+        if not [
+            i
+            for i in runner.instances
+            if i.evo.id == "shift_sail" and scripts.is_whole_lateen(world.ship.sails[i.subject_id])
+        ]:
+            return
+        world.tick()
+    raise AssertionError(f"her lateens not shifted in {most} s")
+
+
+def _under_her_last_lateen(path: Path | str, kn: float = 35.0):
+    """A ship of whole lateens in a gale with her main lateen and her mizen taken in by name, and
+    what `reduce sail` answers at her last. Its own road there led so until it shifted her small
+    ones first (package 90, A8)."""
+    world = _under_plain_sail(path)
+    _blow(world, kn)
+    for order in ("take in the mainsail", "take in the mizen"):
+        assert world.submit(order).kind == "order.accepted"
+        world.run(300)
+    return world, world.submit("reduce sail").text
 
 
 def _carried_out(world, order: str, most: int = 900) -> int:
@@ -956,6 +986,7 @@ def _led_to_the_end(world) -> str:
         result = world.submit("reduce sail")
         if result.kind != "order.rejected":
             _worked(world)
+            _till_her_lateens_are_shifted(world)
             continue
         said = result.text
         if [sl for sl in world.ship.sails.values() if sl.is_set]:

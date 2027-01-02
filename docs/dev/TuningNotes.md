@@ -51011,6 +51011,7 @@ Over seeds 1, 2, 3, 4, 5 and 7 of the first action the privateer strikes within 
 | The captain hurt, of 120 (frigates); the master who commands, of 120 (small ships) | 81; 23 | 44; 59 |
 
 The owner's word on the count (26 December): "Fine for now, for testing." The small ships' 59 of 120 is watched in play.
+
 ## Carried fault 578: a far ship in a light air (1 January 2027)
 
 `POLAR_WINDS_KN` (`freesail/world/ships.py`), the winds a far ship's rows are drawn at, was 8, 15 and
@@ -51207,3 +51208,78 @@ at the pace a far ship had in a light air, which was too fast.
 
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
+
+**The lateen's row before the wind: tried, and left as it was.** Her design's X3 has her lose more
+of her best dead before the wind than the brig does (Forfait 1788 p. 129; Fincham 1843 p. 59), and
+was held on this step for the lateen's row to be tuned (`data/sail_classes.yaml`). The far ships'
+table fails it. The ship a player sails does not, and did not before this step. Each ship sailed
+under plain sail for twenty minutes on each course, her way at 179 degrees off over her best from 80
+to 120:
+
+| | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| xebec, sailed | 0.691 | 0.708 | 0.775 |
+| merchant xebec, sailed | 0.691 | 0.709 | 0.770 |
+| brig, sailed | 0.686 | 0.765 | 0.868 |
+| xebec, the far ships' table | 0.759 | 0.771 | 0.821 |
+| brig, the far ships' table | 0.681 | 0.723 | 0.806 |
+
+Two rows were tried that bring the table right, by the drag at 60, 75 and 90 degrees (0.92, 1.12 and
+1.20 as it is). A sail held aback meets the wind at the same angles as one before it, and so both
+move the heaving to, the lying to and the wearing of the polacre and the tartane:
+
+| The row | The far xebec's share, 8, 15, 25 kn | The 52 tests that the wide one had moved when its run was stopped, a third through |
+|---|---|---|
+| as it is | 0.759, 0.771, 0.821 | all pass |
+| 0.92, 1.12, 0.80 | 0.703, 0.717, 0.768 | 15 fail |
+| 0.86, 0.92, 0.86 | 0.697, 0.711, 0.761 | 22 and more fail |
+
+**`scripts.FORESAIL_OFF_POINTS`, two points.** A ship of whole lateens alone with her foremost off
+her is kept two points freer than six. At one point the xebec went astern in 35 knots in gusts, at
+two she kept four knots, at three she all but stopped.
+
+**`scripts.FILLS_RAD`, eight degrees.** Her sheets are eased to that by degrees, no nearer the wind
+she has than this. At twenty she went astern again for 12 to 17 minutes; at none her mainsail was
+pressed aback for a moment, and the deck was told so.
+
+**Her three lateens shifted for the small ones, by the wind,** in gusts of three tenths. Old: all
+three at once as the hands served, and no sail on her for eighteen minutes.
+
+| | Winds | Trials | Astern | Least way |
+|---|---|---|---|---|
+| xebec and trader, to the small suit | 20, 28, 35, 42 kn, two seeds | 16 | none | 3.1 to 6.5 kn |
+| xebec and trader, back to the large | 10, 15, 20, 25 kn | 8 | none | 1.7 to 4.3 kn |
+| xebec on a course 60 to 100 degrees off | 20, 35 kn | 8 | none | 3.5 to 7.3 kn |
+| the same, held to her course | 20, 30, 38 kn, 70 and 90 off | 6 | 7 to 14 minutes each | |
+
+**Played roughly** (`tools/rough_play.py`). The xebec and the trader, three hours each: the wind wandering from 12 to 42 knots
+in gusts of three tenths, and every one to twenty-five minutes an order taken at random from
+`reduce sail` (three times as often as another), `set plain sail`, `take in the mizen`, `take in the
+mainsail`, `shift the lateens for the small lateens`, `set the storm canvas` and `shift the foresail
+for the small foresail`; four games in ten on a course 70 to 135 degrees off.
+
+| | Games | With sternway for more than a minute | Without a sail for more than a minute |
+|---|---|---|---|
+| as first built | 24 | 14, the longest 25 minutes | 2 |
+| as it is, the same games | 24 | 3 | 2 |
+| as it is, other games | 48 | 1 | 2 |
+| as it is, two dozen more | 24 | none | 2 |
+
+What each of those was about is in the step's report.
+
+**The beam ends, in 35 knots and gusts of three tenths on a course 70 degrees off,** an hour and a
+quarter, three seeds: left under her large suit 8, 3 and 5 times, and heeled to 51 degrees; her suit
+shifted for the small one 1, 0 and 0, and to 41.
+
+**Pins moved,** all of ships of whole lateens:
+
+| Test | Old | New |
+|---|---|---|
+| `test_lateen_gale.py`, no head yards | under her mizen alone in 35 knots she came into irons of herself | she holds three knots; the test puts her in irons |
+| the same, the foresail shifted in its own words | "With the foresail off she has no sail before her mainsail: 'bear away two points' keeps her full ..." | "Brail up the mizen with it, or her head comes up." |
+| the same, her storm canvas by its name | `set the storm canvas` refused, "None of them is bent" | it shifts and sets them |
+| the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
+| `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
+| the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |
