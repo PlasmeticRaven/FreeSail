@@ -586,16 +586,17 @@ def seat_key(station: str, ship: str = "") -> str:
 
 def home_harness(world: Any, name: str) -> Any:
     """The harness whose own station is `name` on this hull (package 82b): one whose person
-    is away from it as a visitor elsewhere, else the harness at that name here; None for
-    none. So a door stationing at its own station finds its harness wherever it is. One who has
-    another ship's post now, a prize's captain, holds this one no longer (nudge 521)."""
-    from freesail.world.movement import is_a_visitors, own_post
+    is away from it, a visitor elsewhere or in a boat of hers, else the harness at that name
+    here; None for none. So a door stationing at its own station finds its harness wherever it
+    is. One who has another ship's post now, a prize's captain, holds this one no longer (nudge
+    521)."""
+    from freesail.world.movement import own_post
 
     hid = harness_mod.hull_id_of(world)
     here = (getattr(world, "agents", None) or {}).get(name)
     away = None
     for _hull, h in harness_mod.harnesses_of(world):
-        if getattr(h, "_home", None) is None or not is_a_visitors(h.station):
+        if getattr(h, "_home", None) is None:
             continue
         ship, post = own_post(h)
         if str(ship) == hid and str(getattr(post, "name", post)) == name:
@@ -911,12 +912,35 @@ class Desk:
         return away
 
     @staticmethod
-    def _check_player_station(parent: World, world: Any, station: str) -> None:
-        player = getattr(parent, "player_seat", None)
-        if player is not None and not player.agent.released:
-            held = player.world is world and player.station.name == station
+    def _players_post(parent: World) -> tuple[str, str] | None:
+        """(the ship's id, the station's name) of the post the player is seated at, wherever in
+        the game the player is now, or None where the player has no seat below the captain's: on
+        a visit it is the post at home still, as a model's is (`movement.own_post`)."""
+        from freesail.world.hulls import world_of
+        from freesail.world.movement import own_post
+
+        hulls = (getattr(world_of(parent), "hulls", None) or {}).values()
+        for on in (parent, *hulls):
+            player = getattr(on, "player_seat", None)
+            if player is not None and not player.agent.released:
+                ship, post = own_post(player)
+                return str(ship), str(post.name)
+        return None
+
+    @classmethod
+    def _check_player_station(
+        cls, parent: World, world: Any, station: str, harbour: bool = True
+    ) -> None:
+        """Refused where the player sits at this station of this ship (carried fault 414: the
+        ship was compared with another object of hers and was never the same, so that a session
+        of the harbour's was let in; and a chat client's door was never asked). The captain's
+        of the player's ship, where the player has no other, is kept from a session of the
+        `harbour`'s alone: a model may take command from a chat."""
+        post = cls._players_post(parent)
+        if post is not None:
+            held = post == (harness_mod.hull_id_of(world), station)
         else:
-            held = world is parent and station == CAPTAIN
+            held = harbour and world is parent and station == CAPTAIN
         if held:
             raise DeskError(409, "This station is held by the player.")
 
@@ -1056,6 +1080,14 @@ class Desk:
                 ):
                     raise DeskError(409, "This station requires a matching open MCP reservation.")
             director_seat = seats_mod.match(parent, vessel_id, name, model_name, world) or ""
+            if not director_seat and seats_mod.seat_gone_with_her_boat(
+                parent, vessel_id, name, model_name
+            ):
+                # the seat this model has at that name went with its boat (her coxswain's,
+                # she hoisted in): its door is not admitted under it at the ship's station of
+                # the name, and where that is the player's own it is refused as a session of
+                # the harbour's is (the lead's must of 2 January 2027)
+                self._check_player_station(parent, world, name)
             if not director_seat and door == "api":
                 # a door that spends the owner's key, for a model whose seat at this station
                 # ended when its session dropped and is kept for the director: admitted so,
@@ -1164,6 +1196,7 @@ class Desk:
                 return self._attach(seat, door, body) | (
                     {"reconnected": True} if reconnected else {}
                 )
+            self._check_player_station(parent, world, name, harbour=bool(launch))
             # the station's own harness, wherever its person is (package 82b)
             existing = home_harness(world, name)
             others = holder is None or existing is not holder.harness

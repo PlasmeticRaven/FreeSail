@@ -187,7 +187,38 @@ def _station_word(words: str) -> bool:
     return key in STATION_FACTORIES or key in STATION_ALIASES.values() or key.endswith(" officer")
 
 
-def _resolve(world: Any, who: str) -> dict[str, Any]:
+def _resolve(world: Any, who: str, played: str = "") -> dict[str, Any]:
+    """The target of a seat's words (`_resolve_aboard`), a station with no ship named being the
+    player's own ship's WHICHEVER HULL HER CAPTAIN IS IN (carried fault 684): with him in his
+    launch an officer of the watch of the launch was seated, where there is none, and aboard
+    another ship her stations were meant. Where his ship has nobody of the words, the hull he is
+    in is asked: the coxswain of his launch. `played`, the words a replay has of an order done
+    before this was so: whom it was for is then as the play read it."""
+    from freesail.world.hulls import world_of
+
+    root = world_of(world)
+    ship = getattr(root, "players", None) if root is world else None
+    here = getattr(world, "own", None)
+    if ship is None or here is None or ship is here:
+        return _resolve_aboard(world, who)
+    hers, why, his = None, None, None
+    try:
+        hers = _resolve_aboard(ship, who) | {"hull": ship}
+    except Exception as e:  # noqa: BLE001  (his ship's refusal stands where he finds none)
+        why = e
+    if hers is None or (played and hers["what"] not in played):
+        try:
+            his = _resolve_aboard(world, who)
+        except Exception:  # noqa: BLE001
+            his = None
+        if his is not None and (hers is None or his["what"] in played):
+            return his
+    if hers is None:
+        raise why if why is not None else _error(f"Nobody answers to {who!r}.")
+    return hers
+
+
+def _resolve_aboard(world: Any, who: str) -> dict[str, Any]:
     """The target of the words after `as` (and of `unseat:`): {"ship": "" for the player's
     own or a vessel's id, "vessel": the vessel or None, "station": the station's name, the
     "person" for a voice, "what": its words}. Raises in words."""
@@ -326,28 +357,35 @@ def _seats_hull_id(world: Any, seat: dict[str, Any]) -> str:
         return _hull_id(world)
 
 
+def _targets_hull_id(world: Any, target: dict[str, Any]) -> str:
+    """The id of the hull a target of the player's own is aboard: his ship's, where the words
+    were read of her from another hull (`_resolve`, carried fault 684), else the hull spoken
+    from."""
+    return _hull_id(target.get("hull") or world)
+
+
 def _second_key(world: Any, target: dict[str, Any]) -> str:
-    """The key of a seat at a station of the player's, on the hull spoken from, where the same
+    """The key of a seat at a station of the player's, on the target's hull, where the same
     station's name is held on ANOTHER hull of the player's (carried fault 660): `<hull
     id>/<station>`; "" for a target that is another ship's or a person's."""
-    hid = _hull_id(world)
+    hid = _targets_hull_id(world, target)
     if target.get("ship") or target.get("person") or not hid:
         return ""
     return f"{hid}/{target['station']}"
 
 
 def key_at(world: Any, target: dict[str, Any], book: dict[str, dict[str, Any]]) -> str:
-    """The key under which `book` has the seat the words name, spoken from this hull. A station
-    of the player's is kept under `own/<station>` (`seat_key`), whichever of the player's hulls
-    it was held on, the ship or her boat; where the same name is held on two of them at once
-    the second has `<hull id>/<station>` (`hold`; carried fault 660: a seat ordered from the
-    launch took the ship's own station's key, and the ship's could be given no seat while it
-    stood). Of the two it is the one held on THE HULL SPOKEN FROM; with none of hers there,
-    `own/<station>` as it always was."""
+    """The key under which `book` has the seat the words name. A station of the player's is
+    kept under `own/<station>` (`seat_key`), whichever of the player's hulls it is held on, the
+    ship or her boat; where the same name is held on two of them at once the second has `<hull
+    id>/<station>` (`hold`; carried fault 660: the launch's coxswain is her captain, his seat
+    took the ship's captain's key, and a seat asked at the ship's captain was refused as there
+    "already"). Of the two it is the one held on THE TARGET's HULL (`_targets_hull_id`); with
+    none of hers there, `own/<station>` as it always was."""
     base, second = seat_key(target), _second_key(world, target)
     if second:
         for key in (base, second):
-            if key in book and _seats_hull_id(world, book[key]) == _hull_id(world):
+            if key in book and _seats_hull_id(world, book[key]) == _targets_hull_id(world, target):
                 return key
     return base
 
@@ -416,13 +454,14 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     made = int(getattr(world, "director_seats_made", 0) or 0)
     if made >= in_voyage:
         raise _error(f"The director's seats in this voyage are spent ({in_voyage}).")
-    target = _target(world, m.group("who"))
+    target = _target(world, m.group("who"), _played_words(world, m.string) if played else "")
     key = key_at(world, target, seats)
     other = _seats_hull_id(world, seats[key]) if key in seats else ""
-    if other and other != _hull_id(world) and _second_key(world, target):
+    if other and other != _targets_hull_id(world, target) and _second_key(world, target):
         # the same station's name, held on another hull of the player's that is in the game
-        # (the ship's master, and a seat stands at her launch's): a key of this hull's own
-        # (carried fault 660; `key_at`). Any other seat's key is as it always was.
+        # (the ship's captain asked, and a seat stands at her launch's coxswain, who is her
+        # captain): a key of the target's own hull (carried fault 660; `key_at`). Any other
+        # seat's key is as it always was.
         key = _second_key(world, target)
     _on_hers_or_refuse(grant, target)
     if key in seats:
@@ -432,16 +471,17 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     _free_or_refuse(world, target)
     if played != "done":
         _may_be_put_there_or_refuse(world, target, model)
+    hull = target.get("hull") or world
     if target.get("person"):
-        _bind_voice(world, target)
+        _bind_voice(hull, target)
     seat: dict[str, Any] = {"model": model, "budget": int(n), "unit": unit}
     seat["tick"] = world.clock.tick
     if key != target.get("ship"):  # wider than package 43's form: say where
         seat.update({"station": target["station"], "ship": target["ship"]})
-        if not target["ship"] and _hull_id(world):
+        if not target["ship"] and _hull_id(hull):
             # the hull she is, so that the seat is hers whichever hull the player is in
             # afterwards (carried fault 651; `hull_of_seat`)
-            seat["hull"] = _hull_id(world)
+            seat["hull"] = _hull_id(hull)
         seat["what"] = target["what"]
         if target.get("person"):
             seat["person"] = target["person"]
@@ -537,7 +577,7 @@ def _free_or_refuse(world: Any, target: dict[str, Any]) -> None:
         raise _error(
             f"{target['what'][0].upper()}{target['what'][1:]} is held by {held}; the director "
             f"seats nobody at a station the player or a model holds (the stations held now: "
-            f"{held_words(world)})."
+            f"{held_words(target.get('hull') or world)})."
         )
 
 
@@ -571,6 +611,13 @@ def _played(world: Any, order: str) -> str | None:
     if result == "refused" and words.startswith(_REFUSED):
         raise _error(words.removeprefix(_REFUSED))
     return result
+
+
+def _played_words(world: Any, order: str) -> str:
+    """In a replay, the words this order was answered in in play; "" in play."""
+    at = (int(world.clock.tick), " ".join(str(order).split()))
+    told = (getattr(world, "replayed_in_turn", None) or {}).get(at) or ()
+    return " ".join(words for _result, words in told)
 
 
 def _fresh_number(world: Any) -> int:
@@ -764,7 +811,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if played != "done":
             _may_be_put_there_or_refuse(world, target, model)
         if target.get("person"):
-            _bind_voice(world, target)
+            _bind_voice(target.get("hull") or world, target)
         drop = ("used", "ended", "within", "leavings")
         seat = {k: v for k, v in seat.items() if k not in drop}
         # counted on from where it stood when its session dropped: whatever the station's
@@ -869,13 +916,13 @@ def _consent_record(world: Any, model: str) -> Any:
     return consent.check(model, records_dir)
 
 
-def _target(world: Any, who: str) -> dict[str, Any]:
+def _target(world: Any, who: str, played: str = "") -> dict[str, Any]:
     """The target, its other ship's World made where it is another ship's (as a door's
     `--ship` makes it), refused in words for a ship with no captain of her own or a station
     she has not got."""
     from freesail.agents.agent import CAPTAIN
 
-    target = _resolve(world, who)
+    target = _resolve(world, who, played)
     vessel = target.get("vessel")
     if vessel is not None:
         from freesail.world.crews import station_world
@@ -887,7 +934,7 @@ def _target(world: Any, who: str) -> dict[str, Any]:
         if target["station"] != CAPTAIN:
             _aboard_or_refuse(crew, target)
     elif not target.get("person"):
-        _aboard_or_refuse(world, target)
+        _aboard_or_refuse(target.get("hull") or world, target)
     return target
 
 
@@ -914,7 +961,7 @@ def _held(world: Any, target: dict[str, Any]) -> str:
         crew = getattr(vessel, "crew", None)
         h = _there((getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None)
         return f"{h.model_name or 'a model'}" if h is not None and not h.agent.released else ""
-    for station, _person, who in held_stations(world):
+    for station, _person, who in held_stations(target.get("hull") or world):
         if station == target["station"]:
             return who
     return ""
@@ -1009,6 +1056,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         raise _error(SEAT_FORM)
     who = m.group("who").strip().strip('"')
     note = " ".join(str(m.group("note") or "").split()) or "the director's word"
+    _played(world, " ".join(str(body).split()))  # (refused in play: refused in the play's words)
     seats = _seats(world)
     vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
     if vessel is not None:
@@ -1022,7 +1070,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             and not h.agent.released
             and not any(
                 holder_of_seat(world, k, seat) is h and h.model_name == seat.get("model")
-                for k, seat in given.items()
+                for k, seat in seats.items()  # (one may have come to her from his own ship)
             )
         ]
         if not given:
@@ -1137,17 +1185,107 @@ def _there(h: Any) -> Any:
 
 
 def holder_of_seat(world: Any, key: str, seat: dict[str, Any]) -> Any:
-    """The harness at the seat's station now (released or not), or None: on the player's own
-    World, or on the other ship's crewed World. One a replay has made ahead of its time is
-    not there yet (`_there`)."""
+    """The harness the seat is for: the one at its station (`_at_its_station`), or the one that was
+    admitted under it and whose ship was taken since, where a prize master has that station now
+    (the door's reader, VERDICT-85: he was counted on under it, and stood down for a budget that
+    was not his). Nobody, for a seat whose door has not come, where the one at its station came
+    there from another ship: no door of the seat's put him there (the officer's reader,
+    VERDICT-85)."""
+    h = _at_its_station(world, key, seat)
+    if seat.get("admitted") is None:
+        return None if getattr(h, "visiting", False) else h
+    return _taken_since(world, key, seat) or _gone_from_it(world, key, seat, h) or h
+
+
+def _gone_from_it(world: Any, key: str, seat: dict[str, Any], here: Any) -> Any:
+    """The harness admitted under the seat where its man has gone from its station with it, into a
+    prize as her captain or aboard another ship on a visit, or None: the seat goes with him
+    (carried fault 667: it ended, "its station was released"; a door of the harbour's was stopped
+    for it, and one started by hand was asked on, on the owner's key, with no budget over it and
+    no order of the director's to end it). Not where the one at the station now (`here`) was
+    there as the seat was admitted: it is his. A seat admitted before this was so is not followed
+    (`follows`): its game is replayed as it was played."""
+    from freesail.agents.harness import harnesses_of
+    from freesail.world.hulls import world_of
+
+    model = seat.get("model")
+    since = int(seat["admitted"])
+    if not seat.get("follows"):
+        return None
+    if here is not None and here.model_name == model and _since(here) <= since:
+        return None
     ship, station = _where(key, seat)
+    hers = ship or str(seat.get("hull") or "") or _hull_id(hull_of_seat(world, seat))
+    gone = [
+        h
+        for _hull, h in harnesses_of(world_of(world))
+        if h._home is not None
+        and (str(h._home[0]), h._home[1].name, h.model_name) == (hers, station, model)
+        and _there(h) is not None
+        and _since(h) <= since
+    ]
+    return max(gone, key=_since, default=None)
+
+
+def _since(h: Any) -> int:
+    """The second the harness was first seated."""
+    return int(getattr(h.agent, "stationed_tick", 0) or 0)
+
+
+def _over(world: Any, key: str, seat: dict[str, Any]) -> bool:
+    """Whether the seat is over as soon as its station is released, by a dropped door too, and is
+    not the director's to start again: her ship was taken, or its man went into a prize and has
+    his own post no longer (a session that came to it would be another man's, and counted from
+    nothing)."""
+    return _taken_since(world, key, seat) is not None or _in_a_prize(world, key, seat)
+
+
+def _in_a_prize(world: Any, key: str, seat: dict[str, Any]) -> bool:
+    """Whether the seat's man has another ship's post now, a prize's captain's, and his own no
+    longer: not one on a visit, nor one in a boat of his own ship's."""
+    from freesail.world.movement import own_post
+
+    if seat.get("admitted") is None:
+        return False
+    h = holder_of_seat(world, key, seat)
+    at = _at_its_station(world, key, seat)
+    if h is None or h is at or not h.visiting:
+        return False
+    ship, post = own_post(h)
+    return (str(ship), post.name) != (str(h._home[0]), h._home[1].name)
+
+
+def _taken_since(world: Any, key: str, seat: dict[str, Any]) -> Any:
+    """The harness admitted under the seat whose ship was taken since (`prizes`), or None: the
+    station is another's from then, and the seat is over with it, whoever has the station after
+    (the door's reader, VERDICT-88: started again by the director, its session was counted by
+    nobody, and no budget ended it)."""
+    if seat.get("admitted") is None:
+        return None
+    _ship, station = _where(key, seat)
+    for h in _stations_there(world, key, seat).values():
+        if h._kept_as and h.station.name == station and h.model_name == seat.get("model"):
+            if h._kept_at >= int(seat["admitted"]):
+                return _there(h)
+    return None
+
+
+def _stations_there(world: Any, key: str, seat: dict[str, Any]) -> dict[str, Any]:
+    """The stations of the ship the seat is on, by the names they are kept by."""
+    ship, _station = _where(key, seat)
     if not ship:
-        hull = hull_of_seat(world, seat)
-        return _there((getattr(hull, "agents", None) or {}).get(station))
+        return getattr(hull_of_seat(world, seat), "agents", None) or {}
     vessels = getattr(world, "vessels", None)
     vessel = vessels.find(ship) if vessels is not None else None
     crew = getattr(vessel, "crew", None) if vessel is not None else None
-    return _there((getattr(crew, "agents", None) or {}).get(station)) if crew is not None else None
+    return getattr(crew, "agents", None) or {}
+
+
+def _at_its_station(world: Any, key: str, seat: dict[str, Any]) -> Any:
+    """The harness at the seat's station now (released or not), or None: on the ship of the
+    player's it was held on, or on the other ship's crewed World. One a replay has made ahead
+    of its time is not there yet (`_there`)."""
+    return _there(_stations_there(world, key, seat).get(_where(key, seat)[1]))
 
 
 def _hull_id(world: Any) -> str:
@@ -1186,17 +1324,51 @@ def match(world: Any, ship: str, station: str, model: str, hull: Any = None) -> 
     """The seat a door asking for this station (on the other ship of that id, or the
     player's own for "") under this model's name is admitted under, or None. Where the model
     has a seat at that name on two hulls of the player's (carried fault 660), the one held on
-    `hull`, the hull its door is seated aboard."""
+    `hull`, the hull its door is seated aboard. Never a seat that went with its boat
+    (`gone_with_her_boat`)."""
     found = [
         key
         for key, seat in _seats(world).items()
-        if seat.get("model") == model and _where(key, seat) == (ship, station)
+        if seat.get("model") == model
+        and _where(key, seat) == (ship, station)
+        and not _over(world, key, seat)  # (else whoever comes there is another's)
+        and not gone_with_her_boat(world, seat)
     ]
     if hull is not None and len(found) > 1:
         seats = _seats(world)
         aboard = [key for key in found if _seats_hull_id(world, seats[key]) == _hull_id(hull)]
         found = aboard or found
     return found[0] if found else None
+
+
+def gone_with_her_boat(world: Any, seat: dict[str, Any]) -> bool:
+    """Whether the seat is at the CAPTAIN's of a hull of the player's that is gone from the
+    game: her coxswain's, a station of the boat's own, hoisted in with her. Such a seat is
+    never at the hull its door comes to (`_at_the_hull_its_door_came_to` is for a station the
+    ship has too, ordered in the boat by an older game): its key is the ship's captain's
+    (`own/captain`), and a door naming `captain` was admitted under it AT THE SHIP's CAPTAIN,
+    the player's own station (found with carried fault 687; the lead's must of 2 January
+    2027). `match` never returns it, and the desk refuses its door (`seat_gone_with_her_boat`)."""
+    from freesail.agents.agent import CAPTAIN
+
+    return (
+        bool(seat.get("hull"))
+        and not seat.get("ship")
+        and not seat.get("person")
+        and seat.get("station") == CAPTAIN
+        and hull_of_seat(world, seat) is None
+    )
+
+
+def seat_gone_with_her_boat(world: Any, ship: str, station: str, model: str) -> bool:
+    """Whether a door asking for this station of the player's own, under this model's name, has
+    only a seat that went with its boat to come for (`gone_with_her_boat`)."""
+    return not ship and any(
+        seat.get("model") == model
+        and _where(key, seat) == (ship, station)
+        and gone_with_her_boat(world, seat)
+        for key, seat in _seats(world).items()
+    )
 
 
 def agent_reservation(
@@ -1236,11 +1408,13 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
             {
                 "tick": world.clock.tick,
                 "seat_admitted": {"seat": key, "samples_at": int(samples_at)},
+                "follows": True,
             }
         )
     seat["admitted"] = world.clock.tick
     seat["samples_at"] = int(samples_at)
     _at_the_hull_its_door_came_to(world, seat)
+    seat["follows"] = True  # (its man, wherever he goes: `_gone_from_it`)
     _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
     return seat
 
@@ -1274,13 +1448,15 @@ def taken(world: Any, key: str, samples_at: int) -> tuple[dict[str, Any] | None,
     if seat is None:
         return None, False
     if seat.get("admitted") is not None:
-        if seat.get("unattended") is not None:
+        if seat.get("unattended") is not None or not seat.get("follows"):
             # a session is at the station again (carried fault 580): the time since the load
-            # was none of a session's, and a replay is told so where the play was
+            # was none of a session's, and a replay is told so where the play was; and a seat of
+            # an older build's save goes with its man from here (carried fault 667)
+            mark = {} if seat.get("follows") else {"follows": True}
             inputs = getattr(world, "inputs", None)
             if inputs is not None:
-                inputs.append({"tick": world.clock.tick, "seat_attended": key})
-            attended_again(world, key)
+                inputs.append({"tick": world.clock.tick, "seat_attended": key} | mark)
+            attended_again(world, key, follows=bool(mark))
         return seat, True
     return admit(world, key, samples_at), False
 
@@ -1321,10 +1497,12 @@ def unattended_again(world: Any, keys: Any) -> None:
             seat["unattended"] = int(world.clock.tick)
 
 
-def attended_again(world: Any, key: str) -> None:
+def attended_again(world: Any, key: str, follows: bool = False) -> None:
     """A session at the station again after a load: the seconds since the mark are idle, with
     the time its station stood released (`_run_s`); a replay gives it again as it was."""
     seat = _seats(world).get(str(key))
+    if seat is not None and follows:
+        seat["follows"] = True
     since = seat.pop("unattended", None) if seat is not None else None
     if seat is None or since is None:
         return
@@ -1333,7 +1511,7 @@ def attended_again(world: Any, key: str) -> None:
     seat["looked"] = now
 
 
-def admitted_again(world: Any, entry: dict[str, Any]) -> None:
+def admitted_again(world: Any, entry: dict[str, Any], follows: bool = False) -> None:
     """A replay gives the admission again (`core.replay`), as it was."""
     key = str(entry.get("seat") or "")
     seat = _seats(world).get(key)
@@ -1341,6 +1519,8 @@ def admitted_again(world: Any, entry: dict[str, Any]) -> None:
         seat["admitted"] = world.clock.tick
         seat["samples_at"] = int(entry.get("samples_at") or 0)
         _at_the_hull_its_door_came_to(world, seat)
+        if follows:
+            seat["follows"] = True
         # the director's log as the play wrote it (package 138, its second pass: the
         # admission's line was the door's alone, and a replay's log of the director lacked it)
         _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
@@ -1506,7 +1686,9 @@ def enforce(world: Any) -> None:
             if not here and looked is not None:
                 seat["idle"] = int(seat.get("idle", 0) or 0) + max(0, now - int(looked))
             seat["looked"] = now
-        if not here and seat.get("waits") is not None and seat["waits"] == _leavings(h):
+        gone = _over(world, key, seat)
+        waits = seat.get("waits") is not None and seat["waits"] == _leavings(h)
+        if not here and waits and not gone:
             # held again by the director's `seat again:` with its station released as the drop
             # left it: it WAITS for its session, as a new seat waits for its door. (The look
             # read "admitted, and its station released" as an ending, and ended the seat a
@@ -1528,7 +1710,7 @@ def enforce(world: Any) -> None:
             continue
         if seat.get("admitted") is not None:
             seats.pop(key, None)
-            if _dropped(h, seat):
+            if _dropped(h, seat) and not gone:
                 # the door went, by no word of the model's or of anyone's: the seat is kept
                 # as it stood, the director's to seat again (`again`; carried fault 526), for
                 # as long as the station is as the drop left it (`_book_stands`)
@@ -1569,6 +1751,8 @@ def left_by_a_word(world: Any, key: str, seat: dict[str, Any]) -> str:
     h = holder_of_seat(world, key, seat)
     if h is None or not h.agent.released or h.model_name != seat.get("model"):
         return ""
+    if _over(world, key, seat):
+        return "its station was released"
     if _dropped(h, seat):
         return ""
     last = (getattr(h.agent, "leavings", None) or ())[-1:]
@@ -1643,7 +1827,9 @@ def _leavings(h: Any) -> int:
 
 def _book_stands(world: Any, key: str, entry: dict[str, Any]) -> bool:
     """Whether a seat kept in the book is still the director's to seat again: its station
-    released, and left by nobody since the drop that ended the seat."""
+    released, and left by nobody since the drop that ended the seat; and her ship not taken."""
+    if _over(world, key, entry):
+        return False
     h = holder_of_seat(world, key, entry)
     if h is None:
         return True  # (her hull not made, or not yet: nothing has been at the station since)

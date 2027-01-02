@@ -1,21 +1,25 @@
-"""Carried fault 660: one station's name, held on two hulls of the player's at once.
+"""Carried fault 660, what is left of it above carried fault 684, and the door that comes for a
+seat gone with its boat.
 
 A seat at a station of the player's is kept under `own/<station>`, whichever of the player's
-hulls it is held on, the ship or her launch. So with a seat at the ship's master, a `seat:` at
-the launch's master, given from the launch, was refused ("There is a director's seat at the
-master of the Amazon's launch already"), and either seat barred the other.
+hulls it is held on. Since carried fault 684 a station with no ship named is the player's own
+ship's wherever he is, but for one: the coxswain of his launch, who is her captain. His seat
+takes the key `own/captain`, the ship's captain's.
 
-The mend (the lead's ruling of 2 January 2027, road (C)): `own/<station>` stays the key of
-whichever seat is held first; a `seat:` at the same name on ANOTHER hull of the player's that
-is in the game, while that one stands, is held under `<hull id>/<station>`. The director's
-words (`unseat:`, `seat again:`) find, of the two, the seat of the hull spoken from; a door
-that names only the station is seated aboard the hull followed, under her seat. A game that
-never holds both has the keys it always had.
+- While it stood, a seat asked at the ship's captain was refused as there "already", which was
+  untrue: it is now asked of the ship's own station (held by the player: refused for that),
+  and where that station may be given a seat it is held under `<hull id>/<station>`, the
+  coxswain's under `own/captain` as it was (the lead's rulings of 2 January 2027, road (C)
+  narrowed to the one meeting that is left).
+- THE DOOR THAT COMES AFTER (the lead's must of 2 January 2027): the launch hoisted in, her
+  hull gone, a door naming `captain` was admitted under the coxswain's seat AT THE SHIP's
+  CAPTAIN, the player's own station. A seat at the captain's of a hull that is gone is never
+  at the hull its door comes to: the door is refused in the desk's existing words.
+- A seat of an older game, ordered in the launch for a station the ship has (her master), is
+  still at the ship when its door comes (carried fault 651), and is then SAID as the ship's.
 
-NOT mended here, and as it was: a seat ordered in the launch whose launch is hoisted in
-before its door comes. Her hull is gone from the game, the seat is at the hull its door comes
-to (carried fault 651), and a `seat:` at the ship's station of that name is refused while it
-stands.
+What is NOT here: what becomes of a model seated at the coxswain's when she is hoisted in
+(carried fault 687, the owner's).
 
 No program of any maker is started and no model asked: the stations are the tests' own.
 """
@@ -23,7 +27,6 @@ No program of any maker is started and no model asked: the stations are the test
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -44,9 +47,13 @@ from freesail.core import replay  # noqa: E402
 from freesail.world import seats  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
 
-FIRST = "own/master"
-SHIPS, LAUNCHS = "the master of Amazon", "the master of the Amazon's launch"
-SEAT = f"seat: {WEIGHTS} as master for 50 samples"
+FIRST = "own/captain"
+COXSWAINS = "captain of the Amazon's launch (Mr Lawson)"
+HELD_BY_THE_PLAYER = "This station is held by the player."
+
+
+def _seat(who: str, n: int = 50) -> str:
+    return f"seat: {WEIGHTS} as {who} for {n} samples"
 
 
 def _order(g: Any, words: str) -> Any:
@@ -60,189 +67,139 @@ def _done(g: Any, words: str) -> Any:
     return e
 
 
-def _both(tmp_path: Path) -> tuple[Any, Any, Any, str]:
-    """The ship's master seated; the captain into his launch; her master seated from her. The
-    game, the ship, the launch, and the launch's seat's key."""
+def _refused(g: Any, words: str) -> str:
+    e = _order(g, words)
+    assert e.data.get("result") == "refused", e.text
+    return e.text
+
+
+def _in_the_launch(tmp_path: Any) -> tuple[Any, Any, Any]:
     g, ship, _ = _seated(tmp_path, "")
-    _done(g, SEAT)
+    g.world.scenario.director["seats"] = 4  # (so that it is never the seats at once that refuse)
     boat = _into_the_launch(g, ship)
     g.driver.tick(30)
-    _done(g, SEAT)
-    return g, ship, boat, f"{boat.id}/master"
+    return g, ship, boat
 
 
-def _door(g: Any) -> tuple[GameClient, str]:
+def _aboard_again(g: Any, ship: Any) -> None:
+    g.driver.submit("come alongside")
+    while g.world.own is not ship:
+        assert g.world.clock.tick < 6000, "he was to be aboard again within the hour"
+        g.driver.tick(1)
+
+
+def _door(g: Any, station: str) -> tuple[GameClient, str]:
     """A door that names the station and no ship, by a bridge of the tests': its client, and
-    what its model was given to read at its seating (the brief, then its state)."""
-    client = GameClient("http://localhost:8000", "master", http=g.http)
+    what its model was given to read (the brief and its state, or the refusal)."""
+    client = GameClient("http://localhost:8000", station, http=g.http)
     b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
     told = read_whole(b, b.serve("state", {}))
-    told += read_whole(b, b.serve("state", {}))
-    b.serve("stand_by", UNTIL)
+    if "No station is offered" not in told:
+        told += read_whole(b, b.serve("state", {}))
+        b.serve("stand_by", UNTIL)
     return client, told
-
-
-def test_the_ships_seat_and_her_launchs_at_one_name_are_both_held(tmp_path):
-    g, ship, boat, second = _both(tmp_path)
-    held = director_seats(g.world)
-    assert list(held) == [FIRST, second]
-    assert (held[FIRST]["hull"], held[FIRST]["what"]) == (ship.id, SHIPS)
-    assert (held[second]["hull"], held[second]["what"]) == (boat.id, LAUNCHS)
-    assert held[second]["station"] == "master" and held[second]["ship"] == ""
-    assert seats.hull_of_seat(g.world, held[FIRST]) is ship
-    # a third at that name, from the launch, is the launch's again: refused as any seat twice
-    g.world.scenario.director["seats"] = 3  # (so that it is not the seats at once that refuse)
-    e = _order(g, SEAT.replace("50", "20"))
-    assert e.data.get("result") == "refused", e.text
-    assert f"There is a director's seat at {LAUNCHS} already" in e.text
-    # `unseat:` from the launch is the launch's, and the ship's stands
-    e = _done(g, "unseat: master")
-    assert f"the director's seat at {LAUNCHS} given up" in e.text
-    assert list(director_seats(g.world)) == [FIRST]
-    assert director_seats(g.world)[FIRST]["what"] == SHIPS
-    # said again, with none of the launch's left: the seat under the station's first key, as
-    # it was before there were two
-    e = _done(g, "unseat: master")
-    assert f"the director's seat at {SHIPS} given up" in e.text
-    assert not director_seats(g.world)
-
-
-def test_a_seat_in_the_launch_alone_has_the_key_it_always_had(tmp_path):
-    g, ship, _ = _seated(tmp_path, "")
-    boat = _into_the_launch(g, ship)
-    g.driver.tick(30)
-    _done(g, SEAT)
-    assert list(director_seats(g.world)) == [FIRST]
-    assert director_seats(g.world)[FIRST]["hull"] == boat.id
-    assert seats.unseat_keys(g.world, "unseat: master") == ([FIRST], "")
-
-
-def test_a_launchs_seat_whose_launch_is_hoisted_in_bars_the_ships_as_it_did(tmp_path):
-    """NOT mended (said in this file's head): her hull gone, the seat is where its door will
-    come, which is the ship, and a second there is refused."""
-    g, ship, _ = _seated(tmp_path, "")
-    w = g.world
-    _into_the_launch(g, ship)
-    g.driver.tick(30)
-    _done(g, SEAT)
-    g.driver.submit("come alongside")
-    while w.own is not ship:
-        assert w.clock.tick < 6000, "he was to be aboard again within the hour"
-        g.driver.tick(1)
-    assert seats.hull_of_seat(w, director_seats(w)[FIRST]) is None, "her hull is in the game yet"
-    e = _order(g, SEAT)
-    assert e.data.get("result") == "refused" and "already" in e.text, e.text
-    assert list(director_seats(w)) == [FIRST]
-
-
-def test_a_door_that_names_only_the_station_is_seated_aboard_the_hull_followed(tmp_path):
-    g, ship, boat, second = _both(tmp_path)
-    w = g.world
-    _client, told = _door(g)
-    assert "master" in boat.agents and "master" not in ship.agents
-    held = director_seats(w)
-    assert held[second].get("admitted") == w.clock.tick and "admitted" not in held[FIRST]
-    assert seats.holder_of_seat(w, second, held[second]) is boat.agents["master"]
-    assert seats.holder_of_seat(w, FIRST, held[FIRST]) is None
-    assert [e["seat_admitted"]["seat"] for e in w.inputs if "seat_admitted" in e] == [second]
-    # what its model was given to read says which hull it sits in, in the game's own words of
-    # a seating, and never the ship's
-    assert "You are a language model taking the station of the master" in told
-    assert "The Amazon's launch: a ship's boat of the Amazon's" in told
-    # the budget counted is the launch's seat's, and the ship's is not spent by it
-    g.driver.tick(120)
-    assert seats.used_words(w, second, held[second]).endswith("of 50 samples")
-    assert seats.used_words(w, FIRST, held[FIRST]) == "held for 50 samples, no door yet"
-
-
-def test_a_save_that_holds_both_comes_to_the_same_seats_by_every_road(tmp_path):
-    g, ship, boat, second = _both(tmp_path)
-    w = g.world
-    _door(g)
-    g.driver.tick(180)
-    held = json.loads(json.dumps(director_seats(w)))
-    assert set(held) == {FIRST, second}
-    data = json.loads(json.dumps(w.save()))
-    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
-        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
-        assert copy.log.digest() == w.log.digest(), road
-        assert json.loads(json.dumps(director_seats(copy))) == held, road
-        h = seats.holder_of_seat(copy, second, director_seats(copy)[second])
-        assert h is not None and not h.agent.released and h.model_name == WEIGHTS, road
-        assert seats.holder_of_seat(copy, FIRST, director_seats(copy)[FIRST]) is None, road
-    w.consent_records_dir = str(tmp_path / "consent")
-    saved = g.driver.save("two")
-    assert saved.kind == "driver.saved", saved.text
-    back, report = replay.load_report(Path(saved.data["path"]), ship_factory)
-    assert report.how == "checkpoint", report.words
-    assert json.loads(json.dumps(director_seats(back))) == held
-    back.run(120)
-    assert set(director_seats(back)) == {FIRST, second} and not back.director_seats_ended
-
-
-def test_the_book_of_ended_seats_keeps_the_second_key_and_it_is_held_again(tmp_path):
-    g, ship, boat, second = _both(tmp_path)
-    w = g.world
-    client, _told = _door(g)
-    g.driver.tick(60)
-    client.release("its session ended")
-    g.driver.tick(120)
-    assert list(director_seats(w)) == [FIRST]
-    book = seats.ended_seats(w)
-    assert list(book) == [second] and book[second]["what"] == LAUNCHS
-    # by the record and by the checkpoint the book is the same, under the same key
-    kept = json.loads(json.dumps(book))
-    data = json.loads(json.dumps(w.save()))
-    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
-        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
-        assert copy.log.digest() == w.log.digest(), road
-        assert json.loads(json.dumps(seats.ended_seats(copy))) == kept, road
-        assert list(director_seats(copy)) == [FIRST], road
-    w.consent_records_dir = str(tmp_path / "consent")
-    saved = g.driver.save("book")
-    assert saved.kind == "driver.saved", saved.text
-    back, report = replay.load_report(Path(saved.data["path"]), ship_factory)
-    assert report.how == "checkpoint", report.words
-    assert json.loads(json.dumps(seats.ended_seats(back))) == kept
-    # `seat again:` from the launch is the launch's, out of the book; the ship's as it stood
-    e = _done(g, "seat again: master")
-    assert LAUNCHS in e.text, e.text
-    assert list(director_seats(w)) == [FIRST, second] and not seats.ended_seats(w)
-    assert director_seats(w)[FIRST]["what"] == SHIPS and "admitted" not in director_seats(w)[FIRST]
-
-
-def test_a_seat_whose_launch_is_gone_is_said_as_the_ships_once_its_door_is_admitted(tmp_path):
-    """Until its door comes the seat is said as it was ordered, in the launch. Admitted, its
-    model sits as the ship's master, and the director is told so: the admission's line, the
-    seats' list and the seat's own words, the same by every road of a save."""
-    g, ship, _ = _seated(tmp_path, "")
-    w = g.world
-    _into_the_launch(g, ship)
-    g.driver.tick(30)
-    _done(g, SEAT)
-    g.driver.submit("come alongside")
-    while w.own is not ship:
-        assert w.clock.tick < 6000, "he was to be aboard again within the hour"
-        g.driver.tick(1)
-    assert director_seats(w)[FIRST]["what"] == LAUNCHS
-    _door(g)
-    seat = director_seats(w)[FIRST]
-    assert "master" in ship.agents and seat["hull"] == ship.id
-    assert seat["what"] == SHIPS
-    said = [x for x in _seat_lines(w) if "door admitted" in x]
-    assert said == [f"The seat's door admitted: {WEIGHTS} as {SHIPS}, under its budget."], said
-    assert f"{WEIGHTS} as {SHIPS}, " in D.budget_words(w) and LAUNCHS not in D.budget_words(w)
-    g.driver.tick(120)
-    held = json.loads(json.dumps(director_seats(w)))
-    data = json.loads(json.dumps(w.save()))
-    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
-        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
-        assert copy.log.digest() == w.log.digest(), road
-        assert json.loads(json.dumps(director_seats(copy))) == held, road
-        assert _seat_lines(copy) == _seat_lines(w), road
-    e = _done(g, "unseat: master")
-    assert f"the director's seat at {SHIPS} given up" in e.text
 
 
 def _seat_lines(world: Any) -> list[str]:
     return [x.text for x in D.log_of(world).entries if x.kind == "director.seat"]
+
+
+def test_the_coxswains_seat_does_not_stand_for_one_at_the_ships_captain(tmp_path):
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    assert COXSWAINS in _done(g, _seat("coxswain")).text
+    held = director_seats(w)
+    assert list(held) == [FIRST] and held[FIRST]["hull"] == boat.id
+    assert held[FIRST]["what"] == COXSWAINS
+    # the ship's captain asked: refused for what is so of HER captain's station, and not by a
+    # seat "at captain of Amazon already", which there is none of
+    why = _refused(g, _seat("captain"))
+    assert "Captain of Amazon is held by the player" in why and "already" not in why
+    # the coxswain's asked again is the coxswain's: refused as any seat twice
+    assert f"There is a director's seat at {COXSWAINS} already" in _refused(g, _seat("coxswain"))
+    assert list(director_seats(w)) == [FIRST]
+    assert f"the director's seat at {COXSWAINS} given up" in _done(g, "unseat: coxswain").text
+    assert not director_seats(w)
+
+
+def test_where_the_ships_captain_may_be_seated_it_has_a_key_of_its_own(tmp_path, monkeypatch):
+    """The second key itself. In this scene the ship's captain is the player's and no seat is
+    given there, so the rule of reach is stood aside for the one order (a game where the player
+    holds another post has it so): the ship's captain's seat is held beside the coxswain's,
+    each under its own key, and each found from the launch by its own words."""
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _done(g, _seat("coxswain"))
+    with monkeypatch.context() as m:
+        m.setattr(seats, "_free_or_refuse", lambda world, target: None)
+        _done(g, _seat("captain", 20))
+    second = f"{ship.id}/captain"
+    held = director_seats(w)
+    assert list(held) == [FIRST, second]
+    assert (held[FIRST]["hull"], held[FIRST]["what"]) == (boat.id, COXSWAINS)
+    assert (held[second]["hull"], held[second]["what"]) == (ship.id, "captain of Amazon")
+    assert seats.unseat_keys(w, "unseat: captain") == ([second], "")
+    assert seats.unseat_keys(w, "unseat: coxswain") == ([FIRST], "")
+    assert "the director's seat at captain of Amazon given up" in _done(g, "unseat: captain").text
+    assert list(director_seats(w)) == [FIRST]
+    # with none of the ship's left, `own/captain` is what the words find, as it always was
+    assert seats.unseat_keys(w, "unseat: captain") == ([FIRST], "")
+
+
+def test_a_door_in_the_launch_is_seated_at_her_coxswains(tmp_path):
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _done(g, _seat("coxswain"))
+    _client, told = _door(g, "captain")
+    assert "captain" in boat.agents and "captain" not in ship.agents
+    assert boat.agents["captain"].station.person == "Mr Lawson"
+    assert director_seats(w)[FIRST].get("admitted") == w.clock.tick
+    assert "The Amazon's launch: a ship's boat of the Amazon's" in told
+
+
+def test_the_door_that_comes_after_she_is_hoisted_in_is_refused_and_seated_nowhere(tmp_path):
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _done(g, _seat("coxswain"))
+    _aboard_again(g, ship)
+    seat = director_seats(w)[FIRST]
+    assert seats.hull_of_seat(w, seat) is None and seats.gone_with_her_boat(w, seat)
+    assert seats.match(w, "", "captain", WEIGHTS, ship) is None
+    was = json.loads(json.dumps(seat))
+    _client, told = _door(g, "captain")
+    assert told == f"No station is offered in this session: {HELD_BY_THE_PLAYER}", told
+    assert "captain" not in ship.agents, "a model sits at the player's own station"
+    assert director_seats(w)[FIRST] == was  # not admitted, not moved to the ship, not renamed
+    assert not [e for e in w.inputs if "seat_admitted" in e]
+    assert not [x for x in _seat_lines(w) if "admitted" in x]
+    # and the game as saved replays to the same by both roads
+    data = json.loads(json.dumps(w.save()))
+    for road in (replay.BY_TRANSCRIPT, replay.BY_ACTS):
+        copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=road)
+        assert copy.log.digest() == w.log.digest(), road
+        assert json.loads(json.dumps(director_seats(copy))) == {FIRST: was}, road
+
+
+def test_an_older_games_seat_at_a_station_the_ship_has_is_still_hers_and_said_so(tmp_path):
+    """An older game ordered `master` in the launch and was given "the master of the Amazon's
+    launch", its hull the launch's (since carried fault 684 the order is read of the ship). The
+    seat here is made as that game had it, hull and words. Her hull gone, its door sits at the
+    ship's master (carried fault 651), and from then the director is told it as the ship's: the
+    admission's line, the seats' list and the seat's own words, the same by every road."""
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _done(g, _seat("master"))
+    key, launchs = "own/master", "the master of the Amazon's launch"
+    director_seats(w)[key].update(hull=boat.id, what=launchs)  # as the order wrote it before
+    _aboard_again(g, ship)
+    assert not seats.gone_with_her_boat(w, director_seats(w)[key])
+    _door(g, "master")
+    seat = director_seats(w)[key]
+    assert "master" in ship.agents and seat["hull"] == ship.id
+    assert seat["what"] == "the master of Amazon"
+    said = [x for x in _seat_lines(w) if "door admitted" in x]
+    assert said == [
+        f"The seat's door admitted: {WEIGHTS} as the master of Amazon, under its budget."
+    ], said
+    assert launchs not in D.budget_words(w)
+    assert "the director's seat at the master of Amazon given up" in _done(g, "unseat: master").text
