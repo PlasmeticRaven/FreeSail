@@ -117,8 +117,10 @@
     Q.foot = foot;
     Q.aft = stern(zm) + 0.1;
     Q.proud = proud = cm(PROUD * Q.side(um, Q.base));
-    Q.round = u1 + PIER_M; // where the fore end begins to come round, and where it is in
     Q.fore = tier[1] + k * (Q.base - RAIL_M - zm);
+    // where the fore end begins to come round, and where it is in; with the lights right up to it, no
+    // farther than leaves it room to
+    Q.round = Math.min(u1 + PIER_M, Q.fore - 0.1);
     Q.lights = [];
     for (var i = 0, bay = (u1 - u0) / lights[5]; i < lights[5]; i++) {
       // from one end of the lights to the other, and a pier between each and the next

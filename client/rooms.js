@@ -179,7 +179,7 @@
     // the mast that comes down through them, which the view draws from the quarterdeck up
     S.mast = mastIn(skeleton, S.wall, S.fore, S.head);
     // a ship of the line's guns, where they stand in these rooms: [x0, x1, y0, y1]
-    S.guns = C.partition ? [] : [].concat.apply([], (graph.ports || []).filter(function (p) { return p.deck === on && p.x_m < S.fore; }).map(function (p) {
+    S.guns = !hull.wardroom_m ? [] : [].concat.apply([], (graph.ports || []).filter(function (p) { return p.deck === on && p.x_m < S.fore; }).map(function (p) {
       return [1, -1].filter(function (sign) { return p.guns && (p.guns[sign > 0 ? "starboard" : "larboard"] || p.guns.both); }).map(function (sign) {
         var y = side(p.x_m, p.sill_m);
         return [p.x_m - GUN_M[0], p.x_m + GUN_M[0], sign > 0 ? y - GUN_M[1] : -y, sign > 0 ? y : GUN_M[1] - y];

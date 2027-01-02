@@ -1946,6 +1946,186 @@ def the_view(p):
     )
 
 
+# ---------------------------------------------------------------------------
+# What the 64 is drawn by within and aloft (package 135, the two-deckers; the 64's alone)
+# ---------------------------------------------------------------------------
+#
+# Off the Greenwich sheets of her class, the *Ardent*'s, on Commons at 3840 px; feet from AP along
+# her, breadths from her middle line. Read and cited, Crown copyright. Drawn only.
+#
+# - ZAZ1279 (RMG J3364), the class's sheer draught, a copy of which went to Adams for her in 1780
+#   (Ind §2.2): 14.24 px to the foot, registered on her eight aftmost upper ports, which then fall
+#   within a pixel. Every deadeye and every chain is on it, and the windows of her galleries.
+# - ZAZ1282 (J3359), her quarterdeck and forecastle: 24.16 px, on her six quarterdeck ports, within
+#   3 px. ZAZ1284 (J3360), her upper deck: 20.88 px, on her main and fore masts, her first port
+#   then within 0.1 ft.
+#
+# The pencil on the two deck plans is a later hand's, for the troopship the *Nassau* became; what
+# is taken is in ink. Good to 0.2 ft.
+
+# Her channels, each with its deadeyes' places from aft and the height of its plank over her datum
+# at its middle, off ZAZ1279 by the sills of the ports under it. Ten large on the fore, as her
+# file's shrouds are, and eleven on the main, of which the aftmost is taken for a backstay's, with
+# the two on the stool abaft each channel, taken as one with it; on the mizen five and one well
+# abaft them, taken for a backstay's (judgement). Two smaller among the large on the fore and on
+# the main are left out. The deadeyes' breadth: Steel's 16 in for a 64 (1794 vol. II), 16 measured
+# on the fore; 12 measured on the mizen.
+SIXTY_FOUR_CHANNELS_WORDS = (
+    "Her channel, its height and its deadeyes' places off her class's sheer draught (ZAZ1279, a "
+    "copy of which went to Adams for her), the backstays' stool taken as one with it and which of "
+    "them are backstays' judged; drawn only."
+)
+SIXTY_FOUR_CHANNELS = {
+    "fore": {
+        "ends_ft": (113.6, 145.0), "above_m": 1.42, "backstays": 2, "deadeye_in": 16,
+        "at_ft": (
+            114.8, 116.3, 121.2, 123.2, 125.1, 127.7, 131.7, 133.6, 135.5, 138.4, 141.8, 143.4,
+        ),
+        "words": SIXTY_FOUR_CHANNELS_WORDS,
+    },
+    "main": {
+        "ends_ft": (36.8, 71.3), "above_m": 1.59, "backstays": 3, "deadeye_in": 16,
+        "at_ft": (
+            37.9, 39.4, 44.6, 46.6, 48.7, 52.7, 55.5, 57.3, 58.9, 63.1, 65.9, 67.8, 69.8,
+        ),
+        "words": SIXTY_FOUR_CHANNELS_WORDS,
+    },
+    "mizzen": {
+        "ends_ft": (8.5, 25.8), "above_m": 2.4, "backstays": 1, "deadeye_in": 12, "shrouds": 5,
+        "at_ft": (9.8, 14.0, 16.5, 19.0, 23.2, 24.5),
+        "words": SIXTY_FOUR_CHANNELS_WORDS,
+    },
+}  # fmt: skip
+
+# Where her decks end: her upper deck at her stern (ZAZ1284) and her quarterdeck at the bulkhead
+# before the stern gallery (ZAZ1282); forward her upper deck and her forecastle as far as the
+# razee's, short of the beakhead's wall at 155.2 ft. Each level from where it was measured, as hers.
+SIXTY_FOUR_DECKS_AFT_FT = {"upper": -4.9, "quarterdeck": -5.6}
+SIXTY_FOUR_DECKS_FORE_FT = {"upper": 153.0, "forecastle": 153.0}
+
+SIXTY_FOUR_WALLS_FT = {"upper": (22.8, 120.4), "quarterdeck": (24.05,)}
+SIXTY_FOUR_WALLS_NOTE = (
+    "The walls across her: on the upper deck the wardroom's and the one under the forecastle, "
+    "before the galley (ZAZ1284); on the quarterdeck the one before the captain's rooms, under "
+    "the roundhouse (ZAZ1282). None on her lower deck (ZAZ1283). Drawn only."
+)
+SIXTY_FOUR_CABIN_NOTE = (
+    "Her captain's rooms on the quarterdeck, under the roundhouse: the great cabin's wall, the "
+    "coach to larboard and the bed place to starboard of the partition before it, a pair of doors "
+    "a side in each wall, and the bulkhead with the cabin's windows before an open stern gallery "
+    "(the class's quarterdeck, ZAZ1282, in ink; the gallery's rail off the class's sheer draught, "
+    "ZAZ1279); where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only."
+)
+SIXTY_FOUR_WARDROOM_NOTE = (
+    "Her wardroom, the officers' mess, on the upper deck under her captain's rooms: its wall with "
+    "a pair of doors a side and the two pantries in one box about the mizen (the class's upper "
+    "deck, ZAZ1284, in ink, where no cabin is drawn in it). The cover of the rudder's head is as "
+    "the 74's, and where the lockers begin is judgement. Read and cited, Crown copyright. Drawn "
+    "only."
+)
+SIXTY_FOUR_GALLEY_NOTE = (
+    "On her upper deck under the forecastle, before the wall there: the stove, its chimney, the "
+    "boatswain's cabin to larboard and the carpenter's to starboard, and the posts of the "
+    "topsail-sheet bitts about the fore mast (ZAZ1284, ZAZ1282); the stove's height is the 74's "
+    "(judgement); and the sick berth's canvas, on no sheet of hers, where ships of the line had it "
+    "from about 1798 (judgement). Her riding bitts and her manger are on her lower deck (ZAZ1283). "
+    "Read and cited, Crown copyright. Drawn only."
+)
+SIXTY_FOUR_QUARTERS_NOTE = (
+    "The three lights of each tier of her quarter galleries and the foot of their lower finishing "
+    "(the class's sheer draught, ZAZ1279). Read and cited, Crown copyright. Drawn only."
+)
+
+
+# Her galleries' two tiers as her class's sheer draught has them at their lights, in
+# `QUARTER_GALLERIES_FT`'s form: the lower's fore end 4.4 ft before AP, which that has at 3.7.
+SIXTY_FOUR_GALLERIES_FT = [(-6.9, 4.4, 12.7, 17.4), QUARTER_GALLERIES_FT[1]]
+
+
+def sixty_four_view(p):
+    """What the 64 is drawn by within and aloft (package 135): her decks to their ends, her
+    channels, her walls and her rooms, off her class's own sheets. Drawn only: the height of her
+    uppermost deck wherever a gun of hers stands, and which of her gun decks are covered, are as
+    they were. The razee is derived from `p` without any of it."""
+    decks = {word: list(pts) for word, pts in p.decks.items()}
+    for word, x in SIXTY_FOUR_DECKS_AFT_FT.items():
+        decks[word].insert(0, (x, decks[word][0][1]))
+    for word, x in SIXTY_FOUR_DECKS_FORE_FT.items():
+        decks[word].append((x, decks[word][-1][1]))
+    notes = dict(p.profile_notes)
+    notes["decks_m"] += (
+        " Her upper deck is carried aft to her stern, 4.9 ft abaft AP, and her quarterdeck to the "
+        "bulkhead before the stern gallery, 5.6 ft (ZAZ1284, ZAZ1282); her upper deck and her "
+        "forecastle forward to 153 ft; each level from where it was measured (judgement), for what "
+        "is drawn within her."
+    )
+
+    def along(*feet):
+        return [round(x_m(x), 2) for x in feet]
+
+    def across(*feet):
+        return [round(y * FT, 2) for y in feet]
+
+    # the wardroom's deck where the rudder's head comes up through it, metres above her water
+    deck = (decks["upper"][0][1] - wl1_above_k(-3.7)) * FT
+    rooms = {
+        "bulkheads_m": (
+            {word: along(*feet) for word, feet in SIXTY_FOUR_WALLS_FT.items()},
+            SIXTY_FOUR_WALLS_NOTE,
+        ),
+        "cabin_m": (
+            {
+                "deck": "quarterdeck",
+                "wall": along(9.05),
+                "partition": across(2.44),
+                "doors": across(5.46, 4.0),
+                "lockers": along(-5.6 + 1.8),
+                "stern_gallery": [*along(-5.6), 6.76],
+            },
+            SIXTY_FOUR_CABIN_NOTE,
+        ),
+        "galley_m": (
+            {
+                "stove": [*along(123.5, 129.8), *across(2.9, 4.65)],
+                "funnel": along(128.0),
+                "sick_berth": [*along(126.9, 146.0), *across(6.1, 5.5)],
+                "cabins": [*along(120.4, 126.35), *across(11.3)],
+                "sheet_bitts": [*along(140.7), *across(3.7), *along(144.8), *across(2.5)],
+            },
+            SIXTY_FOUR_GALLEY_NOTE,
+        ),
+        "quarters_m": (
+            {
+                "lights": [
+                    [*along(-6.0, 3.5), 4.25, 3.96, 5.01, 3],
+                    [*along(-8.2, -1.25), 6.39, 6.19, 7.15, 3],
+                ],
+                "foot": [2.36],
+            },
+            SIXTY_FOUR_QUARTERS_NOTE,
+        ),
+        "wardroom_m": (
+            {
+                "deck": "upper",
+                "wall": along(22.8),
+                "doors": across(6.0, 4.35),
+                "rudder_head": [*along(-3.7), *across(2.25), round(deck + 4.2 * FT, 2)],
+                "lockers": along(-4.6),
+                "pantries": [*along(16.0, 28.6), *across(3.25)],
+            },
+            SIXTY_FOUR_WARDROOM_NOTE,
+        ),
+    }
+    return replace(
+        p,
+        decks=decks,
+        galleries=SIXTY_FOUR_GALLERIES_FT,
+        profile_notes=notes,
+        channels=SIXTY_FOUR_CHANNELS,
+        rooms=rooms,
+    )
+
+
 def mast_head_k_ft(m):
     """A lower mast's head above K, feet, as `write()` stands it: its heel on its step and its
     length less any cut at the heel (the razee's; Indf §4.1)."""
@@ -2456,14 +2636,15 @@ def write(out_dir, p):
                 mast_ft=MIDSHIPS_FT + x_file / FT,  # the channel by her hull, as her mast is
                 ends_ft=ch["ends_ft"],
                 above_m=ch["above_m"],
-                shrouds=shrouds,
+                shrouds=ch.get("shrouds", shrouds),
                 backstays=ch["backstays"],
                 shroud_in=shroud_size,
                 topmast_shroud_in=bs_size,
                 backstay_in=bs_size,
                 deadeye_in=ch["deadeye_in"],
                 at_m=[round(x_m(x), 2) for x in ch["at_ft"]],
-                words="Her channel, its height and its deadeyes' places off ZAZ2371, the "
+                words=ch.get("words")
+                or "Her channel, its height and its deadeyes' places off ZAZ2371, the "
                 "backstays' stools taken as one with it (judgement); the deadeyes' breadth Steel's "
                 "for a 64 (1794 vol. II); drawn only.",
             )
@@ -5474,6 +5655,6 @@ def build(out_dir: str) -> None:
     her (`razee-44.yaml`), each through `write()` (Indf §1)."""
     p64 = sixty_four()
     razee = razeed(p64)  # the derivation's checks raised before either file is written
-    write(out_dir, p64)
+    write(out_dir, sixty_four_view(p64))  # the razee is derived before it, and has none of it
     write(out_dir, razee)
     print(her_report(), file=sys.stderr)
