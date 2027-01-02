@@ -2,9 +2,9 @@
 
 On `claude/pkg-90-lateen-gale`. The newest section is the last.
 
-## Built (2027-01-01, 19:10 UTC)
+## Built (2027-01-01, 19:10 UTC; what ran, 2027-01-02, 01:25 UTC)
 
-**Not named yet.** The trunk is still to be merged in and GitHub's check to be run.
+**Not named yet.** It stands above the trunk's twelfth merge. The next merge is to be taken in, for it brings the far ships' rows in light airs (carried fault 578), and then GitHub's check is to be run.
 
 ### What a player has
 
@@ -50,6 +50,15 @@ It takes about six minutes with four at a time on four cores. A game is its seed
 | 114 | trader | none | 88 s | steered a course under two small sails, her mainsail being shifted |
 
 `--seeds 12 --story` plays one of them with every order as it is given, and where she lay when it went wrong. `--seeds 300-323` plays the two dozen: 22 clean, and two bare for four and five minutes after orders at odds with one another. `--seeds 400-423` would be two dozen that nobody has seen.
+
+### What ran
+
+| Tests | On | Result |
+|---|---|---|
+| Every file that sails a ship of lateens, and `test_trials_144.py`, slow ones too | `696eff669` | 1,889 passed, none failed |
+| The 98 of `test_trials_144.py` in that run, its pinned days among them | `696eff669` | all passed, and no pin is moved there |
+| The mends' three slow files, the captains' trials and the trim's order, slow ones too | `696eff669` | running |
+| GitHub's fast tests, whole, on Linux | the hash to be named | not yet |
 
 ### For a reader's eye
 
