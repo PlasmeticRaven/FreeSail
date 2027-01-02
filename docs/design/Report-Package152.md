@@ -846,6 +846,18 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **Tests:** `tests/test_taken_captains_seat.py`.
 
+## The player's own station, asked for at a door (carried fault 414)
+
+**What was so.** With the player seated as officer of the watch, a model that asked for that station through any door was given it and its brief, and both had it. A session the harbour starts was meant to be refused there, *This station is held by the player.*, and was not: the player's ship was compared with another object of hers, which is never the same.
+
+**What is so now** (`agents/remote.py`, `_check_player_station`). Every door is asked, and the ships are compared by their names in the game. A model is refused in that same sentence before it is asked for its consent or given a brief, and the harbour refuses before it starts a session. A player who is visiting another ship holds the post at home still; the other ship's officer's station is free. Once the player's seat is let go, its station may be taken as any may.
+
+**Not changed:** where the player has no seat below the captain's, a model may take the captain's station from a chat, and the harbour starts no session for it there. That was so before and is left as it is.
+
+**The sentence** was the game's own, and was told to the owner at the harbour; a model at a door may now be told it too.
+
+**Tests:** `tests/test_players_station_at_the_door.py`.
+
 ## Seated again on a visit (carried fault 426)
 
 A captain seated again at home has his ship from that moment (388). Seated again while he visits another ship he had nothing of her: as he came home her rules' captain stood in for him still, till his first order there. One who was never let go has her as he comes home, and now so has he. While he is away nothing is changed: he can order nothing of her from there, and her rules' captain sails her.
