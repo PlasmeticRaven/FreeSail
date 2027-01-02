@@ -403,6 +403,42 @@ def test_a_boat_sent_to_a_ship_that_is_not_there_is_refused_and_never_goes_to_th
     assert not w.dealings.boat.away
 
 
+def test_a_lost_boat_is_not_sent_to_another_ship_and_does_not_sail_again():
+    """Carried fault 15's new road (player B's evening): the boat stove, `send the boat ashore`
+    was refused, but `send the boat to the <ship> with Mr Pearce` was taken, and when she was
+    back she was "at the booms", whole, and could be manned. Refused as the shore refuses."""
+    w, juno, _ships, _belong = _two()
+    assert w.world_order("aboard: the boat stove").data.get("result") == "done"
+    w.run(5)
+    assert w.dealings.boat.lost
+    who = w.players.stations.holder("officer of the watch")
+    for words in (
+        f"send the boat to the Juno with {who.name}",
+        "send the boat to the Juno with ten hands",
+    ):
+        refused = w.submit(words)
+        assert refused.kind == "order.rejected", refused.text
+        assert "is lost" in refused.text and "a new one is the yard's" in refused.text
+    w.run(600)
+    assert w.dealings.boat.lost and not w.dealings.boat.away and who.aboard
+
+
+def test_606_an_officer_sent_by_his_post_is_fetched_by_it():
+    """Carried fault 606 (player B's evening, on the copy before this line): `send the boat to
+    the Raven for the first lieutenant` was refused, though `where is` had him there and by his
+    name the boat went. Whose he is is asked first, and then who (`People.find_of`)."""
+    w, juno, _ships, _belong = _two()
+    _order(w, "send the boat to the Juno with the first lieutenant")
+    w.run(5)
+    boat_home(w)
+    him = next(p for p in w.registry.aboard(str(juno.id)) if str(p.home) == str(w.players.id))
+    assert him.role == "first lieutenant"
+    _order(w, "send the boat to the Juno for the first lieutenant")
+    w.run(5)
+    boat_home(w)
+    assert str(him.hull) == str(w.players.id) and him.aboard
+
+
 def test_an_old_saves_prize_crew_are_given_their_books_at_the_load(tmp_path):
     """Player A's must B on 4e66a5657: a save from before whose books a man is on was kept on
     the man, a prize in company, opened by its checkpoint: her prize crew were on no books;

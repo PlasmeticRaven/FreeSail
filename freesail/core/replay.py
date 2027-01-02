@@ -765,6 +765,11 @@ def replay(
         for e in data.get("inputs") or []
         if "after_last_word" in e
     }
+    if any("first_hull_given_up" in e for e in data.get("inputs") or []):
+        # she was given up at a load, and not when she went: held until that input
+        from freesail.world.crews import FIRST_HULL_HELD
+
+        world.__dict__[FIRST_HULL_HELD] = True
     end = data["end_tick"] if until_tick is None else min(until_tick, data["end_tick"])
     inputs = data.get("inputs")
     if inputs is None:
@@ -809,7 +814,7 @@ def replay(
             if not left_out.passed_over(world, str(block.get("id") or ""), world.clock.tick):
                 restore_hull(world, block)
 
-    def give_acts(within: tuple[int, str] | None = None, to_its_release: bool = False) -> None:
+    def give_acts(within: tuple[int, set[str]] | None = None, to_its_release: bool = False) -> None:
         # the stations' acts due here: of this tick, after as many inputs as are given;
         # `within`, the acts of a station made inside the input about to be given;
         # `to_its_release`, those before the one that releases it: what it wrote and said as
@@ -820,7 +825,7 @@ def replay(
             j < len(station_acts)
             and int(station_acts[j]["tick"]) <= world.clock.tick
             and int(station_acts[j].get("after_inputs") or 0) <= upto
-            and (within is None or station_acts[j].get("station") == within[1])
+            and (within is None or station_acts[j].get("station") in within[1])
         ):
             act = station_acts[j]
             if j in given:
@@ -835,11 +840,11 @@ def replay(
             # own line, as for an input (carried fault 576; the door's reader's mend, VERDICT-58)
             first = str((act.get("world_order") or {}).get("text") or "")
             released: list[int] = []
-            for name in _unseated_by(world, {"world_order": first}) if first else ():
+            for names in _unseated_by(world, {"world_order": first}) if first else ():
                 k = j + 1
                 while (
                     k < len(station_acts)
-                    and station_acts[k].get("station") == name
+                    and station_acts[k].get("station") in names
                     and (station_acts[k].get("state") or {}).get("agent.state") != "released"
                 ):
                     acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
@@ -852,7 +857,7 @@ def replay(
                 # the same officer unseated twice in one turn, and the second, refused order
                 # said of a station still held that it was the owner's)
                 while k < len(station_acts) and int(station_acts[k]["tick"]) == int(act["tick"]):
-                    if station_acts[k].get("station") == name:
+                    if station_acts[k].get("station") in names:
                         if (station_acts[k].get("state") or {}).get("agent.state") == "released":
                             released.append(k)
                         break
@@ -1027,16 +1032,55 @@ def replay(
             acts_mod.give(world, station_acts[k], driven_station, old_notes, k)
             given.add(k)
 
+    def give_at_her_seconds_end(hull: Any) -> None:
+        # the second of a hull that is not the one followed has ended
+        # (`acts.hulls_second_ended`): the acts of this tick that say they were made inside
+        # HER second, given now, where the play had them (carried fault 669). Not a station's
+        # release nor what follows it: a release inside the second is the World's own, made
+        # again by the World (`give_in_the_tick`) or given between the ticks as it was. An
+        # act that does not say so (a save of before; a door's reply), or says another
+        # hull's second, is not given here.
+        whose = acts_mod.second_of(hull)
+        over: set[tuple[str, str]] = set()
+        k = j
+        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+            act = station_acts[k]
+            who = (str(act.get("ship") or ""), str(act.get("station") or ""))
+            if (
+                k not in given
+                and who not in over
+                and int(act["tick"]) == world.clock.tick
+                and int(act.get("after_inputs") or 0) <= i
+            ):
+                if (
+                    act.get(acts_mod.IN_THE_SECOND) != whose
+                    or _of_its_release(act)
+                    or not any(kind in act for kind in ("line", "state", "note"))
+                ):
+                    # and nothing of that station's after it, out of its turn. An ORDER waits
+                    # for the two ticks' joint as it always has: the game's rules are written
+                    # for an order given there (a boat manned by a station's order has not the
+                    # second she was manned in, `Vessels.tick_crews`), and a seating, a
+                    # world's order and the rest with it
+                    over.add(who)
+                else:
+                    acts_mod.give(world, act, driven_station, old_notes, k)
+                    given.add(k)
+            k += 1
+
     def run(stop: int, going_on: bool = False) -> None:
         before = getattr(acts_mod._IN_THE_TICK, "give", None)
         look = getattr(acts_mod._IN_THE_TICK, "before", None)
+        ended = getattr(acts_mod._IN_THE_TICK, "ended", None)
         acts_mod._IN_THE_TICK.give = give_in_the_tick if station_acts else None
         acts_mod._IN_THE_TICK.before = give_before_the_look if station_acts else None
+        acts_mod._IN_THE_TICK.ended = give_at_her_seconds_end if station_acts else None
         try:
             _run(stop, going_on)
         finally:
             acts_mod._IN_THE_TICK.give = before
             acts_mod._IN_THE_TICK.before = look
+            acts_mod._IN_THE_TICK.ended = ended
 
     def _run(stop: int, going_on: bool = False) -> None:
         # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
@@ -1062,15 +1106,15 @@ def replay(
                 if unbinding and station_acts:
                     # a station stood down by its unbinding: its acts inside the input come
                     # where they came, before the binding's own line (package 42)
-                    give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
-                for name in _unseated_by(world, inputs[i]) if station_acts else ():
+                    give_acts(within=(i + 1, {str(inputs[i]["binding"]["name"])}))
+                for names in _unseated_by(world, inputs[i]) if station_acts else ():
                     # and a station stood down by an `unseat` given as an input (the owner's
                     # own, the director's at the console, one held back for a last word):
                     # what it wrote and said as it was stood down comes where it came,
                     # before the order's own line; its release is the order's to make, whose
                     # words say whom it stood down (found by carried fault 519's by-acts
                     # replay: the two lines came the other way round, and the log was another)
-                    give_acts(within=(i + 1, name), to_its_release=True)
+                    give_acts(within=(i + 1, names), to_its_release=True)
                 try:
                     _give(world, inputs[i], i)
                 except Exception:
@@ -1177,7 +1221,11 @@ def replay(
         # of the ship he was first seated in, by the station he had there, which another may hold
         by_ident = {str(r["ident"]): r for r in agent_records(data) if r.get("ident")}
         for hid, block in blocks:
-            hull = world.hulls.get(hid) if hid else world
+            # THE SAVE'S FIRST BLOCK IS THE GAME'S FIRST SHIP'S, whichever hull the drivers follow
+            # (carried fault 656): read by the World it was the hull followed, and with the
+            # captain in a boat at the save's end his ship's stations were never handed back:
+            # driven by the replay for good, and no door could take one
+            hull = world.hulls.get(hid) if hid else world.first_hull
             if hull is None:
                 continue
             records = {
@@ -1324,6 +1372,7 @@ INPUT_KINDS = frozenset(
         "seat_attended",
         "seat_door",
         "seats_unattended",
+        "first_hull_given_up",
         "seat_spent",
         "player_word",
         "binding",
@@ -1332,8 +1381,11 @@ INPUT_KINDS = frozenset(
 )
 
 
-def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
-    """The stations of the seats an input's `unseat:` names, held now; [] for any other input."""
+def _unseated_by(world: World, entry: dict[str, Any]) -> list[set[str]]:
+    """The stations of the seats an input's `unseat:` names, held now; [] for any other input. Each
+    by the names its acts are under: one who has gone to another ship under his seat has his journal
+    under his own post's and his lines under the one he has there (carried fault 667; the officer's
+    reader, VERDICT-93: by the one alone the order's line came before his standing down)."""
     text = entry.get("world_order") or entry.get("director_order") or entry.get("after_last_word")
     if not text or not str(text).lstrip().lower().startswith("unseat"):
         return []
@@ -1354,7 +1406,7 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
             # on 9c6ef321e: a model seated there by hand in that second came before the order)
             h = seats.holder_of_seat(world, key, held[key])
             if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
-                out.append(seats._where(key, held[key])[1])
+                out.append({seats._where(key, held[key])[1], h.station.name})
         return out
     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
         return []
@@ -1477,7 +1529,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import admitted_again
 
         world.inputs.append(dict(entry))
-        admitted_again(world, entry["seat_admitted"])
+        admitted_again(world, entry["seat_admitted"], follows=bool(entry.get("follows")))
         return
     if "seats_unattended" in entry:
         # the game was read from a save here, and its seats of hours had no session at their
@@ -1488,12 +1540,22 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         world.inputs.append(dict(entry))
         unattended_again(world, entry["seats_unattended"])
         return
+    if "first_hull_given_up" in entry:
+        # the game's first ship, foundered under an older build that never gave her up, was
+        # kept no longer from the load of its checkpoint (`crews`,
+        # `first_hull_kept_no_longer_at_the_load`): held until here in this replay, and from
+        # here given up by this build's rule
+        from freesail.world.crews import first_hull_given_up_again
+
+        world.inputs.append(dict(entry))
+        first_hull_given_up_again(world)
+        return
     if "seat_attended" in entry:
         # a session took the station again, and the seat's hours run on (carried fault 580)
         from freesail.world.seats import attended_again
 
         world.inputs.append(dict(entry))
-        attended_again(world, str(entry["seat_attended"]))
+        attended_again(world, str(entry["seat_attended"]), follows=bool(entry.get("follows")))
         return
     if "seat_spent" in entry:
         # a seat whose budget was spent, ended by the desk when its station had had its last
@@ -1602,6 +1664,7 @@ class _Pickler(pickle.Pickler):
                 "_seated_over",
                 "_notes_left",
                 "_in_a_second",
+                "_second_of",
             ):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
@@ -2697,6 +2760,10 @@ def _not_there_words(
     if not boat:
         return said
     ours, held = getattr(first, "stations", None), getattr(first, "agents", None) or {}
+    from freesail.world.hulls import gone as gone_from_the_sea
+
+    if gone_from_the_sea(first):
+        ours = None  # no station is offered aboard a ship gone from the sea
     free = [
         s
         for s in stations
@@ -3027,7 +3094,17 @@ def _parting_words(
             ship = _the(name) if name else "another ship"
             if hull is not None:
                 ship = _ship_name(world, str(f["ship"]), hull)
-            if hull is not None:
+            from freesail.world.hulls import gone as gone_from_the_sea
+
+            if hull is not None and gone_from_the_sea(hull):
+                # the game's first hull, kept and gone (carried fault 583): a save of a build
+                # from before it may have him aboard her after she sank
+                f["why"] = (
+                    f"you were aboard {ship} in the game as it was played, after she had gone "
+                    "down: she is gone in this one, and a ship gone takes nobody aboard. What "
+                    "you ordered there is given to the boat or the ship you are in instead"
+                )
+            elif hull is not None:
                 f["why"] = (
                     f"in the game as it was played you were with {ship}, and in the replay you "
                     "were not. You are kept where the save has you, and what you "
@@ -3611,6 +3688,13 @@ def load_report(
                     f"{COULD_NOT_BE_READ} (the log it holds has not the digest it was written with)"
                 )
             else:
+                # the game's first ship, foundered under a build that never gave her up, is kept
+                # no longer from here (`crews`): AFTER the log was held to its digest, for the
+                # giving up writes in her launch's log (the door's reader on c3f756b24: written
+                # before, the checkpoint "could not be read")
+                from freesail.world.crews import first_hull_kept_no_longer_at_the_load
+
+                first_hull_kept_no_longer_at_the_load(world)
                 stamp = stamp_of(data)
                 written_by = stamp_of(header)
                 report = LoadReport(
