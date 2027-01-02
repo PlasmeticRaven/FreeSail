@@ -19,6 +19,8 @@ docs/design/Plan-Package135-Frigate.md; `client/water.js`, `ShipGL`'s `waterPass
 from __future__ import annotations
 
 import math
+import pickletools
+from collections import Counter
 from itertools import pairwise
 from typing import Any
 
@@ -95,6 +97,115 @@ def test_her_road_is_in_no_save_and_is_served_for_her_alone(tmp_path):
     assert "wake" not in queries.snapshot(again)
     again.run(10)
     assert queries.snapshot(again)["wake"]["road"][-1][0] == 9, "from its first second on"
+
+
+def test_no_two_runs_of_a_game_differ_by_her_road(monkeypatch):
+    """It is written by the World's second and read by the snapshot alone, and its key is the ship
+    herself, by what she is and not by her name. So a game has the same logs, save and motion, and
+    the same figures and words in its checkpoint, with the call in its second as without; a
+    checkpoint's bytes are the same with the map full and empty; and a copy of a game, worked turn
+    about with it in one process, has a ship of its own and begins a road of its own, each game's
+    as it is alone."""
+    from test_boarding_checkpoint import digests
+    from test_seaway import _pose
+
+    from freesail.api import queries
+    from freesail.core import replay
+    from freesail.physics import her_wake
+
+    def game() -> Any:
+        w = _pose()
+        w.run(60)
+        w.submit("wear ship")
+        w.run(60)
+        return w
+
+    def state(w: Any) -> Any:
+        save = w.save()
+        salt = save.pop("sail_salt")  # each game's own, drawn at random as it begins
+        return digests(w), save, [vars(h.ship.dyn) for h in w.hulls.values()], held(w, salt)
+
+    def held(w: Any, salt: str) -> Any:
+        """Every figure and every word a checkpoint of it holds (its bytes lie otherwise in two
+        games alike, by what is shared in the one and not in the other)."""
+        figures, words = Counter(), set()
+        for _, arg, _ in pickletools.genops(replay.checkpoint_bytes(w)):
+            if isinstance(arg, float):
+                figures[arg] += 1
+            elif isinstance(arg, str) and salt not in arg:
+                words.add(arg)
+        return figures, words
+
+    def road(w: Any) -> Any:
+        return queries.snapshot(w).get("wake")
+
+    kept, alone = game(), game()
+    with monkeypatch.context() as m:
+        m.setattr(her_wake, "keep", lambda ship, tick: None)
+        bare = game()
+        bare.run(30)
+    full = replay.checkpoint_bytes(kept)
+    with monkeypatch.context() as m:
+        m.setattr(her_wake, "_KEPT", type(her_wake._KEPT)())
+        assert replay.checkpoint_bytes(kept) == full
+    copied = replay.trial_copy(kept)
+    assert copied.ship is not kept.ship and road(copied) is None and road(kept) is not None
+    for _ in range(30):
+        kept.run(1)
+        copied.run(1)
+    alone.run(30)
+    assert road(kept) == road(alone) and len(road(copied)["road"]) < len(road(kept)["road"])
+    assert road(bare) is None, "and the bare game kept none"
+    assert state(kept) == state(bare) == state(alone)
+    assert digests(copied) == digests(kept)
+
+
+def _three_ships() -> Any:
+    """The frigate under sail, and two more of her country near her worked by the second as she is,
+    each with a captain's seat: a second frigate of her class, and a merchant brig."""
+    from test_crews import put, world_at
+
+    w = world_at(49.5, -5.5)
+    w.submit("set plain sail")
+    bound = "bound for Falmouth"
+    put(w, "frigate", "britain", "49 31 N 5 29 W", bound, bound, name="Consort")
+    put(w, "merchant brig", "britain", "49 30.5 N 5 31 W", bound, bound, name="X")
+    w.run(300)
+    assert sorted(h.ship.name for h in w.hulls.values()) == ["Amazon", "Consort", "X"]
+    return w
+
+
+def test_a_model_aboard_another_ship_is_served_no_road_of_hers():
+    """All that is handed to the painter for a picture asked at each captain's station: aboard the
+    brig, with the frigate in sight, no road at all; aboard the other frigate her own alone; and
+    with no ship in sight is any road served."""
+    from test_painter import Canvas
+
+    from freesail.agents.pictures import SHIP, Seat
+    from freesail.ui.painter import ORBIT, Painter
+
+    def roads(v: Any, at: str = "") -> dict[str, Any]:
+        if isinstance(v, list | tuple):
+            v = dict(enumerate(v))
+        if not isinstance(v, dict):
+            return {}
+        out = {f"{at}/{k}": x for k, x in v.items() if k == "wake"}
+        for k, x in v.items():
+            out |= roads(x, f"{at}/{k}")
+        return out
+
+    w, found = _three_ships(), {}
+    for hull in w.hulls.values():
+        canvas = Canvas(5, 4)
+        seat = Seat(hull, hull.id, "captain")
+        for aim in ({}, {"deck": True}):
+            Painter(canvas, gl=True, orbit=ORBIT).paint_for(w, seat, SHIP, "", "now", "", aim)
+        assert len(canvas.asked) == 2 and all(r["snapshot"]["ships"] for r in canvas.asked)
+        found[hull.ship.name] = [roads(r) for r in canvas.asked]
+    assert found["X"] == [{}, {}]
+    (hers, _), (consorts, _) = found["Amazon"], found["Consort"]
+    assert set(hers) == set(consorts) == {"/snapshot/wake"}
+    assert hers["/snapshot/wake"]["road"] != consorts["/snapshot/wake"]["road"]
 
 
 @pytest.mark.parametrize("order", ["wear ship", "tack"])

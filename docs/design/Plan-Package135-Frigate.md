@@ -193,6 +193,13 @@ on the player's page opened just after a turn. Now:
   she was there, and her speed there. It is through the water, so it says nothing of the stream;
   and it is served for the ship the snapshot is of and for no other, whose past course is nobody's
   to know by it.
+- **It can make no two runs of a game differ:** the World's second writes it, the snapshot alone
+  reads it, and its key is the ship herself and not her name, so that a World or a ship copied, or
+  read from a checkpoint, and a second World in the same process have ships of their own and
+  begin roads of their own. A test holds the same logs, save, motion and checkpoint with the call in
+  the second as without, and a checkpoint's bytes the same with the map full and empty.
+- **Aboard another ship than the frigate a model is served no road of hers,** in its snapshot or in
+  its picture: a brig's captain near her has none at all, and a second frigate's has her own alone.
 - **The page keeps nothing** and reckons her wake from her snapshot alone, so that a page that has
   watched her for an hour, one just opened and a model's picture draw the same one. A test holds
   the model's picture to a page that has watched her, and both to her own track, at 40, 80 and 120
@@ -401,3 +408,35 @@ it stands.
 **What it does not do:** the other ships in sight have the rigging, the walls and the ports if they
 are frigates, and neither the sky's maps nor the water; the fixed view from off her has no bow wave
 and no wake; nothing is drawn of the captain's rooms; no key leans the player's head past a shroud.
+
+**One pin moved, old beside new,** for a reader to pass by name:
+
+| | |
+|---|---|
+| The test | `test_a_ship_is_said_to_be_in_the_picture_only_where_something_of_her_is`, its case "clear by the eye" (`tests/test_picture_gl.py`) |
+| Old | another frigate, 40 degrees on the bow, asked at **2.4 miles**: told "is in the picture" |
+| New | the same, asked at **2.35 miles**: told the same |
+
+The bound itself has not moved: a ship is told of where 20 pixels of her are seen (`CLEAR_PX`),
+and with fewer she is called a speck. At 2.4 miles she had 21, one over it. With her own shrouds
+drawn, and the eye moved a hand's breadth clear of ours, she has 18 there and is told of as too
+far to be made out. **The picture is not the worse for it:** she is drawn with more of what is
+hers; to 2.35 miles she has a pixel more than before (23 for 22), and at 2.5 as many. What is told
+of her is the same as before at each of the other six distances measured, 2.2 to 2.6 miles, and
+was asked again on this commit. At 2.4 the old case stood on the very bound, where a pixel or two
+decides. The whole table is in `docs/dev/TuningNotes.md`, "one picture's range moved".
+
+**Known, and left** (the view's reader and the saves' reader, 2 January):
+
+- A model's picture from her deck, drawn by software on the reader's machine: 1.64 and 1.59 s at
+  the median of five bearings against the trunk's 1.44 and 1.55, and looking to larboard 3.0 to
+  3.4 s against 1.7 to 1.9 (about 1.9 without the sky's light). No limit is set for this picture.
+- A strange frigate's whole rigging goes at once at 1,500 m, which is plain through the
+  twenty-times glass.
+- Going astern, her wave is still laid by her stem.
+- A save made here, whose ship was the player's own file, opens by no road on a build before this
+  one if that file is gone.
+
+**Closed by the road being the game's:** a gap of more than sixty seconds of the game's clock
+between two snapshots began the page's road anew, straight. The page has none of its own now, and
+after any gap draws the one it is served.

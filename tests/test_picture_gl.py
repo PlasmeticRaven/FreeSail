@@ -414,9 +414,11 @@ WATCHED_JS = """() => {
       graphs: {}, wall: () => 0});
     const sk = window.Inside.opened(drawing, P.buildSkeleton(drawing, req.snapshot));
     const draw = (s, t) => page.compose(s, sk, t, {live: true});
+    last = null;
     for (const s of req.watched) for (const late of [0.6, 0.1]) draw(s, s.tick - late);
     draw(req.snapshot, req.snapshot.tick);
     const watched = last;
+    last = null;
     const got = await paint(req);
     got.record.gl.water = {watched, drawn: last};
     return got;
@@ -481,6 +483,26 @@ def test_in_a_models_picture_her_wake_is_the_way_she_has_come():
         p.close()
     # ahead and to starboard of her middle, its far end: never astern of her and no more
     assert all(y > 150 for _x, y in bent) and bent[0][0] < -100 < bent[2][0], bent
+
+
+def test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture():
+    """The captain of a brig near her asks a picture of his own ship, the frigate in it or not:
+    nothing is drawn of a wake, his ship's or hers; the frigate's own captain has hers."""
+    from test_her_wake import _three_ships
+
+    w = _three_ships()
+    p = Painter(canvas=_Watched(), gl=True, wait_s=240.0, orbit=ORBIT)
+    drawn = {}
+    try:
+        for hull in w.hulls.values():
+            pic = p.paint_for(w, Seat(hull, hull.id, "captain"), SHIP, "90", "now")
+            assert not isinstance(pic, str), (pic, p.last_fault)
+            gl = _drawn_or_skip(p.record(pic.id) or {})
+            assert gl["ships"] == 2, gl
+            drawn[hull.ship.name] = gl["water"]["drawn"]
+    finally:
+        p.close()
+    assert drawn["X"] is None and drawn["Amazon"]["road"] != drawn["Consort"]["road"]
 
 
 def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):
