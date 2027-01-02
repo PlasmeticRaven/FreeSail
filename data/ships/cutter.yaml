@@ -977,6 +977,7 @@ armament:
           round: 240
           grape: 36
           chain: 24
+      sweeps: 8
     # The revenue and hired cutters' fit: six long 3-pounders and eight swivels.
     long guns:
       source: 'The kit''s manual (Sherbourne as built, 1763: six 3-pounders and eight swivels); Falconer
@@ -1151,6 +1152,7 @@ armament:
           chain: 24
         0.5:
           round: 320
+      sweeps: 8
 # The hold (package 35, spec M5 §23): room for 42 tons of cargo beyond her own stores, 0.5 of the 85 tons burthen (a revenue cutter's hold less her own stores: judgement; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 42
@@ -1187,3 +1189,10 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-punt-12.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Four sweep ports a side on her own sheet (ZAZ6381, measured); the cutter Entreprenante 'manned her starboard sweeps' (James 1837 vol. V).
+sweeps:
+  number: 8
+  men_each: 2
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

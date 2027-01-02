@@ -1099,6 +1099,7 @@ _GUNS = frozenset({"fire", "fire as they bear", "fire on the roll", "fire by div
 _SILENCES = {
     "cease firing": _GUNS,
     "hold your fire": _GUNS,
+    "disengage": _GUNS | {"engage"},
     "marines hold your fire": frozenset({"marines fire by volley", "marines fire at will"}),
     "small arms hold your fire": frozenset({"small arms fire at will"}),
 }
