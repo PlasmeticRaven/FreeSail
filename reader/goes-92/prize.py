@@ -67,5 +67,13 @@ if a["launch"] == "after":
 w.run(65); show("past the look"); roads("past the look"); order(f"seat: {ONE} as officer for 5 samples")
 if a["end"] == "unseat": order("unseat: officer")
 if a["end"] == "drop": ours.release("the door closed"); order("seat again: officer"); w.run(61); order("seat again: officer"); ours2 = door("officer"); show("a door at his old post")
+if a["end"] == "leaves":  # he leaves the prize again: by his own orders, aboard us
+    from tests.test_replies_placed import call as C_
+    for _ in range(2400):
+        w.tick()
+        if him.open_sample is not None and not him.agent.released:
+            t = w.clock.tick; ours.reply(Reply(calls=((C_("submit_order", text="send the boat to the Sherbourne with the captain"),) if not him.visiting or him.world is ren else ()) + (C_("stand_by", until="a notable event"),)))
+        if him.world is w.first_hull: break
+    show("he has left the prize?"); roads("left"); order("seat again: officer")
 for _ in range(int(a["after"])): w.tick(); tend()
 show("after"); print("    the director's log:", [(e.tick, e.text) for e in D.log_of(w).entries if e.kind == "director.seat"]); print("    ashore of it, the officer's post:", [k for k in (w.first_hull.agents or {})]); print("    ONE's words:", him.agent.released_reason); roads("end")
