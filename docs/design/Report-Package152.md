@@ -848,6 +848,18 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **Tests:** `tests/test_taken_captains_seat.py`.
 
+## The director's seat orders with the captain away (carried fault 684)
+
+**What was so** (the officer's reader, VERDICT-93). The orders were read from the hull the captain was in. In his launch, `seat: ... as officer` was given, for *the officer of the watch of the Amazon's launch*, who is nobody; `as captain` was given for the launch; and his ship named by her name was *No ship named 'the ship' is on the sea*. Aboard another ship every seat was refused, *The owner has granted the director no seats*, which was untrue: the grant was read from that ship.
+
+**What is so now** (`world/seats.py`, `_resolve`; `world/orders.py`, `director_grant`). The grant is the game's. A station with no ship named is that of the captain's own ship, wherever he is. What the director is told is what it is told with him aboard, in the same words. Where his ship has nobody of the words, the hull he is in is asked, so that the coxswain of his launch may be seated as before.
+
+**An older game** is replayed as it was played. An order done in play is read as its answer in play names the station, and an `unseat:` refused in play is refused in the play's words, as `seat:` was already.
+
+**A test that said otherwise, old beside new:** `test_a_seat_ordered_from_the_launch_whose_door_comes_when_he_is_back` had the seat's hull the launch as it was ordered; it is the ship now. What the test protects, a seat left at a boat since hoisted in, is kept by setting the launch by hand, as an older game has it.
+
+**Tests:** `tests/test_seat_orders_while_he_is_away.py`.
+
 ## Two models in one ship, replayed by the transcript (carried fault 672)
 
 **What was so** (the door's reader, beside VERDICT-90). Two models were aboard the ship that was taken. By the transcript her log had lines of the same second in another order, none of them lost: 36 of 208 in the play made for this. The taken captain's seat is kept last in her list of stations. The save lists them so, and the replay seated them in the list's order from the beginning, so the officer was sampled before the captain. **Our own ship had it too:** an officer of ours who goes into the prize is last of ours in the save, and a lookout seated after him was sampled first.

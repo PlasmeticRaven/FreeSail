@@ -187,7 +187,38 @@ def _station_word(words: str) -> bool:
     return key in STATION_FACTORIES or key in STATION_ALIASES.values() or key.endswith(" officer")
 
 
-def _resolve(world: Any, who: str) -> dict[str, Any]:
+def _resolve(world: Any, who: str, played: str = "") -> dict[str, Any]:
+    """The target of a seat's words (`_resolve_aboard`), a station with no ship named being the
+    player's own ship's WHICHEVER HULL HER CAPTAIN IS IN (carried fault 684): with him in his
+    launch an officer of the watch of the launch was seated, where there is none, and aboard
+    another ship her stations were meant. Where his ship has nobody of the words, the hull he is
+    in is asked: the coxswain of his launch. `played`, the words a replay has of an order done
+    before this was so: whom it was for is then as the play read it."""
+    from freesail.world.hulls import world_of
+
+    root = world_of(world)
+    ship = getattr(root, "players", None) if root is world else None
+    here = getattr(world, "own", None)
+    if ship is None or here is None or ship is here:
+        return _resolve_aboard(world, who)
+    hers, why, his = None, None, None
+    try:
+        hers = _resolve_aboard(ship, who) | {"hull": ship}
+    except Exception as e:  # noqa: BLE001  (his ship's refusal stands where he finds none)
+        why = e
+    if hers is None or (played and hers["what"] not in played):
+        try:
+            his = _resolve_aboard(world, who)
+        except Exception:  # noqa: BLE001
+            his = None
+        if his is not None and (hers is None or his["what"] in played):
+            return his
+    if hers is None:
+        raise why if why is not None else _error(f"Nobody answers to {who!r}.")
+    return hers
+
+
+def _resolve_aboard(world: Any, who: str) -> dict[str, Any]:
     """The target of the words after `as` (and of `unseat:`): {"ship": "" for the player's
     own or a vessel's id, "vessel": the vessel or None, "station": the station's name, the
     "person" for a voice, "what": its words}. Raises in words."""
@@ -374,7 +405,7 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     made = int(getattr(world, "director_seats_made", 0) or 0)
     if made >= in_voyage:
         raise _error(f"The director's seats in this voyage are spent ({in_voyage}).")
-    target = _target(world, m.group("who"))
+    target = _target(world, m.group("who"), _played_words(world, m.string) if played else "")
     key = seat_key(target)
     _on_hers_or_refuse(grant, target)
     if key in seats:
@@ -384,16 +415,17 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
     _free_or_refuse(world, target)
     if played != "done":
         _may_be_put_there_or_refuse(world, target, model)
+    hull = target.get("hull") or world
     if target.get("person"):
-        _bind_voice(world, target)
+        _bind_voice(hull, target)
     seat: dict[str, Any] = {"model": model, "budget": int(n), "unit": unit}
     seat["tick"] = world.clock.tick
     if key != target.get("ship"):  # wider than package 43's form: say where
         seat.update({"station": target["station"], "ship": target["ship"]})
-        if not target["ship"] and _hull_id(world):
+        if not target["ship"] and _hull_id(hull):
             # the hull she is, so that the seat is hers whichever hull the player is in
             # afterwards (carried fault 651; `hull_of_seat`)
-            seat["hull"] = _hull_id(world)
+            seat["hull"] = _hull_id(hull)
         seat["what"] = target["what"]
         if target.get("person"):
             seat["person"] = target["person"]
@@ -489,7 +521,7 @@ def _free_or_refuse(world: Any, target: dict[str, Any]) -> None:
         raise _error(
             f"{target['what'][0].upper()}{target['what'][1:]} is held by {held}; the director "
             f"seats nobody at a station the player or a model holds (the stations held now: "
-            f"{held_words(world)})."
+            f"{held_words(target.get('hull') or world)})."
         )
 
 
@@ -523,6 +555,13 @@ def _played(world: Any, order: str) -> str | None:
     if result == "refused" and words.startswith(_REFUSED):
         raise _error(words.removeprefix(_REFUSED))
     return result
+
+
+def _played_words(world: Any, order: str) -> str:
+    """In a replay, the words this order was answered in in play; "" in play."""
+    at = (int(world.clock.tick), " ".join(str(order).split()))
+    told = (getattr(world, "replayed_in_turn", None) or {}).get(at) or ()
+    return " ".join(words for _result, words in told)
 
 
 def _fresh_number(world: Any) -> int:
@@ -716,7 +755,7 @@ def again(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         if played != "done":
             _may_be_put_there_or_refuse(world, target, model)
         if target.get("person"):
-            _bind_voice(world, target)
+            _bind_voice(target.get("hull") or world, target)
         drop = ("used", "ended", "within", "leavings")
         seat = {k: v for k, v in seat.items() if k not in drop}
         # counted on from where it stood when its session dropped: whatever the station's
@@ -821,13 +860,13 @@ def _consent_record(world: Any, model: str) -> Any:
     return consent.check(model, records_dir)
 
 
-def _target(world: Any, who: str) -> dict[str, Any]:
+def _target(world: Any, who: str, played: str = "") -> dict[str, Any]:
     """The target, its other ship's World made where it is another ship's (as a door's
     `--ship` makes it), refused in words for a ship with no captain of her own or a station
     she has not got."""
     from freesail.agents.agent import CAPTAIN
 
-    target = _resolve(world, who)
+    target = _resolve(world, who, played)
     vessel = target.get("vessel")
     if vessel is not None:
         from freesail.world.crews import station_world
@@ -839,7 +878,7 @@ def _target(world: Any, who: str) -> dict[str, Any]:
         if target["station"] != CAPTAIN:
             _aboard_or_refuse(crew, target)
     elif not target.get("person"):
-        _aboard_or_refuse(world, target)
+        _aboard_or_refuse(target.get("hull") or world, target)
     return target
 
 
@@ -866,7 +905,7 @@ def _held(world: Any, target: dict[str, Any]) -> str:
         crew = getattr(vessel, "crew", None)
         h = _there((getattr(crew, "agents", None) or {}).get(target["station"]) if crew else None)
         return f"{h.model_name or 'a model'}" if h is not None and not h.agent.released else ""
-    for station, _person, who in held_stations(world):
+    for station, _person, who in held_stations(target.get("hull") or world):
         if station == target["station"]:
             return who
     return ""
@@ -961,6 +1000,7 @@ def give_up(world: Any, body: str) -> tuple[str, dict[str, Any]]:
         raise _error(SEAT_FORM)
     who = m.group("who").strip().strip('"')
     note = " ".join(str(m.group("note") or "").split()) or "the director's word"
+    _played(world, " ".join(str(body).split()))  # (refused in play: refused in the play's words)
     seats = _seats(world)
     vessel = world.vessels.find(who) if getattr(world, "vessels", None) else None
     if vessel is not None:
