@@ -809,7 +809,9 @@ def director_grant(world: Any) -> dict[str, Any]:
     own ship, `seats_on_the_players_ship`, true unless he says otherwise), the scenario's
     `director:` block: {models: [names], seats: n, seats_in_voyage: m}; empty where the
     owner gave none."""
-    sc = getattr(world, "scenario", None)
+    # (kept on the game's first hull, whichever is followed: read of a ship the captain visits,
+    # every seat was refused for want of a grant the owner had given; carried fault 684)
+    sc = getattr(getattr(world_of(world), "first_hull", None) or world, "scenario", None)
     grant = getattr(sc, "director", None) or {}
     return dict(grant) if isinstance(grant, dict) else {}
 
@@ -870,7 +872,7 @@ def _touch_seat(world: Any, key: str, who: str) -> None:
         aboard = bool(target.get("aboard", True))
         _touch(world, key, hull=world if aboard else None, persons=() if aboard else [person])
     else:
-        _touch(world, key, hull=world)
+        _touch(world, key, hull=target.get("hull") or world)
 
 
 def _unseat(world: Any, body: str) -> tuple[str, dict[str, Any]]:
