@@ -22546,3 +22546,9 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **STAGE 30 (664 and `disengage` above the sweeps): FOUR OF SIX GREEN, each read by me from its junit file and its log: shard 1 `2981 passed, 3 xfailed`; shard 2 `3152 passed`; shard 3 `3829 passed`; shard 4 `3465 passed, 5 xfailed`. Shards 0 and 5 are out.**
 - Package 154's bundle's successor is built and not named: it waits for player B's verdict; 681 is built above it.
 - Next free fault: 687. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1107 (2 January 2027, 07:48 UTC): 684 NAMED (01ef92183) AND WITH BOTH READERS; IT MEETS PACKAGE 148's 660
+
+- **Package 152 named 684 at 07:42 UTC: 01ef9218375da94e2dbdc5e9e0fe099a70302bb2, two commits above its tip. Verified (five files; joins the trunk, stage 30's tree and 669's hash with no conflict by git). To the officer's reader (its words and scenes, and one test of package 148's changed, by name) and the door's reader (where a door is now seated, and older saves).** It found the fault to be more than words: a seat ordered from the launch was given for a station that nobody holds.
+- **It meets package 148's 660 by meaning and by git (`world/seats.py`): a `seat:` from the launch with no ship named is now a seat aboard his own ship, so the two-hull scene that 660's second key was built for may be gone. Package 148 is asked to read it and say what is left of 660 before it builds further; it joins second, when package 152's line is on the trunk.**
+- Next free fault: 687. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
