@@ -39,9 +39,9 @@ The question of sight (`unseen_by`) is asked only after `struck` and after the d
 
 - **(a) `World.air_of`: it cannot be stale by a changed place.** READ: `Position` is a frozen dataclass,
   nothing in `freesail/` sets round that, and every move makes a new one. The clock goes on before anything
-  else in a second, so what was kept from outside is never met inside the next. TRIED: 127,554 answers in
+  else in a second, so what was kept from outside is never met inside the next. TRIED: 64,438 answers in
   seven hours of two scenarios, asked from inside the seconds and from outside between them, each held
-  beside one worked afresh: none differed, 82,976 of them from what was kept. Again through three hours
+  beside one worked afresh: none differed, 41,788 of them from what was kept. Again through three hours
   with lows ordered in, 1,982 answers: none. A question from outside is worked and then put in the table,
   but the next one from outside clears it first, so nothing is answered from it: as it says, in effect.
 - **(b) What is served.** But for the musts: no `ships` entry, no bearing, no distance by a hail or the
