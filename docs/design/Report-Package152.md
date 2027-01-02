@@ -846,6 +846,14 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **Tests:** `tests/test_taken_captains_seat.py`.
 
+## Two models in one ship, replayed by the transcript (carried fault 672)
+
+**What was so** (the door's reader, beside VERDICT-90). Two models were aboard the ship that was taken. By the transcript her log had lines of the same second in another order, none of them lost: 36 of 208 in the play made for this. The taken captain's seat is kept last in her list of stations. The save lists them so, and the replay seated them in the list's order from the beginning, so the officer was sampled before the captain. **Our own ship had it too:** an officer of ours who goes into the prize is last of ours in the save, and a lookout seated after him was sampled first.
+
+**What is so now** (`agents/harness.py`, `restore`). A save's stations are seated in the order they were seated in play, which the save has always held. The list in the save is as it was, so a save made before this is mended as it is opened.
+
+**Tests:** `tests/test_taken_captains_seat.py`.
+
 ## The player's own station, asked for at a door (carried fault 414)
 
 **What was so.** With the player seated as officer of the watch, a model that asked for that station through any door was given it and its brief, and both had it. A session the harbour starts was meant to be refused there, *This station is held by the player.*, and was not: the player's ship was compared with another object of hers, which is never the same.

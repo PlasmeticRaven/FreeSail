@@ -552,3 +552,34 @@ def test_a_far_captains_seat_spent_by_the_sample_of_the_looks_own_second(tmp_pat
     assert renard.agents["captain"].agent.released and not world.director_seats
     assert log_of(world).entries[-1].tick == 1080
     _every_road_is_the_play(world, renard, tmp_path)
+
+
+@pytest.mark.parametrize("ship", ["hers", "ours"])
+def test_fault_672_two_models_in_a_ship_are_replayed_in_the_order_they_were_seated(
+    tmp_path, monkeypatch, ship
+):
+    """The door's reader, beside VERDICT-90. The taken captain's seat is kept last in her list,
+    and our officer's leaves ours for the prize: the save had the other model of the ship before
+    it, and by the transcript the two were sampled the other way about from the first minute."""
+    sits, others = scenes.seat, []
+
+    def sat(hull: Any, station: Any, name: str) -> Any:
+        h = sits(hull, station, name)
+        if (station.name == "captain") is (ship == "hers"):
+            second = officer if ship == "hers" else scenes.lookout
+            others.append(sits(hull, second(EVERY, world=hull), f"the second model of {ship}"))
+        return h
+
+    stand_by, answers = Fake([call("stand_by", until="a notable event")], loop=True), answer
+
+    def both(stations: Any) -> None:
+        answers([*stations, *((h, stand_by) for h in others)])
+
+    monkeypatch.setattr(scenes, "seat", sat)
+    monkeypatch.setattr(scenes, "answer", both)
+    world, renard, _ = strike_scene(1935)
+    assert renard.agents["captain"].visiting and len(others) == 1
+    for road in ROADS:
+        loaded = opened(world, tmp_path, road)
+        assert lines(loaded) == lines(world), road
+        assert lines(loaded.hulls[renard.id]) == lines(renard), road
