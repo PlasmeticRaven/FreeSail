@@ -552,9 +552,9 @@ def test_in_a_models_picture_her_wake_is_the_way_she_has_come():
     assert all(y > 150 for _x, y in bent) and bent[0][0] < -100 < bent[2][0], bent
 
 
-def test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture():
-    """The captain of a brig near her asks a picture of his own ship, the frigate in it or not:
-    nothing is drawn of a wake, his ship's or hers; the frigate's own captain has hers."""
+def test_a_model_aboard_each_ship_has_her_own_wake_in_its_picture():
+    """Each of three captains asks a picture of their own ship, the others in sight of her: the wake
+    drawn is her own, and no other's."""
     from test_her_wake import _three_ships
 
     w = _three_ships()
@@ -569,7 +569,8 @@ def test_a_model_aboard_another_ship_has_no_wake_of_hers_in_its_picture():
             drawn[hull.ship.name] = gl["water"]["drawn"]
     finally:
         p.close()
-    assert drawn["X"] is None and drawn["Amazon"]["road"] != drawn["Consort"]["road"]
+    roads = [drawn[name]["road"] for name in ("X", "Amazon", "Consort")]
+    assert roads[0] != roads[1] != roads[2] != roads[0]
 
 
 def test_a_models_picture_draws_her_with_her_roll_upon_her_heel(painter):

@@ -3,8 +3,11 @@
  * there would be none, which blocks some of the nice open lower decks/overhangs"). Pure geometry, in
  * her own metres (x ahead, y to starboard, z up from her water).
  *
- * `opened(graph, skeleton)` (the skeleton rigged already, if it is to be: `Rigging.rigged`) gives a ship whose file says what walls she has across her (the hull's
- * `bulkheads_m`) her skeleton with the made-up walls at her decks' ends left out (the figures
+ * `opened(graph, skeleton)` (the skeleton rigged already, if it is to be: `Rigging.rigged`) gives any
+ * ship with a hull drawn from her lines two words: `lit`, the sky's own light falls in her shadows, and
+ * `stirs`, the water is moved by her (`client/water.js`; `freesail/physics/her_wake.py` has the same
+ * rule). An open boat has neither. And it gives a ship whose file says what walls she has across her
+ * (the hull's `bulkheads_m`) her skeleton with the made-up walls at her decks' ends left out (the figures
  * `closes`, kept in their places and not drawn), and with `inside`, what is there in life:
  * {key, faces}, each face {pts, n, cls}:
  * - over each deck that runs on under a higher one, that one's underside (`deckhead`) from side to
@@ -18,7 +21,7 @@
  * are holes too. `cleared`: she is cleared for action, and her walls are down. Every space of hers that
  * can be stood in is in `spaces` (`client/below.js`); what is under her forecastle, where her file says
  * what stands there, is that space's own to draw, and is left out of `inside`.
- * Any other ship's skeleton as it was. The plain view keeps the made-up walls: its painter's order has
+ * Any other ship's figures as they were. The plain view keeps the made-up walls: its painter's order has
  * no place for what is within her, and its eye, level with the sea, sees little of it.
  */
 (function (root, factory) {
@@ -229,7 +232,9 @@
 
   function opened(graph, sk, cleared) {
     var hull = graph.hull;
-    if (!hull.bulkheads_m || !hull.profile || !hull.profile.decks_m) return sk;
+    if (!hull.profile || hull.open) return sk;
+    sk = Object.assign({}, sk, { lit: true, stirs: true });
+    if (!hull.bulkheads_m || !hull.profile.decks_m) return sk;
     var masts = mastsOf(sk), key = JSON.stringify([hull.bulkheads_m, masts.map(function (m) { return [Math.round(m.x(0) * 100), Math.round(m.high * 100)]; })]);
     var inside = KEPT && KEPT.get(hull);
     if (!inside || inside.key !== key) {
