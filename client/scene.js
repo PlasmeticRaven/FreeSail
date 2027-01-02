@@ -400,10 +400,25 @@
       var theirs = [].concat.apply([], others.map(function (o) { return o.rounds; }));
       if (S.flash && theirs.length) flashes = flashes.concat(othersFlashes(others, t, heel));
       if (S.smoke && theirs.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(othersRounds(others, heel)), t: t, drift: airDrift(snap) };
+      // her oars or her sweeps and each other's as the clock has them, each in the water about her
+      // (client/oars.js)
+      skeleton.oars = P.oarsDrawn(env.ship(), snap, t, { heel: heel, lift: sea && opts.heaving ? sea.heave : 0, height: waterOver(opts.heaving && sea, null) });
+      others.forEach(function (o) {
+        o.skeleton.oars = P.oarsDrawn(o.graph, o.served.snap, t, { heel: o.heel || 0, lift: o.at[2] || 0, height: waterOver(opts.heaving && sea, o) }, (root.ShipGL.seedOf(o.key) % 100) / 100);
+      });
       var night = nightIn(snap, skeleton, t, !!opts.live, others, heel);
       if (night.flashes.length) flashes = flashes.concat(night.flashes);
       if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
       return { rounds: rounds, theirs: theirs, flashes: flashes, smoke: smoke, others: others, night: night, seaway: sw, sea: sea, heel: heel, water: waterIn(snap, skeleton, t, sea) };
+    }
+
+    /** The height of the seaway `sea` (`ShipGL.seawayAt`'s) at a point about her, or about a ship in sight
+     *  `o`, as that ship lies; null with none drawn. */
+    function waterOver(sea, o) {
+      var w = sea && sea.waves, c = Math.cos((o && o.heading) || 0), s = Math.sin((o && o.heading) || 0);
+      return !w ? null : function (x, y) {
+        return root.ShipGL.heightOf(w, x * c - y * s + (o ? o.at[0] : 0), x * s + y * c + (o ? o.at[1] : 0));
+      };
     }
 
     // where she meets the water (package 135, the frigate's trial, step 3; client/water.js), all of
