@@ -7,8 +7,8 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 119 | 91 | 49 | 36 | 137 |  | 432 |
-| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 75 | 2 | 2 | 2 | 5 | 100 | 186 |
+| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
+| MENDED | 76 | 2 | 2 | 2 | 5 | 100 | 187 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -725,7 +725,7 @@
 | 686 | the guns and the small arms fire on a mark that fog or night hides, by her true place and range (the owner: not firing when a target is not in sight; aim at her last known position booked) | IN HAND | package 154 (its own hash above 681's) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record; the owner's word the same day) |
 | 687 | a model seated at a station of a boat's own is left there when she is hoisted in: held, neither released nor told (waits on the owner's word for what it is told) | OPEN | package 148 (with what is left of 660) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 688 | a rules' captain lays his plan once and not again when he makes the land wide of it: off Corunna his line crosses the land and he steers it till she strikes | OPEN | package 134 (after its second bundle, with 685) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | IN HAND | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | MENDED: cfc7b9a0, merged (the twenty-fourth merge, 193244ae) | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 690 | a ship under the sea strikes her bell for as long as her boat is away (her own work goes on while she is foundered and kept) | OPEN | package 151 (after the landings) | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 691 | a director's seat ordered with the captain in the launch is replayed with another entry than was played (684's hash; state, seats and checkpoint right) | OPEN | package 152 (a small hash above its line) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 692 | a ship is given up while the player's person is in her boat on the way ashore, if the player is looking at another ship; he is never landed | OPEN | package 151 (next, before the landings) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
