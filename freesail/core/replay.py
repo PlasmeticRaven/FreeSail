@@ -971,13 +971,30 @@ def replay(
                     m.ship,
                 )
 
-    def give_in_the_tick(hull: Any, name: str) -> None:
+    def _last_state_before(hid: str, name: str, why: str) -> int:
+        # one past the station's last state of this tick before its release for `why`; 0 for none
+        last = 0
+        for k in range(j, len(station_acts)):
+            act = station_acts[k]
+            if int(act["tick"]) > world.clock.tick or int(act.get("after_inputs") or 0) > i:
+                break
+            state = act.get("state") or {}
+            if act.get("station") != name or str(act.get("ship") or "") != hid or not state:
+                continue
+            if state.get("agent.state") == "released":
+                return last if str(state.get("agent.released_reason") or "").endswith(why) else 0
+            last = k + 1
+        return 0
+
+    def give_in_the_tick(hull: Any, name: str, why: str = "") -> None:
         # a station the World stands down inside its own tick (`acts.stood_down_in_the_tick`):
         # its acts of this tick, to its release, given now and kept in their own place in
-        # the record
+        # the record; and `why`, where it is to be stood down for that now, its acts to the last
+        # state before it only (`acts.sampled_before_the_look`)
         hid = acts_mod.hull_id_of(hull)
+        last = len(station_acts) if not why else _last_state_before(hid, name, why)
         k = j
-        while k < len(station_acts) and int(station_acts[k]["tick"]) <= world.clock.tick:
+        while k < last and int(station_acts[k]["tick"]) <= world.clock.tick:
             act = station_acts[k]
             if (
                 k not in given
@@ -1315,7 +1332,8 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
             # on 9c6ef321e: a model seated there by hand in that second came before the order)
             h = seats.holder_of_seat(world, key, held[key])
             if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
-                out.append(seats._where(key, held[key])[1])
+                # (the station he has now, where he has gone to another ship under his seat)
+                out.append(h.station.name if h.visiting else seats._where(key, held[key])[1])
         return out
     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
         return []
@@ -1438,7 +1456,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import admitted_again
 
         world.inputs.append(dict(entry))
-        admitted_again(world, entry["seat_admitted"])
+        admitted_again(world, entry["seat_admitted"], follows=bool(entry.get("follows")))
         return
     if "seats_unattended" in entry:
         # the game was read from a save here, and its seats of hours had no session at their
@@ -1454,7 +1472,7 @@ def _give(world: World, entry: dict[str, Any], at: int = 0) -> None:
         from freesail.world.seats import attended_again
 
         world.inputs.append(dict(entry))
-        attended_again(world, str(entry["seat_attended"]))
+        attended_again(world, str(entry["seat_attended"]), follows=bool(entry.get("follows")))
         return
     if "seat_spent" in entry:
         # a seat whose budget was spent, ended by the desk when its station had had its last

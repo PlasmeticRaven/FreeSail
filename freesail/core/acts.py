@@ -136,6 +136,18 @@ def stood_down_in_the_tick(hull: Any, station: str) -> None:
         give(hull, station)
 
 
+def sampled_before_the_look(hull: Any, station: str, why: str) -> None:
+    """The minute's look is about to judge a seat's spending (`world.seats.enforce`). A station on
+    another ship than the player's is sampled earlier in the same tick, and a replay by the acts
+    has that sample after the tick: the look found one too few, and its stand-down was given with
+    no spending of the seat's (found with carried fault 667; so for any other ship's captain under
+    a seat of samples). Where the record has the station stood down here for `why`, what it did
+    before that in this tick is given now. In play nothing is done."""
+    give = getattr(_IN_THE_TICK, "give", None)
+    if give is not None:
+        give(hull, station, why)
+
+
 def hull_id_of(world: Any) -> str:
     """The hull a station acts on, by id: "" for the followed hull (the player's ship), so
     that every entry of hers reads as it did; another hull's id for a station on her
