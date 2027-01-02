@@ -21721,32 +21721,31 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # reports and the gathering by words one): below from the start, every sail the lookout
     # hails by day is sent down, a minute's sails alike as the lookout says them. Three hours,
     # where it was two and a half (9000 s): with carried faults 569 and 567 Mr Bowen is on his
-    # passage ten minutes later, and meets the sails that much later: eleven minutes of hails in
-    # the 9000 then, and now four, and ten in the three hours
+    # passage ten minutes later, and meets the sails that much later
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
     w.run(10800)
-    hailed: dict[int, int] = {}
-    # two hours and a half until carried fault 618's mend, whose tacks out of the bay bring her to
-    # the sails in the offing some forty minutes after: till she has hailed eight of them
-    while len(hailed) < 8 and w.clock.tick < 5 * 3600:
-        w.run(600)
-        hailed = {}
-        for e in w.log:
-            if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
-                hailed[e.tick] = hailed.get(e.tick, 0) + 1
     # and two alike raised in the one minute, whatever the day brought: two brigs close together
-    # ahead of her, whom the lookout says as he sees them, "two sail sighted"
+    # ahead of her, whom the lookout says as he sees them, "two sail sighted"; and five more, each
+    # by herself, a minute or two between them. (The eight minutes asked below were the day's own
+    # till package 154 was joined with carried faults 567 to 618: the land hides sails now, her
+    # passage is at other minutes, and the three hours bring four, where the trunk's brought ten.)
     from freesail.world.geo import destination
     from tests.test_brains import put
 
     ahead = math.degrees(float(w.ship.dyn.heading))
-    for i in range(2):
-        off = destination(w.position, ahead + 0.5 * i, 4.0 * units.NAUTICAL_MILE)
+    for off_deg, name in [
+        (0.0, "Pair 0"),
+        (0.5, "Pair 1"),
+        *((8.0 * i, f"Lone {i}") for i in range(1, 6)),
+    ]:
+        off = destination(w.position, ahead + off_deg, 4.0 * units.NAUTICAL_MILE)
         at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
-        put(w, "merchant brig", "britain", at, "bound for Falmouth", name=f"Pair {i}")
+        put(w, "merchant brig", "britain", at, "bound for Falmouth", name=name)
+        if name != "Pair 0":
+            w.run(120)
     w.run(3 * reports.MESSENGER_S)  # and the last of them sent down
-    hailed = {}
+    hailed: dict[int, int] = {}
     for e in w.log:
         if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
             hailed[e.tick] = hailed.get(e.tick, 0) + 1
