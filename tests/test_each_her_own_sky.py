@@ -178,7 +178,7 @@ def test_a_hidden_ship_is_not_found_by_her_name(west_of_the_lizard):
     brig = _put(w, "Nancy", EAST)
     for order in ("hail the Nancy", "send the boat to the Nancy"):
         said = w.submit(order).text
-        assert "Nothing in sight answers to" in said, said
+        assert "answers to" in said, said
         assert "cable" not in said and "mile" not in said
     # seen, and gone behind: as she was last had
     for at in (OPEN, EAST):
@@ -277,3 +277,11 @@ def test_guns_are_not_seen_run_out_on_a_deck_behind_the_land(west_of_the_lizard,
     monkeypatch.setattr(Lookout, "has_of", lambda *a: TOPSAILS)
     w.run(60)
     assert w.lookout.sail_of(brig.id) is not None and fid not in w.lookout._ready_said
+
+
+def test_a_position_is_never_changed_in_place():
+    """`World.air_of` keeps a ship's sky by her position itself."""
+    from dataclasses import FrozenInstanceError
+
+    with pytest.raises(FrozenInstanceError):
+        Position(*WEST).lat_deg = 50.0

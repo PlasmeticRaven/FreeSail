@@ -121,7 +121,7 @@ def tick_action(world: Any) -> None:
     small_arms.tick(world, ship, target, firer, tick, rng)
     boarding.tick(world)
     if minute:
-        line = battery.minute_line(tick)
+        line = battery.minute_line(tick, seen=target is None or _has(world, target.id))
         if line is not None:
             text, data = line
             # the flow of the game through the log (the model officer's fourth point: a
@@ -177,7 +177,7 @@ def target_of(world: Any, target_id: str) -> Target | None:
         heel = 0.0
     pos = vessel.position
     heading = math.radians(float(vessel.heading_deg))
-    words = _words_for(world, target_id, vessel.name)
+    words = _words_for(world, target_id, _unnamed(world, vessel.name, target_id))
     nation = _nation_made_out(world, target_id)
     if pos is None:
         return None
@@ -203,6 +203,24 @@ def target_of(world: Any, target_id: str) -> Target | None:
         body=body,
         world=tw,
     )
+
+
+def _has(world: Any, target_id: str) -> bool:
+    """Whether this deck has a ship in sight; true of a mark for practice, and for a deck with no
+    lookout."""
+    look, v = getattr(world, "lookout", None), R.ship_of(world, target_id)
+    return look is None or v is None or look.has_of(world, v) not in UNSEEN
+
+
+def _unnamed(world: Any, name: str, target_id: str = "") -> str:
+    """What a ship is called that the lookout has no words for: the guns' mark as she was when they
+    were laid on her, any other a sail; her own name, which nobody here has heard, only for a deck
+    with no lookout."""
+    if getattr(world, "lookout", None) is None:
+        return name
+    battery = battery_of(world.ship)
+    mark = battery is not None and target_id and battery.target == target_id
+    return (battery.target_words if mark else "") or "the sail"
 
 
 def _words_for(world: Any, target_id: str, fallback: str) -> str:
@@ -261,7 +279,10 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
     if target.world is not None:
         keeper = HITS.damage_of(target.world.ship)
         if keeper is not None:
-            words = _words_in(target.world, firer_id, world.ship.name)
+            words = _words_in(
+                target.world, firer_id, _unnamed(target.world, world.ship.name, firer_id)
+            )
+            where, told = where_she_fires(target.world, firer_id, world.position, target.range_m)
             if signal:
                 if last.outcome == "across her bows" and firer_id not in keeper.warned_by:
                     keeper.warned_by.add(firer_id)
@@ -269,7 +290,7 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
                         Severity.URGENT,
                         "action.warning_shot",
                         f"{_cap(words)} fires a shot across our bows.",
-                        data={"firer": firer_id, "range_m": round(target.range_m)},
+                        data=told,
                     )
                 return
             keeper.struck_by[firer_id] = tick  # under fire from her, from now
@@ -278,8 +299,8 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
                 target.world.record(
                     Severity.URGENT,
                     "action.fired_at",
-                    f"{_cap(words)} opens fire on us at {range_words(target.range_m)}.",
-                    data={"firer": firer_id, "range_m": round(target.range_m)},
+                    f"{_cap(words)} opens fire on us{where}.",
+                    data=told,
                 )
         R.fired(world, firer_id, target.id)  # her captain's and her brain's one record
     else:
@@ -289,6 +310,21 @@ def _fired_on(world: Any, battery: Battery, target: Target, tick: int, opened_be
     _colours_for_the_action(world)
     if first:
         _recognition(world, target)
+
+
+def where_she_fires(
+    here: Any, firer_id: str, there: Any, range_m: float
+) -> tuple[str, dict[str, Any]]:
+    """Where the one fired on has the ship that fires, and the line's data: the range, of a ship
+    in sight; by ear the quarter alone."""
+    if _has(here, firer_id):
+        data = {"firer": firer_id, "range_m": round(range_m)}
+        return f" at {range_words(range_m)}", data
+    from freesail.world.lookout import relative_words
+
+    bearing_deg, _ = bearing_and_distance(here.position, there)
+    quarter = relative_words(math.radians(bearing_deg) - float(here.ship.heading))
+    return f", {quarter}", {"firer": firer_id, "unseen": True}
 
 
 def _colours_for_the_action(world: Any) -> None:
@@ -596,6 +632,9 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
     own = _own_id(world)
     look = getattr(world, "lookout", None)
     for v in candidates:
+        if v.id in seen and not getattr(v, "struck", False) and v.id != own:
+            if look is None or look.has_of(world, v) not in UNSEEN:
+                seen.discard(v.id)  # her colours seen flying again
         if not getattr(v, "struck", False) or v.id in seen or v.id == own:
             continue  # her own body in the parent's list is not a sail she watches
         if here is None or bearing_and_distance(here, v.position)[1] > 4.0 * units.NAUTICAL_MILE:
@@ -603,7 +642,7 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
         if look is not None and look.has_of(world, v) in UNSEEN:
             continue  # behind the land, or in the fog or the night: seen when she shows again
         seen.add(v.id)
-        words = _words_in(world, v.id, v.name)
+        words = _words_in(world, v.id, _unnamed(world, v.name))
         world.record(
             Severity.URGENT,
             "action.enemy_struck",
@@ -644,8 +683,11 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     from freesail.world import prizes as P
 
     extra = world.ship.extra
-    told = extra.pop(_CHANGED_HANDS, None) or ()
     target = str(battery.target or "")
+    v, look = R.ship_of(world, target) if target else None, getattr(world, "lookout", None)
+    if v is not None and look is not None and look.has_of(world, v) in UNSEEN:
+        return  # nobody here has seen it: when she shows again
+    told = extra.pop(_CHANGED_HANDS, None) or ()
     if not target or target not in told:
         return
     judge = getattr(world, "captain", None)
@@ -655,6 +697,7 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     m = m if isinstance(m, Musketry) else None
     guns = not (battery.mode is FireMode.HOLD and battery.word is None)
     arms = m is not None and (m.mode != "hold" or (m.served and m.small_arms_mode != "hold"))
+    called = _words_in(world, target, battery.target_words or "the mark")
     # she is no mark: given up as the battery's mark, firing or not, so that nothing reads her
     battery.target = None
     battery.target_words = ""
@@ -665,11 +708,10 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     if arms:
         m.mode = "hold"
         m.small_arms_mode = "hold"
-    v = R.ship_of(world, target)
     rec = P.record_of(v) if v is not None else None
     back = (rec or {}).get("retaken") or (rec or {}).get("restored")
     how = f"is {back[0]}" if isinstance(back, (tuple, list)) and back else "has changed hands"
-    words = _words_in(world, target, str(getattr(v, "name", "") or "the mark"))
+    words = called
     if guns or arms:
         held = " and ".join(x for x, on in (("the guns", guns), ("the small arms", arms)) if on)
         said = f"{_cap(words)} {how}: {held} hold their fire."

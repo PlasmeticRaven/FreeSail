@@ -3459,10 +3459,13 @@ class Dealings:
         refuse_the_sea(world, world.own, boat, errand=True)  # by the director's word too
         metres = bearing_and_distance(world.position, target.position)[1]
         nm = metres / units.NAUTICAL_MILE
-        if nm > BOAT_BETWEEN_NM and not by_the_director:
-            body = getattr(target, "vessel", None) or target
-            from freesail.world.lookout import unseen_by
+        from freesail.world.lookout import unknown_here, unseen_by
 
+        body = getattr(target, "vessel", None) or target
+        unknown = "" if by_the_director else unknown_here(world, body, said or her)
+        if unknown:
+            raise OrderError(unknown)
+        if nm > BOAT_BETWEEN_NM and not by_the_director:
             unseen = unseen_by(world, body, said or her)
             if unseen:
                 raise OrderError(unseen)

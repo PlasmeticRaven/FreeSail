@@ -159,12 +159,18 @@ THE_REACHS_NAMES = {"reach_nm"}  # of `sight`: how far, and nothing of the land 
 def _calls_the_reach(source: str) -> bool:
     """Whether a file's code takes `sight.reach_nm`, brought in by its name or read of `sight`. A
     port's reach and the tide's are called by the same word, and are no sight of a ship."""
-    for node in ast.walk(ast.parse(source)):
+    tree, called = ast.parse(source), {"sight"}
+    for node in ast.walk(tree):  # the module under another name
+        if isinstance(node, ast.ImportFrom | ast.Import):
+            called |= {
+                a.asname for a in node.names if a.asname and a.name.split(".")[-1] == "sight"
+            }
+    for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and (node.module or "").endswith("sight"):
             if any(a.name in THE_REACHS_NAMES for a in node.names):
                 return True
         elif isinstance(node, ast.Attribute) and node.attr in THE_REACHS_NAMES:
-            if isinstance(node.value, ast.Name) and node.value.id == "sight":
+            if isinstance(node.value, ast.Name) and node.value.id in called:
                 return True
     return False
 
@@ -195,6 +201,8 @@ def test_who_may_ask_how_far_without_asking_of_the_land():
     [
         "from freesail.world.sight import reach_nm as far",
         "from freesail.world import sight\nfar = sight.reach_nm(30.0, 20.0, None, 'day')",
+        "from freesail.world import sight as s\nfar = s.reach_nm(30.0, 20.0, None, 'day')",
+        "import freesail.world.sight as s\nfar = s.reach_nm(30.0, 20.0, None, 'day')",
     ],
 )
 def test_a_call_of_the_reach_is_caught(copy):

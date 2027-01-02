@@ -440,10 +440,16 @@ def _fallback_reply(root: Any, far: Any, awake: Any, rec: dict, tick: int, lines
     # reply by the tables with the cap full is the data's `fallback`, for the record (85's
     # rule: the engine's words are not served)
     told = "none" if not struck else number_words(struck)
+    from freesail.combat import action as A
+
+    who, where = f"The {far.name}", f" from {range_m / units.CABLE:.0f} cables"
+    if not A._has(hull, str(far.id)):  # by ear, as `action._fired_on` tells it
+        who = A._cap(A._words_in(hull, str(far.id), A._unnamed(hull, far.name, str(far.id))))
+        where, _ = A.where_she_fires(hull, str(far.id), far.position, range_m)
     hull.record(
         Severity.NOTABLE,
         "action.far_reply",
-        f"The {far.name} fires her broadside at us from {range_m / units.CABLE:.0f} cables: "
+        f"{who} fires her broadside at us{where}: "
         f"{told} of her {number_words(fired)} shot {'strikes' if struck == 1 else 'strike'} us.",
         data={"from": str(far.id), "fired": fired, "struck": struck, "fallback": True},
     )

@@ -2256,6 +2256,7 @@ class World:
             kept = {}
             _AIR[self] = (self.clock.tick, kept)
         had = kept.get(vessel.id)
+        # the same position is the same place: one is frozen, and a ship that moves has another
         if had is not None and had[0] is pos:
             return had[1]
         plane = self.weather_plane(pos) if pos is not None else None

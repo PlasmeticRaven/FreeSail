@@ -431,7 +431,7 @@ The trunk at `587809b65` under the third join and the mend of the director's dou
 ## Player A's two musts
 
 - **A chase shut in behind a head was given to another sail.** With the Fly chased round the Lizard and hidden, and a merchant brig in the open, "give chase", "give chase to the brig", "make her out" and "the bearing of the chase" all took the merchant. The sail last chased is the chase in hand while the lookout keeps her as shut in (`Lookout.chase_shut_in`), and these are answered of her, in sentences already served; so is "lay her aboard" with nobody named. The other sail is chased by what is hers alone, or by her whole line. A captain by the rules goes by his own judgement of his chase, as before.
-- **A consort whose flagship lay behind a head held on for hours.** Her station is kept now on where the flagship would be: where the lookout last had her, carried on by her course and way for half an hour, and from then where that leaves her (`orders/station.py`). Of a flagship hidden from the first it is where she lay as the station was taken up. She says only that the flagship is shut in, and the course she steers. Lost in the weather or over the horizon, a flagship is not steered for, as before. In the player's scene at Falmouth she is a mile and a half off in an hour, where she was five and a half; sent east in a wind from the westward, she is as far off as on the trunk for two hours and nearer by up to a mile after, and takes the ground in the fourth hour as she does there.
+- **A consort whose flagship lay behind a head held on for hours.** Her station is kept now on where the flagship would be: where the lookout last had her, carried on by her course and way for half an hour, and from then where that leaves her (`orders/station.py`). Of a flagship hidden from the first it is where she lay as the station was taken up. She says only that the flagship is shut in, and the course she steers. Lost in the weather or over the horizon, a flagship is not steered for, as before. In the player's scene at Falmouth she is a mile and a half off in an hour, where she was five and a half; sent east in a wind from the westward, she is as far off as on the trunk for two hours and nearer after, and takes the ground in the fourth hour, which the trunk's ship does not there. Of that reader's 39 starts round Falmouth and the Lizard 22 end ashore on the trunk and the same 22 and one more here: a consort steers across the land for a flagship behind it, the trunk's own fault 685.
 - **Our deck is told of a consort let go.** A sail shut in for half an hour is let go without a word; one of ours is now said to be out of sight.
 
 Left, of that reader's shoulds: a sail said to open clear with no "shut in" before it; a night signal read twice in the minute she opens; "the sail" for a frigate the boat went to, hidden from our deck, which the bundle above calls what she was made out to be.
@@ -526,3 +526,40 @@ Above the named successor of the third join (`7a24aaada`), Python 3.11, the slow
 
 - A launch lying on her oars by a ship at anchor goes off with a stated current, and nobody says so (the view's reader).
 - A shower between two ships in clear places hides neither.
+
+---
+
+# The bundle's successor: what the readings and the answers told of a hidden ship
+
+The view's reader's two musts on `888a5e5e9`, and what a search of every reading and every order's answer found beside them.
+
+## 1. Mended
+
+- **`the enemy` and `the range`** read of her as the deck last knew: what she was called; her range and her bearing while the lookout has her; and that she has struck only when it was seen (`lookout.known_struck`). In a fog they gave her true name, range and bearing. What a model's station is woken by is that same reading (`agents/harness.py`), and is mended with it.
+- **Her name.** The guns' mark was called by her own name as soon as the lookout lost her, and so was a ship that fired on us unseen. The mark keeps the words the guns were laid by; any other is "the sail".
+- **`take possession`** asks first whether anybody has her in sight, by name and with no name.
+- **A captain by the rules** went to take possession of a ship whom nobody aboard had seen strike. He waits till it is seen.
+- **The guns' mark that changed hands** unseen was told of at once. It is told when she shows.
+- **By a name nobody has learnt,** the boat, `keep station` and the private signal are answered of a ship nobody has in sight as they are of a name that is no ship's. `keep station` on such a ship had steered for her true place.
+- Her colours seen flying again, a ship may be seen to strike a second time.
+- **What is fired at a ship nobody can see** (player B's must). The minute's line tells what went and at whom, "Two shot at a brig-sloop of war.", and neither the fall of the shot, nor what comes down of her, nor who falls to the marines. The data has none of it either. In the minute after she shows, the line is whole again. A spar that went while she was hidden has no line of its own when she shows.
+- **Fire from a ship nobody can see** is told by what she was made out to be and the quarter it comes from: "A brig-sloop of war opens fire on us, abeam to starboard." No name and no range. The reply by the tables, with the cap full, is told so too (`combat/far_action.py`).
+- **`send the boat to the brig`,** shut in, is answered as shut in, as `pull for` is. **One of ours out of sight,** a prize among them, hailed by her name is "out of sight", where it was "Nothing in sight answers".
+- **She whose station is kept** is still found by the name she was kept by, when she is lost to sight.
+
+## 2. Left, and listed
+
+- **The guns' mark is held to the one rule for the land alone; in fog and by night it is the truth's** (`combat/action.py`, `target_of`). The guns and the small arms go on firing at a mark that the fog or the night hides, by her true place and range. Whether they should is the owner's to say.
+- **A member of our squadron out of sight:** the reading of the squadron, and the straggler's line, tell by the truth how far she is out of her station (`api/squadron_readings.py`, `_squadron`; `world/squadrons.py`, `_straggler_line`).
+- **A prize out of sight:** how many of her prize crew are left, and whether she is in company, are the truth's (`api/prize_readings.py`, `_prizes`).
+- **`hail the Renard`, typed at the prompt,** is answered of a sail where a ship is called so, and by the grammar of the hail where none is. A page and a station are refused at their door any name the deck has not had (`orders/signals.py`, `_names_a_sail`).
+- **A boat pulling for a hidden ship** loses "the mark" as she ends her voyage with the ship unseen (player B).
+- **The director** is served the truth, and is meant to be.
+
+## 3. Player B's scene
+
+At anchor in Carrick Road in a fog of a cable, a French brig-sloop engaged at a cable and lost by veering. She strikes unseen. Played on this tree: her name is in no line and no reading, `the guns` say "at a brig-sloop of war", no shot is told to have struck her, and her colours are told struck as she shows. Saved as she strikes unseen and carried on by all three roads, a quarter of an hour on is the same. A hail into that fog is still answered by a ship nobody sees: carried fault 681, above this.
+
+## 4. Runs
+
+Python 3.11, the slow ones in: a ship hidden and not told of, each ship's own sky, sight, both fights, the captains by the rules and away from their ships, boarding, the prizes, the director, the signals, the lookout, ships in sight, a sail by her name and her keys, the squadrons, the boats, the ground and the tow, the hails, the facade's readers, friend and foe, the hulls, the dumb show, package 148's seats, the primer, one water, the lead's guards, the twelve pinned days, truth 77 and truth 7-149: **2847 passed, none failed.** No pin is moved. Two tests added while it ran (the boat sent to a ship shut in, and our prize hailed) were run by themselves, and passed. Not run: the whole suite, Windows, and any test in a browser.

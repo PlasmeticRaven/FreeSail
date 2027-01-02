@@ -3383,12 +3383,34 @@ def unseen_by(world: Any, vessel: Any, words: str) -> str:
         if behind:
             return f"{_head(behind)}."
     look = decks[0].lookout
-    sure = name_sure(decks[0], vessel, _deck_id(decks[0]))
-    if sure and look.sail_named(words, decks[0], True) is not None:
-        # a sail in sight says she is the ship of ours the order is of: "nothing in sight answers"
-        # would be untrue, and is followed by her
+    if name_sure(decks[0], vessel, _deck_id(decks[0])):
+        # one of ours, whose name is known. Where a sail in sight says it is hers, "nothing in
+        # sight answers" would be untrue, and is followed by her
         return f"The {str(vessel.name).removeprefix('the ')} is out of sight."
     return look.sail_refusal(words, float(decks[0].ship.heading), decks[0])
+
+
+def unknown_here(world: Any, vessel: Any, words: str) -> str:
+    """The refusal (`unseen_by`) of an order of a ship this deck has neither in sight, nor kept in
+    mind as shut in, nor knows for its own (`name_sure`), or '': by her name alone, never learnt,
+    an order of her told that she was there. One of ours, or one gone behind a head, may be sent
+    to all the same."""
+    look = getattr(world, "lookout", None)
+    if look is None or name_sure(world, vessel, _deck_id(world)):
+        return ""
+    if any(str(s.feature.modern) == str(vessel.id) for s in look.shut_in_named(world, words)):
+        return ""
+    return unseen_by(world, vessel, words)
+
+
+def known_struck(world: Any, vessel: Any) -> bool:
+    """Whether this deck knows that a ship has struck: it has her in sight with her colours down,
+    or saw them come down before it lost her (`action._watch_struck`). The truth, for a deck with
+    no lookout."""
+    look = getattr(world, "lookout", None)
+    if look is None or look.has_of(world, vessel) not in UNSEEN:
+        return bool(getattr(vessel, "struck", False))
+    return vessel.id in ((getattr(world.ship, "extra", None) or {}).get("struck_seen") or ())
 
 
 def vessel_in_sight(world: Any, words: str, vessels: Any = None) -> Any:

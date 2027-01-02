@@ -36,6 +36,7 @@ from typing import Any
 from freesail.combat import places
 from freesail.core.events import Severity
 from freesail.crew.model import Sailor, Station, number_words
+from freesail.world.sight import UNSEEN
 
 __all__ = [
     "KILLED_SHARE",
@@ -312,7 +313,7 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
         return
     if target is None or target.range_m > MUSKET_SHOT_M:
         if minute and m.minute_volleys:
-            _minute_line(world, m)
+            _minute_line(world, m, target is None or _seen(world, target))
         return
     body = target.body
     if getattr(body, "extra", None) is None or body.extra.get("crew") is None:
@@ -375,10 +376,18 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
                 m.minute_hits += 1
     m.minute_target = target.words
     if minute and (m.minute_volleys or m.minute_hits or volleyed):
-        _minute_line(world, m)
+        _minute_line(world, m, _seen(world, target))
 
 
-def _minute_line(world: Any, m: Musketry) -> None:
+def _seen(world: Any, target: Any) -> bool:
+    """Whether this deck has the mark in sight, and so sees who falls aboard her."""
+    look, sea = getattr(world, "lookout", None), getattr(world, "vessels", None)
+    v = sea.get(target.id) if sea is not None else None
+    return look is None or v is None or look.has_of(world, v) not in UNSEEN
+
+
+def _minute_line(world: Any, m: Musketry, seen: bool) -> None:
+    """The minute's musketry in her log; who falls, only of a ship that is `seen`."""
     if m.mode == "volley":
         how = (
             f"by volley ({number_words(m.minute_volleys)} this minute)"
@@ -398,8 +407,10 @@ def _minute_line(world: Any, m: Musketry) -> None:
     world.record(
         Severity.NOTABLE,
         "action.musketry",
-        f"The marines fire {how} {where} at {m.minute_target or 'the enemy'}: {fell}.",
-        data={"volleys": m.minute_volleys, "hits": m.minute_hits, "mode": m.mode},
+        f"The marines fire {how} {where} at {m.minute_target or 'the enemy'}"
+        + (f": {fell}." if seen else "."),
+        data={"volleys": m.minute_volleys, "mode": m.mode}
+        | ({"hits": m.minute_hits} if seen else {}),
     )
     m.minute_volleys = 0
     m.minute_hits = 0

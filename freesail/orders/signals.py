@@ -1023,11 +1023,13 @@ def sail_signalled(world: Any, to_words: str) -> Any:
     nudge 300: a page and a station name a sail by her key, which the door puts into those
     words); refused in words where nothing answers. It asks a stranger who she is: of two called
     by one name, the one that is not ours."""
-    from freesail.world.lookout import sail_known_as, vessel_in_sight
+    from freesail.world.lookout import sail_known_as, unknown_here, vessel_in_sight
 
     v = sail_known_as(world, to_words, stranger=True)
     if v is None:
         v = world.vessels.find(to_words.strip())
+        if v is not None and unknown_here(world, v, to_words):
+            v = None
     if v is None:
         v = vessel_in_sight(world, to_words)
     if v is None:
