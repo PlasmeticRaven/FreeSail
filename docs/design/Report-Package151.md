@@ -794,3 +794,19 @@ station there, so the words are the owner's; who is aboard reads her officers at
 for her people are hers until she is given up (who is saved); the wind's and the sky's lines
 are written in her log still, being the weather's. A save of before this in which a ship lay
 foundered and kept replays without the lines she wrote then, as under any change of rule.
+
+**690's successor (2 January 2027; the play reader on 0a8b98898, one must, in the seats).** A
+MODEL WAITING FOR A BELL IN A SHIP WHO HAS SUNK AND IS KEPT WAS NEVER WOKEN: her bell is not
+struck, and a stand-by "until eight bells" is ended by the bell's line in her log. It kept its
+station and had no turn, and so no door to leave by, for as long as she was kept. It is carried
+fault 657 again, and mended by its rule: the harness gives the clock's half hour to the stand-by
+of a station whose hull STRIKES NO BELL OF HER OWN (`harness._strikes_no_bell`): a boat, and now
+a ship gone down, for the tick's bell (`_the_bell_in_a_boat`) and for the bells that fell while
+its answer was on its way (`_bells_in_a_boat_since_the_horizon`). No bell is written in her
+log. `freesail/agents/harness.py`, shared ground, one helper and two conditions. Tests,
+`tests/test_ship_gone_while_followed.py`: the officer's seat and the captain's, she sunk under
+the player at 14:03 and kept: woken at eight bells (16:00) and at two bells (17:00); the mend
+out, all four fail. And sampled at its own times, every ten minutes to the end: that was so
+before the mend too (a stand-in that never acts is paused after an hour, afloat or sunk alike,
+which is what stopped mine at eight bells when I first looked), so those two cases hold it and
+are not red without.
