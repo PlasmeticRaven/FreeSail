@@ -1272,6 +1272,7 @@ armament:
           round: 120
           grape: 12
           chain: 12
+      sweeps: 12
     # Her own ten of 1818, the pick of Pol-D §6.1 for the lead (JUDGEMENT): one 12 and four 8s a side in the waist; her chase ports, the waist's foremost and the quarterdeck's shut. A scenario names it (ship: {fit: spanish navy 1818}).
     spanish navy 1818:
       source: 'Winfield et al. 2023, pp. 1083-1086 (Angel de la Guarda, 1818: 2 x 12-pdr and 8 x 8-pdr,
@@ -1414,6 +1415,7 @@ armament:
           round: 120
           grape: 12
           chain: 12
+      sweeps: 12
 # The hold (package 35, spec M5 §23): room for 22 tons of cargo beyond her own stores, 0.1 of the 218 tons burthen (a ship of war's stores: judgement, a ship of war's share; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 22
@@ -1450,3 +1452,10 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-yawl-16.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. A Spanish polacre privateer of 14 guns and 72 men hauling off in a calm as her consorts did, with sweeps and boats (James 1837 vol. IV p. 185); the number one between each pair of her seven ports a side (JUDGEMENT).
+sweeps:
+  number: 12
+  men_each: 3
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

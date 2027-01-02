@@ -58,6 +58,8 @@ timing:
   stand_on_timeout_s: 3600  # "in twelve fathoms": she stands on this long for the lead to call it
   stem_tide_kn: 1.5      # a stream over this is stemmed in preference to the wind
                          # (Luce p. 573: head to the stronger; judgement in the figure)
+  stem_tide_calm_kn: 0.2 # and over this by a ship pulled in by her sweeps in a light air,
+                         # where the stream is the stronger (judgement)
 on_start: {log: "All hands, bring ship to anchor! Stand by to take in the light sails."}
 on_complete: {log: "Brought up by {anchor} in {depth}, {fathoms} of cable; {riding}", kind: ship.brought_up, severity: notable}
 on_fail: {log: "Could not come to an anchor: {reason}.", kind: evolution.failed, severity: notable}

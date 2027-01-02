@@ -160,8 +160,19 @@ FIT_MARINES = {
 }
 # the files whose fits ship sweeps, and the number each fit ships, pickled after the keys above
 # (package 90, stage 0's `sweeps`, left out of a fit's pickle while None): the xebec's five fits,
-# sixteen each (Design-Ship-Xebec.md §6; old: no file's fit)
+# sixteen each (Design-Ship-Xebec.md §6; old: no file's fit), and since step A7 the eight files
+# besides whose sources give them (Report-Package90-Sweeps.md; old: the xebec's alone)
 FIT_SWEEPS = {
+    "brig.yaml": {"diligence class 1796": 16},
+    "coastguard-tartane.yaml": {"long guns": 24},
+    "corvette-20.yaml": dict.fromkeys(
+        ("danish 1807", "as captured 1809", "carronadas de a 30 1810", "1817"), 14
+    ),
+    "cutter.yaml": {"carronades": 8, "long guns": 8},
+    "hermaphrodite-brig.yaml": {"as taken 1814": 22},
+    "lugger.yaml": {"gun lugger 1795": 18},
+    "polacre-of-war.yaml": {"spanish navy 1800": 12, "spanish navy 1818": 12},
+    "privateer-schooner.yaml": {"long tom": 12, "letter of marque": 12},
     "xebec.yaml": dict.fromkeys(
         ("cazador 1759", "regulation 1752", "regulation 1752, of 18", "africa 1799", "privateer"),
         16,
@@ -188,8 +199,8 @@ def test_a_fit_gives_its_own_marines_only_where_ruled_and_pickles_as_before_with
     every file gives none, and its pickled state holds the keys it held before B1, in their
     order (a fit's own trimmers after them, the lead's ruling 13 of 2026-11-14, held in
     tests/test_bill_by_fit.py); a fit with them pickles them and reads them back. A fit that ships
-    sweeps (package 90, `FIT_SWEEPS`: the xebec's) pickles them after the rest, and no other does
-    (old: no fit shipped them)."""
+    sweeps (package 90, `FIT_SWEEPS`) pickles them after the rest, and no other does (old: no fit
+    shipped them; then the xebec's alone)."""
     arm = load_ship(path).spec.armament
     if arm is None:
         return
