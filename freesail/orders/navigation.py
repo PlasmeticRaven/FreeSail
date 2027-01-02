@@ -2224,7 +2224,11 @@ def execute(ship: Any, order: Order, sail: Any = None) -> Result:
             # his chase behind the land is his still (package 154): he is not turned to another
             # sail before he has lost her, and the helm stays as it is
             cap = getattr(world, "captain", None)
-            if getattr(cap, "commands", False) and cap._shut_in(cap._stranger, world.clock.tick):
+            if (
+                cap._shut_in(cap._stranger, world.clock.tick)
+                if getattr(cap, "commands", False)
+                else lookout.chase_shut_in()
+            ):
                 raise OrderError(
                     "The chase is shut in behind the land and is not given up yet: to chase "
                     "another, name the sail."

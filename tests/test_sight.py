@@ -45,11 +45,11 @@ def _world(hour: int = 10):
     return make_world(7, "data/ships/frigate-36.yaml", sc)
 
 
-def _put(world, name: str, pos: Position):
+def _put(world, name: str, pos: Position, nation: str = "britain"):
     spec = {
         "description": "merchant brig",
         "name": name,
-        "nation": "britain",
+        "nation": nation,
         "position": pos,
         "goal": "bound for Falmouth",
     }
@@ -852,3 +852,123 @@ def test_a_lookout_of_an_older_checkpoint_has_no_sail_shut_in():
     old.__setstate__(pickle.loads(pickle.dumps(state)))
     look.chart = chart
     assert old._shut_in == {} and old._land_said == {} and not old.shut_in("x")
+
+
+# ---------------------------------------------------------------------------
+# The chase in hand and the flagship, shut in behind a head (player A, 2 January 2027)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def a_chase_shut_in():
+    """The Fly chased and gone behind the Lizard, and the Nancy, a brig too, in the open."""
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(
+        49.97, -5.24, "data/ships/frigate-36.yaml", datetime(1805, 6, 12, 10, 0), climatology=True
+    )
+    fly = _put(w, "Fly", Position(49.955, -5.22), nation="france")
+    nancy = _put(w, "Nancy", Position(49.945, -5.25))
+    w.run(60)
+    near = w.lookout.sail_of(fly.id)
+    told = w.submit(f"give chase to the brig bearing {units.point_name(near.bearing_deg / 57.3)}")
+    assert told.data.get("id") == fly.id, told.text
+    fly.position = Position(49.97, -5.17)
+    w.run(60)
+    assert w.lookout.shut_in(fly.id) and w.lookout.sail_of(nancy.id) is not None
+    return w, fly, nancy
+
+
+def test_a_chase_shut_in_is_given_to_no_other_sail(a_chase_shut_in):
+    w, fly, nancy = a_chase_shut_in
+    helm = w.ship.dyn.target_heading
+    for order, answer in (
+        ("give chase", "The chase is shut in behind the land and is not given up yet"),
+        ("give chase to the brig", "brig is shut in behind the land, last seen bearing"),
+        ("make her out", "brig is shut in behind the land, last seen bearing"),
+    ):
+        said = w.submit(order)
+        assert said.kind == "order.rejected" and answer in said.text, said.text
+        assert w.ship.dyn.target_heading == helm
+    said = w.submit("what is the bearing of the chase")
+    assert "not in sight; the " in said.text and "brig is shut in" in said.text, said.text
+    # the other by what is hers alone, her whole line, is the one meant, and is the chase then
+    (item,) = w.lookout.strangers(w, float(w.ship.heading))["items"]
+    hers = f"the brig {item['relative']}, bearing {item['bearing']}, distant {item['estimate']}"
+    assert w.submit(f"give chase to {hers}").data["id"] == nancy.id
+    assert w.submit("give chase").data["id"] == nancy.id
+
+
+def test_a_chase_that_opens_is_the_chase_again(a_chase_shut_in):
+    w, fly, _nancy = a_chase_shut_in
+    fly.position = Position(49.955, -5.22)
+    w.run(60)
+    assert w.submit("give chase").data["id"] == fly.id
+
+
+IN_COMPANY = """
+name: a consort outside the head
+seed: 7
+start: 1805-06-12T10:00
+position: {{lat_deg: 50.149, lon_deg: -5.032}}
+region: channel-west
+nation: britain
+ship: {{file: data/ships/frigate-36.yaml, name: Amazon, heading_deg: 90}}
+wind: {{from_deg: 0, knots: 12, gustiness: 0.0, variability: 0.0}}
+ports: [falmouth, plymouth, brest]
+ships:
+  - id: medusa
+    description: frigate
+    name: Medusa
+    nation: britain
+    position: {{lat_deg: 50.120, lon_deg: {lon}}}
+    goal: in company with the ship
+    intent: cruise off the Lizard within 10 miles
+    heading_deg: 90
+    squadron: channel
+squadrons:
+  - {{id: channel, name: the Channel squadron, kind: squadron, commander: the ship,
+      members: [the ship, medusa], formation: line abreast, interval_cables: 4}}
+"""
+
+
+def _in_company(tmp_path, lon):
+    from freesail.world.scenarios import load_scenario, make_scenario_world
+
+    path = tmp_path / "company.yaml"
+    path.write_text(IN_COMPANY.format(lon=lon), encoding="utf-8")
+    w = make_scenario_world(load_scenario(path))
+    w.submit("let go the best bower")
+    w.run(60)
+    return w, next(h for h in w.hulls.values() if h.ship.name == "Medusa")
+
+
+def test_a_consort_whose_flagship_lies_behind_a_head_stands_round_to_her(tmp_path):
+    """At anchor inside Falmouth, the Medusa outside St Anthony's Head, in our squadron: four hours
+    on she was five miles off, holding the course she had. She steers for where we were."""
+    w, medusa = _in_company(tmp_path, -4.965)
+    w.run(600)
+    off = bearing_and_distance(medusa.position, w.position)
+    held = medusa.ship.extra["station"]
+    assert held["mind"]["behind"] and w.vessels.shut_in(w, medusa.position, 40.0, "the ship")
+    lines = [e.text for e in medusa.log if e.kind == "station.kept"]
+    assert lines and all(
+        t.startswith("Keeping station on Amazon: she is shut in behind the land.") for t in lines
+    )
+    # the nearest that she will lie to the wind on the side we are, and no word of our place now
+    turn = units.wrap_pi(math.radians(held["ordered"] - off[0]))
+    assert abs(math.degrees(turn)) < 70.0
+    assert not any("bears" in t for t in lines)
+    w.run(3000)
+    assert bearing_and_distance(medusa.position, w.position)[1] < 0.75 * off[1]
+
+
+def test_our_deck_is_told_when_a_consort_shut_in_is_let_go(tmp_path):
+    w, medusa = _in_company(tmp_path, -5.005)
+    fid = f"sail:{medusa.vessel.id}"
+    assert any(s.feature.id == fid for s in w.lookout.sightings)
+    w.lookout._shut_in[fid] = w.lookout._sails_seen.pop(fid)
+    w.lookout._announced[fid] = (w.clock.tick - sight.SHUT_IN_S) // 60
+    lines = w.lookout._behind_the_land(w, {}, [])
+    assert [t for _s, _k, t, _d in lines][0].endswith(" is out of sight.")
+    assert not w.lookout.shut_in(medusa.vessel.id)

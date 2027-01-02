@@ -368,6 +368,8 @@ _SAIL_WORDS = frozenset(
         "the pilot cutter",
     }
 )
+# The words that mean the chase in hand, where there is one
+_THE_CHASE = frozenset({"chase", "her"})
 # The words the cask hove over for a mark is asked for by (`find`; practice and resupply,
 # between packages 72 and 73), while one is in sight.
 _CASK_WORDS = frozenset({"mark", "cask", "target", "practice mark"})
@@ -843,12 +845,38 @@ class Lookout:
         open (`sight.SHUT_IN_S`)."""
         return f"sail:{vessel_id}" in self._shut_in
 
+    def chase_shut_in(self) -> Sighting | None:
+        """The chase in hand, the sail last chased by this deck's order, as she was last seen, while
+        the land shuts her in: she is the chase still, and no other sail is taken for her."""
+        chased = getattr(self, "_chases", None) or {}
+        fid = max(chased, key=lambda x: chased[x][0]) if chased else ""
+        return self._last_had.get(fid) if fid in self._shut_in else None
+
+    def _the_chase_behind(self, world: Any, which: str | None) -> str:
+        """The answer, where an order's words may mean the chase in hand and she is shut in behind
+        the land, or ''. By the whole line of a sail in sight, which was not the chase's, she is
+        meant; and a captain by the rules goes by his own judgement of his chase."""
+        chase = self.chase_shut_in()
+        if chase is None or getattr(getattr(world, "captain", None), "commands", False):
+            return ""
+        said, heading = read_sail_words(which or "her"), _heading_deg(world, self)
+        if which and _key(which) not in _THE_CHASE:
+            named = said is not None and said.name and self.called(chase, said.name, world)
+            if said is None or not (named or self.narrowed([chase], said, world)):
+                return ""
+            if _whole_line(said) and not _answers_line(said, _line_of(chase, heading)):
+                return ""
+        return self.shut_in_words(world, "the chase")
+
     def shut_in_words(self, world: Any, words: str | None = None) -> str:
         """What is answered of a sail shut in behind the land, whatever is asked of her, the last
         lost first: "the brig is shut in behind the land, last seen bearing NNE"; of the one the
         words name, where they are given. '' where there is none such."""
         had = [self._last_had[fid] for fid in self._shut_in if fid in self._last_had]
-        if words:
+        chase = self.chase_shut_in() if words and _key(words) in _THE_CHASE else None
+        if chase is not None:
+            had = [chase]
+        elif words:
             said = read_sail_words(words) if SAIL_BY_NAME else None
             named = [s for s in had if said and said.name and self.called(s, said.name, world)]
             had = named or (self.narrowed(had, said, world) if said is not None else [])
@@ -942,6 +970,12 @@ class Lookout:
             if fid in seen:
                 continue
             if tick - 60 * self._announced.get(fid, 0) >= SHUT_IN_S:
+                vid = fid.removeprefix("sail:")
+                if self.surely_ours(world, world.vessels.get(vid)):
+                    # a consort is not let go without a word, as a stranger is
+                    data = {"id": vid, "words": where}
+                    text = f"{where} is out of sight."
+                    out.append((Severity.ROUTINE, "lookout.sail_lost", text, data))
                 self._forget(fid, tick)
             elif fid.replace("sail:", "light:", 1) in lights:
                 self._forget(fid, tick)  # her light opens beyond her hull's loom: a light, no more
@@ -1456,6 +1490,9 @@ class Lookout:
         if not any(s.seen_as == "sail" for s in self.sightings):
             behind = self.shut_in_words(world, which)
             raise OrderError(f"No sail in sight to {to}{f': {behind}' if behind else ''}.")
+        behind = self._the_chase_behind(world, which) if which or to == "make out" else ""
+        if behind:
+            raise OrderError(f"{_head(behind)}.")
         if not which:
             return None
         s = self.find(which, world, stranger=to == "chase")
@@ -1887,7 +1924,7 @@ class Lookout:
         given of a stranger (`sails_named`). `judged`: the nearest sail is the nearest by the
         lookout's judgement, as with a world in hand it is."""
         key = _key(name)
-        if not key:
+        if not key or (key in _THE_CHASE and self.chase_shut_in() is not None):
             return None
         if key in _CASK_WORDS:
             # the cask hove over for a mark (practice and resupply), while it is in sight;
@@ -2522,6 +2559,8 @@ class Lookout:
             if rivals:
                 return self._ask(rivals, "may be meant by 'her'", world), None
             return "", sail
+        if behind := self._the_chase_behind(world, None):
+            return f"{_head(behind)}.", None
         heading = math.radians(_heading_deg(world, self) or 0.0)
         found, in_hand = [], []
         chased = getattr(self, "_chases", None) or {}

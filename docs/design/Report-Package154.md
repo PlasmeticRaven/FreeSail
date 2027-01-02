@@ -415,3 +415,22 @@ In `tests/test_signal_guns.py`: a consort sailed by her plan reads no night sign
 ## 4. Runs
 
 On the joined tree, Python 3.11, the slow ones in: the night signals and the signals, sight, one water, the lookout, ships in sight, a sail by her name, the sail keys, the ship changed, the boats, the fight, the far fight, the prizes, the primer, the lead's guards, the twelve pinned days and truth 77: **2372 passed, none failed**, and no pin moved by the join. Not run: the whole suite, Windows, and any test in a browser.
+
+---
+
+# The fourth join: the trunk at its fifteenth merge, with the tow off the ground
+
+The trunk at `587809b65` under the third join and the mend of the director's doubt.
+
+- **In lines,** one place: two imports of `freesail/world/boats.py`, both kept.
+- **In meaning,** two things, both left:
+  - The tow off the ground reckons how a ship goes once she floats by the tide's stream, the wind and the boat. A current the scenario states is not in that reckoning. It carries no ship while the ground holds her (carried fault 573's ruling), and it takes her as she lifts: in such a scenario her people may choose a way that the current spoils.
+  - A boat pulling back to her ship is told when she has gone down, though land or weather hides her. The same is told to whoever is in the boat as the ship founders.
+
+## Player A's two musts
+
+- **A chase shut in behind a head was given to another sail.** With the Fly chased round the Lizard and hidden, and a merchant brig in the open, "give chase", "give chase to the brig", "make her out" and "the bearing of the chase" all took the merchant. The sail last chased is the chase in hand while the lookout keeps her as shut in (`Lookout.chase_shut_in`), and these are answered of her, in sentences already served; so is "lay her aboard" with nobody named. The other sail is chased by what is hers alone, or by her whole line. A captain by the rules goes by his own judgement of his chase, as before.
+- **A consort whose flagship lay behind a head held on for hours.** Her station is kept now on where the flagship would be: where the lookout last had her, carried on by her course and way for half an hour, and from then where that leaves her (`orders/station.py`). Of a flagship hidden from the first it is where she lay as the station was taken up. She says only that the flagship is shut in, and the course she steers. Lost in the weather or over the horizon, a flagship is not steered for, as before. In the player's scene at Falmouth she is a mile and a half off in an hour, where she was five and a half; sent east in a wind from the westward, she is as far off as on the trunk for two hours and nearer by up to a mile after, and takes the ground in the fourth hour as she does there.
+- **Our deck is told of a consort let go.** A sail shut in for half an hour is let go without a word; one of ours is now said to be out of sight.
+
+Left, of that reader's shoulds: a sail said to open clear with no "shut in" before it; a night signal read twice in the minute she opens; "the sail" for a frigate the boat went to, hidden from our deck, which the bundle above calls what she was made out to be.
