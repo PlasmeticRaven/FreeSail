@@ -1,0 +1,15 @@
+diff --git a/freesail/core/replay.py b/freesail/core/replay.py
+index 11b13f879..d98e7c6c3 100644
+--- a/freesail/core/replay.py
++++ b/freesail/core/replay.py
+@@ -1355,7 +1355,9 @@ def _unseated_by(world: World, entry: dict[str, Any]) -> list[str]:
+             h = seats.holder_of_seat(world, key, held[key])
+             if h is not None and not h.agent.released and h.model_name == held[key].get("model"):
+                 # (the station he has now, where he has gone to another ship under his seat)
+-                out.append(h.station.name if h.visiting else seats._where(key, held[key])[1])
++                out.append(seats._where(key, held[key])[1])
++                if h.visiting:
++                    out.append(h.station.name)
+         return out
+     except Exception:  # noqa: BLE001  (words that name nothing stand nobody down)
+         return []
