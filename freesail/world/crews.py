@@ -850,8 +850,28 @@ def _foundered_and_not_gone(first: Any) -> bool:
 
 
 def _left(world: World, first: Any) -> bool:
-    """Not the hull followed, and the player's person not in her."""
-    return not first.is_followed and not _he_is_in_her(world, first)
+    """The player's person not in her, and she not the hull followed; OR FOLLOWED ONLY BECAUSE
+    HE IS ASHORE (piece (a) of the lead's ruling of 1 January 2027, 16:45; player B's second
+    scene): a man ashore is in no hull, so the drivers go on following the ship he landed
+    from, and she sank in the road with him on the quay and was never given up: an hour on
+    "264 souls by the muster", her bells struck. He has left her; she goes, followed or not,
+    and what her second still does for the game is `World._second`'s to say."""
+    if _he_is_in_her(world, first):
+        return False
+    return not first.is_followed or _he_is_ashore(world)
+
+
+def _he_is_ashore(world: Any) -> bool:
+    """Whether the player's person is in no hull: landed, on the shore."""
+    from freesail.world.knowledge import players_person
+
+    try:
+        him = players_person(world)
+    except Exception:  # noqa: BLE001  (a world with no player)
+        return False
+    if him is None or getattr(him, "aboard", True):
+        return False
+    return not str(getattr(him, "hull", "") or "")
 
 
 def first_hull_kept_no_longer_at_the_load(world: World) -> bool:
@@ -948,12 +968,7 @@ def release_done(world: World) -> None:
             # and a captain in her launch pulled back and was hoisted in to a ship gone down.)
             from freesail.world.hulls import gone
 
-            if (
-                not gone(crew)
-                and not crew.is_followed
-                and not _he_is_in_her(world, crew)
-                and FIRST_HULL_HELD not in world.__dict__
-            ):
+            if not gone(crew) and _left(world, crew) and FIRST_HULL_HELD not in world.__dict__:
                 # (while she is the hull FOLLOWED she is not released: the player aboard his
                 # own ship when she goes down belongs with who is saved, and is not built.
                 # HELD: a replay of a game in which she was given up at a load, and not when
