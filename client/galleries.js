@@ -75,8 +75,9 @@
   }
 
   /** The shape of the tier `tier` ([after end, fore end, low, high]) of the hull `hull`. `lights`: [after
-   *  end, fore end, the foot aft, the foot forward, the top, how many]; `foot`, the finishing's. */
-  function shape(hull, tier, lights, foot) {
+   *  end, fore end, the foot aft, the foot forward, the top, how many]; `foot`, the finishing's; `feet`,
+   *  whether her rails rise as the lights' feet do, which are then her own sheet's. */
+  function shape(hull, tier, lights, foot, feet) {
     var P = hull.profile, side = Projection.drawnSideAt(hull), proud;
     var line = sternLine(P);
     var stern = function (z) { return at(line, z); };
@@ -87,6 +88,7 @@
       if (D[0][0] <= a && D[D.length - 1][0] >= b) sheer = Math.min(sheer, (at(D, b) - at(D, a)) / 5);
     });
     var R = Math.max(RISES * sheer, Math.min(sheer, -STEEPEST)), top = lights[4], sill = (lights[2] + lights[3]) / 2, zm = (top + sill) / 2;
+    if (feet && lights[2] > lights[3]) R = (lights[3] - lights[2]) / (lights[1] - lights[0]);
     // her stern's rake over the lights, from above the knuckle that may be at their foot
     var k = (stern(lerp(sill, top, 0.3)) - stern(lerp(sill, top, 1.7))) / (1.4 * (top - sill));
     var half = (k * (top - sill)) / 2, u0 = lights[0] + half, u1 = lights[1] - half, um = (u0 + u1) / 2;
@@ -197,7 +199,7 @@
       var high = Math.max(tier[3], lights[4] + 0.09), foot = i ? null : (said.foot || cabin.gallery_foot || [])[0];
       var base = (lights[2] + lights[3]) / 2 - 0.09;
       if (foot === undefined) foot = base - RAIL_M - HANGS * (high - base);
-      var Q = shape(hull, [tier[0], fore, tier[2], high], lights, foot);
+      var Q = shape(hull, [tier[0], fore, tier[2], high], lights, foot, !!(said.lights || [])[i]);
       Q.index = i;
       Q.band = band;
       Q.above = null;
