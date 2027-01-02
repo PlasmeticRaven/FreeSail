@@ -783,3 +783,9 @@ few lines each). Nothing of what a player types is read otherwise. Tests,
 his, each to the same hull and the same logs by the checkpoint, the transcript and the acts;
 the id not given, both fail. Not tried: a save of before this with such a follow in it (its
 line has the same id, so by reading it replays right now where it went wrong).
+SUCCESSOR (the door's reader on 24076cc25, one rare must): where she is GONE IN THE REPLAY and
+was afloat in play when he followed her, her id found her gone, `World.follow` refused, and the
+load ended with "No ship followed: the Amazon is gone from the sea", by both roads, where on
+the trunk the same save opened. Her id is taken only where she is not gone (`hulls.gone`); the
+words are read otherwise, as before: the save opens, says that she went down in the replay,
+and offers the moment before. Test by both roads; the look out, both fail.

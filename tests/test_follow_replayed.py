@@ -52,3 +52,30 @@ def test_676_a_follow_is_replayed_to_the_hull_the_play_followed(words, tmp_path)
         assert str(game.followed) == want
         assert str(game.players.id) == his
         assert _logs(game) == _logs(w)
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_676_a_follow_of_a_ship_gone_in_the_replay_alone_opens_and_says_she_went_down(
+    road, tmp_path, monkeypatch
+):
+    """The door's reader on 24076cc25, a must: he commands a second ship and follows his first,
+    who is afloat in play; in the replay she has foundered before that follow. By her id the
+    replay found her gone, the follow was refused, and the load ended with "No ship followed:
+    the Amazon is gone from the sea", where before it had opened. Her id is taken only where
+    she is not gone: the save opens as it did, says that she went down in the replay, and offers
+    the moment before."""
+    from tests.test_ship_lost_in_the_replay import _founders, _loaded, _saved
+
+    w = _second_command()
+    taken = int(w.clock.tick)
+    w.run(300)
+    w.follow("Amazon")
+    w.run(300)
+    d = _saved(w)
+    _founders(monkeypatch, at=taken + 100)
+    got, report = _loaded(d, tmp_path, road)
+    assert got.clock.tick == taken + 600 and str(got.followed) == str(got.players.id)
+    (said,) = [ln for ln in report.words if "went down in the replay" in ln]
+    assert f"tick {taken + 100}, the Amazon went down in the replay." in said
+    assert "In the game as it was played she was not lost." in said
+    assert "load it with --until" in said
