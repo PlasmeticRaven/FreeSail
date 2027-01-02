@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 115 | 91 | 49 | 37 | 142 |  | 434 |
+| OPEN | 116 | 91 | 49 | 37 | 142 |  | 435 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
 | MENDED | 85 | 2 | 2 | 2 | 5 | 100 | 196 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 248 | 100 | 53 | 41 | 149 | 115 | 706 |
+| **All** | 249 | 100 | 53 | 41 | 149 | 115 | 707 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -743,6 +743,7 @@
 | 704 | GRAVE: a ship placed on a line of the coarse cells (50 0 N) stops the clock for good: `sight._hidden` divides by nothing | IN HAND | package 154 | 8b |  | entry says (the play reader, 2 January 2027; the function tried by the lead) |
 | 705 | a model at the launch's coxswain's: a replay by the transcript parts at the second she is hoisted in | OPEN | package 148 | 8b |  | entry says (its builder's account, 2 January 2027; not tried by the lead) |
 | 706 | after a save and a load, the door of a model whose boat's seat has ended is seated at the player's own captain's station, no seat, no budget | OPEN | package 148 | 8b |  | entry says (the door's reader's account, 2 January 2027; not tried by the lead) |
+| 707 | GRAVE: a model with no seat, asked at the launch, says yes after she is hoisted in and is seated as the ship's captain: a yes to one station, given another | OPEN | package 148 | 8b |  | entry says (the officer's reader's account, 2 January 2027; not tried by the lead) |
 
 ## List 1: open, with nobody
 
