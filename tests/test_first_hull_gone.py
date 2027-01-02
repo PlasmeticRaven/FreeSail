@@ -589,6 +589,72 @@ def test_583_the_trunks_save_with_him_hoisted_in_to_her_again_keeps_her_until_he
     _replays_to_its_own_log(w, tmp_path, "left-her-again")
 
 
+OFFICER = "in-her-launch-an-officer-aboard"
+
+
+def test_583_the_trunks_save_with_an_officer_aboard_her_opens_and_his_station_is_stood_down(
+    tmp_path, monkeypatch
+):
+    """The trunk's save with her gone and a model at her officer of the watch's station, held
+    in her and silent: at the load she is given up, and the station is stood down by the world
+    with the one reason, one line in her log. Played on and saved, it replays to its own log."""
+    _founders(monkeypatch, at=SUNK)
+    w, report = _opened(_the_trunks_save(OFFICER, tmp_path))
+    assert report.how == "checkpoint", report.words
+    first = w.first_hull
+    assert gone(first)
+    held = [(k, h.agent.released, h.agent.released_reason) for k, h in first.agents.items()]
+    assert held == [
+        ("officer of the watch", True, "stood down by the world: the Amazon has gone down")
+    ]
+    stopped = [e.text for e in first.log if e.kind == "agent.stopped"]
+    assert len(stopped) == 1 and "the Amazon has gone down." in stopped[0], stopped
+    w.run(300)
+    _replays_to_its_own_log(w, tmp_path, "the-officer-stood-down")
+
+
+@pytest.mark.parametrize("where", ["_said_as_it_left", "_release", "_save"])
+def test_583_an_error_in_the_standing_down_stops_the_load_and_is_not_passed_in_silence(
+    where, tmp_path, monkeypatch
+):
+    """The door's reader on 85cfece85: `_stations_end_with_her` passed over any error of a
+    `stand_down`. With one planted in each of three places of the harness the save opened and
+    nothing was said; the officer stayed held in the ship gone, or was released with no line in
+    her log. Nothing fails in silence at the load of a player's save: the load stops, in the
+    error's own words."""
+    from freesail.agents.harness import Harness
+
+    def fails(self, *_a, **_k):
+        raise RuntimeError(f"planted in {where}")
+
+    _founders(monkeypatch, at=SUNK)
+    monkeypatch.setattr(Harness, where, fails)
+    with pytest.raises(RuntimeError, match=f"planted in {where}"):
+        _opened(_the_trunks_save(OFFICER, tmp_path))
+
+
+def test_the_trunks_checkpoints_hold_no_path_but_of_the_plain_tree_they_were_made_in():
+    """Carried fault 224 is that every checkpoint holds full paths of the machine it was
+    written on; these fixtures add none of any session or person: each was written from a tree
+    of the trunk's ninth merge at one plain path, and every rooted string in its bytes, as the
+    game's reader opens them (gzip), begins with that path."""
+    import gzip
+    import re
+    from pathlib import Path
+
+    plain = b"/tmp/freesail-trunk-ninth-merge/"
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    files = sorted(saves.glob("trunk-ninth-merge-*.checkpoint"))
+    assert len(files) == 3
+    for f in files:
+        held = gzip.open(f, "rb").read()
+        rooted = set(re.findall(rb"/(?:tmp|home|root|Users|var|mnt|opt|usr)/[\x21-\x7e]*", held))
+        rooted |= set(re.findall(rb"[A-Za-z]:\\[\x21-\x7e]*", held))
+        assert rooted and all(r.startswith(plain) for r in rooted), (f.name, sorted(rooted)[:3])
+    for f in sorted(saves.glob("trunk-ninth-merge-*.json")):
+        assert b"/tmp/" not in f.read_bytes() and b"/home/" not in f.read_bytes(), f.name
+
+
 def test_583_one_reason_and_no_other_is_given_to_a_model(monkeypatch):
     """The owner's word of 1 January 2027, through the lead: a model may be told "the <ship>
     has gone down", and that is all that was approved. Where she is gone and has NOT foundered
