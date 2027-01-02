@@ -230,6 +230,10 @@ def ship_for_him(root: Any, words: str) -> Any:
     players = getattr(root, "players", None)
     own = _ship_name(root).lower()
     if key in ("ship", "us", "her", "this ship", "our ship", own):
+        from freesail.world.hulls import gone
+
+        if gone(players):
+            raise OrderError(f"The {_ship_name(root)} is gone from the sea: name another ship.")
         return players
     hulls = getattr(root, "hulls", None) or {}
     vessels = getattr(root, "vessels", None)
