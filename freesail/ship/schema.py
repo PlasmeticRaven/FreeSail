@@ -2202,6 +2202,9 @@ GALLEY_BESIDES: dict[str, tuple[str, ...]] = {
     # the topsail-sheet bitts about the fore mast, a pair of posts abaft it and a pair before it:
     # where each pair stands, and how far off the middle line its posts
     "sheet_bitts": ("x aft", "y aft", "x fore", "y fore"),
+    # how far abaft the rest of that wall the middle of it stands, with its two doors, where the
+    # stove is close behind it
+    "recess": ("x",),
 }
 # What her file gives of her within, which the views draw by and nothing else reads: a hull without
 # one is saved as before it, and a ship saved before one has it from her file (`core.replay`).

@@ -45,9 +45,9 @@
   // what each gives back of its own light; how much of a light comes through the sick berth's canvas
   var BACK = { gunroom: 0.14, cabins: 0.16, forecastle: 0.2 }, CANVAS = 0.4, GLOW = 0.5;
   // a ship of the line's galley (the *Elephant*'s, ZAZ1247's reverse): the middle of the wall before it
-  // stands this far abaft the rest of it, over so much to a side, sloped to it, with a door to a side in
-  // it; each door's two edges from the middle line, and its height (judgement)
-  var RECESS_M = 0.59, RECESS_HALF_M = [1.32, 1.77], GALLEY_DOOR_M = [0.1, 1.2], GALLEY_DOOR_HIGH_M = 1.62;
+  // stands, where her file says so, some way abaft the rest of it (`recess`), over so much to a side, sloped
+  // to it, with a door to a side in it; each door's two edges from the middle line, and its height (judgement)
+  var RECESS_HALF_M = [1.32, 1.77], GALLEY_DOOR_M = [0.1, 1.2], GALLEY_DOOR_HIGH_M = 1.62;
   // her sheet bitts' posts: half their thickness (judgement)
   var SHEET_BITT_M = 0.14;
   // the bitts' height and their cross-pieces' foot and head (ZAZ2561), the manger's boards (judgement)
@@ -450,7 +450,7 @@
     var wall = ((hull.bulkheads_m || {}).upper || []).filter(function (x) { return x > S.aft && x < S.fore; })[0], walled = wall !== undefined;
     // and ends at her beakhead's, as far forward as her side stands up to the forecastle
     if (walled) { S.aft = wall; S.fore = Math.min(S.fore, hull.profile.rail_m[hull.profile.rail_m.length - 1][0] - 0.05); }
-    var back = walled ? S.aft - RECESS_M : S.aft, C = G.cabins;
+    var back = walled ? S.aft - (G.recess ? G.recess[0] : 0) : S.aft, C = G.cabins;
     // as far forward as her sides leave room for her stem's apron
     while (S.fore > S.aft && !(S.lined(S.fore, (S.deck(S.fore) + S.head(S.fore)) / 2) > 0.42)) S.fore -= 0.05;
     S.mast = M.mastIn(skeleton, S.aft, S.fore, S.head);
@@ -702,8 +702,8 @@
     if (G.bitts_aft) bitts(shell, S, G.bitts_aft, S.deck, null);
     if (walled) bulkhead().forEach(function (b, n) {
       var w = { a: b.a, b: b.b, d: b.d, l: b.l, gaps: b.gaps };
-      if (n % 4 === 0) outToHerSide(shell, S, S.aft, RECESS_HALF_M[1], n ? 1 : -1, "panel", WHAT.galley_wall);
-      else standing(shell, w, S.deck, S.head, "panel", WHAT.galley_wall);
+      if (n % 4 === 0) outToHerSide(shell, S, S.aft, RECESS_HALF_M[1], n ? 1 : -1, "wall", WHAT.galley_wall);
+      else standing(shell, w, S.deck, S.head, "wall", WHAT.galley_wall);
       b.gaps.forEach(function (g, i) { // each door hung at its outer edge, open against the wall
         [[g[0] - 0.05, g[0]], [g[1], g[1] + 0.05]].forEach(function (f) { board(shell, w, f, [0.05, -0.05], [0, GALLEY_DOOR_HIGH_M + 0.05], S.deck, "rail", WHAT.galley_wall); });
         var y = b.a[1] + (i ? g[1] : g[0]), x1 = b.a[0] - 0.03, leaf = g[1] - g[0] - 0.02;

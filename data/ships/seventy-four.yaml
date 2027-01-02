@@ -103,6 +103,8 @@ hull:
     - 1.07
     - 20.45
     - 0.79
+    recess:
+    - 0.59
   # Her wardroom, the officers' mess, on the upper deck under her captain's rooms: its wall with a pair of doors a side, the officers' pantry and the captain's about the mizen (the Elephant's upper deck as built, 1786, of her class: the reverse of ZAZ1247, which names them), and the cover of the rudder's head (ZAZ1359). No cabin is drawn in it on the sheet. Where the lockers begin is judgement. Read and cited, Crown copyright. Drawn only.
   wardroom_m:
     deck: upper

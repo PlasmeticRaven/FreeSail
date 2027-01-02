@@ -542,6 +542,7 @@ WARDROOM_FT = {
 }
 UNDER_FORECASTLE_FT = {
     "wall": 129.3,
+    "recess": 1.95,  # the middle of it, with its doors, that far abaft the rest
     "cabins": (129.3, 135.7, 12.5),  # the boatswain's to larboard, the carpenter's to starboard
     "stove": (129.3, 136.4, 3.2, 4.65),  # its height off ZAZ1359
     "funnel": 134.5,
@@ -641,6 +642,7 @@ def galley():
         "sick_berth": [x_m(berth[0]), x_m(berth[1]), berth[2] * FT, berth[3] * FT],
         "cabins": [x_m(cabins_aft), x_m(cabins_fore), cabins_half * FT],
         "sheet_bitts": [x_m(post_aft), off_aft * FT, x_m(post_fore), off_fore * FT],
+        "recess": [at["recess"] * FT],
     }
     return {key: [round(v, 2) for v in values] for key, values in figures.items()}
 
