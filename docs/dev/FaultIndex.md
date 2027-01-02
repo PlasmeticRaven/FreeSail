@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 91 | 51 | 36 | 136 |  | 425 |
-| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
-| MENDED | 61 | 2 |  | 2 | 4 | 100 | 169 |
+| OPEN | 112 | 91 | 51 | 36 | 136 |  | 426 |
+| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
+| MENDED | 64 | 2 |  | 2 | 4 | 100 | 172 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 219 | 100 | 53 | 40 | 142 | 115 | 669 |
+| **All** | 224 | 100 | 53 | 40 | 142 | 115 | 674 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -614,7 +614,7 @@
 | 575 | a far captain looks by the followed hull's visibility, not by the weather of her own place | OPEN | package 154 (a measure first, after step 2) | 8b |  | entry says (numbered by the lead, 1 January; package 154's builder, asked for a ruling) |
 | 576 | an `unseat` by the director's own tool, or written in a scenario, replays by its acts in the wrong order | OPEN | package 148 (with the successor of 564's hash) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on both trees) |
 | 577 | two seats of one model in one other ship part in a replay by the transcript at the second seat | MENDED: eb1faedc, merged (the sixth merge, a537d894f) | package 148 (a trial first) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
-| 578 | a far ship in a calm makes three to five knots (her polar below 8 knots of wind holds the speed of 8) | OPEN | the ships' line (its own hash, apart from the sweeps; the owner's word GIVEN 1 January) | 8b |  | entry says (numbered by the lead, 1 January; the ships' engine session, relayed) |
+| 578 | a far ship in a calm makes three to five knots (her polar below 8 knots of wind holds the speed of 8) | MENDED: cce64f08, merged (the thirteenth merge, 44a10808d) | the ships' line (its own hash, apart from the sweeps; the owner's word GIVEN 1 January) | 8b |  | entry says (numbered by the lead, 1 January; the ships' engine session, relayed) |
 | 579 | a boxing off waits four to six minutes behind the catting and fishing of the anchor | OPEN | the chart session (its own hash, after 571) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, beside 571) |
 | 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
 | 581 | the pilot judges a berth by the chart's water and not by its rocks (she swings on to one) | OPEN | the chart session (with 579 or apart) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, with case 7's naming) |
@@ -624,8 +624,8 @@
 | 585 | `pull for the quay` takes the ground short of the shore mark at most ports (11 of 54 reach the quay) | OPEN | package 151 (P3); the chart session for landing places | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 54 ports) |
 | 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | MOVED: into 222, the same fault, answered by the owner on 23 December | the ships session | 8b |  | numbered in error by the lead, 1 January, and corrected the same hour |
 | 587 | an officer told to engage by `tell the officer ...` cannot answer the which-ship question his order raises | MENDED: d73cbf4a, merged (the ninth merge, 91a074bc2) | package 153 (the leave; after group A's successor) | 8b |  | entry says (numbered by the lead, 1 January; player A, by play, both trees) |
-| 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
-| 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | OPEN | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
+| 588 | the page's data carries what the words withhold (a light's old key; a foreign signal's meaning) | MENDED: dc3c8504, merged (the thirteenth merge, 44a10808d) | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the door's reader, on the trunk) |
+| 589 | a far ship beyond a mile reads no signal by night, even from a lit ship | MENDED: dc3c8504, merged (the thirteenth merge, 44a10808d) | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the ships session, on the trunk) |
 | 590 | the pilot puts her aground bringing her in at Rochefort, wind WNW (both trees) | OPEN | the chart session (the cause first) | 8b |  | entry says (numbered by the lead, 1 January; player B, by play, both trees) |
 | 591 | the same order twice at one tick, done then refused, loses its seat in a replay (outcomes kept by tick and order) | OPEN | package 148 (in the long line's successor) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader; the trunk's root) |
 | 592 | a refused `seat:` replays with another reason (the log's digest differs) | OPEN | package 148 (with 591 if of the same lines) | 8b |  | entry says (numbered by the lead, 1 January; the officer's reader, on the trunk) |
@@ -706,6 +706,11 @@
 | 667 | our officer under a director's seat of his own goes into a prize as prize master: his seat ends and he is sampled on under no budget, on the owner's key | OPEN | package 152 (its own small hash, next) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 668 | his second ship lost, he boards his first and can never command her: "a visitor aboard" and "You command her already" both | OPEN | package 151 (after its second bundle's successor) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 669 | the captain aboard again in a whole minute's second, his officer's model woken by it: by the acts the launch's line and the officer's turn stand the other way about | OPEN | package 148 or package 152 (the replay's road; after what they have) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 670 | an anchoring that gives up for too little water leaves her sails in the gear; she lies in irons and goes astern until she is ashore | OPEN | package 134 (bundle 2) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 671 | another ship's captain under a seat of samples, replayed by the acts: the spending sample in the same second as the look, and the director's log says "its station was released" for "the budget is spent" | IN HAND | package 152 (in 667's commit; not named) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 672 | two models aboard the ship that is taken: her log by the transcript has lines of one second in another order (a gap in 504's mend) | OPEN | package 152 (after 667 and 414) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 673 | a course shaped while she is in stays is given the leeway of the tack she is leaving | OPEN | package 134 (bundle 2) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 674 | when `come_to_anchor` stands back for better water nobody braces her yards: she lies aback and drifts ashore | OPEN | package 134 (bundle 2; after a look on the join's code) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
