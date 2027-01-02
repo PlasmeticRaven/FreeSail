@@ -51418,7 +51418,7 @@ the truer). Each day below was sailed on the joined tree; the sections above hav
 | her end: place; heading; way | 48.6114 N 5.6797 W; 0.0001; 1.5700 | 48.7027 N 5.6386 W; 0.0006; 1.5696 |
 | The merchant passage: lines; digest | 3143; `3e3f59d4ea4004b0` | 3144; `ba419436dbd60e67` |
 | The first action, seed 1: the privateer strikes | 6780 | 4980 |
-| Port Mahon to Bona, all hands called: the seed; let go | 7; ten and a half fathoms | 3; ten fathoms, its floor seven |
+| Port Mahon to Bona, all hands called: the seed; let go | 7; ten and a half fathoms | 3 and 8, by her book as mended (`docs/design/Report-JoinOfThree.md`, "Bona's book"); its floor seven |
 
 **Laid again above the trunk's twentieth merge,** where package 154 (the land between two ships) had
 moved the same days in the lookout's lines:

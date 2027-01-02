@@ -19242,7 +19242,8 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     assert any("Seven Capes" in t for t in seen) and any("Cape de Fer" in t for t in seen)
 
 
-def test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile():
+@pytest.mark.parametrize("seed", [3, 8])
+def test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile(seed):
     """The reader's run of the road sent back (18 December): Bona at seed 7, the player
     calling all hands at 211,530, five minutes before she comes within the mile of the
     anchorage. On 6b38078a's book the lead stopped at 252 hands on deck, no cast was hove
@@ -19271,20 +19272,26 @@ def test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile():
     cast of fourteen fathoms, and lets go 1,307 seconds after the call in ten. At seed 7 she is
     spared the wear of 187,200, no longer wanted, and the one back from it, comes in twelve minutes
     sooner and on the shoaler side, and lets go in five and an eighth, twice her draught, never
-    aground. It is that seed's and no trend: with no hands called, the trunk lets go in eleven and
-    a half, ten, ten and a half, ten and a half and thirteen at seeds 1, 2, 3, 6 and 7, and this
-    line in ten, fourteen, ten and eleven at 1 to 4."""
+    aground. That was called the seed's and no trend, and was not so: on that line she took the
+    ground at seeds 8, 10 and 11 (the chart's reader, 2 January 2027), by two faults of her book
+    that the trunk's tracks mostly sailed past: the gap off Cape de Garde (the test after this one)
+    and an anchoring that waited for the account to come within four cables whatever the lead
+    gave. Her book is mended in both, and the truth is asked at the seed it was asked at and at one
+    of those she was lost at."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     root = Path(__file__).resolve().parents[1]
     sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
-    w = make_scenario_world(sf, seed=3)
+    w = make_scenario_world(sf, seed=seed)
     begin(w, sf)
     road = w.chart.feature("fort-genois-anchorage").position
     w.run(180000)
-    while bearing_and_distance(w.position, road)[1] > 1.28 * units.NAUTICAL_MILE:
-        w.run(60)  # where she was at 211,530
+    # five minutes and more before she is within the mile, as the reader had it: a mile and six
+    # tenths off, for her book orders the anchor now by the first cast within the mile, and no more
+    # four cables from the mark (1.28 before, where she was at 211,530)
+    while bearing_and_distance(w.position, road)[1] > 1.6 * units.NAUTICAL_MILE:
+        w.run(60)
         assert w.clock.tick < 230000
     called = w.clock.tick
     assert w.submit("call all hands").kind == "crew.order"
@@ -19310,7 +19317,55 @@ def test_truth_7_519_bona_anchors_with_all_hands_called_before_the_mile():
     assert anchored[0].data["scope_fathoms"] >= 5 * 7.0
     assert not [e for e in w.log if "hands on deck" in e.text and e.kind == "standing.held"]
     _, off = bearing_and_distance(w.position, road)
-    assert off < 0.6 * units.NAUTICAL_MILE
+    # fourteen fathoms, where Berard has her anchor, is four to ten cables from the chart's mark on
+    # the side she comes in by, and the mark itself in seven (six cables till her book's lead)
+    assert off < 0.9 * units.NAUTICAL_MILE
+
+
+@pytest.mark.parametrize("bearing", [310.0, 340.0, 280.0], ids=["north-west", "north", "west"])
+def test_truth_7_519_bona_goes_on_from_the_first_mark_off_the_cape_to_the_road(bearing):
+    """Truth 7-519's last morning, built: set down fifteen miles from the first mark off Cape de
+    Garde at three in the morning of the 22nd, the frigate is taken by her own book from that mark
+    to the one off the cape, and so to her anchor under the Fort Genois the same forenoon. She is
+    not worn nor tacked on the way, for the book never turns her back.
+
+    OLD: the hourly course was for the first mark till she was ten miles from the second, and the
+    ten-minute course for the second began twelve miles from it, where the two lie fifteen apart.
+    She stood on south-eastward for an hour or more with no course, and was sent back to the first
+    mark. Which hour she came by then was her seed's: of seven on the join of carried faults 571,
+    613 and 618 three took the ground (the chart's reader, 2 January 2027), and the trunk's ship
+    was sent back too, and came by at a better one."""
+    import dataclasses
+
+    from freesail.world.geo import Position, bearing_and_distance, destination
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    root = Path(__file__).resolve().parents[1]
+    sf = load_scenario(root / "data" / "scenarios" / "bona.yaml")
+    at = destination(Position(37.2, 8.0), bearing, 15.0 * units.NAUTICAL_MILE)
+    sf.scenario = dataclasses.replace(
+        sf.scenario,
+        start_time=datetime(1805, 6, 22, 3, 0),
+        position={"lat_deg": at.lat_deg, "lon_deg": at.lon_deg},
+        ship_heading_deg=bearing - 180.0,
+        ship_speed_kn=5.0,
+    )
+    sf.orders = []
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    w.submit("set plain sail")
+    w.submit("shape a course for 37 12 N 8 00 E")
+    while w.clock.tick < 9 * 3600:
+        w.run(600)
+        if [e for e in w.log if e.kind in ("ship.anchored", "ship.aground")]:
+            break
+    kinds = [e.kind for e in w.log]
+    assert "ship.aground" not in kinds and kinds.count("ship.anchored") == 1
+    assert not {"ship.wore", "ship.tacked", "ship.missed_stays"} & set(kinds)
+    anchored = next(e for e in w.log if e.kind == "ship.anchored")
+    assert anchored.data["scope_fathoms"] >= 5 * 7.0
+    road = w.chart.feature("fort-genois-anchorage").position
+    assert bearing_and_distance(w.position, road)[1] < 0.9 * units.NAUTICAL_MILE
 
 
 # Package 134, the road sent back once (the lead's list of 18 December, 01:00): Bona's own

@@ -99,7 +99,7 @@ Each was sailed on this line above the trunk 587809b65, and the whole of them ag
 | Bona with all hands called, 7-519 | seed 7, lets go in ten fathoms and a half | **asked at seed 3:** ten fathoms, 1,307 s after the call, the bounds of seven fathoms and 1,366 s as they were | 571: at seed 7 she is spared a wear for a course given up, and the wear back, comes in twelve minutes sooner and on the shoaler side |
 
 
-**Known, and not pinned: Bona at seed 7.** She lets go in five fathoms and an eighth there, twice what she draws, and never touches; the truth holds seven. It is that seed's track and no trend: with no hands called the trunk lets go in 11½, 10, 10½, 10½ and 13 fathoms at seeds 1, 2, 3, 6 and 7, and this line in 10, 14, 10 and 11 at 1 to 4. Her book orders the anchor by her distance from the mark, and not by the water she is coming into.
+**Bona at seed 7 was called "that seed's track and no trend" here, and that was wrong.** The chart's reader sailed her at more seeds: she took the ground on this join at 8, 10 and 11, and at none of those on the trunk. Two faults of her own book, and its mend, are in "Bona's book" below.
 
 ### Where package 154 meets it
 
@@ -119,6 +119,45 @@ Package 154 and this join each moved these days, the one in the lookout's lines 
 | the cruise's end | 48.6114 N 5.6797 W | 48.7027 N 5.6386 W | 48.7022 N 5.6390 W |
 
 Laid line by line beside the join's: **in the merchant's and the schooner's days nothing differs but the lookout's lines** of cutters that pass behind the land ("is shut in behind the land" for "is out of sight", or their topsails seen over it), and one report of such a cutter to the captain. In the cruise it is the same to 104,400 s. There a sail first called four leagues off is called three, the lookout's judgement of distance being drawn anew after one sighting fewer, and the chase is led by a degree the other way: the brig is spoken half a minute later. Package 154 by itself moved the trunk's cruise so, at the same place.
+
+## Bona's book (the chart's reader's must on the join, 2 January)
+
+The demonstration passage from Port Mahon to Bona is sailed by a book of orders, `data/scenarios/bona.orders`, and no captain. Nothing of the steering code is changed for this, and nothing of the join. The book had two faults, both the trunk's, and the join's ship comes to the land at another hour and by another track:
+
+- **A gap off Cape de Garde.** An hourly order shaped the course for a first mark till she was ten miles from a second; a ten-minute order took her on for the second once she was within twelve miles of it. The marks lie fifteen apart. Past the first she was told nothing for up to an hour, stood on south-eastward, and was then sent back to it. The trunk's ship was sent back too: at seed 8 she was turned at 180,000 s and by luck came within the twelve miles forty minutes later; the join's came no nearer than twelve and four tenths, and stood to and fro for eleven hours, into the night. *Now* the two orders meet at one distance, eighteen miles from the second mark, and the next two (on round the cape, and for the road) at the parallel of 37 degrees, so that wherever she is one of them has her.
+- **An anchoring that waited for the account.** It was ordered under seventeen fathoms and within four cables of the anchorage by account. With the account a quarter of a mile behind her she ran past casts of thirteen, eleven and nine fathoms with no order given, and let go in four, or struck. That is where the five fathoms of seeds 6 and 7 came from. *Now* the first cast under seventeen fathoms within a mile orders it, and the lead is going every two minutes from two miles off.
+
+What she lets go in, and when, seed by seed:
+
+| Seed | The trunk, 62f65e247 | The join by the old book (the chart's reader, on 8d12749ec) | The join by the book as mended |
+|---|---|---|---|
+| 5 | 7½ fathoms, 219,269 s | 7½ | **14**, 191,165 s |
+| 6 | 10½, 195,462 | 5½ | **11½**, 189,602 |
+| 7 | 13, 212,725 | 5 | **12½**, 186,922 |
+| 8 | 7, 197,013 | aground | **14**, 188,148 |
+| 9 | 8 (the reader's) | 8½ | **16½**, 184,134 |
+| 10 | 9½, 195,775 | aground | **13½**, 189,948 |
+| 11 | 5½, 199,819 | aground | **10½**, 185,188 |
+
+She comes in an hour and a half to eight hours sooner than the trunk's ship, in the forenoon. The last column is the join's own passage to 42 hours, before her new orders have anything to say, and from there by the book as mended. Seeds 1 to 4 and 12 to 16 on both trees are being sailed as this is named, and are told by message.
+
+**Her truth, 7-519,** is asked at seeds 3 and 8, all hands called as she comes in, and its bound on where she lies goes from six cables of the chart's mark to nine: the mark is in seven fathoms, and the fourteen where Berard has her anchor are four to ten cables from it on the side she comes in by. Beside it `test_truth_7_519_bona_goes_on_from_the_first_mark_off_the_cape_to_the_road` sets her down fifteen miles off at three in the morning, from the west, the north-west and the north: she is at her anchor in the forenoon, never worn and never tacked.
+
+**The other books, looked at for the like.** Where a course by the clock for one mark is followed by another for the next, in order: how far apart the two marks are, within what distance of the second the first order stops, and within what distance the second begins. A gap needs the last figure to be less than the first by more than the circle in which she is taken as come to the first mark.
+
+| Book | Its pairs | Found |
+|---|---|---|
+| `tarragona` | 129 miles: 130, 140; 3.5: none, 5 | none |
+| `mahon` | 103: 101, 106; 126: 124, 128; 56: 54, 58; 84: 82, 86; 7.7: 7, 7 | none |
+| `spithead` | 24.7: none, 25; 24.6: 25, 26; 42.6: 43, 45; 10.9: 11, 12 | none |
+| `the-faro` | thirteen pairs, each begun within half a mile to a mile and a half beyond the marks' distance | none |
+| `agincourt-sound` | 42: none, 44; 112: none, 114; home, 34.2: 34, 36 | none; homeward from the Revellata to Cape Rosso, 21 miles, the course is given once and by no clock |
+| `channel-east` | 7.1: 9, 9; 15.1: none, 18 | none |
+| `merchant-passage` | 20.2: 20, 20 | none: she is taken as come to the first at seven miles |
+| `strait` | 9.9: none, 11; 6.8: 7.5, 7.5; 7.3: 6.5, 6; 1.9: 2.2, 2.2 | half a mile, between 6.5 and 6 off the head of Algeciras bay, where neither speaks; the mark between them, off Carnero, gives her its course once. Left |
+| `azores` | by the glass, each leg from the meridian where the last ends | none |
+| `falmouth-to-corunna`, `gate-5b-passage`, `naval-cruise` | one mark by the clock, or the second from where the first ends | none |
+| `biscay-north`, `biscay-south`, `canaries`, `madeira`, `morocco`, `portugal`, the schooner's and the thick passage's, the gate's day | no course by the clock: each is given once, as she comes to a mark | no gap of this kind |
 
 ## What ran, and what did not
 
