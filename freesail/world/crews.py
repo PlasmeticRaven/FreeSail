@@ -949,7 +949,16 @@ def release_done(world: World) -> None:
             v.sunk = int(crew.ship.extra.get("foundered") or world.clock.tick)
             v.struck = False
             v.done = True
-        if crew is not None and v.done and crew is not first and _he_is_in_her(world, crew):
+        if (
+            crew is not None
+            and v.done
+            and crew is not first
+            and crew.ship.extra.get("foundered")
+            and _he_is_in_her(world, crew)
+        ):
+            # (A SHIP THAT HAS FOUNDERED, and no other end: a vessel done for another reason
+            # with him in her is given up as before, and a replay that loses the ship he was
+            # in stops the load by that, truth 7-998.)
             # EVERY SHIP HE IS IN, NOT HIS FIRST ALONE (player B on 85cfece85, weighed a must
             # by the lead, 2 January 2027): the player was looking at another ship ALREADY when
             # his second command foundered with him aboard. Followed from elsewhere she has a
