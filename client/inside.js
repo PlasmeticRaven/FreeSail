@@ -39,8 +39,9 @@
 
   // half the breadth of her stem's apron (judgement)
   var APRON_M = 0.42;
-  // a deck that ends within this of the rail's ends is shut in by her stern or her bows
-  var SHUT_M = 4;
+  // a deck that ends within this of the rail's ends is shut in by her stern or her bows (the decks of
+  // a ship of the line are filed to her after perpendicular, some five metres short of her taffrail)
+  var SHUT_M = 6;
   // a mast that comes up through a deck close by its open end (the main mast through the quarterdeck,
   // her profile, ZAZ2561): so near its end, the deck is carried past the mast by this; and the coat of
   // tarred canvas round a mast where it passes a deck, its height and its breadth at the foot
@@ -99,10 +100,13 @@
       // the next deck over this one, wherever there is one
       words.forEach(function (high) {
         if (high === low) return;
-        var L = decks[low], H = decks[high], mid = (Math.max(L[0][0], H[0][0]) + Math.min(L[L.length - 1][0], H[H.length - 1][0])) / 2;
+        var L = decks[low], H = decks[high];
+        // one that stands nowhere over it is not the deck over it: a poop, and the forecastle
+        if (!(Math.max(L[0][0], H[0][0]) < Math.min(L[L.length - 1][0], H[H.length - 1][0]))) return;
+        var mid = (Math.max(L[0][0], H[0][0]) + Math.min(L[L.length - 1][0], H[H.length - 1][0])) / 2;
         if (!(at(H, mid) > at(L, mid) + 1) || words.some(function (w) { return w !== low && w !== high && decks[w][0][0] < mid && decks[w][decks[w].length - 1][0] > mid && at(decks[w], mid) > at(L, mid) + 0.5 && at(decks[w], mid) < at(H, mid) - 0.5; })) return;
         openUnder(L, H, walls, ends).forEach(function (run) {
-          if (low !== "upper") return; // her lower deck is not seen from without
+          if (low === "lower") return; // her lower deck is not seen from without
           var first = faces.length;
           // the open end carried past a mast that comes up through it there
           [[2, 0, -1], [3, 1, 1]].forEach(function (e) {
@@ -179,7 +183,7 @@
       if (w !== word && H[0][0] <= x && H[H.length - 1][0] >= x && at(H, x) > at(L, x) + 1) over.push(H);
     });
     return over.every(function (H) {
-      return word === "upper" && openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
+      return word !== "lower" && openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
     });
   }
 
