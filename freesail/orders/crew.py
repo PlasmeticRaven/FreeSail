@@ -151,6 +151,12 @@ def pipe_down(ship: Ship, order: Order) -> Result:
         battery = battery_of(ship)
         if battery is not None:
             held = any(hold_the_fire(ship, battery))
+            if held:
+                # held by this order, as by `cease firing`: said when the hands are beaten to
+                # quarters again, and not a silent battery after the drum (the play reader's must)
+                from freesail.orders.gunnery import _order_hand
+
+                battery.held_by_order = _order_hand(ship) or "captain"
             battery.single = []
             battery.across_bows = False
     note = routine.pipe_down()
