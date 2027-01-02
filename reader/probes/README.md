@@ -72,5 +72,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p75` | verdict 74: package 154's one join | `doubt.py`, the must; `served.py`, `key.py`, all that is served while she is shut in; `told.py`, `guns.py`, what is told through the land; `old.py`, a trunk save; `guard.py`; `p68/` again (they read player B's `land/scene.py`) |
 | `p76` | verdict 76: `doubt2.py`, ships put by the director on both sides of a head; verdict 75: the frigate's trial, its first part | `live.py`, `fast.py`, `wake.py`, her wake through a wear on the page, at a minute a snapshot, in the picture and after a load, and other ships' pixels; `pin.py`, the moved pin; `first.py`, a painter's first picture; `p74/time.py` again |
 | `p77` | verdict 77: package 154's bundle | `enemy.py`, `near.py`, the musts; `told.py`, what is told of a ship hidden, struck or lost; `air.py`, every kept sky beside one worked afresh (they read `p75/served.py`) |
+| `p78` | verdict 78: the bundle's successor | `ear.py`, `light.py`, an enemy heard, or seen by her light alone; `fight.py`, a fight by day, by night and in a fog; `p77/enemy.py`, `near.py` again |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
