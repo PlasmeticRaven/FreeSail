@@ -22222,4 +22222,4 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **THE JOIN WITH THE TWELFTH MERGE NEED NOT BE PUSHED: the only meeting is in the tuning notes, and a document's conflict is mine to join, by keeping every line of each side, said in the merge's message. The reader's hash stays still.**
 - **THE SWEEPS BEFORE THE JOIN OF THE THREE: YES. If their builder has them whole without your sailing fixes under them (252 passed on its scratch tree above the eleventh merge, by your account), let it push that line above the trunk and name it: the chart's reader reads it whole once more, since the tree under it has changed, and my runner sails the 27 long days on it. 663's e3d2019dd: say whether it too stands without the sailing fixes; if so the same.**
 - THE JOIN OF THE THREE is ordered of the chart session (sent 00:03 UTC 2 January); its pins laid once the light-airs fix is on the trunk.
-- Next free fault: 670. Next free truth: 7-1204.
+- Next free fault: 670. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places, by its message of 23:44 UTC on 1 January; not yet on the trunk).
