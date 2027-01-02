@@ -6,12 +6,12 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 116 | 91 | 49 | 37 | 143 |  | 436 |
+| OPEN | 116 | 91 | 49 | 37 | 142 |  | 435 |
 | IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
 | MENDED | 88 | 2 | 2 | 2 | 5 | 100 | 199 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
-| CLOSED |  |  |  |  |  | 6 | 6 |
+| CLOSED |  |  |  |  | 1 | 6 | 7 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
 | **All** | 251 | 100 | 53 | 41 | 150 | 115 | 710 |
 
@@ -746,7 +746,7 @@
 | 707 | GRAVE: a model with no seat, asked at the launch, says yes after she is hoisted in and is seated as the ship's captain: a yes to one station, given another | OPEN | package 148 | 8b |  | entry says (the officer's reader's account, 2 January 2027; not tried by the lead) |
 | 708 | a saved game with stations aboard can part on its replay (truth 7-900's scene at seeds 13 and 12) | OPEN | not placed | 8b |  | entry says (package 134's account, 2 January 2027; not tried by the lead) |
 | 709 | beating and stood off the land, the rules' captain goes back when the line to his mark is clear though she cannot lie it | OPEN | package 134 | 8b |  | entry says (its builder's own, 2 January 2027) |
-| 710 | an anchoring given up leaves the men at the sweeps lying on their oars | OPEN | the ships session | later |  | entry says (package 134's account, 2 January 2027) |
+| 710 | an anchoring given up leaves the men at the sweeps lying on their oars | CLOSED: not a fault (the ships session's trial; the lead) | the ships session | later |  | entry says (package 134's account, 2 January 2027) |
 
 ## List 1: open, with nobody
 
