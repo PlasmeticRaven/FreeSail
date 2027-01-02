@@ -2137,21 +2137,41 @@ GALLEY_KEYS: dict[str, tuple[str, ...]] = {
     # the one along it, at that end and forward of the bitts
     "sick_berth": ("x aft", "x fore", "y aft", "y fore"),
 }
+# What of those a ship may be without, where it stands elsewhere in her: a two-decker's riding
+# bitts, her manger and her bowsprit's heel are a deck below, on her lower gun deck
+GALLEY_ELSEWHERE: tuple[str, ...] = ("bitts_aft", "bitts_fore", "bowsprit_heel", "manger")
+# and what a ship of the line has there besides, whose galley has a wall before it (her
+# `bulkheads_m`) with a doorway in it
+GALLEY_BESIDES: dict[str, tuple[str, ...]] = {
+    # the boatswain's cabin to larboard and the carpenter's to starboard, before that wall: their
+    # ends, and how far off the middle line their inner sides are
+    "cabins": ("x aft", "x fore", "y"),
+    # the topsail-sheet bitts about the fore mast, a pair of posts abaft it and a pair before it:
+    # where each pair stands, and how far off the middle line its posts
+    "sheet_bitts": ("x aft", "y aft", "x fore", "y fore"),
+}
 # What her file gives of her within, which the views draw by and nothing else reads: a hull without
 # one is saved as before it, and a ship saved before one has it from her file (`core.replay`).
 DRAWN_WITHIN: tuple[str, ...] = ("bulkheads_m", "cabin_m", "gunroom_m", "galley_m")
 
 
 def _room(
-    h: dict, source: str, name: str, keys: dict[str, tuple[str, ...]], needs: str = ""
+    h: dict,
+    source: str,
+    name: str,
+    keys: dict[str, tuple[str, ...]],
+    needs: str = "",
+    without: tuple[str, ...] = (),
 ) -> dict[str, list] | None:
     """The hull's `name`, each of `keys` with its figures as the file has them, for a hull with what
-    it `needs`; None where the file says nothing."""
+    it `needs`; she may be `without` some of them. None where the file says nothing."""
     raw = h.get(name)
     if raw is None:
         return None
-    good = isinstance(raw, dict) and set(raw) == set(keys) and (not needs or h.get(needs))
+    good = isinstance(raw, dict) and set(raw) <= set(keys) and (not needs or h.get(needs))
     for key, words in keys.items():
+        if good and key in without and key not in raw:
+            continue
         at = raw.get(key) if good else None
         good = (
             isinstance(at, list)
@@ -2161,15 +2181,16 @@ def _room(
         if not good:
             each = ", ".join(f"{k}: [{', '.join(w)}]" for k, w in keys.items())
             besides = f", with her {needs}," if needs else ""
+            least = f" (she may be without {', '.join(without)})" if without else ""
             raise ShipFileError(
                 f"{source}: the hull's {name} is {raw!r}; give{besides} each of {{{each}}}, in "
-                "metres."
+                f"metres{least}."
             )
     return raw
 
 
 def _figures(raw: dict, keys: dict) -> tuple[tuple[str, tuple[float, ...]], ...]:
-    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys)
+    return tuple((key, tuple(float(v) for v in raw[key])) for key in keys if key in raw)
 
 
 def _cabin(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
@@ -2203,19 +2224,26 @@ def _gunroom(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] 
 
 
 def _galley(h: dict, source: str) -> tuple[tuple[str, tuple[float, ...]], ...] | None:
-    """The hull's `galley_m`: each of `GALLEY_KEYS` with its figures, under a forecastle of hers."""
-    raw = _room(h, source, "galley_m", GALLEY_KEYS)
+    """The hull's `galley_m`: each of `GALLEY_KEYS` with its figures, under a forecastle of hers,
+    and of `GALLEY_BESIDES` what she has."""
+    keys = {**GALLEY_KEYS, **GALLEY_BESIDES}
+    may = (*GALLEY_ELSEWHERE, *GALLEY_BESIDES)
+    raw = _room(h, source, "galley_m", keys, without=may)
     if raw is None:
         return None
     _on_her(h, source, "galley_m", ("upper", "forecastle"))
-    after = h["profile"]["decks_m"]["forecastle"][0][0]
-    if not after < raw["stove"][0] < raw["stove"][1] < raw["manger"][0]:
+    castle = h["profile"]["decks_m"]["forecastle"]
+    after, fore = castle[0][0], castle[-1][0]
+    if "manger" in raw:
+        fore, before = raw["manger"][0], f"abaft the manger, at {raw['manger'][0]!r}"
+    else:
+        before = f"abaft its fore end, at {fore:g}"
+    if not after < raw["stove"][0] < raw["stove"][1] < fore:
         raise ShipFileError(
             f"{source}: her stove (galley_m, stove) is at {raw['stove'][:2]!r}; it stands under "
-            f"her forecastle, which begins at {after:g}, and abaft the manger, at "
-            f"{raw['manger'][0]!r}."
+            f"her forecastle, which begins at {after:g}, and {before}."
         )
-    return _figures(raw, GALLEY_KEYS)
+    return _figures(raw, keys)
 
 
 def _on_her(h: dict, source: str, name: str, decks: tuple[str, str]) -> None:

@@ -563,6 +563,33 @@ LOWER_DECK_FT = {
     "manger": (154.9, 159.25, 12.8),
 }
 
+GALLEY_NOTE = (
+    "On her upper deck under the forecastle, before the wall there: the stove and its chimney, the "
+    "boatswain's cabin to larboard and the carpenter's to starboard, and the posts of the "
+    "topsail-sheet bitts about the fore mast (the Elephant's upper deck as built, 1786, of her "
+    "class: the reverse of ZAZ1247, which names them; the stove's height off ZAZ1359); and the "
+    "sick berth's canvas, on no sheet of hers, where ships of the line had it from about 1798 "
+    "(judgement). Her riding bitts, her manger and her bowsprit's heel are on her lower deck. Read "
+    "and cited, Crown copyright. Drawn only."
+)
+
+
+def galley():
+    """Her hull's `galley_m` (`ship.schema.GALLEY_KEYS`, `GALLEY_BESIDES`), metres."""
+    at = UNDER_FORECASTLE_FT
+    aft, fore, half, high = at["stove"]
+    (cabins_aft, cabins_fore, cabins_half), berth = at["cabins"], at["sick_berth"]
+    (post_aft, off_aft), (post_fore, off_fore) = at["sheet_bitts"]
+    figures = {
+        "stove": [x_m(aft), x_m(fore), half * FT, high * FT],
+        "funnel": [x_m(at["funnel"])],
+        "sick_berth": [x_m(berth[0]), x_m(berth[1]), berth[2] * FT, berth[3] * FT],
+        "cabins": [x_m(cabins_aft), x_m(cabins_fore), cabins_half * FT],
+        "sheet_bitts": [x_m(post_aft), off_aft * FT, x_m(post_fore), off_fore * FT],
+    }
+    return {key: [round(v, 2) for v in values] for key, values in figures.items()}
+
+
 # ---------------------------------------------------------------------------
 # The rig (Bel-D §4.1-§4.3)
 # ---------------------------------------------------------------------------
@@ -1201,6 +1228,7 @@ def hull_block():
         deck: [round(x_m(x), 2) for x in walls] for deck, walls in WALLS_FT.items()
     }
     notes["bulkheads_m"] = WALLS_NOTE
+    hull["galley_m"], notes["galley_m"] = galley(), GALLEY_NOTE
     hull["profile"] = g.hull_profile(
         rail,
         breadth,

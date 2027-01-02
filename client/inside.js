@@ -149,8 +149,10 @@
             }
             face(right.concat(left), [x === run[0] ? 1 : -1, 0, 0], "wall");
           });
-          // what a room there would draw of it in its own light: all but the breast beam
-          if (high === "forecastle") faces.slice(first).forEach(function (f) { f.forward = f.cls !== "boards" && !f.breast; });
+          // what a room there would draw of it in its own light: all but the breast beam; where her
+          // galley has a wall before it, that wall alone, with the doorway in it
+          var shut = walls.some(function (x) { return x > H[0][0]; });
+          if (high === "forecastle") faces.slice(first).forEach(function (f) { f.forward = shut ? f.cls === "wall" : f.cls !== "boards" && !f.breast; });
         });
       });
     });
@@ -176,7 +178,9 @@
    *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
   function trueBehind(hull, word, x, rooms) {
     if (rooms && word === "upper" && x < rooms.shape.fore) return true;
-    var decks = hull.profile.decks_m, L = decks[word], rail = hull.profile.rail_m, over = [];
+    var decks = hull.profile.decks_m;
+    if (hull.galley_m && word === "upper" && decks.forecastle && x > decks.forecastle[0][0]) return true; // her galley (`client/below.js`)
+    var L = decks[word], rail = hull.profile.rail_m, over = [];
     if (!L) return false;
     Object.keys(decks).forEach(function (w) {
       var H = decks[w];
@@ -198,10 +202,12 @@
     var figures = sk.figures.map(function (f) {
       // a lower studding-sail boom swings at the fore channels, on her side: what the view draws of
       // it from her middle line to her side is not there
-      if (f.kind === "spar" && f.cls === "studdingsail_boom" && f.pts.length === 2 && Math.abs(f.pts[0][1]) < 0.5) {
+      // (or, where it is longer than what stands out from her, from her other side)
+      var lower = f.kind === "spar" && f.cls === "studdingsail_boom" && f.pts.length === 2, across = lower && /\.lower\./.test(f.id) && f.pts[0][1] * f.pts[1][1] < 0;
+      if (lower && (across || Math.abs(f.pts[0][1]) < 0.5)) {
         var a = f.pts[0], b = f.pts[1], hb = sideAt(a[0], a[2]);
         if (!(hb > 0.5 && Math.abs(b[1]) > hb)) return f;
-        var t = (hb - Math.abs(a[1])) / (Math.abs(b[1]) - Math.abs(a[1]));
+        var from = across ? -Math.abs(a[1]) : Math.abs(a[1]), t = (hb - from) / (Math.abs(b[1]) - from);
         return Object.assign({}, f, { pts: [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], b] });
       }
       if (f.kind !== "hull" || f.part !== "port" || f.cls !== "open") return f;

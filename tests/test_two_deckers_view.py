@@ -13,6 +13,9 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
 - **Her decks are open** under what is raised over them, her poop among them, each as far as her own
   walls; nothing hangs over her waist, which no deck covers; and the open ports of both her gun
   decks' upper tiers are holes with a deck behind them.
+- **Her galley** has a wall before it with a doorway, the boatswain's cabin and the carpenter's, and
+  the sick berth's cots between her guns; not the riding bitts nor the manger, which are a deck
+  below; all of it within her side, and lit through the door and by her ports.
 - **Her rooms' figures**, off the decks of the *Elephant*, lie within her: her walls across on their
   decks, each room before her stern and abaft the next.
 """
@@ -34,10 +37,10 @@ from test_ship_gl_depth import SHIPS, _sails_set, _state
 from freesail.api.viewer_guns import deck_slope
 from freesail.combat.places import covered_decks
 from freesail.core import replay
-from freesail.ship.loader import load_ship, load_spec
+from freesail.ship.loader import load_ship, load_spec, ship_from_dict
 from freesail.ship.parts import SailState
 from freesail.ship.profile import deck_at
-from freesail.ship.schema import DRAWN_WITHIN
+from freesail.ship.schema import DRAWN_WITHIN, GALLEY_BESIDES, GALLEY_ELSEWHERE, ShipFileError
 
 SEVENTY_FOUR = "seventy-four.yaml"
 # shrouds and backstays a side, by mast
@@ -181,7 +184,8 @@ def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_pa
     assert got["lit"] and got["stirs"]
     wardroom, galley = walls["upper"]
     (coach,) = walls["quarterdeck"]
-    assert sorted({round(x, 2) for x, _ in got["walls"]}) == sorted([wardroom, coach, galley])
+    # (the one before her galley is the galley's own, with its doorway)
+    assert sorted({round(x, 2) for x, _ in got["walls"]}) == sorted([wardroom, coach])
     # under the quarterdeck to her main mast, which comes up by its end; the poop; the forecastle
     quarter, castle = decks["quarterdeck"][-1][0], decks["forecastle"][0][0]
     poop = decks["roundhouse"][-1][0]
@@ -193,6 +197,72 @@ def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_pa
     holes = {deck: [x for d, x in got["holes"] if d == deck] for deck, _ in got["holes"]}
     assert min(holes["upper"]) > wardroom and min(holes["quarterdeck"]) > coach
     assert "lower" not in holes, "her lower deck is dark until it can be stood on"
+
+
+def test_her_galley_is_given_without_what_stands_a_deck_below():
+    galley = dict(load_spec(SHIPS / SEVENTY_FOUR).hull.galley_m)
+    assert not set(GALLEY_ELSEWHERE) & set(galley) and set(GALLEY_BESIDES) <= set(galley)
+    doc = yaml.safe_load((SHIPS / SEVENTY_FOUR).read_text("utf-8"))
+    del doc["hull"]["galley_m"]["stove"]
+    with pytest.raises(ShipFileError, match="she may be without bitts_aft"):
+        ship_from_dict(doc, source="a test's")
+    doc["hull"]["galley_m"]["stove"] = [22.0, 24.0, 0.98, 1.42]
+    with pytest.raises(ShipFileError, match="abaft its fore end"):
+        ship_from_dict(doc, source="a test's")
+
+
+GALLEY = """
+  const I = require(d.inside), sk = P.buildSkeleton(d.graph, d.snap);
+  const o = I.opened(d.graph, sk, !!d.cleared), F = o.spaces.find(s => s.id === 'forecastle');
+  const S = F.shape, m = F.made(), n = {}, out = [];
+  const count = f => n[f.what] = (n[f.what] || 0) + 1;
+  m.faces.concat(F.shell).forEach(f => { count(f); f.pts.forEach(p => {
+    const [x, y, z] = p, free = f.what === "the galley's funnel" || f.what === 'the fore mast';
+    if (!p.every(isFinite) || (!free && (Math.abs(y) > S.side(x, z) + 0.05
+      || z > S.head(x) + 0.1 || z < S.deck(x) - 0.06 || x > S.fore + 0.02)))
+      out.push([f.what, p.map(v => +v.toFixed(2))]); }); });
+  const starts = ['galley', 'sick berth'].map(w => F.start(w));
+  const day = (test) => { let t = 0, k = 0; m.faces.forEach(f => f.pts.forEach((p, i) => {
+    if (test(p, f)) { t += f.light[i][0]; k++; } })); return t / k; };
+  const deck = (x, y) => (p, f) => f.what === 'the deck' && Math.abs(p[0] - x) < 0.8
+    && Math.abs(p[1] - y) < 1;
+  return {n, out: out.slice(0, 5), free: starts.map(s => F.may(s.at[0], s.at[1])),
+    at: starts.map(s => s.at), named: starts.map(s => F.named(s.at)),
+    walls: o.inside.faces.filter(f => f.cls === 'wall').map(f => f.pts[0][0]),
+    sees: {waist: F.sees([5, 0, 5.2]), abeam: F.sees([18, 30, 9]), on: F.sees([18, 0, 7.1])},
+    port: day(deck(16.4, 4.6)), middle: day(deck(21.5, 0)),
+    booms: o.figures.filter(f => /lower.studding/.test(f.id)).map(f => f.pts.map(p => p[1])),
+    holes: o.holes.filter(h => h.port && h.deck === 'upper' && h.quad[0][0] > 14).length};
+"""
+
+
+@needs_node
+@pytest.mark.parametrize("cleared", [False, True])
+@pytest.mark.parametrize("guns", ["run_out", "secured"])
+def test_her_galley_and_her_sick_berth_are_within_her(tmp_path, guns, cleared):
+    data = {**_guns(_sails_set(SEVENTY_FOUR, True), guns), "cleared": cleared}
+    got = _node(tmp_path, data, GALLEY)
+    assert got["out"] == []
+    there, hull = got["n"], load_spec(SHIPS / SEVENTY_FOUR).hull
+    wall = dict(hull.bulkheads_m)["upper"][1]
+    assert all(abs(x - wall) > 1 for x in got["walls"]), "the wall is the galley's own, with a door"
+    for what in ("the bulkhead before the galley", "the galley's door", "the boatswain's cabin"):
+        assert there[what] > 4, what
+    assert there["the carpenter's cabin"] and there["the topsail-sheet bitts"]
+    assert "the riding bitts" not in there and "the manger" not in there
+    # cleared for action the fire is out, and the canvas and the cots are struck below
+    assert ("the sick berth's canvas" in there) is not cleared
+    assert ("the galley fire" in there) is not cleared
+    assert got["free"][0] and got["named"][0] == "in her galley"
+    if not cleared:
+        assert got["free"][1] and got["named"][1] == "in her sick berth"
+    for a, b in got["booms"]:  # from her side outward, none of them across her
+        assert a * b > 0 and abs(a) > 4.0
+    assert got["sees"]["waist"] and not got["sees"]["on"]
+    assert got["sees"]["abeam"] is (guns == "run_out"), "in by an open port, and by no shut one"
+    assert got["holes"] == (4 if guns == "run_out" else 0)
+    if guns == "run_out":
+        assert got["port"] > 1.1 * got["middle"], "the day falls off from her ports"
 
 
 def test_her_rooms_figures_lie_within_her_and_in_their_order():

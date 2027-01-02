@@ -44,6 +44,12 @@
   var PORT_IN_M = 0.1; // a glass put to an open port is this far within its corner, clear of the gun
   // what each gives back of its own light; how much of a light comes through the sick berth's canvas
   var BACK = { gunroom: 0.14, cabins: 0.16, forecastle: 0.2 }, CANVAS = 0.4, GLOW = 0.5;
+  // a ship of the line's galley (the *Elephant*'s, ZAZ1247's reverse): the middle of the wall before it
+  // stands this far abaft the rest of it, over so much to a side, sloped to it, with a door to a side in
+  // it; each door's two edges from the middle line, and its height (judgement)
+  var RECESS_M = 0.59, RECESS_HALF_M = [1.32, 1.77], GALLEY_DOOR_M = [0.1, 1.2], GALLEY_DOOR_HIGH_M = 1.62;
+  // her sheet bitts' posts: half their thickness (judgement); her bowsprit's half breadth of her beam
+  var SHEET_BITT_M = 0.14, BOWSPRIT_OF_BEAM = 0.0248;
   // the bitts' height and their cross-pieces' foot and head (ZAZ2561), the manger's boards (judgement)
   var BITTS_M = [1.38, 0.36, 0.7], MANGER_M = 0.72;
 
@@ -52,6 +58,7 @@
     side: "her side, from within", bin: "a bread bin", hatch: "the hatch to the fish room", ladder: "the ladder to the gun deck", pantry: "the captain's pantry", tiller: "the tiller", sweep: "the tiller's sweep",
     rope: "the tiller ropes", trunk: "the case about the rudder's head", step: "the mizzen's step", mizzen: "the mizzen mast", chest: "a sea chest", stove: "the galley stove", fire: "the galley fire", funnel: "the galley's funnel",
     bitts: "the riding bitts", bowsprit: "the bowsprit's heel", foremast: "the fore mast", manger: "the manger", canvas: "the sick berth's canvas", tub: "a tub", port: "a gun port, shut", apron: "the stem's apron", medicine: "the surgeon's medicine chest",
+    galley_wall: "the bulkhead before the galley", boatswain: "the boatswain's cabin", carpenter: "the carpenter's cabin", sheet_bitts: "the topsail-sheet bitts", beakhead: "the beakhead bulkhead",
   };
 
   // -- walls ----------------------------------------------------------------------------------
@@ -101,6 +108,17 @@
         var x = w.a[0] + w.d[0] * s + n[0] * h * way, y = w.a[1] + w.d[1] * s + n[1] * h * way;
         return [x, y, lerp(lo(x), hi(x), t)];
       }, [n[0] * way, n[1] * way, 0], typeof cls === "string" ? cls : way > 0 ? cls[0] : cls[1], what, 0.5);
+    });
+  }
+
+  /** A wall athwart her at `x`, both its faces, from `y` off her middle line out to her side `sign`,
+   *  whose slope its outer edge follows. */
+  function outToHerSide(faces, S, x, y, sign, cls, what) {
+    [1, -1].forEach(function (way) {
+      sheet(faces, [0, 1], [0, 1], [], function (u, v) {
+        var z = lerp(S.deck(x), S.head(x), v);
+        return [x + WALL_M * way, sign * lerp(y, S.lined(x, z) + M.LAP_M, u), z];
+      }, [way, 0, 0], cls, what, 0.5);
     });
   }
 
@@ -415,6 +433,11 @@
       head: function (x) { return at(up, x) - M.PLANK_M; },
       lined: function (x, z) { return Math.max(side(x, z) - M.LINING_M + 0.02, 0); },
     };
+    // a ship of the line's has a wall before it, and begins at it
+    var wall = ((hull.bulkheads_m || {}).upper || []).filter(function (x) { return x > S.aft && x < S.fore; })[0], walled = wall !== undefined;
+    // and ends at her beakhead's, as far forward as her side stands up to the forecastle
+    if (walled) { S.aft = wall; S.fore = Math.min(S.fore, hull.profile.rail_m[hull.profile.rail_m.length - 1][0] - 0.05); }
+    var back = walled ? S.aft - RECESS_M : S.aft, C = G.cabins;
     // as far forward as her sides leave room for her stem's apron
     while (S.fore > S.aft && !(S.lined(S.fore, (S.deck(S.fore) + S.head(S.fore)) / 2) > 0.42)) S.fore -= 0.05;
     S.mast = M.mastIn(skeleton, S.aft, S.fore, S.head);
@@ -426,7 +449,7 @@
       }));
     }, []);
     var key = (cleared ? "cleared" : "") + ports.map(function (p) { return p.open ? 1 : 0; }).join("");
-    var bow = bowspritOf(skeleton), B = G.sick_berth, V = G.stove, kept = null;
+    var bow = bowspritOf(skeleton, hull.beam_m), B = G.sick_berth, V = G.stove, kept = null;
     var guns = ports.map(function (p) { var m = (p.rect[0] + p.rect[1]) / 2, y = side(m, p.rect[2]); return p.sign > 0 ? [m - 0.45, m + 0.45, y - 3.0, y] : [m - 0.45, m + 0.45, -y, -y + 3.0]; });
 
     function made() {
@@ -436,17 +459,42 @@
       for (k = 1; k < n; k++) beams.push(S.aft + k * step);
       hullWithin(faces, S, S.aft, S.fore, { boards: "boards", head: "deckhead", beam: "beam", side: "side_within" }, beams, ports);
       var shellOf = faces.length;
-      sheet(faces, [-1, 1], [0, 1], [], function (t, v) { var za = lerp(lo(S.fore), hi(S.fore), v); return [S.fore - 0.02, t * (S.lined(S.fore, za) + M.LAP_M), za]; }, [-1, 0, 0], "apron", WHAT.apron);
+      sheet(faces, [-1, 1], [0, 1], [], function (t, v) { var za = lerp(lo(S.fore), hi(S.fore), v); return [S.fore - 0.02, t * (S.lined(S.fore, za) + M.LAP_M), za]; }, [-1, 0, 0], walled ? "side_within" : "apron", walled ? WHAT.beakhead : WHAT.apron);
 
       if (S.mast) {
         var mx = S.mast.x(lo(G.stove[1]) + 1);
         M.round(faces, S.mast.x, 0, S.mast.r, lo(mx), hi(mx) + 0.02, "timber", WHAT.foremast);
         stands.push([mx - S.mast.r, mx + S.mast.r, -S.mast.r, S.mast.r]);
       }
-      bitts(faces, S, G.bitts_fore, lo, hi);
       var F = G.bitts_fore;
-      stands.push([F[0], F[0] + 0.5, -F[2], F[2]], [F[0], F[1] + 0.9, -F[3] - 0.18, -F[3] + 0.18], [F[0], F[1] + 0.9, F[3] - 0.18, F[3] + 0.18]);
-      standards(faces, G.bitts_aft, S.aft + 0.05, V[1] + 0.6, lo);
+      if (F) {
+        bitts(faces, S, F, lo, hi);
+        stands.push([F[0], F[0] + 0.5, -F[2], F[2]], [F[0], F[1] + 0.9, -F[3] - 0.18, -F[3] + 0.18], [F[0], F[1] + 0.9, F[3] - 0.18, F[3] + 0.18]);
+      }
+      if (G.bitts_aft) standards(faces, G.bitts_aft, S.aft + 0.05, V[1] + 0.6, lo);
+      if (G.sheet_bitts) ofTheLine(G.sheet_bitts);
+      if (walled) bulkhead().forEach(function (b) { P.add(b.a, b.b, { gaps: b.gaps }); });
+      /** What a ship of the line has there besides: the posts of her topsail-sheet bitts about the fore
+       *  mast, up through the deck over, and the boatswain's cabin and the carpenter's, shut. */
+      function ofTheLine(T) {
+        [[T[0], T[1]], [T[2], T[3]]].forEach(function (t) {
+          [-1, 1].forEach(function (sgn) {
+            var y = sgn * t[1], h9 = SHEET_BITT_M;
+            box(faces, [t[0] - h9, t[0] + h9], [y - h9, y + h9], [lo(t[0]), hi(t[0]) + 0.02], "oak", WHAT.sheet_bitts, "-z+z");
+            stands.push([t[0] - h9, t[0] + h9, y - h9, y + h9]);
+          });
+        });
+        if (C) [-1, 1].forEach(function (sgn) {
+          var cut = 0.18, ys = S.lined(C[1], lo(C[1]) + 1) + 0.05, name = sgn > 0 ? WHAT.carpenter : WHAT.boatswain;
+          var line = [[C[0], sgn * C[2]], [C[1] - cut, sgn * C[2]], [C[1], sgn * (C[2] + cut)], [C[1], sgn * ys]];
+          for (var q = 1; q < line.length; q++) {
+            var w9 = P.add(line[q - 1], line[q]);
+            if (q === 3) outToHerSide(faces, S, C[1], C[2] + cut, sgn, "panel", name);
+            else standing(faces, w9, lo, hi, "panel", name);
+            if (q === 1) doorway(faces, w9, [0.5, 1.15], LOW_DOOR_M, lo, -sgn, false);
+          }
+        });
+      }
 
       // the stove on its hearth: the coppers in its after part, the open fire in the fore part under
       // a hood that draws to the funnel (ZAZ2564's plan of it; its irons are judgement)
@@ -494,7 +542,8 @@
       [[[V[0], -y0], [V[1], -y0]], [[V[0], y0], [V[1], y0]], [[split, -y0], [split, y0]]].forEach(function (w) { P.add(w[0], w[1], { top: H - 0.1 }); });
 
       // the bowsprit's heel between its own bitts, on the line it has outside her
-      if (bow) {
+      // (in a two-decker it is a deck below, and here under the planks)
+      if (bow && G.bowsprit_heel) {
         var e = Math.max(G.bowsprit_heel[0], S.aft), bz = function (q) { return bow.z(q); };
         for (k = 0; k < 10; k++) {
           (function (p, q) {
@@ -510,15 +559,15 @@
         stands.push([e - 0.05, e + 0.27, -bow.r - 0.26, bow.r + 0.26]);
       }
       // the manger's boards across her bows
-      var N = G.manger, yn = S.lined(N[1], lo(N[1]) + 0.1), line = [[N[1], -yn], [N[0], -0.65], [N[0], 0.65], [N[1], yn]];
-      for (k = 1; k < 4; k++) {
+      var N = G.manger, yn = N && S.lined(N[1], lo(N[1]) + 0.1), line = N && [[N[1], -yn], [N[0], -0.65], [N[0], 0.65], [N[1], yn]];
+      for (k = 1; N && k < 4; k++) {
         var w = P.add(line[k - 1], line[k], { top: lo(N[0]) + MANGER_M });
         standing(faces, w, lo, function (q) { return lo(q) + MANGER_M; }, "beam", WHAT.manger, 0.035);
         board(faces, w, [0, w.l], [0.05, -0.05], [MANGER_M - 0.03, MANGER_M + 0.03], lo, "oak", WHAT.manger);
       }
 
       // the cook's table to larboard between two guns, and two tubs by it (judgement)
-      var gap = between(-1, V[0] - 0.4), gx = (gap[0] + gap[1]) / 2, gy = S.lined(gx, lo(gx) + 0.8);
+      var gap = between(-1, C ? C[1] + 0.9 : V[0] - 0.4), gx = (gap[0] + gap[1]) / 2, gy = S.lined(gx, lo(gx) + 0.8);
       put.table([gx, -gy + 0.95], [Math.min(0.8, gap[1] - gap[0] - 0.2), 1.5], 0.78, "boards");
       tub([gx + 0.05, -gy + 2.1], 0.27, 0.46);
       tub([V[1] + 2.35, -2.55], 0.3, 0.5);
@@ -536,7 +585,7 @@
       function sick(put, P) {
         // the sick berth: canvas round it from the beams nearly to the deck, a way in by its after
         // corner; cots slung fore and aft in it where no gun is, and the surgeon's chest and table
-        var end = N[0] - 0.2, ys = S.lined(B[0], lo(B[0]) + 1);
+        var end = (N ? N[0] : S.fore) - 0.2, ys = S.lined(B[0], lo(B[0]) + 1);
         canvas([B[0], ys], [B[0], B[2] + 0.72]);
         canvas([B[0], B[2]], [B[1], B[2]]);
         canvas([B[1], B[2]], [B[1] + 0.25, B[3]]);
@@ -556,6 +605,7 @@
             })(i);
           }
         }
+        if (walled) return wards(end);
         var room = ports.filter(function (p) { return p.sign > 0 && p.rect[1] > B[0]; }).map(function (p) { return (p.rect[0] + p.rect[1]) / 2 + 0.62; });
         var c0 = room.length ? Math.max.apply(null, room) : B[1];
         var long = Math.min(1.8, end - c0 - 0.1), cx = c0 + 0.08 + long / 2, wide = S.lined(cx + long / 2, lo(cx) + 0.8) - B[3] - 0.25, many = Math.max(1, Math.min(3, Math.floor(wide / 0.78)));
@@ -564,6 +614,21 @@
         put.table([tx, ty - 0.55], [Math.min(0.7, gap[1] - B[0] - 0.25), 0.95], 0.74, "boards");
         put.solid([tx - 0.26, tx + 0.26], [ty - 0.85, ty - 0.45], [0.74, 1.0], "wood", WHAT.medicine);
         lamps.push(put.lantern(end - 0.3, B[3] + 0.4, 0.4));
+      }
+      /** The sick berth of a ship of the line, as long as her bows and with guns in it: cots athwart
+       *  each clear length of it between two guns, and the surgeon's table and chest right forward. */
+      function wards(end) {
+        var mine = guns.filter(function (g, i) { return ports[i].sign > 0 && g[1] > B[0]; }).sort(function (p, q) { return p[0] - q[0]; });
+        var at0 = B[0] + 0.1, inner = function (x) { return x < B[1] ? B[2] : B[3]; };
+        mine.concat([[end - 0.75, end]]).forEach(function (g) {
+          var long = Math.min(1.8, g[0] - at0 - 0.2), cx = (at0 + g[0]) / 2, y0 = inner(cx) + 0.25, wide = S.lined(cx + long / 2, lo(cx) + 0.8) - y0 - 0.05, many = Math.min(3, Math.floor(wide / 0.78));
+          for (var i = 0; long > 1.6 && i < many; i++) put.cot([cx, y0 + (wide / many) * (i + 0.5)], long, 0.31, "blanket_grey");
+          at0 = g[1];
+        });
+        var tx = end - 0.4, ty = inner(tx) + 0.75;
+        put.table([tx, ty], [0.6, 0.95], 0.74, "boards");
+        put.solid([tx - 0.22, tx + 0.22], [ty - 0.2, ty + 0.2], [0.74, 1.0], "wood", WHAT.medicine);
+        lamps.push(put.lantern(B[1] - 1.2, B[2] + 0.4, 0.4));
       }
       /** The clear deck on her side `sign` between the gun next abaft and the gun next before `x`. */
       function between(sign, x) {
@@ -574,7 +639,11 @@
 
       // the day: in by the whole open end from the waist, and by every open port
       var sources = [], wideA = S.lined(S.aft, lo(S.aft) + 1);
-      for (k = 0; k < 6; k++) [0.25, 0.75].forEach(function (v) {
+      // (through a wall, by its two doors alone)
+      if (walled) [-1, 1].forEach(function (sgn) {
+        sources.push({ at: [back - 0.05, (sgn * (GALLEY_DOOR_M[0] + GALLEY_DOOR_M[1])) / 2, lo(back) + 0.9], n: [1, 0, 0], area: (GALLEY_DOOR_M[1] - GALLEY_DOOR_M[0]) * GALLEY_DOOR_HIGH_M * 0.8 });
+      });
+      for (k = 0; !walled && k < 6; k++) [0.25, 0.75].forEach(function (v) {
         sources.push({ at: [S.aft - 0.1, wideA * (((k + 0.5) / 6) * 2 - 1), lerp(lo(S.aft), hi(S.aft) - 0.2, v)], n: [1, 0, 0], area: ((2 * wideA * (hi(S.aft) - lo(S.aft) - 0.2)) / 12) * 0.9 });
       });
       ports.filter(function (p) { return p.open; }).forEach(function (p) {
@@ -595,13 +664,15 @@
       // then not lit for nothing
       faces = faces.slice(shellOf).concat(faces.slice(0, shellOf));
       kept = { key: "forecastle" + key, faces: faces, lamps: lamps, stands: stands, plan: P };
-      kept.spill = fire.map(function (f, i) { return i ? f : [f[0], f[1], f[2], -f[3]]; }).concat(lamps.map(function (l, i) { return l.concat(i ? 0.8 * CANVAS : 0.8); }));
+      // through its doorway a ship of the line's galley lights little of the deck before it
+      if (walled) kept.spill = [[back - 0.1, 0, lo(back) + 1.1, cleared ? 0.2 : 0.45]];
+      else kept.spill = fire.map(function (f, i) { return i ? f : [f[0], f[1], f[2], -f[3]]; }).concat(lamps.map(function (l, i) { return l.concat(i ? 0.8 * CANVAS : 0.8); }));
       return kept;
     }
 
     function may(x, y) {
       var m = made();
-      if (x < S.aft + 0.15 || x > G.manger[1] || Math.abs(y) > S.lined(x, S.deck(x) + 1.3) - NEAR_M) return false;
+      if (x < back + 0.15 || x > (G.manger ? G.manger[1] : S.fore - 0.3) || Math.abs(y) > S.lined(x, S.deck(x) + 1.3) - NEAR_M) return false;
       return !m.stands.some(function (t) { return inside(t, x, y); }) && m.plan.free(x, y);
     }
     function eyeAt(x) { return Math.min(M.EYE_M, S.head(x) - M.BEAM_DEEP_M - S.deck(x) - STOOP_M / 2); }
@@ -611,7 +682,28 @@
       return y > (x < B[1] ? B[2] : B[3]);
     }
     var shell = [];
-    bitts(shell, S, G.bitts_aft, S.deck, null);
+    if (G.bitts_aft) bitts(shell, S, G.bitts_aft, S.deck, null);
+    if (walled) bulkhead().forEach(function (b, n) {
+      var w = { a: b.a, b: b.b, d: b.d, l: b.l, gaps: b.gaps };
+      if (n % 4 === 0) outToHerSide(shell, S, S.aft, RECESS_HALF_M[1], n ? 1 : -1, "panel", WHAT.galley_wall);
+      else standing(shell, w, S.deck, S.head, "panel", WHAT.galley_wall);
+      b.gaps.forEach(function (g, i) { // each door hung at its outer edge, open against the wall
+        [[g[0] - 0.05, g[0]], [g[1], g[1] + 0.05]].forEach(function (f) { board(shell, w, f, [0.05, -0.05], [0, GALLEY_DOOR_HIGH_M + 0.05], S.deck, "rail", WHAT.galley_wall); });
+        var y = b.a[1] + (i ? g[1] : g[0]), x1 = b.a[0] - 0.03, leaf = g[1] - g[0] - 0.02;
+        box(shell, [x1 - leaf, x1], i ? [y, y + 0.04] : [y - 0.04, y], [S.deck(x1) + 0.03, S.deck(x1) + GALLEY_DOOR_HIGH_M], "door", "the galley's door");
+      });
+    });
+    /** The wall before a ship of the line's galley, seen from above, from larboard to starboard: each
+     *  piece with its doorways. */
+    function bulkhead() {
+      var ys = S.lined(S.aft, S.deck(S.aft) + 1) + 0.06, h = RECESS_HALF_M, D = GALLEY_DOOR_M, top = S.deck(back) + GALLEY_DOOR_HIGH_M;
+      var line = [[S.aft, -ys], [S.aft, -h[1]], [back, -h[0]], [back, h[0]], [S.aft, h[1]], [S.aft, ys]], out = [];
+      for (var i = 1; i < line.length; i++) {
+        var a = line[i - 1], b = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        out.push({ a: a, b: b, l: l, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], gaps: i === 3 ? [[h[0] - D[1], h[0] - D[0], top], [h[0] + D[0], h[0] + D[1], top]] : [] });
+      }
+      return out;
+    }
     var zf = at(up, G.funnel[0]), fx0 = G.funnel[0];
     box(shell, [fx0 - 0.15, fx0 + 0.15], [-0.15, 0.15], [zf, zf + 0.5], "iron", WHAT.funnel, "-z");
     box(shell, [fx0 - 0.19, fx0 + 0.19], [-0.19, 0.19], [zf + 0.5, zf + 0.56], "iron", WHAT.funnel);
@@ -621,9 +713,14 @@
       edge: function () { return { x: S.aft, way: 1, wide: 3, over: lineOf(S.head, S.aft, S.fore) }; },
       holds: function (e) { return e[0] > S.aft && e[0] < S.fore && e[2] > S.deck(e[0]) && e[2] < S.head(e[0]) + 0.02 && Math.abs(e[1]) < side(e[0], e[2]); },
       // from everywhere but on the forecastle itself: it is open to the waist, and by its ports
-      sees: function (e) { return !(e[0] > S.aft + 0.5 && e[0] < S.fore + 1 && e[2] > S.head(e[0]) && Math.abs(e[1]) < side(e[0], e[2]) - 0.3); },
+      // one with a wall before it, from abaft that by its doorway, and from off her by a port open there
+      sees: function (e) {
+        if (walled && e[0] > S.aft && !(Math.abs(e[1]) < side(e[0], e[2])) && !ports.some(function (p) { return p.open && p.sign * e[1] > 0; })) return false;
+        return !(e[0] > S.aft + 0.5 && e[0] < S.fore + 1 && e[2] > S.head(e[0]) && Math.abs(e[1]) < side(e[0], e[2]) - 0.3);
+      },
       start: function (place) {
         var sickly = place === "sick berth", x = sickly ? B[1] + 0.5 : V[1] + 1.58, y = sickly ? B[3] + 0.5 : -1.75;
+        if (sickly && walled) { x = B[0] + 0.45; y = B[2] + 0.36; } // by its after end, inboard of the gun there, with the length of it before him
         var p = may(x, y) ? [x, y] : stepped(function () { return true; }, [x, y], 0, 0);
         return { at: onDeck(S, p[0], p[1], eyeAt(p[0])), turn: (sickly ? 16 : 152) * RAD, rise: -13 * RAD };
       },
@@ -676,11 +773,11 @@
   }
 
   /** The bowsprit's own line, carried in from where she draws it: {z (by x), up, r}; null for none. */
-  function bowspritOf(skeleton) {
+  function bowspritOf(skeleton, beam) {
     var f = skeleton.figures.filter(function (q) { return q.kind === "spar" && q.cls === "bowsprit" && q.pts; })[0];
     if (!f) return null;
     var p = f.pts, a = p[0][0] < p[1][0] ? p[0] : p[1], b = a === p[0] ? p[1] : p[0], up = (b[2] - a[2]) / (b[0] - a[0] || 1);
-    return { up: up, r: 0.29, z: function (x) { return a[2] + up * (x - a[0]); } };
+    return { up: up, r: Math.round(beam * BOWSPRIT_OF_BEAM * 100) / 100, z: function (x) { return a[2] + up * (x - a[0]); } };
   }
 
   // -- every space of hers --------------------------------------------------------------------
