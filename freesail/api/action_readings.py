@@ -489,11 +489,10 @@ def _estimate_m(world: Any, target_id: str) -> float | None:
     for a ship without a lookout aloft, and for a mark for practice, which is no sail of his."""
     lookout = getattr(world, "lookout", None)
     if lookout is not None:
-        for s in getattr(lookout, "sightings", ()):
-            if getattr(getattr(s, "feature", None), "modern", None) == target_id:
-                judged = getattr(s, "judged_m", None)
-                if judged is not None:
-                    return float(judged)
+        # as a sail: a drum in the fog, or a light by night, is not known for hers and has no range
+        s = lookout.sail_of(target_id)
+        if s is not None and s.judged_m is not None:
+            return float(s.judged_m)
     from freesail.combat.action import target_of
     from freesail.combat.marks import is_mark
 

@@ -36,7 +36,6 @@ from typing import Any
 from freesail.combat import places
 from freesail.core.events import Severity
 from freesail.crew.model import Sailor, Station, number_words
-from freesail.world.sight import UNSEEN
 
 __all__ = [
     "KILLED_SHARE",
@@ -383,7 +382,7 @@ def _seen(world: Any, target: Any) -> bool:
     """Whether this deck has the mark in sight, and so sees who falls aboard her."""
     look, sea = getattr(world, "lookout", None), getattr(world, "vessels", None)
     v = sea.get(target.id) if sea is not None else None
-    return look is None or v is None or look.has_of(world, v) not in UNSEEN
+    return look is None or v is None or look.sees_her(world, v)
 
 
 def _minute_line(world: Any, m: Musketry, seen: bool) -> None:

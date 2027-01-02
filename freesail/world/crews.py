@@ -204,8 +204,16 @@ class HullView:
     # ship's brain asks it of the hull followed (`Hull.parent`), who has a view and not the sea
     # itself when she is not the game's first
 
-    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any, looker: Any = None) -> str:
-        return self.sea.look_for(world, pos, eye_m, o, looker)
+    def look_for(
+        self,
+        world: Any,
+        pos: Any,
+        eye_m: float,
+        o: Any,
+        looker: Any = None,
+        by_light: bool = True,
+    ) -> str:
+        return self.sea.look_for(world, pos, eye_m, o, looker, by_light)
 
     def shut_in(
         self, world: Any, pos: Any, eye_m: float, vessel_id: str, looker: Any = None

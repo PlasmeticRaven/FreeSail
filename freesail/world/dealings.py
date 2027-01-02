@@ -4805,7 +4805,8 @@ def _lies(world: Any, target: Any, her: str) -> str:
         return ""
     vid = str(getattr(vessel, "id", "") or "")
     sightings = getattr(getattr(world, "lookout", None), "sightings", None) or ()
-    seen = next((s for s in sightings if str(s.feature.modern) == vid), None)
+    sails = (s for s in sightings if s.seen_as == "sail")  # a drum or a light is not known for hers
+    seen = next((s for s in sails if str(s.feature.modern) == vid), None)
     if seen is None:
         return ""
     point = units.point_name(math.radians(seen.bearing_deg))

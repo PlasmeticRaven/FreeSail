@@ -2609,10 +2609,18 @@ class Vessels:
             return False
         return self.look_for(world, pos, eye_m, o, looker) == SHUT_IN
 
-    def look_for(self, world: Any, pos: Any, eye_m: float, o: Any, looker: Any = None) -> str:
+    def look_for(
+        self,
+        world: Any,
+        pos: Any,
+        eye_m: float,
+        o: Any,
+        looker: Any = None,
+        by_light: bool = True,
+    ) -> str:
         """What an eye at `pos` has of one vessel now, by `sight.sees`: of herself, or by night of
-        the light she shows. The eye's own weather and light are `world`'s, or those of the place
-        of the far ship that looks (`looker`)."""
+        the light she shows (`by_light`). The eye's own weather and light are `world`'s, or those of
+        the place of the far ship that looks (`looker`)."""
         if pos is None or o.position is None:
             return BEYOND
         if looker is not None:
@@ -2624,7 +2632,7 @@ class Vessels:
         nm = bearing_and_distance(pos, o.position)[1] / units.NAUTICAL_MILE
         asked = (_air(world), eye_m, o, nm, vis_nm, daylight, pos, *_ground_and_tide(world))
         seen = _has_of(*asked)
-        if seen == BEYOND and daylight == "night":
+        if by_light and seen == BEYOND and daylight == "night":
             seen = light_has(self, *asked)
         return seen
 

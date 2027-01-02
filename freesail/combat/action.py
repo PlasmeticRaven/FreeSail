@@ -206,10 +206,10 @@ def target_of(world: Any, target_id: str) -> Target | None:
 
 
 def _has(world: Any, target_id: str) -> bool:
-    """Whether this deck has a ship in sight; true of a mark for practice, and for a deck with no
-    lookout."""
+    """Whether this deck has the ship herself in sight, and not her light alone; true of a mark for
+    practice, and for a deck with no lookout."""
     look, v = getattr(world, "lookout", None), R.ship_of(world, target_id)
-    return look is None or v is None or look.has_of(world, v) not in UNSEEN
+    return look is None or v is None or look.sees_her(world, v)
 
 
 def _unnamed(world: Any, name: str, target_id: str = "") -> str:
@@ -633,16 +633,16 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
     look = getattr(world, "lookout", None)
     for v in candidates:
         if v.id in seen and not getattr(v, "struck", False) and v.id != own:
-            if look is None or look.has_of(world, v) not in UNSEEN:
+            if look is None or look.sees_her(world, v):
                 seen.discard(v.id)  # her colours seen flying again
         if not getattr(v, "struck", False) or v.id in seen or v.id == own:
             continue  # her own body in the parent's list is not a sail she watches
         if here is None or bearing_and_distance(here, v.position)[1] > 4.0 * units.NAUTICAL_MILE:
             continue
-        if look is not None and look.has_of(world, v) in UNSEEN:
-            continue  # behind the land, or in the fog or the night: seen when she shows again
+        if look is not None and not look.sees_her(world, v):
+            continue  # behind the land, in the fog or the night, or a light: seen as she shows
         seen.add(v.id)
-        words = _words_in(world, v.id, _unnamed(world, v.name))
+        words = _words_in(world, v.id, _unnamed(world, v.name, v.id))
         world.record(
             Severity.URGENT,
             "action.enemy_struck",
@@ -685,7 +685,7 @@ def _watch_changed_hands(world: Any, battery: Battery) -> None:
     extra = world.ship.extra
     target = str(battery.target or "")
     v, look = R.ship_of(world, target) if target else None, getattr(world, "lookout", None)
-    if v is not None and look is not None and look.has_of(world, v) in UNSEEN:
+    if v is not None and look is not None and not look.sees_her(world, v):
         return  # nobody here has seen it: when she shows again
     told = extra.pop(_CHANGED_HANDS, None) or ()
     if not target or target not in told:

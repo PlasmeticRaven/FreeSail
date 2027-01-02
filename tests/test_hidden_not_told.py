@@ -112,7 +112,7 @@ def test_the_fall_of_shot_at_a_hidden_ship_is_not_told(engaged_and_hidden):
     text, data = fire()
     assert text == "Two shot at a merchant brig."
     assert set(data) == {"fired", "target", "guns", "unseen"}
-    w.lookout.has_of = lambda world, v: WHOLE
+    w.lookout.has_of = lambda world, v, by_light=True: WHOLE
     text, data = fire()
     assert "one struck her and one over. Her fore topmast" in text and data["struck"] == 1
 
@@ -172,3 +172,42 @@ def test_our_own_prize_out_of_sight_hailed_by_name_is_out_of_sight():
     _look(w)
     said = w.submit("hail the Renard").text
     assert said.endswith("The Renard is out of sight."), said
+
+
+@pytest.mark.parametrize("how", ["a drum in the fog", "a light by night"])
+def test_a_ship_heard_or_known_by_her_light_alone_is_no_sail_to_the_readings(how):
+    """The view's reader: her range was read off a drum in the fog, and she was seen to strike by a
+    lantern at two miles."""
+    from freesail.world import signals as S
+
+    w = world_at(49.5, -5.5, climatology=True, crewed={"cap": 0})
+    w._position, w._geo_last = Position(*WEST), (w.ship_x, w.ship_y)
+    brig = _put(w, "Renard", OPEN, nation="france")
+    _look(w)
+    battery = action.battery_of(w.ship)
+    battery.target, battery.target_words = brig.id, "a merchant brig"
+    if how == "a drum in the fog":
+        w.game_scenario.sky = dict(FOG)
+        w.conditions = w.weather_of(w.own)
+        S.vessel_locker(brig).fog_signals = True
+        brig.position = destination(w.position, 200.0, 0.3 * units.NAUTICAL_MILE)
+        heard = "sound"
+    else:
+        w.clock.tick += 14 * 3600
+        S.vessel_locker(brig).lights = "stern lantern"
+        brig.position = destination(w.position, 200.0, 2.0 * units.NAUTICAL_MILE)
+        heard = "light"
+    _look(w)
+    assert [s.seen_as for s in w.lookout.sightings if s.feature.modern == brig.id] == [heard]
+    brig.struck = True
+    action._watch_struck(w, battery, int(w.clock.tick))
+    assert not [e for e in w.log if e.kind == "action.enemy_struck"]
+    assert w.submit("the enemy").text.endswith("a merchant brig.")
+    assert "out of the lookout's sight" in w.submit("the range").text
+    # and as she shows, by what she was made out to be
+    brig.position = destination(w.position, 200.0, 0.08 * units.NAUTICAL_MILE)
+    _look(w)
+    w.lookout._sail_known.pop(f"sail:{brig.id}", None)
+    action._watch_struck(w, battery, int(w.clock.tick))
+    (told,) = [e.text for e in w.log if e.kind == "action.enemy_struck"]
+    assert told == "A merchant brig has struck her colours!"

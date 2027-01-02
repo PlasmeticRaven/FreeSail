@@ -839,15 +839,20 @@ class Lookout:
 
     # -- a sail and the land (package 154) -----------------------------------------------
 
-    def has_of(self, world: Any, v: Any) -> str:
+    def sees_her(self, world: Any, v: Any) -> bool:
+        """Whether he has the ship herself in sight, hull or topsails, and not her light alone: what
+        is told of a ship by the eye, her colours and what is done aboard her, no light shows."""
+        return self.has_of(world, v, by_light=False) not in UNSEEN
+
+    def has_of(self, world: Any, v: Any, by_light: bool = True) -> str:
         """What he has of a sail now by the one rule (`sight.sees`): whole, her topsails over the
-        land, shut in behind it, or nothing."""
+        land, shut in behind it, or nothing; by night of her light too (`by_light`)."""
         vessels = getattr(world, "vessels", None)
         vessels = getattr(vessels, "sea", vessels)  # a crewed hull's view of the one sea
         pos = getattr(world, "position", None)
         if v is None or getattr(v, "done", False) or not hasattr(vessels, "look_for"):
             return BEYOND
-        return vessels.look_for(world, pos, self.height_of_eye_m, v)
+        return vessels.look_for(world, pos, self.height_of_eye_m, v, by_light=by_light)
 
     def shut_in(self, vessel_id: str) -> bool:
         """Whether a sail this lookout had in sight is shut in behind the land, and looked for to
@@ -3408,7 +3413,7 @@ def known_struck(world: Any, vessel: Any) -> bool:
     or saw them come down before it lost her (`action._watch_struck`). The truth, for a deck with
     no lookout."""
     look = getattr(world, "lookout", None)
-    if look is None or look.has_of(world, vessel) not in UNSEEN:
+    if look is None or look.sees_her(world, vessel):
         return bool(getattr(vessel, "struck", False))
     return vessel.id in ((getattr(world.ship, "extra", None) or {}).get("struck_seen") or ())
 
