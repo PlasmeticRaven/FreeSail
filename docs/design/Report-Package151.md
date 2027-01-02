@@ -583,3 +583,26 @@ that is not proved for every form, and its removal is the ships session's.
 
 The boat pulled for the quay at every port (127 scenes) is in the slow tier from here, and one
 port of each class stays in the fast tier (falmouth, plymouth, cadiz, arrecife, lisbon).
+
+**The third bundle (1 January 2027): three carried faults the door's reader found on the way,
+each numbered by the lead and given to this package after the successor.**
+
+*A model in a boat standing by until a bell (657).* A boat strikes no bell (package 82), and a
+stand-by "until eight bells" is ended by the bell's line in the log of the station's hull: a
+model stationed in a boat was never woken. The clock's half hour is given to the stand-by of a
+station whose hull is a boat, for that tick, in no log and in no sample
+(`Harness._the_bell_in_a_boat`, in `freesail/agents/harness.py`, the doors' and the harness's
+ground: one function and one line of its caller). The wake's words are the stand-by's own.
+Not tested: that a wake in a boat replays the same from a save.
+
+*A model captain of another ship when she sinks (216).* Her World was dropped with its stations
+held: never sampled again, never released, its model told nothing. They are stood down by the
+world as the first ship's are, with the one reason the owner approved, "the <ship> has gone
+down", in the release's own line; where she is gone and has not foundered nothing is said
+(`crews.release_done`).
+
+*Another build's save opened by its journal with the captain in a boat (656).* The replay
+handed the stations of the save's first block back to the game by the hull the drivers
+followed, which was his boat: his ship's stations stayed driven by the replay for good, and no
+door could take one. The first block is the game's first ship's, whichever hull is followed
+(`core/replay.py`, one line).
