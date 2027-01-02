@@ -637,7 +637,8 @@ class World:
     wakes_below_from: int = 0
     # The tick from which a ship put on the sea is manned with her nation's names (carried fault
     # 527): nought, but in a game begun under a build that took them from her type's file, whose
-    # log and orders name her people so (`core.replay._manned_as_played`).
+    # log and orders name her people so (`core.replay._manned_as_played`); and the tick from which
+    # a course is taken by a ship that is filling away (carried fault 522), for the same games.
     nations_names_from: int = 0
     # Carried fault 205 (`core.fault`): what stopped the clock, where a tick of this world
     # raised; None while every tick was whole. No save and no checkpoint holds one.

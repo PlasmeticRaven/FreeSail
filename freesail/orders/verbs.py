@@ -3128,6 +3128,19 @@ def _by_rote(ship: Ship) -> bool:
     return actor.startswith(RULE_ACTOR_PREFIXES)
 
 
+def _before_the_rule(ship: Ship) -> bool:
+    """Whether this second was played before a course was taken as she fills: an older game's orders
+    are replayed as they were answered (`World.nations_names_from`, the mark of an older game), for
+    the next of them was given on that answer. An officer's "steer SSW", refused in October and
+    taken in its replay, had the ship half a mile from where she was played to."""
+    from freesail.orders.prompt import world_of
+
+    world = world_of(ship)
+    root = getattr(world, "parent", None) or world
+    clock = getattr(root, "clock", None)
+    return clock is not None and int(clock.tick) < int(getattr(root, "nations_names_from", 0) or 0)
+
+
 def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
     dyn = ship.dyn
     mods = order.modifiers
@@ -3158,7 +3171,7 @@ def _helm(ship: Ship, order: Order, judge: bool = True) -> Result:
         # A ship filling away already takes it as that manoeuvre's course (carried fault 522),
         # where someone gives it: the captain by the rules and the standing orders give theirs
         # again when she has filled, and a day of theirs is as it was.
-        filling = None if _by_rote(ship) else _filling_away(ship)
+        filling = None if _by_rote(ship) or _before_the_rule(ship) else _filling_away(ship)
         if filling is not None:
             return _course_as_she_fills(ship, filling, order)
         raise OrderError("She is hove to; fill away before giving her a course.")

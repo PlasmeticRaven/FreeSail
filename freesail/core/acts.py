@@ -136,6 +136,30 @@ def stood_down_in_the_tick(hull: Any, station: str) -> None:
         give(hull, station)
 
 
+def given_before_the_look(hull: Any, station: str, why: str) -> None:
+    """The minute's keeping of the director's seats is about to look at a station of a hull
+    that is NOT the one followed (another ship's captain; the player's own ship while he is in
+    his launch). In play that hull's second is a part of the followed hull's and comes before
+    the look: a sample the station was given in this second was counted by it. A replay by
+    the acts gives a station's acts between two ticks, so the look came first, found the
+    budget unspent, and the seat "ended, its station released" a minute late where the play
+    said its budget was spent (carried fault 658). Here the replay gives the station's acts of
+    this second that came before the look: all but its release, which is the look's own.
+
+    ONLY IN A SECOND WHERE THE LOOK ITSELF STOOD THE STATION DOWN (`why`: the words of the
+    seat's budget spent, which the release then carries). A tick's number is on two kinds of
+    act: what the station was given IN the second, which the look counted, and what its door
+    sent AFTER the whole second, which the look never saw. Where the look stood the station
+    down, everything before that release in the record is of the first kind. In any other
+    second nothing is given here: an order its door sent between two ticks at a whole minute
+    was given before the look, and stood before lines it followed in the play (package 152's
+    scene and the officer's reader's, both on 261b5c7b2); and so was one sent by a station
+    that then stood down by its own word in the same reply."""
+    give = getattr(_IN_THE_TICK, "before", None)
+    if give is not None:
+        give(hull, station, why)
+
+
 def hull_id_of(world: Any) -> str:
     """The hull a station acts on, by id: "" for the followed hull (the player's ship), so
     that every entry of hers reads as it did; another hull's id for a station on her
@@ -556,6 +580,8 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(fn)
     def acting(self: Any, *args: Any, **kwargs: Any) -> Any:
         if self.driven:
+            if fn.__name__ == "stand_down" and not self.agent.released:
+                _to_its_release(self)
             return None
         if self._waits_as and fn.__name__ == "start":
             self._take_its_turn()  # at its station, before its first act is written there
@@ -567,9 +593,12 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
             return fn(self, *args, **kwargs)
         world = self.world
         frames = _frames(world)
-        if frames is None or self.conversation or world.agents.get(self.station.name) is not self:
+        # (a taken captain's, kept beside the prize master's, acts under the name it is kept by:
+        # its model may leave yet, and that was in no act)
+        name = self._kept_as or self.station.name
+        if frames is None or self.conversation or world.agents.get(name) is not self:
             return fn(self, *args, **kwargs)
-        frames.append(_Frame(self.station.name, True))
+        frames.append(_Frame(name, True))
         try:
             if self._acts_last is None:
                 _seated(world, self)
@@ -584,6 +613,16 @@ def frame(fn: Callable[..., Any]) -> Callable[..., Any]:
                     _sync(self.world)  # it went to another hull meanwhile
 
     return acting
+
+
+def _to_its_release(h: Any) -> None:
+    """In a replay by the acts, a station that the World stands down as it works a tick has its
+    acts up to its release given there (`core.replay`); by anything else nothing is done here."""
+    from freesail.world.hulls import world_of
+
+    give_them = world_of(h.world).__dict__.get("_to_its_release")
+    if give_them is not None:
+        give_them(h.station.name, hull_id_of(h.world) or "")
 
 
 def known_kinds() -> frozenset[str]:

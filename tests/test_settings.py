@@ -192,6 +192,26 @@ def test_one_entry_per_station_in_the_mcp_json_form():
     assert e["args"][-2:] == ["--wait", "200"]
 
 
+@pytest.mark.parametrize("said", ["abc", "50 seconds", -5, True, [50], float("nan"), float("inf")])
+def test_a_desktop_wait_that_is_no_number_is_refused_in_words(tmp_path, said):
+    """Carried fault 449: written into the file by hand, it was kept unasked, and the entries shown
+    after it failed with an error of the server's."""
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"doors": {"desktop": {"wait": said}}}), encoding="utf-8")
+    with pytest.raises(S.SettingsError, match="The desktop client's wait .* number of seconds"):
+        S.load_settings(path)
+
+
+@pytest.mark.parametrize(
+    "said, wait", [(None, "50"), ("", "50"), (0, "50"), ("150", "150"), (90.5, "90.5")]
+)
+def test_a_desktop_wait_that_is_a_number_or_left_empty_goes_into_the_entry(tmp_path, said, wait):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps({"doors": {"desktop": {"wait": said}}}), encoding="utf-8")
+    e = S.desktop_entry("captain", S.load_settings(path), "http://localhost:8001")
+    assert e["args"][-2:] == ["--wait", wait]
+
+
 def test_the_entries_go_into_the_clients_file_beside_its_other_servers(tmp_path):
     path = tmp_path / "Claude" / "claude_desktop_config.json"
     s = S.load_settings(tmp_path / "none.yaml")

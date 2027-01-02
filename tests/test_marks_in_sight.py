@@ -39,8 +39,8 @@ SOLIDS = {
     "prism": {"pts", "z", "batter", "top"},
     "wall": {"pts", "z", "thick", "closed", "teeth"},
     "bar": {"a", "b", "w"},
-    "crag": {"size", "z", "form", "n", "seed", "wet"},
-    "hill": {"edge", "reach", "z", "n", "seed"},
+    "crag": {"size", "z", "form", "n", "seed", "wet", "even"},
+    "hill": {"level", "run", "shore", "z", "seed"},
     "surf": {"size", "high", "n", "seed"},
 }
 FACES_MOST = 6_000  # the dearest model close to (measured: the abbey mount's town and walls)
@@ -206,36 +206,46 @@ def test_a_made_rise_takes_the_colour_of_the_land_about_it(chart):
         assert [s["c"] for s in rises] == [colour], fid
 
 
+def _rim(rims: list[float], way: float) -> float:
+    """How far a figure given by its corners (`rims`, evenly about) reaches on a way between two."""
+    n = len(rims)
+    step = 2.0 * math.pi / n
+    i = math.floor(way / step)
+    a, b, t = rims[i % n], rims[(i + 1) % n], way - i * step
+    return a * b * math.sin(step) / (a * math.sin(t) + b * math.sin(step - t))
+
+
 def test_no_building_reaches_past_the_level_of_its_rise(chart):
     """The view's reader on 9853d001: Dover's walls reach 171 m from their middle and its rise was
     level to 90, so that its end towers stood on air, and nineteen more by less. Every building that
-    may stand on a rise is put on one, on low ground, near to and far off; each point of it lies
-    within the level's own sides, by its solids as the page lays them (x and y of each, turned)."""
+    may stand on a rise is put on one, on low ground, near to and far off: each corner of it lies
+    within the level."""
     on_rises = set()
     for f in _drawn(chart):
         if f.kind not in M.STRUCTURES or (f.kind == "light" and not f.lit_in(1805)):
             continue
         for far in (800.0, 6000.0):
             s = M.Sight(f, True, False, 0.0, 0.0, 1.0)
-            mark = M.drawing_of(s, far, 0.0, lambda n, e: 1.0)
-            hills = [q for q in mark["solids"] if q["t"] == "hill"]
+            solids = M.drawing_of(s, far, 0.0, lambda n, e: 1.0)["solids"]
+            hills = [q for q in solids if q["t"] == "hill"]
             if not hills:
                 continue
             on_rises.add(f.id)
-            level = hills[0]["edge"] * math.cos(math.pi / hills[0]["n"])
-            farthest = max(_plan_reach(q) for q in mark["solids"] if q["t"] != "hill")
-            assert farthest <= level, (f.id, far, farthest, level)
-            assert hills[0]["reach"] > hills[0]["edge"], f.id
+            for q in filter(M.stands, solids):
+                for x, y in _corners(q):
+                    assert math.hypot(x, y) <= _rim(hills[0]["level"], math.atan2(y, x)), (f.id, q)
     assert "dover-castle" in on_rises and len(on_rises) > 100, len(on_rises)
 
 
-def _plan_reach(s: dict) -> float:
-    """The farthest point of a solid from its thing's middle, in plan, worked corner by corner."""
+def _corners(s: dict) -> list[tuple[float, float]]:
+    """A solid's corners in plan about its thing's middle, as the page lays them."""
     at, turn = s.get("at", [0.0, 0.0]), s.get("turn", 0.0)
+    if s["t"] in ("hill", "surf"):
+        return []
     if s["t"] == "bar":
         pts = [s["a"][:2], s["b"][:2]]
     elif "pts" in s:
-        pts = [(x * (1 + s.get("batter", 0.0) / math.hypot(x, y)), y) for x, y in s["pts"]]
+        pts = s["pts"]
     elif s["t"] in ("block", "gable"):
         x, y = s["size"][0] / 2, s["size"][1] / 2
         pts = [(x, y), (x, -y), (-x, y), (-x, -y)]
@@ -244,7 +254,72 @@ def _plan_reach(s: dict) -> float:
         ring = [2.0 * math.pi * i / 24 for i in range(24)]
         pts = [(a * math.cos(t), b * math.sin(t)) for t in ring]
     c, n = math.cos(turn), math.sin(turn)
-    return max(math.hypot(x * c - y * n + at[0], x * n + y * c + at[1]) for x, y in pts)
+    return [(x * c - y * n + at[0], x * n + y * c + at[1]) for x, y in pts]
+
+
+ROCKS = """
+const root = {}; global.window = root;
+(0, eval)(require("fs").readFileSync(process.argv[1] + "/marks.js", "utf8"));
+let least = Infinity, most = 0;
+for (let seed = 1; seed <= 64; seed++) for (const n of [14, 20, 30]) {
+  const s = { t: "crag", c: "rock", form: "table", even: true, size: [100, 100], z: [0, 20] };
+  Object.assign(s, { n, seed });
+  const fill = { push: (v) => {
+    const r = Math.hypot(v[0], v[1]);
+    if (v[2] < 20) most = Math.max(most, r), least = Math.min(least, r); // all but the summit
+  } };
+  root.ShipMarks.lay({ marks: [{ at: [0, 0], solids: [s] }] }, fill, 1);
+}
+process.stdout.write(JSON.stringify([least, most]));
+"""
+
+
+@pytest.mark.skipif(not NODE, reason="Node is not installed")
+def test_a_rock_that_is_built_on_holds_what_stands_on_it():
+    """Where no land is drawn a thing stands on a rock, made as broad as the thing (Scylla's castle
+    hung past its own): in every shape the page gives one, its top keeps the share of its size that
+    the rock is fitted by, and its foot runs out little past that size."""
+    cmd = [NODE, "-e", ROCKS, str(ROOT / "client")]
+    got = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True)
+    least, most = json.loads(got.stdout)
+    # between two corners of its fewest sides the top's edge lies nearer the middle than at either
+    assert least * math.cos(math.pi / 14) >= 100.0 * M.ROCK_TOP and most <= 116.0, (least, most)
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_no_rise_is_raised_over_water(chart, part):
+    """Thirty of the ninety-two rises of the chart ran out over what it has as sea, the Needles
+    light's over more than it had of land. Every building at its own place on the coast as drawn:
+    wherever its rise reaches, land is drawn, or the building itself stands there."""
+    rises, cliffs = 0, 0
+    mine = [f for f in _drawn(chart) if f.kind in M.STRUCTURES][part::4]
+    for f in mine:
+        if f.kind == "light" and not f.lit_in(1805):
+            continue
+        lat, lon = f.lat_deg - 600.0 / V.M_PER_DEG, f.lon_deg
+        rings = V.coast_from(chart, lat, lon, 0.0, 1700.0, 0, V.Ground(lat), 60.0)["rings"]
+        sight = M.Sight(f, True, False, 0.0, 0.0, 1.0)
+        kx = V.M_PER_DEG * math.cos(math.radians(lat))
+        marks = M.marks_view((sight,), lat, lon, kx, V.M_PER_DEG, rings)
+        hills = [s for s in marks[0]["solids"] if s["t"] == "hill"]
+        if not hills:
+            continue
+        h, turn, drawn = hills[0], marks[0].get("turn", 0.0), M._Drawn(rings)
+        rises += 1
+        cliffs += "shore" in h
+        most = [M.HILL_OUT * x + M.HILL_SPUR * h["run"] for x in h["level"]]
+        rims = [min(a, b) for a, b in zip(most, h.get("shore", most), strict=True)]
+        for k in range(120):
+            way = k * math.pi / 60.0
+            # what the building stands on, with the room its figure of so many sides wants
+            near = [way + j * math.pi / 60.0 for j in range(-24, 25)]
+            own = 1.1 * max(M.footing(marks[0]["solids"], M.np.array(near))) + 4.0
+            r = _rim(rims, way)
+            while r > own:
+                n = 600.0 + r * math.cos(way + turn)
+                assert drawn.at(n, r * math.sin(way + turn)) > 0.0, (f.id, k, r, own)
+                r -= 8.0
+    assert rises > 10 and cliffs > 3, (rises, cliffs)
 
 
 def test_what_is_served_names_nothing(chart):
