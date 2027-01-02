@@ -12,7 +12,7 @@ Each minute she was hidden, 57 minutes at anchor and 59 under way, I searched wh
 - **The readings:** her id is still in `enemy.id`, `guns.target` and the lookout's item for a sound (`sound:renard`). That is the game's own side of the door; the door turns it into her key, and I saw none of it served. Her having struck is in none of them till it is seen.
 
 ## What held still holds
-The mark behind a head (`headfight.py`), with its save by three roads; the Active out of sight by name; the prize out of sight. Of the shoulds: our prize hailed, or sent a boat, by name is now "The Renard is out of sight." Three test files and the two of the last reading, slow ones in: 174 passed.
+The mark behind a head (`headfight.py`), with its save by three roads; the Active out of sight by name; the prize out of sight. Of the shoulds: our prize hailed, or sent a boat, by name is now "The Renard is out of sight." Four test files (a ship hidden and not told of, each ship's own sky, sight, a sail by her name), slow ones in: 174 passed.
 
 ## Shoulds, a line each
 1. While she is hidden but her bell or drum is heard, `the enemy` says "1.3 cables on the starboard bow" and `the range` "a cable". It is the lookout's guess by ear and not the truth (246 metres for 257), and the page had that guess already in the lookout's item. But the lookout's own words for a sound give the bearing alone, and nothing aboard says the bell is the enemy's.
