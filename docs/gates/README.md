@@ -108,6 +108,12 @@ No test is skipped, set aside or weakened by this: every test runs every night a
    - **Stages are bundles too.** The lead stages what is ready together and does not cut a stage for one small hash where more is due within the hour.
    - **What does not change:** a merge is of a named hash, by its hash, every commit it brings listed first; a merge waits for Linux green; what a test protects is not given up without the owner's word; a pin that moves is laid old beside new and passed by someone other than the mover (so a fix that moves a pin is never read by nobody); the rules of consent and of the owner's own sentences; the owner is told before the play copy moves.
 
+13. **Visual-only pieces merge on GitHub's Linux run and their own tests** (the owner, 2 January 2027, about 11:35 UTC, word for word: "Yes, I think visual-only pieces are safe to merge on GitHub's Linux run plus their own tests.", in answer to the lead's question whether view-only pieces, such as the frigate's rooms, may merge on GitHub's Linux run plus their own tests without the lead's full six-runner suite).
+   - **What it covers.** A hash that changes what is drawn and how it is asked for: the page, the painter, a ship's drawn figures and the places one can stand to look. The lead says in the record, from the hash's own diff, why it is visual-only; where a hash also touches the saves' road, a seat, the shared clock, the physics, an order's doing or a pinned day, that part has its reader as rule 12 has it, and if that part is more than figures of a ship's file the hash is not visual-only.
+   - **What its merge waits for.** Its readers' verdicts as before; GITHUB's LINUX RUN GREEN ON THE NAMED HASH, its jobs read by the lead; its own tests with the slow ones in, run by its builder and named in the naming; and on the merged tree, by the lead: lint, the guards, truth 7-469 and the key check.
+   - **What does not change.** A merge is of a named hash, by its hash; what a test protects is not given up without the owner's word; the owner is told before the play copy moves. The next six-runner stage cut from the trunk runs the whole suite over it all the same.
+   - This is a check given up at the merge by the owner's own word, for pace.
+
 ## Why a zip and not git
 
 Because the gate is meant to be runnable by anyone with a computer. The zip is exactly the tagged commit; if a fault is found, the tag says which code it was.

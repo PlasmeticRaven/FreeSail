@@ -50952,6 +50952,45 @@ and the tack's: the bilander 18.67, 22.64, 22.64; the razee 37.10, 44.07, 44.13;
 It is the drawing alone: nothing of how they sail reads it. That no two headsails of any ship lie on
 one stay is held by `tests/test_rigging.py`.
 
+## Package 135, the frigate's trial, step 4: three pins moved by her rooms (2 January 2027)
+
+Her captain's rooms are drawn (`client/rooms.js`), so that there is something true behind two gun
+ports a side that were painted dark for want of it, and an eye has somewhere to be in the cabin.
+
+| The test | Old | New |
+|---|---|---|
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`) | 11 holes a side on her gun deck, four ports dark | 13 a side, none dark |
+| `test_the_page_is_told_where_the_player_stands` (`tests/test_deck_places.py`), gone below | none: she was not seen from the cabin | `{"place": "cabin"}`, aboard a ship whose file gives her rooms |
+| `without_the_drawing` (`tests/test_hull_frigate.py`) | leaves out `bulkheads_m` | leaves out `cabin_m` with it: both are drawn only |
+
+What a model's picture stands on is as it was, none below, and `tests/test_rooms.py` holds it.
+
+## Package 135, the frigate's trial, step 4, part B: five pins moved (2 January 2027)
+
+Her gunroom, her galley and her sick berth are drawn (`client/below.js`), and what is under her
+forecastle is that room's own to draw. The first two lines are older: her stern windows were made
+larger by the owner's word (V-g92), and their pins were left behind by it until now.
+
+| The test | Old | New |
+|---|---|---|
+| `test_her_form_and_marks_are_the_notes` (`tests/test_hull_frigate.py`), the note's `lights_m` | `[[3.22, 4.01, 5, 2.6]]` | `[[3.14, 4.11, 5, 2.8]]`, as her file |
+| `test_the_stern_lights_stand_on_the_stern_above_the_upper_counter`, the lights' foot | the upper counter at the middle line, 3.22 m | the same line at its mean across her, two thirds of its round-up of 0.12 m lower, 3.14 m |
+| `without_the_drawing` (the same file) | leaves out `bulkheads_m` and `cabin_m` | leaves out `gunroom_m` and `galley_m` with them: all four are drawn only (`DRAWN_WITHIN`) |
+| `test_each_open_port_with_something_true_behind_it_is_a_hole` (`tests/test_inside.py`), the undersides of her raised decks | 17 lengths, more than 10 asked | 8 under her quarterdeck, and her forecastle's in the room under it, more than 10 |
+| `test_on_deck_she_is_drawn_as_she_was_and_her_rooms_cost_it_nothing` (`tests/test_rooms.py`), aft from the gun deck with her bulkheads down | the middle of the picture brighter by 15 in the mean (it is 14 since the two lights meet with no line) | its brightest twentieth, her stern windows, brighter by 40 |
+
+## Package 135, the frigate's trial, step 4: a model's picture from her rooms (2 January 2027)
+
+The lead's nudge 1091 gives the words, and `ship_view` asked in one of her rooms is answered with a
+picture from there. One test asked it in her cabin and expected to be refused.
+
+| The test | Old | New |
+|---|---|---|
+| `test_the_tool_asks_the_picture_from_where_the_station_stands` (`tests/test_picture_gl.py`), gone below | in her cabin: "She is seen from the deck or the boat; ...", and no picture asked | in her cabin the picture is asked from there (`{"place": "cabin"}`); the refusal, to the letter, in her hold, which has nothing drawn |
+
+`tests/test_below.py` holds the refusal to the letter in every place below aboard a brig and a
+seventy-four, whose files give no rooms, and aboard her for the orbit, for her hold, and in a game
+that draws her from off her alone.
 
 ## Package 149: who is hurt by a shot, and double shot made real (carried faults 155 and 156; 2026-12-21)
 
@@ -51398,6 +51437,93 @@ at the pace a far ship had in a light air, which was too fast.
 
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## A model's picture, its time in the page: the owner's figure for the pilot's (2 January 2027)
+
+`tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`, by the lead's word (nudge
+1111), being other than its mover: **old 1.5 seconds, new 3 seconds.** The old was the pilot's
+proposal under V-g28. The owner's own (V-g87): "no longer than 10 seconds, and preferring less than
+5, less than 3 being ideal". What it protects, a picture from off her within the owner's ideal where
+the browser draws by software, is kept.
+
+It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runners (1.77, 2.37, 1.46).
+On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
+rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
+fault 689: no picture was drawn after it to the end of the game. It is opened again now.
+## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
+
+**The lateen's row before the wind: tried, and left as it was.** Her design's X3 has her lose more
+of her best dead before the wind than the brig does (Forfait 1788 p. 129; Fincham 1843 p. 59), and
+was held on this step for the lateen's row to be tuned (`data/sail_classes.yaml`). The far ships'
+table fails it. The ship a player sails does not, and did not before this step. Each ship sailed
+under plain sail for twenty minutes on each course, her way at 179 degrees off over her best from 80
+to 120:
+
+| | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| xebec, sailed | 0.691 | 0.708 | 0.775 |
+| merchant xebec, sailed | 0.691 | 0.709 | 0.770 |
+| brig, sailed | 0.686 | 0.765 | 0.868 |
+| xebec, the far ships' table | 0.759 | 0.771 | 0.821 |
+| brig, the far ships' table | 0.681 | 0.723 | 0.806 |
+
+Two rows were tried that bring the table right, by the drag at 60, 75 and 90 degrees (0.92, 1.12 and
+1.20 as it is). A sail held aback meets the wind at the same angles as one before it, and so both
+move the heaving to, the lying to and the wearing of the polacre and the tartane:
+
+| The row | The far xebec's share, 8, 15, 25 kn | The 52 tests that the wide one had moved when its run was stopped, a third through |
+|---|---|---|
+| as it is | 0.759, 0.771, 0.821 | all pass |
+| 0.92, 1.12, 0.80 | 0.703, 0.717, 0.768 | 15 fail |
+| 0.86, 0.92, 0.86 | 0.697, 0.711, 0.761 | 22 and more fail |
+
+**`scripts.FORESAIL_OFF_POINTS`, two points.** A ship of whole lateens alone with her foremost off
+her is kept two points freer than six. At one point the xebec went astern in 35 knots in gusts, at
+two she kept four knots, at three she all but stopped.
+
+**`scripts.FILLS_RAD`, eight degrees.** Her sheets are eased to that by degrees, no nearer the wind
+she has than this. At twenty she went astern again for 12 to 17 minutes; at none her mainsail was
+pressed aback for a moment, and the deck was told so.
+
+**Her three lateens shifted for the small ones, by the wind,** in gusts of three tenths. Old: all
+three at once as the hands served, and no sail on her for eighteen minutes.
+
+| | Winds | Trials | Astern | Least way |
+|---|---|---|---|---|
+| xebec and trader, to the small suit | 20, 28, 35, 42 kn, two seeds | 16 | none | 3.1 to 6.5 kn |
+| xebec and trader, back to the large | 10, 15, 20, 25 kn | 8 | none | 1.7 to 4.3 kn |
+| xebec on a course 60 to 100 degrees off | 20, 35 kn | 8 | none | 3.5 to 7.3 kn |
+| the same, held to her course | 20, 30, 38 kn, 70 and 90 off | 6 | 7 to 14 minutes each | |
+
+**Played roughly** (`tools/rough_play.py`). The xebec and the trader, three hours each: the wind wandering from 12 to 42 knots
+in gusts of three tenths, and every one to twenty-five minutes an order taken at random from
+`reduce sail` (three times as often as another), `set plain sail`, `take in the mizen`, `take in the
+mainsail`, `shift the lateens for the small lateens`, `set the storm canvas` and `shift the foresail
+for the small foresail`; four games in ten on a course 70 to 135 degrees off.
+
+| | Games | With sternway for more than a minute | Without a sail for more than a minute |
+|---|---|---|---|
+| as first built | 24 | 14, the longest 25 minutes | 2 |
+| as it is, the same games | 24 | 3 | 2 |
+| as it is, other games | 48 | 1 | 2 |
+| as it is, two dozen more | 24 | none | 2 |
+
+What each of those was about is in the step's report.
+
+**The beam ends, in 35 knots and gusts of three tenths on a course 70 degrees off,** an hour and a
+quarter, three seeds: left under her large suit 8, 3 and 5 times, and heeled to 51 degrees; her suit
+shifted for the small one 1, 0 and 0, and to 41.
+
+**Pins moved,** all of ships of whole lateens:
+
+| Test | Old | New |
+|---|---|---|
+| `test_lateen_gale.py`, no head yards | under her mizen alone in 35 knots she came into irons of herself | she holds three knots; the test puts her in irons |
+| the same, the foresail shifted in its own words | "With the foresail off she has no sail before her mainsail: 'bear away two points' keeps her full ..." | "Brail up the mizen with it, or her head comes up." |
+| the same, her storm canvas by its name | `set the storm canvas` refused, "None of them is bent" | it shifts and sets them |
+| the same, three tests of her last lateen; `test_xebec.py`, truths 7-1020 and 7-1021 and `scud` | reached by `reduce sail` given three times | by `take in the mainsail` and `take in the mizen`; the words at it the same |
+| `test_lateen_trim.py`, short of a sail | six points with any lateen in | eight with her foremost in |
+| the same, reduced with her sheets in hand | her mainsail taken in | her mainsail shifted |
 
 ## The join of the three: carried faults 571 and 650, 500 to 629, and 613, 617 and 618 (2 January 2027)
 

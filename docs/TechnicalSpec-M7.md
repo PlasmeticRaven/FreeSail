@@ -1253,6 +1253,21 @@ asked, against what was built:
   `tests/test_known_truths.py`. What is left for later packages is TuningNotes' one list ("Left
   for a later package").
 
+- **Package 90, the Spanish and Mediterranean ships** (`docs/design/Plan-Package90.md`; closed in
+  January 2027): eight files on five hulls. The corvette *Diana* (`corvette-20.yaml`, truths 7-660
+  to 7-665); the tartanes *Saint-Pierre* and *San Pedro* (`tartane.yaml`, `coastguard-tartane.yaml`,
+  7-681, 7-683 to 7-685, 7-687 to 7-689 and 7-695); the polacres *San Antonio* and *Angel de la Guarda* (`polacre.yaml`,
+  `polacre-of-war.yaml`, 7-720, 7-722 to 7-725); the xebecs *Liebre* and *Nuestra Señora del Carmen*
+  (`xebec.yaml`, `merchant-xebec.yaml`, X1, X2, X4 and X8 by letter, 7-1020 to 7-1022 and 7-1194 to 7-1198); and the
+  three-decker *Purísima Concepción* (`three-decker.yaml`, 7-735 to 7-739), the first rate that §27
+  says is not built. **With them, for any ship:** the whole lateen, shifted round its mast or left
+  on the bad hand (7-670 to 7-672); a yard's level read from its order on its mast, and a pole mast's
+  sails taken in together; a tiller's words and a wheel's; the boat in tow; three gun decks at
+  quarters; `shorten sail` refused with the order that serves (7-741 to 7-745); a ship's own sweeps
+  (7-1188 to 7-1191); and a ship of lateens in a gale, her small suit. Its truths, but for those of
+  the sweeps and 7-670 to 7-672, stand in the ships' own test files and not in
+  `tests/test_known_truths.py`. Its closing report is `docs/design/Report-Package90-Close.md`.
+
 ### 28. The chart's next goal, and the signals' sources
 
 The owner's question of 2026-10-17 stands open: the Mediterranean, the Great Lakes and North

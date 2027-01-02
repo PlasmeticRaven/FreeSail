@@ -669,6 +669,10 @@ class Runner:
             and other is not inst
             and id(other) not in stopping
             and not self._settees_only(ship, inst, other)
+            # a shift of a lateen waiting its turn, for its own sail's taking in (package 90, A8)
+            and not (
+                getattr(other.script, "YIELDS_AT_THE_ORDER", False) and self._yields(other, inst)
+            )
         ]
         if self._ahead:
             # a kept jib at its dire line is not left standing behind work that has not begun

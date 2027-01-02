@@ -57,7 +57,7 @@ The one-shot orders ride over them:
 | `fire a shot across her bows` / `fire a gun to leeward` | the ranging or the signal shot: strikes nothing, and her log says so |
 | `cease firing` | the firing's doctrine back to hold; the mark is kept |
 | `disengage` / `engage nothing` / `break off the action` | the fire held, the marines' and the small arms' with it, and nobody is the mark any longer; the helm, the sails and the guns are as they stand, and another may be engaged at once |
-| `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill |
+| `secure the guns` / `pipe down` | the guns housed and the hands back under the watch bill; piped down alone, the guns hold their fire and are as they stand until secured, and the mark is kept |
 | `strike the colours` | never refused; the consequence told |
 
 A gun captain fires at nothing beyond his gun's throw (a 12-pounder carronade's random shot is 800 yards, a long 3-pounder's 1,200, a swivel's 400), whatever the order.
