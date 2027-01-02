@@ -734,6 +734,34 @@ open to the whole log they wrote, as before. (6) The test of an older game by it
 lead's condition 4) made its game by holding this build's rule off and hoisting him in; no
 build can hoist him in now, and it reads the trunk's own save of that game in its place.
 
+**The third bundle's successor (2 January 2027; the officer's reader on 379fea5fa: 657 and 656
+pass, one must in 216, one should in 657). NOT NAMED until the owner has answered.**
+(1) 216, THE LOOK AND NOT THE WORDS: a ship BILGED ASHORE ("lost where she lies") had her
+model's captain and officer told "the Nancy has gone down", which is untrue of her. That they
+are let go is right. `crews._stations_end_with_her` now tells a ship lost on the ground from one
+gone down, in one place, by `extra["aground"]`; the reason for the first is the one constant
+`REASON_LOST_AGROUND`, which today holds the approved reason and nothing new: what a model is
+told there is the owner's, and was put to the owner by the lead. The scene is the reader's, by
+orders alone (the Nancy run on to the Manacles by her captain's `steer NW`): her two stations
+let go, one line each; and ONE TEST MARKED AS EXPECTED TO FAIL, by the lead's order, waiting
+for the owner's word: that a model whose ship is bilged ashore is not told she has gone down.
+It is red for the reason only and strict: it fails the run the day the words change and the
+mark is not taken off. (2) 657, a should of its own hunk: a bell struck while the model's
+answer was on its way ended a stand-by aboard at once and was MISSED IN A BOAT, whose log has
+no bell (`_in_flight` reads the log alone): "until five bells" was then four hours more. The
+half hours the clock passed since the model's horizon are given to that look in a boat
+(`Harness._bells_in_a_boat_since_the_horizon`; the horizon's tick is kept beside its mark).
+Test: a turn opened five minutes before the bell and held, the answer five seconds after it;
+the line taken out, it fails. `freesail/agents/harness.py` is shared ground.
+THE OWNER ANSWERED (2 January 2027, 04:36 UTC, through the lead: "Yes, the three wordings are
+approved."): a ship bilged and lost aground is "the <ship> is lost on the ground", inside the
+same release line. `REASON_LOST_AGROUND` holds those words; the test that waited has lost its
+mark and asserts the sentence whole, once each, for the Nancy's captain and her officer: the
+reason as every door prints it and the outside door's own sentence ("The station is released:
+stood down by the world: the Nancy is lost on the ground. The game is saved; nothing more is
+asked of you here."). The reason for a ship that goes down is untouched. The terminal door's
+line was not driven by a test: it prints the same reason.
+
 **The boat keeps the landing's own way (2 January 2027; the lead's order of 04:08, above the
 chart session's 207827bfd, merged into this line by the lead's exception).** Each port's file
 now has a `landing:` (a place at the water's edge, and the turnings `by` a boat comes to it by

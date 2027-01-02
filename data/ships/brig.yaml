@@ -2315,6 +2315,7 @@ armament:
           round: 120
           grape: 12
           chain: 12
+      sweeps: 16
 # The hold (package 35, spec M5 §23): room for 32 tons of cargo beyond her own stores, 0.1 of the 316.133 tons burthen (a brig-sloop's hold is her own stores: judgement; Falconer 1780, HOLD); see tools/gen_ships.py.
 hold:
   capacity_tons: 32
@@ -2366,3 +2367,10 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-yawl-16.yaml
+# Her sweeps (package 90, A7): a ship's own, never `oars:`, which makes a hull a boat; the men to each JUDGEMENT. Eight sweep ports a side on her class's own sheet (ZAZ4491, measured); the Navy's brigs at their sweeps, the Rambler twenty hours (James 1837 vol. V).
+sweeps:
+  number: 16
+  men_each: 3
+  thrust_n: 50
+  power_w: 60
+  tiring_h: 3.0

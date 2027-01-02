@@ -19,19 +19,24 @@ def ships(tmp_path_factory):
     return {"crewed": H._within_hail(H.CREWED, at / "crewed.ckpt")}
 
 
+def _bell_words(n: int) -> str:
+    from freesail.agents.agent import number_words
+
+    return "one bell" if n == 1 else f"{number_words(n)} bells"
+
+
 def _the_next_bell(w) -> str:
     """The words of the bell struck next, by the clock ('three bells')."""
     from datetime import timedelta
 
     from freesail import units
-    from freesail.agents.agent import number_words
 
     at = w.clock.ship_time.replace(second=0, microsecond=0)
     for _ in range(40):
         at += timedelta(minutes=1)
         n = units.bells_at(at)
         if n is not None:
-            return "one bell" if n == 1 else f"{number_words(n)} bells"
+            return _bell_words(n)
     raise AssertionError("no bell in forty minutes")
 
 
@@ -73,3 +78,38 @@ def test_657_a_model_in_a_boat_standing_by_until_a_bell_is_woken_at_it(ships, wh
     assert len(struck) == 1, struck
     for bell in struck:
         assert any(bell <= t <= bell + 2 for t in turns), (bell, turns)
+
+
+def test_657_a_bell_struck_while_the_answer_is_on_its_way_wakes_a_station_in_a_boat():
+    """The officer's reader on 379fea5fa, a should: aboard, a bell struck while the model's
+    answer was on its way ends the stand-by just taken for it, at once, and says so; in a boat
+    it was missed (the look reads the log, and a boat's has no bell), and "until five bells"
+    was then four hours more. The turn is opened five minutes before the bell and held; the
+    answer comes five seconds after it."""
+    from datetime import timedelta
+
+    from freesail import units
+    from freesail.agents.harness import IN_FLIGHT
+    from tests.test_agents import A_WATCH_S, late, station
+    from tests.test_crews import hove_to_world
+
+    w = hove_to_world()
+    assert w.submit("go to the boat").kind == "person.aboard"
+    boat = w.own
+    assert B.is_boat(boat)
+    to_bell, at = 0, w.clock.ship_time
+    while units.bells_at(at + timedelta(seconds=to_bell)) is None or to_bell <= 400:
+        to_bell += 1
+    until = _bell_words(units.bells_at(at + timedelta(seconds=to_bell)))
+    h = late(boat, station(every=to_bell - 300, patience=A_WATCH_S))
+    h.deliver(reply(""))  # the start's turn handed back
+    w.run(to_bell - 300)  # the interval opens a turn, which the door holds
+    assert h.floor == "model"
+    w.run(305)  # the bell's half hour passes; a boat strikes none
+    assert not [e for e in boat.log if e.kind == "clock.bell"]
+    h.deliver(reply("", call("stand_by", until=until)))
+    assert h.agent.standing_by
+    w.run(1)
+    assert not h.agent.standing_by and h.floor == "model"
+    (resumed,) = [e.text for e in boat.log if e.kind == "agent.resumed"]
+    assert until.lower() in resumed.lower() and IN_FLIGHT in resumed, resumed

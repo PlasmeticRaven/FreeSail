@@ -145,6 +145,8 @@ ADMITTED: frozenset[tuple[str, str]] = frozenset(
         ("freesail.evolutions.scripts", "_BoatPlaceScript"),
         ("freesail.evolutions.scripts", "_Rig"),
         ("freesail.evolutions.scripts", "_SailWork"),
+        ("freesail.evolutions.sweep_scripts", "InSweepsScript"),
+        ("freesail.evolutions.sweep_scripts", "OutSweepsScript"),
         ("freesail.evolutions.trim", "SheetGeometry"),
         ("freesail.evolutions.trim", "SheetReading"),
         ("freesail.orders.crew", "WatchCall"),

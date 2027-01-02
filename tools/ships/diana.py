@@ -563,8 +563,9 @@ PROFILE_NOTES = {
     "Not drawn and with no key, so said here (Dia-D §3.3, §13): her hawse holes, at (16.72, 2.40) "
     "and (16.92, 2.40), re-referenced for the datum (computed, Pages §6.2); the chains' deadeyes "
     "at the rail, the viewer drawing her shrouds to it; the small square openings between her "
-    "ports, read as sweep ports (JUDGEMENT), with no sweeps filed, since no source says she "
-    "rowed; and her paint by the 1809 drawing, a light band along the ports and dark lids (eye).",
+    "ports, read as sweep ports (JUDGEMENT; her sweeps are filed by them, though no source says "
+    "she rowed); and her paint by the 1809 drawing, a light band along the ports and dark lids "
+    "(eye).",
     "profile.rail_m": "The top of her side from the taffrail's top, the stern's last point, then "
     "the bulwark rail's upper edge to the stem head, traced (Pages §5.2, §5.5). The solid side is "
     "the rail (JUDGEMENT); the bulwark rail's after end, (-18.82, 3.52), stands abaft her upright "
