@@ -58,6 +58,13 @@ def test_truth_7_1171_a_course_given_as_she_fills_is_the_course_she_fills_to():
         assert why in said and "when her sails are full" not in said, said
         (full,) = [e for e in w.log if e.kind == "ship.filled_away"]
         assert full.data["not_laid"] in said and full.data["course_ordered"] is False
+    # the rules captain's and a standing order's are refused as they were: each gives it again
+    for actor in ("captain's rule 'on passage'", "standing order 'the leg'"):
+        w = _hove_to()
+        w.submit("fill away")
+        w.run(2)
+        e = w.submit("steer south", actor=actor)
+        assert e.kind == "order.rejected" and HOVE_TO in e.text, e.text
     # points want a course to be reckoned from, and the refusal says what to say
     w = _hove_to()
     assert "say the course itself" in _filled(w, "come up one point")
