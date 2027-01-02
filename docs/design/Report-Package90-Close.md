@@ -1,7 +1,7 @@
 # Report: package 90, closed (the Spanish and Mediterranean ships)
 
-*By the ships session, 2 January 2027. A DRAFT until the lateens' gale is on the trunk and the one
-reading of the whole is done. The plan is `docs/design/Plan-Package90.md`, the owner's answers are
+*By the ships session, 2 January 2027. All that the package set out to build is on the trunk; the one
+reading of the whole is what closes it. The plan is `docs/design/Plan-Package90.md`, the owner's answers are
 Part F of `Decisions-Package90-2026-11.md`, and each ship's builder has a report beside this one.*
 
 ## 1. What it set out to do, and what there is
@@ -22,8 +22,7 @@ mast's sails taken in together; a tiller's words and a wheel's; the boat in tow;
 quarters; the trim on the bad hand, and the cast of a hull with no square sail; the lying-to of a
 polacre; `shorten sail` answered with the order that serves; a hull laid up where she floats; and the
 drawing of all of it. Its last two steps came in January: A7, a ship's own sweeps (the sixteenth
-merge), and A8, a ship of lateens in a gale (91861ba66, passed by the chart's reader, **not yet on
-the trunk**).
+merge), and A8, a ship of lateens in a gale (91861ba66, the twenty-seventh merge, 2 January 2027).
 
 ## 2. What is no part of it
 

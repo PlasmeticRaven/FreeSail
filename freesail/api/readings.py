@@ -2502,6 +2502,19 @@ def ship_class_words(spec: Any, name: str = "") -> str:
     return f"{head}{rigged}"
 
 
+def _ship_or_that_she_is_gone(world: Any) -> str:
+    """The reading `the ship`: her words, or that she has gone down where the hull it is read
+    of is gone (piece (a), package 151: asked from the quay an hour after she sank in the road
+    it said her guns and "264 souls by the muster"). The station's brief is `ship_words` still."""
+    from freesail.world.hulls import gone
+
+    hull = getattr(world, "own", None)
+    if hull is not None and gone(hull):
+        name = str(getattr(getattr(world, "ship", None), "name", "") or "ship")
+        return f"The {name.removeprefix('the ')} has gone down."
+    return ship_words(world)
+
+
 def ship_words(world: Any) -> str:
     """**The ship herself, said plainly** (the owner's word of 2026-10-27: a model at a
     station was almost never told what ship it was on): her name, her rig and class, her
@@ -2636,7 +2649,7 @@ REGISTRY.add(
         ("the ship", "what ship", "my ship", "this ship", "what ship is this"),
         "query",
         "",
-        lambda world, _p: {"words": ship_words(world)},
+        lambda world, _p: {"words": _ship_or_that_she_is_gone(world)},
         description="the ship herself: her name, her rig and class, her service and nation, "
         "her fit of guns, her people's number, who commands, the ports of her voyage",
         where=("aboard", "ashore"),
@@ -2838,15 +2851,23 @@ def _followed(world: Any, _: str | None) -> dict[str, Any] | None:
         return {"words": f"no ship followed; {view}", "ship": None, "observer": True}
     name = str(getattr(getattr(hull, "ship", None), "name", "") or hull.id)
     from freesail.world import boats as B
+    from freesail.world.hulls import gone
 
+    own = str(getattr(getattr(players, "ship", None), "name", "") or getattr(players, "id", ""))
     if players is None or hull is players:
         words = f"the {name}, the player's ship"
+    elif B.is_boat(hull) and B.ship_of(root, hull) is None:
+        # a boat of no ship (carried faults 583 and 584: "a boat of the her ship's ...; the
+        # her ship astern of the drivers" was said of a ship gone down)
+        words = f"{name}, a boat of no ship now, manned as a hull"
+        if gone(players):
+            words += f"; the player's own ship the {own} is lost"
     elif B.is_boat(hull):
-        ship_hull = B.ship_of(root, hull)
-        of = B.hull_name_of(ship_hull) if ship_hull is not None else "her ship"
+        of = B.hull_name_of(B.ship_of(root, hull))
         words = f"{name}, a boat of the {of}'s manned as a hull; the {of} astern of the drivers"
+    elif gone(players):
+        words = f"the {name}; the player's own ship the {own} is lost"
     else:
-        own = str(getattr(getattr(players, "ship", None), "name", "") or players.id)
         words = f"the {name}; the player's own ship the {own} left as she lies"
     return {"words": words, "ship": str(hull.id), "name": name, "observer": False}
 
@@ -4461,9 +4482,11 @@ def _truth_prizes(world: Any) -> dict[str, Any]:
                 f"{v.name}: the court sits at {rec.get('court_port')} at tick {rec['court_due']}"
             )
     prisoners: list[str] = []
+    from freesail.world.hulls import gone
+
     for hull in (getattr(world, "hulls", None) or {}).values():
         pris = P.prisoners_of(getattr(hull, "ship", None)) if getattr(hull, "ship", None) else None
-        if pris is None or (pris.count == 0 and not pris.parole):
+        if pris is None or (pris.count == 0 and not pris.parole) or gone(hull):
             continue
         paroles = ", ".join(f"{n} ({s})" for n, s in sorted(pris.parole.items())) or "none of rank"
         prisoners.append(
@@ -4506,7 +4529,13 @@ def director_readings(world: Any, within_nm: float | None = None) -> dict[str, A
 
     if isinstance(world, Hull) and world is world.world.first_hull:
         # the director's own station's hull: the player's ship's block, his ship now
+        from freesail.world.hulls import gone
+
         players = world.world.players
+        if gone(players):
+            # the player's ship gone from the sea (carried fault 583): the truth is read
+            # from where he is, the hull followed, and never of a ship gone as if afloat
+            players = world.world.own
         if players is not world:
             return _director_readings(players, within_nm)
     return _director_readings(world, within_nm)
