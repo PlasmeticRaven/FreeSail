@@ -2531,4 +2531,6 @@ The leaving inside the second says whose second it was; the door's, between two 
 - **Mended, one line's worth, no new sentence:** `seats._at_the_hull_its_door_came_to`, where it moves a gone hull's seat to the hull its door came to, now makes the seat's words anew by `_own_station`, the words a seat ordered there has ("the master of Amazon"). The admission's line, the list and the `unseat:`'s answer follow.
 - **What it costs a save of before, RUN:** that scene written by the trunk's own code (b31d689dd) and opened on my line. With its checkpoint: opened, the seat's words as the trunk wrote them (the launch's), the game goes on. With none: replayed, and the loader says "One station's notes differ from the play's; the log is not touched by it, and is the play's. The Amazon's director: from ... tick 1230; 1 entry differs, of 3 written in play."
 
-**What ran.** RUN660
+**What ran (Python 3.11, stand-ins only), on the code as committed, the trunk's b31d689dd in it:** the guards and the 26 test files that touch the director's seats (the new one with them): 828 tests, 828 passed. `ruff check` and `ruff format --check` on `freesail` and the new file: clean. A sixth plant, caught: the seat's words not made anew at its admission.
+
+**NOT RUN:** the whole suite; the known-truths file; Windows; two seats through a command-line door at one name on two hulls; what the desk does with a second door under road (2), which is not built. NOT YET JOINED with package 152's seats (they are not on the trunk as this is written): the hash is named after that join.
