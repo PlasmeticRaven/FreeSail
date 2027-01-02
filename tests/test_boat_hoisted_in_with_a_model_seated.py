@@ -1,0 +1,124 @@
+"""Carried fault 687: a boat hoisted in with a model seated at a station of her own.
+
+The launch's coxswain is her captain, and the director may seat a model there while she is
+away. When she was hoisted in her hull went out of the game with the model still at its
+station in it: not released, not told, still answered when it asked; and a minute on the
+director was told "its station was released" of a station nobody had released.
+
+The mend (the owner's word of 2 January 2027, through the lead): the model is stood down by the
+world as she is hoisted in and told why, in the owner's words, "the launch is hoisted in";
+the director's line is then true and is said once, and the seat is ended.
+
+No program of any maker is started and no model asked: the stations are the tests' own.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("mcp")
+pytest.importorskip("fastapi")
+
+from test_claude_door import no_real_program  # noqa: E402, F401  (autouse here too)
+from test_directors_last_word import UNTIL, WEIGHTS  # noqa: E402
+from test_kept_seat import read_whole  # noqa: E402
+from test_seat_at_one_name_on_two_hulls import (  # noqa: E402
+    COXSWAINS,
+    FIRST,
+    _aboard_again,
+    _done,
+    _in_the_launch,
+    _seat,
+    _seat_lines,
+)
+
+from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.api.session import ship_factory  # noqa: E402
+from freesail.core import replay  # noqa: E402
+from freesail.world import crews, seats  # noqa: E402
+from freesail.world.orders import director_seats  # noqa: E402
+
+WHY = "stood down by the world: the launch is hoisted in"
+ENDS = f"The seat ends: {WEIGHTS} as {COXSWAINS}; its station was released."
+
+
+def _seated_at_her_coxswains(tmp_path: Path) -> tuple[Any, Any, Any, Any, Any]:
+    """The captain in his launch, a model seated at her coxswain's under the director's seat
+    and standing by. The game, the ship, the launch, the model's harness, its bridge."""
+    g, ship, boat = _in_the_launch(tmp_path)
+    _done(g, _seat("coxswain"))
+    client = GameClient("http://localhost:8000", "captain", http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    read_whole(b, b.serve("state", {}))
+    b.serve("stand_by", UNTIL)
+    g.driver.tick(20)
+    return g, ship, boat, boat.agents["captain"], b
+
+
+def test_the_owners_words_are_as_the_owner_gave_them():
+    assert crews.HOISTED_IN_WORDS == "the {boat} is hoisted in"
+
+
+def test_the_model_at_her_coxswains_is_stood_down_and_told_as_she_is_hoisted_in(tmp_path):
+    g, ship, boat, h, b = _seated_at_her_coxswains(tmp_path)
+    w = g.world
+    assert not h.agent.released and director_seats(w)[FIRST].get("admitted") is not None
+    _aboard_again(g, ship)
+    at = w.clock.tick
+    assert str(boat.id) not in w.hulls, "her hull is in the game yet"
+    # released in the second she is hoisted in, by the world, for that and nothing else
+    assert h.agent.released and h.agent.released_tick == at
+    assert h.agent.released_reason == WHY
+    # and told so, the next thing it asks
+    told = read_whole(b, b.serve("state", {}))
+    assert f"The station is released: {WHY}." in told, told
+    # nobody was put at the ship's captain by it
+    assert "captain" not in ship.agents
+    # the director's line comes at the minute's look, once, and is true; the seat is ended and
+    # is not kept as one whose door dropped
+    assert not [x for x in _seat_lines(w) if "seat ends" in x]
+    g.driver.tick(61)
+    assert [x for x in _seat_lines(w) if "seat ends" in x] == [ENDS]
+    assert not director_seats(w) and not seats.ended_seats(w)
+    g.driver.tick(120)
+    assert [x for x in _seat_lines(w) if "seat ends" in x] == [ENDS]
+
+
+def test_it_replays_by_the_acts_and_opens_by_the_checkpoint_as_it_was_played(tmp_path):
+    """(By the transcript this scene parts at the hoisting in with or without the mend, on a
+    line of the boat's log about the deck: found here, told to the lead, not this fault's.)"""
+    g, ship, boat, h, _b = _seated_at_her_coxswains(tmp_path)
+    w = g.world
+    _aboard_again(g, ship)
+    g.driver.tick(61)
+    data = json.loads(json.dumps(w.save()))
+    copy = replay.replay(json.loads(json.dumps(data)), ship_factory, road=replay.BY_ACTS)
+    assert copy.log.digest() == w.log.digest()
+    assert _seat_lines(copy) == _seat_lines(w)
+    assert copy.save()["station_acts"] == data["station_acts"]
+    assert not director_seats(copy) and not seats.ended_seats(copy)
+    w.consent_records_dir = str(tmp_path / "consent")
+    saved = g.driver.save("hoisted")
+    assert saved.kind == "driver.saved", saved.text
+    back, report = replay.load_report(Path(saved.data["path"]), ship_factory)
+    assert report.how == "checkpoint", report.words
+    assert not director_seats(back) and not seats.ended_seats(back)
+    assert str(boat.id) not in back.hulls
+    assert [e.text for e in back.log.all()] == [e.text for e in w.log.all()][: len(back.log.all())]
+    assert _seat_lines(back) == _seat_lines(w)
+
+
+def test_one_who_only_commanded_her_is_not_stood_down(tmp_path):
+    """The ship's officer, a model's, is untouched by her launch's coming home; and with no
+    model in the launch nothing is stood down at all."""
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _aboard_again(g, ship)
+    assert not [e for e in w.log.all() if "hoisted in" in e.text and "stood down" in e.text]
+    assert all(not x.agent.released for x in ship.agents.values())

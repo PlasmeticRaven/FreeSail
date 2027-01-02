@@ -767,6 +767,7 @@ def release_done(world: World) -> None:
             # keeps the sea and the save's first block; her body done, her hull stays
             continue
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
+        _stood_down_as_she_is_hoisted_in(world, crew)
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()
@@ -775,6 +776,46 @@ def release_done(world: World) -> None:
         world.hulls.pop(str(v.id), None)
     left_out.looked_over(world)
     world.sea_vessels.crewed_ids = _crew_ids(world)
+
+
+# Why a model seated at a station of a boat's own is stood down by the world as she is hoisted
+# in (carried fault 687). THE OWNER's WORDS, through the lead, 2 January 2027: change no letter.
+HOISTED_IN_WORDS = "the {boat} is hoisted in"
+
+
+def _stood_down_as_she_is_hoisted_in(world: World, hull: Any) -> None:
+    """A boat hoisted in with a model seated at a station of her own (her coxswain's; in an
+    older game her officer's or her master's): the model is stood down by the world and told
+    why, in the station's one way of being stood down (carried fault 687; the owner's word of 2
+    January 2027). It was left at its station in a hull out of the game, neither released nor
+    told, still answered when it asked, and the director was told "its station was released"
+    of a station nobody had released. One who only commanded her is home by then, his station
+    with him (`boats.hoist_in`, `movement.put_aboard`), and is not here. Not a boat LOST or
+    TAKEN, which the owner's words do not say, nor one towed and veered astern again."""
+    from freesail.core import acts
+
+    d = getattr(hull, "__dict__", {})
+    boat_id, ship = str(d.get("boat_id") or ""), world.hulls.get(str(d.get("boat_of") or ""))
+    if not boat_id or ship is None:
+        return
+    now = int(world.clock.tick)
+    hoisted = next(
+        (
+            e
+            for e in reversed(list(ship.log))
+            if e.kind == "boat.hoisted_in" and (e.data or {}).get("boat") == boat_id
+        ),
+        None,
+    )
+    spec = next((b for b in getattr(ship.ship.spec, "boats", None) or [] if b.id == boat_id), None)
+    if hoisted is None or hoisted.tick != now or spec is None or getattr(spec, "towed", False):
+        return
+    why = HOISTED_IN_WORDS.format(boat=str(spec.name).removeprefix("the "))
+    for h in list((d.get("agents") or {}).values()):
+        if not h.agent.released:
+            h.stand_down(why, by="the world")
+            # (a replay by the acts gives the station's lines here, where they came)
+            acts.stood_down_in_the_tick(hull, h.station.name)
 
 
 def ship_opened(world: World, words: str) -> tuple[Any, CrewedWorld]:
