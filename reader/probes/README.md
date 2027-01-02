@@ -77,5 +77,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p80` | verdict 80: package 154's join | `data.py`, everything served of a ship heard or seen by her light, near and far, struck and not; `orders.py`, every order that names her; `named.py`, the must; `mend.py`, the mend tried in its own process; `p78/ear.py`, `light.py`, `fight.py` again (they read `p75/served.py`) |
 | `p81` | verdict 81: the glass from below | `round.py`, a brig all round from three rooms, in peace, run out and cleared; `page.py`, the player's own glass at a port (it writes a scenario into the tree and takes it away) |
 | `p82` | verdict 82: package 154's tip | `consort.py`, `more.py`, `near.py`, a consort by night, each order, by distance; `pull.py`, the must; `mendpull.py`, its mend in its own process; `voice.py`, `silent.py`, `voicedata.py`, the hail in a fog and all that is served of it |
+| `p83` | verdict 83: the boat and our consort's light | `kinds.py`, each kind of ship by her lantern, by distance; `p82/pull.py`, `consort.py` and `p80/named.py` again |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
