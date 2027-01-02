@@ -118,6 +118,7 @@ class Firing:
 # two orders on one thing as contrary, and these as not.
 GUNNERY_PARTS: dict[str, str] = {
     "engage": "the mark",
+    "disengage": "the mark",
     "load": "the charge",
     "run out the guns": "the ports",
     "run in the guns": "the ports",
