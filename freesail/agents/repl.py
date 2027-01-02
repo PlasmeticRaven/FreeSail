@@ -70,6 +70,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import sys
 import time
@@ -145,6 +146,14 @@ STATIONS = STATION_FACTORIES
 # ---------------------------------------------------------------------------
 
 
+def _to_a_captain(d: dict[str, Any]) -> bool:
+    """Whether a sample is the captain's own station's, by the station's line that opens it: no word
+    to a captain is from "the captain" (carried fault 518: the director had changed the orders)."""
+    # at his own station, or in a boat of hers ("You: Captain Pope, captain of the Nancy, in ...")
+    his = r"(?:the captain[,;.]|[^,;]+, captain(?: of [^,;]+)?[,;])"
+    return re.match(re.escape(R.LINE_HEAD) + his, str(d.get("you") or "")) is not None
+
+
 def render_turn(turn: Turn) -> str:
     """One turn as text for the stream. The operator brief is marked as such; a data
     turn is marked as data from the game; a model turn as the reply given."""
@@ -181,7 +190,7 @@ def render_turn(turn: Turn) -> str:
     if d.get("question"):
         out.append(f"The captain asks: {d['question']}?")
     if d.get("word"):
-        out.append(f"The captain tells you: {d['word']}")
+        out.append(f"{'' if _to_a_captain(d) else 'The captain tells you: '}{d['word']}")
     # what was said within hearing, and the person's needs (packages 41 and 54): carried by
     # the sample's data and, until package 66, left out of the text a door renders
     for said in d.get("heard") or []:
