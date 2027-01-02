@@ -4,7 +4,7 @@ Player A, 2 January 2027. The seats were the game's own captains and my typed or
 MUST 1. A CHASE SHUT IN BEHIND A HEAD IS GIVEN TO ANOTHER SAIL (my early word; `land4.py chase2`).
 The player chases the French brig Fly round the Lizard; the point shuts her in; the British merchant brig Nancy is in the open.
 `give chase`, `give chase to the brig`, `make her out` and `what is the bearing of the chase` all take the Nancy, and the first two put the helm after her.
-On the trunk the first, second and last keep the Fly. Primer chapter 15 promises "the brig is shut in behind the land" for these.
+On the trunk all four keep the Fly. Primer chapter 15 promises "the brig is shut in behind the land" for these.
 Read: the refusal in `navigation.execute` is asked only for a captain sailing by his own judgement (`commands`), not for the player's chase.
 
 MUST 2. A CONSORT IN COMPANY LOSES HER FLAGSHIP BEHIND A HEAD AND DOES NOT COME TO HER (`land3.py anchor`, `sent`). Worse than the trunk.
