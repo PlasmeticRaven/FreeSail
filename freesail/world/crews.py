@@ -830,7 +830,22 @@ def _he_is_in_her(world: Any, crew: Any) -> bool:
         him = players_person(world)
     except Exception:  # noqa: BLE001  (a world with no player: nobody of his is in her)
         return False
-    return him is not None and str(getattr(him, "hull", "") or "") == str(getattr(crew, "id", ""))
+    if him is None:
+        return False
+    if str(getattr(him, "hull", "") or "") == str(getattr(crew, "id", "")):
+        return True
+    # OR IN A BOAT OF HERS ON AN ERRAND (carried fault 692, player B on d79acd3c0): he said `go
+    # ashore`, her launch was pulling for the shore with him in her, the player looked at another
+    # ship, and she foundered. On that errand he is in no hull (`where` "boat"), so she was
+    # given up at the next minute with her boat and him in it: three hours on he was "in the
+    # boat, pulling for the shore", and every order of his refused. Her boat lands him first.
+    dealings = getattr(crew, "dealings", None)
+    if not _her_boat_is_on_an_errand(crew):
+        return False
+    try:
+        return any(p is him for p in dealings._of_the_boat())
+    except Exception:  # noqa: BLE001  (a ship with no such errand)
+        return False
 
 
 # In the root World's own `__dict__` while a replay holds the game's first hull to be given up
@@ -874,14 +889,20 @@ def _left(world: World, first: Any) -> bool:
     and what her second still does for the game is `World._second`'s to say."""
     if _he_is_in_her(world, first):
         return False
-    if not first.is_followed:
-        return True
     # (her boat away on the shore's errand comes back to where she lay first, and is a boat of
     # no ship there with her men ashore, by the ships session's rule, `Dealings._boat_back`:
     # given up before that, the men in her boat were discharged with the ship as if they had
-    # gone down in her)
-    boat = getattr(getattr(first, "dealings", None), "boat", None)
-    return _he_is_ashore(world) and not getattr(boat, "away", False)
+    # gone down in her, and the boat never came back; whatever hull is followed, fault 692)
+    if _her_boat_is_on_an_errand(first):
+        return False
+    return not first.is_followed or _he_is_ashore(world)
+
+
+def _her_boat_is_on_an_errand(crew: Any) -> bool:
+    """Her boat away on an errand of the shore's or another ship's, and not manned as a hull of
+    her own (who is a boat of no ship when her ship goes, carried fault 584)."""
+    boat = getattr(getattr(crew, "dealings", None), "boat", None)
+    return bool(getattr(boat, "away", False)) and not getattr(boat, "hull", "")
 
 
 def _he_is_ashore(world: Any) -> bool:
@@ -982,10 +1003,12 @@ def release_done(world: World) -> None:
         if (
             crew is not None
             and v.done
-            and crew is not first
             and crew.ship.extra.get("foundered")
-            and _he_is_in_her(world, crew)
+            and (_he_is_in_her(world, crew) or _her_boat_is_on_an_errand(crew))
         ):
+            # (his first ship too, fault 692: done, she had no second of her own, and her boat
+            # with him in it stood still on its errand for good; and while her boat is away
+            # still, which lands him, pulls back, and finds no ship)
             # (A SHIP THAT HAS FOUNDERED, and no other end: a vessel done for another reason
             # with him in her is given up as before, and a replay that loses the ship he was
             # in stops the load by that, truth 7-998.)
