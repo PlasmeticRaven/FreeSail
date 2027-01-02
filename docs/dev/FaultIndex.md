@@ -6,9 +6,9 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 119 | 91 | 49 | 36 | 137 |  | 432 |
+| OPEN | 116 | 91 | 49 | 36 | 137 |  | 429 |
 | IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
-| MENDED | 76 | 2 | 2 | 2 | 5 | 100 | 187 |
+| MENDED | 79 | 2 | 2 | 2 | 5 | 100 | 190 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -619,7 +619,7 @@
 | 580 | the hours of a seat held over a reload count the closed time, and the seat is stood down by them | MENDED: 31ed1ebd, merged (the seventh merge, f96d78994: package 148's bundle) | package 148 (its own hash, after 577's) | 8b |  | entry says (numbered by the lead, 1 January; package 148's own report) |
 | 581 | the pilot judges a berth by the chart's water and not by its rocks (she swings on to one) | OPEN | the chart session (with 579 or apart) | 8b |  | entry says (numbered by the lead, 1 January; the chart session, with case 7's naming) |
 | 582 | a signal by guns of which none was fired is read by the other ship as four guns | MENDED: be78ec4c, merged (the tenth merge, 3961c1a3f) | the ships' line (after 559's successor) | 8b |  | entry says (numbered by the lead, 1 January; the view's reader, VERDICT-50, both trees) |
-| 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | OPEN | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
+| 583 | the player's own ship founders and never goes (her launch is hoisted in and she makes sail) | MENDED: d79acd3c, merged (the twenty-fifth merge, 724f4529) | package 151 (P4, after A1) | 8b |  | entry says (numbered by the lead, 1 January; package 151, trying the owner's first check) |
 | 584 | a boat whose ship is gone: nobody in her commands her, nobody is told, and she can never be swamped | OPEN | package 151 (P1); the ships session (P2) | 8b |  | entry says (numbered by the lead, 1 January; package 151 and player A) |
 | 585 | `pull for the quay` takes the ground short of the shore mark at most ports (11 of 54 reach the quay) | OPEN | package 151 (P3); the chart session for landing places | 8b |  | entry says (numbered by the lead, 1 January; package 151's trial of 54 ports) |
 | 586 | no boat is ever swamped by the sea (a boat's hull has no sea of its own) | MOVED: into 222, the same fault, answered by the owner on 23 December | the ships session | 8b |  | numbered in error by the lead, 1 January, and corrected the same hour |
@@ -704,7 +704,7 @@
 | 665 | a far ship hove to drifts a mile an hour to leeward in a flat calm (`LYING_TO_KN` whatever the wind) | OPEN | the ships' line (with 578's ground, the far ships' rows) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 666 | our officer put aboard a prize as prize master is stood down by a director's seat held at the taken ship's station, and nobody has the prize | IN HAND | package 152 (mended in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 667 | our officer under a director's seat of his own goes into a prize as prize master: his seat ends and he is sampled on under no budget, on the owner's key | MENDED: 80f95b0a, merged (the twenty-second merge, ae4f154a) | package 152 (its own small hash, next) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
-| 668 | his second ship lost, he boards his first and can never command her: "a visitor aboard" and "You command her already" both | OPEN | package 151 (after its second bundle's successor) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 668 | his second ship lost, he boards his first and can never command her: "a visitor aboard" and "You command her already" both | MENDED: d79acd3c, merged (the twenty-fifth merge, 724f4529) | package 151 (after its second bundle's successor) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 669 | the captain aboard again in a whole minute's second, his officer's model woken by it: by the acts the launch's line and the officer's turn stand the other way about | MENDED: 158330a0, merged (the twenty-first merge, 5fc79aea) | package 148 or package 152 (the replay's road; after what they have) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 670 | an anchoring that gives up for too little water leaves her sails in the gear; she lies in irons and goes astern until she is ashore | OPEN | package 134 (bundle 2) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 671 | another ship's captain under a seat of samples, replayed by the acts: the spending sample in the same second as the look, and the director's log says "its station was released" for "the budget is spent" | IN HAND | package 152 (in 667's commit; not named) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
@@ -727,7 +727,7 @@
 | 688 | a rules' captain lays his plan once and not again when he makes the land wide of it: off Corunna his line crosses the land and he steers it till she strikes | OPEN | package 134 (after its second bundle, with 685) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 689 | when the painter's page crashes no picture is drawn after it, whoever asks, to the end of the game | MENDED: cfc7b9a0, merged (the twenty-fourth merge, 193244ae) | the ships session (built on the rooms' hash) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 690 | a ship under the sea strikes her bell for as long as her boat is away (her own work goes on while she is foundered and kept) | OPEN | package 151 (after the landings) | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 691 | a director's seat ordered with the captain in the launch is replayed with another entry than was played (684's hash; state, seats and checkpoint right) | OPEN | package 152 (a small hash above its line) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 691 | a director's seat ordered with the captain in the launch is replayed with another entry than was played (684's hash; state, seats and checkpoint right) | MENDED: 475e228b, merged (the twenty-sixth merge, a411ff73) | package 152 (a small hash above its line) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 692 | a ship is given up while the player's person is in her boat on the way ashore, if the player is looking at another ship; he is never landed | OPEN | package 151 (next, before the landings) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 693 | a model in the frigate's cabin cannot look abeam, where a player can (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 694 | from the frigate's sick berth with her guns run out a model's picture through every glass is black (the rooms' hash) | OPEN | the ships session | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
