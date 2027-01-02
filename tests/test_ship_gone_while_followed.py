@@ -205,3 +205,59 @@ def test_690_with_him_aboard_her_still_she_does_none_of_her_work(monkeypatch):
         assert w.submit(words).kind != "order.rejected", words
     w.run(180)
     assert gone(first) and players_person(w) is him and str(him.hull) == str(w.own.id)
+
+
+# -- the play reader on 0a8b98898, a must: a model waiting for a bell in a ship who has sunk and
+# is kept was never woken: her bell is not struck, and the wait is ended by the bell's line. ----
+
+
+def _seat_in_a_ship_sunk_and_kept(monkeypatch, station, until):
+    """The player aboard her; she founders at 14:03:20 and is kept; a stand-in at `station`
+    stands by `until` at every turn it is given (or only answers, where `until` is None)."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
+    from tests.test_crews import hove_to_world
+
+    _founders(monkeypatch, at=200)
+    w = hove_to_world()
+    turns: list[int] = []
+
+    def act(last, _turns):
+        if "tool_results" in last:
+            return reply("")
+        turns.append(int(w.clock.tick))
+        assert len(turns) < 60, turns
+        if until is None:  # (a note each turn: a station that never acts is paused in an hour)
+            return reply("", call("journal", note=f"Note {len(turns)}."))
+        return reply("", call("stand_by", until=until))
+
+    policy = SamplingPolicy.in_lockstep(600, "urgent")
+    h = Harness(w, station(policy, world=w), Fake([act], loop=True), save=lambda _w, _y: None)
+    h.model_name, h.door = "the fake", "runner"
+    h.start()
+    w.run(11400)  # to 17:10: eight bells at 16:00 (tick 7200), two bells at 17:00 (tick 10800)
+    assert w.first_hull.ship.extra["foundered"] == 200 and not gone(w.first_hull)
+    assert not [e for e in w.log if e.kind == "clock.bell" and e.tick > 200]  # none is struck
+    return h, turns
+
+
+@pytest.mark.parametrize("seat", ["officer", "captain"])
+@pytest.mark.parametrize("until, woken_at", [("eight bells", 7200), ("two bells", 10800)])
+def test_690_a_seat_in_a_ship_sunk_and_kept_is_woken_at_its_bell(
+    seat, until, woken_at, monkeypatch
+):
+    """Woken at the bell it waits for, as aboard a ship afloat, with no bell written in her log:
+    the clock's half hour is given to the stand-by as a boat's is (carried fault 657's rule)."""
+    from freesail.agents import agent as A
+
+    h, turns = _seat_in_a_ship_sunk_and_kept(monkeypatch, getattr(A, seat), until)
+    assert woken_at in turns, turns
+    assert not h.agent.released
+
+
+@pytest.mark.parametrize("seat", ["officer", "captain"])
+def test_690_a_seat_in_a_ship_sunk_and_kept_is_sampled_at_its_own_times(seat, monkeypatch):
+    """And at its own samples, every ten minutes here, to the end."""
+    from freesail.agents import agent as A
+
+    _h, turns = _seat_in_a_ship_sunk_and_kept(monkeypatch, getattr(A, seat), None)
+    assert [t for t in turns if t > 201] == list(range(600, 11401, 600)), turns

@@ -697,6 +697,20 @@ class Book:
         return f"book {self.number} ({self.title})"
 
 
+def _strikes_no_bell(world: Any) -> bool:
+    """Whether the hull a station is in strikes no bell of her own, so that the clock's half hour
+    is given to its stand-by and not read in her log: a boat (package 82; carried fault 657), and
+    A SHIP WHO HAS GONE DOWN AND IS KEPT STILL (carried fault 690; the play reader on 0a8b98898,
+    a must): her own work is done with from the second she founders, her bell with it, and a
+    model waiting in her for eight bells was never woken: it kept its station and had no turn,
+    and so no door to leave by, for as long as she was kept."""
+    ship = getattr(world, "ship", None)
+    if getattr(getattr(ship, "spec", None), "oars", None) is not None:
+        return True
+    extra = getattr(ship, "extra", None) or {}
+    return bool(extra.get("foundered")) and not extra.get("aground")  # (`boats.gone_down`)
+
+
 class Harness:
     # Package 45c (the owner's note 14 of gate m6a-2): the picture tools offered at a door
     # that does not always carry an image (the local runner), when its seating says its
@@ -1831,7 +1845,7 @@ class Harness:
         well as one aboard: the bell his stand-by waits for is given to the stand-by here, for
         this tick, in no log and in no sample; the wake's words are the stand-by's own."""
         world = self.world
-        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+        if not _strikes_no_bell(world):
             return []
         bells = world.clock.bells_struck()
         if bells is None or self.__dict__.get("_boat_bell_tick") == world.clock.tick:
@@ -1856,7 +1870,7 @@ class Harness:
         more. The half hours the clock passed since the horizon are given to that look, as
         `_the_bell_in_a_boat` gives the tick's, in no log and in no sample."""
         world = self.world
-        if getattr(getattr(getattr(world, "ship", None), "spec", None), "oars", None) is None:
+        if not _strikes_no_bell(world):
             return []
         now, since = int(world.clock.tick), int(self._horizon_tick)
         if since < 0 or since >= now:
