@@ -1145,14 +1145,18 @@ def _over(world: Any, key: str, seat: dict[str, Any]) -> bool:
 
 
 def _in_a_prize(world: Any, key: str, seat: dict[str, Any]) -> bool:
-    """Whether the seat's man has another ship's post now, a prize's captain's."""
-    from freesail.world.movement import is_a_visitors
+    """Whether the seat's man has another ship's post now, a prize's captain's, and his own no
+    longer: not one on a visit, nor one in a boat of his own ship's."""
+    from freesail.world.movement import own_post
 
     if seat.get("admitted") is None:
         return False
     h = holder_of_seat(world, key, seat)
     at = _at_its_station(world, key, seat)
-    return h is not None and h is not at and h.visiting and not is_a_visitors(h.station)
+    if h is None or h is at or not h.visiting:
+        return False
+    ship, post = own_post(h)
+    return (str(ship), post.name) != (str(h._home[0]), h._home[1].name)
 
 
 def _taken_since(world: Any, key: str, seat: dict[str, Any]) -> Any:

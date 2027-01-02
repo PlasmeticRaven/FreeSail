@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from freesail.agents import consent, remote
+from freesail.agents import director as D
 from freesail.agents import harness as harness_mod
 from freesail.agents.agent import OPT_OUT_TOKEN
 from freesail.agents.director import log_of
@@ -25,6 +26,7 @@ from tests import test_replies_placed as scenes
 from tests.test_between_hulls import _brig_alongside
 from tests.test_claude_door import no_real_program, started  # noqa: F401
 from tests.test_clock_fault import SAID, Broken, tick_breaks
+from tests.test_director import seat_director
 from tests.test_director_door import directed_harbour  # noqa: F401
 from tests.test_mcp_server import WEIGHTS, Game
 from tests.test_replies_placed import (
@@ -490,6 +492,91 @@ def test_fault_667_a_game_played_before_it_is_replayed_as_it_was_played(tmp_path
     assert not world.director_seats and not his.agent.released  # past the hour: as it was
     assert log_of(world).entries[-1].text.endswith("; its station was released.")
     _every_road_is_the_play(world, renard, tmp_path)
+
+
+def _granted(w: Any, tmp_path: Any, order: str) -> str:
+    """One model granted to the director, and the director's seat given: its key."""
+    yes = consent.Record(ONE, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed")
+    yes.write(tmp_path / "consent")
+    w.consent_records_dir = str(tmp_path / "consent")
+    w.scenario.director = {"models": [ONE], "seats": 3, "seats_in_voyage": 9}
+    e = w.world_order(order, "the director")
+    assert e.data.get("result") == "done", e.text
+    (key,) = w.director_seats
+    return key
+
+
+@pytest.mark.parametrize("source", ["an input", "the director's own tool"])
+def test_fault_667_a_visitor_given_up_is_stood_down_before_the_orders_line_by_every_road(
+    tmp_path, source
+):
+    """The officer's reader (VERDICT-93). He has his journal's note under his own post and his
+    line under the name he has aboard us: by the acts the order's line came first."""
+    w, _brig, hull = _brig_alongside()
+    key = _granted(w, tmp_path, f"seat: {ONE} as captain of X for 99 samples")
+    his = scenes.seat(hull, scenes.captain(EVERY, world=hull), ONE)
+    seats.taken(w, key, 0)
+    comes = call("submit_order", text="send the boat to the frigate with the captain")
+    while not his.visiting:
+        w.tick()
+        assert w.clock.tick < 2400
+        if his.open_sample is not None and w.clock.tick % 11 == 0:
+            his.deliver(Reply(calls=(comes, call("stand_by", until="ten minutes"))))
+    w.run(61)  # past the look
+    assert his.visiting and his.world is w.own and list(w.director_seats) == [key]
+    if source == "an input":
+        w.world_order("unseat: X, she wants him", "the director")
+    else:
+        D.set_brief(w, "quiet-passage", source="the test")
+        order = call("world_order", text="unseat: X, she wants him")
+        seat_director(w, Fake([Reply(calls=(order,))], when_done=Reply()))
+        for _ in range(600):
+            if his.agent.released:
+                break
+            w.tick()
+    assert his.agent.released and not w.director_seats
+    said = [e.kind for e in w.log if e.tick == his.agent.released_tick]
+    assert said.index("agent.stopped") < len(said) - 1 - said[::-1].index("world.order")
+    w.run(61)
+    for road in ROADS:
+        loaded = opened(w, tmp_path, road)
+        assert lines(loaded) == lines(w) and lines(loaded.hulls[hull.id]) == lines(hull), road
+        assert log_of(loaded).entries == log_of(w).entries and not loaded.director_seats, road
+
+
+def test_fault_667_an_officer_in_our_own_launch_has_his_post_and_his_seat_still(tmp_path):
+    """The officer's reader (VERDICT-93). He commands her, and she was taken for a prize: his door
+    dropped and his seat was over for good, and come back it had his old post, under no seat and
+    with no budget over it. Nobody else has his post the while."""
+    g = Game(tmp_path, _brig_alongside()[0])
+    w = g.world
+    key = _granted(w, tmp_path, f"seat: {ONE} as officer for 1 hours")
+    client = GameClient("http://localhost:8000", "officer", http=g.http)
+    client.station(ONE, "api")
+    his, began = w.agents["officer of the watch"], w.clock.tick
+    for text in ("go to the boat", "out oars"):
+        while his.open_sample is None:
+            w.tick()
+            if w.clock.tick % 60 == 0:
+                his.add_word("your turn", "a word from the test")
+        client.reply(Reply(calls=(call("submit_order", text=text),)))
+    w.run(130)
+    assert his.visiting and his.world.ship.name.endswith("launch")
+    client.release("the door closed")
+    w.run(61)
+    assert his.agent.released and list(seats.ended_seats(w)) == [key]
+    e = w.world_order("seat again: officer", "the director")
+    assert e.data.get("result") == "done", e.text
+    again = GameClient("http://localhost:8000", "officer", http=g.http)
+    assert "Taken again under the director's seat" in again.station(ONE, "api")["words"]
+    assert "officer of the watch" not in w.agents and not his.agent.released
+    w.run(3600)
+    assert his.agent.released_reason.endswith("the director's budget of 1 hours is spent")
+    assert his.agent.released_tick - began <= 3600 + 180  # (and the time his door was gone)
+    for road in ROADS:
+        loaded = opened(w, tmp_path, road)
+        assert lines(loaded) == lines(w) and not loaded.director_seats, road
+        assert log_of(loaded).entries == log_of(w).entries, road
 
 
 class _Started:
