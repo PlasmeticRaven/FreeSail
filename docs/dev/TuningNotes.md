@@ -51204,3 +51204,16 @@ at the pace a far ship had in a light air, which was too fast.
 
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
+
+## A model's picture, its time in the page: the owner's figure for the pilot's (2 January 2027)
+
+`tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`, by the lead's word (nudge
+1111), being other than its mover: **old 1.5 seconds, new 3 seconds.** The old was the pilot's
+proposal under V-g28. The owner's own (V-g87): "no longer than 10 seconds, and preferring less than
+5, less than 3 being ideal". What it protects, a picture from off her within the owner's ideal where
+the browser draws by software, is kept.
+
+It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runners (1.77, 2.37, 1.46).
+On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
+rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
+fault 689: no picture was drawn after it to the end of the game. It is opened again now.

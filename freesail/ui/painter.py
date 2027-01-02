@@ -814,7 +814,7 @@ class Chromium:
         finally:
             self._ready.set()
         try:
-            self._serve(browser, page)
+            self._serve(page)
         finally:
             self._why_not = self._why_not or "The painter's browser has stopped"
             self._stop(browser, pw)
@@ -844,9 +844,7 @@ class Chromium:
         self.refused.append(url[:200])
         route.abort()
 
-    def _serve(self, browser: Any, page: Any) -> None:
-        crashed: list[Any] = []
-        page.on("crash", lambda p: crashed.append(p))
+    def _serve(self, page: Any) -> None:
         while True:
             job = self._jobs.get()
             if job is None:
@@ -867,18 +865,16 @@ class Chromium:
                     self._chart_key = str(request.get("chart_key") or "")
                 done.set_result(self._ask(page, PAINT_JS, [json.dumps(request), ms]))
             except Exception as e:  # noqa: BLE001 - the tool's words say why
-                if not crashed and "crashed" not in str(e):
+                if "crashed" not in str(e):
                     done.set_exception(e)
                     continue
                 # the page is gone, and draws nothing more: another, in the same browser, before
                 # the picture's asker is told, who may ask again (`renewed`)
                 try:
-                    page = self._open(browser)
+                    page = self._open(page.context.browser)
                 except Exception:  # noqa: BLE001 - the browser went with it: stopped, and said
                     done.set_exception(e)
                     return
-                crashed.clear()
-                page.on("crash", lambda p: crashed.append(p))
                 self._chart_key, self._gl_asked, self._renewed = "", False, True
                 done.set_exception(e)
 
