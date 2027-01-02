@@ -1033,7 +1033,6 @@ def release_done(world: World) -> None:
                 give_up_the_first_hull(world, crew)
             continue
         master_ours_again(world, v)  # her prize master, out of her, is not of her company gone
-        _stood_down_as_she_is_hoisted_in(world, crew)
         people = getattr(crew, "people", None)
         if people is not None and hasattr(people, "discharge"):
             people.discharge()
@@ -1045,6 +1044,10 @@ def release_done(world: World) -> None:
         left_out.keep_leavings(world, crew)  # a leaving is not lost with the ship it was aboard
         v.crew = None
         world.hulls.pop(str(v.id), None)
+        # (after her hull is out of the game: hoisted in at once by an order, between two
+        # seconds, the thing is done here and now, and it is done only for a hull that is gone:
+        # the officer's reader's must on 08dde8dae)
+        _stood_down_as_she_is_hoisted_in(world, crew)
     left_out.looked_over(world)
     world.sea_vessels.crewed_ids = _crew_ids(world)
 

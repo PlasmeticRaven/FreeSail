@@ -236,3 +236,28 @@ def test_it_holds_in_a_game_saved_and_opened_again(tmp_path, road):
     assert asked.status_code == 409, asked.text
     assert HELD_BY_THE_PLAYER in asked.text
     assert "captain" not in back.agents
+
+
+def test_hoisted_in_at_once_by_the_order_with_no_second_played_it_is_stood_down_too(tmp_path):
+    """The officer's reader's must on 08dde8dae: the launch lying close by her ship, `come
+    alongside` hoists her in AT ONCE, between two seconds. The model was not released and not
+    told, was answered as before, and the director was told its station was released."""
+    g, ship, boat = _in_the_launch(tmp_path)
+    w = g.world
+    _done(g, _seat("coxswain"))
+    client = GameClient("http://localhost:8000", "captain", http=g.http)
+    b = M.Bridge(client, WEIGHTS, wait=0.0, slice_s=0.05, tell_owner=lambda text: None)
+    read_whole(b, b.serve("state", {}))
+    read_whole(b, b.serve("state", {}))
+    b.serve("stand_by", UNTIL)
+    h, at = boat.agents["captain"], w.clock.tick
+    g.driver.submit("come alongside")
+    assert w.clock.tick == at, "a second was played: the scene's place must be found anew"
+    assert w.own is ship and str(boat.id) not in w.hulls
+    assert h.agent.released and h.agent.released_reason == WHY
+    assert f"The station is released: {WHY}." in read_whole(b, b.serve("state", {}))
+    g.driver.tick(61)
+    assert [x for x in _seat_lines(w) if "seat ends" in x] == [ENDS]
+    assert not director_seats(w) and "captain" not in ship.agents
+    asked = g.http.post("/api/agents/captain", json={"model_name": WEIGHTS, "door": "api"})
+    assert asked.status_code == 409 and HELD_BY_THE_PLAYER in asked.text
