@@ -512,10 +512,10 @@ it comes round in plan, and the blind lights' size.
 are the frigate's draught's. The razee, the 64, the 74 and the three-decker are drawn as they were,
 to the pixel.
 
-**And her rails, to take or leave:** the same moulding across her stern, the gallery's two carried
-round and one at the counter's knuckle, and along her quarter, one from the gallery's top rail and
-one under her own. It was little more, and is drawn by one word, `RAILS` in `client/rooms.js`, which
-says no until the owner has looked.
+**And her rails:** the same moulding across her stern, the gallery's two carried round and one at the
+counter's knuckle, and along her quarter, one from the gallery's top rail and one under her own. They
+were shown beside the galleries without them, to take or leave. "Definitely taken, and with the
+rails" (V-g107).
 
 ![The new galleries without and with the rails](pictures/package135-frigate/galleries-rails.webp)
 

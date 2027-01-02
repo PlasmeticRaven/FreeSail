@@ -559,7 +559,7 @@ def test_what_a_model_is_shown_below_is_what_a_player_has_there():
 
         def seen(painter: Any = painter, **how: str) -> tuple[str, np.ndarray]:
             got = tools.ship_view(w, "captain", **how)
-            if "picture" not in got and "browser" in str(got).lower():
+            if "No browser c" in str(got):  # none to be started here; one that stops is a fault
                 pytest.skip(str(got))
             assert "picture" in got, got
             pic = list(painter._kept.values())[-1]

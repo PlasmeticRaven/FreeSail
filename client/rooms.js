@@ -27,9 +27,6 @@
   else root.Rooms = factory(root.Projection, root.Galleries);
 })(typeof self !== "undefined" ? self : this, function (Projection, Galleries) {
   "use strict";
-  // whether the rails along her quarter and across her stern are drawn with her galleries: the owner's to
-  // take or leave
-  var RAILS = false;
   // her timbers as `inside.js` has them, and the thickness of her side and her stern to the lining
   // (judgement)
   var PLANK_M = 0.08, BEAM_DEEP_M = 0.2, BEAM_WIDE_M = 0.22, BEAM_APART_M = 1.3, LINING_M = 0.14;
@@ -220,7 +217,7 @@
       // and the way in from the cabin, through her side
       holes.push({ sign: sign, quad: [[S.way[0], S.way[2]], [S.way[1], S.way[2]], [S.way[1], S.way[3]], [S.way[0], S.way[3]]] });
     });
-    if (RAILS) Galleries.rails(shell, Q, hull, WHAT.gallery);
+    Galleries.rails(shell, Q, hull, WHAT.gallery);
     // the doors of the fore bulkhead as they are seen from the gun deck, shut
     if (!cleared) [-1, 1].forEach(function (sign) {
       var g = [sign * S.doors[0] - S.doors[1] / 2, sign * S.doors[0] + S.doors[1] / 2], z0 = S.deck(S.fore) + 0.01;
