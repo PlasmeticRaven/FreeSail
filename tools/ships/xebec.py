@@ -41,7 +41,7 @@ the yard's angle, the plain sail's centre) is printed by `her_report()` and held
 **The engine's keys she carries**: `dipping` on her six whole lateens (A1a: each set to leeward
 and changed round its mast by itself); a wheel, the hull's default `helm` (Xeb-D §12, JUDGEMENT);
 her boat aboard at the start, as every ship's (the owner's B-1); her `sweeps:` section and each
-fit's `sweeps` (stage 0's `SweepsSpec`, Xeb-D §6), read by nothing until the engine's step A7.
+fit's `sweeps` (stage 0's `SweepsSpec`, Xeb-D §6), worked since the engine's step A7.
 
 The module is imported only by the generator's entry block, after `gen_ships` is made the running
 script, and takes every helper as `g.<name>`. No function or table of the generator is changed;
@@ -654,51 +654,20 @@ def profile_into(p: Particulars, report: list) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Her Builder: the shared helpers' computed figures kept out of her notes, and her sweeps
+# Her Builder: the shared helpers' computed figures kept out of her notes
 # ---------------------------------------------------------------------------
 
 
 class HerBuilder(g.Builder):
     """The generator's Builder, with the figures its shared helpers compute from her own keys kept
-    out of her notes (the lead's notes of 2026-10-29, item 2), as the tartane's; and her `sweeps:`
-    section's notes written above its keys, which the generator's `dump` does not know."""
+    out of her notes (the lead's notes of 2026-10-29, item 2), as the tartane's."""
 
     RATED = re.compile(r" -> [0-9.]+ kN")
-
-    def __init__(self, *a, **kw):
-        super().__init__(*a, **kw)
-        self.sweeps_notes: dict[str, str] = {}
 
     def rate_spars(self):
         """`Builder.rate_spars`, its figures left in the file's `rating_kn` alone."""
         super().rate_spars()
         self.notes = {key: self.RATED.sub("", note) for key, note in self.notes.items()}
-
-    def dump(self, path, header):
-        """`Builder.dump`, then her sweeps' notes put above the section and its keys, and above
-        each fit's `sweeps`, as the generator notes the oars of a boat's file."""
-        super().dump(path, header)
-        if not self.sweeps_notes:
-            return
-        with open(path, encoding="utf-8") as f:
-            lines = f.read().splitlines()
-        out = []
-        in_sweeps = False
-        for line in lines:
-            if line.startswith("sweeps:"):
-                in_sweeps = True
-                out.append("# " + self.sweeps_notes["section"])
-            elif in_sweeps and not line.startswith("  "):
-                in_sweeps = False
-            if in_sweeps and (m := re.match(r"^  (\w+):", line)):
-                note = self.sweeps_notes.get(m.group(1))
-                if note:
-                    out.append("  # " + note)
-            if re.match(r"^      sweeps: \d+$", line):
-                out.append("      # " + self.sweeps_notes["fit"])
-            out.append(line)
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(out) + "\n")
 
 
 # ---------------------------------------------------------------------------
@@ -1895,7 +1864,7 @@ def quarter_bill(b, guns, role: str) -> None:
 SWEEPS_SPEC = {"number": SWEEPS, "men_each": 3, "thrust_n": 50, "power_w": 60, "tiring_h": 3.0}
 SWEEPS_NOTES = {
     "section": "Her sweeps (package 90, Xeb-D §6; stage 0's SweepsSpec): a ship's own, never "
-    "`oars:`, which makes a hull a boat. Read by nothing until the engine's step A7 builds them.",
+    "`oars:`, which makes a hull a boat.",
     "number": "Sixteen, eight a side, a sweep port between each pair of her nine gunports "
     "(Willaumez 1831, CHEBEC; the owner's X-7; JUDGEMENT on her nine ports).",
     "men_each": "Three at each (JUDGEMENT: between a boat's one and a galleass's six or seven, "
@@ -1909,7 +1878,7 @@ SWEEPS_NOTES = {
 
 
 def sweeps(b) -> None:
-    """Her `sweeps:` section (Xeb-D §6), its notes written above it by `HerBuilder.dump`."""
+    """Her `sweeps:` section (Xeb-D §6), its notes written above it by `Builder.dump`."""
     b.doc["sweeps"] = dict(SWEEPS_SPEC)
     b.sweeps_notes = dict(SWEEPS_NOTES)
 

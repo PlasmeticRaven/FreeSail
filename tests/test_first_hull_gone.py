@@ -116,7 +116,7 @@ def _an_older_game(m):
     from pathlib import Path
 
     _founders(m, at=SUNK)
-    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves" / "first-ship-sunk"
     name = "trunk-ninth-merge-first-ship-sunk-hoisted-in-again.json"
     return json.loads((saves / name).read_text())
 
@@ -493,7 +493,7 @@ def _the_trunks_save(name: str, tmp_path):
     import shutil
     from pathlib import Path
 
-    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves" / "first-ship-sunk"
     for ext in (".json", ".checkpoint"):
         shutil.copy(saves / (TRUNKS.format(name) + ext), tmp_path / (TRUNKS.format(name) + ext))
     return tmp_path / (TRUNKS.format(name) + ".json")
@@ -658,7 +658,7 @@ def test_the_trunks_checkpoints_hold_no_path_but_of_the_plain_tree_they_were_mad
     from pathlib import Path
 
     plain = b"/tmp/freesail-trunk-ninth-merge/"
-    saves = Path(__file__).resolve().parent / "fixtures" / "saves"
+    saves = Path(__file__).resolve().parent / "fixtures" / "saves" / "first-ship-sunk"
     files = sorted(saves.glob("trunk-ninth-merge-*.checkpoint"))
     assert len(files) == 3
     for f in files:

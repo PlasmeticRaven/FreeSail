@@ -1513,12 +1513,12 @@ class Dealings:
         wind = getattr(self.world, "wind", None)
         if dyn is None or wind is None:
             return None
-        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.evolutions.scripts import closest_she_is_steered
         from freesail.physics.integrate import water_velocity
 
         wanted = self._for_the_stream(line)
         wind_from = _wind_from_over_the_water(self.world, wind)
-        closest = close_hauled_true_angle(ship) + PILOT_LIE_MARGIN_RAD + PILOT_SET_WIND_MARGIN_RAD
+        closest = closest_she_is_steered(ship) + PILOT_LIE_MARGIN_RAD + PILOT_SET_WIND_MARGIN_RAD
         x = units.wrap_pi(wanted - wind_from)
         if abs(x) >= closest:
             return None
@@ -1576,13 +1576,13 @@ class Dealings:
         ship into the wind's eye (the frigate in the Goulet's mouth, the wind at WNW, was
         given NW by turns and taken aback onto the Fillettes); None when she lies it. The
         wind is the one she sails in, over the water (item 19 of package 68)."""
-        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.evolutions.scripts import closest_she_is_steered
 
         wind = getattr(self.world, "wind", None)
         if wind is None:
             return None
         wind_from = _wind_from_over_the_water(self.world, wind)
-        closest = close_hauled_true_angle(self.world.ship) + PILOT_LIE_MARGIN_RAD
+        closest = closest_she_is_steered(self.world.ship) + PILOT_LIE_MARGIN_RAD
         x = units.wrap_pi(wanted - wind_from)
         if abs(x) >= closest:
             return None
@@ -1619,7 +1619,7 @@ class Dealings:
         track ends, off the mark, and the next leg is judged from there (so that a sag that
         leaves her above a danger is found on the leg after). Her way is reckoned at
         `PILOT_JUDGE_WAY_KN`."""
-        from freesail.evolutions.scripts import close_hauled_true_angle
+        from freesail.evolutions.scripts import closest_she_is_steered
 
         world = self.world
         ship = world.ship
@@ -1641,7 +1641,7 @@ class Dealings:
         if math.hypot(vx - wx, vy - wy) < 1e-9:
             return True, b
         wind_from = units.wind_direction_from(vx - wx, vy - wy)
-        closest = close_hauled_true_angle(ship) + PILOT_LIE_MARGIN_RAD
+        closest = closest_she_is_steered(ship) + PILOT_LIE_MARGIN_RAD
         x = units.wrap_pi(wanted - wind_from)
         if abs(x) >= closest:
             return True, b

@@ -255,9 +255,13 @@ TARTANES = frozenset({"tartane", "coastguard-tartane"})
 # `helm` key. Old: no row carried a file of hers, `dipping` the tartane's two alone.
 POLACRES = frozenset({"polacre", "polacre-of-war"})
 KEY_CARRIERS: dict[str, frozenset[str]] = {
-    # a ship's own sweeps, or a fit's: step A7's, carried by the King's xebec's file and her five
-    # fits (package 90, her builder; old: none)
-    "sweeps": frozenset({"xebec"}),
+    # a ship's own sweeps, or a fit's (package 90): the King's xebec's file and her five fits, her
+    # builder's; and since step A7 the ten files the owner's V-g72 covers (old: the xebec's alone)
+    "sweeps": frozenset(
+        {"xebec", "brig", "cutter", "lugger", "privateer-schooner", "topsail-schooner"}
+        | {"hermaphrodite-brig", "corvette-20", "polacre-of-war", "coastguard-tartane"}
+        | {"frigate-36"}
+    ),
     "towed": frozenset(),  # a boat starting in tow (A4; read once at the start since B-1): none
     "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six, and the tartane's two
     # a whole lateen dipped: the lateen hulls' files, after stage 0L (the xebec's two with the
@@ -312,8 +316,12 @@ def _read(name: str) -> dict:
 
 
 def _doc(name: str = "brig", **top) -> dict:
-    """A committed file's document, a fresh copy, with the top-level keys given set."""
+    """A committed file's document, a fresh copy, with the top-level keys given set; her own sweeps
+    (the brig's since package 90's A7) taken out, so that a test gives the key itself."""
     doc = copy.deepcopy(_read(name))
+    doc.pop("sweeps", None)
+    for fit in (doc.get("armament") or {}).get("fits", {}).values():
+        fit.pop("sweeps", None)
     doc.update(top)
     return doc
 
