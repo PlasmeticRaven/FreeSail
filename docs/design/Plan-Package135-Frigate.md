@@ -248,12 +248,12 @@ hand, 300 metres off, to show what the windows show. By night her stern lantern 
 **How one goes there.** On the page, in the view from her deck, `go to the cabin` puts the eye in
 the cabin, standing by the table and looking aft to the windows. Dragging looks round. The wheel
 takes a step toward what is looked at, and back: to a window's glass, into a quarter gallery, into
-the coach or the captain's bed place. Walls, tables and lockers stop it. The glass has a way of its
-own there (the owner's V-g89): a button beside the view's, "the glass", and the key t. While it is
-up the wheel is its power, as on deck, and it is put to the pane of the window looked at, between
-its bars. The same, or a double-click, puts it down, and he stands where he stood. Another
-double-click goes back to the table, and `come on deck` to the deck. She heels and rolls about it as she does about
-the deck's eye.
+the coach or the captain's bed place. Walls, tables and lockers stop it. The glass has a way of
+its own there (the owner's V-g89): a button beside the view's, "the glass", and the key t. While
+it is up the wheel is its power, as on deck, and it is put to the pane of the window looked at,
+between its bars. The same, or a double-click, puts it down, and he stands where he stood. Another
+double-click goes back to the table, and `come on deck` to the deck. She heels and rolls about it
+as she does about the deck's eye.
 
 **What is there, and how it is known:**
 
@@ -274,10 +274,11 @@ it is given it from her file, as her walls are. It is drawn and nothing else rea
 
 **Through the glass** is what the deck sees looking aft: ships, land, lights, weather, the sea and
 her own wake, with nothing left out for being seen from below (V-g88). A test holds it pixel for
-pixel. From outside, on the side they look to, one sees in through the same glass at any range where
-a window is three pixels high or more; drawing farther off, dark glass takes over by degrees. Until
-the owner's V-g93 that was sixty metres, a line that her ordinary view crossed as it turned. By night they are the lamp's colour
-when she shows lights, and dark when she shows none, near and far alike.
+pixel. From outside, on the side they look to, one sees in through the same glass at any range
+where a window is three pixels high or more; drawing farther off, dark glass takes over by
+degrees. Until the owner's V-g93 that was sixty metres, a line that her ordinary view crossed as
+it turned. By night they are the lamp's colour when she shows lights, and dark when she shows
+none, near and far alike.
 
 **The light.** By day each corner has its share of the sky from each window and each open port, so
 that it falls off forward and under the tables, and the sun itself comes in where it truly would.
@@ -337,22 +338,22 @@ each quarter piece is left out. The *Trincomalee*'s and the
 
 ![The sea on her quarter over four seconds: as it was, as it is, and as proposed](pictures/package135-frigate/step4-waves-asked.webp)
 
-"There are these long lines ... which are totally static and follow the ship, surely they should be
-rippling or moving somehow?" And then: "the arms spread beautifully on the bow, it's just those lines
-in particular".
+"There are these long lines ... which are totally static and follow the ship, surely they should
+be rippling or moving somehow?" And then: "the arms spread beautifully on the bow, it's just those
+lines in particular".
 
 **Mended: the waves that follow her square across her road.** They go at her own way and so stand
 still to her, as they do in life. But the water goes aft through them, and now a pattern that lies
-in the water, as the foam's does, breaks them into lengths and makes them swell and sink. Five or six
-are told and then no more. In a calm they are long and smooth; a fresh breeze's own sea takes half of
-them, and a gale nearly all. The arms, the bow wave, the foam and the slick are the same to the last
-figure: her wake's map was compared with the old shader's.
+in the water, as the foam's does, breaks them into lengths and makes them swell and sink. Five or
+six are told and then no more. In a calm they are long and smooth; a fresh breeze's own sea takes
+half of them, and a gale nearly all. The arms, the bow wave, the foam and the slick are the same
+to the last figure: her wake's map was compared with the old shader's.
 
-**Asked: the lines in the owner's picture are not those.** From her forecastle, looking aft over her
-quarter, they are the crests of her **bow's arm**, far astern of her: with the arms left out they
-go, and with the square waves left out they stay. The arms were to be left to the pixel, and are. What
-I would propose is in the third and the sixth row: the arms just as they are abreast of her, and
-from her stern aft broken by the water and dying as the others are.
+**Asked: the lines in the owner's picture are not those.** From her forecastle, looking aft over
+her quarter, they are the crests of her **bow's arm**, far astern of her: with the arms left out
+they go, and with the square waves left out they stay. The arms were to be left to the pixel, and
+are. What I would propose is in the third and the sixth row: the arms just as they are abreast of
+her, and from her stern aft broken by the water and dying as the others are.
 
 ### Part B: what each other room would take
 
