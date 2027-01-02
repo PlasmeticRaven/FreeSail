@@ -2269,6 +2269,11 @@ class CourseToSteer:
             return self.course, False
         off = self.off(wind_from, sign)
         said = units.format_heading(self.course)
+        if off < 0.5 * POINT - math.pi:
+            # dead before the wind, within half a point, lies on either tack: with the wind at N,
+            # S was "on the other tack now", and lost
+            self.not_laid = ""
+            return self.course, False
         if off < 0.0:
             self.not_laid = f"{said} lies on the other tack now"
             return by_the_wind, True
@@ -2517,6 +2522,8 @@ class TackScript(Script):
     spanker sheet") and the helm put up as an order the helmsman carries out.
     """
 
+    given_paying_off = False  # a class default, for a checkpoint from an earlier build
+
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
         # her head yards abaft a bare foremast are read at "ready about", by her build and the
@@ -2605,6 +2612,7 @@ class TackScript(Script):
         if self.steer is None:
             self.steer = CourseToSteer({})
         self.steer.give(course_deg, full_and_by)
+        self.given_paying_off = self.phase == "pay_off"
 
     # -- the vessel's way ------------------------------------------------------------
 
@@ -3405,6 +3413,12 @@ class TackScript(Script):
     def _pay_off(self, dt: float, wind: Wind, factor: float) -> None:
         """Paying off to the course: the yards trimmed to the wind on her bow every
         `retrim_s` as it draws aft, and to the course's own wind at the last."""
+        if self.given_paying_off:
+            # a later course, and she was paying off to the one before it: to this one now
+            # (carried fault 571: she was told it was given her, and ended on the other)
+            self.given_paying_off = False
+            self._to_the_course(wind)
+            return
         ship = self.ship
         new_sign = -self.sign
         ship.dyn.target_heading = self.new_course
@@ -14548,6 +14562,31 @@ def _cast_looses_aloft(ship: Ship) -> bool:
     return bool(_plain_sail_topsails(ship)) or any(sl.settee for sl in after_gaff_sails_all(ship))
 
 
+CASTS = (("starboard", 1.0), ("larboard", -1.0))
+CLEAR_RUN_NM, CLEAR_RUN_STEP_NM = 3.0, 0.1  # how far ahead her water is asked for (judgement)
+
+
+def _clear_run_nm(world: Any, heading: float) -> float:
+    """How far she may stand on from here on a heading before the chart has less water than she
+    draws and half as much again, to three miles."""
+    from freesail.world.geo import destination
+
+    chart, here = getattr(world, "chart", None), getattr(world, "position", None)
+    if chart is None or here is None:
+        return CLEAR_RUN_NM
+    wants = 1.5 * float(world.ship.hull.spec.draught_m)
+    tide, run = float(getattr(world, "tide_height_m", 0.0) or 0.0), 0.0
+    while run < CLEAR_RUN_NM:
+        ahead = destination(
+            here, math.degrees(heading) % 360.0, CLEAR_RUN_STEP_NM * units.NAUTICAL_MILE
+        )
+        least = chart.least_depth_along(here, ahead)
+        if least is not None and least[0] + tide < wants:
+            break
+        here, run = ahead, run + CLEAR_RUN_STEP_NM
+    return run
+
+
 class GetUnderWayScript(_AnchorScript):
     """Get under way as Luce has it (data/evolutions/get_under_way.yaml): heave short,
     loose and sheet home the topsails, weigh, cast her on the tack wanted; the anchor
@@ -14578,6 +14617,8 @@ class GetUnderWayScript(_AnchorScript):
     fore_and_aft = False  # a class default, for a checkpoint from an earlier build
     main_eased = False  # the same: her main sheet eased off as she pays off
     lugger = False  # the same (package 68): her dipping lugs got under way as a lugger's
+    aft_waits = False  # the same: her after yards and sail not yet filled (carried fault 613)
+    bring_to = False  # the same: cast from before the wind, to be brought by the wind on her tack
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -14638,8 +14679,35 @@ class GetUnderWayScript(_AnchorScript):
         self.lugger = bool(_lugs_all(self.ship))
         if self.lugger:
             self.fore_and_aft = True  # her helm tended and her jib aback, as a cutter's
+        if self.params.get("by_hand") and self.params.get("tack") and not self.params.get("again"):
+            self._say_what_lies_on_that_tack()
         if self.phase == "loose":
             self._begin_loose()
+
+    def _runs(self, wind: Wind) -> dict[str, float]:
+        """How far she may stand on upon each tack, by the wind, in miles (`_clear_run_nm`)."""
+        by = close_hauled_true_angle(self.ship) + 0.5 * POINT
+        blows, world = float(wind.direction_from), _world_of(self.ship)
+        return {t: _clear_run_nm(world, blows - s * by) for t, s in CASTS}
+
+    def _say_what_lies_on_that_tack(self) -> None:
+        """A person's tack is the one she is cast on; where it stands her into the land or a shoal
+        within a mile, and the other has a mile of water more, they are told so as the work begins,
+        with twenty minutes in which to think again."""
+        from freesail.world.geo import distance_words
+
+        world = _world_of(self.ship)
+        wind = getattr(world, "wind", None)
+        if wind is None or self.course is not None or steered_anywhere(self.ship):
+            return
+        runs, other = self._runs(wind), "larboard" if self.tack == "starboard" else "starboard"
+        if runs[self.tack] >= 1.0 or runs[other] < runs[self.tack] + 1.0:
+            return
+        off = distance_words(max(runs[self.tack], CLEAR_RUN_STEP_NM) * units.NAUTICAL_MILE)
+        self.note(
+            f"On the {self.tack} tack, by the wind, she has water for {off} and no more by the "
+            f"chart; on the {other} for {distance_words(runs[other] * units.NAUTICAL_MILE)}."
+        )
 
     def _sheer_helm(self) -> None:
         """A fore-and-after's helm, tended from the first heave till she has cast
@@ -14786,6 +14854,8 @@ class GetUnderWayScript(_AnchorScript):
             return
         if self.phase == "loose":
             if self.phase_t >= self.timing_value("loose_s", 240.0) * factor:
+                if not self.fore_and_aft and self._held_for_the_tack(wind):
+                    return
                 tops = _plain_sail_topsails(ship)
                 for sl in tops:
                     if sl.state in (SailState.LOOSED, SailState.FURLED, SailState.IN_THE_GEAR):
@@ -14989,7 +15059,9 @@ class GetUnderWayScript(_AnchorScript):
                         # eased right off till she has paid off
                         self.main_eased = True
                         ease_off_sheets(ship, [sl for sl in _boom_mainsails(ship) if sl.is_set])
-                cast = off >= self.timing_value("cast_points", 7.0) and side == self.tack
+                before = self._before_the_wind(off)
+                cast = off >= self.timing_value("cast_points", 7.0) and side == self.tack or before
+                self.bring_to = before and side != self.tack and not steered_anywhere(self.ship)
                 how = "She has paid off"
                 if not cast and off >= self.timing_value("cast_points", 7.0):
                     # cast the other way, plainly: she is got under way on the tack she
@@ -15073,20 +15145,28 @@ class GetUnderWayScript(_AnchorScript):
                         draw_sheets(ship, fore_aft, _lee_name(self.sign), abs(rel))
                     # the head yards braced round for the tack (and the after yards with
                     # them, if she has cast the other way from the one they were braced for)
+                    # the after yards braced in till the sails on them lift, edge to the wind, and
+                    # her after sail not set, till she has way (`_fill_aft_when_she_has_way`)
+                    drivers = after_gaff_sails_all(ship)
+                    self.aft_waits = not self.fore_and_aft and bool(after or drivers)
+                    if not self.aft_waits:
+                        _set_fore_and_aft(ship, drivers, self.tack)
+                    lifted = after if self.aft_waits else []
+                    edge = max(0.0, 0.5 * math.pi - abs(rel))
                     self.swing = YardSwing(
                         head + after,
-                        [self.sign * y.brace_limit for y in head + after],
+                        [
+                            self.sign * (min(edge, y.brace_limit) if y in lifted else y.brace_limit)
+                            for y in head + after
+                        ],
                         self.timing_value("brace_s", 60.0),
                     )
-                    drivers = after_gaff_sails_all(ship)
-                    _set_fore_and_aft(ship, drivers, self.tack)
                     # her whole lateens hoisted on the lee side where her cast hoisted nothing
                     lateens = _cast_lateens(ship) if self.fore_and_aft else []
                     _set_fore_and_aft(ship, lateens, self.tack)
                     self._steer_out(wind)
                     self.phase = "under_way"
                     self.phase_t = 0.0
-                    driver = driver_words(ship, [sl for sl in drivers if sl.is_set])
                     # the topsail yard braced round only where she has one (package 90, A2), and
                     # works her braces (A2's second pass: `braces_worked`)
                     worked = head and braces_worked(ship)
@@ -15111,12 +15191,119 @@ class GetUnderWayScript(_AnchorScript):
                         f"{how}; right the helm{', draw the jib' if _jib(ship) else ''}"
                         f"{hoist}{main}{brace}."
                         if self.fore_and_aft
-                        else f"{how}; right the helm, brace round the {rounded}yards"
-                        + (f", set {driver}." if driver else ".")
+                        else f"{how}; right the helm, brace round the {rounded}yards."
                     )
                 return
-            if self.anchor_phase == "done" and (self.swing is None or self.swing.done):
+            if self.bring_to:
+                on = self.sign * units.wrap_pi(float(wind.direction_from) - float(dyn.heading))
+                late = self.phase_t >= self.timing_value("after_wait_s", 600.0)
+                if on > 0.0 or late:
+                    self.bring_to = False
+                    self._steer_out(wind)
+            if self.aft_waits:
+                self._fill_aft_when_she_has_way()
+            round_ = self.swing is None or self.swing.done
+            if self.anchor_phase == "done" and round_ and not self.aft_waits and not self.bring_to:
                 self.finish()
+
+    def _held_for_the_tack(self, wind: Wind) -> bool:
+        """At a short stay, her sails loosed and not yet set: whether she is held there, lying to
+        the tide with the wind `cast_enough_points` or more on the bow that is the other tack's
+        (carried fault 617). Weighed for the tack wanted she makes a long stern-board, towards
+        whatever is astern of her, and pays off on the other after all. With a tack ordered by a
+        person the hands say how she lies and which order casts her so, and wait; the same order
+        again (`again`, `orders.ground_tackle`) does it all the same. For a book, a rule, a pilot,
+        none of whom has a second word to give, or with no tack ordered, she is cast as she lies,
+        and it is said."""
+        rel = units.wrap_pi(float(wind.direction_from) - float(self.ship.dyn.heading))
+        side = "starboard" if rel > 0 else "larboard"
+        off = units.rad_to_points(abs(rel))
+        if off < self.timing_value("cast_enough_points", 4.0) or self._before_the_wind(off):
+            self._take_the_tack_that_serves(wind, off)
+            return False
+        if side == self.tack:
+            return False
+        lies = f"she lies to the tide with the wind {_points_off_words(abs(rel))} on the {side} bow"
+        if self.params.get("again"):
+            return False
+        if self.params.get("by_hand"):
+            self.anchor.heaving = False
+            self.anchor.held_for = (self.tack, self.anchor.scope_m)
+            self.fail(
+                f"{lies}, and would drive astern before she cast on the {self.tack}; she is held "
+                f"at a short stay. 'Get under way on the {side} tack' casts her as she lies; the "
+                f"same order given again casts her for the {self.tack} all the same"
+            )
+            return True
+        self.tack = side
+        self.sign = 1.0 if side == "starboard" else -1.0
+        self.note(f"{_cap(lies)}, and is cast on that tack.")
+        return False
+
+    def _before_the_wind(self, off: float) -> bool:
+        """Whether, lying to the tide, she has paid off already, the wind `cast_points` or more
+        from her bow, on the beam or abaft it: she may take either tack then, for she makes no
+        stern-board, and the side it is on is the chance of her sheer over the tide, not the same
+        two minutes together (the chart's reader, 1 January 2027: a frigate in Dover's road was
+        told off for the larboard tack so, and put ashore; player B: one ordered on a tack was held
+        for a stern-board she would not have made)."""
+        return not self.fore_and_aft and off >= self.timing_value("cast_points", 7.0)
+
+    def _take_the_tack_that_serves(self, wind: Wind, off: float) -> None:
+        """Where either tack is open to her, the wind nearly ahead or nearly aft, and nobody has
+        named one: the tack her course is on, or with no course the one that has the more water
+        before her, close-hauled; alike, the starboard. It was the starboard always."""
+        world = _world_of(self.ship)
+        dealings = getattr(world, "dealings", None)
+        if self.params.get("tack") or (dealings is not None and dealings.pilot_reading()):
+            return
+        blows, serves = float(wind.direction_from), ""
+        if self.course is not None:
+            on = units.wrap_pi(blows - self.course)
+            tack = "starboard" if on > 0 else "larboard"
+            serves = "for her course"
+        else:
+            runs = self._runs(wind)
+            tack = max(runs, key=lambda t: (runs[t], t == self.tack))
+            serves = "with the more water before her"
+        if tack == self.tack:
+            return
+        self.tack = tack
+        self.sign = 1.0 if tack == "starboard" else -1.0
+        free = self._before_the_wind(off)
+        lies = "her head paid off already" if free else "the wind nearly ahead"
+        self.note(
+            f"She lies to the tide, {lies}, and is to be cast on the {self.tack} tack, {serves}."
+        )
+
+    def _fill_aft_when_she_has_way(self) -> None:
+        """Her after yards braced up and her after sail set once her head yards are round and she
+        goes ahead at `after_way_kn`, the helm having hold of her; after `after_wait_s` all the
+        same. Filled at once, the two topsails abaft and the spanker had the better of the fore:
+        a ship that had lain to the tide, the wind abeam, and so had "paid off" before her anchor
+        was up, came round head to wind with her helm hard up, and drove ashore sternmost (carried
+        fault 613, at Dover and Ceuta)."""
+        ship = self.ship
+        round_ = self.swing is None or self.swing.done
+        way = units.knots_to_ms(self.timing_value("after_way_kn", 2.0))
+        late = self.phase_t >= self.timing_value("after_wait_s", 600.0)
+        if not late and not (round_ and float(ship.dyn.u) >= way):
+            return
+        self.aft_waits = False
+        _head, after = head_and_after_yards(ship)
+        self.swing = YardSwing(
+            after,
+            [self.sign * y.brace_limit for y in after],
+            self.timing_value("brace_s", 60.0),
+        )
+        drivers = after_gaff_sails_all(ship)
+        _set_fore_and_aft(ship, drivers, self.tack)
+        driver = driver_words(ship, [sl for sl in drivers if sl.is_set])
+        work = f"brace up the {class_word(ship, told_of(ship, after))}yards" if after else ""
+        work = ", ".join(filter(None, [work, f"set {driver}" if driver else ""]))
+        if work:
+            said = f"{work[0].upper()}{work[1:]}" if late else f"She has way on her; {work}"
+            self.note(f"{said}.")
 
     def _steer_out(self, wind: Wind) -> None:
         """The course steered once she has cast: the pilot's, unless it lies closer to the
@@ -15124,6 +15311,14 @@ class GetUnderWayScript(_AnchorScript):
         cannot lie pinches her into irons)."""
         dyn = self.ship.dyn
         closest = closest_she_is_steered(self.ship) + 0.5 * POINT
+        if self.bring_to:
+            # the wind on her other side, abaft the beam: her helm is put so that it comes across
+            # her stern to her own tack's, two points upon the quarter, and never round by the
+            # wind's eye; then she is steered out as she is ordered (`tick`)
+            before = float(wind.direction_from) - self.sign * (math.pi - 2.0 * POINT)
+            dyn.helm_mode, dyn.steady = HelmMode.HEADING, False
+            dyn.target_heading = units.wrap_2pi(before)
+            return
         if self.course is not None and (
             abs(units.wrap_pi(self.course - float(wind.direction_from))) >= closest
         ):
@@ -15548,13 +15743,15 @@ class LayOutKedgeScript(_AnchorScript):
             return "she carries no boat to lay it out with"
         if self.ports.boat.away:
             return f"{boat.name} is away"
-        if self.ports.boat.lost:
+        from freesail.world.boats import lost_boats
+
+        lost = lost_boats(self.ship).get(boat.id)
+        if lost:
             # a boat lost (swamped, cut adrift, or stove by a shot as she towed: the lead's
             # nudge 77, item 1) lays out no kedge till the yard replaces her, as she is sent on
             # no errand (`Dealings`) and manned by nobody (`boats.man_boat`); in the errands'
             # words, the yard's new one said (the lead's reader at nudge 86)
-            why = self.ports.boat.lost_words or self.ports.boat.lost
-            return f"{boat.name} is lost: {why}; a new one is the yard's"
+            return f"{boat.name} is lost: {lost['words']}; a new one is the yard's"
         from freesail.world.boats import too_much_sea
 
         sea = too_much_sea(world, world.own, boat)
@@ -15897,9 +16094,16 @@ class _BoatPlaceScript(PhasedScript):
     at the order, as it begins, and as it is taken up after lying held (`standing`), in the words
     of `world.boats`."""
 
+    boat_id = ""  # the boat ordered; "" in a game saved before it was kept
+
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
+        from freesail.world.boats import errands_boat
+
         super().__init__(ship, params, timing)
         self.boat_name = "the boat"
+        boat = errands_boat(ship)
+        if boat is not None:
+            self.boat_id, self.boat_name = boat.id, boat.name
 
     @property
     def holds_subject(self) -> bool:
@@ -15925,16 +16129,22 @@ class _BoatPlaceScript(PhasedScript):
     def refused(self, world: Any, dealings: Any) -> str:
         raise NotImplementedError
 
+    def _lost(self) -> str | None:
+        """The words where the boat ordered is lost since: the order was for her and not for the
+        next of them, who was said to be "aboard, griped on the booms" in her stead (carried fault
+        682)."""
+        from freesail.world.boats import lost_boats
+
+        lost = lost_boats(self.ship).get(self.boat_id)
+        if not lost:
+            return None
+        return f"{lost['name']} is lost: {lost['words']}; a new one is the yard's"
+
     def _refusal(self) -> str | None:
         world = _world_of(self.ship)
-        return self.refused(world, getattr(world, "dealings", None)) or None
+        return self._lost() or self.refused(world, getattr(world, "dealings", None)) or None
 
     def check(self, words: dict[str, Any]) -> str | None:
-        from freesail.world.boats import errands_boat
-
-        boat = errands_boat(self.ship)
-        if boat is not None:
-            self.boat_name = boat.name
         return self._refusal()
 
     def standing(self, words: dict[str, Any]) -> str | None:
@@ -15955,6 +16165,8 @@ class _BoatPlaceScript(PhasedScript):
         routine line, and not as a failure (`Runner._done_already`; fault 81's words)."""
         from freesail.world.boats import placed_already
 
+        if self._lost():
+            return False
         world = _world_of(self.ship)
         return placed_already(self.ship, getattr(world, "dealings", None), self.to_tow)
 

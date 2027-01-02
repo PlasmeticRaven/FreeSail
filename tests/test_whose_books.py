@@ -406,10 +406,18 @@ def test_a_boat_sent_to_a_ship_that_is_not_there_is_refused_and_never_goes_to_th
 def test_a_lost_boat_is_not_sent_to_another_ship_and_does_not_sail_again():
     """Carried fault 15's new road (player B's evening): the boat stove, `send the boat ashore`
     was refused, but `send the boat to the <ship> with Mr Pearce` was taken, and when she was
-    back she was "at the booms", whole, and could be manned. Refused as the shore refuses."""
+    back she was "at the booms", whole, and could be manned. Refused as the shore refuses. (Since
+    carried fault 682 one boat lost is that boat alone, and another of hers goes: she loses them all
+    here, and the one named of them first.)"""
+    from freesail.world.boats import boats_she_has
+
     w, juno, _ships, _belong = _two()
-    assert w.world_order("aboard: the boat stove").data.get("result") == "done"
-    w.run(5)
+    first = boats_she_has(w.ship)[0].name
+    while boats_she_has(w.ship):
+        assert w.world_order("aboard: the boat stove").data.get("result") == "done"
+        w.run(5)
+        named = w.submit(f"send {first} to the Juno with ten hands")
+        assert named.kind == "order.rejected" and "is lost" in named.text, named.text
     assert w.dealings.boat.lost
     who = w.players.stations.holder("officer of the watch")
     for words in (

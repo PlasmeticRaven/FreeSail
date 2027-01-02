@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from test_replies_placed import EVERY, answer, first_action, lines, seat
+from test_replies_placed import EVERY, FOUGHT_AT_SEED, answer, first_action, lines, seat
 
 from freesail.agents import Reply, consent
 from freesail.agents import director as D
@@ -42,7 +42,7 @@ def test_what_a_door_sent_after_a_whole_minute_is_not_given_before_the_look(tmp_
     consent.Record(MODEL, "t", "2026-10-23", consent.YES, answer="Yes.", drill="passed").write(
         tmp_path / "consent"
     )
-    world = first_action()
+    world = first_action(FOUGHT_AT_SEED)  # (at the scenario's own, 7, no sixth broadside)
     world.consent_records_dir = str(tmp_path / "consent")
     world.scenario.director = {"models": [MODEL], "seats": 2, "seats_in_voyage": 4}
     D.set_brief(world, "quiet-passage", source="the test")

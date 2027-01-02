@@ -470,6 +470,7 @@ DRAWN: dict[str, Any] = {
         **dict.fromkeys(("length_waterline_m", "beam_m", "deck_height_m", "stations")),
         "open": dict.fromkeys(("oars",)),
         "bulkheads_m": None,
+        "cabin_m": None,
         "profile": {
             **dict.fromkeys(
                 ("rail_m", "breadth_m", "stem_m", "stern_m", "wales_m", "channel_wales_m", "head_m")

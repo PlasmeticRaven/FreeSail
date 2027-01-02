@@ -1958,19 +1958,24 @@ def _rig_word_now(vessel: Any) -> None:
 
 
 def _walls_now(spec: Any) -> None:
-    """The walls under her raised decks (package 135, the frigate's trial) as her file gives them
-    now, for a ship saved before them: she is drawn by them, and nothing else reads them."""
+    """The walls under her raised decks (package 135, the frigate's trial), and her rooms among them
+    (`ship.schema.DRAWN_WITHIN`), as her file gives them now, for a ship saved before them: she is
+    drawn by them, and nothing else reads them."""
     from freesail.ship.loader import load_spec
+    from freesail.ship.schema import DRAWN_WITHIN as drawn
 
     hull = getattr(spec, "hull", None)
-    if hull is None or getattr(hull, "bulkheads_m", None) is not None:
+    if hull is None or all(getattr(hull, k, None) is not None for k in drawn):
         return
     try:
         filed = load_spec(spec.source).hull
     except Exception:  # noqa: BLE001 - whatever is wrong with the file, the save still loads
         return
-    if filed.bulkheads_m is not None and filed.length_waterline_m == hull.length_waterline_m:
-        hull.bulkheads_m = filed.bulkheads_m
+    if filed.length_waterline_m != hull.length_waterline_m:
+        return
+    for k in drawn:
+        if getattr(hull, k, None) is None and getattr(filed, k) is not None:
+            setattr(hull, k, getattr(filed, k))
 
 
 # what a later build's files give a lower mast to be drawn by (package 135), as its `SparSpec` names
@@ -3386,17 +3391,27 @@ def _he_is_in_her(data: dict[str, Any], world: Any, ship: str, until: int) -> bo
 def _ships_foundered(
     data: dict[str, Any], world: Any, until_tick: int | None
 ) -> tuple[list[tuple[int, str]], tuple[int, str] | None]:
-    """What the loader says where the player's own ship, or the game's first, whose hull a game
-    never gives up, went down in the replay when that was another game than the one played: a
-    line for each, with its tick; and where the load stops for it, the tick and the words. It
-    stops where the player's person is in her and play is known not to have lost her."""
+    """What the loader says where the player's own ship, the ship his person is in, or the game's
+    first, whose hull a game never gives up, went down in the replay when that was another game
+    than the one played: a line for each, with its tick; and where the load stops for it, the
+    tick and the words. It stops where the player's person is in his own ship or the game's
+    first and play is known not to have lost her; for a ship he visits it is said and goes on."""
     end = int(data["end_tick"])
     until = end if until_tick is None else min(int(until_tick), end)
     said: list[tuple[int, str]] = []
     stop = None
     own = getattr(world, "players", None)
+    # THE SHIP HIS PERSON IS IN, where she is another's (the door's reader on d79acd3c0, a should):
+    # a ship that founders with him in her is kept, so a visitor aboard one that went down in the
+    # replay alone was told only that her log was another game's, and not that she went down
+    # under him. She is said as his own is; the load goes on.
+    from freesail.world.knowledge import players_person
+
+    him = players_person(world)
+    in_her = str(getattr(him, "hull", "") or "") if him is not None else ""
     for hid, block, hull in _log_pairs(data, world):
-        if not getattr(hull, "ship_lost", False) or (hid and hull is not own):
+        visited = bool(hid) and hull is not own and str(getattr(hull, "id", "")) == in_her
+        if not getattr(hull, "ship_lost", False) or (hid and hull is not own and not visited):
             continue
         down = next((int(e.tick) for e in hull.log.all() if e.kind == "ship.foundered"), None)
         if down is None:
@@ -3441,7 +3456,7 @@ def _ships_foundered(
             f"{offered}"
         )
         said.append((down, f"{words} {offer}, {when}."))
-        if lost is False and _he_is_in_her(data, world, str(hull.id), until):
+        if lost is False and not visited and _he_is_in_her(data, world, str(hull.id), until):
             stop = (
                 down,
                 f"{words} You are in her, and there is no game to go on with there. {offer}, "
