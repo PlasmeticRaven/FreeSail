@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 111 | 91 | 51 | 36 | 135 |  | 424 |
-| IN HAND | 47 | 5 |  | 1 | 2 | 2 | 57 |
-| MENDED | 58 | 2 |  | 2 | 2 | 100 | 164 |
+| OPEN | 110 | 91 | 51 | 36 | 136 |  | 424 |
+| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
+| MENDED | 61 | 2 |  | 2 | 3 | 100 | 168 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 218 | 100 | 51 | 40 | 140 | 115 | 664 |
+| **All** | 218 | 100 | 53 | 40 | 141 | 115 | 667 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -462,7 +462,7 @@
 | 423 | older save replays by today's rules | OPEN: in part met by 79eee199, merged, and 434 | nobody | later | RULED, the lead's own: known, for the release notes with 447 and 451 (the drafter: cannot tell) | inferred |
 | 424 | lost journal entries go unsaid | OPEN | nobody (the journals) | later |  | entry says |
 | 425 | GRAVE: old save leaves ship uncommanded | MENDED: 0335b5bf, merged | package 138 | 8b |  | entry says |
-| 426 | captain reseated abroad lacks ship | OPEN | nobody | 8d |  | entry says |
+| 426 | captain reseated abroad lacks ship | IN HAND | package 152 (built in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says |
 | 427 | deck view handed from outside | IN HAND: 397c6c72, in 17d7f044, passed, not merged | the view's builder | 8b |  | git log |
 | 428 | Goletta's own name is refused | IN HAND: closes with 341 | package 134 | 8b |  | entry says |
 | 429 | door ignores the stop signal | OPEN | package 148 | later |  | entry says |
@@ -485,7 +485,7 @@
 | 446 | two visitors, one station name | OPEN | package 151 | later |  | entry says |
 | 447 | held ship stuck in older build | OPEN | nobody (the release's notes) | later |  | entry says |
 | 448 | prize judges by old nation | OPEN | nobody (the prize's work) | 8c |  | plan's row |
-| 449 | worded desktop wait kept unasked | IN HAND: package 152, from 1 January 2027 | package 152 | later |  | entry says |
+| 449 | worded desktop wait kept unasked | MENDED: 924d97a5, merged (the twelfth merge, 1499aedb1) | package 152 | later |  | entry says |
 | 450 | pace fallen on cloud's Windows | OPEN | ships session, asked to measure | beside the gates | RULED as proposed | entry says |
 | 451 | visitor's withdrawn leave stands by replay | OPEN: not a one-line mend (the ships session, 26 December); for the release notes with 447 | nobody | later |  | entry says (the lead's ruling, 26 December, after this page was drafted) |
 | 452 | cutter handed back lies aback | OPEN | nobody (the fight's known faults) | 8c |  | entry says |
@@ -537,10 +537,10 @@
 | 498 | a taken ship whose captain is a seated model: marks set by hand in three places; opened, nobody commands her | OPEN | ships session (the marks worked out each time); cases from package 138 | 8b | RULED an edge by the lead | entry says (added by the lead, 26 December; the view's reader and package 138) |
 | 499 | going below counts as the player's hand: the captain stands aside and nobody sails her | IN HAND | ships session (mended in 72893c15, not merged; with 488's line) | 8b |  | entry says (added by the lead, 26 December; the ships session) |
 | 500 | a mark counted as reached two miles off: the last struck off early, he steers over the shoal | OPEN | package 134 (a small hash of its own) | 8b |  | entry says (added by the lead, 26 December; package 134's builder) |
-| 501 | a yard with its brace shot away: the log says each second the shrouds went out | OPEN | nobody yet (the physics' file: words only) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
+| 501 | a yard with its brace shot away: the log says each second the shrouds went out | MENDED: 924d97a5, merged (the twelfth merge, 1499aedb1) | nobody yet (the physics' file: words only) | 8b |  | entry says (added by the lead, 26 December; standard-cases player B) |
 | 502 | the game's clock loses seconds on a slow machine (a set step each round) | OPEN | nobody yet; the owner's word before a mend (it changes every game's pace) | later |  | entry says (added by the lead, 26 December; the view's reader and builder) |
 | 503 | `smack-falmouth`: a brig of the traffic four metres from us at the start | OPEN | nobody yet | later |  | entry says (added by the lead, 26 December; the view's reader) |
-| 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | IN HAND: package 152, from 1 January 2027 | package 152 | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
+| 504 | a replay by the transcript parts from its play when 138's save fixes meet 149's casualties by lot (truth 7-901) | MENDED: a8f518dc, merged (the twelfth merge, 1499aedb1) | package 152 | 8b |  | entry says (added by the lead, 26 December; found by the Linux shards, narrowed by the lead) |
 | 505 | on GitHub's runners the director not told, within the test's three tendings, that a model's record is no yes that stands (a new test: all four cases red on Windows, one on Linux; the trunk's check red till mended) | MENDED: 46509748, merged (the first merge of 1 January, be0302cb0) | package 148 | 8b |  | entry says (added by the lead, 26 December; the trunk's check on the merge) |
 | 506 | the Codex door hands a station standing by its seat back every 30 to 60 seconds; the owner's one-line hotfix holds the stand-by, on the owner's PC alone | MENDED: c3d6aa75, merged (the seventh merge, f96d78994: within package 148's bundle) | the ships session; read by package 148 | 8b |  | entry says (added by the lead, 26 December; the owner; the outside reviewer's report 10) |
 | 507 | our captain's letters vanish when another ship's people leave the game (kept by post, not by ship) | OPEN | package 151 (people and things known by their ship: one mend with 309, 269, 411 and 164), FIRST of its work | 8b |  | entry says (numbered by the lead, 31 December; the two readers of the owner's Rochefort game) |
@@ -667,7 +667,7 @@
 | 628 | the captain is told of his own lost first ship as of an enemy | OPEN | package 151 (with who is saved) | 8b |  | entry says (numbered 1 January 2027; player B's verdict on 573) |
 | 629 | a scenario's ship keeping a station within 90 miles stops the game from starting | OPEN | package 134 (a small thing for its bundle) | 8b |  | entry says (numbered 1 January 2027; player B's verdict on 573) |
 | 630 | the owner's wish: a ship aground may be towed off by her boats | OPEN | the ships session (after its boats' bundle) | 8b |  | entry says (the owner, 1 January 2027; the physics, by the owner's asking) |
-| 631 | the heavy work goes to the smaller boat in the merchant brig and the polacre (package 151's bundle; not on the trunk) | IN HAND | package 151 (in its join) | 8b |  | entry says (numbered 1 January 2027; ruled on the ships session's answer) |
+| 631 | the heavy work goes to the smaller boat in the merchant brig and the polacre (package 151's bundle; not on the trunk) | MENDED: 7d260769, merged (the twelfth merge, 1499aedb1) | package 151 (in its join) | 8b |  | entry says (numbered 1 January 2027; ruled on the ships session's answer) |
 | 632 | a director's seat of hours that ends on a bell parts by the acts | MENDED: bb0cf269, merged (the ninth merge, 91a074bc2) | package 148 (its next bundle) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-73; the trunk's) |
 | 633 | when a second ship the captain commands sinks under him, the player's person becomes the first ship's officer | OPEN | package 151 (with 583, its next bundle) | 8b |  | entry says (numbered 1 January 2027; player B; the trunk's) |
 | 634 | a model asked its consent at one station that meanwhile leaves another and then says yes is met by an error in place of words | MENDED: 488baeaa, merged (the eighth merge, 1aeac071f) | package 152 (its successor) | 8b |  | entry says (numbered 1 January 2027; the door's reader's VERDICT-75; the trunk's) |
@@ -701,6 +701,9 @@
 | 662 | an officer told to engage is refused the answer `engage the nearer to starboard`, and one told only `lay her aboard` may not name a sail of its own choosing | OPEN | package 153 | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 663 | as she gets under way, the water before her on each tack is asked from the ship's true place and the true tide, never from her own account: a ship anchored in thick weather off a shore she has not made out is told how it lies | OPEN | the ships session (its next sailing hash) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
 | 664 | a captain in his launch lying at the quay cannot go ashore: `go ashore` answers that she is under way | OPEN | the ships session (its own hash, above package 151's) | 8b |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 665 | a far ship hove to drifts a mile an hour to leeward in a flat calm (`LYING_TO_KN` whatever the wind) | OPEN | the ships' line (with 578's ground, the far ships' rows) | later |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 666 | our officer put aboard a prize as prize master is stood down by a director's seat held at the taken ship's station, and nobody has the prize | IN HAND | package 152 (mended in ac723cd92, named 1 January 2027; with two readers) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
+| 667 | our officer under a director's seat of his own goes into a prize as prize master: his seat ends and he is sampled on under no budget, on the owner's key | OPEN | package 152 (its own small hash, next) | 8d |  | entry says (numbered 1 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
