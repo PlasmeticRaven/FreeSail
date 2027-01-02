@@ -107,9 +107,12 @@ made. The frigate has the same. All of them are inside your ten seconds and unde
 ## Left, or wrong
 
 - The step of her mizzen is drawn as long as the frigate's, 1.6 m for her 2.3.
+- Mended: the light dash on her wale in the old pictures, under her aftmost lower port, was a gun's rope coming
+  out through her side. No other ship of ten looked at had it.
 - **Older than this work, and true of the frigate too:** furled staysails are drawn as short loose rolls
   clear of their stays, and a royal yard sent down on deck lies through the guns.
 - For the ships session: I made small changes in the groundwork's files, each its own commit:
   `client/rooms.js` (a gallery that lies low), `client/galleries.js` (its rails' rise from her file),
   `client/below.js` (a gunroom without bins or tiller, the cots, the bitts) and `client/inside.js` (a mast
-  before a deck's end, a yard clear of a wall). Two commits are the two-deckers' builder's own, taken in.
+  before a deck's end, a yard clear of a wall); and `client/projection.js` for the
+  gun's rope. Two commits are the two-deckers' builder's own, taken in.
