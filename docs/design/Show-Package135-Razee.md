@@ -35,7 +35,7 @@ Read on the museum's pictures of them, and cited in `tools/ships/indefatigable.p
 | No wall stands anywhere on her gun deck, from her stern to her bows | ZAZ2374 |
 | Her tiller is on the gun deck, and so none sweeps over the gunroom; her bread room is abaft the gunroom, by a scuttle from the gun deck, and so there are no bins in it | ZAZ2374 |
 | Her gunroom, which the sheet calls the mess room, has six cabins a side where the frigate has four | ZAZ2373 |
-| The mizzen stands in a step 7 ft 4 in long on the lower deck | ZAZ2373 and ZAZ2371 alike |
+| The mizzen stands in a step some 7 ft 5 in long on the lower deck | ZAZ2373 and ZAZ2371 alike |
 | Her channels lie between her two rows of ports | ZAZ2371 |
 
 ## What is judged and not sourced
