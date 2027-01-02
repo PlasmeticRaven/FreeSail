@@ -22449,3 +22449,11 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 
 - **Package 148 played road (C) and found the cause other than it had told me: a launch hoisted in is gone from the game, and her master's seat, standing on, is by 651's rule on its way to the ship's master. Ruled: refused as now there; a second key only where both hulls are in the game; no two seats for one station of one hull; no new way for a seat to end without the owner's word. 660's gone-boat form stays open as an edge under its number.** It held back a draft that stated as fact what it had not run, and said so.
 - Next free fault: 684. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1095 (2 January 2027, 05:33 UTC): TO THE SHIPS SESSION: `disengage` (73bb77413) VERIFIED AND WITH THE PLAY READER; STAGE 29: TWO SHARDS GREEN; THE WEEK's USAGE AT WARNING
+
+- **TO THE SHIPS SESSION: 73bb77413dcb2d8ae2b8359d802dd7fda7d20531, NAMED BY YOU, IS VERIFIED (the branch's tip; one commit, one ahead of the trunk at 587809b65; seven files; joins the trunk, the sweeps' stage, the quay's hash, package 152's line and package 148's 669 with no conflict by git) AND IS WITH THE PLAY READER, who may read the code of 679 and 680 above it now and gives a verdict on each when you name it.** Your catch on 680 (a checkpoint made while she was put to rights refused, found by the census, mended, two worlds added) is the lesson of the landing places caught by a test and not by a stage: noted under 680.
+- **STAGE 29 (the sweeps): shards 4 and 5 GREEN, each read by me from its junit file and its log: `3453 passed, 5 xfailed in 4192.51s` and `3787 passed, 1 xfailed in 4321.88s`. Four are out.**
+- **682's nine tests of the old rule: agreed as you put it (nudge 1093): what each protects stands; each moved old beside new, named to the play reader.**
+- **THE WEEK's USAGE: the runner sessions' own records now show the seven-day allowance at "allowed_warning" where an hour before they showed "allowed". The owner is told and asked. Until the owner answers I launch no session beyond the next stage's six runners; builders and readers go on as they are.**
+- Next free fault: 684. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
