@@ -8,12 +8,12 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 114 | 91 | 49 | 37 | 142 |  | 433 |
 | IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 85 | 2 | 2 | 2 | 5 | 100 | 196 |
+| MENDED | 87 | 2 | 2 | 2 | 5 | 100 | 198 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 247 | 100 | 53 | 41 | 149 | 115 | 705 |
+| **All** | 249 | 100 | 53 | 41 | 149 | 115 | 707 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -716,9 +716,9 @@
 | 677 | a pilot who boards after the captain has laid his last leg is not given the conn: he stands idle, and she anchors outside or is taken back | OPEN | the chart session (with 566's way in; after the join of the three) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 678 | the frigate's spanker's foot is drawn down through her quarterdeck into the coach below (the view's drawing) | OPEN | the ships' line | later |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 679 | `pipe down` with a mark engaged sends the hands from quarters and leaves the guns to fire as they bear | MENDED: cd3b7468, merged (the twenty-third merge, f34c8b61) | the ships' line (after `disengage`) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 680 | once cleared for action a ship is cleared for ever: nothing takes `cleared` away (read in the code, not played) | OPEN | the ships' line (after 679) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 680 | once cleared for action a ship is cleared for ever: nothing takes `cleared` away (read in the code, not played) | MENDED: 46adb255, merged (the thirtieth merge, 23c2603a5) | the ships' line (after 679) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 681 | a ship within four cables is said to be within hail, with her course and colours, whatever hides her (a fog) | OPEN | package 154 (after its successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
-| 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | OPEN | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | MENDED: 46adb255, merged (the thirtieth merge, 23c2603a5) | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 683 | the pilot puts a ship on the Mingan in the Goulet on the first of the ebb, from a start near a pinned test's | OPEN | the chart session (with the captains' navigation) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 684 | with the captain away from his ship the director's seat orders are refused in untrue words (no seats granted; an officer of the watch of the launch) | MENDED: 80f95b0a, merged (the twenty-second merge, ae4f154a) | package 152 (after 667's successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 685 | a consort keeping station on a ship at anchor behind land steers for her across the land (22 of 39 starts ashore) | OPEN | package 134 (after its second bundle) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
@@ -742,6 +742,8 @@
 | 703 | the guide's first passage ends in two console orders the page refuses | OPEN | not placed | later |  | entry says (the outside reviewer's Report 12) |
 | 704 | GRAVE: a ship placed on a line of the coarse cells (50 0 N) stops the clock for good: `sight._hidden` divides by nothing | IN HAND | package 154 | 8b |  | entry says (the play reader, 2 January 2027; the function tried by the lead) |
 | 705 | a model at the launch's coxswain's: a replay by the transcript parts at the second she is hoisted in | OPEN | package 148 | 8b |  | entry says (its builder's account, 2 January 2027; not tried by the lead) |
+| 706 | after a save and a load, the door of a model whose boat's seat has ended is seated at the player's own captain's station, no seat, no budget | OPEN | package 148 | 8b |  | entry says (the door's reader's account, 2 January 2027; not tried by the lead) |
+| 707 | GRAVE: a model with no seat, asked at the launch, says yes after she is hoisted in and is seated as the ship's captain: a yes to one station, given another | OPEN | package 148 | 8b |  | entry says (the officer's reader's account, 2 January 2027; not tried by the lead) |
 
 ## List 1: open, with nobody
 

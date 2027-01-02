@@ -293,8 +293,22 @@ _WORD_NUMBERS = {
 
 
 def execute(ship: Any, order: Order) -> Result:
-    """An order of the gun deck, its answer made true of the guns (`_true_of_the_guns`)."""
-    return _true_of_the_guns(ship, order.verb, _execute(ship, order))
+    """An order of the gun deck, its answer made true of the guns (`_true_of_the_guns`). One that
+    wants them fired leaves off securing from action, and says so (`Runner.leave_off_securing`)."""
+    kind, text, data = _true_of_the_guns(ship, order.verb, _execute(ship, order))
+    if order.verb in _WANT_THE_GUNS:
+        from freesail.evolutions.runner import LEFT_OFF_SECURING
+
+        runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+        leave_off = getattr(runner, "leave_off_securing", None)
+        if leave_off is not None and leave_off(ship):
+            text = f"{text} {LEFT_OFF_SECURING}"
+    return kind, text, data
+
+
+_WANT_THE_GUNS = frozenset(
+    {"engage", "fire", "fire as they bear", "fire by divisions", "fire on the roll"}
+)
 
 
 # the orders that set the battery's standing intentions, whose answers say the guns' state

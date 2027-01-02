@@ -51248,6 +51248,43 @@ at the pace a far ship had in a light air, which was too fast.
 `test_her_helm_is_kept_for_her_anchor_though_the_pilot_gives_her_a_course` looked for the order for
 150 minutes and looks for it for 240. From the order she still has five minutes to be at anchor in.
 
+## Carried fault 682: one boat lost is one boat (2 January 2027)
+
+Her dealings keep one record of a boat for all she has, and it was asked whichever was named: the
+frigate's launch cut adrift, `send the cutter ashore` said the first cutter was lost and `go to the
+barge` the barge, and with five on her booms she had none to send till a yard had built a launch.
+Each boat lost is kept now by her own name (`world.boats.lost_boats`, in the ship's `extra`), and
+the next of those she has does her work: the largest the heavy work, the one her people can spare the
+errands. A ship of one boat is as she was, to the letter. A boat AWAY still keeps the others aboard,
+and it is said so: one boat of hers is out at a time.
+
+**Nineteen tests moved, old beside new,** for a reader to pass by name. What each holds, that a lost
+boat is used by nobody, stands. Old: her others were used by nobody either.
+
+| Test | Old | New |
+|---|---|---|
+| `test_boat_in_a_sea`: the boat lost is named | the launch swamped, `go to the jolly boat` refused | `go to the launch` refused; the jolly boat manned |
+| `test_boat_towed`: stove as she tows | three orders refused | the punt goes ashore in her stead |
+| the same: clearing, her boat lost | "The punt griped fast on the booms; the boat lost" | "The punt hoisted out and towing astern on her painter; the boat lost" |
+| the same: clearing, the brig | "The boats griped fast on the booms; the launch lost" | "The cutter hoisted out and towing astern ...; the jolly boat griped fast on the booms; the launch lost" |
+| the same: no kedge by a lost boat | refused with five on the booms | the barge lays it out; refused with none left |
+| the same: what is served | the lost boat alone | the lost boat, and the punt aboard |
+| the same: cut adrift at home | her record names no boat | it names her |
+| the same: the two orders refused | the punt on the booms | none left |
+| `test_boat_director`, `test_boat_hull`: lost till the yard replaces her | the cutter, with a punt | the lugger, of one boat |
+| `test_company_moved`, `test_visitor_ashore` | one boat lost | every boat lost |
+| truths 7-615, 7-616, 7-624: nothing paid with no boat to go | the cutter's boat lost, her punt idle | both lost; with the punt left she goes for the goods |
+| `test_the_boat_is_one`, two: the long-boat is the one lost | the jolly boat not named in the words | "the long-boat lost: ...; the jolly boat at the booms" |
+| `test_director`: an order through the first hull | "lost already" with five of six left | with none left |
+| `test_whose_books` (package 151's, met at the join): a lost boat is not sent to another ship | one boat stove, and none of the six goes to her | every boat stove, one by one; and the one named of them refused each time |
+
+## Carried fault 680: the counts of works, with the order that undoes clearing for action (2 January 2027)
+
+`secure_from_action` is one evolution more, of one hand. `test_agents.py`, the library's evolutions:
+118, now 119. `test_diana.py`, every evolution against her watches: 118 (90 numbered and manned
+whole, 28 all hands), now 119 (91 and 28). `test_polacre.py`, the same: 118, now 119, short for 29 and
+for 1 as before. `test_held_work.py`, `SHIP_WORK_FILES`: 29 with the sweeps, now 30.
+
 ## A model's picture, its time in the page: the owner's figure for the pilot's (2 January 2027)
 
 `tests/test_picture_gl.py::test_the_picture_is_drawn_within_its_budget`, by the lead's word (nudge
@@ -51260,6 +51297,8 @@ It was asked because the frigate's rooms came to 1.77 s on one of GitHub's runne
 On one machine, by software, turn about, fifteen sessions of nine pictures each: 0.65 s without her
 rooms and 0.69 with. In those sessions the page crashed once in thirty-four, and that is carried
 fault 689: no picture was drawn after it to the end of the game. It is opened again now.
+
+
 ## Package 90, step A8: a ship of lateens in a gale (1 January 2027)
 
 **The lateen's row before the wind: tried, and left as it was.** Her design's X3 has her lose more

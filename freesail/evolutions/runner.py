@@ -484,10 +484,20 @@ class Instance:
 
 # The evolutions that are the gun crews' own work at quarters (package 70): the bill does
 # not rob the guns for them.
-QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
+QUARTERS_OWN = frozenset(
+    {"clear_for_action", "cast_loose_guns", "secure_guns", "secure_from_action"}
+)
 # Work that has at quarters the hands the guns leave it, and takes none from a gun: her sweeps
 # (package 90, A7; docs/design/Design-Ship-Xebec.md §6)
 LEFT_BY_THE_GUNS = frozenset({"out_sweeps"})
+
+# Work that undoes other work, by its evolution: each, ordered, leaves the other off where it is
+UNDOES = {
+    "clear_for_action": "secure_from_action",
+    "secure_from_action": "clear_for_action",
+}
+
+LEFT_OFF_SECURING = "Securing from action is left off."
 
 # The quarters whose hands keep their stations through an all-hands request at quarters
 # (package 75, B7.c, as mended at its review: Bel-D §6.7, "worked first by the trimmers and,
@@ -647,6 +657,13 @@ class Runner:
             if not head_and_after_yards(ship)[0]:
                 raise OrderError(no_head_yards_words(ship))
             inst.params[BOX_BEHIND_COMING_TO] = True
+        for other in [i for i in self.instances if i.evo.id == UNDOES.get(evo.id)]:
+            # clearing for action, and the undoing of it, each leave off the other at the order,
+            # what is done of it done (the owner's V-g96): neither waits for the other's end
+            self.belay(ship, [other])
+            inst.params["left_off"] = other.evo.id
+        if evo.id == "cast_loose_guns" and self.leave_off_securing(ship):
+            ship.note("routine", "evolution.belayed", LEFT_OFF_SECURING, None, {})
         # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
         # lie under: when the order is taken (it waits its turn, or begins), never when it is
         # refused; that work is not in its way
@@ -966,6 +983,16 @@ class Runner:
     def doing(self, inst: Instance) -> str:
         """The work in words as the log names it: 'reefing the mainsail', 'tacking ship'."""
         return self._doing(inst)
+
+    def leave_off_securing(self, ship: Ship) -> bool:
+        """Securing from action left off where it is, if it is in hand: her guns are wanted again,
+        by the drum, by `cast loose the guns` or by an order to engage or fire. What is put back is
+        put back, and she fights so. (The play reader's grave must on 891eb7bc5: the enemy back four
+        minutes after the action, the guns could not be cast loose till the last bulkhead was up,
+        and she struck without a round fired.)"""
+        insts = [i for i in self.instances if i.evo.id == "secure_from_action"]
+        self.belay(ship, insts)
+        return bool(insts)
 
     def belay(self, ship: Ship, insts: list[Instance]) -> list[dict[str, Any]]:
         """Belay work in hand or waiting at the captain's word (`belay <the work>`, `belay

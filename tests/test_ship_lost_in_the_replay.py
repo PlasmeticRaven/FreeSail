@@ -1150,3 +1150,43 @@ def test_truth_7_998_the_consoles_own_replay_and_the_terminals_stop_so_too(monke
     assert said.rstrip().endswith("The game in hand is as it was.")
     with pytest.raises(SystemExit, match="your own ship, went down in the replay"):
         repl.replay_save(replay.load_file(path), str(path))
+
+
+@pytest.mark.parametrize("road", ROADS)
+def test_a_ship_he_visits_that_founders_in_the_replay_alone_is_said_to_have_gone_down(
+    road, tmp_path, monkeypatch
+):
+    """The door's reader on d79acd3c0, a should (package 151): a ship that FOUNDERS with the
+    player's person in her is kept, so the load of a save whose replay founders the ship he
+    visits goes on; it said that her log was another game's and not that she went down under
+    him. Said once, in the loader's own words for a ship gone down in the replay, and not
+    stopped: he is handed over aboard her."""
+    from freesail.world.water import WaterState
+
+    w, _vessel, brig = _brig_alongside()
+    him = w.people.captain
+    assert w.submit(f"send the boat to the X with {him.name}").kind != "order.rejected"
+    for _ in range(3600):
+        w.run(1)
+        if him.hull == brig.id:
+            break
+    aboard = w.clock.tick
+    w.run(300)
+    d = _saved(w)
+    whole = World._second
+
+    def goes_down(self: World) -> None:
+        whole(self)
+        if self.is_followed and self.clock.tick == aboard + 90:
+            x = self.vessels.find("X")
+            if x is not None and x.crew is not None:
+                with self.as_hull(x.crew):
+                    x.crew.water._founder(WaterState(), self.clock.tick)
+
+    monkeypatch.setattr(World, "_second", goes_down)
+    got, report = _loaded(d, tmp_path, road)
+    assert got.clock.tick == aboard + 300 and players_person(got).hull == brig.id
+    assert got.hulls[str(brig.id)].ship.extra.get("foundered") == aboard + 90
+    said = [ln for ln in report.words if "went down in the replay" in ln]
+    assert len(said) == 1 and f"tick {aboard + 90}, the X went down in the replay." in said[0]
+    assert "your own ship" not in said[0] and "load it with --until" in said[0]
