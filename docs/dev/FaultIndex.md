@@ -7,8 +7,8 @@
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | OPEN | 114 | 91 | 49 | 37 | 142 |  | 433 |
-| IN HAND | 46 | 5 | 2 | 1 | 1 | 2 | 57 |
-| MENDED | 87 | 2 | 2 | 2 | 5 | 100 | 198 |
+| IN HAND | 45 | 5 | 2 | 1 | 1 | 2 | 56 |
+| MENDED | 88 | 2 | 2 | 2 | 5 | 100 | 199 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
@@ -740,7 +740,7 @@
 | 701 | the captor told nothing when her prize comes in; prisoners kept in her reading after landing; two names for one court | OPEN | not placed | later |  | entry says (the outside reviewer's Report 12; not run by the lead) |
 | 702 | no ordinary order shows a flag of truce | OPEN | the owner's ruling first | later |  | entry says (the outside reviewer's Report 12, a should) |
 | 703 | the guide's first passage ends in two console orders the page refuses | OPEN | not placed | later |  | entry says (the outside reviewer's Report 12) |
-| 704 | GRAVE: a ship placed on a line of the coarse cells (50 0 N) stops the clock for good: `sight._hidden` divides by nothing | IN HAND | package 154 | 8b |  | entry says (the play reader, 2 January 2027; the function tried by the lead) |
+| 704 | GRAVE: a ship placed on a line of the coarse cells (50 0 N) stops the clock for good: `sight._hidden` divides by nothing | MENDED: 7a40c5f9, merged (the thirty-second merge, b12f762ee) | package 154 | 8b |  | entry says (the play reader, 2 January 2027; the function tried by the lead) |
 | 705 | a model at the launch's coxswain's: a replay by the transcript parts at the second she is hoisted in | OPEN | package 148 | 8b |  | entry says (its builder's account, 2 January 2027; not tried by the lead) |
 | 706 | after a save and a load, the door of a model whose boat's seat has ended is seated at the player's own captain's station, no seat, no budget | OPEN | package 148 | 8b |  | entry says (the door's reader's account, 2 January 2027; not tried by the lead) |
 | 707 | GRAVE: a model with no seat, asked at the launch, says yes after she is hoisted in and is seated as the ship's captain: a yes to one station, given another | OPEN | package 148 | 8b |  | entry says (the officer's reader's account, 2 January 2027; not tried by the lead) |

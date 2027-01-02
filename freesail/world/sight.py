@@ -235,7 +235,7 @@ class Ground:
             if g is None:
                 g = self._greatest_of(r, c)
             end = at_r if at_r < at_c else at_c
-            if g:
+            if g and end > 0.0:  # a line from an eye on the cell's edge may leave it at once
                 found.append((t, end if end < 1.0 else 1.0, r, c, g))
             t = end
             if at_r <= at_c:
@@ -268,7 +268,7 @@ class Ground:
             end = at_r if at_r < at_c else at_c
             if end > last:
                 end = last
-            if g > tide:
+            if g > tide and end > 0.0:
                 hidden = _hidden(g - tide, eye, miles, t, end)
                 if hidden > most:
                     if finer > 1:
