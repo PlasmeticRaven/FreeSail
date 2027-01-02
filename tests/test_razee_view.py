@@ -296,3 +296,20 @@ def test_her_captains_rooms_are_on_her_quarterdeck_with_her_galleries_as_her_sid
     taffrail = spec.hull.profile.stern_m[-1][0]  # as far aft as the quarter piece goes up
     assert got["galleries"] > 500 and got["longest"] < 1.5
     assert taffrail - 0.1 < got["ends"][0] and got["ends"][1] < fore + 0.2
+
+
+@needs_node
+def test_nothing_under_her_forecastle_stands_up_through_it(tmp_path):
+    """Her after bitts stand under it, where the frigate's stand before hers: their knees began abaft
+    them, and rose 0.4 m through the deck over."""
+    over = _node(
+        tmp_path,
+        _guns(_sails_set(RAZEE, True), "run_out"),
+        """
+  const I = require(d.inside), o = I.opened(d.graph, P.buildSkeleton(d.graph, d.snap));
+  const F = o.spaces.filter(s => s.id === 'forecastle')[0], S = F.shape;
+  return [...new Set(F.made().faces.filter(f => f.pts.some(p => p[2] > S.head(p[0]) + 0.06))
+    .map(f => f.what))];
+""",
+    )
+    assert over == []

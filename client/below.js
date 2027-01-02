@@ -459,7 +459,7 @@
       bitts(faces, S, G.bitts_fore, lo, hi);
       var F = G.bitts_fore;
       stands.push([F[0], F[0] + 0.5, -F[2], F[2]], [F[0], F[1] + 0.9, -F[3] - 0.18, -F[3] + 0.18], [F[0], F[1] + 0.9, F[3] - 0.18, F[3] + 0.18]);
-      standards(faces, G.bitts_aft, S.aft + 0.05, V[1] + 0.6, lo);
+      standards(faces, G.bitts_aft, Math.max(S.aft + 0.05, G.bitts_aft[1]), V[1] + 0.6, lo); // from the bitts, where they stand under her forecastle
 
       // the stove on its hearth: the coppers in its after part, the open fire in the fore part under
       // a hood that draws to the funnel (ZAZ2564's plan of it; its irons are judgement)
@@ -628,7 +628,9 @@
       return y > (x < B[1] ? B[2] : B[3]);
     }
     var shell = [];
-    bitts(shell, S, G.bitts_aft, S.deck, null);
+    // the after bitts, in the open before the forecastle or under it, as hers are; their heads no higher
+    // than the deck over them there
+    bitts(shell, S, G.bitts_aft, S.deck, null, G.bitts_aft[1] > S.aft ? S.head : null);
     var zf = at(up, G.funnel[0]), fx0 = G.funnel[0];
     box(shell, [fx0 - 0.15, fx0 + 0.15], [-0.15, 0.15], [zf, zf + 0.5], "iron", WHAT.funnel, "-z");
     box(shell, [fx0 - 0.19, fx0 + 0.19], [-0.19, 0.19], [zf + 0.5, zf + 0.56], "iron", WHAT.funnel);
@@ -672,10 +674,10 @@
   }
 
   /** A pair of riding bitts: two posts and the cross-piece abaft them, and with `hi` their
-   *  standards forward of them. */
-  function bitts(faces, S, B, lo, hi) {
+   *  standards forward of them; `over`, the deck over them where it is not `hi`. */
+  function bitts(faces, S, B, lo, hi, over) {
     var z = lo(B[1]), post = [B[1] - 0.37, B[1]];
-    [-1, 1].forEach(function (s) { box(faces, post, [s * B[3] - 0.18, s * B[3] + 0.18], [z, Math.min(z + BITTS_M[0], hi ? hi(B[1]) : Infinity)], "oak", WHAT.bitts, "-z"); });
+    [-1, 1].forEach(function (s) { box(faces, post, [s * B[3] - 0.18, s * B[3] + 0.18], [z, Math.min(z + BITTS_M[0], hi || over ? (hi || over)(B[1]) : Infinity)], "oak", WHAT.bitts, "-z"); });
     box(faces, [B[0], B[1] - 0.37], [-B[2], B[2]], [z + BITTS_M[1], z + BITTS_M[2]], "oak", WHAT.bitts);
     if (hi) standards(faces, B, B[1], B[1] + 1.5, lo);
   }
