@@ -761,3 +761,12 @@ reason as every door prints it and the outside door's own sentence ("The station
 stood down by the world: the Nancy is lost on the ground. The game is saved; nothing more is
 asked of you here."). The reason for a ship that goes down is untouched. The terminal door's
 line was not driven by a test: it prints the same reason.
+
+**The join's one tip (2 January 2027): the third bundle's successor (7faec1095) and the trunk's
+sixteenth merge (aa2c68df7) taken in.** By git nothing met in either (`world/boats.py`,
+`world/crews.py`, `world/dealings.py`, `world/ships.py`, `orders/station.py`,
+`agents/harness.py` merged without a conflict). ONE THING MET BY A TEST: the trunk's guard of
+its kept saves (`tests/test_older_checkpoints.py`) counts every checkpoint in
+`tests/fixtures/saves`, ten, and the three trunk-made saves of this package lay there. They are
+in a folder of their own now, `tests/fixtures/saves/first-ship-sunk/`; the bytes are the same.
+
