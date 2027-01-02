@@ -56,7 +56,8 @@ PAGE = "painter.html"
 # How long the first picture waits for the browser to start and its page to load, in real
 # seconds (judgement: the browser starts in a fraction of a second warm and a few seconds
 # cold, measured in the seats' plan, item 7; thirty is a machine that is slow to start one).
-# Every later picture waits `pictures.PAINT_WAIT_S`.
+# Every later picture waits `pictures.PAINT_WAIT_S`, or the new view's `pictures.PAINT_WAIT_GL_S`;
+# the new view's first waits this long too, as the first chart does (`Chromium.draw`).
 START_WAIT_S = 30.0
 
 # The page's own bound on a paint, as a share of the tool's wait (the lead's nudge 258, item 3):
@@ -653,6 +654,7 @@ class Chromium:
         self._ready = threading.Event()
         self._why_not = ""  # why no browser draws: none could be started, or it stopped
         self._chart_key = ""  # the chart the page holds
+        self._gl_asked = False  # whether the new view has been asked for a picture of this browser
         self._late: Future[Any] | None = None  # a picture its asker gave up on, still being drawn
         self._late_asked = 0.0  # when it was asked, by the monotonic clock
         self._late_said = False  # that its browser has stopped, on the server's window
@@ -699,6 +701,12 @@ class Chromium:
         if request.get("chart") is not None:
             # the game's chart goes to the page once, with its first chart: waited for as
             # the browser's start is (its 3.9 MB took seconds on a loaded machine)
+            wait_s = max(wait_s, self.start_wait_s)
+        if request.get("gl") and not self._gl_asked:
+            # and so is the view's own start, once, with its first picture: a browser that draws by
+            # software builds each of the view's programs as it first draws by it, which is most of
+            # that picture's time (on a loaded machine ten seconds were not enough; package 135)
+            self._gl_asked = True
             wait_s = max(wait_s, self.start_wait_s)
         done: Future[Any] = Future()
         asked = time.monotonic()

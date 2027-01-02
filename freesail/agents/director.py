@@ -811,8 +811,9 @@ def world_page() -> tuple[tuple[str, str], ...]:
         "moves the drivers (a driver's line, no act)."
     )
     doubt = (
-        "The channel's doubt, in figures: a ship or a mark put inside the lookout's horizon in "
-        f"clear daylight (the visibility {wo.CLEAR_NM:g} miles or more; a sail's trucks "
+        "The channel's doubt, in figures: a ship put inside the lookout's horizon in "
+        "clear daylight with no land to hide her, or a mark put inside it ("
+        f"the visibility {wo.CLEAR_NM:g} miles or more; a sail's trucks "
         f"{wo.SAIL_HEIGHT_M:g} m up); a low deeper than the season's floor, or one "
         f"{wo.LOW_DEEP_HPA:g} hPa deep within {wo.LOW_NEAR_KM:g} km of her out of a glass "
         "that has not been falling; a high above the season's ceiling (the background and "

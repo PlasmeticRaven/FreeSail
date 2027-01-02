@@ -282,6 +282,10 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
             name = f"the {said}"
         else:
             if v is None or v.done:
+                look = getattr(world, "lookout", None)
+                behind = look.shut_in_words(world, rest) if look is not None else ""
+                if behind:
+                    raise OrderError(f"{behind[:1].upper()}{behind[1:]}.")
                 raise OrderError(
                     f"No sail or shore answers to {rest!r}; say 'the ship', 'the quay', a sail "
                     "by her name or as the lookout names her ('the brig on the larboard "

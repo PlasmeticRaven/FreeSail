@@ -297,7 +297,10 @@ def test_a_chase_is_left_for_the_danger_that_she_is_led_on_to(turns_after, minut
     on passage alone: she held on after the brig, by now within gunshot, was cried "close ahead",
     and struck on the Stags four minutes after. NEW: whatever he is about, he finds where she is
     and steers her clear; and then goes on with it. In the second case the brig turns in sooner,
-    and the chase, not yet an action, is taken up again when the way to her is clear."""
+    and the chase, not yet an action, is taken up again when the way to her is clear. There, since
+    package 154, he sees her topsails over the land and chases her along it, at the first cry by a
+    course that goes clear of the Stags, and he steers off at the cry that they are close; she is
+    shut in behind the Lizard the while, and is his chase again when she opens."""
     w = make_world(
         7,
         FRIGATE,
@@ -330,11 +333,14 @@ def test_a_chase_is_left_for_the_danger_that_she_is_led_on_to(turns_after, minut
     w.world_order('ship "Renard": bound for 50 02.5 N 5 03.5 W', "the test")
     w.run(minutes * 60 - w.clock.tick)
     log = list(medusa.crew.log)
-    cried = [e.tick for e in log if e.kind == "lookout.land_ahead" and "Stags" in e.text]
+    cries = [(e.tick, e.text) for e in log if e.kind == "lookout.land_ahead"]
+    cried = [t for t, text in cries if "Stags" in text]
     assert cried and not [e for e in log if e.kind == "ship.aground"]
     given = [(e.tick, e.text) for e in log if e.kind == "order.accepted"]
     off = [(t, text) for t, text in given if "to stand off" in text]
-    assert cried[0] <= off[0][0] <= cried[0] + 60
+    close = [t for t, text in cries if "close ahead" in text]
+    begun = cried[0] if turns_after == 30 else close[0]
+    assert begun <= off[0][0] <= begun + 60
     state, resumed = ("engaging", "") if turns_after == 30 else ("chasing", "the way to her clear")
     assert f"By the captain, {state}: steering" in off[0][1]
     assert ("the chase left the while" in off[0][1]) is (state == "chasing")

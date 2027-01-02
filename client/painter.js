@@ -152,7 +152,7 @@
   var PICTURE_SS = 2, PICTURE_SHADOW_PX = 2048;
   var CAPTION_BAND_PX = 30; // the caption's band above the view (judgement: the page's 13 px line)
   var CAPTION_FONT = "15px Georgia, 'Times New Roman', serif";
-  var ALL_ON = { on: true, flash: true, smoke: true, light: true, cloth: true, aback: true, hull: "flat", sea: true, ships: true };
+  var ALL_ON = { on: true, flash: true, smoke: true, light: true, cloth: true, aback: true, hull: "flat", sea: true, ships: true, rigging: true, wake: true };
   // the caption's words when a ship in sight lies between the eye and her
   var BETWEEN_WORDS = "another ship lies between the eye and her";
 
@@ -293,6 +293,7 @@
   // picture's own, whose canvas is new and its shaders still to be made ready: in 60 pictures, on a
   // quiet machine and a loaded one, the first took from a twentieth to two fifths of it (157 to
   // 1,018 ms after 1,117 to 4,993). The next ones are reckoned at the dearest before them.
+  // (Of whole drawings; those about the ships alone take less.)
   var TELL_FIRST = 0.4;
 
   /** What becomes of each ship who has any of her outline within the frame: {seen, hidden (by the
@@ -496,13 +497,15 @@
   // for how much of the horizon they hide (judgement: under it what they hide is not worth a word)
   var CLOTH_ASKED = 0.4, HORIZON_PX = 12;
 
-  /** The share of the horizon in the picture `a` that her own hull, gear and sails hide, held
-   *  beside `b`, the same with none of her: of the columns `w` wide, those where most of what is
-   *  within HORIZON_PX of the level is hers; null where the horizon is out of the frame. */
-  function horizonHidden(a, b, cam, w, h) {
+  /** The share of the horizon in the picture that her own hull, gear and sails hide, held beside the
+   *  same with none of her, each drawn with none of the `others`: of the columns `w` wide, those
+   *  where most of what is within HORIZON_PX of the level is hers; null where the horizon is out of
+   *  the frame. */
+  function horizonHidden(drawnWith, others, cam, w, h) {
     var level = Math.round(h / 2 + ((cam.F[2] / Math.hypot(cam.F[0], cam.F[1])) / Math.tan(cam.fov / 2)) * (h / 2));
     if (level < HORIZON_PX || level >= h - HORIZON_PX) return null;
-    var hid = 0;
+    var strip = [0, level - HORIZON_PX, w, level + HORIZON_PX + 1], hid = 0;
+    var a = drawnWith(others.length ? [] : others, false, false, strip), b = drawnWith([], true, false, strip);
     for (var x = 0; x < w; x++) {
       var n = 0;
       for (var y = level - HORIZON_PX; y <= level + HORIZON_PX; y++) if (differ(a, b, 4 * (y * w + x)) >= THING_LEVELS) n++;
@@ -519,15 +522,85 @@
     return Object.assign(countsOf(others, seen), { elsewhere: bearingsOf(away) });
   }
 
+  // A person on deck who has lost a far sail behind a shroud moves their head and has her again; a
+  // single picture cannot, and told the model that its own ship's gear was in the way of a ship two
+  // miles off standing clear (package 135, the frigate's trial: her shrouds are drawn now). So the
+  // eye leans to one side or the other, as far as a step (LEANS_M, the least first), to where the
+  // most of the ships in the frame stand clear of every rope of LEAN_ROPE_M or more (its radius), by
+  // LEAN_CLEAR of an angle (radians).
+  var LEANS_M = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6], LEAN_ROPE_M = 0.01, LEAN_CLEAR = 0.006;
+
+  /** How far `p` to `q` (a rope's two ends, from the eye) passes from the line of sight `f` (a
+   *  unit), as an angle; none where it lies behind the eye. */
+  function offTheLine(p, q, f) {
+    function on(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    var d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], pf = on(p, f), df = on(d, f);
+    var a = [p[0] - pf * f[0], p[1] - pf * f[1], p[2] - pf * f[2]], b = [d[0] - df * f[0], d[1] - df * f[1], d[2] - df * f[2]];
+    var t = Math.min(1, Math.max(0, -on(a, b) / Math.max(on(b, b), 1e-12))), deep = pf + t * df;
+    return deep > 0.3 ? Math.hypot(a[0] + t * b[0], a[1] + t * b[1], a[2] + t * b[2]) / deep : Infinity;
+  }
+
+  /** Where he stands, leaned (above): `deck.at`, or a little to one side of it. */
+  function leaned(deck, skeleton, others, heel, aspect) {
+    var ropes = ((skeleton.standing && skeleton.standing.ropes) || []).filter(function (r) { return r.r >= LEAN_ROPE_M; });
+    if (!ropes.length) return deck.at;
+    var cam = root.ShipGL.deckOf(deck, heel, 0, 0), side = [-Math.sin(deck.turn), Math.cos(deck.turn)];
+    var ships = others.filter(function (o) { return inFrame(o, cam, aspect); }).map(function (o) {
+      return { at: root.ShipGL.intoHers([0, 0, 10], o, heel), half: ((o.served && o.served.length_m) || 30) / 2 };
+    });
+    var best = deck.at, most = -1;
+    if (ships.length) LEANS_M.forEach(function (m) {
+      var eye = [deck.at[0] + m * side[0], deck.at[1] + m * side[1], deck.at[2]];
+      var clear = ships.filter(function (s) {
+        var v = [s.at[0] - eye[0], s.at[1] - eye[1], s.at[2] - eye[2]], l = Math.hypot(v[0], v[1], v[2]);
+        var f = [v[0] / l, v[1] / l, v[2] / l], from = function (p) { return [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]]; };
+        return ropes.every(function (r) {
+          var a = from(r.a), b = from(r.b), near = Math.min(Math.hypot(a[0], a[1], a[2]), Math.hypot(b[0], b[1], b[2]));
+          return offTheLine(a, b, f) > r.r / Math.max(near, 1) + s.half / l + LEAN_CLEAR;
+        });
+      }).length;
+      if (clear > most) {
+        most = clear;
+        best = eye;
+      }
+    });
+    return best;
+  }
+
+  // the canvas the last picture was drawn on, taken up again for the next, so that the view's
+  // programs are made once and not for every picture. None while a picture is being drawn, so that
+  // one that fails leaves none behind it. And her mesh, whose parts are kept where she is the same
+  var lastCanvas = null, lastMesh = null;
+  function pictureCanvas(G) {
+    var c = lastCanvas && G.afresh(lastCanvas) ? lastCanvas : document.createElement("canvas");
+    lastCanvas = null;
+    return c;
+  }
+
+  // the drawn ships of the last pictures ({as: how she reads, graph}), the newest first. Each request
+  // brings its ships read anew, and all that the drawing keeps of a ship (her hull's shapes, her
+  // mesh, her maps of the sky) it keeps by the very object: so it was made again for every picture
+  var knownShips = [], KNOWN_SHIPS = 16;
+
+  /** The drawn ship `graph`, or the one of the last pictures that reads the same in every word. */
+  function known(graph) {
+    if (!graph) return graph;
+    var as = JSON.stringify(graph);
+    var it = knownShips.find(function (k) { return k.as === as; }) || { as: as, graph: graph };
+    knownShips = [it].concat(knownShips.filter(function (k) { return k !== it; })).slice(0, KNOWN_SHIPS);
+    return it.graph;
+  }
+
   /** The model's picture by the WebGL (above): a promise of {canvas, span: "", ms, caption, gl},
    *  or null where the browser gives no WebGL2 or the view would not start. */
   function glPicture(req) {
-    var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot, drawing = req.ship;
-    if (!G || !Sc || !drawing || !snap || typeof snap.ship.heading !== "number") return null;
-    var t0 = now(), t = snap.tick, ss = PICTURE_SS;
+    var G = root.ShipGL, Sc = root.Scene, snap = req.snapshot;
+    if (!G || !Sc || !req.ship || !snap || typeof snap.ship.heading !== "number") return null;
+    var t0 = now(), t = snap.tick, ss = PICTURE_SS, drawing = known(req.ship), graphs = {};
+    Object.keys(req.graphs || {}).forEach(function (k) { graphs[k] = known(req.graphs[k]); });
     var o = req.orbit || null, eye = o ? { tilt: U.rad(o.tilt_deg), zoom: o.zoom } : null;
     // from her deck (`req.aim`: `ship_view`'s own default, and focused_on)
-    var aim = req.aim || null, skeleton = P.buildSkeleton(drawing, snap);
+    var aim = req.aim || null, skeleton = root.Inside.opened(drawing, root.Rigging.rigged(drawing, snap, P.buildSkeleton(drawing, snap), true));
     var deck = aim && aim.deck ? deckLook(aim, drawing, skeleton) : null;
     var w = (o ? o.px : SHIP_PX)[0], h = (o ? o.px : SHIP_PX)[1], hv = h - CAPTION_BAND_PX;
     var rad = deck ? deck.turn + Math.PI : req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
@@ -536,7 +609,7 @@
         return drawing;
       },
       sw: ALL_ON,
-      graphs: req.graphs || {},
+      graphs: graphs,
       wall: function () {
         return 0;
       },
@@ -544,11 +617,12 @@
     // a night signal of hers alive: its whole show taken into the frame (ruling 9)
     var lit = scene.nightFrame(snap, skeleton, t);
     if (lit.length) skeleton.frame = (skeleton.frame || []).concat(lit);
-    var mesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true });
+    var mesh = (lastMesh = G.meshOf(skeleton, { hull: ALL_ON.hull, aback: true, noFlags: true }, lastMesh));
     var made = scene.compose(snap, skeleton, t, { live: false, heaving: !!o });
+    if (deck) deck.at = leaned(deck, skeleton, made.others, made.heel, w / hv);
     var sun = snap.sun && typeof snap.sun.bearing_deg === "number" ? Sc.sunVectorOf({ azimuth: U.rad(snap.sun.bearing_deg), elevation: U.rad(snap.sun.altitude_deg) }, snap.ship.heading) : null;
     var coast = req.coast ? { served: req.coast, turn: -snap.ship.heading, at: [0, 0], mesh: null } : null;
-    var gc = document.createElement("canvas");
+    var gc = pictureCanvas(G);
     gc.width = w * ss;
     gc.height = hv * ss;
     var heel = made.heel;
@@ -570,6 +644,7 @@
       eye: o ? 0 : Sc.SCENE_EYE_M,
       orbit: eye,
       deck: deck,
+      water: made.water,
       heave: o && made.sea ? made.sea.heave : 0,
       waves: o && made.sea ? made.sea.waves : null,
       hull: ALL_ON.hull,
@@ -628,14 +703,26 @@
         costs.push(Date.now() - began);
         return data;
       }
+      // no drawing of the telling is looked at but about the ships, so no more of the frame is drawn:
+      // with the frigate's trial a whole one from her deck costs three times what it did, and on a
+      // slow machine the time ran out before the last ships were told of
+      var about = made.others.reduce(function (all, o) {
+        var b = boxOf(o, cam, w, hv);
+        if (!b) return all;
+        b = [b[0] - APART_PX, b[1] - APART_PX, b[2] + APART_PX, b[3] + APART_PX];
+        return all ? [Math.min(all[0], b[0]), Math.min(all[1], b[1]), Math.max(all[2], b[2]), Math.max(all[3], b[3])] : b;
+      }, null);
       var asDrawn = read(), shore = null;
-      function drawnWith(others, bare, noLand) {
+      /** The picture's pixels with the ships `others` in it, drawn within `part` of the frame (or
+       *  about the ships), and not to be looked at beyond it. */
+      function drawnWith(others, bare, noLand, part) {
         if (!bare && others === made.others) return asDrawn;
-        var empty = bare && !others.length;
+        var empty = bare && !others.length && !part;
         if (empty && shore && !how.coast) return shore; // the sea with the land and without, in one
         began = Date.now();
         // the far plane held, or what is near would flicker at its edges as the farthest is taken out
         var but = { others: others, far: drawn.farPlane, mesh: bare ? G.meshOf({ figures: [] }, { hull: ALL_ON.hull }) : mesh };
+        but.only = (part || about).map(function (v, i) { return ss * Math.max(0, Math.min(v, i % 2 ? hv : w)); });
         if (bare) Object.assign(but, { cloth: null, lanterns: null });
         if (noLand) but.coast = null;
         G.render(gc, skeleton, rad, heel, Object.assign({}, how, but));
@@ -652,7 +739,7 @@
       var says = deck ? deckShips(made.others, seen) : framedShips(made.others, seen, skeleton, rad, heel, eye, w / hv);
       // beside the sea with nothing of hers; and with no other ship drawn, that one close aboard is
       // not taken for her own canvas
-      if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith(made.others.length ? [] : made.others), drawnWith([], true), cam, w, hv);
+      if (deck && deck.cloth >= CLOTH_ASKED && left()) says.own = horizonHidden(drawnWith, made.others, cam, w, hv);
       return Object.assign(says, { costs: costs });
     }
 
@@ -660,6 +747,7 @@
     var top = lit.reduce(function (a, p) {
       return Math.max(a, p[2]);
     }, 0);
+    lastCanvas = gc;
     return Promise.resolve({
       canvas: c,
       span: "",
@@ -688,6 +776,7 @@
         ss: ss,
         shadow_px: PICTURE_SHADOW_PX,
         total_ms: ms,
+        sky_maps: drawn.skyMaps, // how often this canvas's were made
         ms: drawn.ms,
       },
     });
