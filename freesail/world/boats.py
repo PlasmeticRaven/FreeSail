@@ -268,6 +268,7 @@ def boat_named(ship_hull: Any, words: str = "") -> Any:
         return None
     key = " ".join(str(words or "").lower().replace("-", " ").split()).removeprefix("the ").strip()
     if not key or key == "boat":
+        boats = boats_she_has(ship_hull.ship) or boats
         with_file = [b for b in boats if getattr(b, "file", None)]
         if with_file and (not key or len(boats) == 1 or key == "boat"):
             named = [b for b in with_file if b.name.lower().removeprefix("the ") == "boat"]
@@ -358,22 +359,22 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
         names = ", ".join(b.name for b in boats)
         raise OrderError(f"No boat of hers answers to {words!r}; her boats: {names}.")
     state = dealings.boat
-    if state.lost:
-        gone = state.boat_name or "the boat"
-        if state.boat_id and str(spec.id) != str(state.boat_id):
-            raise OrderError(
-                f"{_cap(gone)} is lost: {state.lost_words}, and one boat stands for all of hers "
-                f"here: nobody mans {spec.name} till a yard gives her a new one ('demand a boat of "
-                "the yard')."
-            )
-        raise OrderError(f"{_cap(spec.name)} is lost: {state.lost_words}; nobody mans her.")
+    mark_lost(ship_hull.ship, state)
+    lost = lost_boats(ship_hull.ship).get(spec.id)
+    if lost:
+        raise OrderError(f"{_cap(spec.name)} is lost: {lost['words']}; nobody mans her.")
+    other = ""  # another boat of hers is the one that is out (carried fault 682)
+    if state.boat_id and str(state.boat_id) != str(spec.id):
+        place = "in tow" if getattr(spec, "towed", False) else "on the booms"
+        other = f", and one boat of hers is out at a time: {spec.name} stays {place}"
+    out = state.boat_name if other else spec.name
     if state.hull:
         held = (getattr(world, "hulls", None) or {}).get(state.hull)
         who = state.commander or "her crew"
         if held is not None:
-            raise OrderError(f"{_cap(spec.name)} is manned and away already, {who} in her.")
+            raise OrderError(f"{_cap(out)} is manned and away already, {who} in her{other}.")
     if state.away:
-        raise OrderError(f"{_cap(spec.name)} is away already ({state.words()}).")
+        raise OrderError(f"{_cap(out)} is away already ({state.words()}){other}.")
     if not getattr(spec, "file", None):
         raise OrderError(
             f"{_cap(spec.name)} has no file of her own to be a vessel by: her errands are the "
@@ -1853,6 +1854,43 @@ def towed_boats(ship: Any) -> list[Any]:
     return [b for b in boats if getattr(b, "towed", False)]
 
 
+def lost_boats(ship: Any) -> dict[str, dict[str, Any]]:
+    """Each boat of hers lost and not made good yet, by her id: her name, how ("cut adrift"), the
+    words with the day and the tick (`mark_lost`). ONE BOAT LOST IS ONE BOAT (carried fault 682):
+    her `BoatState` is one record for all of them, and the launch lost, no boat of the six was
+    hers to send or to man till the yard had built a launch."""
+    extra = getattr(ship, "extra", None)
+    return (extra.get("boats_lost") or {}) if isinstance(extra, dict) else {}
+
+
+def boats_she_has(ship: Any) -> list[Any]:
+    """The boats of her file that are not lost, in her file's order."""
+    lost = lost_boats(ship)
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    return [b for b in boats if b.id not in lost]
+
+
+def mark_lost(ship: Any, state: Any) -> None:
+    """The boat that `state` says is lost (the ship's `BoatState`) kept among `lost_boats`: as she
+    is lost (`lose_boat`), and of a game saved before they were kept, each tick by her dealings.
+    Where the state names no boat it is the errands' boat's, and names her from now."""
+    extra = getattr(ship, "extra", None)
+    if not state.lost or not isinstance(extra, dict):
+        return
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    boat = next((b for b in boats if b.id == state.boat_id), None) or errands_boat(ship)
+    if boat is None:
+        return
+    state.boat_id = boat.id
+    if boat.id not in lost_boats(ship):
+        ship.extra.setdefault("boats_lost", {})[boat.id] = {
+            "name": boat.name,
+            "how": state.lost,
+            "words": state.lost_words or state.lost,
+            "tick": state.lost_tick,
+        }
+
+
 def errands_boat(ship: Any) -> Any:
     """THE BOAT OF HER HEAVY WORK, and the one her `BoatState` stands for where it names none:
     the largest she carries (the launch or the long-boat), or None for a ship with no boat
@@ -1861,8 +1899,12 @@ def errands_boat(ship: Any) -> Any:
     the ships session's answer: Falconer 1780, LONG-BOAT, "the largest and strongest boat
     belonging to any ship", employed to carry great burthens, "as anchors, cables, ballast";
     Luce 1866, 'Towing', "the heaviest boats should always be nearest the tow"). The errands
-    of a letter, an officer or the prices are another boat's (`light_boat`)."""
-    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    of a letter, an officer or the prices are another boat's (`light_boat`). Of those she has: a
+    boat lost is passed over, unless she has no other; and one that tows astern is at the work
+    already, though the yard has sent a larger off since (carried fault 682)."""
+    boats = boats_she_has(ship)
+    boats = [b for b in boats if getattr(b, "towed", False)] or boats
+    boats = boats or getattr(getattr(ship, "spec", None), "boats", None) or []
     return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
 
 
@@ -1872,17 +1914,20 @@ def light_boat(ship: Any) -> Any:
     ship with no boat. In a ship of any size she is her largest and the two are one; in a
     merchant brig of sixteen she is the jolly boat, and the long-boat does the heavy work."""
     spec = getattr(ship, "spec", None)
-    boats = list(getattr(spec, "boats", None) or [])
+    boats = boats_she_has(ship) or list(getattr(spec, "boats", None) or [])
     return _spared(spec, boats) if boats else None
 
 
 def state_boat(ship_hull: Any) -> Any:
     """The boat the ship's `BoatState` stands for, the one `cut the boat adrift` loses
     (`lose_boat`): her file's boat by the state's `boat_id` (a boat manned, or sent by her
-    name), else the errands' boat (`errands_boat`); None for a ship with no boat."""
+    name), else the errands' boat (`errands_boat`), and so where the one it names is lost; None
+    for a ship with no boat."""
     state = getattr(getattr(ship_hull, "dealings", None), "boat", None)
     boats = getattr(getattr(getattr(ship_hull, "ship", None), "spec", None), "boats", None) or []
     named = str(getattr(state, "boat_id", "") or "")
+    if named in lost_boats(ship_hull.ship):
+        named = ""
     return next((b for b in boats if b.id == named), None) or errands_boat(ship_hull.ship)
 
 
@@ -1896,6 +1941,7 @@ def _in_tow(ship: Any, state: Any) -> list[tuple[Any, Any]]:
     if state.away or state.lost:
         boat = errands_boat(ship) if not state.boat_id else None
         gone = str(state.boat_id) if state.boat_id else (boat.id if boat is not None else None)
+    lost = lost_boats(ship)
     # a boat towed astern stove by a shot is cut adrift (`combat.hits`; the lead's nudge 76,
     # item 3): in tow no longer
     extra = getattr(ship, "extra", None)
@@ -1903,7 +1949,10 @@ def _in_tow(ship: Any, state: Any) -> list[tuple[Any, Any]]:
     return [
         (b, h)
         for b in towed_boats(ship)
-        if b.id != gone and b.id not in stove and (h := _towed_hull(b)) is not None
+        if b.id != gone
+        and b.id not in lost
+        and b.id not in stove
+        and (h := _towed_hull(b)) is not None
     ]
 
 
@@ -1920,11 +1969,11 @@ def boats_in_tow_now(world: Any) -> set[str]:
 
 def served_boats(ship: Any) -> list[Any]:
     """The boats served to the viewer (`api.queries`; Design-Package90-Boat.md §2.5, item 1): her
-    errands' boat, which stands for all, and any other her file tows, in her file's order; [] for
-    a ship with no boat."""
+    errands' boat, which stands for all, any other her file tows, and any lost, in her file's
+    order; [] for a ship with no boat."""
     boats = getattr(getattr(ship, "spec", None), "boats", None) or []
-    errands = errands_boat(ship)
-    return [b for b in boats if b is errands or getattr(b, "towed", False)]
+    errands, lost = errands_boat(ship), lost_boats(ship)
+    return [b for b in boats if b is errands or getattr(b, "towed", False) or b.id in lost]
 
 
 def boat_place(world: Any, boat: Any, in_tow: set[str]) -> str:
@@ -1936,6 +1985,8 @@ def boat_place(world: Any, boat: Any, in_tow: set[str]) -> str:
     towed = bool(getattr(boat, "towed", False))
     if state is None:
         return "in_tow" if towed else "aboard"
+    if boat.id in lost_boats(world.ship):
+        return "lost"
     errands = errands_boat(world.ship)
     named = str(state.boat_id or (errands.id if errands is not None else ""))
     if boat.id == named and state.lost:
@@ -1981,12 +2032,14 @@ def stove_in_tow(world: Any, ship_hull: Any) -> None:
     if dealings is None:
         return
     state = dealings.boat
-    if state.away or state.lost:
+    if state.away:
         return
     extra = getattr(ship_hull.ship, "extra", None)
     stove = set(extra.get("boats_stove") or ()) if isinstance(extra, dict) else set()
     boat = dealings.boat_spec()
     if boat is None or not getattr(boat, "towed", False) or boat.id not in stove:
+        return
+    if boat.id in lost_boats(ship_hull.ship):
         return
     lose_boat(world, ship_hull, "stove", "stove by a shot as she towed astern, and cut adrift")
 
@@ -2095,7 +2148,7 @@ def _sea_swamps(world: Any, boat: Any) -> str:
 
 
 def _boat_gone(ship: Any, dealings: Any, stove: bool = True) -> tuple[Any, str]:
-    """The errands' boat (`errands_boat`: one stands for all) and the words refusing work on her
+    """The errands' boat (`errands_boat`: one of those she has) and the words refusing work on her
     where she is none to work, as a clause: no boat, lost or away, in `send the boat`'s own
     words (`Dealings._send_boat`), or (`stove`) stove on the booms by a shot (`combat.hits`),
     which would fill astern; "" where she is the ship's to work. `dealings`, the ship's."""
@@ -2103,11 +2156,13 @@ def _boat_gone(ship: Any, dealings: Any, stove: bool = True) -> tuple[Any, str]:
     if boat is None or dealings is None:
         return boat, "she carries no boat: the ship's file lists none"
     state = dealings.boat
-    if state.lost:
-        lost = state.lost_words or state.lost
-        return boat, f"{boat.name} is lost: {lost}; a new one is the yard's"
+    mark_lost(ship, state)
+    boat = errands_boat(ship)
+    lost = lost_boats(ship).get(boat.id)
+    if lost:
+        return boat, f"{boat.name} is lost: {lost['words']}; a new one is the yard's"
     if state.away:
-        return boat, f"{boat.name} is away already"
+        return boat, f"{state.boat_name if state.boat_id else boat.name} is away already"
     extra = getattr(ship, "extra", None)
     if stove and isinstance(extra, dict) and boat.id in (extra.get("boats_stove") or ()):
         return boat, f"{boat.name} is stove by a shot; she would fill"
@@ -2348,8 +2403,10 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "", safe: str =
 
     dealings = ship_hull.dealings
     state = dealings.boat
+    mark_lost(ship_hull.ship, state)
     hull = manned_hull(world, ship_hull)
-    name = state.boat_name or "the boat"
+    hers = state_boat(ship_hull)
+    name = hers.name if hers is not None else state.boat_name or "the boat"
     lost = [p.name for p in _in_her(world, hull)] if hull is not None else []
     if hull is not None:
         _looked_from_her(world, hull, ship_hull)
@@ -2365,16 +2422,20 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "", safe: str =
     when = world.clock.ship_time
     dealings.boat = BoatState(
         boat_name=name,
-        boat_id=state.boat_id,
+        boat_id=hers.id if hers is not None else state.boat_id,
         lost=how,
         lost_tick=int(world.clock.tick),
         lost_words=f"{how} on the {when.day}{_th(when.day)}",
     )
+    mark_lost(ship_hull.ship, dealings.boat)
     people_words = f"; {', '.join(lost)} lost with her" if lost else ""
     safe = f" {safe}." if safe else ""
     text = f"{_cap(name)} {words or how}{people_words}{saved}.{safe} A new one is the yard's."
     ship_hull.record(
-        Severity.URGENT, "boat.lost", text, data={"how": how, "lost": lost, "boat": state.boat_id}
+        Severity.URGENT,
+        "boat.lost",
+        text,
+        data={"how": how, "lost": lost, "boat": dealings.boat.boat_id},
     )
     if hull is not None and not safe:
         _lost_with_her(world, hull, how, words, ship_hull)
@@ -2388,8 +2449,16 @@ def cut_adrift(world: Any, ship_hull: Any) -> str:
     if dealings is None or boat_named(ship_hull) is None:
         raise OrderError("She carries no boat: the ship's file lists none.")
     state = dealings.boat
-    if state.lost:
-        raise OrderError(f"{_cap(state.boat_name)} is lost already: {state.lost_words}.")
+    mark_lost(ship_hull.ship, state)
+    boat, lost = state_boat(ship_hull), lost_boats(ship_hull.ship)
+    if boat.id in lost:
+        raise OrderError(f"{_cap(boat.name)} is lost already: {lost[boat.id]['words']}.")
+    if state.lost and not getattr(boat, "towed", False):
+        # the order given again is not for the next of her boats, safe on the booms
+        raise OrderError(
+            f"{_cap(state.boat_name)} is lost already: {state.lost_words}; {boat.name} is on the "
+            "booms, and is not cut adrift from there."
+        )
     hull = manned_hull(world, ship_hull)
     if hull is not None:
         registry = getattr(world, "registry", None)

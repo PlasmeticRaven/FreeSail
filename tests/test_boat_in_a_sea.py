@@ -409,18 +409,18 @@ def test_the_ten_minutes_are_begun_afresh_when_the_sea_gets_up_again():
 
 
 def test_the_boat_lost_is_named_and_not_the_one_asked_for():
-    """The launch swamped, `go to the jolly boat` said that the jolly boat was lost."""
+    """The launch swamped, `go to the jolly boat` said that the jolly boat was lost. Moved, old
+    beside new (carried fault 682): old, "The launch is lost: swamped on the ..., and one boat
+    stands for all of hers here: nobody mans the jolly boat"; new, the launch is lost, and the jolly
+    boat is hers and is manned."""
     w, ship = _falmouth()
     assert w.submit("go to the launch").kind == "person.aboard"
     _sea(w, "very heavy")
     w.run((B.LIVES_MIN + 1) * MIN)
     _sea(w, "moderate")
-    told = w.submit("go to the jolly boat")
-    assert told.kind == "order.rejected"
-    assert (
-        "The launch is lost: swamped on the" in told.text and "nobody mans the jolly" in told.text
-    )
-    assert "The jolly boat is lost" not in told.text
+    told = w.submit("go to the launch")
+    assert told.kind == "order.rejected" and "The launch is lost: swamped on the" in told.text
+    assert w.submit("go to the jolly boat").kind == "person.aboard"
 
 
 @pytest.mark.parametrize("when", ["before the order", "as he pulls for her"])

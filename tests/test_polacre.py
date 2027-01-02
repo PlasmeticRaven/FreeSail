@@ -553,7 +553,7 @@ def test_her_trader_is_watched_six_a_side_seven_with_the_post():
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Package 116 on her files: every evolution of data/evolutions/ (118), its crew line asked of
+    """Package 116 on her files: every evolution of data/evolutions/ (119), its crew line asked of
     her watch on deck alone, through the muster's own request (`crew.hands`), as the Diana's
     table is. The polacre of war's watch of 31 mans every numbered evolution but the
     sweeps got out (forty-eight hands by the file; her own twelve want thirty-six); the trader's six
@@ -564,9 +564,10 @@ def test_every_evolutions_want_against_her_watches_is_listed():
     (measured, 2026-12-18). Old: 116, the trader short for 28 and the polacre of war for none,
     before package 90's `out_sweeps` (forty-eight hands by the file, the ship's own number on a
     ship that carries them: short on both) and `in_sweeps` (no hands: enough on both); no other
-    count moved (measured, 2027-01-01)."""
+    count moved (measured, 2027-01-01). Old: 118, before `secure_from_action` (one hand: enough on
+    both); no other count moved (measured, 2027-01-02)."""
     evos = load_directory()
-    assert len(evos) == 118
+    assert len(evos) == 119
     assert evos["answer_private_signal"].crew == {"hands": 0}
     assert evos["in_sweeps"].crew == {"hands": 0}
     for path, short in ((HER, 29), (WAR, 1)):
