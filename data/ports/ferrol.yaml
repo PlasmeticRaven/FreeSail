@@ -53,6 +53,11 @@ shore:
   name: the mole of the old town of Ferrol
   lat_deg: 43.4800
   lon_deg: -8.2400
+landing:                         # tools/landing_places.py
+  lat_deg: 43.47686
+  lon_deg: -8.23905
+  by: [[43.47488, -8.23706]]
+  words: "the nearest the boat comes to the town's mark, 1.9 cables from it: a pull of 0.5 miles in 2 legs"
 
 pilot:
   station: carino-road

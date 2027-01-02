@@ -69,6 +69,10 @@ shore:
   name: the mole of Tarragona
   lat_deg: 41.1050
   lon_deg: 1.2448
+landing:                         # tools/landing_places.py
+  lat_deg: 41.10490
+  lon_deg: 1.24528
+  words: "the nearest the boat comes to the town's mark, 0.2 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: tarragona-road

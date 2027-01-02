@@ -49,6 +49,10 @@ shore:
   name: the mole of Ponta Delgada
   lat_deg: 37.7410
   lon_deg: -25.6680
+landing:                         # tools/landing_places.py
+  lat_deg: 37.73926
+  lon_deg: -25.66550
+  words: "the nearest the boat comes to the town's mark, 1.6 cables from it: a pull of 0.6 miles in a straight line"
 
 pilot:
   station: ponta-delgada-road

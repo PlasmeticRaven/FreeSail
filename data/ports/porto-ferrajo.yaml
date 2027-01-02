@@ -45,6 +45,10 @@ shore:
   name: the mole of Porto Ferrajo
   lat_deg: 42.8149
   lon_deg: 10.3226
+landing:                         # tools/landing_places.py
+  lat_deg: 42.81474
+  lon_deg: 10.32285
+  words: "the nearest the boat comes to the town's mark, 0.1 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: porto-ferrajo-road

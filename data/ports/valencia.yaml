@@ -67,6 +67,11 @@ shore:
   name: the Grao of Valencia
   lat_deg: 39.4620
   lon_deg: -0.3300
+landing:                         # tools/landing_places.py
+  lat_deg: 39.46063
+  lon_deg: -0.32859
+  by: [[39.45883, -0.32020], [39.45991, -0.32859]]
+  words: "the nearest the boat comes to the town's mark, 1.1 cables from it: a pull of 1.5 miles in 3 legs"
 
 pilot:
   station: grao-road

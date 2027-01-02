@@ -45,6 +45,10 @@ shore:
   name: the beach at the town of Porto Santo
   lat_deg: 33.0620
   lon_deg: -16.3390
+landing:                         # tools/landing_places.py
+  lat_deg: 33.05498
+  lon_deg: -16.33599
+  words: "the nearest the boat comes to the town's mark, 4.5 cables from it: a pull of 0.7 miles in a straight line"
 
 pilot:
   station: porto-santo-road

@@ -1,0 +1,91 @@
+"""Where a boat lands at each port: `landing:` in its file (carried fault 585; truth 7-1204).
+
+`shore:` is the town's mark, and at most ports it stands on dry land: a boat steered for it took the
+ground short of it. A landing is at the water's edge, and a boat comes to it from the anchorage."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from freesail.world.chart import load_chart
+from freesail.world.geo import Position, bearing_and_distance, destination
+from freesail.world.ports import load_port, port_files
+from freesail.world.tide import load_tide
+from tools.landing_places import ASHORE_M, DRAWS_M, FLATS_M, STEP_M, high_water_m, written
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def ports():
+    chart = load_chart("atlantic-east")
+    return chart, {pid: load_port(path, chart) for pid, path in sorted(port_files().items())}
+
+
+def test_truth_7_1204_every_port_has_a_landing_a_boat_can_reach(ports):
+    """From the anchorage by the file's own turnings, each leg straight: water a launch floats in at
+    the datum all along it, by the chart's own reader, and over every charted danger within forty
+    metres of it; and dry ground at the highest tide within a cable of the place, or as far out as
+    its file says the sand dries."""
+    chart, all_of_them = ports
+    tide, foul = load_tide(), []
+    assert len(all_of_them) >= 127
+    for pid, port in all_of_them.items():
+        if port.landing is None:
+            foul.append((pid, "no landing"))
+            continue
+        way = [port.anchorage.position, *port.landing.by, port.landing.position]
+        for a, b in zip(way, way[1:], strict=False):
+            if bearing_and_distance(a, b)[1] > 1.0 and chart.least_depth_along(a, b)[0] < DRAWS_M:
+                foul.append((pid, "the ground", a, b))
+            for f, off, _ in chart.line_passes(a, b, 40.0):
+                head = f.head_above_datum_m()
+                if head is not None and -head < DRAWS_M and off < 40.0:
+                    foul.append((pid, f.id, round(off)))
+        place, level = port.landing.position, high_water_m(tide, port.shore.position)
+        out = FLATS_M if "the sand dries" in port.landing.words else ASHORE_M + 3.0 * STEP_M
+        rings = [20.0 * k for k in range(1, int(out / 20.0) + 1)]
+        dry = any(
+            (d := chart.depth_at(destination(place, 10.0 * k, r))) is not None and d < -level
+            for r in rings
+            for k in range(36)
+        )
+        if not dry:
+            foul.append((pid, "no dry ground", port.landing.words))
+    assert not foul, foul
+
+
+def test_a_landing_of_a_port_is_nearer_her_water_than_the_towns_mark(ports):
+    """Genoa's, Arrecife's, Djidjelli's, Oristano's and Palma's, which the boats' builder named:
+    each afloat, where the town's mark is dry or the land lies between."""
+    chart, all_of_them = ports
+    for pid in ("genoa", "arrecife", "djidjelli", "oristano", "palma"):
+        landing = all_of_them[pid].landing
+        assert chart.depth_at(landing.position) >= DRAWS_M, pid
+        assert landing.words.startswith("the nearest the boat comes to the town's mark"), pid
+
+
+def test_a_ports_file_is_written_once_and_its_landing_read(tmp_path, ports):
+    """Written after `shore:` and in the place of an old one, the rest of the file as it was; a port
+    with none has None; one badly given is refused by its name."""
+    text = (ROOT / "data" / "ports" / "falmouth.yaml").read_text(encoding="utf-8")
+    block = 'landing:\n  lat_deg: 50.1\n  lon_deg: -5.0\n  by: [[50.2, -5.1]]\n  words: "here"\n'
+    once = written(text, block)
+    assert written(once, block) == once and once.count("\nlanding:") == 1
+    kept = [x for x in once.replace(block, "").splitlines() if x]
+    assert kept == [x for x in written(text, "").splitlines() if x]
+    path = tmp_path / "falmouth.yaml"
+    path.write_text(once, encoding="utf-8")
+    landing = load_port(path, ports[0]).landing
+    assert landing.position == Position(50.1, -5.0) and landing.words == "here"
+    assert landing.by == (Position(50.2, -5.1),)
+    doc = yaml.safe_load(once)
+    del doc["landing"]
+    path.write_text(yaml.safe_dump(doc), encoding="utf-8")
+    assert load_port(path, ports[0]).landing is None
+    path.write_text(yaml.safe_dump({**doc, "landing": {"lat_deg": 50.1}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="'landing' is a place"):
+        load_port(path, ports[0])

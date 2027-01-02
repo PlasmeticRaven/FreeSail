@@ -48,6 +48,10 @@ shore:
   name: the mole of Algeciras
   lat_deg: 36.1300
   lon_deg: -5.4460
+landing:                         # tools/landing_places.py
+  lat_deg: 36.13097
+  lon_deg: -5.44101
+  words: "the nearest the boat comes to the town's mark, 2.5 cables from it: a pull of 1.5 miles in a straight line"
 
 pilot:
   station: getares-bay

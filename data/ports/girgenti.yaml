@@ -56,6 +56,10 @@ shore:
   name: the mole steps
   lat_deg: 37.2880
   lon_deg: 13.5250
+landing:                         # tools/landing_places.py
+  lat_deg: 37.28438
+  lon_deg: 13.52292
+  words: "the nearest the boat comes to the town's mark, 2.4 cables from it: a pull of 0.7 miles in a straight line"
 
 pilot:
   station: girgenti-road

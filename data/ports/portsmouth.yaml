@@ -58,6 +58,11 @@ shore:
   name: the Sally Port at Portsmouth
   lat_deg: 50.7905
   lon_deg: -1.1040
+landing:                         # tools/landing_places.py
+  lat_deg: 50.79908
+  lon_deg: -1.10818
+  by: [[50.78612, -1.10818], [50.79242, -1.11017]]
+  words: "the nearest the boat comes to the town's mark, 5.4 cables from it: a pull of 2.5 miles in 3 legs"
 
 pilot:
   station: st-helens-road

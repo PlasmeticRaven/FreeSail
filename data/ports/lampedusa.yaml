@@ -47,6 +47,10 @@ shore:
   name: the landing under Orlando's tower
   lat_deg: 35.5010
   lon_deg: 12.6060
+landing:                         # tools/landing_places.py
+  lat_deg: 35.49760
+  lon_deg: 12.60294
+  words: "the nearest the boat comes to the town's mark, 2.5 cables from it: a pull of 0.2 miles in a straight line"
 
 pilot:
   station: lampedusa-road
