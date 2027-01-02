@@ -71,6 +71,9 @@
     return points[points.length - 1][1];
   }
 
+  /** Whether her lower deck is a gun deck: a two-decker's, which has ports. */
+  function gunDeckBelow(hull) { return !!((hull.profile.ports_m || {}).lower || []).length; }
+
   /** The stretches of the deck `low` that lie under the deck `high` and are open: [aft, fore] each,
    *  from wall to wall, and to the high deck's own ends; those shut in at both ends by her walls or by
    *  her bow or stern are her rooms, and are left dark until they are drawn. */
@@ -106,8 +109,9 @@
         if (!(Math.max(L[0][0], H[0][0]) < Math.min(L[L.length - 1][0], H[H.length - 1][0]))) return;
         var mid = (Math.max(L[0][0], H[0][0]) + Math.min(L[L.length - 1][0], H[H.length - 1][0])) / 2;
         if (!(at(H, mid) > at(L, mid) + 1) || words.some(function (w) { return w !== low && w !== high && decks[w][0][0] < mid && decks[w][decks[w].length - 1][0] > mid && at(decks[w], mid) > at(L, mid) + 0.5 && at(decks[w], mid) < at(H, mid) - 0.5; })) return;
-        openUnder(L, H, walls, ends).forEach(function (run) {
-          if (low === "lower") return; // her lower deck is not seen from without
+        // a lower deck is seen from without where it has gun ports, by them and from end to end of it
+        var runs = low !== "lower" ? openUnder(L, H, walls, ends) : gunDeckBelow(hull) && high === "upper" ? [[Math.max(L[0][0], H[0][0]), Math.min(L[L.length - 1][0], H[H.length - 1][0]), false, false]] : [];
+        runs.forEach(function (run) {
           var first = faces.length;
           // the open end carried past a mast that comes up through it there; one that stands before its
           // end is clear of it (the razee's mizen, before her roundhouse: ZAZ2371's note)
@@ -180,6 +184,7 @@
    *  deck is over that one there, or a deck drawn within (`openUnder`); else it stays dark. */
   function trueBehind(hull, word, x, rooms) {
     if (rooms && word === "upper" && x < rooms.shape.fore) return true;
+    if (word === "lower") return gunDeckBelow(hull);
     var decks = hull.profile.decks_m;
     if (hull.galley_m && word === "upper" && decks.forecastle && x > decks.forecastle[0][0]) return true; // her galley (`client/below.js`)
     var L = decks[word], rail = hull.profile.rail_m, over = [];
@@ -189,7 +194,7 @@
       if (w !== word && H[0][0] <= x && H[H.length - 1][0] >= x && at(H, x) > at(L, x) + 1) over.push(H);
     });
     return over.every(function (H) {
-      return word !== "lower" && openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
+      return openUnder(L, H, (hull.bulkheads_m || {})[word] || [], [rail[0][0], rail[rail.length - 1][0]]).some(function (r) { return r[0] < x && x < r[1]; });
     });
   }
 

@@ -11,8 +11,8 @@ the 74 *Bellerophon* of `seventy-four.yaml`.
 - **Her braced sails lie over her lee rigging**, as the frigate's do: none of her shrouds goes
   through a square sail of hers, from square to the sharpest her file allows.
 - **Her decks are open** under what is raised over them, her poop among them, each as far as her own
-  walls; nothing hangs over her waist, which no deck covers; and the open ports of both her gun
-  decks' upper tiers are holes with a deck behind them.
+  walls; nothing hangs over her waist, which no deck covers; and her open ports, her lower gun
+  deck's among them, are holes with a deck behind them.
 - **Her galley** has a wall before it with a doorway, the boatswain's cabin and the carpenter's, and
   the sick berth's cots between her guns; not the riding bitts nor the manger, which are a deck
   below; all of it within her side, and lit through the door and by her ports.
@@ -168,8 +168,9 @@ def test_no_shroud_of_hers_goes_through_a_braced_sail(rig_page, tack, aback):  #
 
 OPENED = """
   const I = require(d.inside), sk = P.buildSkeleton(d.graph, d.snap), o = I.opened(d.graph, sk);
-  const over = o.inside.faces.filter(f => f.cls === 'deckhead').map(f => f.pts.map(p => p[0]));
-  const at = f => [Math.min(...f), Math.max(...f)];
+  const over = o.inside.faces.filter(f => f.cls === 'deckhead');
+  const at = f => { const x = f.pts.map(p => p[0]);
+    return [Math.min(...x), Math.max(...x), f.pts[0][2]]; };
   const walls = o.inside.faces.filter(f => f.cls === 'wall').map(f => [f.pts[0][0], f.n[0]]);
   return {over: over.map(at), walls, lit: o.lit, stirs: o.stirs,
     holes: o.holes.filter(h => h.port).map(h => [h.deck, (h.quad[0][0] + h.quad[1][0]) / 2])};
@@ -189,14 +190,18 @@ def test_her_decks_are_open_under_what_is_raised_and_her_waist_to_the_sky(tmp_pa
     # under the quarterdeck to her main mast, which comes up by its end; the poop; the forecastle
     quarter, castle = decks["quarterdeck"][-1][0], decks["forecastle"][0][0]
     poop = decks["roundhouse"][-1][0]
-    for aft, fore in got["over"]:
+    low = [[a, f] for a, f, z in got["over"] if z < 4.0]
+    for aft, fore in [[a, f] for a, f, z in got["over"] if z > 4.0]:
         under_quarterdeck = aft >= wardroom - 0.01 and fore < quarter + 1.0
         under_forecastle = aft > castle - 1.0 and fore <= galley + 0.01
         assert under_quarterdeck or under_forecastle, (aft, fore)
-    assert any(abs(fore - poop) < 0.1 for _, fore in got["over"])
+    assert any(abs(fore - poop) < 0.1 for _, fore, _z in got["over"])
     holes = {deck: [x for d, x in got["holes"] if d == deck] for deck, _ in got["holes"]}
     assert min(holes["upper"]) > wardroom and min(holes["quarterdeck"]) > coach
-    assert "lower" not in holes, "her lower deck is dark until it can be stood on"
+    # and her lower gun deck from end to end of it, seen by its own ports, fourteen to a side
+    assert len(holes["lower"]) == 2 * len(dict(hull.profile.ports_m)["lower"]) == 28
+    assert min(a for a, _ in low) == decks["lower"][0][0]
+    assert max(f for _, f in low) == decks["lower"][-1][0]
 
 
 def test_her_galley_is_given_without_what_stands_a_deck_below():
