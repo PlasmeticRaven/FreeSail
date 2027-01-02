@@ -22492,3 +22492,10 @@ Its verdict is `reader/VERDICT-officer-f68eb9ff.md` on `claude/reader-xebec-f1a6
 - **679's MUST, cd3b74682: as I ruled, and the binding of a later `engage` by the hold is the same rule as after `cease firing`: right. Name it when its run is in; the play reader on the must alone. 680 joined to it, and 682 (5e9b5a4c7): each to the play reader when named. The reader's line on `secure the guns` in a fight (the guns fire on till secured, the marines at will): an edge, left, written under 680, not numbered.**
 - **THE VIEW's READER, FOR THE OWNER TO KNOW, holding nothing: a painter's FIRST picture may now be waited for thirty seconds; it takes under four on the reader's machine. The owner's aim is ten seconds at most with exceptions allowed for a slow machine (V-g90, as you relayed it); I tell the owner the allowance's figure.**
 - Next free fault: 684. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
+
+#### Nudge 1100 (2 January 2027, 06:17 UTC): THE OFFICER's READER ON PACKAGE 152's FIRST TWO: THE JOIN PASSES; 667 HAS ONE MUST; FAULT 684. STAGE 29: FIVE OF SIX GREEN
+
+- **The officer's reader: package 152's join 01695b7a1 PASSES for its hunk; 667's 94889d012 is NOT YET by one must in the replay by the acts (`unseat:` of a visiting model's captain: the order's line before his standing down where the play had it after; a one-line mend tried by the reader). Sent to its builder: one successor, then 414 and 672 carried above it.** So package 152's four do not ride the next stage until that successor is named and read.
+- **FAULT 684 NUMBERED, the trunk's, found by that reader: with the captain away from his ship the director's seat orders are refused in untrue words. Package 152's, after.**
+- **STAGE 29 (the sweeps): FIVE OF SIX GREEN: shard 1, `2948 passed, 3 xfailed in 6838.60s`, read by me from its junit file and its log. Shard 3 is out.**
+- Next free fault: 685. Next free truth: 7-1205 (7-1204 is the chart session's, for the landing places; not on the trunk).
