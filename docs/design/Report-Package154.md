@@ -587,3 +587,18 @@ No range at all, and no quarter, in `the enemy` and `the range`; not the ear's g
 ## 4. Runs
 
 Python 3.11, the slow ones in, on this join's code: the files of the successor's run, with the observer, the company moved, truth 7-320, the captains, the crews, between hulls, the hail from afar, the boat of a ship that is gone, `disengage` and the far fight's last list: **3156 passed, none failed.** Of these 1,015 passed on a scratch join whose code is this one's to the letter, and were not run twice. No pinned day is moved. Player B's scene in the fog, played with its save, as on the successor. Not run: the whole suite, Windows, and any test in a browser.
+
+---
+
+# Carried fault 681: a ship within hail whom the fog or the land hides
+
+Above the bundle's successor. A ship within four cables was said to be within hail whatever hid her, with her course and her colours: a brig in a fog of a cable's sight, three cables and a half off.
+
+- **Her captain hails whom he sees or hears** (the lead's ruling, 2 January 2027): by the one rule from his own masthead, or in a fog by our bell, drum or gun, the sum the lookout's ears go by already (`ships._sound_of`). Neither seeing nor hearing, the two pass unspoken.
+- **Where he has us and we have not him,** he is a voice: "A voice hails us out of the fog, on the starboard bow: 'What ship is that?'", or "from behind the land". The record keeps whose it was; the line as it is sent has no id of hers, and no key. It may be answered as any hail may. It is the log's `hail.heard`, and a stand-by for a hail hears it.
+- **As she comes in sight within hail** the line is said as it always was, once, without her hail again.
+- **A letter is not lost:** where neither has the other, the ship that carries it keeps by us, and hails when she can (`Vessel._arrived`). By voice: "... she has a letter for the ship."
+- **We hail whom we see or hear, too:** by a name nobody here has learnt, a ship unseen and unheard within four cables is not found.
+- **On a clear day nothing is changed.** A ship whose captain sails her whole, near us, goes by his own lookout as before.
+
+`tests/test_hail_unseen.py`; a save with a ship unseen within hail goes on the same by each of the three roads.

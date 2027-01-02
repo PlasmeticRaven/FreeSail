@@ -924,6 +924,7 @@ class Vessel:
     detail: str = "far"
     letter: Any = None  # a Message she carries for the ship (`carry a letter`)
     hailed: bool = False  # within hail once: the line said
+    voice_heard: bool = False  # she has hailed us unseen, a voice and no more (carried fault 681)
     spoken: bool = False  # within hail at any time: a stranger no more (the book's)
     # a boat under oars and sail (a port's `pilot.vessel`): her own height, the distance
     # she is seen within, and her pace, in place of a ship file's
@@ -1400,6 +1401,8 @@ class Vessel:
     def _arrived(self, world: Any, leg: tuple[Any, ...]) -> None:
         kind = leg[0]
         self.tack = 0.0
+        if kind == "to_ship" and self.letter is not None:
+            return  # neither has seen the other: she keeps by the ship, and hails when she can
         if self.cycle and kind == "to":
             self.plan.append(self.plan.pop(0))
             return
@@ -1619,6 +1622,7 @@ class Vessel:
             "done": self.done,
             "alongside": self.alongside,
             "hailed": self.hailed,
+            **({"voice_heard": True} if self.voice_heard else {}),
             "spoken": self.spoken,  # the book's: a sail spoken is a stranger no more
         }
         if self.brain is not None:
@@ -2765,14 +2769,20 @@ class Vessels:
             _, distance = bearing_and_distance(hull.position, v.position)
             if distance / units.NAUTICAL_MILE > HAIL_NM:
                 continue
+            seen, known = self._within_hail(hull, getattr(hull, "vessel", None), v)
+            if not known:
+                continue  # she keeps it, and hails when she has the ship in sight or hears her
             words = v.what or v.name
-            hull.record(
-                Severity.NOTABLE,
-                "sail.within_hail",
-                f"{_head(words)} is within hail, {v.course_words()}; she has a letter for "
-                "the ship.",
-                data={"id": v.id, "letter": True},
-            )
+            if seen:
+                kind, text = (
+                    "sail.within_hail",
+                    f"{_head(words)} is within hail, {v.course_words()}",
+                )
+                text += "; she has a letter for the ship."
+            else:
+                kind, text = "hail.heard", f"{self._voice(hull, v)}: she has a letter for the ship."
+            data = {"id": v.id, "letter": True} | ({} if seen else {"unseen": True})
+            hull.record(Severity.NOTABLE, kind, text, data=data)
             v.letter, v.alongside = None, True
             for severity, kind, text, data in hull.people.message_aboard(letter):
                 hull.record(severity, kind, text, data=data)
@@ -2808,6 +2818,13 @@ class Vessels:
                 # in dealings with the player (package 43): a chase, a hail; the cap's order
                 v.dealing_tick = world.clock.tick
             if nm <= HAIL_NM and not v.hailed:
+                seen, known = self._within_hail(world, own, v)
+                if not seen:
+                    if known and not v.voice_heard:
+                        lines.extend(self._hails_unseen(world, v))
+                    continue
+                if not known and (brain is not None or v.letter is not None):
+                    continue  # her captain hails whom he sees or hears (carried fault 681)
                 v.hailed = True
                 v.spoken = True
                 words = v.what or v.name
@@ -2818,8 +2835,10 @@ class Vessels:
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
                     from freesail.world.hail import of_one_company
 
-                    if said and of_one_company(world, v):
-                        said = ""  # she knows us: of our own squadron or convoy (nudge 565)
+                    if said and (v.voice_heard or of_one_company(world, v)):
+                        # said already, unseen; or she knows us: of our own squadron or convoy
+                        # (nudge 565)
+                        said = ""
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
                         # package 71: the hail heard on deck, for the stations and for the
@@ -2852,7 +2871,61 @@ class Vessels:
                         )
                     )
             elif nm > HAIL_NM * 2.0:
-                v.hailed = False
+                v.hailed = v.voice_heard = False
+        return lines
+
+    def _within_hail(self, deck: Any, body: Any, v: Vessel) -> tuple[bool, bool]:
+        """(whether a deck has a ship within hail in sight, whether that ship has the deck's own
+        `body` in sight or hears her), by the one rule of sight and by what is heard in a fog, the
+        sum the lookout's ears go by (`_sound_of`)."""
+        look = getattr(deck, "lookout", None)
+        if look is None or body is None or deck.position is None:
+            return True, True
+        seen = self.look_for(deck, deck.position, float(look.height_of_eye_m), v) not in UNSEEN
+        root = self.world if self.world is not None else deck
+        known = self.look_for(root, v.position, float(v.eye_m), body, v) not in UNSEEN
+        if not known and _sight_of(air_at(root, v))[0] < 1.0:
+            nm = bearing_and_distance(v.position, body.position)[1] / units.NAUTICAL_MILE
+            known = bool(_sound_of(body, nm))
+        return seen, known
+
+    def _voice(self, deck: Any, v: Vessel) -> str:
+        """How a hail is heard from a ship this deck has not in sight: whence, and the quarter, for
+        an ear has that much, and nothing of what she is (carried fault 681)."""
+        from freesail.world.lookout import relative_words
+
+        eye_m = float(deck.lookout.height_of_eye_m)
+        land = self.look_for(deck, deck.position, eye_m, v) == SHUT_IN
+        whence = "from behind the land" if land else "out of the fog"
+        bearing = math.radians(bearing_and_distance(deck.position, v.position)[0])
+        return f"A voice hails us {whence}, {relative_words(bearing - float(deck.ship.heading))}"
+
+    def _hails_unseen(self, world: Any, v: Vessel) -> list[tuple[Any, ...]]:
+        """A ship within hail who has us in sight or hears us, and we not her: her hail and her
+        letter, by voice alone; nothing where she says nothing."""
+        from freesail.core.events import Severity
+        from freesail.world.hail import of_one_company, player_hailed
+
+        brain, lines = v.brain, []
+        said = brain.doctrine.threshold("hail", "") if brain is not None and brain.doctrine else ""
+        said = "" if said and of_one_company(world, v) else said
+        if not said and v.letter is None:
+            return []
+        v.voice_heard = v.spoken = True
+        voice = self._voice(world, v)
+        if said:
+            brain.speak(_player_id(world))
+            player_hailed(world, v, said, voice)
+        if v.letter is None:
+            data = {"id": v.id, "words": said, "unseen": True}
+            lines.append((Severity.NOTABLE, "hail.heard", f"{voice}: {said!r}.", data))
+        else:
+            text = f"{voice}: she has a letter for the ship."
+            data = {"id": v.id, "letter": True, "unseen": True}
+            lines.append((Severity.NOTABLE, "hail.heard", text, data))
+            letter, v.letter, v.alongside = v.letter, None, True
+            lines.extend(world.people.message_aboard(letter))
+            v.alongside = False
         return lines
 
     def in_sight(

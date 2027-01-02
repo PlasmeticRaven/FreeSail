@@ -336,6 +336,8 @@ def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
     hoist = data.get("hoist")
     if kind == "signal.seen" and isinstance(hoist, dict) and not data.get("read"):
         return {**data, "hoist": {k: v for k, v in hoist.items() if k not in UNREAD}}
+    if data.get("unseen"):  # a voice and no more: not whose, by any key (carried fault 681)
+        return {k: v for k, v in data.items() if k != "id"}
     if not kind.startswith("lookout.") or "seen_as" not in data:
         return data
     sent = {k: v for k, v in data.items() if k != "distance_m"}
