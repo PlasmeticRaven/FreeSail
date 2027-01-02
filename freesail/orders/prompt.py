@@ -100,6 +100,9 @@ def _with_words(ship: Any, phrase: str, said: str, raw: str) -> Result:
         mark = where_is(world, words)
         if mark is not None:
             return KIND, f"{mark}.", {"reading": [], "mark": words}
+        behind = _behind_the_land(world, words)
+        if behind:
+            return KIND, f"{behind[:1].upper()}{behind[1:]}.", {"reading": [], "mark": words}
     if value is None:
         if head == "where is" and getattr(world, "chart", None) is not None:
             raise OrderError(
@@ -184,7 +187,17 @@ def _bearing_of(ship: Any, phrase: str, mark: str, raw: str) -> Result:
             name = found
     value = view.value(row.id, name)
     words = R.reading_words(row, value, world)
+    if value is None:
+        behind = _behind_the_land(world, name)
+        words = f"{words}; {behind}" if behind else words
     return KIND, _sentence(f"the bearing of {name}", words), {"reading": [row.id], "mark": name}
+
+
+def _behind_the_land(world: Any, words: str) -> str:
+    """What the lookout answers of a sail the words name that is shut in behind the land, else ''
+    (`Lookout.shut_in_words`)."""
+    lookout = getattr(world, "lookout", None)
+    return lookout.shut_in_words(world, words) if lookout is not None and words else ""
 
 
 def _said_after(raw: str, words: str) -> str:

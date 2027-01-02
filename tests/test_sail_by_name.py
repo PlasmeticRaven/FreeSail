@@ -1387,3 +1387,48 @@ def test_an_order_only_read_asks_nothing_and_answers_nothing(order):
         assert sails.named(asked.ship, order.format("the farther frigate")) == ["sail-1"]
     assert asked.lookout.__dict__["_asked"] == kept
     assert _given(asked, order, "the nearer frigate")[1] == "sail-2"
+
+
+def test_the_guns_are_not_laid_on_a_neutral_for_the_enemy_shut_in_behind_the_land():
+    """Carried fault 565 joined with package 154's land: of a Frenchman and a Dane, both brigs, it
+    is asked which; with the Frenchman behind the Lizard the Dane alone answered, and was taken."""
+    from datetime import datetime
+
+    from freesail.orders.errors import OrderError
+    from freesail.orders.gunnery import _mark
+    from freesail.world.geo import Position
+    from freesail.world.ships import vessel_from_spec
+    from tests.test_known_truths import _sea_at
+
+    w = _sea_at(
+        49.97, -5.24, "data/ships/frigate-36.yaml", datetime(1805, 6, 12, 10, 0), climatology=True
+    )
+    places = {"Marie": ("france", 49.955, -5.22), "Dane": ("denmark", 49.95, -5.25)}
+    ships = {}
+    for name, (nation, lat, lon) in places.items():
+        w.vessels.serial += 1
+        spec = {
+            "description": "merchant brig",
+            "name": name,
+            "nation": nation,
+            "position": Position(lat, lon),
+            "goal": "bound for Falmouth",
+        }
+        ships[name] = w.vessels.add(vessel_from_spec(w, spec, w.vessels.serial))
+
+    def look():
+        w.clock.tick += 60
+        w.lookout.look(w)
+
+    look()
+    with pytest.raises(OrderError, match="Two sail answer to"):
+        _mark(w.ship, "the brig")
+    ships["Marie"].position = Position(49.97, -5.17)
+    look()
+    assert w.lookout.shut_in(ships["Marie"].id)
+    with pytest.raises(OrderError, match="is shut in behind the land, last seen bearing"):
+        _mark(w.ship, "the brig")
+    asked, sail = w.lookout.meant("the brig", w)  # the boarders ask by the same
+    assert asked.endswith("SE.") and sail is None
+    # the Dane by her own colours is the one meant
+    assert _mark(w.ship, "the Danish merchant brig")[0] == str(ships["Dane"].id)

@@ -559,7 +559,6 @@ FROM_HIS_COT = "from_his_cot"
 
 
 class World:
-    _fog_said: tuple[Any, ...] | None = None  # a checkpoint's from before package 126
     # The log's `wind.shift` line (package 37c, the owner's ruling of 2026-10-03, closing
     # the M5 spec's open item 11): the ten-minute mean wind, as the readings and the
     # `a wind shift` event read it, two points from where the log last put it, and held
@@ -768,6 +767,14 @@ class World:
         return self.__dict__["_own"]
 
     @property
+    def game_scenario(self) -> Any:
+        """The scenario the game was begun with: its pinned sky, its stated current, its first
+        day. The World keeps it and asks it of no hull (carried fault 573): `scenario` is that of
+        the hull followed, made for her when she was, and the first hull may be gone. A save from
+        before it was kept has it on her."""
+        return self.__dict__.get("_game_scenario") or self.first_hull.scenario
+
+    @property
     def sea_vessels(self) -> Any:
         """The `Vessels` of the sea, whichever hull is current or followed (another hull's
         `vessels` is her view of them): kept on the game's first hull (package 60: whichever
@@ -966,6 +973,7 @@ class World:
         self.played_under = [build_stamp()]
         self.seed = int(seed)
         self.scenario = scenario or Scenario()
+        self._game_scenario = self.scenario  # the game's, whatever becomes of her (`game_scenario`)
         if self.scenario.observed:
             # the observer's world (package 82, item 1): no hull followed until `follow`
             # names one; the World's names read the observer's hull meanwhile
@@ -1390,6 +1398,11 @@ class World:
         from freesail.world.hulls import lift_old_state
 
         self.__dict__.update(lift_old_state(self, state))
+        if "_fog_said" in self.__dict__:
+            # kept on the World before each hull's log had its own weather: the followed hull's
+            own = self.__dict__["_own"]
+            followed = (self.__dict__.get("hulls") or {}).get(self.__dict__.get("followed"), own)
+            followed.__dict__["_fog_said"] = self.__dict__.pop("_fog_said")
         if "hulls" not in self.__dict__:
             own = self.__dict__["_own"]
             self.hulls = {own.id: own}
@@ -1556,6 +1569,11 @@ class World:
         if dyn is not None:
             return float(dyn.y)
         return float(getattr(self.ship, "y", 0.0))
+
+    @property
+    def sun_x(self) -> float:
+        """Metres east of where the game began, by which the sun is worked."""
+        return self.own.sun_x
 
     @property
     def ship_x_km(self) -> float:
@@ -1780,11 +1798,11 @@ class World:
     def daylight(self) -> str:
         """'day', 'twilight' or 'night' now, from the sun at the ship's latitude and her
         easting (`freesail.core.sun`). The registry's `daylight` row reads this."""
-        return self._sun_now().phase(self.clock.ship_time, self.ship_x)
+        return self._sun_now().phase(self.clock.ship_time, self.sun_x)
 
     def sun_times(self) -> Any:
         """Today's dawn, sunrise, sunset and dusk by the clock (`sun.SunTimes`)."""
-        return self._sun_now().times(self.clock.ship_time, self.ship_x)
+        return self._sun_now().times(self.clock.ship_time, self.sun_x)
 
     # -- the geographic frame and the chart (spec M5 §9 to §12) -----------------------
 
@@ -1798,23 +1816,35 @@ class World:
         x, y = self.ship_x, self.ship_y
         lx, ly = self._geo_last
         dx, dy = x - lx, y - ly
-        current = self.scenario.current
-        if current:
-            # the world's set (package 33a): the scenario's stated current moves her over
-            # the ground and nothing of her motion through the water; the tide's stream
-            # (package 34) is the physics' business, a water velocity, and sets a point
-            # ship here as the stated current does
-            kn = float(current.get("knots", 0.0))
-            toward = math.radians(float(current.get("toward_deg", 0.0)))
-            step = units.knots_to_ms(kn) * TICK_S
-            dx += step * math.sin(toward)
-            dy += step * math.cos(toward)
+        # the world's set (package 33a): the game's stated current moves her over the ground
+        # and nothing of her motion through the water; the tide's stream (package 34) is the
+        # physics' business, a water velocity, and sets a point ship here as the stated
+        # current does. It carries off no ship that her anchor or the ground holds
+        held = self.at_anchor or self._aground
+        east, north = (0.0, 0.0) if held else self.stated_current()
+        dx += east * TICK_S
+        dy += north * TICK_S
+        if (east or north) and self.own is self.first_hull:
+            # the weather stands over the earth and is not carried along with the water
+            e, n = self.__dict__.get("_set_run_m", (0.0, 0.0))
+            self._set_run_m = (e + east * TICK_S, n + north * TICK_S)
         if self.tide_state is not None and getattr(self.ship, "dyn", None) is None:
             dx += self.tide_state.stream_east_ms * TICK_S
             dy += self.tide_state.stream_north_ms * TICK_S
         if dx != 0.0 or dy != 0.0:
             self._position = self._position.advanced(dx, dy)
             self._geo_last = (x, y)
+
+    def stated_current(self) -> tuple[float, float]:
+        """The current the scenario states, east and north in metres a second: the game's, and
+        one for every hull and every far ship (carried fault 573: read from each hull's own
+        scenario it set the first hull alone, and left her launch three miles in an hour)."""
+        current = self.game_scenario.current
+        if not current:
+            return 0.0, 0.0
+        ms = units.knots_to_ms(float(current.get("knots", 0.0)))
+        toward = math.radians(float(current.get("toward_deg", 0.0)))
+        return ms * math.sin(toward), ms * math.cos(toward)
 
     def place_of_plane(self, x_m: float, y_m: float) -> Position | None:
         """Where a point of the ship's plane (metres east and north of the start) lies on
@@ -1847,9 +1877,9 @@ class World:
     def weather_plane(self, pos: Position) -> tuple[float, float] | None:
         """Where a place on the sphere lies on the plane the weather is kept on, in metres east
         and north of where the game began (carried fault 574): the one answer, asked for every
-        hull and every far ship. The plane is the frame of the game's first hull, whoever is
-        followed; another hull counts her own easting from where she was made, and read by that
-        she had the weather of the start. None on the endless plane."""
+        hull and every far ship. The plane is the frame of the game's first hull (`_plane_pair`),
+        whoever is followed; another hull counts her own easting from where she was made, and
+        read by that she had the weather of the start. None on the endless plane."""
         pair = self._plane_pair()
         if pair is None:
             return None
@@ -1859,16 +1889,32 @@ class World:
 
     def _plane_pair(self) -> tuple[Position, tuple[float, float]] | None:
         """What the weather's plane is laid by: a place on the sphere, and the point of the plane
-        it stands for. The first hull's own; in an observed world, whose first hull is the eye
-        alone, the place where the game began, so that no look moves any ship's weather. None on
-        the endless plane, and while the World is being made."""
+        it stands for. The first hull's while she swims, with the stated current's run in it,
+        which is no part of her own easting; the last she had once she is gone
+        (`first_hull_gone`); in an observed world, whose first hull is the eye alone, the place
+        where the game began, so that no look moves any ship's weather. None on the endless
+        plane, and while the World is being made."""
+        kept = self.__dict__.get("_plane_kept")
+        if kept is not None:
+            return kept
         first = self.first_hull
         here = getattr(first, "_position", None)
         if here is None:
             return None
-        if first.scenario.observed:
-            return first.origin, (float(first.scenario.ship_x), float(first.scenario.ship_y))
-        return here, first._geo_last
+        game = self.game_scenario
+        if game.observed:
+            return first.origin, (float(game.ship_x), float(game.ship_y))
+        lx, ly = first._geo_last
+        east, north = self.__dict__.get("_set_run_m", (0.0, 0.0))
+        return here, (lx + east, ly + north)
+
+    def first_hull_gone(self) -> None:
+        """Called once, at the moment the game's first hull goes from the sea for good: the plane
+        the weather is kept on stands from here where she last laid it, so that no ship's weather
+        jumps as she goes nor slides after (carried fault 573). Nothing where there is no plane."""
+        pair = self._plane_pair()
+        if pair is not None:
+            self._plane_kept = pair
 
     def _place_of_weather(self, x_km: float, y_km: float) -> Position | None:
         """The place on the sphere of a point of the weather's plane: `weather_plane` the other
@@ -2142,7 +2188,7 @@ class World:
         by_account = self._place_by_account()
         return (
             served_moment(when),
-            *self._sun_now().served_to_her(when, self.ship_x, by_account, hidden=hidden),
+            *self._sun_now().served_to_her(when, self.sun_x, by_account, hidden=hidden),
         )
 
     def sun_served(self) -> dict[str, Any]:
@@ -2200,7 +2246,7 @@ class World:
         now = self.systems.conditions_at(hull.ship_x_km, hull.ship_y_km, self.clock.ship_time)
         pinned = {
             k: str(v)
-            for k, v in (self.first_hull.scenario.sky or {}).items()
+            for k, v in (self.game_scenario.sky or {}).items()
             if k in ("sky", "weather", "visibility") and v is not None
         }
         return replace(now, **pinned) if pinned else now
@@ -2233,7 +2279,7 @@ class World:
         player's own ship's; in an observed world, which has none, that of the ship nearest the
         point they are drawn about now, so that it goes along with her and no ship put into the
         world far away moves it; with no ship on the sea it stays."""
-        if not self.first_hull.scenario.observed:
+        if not self.game_scenario.observed:
             his = self.players
             pos = his.position
             if pos is not None:
@@ -2297,10 +2343,44 @@ class World:
         """The minute's weather lines: the sky and the weather when they change, the
         hour's line with the glass, and at the watch's change the glass's fall or rise
         since the watch before (spec M5 §5). No line names a front or a centre."""
-        from freesail.world.weather import FOG_LINES, VISIBILITY_NM, WEATHER_LINES
-
         self._observe_weather()
         t = self.clock.ship_time
+        now = self.conditions
+        self._say_the_weathers_change()
+        if t.minute != 0:
+            return
+        hour = units.WATCHES
+        watch_change = any(t.hour == start for start, _, _ in hour)
+        signs = f", {now.signs}" if now.signs else ""
+        text = f"{now.sky.capitalize()}{signs}, {now.weather}"
+        data: dict[str, Any] = {
+            "sky": now.sky,
+            "signs": now.signs,
+            "weather": now.weather,
+            "visibility": now.visibility,
+        }
+        if self.glass is not None and self.glass.reading_in is not None:
+            reading = self.glass.reading_in
+            data["glass_in"] = reading
+            data["change_in"] = self.glass.change_over(1.0)
+            text += f"; the glass {reading:.2f}"
+            if watch_change:
+                change = self.glass.mark_watch()
+                data["since_watch_in"] = change
+                if change is not None:
+                    since = units.watch_of(t - timedelta(minutes=1))[1].lower()
+                    text += f", {_hundredths(change)} since the {since}"
+        if self.sea is not None:
+            # the sea by the hour (spec M5 §4), for the roll-up
+            data["sea"] = self.sea.words
+            data["motion"] = self.motion.words
+            text += f"; {self.sea.words}, {self.motion.words}"
+        self.record(Severity.ROUTINE, "weather.hour", text + ".", data=data)
+
+    def _say_the_weathers_change(self) -> None:
+        """The sky and the weather at her, each said as it changes, and the fog's steps."""
+        from freesail.world.weather import FOG_LINES, VISIBILITY_NM, WEATHER_LINES
+
         now, was = self.conditions, self._last_conditions
         if was is not None and now.sky != was.sky:
             signs = f", {now.signs}" if now.signs else ""
@@ -2332,35 +2412,6 @@ class World:
         elif was is not None and now.weather == "fog" and now.visibility in VISIBILITY_NM:
             self._say_the_fog(now, was)
         self._last_conditions = now
-        if t.minute != 0:
-            return
-        hour = units.WATCHES
-        watch_change = any(t.hour == start for start, _, _ in hour)
-        signs = f", {now.signs}" if now.signs else ""
-        text = f"{now.sky.capitalize()}{signs}, {now.weather}"
-        data: dict[str, Any] = {
-            "sky": now.sky,
-            "signs": now.signs,
-            "weather": now.weather,
-            "visibility": now.visibility,
-        }
-        if self.glass is not None and self.glass.reading_in is not None:
-            reading = self.glass.reading_in
-            data["glass_in"] = reading
-            data["change_in"] = self.glass.change_over(1.0)
-            text += f"; the glass {reading:.2f}"
-            if watch_change:
-                change = self.glass.mark_watch()
-                data["since_watch_in"] = change
-                if change is not None:
-                    since = units.watch_of(t - timedelta(minutes=1))[1].lower()
-                    text += f", {_hundredths(change)} since the {since}"
-        if self.sea is not None:
-            # the sea by the hour (spec M5 §4), for the roll-up
-            data["sea"] = self.sea.words
-            data["motion"] = self.motion.words
-            text += f"; {self.sea.words}, {self.motion.words}"
-        self.record(Severity.ROUTINE, "weather.hour", text + ".", data=data)
 
     # -- the sea and the motion (spec M5 §4) --------------------------------------
 
@@ -2916,10 +2967,13 @@ class World:
 
     def _tick_weather_minute(self) -> None:
         """The minute's sky and glass, where the world keeps systems; another hull's are those
-        of her own place (`weather_of`). No line of the weather's is in her log, nor comes into it
-        late: a change is an old one when she is followed again."""
+        of her own place (`weather_of`), and a change of it is in her log at its own minute,
+        whoever is aboard her (player B, on carried fault 568): not late, when she is followed."""
         if not self.is_followed:
-            self.conditions = self._last_conditions = self.weather_of(self.own)
+            self.conditions = self.weather_of(self.own)
+            if self.systems is not None:
+                self._say_the_weathers_change()
+            self._last_conditions = self.conditions
             return
         if self.systems is not None:
             self._tick_weather()
