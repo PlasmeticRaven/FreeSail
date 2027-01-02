@@ -1,0 +1,71 @@
+# Every ship to the frigate's view: the plan
+
+2 January 2027, the ships session. **A proposal: nothing of it is begun.** The owner (V-g99): "then
+we'll probably be clear to try bringing every ship up to the same spec, where possible. I'll be here
+to call it when it really comes down to taste ... probably one ship to a session, or maybe by type or
+some grouping." The lead (nudge 1084) asked for one short plan. What is general and what is the
+frigate's alone is in `Plan-Package135-Frigate.md`, "For any other ship", by her builder.
+
+## What "the same spec" is
+
+1. **Aloft:** tops, shrouds with their ratlines, deadeyes, backstays, each rope by its own size.
+2. **Her decks:** open under what is raised, ports that are holes, guns on their carriages, the sky's
+   light in the shadows.
+3. **The water:** her bow wave, her wake, her wet side.
+4. **Her captain's cabin**, with its windows or its skylight, by day and by lamp.
+5. **The rooms a person can be sent to** and she has: a gunroom, a galley, a sick berth.
+
+A ship without one of these in life does not get it. A smack has no gunroom.
+
+## First, before any second ship
+
+- **The frigate herself on the trunk** (the lead's condition): 3feaec1bd, then her rooms.
+- **The general work, once, by her present builder:** the cabin placed by its own walls (one file,
+  some thirty-five figures; the frigate's pictures stay to the pixel); a skylight, for a cabin under
+  a flush deck; the light and the water switched on for any ship and not by the frigate's own key.
+
+## The ships: twenty of them, on sixteen hulls
+
+By their files as they are: the two xebecs are one hull figure for figure, and so are the two
+schooners; the brig and the merchant brig, and the two tartanes, differ in their ports alone.
+
+| Session | Ships | Hulls | What she is drawn from (the owner's list) | What is new in it |
+|---|---|---|---|---|
+| 1 | **the razee** | 1 | her own deck plans, R1 to R5 | nearest to the frigate; shows that the general work is general. Alone, and first |
+| 2 | **the 64 and the 74** | 2 | their classes' own decks, R6 and B1 | two tiers of stern windows, a poop, a second gun deck |
+| 3 | **the brig, the merchant brig, the hermaphrodite brig, the bilander** | 3 | the brig's own sheet, S8; the merchant model, M4 | the skylight; a deck below, which their files have not. The bilander has no reference: by the merchant brig |
+| 4 | **the three-decker** | 1 | her sister's decks, B4 and B5 | three tiers; the cabins as a British yard refitted them, to be read with care |
+| 5 | **the two schooners** | 1 | the *Grecian*, G1 and G2 | a flush deck and a cabin right aft |
+| 6 | **the corvette** | 1 | her own plan, with D1 | a cabin under a flush deck, with guns in it |
+| 7 | **the cutter, the lugger, the smack** | 3 | S2, S18, S6 and S20 | small cabins; the smack's fish well |
+| 8 | **the xebecs, the polacres, the tartanes** | 4 | Chapman's xebec, M6; little else | rigging of another kind; the most judgement, and so the last, and the most for the owner's eye |
+
+**Two sessions at a time at most,** since all write in the same few files of the page: the razee
+alone; then 2 with 3; 4 with 5; 6 with 7; 8.
+
+## For each ship, in order
+
+1. A small sheet of her references, and what is judged where there is none, **to the owner before
+   building.**
+2. Built, in her own file wherever it can be. What only code can do is made for any ship.
+3. **A live preview to the owner, in a scenario with a sea.** What is taste goes to the owner as
+   pictures side by side.
+4. One hash a session, one reader: the view's.
+
+## What it adds
+
+- **To a save:** the frigate's rooms are 879 bytes of a checkpoint of 302,144, and they are figures of
+  her file, not a new kind of thing a checkpoint must be allowed. A ship saved before hers is given
+  them from her file as she is opened. So for each of the others.
+- **To the picture's time,** by software and with no card: the frigate's deck 147 to 158 ms a frame
+  before her rooms and after; in the gunroom 22, in the sick berth 111, in the galley 182. **The
+  ships of the line carry 64 to 112 guns to her 40 and have not been timed.** Each session times its own,
+  for a laptop with no card, and says so before it is named. The owner's aim for a model's picture
+  (under ten seconds, three the ideal) stands.
+- **To the game:** nothing. No figure that sails or fights her is touched, so no pinned day should move.
+
+## Not in it
+
+The cockpit, the sail room and the hold, until asked for; more places to stand on deck and the
+furled sails (V-g73's own steps, which may go between these); new ships; what a model is told with a
+picture from below, which is the lead's to rule.
