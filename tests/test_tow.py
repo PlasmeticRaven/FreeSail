@@ -83,16 +83,18 @@ def test_the_cutter_becalmed_is_towed_at_about_a_knot_fresh_her_head_brought_rou
     assert _kn(w) < tired
 
 
-def test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_at_anchor_and_aground():
+def test_the_tow_is_refused_in_a_sea_the_boat_cannot_work_in_and_at_anchor_and_not_aground():
     from tests.test_ground import on_the_falmouth_bank
     from tests.test_ports import CARRICK_ROAD, at_anchor_in
 
     w = at_anchor_in(CARRICK_ROAD, ship=CUTTER)
     e = w.submit("tow her with the boat")
     assert e.kind == "order.rejected" and "weigh first" in e.text
+    # aground it was refused ("the boat cannot"); it is taken, and told what it is worth (the
+    # owner's wish, carried fault 630; tests/test_ground.py)
     w = on_the_falmouth_bank()
     e = w.submit("tow her with the boat")
-    assert e.kind == "order.rejected" and "aground" in e.text
+    assert e.kind == "boat.towing" and "'lay out the kedge' has more force" in e.text
     # a sea above her weather: the cutter in a gale's sea, becalmed after it
     sc = Scenario(
         start_time=datetime(1805, 6, 15, 13, 0),
@@ -211,12 +213,12 @@ def test_the_frigates_head_is_brought_round_by_her_launch_and_her_way_is_under_a
     the_frigates_head_brought_round_by_her_launch()
 
 
-def _with_a_consort():
+def _with_a_consort(**kw):
     """The cutter in a light air off the Lizard, and a crewed brig-sloop hove to near her."""
     from tests.test_brains import put
     from tests.test_known_truths import _sea_at
 
-    w = _sea_at(49.5, -5.5, CUTTER, datetime(1805, 6, 12, 10, 0), crewed={"cap": 2})
+    w = _sea_at(49.5, -5.5, CUTTER, datetime(1805, 6, 12, 10, 0), crewed={"cap": 2}, **kw)
     off = destination(w.position, 90.0, 0.3 * units.NAUTICAL_MILE)
     at = {"lat_deg": off.lat_deg, "lon_deg": off.lon_deg}
     words = "bound for Falmouth"

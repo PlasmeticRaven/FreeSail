@@ -2319,7 +2319,9 @@ PINS: dict[tuple[str, str], Any] = {
     ("fight-equal", "rules"): _pins(
         _limit,
         lambda r: _m(r, "she struck")["n"] == 0 and _m(r, "the enemy struck")["n"] == 0,
-        lambda r: _m(r, "hits taken")["n"] == 20,
+        # package 149: 20 before it. Other hands fall (by lot where the shot struck), so other guns
+        # fire at other ticks; the limit, and that nobody strikes, are as they were
+        lambda r: _m(r, "hits taken")["n"] == 27,
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,

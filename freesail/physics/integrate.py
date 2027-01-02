@@ -157,7 +157,8 @@ def _substep(
 
     # the tow-line at the stem (package 82, item 5; `world/boats.py`): the towing boat's net
     # pull along the line, written each tick by her hull, read here as the cable's pull is
-    # read at the hawse: a thrust, a side force and a yaw moment with the bow's lever
+    # read at the hawse: a thrust, a side force and a yaw moment with the bow's lever, or the
+    # stern's where the line is led from there, to draw her off the ground the way she came on
     tow_line = ship.extra.get("tow") if isinstance(ship.extra, dict) else None
     if isinstance(tow_line, dict):
         pull = float(tow_line.get("force_n", 0.0) or 0.0)
@@ -166,7 +167,8 @@ def _substep(
             tow_stb = pull * math.sin(rel)
             thrust_n += pull * math.cos(rel)
             side_n += tow_stb
-            yaw_moment_nm += tow_stb * ground_tackle.HAWSE_FRACTION * hull.length
+            lever = -1.0 if tow_line.get("stern") else 1.0
+            yaw_moment_nm += lever * tow_stb * ground_tackle.HAWSE_FRACTION * hull.length
 
     # the cable's pull at the hawse (package 34), when an anchor is down
     if st.at_anchor:

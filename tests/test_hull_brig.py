@@ -29,6 +29,7 @@ from freesail.combat.ports import PORT_PLACES
 from freesail.ship import form
 from freesail.ship.loader import load_ship
 from freesail.ship.profile import deck_at, half_breadth_at_sill, interp, ports_of, rail_at, sill_at
+from tests.test_boat_files import boats_files_taken_out
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIG = "data/ships/brig.yaml"
@@ -538,6 +539,7 @@ def _without_the_drawing(doc: dict) -> dict:
     for mast in (s for s in doc["spars"] if s["class"] == "mast"):
         mast.pop("top", None)
     for fit in doc["armament"]["fits"].values():
+        fit.pop("carriages", None)  # the colour of a set's carriages (the owner's V-g80)
         for gun in fit["guns"]:
             gun.pop("height_m", None)
             gun.pop("deck", None)
@@ -608,7 +610,7 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(path):
     figures, the spars, the sails, the lines, the guns' calibre, place, x and crew, her stores and
     her company, all as they stood. Only the profile, each gun's height and deck and the era note's
     words differ, and the keys a ruled move names, old beside new (package 75's SW-4; package
-    90's item 37, her ten booms' ratings)."""
+    90's item 37, her ten booms' ratings; each boat's file, where she had none)."""
     before = _git_show(path)
     if before is None:
         pytest.skip(f"{BEFORE} is not in this checkout")
@@ -616,6 +618,8 @@ def test_no_figure_the_physics_or_the_gunnery_reads_moved(path):
     then = yaml.safe_load(before)
     _without_sw4_words(path, now, then)
     _without_item_37(now, then)
+    # the merchant brig's long-boat has a file since every boat has one, one key and no other
+    assert boats_files_taken_out(then, now) == ([] if path == BRIG else ["long_boat"])
     assert _without_the_drawing(now) == _without_the_drawing(then)
     # and the hull's own keys are in their old order, the profile last (§5.1)
     assert list(now["hull"]) == [*then["hull"], "profile"]
