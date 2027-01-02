@@ -69,5 +69,6 @@ Many take a scratch folder as their first argument. Read a script before you run
 | `p72` | verdict 71: package 154's second join | `two.py`, two brigs and one behind the Lizard; `p68/` again |
 | `p73` | verdict 72: a made rise and the shore | `sea.py`, the ground made over the chart's water, for every building; `one.py`, a mark closed in one game; `pics.py`, from half a cable; `same.py`, every mark on both hashes |
 | `p74` | verdict 73: the frigate's view trial | `time.py`, a model's picture timed from off her and from her deck; `nosky.py`, without the sky's light; `wake.py` and `live.py`, her wake as she wears, in the picture and on the page; `states.py` and `foe2.py`, her and a stranger on both trees; `live2.py`, the switches, the boat, the anchorage; `sails.py`, every file's sails, spars and a run |
+| `p75` | verdict 74: package 154's one join | `doubt.py`, the must; `served.py`, `key.py`, all that is served while she is shut in; `told.py`, `guns.py`, what is told through the land; `old.py`, a trunk save; `guard.py`; `p68/` again (they read player B's `land/scene.py`) |
 
 **Left out:** what planted a fault in a tree, what set a made-up key or a person's settings, and what stopped or loaded the machine's processes.
