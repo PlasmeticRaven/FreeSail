@@ -1038,7 +1038,7 @@ class Business:
                     continue
                 # decision 69: the dated blockade by the scenario's first day, the world's
                 # own after; by the running day only where the scenario follows history
-                scenario = self.world.scenario
+                scenario = self.world.game_scenario
                 if not _between(
                     self.world.clock.ship_time
                     if getattr(scenario, "follows_history", False)

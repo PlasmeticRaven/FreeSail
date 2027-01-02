@@ -512,7 +512,7 @@ def _skill_factor(master: Any) -> float:
 def _sun_hours_from_noon(world: Any) -> float:
     """How many hours the ship's clock stands from the sun's meridian passage today."""
     t = world.clock.ship_time
-    transit = world._sun_now().transit(t, world.ship_x)
+    transit = world._sun_now().transit(t, world.sun_x)
     return abs((t - transit).total_seconds()) / 3600.0
 
 
@@ -532,7 +532,7 @@ def time_sight(
     if pos is None:
         return None, "no sea to take a sight on"
     t = world.clock.ship_time
-    altitude = world._sun_now().elevation_deg(t, world.ship_x)
+    altitude = world._sun_now().elevation_deg(t, world.sun_x)
     if altitude < TIME_SIGHT_MIN_ALTITUDE_DEG:
         return None, "the sun is too low for a time sight"
     if _sun_hours_from_noon(world) < TIME_SIGHT_NOON_GUARD_H:
@@ -542,7 +542,7 @@ def time_sight(
     lon = chronometer_longitude(world, master, chronometer, stream)
     trust = math.hypot(sigma_nm, chronometer.doubt_nm(t, lat))
     days = int(chronometer.days_since_rated(t))
-    transit = world._sun_now().transit(t, world.ship_x)
+    transit = world._sun_now().transit(t, world.sun_x)
     return TimeSight(lon, trust, days, world.clock.tick, t < transit), ""
 
 
@@ -770,7 +770,7 @@ def amplitude_or_azimuth(
         return None, "no sea to observe the sun on", {}
     t = world.clock.ship_time
     sun = moon_at(greenwich_time(world), pos.lat_deg, pos.lon_deg)
-    altitude = world._sun_now().elevation_deg(t, world.ship_x)
+    altitude = world._sun_now().elevation_deg(t, world.sun_x)
     if amplitude:
         lo, hi = AMPLITUDE_ELEVATION_DEG
         if not lo <= altitude <= hi:
