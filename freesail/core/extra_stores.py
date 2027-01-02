@@ -170,6 +170,8 @@ REGISTER: dict[tuple[str, str], tuple[str, str]] = {
     ("freesail.crew.health", "'health'"): (WORLD, "plugs"),
     ("freesail.crew.quarters", "'quarters'"): (WORLD, "plugs"),
     ("freesail.evolutions.action_scripts", "'cleared'"): (WORLD, "orders"),
+    ("freesail.evolutions.action_scripts", "'cleared_boat'"): (WORLD, "cleared"),
+    ("freesail.evolutions.action_scripts", "'cleared_parts'"): (WORLD, "put back"),
     ("freesail.evolutions.repair_scripts", "'helm_by_tackles'"): (
         WANTING,
         "her helm lost and the relieving tackles rove",
