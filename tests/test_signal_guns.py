@@ -776,8 +776,14 @@ def test_the_shot_is_drawn_from_a_secured_gun_for_a_signal_and_put_back():
     w.run(2)
     (told,) = _said(w.log, ours, "signal.guns")
     assert told.endswith("the shot drawn, and loaded with powder alone, in about six minutes.")
-    assert magazine(w.ship).shot[pounder]["round"] == was + 4
-    assert sum(g.loaded is None for g in w.ship.guns.values()) == 4
+    # from one gun after another over the four minutes, the rest with their shot in them still
+    for out in range(5):
+        assert magazine(w.ship).shot[pounder]["round"] == was + out
+        assert sum(g.loaded is None for g in w.ship.guns.values()) == out
+        assert sum(g.loaded is G.Charge.ROUND for g in w.ship.guns.values()) == (
+            len(w.ship.guns) - out
+        )
+        w.run(60)
     w.run(420)
     (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
     assert h.guns_fired == 4

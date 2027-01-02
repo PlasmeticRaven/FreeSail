@@ -147,9 +147,10 @@ def test_a_locker_with_no_gun_kept_is_pickled_as_it_was():
     json.dumps(h.__getstate__(), default=str)
 
 
-def test_the_shot_is_drawn_gun_by_gun_and_no_more_of_it_once_an_enemy_is_seen(monkeypatch):
+@pytest.mark.parametrize("why", ("an enemy in sight", "at quarters"))
+def test_the_shot_is_drawn_gun_by_gun_and_no_more_of_it_with_an_enemy_by(why):
     """The play reader of the fog's hash: it was out of every gun from the first second."""
-    w, _consort, _hers, ours = _by_night_in_company(loaded=G.Charge.ROUND)
+    w, consort, _hers, ours = _by_night_in_company(loaded=G.Charge.ROUND)
 
     def empty() -> int:
         return sum(g.loaded is None for g in w.ship.guns.values())
@@ -158,14 +159,26 @@ def test_the_shot_is_drawn_gun_by_gun_and_no_more_of_it_once_an_enemy_is_seen(mo
     w.run(5)
     (h,) = [h for h in S.player_locker(w).flying if h.book == "night"]
     assert len(h.made_ready) == 4 and empty() == 0
-    w.run(S.DRAW_SHOT_S // 2)
-    assert empty() == 2
-    monkeypatch.setattr(S, "_keeps_her_shot", lambda _w: True)
-    w.run(S.DRAW_SHOT_S)
-    assert empty() == 2 and len(h.made_ready) == 2
     w.run(60)
-    assert h.guns_fired == 4  # from the two in turn
-    assert not _said(w.log, ours, "signal.unfired")
+    assert empty() == 1 and not S._keeps_her_shot(w)
+    if why == "at quarters":
+        w.submit("beat to quarters")
+    else:  # she shows an enemy's colours, and is made out under them
+        consort.nation = "france"
+        colours = S.vessel_locker(consort).colours
+        colours.nation, colours.adjective = "france", "French"
+    w.run(60)
+    assert S._keeps_her_shot(w)
+    drawn = empty()
+    assert drawn in (1, 2)  # a second, where it was out before the lookout made her out
+    loaded = [g.id for g in w.ship.guns.values() if g.loaded is G.Charge.ROUND]
+    w.run(S.DRAW_SHOT_S)
+    assert len(h.made_ready) == drawn
+    assert all(w.ship.guns[i].loaded is G.Charge.ROUND for i in loaded)
+    if why != "at quarters":
+        w.run(60)
+        assert empty() == drawn and h.guns_fired == 4  # from those drawn, in turn
+        assert not _said(w.log, ours, "signal.unfired")
 
 
 def test_a_signal_made_again_is_fired_in_place_of_the_one_that_was_not():

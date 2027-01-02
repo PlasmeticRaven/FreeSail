@@ -640,6 +640,13 @@ Sixteen, one at a time (and one for 534, which is out). Fifteen were red: 517, a
 
 **Left, and why.** A prize taken before her people were made has her captor's nation's: whether those aboard are the prize crew or the prisoners is a question of what a prize's muster is, and not of a name. An older copy of the game that opens this build's save and saves again marks it later, as `wakes_below_from` does.
 
-**One test of the trunk is red by this, and is not changed:** see the naming. `test_the_shot_is_drawn_from_a_secured_gun_for_a_signal_and_put_back` looks two seconds after the order and wants all four shot back in the locker.
+**One test of the trunk changed**, by the lead's leave of 2 January 2027, for the play reader to pass: `test_the_shot_is_drawn_from_a_secured_gun_for_a_signal_and_put_back`.
+
+| Old | New |
+|---|---|
+| two seconds after the order, four round shot back in the locker and four guns empty | none at two seconds, and one more at each minute after, to four at the fourth; at each look the rest of her guns have their round shot in them |
+| four guns fired after seven minutes more | the same |
+
+What it protects stands: the line told, the shot put back to the count, four guns empty, four fired. That an enemy seen part of the way leaves the rest loaded is held in `tests/test_fog_gun_153.py`, by an enemy's colours made out and by beating to quarters.
 
 Tests: `tests/test_fog_gun_153.py` and `tests/test_readers_lines_153.py`.
