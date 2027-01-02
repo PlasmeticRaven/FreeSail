@@ -334,3 +334,15 @@ def test_the_load_says_which_of_her_boats_is_left_out():
     last.length_ft += 1.0  # no boat of her file's today
     (said,) = [t for t in give_what_is_missing(w) if "could be taken as a vessel" in t]
     assert f"every boat of the {w.ship.name} but {last.name} can be now" in said, said
+
+
+def test_the_grammar_names_her_boats_once_and_not_every_form_with_each():
+    """GitHub on 664: 209 forms of one verb made the page a model reads a result longer."""
+    from freesail.orders.vocabulary import load_vocabulary
+
+    verb = load_vocabulary().verbs["send the boat"]
+    told = verb.other_forms()
+    assert "send the jolly boat ashore" in verb.synonyms and "send the boat ashore" in told
+    assert "send the jolly boat ashore" not in told
+    assert told.endswith("; and for 'the boat', her name: " + ", ".join(verb.boats) + ")")
+    assert all(told.count(name) == 1 for name in ("jolly boat", "pinnace", "gig")), told

@@ -28,6 +28,21 @@ class VerbSpec:
     synonyms: tuple[str, ...]
     object: str  # sail | yards | line | heading | points | none | work | driver
     level: str  # "0", "1" or "driver"
+    boats: tuple[str, ...] = ()  # the boats' names that may stand for "the boat" in its forms
+
+    def other_forms(self) -> str:
+        """Its other forms as a page gives them: the boats' names once, and not every form over
+        again with each (that alone made the grammar a result longer to read)."""
+        named = {
+            f.replace(f" {a} boat", f" {a} {b}")
+            for b in self.boats
+            for a in ("the", "a")
+            for f in (self.name, *self.synonyms)
+            if f" {a} boat" in f
+        }
+        plain = ", ".join(s for s in self.synonyms if s not in named)
+        by_name = f"; and for 'the boat', her name: {', '.join(self.boats)}" if self.boats else ""
+        return f" (also: {plain}{by_name})" if plain or by_name else ""
 
 
 @dataclass
@@ -203,6 +218,7 @@ def load_vocabulary(path: str | Path | None = None) -> Vocabulary:
             synonyms=syns,
             object=str(spec.get("object", "none")),
             level=str(spec.get("level", "1")),
+            boats=_tuple(spec.get("boats")),
         )
         phrase_to_verb[name] = name
         for s in syns:
