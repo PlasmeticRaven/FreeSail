@@ -4842,6 +4842,13 @@ class Harness:
         acts.with_its_person(self)  # in a save of before it stayed where it was let go
         a = self.agent
         world = self.world
+        if self.model_name != identity:
+            # What lay unread in the station's notices when it was released was said to the
+            # model that held it then, and is read to no other (carried fault 652: notices
+            # are read at a sample and a released station has none, so "You are killed: ..."
+            # lay there and was the first thing the next model seated was told). The same
+            # model seated again still has them: they were its own.
+            a.notices = []
         self._take_up_the_holders_journal()
         left = a.released_reason
         was = self.model_name

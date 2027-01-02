@@ -827,7 +827,9 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **And it is over with the taking, for the director too** (the door's reader, VERDICT-88; a fault of the mend above, not of the trunk). Her captain's session had dropped before she was taken. The seat went on finding the station she was taken from, which stood as the drop left it, so that `seat again:` was carried out after the prize master had gone, or, given before the taking, waited on; the model was told *Taken again under the director's seat*, and from there nothing counted it and no budget ended it. Now a seat whose ship is taken ends at the next minute's look though it waited for a session, it is not kept in the director's book, and `seat again:` is refused from the moment of the taking, in words it had. No door is admitted under it, and the harbour starts none. The kept seat has the second she was taken (`Harness._kept_at`), by which one given after the taking is told from one given before. Nothing that is said is new.
 
-## A director's seat goes with the one who holds it (carried faults 667 and 671)
+**Joined with package 148's 651** (a seat on the player's own ship is hers whichever hull the player is in), in one place, `_stations_there`. Which ship's stations are looked through is 651's to say (`hull_of_seat`); who of them the seat is for is this package's (`holder_of_seat`).
+
+## A director's seat goes with the one who holds it (carried fault 667)
 
 **What was so.** A seat of the director's is found by its ship and its station. An officer under one who goes to another ship, on a visit or into a prize as her captain, left that station, and at the next minute's look the seat ended, *its station was released*, though nobody had released him. Two things came of it, both played:
 
@@ -840,7 +842,7 @@ The two sentences of the last kind and "waits no more" are ruled in by the lead 
 
 **An older copy of the game** given a save with the mark passes over it and does not refuse the save (played, by d3588a45b's tree). Both ships' logs are as they were played. The director's log is not: the seat ends at the minute after its holder went, *its station was released*, and the loader says that one entry differs, and where. Played on in that copy, the officer in the prize then has no seat, so a door started by hand there is counted by nothing. That is 667 itself, as that copy had it: nothing new is lost, and nothing is mended for a copy that has not the mend. The lead ruled that it stays so (2 January 2027): a save that opens and tells the truth about one entry is better than one refused.
 
-**Found beside it, and so before it (671): a far ship's captain under a seat of samples, in a replay by the acts.** The stations of every ship but the player's are sampled before the minute's look in the same second. By the acts that sample came after the second, so the look found one too few, and the director's log had *its station was released* a minute later in place of *the budget is spent*. Now the replay gives the station's acts of that second before the look, only where the record has it stood down there for its budget (`core/acts.py`, `sampled_before_the_look`).
+**Found beside it** (numbered 671): a far ship's captain under a seat of samples, whose last sample falls in the second of the minute's look, in a replay by the acts. It was carried fault 658, which package 148 had mended already, and the trunk has; its mend serves here too, and mine is taken out. The test stays.
 
 **Tests:** `tests/test_taken_captains_seat.py`.
 

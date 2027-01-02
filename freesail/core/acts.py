@@ -136,14 +136,26 @@ def stood_down_in_the_tick(hull: Any, station: str) -> None:
         give(hull, station)
 
 
-def sampled_before_the_look(hull: Any, station: str, why: str) -> None:
-    """The minute's look is about to judge a seat's spending (`world.seats.enforce`). A station on
-    another ship than the player's is sampled earlier in the same tick, and a replay by the acts
-    has that sample after the tick: the look found one too few, and its stand-down was given with
-    no spending of the seat's (found with carried fault 667; so for any other ship's captain under
-    a seat of samples). Where the record has the station stood down here for `why`, what it did
-    before that in this tick is given now. In play nothing is done."""
-    give = getattr(_IN_THE_TICK, "give", None)
+def given_before_the_look(hull: Any, station: str, why: str) -> None:
+    """The minute's keeping of the director's seats is about to look at a station of a hull
+    that is NOT the one followed (another ship's captain; the player's own ship while he is in
+    his launch). In play that hull's second is a part of the followed hull's and comes before
+    the look: a sample the station was given in this second was counted by it. A replay by
+    the acts gives a station's acts between two ticks, so the look came first, found the
+    budget unspent, and the seat "ended, its station released" a minute late where the play
+    said its budget was spent (carried fault 658). Here the replay gives the station's acts of
+    this second that came before the look: all but its release, which is the look's own.
+
+    ONLY IN A SECOND WHERE THE LOOK ITSELF STOOD THE STATION DOWN (`why`: the words of the
+    seat's budget spent, which the release then carries). A tick's number is on two kinds of
+    act: what the station was given IN the second, which the look counted, and what its door
+    sent AFTER the whole second, which the look never saw. Where the look stood the station
+    down, everything before that release in the record is of the first kind. In any other
+    second nothing is given here: an order its door sent between two ticks at a whole minute
+    was given before the look, and stood before lines it followed in the play (package 152's
+    scene and the officer's reader's, both on 261b5c7b2); and so was one sent by a station
+    that then stood down by its own word in the same reply."""
+    give = getattr(_IN_THE_TICK, "before", None)
     if give is not None:
         give(hull, station, why)
 

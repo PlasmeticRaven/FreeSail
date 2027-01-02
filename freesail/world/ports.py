@@ -1118,6 +1118,8 @@ _TRANSFER_FIELDS = (
     "people_of",
     "landing_of",
     "fetching_of",
+    "lent",
+    "take",
 )
 
 
@@ -1170,6 +1172,13 @@ class BoatState:
     loads: tuple[tuple[tuple[Any, ...], tuple[Any, ...]], ...] = ()
     load_no: int = 0
     load_of: int = 0
+    # package 151, S-B (carried fault 516): `lent`, the hands in her are LENT to the ship she
+    # goes to (into her watches marked as their own ship's, never turned over); `take`, hands
+    # to take OFF her at her side: whose ("hers", or "ours" lent before), how many are still to
+    # come (-1: all there are) and whether her named people come too. Plain class defaults,
+    # left out of a checkpoint while empty, so one from before loads
+    lent: bool = False
+    take: tuple[Any, ...] = ()
 
     def __getstate__(self) -> dict[str, Any]:
         """Her state for a checkpoint, package 60's fields left out while they are empty (the

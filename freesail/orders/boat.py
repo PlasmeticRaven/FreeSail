@@ -218,6 +218,14 @@ def _pull_for(world: Any, ship: Any, oars: Any, rest: str) -> Result:
     if low in _OWN_SHIP:
         own = boats.ship_of(world, hull)
         if own is None:
+            from freesail.world.movement import late_ship
+
+            late = late_ship(world, hull)[1]
+            if late:
+                raise OrderError(
+                    f"The {late} is gone: there is no ship of hers to pull for. Say a sail "
+                    "in sight, a point, or 'pull for the quay'."
+                )
             raise OrderError("She is no ship's boat: there is no ship to pull for.")
         mark = {"hull": str(own.id)}
         name = f"the {boats.hull_name_of(own)}"

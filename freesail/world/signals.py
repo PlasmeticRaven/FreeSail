@@ -1882,7 +1882,12 @@ def far_order_words(world: Any, vessel: Any, text: str) -> tuple[str, str, dict[
         )
     if low in ("answer the signal", "hoist the answering pendant", "hoist the answering pennant"):
         last = next(
-            (e for e in reversed(locker.log) if e.get("kind") in ("signal.read", "signal.seen")),
+            (
+                e
+                for e in reversed(locker.log)
+                # a stranger's light may be an answer: nothing in it to answer
+                if e.get("kind") in ("signal.read", "signal.seen") and e.get("book") != "answer"
+            ),
             None,
         )
         if last is None:
@@ -2117,22 +2122,37 @@ DRAW_SHOT_S = 240
 
 
 def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
-    """The guns of a night signal made ready where she has none cast loose and empty: as many as the
-    signal has, of those secured and able to fire, to leeward first and foremost first, the empty
-    before the loaded. They are kept with the signal (`made_ready`), for she is not at quarters, nor
-    her guns cast loose, by it; the view has them run out while it flies (carried faults 534 and
-    582: a commodore by the rules made "wear" with her guns secured and fired none, and her consort
-    read seven)."""
+    """The guns of a signal by night or in fog made ready where she has none cast loose and empty:
+    those of a signal she has up still, for they are not secured while it flies
+    (`signal_guns_out`), and as many more as the signal wants, of those secured and able to fire, to
+    leeward first and foremost first, the empty before the loaded. No shot is drawn for a signal
+    with an enemy by (`_keeps_her_shot`). They are kept with the signal (`made_ready`), for she is
+    not at quarters, nor her guns cast loose, by it; the view has them run out while it flies
+    (carried faults 534 and 582: a commodore by the rules made "wear" with her guns secured and
+    fired none, and her consort read seven)."""
     from freesail.combat.guns import Charge, count_words
     from freesail.ship.parts import magazine
 
     ship, n = world.ship, len(guns_of(h.shown)[0])
+    up = [o for o in ship.extra["signals"].flying if o is not h and o.down is None]
+    # the guns of the signals up, and when the last of them is ready: one whose shot is being drawn
+    # for another signal is no empty gun yet
+    had = {g.id: o.ready_at for o in up for g in _made_ready(ship, battery, o)}
+    kept = sorted(had, key=lambda i: had[i])[:n]
+    ready_at = max((had[i] for i in kept), default=0)
     shut = getattr(battery, "_shut", frozenset())
-    secured = [g for g in ship.guns.values() if g.serves and not g.cast_loose and g.id not in shut]
+    secured = [
+        g
+        for g in ship.guns.values()
+        if g.serves and not g.cast_loose and g.id not in shut and g.id not in had
+    ]
     lee = _lee_side(ship)
     empty = [g for g in secured if g.loaded in (None, Charge.BLANK)]
-    guns = sorted(empty or secured, key=lambda g: (g.side != lee, -g.x_m, g.id))[:n]
+    if not empty and _keeps_her_shot(world):
+        secured = []
+    guns = sorted(empty or secured, key=lambda g: (g.side != lee, -g.x_m, g.id))[: n - len(kept)]
     if not guns:
+        h.made_ready, h.ready_at = tuple(kept), ready_at
         return
     for g in guns:
         if g.loaded not in (None, Charge.BLANK):  # the shot drawn, and back in the locker
@@ -2141,8 +2161,9 @@ def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
             held[kind] = held.get(kind, 0) + (2 if g.loaded is Charge.DOUBLE else 1)
             g.loaded, g.primed = None, False
     takes = READY_S if empty else READY_S + DRAW_SHOT_S
-    h.made_ready, h.ready_at = tuple(g.id for g in guns), tick + takes
-    many = count_words(len(guns))
+    h.made_ready = (*kept, *(g.id for g in guns))
+    h.ready_at = max(ready_at, tick + takes)
+    many = count_words(len(guns)) + (" more" if kept else "")
     world.record(
         "routine",
         "signal.guns",
@@ -2154,11 +2175,29 @@ def _make_ready(world: Any, h: Hoist, battery: Any, tick: int) -> None:
     )
 
 
+def _keeps_her_shot(world: Any) -> bool:
+    """Whether the shot is left in her guns whatever signal is to be made: she is at quarters, or an
+    enemy is in sight (the play reader, 1 January 2027: she drew it from four, the lee side first,
+    with no heed to an enemy near)."""
+    quarters = world.ship.extra.get("quarters")
+    if getattr(quarters, "at_quarters", False):
+        return True
+    captain = getattr(world, "captain", None)
+    return captain is not None and captain._enemy_in_sight()
+
+
 def _made_ready(ship: Any, battery: Any, h: Hoist) -> list[Any]:
-    """The guns made ready for a signal that can fire it, as its moments come (`_gun_moment`)."""
+    """The guns made ready for a signal that can fire it, as its moments come (`_gun_moment`): one
+    loaded with shot since fires none (nudge 288's rule)."""
+    from freesail.combat.guns import Charge
+
     shut = getattr(battery, "_shut", frozenset())
     guns = [ship.guns.get(i) for i in h.made_ready]
-    return [g for g in guns if g is not None and g.serves and g.id not in shut]
+    return [
+        g
+        for g in guns
+        if g is not None and g.serves and g.id not in shut and g.loaded in (None, Charge.BLANK)
+    ]
 
 
 def signal_guns_out(ship: Any, tick: int) -> frozenset[str]:
@@ -2183,9 +2222,9 @@ def fire_signal_guns(world: Any) -> None:
     named its guns. A gun due with none of hers to fire it (she carries none, every one is
     dismounted or wrecked, the sea shuts every port, none is cast loose, or every one cast loose
     is loaded) is told once a signal in true words
-    (`signal.unfired`); a gun is fired when one is found, at that tick. By night, guns secured are
-    made ready for it first (`_make_ready`), and its guns are counted from then. Each tick of this
-    World's ship, after the action's."""
+    (`signal.unfired`); a gun is fired when one is found, at that tick. By night and in fog, guns
+    secured are made ready for it first (`_make_ready`), and its guns are counted from then. Each
+    tick of this World's ship, after the action's."""
     ship = world.ship
     extra = getattr(ship, "extra", None)
     locker = extra.get("signals") if isinstance(extra, dict) else None
@@ -2197,8 +2236,12 @@ def fire_signal_guns(world: Any) -> None:
         if h.book not in GUN_BOOKS or not h.shown or h.down is not None:
             continue
         times, every = guns_of(h.shown)
-        if h.book == "night" and times and not (h.guns_fired or h.made_ready or h.unfired_said):
-            # by night her guns are made ready for it, from the order on, where none is so
+        if (
+            h.book in ("night", "fog")
+            and times
+            and not (h.guns_fired or h.made_ready or h.unfired_said)
+        ):
+            # by night, and in fog, her guns are made ready for it from the order on, where none is
             from freesail.combat.guns import battery_of
 
             battery = battery_of(ship)
@@ -2233,6 +2276,8 @@ def fire_signal_guns(world: Any) -> None:
 
 def _unfired_why(ship: Any, battery: Any) -> str:
     """Why no gun of hers can fire a signal's gun: the words of `signal.unfired`."""
+    from freesail.combat.guns import Charge
+
     if battery is None:
         return "she carries no gun"
     serving = [g for g in ship.guns.values() if g.serves]
@@ -2243,5 +2288,7 @@ def _unfired_why(ship: Any, battery: Any) -> str:
     if not open_guns:
         return "the sea shuts every port"
     if not any(g.cast_loose for g in open_guns):
+        if all(g.loaded not in (None, Charge.BLANK) for g in open_guns):
+            return "her guns are loaded with shot"
         return "no gun of hers is cast loose to fire it"
     return "every gun of hers cast loose is loaded"
