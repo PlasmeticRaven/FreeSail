@@ -5618,3 +5618,4 @@ CHECK-IN ARMED ~13:11 (send_later 32 min from 12:39).
 - 16:42 STAGE 34 shard 1 READ GREEN: 3104 passed (1:23:32).
 - 16:47 STAGE 34 shard 0 READ GREEN: 2984 passed, 1 xf (1:31:03).
 - 16:51 CHECK-IN DONE: stage 34: 0, 1 green; 2-5 not yet. GitHub 53314032834 on 0d8238551: Linux 0 success, Windows 0 and 2 success; Linux 1, 2 and Windows 1 running. Stage 35: none yet. CHECK-IN ARMED 17:26 (trig_014S96ve2dtWirW5wrFp8Pke).
+- 16:53 154 PLAYED THE CONSORT BY HER LIGHT (tip vs trunk 230e2167a): hail / send the boat / take possession: refused on both (words differ: tip 'The Harpy is out of sight.'); signals, keep station, give chase: alike; **`pull for the Harpy` FROM THE BOAT: trunk pulls, tip refused = worse than the trunk: 154 MENDS IT: one small commit coming above 1fb053c18 (a boat pulls in to OUR OWN consort's light as far as a lantern carries).** When named: view's reader reads it beside 681 + the three orders; the play reader untouched.
