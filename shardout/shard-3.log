@@ -1,0 +1,204 @@
+bringing up nodes...
+bringing up nodes...
+
+...F.................................................................... [  2%]
+........................................................................ [  4%]
+.................................................................F...... [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+..........................................................x............. [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+..............................x......................................... [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_ test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks _
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+    def test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks():
+>       w, hull, before = a_day_observed()
+                          ^^^^^^^^^^^^^^^^
+
+tests/test_observer.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_observer.py:299: in a_day_observed
+    w.run(int((hours - follow_at_hour) * 3600))
+freesail/core/world.py:3260: in run
+    self.tick()
+freesail/core/world.py:3016: in tick
+    self._second()
+freesail/core/world.py:3132: in _second
+    self._tick_vessels()
+freesail/core/world.py:2008: in _tick_vessels
+    lines = lines + self.vessels.tick(self)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+freesail/world/ships.py:2373: in tick
+    v.brain.tick()
+freesail/world/brains.py:513: in tick
+    signalling.far_minute(self, p)
+freesail/world/signalling.py:203: in far_minute
+    _see_lights(brain, locker, books, tick, heard)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+brain = <freesail.world.brains.FarCaptain object at 0x7fc6f2c58e90>
+locker = Locker(colours=Colours(state='shown', nation='france', since=0, fired_under_false=None, adjective='French', flag='the ... ready_at=0), 'handled': True}], flies=None, ordered_flags=[], dressed=False, dressed_since=0, day_said='', in_hand='')
+books = Books(root='france', nation='france', system='well-built', sources=["Audibert Ramatuelle, Cours élémentaire de tactiqu...swer_wait_s': 300}, carried_by=('kings-ship', 'cruiser', 'commodore'), answer_wait_s=300, forms={}, hoist_form='table')
+tick = 80820, heard = set()
+
+    def _see_lights(brain: Any, locker: S.Locker, books: S.Books, tick: int, heard: set) -> None:
+        """By night the far body reads the signal of a ship whose lights she sees beyond a hull's loom,
+        as the near body's lookout does (carried faults 559 and 589): as far as a light carries
+        and no land hides it (`Vessels.look_for`, the one rule). Before it a consort sailed by her plan
+        was deaf beyond a mile, and stood on while the others hove to. The ship she is under the orders
+        of is known by her title."""
+        from freesail.world.geo import bearing_and_distance
+        from freesail.world.sight import BEYOND, SHUT_IN
+    
+        vessel, root = brain.vessel, _root_world(brain)
+        orders_of = str(getattr(vessel, "under_orders_of", "") or "")
+        for o in root.vessels.vessels:
+            sid, other = str(o.id), getattr(o, "signals", None)
+            if o is vessel or o.done or sid in heard or other is None or not other.flying:
+                continue
+            hoists = S.flying_to_read(o, other, tick)
+            if not hoists:
+                continue
+>           has = root.vessels.look_for(root, vessel.position, float(vessel.eye_m), o)
+                  ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'HullView' object has no attribute 'look_for'
+
+freesail/world/signalling.py:230: AttributeError
+_ test_he_knows_of_his_own_ships_and_of_a_sail_in_sight_whose_name_is_made_out _
+[gw2] linux -- Python 3.11.18 /tmp/venvpy/bin/python
+
+    def test_he_knows_of_his_own_ships_and_of_a_sail_in_sight_whose_name_is_made_out():
+        """The lead's ruling on the fourth reading (no search of a log): `knowledge.knows_of` by its
+        cases. His own three kinds (the ship he commands, the one he left, one given him); a sail
+        close aboard whose name the lookout has made out; a sail in sight not yet named (answered by
+        what is made out of her, her name never said back); ships named like a port and like a
+        sail, unknown to him; a ship met and gone."""
+        from freesail.world import crews as K
+        from freesail.world.geo import parse_position
+        from freesail.world.knowledge import knows_of
+    
+        w, cutter, fly, me = cutter_and_the_fly_taken_up()
+        for spec in (
+            'ship: a brig "Hind" of Britain at 50 09.8 N 5 02.2 W, bound for Falmouth, '
+            "intent: bound for Falmouth",
+            'ship: a lugger "Kestrel" of Britain at 50 07.2 N 4 58.5 W, bound for Falmouth, '
+            "intent: bound for Falmouth",
+            'ship: a brig "Falmouth" of Britain at 49 00 N 6 30 W, bound for Plymouth, '
+            "intent: bound for Plymouth",
+            'ship: a brig "Jib" of Britain at 49 00 N 6 40 W, bound for Plymouth, '
+            "intent: bound for Plymouth",
+            # at Plymouth's anchorage, forty miles off: given him in play, never in sight
+            'ship: a brig "Lark" of Britain at 50 20.5 N 4 08.9 W, bound for Plymouth, '
+            "intent: bound for Plymouth",
+        ):
+            _wo(w, spec)
+        _wo(w, f'command: a new command for {me.name}: the brig "Lark" at Plymouth')
+        w.run(180)
+    
+        def known(name):
+            return knows_of(w, w.sea_vessels.find(name))
+    
+        assert known("Fly") and known("Sherbourne") and known("Lark")  # his three kinds
+        # close aboard, what she is made out ('a merchant brig, deep laden') and not her name
+        assert not known("Hind")
+        e = w.submit("transfer two hands to the brig")
+        assert e.kind == "order.rejected" and "The brig is no ship of yours." in e.text, e.text
+        assert "Hind" not in e.text
+        assert w.submit("hail the brig").kind == "hail.answered"  # 'The Hind of Plymouth ...'
+        w.run(60)
+        assert known("Hind")  # her name made out, by her hail
+        assert not known("Kestrel") and not known("Falmouth") and not known("Jib")
+        e = w.submit("transfer two hands to the lugger")
+>       assert e.kind == "order.rejected" and "The lugger is no ship of yours." in e.text, e.text
+E       AssertionError: Order not carried out ('transfer two hands to the lugger'): You know of no ship called the lugger hereabouts.
+E       assert ('order.rejected' == 'order.rejected'
+E         
+E           order.rejected and 'The lugger is no ship of yours.' in "Order not carried out ('transfer two hands to the lugger'): You know of no ship called the lugger hereabouts.")
+E        +  where "Order not carried out ('transfer two hands to the lugger'): You know of no ship called the lugger hereabouts." = Event(tick=2760, ship_time=datetime.datetime(1805, 6, 10, 10, 46), severity=<Severity.ROUTINE: 'routine'>, kind='order...er': 'transfer two hands to the lugger', 'reason': 'You know of no ship called the lugger hereabouts.'}, station=False).text
+
+tests/test_company_moved.py:785: AssertionError
+xdist groups: 30 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 333
+============================= slowest 40 durations =============================
+1804.23s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[long-passage-rules]
+766.61s setup    tests/test_via.py::test_the_frigate_passes_ushant_and_finisterre_on_their_hands_on_the_whole_chart@test_via.py::frigate_via
+507.77s call     tests/test_known_truths.py::test_truth_7_519_bona_anchors_at_seed_7_with_all_hands_called_before_the_mile
+413.15s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[merchant-brig-20-38]
+391.05s call     tests/test_known_truths.py::test_truth_7_183_the_first_action_replayed_with_the_arms_the_pumps_and_the_carpenter
+372.12s call     tests/test_observer.py::test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks
+360.68s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[frigate-36-12]
+343.01s call     tests/test_captain_away_at_load.py::test_truth_7_1129_she_is_sailed_a_day_and_is_not_on_the_shore
+324.43s call     tests/test_known_truths.py::test_truth_7_559_the_brig_from_gibraltar_heaves_to_off_mogador_by_her_short_book
+309.03s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[bilander-25]
+306.52s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[gale-sea-room-fake]
+300.46s call     tests/test_checkpoint.py::test_truth_7_797_every_shipped_scenario_saved_loads_by_its_checkpoint_and_holds_no_path
+296.75s call     tests/test_prize_home.py::test_truth_7_1105_the_prize_is_afloat_when_the_amazon_has_anchored_and_after[101]
+290.87s call     tests/test_date_and_war.py::test_the_date_is_a_reading_in_words_and_closes_every_stations_line
+287.26s call     tests/test_known_truths.py::test_truth_7_656_a_far_ship_sent_to_a_position_lies_to_there_until_her_next_order
+266.82s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-12-heading]
+248.52s call     tests/test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage[topsail-schooner-20-38]
+232.99s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[chased-fake]
+205.08s call     tests/test_known_truths.py::test_truth_7_329_the_boat_lost_is_sent_nowhere_manned_by_nobody_and_replaced_at_the_yard
+199.43s call     tests/test_wardroom_doors.py::test_the_rules_based_captain_gives_a_seated_officer_the_deck_and_takes_it_back_to_evade
+174.03s call     tests/test_known_truths.py::test_truth_7_436_every_gun_of_every_file_is_placed_by_the_one_rule_and_the_checker_is_clean
+172.14s setup    tests/test_captain_trials.py::test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turns@test_captain_trials.py::station_gale
+167.81s call     tests/test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door
+143.38s call     tests/test_knowledge.py::test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_by_both_roads
+115.30s call     tests/test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_sails_on_for_portsmouth
+110.66s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[anchor-tideway-fake]
+102.40s call     tests/test_crews.py::test_fault_282_a_ship_woken_again_believes_herself_where_she_is
+101.97s call     tests/test_captain_away.py::test_fault_439_away_her_rules_captain_sails_her_by_his_intent[_paused]
+99.86s call     tests/test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same[stranger-neutral-rules]
+97.39s call     tests/test_sail_keys_orders.py::test_a_line_that_is_no_order_in_the_end_leaves_him_asleep_in_play_and_replay[checkpoint-an order his seat refuses]
+96.61s call     tests/test_known_truths.py::test_truth_7b_105_the_smacks_seine_fills_her_well_the_catch_sells_at_falmouth_and_spoils_kept@test_known_truths.py::gerrans_seine
+95.80s call     tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[smack-cadiz-ordinary]
+79.88s call     tests/test_captain_away.py::test_fault_426_seated_again_aboard_us_he_has_her_as_he_comes_home[the one that was]
+79.48s call     tests/test_prizes.py::test_a_rising_put_down_puts_the_prisoners_in_irons_for_a_day_and_the_odds_rule_holds
+78.42s call     tests/test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left_on_the_old_tack[polacre-17-kn]
+78.05s call     tests/test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure[74 light]
+76.45s call     tests/test_prizes.py::test_the_prisoners_rise_on_a_thin_tired_prize_crew_with_no_captor_near_and_retake_her
+76.26s call     tests/test_prize_scenarios.py::test_a_passage_with_the_player_taken_and_the_parole_exchanged_replays_by_both_roads
+75.60s call     tests/test_crews.py::test_the_far_shape_works_the_coarse_acts_on_her_dealings_and_the_one_registry
+67.25s call     tests/test_known_truths.py::test_the_cutter_and_the_brig_sail_through_the_same_orders[data/ships/brig.yaml]
+=========================== short test summary info ============================
+FAILED tests/test_observer.py::test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks
+FAILED tests/test_company_moved.py::test_he_knows_of_his_own_ships_and_of_a_sail_in_sight_whose_name_is_made_out
+2 failed, 3049 passed, 2 xfailed in 6158.70s (1:42:38)
+timing table: timings.csv has 45 rows for tests no longer collected (the first: tests/test_boat_towed.py::test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull) and no row for 8135 of 19561 tests collected, more than 2%; refresh it: python tools/test_census.py timings
+exit 1
