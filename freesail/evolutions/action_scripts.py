@@ -236,9 +236,8 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
     if getattr(spec, "oars", None) is not None:
         return "The boat is clear."  # a boat's own clearing: she carries no boats of her own
     boats = list(getattr(spec, "boats", None) or [])
-    lost = _lost_boat(ship)
-    if lost is not None:
-        boats = [b for b in boats if b.id != lost.id]
+    lost = _lost_boats(ship)
+    boats = [b for b in boats if b not in lost]
     said: list[str] = []
     if hoisted in _CLEARING_TOW_WORDS:
         from freesail.world.boats import errands_boat
@@ -266,8 +265,8 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
             if len(towed) == 1
             else "the boats towing astern on their painters"
         )
-    if lost is not None:
-        said.append(f"{lost.name} lost")
+    if lost:
+        said.append(f"{_names(lost)} lost")
     if not said:
         return "The ship is clear."
     head = "; ".join(said)
@@ -279,9 +278,8 @@ def _boats_all_astern(ship: Ship) -> bool:
     time, the owner's B-1) and none is on the booms: then clearing for action has no boat to
     secure. A ship with a boat on the booms, or with none, clears as she always did."""
     boats = list(getattr(getattr(ship, "spec", None), "boats", None) or [])
-    lost = _lost_boat(ship) if boats else None
-    if lost is not None:
-        boats = [b for b in boats if b.id != lost.id]
+    lost = _lost_boats(ship)
+    boats = [b for b in boats if b not in lost]
     return bool(boats) and all(getattr(b, "towed", False) for b in boats)
 
 
@@ -290,17 +288,13 @@ def _names(boats: list[Any]) -> str:
     return " and ".join(b.name for b in boats)
 
 
-def _lost_boat(ship: Ship) -> Any:
-    """Her boat lost, her file's entry for it, or None (package 90, the lead's nudge 77, item 1:
-    the ship's `BoatState.lost`, through the World her standing runtime holds)."""
-    from freesail.evolutions.scripts import _world_of
+def _lost_boats(ship: Ship) -> list[Any]:
+    """Her boats lost, her file's entries for them (package 90, the lead's nudge 77, item 1;
+    `world.boats.lost_boats`)."""
+    from freesail.world.boats import lost_boats
 
-    if not isinstance(getattr(ship, "extra", None), dict):
-        return None  # a ship alone, with no World about her (truth 7-786's)
-    dealings = getattr(_world_of(ship), "dealings", None)
-    if dealings is None or not dealings.boat.lost:
-        return None
-    return dealings.boat_spec()
+    lost = lost_boats(ship)
+    return [b for b in getattr(getattr(ship, "spec", None), "boats", None) or [] if b.id in lost]
 
 
 def _crews_present_share(ship: Ship) -> float:

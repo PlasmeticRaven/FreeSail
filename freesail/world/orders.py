@@ -4859,8 +4859,11 @@ def _lacks_boat(world: Any) -> str | None:
     boats = getattr(getattr(world.ship, "spec", None), "boats", None) or []
     if dealings is None or not boats:
         return "she carries no boat"
+    from freesail.world.boats import boats_she_has, mark_lost
+
     state = dealings.boat
-    if state.lost:
+    mark_lost(world.ship, state)
+    if not boats_she_has(world.ship):
         return f"the boat is lost already ({state.lost_words})"
     return None
 

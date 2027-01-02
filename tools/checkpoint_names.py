@@ -176,7 +176,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
     out += [("world", i) for i in range(len(WORLDS))]
     out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",), ("orders",)]
     out += [("lateens",), ("astern",), ("book",), ("spars",), ("sweeps",)]
-    out += [("cleared",), ("put back",)]
+    out += [("cleared",), ("put back",), ("boat lost",)]
     return out
 
 
@@ -447,6 +447,20 @@ def cleared_world(back_s: int = 0):
     return world
 
 
+def boat_lost_world():
+    """The frigate's launch cut adrift, and her other five on the booms (carried fault 682)."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(
+        7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario(wind_speed_kn=6.0)
+    )
+    world.run(10)
+    world.submit("cut the boat adrift")
+    world.run(60)
+    return world
+
+
 def book_world():
     """The frigate's captain at his book: a sheet drafted, shown and posted (the play reader of
     23 December: the World keeps its books from the first asking on, and no game of the census
@@ -606,6 +620,7 @@ MADE = {
     "sweeps": ("a ship under her own sweeps", sweeps_world),
     "cleared": ("cleared for action, her boat hoisted out for it", cleared_world),
     "put back": ("securing from action, some of it done", lambda: cleared_world(950)),
+    "boat lost": ("a boat of hers cut adrift", boat_lost_world),
 }
 
 
