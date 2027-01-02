@@ -6,14 +6,14 @@
 
 | State | 8b | 8c | 8d | beside the gates | later | none given | All |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OPEN | 117 | 91 | 51 | 36 | 137 |  | 432 |
+| OPEN | 118 | 91 | 51 | 36 | 137 |  | 433 |
 | IN HAND | 44 | 5 | 2 | 1 | 1 | 2 | 55 |
 | MENDED | 70 | 2 |  | 2 | 4 | 100 | 178 |
 | STRUCK |  |  |  |  |  | 4 | 4 |
 | MOVED | 2 | 2 |  | 1 | 1 | 2 | 8 |
 | CLOSED |  |  |  |  |  | 6 | 6 |
 | NOT FOUND |  |  |  |  |  | 1 | 1 |
-| **All** | 233 | 100 | 53 | 40 | 143 | 115 | 684 |
+| **All** | 234 | 100 | 53 | 40 | 143 | 115 | 685 |
 
 495 numbers have an entry; 121 was never used. (The table counted again by the lead from the rows below, 26 December 09:23 UTC, with 485 to 487 added; 488 added at 10:27 UTC; 489 to 495 at 10:38 UTC, from standard-cases player B.) (507 to 546 added by the lead, 31 December 2026, from the owner's two long games of the week, and the table counted again from the rows; 411, 164, 309 and 323 raised to 8b; 388's state set right.)
 
@@ -721,6 +721,7 @@
 | 682 | with one boat lost or away, every other boat of hers is said to be lost or away, and none can be sent | OPEN | the ships session (above 664) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 683 | the pilot puts a ship on the Mingan in the Goulet on the first of the ebb, from a start near a pinned test's | OPEN | the chart session (with the captains' navigation) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 | 684 | with the captain away from his ship the director's seat orders are refused in untrue words (no seats granted; an officer of the watch of the launch) | OPEN | package 152 (after 667's successor) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
+| 685 | a consort keeping station on a ship at anchor behind land steers for her across the land (22 of 39 starts ashore) | OPEN | package 134 (after its second bundle) | 8b |  | entry says (numbered 2 January 2027, after a grep of the record) |
 
 ## List 1: open, with nobody
 
