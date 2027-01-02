@@ -543,7 +543,10 @@ def test_truth_7_998_a_leaving_after_the_ship_is_gone_is_held_to(held, final, tm
         w.run(1)
         if boat.id not in w.hulls:
             break
-    assert set(w.hulls) == {"the ship"} and h.agent.released is (held != "aboard still")
+    # (held aboard still, it is stood down by the world as she is hoisted in: carried fault 687,
+    # the owner's word of 2 January 2027; before that it was left at its station in a hull out
+    # of the game, and this line read `h.agent.released is (held != "aboard still")`)
+    assert set(w.hulls) == {"the ship"} and h.agent.released
     w.run(5)
     said = at.reply("", ("opt_out", {"final": final, "reason": "Enough."}))
     assert "Enough" in json.dumps(said) or "own withdrawal" in json.dumps(said), said
@@ -596,7 +599,11 @@ def test_truth_7_998_what_is_done_after_the_ship_is_gone_is_not_called_a_parting
             break
     h.model_name = "another"
     w.run(5)
-    h.door_act("leave", "Enough.", "the opt_out tool", final=True)
+    # (stood down by the world as she was hoisted in, carried fault 687: its leaving is one
+    # said at a station already released, as the desk makes it; before that it was `"leave"`,
+    # of a station still held in the hull that was gone)
+    assert h.agent.released
+    h.door_act("left_after", "Enough.", "the opt_out tool", final=True)
     w.run(20)
     d = json.loads(json.dumps(w.save()))
     assert any(

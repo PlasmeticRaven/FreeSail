@@ -2550,4 +2550,15 @@ The leaving inside the second says whose second it was; the door's, between two 
 
 **Plants on the final form, each in a scratch copy, each CAUGHT (five):** never stood down; a word of the owner's changed; the article doubled ("the the launch", which my first build said); stood down in a second that breaks too (caught by the lead's reader's test above); stood down at once and not when the second is whole. (Earlier: my first planting of the doubled article changed another line of the file and proved nothing, and was planted again on the right line; and a call giving the station's acts again inside the tick was NOT caught by any test, so the call was taken out: the World stands the model down again itself in a replay.)
 
-**What ran.** RUN687
+**TWO TESTS OF TRUTH 7-998 CHANGED, old beside new** (`tests/test_ship_not_there.py`; found by the run on the joined tree, which failed four cases of them). Both were written of what this fault mends: a model at the launch's watch, "aboard still" when she is hoisted in, which only then leaves.
+- `test_truth_7_998_a_leaving_after_the_ship_is_gone_is_held_to`. Old: `assert set(w.hulls) == {"the ship"} and h.agent.released is (held != "aboard still")`. New: `assert set(w.hulls) == {"the ship"} and h.agent.released`. NOTHING ELSE of it is changed, and all of it passes: the model's `opt_out` after that, by the game's own door, is kept, it is refused the ship's watch if it left for good and asked first if it did not, in play, from the checkpoint and by both replays, and the leaving is said "of the Amazon's launch".
+- `test_truth_7_998_what_is_done_after_the_ship_is_gone_is_not_called_a_parting`. Old: `h.door_act("leave", "Enough.", "the opt_out tool", final=True)`. New: `assert h.agent.released` and then `h.door_act("left_after", "Enough.", "the opt_out tool", final=True)`: the leaving of a model at a station already released, which is the act the desk makes of it. Nothing else changed, and it passes: the load is the game played, nothing is called a parting, and the identity is not seated again.
+- WHAT THEY PROTECT IS KEPT: a model's own leaving after its boat is gone is never lost and never hindered. What is no longer so, by the owner's word, is that it is still at its station then.
+
+**What ran (Python 3.11, stand-ins only; `--slow` in).** The guards and the 127 test files that touch the director's seats, the player's station at the desk, a boat's hoisting in or `release_done`, in parts:
+- On the FIRST join (the trunk's cd5a44b8a in my line, d615b5654): part one, 1,119 tests, 1,119 passed but 1 its own skip; part two, 4,027, all passed but 1 its own skip. Part three there was cut off by my own limit at 99 % with failures unnamed.
+- On the SECOND join (the trunk's a6d52d2ef, 0123bbdd3), the trunk having moved in `world/crews.py` and others: part three again in two: 722 of 722; and 3,175 with 4 FAILED, the four cases above. PARTS ONE AND TWO WERE NOT RUN AGAIN ON THE SECOND JOIN.
+- After the two tests were changed: RUNG
+- `ruff check .` clean on the second join.
+
+**NOT RUN:** the whole suite on one tree; the known-truths file; Windows; a boat lost, taken or towed with a model in her (not built).
