@@ -11724,9 +11724,12 @@ def test_truth_7_186_her_particulars_hold_their_sources_and_the_razee_is_the_64_
         if z0 < interp(old_upper, 0.0):
             raised(z0, z1)
     lower64, gun_deck = dict(p64.decks_m)["lower"], dict(p.decks_m)["upper"]
-    for (x0, z0), (x1, z1) in zip(lower64, gun_deck, strict=True):
+    # every measured point of it; and since package 135 one more, the deck carried level to her bows
+    *measured, (x_fore, z_fore) = gun_deck
+    for (x0, z0), (x1, z1) in zip(lower64, measured, strict=True):
         assert x0 == x1
         raised(z0, z1)
+    assert x_fore > measured[-1][0] and abs(z_fore - measured[-1][1]) <= 0.02
     for x, z in dict(p.decks_m)["quarterdeck"]:
         raised(interp(old_upper, x), z)
     for (x0, z0, hb0), (x1, z1, hb1) in zip(
