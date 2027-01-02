@@ -12,7 +12,7 @@ Read by play on Python 3.11.18, the delta 070c7f323..24648be64, beside 070c7f323
 The same of a privateer schooner on passage to Brest. It is the case that the item and the report name as mended.
 
 - **Why:** `hail.answer_by_table` counts a ship a liar only where her captain's role is `privateer` (`lying = role == "privateer" and colours.state == "false"`), and a ship on passage has the role `merchant`. The new test calls `_fills` with "privateer" and `lying=True` written in, so it does not ask what the hail asks.
-- **What is mended, and it is the ordinary road:** a cruiser for prizes under false colours. Of 80 answers (five kinds of ship, three nations, five flags shown) 24 named a port at war with the flag at 070c7f323, and 9 do now. The nine are all ships on passage. A British privateer who hoisted Batavian colours of her own accord said "from Amsterdam for Rotterdam".
+- **What is mended, and it is the ordinary road:** a cruiser for prizes under false colours. Of 80 answers (five kinds of ship, British and French, four other flags each) 24 named a port at war with the flag at 070c7f323, and 9 do now. The nine are all ships on passage. A British privateer who hoisted Batavian colours of her own accord said "from Amsterdam for Rotterdam".
 - **How far it reaches:** in my play no captain by the rules on passage hoisted false colours; it took an order from outside. It is no worse than before.
 - **To close it:** let any ship under false colours lie by the same table, with a test by `answer_by_table` or the hail itself; or, if a trader is not meant to lie, say so in the item and the report. Words alone close it.
 
